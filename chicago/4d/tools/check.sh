@@ -1071,6 +1071,10 @@ step "People on foot walk heel to toe at a real pace and stride, the stance foot
   node tools/test_human_gait.mjs
 step "Human shoe travel separates planted load from touchdown, push-off and swing, preserving every quarter-speed review interval (T-4290)" \
   node tools/test_human_walk_contacts.mjs
+step "The motion classifier catches one injected shoe slip, body contact, pose snap, page churn, look swap and timing fault each at its frame, keeps art review apart, and three clean repeats agree (T-4329)" \
+  node tools/test_people_motion_regression.mjs
+step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion error class above people_motion_baseline.json and repeat identically (T-4329)" \
+  node tools/qa_people_motion_cpu.mjs --check
 step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -5334,6 +5338,8 @@ step "Eight Midway concessions keep their gates and distinctive fronts in both d
   node tools/test_midway_fronts_1893.mjs
 step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
   node tools/test_midway_rides_1893.mjs
+step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
+  node tools/test_round_normals_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -10340,6 +10346,10 @@ step "People's GPU uploads level off within 5% over a ten-lap walk, no picture i
 # T-4325: a busy street's people, timed pass by pass; at the end to keep the --part k/N slots.
 step "A busy street of 40 people poses the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, and no build turn passes its 3 ms budget once its steps are learnt (T-4325)" \
   node tools/test_human_stalls.mjs
+# T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Nearby face pages: four held through twenty swaps with no repeat upload on a capable computer, one page on a limited device, eviction, failure and context restore (T-4292)" \
+  node tools/test_photo_face_pages.mjs
 
 check_summary
 exit $CHECK_FAILED
