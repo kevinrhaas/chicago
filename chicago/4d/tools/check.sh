@@ -10321,6 +10321,14 @@ step "1893 north walk: dry from Stony Island to North Inlet, every Intramural st
 step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
   node --test tools/test_interiors_1904_entry.mjs
 
+# T-4326: the people's level costs and GPU uploads. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Every coarser human level draws no more than the finer one, or carries its measured exception (T-4326)" \
+  node tools/human_lod_cost_report.mjs --check
+step "The human level-cost report reads a GLB's draws, skinning and pictures, and refuses an unexcused coarser level (T-4326)" \
+  node tools/test_human_lod_cost_report.mjs
+step "People's GPU uploads level off within 5% over a ten-lap walk, no picture is held twice, and duplicate uploads are counted (T-4326)" \
+  node tools/test_human_upload_ledger.mjs
 step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
 
