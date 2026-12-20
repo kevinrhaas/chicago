@@ -1117,6 +1117,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     let assetBase = null;
     try { assetBase = resolveBases().assetBase; } catch { assetBase = null; }
     out.photoSurfaces1893 = finishPhotoSurfaces1893(out.group, { assetBase, detail });
+    // T-4452 (the owner, 2026-12-20: "anything that's supposed to be rounded and is faceted
+    // blocky"): round pieces shade round (round-normals-1893.js).
+    const { smoothRoundPieces1893 } = await import('./round-normals-1893.js');
+    const t0 = performance.now();
+    out.roundNormals1893 = await smoothRoundPieces1893(out.group);
+    out.roundNormals1893.ms = Math.round(performance.now() - t0);
   }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);

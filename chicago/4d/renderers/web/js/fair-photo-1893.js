@@ -90,9 +90,11 @@ varying vec3 vFairWN;
 const project = /* glsl */`
   vFairFamily = aFairFamily;
   vFairP = transformed;
-  vFairPN = objectNormal;
+  // the face's own normal (the attribute): a lighting-only smoothed normal (round-normals-1893.js)
+  // would fold the plane's axes on a curve
+  vFairPN = normal;
   {
-    vec3 fairN = objectNormal;
+    vec3 fairN = normal;
     #ifdef USE_BATCHING
       fairN = mat3(batchingMatrix) * fairN;
     #endif
