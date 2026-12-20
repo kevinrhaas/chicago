@@ -25,3 +25,9 @@ For visual review at a 1.6 aspect ratio, use the following local cameras. Height
 | Walking south under the domes | 2114 | -4193 | 157 | 8 | 1.65 | 45 |
 | Looking back along the bazaar | 2157 | -4278 | 310 | 3 | 1.65 | 58 |
 | Elevated view from the lake side | 2206 | -4155 | 205 | -28 | 58 | 38 |
+
+## The route to the rides
+
+[Walk 242](ROUTE-AUDIT.md) follows the aisle between parts 7 and 8, rounds the southwest end of part 7 near Edwards’ Rancho and returns toward Flying Turns. The former shortcut squeezed a four-metre path through the 1.26 m gap between parts 6 and 7. Coming back from the rides, the visitor faced the corner of part 7 and stopped short of the bend. The wider aisle measures 3.87 m at its narrowest in the traced plan. Both ends of the walk, the building outlines and the 8 m target bend radius stay fixed.
+
+The new alignment adds about 62 m to the survey line. It is a reconstruction from the space between the April outlines. A July photograph or visitor plan would help verify how the public reached the rides. Run `python3 tools/test_fair_bends_1933.py` to check wall clearance and `node tools/test_fair_routes_1933.mjs` to walk the survey line and rounded path in both directions.

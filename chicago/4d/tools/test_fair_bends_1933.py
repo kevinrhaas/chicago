@@ -50,6 +50,25 @@ def test_washrooms():
         assert rounded.distance(Point(p['e'], p['n'])) < width/2 - 1, name
 
 
+def test_village_aisle():
+    # T-4460. The four-metre path can pinch to 3.87 m between the southern
+    # village rows. Its old return used a 1.26 m opening beside the theatre.
+    source = ROOT / 'data/traces/fairgrounds/1933'
+    walk, = (f for f in read(source/'lagoon-walks.json')['features']
+             if f['name'] == 'Lakeside village and rides route')
+    village, = (b for b in read(source/'lagoon.json')['buildings']
+                if b['id'] == 'oriental_village_1933')
+    line, width = walk['line'], walk['width_m']
+    assert width == 4
+    assert (line[0], line[-1]) == ([2199.89, -4197.17], [2277.27, -4335.61])
+    curve = LineString(round_bends(line, width, walk['bend_radius_m']))
+    assert curve.is_simple and len(curve.coords) > len(line)
+    for part in village['parts']:
+        wall = Polygon(part['pts'])
+        assert curve.distance(wall) > 1.8
+        assert LineString(line).distance(wall) > 1.5
+
+
 def test_survey():
     changed = set()
     keep_square = {
@@ -96,4 +115,5 @@ if __name__ == '__main__':
     test_tangents()
     test_forks()
     test_washrooms()
+    test_village_aisle()
     test_survey()
