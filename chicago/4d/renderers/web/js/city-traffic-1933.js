@@ -27,6 +27,7 @@
 // plainer model of the same size and colour, so it never pops in or out of sight.
 import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
+import { applySurface1933, surfaceCodes, CAR_TRIM, ENAMEL, SETTS, METAL, FABRIC, PLAIN } from './ground-materials-1933.js';
 import { gradeStreet } from './south-access-1933.js';
 import { reducedMotion } from './motion.js';
 import { bicycleStep, sampleOf } from './team-drive.js';
@@ -387,6 +388,11 @@ const BLACK = 0x19191a, CHROME = 0xb9b6ad, GLASS = 0x27323a, TYRE = 0x151515, LA
   TAIL = 0x8c1e17, GRILLE = 0x2a2a2a, WOOD = 0x7d5f40, SLAT = 0x92734f, ROOF = 0x272523,
   CSL_RED = 0x9a2b22, CSL_CREAM = 0xe4d6b4, CSL_ROOF = 0x5a534c, TRUCKS = 0x2b2826;
 
+// T-4451: which of the model's own colours are tyre rubber, plating, glass, the cloth
+// of a car's roof insert and a streetcar's canvas roof; wood and lamps keep their finish.
+const TRAFFIC_TRIM = new Map([...CAR_TRIM, [CHROME, METAL], [ROOF, FABRIC], [CSL_ROOF, FABRIC],
+  [WOOD, PLAIN], [SLAT, PLAIN], [LAMP, PLAIN], [TAIL, PLAIN]]);
+
 function builder(detail, cut = Infinity, lid = null) {
   const pos = [], col = [], paint = [], c = new THREE.Color();
   let P = 0;
@@ -488,6 +494,7 @@ function builder(detail, cut = Infinity, lid = null) {
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1));
     g.computeVertexNormals();
     smoothRuns(g, [[0, pos.length / 3, 32]]); // T-4447: bodies shade round
+    surfaceCodes(g, TRAFFIC_TRIM); // T-4451: enamel, rubber, nickel, glass and cloth
     g.computeBoundingSphere();
     return g;
   }
@@ -770,7 +777,7 @@ function driver(b) {
 /* ---------------------------------------------------------------------------------------- */
 /* the material                                                                              */
 /* ---------------------------------------------------------------------------------------- */
-function vehicleMaterial(confidence) {
+function vehicleMaterial(confidence, light = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05, side: THREE.DoubleSide });
   // The instance colour paints only the panels marked `paint`; trim, glass and tyres keep theirs.
   m.onBeforeCompile = (shader) => {
@@ -789,6 +796,8 @@ function vehicleMaterial(confidence) {
   };
   m.customProgramCacheKey = () => 'city-traffic-1933-paint';
   confidence?.patch(m);
+  // T-4451: the coats take a deep polish and the sky in them; the rest by its own colour.
+  applySurface1933(m, { project: 'object', codes: true, layer: ENAMEL, light, rough: 1, relief: 1 });
   return m;
 }
 
@@ -921,7 +930,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const random = rng(0.4404);
   const group = new THREE.Group();
   group.name = 'context:fair:city-traffic-1933';
-  const material = vehicleMaterial(confidence);
+  const material = vehicleMaterial(confidence, detail === 'light');
   const tier = detail === 'light' ? 'light' : 'full';
   const near = NEAR_M[detail] ?? NEAR_M.full;
 
@@ -2101,7 +2110,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
 /* overhead wire, span wires, poles and rails                                                */
 /* ---------------------------------------------------------------------------------------- */
 function overhead(lines, ground, confidence, tier, joins = []) {
-  const wire = [], rails = [], railCol = [], poles = [];
+  const wire = [], rails = [], railCol = [], railUv = [], poles = [];
   const c = new THREE.Color();
   const WIRE_H = 5.62, SPAN_H = 6.15, POLE_OFF = 5.45;   // the poles at the kerb edge of the walk
   const seen = [];
@@ -2123,12 +2132,14 @@ function overhead(lines, ground, confidence, tier, joins = []) {
           const w = 1.3, a = track - w, b = track + w;
           const P = (pt, k) => [pt.e + k * pt.v, pt.n - k * pt.u];
           const quad = [P(p, a), P(p, b), P(q, b), P(q, a)];
-          for (const i of [0, 1, 2, 0, 2, 3]) { const [e, n] = quad[i]; rails.push(e, ground(e, n) + 0.058, -n); c.setHex(0x7a7466); railCol.push(c.r, c.g, c.b); }
+          const along = [s, s, s + 4, s + 4], across = [a, b, b, a];
+          for (const i of [0, 1, 2, 0, 2, 3]) { const [e, n] = quad[i]; rails.push(e, ground(e, n) + 0.058, -n); c.setHex(0x7a7466); railCol.push(c.r, c.g, c.b); railUv.push(along[i], across[i]); }
           continue;
         }
         const k = track + r, w = 0.045;
         const quad = [[p.e + (k - w) * p.v, p.n - (k - w) * p.u], [p.e + (k + w) * p.v, p.n - (k + w) * p.u], [q.e + (k + w) * q.v, q.n - (k + w) * q.u], [q.e + (k - w) * q.v, q.n - (k - w) * q.u]];
-        for (const i of [0, 1, 2, 0, 2, 3]) { const [e, n] = quad[i]; rails.push(e, ground(e, n) + 0.068, -n); c.setHex(0x8d8a84); railCol.push(c.r, c.g, c.b); }
+        const along = [s, s, s + 4, s + 4], across = [k - w, k + w, k + w, k - w];
+        for (const i of [0, 1, 2, 0, 2, 3]) { const [e, n] = quad[i]; rails.push(e, ground(e, n) + 0.068, -n); c.setHex(0x8d8a84); railCol.push(c.r, c.g, c.b); railUv.push(along[i], across[i]); }
       }
       if (s % 36 < 4 && s > 6 && s < line.length - 6) {
         if (seen.some((x) => hyp(x[0] - p.e, x[1] - p.n) < 14)) continue;
@@ -2153,11 +2164,15 @@ function overhead(lines, ground, confidence, tier, joins = []) {
   const rg = new THREE.BufferGeometry();
   rg.setAttribute('position', new THREE.Float32BufferAttribute(rails, 3));
   rg.setAttribute('color', new THREE.Float32BufferAttribute(railCol, 3));
+  rg.setAttribute('uv', new THREE.Float32BufferAttribute(railUv, 2)); // metres along and across the track
   rg.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(rails.length / 3).fill(1), 1));
   rg.computeVertexNormals();
+  // T-4451: granite blocks between and beside the rails, the rail heads bright steel.
+  surfaceCodes(rg, new Map([[0x8d8a84, METAL]]), SETTS);
   const rm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.1, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   confidence?.patch(rm);
+  applySurface1933(rm, { project: 'uv', codes: true, layer: SETTS, light: tier === 'light', rough: .8, relief: 1 });
   const railMesh = new THREE.Mesh(rg, rm);
   railMesh.name = 'context:fair:csl-rails';
   railMesh.receiveShadow = true;

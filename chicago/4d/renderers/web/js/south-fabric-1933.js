@@ -4,6 +4,7 @@
 // Instanced unit boxes, split into bands of the city so the frustum can
 // drop what is behind the visitor. Light keeps roofs, sheds and alleys only.
 import * as T from 'three';
+import { applySurface1933, GRAVEL, CONCRETE } from './ground-materials-1933.js';
 
 const ROOFS = ['#55595d', '#45484c', '#6b5a4a', '#5d4f45', '#4b4540'];
 const BAND_M = 700;
@@ -200,7 +201,11 @@ export function southFabric(doc, ground, confidence, detail) {
   const sided = mat({ color: 0xffffff, side: T.DoubleSide });
 
   // Pitched roofs over the gabled houses and row houses, from the eaves.
-  const roofs = new Batch('roofs', gableRoof(), sided);
+  // T-4451: the roofs' roll roofing and its mineral grit; their own material, so the
+  // gable ends, rails and fences sharing `sided` keep theirs.
+  const roofing = applySurface1933(mat({ color: 0xffffff, side: T.DoubleSide }),
+    { project: 'object', layer: GRAVEL, light, strength: .75, relief: .6, rough: .5 });
+  const roofs = new Batch('roofs', gableRoof(), roofing);
   const ends = new Batch('gable-ends', gableEnds(), sided);
   for (const m of doc.background_massing?.masses ?? []) {
     if (m.roof !== 'gable') continue;
@@ -255,7 +260,7 @@ export function southFabric(doc, ground, confidence, detail) {
 
   // Garages and sheds on the alley.
   const sheds = new Batch('sheds', unitBox(), solid);
-  const shedRoofs = new Batch('shed-roofs', gableRoof(), sided);
+  const shedRoofs = new Batch('shed-roofs', gableRoof(), roofing);
   for (const [e, n, face, w, d, hgt, brick, gable] of fabric.sheds) {
     const g = ground(e, n) - .03;
     const wall = brick ? '#8c5644' : ['#8d8370', '#a49985', '#6f6a5c', '#7d6c58'][Math.floor(hash(e, n, 3) * 4)];
@@ -289,6 +294,7 @@ export function southFabric(doc, ground, confidence, detail) {
     mesh.name = 'context:fair:south-fabric:alleys';
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/alley/earth_and_cinders', 4, light);
+    applySurface1933(mesh.material, { layer: GRAVEL, light, wear: true, strength: .8, crack: 0, oil: .2, seam: 0, broad: .22 });
     meshes.push(mesh);
   }
   if (fabric.aprons.length) {
@@ -297,6 +303,7 @@ export function southFabric(doc, ground, confidence, detail) {
     mesh.name = 'context:fair:south-fabric:shop-paving';
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/walk/portland_cement_walk', 3.048, light);
+    applySurface1933(mesh.material, { layer: CONCRETE, light, wear: true, strength: .9, crack: .3, oil: .12, seam: .2 });
     meshes.push(mesh);
   }
   for (const mesh of meshes) pieces.push({ mesh, record });

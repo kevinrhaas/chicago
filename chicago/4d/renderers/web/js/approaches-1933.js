@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 import {midcity,silhouette} from './midcity-1933.js';
+import {applySurface1933,ENAMEL} from './ground-materials-1933.js';
 
 // East, north in local metres projected from named sites via EPSG:26916.
 // Height includes crowns. Width, depth, shoulders, tint and bays are visual
@@ -338,6 +339,8 @@ export function approaches(rail,ground,confidence,detail) {
     const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78});
     if(sky)horizon(material);
     confidence?.patch(material);
+    // T-4451: the passenger coaches' painted steel sides, dulled by the yard's smoke.
+    if(id==='ic_coaches_1933') applySurface1933(material,{project:'object',layer:ENAMEL,light,rough:.45,strength:.8});
     const mesh=new THREE.Mesh(geometry,material);
     mesh.name='context:fair:'+id;
     mesh.castShadow=mesh.receiveShadow=mesh.frustumCulled=!sky;

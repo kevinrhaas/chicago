@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 import { parkedCar } from './approaches-1933.js';
 import { controlWords } from './land-drive-1933.js';
+import { applySurface1933, surfaceCodes, CAR_TRIM, ENAMEL, RUBBER, METAL, FABRIC, PLAIN } from './ground-materials-1933.js';
 
 // Centreline of the oval in local metres, traced off the Sanborn sheet:
 // the north and south turn centres and the turn radius. The band is 8 m.
@@ -225,8 +226,12 @@ function geometry(p,c) {
   g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
   g.computeVertexNormals();
   smoothRuns(g,[[0,p.length/3,32]]); // T-4447: the body shades round
-  return g;
+  return surfaceCodes(g,TEST_CAR_SURFACES); // T-4451: enamel, rubber, plate, mohair
 }
+// T-4451: the open test car's trim and mohair seats, its floor mat and headlining are cloth;
+// the wheels' treads rubber and their bright faces plated; the dash and gauges keep theirs.
+const TEST_CAR_SURFACES=new Map([...CAR_TRIM,[0x6b5845,FABRIC],[0x5c4a3a,FABRIC],[0x2f2a26,FABRIC],
+  [0xc9bb9c,FABRIC],[0x4a3426,PLAIN],[0xddd3bc,PLAIN],[0x282625,RUBBER],[0x8c8576,METAL]]);
 
 /** The band, the HUMP, the fence and the walkable hump, drawn into the
  *  district batch; and the cars, added as a fair service. */
@@ -296,6 +301,7 @@ export function chryslerTrack(record, datum, api) {
 function testCars(record,base,light) {
   const liveries=[0x2c3f58,0x5a2a2a,0x2b2a28];
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.15});
+  applySurface1933(material,{project:'object',codes:true,layer:ENAMEL,light,rough:1});
   const glass=sedanGlass();
   const glassMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
   const helmGeometry=helm(light), carToThree=([x,y,z])=>[x,z,-y];

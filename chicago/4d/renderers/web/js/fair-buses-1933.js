@@ -4,9 +4,12 @@ import { busService } from './bus-service-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 import * as THREE from 'three';
 import { signWriter } from './exhibition-signs-1933.js';
+import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN } from './ground-materials-1933.js';
 
 const navy='#183655', blue='#335b81', ivory='#fff3d5', silver='#c5c6bb',
   iron='#34373a', tyre='#1b1d20', leather='#8d4937';
+const BUS_SURFACES=new Map([[navy,ENAMEL],[blue,ENAMEL],[ivory,ENAMEL],[iron,ENAMEL],
+  [tyre,RUBBER],[silver,METAL],[leather,FABRIC]].map(([hex,code])=>[parseInt(hex.slice(1),16),code]));
 
 // Rigid parts on one skinned coach keep the fleet at one draw per bus.
 // The two saloon axles roll together, the power unit steers at the hitch,
@@ -355,7 +358,8 @@ function builder(light) {
     }
     g.computeVertexNormals();
     smoothRuns(g,[[0,xyz.length/3,32]]); // T-4447: noses and roofs shade round
-    return g;
+    // T-4451: the coats glossy, the tyres rubber, the brightwork plated, the seats leather.
+    return surfaceCodes(g,BUS_SURFACES,PLAIN);
   }
   return {coach,loading,fence,finish,quad};
 }
@@ -363,6 +367,7 @@ function builder(light) {
 export function addFairBuses(result,ground,confidence,detail,doc) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65});
   confidence?.patch(material);
+  applySurface1933(material,{project:'object',codes:true,layer:ENAMEL,light:detail==='light',rough:1});
   const cache=new Map(), sites=[], service=busService(ground);
   function place(id,label,note,e,n,b,shape,args,rects) {
     const key=[shape,...args].join(':');
