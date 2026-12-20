@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4009, ts: '2026-12-20T04:55:32.500Z', date: 'Dec 19, 2026, 10:55 PM CT', title: 'Period furniture in 1871 and 1904 rooms, from real pieces', kind: 'feature',
+    items: [
+      'On computers, 125 chairs, sofas, tables, stoves and more are drawn from museum pieces or drawn references.',
+      'Beds have soft, rounded mattresses and pillows, with the coverlet lying on top.',
+      'Pieces made from drawings are marked reconstructed.',
+    ] },
   { v: 4008, ts: '2026-12-20T02:18:23.066Z', date: 'Dec 19, 2026, 8:18 PM CT', title: 'No dark bar along the horizon from the air', kind: 'fix',
     items: [
       'With Ultra on, a solid navy strip lay along the lake horizon when flying; the horizon haze now matches the sky.',
