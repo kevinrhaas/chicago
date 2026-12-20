@@ -1,3 +1,24 @@
+## Preparing people before the camera arrives (T-4293, 20 December 2026)
+
+The figures' build queue now ranks each figure by the camera's predicted path
+(`human-approach.js`): people in view come before people behind, a person the
+camera is about to meet comes sooner than their distance says, and a selected
+tour host is brought forward. On Full and Balanced, a nearer level is prepared
+ahead, up to three at once and only while the queue is quiet. It is parked for
+the band crossing or taken over while it is still building. A build that nobody
+wants any more is let go before its first step, and a stale build that is
+already running gives up its turn. Light prepares nothing extra.
+
+`tools/test_people_approach.mjs` measures a scripted walk with a model clock in
+Node. Cold-lap requested detail inside 20 m rose from 98.83% to 99.69% at 60 Hz
+and from 94.38% to 97.30% with three times the build cost. Stand-in time inside
+10 m and first all-ready times did not change. Every tier settled to the same
+people, levels and sources. These are model numbers, not device numbers. Real
+speech timing on tours, the in-world timeout, readiness on target hardware and
+the memory used by levels prepared ahead still need measuring. The predictor
+can take a tour route (`humans.approach.setRoute`), but no tour supplies one yet.
+H36 owns door occlusion.
+
 ## Rolling chairs at the 1893 fair (19 December 2026)
 
 T-4415 adds 18 rolling chairs on a 1,046 m round of the Court of Honor,

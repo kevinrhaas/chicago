@@ -6842,6 +6842,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_approach.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_arms_whole.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7883,6 +7887,10 @@
       "wrote_ignored": []
     },
     "tools/test_pedestrian_ground.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_approach.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

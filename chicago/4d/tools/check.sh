@@ -10352,6 +10352,12 @@ step "Nearby face pages: four held through twenty swaps with no repeat upload on
   node tools/test_photo_face_pages.mjs
 step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
+# T-4293 (People H07): the build queue predicts who the camera is about to meet. Added at the end
+# to keep earlier steps in their --part k/N slots. The walk is a modelled 30 Hz clock (about 30 s).
+step "The camera's track ranks figures nearest-visible first, sooner for one about to be met, a host first; levels are prepared ahead a few at a time, never on Light or a busy queue, and let go when the camera turns away (T-4293)" \
+  node tools/test_human_approach.mjs
+step "A scripted walk past a street of people: no stand-in inside 10 m and 99% requested detail inside 20 m on the warm lap, levels prepared ahead drawn, stale builds let go on a look back, Light prepares nothing (T-4293)" \
+  node tools/test_people_approach.mjs --quick
 
 # T-4312 (People H27): the reference motion library's manifest, its comparison of the procedural
 # gait with the embedded clips and the published gait tables, and the harness's own tests. Added

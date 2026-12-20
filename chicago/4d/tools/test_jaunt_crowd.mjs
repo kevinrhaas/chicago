@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
+import { createApproachPlanner } from '../renderers/web/js/human-approach.js';
 import { createHumanExpression, createExpressionPool, expressionTestScope } from './human_expression_test_scope.mjs';
 import { createJaunts, stopPeople, localsStop } from '../renderers/web/js/jaunts.js';
 
@@ -132,7 +133,9 @@ class LayerActor {
   dispose() { this.emotion.dispose(); this.hairBudget?.unregister(this); this.root.removeFromParent(); }
 }
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  `${source.slice(start, stop).replace(/^export /gm, '')}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye);
+  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod',
+  `${source.slice(start, stop).replace(/^export /gm, '')}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye,
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1);
 const layer = createLayer({ assets: {} });
 const soldier = layer.add({ id: 'hi_soldier', person_id: 'p_soldier', interaction: { selectable: true, radius_m: 3 } }, { person: { id: 'p_soldier' } });
 const peck = layer.add({ id: 'hi_peck', person_id: 'p_peck', interaction: { selectable: true, radius_m: 3 } }, { person: { id: 'p_peck' } });
