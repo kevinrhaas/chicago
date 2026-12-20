@@ -196,7 +196,9 @@ export const GROUNDS = Object.freeze({ off_m: [3, 7], spots: 3, at_s: [8, 16] })
  *  of them; they wait at it at most open_wait_s; it shuts once they are shut_past_m beyond it;
  *  a follower starts up follow_s after the last one; one waits for a way in use at most busy_s;
  *  a passage taking longer than stuck_s is let go. */
-export const PASSAGE = Object.freeze({ open_ahead_m: 2.2, open_wait_s: 5, shut_past_m: 1.3, follow_s: 3, busy_s: 25, stuck_s: 60, body_wait_s: 12 });
+export const PASSAGE = Object.freeze({ open_ahead_m: 2.2, open_wait_s: 5, shut_past_m: 1.3, follow_s: 3, busy_s: 25, stuck_s: 60, body_wait_s: 12,
+  // T-4321 (H36): one waiting for a busy way stands this far beside its foot, and this far back.
+  aside_m: 1.1, aside_back_m: 0.5 });
 /** T-3505: a break indoors: a door this near; a beat of every_s, the break for_s, in p of beats. */
 export const BREAK = Object.freeze({ reach_m: 45, every_s: [150, 330], for_s: [28, 75], p: 0.55 });
 /**
@@ -1058,7 +1060,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   // ── T-3524: passages ──────────────────────────────────────────────────────────────
   /** The passage a door is (house-doors.js), or null for a door that is only stood at. */
   const passageOf = (door) => {
-    const pass = door?.id ? passages?.passage?.(door.id) ?? null : null;
+    // T-4321 (H36): a plain door whose leaf its model draws is a doorway that opens (house-doors.js).
+    const pass = door?.id ? passages?.passage?.(door.id) ?? passages?.doorway?.(door) ?? null : null;
     // A passage whose way is not laid (its fixtures not built) is only stood at.
     return pass && pass.way()?.length >= 2 ? pass : null;
   };
@@ -1069,6 +1072,19 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   function waitFor(p, until, then, seconds) {
     if (until()) { then(); return; }
     waits.push({ p, token: p.token, until, then, deadline: clock + seconds });
+  }
+  /**
+   * T-4321 (People H36: "no figure ... walks through a closed door"): as waitFor, but one the
+   * visitor can see goes on waiting past `seconds` while `until` is false; their wait running out
+   * lets them through a shut door, or onto a busy stair, only where nobody is near to see it
+   * (`unseen`, if given, is what they do then instead of `then`).
+   */
+  function waitSeen(p, until, then, seconds, unseen = then) {
+    waitFor(p, until, () => {
+      if (until()) then();
+      else if (near(p.actor.e, p.actor.n)) waitSeen(p, until, then, seconds, unseen);
+      else unseen();
+    }, seconds);
   }
   function stepWaits() {
     if (!waits.length) return;
@@ -1125,23 +1141,44 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const w = wayOf(p, pass);
     const k = w.door;
     go(p, w[0], bearing(w[1].e - w[0].e, w[1].n - w[0].n), () => {
-      waitFor(p, () => wayFree(pass, 'in'), () => {
+      const up = () => {
         onWay(p, pass, 'in');
         const t = ++p.token;
         const done = () => { offWay(p); inside(); };
         const atDoor = () => {
           if (p.token !== t) return;
           pass.hold(p);
-          waitFor(p, () => pass.isOpen(), () => {
+          // T-4321: in sight, never on through a shut door; unseen, in at once.
+          waitSeen(p, () => pass.isOpen(), () => {
             const t2 = ++p.token;
             if (!a.walkPath(w.slice(k), { onArrive: () => { if (p.token === t2) done(); } })) done();
-          }, PASSAGE.open_wait_s);
+          }, PASSAGE.open_wait_s, () => { a.path = null; done(); });
         };
-        if (!a.walkPath?.(w.slice(0, k + 1), { onArrive: atDoor })) { done(); return; }
+        // From where they waited (aside, below), back to the foot and up.
+        const from = dist(a, w[0]) > 0.05 ? [{ e: a.e, n: a.n, y: null }] : [];
+        if (!a.walkPath?.([...from, ...w.slice(0, k + 1)], { onArrive: atDoor })) { done(); return; }
         // The door starts to open as they come up to it.
         waitFor(p, () => dist(a, w[k]) < PASSAGE.open_ahead_m, () => pass.hold(p), PASSAGE.stuck_s);
-      }, PASSAGE.busy_s);
+      };
+      if (wayFree(pass, 'in')) { up(); return; }
+      // T-4321 (H36, blocked entrances): someone is coming down the way. They wait for them aside
+      // of its foot, not on it: the one coming out walks off the way's foot, and walked into them.
+      const aside = asideOf(w);
+      const t0 = ++p.token;
+      const wait = () => { if (p.token === t0) waitSeen(p, () => wayFree(pass, 'in'), up, PASSAGE.busy_s); };
+      if (!aside || !a.walkPath?.([{ e: a.e, n: a.n }, aside], { onArrive: wait })) wait();
     });
+  }
+  /** T-4321: where one waits for a busy way: beside its foot and a little back, on clear ground. */
+  function asideOf(w) {
+    const L = Math.hypot(w[0].e - w[1].e, w[0].n - w[1].n);
+    if (!(L > 1e-6)) return null;
+    const d = { e: (w[0].e - w[1].e) / L, n: (w[0].n - w[1].n) / L };
+    for (const k of [1, -1]) {
+      const q = { e: w[0].e + d.e * PASSAGE.aside_back_m + d.n * k * PASSAGE.aside_m, n: w[0].n + d.n * PASSAGE.aside_back_m - d.e * k * PASSAGE.aside_m };
+      if (clear(w[0], q)) return q;
+    }
+    return null;
   }
   /**
    * T-3553 (owner, 2026-11-23: people "do not walk down or up steps sometimes to get into or out
@@ -1169,7 +1206,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     }
     const w = wayOf(p, pass);
     const back = [...w].reverse();
-    waitFor(p, () => wayFree(pass, 'out'), () => {
+    waitSeen(p, () => wayFree(pass, 'out'), () => {
       onWay(p, pass, 'out');
       a.path = null;
       a.e = back[0].e; a.n = back[0].n; a.standY = back[0].y;
@@ -1181,7 +1218,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       waitFor(p, () => drawn(a), () => {
         pass.hold(p);
         ++p.token;
-        waitFor(p, () => pass.isOpen(), () => {
+        // T-4321: in sight, they wait behind a door that will not open rather than come through it.
+        waitSeen(p, () => pass.isOpen(), () => {
           const t2 = ++p.token;
           const done = () => { offWay(p); out(back.at(-1)); };
           if (!a.walkPath?.(back, { onArrive: () => { if (p.token === t2) done(); } })) { done(); return; }
