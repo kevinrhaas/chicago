@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4041, ts: '2026-12-20T18:14:12.235Z', date: 'Dec 20, 2026, 12:14 PM CT', title: 'People ahead of you are ready sooner', kind: 'improvement',
+    items: [
+      'On Full and Balanced detail, people you are walking towards are prepared before you reach them.',
+      'People in view are prepared before people behind you.',
+    ] },
   { v: 4040, ts: '2026-12-20T17:49:35.261Z', date: 'Dec 20, 2026, 11:49 AM CT', title: '1893 café balconies, waterfront stairs and glass roofs', kind: 'improvement',
     items: [
       'Below the Ferris Wheel, climb the Vienna Café stairs or look for Kilauea’s painted entrance.',
