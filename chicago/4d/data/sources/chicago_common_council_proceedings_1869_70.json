@@ -1,0 +1,25 @@
+{
+  "id": "chicago_common_council_proceedings_1869_70",
+  "type": "legal",
+  "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1869-70 (meetings of 6 December 1869 to 5 December 1870). Chicago: Republican Company, 1870.",
+  "author": "City of Chicago, Common Council",
+  "date": "1870",
+  "describes_date": "1869-12-06/1870-12-05",
+  "repository": "Internet Archive, digitized from a library copy (the Newberry Library)",
+  "url": "https://archive.org/details/proceedingsofcom05chic",
+  "archived_url": "https://archive.org/download/proceedingsofcom05chic/proceedingsofcom05chic_djvu.txt",
+  "locator": "Regular meeting of 4 April 1870 (about pp. 158-159): the City Weigher's letter to the Finance Committee, dated 15 March 1870 and signed by Ogden Lovell, City Weigher: 'By ordinance of the city I am required to furnish my own scales, office building, fixtures, &c., which altogether have cost me $660'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A publication of the City of Chicago dated 1870; public domain in the United States by age.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR text of the scan (the djvu.txt at archived_url), searched for every mention of the hay market, hay scales and the city weigher. The page images were not opened, so the printed page numbers are the OCR's.",
+  "note": "The city weigher kept his own scales and a small office building, together worth $660 in 1870: a modest wagon scale and scale house, not a public building.",
+  "what_it_supplies": [
+    "that the city weigher had his own scales and an office building, and what they cost ($660)"
+  ],
+  "what_it_does_not_supply": [
+    "where the scales stood, or their size or form"
+  ]
+}

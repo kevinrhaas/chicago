@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_023",
  "scene": "1871",
- "name": "The Newton household at 127 Lake av.",
+ "name": "The Powers household at 172 Madison",
  "head": "hh_1871_court_house_023_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s9_t0318",
+   "place_or_structure_id": "context1871_sanborn_s9_t0622",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John T. Newton at 127 Lake av. (p. 666); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John K. Powers at 172 Madison (p. 727); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 666",
-   "claim": "The head of the household as the alphabetical directory prints them: Newton John T, no calling printed, r. 127 Lake av.. The rest of the household is reconstructed."
+   "locator": "p. 727",
+   "claim": "The head of the household as the alphabetical directory prints them: Powers John K, no calling printed, r. 172 Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_023_1",
-   "name": "John T. Newton",
+   "name": "John K. Powers",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,23 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 666: printed 'Newton John T', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 727: printed 'Powers John K', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 666)",
+     "value": "As Edwards' 1871 directory prints it (p. 727)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "127 Lake av.",
+     "value": "172 Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 666",
-     "claim": "Newton John T, no calling printed, r. 127 Lake av."
+     "locator": "p. 727",
+     "claim": "Powers John K, no calling printed, r. 172 Madison"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John T. Newton living at 127 Lake av. (p. 666). He was born about 1835 in Pennsylvania. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John K. Powers living at 172 Madison (p. 727). He was born about 1835 in Pennsylvania. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_023_2",
-   "name": "Helen Newton",
+   "name": "Helen Powers",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -197,7 +197,7 @@
   },
   {
    "id": "hh_1871_court_house_023_3",
-   "name": "Jane Newton",
+   "name": "Jane Powers",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

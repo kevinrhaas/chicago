@@ -7,6 +7,7 @@
  * docs/RESEARCH/worlds-fairs/1933/EDGES.md ("Central Station and the
  * viaducts", "Grant Park"). Every piece is a reconstruction. */
 import * as THREE from 'three';
+import {applySurface1933,surfaceCodes,ASPHALT,CONCRETE,GRAVEL,METAL} from './ground-materials-1933.js';
 
 const habs='habs_il_1106_illinois_central_station', det='detroit_publishing_illinois_central_depot',
   aerial='ilhap_cook_1938_bwq_8_50', rand='rand_mcnally_1893_downtown_views', koss='koss_century_progress_panorama_1933',
@@ -512,6 +513,8 @@ function viaduct(spec,segs,ground,confidence,light) {
   }
   const mesh=new THREE.Mesh(concreteUv(K.geometry()),material(confidence,{roughness:.9,side:THREE.DoubleSide}));
   concreteMap(mesh.material);
+  // T-4451: the poured concrete's own sand, bug holes and stains over the sheet.
+  applySurface1933(mesh.material,{project:'object',layer:CONCRETE,light,strength:.8,relief:.8});
   mesh.name='context:fair:surroundings:'+spec.id;
   mesh.castShadow=mesh.receiveShadow=true;
   return {mesh,footprints,decks,bents,deckTop,stairDecks,profile:V};
@@ -663,7 +666,11 @@ function parkDrives(field,confidence,light) {
   along([[F.e,F.n+r],[F.e,F.n+200]],5.6);
   along([[F.e,F.n-r],[F.e,PARK.seventh.n+10]],-5.6);
   along(ml,M.width/2+.7);
-  const mesh=new THREE.Mesh(K.geometry(),material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
+  // T-4451: asphalt carriageways, cement walks and kerbs, gravel paths, cinders and rails.
+  const drives=surfaceCodes(K.geometry(),new Map([[asphalt,ASPHALT],[walk,CONCRETE],[curb,CONCRETE],
+    [gravel,GRAVEL],[cinder,GRAVEL],[steelRail,METAL]]),CONCRETE);
+  const mesh=new THREE.Mesh(drives,applySurface1933(material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
+    {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}));
   mesh.name='context:fair:surroundings:grant-park-drives';
   mesh.receiveShadow=true;
   const post=new THREE.CylinderGeometry(.07,.1,1,6),globe=new THREE.SphereGeometry(.24,light?6:8,light?4:6);

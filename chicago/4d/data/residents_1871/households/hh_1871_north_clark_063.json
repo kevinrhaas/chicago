@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_063",
  "scene": "1871",
- "name": "The Goebel household at 130 N. State",
+ "name": "The Keller household at 187 Indiana",
  "head": "hh_1871_north_clark_063_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0143_014_n_08",
+   "place_or_structure_id": "context1871_sanborn_s2_t0919",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Goebel at 130 N. State (p. 361); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Phillip Keller at 187 Indiana (p. 494); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 361",
-   "claim": "The head of the household as the alphabetical directory prints them: Goebel Frederick, (Kaye & Goebel), r. 130 N. State. The rest of the household is reconstructed."
+   "locator": "p. 494",
+   "claim": "The head of the household as the alphabetical directory prints them: Keller Phillip, laborer, r. 187 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_063_1",
-   "name": "Frederick Goebel",
+   "name": "Phillip Keller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 31,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 494."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 361: printed 'Goebel Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 494: printed 'Keller Phillip', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 361)",
+     "value": "As Edwards' 1871 directory prints it (p. 494)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "130 N. State",
+     "value": "187 Indiana",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 10 Madison",
+     "value": "The Michigan Central freight house",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 361",
-     "claim": "Goebel Frederick, (Kaye & Goebel), r. 130 N. State"
+     "locator": "p. 494",
+     "claim": "Keller Phillip, laborer, r. 187 Indiana"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Goebel living at 130 N. State (p. 361). He was born about 1840 in Baden and came to Chicago about 1859. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Phillip Keller, laborer, living at 187 Indiana (p. 494). He was born about 1840 in Baden and came to Chicago about 1859. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at the Michigan Central freight house. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_063_2",
-   "name": "Caroline Goebel",
+   "name": "Caroline Keller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Baden and came to Chicago about 1859. She keeps house for her husband Frederick and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Randolph Street and along the street. The family's church is St. Michael's."
+     "She was born about 1843 in Baden and came to Chicago about 1859. She keeps house for her husband Phillip and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_063_3",
-   "name": "Elisabeth Goebel",
+   "name": "Elisabeth Keller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_063_4",
-   "name": "Christina Goebel",
+   "name": "Christina Keller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +366,7 @@
   },
   {
    "id": "hh_1871_north_clark_063_5",
-   "name": "Dorothea Goebel",
+   "name": "Dorothea Keller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -428,27 +439,22 @@
    }
   },
   {
-   "id": "hh_1871_north_clark_063_9",
-   "name": "Mary Sullivan",
-   "relationship": "servant",
+   "id": "hh_1871_north_clark_063_6",
+   "name": "Philipp Keller",
+   "relationship": "son",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "female",
+   "sex": "male",
    "age_band": {
-    "value": "16-16",
-    "low": 16,
-    "high": 16,
+    "value": "2-2",
+    "low": 2,
+    "high": 2,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -466,7 +472,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -476,22 +482,22 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 16",
+     "value": "About 2",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Tipperary, Ireland",
+     "value": "Illinois",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "German",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Servant",
+     "value": "At home",
      "grade": "reconstructed"
     }
    ],
@@ -502,7 +508,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in County Tipperary, Ireland. She is the hired girl of the Goebel household, living in, and has Sunday afternoons to herself."
+     "He was born about 1869 in Illinois and born in Chicago."
     ]
    }
   }

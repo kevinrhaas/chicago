@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_118",
  "scene": "1871",
- "name": "The Kessler household at 120 State",
+ "name": "The Myer household at Benton",
  "head": "hh_1871_state_madison_118_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_036_s_r06",
+   "place_or_structure_id": "context1871_core_0042_000_s_r05",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George T. Kessler at 120 State (p. 502); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Myer at Benton (p. 657); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 502",
-   "claim": "The head of the household as the alphabetical directory prints them: Kessler George T., (Collins, Kessler & Co.), r. 120 State. The rest of the household is reconstructed."
+   "locator": "p. 657",
+   "claim": "The head of the household as the alphabetical directory prints them: Myer Joseph, laborer, r. Benton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_118_1",
-   "name": "George T. Kessler",
+   "name": "Joseph Myer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 51,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 657."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 502: printed 'Kessler George T.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 657: printed 'Myer Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 502)",
+     "value": "As Edwards' 1871 directory prints it (p. 657)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "120 State",
+     "value": "Benton",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 10 Madison",
+     "value": "A commission house's door on Lake Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 502",
-     "claim": "Kessler George T., (Collins, Kessler & Co.), r. 120 State"
+     "locator": "p. 657",
+     "claim": "Myer Joseph, laborer, r. Benton"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George T. Kessler living at 120 State (p. 502). He was born about 1820 in Hanover and came to Chicago about 1848. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph Myer, laborer, living at Benton (p. 657). He was born about 1820 in Hanover and came to Chicago about 1848. He works as a laborer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_118_2",
-   "name": "Christina Kessler",
+   "name": "Christina Myer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1823 in Hanover and came to Chicago about 1848. She keeps house for her husband George and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a fancy goods store on Wabash Avenue and along the street. The family's church is St. Michael's."
+     "She was born about 1823 in Hanover and came to Chicago about 1848. She keeps house for her husband Joseph and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a fancy goods store on Wabash Avenue and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_118_3",
-   "name": "Dorothea Kessler",
+   "name": "Dorothea Myer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +287,7 @@
   },
   {
    "id": "hh_1871_state_madison_118_4",
-   "name": "Franz Kessler",
+   "name": "Franz Myer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +371,7 @@
   },
   {
    "id": "hh_1871_state_madison_118_5",
-   "name": "Peter Kessler",
+   "name": "Peter Myer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -433,27 +444,22 @@
    }
   },
   {
-   "id": "hh_1871_state_madison_118_9",
-   "name": "Anna Kuhn",
-   "relationship": "servant",
+   "id": "hh_1871_state_madison_118_6",
+   "name": "Friedrich Myer",
+   "relationship": "son",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "female",
+   "sex": "male",
    "age_band": {
-    "value": "24-24",
-    "low": 24,
-    "high": 24,
+    "value": "12-12",
+    "low": 12,
+    "high": 12,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -471,7 +477,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -481,12 +487,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 24",
+     "value": "About 12",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Saxony",
+     "value": "Illinois",
      "grade": "reconstructed"
     },
     {
@@ -496,7 +502,7 @@
     },
     {
      "label": "Work",
-     "value": "Servant",
+     "value": "At school",
      "grade": "reconstructed"
     }
    ],
@@ -507,7 +513,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in Saxony. She is the hired girl of the Kessler household, living in, and has Sunday afternoons to herself."
+     "He was born about 1859 in Illinois and born in Chicago."
     ]
    }
   }

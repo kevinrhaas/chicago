@@ -1,0 +1,22 @@
+{
+  "id": "chicago_tribune_1863_10_23_washington_skating_park_house",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, 23 October 1863, city news: the West Side meeting on Union Park; read in the Internet Archive's OCR text of the issue.",
+  "author": "Chicago Tribune",
+  "date": "1863-10-23",
+  "describes_date": "1863",
+  "repository": "Internet Archive (per_chicago-daily-tribune_1863-10-23_17_104)",
+  "url": "https://archive.org/details/per_chicago-daily-tribune_1863-10-23_17_104",
+  "locator": "'a number of the citizens of the West Side met at the Washington Skating Park House last evening, to take steps for the improvement of Union Park'.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR of the issue (it prints 'Pak House'); the page image was not looked at.",
+  "what_it_supplies": [
+    "That the Washington Skating Park had a house, large enough for a public meeting, by October 1863"
+  ],
+  "what_it_does_not_supply": [
+    "The house's form, size or place on the ground (Edwards's 1866 and 1871 directories place the hall at the south-east corner of Randolph and Sheldon)"
+  ]
+}

@@ -145,6 +145,10 @@ for part in lib library light furniture landmarks shells; do
     cp -a "interiors/$part/." "$SITE/interiors/$part/"
   fi
 done
+# The period-furniture collection's GLBs (interiors/furniture/generated, about 65 MB) are fetched from
+# the media host (models.json hosting + glb.media, put there by chicago-4d-furniture-host.yml), so they
+# stay out of the site and its size budget (docs/SITE-BUDGET.md); the repo keeps them for local tools.
+rm -rf "$SITE/interiors/furniture/generated"
 # T-4076/T-4077: the rooms behind the 1871 town's windows, baked from the library and its planner
 # (tools/bake_fake_rooms.mjs: an atlas of every room kind, day and lamplit, and each form's table of
 # which kind stands behind which window); renderers/web/js/fake-rooms-1871.js reads them.

@@ -1,0 +1,25 @@
+{
+  "id": "chicago_tribune_1875_1876_ogdens_grove",
+  "type": "newspaper",
+  "citation": "Chicago Tribune: advertisement of a festival 'At Ogden's Grove', 1 August 1875; 'At Ogden's Grove', city news, 3 July 1876.",
+  "author": "Chicago Tribune",
+  "date": "1875/1876",
+  "describes_date": "1875-1876",
+  "repository": "Internet Archive (per_chicago-daily-tribune_the-chicago-daily-tribun_1875-08-01_28_342; per_chicago-daily-tribune_the-chicago-daily-tribun_1876-07-03_30)",
+  "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1876-07-03_30",
+  "locator": "1 August 1875: \"AT OGDEN'S GROVE ... Clybourn A. cars run to the Grove.\" 3 July 1876: \"Over a thousand people came together at Ogden's Grove on Clybourn avenue yesterday afternoon ... The column marched up Clark to Division, along Division to Wells, through Wells to North avenue, and west on North avenue to the Grove ... A platform had been erected for the speakers and the band, and close by another had been laid down for the dancers.\"",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1875-76; public domain by age. Text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR text of both issues. The platforms of 1876 were put up for that day's festival and are not drawn in 1871.",
+  "what_it_supplies": [
+    "That Ogden's Grove was on Clybourn Avenue, reached from North Avenue and by the Clybourn Avenue horse cars (1875-76)",
+    "That its festivals put up platforms for the band and for dancing for the day"
+  ],
+  "what_it_does_not_supply": [
+    "The grove's bounds, size, standing buildings or trees",
+    "Anything of 1871 itself"
+  ]
+}

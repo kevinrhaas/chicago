@@ -1,4 +1,5 @@
 import { signWriter } from './exhibition-signs-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 /** Paul Cret's Hall of Science. The plan and heights come from the fair context
  * compiler. See docs/RESEARCH/worlds-fairs/1933/HALL-OF-SCIENCE.md for the
@@ -1051,6 +1052,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
       new Float32Array(positions.length / 3).fill(1), 1));
     geometry.computeVertexNormals();
+    smoothRuns(geometry,[[0,geometry.getAttribute('position').count,32]]); // T-4447: round parts shade smooth
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
     applyFairFinish(geometry, material, spec.id);
     confidence?.patch(material);

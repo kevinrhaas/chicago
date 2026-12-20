@@ -1,4 +1,69 @@
 export const CHANGELOG = [ // newest first
+  { v: 4020, ts: '2026-12-20T10:27:34.143Z', date: 'Dec 20, 2026, 4:27 AM CT', title: 'Real surfaces across 1933: paving, paint, board and canvas', kind: 'change',
+    items: [
+      'Streets, walks and parking fields show asphalt, concrete, granite blocks and gravel.',
+      'Fair booths, awnings and houses show painted board, canvas, brick, concrete and enamel.',
+      'Cars have glossy paint, rubber tyres and bright nickel.',
+    ] },
+  { v: 4019, ts: '2026-12-20T10:27:34.143Z', date: 'Dec 20, 2026, 4:27 AM CT', title: 'Rounder cars, buses and domes at the 1933 fair', kind: 'change',
+    items: [
+      'Parked and moving cars now have rounded bodies, crowned roofs and hoods, curved fenders and hub caps.',
+      'Streetcars, buses and the Greyhound coaches have rounded ends and roofs.',
+      'Domes, drums and columns now shade smoothly instead of in flat bands.',
+    ] },
+  { v: 4018, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: '1893\'s columns, urns, domes and the balloon look round', kind: 'improvement',
+    items: [
+      'Columns, urns, balusters, lamp posts, domes and statues now shade smoothly instead of in flat facets.',
+      'The captive balloon\'s envelope has finer gores and a round outline.',
+    ] },
+  { v: 4017, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: '1893\'s flat-coloured buildings now show brick, boards and shingles', kind: 'improvement',
+    items: [
+      'Houses, hotels, stations, bridges, piers, sheds and Midway shows wear brick courses, clapboard laps, plank joints, shingled or tin roofs and stone.',
+      'Streets and arena floors read as worn dirt; the balloon envelope has a varnished sheen.',
+    ] },
+  { v: 4016, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: 'Several nearby faces stay sharp at once on strong computers', kind: 'improvement',
+    items: [
+      'Up to four people close by keep their detailed photographic faces together, and moving between them no longer reloads a face.',
+      'Phones and memory-saving computers keep their one sharp face, as before.',
+    ] },
+  { v: 4015, ts: '2026-12-20T08:20:24.495Z', date: 'Dec 20, 2026, 2:20 AM CT', title: 'Real cars stand inside the General Motors and Chrysler showrooms', kind: 'feature',
+    items: [
+      'Through clear glass, the Cadillac, La Salle, Chevrolet, Oldsmobile and Buick bays show cars on a showroom floor.',
+      'Chrysler\'s round showroom, its terrace bays and its court windows hold cars too.',
+      'At night the showrooms glow as lit rooms.',
+    ] },
+  { v: 4014, ts: '2026-12-20T07:54:54.717Z', date: 'Dec 20, 2026, 1:54 AM CT', title: 'Nothing you can see changes: people cost less a frame', kind: 'improvement',
+    items: [
+      'Posing a person makes about a third of the scratch memory it did, so pauses to tidy memory come less often.',
+      'People still being built wait for the next frame when their next step would overrun its time.',
+      'A clock for each part of posing people can be switched on to find stalls.',
+    ] },
+  { v: 4013, ts: '2026-12-20T07:07:44.798Z', date: 'Dec 20, 2026, 1:07 AM CT', title: 'Neighbours on a street no longer share one face', kind: 'improvement',
+    items: [
+      'Townspeople standing near each other now wear different faces where another fitting face exists, in all four years.',
+      'Everyone keeps the same face on every visit, at every distance and in every outfit; named people\'s own likenesses are unchanged.',
+    ] },
+  { v: 4012, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'More 1871 household furniture in the houses', kind: 'feature',
+    items: [
+      'Some parlours now have a reed organ, a loveseat or a footstool.',
+      'Some houses have a cradle or a high chair; kitchens have a coffee mill and wash rooms a washboard.',
+    ] },
+  { v: 4011, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'Distant walkers stride smoothly instead of flickering', kind: 'improvement',
+    items: [
+      'Far-off people walk through a full stride on desktop detail, matching nearer walkers.',
+      'On every detail they blend between steps and turn without snapping round.',
+    ] },
+  { v: 4010, ts: '2026-12-20T05:08:13.256Z', date: 'Dec 19, 2026, 11:08 PM CT', title: 'Nothing you can see: people\'s detail levels checked for cost', kind: 'chore',
+    items: [
+      'Every person\'s four detail levels are now counted for triangles, draws and pictures, and a farther level may not cost more without a measured reason.',
+      'A ten-lap walk past the town\'s people now checks their graphics memory levels off.',
+    ] },
+  { v: 4009, ts: '2026-12-20T04:55:32.500Z', date: 'Dec 19, 2026, 10:55 PM CT', title: 'Period furniture in 1871 and 1904 rooms, from real pieces', kind: 'feature',
+    items: [
+      'On computers, 125 chairs, sofas, tables, stoves and more are drawn from museum pieces or drawn references.',
+      'Beds have soft, rounded mattresses and pillows, with the coverlet lying on top.',
+      'Pieces made from drawings are marked reconstructed.',
+    ] },
   { v: 4008, ts: '2026-12-20T02:18:23.066Z', date: 'Dec 19, 2026, 8:18 PM CT', title: 'No dark bar along the horizon from the air', kind: 'fix',
     items: [
       'With Ultra on, a solid navy strip lay along the lake horizon when flying; the horizon haze now matches the sky.',

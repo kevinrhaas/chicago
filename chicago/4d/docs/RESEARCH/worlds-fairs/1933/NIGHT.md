@@ -41,7 +41,7 @@ The guide specifies 3,000 feet of neon tubing for the 200-foot thermometer. Its 
 | --- | --- |
 | ![Pale ribs and colored light at the Hall of Science](details/night-hall.jpg) | ![GM tower above the showroom](details/night-gm.jpg) |
 
-The guide describes a large installation of rare-gas tubes on the Hall of Science. The selection of ribs and their colors is inferred. The [General Motors advertisement, alternate guide, p. 4](https://archive.org/details/officialguideboo332cent/page/n9/mode/1up) shows high lettering and the tower illuminated above the display rooms. [Compare the two showroom entrances.](GM.md)
+The guide describes a large installation of rare-gas tubes on the Hall of Science. The selection of ribs and their colors is inferred. The [General Motors advertisement, alternate guide, p. 4](https://archive.org/details/officialguideboo332cent/page/n9/mode/1up) shows high lettering and the tower illuminated above the display rooms. [Compare the two showroom entrances.](GM.md) Since T-4446 the showroom glass at General Motors and Chrysler is clear, and the rooms behind it are lit as rooms (fixtures 4, 10 and 11 on the floor, walls, cars and ceiling lights) instead of taking the per-pane lamp pattern of fixture 9 ([MOTORS-VIEWS.md](MOTORS-VIEWS.md#behind-the-showroom-glass-t-4446)).
 
 ## Reading the July 1 night view
 

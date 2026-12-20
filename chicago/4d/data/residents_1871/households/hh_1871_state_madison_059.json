@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_059",
  "scene": "1871",
- "name": "The Dodd household at 140 State",
+ "name": "The House household at 165 Wabash av.",
  "head": "hh_1871_state_madison_059_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_036_s_r00",
+   "place_or_structure_id": "context1871_wabash_0209_086",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Dodd at 140 State (p. 265); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Oscar House at 165 Wabash av. (p. 448); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 265",
-   "claim": "The head of the household as the alphabetical directory prints them: Dodd George, painter, r. 140 State. The rest of the household is reconstructed."
+   "locator": "p. 448",
+   "claim": "The head of the household as the alphabetical directory prints them: House Oscar, clerk, r. 165 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_059_1",
-   "name": "George Dodd",
+   "name": "Oscar House",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "painter",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 265."
+    "note": "As Edwards' 1871 directory prints the calling, p. 448."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 265: printed 'Dodd George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 448: printed 'House Oscar', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 265)",
+     "value": "As Edwards' 1871 directory prints it (p. 448)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "140 State",
+     "value": "165 Wabash av.",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Painter",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A builder's shop at 324 Milwaukee av.",
+     "value": "A boot and shoe store at 178 N. Halsted",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 265",
-     "claim": "Dodd George, painter, r. 140 State"
+     "locator": "p. 448",
+     "claim": "House Oscar, clerk, r. 165 Wabash av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Dodd, painter, living at 140 State (p. 265). He was born about 1840 in New Hampshire and came to Chicago about 1869. He works as a painter, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a builder's shop at 324 Milwaukee av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Oscar House, clerk, living at 165 Wabash av. (p. 448). He was born about 1840 in New Hampshire and came to Chicago about 1869. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a boot and shoe store at 178 N. Halsted. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_059_2",
-   "name": "Elizabeth Dodd",
+   "name": "Elizabeth House",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in New Hampshire and came to Chicago about 1869. She keeps house for her husband George and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1848 in New Hampshire and came to Chicago about 1869. She keeps house for her husband Oscar and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_059_3",
-   "name": "John Dodd",
+   "name": "John House",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_state_madison_059_4",
-   "name": "Joseph Dodd",
+   "name": "Joseph House",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

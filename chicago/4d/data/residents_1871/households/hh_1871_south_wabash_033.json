@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_033",
  "scene": "1871",
- "name": "The Tavlor household at 536 State",
+ "name": "The Monroe household at 480 Wabash av.",
  "head": "hh_1871_south_wabash_033_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_015_s_02",
+   "place_or_structure_id": "context1871_wabash_0209_005",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Harvey Tavlor at 536 State (p. 877); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Eliza Monroe at 480 Wabash av. (p. 638); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 877",
-   "claim": "The head of the household as the alphabetical directory prints them: Tavlor Harvey Mrs, no calling printed, r. 536 State. The rest of the household is reconstructed."
+   "locator": "p. 638",
+   "claim": "The head of the household as the alphabetical directory prints them: Monroe Eliza, widow of Patrick, laundry, 132 S. Clin- ^i ton gj Monroe! Franci, r. 480 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_033_1",
-   "name": "Mrs. Harvey Tavlor",
+   "name": "Eliza Monroe",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 52,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "widow",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 638."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 877: printed 'Tavlor Harvey Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 638: printed 'Monroe Eliza', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 877)",
+     "value": "As Edwards' 1871 directory prints it (p. 638)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "536 State",
+     "value": "480 Wabash av.",
      "grade": "attested"
     },
     {
@@ -94,9 +100,9 @@
      "grade": "inferred"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Widow",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -117,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 877",
-     "claim": "Tavlor Harvey Mrs, no calling printed, r. 536 State"
+     "locator": "p. 638",
+     "claim": "Monroe Eliza, widow of Patrick, laundry, 132 S. Clin- ^i ton gj Monroe! Franci, r. 480 Wabash av."
     }
    ],
    "history": {
@@ -127,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Harvey Tavlor living at 536 State (p. 877). She was born about 1819 in England and came to Chicago about 1867. The family's church is St. James's."
+     "Edwards' 1871 directory prints Eliza Monroe, widow, living at 480 Wabash av. (p. 638). She was born about 1819 in England and came to Chicago about 1867. The family's church is St. James's."
     ]
    }
   }

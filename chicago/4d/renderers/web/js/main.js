@@ -144,6 +144,8 @@ import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
+import { photoFaceTextureStats } from './human-skin.js';
+import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createFireRefuges } from './fire-refuges.js';
@@ -2578,6 +2580,14 @@ async function boot() {
   // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
   device.ultraEligible = ultraEligible({ coarse, headset, lowMem, weak: weakDesktop });
   let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
+  // T-4292: nearby photo-face pages (photo-face-pages.js). Four at once on a computer Ultra is
+  // offered to that is strong or has Ultra on; one on every other device, as before. No setting
+  // of its own: it follows the profile and Ultra, and turning Ultra off lets the extra pages go.
+  const photoFacesCapable = () => !!device.ultraEligible && (device.cls === 'strong' || ultraOn);
+  setPhotoFaceCapacity({ capable: photoFacesCapable() });
+  // A lost context keeps every page; its return re-uploads them from their kept images.
+  watchPhotoContext(renderer.domElement);
+  api.photoFaces = () => photoFaceTextureStats();
   const ultra = createUltra(renderer, { multisample });
   const ultraShadow = (level) => ultraOn && level === 'full';
   function applySharpness(value) {
@@ -3305,6 +3315,12 @@ async function boot() {
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
         drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
+        // the period-furniture collection (2026-12-18): generated pieces from their GLBs on computers
+        // (not the light tier or a phone, which keep the procedural models); ?generated=0 turns them off.
+        // 2026-12-20: the GLBs are fetched from the media host (models.json hosting), not the site
+        generated: { hosted: true, base: new URL('../interiors/furniture/generated/', bases.dataBase).href,
+          on: () => !lowMem && detailLevel !== 'light' && new URLSearchParams(location.search).get('generated') !== '0',
+          load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } },
         fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces
@@ -5730,7 +5746,7 @@ async function boot() {
     // T-3555 (owner, 2026-11-12: "a living town at a phone's cost"): the town's people beyond
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
-    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene,
+    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene, compact: lowMem,
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor),
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
@@ -5904,7 +5920,7 @@ async function boot() {
       api.fairClosed = (await import('./fair-attendance-1893.js')).crowdAt(loaded.scene.target_date, 12).closed;
       contextCity.rollingChairs.park(api.fairClosed);
     }
-    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
+    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene, compact: lowMem,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
@@ -6537,6 +6553,7 @@ async function boot() {
         // T-4174: Ultra on or off, live: the frame's passes and the sun's finer map.
         ultraOn = resolveUltra(value === true, params.get('ultra'), device.ultraEligible);
         if (!ultraOn) ultra.release();
+        setPhotoFaceCapacity({ capable: photoFacesCapable() });
         applyShadowTier(detailLevel);
         paintDrawing();
       } else if (key === 'detail') {

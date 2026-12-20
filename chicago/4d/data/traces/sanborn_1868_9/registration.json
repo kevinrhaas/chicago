@@ -24,7 +24,7 @@
     "areas_registered": 33,
     "fit_controls": 195,
     "footprints_read": 396,
-    "footprints_matched": 8
+    "footprints_matched": 9
   },
   "sheets": [
     {
@@ -3543,7 +3543,7 @@
         "note": "The insets in the right-hand column are drawn at their own places and are not covered by this fit. T-4422 (the owner, 2026-12-19, \"Re-pin the sheets, streets stay\"): its controls first named the plan's Mitchell 1870 lines, which stand 8-30 m off the town's drawn streets south of Madison; the town draws its streets on today's centrelines, so the controls now name the drawn streets (or today's centrelines where the town draws the street unnamed)."
       },
       "footprints_read": 74,
-      "footprints_matched": 0
+      "footprints_matched": 1
     },
     {
       "sheet": 15,

@@ -83,7 +83,7 @@ for(const detail of ['full','light']) {
  assert.equal(new Set(coaches.map(p=>p.geometry)).size,1);
  assert.ok(coaches.some(b=>b.position.x<1920 && b.position.z<2340));
  assert.ok(coaches.some(b=>b.position.x>2000 && b.position.x<2090 && b.position.z<2310));
- assert.ok(tris<40000);
+ assert.ok(tris<46000);   // T-4447: rounded tractor corners and finer roof rolls (was 40000)
  if(detail==='full')full=result.footprints;
  else assert.deepEqual(result.footprints,full);
  console.log(detail,sites.length,'picks',result.footprints.length,'collision outlines',tris,'triangles');

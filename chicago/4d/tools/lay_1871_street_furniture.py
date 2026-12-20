@@ -251,6 +251,9 @@ def ground_trees():
     pk_trees, pk_cards = park_trees_1871()
     trees += pk_trees
     cards.update(pk_cards)
+    ev_trees, ev_cards = cemetery_evergreens_1871()
+    trees += ev_trees
+    cards.update(ev_cards)
     return trees, cards
 
 
@@ -280,6 +283,29 @@ def park_trees_1871():
                           "sources": [s["id"] for s in p["sources"]], "tier": "attested", "position_tier": "reconstructed",
                           "liberty": p.get("liberty", doc["liberty"]), "trees": len(p["trees"])}
     return trees, cards
+
+
+# T-4194 (the Catholic Cemetery's finish): the arborvitae in the old Catholic Cemetery's family lots, each
+# spot laid by the cemetery's own build (docs/RESEARCH/markets-parks-1871-4194/build.py) in a grave's room
+# its lot left empty, drawn as the front yards' American arborvitae (`form` arborvitae, street-trees.js).
+CATH_EVERGREENS_1871 = ROOT / "data" / "context" / "1871" / "catholic_cemetery_evergreens_1871.json"
+
+
+def cemetery_evergreens_1871():
+    if not CATH_EVERGREENS_1871.exists():
+        return [], {}
+    doc = json.loads(CATH_EVERGREENS_1871.read_text())
+    gid = "catholic_cemetery_evergreens"
+    trees = []
+    for i, (e, n, sc) in enumerate(doc["trees"]):
+        key = f"{gid}#{i}"
+        trees.append({"id": f"{gid}.{i:03}", "ground": gid, "e": r2(e), "n": r2(n), "y_m": 3.2,
+                      "kind": "mature", "form": "arborvitae", "variant": int(phase("var" + key) * 12) % 12,
+                      "yaw_deg": r2(phase("yaw" + key) * 360), "scale": r2(sc)})
+    card = {"name": doc["name"], "note": doc["tree_note"], "structure": doc["structure"], "sources": doc["sources"],
+            "tier": "inferred", "position_tier": "reconstructed", "liberty": doc["liberty"], "trees": len(trees),
+            "species": doc["species"], "species_tier": "inferred", "species_note": doc["species_note"]}
+    return trees, ({gid: card} if trees else {})
 
 
 # The owner, 2026-12-01, on the lawn before the Court House: "make it have paths and the other features
