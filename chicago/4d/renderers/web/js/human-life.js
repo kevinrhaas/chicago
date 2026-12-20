@@ -290,10 +290,19 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   let hipY0 = 0.94, thighLen = 0.45, shinLen = 0.41, ankleY = 0.08;
   let pelvisUpLocal = new THREE.Vector3(0, 1, 0), pelvisRightLocal = new THREE.Vector3(-1, 0, 0);
 
+  // T-4325: `held` listed once per bind (bind makes a new one), not as fresh entry arrays twice
+  // a frame for every posed figure. Same rows, same order.
+  let heldNames = [], heldRows = [], heldOf = null;
+  const heldList = () => {
+    if (heldOf !== held) { heldNames = Object.keys(held); heldRows = heldNames.map((n) => held[n]); heldOf = held; }
+    return heldRows;
+  };
   const rebase = () => {
-    for (const [n, h] of Object.entries(held)) {
+    const rows = heldList();
+    for (let i = 0; i < rows.length; i++) {
+      const n = heldNames[i];
       if (n === '__pelvisPos') continue;
-      const q = bones[n].quaternion;
+      const h = rows[i], q = bones[n].quaternion;
       if (q.equals(h.out)) q.copy(h.base); else h.base.copy(q);
     }
     const hp = held.__pelvisPos, p = bones.pelvis.position;
@@ -389,7 +398,9 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
     if (def.look) { turn('neck_01', 0, def.look * 0.5 * DEG * w, 0); turn('head', 0, def.look * 0.5 * DEG * w, 0); }
   }
   const settle = () => {
-    for (const [n, h] of Object.entries(held)) {
+    const rows = heldList();
+    for (let i = 0; i < rows.length; i++) {
+      const n = heldNames[i], h = rows[i];
       if (n === '__pelvisPos') h.out.copy(bones.pelvis.position); else h.out.copy(bones[n].quaternion);
     }
   };

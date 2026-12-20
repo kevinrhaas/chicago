@@ -1,4 +1,25 @@
 export const CHANGELOG = [ // newest first
+  { v: 4014, ts: '2026-12-20T07:54:54.717Z', date: 'Dec 20, 2026, 1:54 AM CT', title: 'Nothing you can see changes: people cost less a frame', kind: 'improvement',
+    items: [
+      'Posing a person makes about a third of the scratch memory it did, so pauses to tidy memory come less often.',
+      'People still being built wait for the next frame when their next step would overrun its time.',
+      'A clock for each part of posing people can be switched on to find stalls.',
+    ] },
+  { v: 4013, ts: '2026-12-20T07:07:44.798Z', date: 'Dec 20, 2026, 1:07 AM CT', title: 'Neighbours on a street no longer share one face', kind: 'improvement',
+    items: [
+      'Townspeople standing near each other now wear different faces where another fitting face exists, in all four years.',
+      'Everyone keeps the same face on every visit, at every distance and in every outfit; named people\'s own likenesses are unchanged.',
+    ] },
+  { v: 4012, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'More 1871 household furniture in the houses', kind: 'feature',
+    items: [
+      'Some parlours now have a reed organ, a loveseat or a footstool.',
+      'Some houses have a cradle or a high chair; kitchens have a coffee mill and wash rooms a washboard.',
+    ] },
+  { v: 4011, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'Distant walkers stride smoothly instead of flickering', kind: 'improvement',
+    items: [
+      'Far-off people walk through a full stride on desktop detail, matching nearer walkers.',
+      'On every detail they blend between steps and turn without snapping round.',
+    ] },
   { v: 4010, ts: '2026-12-20T05:08:13.256Z', date: 'Dec 19, 2026, 11:08 PM CT', title: 'Nothing you can see: people\'s detail levels checked for cost', kind: 'chore',
     items: [
       'Every person\'s four detail levels are now counted for triangles, draws and pictures, and a farther level may not cost more without a measured reason.',

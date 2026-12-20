@@ -91,7 +91,7 @@ function body() { const values = []; return {values,scene:new THREE.Group(),face
 function actor() {
   const a = {disposed:false,recheck:0,inRange:true,tier:'full',lod:0,wanted:0,instance:{lod:{}},root:new THREE.Group(),
     counters:{updates:0,animated:0,faced:0},body:body(),visualIdleBody:null,state:'standing',clipName:'idle_natural_v1',
-    blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},applyCosts(){},teardown(){},
+    blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},blinkFace(){},applyCosts(){},teardown(){},
     // T-3439: parked levels, pruned when the figure leaves range.
     parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); },
     // T-3553: work at a task (human-tasks.js) eases its posture in on the bounded dt.
@@ -141,7 +141,7 @@ const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disp
 const layerOf = (shown, kept = () => true, one = {}) => {
   const actors = new Map([['one',{inRange:true,instance:{},root:{visible:true},update(...args){forwarded.push(args);},...one}]]);
   const hairBudget = {actors,update(...args){hairFrames.push(args);}};
-  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set());
+  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep','timing','eyeAt',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set(),null,null);
   fn.one = actors.get('one');
   return fn;
 };
