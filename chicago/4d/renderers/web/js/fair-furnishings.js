@@ -91,8 +91,46 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
       box(.82*Math.cos(t),.82,.82*Math.sin(t),.05,.09,.05,brass);
     }
   } else if (kind==='can') {
-    pole(0,0,0,.92,.34,green,1.06,light?6:10);
-    pole(0,0,.92,.08,.37,'#2f4231',.94,light?6:10);
+    // Bartley (June 1933) describes waste cans around the grounds. The
+    // green pressed-steel pail, reinforcing beads and handles are inferred.
+    // Turn a continuous profile up the body and back down inside the rim.
+    const sides=light?10:20;
+    const shade='#2a4235', edge='#58725a', inside='#17221e';
+    const circle=(y,r)=>ring(0,y,0,r,r,sides,PI/sides);
+    let prev=circle(0,.345);
+    function course(y,r,color) {
+      const next=circle(y,r);
+      for (let i=0;i<sides;i++) {
+        const j=(i+1)%sides;
+        quad(prev[i],next[i],next[j],prev[j],color);
+      }
+      prev=next;
+    }
+    course(.065,.345,steel);
+    course(.075,.329,edge);
+    for (const h of [.18,.58]) {
+      const r=.329+.028*h;
+      course(h,r,green);
+      course(h+.016,r+.013,shade);
+      if (!light) course(h+.033,r+.013,green);
+      course(h+.048,r+.001,edge);
+    }
+    if (!light) {
+      // Folded lifting handles, set on opposite flats of the shell.
+      for (const side of [-1,1]) {
+        for (const z of [-.096,.096]) box(side*.371,.746,z,.108,.028,.026,steel);
+        box(side*.416,.744,0,.026,.032,.218,'#4c5657');
+      }
+    }
+    course(.854,.353,green);
+    if (!light) course(.868,.376,shade);
+    course(.913,.376,green);
+    course(.983,.244,edge);
+    if (!light) course(1,.236,steel);
+    course(1,.210,'#81969e');
+    course(.928,.209,steel);
+    course(.34,.306,inside);
+    for (let i=1;i<sides-1;i++) tri(prev[0],prev[i+1],prev[i],'#101714');
   }
 }
 
@@ -817,9 +855,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       if (kind==='lido_floor') decks.push({id:'furnishing:'+i,pts,y:floor+h,kind:'terrace'});
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
-    else if (kind==='drinking'||kind==='table') {
-      // Solid to the visitor: the fountain's drum and the table with its seats.
-      const [hw,hd]=kind==='drinking'?[.9,.9]:[1.22,1.08];
+    else if (kind==='drinking'||kind==='table'||kind==='can') {
+      // Solid to the visitor: the fountain's drum, the table with its seats and the waste can.
+      const [hw,hd]=kind==='can'?[.38,.38]:kind==='drinking'?[.9,.9]:[1.22,1.08];
       const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
         const v=new THREE.Vector3(a*hw,0,b*hd).applyMatrix4(xform);
         return [v.x,-v.z];
@@ -852,9 +890,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       }
       continue;
     }
-    // Keep the same pots and seasonal shader at both distances. Use the
-    // compact planting beyond the bed's far edge plus walking distance.
-    const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
+    // Keep the same pots and seasonal shader at both distances. Switch
+    // planting and the 1933 cans to compact geometry beyond walking range.
+    const split = !light && ['flowerbed', 'urn', 'planter', 'can'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
       const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
@@ -868,7 +906,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
       mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
       mesh.receiveShadow = true;
-      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'can' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);
       for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
       mesh.computeBoundingSphere();

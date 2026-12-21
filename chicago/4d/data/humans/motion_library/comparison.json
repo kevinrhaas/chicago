@@ -81,19 +81,19 @@
       "frames": 251,
       "speed_m_s": 0.8,
       "cadence_steps_min": 83.7,
-      "stance_share": 0.61,
+      "stance_share": 0.622,
       "markers": {
        "by_foot": {
         "l": {
          "declared_strikes": 3,
          "measured_strikes": 3,
-         "strike_worst_frames": 1,
+         "strike_worst_frames": 0,
          "toe_off_worst_frames": 1
         },
         "r": {
          "declared_strikes": 3,
          "measured_strikes": 3,
-         "strike_worst_frames": 1,
+         "strike_worst_frames": 0,
          "toe_off_worst_frames": 1
         }
        },
@@ -103,8 +103,8 @@
        "within_one_frame": true
       },
       "knee_curve_deg": [
-       7.6,
-       9.8,
+       6.3,
+       10.2,
        10.9,
        16.5,
        17.7,
@@ -113,35 +113,35 @@
        9.2,
        7.2,
        14.7,
-       30.1,
-       38.8,
+       30.2,
+       38.9,
        46.2,
-       54.1,
-       61.4,
+       53.1,
+       61.3,
        59.4,
        47.2,
        30.9,
-       24.9,
-       12,
-       7.6
+       24.7,
+       12.6,
+       6.3
       ],
-      "knee_rms_vs_norm_deg": 9.97,
-      "knee_swing_peak_deg": 61.4,
+      "knee_rms_vs_norm_deg": 9.91,
+      "knee_swing_peak_deg": 61.3,
       "knee_loading_deg": 17.7,
       "knee_loading_error_deg": 3.7,
-      "stance_share_error": 0.007,
+      "stance_share_error": 0.005,
       "continuity": {
        "wraps": 3,
-       "wrap_max_deg_per_frame": 3.05,
+       "wrap_max_deg_per_frame": 5.69,
        "elsewhere_max_deg_per_frame": 7.58,
        "pass": true,
-       "largest_hitch_deg": 1.35,
+       "largest_hitch_deg": 2.57,
        "hitch_at": {
-        "cycle": 0.85,
-        "bone": "calf_l"
+        "cycle": 0.51,
+        "bone": "calf_r"
        }
       },
-      "contact_point_max_mm_per_frame": 0.69,
+      "contact_point_max_mm_per_frame": 1.68,
       "closing_step_s": 1.15
      },
      "clips": [
@@ -224,13 +224,13 @@
      "solver_wins": [
       {
        "metric": "knee_rms_vs_norm_deg",
-       "solver": 9.97,
+       "solver": 9.91,
        "clip": 22.12,
        "winner": "solver"
       },
       {
        "metric": "stance_share_error",
-       "solver": 0.007,
+       "solver": 0.005,
        "clip": 0.05,
        "winner": "solver"
       },
@@ -257,8 +257,8 @@
       },
       "frames": 251,
       "speed_m_s": 0.8,
-      "cadence_steps_min": 95.7,
-      "stance_share": 0.608,
+      "cadence_steps_min": 96.3,
+      "stance_share": 0.613,
       "markers": {
        "by_foot": {
         "l": {
@@ -280,8 +280,8 @@
        "within_one_frame": true
       },
       "knee_curve_deg": [
-       6.9,
-       11.3,
+       5.5,
+       11.4,
        11.7,
        17.1,
        18.6,
@@ -291,25 +291,25 @@
        7.5,
        20.3,
        33.9,
-       41.9,
+       42,
        47.1,
-       53.4,
-       60.9,
+       52.8,
+       60.8,
        57.9,
        45.2,
        29,
-       21.4,
-       11.2,
-       6.9
+       21.1,
+       12.3,
+       5.5
       ],
-      "knee_rms_vs_norm_deg": 11.26,
-      "knee_swing_peak_deg": 60.9,
+      "knee_rms_vs_norm_deg": 11.22,
+      "knee_swing_peak_deg": 60.8,
       "knee_loading_deg": 18.6,
       "knee_loading_error_deg": 4.6,
-      "stance_share_error": 0.009,
+      "stance_share_error": 0.004,
       "continuity": {
        "wraps": 3,
-       "wrap_max_deg_per_frame": 3.56,
+       "wrap_max_deg_per_frame": 5.83,
        "elsewhere_max_deg_per_frame": 8.64,
        "pass": true,
        "largest_hitch_deg": 2.2,
@@ -318,7 +318,7 @@
         "bone": "calf_l"
        }
       },
-      "contact_point_max_mm_per_frame": 0.55,
+      "contact_point_max_mm_per_frame": 1.99,
       "closing_step_s": 1.117
      },
      "clips": [
@@ -401,13 +401,13 @@
      "solver_wins": [
       {
        "metric": "knee_rms_vs_norm_deg",
-       "solver": 11.26,
+       "solver": 11.22,
        "clip": 22.96,
        "winner": "solver"
       },
       {
        "metric": "stance_share_error",
-       "solver": 0.009,
+       "solver": 0.004,
        "clip": 0.05,
        "winner": "solver"
       },
@@ -466,9 +466,9 @@
        "within_one_frame": true
       },
       "knee_curve_deg": [
-       8.2,
-       20.4,
-       23.3,
+       7.3,
+       20.3,
+       23.2,
        26.9,
        26.2,
        21.4,
@@ -477,28 +477,28 @@
        17.6,
        21.4,
        24.1,
-       21.6,
+       21.7,
        15,
-       21.2,
-       42.5,
+       17.1,
+       42.3,
        50.5,
        46.3,
        35.5,
-       31.8,
-       16.9,
-       8.2
+       30.7,
+       13.3,
+       7.3
       ],
-      "knee_rms_vs_norm_deg": 13.15,
+      "knee_rms_vs_norm_deg": 13.3,
       "knee_swing_peak_deg": 50.5,
       "knee_loading_deg": 26.9,
       "knee_loading_error_deg": 12.9,
       "stance_share_error": 0.02,
       "continuity": {
        "wraps": 4,
-       "wrap_max_deg_per_frame": 4.51,
-       "elsewhere_max_deg_per_frame": 11.02,
+       "wrap_max_deg_per_frame": 4.84,
+       "elsewhere_max_deg_per_frame": 13.67,
        "pass": true,
-       "largest_hitch_deg": 5.27,
+       "largest_hitch_deg": 5.35,
        "hitch_at": {
         "cycle": 0.02,
         "bone": "calf_l"
@@ -542,46 +542,46 @@
        "within_one_frame": true
       },
       "knee_curve_deg": [
-       8,
-       20.8,
+       7.1,
+       20.9,
        24.6,
        27.8,
-       27.1,
+       27.2,
        22.7,
        14.9,
        12.1,
        20.8,
        23.5,
-       26.9,
-       25.1,
-       19.6,
-       22.4,
-       42.2,
+       27,
+       25.2,
+       19.7,
+       18.8,
+       42,
        49.5,
        43.6,
        34.1,
-       32.4,
-       16.5,
-       8
+       31.5,
+       13.6,
+       7.1
       ],
-      "knee_rms_vs_norm_deg": 13.95,
+      "knee_rms_vs_norm_deg": 14.08,
       "knee_swing_peak_deg": 49.5,
       "knee_loading_deg": 27.8,
       "knee_loading_error_deg": 13.8,
       "stance_share_error": 0.014,
       "continuity": {
        "wraps": 5,
-       "wrap_max_deg_per_frame": 5.27,
-       "elsewhere_max_deg_per_frame": 12.56,
+       "wrap_max_deg_per_frame": 5.67,
+       "elsewhere_max_deg_per_frame": 13.49,
        "pass": true,
-       "largest_hitch_deg": 5.84,
+       "largest_hitch_deg": 5.95,
        "hitch_at": {
         "cycle": 0.02,
         "bone": "calf_l"
        }
       },
       "contact_point_max_mm_per_frame": 0.67,
-      "closing_step_s": 1.133
+      "closing_step_s": 1.15
      },
      "clips": [],
      "solver_wins": []
@@ -627,9 +627,9 @@
        "within_one_frame": true
       },
       "knee_curve_deg": [
-       6.7,
-       11.6,
-       12.3,
+       5.1,
+       11.7,
+       12.4,
        18.3,
        19.9,
        16.9,
@@ -640,32 +640,32 @@
        28.4,
        34.7,
        38.7,
-       45.9,
-       55.9,
+       44.2,
+       55.7,
        56.8,
        47.3,
        31.8,
-       25.7,
-       13.1,
-       6.7
+       25.1,
+       12.5,
+       5.1
       ],
-      "knee_rms_vs_norm_deg": 8.99,
+      "knee_rms_vs_norm_deg": 8.88,
       "knee_swing_peak_deg": 56.8,
       "knee_loading_deg": 19.9,
       "knee_loading_error_deg": 5.9,
       "stance_share_error": 0.013,
       "continuity": {
        "wraps": 3,
-       "wrap_max_deg_per_frame": 3.73,
+       "wrap_max_deg_per_frame": 6.24,
        "elsewhere_max_deg_per_frame": 9.03,
        "pass": true,
-       "largest_hitch_deg": 2.08,
+       "largest_hitch_deg": 1.97,
        "hitch_at": {
-        "cycle": 0.93,
+        "cycle": 0.01,
         "bone": "calf_l"
        }
       },
-      "contact_point_max_mm_per_frame": 0.78,
+      "contact_point_max_mm_per_frame": 0.71,
       "closing_step_s": 1.017
      },
      "clips": [],
@@ -703,45 +703,45 @@
        "within_one_frame": true
       },
       "knee_curve_deg": [
-       7.3,
-       13.3,
-       14.6,
-       19.4,
-       20.5,
+       6.3,
+       13.4,
+       14.7,
+       19.5,
+       20.6,
        17.8,
        13.3,
        8.6,
        7.1,
        18.7,
        29.1,
-       34.6,
+       34.7,
        37.9,
-       43.8,
+       42.7,
        54.4,
-       54,
+       54.1,
        43.6,
        30.6,
-       25.9,
-       13.8,
-       7.3
+       25.4,
+       14,
+       6.3
       ],
-      "knee_rms_vs_norm_deg": 9.85,
+      "knee_rms_vs_norm_deg": 9.82,
       "knee_swing_peak_deg": 54.4,
-      "knee_loading_deg": 20.5,
-      "knee_loading_error_deg": 6.5,
+      "knee_loading_deg": 20.6,
+      "knee_loading_error_deg": 6.6,
       "stance_share_error": 0.007,
       "continuity": {
        "wraps": 4,
-       "wrap_max_deg_per_frame": 4.17,
+       "wrap_max_deg_per_frame": 4.41,
        "elsewhere_max_deg_per_frame": 10.3,
        "pass": true,
-       "largest_hitch_deg": 2.03,
+       "largest_hitch_deg": 1.81,
        "hitch_at": {
-        "cycle": 0.93,
-        "bone": "calf_r"
+        "cycle": 0.84,
+        "bone": "calf_l"
        }
       },
-      "contact_point_max_mm_per_frame": 0.64,
+      "contact_point_max_mm_per_frame": 0.55,
       "closing_step_s": 1.15
      },
      "clips": [],
@@ -829,7 +829,7 @@
        }
       },
       "contact_point_max_mm_per_frame": 1,
-      "closing_step_s": 1.133
+      "closing_step_s": 1.183
      },
      "clips": [],
      "solver_wins": []
@@ -907,7 +907,7 @@
        }
       },
       "contact_point_max_mm_per_frame": 0.69,
-      "closing_step_s": 1.117
+      "closing_step_s": 1.15
      },
      "clips": [],
      "solver_wins": []
@@ -954,7 +954,7 @@
        "within_one_frame": false
       },
       "knee_curve_deg": [
-       22.4,
+       19.8,
        24.3,
        25.9,
        27.2,
@@ -963,32 +963,32 @@
        13.6,
        9.1,
        6.9,
-       12.9,
-       26.3,
-       31.3,
-       31.8,
-       39.6,
-       51.1,
+       13,
+       26.4,
+       31.4,
+       31.9,
+       37.4,
+       51,
        53.9,
        46.5,
        36.1,
-       34.9,
-       26.4,
-       22.4
+       34.5,
+       24.7,
+       19.8
       ],
-      "knee_rms_vs_norm_deg": 13.52,
+      "knee_rms_vs_norm_deg": 13.03,
       "knee_swing_peak_deg": 53.9,
       "knee_loading_deg": 27.2,
       "knee_loading_error_deg": 13.2,
       "stance_share_error": 0.033,
       "continuity": {
        "wraps": 2,
-       "wrap_max_deg_per_frame": 3.94,
-       "elsewhere_max_deg_per_frame": 9.44,
+       "wrap_max_deg_per_frame": 4.28,
+       "elsewhere_max_deg_per_frame": 11.98,
        "pass": true,
-       "largest_hitch_deg": 2.28,
+       "largest_hitch_deg": 2.37,
        "hitch_at": {
-        "cycle": 0.43,
+        "cycle": 0.19,
         "bone": "calf_r"
        }
       },
@@ -1054,45 +1054,45 @@
        "within_one_frame": true
       },
       "knee_curve_deg": [
-       9.5,
-       14.1,
-       16.2,
-       20.8,
+       6.2,
+       15.2,
+       16.7,
+       21,
        21.6,
        18.6,
        14,
        9.5,
        6.7,
        15.1,
-       27.6,
-       32.4,
-       33.5,
-       37.2,
-       49.3,
+       27.7,
+       32.5,
+       33.6,
+       36,
+       49.1,
        51.8,
        43.6,
        32.5,
-       30.9,
-       18.9,
-       9.5
+       30.4,
+       18.1,
+       6.2
       ],
-      "knee_rms_vs_norm_deg": 10.5,
+      "knee_rms_vs_norm_deg": 10.32,
       "knee_swing_peak_deg": 51.8,
       "knee_loading_deg": 21.6,
       "knee_loading_error_deg": 7.6,
       "stance_share_error": 0.028,
       "continuity": {
        "wraps": 2,
-       "wrap_max_deg_per_frame": 4.44,
-       "elsewhere_max_deg_per_frame": 10.76,
+       "wrap_max_deg_per_frame": 8.6,
+       "elsewhere_max_deg_per_frame": 12.03,
        "pass": true,
-       "largest_hitch_deg": 2.37,
+       "largest_hitch_deg": 3.48,
        "hitch_at": {
-        "cycle": 0.43,
-        "bone": "calf_r"
+        "cycle": 0.01,
+        "bone": "calf_l"
        }
       },
-      "contact_point_max_mm_per_frame": 0.86,
+      "contact_point_max_mm_per_frame": 0.76,
       "closing_step_s": 1.017
      },
      "clips": [],

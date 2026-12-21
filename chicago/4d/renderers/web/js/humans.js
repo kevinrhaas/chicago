@@ -995,6 +995,11 @@ export class HumanActor {
     // T-3504: a step aside from whoever else stands here, local metres (human-spacing.js).
     this.spaceE = 0;
     this.spaceN = 0;
+    // T-4320: looking ahead (human-spacing.js anticipate), the walk's pace is slowed by `paceK`
+    // and the body turned `steer` degrees off its heading toward where it is drawn going.
+    this.yields = true;
+    this.paceK = 1;
+    this.steer = 0;
     // T-3553: a posture held off the feet (human-life.js POSTURES): { kind, w, to, rate }, w
     // easing toward `to` (1 in it, 0 back on the feet). `animateM` lets a jaunt's staged
     // figure hold a kneel beyond ANIMATE_M, where nobody else is animated.
@@ -1927,7 +1932,8 @@ export class HumanActor {
     const lying = this.posture && POSTURES[this.posture.kind]?.root ? POSTURES[this.posture.kind] : null;
     const w = lying ? this.posture.w : 0;
     const face = lying && lying.root < 0 ? 180 : 0;
-    this.root.rotation.y = headingToYaw((this.heading + face * (w > 0 ? 1 : 0)) % 360);
+    // T-4320: on their feet, turned `steer` toward where they are drawn going (human-spacing.js).
+    this.root.rotation.y = headingToYaw((this.heading + face * (w > 0 ? 1 : 0) + (lying || this.standY != null ? 0 : this.steer ?? 0)) % 360);
     // T-4434: standing, `lean` (degrees, forward) tips him from the ankles, feet kept where they are (an oarsman's rock).
     this.root.rotation.x = lying ? lying.root * (Math.PI / 180) * w : (this.lean ? this.lean * (Math.PI / 180) : 0);
     if (lying) this.root.position.y += lying.lift * w;
@@ -2670,7 +2676,7 @@ export class HumanActor {
     const off = turnToward(pathBearing(p, this.e, this.n));
     const was = keepOff ? { leg: p.leg, t: p.t, e: this.e, n: this.n, y: this.standY } : null;
     // A figure facing well away from its way turns before it walks on.
-    let left = speed * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
+    let left = speed * (this.paceK ?? 1) * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     while (left > 0 && p.leg < p.pts.length - 1) {
       const a = p.pts[p.leg], b = p.pts[p.leg + 1];
       const len = Math.hypot(b.e - a.e, b.n - a.n);
@@ -2726,7 +2732,7 @@ export class HumanActor {
     const near = !!this.inRange;
     // T-4109: a beat walked into a team going by waits for it, as a path does for a train (T-4141).
     const was = keepOff ? { leg: this.leg, t: this.legT, e: this.e, n: this.n } : null;
-    let left = speed * dt;
+    let left = speed * (this.paceK ?? 1) * dt;
     if (near) {
       const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
       const want = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
@@ -2771,6 +2777,9 @@ export class HumanActor {
     // T-3481: a figure on a looped route walks it out of range too, so she comes round again.
     // T-3497: a towed teamster is put beside his team first, so his range is read where he is.
     const e0 = this.e, n0 = this.n, h0 = this.heading;
+    // T-4320: the step aside human-spacing.js gave since the last frame (it runs after this).
+    const dsE = (this.spaceE ?? 0) - (this.spaceWas?.[0] ?? this.spaceE ?? 0), dsN = (this.spaceN ?? 0) - (this.spaceWas?.[1] ?? this.spaceN ?? 0);
+    (this.spaceWas ??= [0, 0])[0] = this.spaceE ?? 0; this.spaceWas[1] = this.spaceN ?? 0;
     // Requested trips and doorway approaches must finish beyond drawing range too.
     // They keep only their logical position/path; meshes and animation still stay culled.
     const walkedAway = !!this.tow || (!this.inRange && (!!this.route || !!this.path));
@@ -2818,7 +2827,11 @@ export class HumanActor {
     // doubled back), a figure stepped round on frozen legs; the turn's ground is a foot's
     // circle about the body, so the feet keep stepping as it comes round.
     const turned = this.state === 'walking' && Number.isFinite(h0) ? Math.abs(((this.heading - h0 + 540) % 360) - 180) * (Math.PI / 180) : 0;
-    const moved = Math.hypot(this.e - e0, this.n - n0);
+    // T-4320: walking, the ground the feet cover is the drawn body's (the walk's, and the step aside
+    // human-spacing.js gave since last frame, turned toward: `steer`), never more than a stride's worth more.
+    const walkMoved = Math.hypot(this.e - e0, this.n - n0);
+    const moved = this.state === 'walking' && this.standY == null && (dsE || dsN)
+      ? Math.min(walkMoved + 3 * dt, Math.hypot(this.e - e0 + dsE, this.n - n0 + dsN)) : walkMoved;
     this.animTurned = (this.animTurned || 0) + Math.max(0, turned * TURN_STEP_M - moved);
     const b = this.body;
     this.stepTask(dt);
