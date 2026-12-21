@@ -405,6 +405,12 @@ def wayfinding(runtime):
     for source in survey["source_ids"]:
         if not (ROOT / "data/sources" / (source + ".json")).is_file():
             raise ValueError(f"Missing wayfinding source {source}")
+    buildings = {b["id"]: b for district in runtime["fair_districts"] for b in district["buildings"]}
+    for site, edge in survey["comfort_fronts"].items():
+        building = buildings[site]
+        if targets[site]["label"] != "TOILETS" or not all(0 <= edge < len(p["pts"]) for p in building["parts"]):
+            raise ValueError(f"Invalid comfort station front at {site}")
+        building["comfort_front"] = edge
     for e, n in survey["cans"]:
         runtime["fair_furnishings"].append(["can", e, n, .8, 0, None, 0, 0])
 

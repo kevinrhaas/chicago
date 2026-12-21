@@ -288,7 +288,7 @@ function service(id,{pts,height_m:h,wall,roof},datum,bottom,api) {
       counter(f,roof,api.light,true);
       return;
     }
-    const entry=i===0 || w>10;
+    const entry=i===0 || w>10 || (id==='south_gate_services' && i===2);
     if (entry) {
       panel(.52,2.15,0,2.44,shade,.051);
       panel(.65,2.02,.02,2.32,roof,.075);
@@ -312,5 +312,25 @@ export function drawEntrance({id,parts},datum,bottom,api) {
         id.startsWith('entrance_31st_') || id==='south_gate_stand') {
       ticket(id,part,k,datum,bottom,api);
     } else service(id,part,datum,bottom,api);
+  });
+}
+
+// T-4502. The arrow boards give the word and color contrast. The enamel
+// board over the public entrance is a reconstruction, as is the door.
+export function comfortSigns({id,parts,comfort_front},datum,api) {
+  const frame=facadeFrame(datum,api), word=signWriter(datum,api);
+  const gate=id==='north_entrance_comfort_rooms'||id==='south_gate_services';
+  for (const {pts,height_m:h} of parts) edges(pts,(a,b,i)=>{
+    if (i!==comfort_front) return;
+    const f=frame(a,b);
+    // Gate doors start near the left return. The ordinary halls use the
+    // central bay, or the bay to its right on a front with an even count.
+    const bays=Math.round(f.w/4.5);
+    const x=gate ? 1.34 : (Math.floor(bays/2)+.5)*f.w/bays;
+    const y=gate ? Math.min(2.76,h-.46) : h-.42;
+    const front=gate ? .29 : .14;
+    f.ledge(x-1.19,x+1.19,y,y+.403,cream,front,'#495460');
+    f.panel(x-1.164,x+1.164,y+.021,y+.382,'#172b45',front+.008);
+    word(f,'TOILETS',x-.984,y+.072,.258,cream,{width:1.968,gap:.052,depth:front+.029,radius:.068});
   });
 }

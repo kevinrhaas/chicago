@@ -30,7 +30,7 @@ import { drawMidwayRide } from './midway-rides-1933.js';
 import { drawLincolnCabins } from './lincoln-cabins-1933.js';
 import { drawShows } from './show-fronts-1933.js';
 import { drawCarter } from './carter-1933.js';
-import { drawEntrance } from './entrances-1933.js';
+import { comfortSigns, drawEntrance } from './entrances-1933.js';
 import { drawVillage } from './village-1933.js';
 import { drawLincoln } from './lincoln-1933.js';
 import { drawSinclair } from './sinclair-1933.js';
@@ -516,7 +516,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       const bay = len/bays;
       const cornice = eave - band;
       const windowTop = eave - 1.55 * band;
-      const windowBase = base + Math.max(sill,(eave-base)*.22);
+      // Privacy glazing at the 1933 comfort stations. The high sill is
+      // inferred from use, like the louvers at the Midway washrooms.
+      const windowBase = part.washroom ? windowTop-.59 : base + Math.max(sill,(eave-base)*.22);
       const entry = Math.floor(bays / 2);
       const door = !part.base_m && len > 6 && kind !== 'tower';
       if (light) panel(0,len,cornice,eave,accent);
@@ -528,7 +530,8 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       let pier = 0;
       for (let i=0; i<bays; i++) {
         const open = door && i===entry;
-        const x = (i+.5)*bay, w=bay*(modernBands ? .445 : open ? .37 : .295);
+        const x = (i+.5)*bay, w=part.washroom && open ? Math.min(1.02,bay*.41) :
+          bay*(modernBands ? .445 : open ? .37 : .295);
         const l=x-w, r=x+w;
         const y = open ? base+.035 : windowBase; // Keep the threshold clear of the terrain.
         const arch = classical && !light;
@@ -648,7 +651,10 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, round, decks, flags, walkEdges, topiary, stair, ground,
         addService: (service, meshes) => services.push({service, meshes, record}),
         glazing: glazing?.writer(record), region(id) { cut(); region = id ?? null; }});
-      else for (const part of record.parts) draw(part,datum,bottom);
+      else for (const part of record.parts) {
+        draw(modern && record.comfort_front!=null ? {...part,washroom:true} : part,datum,bottom);
+      }
+      if (modern && record.comfort_front!=null) comfortSigns(record,datum,{light,strip,vertex,slab});
       cut();
       region = null;
     },
