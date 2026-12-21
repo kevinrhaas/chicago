@@ -1,3 +1,7 @@
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Repeat the ten stops on phone hardware and trace the memory increase at E1187 N−36. Keep T-4009 open. Recheck the six silhouettes after changing the models.
+
 ## Walking the street circuit · 8 October 1871 (T-4486)
 
 The [motion checks](RESEARCH/T-4486/README.md) leave a continuous walk over a change in grade open. No active wagon route in the sampled timetable crosses the State Street bridge. The nearest wagon to DeKoven runs along Jefferson. Inspect those transitions, crowd loading, moving shadows and distant texture detail on a handset.

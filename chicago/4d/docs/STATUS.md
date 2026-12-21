@@ -1,3 +1,7 @@
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Two cold loads restored Full coverage for all six 1871 sites at both sizes. The downtown phone diagnostic peaked at 1,000.3 MiB on a45c420c17, above the 900 MiB target.
+
 ## Wind at the train shed · 8 October 1871 (T-4486)
 
 Smoke and steam follow the wind moving the trees. A change in wind turns the trail from its current position. Pausing the clock holds it still. The [moving circuit](RESEARCH/T-4486/README.md) checks State and Madison, Haymarket, DeKoven and the State Street bridge at noon and dusk in Full and Light.
