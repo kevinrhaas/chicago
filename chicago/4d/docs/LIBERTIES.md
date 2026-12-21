@@ -52372,3 +52372,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-lake-shops-4481 — Lake Street signs east and west of Clark
+
+**Decision:** Restore the names and addresses of Alonzo Burgess, A. B. Van Cott and H. M. Wilmarth. Correct Pierce’s listing from 324 to 124.
+**Evidence:** Both exposures of Carbutt no. 70, Sanborn sheet 3 and the 1871 Edwards directory pages in [the storefront comparison](RESEARCH/streets-1871/LAKE.md).
+**Correction to L-1871-directory-signs:** Carbutt shows 124 and 118. The smaller watch advertisement has an uncertain last digit. The earlier reading of 120 in the photograph is withdrawn. Sanborn independently places 120 and 124 on this block.
+**What is reconstructed:** The assignment to generated fronts, lettering and 3 cm clearance between large phone boards and awning heads.
+**How to resolve:** A dated elevation with legible numbers and entrances would help locate each door.
+**Ticket:** T-4481.
+**Recorded:** 2026-12-20.

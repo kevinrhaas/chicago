@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1695,
+  "count": 1696,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104482,6 +104482,44 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1871-lake-shops-4481",
+      "title": "Lake Street signs east and west of Clark",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Restore the names and addresses of Alonzo Burgess, A. B. Van Cott and H. M. Wilmarth. Correct Pierce’s listing from 324 to 124."
+        },
+        {
+          "label": "Evidence",
+          "text": "Both exposures of Carbutt no. 70, Sanborn sheet 3 and the 1871 Edwards directory pages in the storefront comparison (the project's notes on lake)."
+        },
+        {
+          "label": "Correction to “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”",
+          "text": "Carbutt shows 124 and 118. The smaller watch advertisement has an uncertain last digit. The earlier reading of 120 in the photograph is withdrawn. Sanborn independently places 120 and 124 on this block."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The assignment to generated fronts, lettering and 3 cm clearance between large phone boards and awning heads."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated elevation with legible numbers and entrances would help locate each door."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4481"
       ]
     },
     {

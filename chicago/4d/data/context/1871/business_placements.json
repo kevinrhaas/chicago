@@ -12,22 +12,24 @@
   "placements": {
     "bassett_hammond_124_lake": {
       "grade": "corroborated_block",
-      "label": "north side of Lake, just east of Clark",
+      "label": "north side of Lake, second numbered front east of Clark",
       "sources": [
         "edwards_chicago_directory_1871",
         "nypl_carbutt_lake_street_east_from_clark_stereo",
-        "mitchell_1870_chicago_map"
+        "mitchell_1870_chicago_map",
+        "sanborn_1868_9_chicago_insurance_map"
       ],
-      "note": "Edwards lists hats, caps and furs at 124 Lake. Carbutt’s eastward view from Clark shows 124 and a fur sign on the near north frontage, with 118 farther east. This corroborates the block and number sequence. The painted sign and perspective do not fix this tenant’s entrance or lot width."
+      "note": "Sanborn 1868–69, sheet 3, puts 124 between the 126 corner and 122. Carbutt shows 124 above a fur sign. Edwards lists Bassett & Hammond at 124 on p. 103 and F. A. Pierce & Co. there on pp. 1070 and 1092. The stair at the division between 124 and 122 does not identify either firm’s entrance."
     },
     "cogswell_co_120_lake": {
-      "grade": "inferred_interval",
-      "label": "estimated interval between 118 and 124 Lake",
+      "grade": "corroborated_block",
+      "label": "north side of Lake, between 122 and 118",
       "sources": [
         "edwards_chicago_directory_1871",
-        "nypl_carbutt_lake_street_east_from_clark_stereo"
+        "nypl_carbutt_lake_street_east_from_clark_stereo",
+        "sanborn_1868_9_chicago_insurance_map"
       ],
-      "note": "Edwards lists Cogswell & Co. at 120 Lake. On Carbutt’s north-side skyline 124 and 118 are clear. The smaller jewelry sign below 124 has an ambiguous last digit. The sequence brackets 120, but the photograph does not identify Cogswell’s doorway."
+      "note": "Edwards p. 1109 lists Cogswell & Co. at 120 Lake. Sanborn 1868–69, sheet 3, places 120 between 122 and 118. Carbutt’s visible 124 and 118 agree with this order. The watch advertisement on the near wall cannot identify Cogswell’s doorway."
     },
     "b_f_norris_co_123_lake": {
       "grade": "corroborated_corner",

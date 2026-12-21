@@ -1,3 +1,11 @@
+## Lake Street signs and addresses (T-4481, 20 December 2026)
+
+Sanborn places 124 Lake on the second numbered front east of Clark.
+The generated pair still faces Clark. Refitting the corner and neighboring
+fronts together requires better evidence for their entrances. The [Lake
+Street study](RESEARCH/streets-1871/LAKE.md) separates the lot sequence from
+the unsolved tenant doors and records the upper-sill uncertainty on Light.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now

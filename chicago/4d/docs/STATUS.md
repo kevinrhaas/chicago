@@ -1,3 +1,11 @@
+## Lake Street signs and addresses (T-4481, 20 December 2026)
+
+The [comparison of Lake Street from Clark](RESEARCH/streets-1871/LAKE.md)
+uses both exposures of Carbutt's view, Sanborn's insurance sheet and Edwards's
+1871 listings. A. B. Van Cott now trades at 107 and H. M. Wilmarth at 167
+and 169. The records for Alonzo Burgess and F. A. Pierce also follow the
+printed addresses. On Light, canvas heads clear the deeper signboards.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

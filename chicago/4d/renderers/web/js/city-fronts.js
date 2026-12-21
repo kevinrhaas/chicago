@@ -238,8 +238,10 @@ export function shopDoorOf(r) {
  * from the wall, `valance` its depth, `tooth` the scallops' drop below it. The far fronts
  * (city-signs-1871.js) hang theirs to the same form.
  */
-export function awningForm(gf, h0 = 0, kerbM = null) {
-  const top = gf - .82;
+export function awningForm(gf, h0 = 0, kerbM = null, fasciaM = 0) {
+  // T-4481. The board hangs 5 cm below the lintel. Keep the canvas head
+  // 3 cm below even the deeper, single-line boards on the phone tier.
+  const top = gf - Math.max(.82, .05 + fasciaM + .03);
   // never past the walk: its front a good half metre short of the kerb, where the lamps stand
   const reach = Number.isFinite(kerbM) ? Math.max(1.2, kerbM - .6) : Infinity;
   // its scallops' foot well over the head of anyone on a raised walk (2.3 m and more)
@@ -1059,11 +1061,11 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         for (let k = 0; k < bays; k += 2) runs.push([k, Math.min(bays, k + 2)]);
         const down = runs.map((_, k) => ((h0 >>> (12 + 3 * k % 18)) & 7) !== 0);
         if (!down.some(Boolean)) down[runs.findIndex(([k0, k1]) => doorBay >= k0 && doorBay < k1)] = true;
-        const valance = signOf('valance');
+        const valance = signOf('valance'), fasciaM = signOf('fascia')?.hM;
         let lettered = false, framed = false;
         const frameBoard = signOf('frame');
         runs.forEach(([k0, k1], k) => {
-          const tone = hash(`${r.id}:awning:${k}`), f = awningForm(gf, tone, kerbM), oIn = O + .13, oFar = O + f.out;
+          const tone = hash(`${r.id}:awning:${k}`), f = awningForm(gf, tone, kerbM, fasciaM), oIn = O + .13, oFar = O + f.out;
           const a0 = Math.max(.1, k0 * bw + (k0 ? .3 : 0)), a1 = Math.min(w - .1, k1 * bw - (k1 < bays ? .3 : 0));
           if (!down[k]) {
             // T-4144 (Kevin: "some rolled up"): the canvas rolled tight on its roller under the
