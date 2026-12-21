@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 4050, ts: '2026-12-20T23:58:43.569Z', date: 'Dec 20, 2026, 5:58 PM CT', title: 'Seventeen walks reopen at the 1893 fair', kind: 'fix',
+    items: [
+      'Follow the Midway through the gate lanes and viaduct passages.',
+      'Walk from Cornell Avenue around the pond or toward the northern pier.',
+      'Reach both 62nd Street station stairs inside the fence.',
+      'Turn onto either bank at the South Inlet bridge.',
+      'Pass the Casino chairs and reach four more exhibit and service stops.',
+    ] },
   { v: 4049, ts: '2026-12-20T23:08:29.956Z', date: 'Dec 20, 2026, 5:08 PM CT', title: 'Everyone\'s eyes and hat bands sit right, whoever appeared first', kind: 'fix',
     items: [
       'A third person of the same look no longer has eyes turning about the wrong point.',

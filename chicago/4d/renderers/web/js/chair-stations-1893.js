@@ -20,7 +20,8 @@ import { PUSHER_Z } from './rolling-chairs-1893.js';
 /** [id, label, e, n, yaw (the chairs' +z turned to face the open walk)] */
 export const CHAIR_STATIONS_1893 = Object.freeze([
   ['terminal', 'the Terminal Station plaza', 4658.0, -12095.0, Math.PI / 2],
-  ['casino', 'the Casino, by the landing pier', 5249.8, -11946.5, -Math.PI / 2],
+  // Keep the booth and chair rank on the level terrace above the three pier steps.
+  ['casino', 'the Casino, by the landing pier', 5248.0, -11943.35, -Math.PI / 2],
   ['midway', 'the head of the Midway, by the Woman\u2019s Building', 4236.5, -11108.0, -Math.PI / 2],
   ['fine_arts', 'the 57th Street side, by the Palace of Fine Arts', 4504.7, -10772.6, 0],
   ['mines', 'the Mines and Transportation junction', 4603.3, -11735.0, Math.PI],

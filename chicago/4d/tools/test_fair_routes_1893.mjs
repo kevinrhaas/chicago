@@ -41,7 +41,34 @@ for (const district of ['honor','north','midway']) {
     if (line) paths.push({district,row:row+1,name,line});
   });
 }
-assert.ok(paths.length>=467);
+assert.ok(paths.length>=483);
+// T-4491 through T-4495. The short gate walks every line that stopped
+// on the December 20 audit build. Keep the full, unfiltered run as the
+// default. Use names so adding a polygon doesn't change the selection.
+const audit = new Set([
+  'honor:Implements and South Pond',
+  'honor:Casino south terrace',
+  'honor:Leather north crossing',
+  'honor:La Rábida inlet bank',
+  'north:Stony Island gate walk',
+  'north:North entrance',
+  'north:States at the northwest bend',
+  'north:Northern pier entrance',
+  'north:Great Britain walk',
+  'north:Sixty-second Street approach',
+  'north:Service quarter link',
+  'north:Intramural 62nd Street station stair path, second platform',
+  'midway:Cottage Grove entrance to the Midway',
+  'midway:East viaduct alignment',
+  'midway:South entrance passage at Irish Industries',
+  'midway:South entrance by the bonded warehouse',
+  'midway:67th Street service walk',
+]);
+const audited = paths.filter(p=>audit.has(p.district+':'+p.name));
+assert.deepEqual(new Set(audited.map(p=>p.district+':'+p.name)),audit);
+assert.equal(audited.length,17);
+const routes = process.argv.includes('--audit') ? audited : paths;
+
 assert.ok(stops.length>=57);
 assert.ok(stops.filter(s=>s.target.includes(':stairs:')).length>=13);
 assert.deepEqual(new Set(paths.map(p=>p.name).filter(n=>required.has(n))),required);
@@ -114,12 +141,20 @@ for(const detail of ['full','light']){
     }
   }
 
+  // The pond shoulder came through a 2 m paving triangle here in Light.
+  // Check the rendered surface against grade, independently of the walker.
+  const crest = field.sample(4195,-10595);
+  ray.ray.origin.set(4195,crest+1,10595);
+  const [hit] = ray.intersectObjects(paving,false);
+  assert.ok(hit && hit.point.y > crest+.04 && hit.point.y < crest+.1,
+    detail+' Stony Island paving at the pond shoulder');
+
   const misses = [];
-  for (const {line,...p} of paths) {
+  for (const {line,...p} of routes) {
     const forward = walk(line), reverse = walk([...line].reverse());
     if (forward || reverse) misses.push({...p,forward,reverse});
   }
-  const result = {detail,total:paths.length,clear:paths.length-misses.length,
+  const result = {detail,total:routes.length,clear:routes.length-misses.length,
     checkedStops:stops.length,misses};
   if (process.argv.includes('--json')) console.log(JSON.stringify(result));
   else console.log(detail, result.clear, 'of', result.total, 'complete lines in both directions,',

@@ -10401,6 +10401,9 @@ step "People on Ultra: only a strong computer drawing Ultra takes the people's o
 step "Building any number of figures from one parsed GLTF leaves its geometry, transforms, binds and morph weights as readied; the same person is the same figure whoever came first (T-4455)" \
   node tools/test_human_source_untouched.mjs
 
+step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
+  node tools/test_fair_routes_1893.mjs --audit
+
 # T-4313 (People H28): landing and release by step on real bodies (CPU, about 15 s): no sole
 # skimming in before its plant or dragged at toe-off, stance drift and p95 penetration within the
 # acceptance, the cadence and the step lengths kept; and the metric's own cases. Added at the end
