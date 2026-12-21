@@ -13306,6 +13306,51 @@
     "bytes": 1206320
    }
   },
+  "shelf_clock_gshelf_clock_met14696": {
+   "family": "clock",
+   "size": [
+    0.3,
+    0.45,
+    0.12
+   ],
+   "params": {
+    "shelf": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "face": {
+     "material": "pine_boards",
+     "tint": [
+      1.45,
+      1.45,
+      1.4
+     ]
+    }
+   },
+   "reference": "terry_clock",
+   "glb": {
+    "file": "1893/shelf_clock_met14696.glb",
+    "source": "met:14696",
+    "credit": "Clock, J. and J. G. Low Art Tile Works, ca. 1882–85 (The Metropolitan Museum of Art 1993.514, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "label": "Clock",
+    "size": [
+     0.249,
+     0.306,
+     0.154
+    ],
+    "turn": 90,
+    "media": "media/de397c9be36f3a7a55b5554a90e36375bbed49cfd3b61bf820de9c0383e1465c.glb",
+    "bytes": 765612
+   }
+  },
   "office_desk_goffice_desk_d1893": {
    "family": "carcase",
    "size": [
@@ -13970,6 +14015,53 @@
     "bytes": 277152
    }
   },
+  "sideboard_1900_gsideboard_d1933": {
+   "family": "carcase",
+   "size": [
+    1.6,
+    1.0,
+    0.55
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 3,
+    "gallery": 0.3
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "eastlake_1872",
+   "glb": {
+    "file": "1933/sideboard_d1933.glb",
+    "source": "reconstructed:ai-drawn reference sideboard",
+    "credit": "Walnut sideboard, c. 1933. Reconstructed from an AI drawing for the 1933 collection.",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Walnut sideboard",
+    "size": [
+     1.842,
+     0.85,
+     0.56
+    ],
+    "media": "media/1dc501111f398ffdf0e12d650f0cac35dd6d421f64f4685b50bbef98eb3385ea.glb",
+    "bytes": 540948
+   }
+  },
   "office_desk_goffice_desk_d1933": {
    "family": "carcase",
    "size": [
@@ -14327,6 +14419,48 @@
     "bytes": 328468
    }
   },
+  "dresser_gdresser_d1933": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.0,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 2,
+    "upper": {
+     "frac": 0.55,
+     "depth": 0.45,
+     "shelves": 3
+    },
+    "cornice": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869",
+   "glb": {
+    "file": "1933/dresser_d1933.glb",
+    "source": "reconstructed:ai-drawn reference dresser",
+    "credit": "Walnut dresser, c. 1933. Reconstructed from an AI drawing for the 1933 collection.",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Walnut dresser",
+    "size": [
+     1.19,
+     0.85,
+     0.568
+    ],
+    "media": "media/e69d0b76cd377a34a843b8fefe456178f426b9223bb3d19963410472a62a36c4.glb",
+    "bytes": 395304
+   }
+  },
   "wardrobe_gwardrobe_d1933": {
    "family": "carcase",
    "size": [
@@ -14445,6 +14579,42 @@
     ],
     "media": "media/9257b94bff52356f352cedfd7e38ff06132cdd5aa1117a72cbff76a9ce493aed.glb",
     "bytes": 341648
+   }
+  },
+  "desk_plain_gdesk_d1933": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "params": {
+    "legs": "square",
+    "drawer": true,
+    "leg_t": 0.05
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1933/desk_d1933.glb",
+    "source": "reconstructed:ai-drawn reference desk",
+    "credit": "Walnut writing desk, c. 1933. Reconstructed from an AI drawing for the 1933 collection.",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Walnut writing desk",
+    "size": [
+     1.201,
+     0.8,
+     0.832
+    ],
+    "media": "media/f4c364c59a7a79d450e0b3f55bd5accc3116ddc827953339552dec38841262a5.glb",
+    "bytes": 295880
    }
   }
  },
@@ -15606,6 +15776,13 @@
      1904
     ],
     "model": "desk_plain"
+   },
+   {
+    "years": [
+     1933,
+     1933
+    ],
+    "model": "desk_plain_gdesk_d1933"
    }
   ],
   "dining_chair": [
@@ -15754,6 +15931,13 @@
      1904
     ],
     "model": "dresser_gdresser_d1904"
+   },
+   {
+    "years": [
+     1933,
+     1933
+    ],
+    "model": "dresser_gdresser_d1933"
    }
   ],
   "drying_line": [
@@ -17858,6 +18042,20 @@
    {
     "years": [
      1875,
+     1892
+    ],
+    "model": "shelf_clock_gshelf_clock_aic49773"
+   },
+   {
+    "years": [
+     1893,
+     1893
+    ],
+    "model": "shelf_clock_gshelf_clock_met14696"
+   },
+   {
+    "years": [
+     1894,
      1904
     ],
     "model": "shelf_clock_gshelf_clock_aic49773"
@@ -17953,6 +18151,13 @@
      1904
     ],
     "model": "sideboard_1900_gsideboard_d1904"
+   },
+   {
+    "years": [
+     1933,
+     1933
+    ],
+    "model": "sideboard_1900_gsideboard_d1933"
    }
   ],
   "sink_bench": [
