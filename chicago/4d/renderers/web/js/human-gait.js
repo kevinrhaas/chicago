@@ -760,6 +760,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     get cadence() { return P.cadence; },
     get profile() { return P; },
     get mode() { return mode; },
+    /** T-4317: still on the move: walking, or a closing step (a foot in the air) not yet set down. */
+    get stepping() { return mode === 'walk' || (mode === 'close' && (closing.length > 0 || SIDES.some((s) => feet[s].step))); },
     /** The pelvis now, for the trunk and arms: yaw (+ = turned left), roll (+ = top right),
      *  bob (m). Not faded by `weight`: the readers blend by it themselves. */
     get pelvisYaw() { return now.yaw; },
@@ -776,7 +778,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
      * a hull's deck under way (fleet-helm.js). What the gait keeps in the world (the planted feet,
      * where the body was) goes with that ground, so being carried is neither a push nor a walk.
      */
-    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null, way = null } = {}) {
+    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null, way = null, posed = false } = {}) {
       if (!bound) return;
       const dtRaw = Number.isFinite(dt) && dt > 0 ? dt : 0;
       dt = Math.min(dtRaw, 0.1);
@@ -810,7 +812,10 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       // Its push is saved up (`drift`) and, past SHUFFLE.from_m (a few centimetres, carried as the
       // clip's own sway), its feet are planted and it steps after its body, a closing step each
       // (a shuffle aside), as people do.
-      const pushed = hasLast && mode === 'idle' && (state === 'standing' || state === 'talking') && !(moved > 1e-4);
+      // T-4317 (H32): a held pose (humans.js posture frame: bent to the work, getting up from it) tips and
+      // moves the figure about its own feet; that is not a push. Read as one, a figure that left its work
+      // to talk took a shuffle step as it came up, and went on stepping at every stroke once back at it.
+      const pushed = hasLast && !posed && mode === 'idle' && (state === 'standing' || state === 'talking') && !(moved > 1e-4);
       if (pushed) {
         shove.copy(nudge).sub(lastAt).setY(0);
         if (shove.lengthSq() > SHUFFLE.jump_m * SHUFFLE.jump_m) drift.set(0, 0, 0);   // put somewhere else: not a push
@@ -843,7 +848,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         // (A closing step's targets are in the body's frame and move with it already.)
         if (d.lengthSq() > 1e-10 && d.lengthSq() < 4) for (const s of SIDES) if (feet[s].stance) feet[s].plant.add(d);
       }
-      const shoved = hasLast && !(moved > 1e-4) && v3.copy(nudge).sub(lastAt).setY(0).lengthSq() > 1e-8;
+      const shoved = hasLast && !posed && !(moved > 1e-4) && v3.copy(nudge).sub(lastAt).setY(0).lengthSq() > 1e-8;
       lastAt.copy(nudge); hasLast = true;
       const walking = state === 'walking';
       let fresh = false;
