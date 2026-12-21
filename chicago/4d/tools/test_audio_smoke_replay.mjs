@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createAudioReplay } from './audio_smoke_replay.mjs';
+import { standInFurnitureMedia } from './furniture_media_stand_in.mjs';
 import { publishAudio } from './audio_hosting.mjs';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'audio-smoke-replay-'));
@@ -65,5 +66,35 @@ try {
   assert.match(local.mode, /local/); assert.deepEqual((await local.get(url)).body, body);
   put('renderers/web/audio/river.mp3', 'changed');
   assert.throws(() => createAudioReplay({ root, site, fetcher }), /delivery changed/);
+  // The same sparse artifact has a furniture catalog but no local GLBs.
+  const piece = { file: '1893/clock.glb', media: `media/${delivery.sha256}.glb`, bytes: body.length };
+  const furniture = { hosting: { public_base: base }, models: { clock: { glb: piece } } };
+  put('site/interiors/furniture/models.json', furniture);
+  let serve;
+  const browser = { route: (pattern, handler) => { serve = handler; } };
+  const ask = (href = base + piece.media) => serve({ request: () => ({ url: () => href }), fulfill: result => result });
+  const replay = async response => standInFurnitureMedia(browser, { root, site, fetcher: async (href, options) => {
+    assert.equal(href, base + piece.media);
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.headers.Origin, policy.origin);
+    return response;
+  } });
+  assert.equal(await replay(new Response(body)), 1);
+  assert.equal((await ask(base + 'media/unknown.glb')).status, 404);
+  assert.deepEqual((await ask()).body, body);
+  await replay(new Response(Buffer.alloc(body.length)));
+  await assert.rejects(ask(), /differs from catalog/);
+  await replay(new Response(Buffer.alloc(body.length + 1)));
+  await assert.rejects(ask(), /exceeds catalog size/);
+  await replay(new Response(null, { status: 404 }));
+  await assert.rejects(ask(), /HTTP 404/);
+  put('site/interiors/furniture/models.json', { ...furniture, hosting: { public_base: 'https://other.invalid/' } });
+  await assert.rejects(replay(), /configured media host/);
+  put('interiors/furniture/models.json', furniture);
+  put('interiors/furniture/generated/' + piece.file, body.toString());
+  await standInFurnitureMedia(browser, { root, site, fetcher: () => { throw Error('Local replay must not fetch'); } });
+  assert.deepEqual((await ask()).body, body);
+  console.log('FURNITURE SMOKE REPLAY PASS');
   console.log('AUDIO SMOKE REPLAY PASS: sparse artifact boot without source media; lazy immutable receipt-bound fetch; URL, size, hash and HTTP refusal; shared requests; full checkout uses verified local bytes');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }

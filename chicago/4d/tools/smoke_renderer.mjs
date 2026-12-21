@@ -1918,9 +1918,8 @@ for (const [label, viewport, touch] of [
   // the published app's boot logged a CORS console.error; stand in an empty one.
   if (wantPublished) {
     await standInNarrationIndex(ctx, { origin: `http://127.0.0.1:${PORT}` });
-    // T-4501: the furniture host admits public origins only. Serve its
-    // content-addressed GLBs from the same files the upload job checks.
-    await standInFurnitureMedia(ctx);
+    // The sparse bake uses the catalog in the downloaded mirror.
+    await standInFurnitureMedia(ctx, { site: ROOT });
   }
   const page = await ctx.newPage();
   const bodyPictureFiles = trackPictureFiles(page); // T-3650: read before part 15 parks this page
