@@ -10417,5 +10417,13 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4322 (People H37): a talk's turns as conversation (group-talk.js, wired by main.js into
+# human-days.js and human-duties.js): addressees, pauses, cut-ins by the one spoken to, glances
+# away, nods one at a time, large companies split into conversations of two to four, and the
+# town's talks not starting together. Node only, about 3 s. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Talks have an addressee each turn, pauses and cut-ins only by the one spoken to, no stare over 4.5 s, nods one at a time, conversations of two to four, and the town's talks starting at their own moments (T-4322)" \
+  node tools/test_group_talk.mjs
+
 check_summary
 exit $CHECK_FAILED

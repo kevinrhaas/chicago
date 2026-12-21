@@ -856,7 +856,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
   standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity,
-  away = null, walkViews = null } = {}) {
+  away = null, walkViews = null, groupTalk = null } = {}) {
   // T-4149 (the owner's 1871 walk, 2026-12-11: "during the Great Fire people idle and walk calmly"):
   // `away(person)` true takes that person's everyday day away (AWAY_DAY: not out, not drawn) while
   // it holds. main.js says so in the Great Fire roam for whoever's home or work the fire has reached
@@ -1948,7 +1948,12 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!groups.has(s.knot)) groups.set(s.knot, []);
       groups.get(s.knot).push(p);
     }
-    for (const [id, g] of talks) if (!groups.has(id)) { if (g.speaker) talk(g.speaker.actor, false); talks.delete(id); }
+    for (const [id, g] of talks) if (!groups.has(id)) {
+      if (g.speaker) talk(g.speaker.actor, false);
+      for (const sid of g.talk?.talking() ?? []) { const m = g.by.get(sid); if (m) talk(m.actor, false); }
+      talks.delete(id);
+    }
+    if (groupTalk) { stepGroupTalks(dt, groups); return; }
     for (const [id, here] of groups) {
       if (!talks.has(id)) talks.set(id, { rand: seededRandom(`talk:${id}`), speaker: null, t: 0.5 });
       const g = talks.get(id);
@@ -1968,6 +1973,35 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         look(m.actor, next.actor, span + 0.4);
         if (g.rand() < TALK.nod_p) m.actor.life?.nod?.();
       }
+    }
+  }
+  /** T-4322 (H37): a talk played by group-talk.js (main.js passes its createGroupTalk as
+   *  `groupTalk`): an addressee for each turn, pauses and the odd cut-in between turns, listeners
+   *  turning each in their own time and glancing away, nods one at a time, a large company split
+   *  into conversations of two to four neighbours. Without it, the talk above. */
+  function stepGroupTalks(dt, groups) {
+    for (const [id, here] of groups) {
+      if (!talks.has(id)) talks.set(id, { talk: groupTalk(`talk:${id}`), set: '', order: [], by: new Map(), speaker: null });
+      const g = talks.get(id);
+      const set = here.map((m) => String(m.id)).sort().join('|');
+      if (set !== g.set) {
+        // Ring order (the bearing of each from the company's middle), so that a conversation is
+        // of neighbours. Taken when the company changes, not every frame.
+        const ce = here.reduce((s, m) => s + m.actor.e, 0) / here.length, cn = here.reduce((s, m) => s + m.actor.n, 0) / here.length;
+        const ring = here.map((m) => ({ m, b: Math.atan2(m.actor.e - ce, m.actor.n - cn) })).sort((x, y) => x.b - y.b || String(x.m.id).localeCompare(String(y.m.id)));
+        for (const sid of g.talk.talking()) if (!here.some((m) => String(m.id) === sid)) { const gone = g.by.get(sid); if (gone) talk(gone.actor, false); }
+        g.set = set; g.order = ring.map((r) => String(r.m.id)); g.by = new Map(here.map((m) => [String(m.id), m]));
+      }
+      g.talk.update(dt, g.order, (kind, who, a, b) => {
+        const m = g.by.get(who);
+        if (!m) return;
+        if (kind === 'talk') talk(m.actor, a);
+        else if (kind === 'nod') m.actor.life?.nod?.();
+        else if (kind === 'look') {
+          const at = a === null ? null : g.by.get(a);
+          if (at) look(m.actor, at.actor, b); else if (a === null) m.actor.life?.attend?.(null);
+        }
+      });
     }
   }
 
