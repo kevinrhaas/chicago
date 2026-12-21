@@ -1,3 +1,11 @@
+## 1871 interior lighting (20 December 2026)
+
+T-4490 keeps the original grid resolution and number of reflections.
+The renderer now computes sun-facing surfaces once per building and
+reuses them as it projects light through each window. The texture
+checks compare all six reflection faces with the general lighting
+calculation and check the padding on all seven bands.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

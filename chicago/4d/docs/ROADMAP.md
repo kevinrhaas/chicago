@@ -1,3 +1,9 @@
+## Interior lighting on phones (20 December 2026)
+
+For T-4490, compare entering a five-storey commercial building at
+16:00 and 21:00 on a phone. Measure the texture upload separately
+from the CPU time in the lighting benchmark.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
