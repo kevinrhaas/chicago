@@ -212,9 +212,9 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
     if (stager && (scale !== toldScale || pace !== toldPace)) {
       // A return to neutral (rest, Fixed, a setting) is logged, never counted as a raise.
       const why = !on || !moving ? 'rest' : 'adaptive';
-      if (scale !== toldScale) stager.changed('scale', toldScale, scale, why, nowT);
+      if (scale !== toldScale) stager.shifted('scale', toldScale, scale, why, nowT);
       // Pace 1 (60) is more detail in time than pace 2 (30).
-      if (pace !== toldPace) stager.changed('pace', -toldPace, -pace, why, nowT);
+      if (pace !== toldPace) stager.shifted('pace', -toldPace, -pace, why, nowT);
       toldScale = scale; toldPace = pace;
     }
     onChange?.(snapshot());

@@ -88,7 +88,7 @@ export function createDetailStager({ now = () => (typeof performance !== 'undefi
      * Write down a change of `what` from `from` to `to` (numbers: higher = more detail).
      * `why` 'rest' or 'reset' is a return to neutral: logged, never a raise or a failure.
      */
-    changed(what, from, to, why = '', t = now()) {
+    shifted(what, from, to, why = '', t = now()) {
       if (from === to || !Number.isFinite(from) || !Number.isFinite(to)) return;
       const e = thing(what);
       calm(e, t);

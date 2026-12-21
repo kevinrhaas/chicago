@@ -85,7 +85,7 @@ const MAX_MID = CAPS.full.mid + ULTRA_STEPS * EXTRA_MID;
 export function crowdHeadroom(stager = null) {
   let level = 0, good = 0, seconds = 0, frames = 0, tight = 0, spare = 0;
   const clear = () => { seconds = frames = tight = spare = 0; };
-  const told = (from, why) => { if (stager && level !== from) stager.changed('crowd', from, level, why); };
+  const told = (from, why) => { if (stager && level !== from) stager.shifted('crowd', from, level, why); };
   return {
     get level() { return level; },
     reset() { const was = level; level = good = 0; clear(); told(was, 'reset'); },

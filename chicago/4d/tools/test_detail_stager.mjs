@@ -101,22 +101,22 @@ ok('the detail stager: a raise waits on another controller\'s change and backs o
   let t = 0;
   const st = createDetailStager({ now: () => t });
   assert.equal(st.mayRaise('crowd'), true);
-  st.changed('scale', 1, 0.9, 'adaptive');
+  st.shifted('scale', 1, 0.9, 'adaptive');
   assert.equal(st.mayRaise('crowd'), false, 'another controller changed just now');
   assert.equal(st.mayRaise('scale'), false, 'its own wait after a lower');
   t = STAGER.cooldownMs;
   assert.equal(st.mayRaise('crowd'), true, 'the cooldown ran out');
-  st.changed('crowd', 0, 1, 'adaptive');
+  st.shifted('crowd', 0, 1, 'adaptive');
   t += 1500;
-  st.changed('crowd', 1, 0, 'adaptive');   // failed within reversalMs
+  st.shifted('crowd', 1, 0, 'adaptive');   // failed within reversalMs
   assert.equal(st.waitOf('crowd'), STAGER.cooldownMs * 2);
-  for (let i = 0; i < 10; i++) { t += 100000; st.changed('crowd', 0, 1, 'adaptive'); t += 10; st.changed('crowd', 1, 0, 'adaptive'); }
+  for (let i = 0; i < 10; i++) { t += 100000; st.shifted('crowd', 0, 1, 'adaptive'); t += 10; st.shifted('crowd', 1, 0, 'adaptive'); }
   assert.ok(st.waitOf('crowd') <= STAGER.maxWaitMs, 'capped');
   const wait = st.waitOf('crowd');
   t += STAGER.calmMs * 2;
   assert.equal(st.waitOf('crowd'), Math.max(STAGER.cooldownMs, wait / 4), 'two calm stretches halve it twice');
   const before = st.report().things.crowd.fails;
-  st.changed('crowd', 0, 1, 'rest'); st.changed('crowd', 1, 0, 'reset');
+  st.shifted('crowd', 0, 1, 'rest'); st.shifted('crowd', 1, 0, 'reset');
   assert.equal(st.report().things.crowd.fails, before, 'a return to neutral is never a failure');
   assert.equal(st.report().log.at(-1).why, 'reset', 'but it is in the log');
 });
