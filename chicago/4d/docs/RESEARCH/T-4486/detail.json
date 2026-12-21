@@ -1,0 +1,114 @@
+[
+  {
+    "site": "state-madison",
+    "time": "12:00",
+    "tier": "full",
+    "tile": "dirt",
+    "p95": 6.001
+  },
+  {
+    "site": "haymarket",
+    "time": "12:00",
+    "tier": "full",
+    "tile": "dirt",
+    "p95": 6.001
+  },
+  {
+    "site": "dekoven",
+    "time": "12:00",
+    "tier": "full",
+    "tile": "dirt",
+    "p95": 10.002
+  },
+  {
+    "site": "state-bridge",
+    "time": "12:00",
+    "tier": "full",
+    "tile": "wood",
+    "p95": 12.824
+  },
+  {
+    "site": "state-madison",
+    "time": "12:00",
+    "tier": "light",
+    "tile": "dirt",
+    "p95": 7.499
+  },
+  {
+    "site": "haymarket",
+    "time": "12:00",
+    "tier": "light",
+    "tile": "dirt",
+    "p95": 7.499
+  },
+  {
+    "site": "dekoven",
+    "time": "12:00",
+    "tier": "light",
+    "tile": "dirt",
+    "p95": 12.498
+  },
+  {
+    "site": "state-bridge",
+    "time": "12:00",
+    "tier": "light",
+    "tile": "wood",
+    "p95": 13.015
+  },
+  {
+    "site": "state-madison",
+    "time": "17:45",
+    "tier": "full",
+    "tile": "dirt",
+    "p95": 3.251
+  },
+  {
+    "site": "haymarket",
+    "time": "17:45",
+    "tier": "full",
+    "tile": "dirt",
+    "p95": 3.251
+  },
+  {
+    "site": "dekoven",
+    "time": "17:45",
+    "tier": "full",
+    "tile": "dirt",
+    "p95": 5.418
+  },
+  {
+    "site": "state-bridge",
+    "time": "17:45",
+    "tier": "full",
+    "tile": "wood",
+    "p95": 6.947
+  },
+  {
+    "site": "state-madison",
+    "time": "17:45",
+    "tier": "light",
+    "tile": "dirt",
+    "p95": 4.062
+  },
+  {
+    "site": "haymarket",
+    "time": "17:45",
+    "tier": "light",
+    "tile": "dirt",
+    "p95": 4.062
+  },
+  {
+    "site": "dekoven",
+    "time": "17:45",
+    "tier": "light",
+    "tile": "dirt",
+    "p95": 6.769
+  },
+  {
+    "site": "state-bridge",
+    "time": "17:45",
+    "tier": "light",
+    "tile": "wood",
+    "p95": 7.05
+  }
+]

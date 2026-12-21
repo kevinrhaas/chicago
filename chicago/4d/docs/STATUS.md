@@ -1,3 +1,31 @@
+## Wind at the train shed · 8 October 1871 (T-4486)
+
+Smoke and steam follow the wind moving the trees. A change in wind turns the trail from its current position. Pausing the clock holds it still. The [moving circuit](RESEARCH/T-4486/README.md) checks State and Madison, Haymarket, DeKoven and the State Street bridge at noon and dusk in Full and Light.
+
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+The [yard sample](RESEARCH/sanborn-yards-1871/README.md) finds five stables
+inside twenty apparent small outlines. Two modeled buildings cover the
+State stable. The Centre Place row crosses a walk to a house door. None of
+441 nearby placements at either site clears the existing obstacles. The
+October 8 scene keeps its current yards.
+
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+The [Sanborn comparison](RESEARCH/sanborn-1871/README.md) separates 401
+outlines in 30 unfitted groups, 58 off-block row members and 128 outlines
+with no nearby block. Moving groups by a metre adds no candidate that
+clears the individual checks. Seven traces follow printing or rail lines.
+The atlas and October 8 scene remain unchanged.
+
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) places six directory alarm stations. Three assessments identify wood paving on West Randolph, West Adams and West Washington. The latter two gain 2,035.5 m of wood block within the existing West Division allowance. Thirty paving descriptions, 51 alarms and eight sampled hydrants remain unplaced.
+
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) opens the narrow arch visible between two train portals in Corlies’s 1863 stereograph. Two reconstructed bends south of the depot keep the main lines apart. Six tracks pass through the three train portals. A second inspection angle clears the coal stage, which obstructs the original fitted camera.
+
 ## The Wild West riding show in 1893 (20 December 2026)
 
 T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)

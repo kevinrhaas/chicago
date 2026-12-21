@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1706,
+  "count": 1709,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104864,6 +104864,108 @@
       ],
       "work_refs": [
         "T-4489"
+      ]
+    },
+    {
+      "id": "L-1871-depot-yard-4478",
+      "title": "The small opening and two bends south of Great Central",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Cut the narrow arch through the stone screen and separate the two main lines south of the station."
+        },
+        {
+          "label": "Evidence",
+          "text": "Corlies’s 1863 stereograph shows the round-headed opening. The 1870 plan locates the railway beside the lagoon. See the yard comparison (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The opening’s exact size and depth, its use as an open passage, the bends and the parked-car clearance. The second inspection camera is a fit constrained by the reconstructed yard."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A section of the screen and a measured Illinois Central yard plan could fix these details."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4478"
+      ]
+    },
+    {
+      "id": "L-1871-west-paving-and-alarms-4484",
+      "title": "Assessed paving and six directory alarms",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use three assessment limits for wood paving and place the six uniquely matched alarm junctions outside the division estimates."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Board of Public Works report, pp. 25–27 and 37, and Edwards’s 1871 directory, pp. 34–35 and street guide. See the register (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Completion by October, the allocation of remaining wood blocks, the side of each junction, the offset, the box form and the survival of these placements after the proposed August changes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Contractor returns and a revised fire telegraph register would test completion and corner assignments."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4484"
+      ]
+    },
+    {
+      "id": "L-1871-plume-4486",
+      "title": "Wind on a locomotive's smoke",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the existing reconstructed drift speed along the weather model’s downwind heading, with the same heading as the flags and trees."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 8 October weather setting supplies a southwest wind. The motion comparison (the project's notes on readme) measures the stationary engine and the response to a change in heading."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The 1.253 m/s apparent drift, puff lifetime, exhaust rise and breakup. The 12 m/s ground weather setting does not measure the motion of a particular plume."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A timed observation of period exhaust in known wind would constrain the apparent drift and rise."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4486"
       ]
     },
     {

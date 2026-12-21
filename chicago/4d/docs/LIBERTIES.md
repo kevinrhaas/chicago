@@ -52473,3 +52473,30 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A dated programme or photograph could narrow the order of acts, dress and formations.
 **Ticket:** T-4489.
 **Recorded:** 2026-12-20.
+
+### L-1871-depot-yard-4478 — The small opening and two bends south of Great Central
+
+**Decision:** Cut the narrow arch through the stone screen and separate the two main lines south of the station.
+**Evidence:** Corlies’s 1863 stereograph shows the round-headed opening. The 1870 plan locates the railway beside the lagoon. See the [yard comparison](RESEARCH/great-central-1871/README.md).
+**What is reconstructed:** The opening’s exact size and depth, its use as an open passage, the bends and the parked-car clearance. The second inspection camera is a fit constrained by the reconstructed yard.
+**How to resolve:** A section of the screen and a measured Illinois Central yard plan could fix these details.
+**Ticket:** T-4478.
+**Recorded:** 2026-12-21.
+
+### L-1871-west-paving-and-alarms-4484 — Assessed paving and six directory alarms
+
+**Decision:** Use three assessment limits for wood paving and place the six uniquely matched alarm junctions outside the division estimates.
+**Evidence:** The Board of Public Works report, pp. 25–27 and 37, and Edwards’s 1871 directory, pp. 34–35 and street guide. See [the register](RESEARCH/paving-hardware-1871-4484/README.md).
+**What is reconstructed:** Completion by October, the allocation of remaining wood blocks, the side of each junction, the offset, the box form and the survival of these placements after the proposed August changes.
+**How to resolve:** Contractor returns and a revised fire telegraph register would test completion and corner assignments.
+**Ticket:** T-4484.
+**Recorded:** 2026-12-21.
+
+### L-1871-plume-4486 — Wind on a locomotive's smoke
+
+**Decision:** Carry the existing reconstructed drift speed along the weather model’s downwind heading, with the same heading as the flags and trees.
+**Evidence:** The 8 October weather setting supplies a southwest wind. The [motion comparison](RESEARCH/T-4486/README.md) measures the stationary engine and the response to a change in heading.
+**What is reconstructed:** The 1.253 m/s apparent drift, puff lifetime, exhaust rise and breakup. The 12 m/s ground weather setting does not measure the motion of a particular plume.
+**How to resolve:** A timed observation of period exhaust in known wind would constrain the apparent drift and rise.
+**Ticket:** T-4486.
+**Recorded:** 2026-12-21.
