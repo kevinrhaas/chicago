@@ -1,24 +1,26 @@
 {
   "id": "lohr_fair_management_sky_ride",
   "type": "book",
-  "citation": "Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233.",
+  "citation": "Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and 263.",
   "author": "Lenox R. Lohr",
   "date": "1952",
   "describes_date": "1933 and 1934 seasons",
   "repository": "Internet Archive",
   "url": "https://archive.org/details/fairmanagement00lohrrich/page/232/mode/2up",
-  "locator": "Sky Ride, pp. 172–173 and 232–233. Second season lighting, p. 108.",
+  "locator": "Sky Ride, pp. 172–173 and 232–233. Second season lighting, p. 108. Rejected advertising fountains, p. 100. Water Supply, p. 249. Sale of waste paper containers, p. 263.",
   "tier": 2,
   "rights_status": "check_required",
   "rights_note": "Engineering facts only. No scan is distributed.",
   "asset_use": "cross_check",
   "verified": true,
-  "access_notes": "Compared the participant account and engineering description for the Sky Ride study.",
+  "access_notes": "Compared the participant account and engineering description for the Sky Ride study. The water supply figures are on printed page 249, after the photographic plates.",
   "what_it_supplies": [
     "Outward-facing seats on two decks and a lift to the passenger level. The engineering description gives ten cars on the completed system, a speed up to 500 feet per minute and rigid return tracks.",
-    "The second season lighting is excluded from July 1933."
+    "The second season lighting is excluded from July 1933.",
+    "The installed total of thirty circular drinking fountains with fifteen fixtures each, in the discussion of domestic water use."
   ],
   "what_it_does_not_supply": [
-    "A dispatch record for July 1, a measured sag profile or a definitive livery. Page 172 mentions twelve cars, whereas the as-built description gives ten."
+    "A dispatch record for July 1, a measured sag profile or a definitive livery. Page 172 mentions twelve cars, whereas the as-built description gives ten.",
+    "A dated list of the fountains in service on July 1 or a map of their positions."
   ]
 }

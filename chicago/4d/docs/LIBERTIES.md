@@ -52389,6 +52389,24 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
 
+### L-1933-drinking-fountains — Circular drinking fountains at the fair
+
+**Decision:** Extend L-1933-lawn-furniture to thirty public drinking fountains. Keep nine on the lawns and represent twenty-one near the walks serving the exhibition halls.
+**Evidence:** In Fair Management, chapter 26, printed page 249, Lenox Lohr records thirty circular structures with fifteen fixtures apiece (lohr_fair_management_sky_ride). This corrects the earlier page reference. In June 1933 E. Ross Bartley placed drinking fountains inside nearly every large building (century_progress_visitor_guide_june_1933, page 8). See [the lawn study](RESEARCH/worlds-fairs/1933/LAWNS.md).
+**What is reconstructed:** Lohr's retrospective total is an estimate for July 1. Bartley did not specify the type of fixture. The outdoor sites represent service near buildings whose interiors remain closed. All locations, dimensions, colors, concrete aprons, bowls, grates, buttons and metal fittings are inferred.
+**How to resolve:** Look for a 1933 plumbing schedule, installation ledger or photograph showing a complete fountain and its setting.
+**Ticket:** T-4500.
+**Recorded:** 2026-12-21.
+
+### L-1933-visitor-services — Finding the comfort stations and picnic grounds
+
+**Decision:** Add directions to the picnic lawn and six food stops, mark the approaches to eight comfort station sites and furnish twelve occupied picnic tables with lunches.
+**Evidence:** The April Sanborn (sanborn_1933_century_progress) marks the toilet buildings. The guide (century_of_progress_1933_official_guide, pages 133–136, 145 and 185) describes eating places and free facilities on the picnic grounds. Bartley's June advice (century_progress_visitor_guide_june_1933, pages 8–9) mentions indoor comfort stations and direction posts. See [the survey](RESEARCH/worlds-fairs/1933/WAYFINDING.md).
+**What is reconstructed:** The dark boards borrow their contrast and wording from an arrow in the Infant Incubators photograph. Their placement, the high windows and door widths at six stations, the door on the South Entrance service return, new arrows and modern search terms are interpretations. Picnic table construction, who brought a lunch and the packaging are estimates. No indoor fixtures, hours or prices are implied.
+**How to resolve:** Compare with a dated sign inventory and close photographs of the picnic lawn and comfort station approaches.
+**Ticket:** T-4502.
+**Recorded:** 2026-12-21.
+
 ### L-1871-plates-4469 — Wright’s Stable at State and Kinzie
 
 **Decision:** The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
