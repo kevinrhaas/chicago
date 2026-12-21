@@ -171,20 +171,32 @@ export function toBatchedMeshes(THREE, mesh, materialFor) {
     if (c.color) batch.material.vertexColors = true;
     batch.name = `interior:${mesh.building}:${c.material}`;
     const levels = [];
+    // addGeometry copies the current attributes and indices immediately.
+    // Only the views change between parts. Reuse one upload geometry per
+    // class, never a geometry the renderer will retain.
+    const geo = new THREE.BufferGeometry();
+    const view = (array, size, normalized = false) => new THREE.BufferAttribute(array, size, normalized);
+    if (c.color) geo.setAttribute('color', view(c.color, 3, true));
+    if (c.pattern) geo.setAttribute('pattern', view(c.pattern, 1));
+    geo.setAttribute('position', view(c.position, 3));
+    geo.setAttribute('normal', view(c.normal, 3));
+    geo.setAttribute('uv', view(c.uv, 2));
+    geo.setIndex(view(c.index, 1));
     for (let k = 0; k < n; k++) {
-      const [level, vs, vc, is, ic] = c.parts.subarray(k * 5, k * 5 + 5);
-      const geo = new THREE.BufferGeometry();
-      if (c.color) geo.setAttribute('color', new THREE.BufferAttribute(c.color.subarray(vs * 3, (vs + vc) * 3), 3, true));
-      if (c.pattern) geo.setAttribute('pattern', new THREE.BufferAttribute(c.pattern.subarray(vs, vs + vc), 1));
-      geo.setAttribute('position', new THREE.BufferAttribute(c.position.subarray(vs * 3, (vs + vc) * 3), 3));
-      geo.setAttribute('normal', new THREE.BufferAttribute(c.normal.subarray(vs * 3, (vs + vc) * 3), 3));
-      geo.setAttribute('uv', new THREE.BufferAttribute(c.uv.subarray(vs * 2, (vs + vc) * 2), 2));
-      geo.setIndex(new THREE.BufferAttribute(c.index.subarray(is, is + ic), 1));
+      const offset = k * 5, level = c.parts[offset], vs = c.parts[offset + 1], vc = c.parts[offset + 2];
+      const is = c.parts[offset + 3], ic = c.parts[offset + 4];
+      for (const name in geo.attributes) {
+        const attr = geo.attributes[name];
+        attr.array = c[name].subarray(vs * attr.itemSize, (vs + vc) * attr.itemSize);
+        attr.count = vc;
+      }
+      geo.index.array = c.index.subarray(is, is + ic);
+      geo.index.count = ic;
       const id = batch.addGeometry(geo);
       // T-4069: a by-room mesh (assemble.mjs `cells`) names each part's room, which showRooms reads
       levels.push({ level, instance: batch.addInstance(id), room: c.cells ? c.cells[k] : -1 });
-      geo.dispose();
     }
+    geo.dispose();
     batch.userData.interior = { building: mesh.building, material: c.material, levels };
     return batch;
   });

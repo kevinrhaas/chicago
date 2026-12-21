@@ -387,6 +387,147 @@ function dress(record,datum,bottom,api) {
   }
 }
 
+// J. F. Jarvis, The Algerian and Tunisian palace, LOC 2022654526.
+// From the avenue the dark curved hood and the lower signed stall
+// stand together to the left of the entrance. Fit them to the last
+// two bays of the west wing, leaving the forecourt open.
+function algerianBazaar(side) {
+  const {w,light,box,face,panel,sash}=side;
+  const left=w-7.95, joint=w-3.95, right=w-.25;
+  const iron='#392d28', brass='#c29958', ink='#372824', gold='#f6deab';
+  const cloth='#62342e', border='#3f2624';
+  // Two open shop windows with framed low panels and hanging goods.
+  for(const [l,r] of [[left,joint],[joint,right]]) {
+    panel(l,r,1.774,.16,2.91,'#211e1d');
+    box(l,r,1.69,1.78,.12,.84,timber);
+    box(l,r,1.6,1.78,.83,.92,oak);
+    for(let i=0;i<5;i++) {
+      const a=l+.11+i*(r-l)/5,b=a+(r-l)/5-.22;
+      panel(a,b,1.68,.21,.73,oak);
+      panel(a+.037,b-.037,1.66,.246,.695,timber);
+      // Folds and narrow woven hems are conjectural. Stagger their
+      // lengths and widths like the hanging textiles in the photograph.
+      const j=(i+(l===left?0:2))%5;
+      const dye=[blue,red,'#b98963',slate,'#857069'][j],trim=j%2?gold:cream;
+      const top=[2.18,1.92,2.25,2.05,2.34][j],hem=[.94,1.03,1.26,.98,1.12][j];
+      const piece=(u,v,offset=0)=>[a+u*(b-a)+(1-v)*(.053-j*.023),
+        hem+(top-hem)*v+(1-v)*(u-.5)*(j%2?.061:-.075),
+        1.615+.119*v-.032*sin(3*PI*u)-offset];
+      const spans=light?3:7;
+      for(let k=0;k<spans;k++) {
+        const l=k/spans,r=(k+1)/spans;
+        face(dye,piece(l,0),piece(r,0),piece(r,1),piece(l,1));
+        if(!light) {
+          for(const v of [.036,.128,.836]) {
+            face(trim,piece(l,v,.007),piece(r,v,.007),piece(r,v+.019,.007),piece(l,v+.019,.007));
+          }
+          face(iron,piece(l,.086,.008),piece((l+r)/2,.05,.008),piece(r,.086,.008),piece((l+r)/2,.122,.008));
+        }
+      }
+      box(a-.02,b+.02,1.694,1.775,top-.016,top+.035,timber);
+    }
+  }
+  for(const x of [left+.05,joint,right-.05]) box(x-.048,x+.048,1.59,1.78,.02,2.91,iron);
+  // The left hood rolls down over the front edge of the stall. Close
+  // both ends and give the curve a darker underside and folded binding.
+  const steps=light?4:9;
+  function hem(x,i) {
+    if(i<0) return [x,3.25,1.8];
+    const a=i*PI/(2*steps);
+    return [x,2.53+.72*cos(a),.85-.75*sin(a)];
+  }
+  for(let i=0;i<=steps;i++) {
+    const a=hem(left,i),b=hem(joint,i),c=hem(joint,i-1),d=hem(left,i-1);
+    face(cloth,a,b,c,d);
+    face(border,d,c,b,a);
+    for(const x of [left,joint]) {
+      const v=[x,2.53,1.8],u=hem(x,i),t=hem(x,i-1);
+      face(border,v,u,t); face(border,t,u,v);
+    }
+  }
+  box(left,joint,.073,.147,2.49,2.563,border);
+  panel(left,joint,.062,2.496,2.513,brass);
+  // Nearly flat projecting shade and the short fringe at the right.
+  const awning=(x,z)=>[x,2.756+z*.05,z];
+  const a=awning(joint,.08),b=awning(right,.08),c=awning(right,1.8),d=awning(joint,1.8);
+  face('#dcc699',a,b,c,d);
+  face('#93785c',d,c,b,a);
+  box(joint,right,.06,.117,2.706,2.761,oak);
+  for(let i=0;i<6;i++) {
+    const x=right-.053-i*.101,y=2.23+.09*(i%3);
+    box(x-.013,x+.013,.071,.105,y,2.715,iron);
+    if(!light) box(x-.024,x+.024,.064,.111,y-.072,y+.024,i%2?iron:brass);
+  }
+
+  // Crossed finials along the upper rails, silhouetted against plaster.
+  function crest(l,r,z,y,n) {
+    box(l,r,z,z+.096,y,y+.072,iron);
+    for(let i=0;i<n;i++) {
+      const x=l+(i+.5)*(r-l)/n,h=y+.072;
+      for(const s of [-1,1]) {
+        const p=[x-.095*s,h,z],q=[x-.022*s,h,z];
+        const u=[x+.078*s,h+.15,z],t=[x+.026*s,h+.15,z];
+        face(iron,p,q,u,t); face(iron,t,u,q,p);
+        if(!light) {
+          const peak=[x+.056*s,h+.204,z];
+          face(iron,t,u,peak); face(iron,peak,u,t);
+        }
+      }
+    }
+  }
+  crest(left,joint,.836,3.244,11);
+  crest(joint,right,.87,2.798,10);
+  // A pair of square posts and raking braces carry a shallow wooden
+  // sign with re-entrant corners and pale circular marks at the ends.
+  const mid=(joint+right)/2;
+  for(const x of [mid-1.14,mid+1.14]) {
+    box(x-.058,x+.058,.94,1.055,2.796,3.95,iron);
+    for(const u of [x-.039,x+.039]) {
+      const p=[u,2.829,1.56],q=[u,2.829,1.677];
+      const r=[u,3.697,1.055],s=[u,3.549,1.055];
+      face(iron,p,q,r,s); face(iron,s,r,q,p);
+      if(u<x) for(const [a,b] of [[q,r],[s,p]]) {
+        const far=([v,y,z])=>[v+.078,y,z];
+        face(iron,a,b,far(b),far(a));
+      }
+    }
+  }
+  const y=3.687,h=.445;
+  box(mid-1.36,mid+1.36,.85,.942,y,y+h,ink);
+  for(const s of [-1,1]) {
+    const edge=(z,i,top)=>{
+      const t=PI*i/8;
+      return [mid+s*(1.47-.11*cos(t)),y+(top?h:0)+(top?-1:1)*.11*sin(t),z];
+    };
+    for(const z of [.85,.942]) for(let i=0;i<4;i++) {
+      const a=edge(z,i,false),b=edge(z,i+1,false),c=edge(z,i+1,true),d=edge(z,i,true);
+      if((z===.85)===(s===1)) face(ink,a,b,c,d);
+      else face(ink,d,c,b,a);
+      if(z===.85) for(const top of [true,false]) {
+        const rim=[edge(z,i,top),edge(z,i+1,top),edge(.942,i+1,top),edge(.942,i,top)];
+        face(ink,...(top===(s===1)?rim:rim.reverse()));
+      }
+    }
+    const end=[edge(.85,4,false),edge(.942,4,false),edge(.942,4,true),edge(.85,4,true)];
+    face(ink,...(s===1?end:end.reverse()));
+    const pin=t=>[mid+s*1.411+.022*cos(t*PI/4),y+h/2+.022*sin(t*PI/4),.836];
+    for(let i=1;i<7;i++) face(gold,pin(0),pin(i),pin(i+1));
+  }
+  lettering(face,'ALGERIAN',mid-.61,y+.074,.831,1.395,.297,gold);
+  lettering(face,'BAZAAR',mid+.746,y+.074,.831,1.124,.297,gold);
+
+  // The narrow upper window has a U-shaped band of patterned tiles.
+  const x=joint-.371;
+  sash(x,1.8,3.47,1.08,1.91,timber,1);
+  panel(x-.44,x+.44,1.742,4.12,4.158,timber);
+  for(let i=-4;i<=4;i++) for(let j=0;j<=(Math.abs(i)===4?4:0);j++) {
+    const u=x+i*.155,v=5.453-j*.155;
+    panel(u-.0775,u+.0775,1.731,v-.0775,v+.0775,blue);
+    face(cream,[u-.068,v,1.72],[u,v-.068,1.72],[u+.068,v,1.72],[u,v+.068,1.72]);
+    if(!light) panel(u-.024,u+.024,1.71,v-.024,v+.024,red);
+  }
+}
+
 // Flinn pp. 129–130 describes the dome, towers, ornamental minarets,
 // stalls and concert hall. Their arrangement within the lot is inferred.
 function algeria(record,datum,bottom,api) {
@@ -422,7 +563,8 @@ function algeria(record,datum,bottom,api) {
     side.block(.18,side.w-.18,1.8,side.d-.21,6.19,cream,slate);
     side.box(.1,side.w-.1,1.68,side.d-.09,5.73,6.33,plaster);
     const count=side===west?6:4;
-    for(let j=0;j<count;j++) {
+    if(side===west) algerianBazaar(side);
+    for(let j=0;j<(side===west?4:count);j++) {
       const u=(j+.5)*side.w/count;
       side.sash(u,1.8,.61,2.52,2.36,oak,3);
       side.awning(u-1.45,u+1.45,.31,1.78,2.75,3.43,blue);

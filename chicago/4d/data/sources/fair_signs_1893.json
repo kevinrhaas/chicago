@@ -1,0 +1,17 @@
+{
+  "id": "fair_signs_1893",
+  "type": "photograph",
+  "citation": "J. F. Jarvis, Chicago stereographs of the Electrical Building, East Indian Palace, western Midway and other Midway exhibits, 1892–93. The Dream City, Ceylon, Kilauea, Haiti and Costa Rica.",
+  "author": "J. F. Jarvis and the photographers of The Dream City",
+  "date": "1892–1893",
+  "repository": "Library of Congress Prints and Photographs Division and Illinois Institute of Technology",
+  "url": "https://www.loc.gov/pictures/item/2022654067/",
+  "locator": "Library of Congress 2022654067 and 2022654095 (multilingual fingerboard), 2022654065 (lawn notice), 2022654526 (bazaar), 2022654103, 2022654104 and 2023634575 (cask and verge boxes). The Dream City, https://columbus.iit.edu/dreamcity/00034052.html (tea boards), 00034041 (Kilauea), 00044022 (Haiti), 00044023 (Costa Rica).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Nineteenth-century published US photographs. The scene uses original geometry based on the views.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Lettering, placement relative to entrances, mounting details, awning shapes and relative proportions of several signboards"],
+  "what_it_does_not_supply": ["Paint hues, exact measurements, standard public wording, a complete inventory or proof of installation on July 1"]
+}

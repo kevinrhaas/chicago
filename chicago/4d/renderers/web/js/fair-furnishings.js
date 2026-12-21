@@ -225,6 +225,35 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     adlerLamp({pole,taper,light});
   } else if (esplanade && kind==='pool') {
     adlerBasin({box,quad,light});
+  } else if (historic && kind==='lantern') {
+    // T-4498. Single-light post in Anthropology photograph 2160.
+    // Keep the opal bowl on fair-lighting-1893's existing .865 glow.
+    // Adjoining rings share their outlines and need no internal caps.
+    const turning=(profile,paint=iron)=>{
+      for(let i=1;i<profile.length;i++) {
+        const [y,r]=profile[i-1], [end,top]=profile[i];
+        taper(0,0,y,end-y,r,r,top/r,paint,light?5:7,0,0,false);
+      }
+    };
+    turning(light ?
+      [[0,.052],[.065,.034],[.202,.026],[.217,.016],[.771,.012],[.801,.027],[.827,.014]] :
+      [[0,.052],[.023,.052],[.082,.033],[.106,.027],[.192,.023],[.2,.033],[.217,.016],
+        [.716,.012],[.73,.02],[.772,.012],[.799,.03],[.827,.014]]);
+    turning([[.827,.014],[.845,.027],[.868,.029],[.884,.018]],'#f5f1e1');
+    // Forked supports and a flared hood above the arc mechanism.
+    for(const s of [-1,1]) {
+      taper(.024*s,0,.8,.146,.005,.006,1,iron,4,.012*s,0,false);
+    }
+    turning(light ?
+      [[.88,.023],[.933,.023],[.96,.046],[1,0]] :
+      [[.88,.022],[.932,.024],[.942,.038],[.962,.046],[.971,.043],[.989,.009],[1,0]]);
+    if (!light) {
+      for(let j=0;j<6;j++) {
+        const t=j*PI/3;
+        pole(.037*Math.cos(t),.037*Math.sin(t),.968,.015,.006,iron,0,4);
+      }
+      turning([[.943,.04],[.95,.043]],'#8b7753');
+    }
   } else if (['globe','cluster','lantern','standard','speaker'].includes(kind)) {
     const modern=kind==='standard'||kind==='speaker';
     const stem=modern?.012:.015;
@@ -648,7 +677,7 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
 
 // Ground contact is confined to the immediate foot of each object. This
 // soft ambient shade stays put as the sun moves. No ground or routing changes.
-function contactMarks(rows, ground, seats) {
+function contactMarks(rows, ground, seats, feet) {
   const geo=new THREE.PlaneGeometry(1,1).rotateX(-PI/2);
   const bytes=new Uint8Array(32*32*4);
   for(let i=0;i<1024;i++) {
@@ -662,7 +691,7 @@ function contactMarks(rows, ground, seats) {
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   mat.addEventListener('dispose',()=>map.dispose());
   // Horizontal shadow cards would protrude from the sloping banks.
-  const mesh=new THREE.InstancedMesh(geo,mat,rows.length);
+  const mesh=new THREE.InstancedMesh(geo,mat,rows.length+feet.length);
   mesh.count=0;
   mesh.name='context:fair:contact';
   const m=new THREE.Matrix4();
@@ -678,6 +707,11 @@ function contactMarks(rows, ground, seats) {
     m.setPosition(e,seats.has(i)?seats.get(i)+.004:ground(e,n)+.101,-n);
     mesh.setMatrixAt(mesh.count++,m);
   });
+  // The verge fixtures stand directly on the turf, below the paved walk.
+  for (const [e,n,y,span] of feet) {
+    m.makeScale(span,1,span).setPosition(e,y+.009,-n);
+    mesh.setMatrixAt(mesh.count++,m);
+  }
   mesh.computeBoundingSphere();
   return mesh;
 }
@@ -729,7 +763,7 @@ function readingPool(confidence) {
 
 // The camera can cross a district instantly during a Jaunt. Update the visible
 // instance lists on the next frame, never rebuild geometry on a teleport.
-export function furnishFair(rows, ground, confidence, detail, year, flags, plantings, tagFairCloth=null) {
+export function furnishFair(rows, ground, confidence, detail, year, flags, plantings, tagFairCloth=null, feet=[]) {
   const historic=year==='1893';
   const flying=year==='1933' && flags;
   const gardens=plantings ? [
@@ -907,7 +941,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       mesh.instanceMatrix.needsUpdate=true;
     }
   }
-  const meshes=[...pieces.map(p=>p.mesh),...gardens.flatMap(g=>g.meshes),contactMarks(rows,ground,seats)];
+  const meshes=[...pieces.map(p=>p.mesh),...gardens.flatMap(g=>g.meshes),contactMarks(rows,ground,seats,feet)];
   const glow=year==='1933' && fairLampGlow(rows,ground,detail,confidence);
   if(glow)meshes.push(glow);
   return {meshes,stems,footprints,decks,update};
