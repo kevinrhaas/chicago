@@ -1,8 +1,0 @@
-{
-  "title": "Steadier picture and crowds when your computer is busy",
-  "kind": "improvement",
-  "items": [
-    "On a busy street a slower computer no longer switches between 30 and 60 frames a second every few seconds.",
-    "Extra crowd detail and sharpness now change one at a time and settle instead of see-sawing."
-  ]
-}

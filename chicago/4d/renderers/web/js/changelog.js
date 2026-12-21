@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4065, ts: '2026-12-21T13:50:27.462Z', date: 'Dec 21, 2026, 7:50 AM CT', title: 'Steadier picture and crowds when your computer is busy', kind: 'improvement',
+    items: [
+      'On a busy street a slower computer no longer switches between 30 and 60 frames a second every few seconds.',
+      'Extra crowd detail and sharpness now change one at a time and settle instead of see-sawing.',
+    ] },
   { v: 4064, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'Prairie Avenue cooks\' apron bibs stay on their dresses', kind: 'fix',
     items: [
       'When a cook turns or breathes deeply, her check apron bib moves with her bodice and waistband, and the waistband no longer shows through it.',
