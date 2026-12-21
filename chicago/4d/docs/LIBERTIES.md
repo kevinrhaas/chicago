@@ -51233,6 +51233,15 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4403.
 **Recorded:** 2026-12-18.
 
+### L-1933-wayfinding — Direction posts and waste cans on the fair walks
+
+**Decision:** Supplement the five modeled posts and 33 lawn cans with 92 directional posts and 277 waste cans along the main 1933 walks and approaches.
+**Evidence:** In his June 1933 instructions E. Ross Bartley describes waste cans throughout the grounds on page 8 and white signs along thoroughfares on page 9. Four photographed locations guide the forms. See [the placement study](RESEARCH/worlds-fairs/1933/WAYFINDING.md). Sources include century_progress_visitor_guide_june_1933, century_of_progress_1933_official_guide, sanborn_1933_century_progress and lohr_fair_management_sky_ride.
+**What is reconstructed:** Counts, exact positions, directions, wording, sign finishes and the form and color of the green cans are estimates.
+**How to resolve:** Locate a dated maintenance inventory, sign schedule or close view of a specific junction.
+**Ticket:** T-4499.
+**Recorded:** 2026-12-21.
+
 ### L-1933-saturday-crowd — The July Saturday crowd on the walks
 
 **Decision:** Add 306 walking circuits in 14 zones where the fair was thinnest, and walk more people on every circuit: one every 7 to 11 m of loop, up to 14, in place of one per 20 m, up to 5. The fair now has 4,853 people in all, up from 1,053, with 4,394 on circuits.
