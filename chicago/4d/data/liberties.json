@@ -101824,6 +101824,40 @@
       ]
     },
     {
+      "id": "L-1893-services-4503",
+      "title": "Meals, toilets and the Public Comfort station",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a lunch window, checked parcels and waiting tables north of the Woman’s Building, an open popcorn bay beside a shuttered lemonade window near the Terminal and directions to food and toilet facilities."
+        },
+        {
+          "label": "Evidence",
+          "text": "Union News mark h and Higinbotham pp. 97–98 locate the triangular station. Handy pp. 183–184 describes tables for packed lunches. A Week at the Fair p. 177 mentions parcels. Official Views plate 38 shows the refreshment stand. Flinn pp. 17 and 19–24 describes directions, meals, toilet rooms and fees."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The station elevation, furniture, stock, staff, hand lettering and colors, the size and placement of the refreshment stand, all 22 service boards and the hours of service. A photographed window state stands in for July 1. Historical room directions do not imply that the model has accessible interiors."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated frontage view, a floor plan, concession receipts and a schedule of signs would establish the exact arrangements and opening days."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4503"
+      ]
+    },
+    {
       "id": "L-1893-island-woods-4429",
       "title": "Wooded Island massed as a wood",
       "section": "per_subject",

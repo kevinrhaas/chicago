@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extraId, extraClass } from '../renderers/web/js/stand-ins.js';
 import * as THREE from 'three';
+import { insideDeck } from '../renderers/web/js/deck-surface.js';
 import { createFairPeople, fairFooting } from '../renderers/web/js/fair-people-1893.js';
 import { createCrowdWalkers } from '../renderers/web/js/crowd-walkers.js';
 
@@ -33,7 +34,7 @@ export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
   assert.equal(paths[0].path, all().find(p=>p.person === paths[0].person).path);
   assert.deepEqual(source.outdoors(eye, 35, 3), people.slice(0,3));
   assert.ok(source.outdoors(eye, 35, 60).length < 20);
-  for (const [role,count] of Object.entries({ticket:5,gate:4,service:1,refreshments:6,grounds:4,visitor:255})) {
+  for (const [role,count] of Object.entries({ticket:5,gate:4,service:1,refreshments:8,grounds:4,visitor:255})) {
     assert.equal(people.filter(p=>p.role === role).length, count, role);
   }
   const children = people.filter(p=>p.asset_id.startsWith('child_'));
@@ -69,11 +70,37 @@ export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
   assert.ok(paved>=20);
   assert.equal(fairFooting(city,0,0),null);
   const idle = {forward:0,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+  // These two posts are behind the service rail, inside the public collision
+  // boundary. Check their footing, headroom and line of sight over the counter
+  // instead of trying to teleport a customer through the wall.
+  const staff = new Map([
+    ['fair1893-comfort-lunch','comfort_bicycle:1'],
+    ['fair1893-popcorn','popcorn_lemonade_1893']
+  ]);
+  const counters = city.group.children.filter(m=>m.name.startsWith('context:fair:district:') ||
+    m.name==='context:fair:popcorn_lemonade_1893');
   let samples = 0;
   for (const p of people) {
     assert.ok(p.person.startsWith('fair1893-') && p.far && source.assetIds.includes(p.asset_id));
     if (p.dress_of) assert.ok(persons[p.dress_of]?.dress, p.dress_of);
     if (p.role==='refreshments' || p.role==='gate') assert.equal(typeof p.outfitPin,'function');
+    if (staff.has(p.person)) {
+      const {e,n,heading_deg}=p.at;
+      const fp=city.footprintsNear(e,n).find(f=>f.id===staff.get(p.person));
+      assert.ok(fp && insideDeck(e,n,fp.pts) && dry(e,n),p.person);
+      const a=heading_deg*Math.PI/180, y=terrain.walkHeight(e,n);
+      const look=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));
+      const cast=(h,dir)=> {
+        ray.set(new THREE.Vector3(e,y+h,-n),dir);
+        return ray.intersectObjects(counters,false)[0]?.distance ?? Infinity;
+      };
+      assert.ok(cast(1.55,look)>2,p.person+' window');
+      const rail=cast(.72,look);
+      assert.ok(rail>.34 && rail<1.35,p.person+' counter '+rail);
+      assert.ok(cast(1.8,new THREE.Vector3(0,-1,0))>1.70,p.person+' clear');
+      staff.delete(p.person);
+      continue;
+    }
     const [a,b] = p.path ?? [[p.at.e,p.at.n],[p.at.e,p.at.n]];
     const steps = Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.43));
     for (let j=0;j<=steps;j++) {
@@ -85,6 +112,7 @@ export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
       samples++;
     }
   }
+  assert.equal(staff.size,0);
   // When a worker gets a rig, it must keep the job and release any
   // costume detail on both a body replacement and final removal.
   const humans = { createActor(instance, {identity}) {

@@ -10505,5 +10505,12 @@ step "Each foot on its own ground: a planted shoe's gap and penetration at most 
 step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
   node tools/test_rein_grip.mjs
 
+# T-4316 (People H31): each person's own bearing (counter-rotation, head steadiness, breath by age
+# and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
+# pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
+# same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+  node tools/test_human_bearing.mjs
+
 check_summary
 exit $CHECK_FAILED
