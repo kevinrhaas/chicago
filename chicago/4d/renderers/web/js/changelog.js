@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4052, ts: '2026-12-21T01:17:40.130Z', date: 'Dec 20, 2026, 7:17 PM CT', title: 'Horticulture comes into view from Wooded Island in 1893', kind: 'improvement',
+    items: [
+      'Look across the lagoon to the glass dome, then follow the shaded path to the benches and chain rails at Hō-ō-den.',
+    ] },
   { v: 4051, ts: '2026-12-21T01:07:52.644Z', date: 'Dec 20, 2026, 7:07 PM CT', title: 'People put their work down and take it up smoothly', kind: 'fix',
     items: [
       'Called away from work, people rise from a kneel or stoop instead of snapping upright, and keep their feet still while working.',
