@@ -1,0 +1,629 @@
+{
+ "note": "1812, 1835, 1893 and 1933. Met Open Access and reconstructed references. One seed each, scene years interleaved.",
+ "jobs": [
+  {
+   "name": "chest_of_drawers_met2004",
+   "kind": "chest_of_drawers",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/chest_of_drawers_met2004.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.965
+  },
+  {
+   "name": "rocking_chair_met223",
+   "kind": "rocking_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/rocking_chair_met223.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.143
+  },
+  {
+   "name": "chair_met1920",
+   "kind": "chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/chair_met1920.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.883
+  },
+  {
+   "name": "chair_d1933",
+   "kind": "chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.83
+  },
+  {
+   "name": "dining_table_met3443",
+   "kind": "dining_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/dining_table_met3443.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.61
+  },
+  {
+   "name": "center_table_met1528",
+   "kind": "center_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/center_table_met1528.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.657
+  },
+  {
+   "name": "easy_chair_met16857",
+   "kind": "easy_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/easy_chair_met16857.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.972
+  },
+  {
+   "name": "easy_chair_d1933",
+   "kind": "easy_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/easy_chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.95
+  },
+  {
+   "name": "writing_desk_met20599",
+   "kind": "writing_desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/writing_desk_met20599.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.143
+  },
+  {
+   "name": "chest_met1998",
+   "kind": "chest",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/chest_met1998.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.546
+  },
+  {
+   "name": "bedstead_met443",
+   "kind": "bedstead",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/bedstead_met443.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.997
+  },
+  {
+   "name": "sofa_d1933",
+   "kind": "sofa",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/sofa.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  },
+  {
+   "name": "table_met8077",
+   "kind": "table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/table_met8077.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.749
+  },
+  {
+   "name": "cradle_met2581",
+   "kind": "cradle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/cradle_met2581.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.965
+  },
+  {
+   "name": "cabinet_met1083",
+   "kind": "cabinet",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/cabinet_met1083.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.438
+  },
+  {
+   "name": "center_table_d1933",
+   "kind": "center_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/center_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.48
+  },
+  {
+   "name": "work_table_met10000",
+   "kind": "work_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/work_table_met10000.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.724
+  },
+  {
+   "name": "dining_table_met3452",
+   "kind": "dining_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/dining_table_met3452.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.729
+  },
+  {
+   "name": "center_table_met1529",
+   "kind": "center_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/center_table_met1529.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.794
+  },
+  {
+   "name": "dining_chair_d1933",
+   "kind": "dining_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/dining_chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "footstool_met3787",
+   "kind": "footstool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/footstool_met3787.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.178
+  },
+  {
+   "name": "footstool_met3794",
+   "kind": "footstool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/footstool_met3794.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.178
+  },
+  {
+   "name": "dresser_met3439",
+   "kind": "dresser",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/dresser_met3439.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.626
+  },
+  {
+   "name": "dining_table_d1933",
+   "kind": "dining_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/dining_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "candlestick_met1153",
+   "kind": "candlestick",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/candlestick_met1153.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.129
+  },
+  {
+   "name": "settee_met7398",
+   "kind": "settee",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/settee_met7398.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.848
+  },
+  {
+   "name": "footstool_met3790",
+   "kind": "footstool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/footstool_met3790.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.305
+  },
+  {
+   "name": "sideboard_d1933",
+   "kind": "sideboard",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/sideboard.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  },
+  {
+   "name": "desk_met10022",
+   "kind": "desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/desk_met10022.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.422
+  },
+  {
+   "name": "sofa_met7578",
+   "kind": "sofa",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/sofa_met7578.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.876
+  },
+  {
+   "name": "table_met5410",
+   "kind": "table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/table_met5410.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.787
+  },
+  {
+   "name": "office_desk_d1933",
+   "kind": "office_desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/office_desk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.76
+  },
+  {
+   "name": "chair_d1812",
+   "kind": "chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "work_table_met10012",
+   "kind": "work_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/work_table_met10012.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.741
+  },
+  {
+   "name": "rocking_chair_met6874",
+   "kind": "rocking_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/rocking_chair_met6874.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.914
+  },
+  {
+   "name": "office_chair_d1933",
+   "kind": "office_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/office_chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "bench_d1812",
+   "kind": "bench",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/bench.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.45
+  },
+  {
+   "name": "candlestick_met1184",
+   "kind": "candlestick",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/candlestick_met1184.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.102
+  },
+  {
+   "name": "settee_met14488",
+   "kind": "settee",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/settee_met14488.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.006
+  },
+  {
+   "name": "bookcase_d1933",
+   "kind": "bookcase",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/bookcase.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.02
+  },
+  {
+   "name": "deal_table_d1812",
+   "kind": "deal_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/deal_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "chair_d1835",
+   "kind": "chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "shelf_clock_met14696",
+   "kind": "shelf_clock",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/shelf_clock_met14696.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.306
+  },
+  {
+   "name": "cabinet_d1933",
+   "kind": "cabinet",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/cabinet.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.03
+  },
+  {
+   "name": "chest_d1812",
+   "kind": "chest",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/chest.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "bench_d1835",
+   "kind": "bench",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/bench.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "office_desk_d1893",
+   "kind": "office_desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/office_desk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.2
+  },
+  {
+   "name": "kitchen_table_d1933",
+   "kind": "kitchen_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/kitchen_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "trunk_d1812",
+   "kind": "trunk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/trunk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "box_stove_d1835",
+   "kind": "box_stove",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/box_stove.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "office_chair_d1893",
+   "kind": "office_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/office_chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "ice_box_d1933",
+   "kind": "ice_box",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/ice_box.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.62
+  },
+  {
+   "name": "bedstead_d1812",
+   "kind": "bedstead",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/bedstead.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.95
+  },
+  {
+   "name": "bedstead_d1835",
+   "kind": "bedstead",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/bedstead.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.2
+  },
+  {
+   "name": "show_case_d1893",
+   "kind": "show_case",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/show_case.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "cook_stove_d1933",
+   "kind": "cook_stove",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/cook_stove.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.03
+  },
+  {
+   "name": "high_stool_d1812",
+   "kind": "high_stool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/high_stool.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.45
+  },
+  {
+   "name": "tavern_table_d1835",
+   "kind": "tavern_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/tavern_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "bench_d1893",
+   "kind": "bench",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/bench.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  },
+  {
+   "name": "bedstead_d1933",
+   "kind": "bedstead",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/bedstead.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.07
+  },
+  {
+   "name": "kettle_d1812",
+   "kind": "kettle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/kettle.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.25
+  },
+  {
+   "name": "washstand_d1835",
+   "kind": "washstand",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/washstand.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.95
+  },
+  {
+   "name": "parlor_stove_d1893",
+   "kind": "parlor_stove",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/parlor_stove.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.2
+  },
+  {
+   "name": "dresser_d1933",
+   "kind": "dresser",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/dresser.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  },
+  {
+   "name": "water_pail_d1812",
+   "kind": "water_pail",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/water_pail.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.35
+  },
+  {
+   "name": "writing_desk_d1835",
+   "kind": "writing_desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/writing_desk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.1
+  },
+  {
+   "name": "bookcase_d1893",
+   "kind": "bookcase",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/bookcase.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.0
+  },
+  {
+   "name": "wardrobe_d1933",
+   "kind": "wardrobe",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/wardrobe.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.1
+  },
+  {
+   "name": "wood_box_d1812",
+   "kind": "wood_box",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/wood_box.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "standing_desk_d1835",
+   "kind": "standing_desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/standing_desk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.2
+  },
+  {
+   "name": "sewing_table_d1893",
+   "kind": "sewing_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/sewing_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.03
+  },
+  {
+   "name": "bench_d1933",
+   "kind": "bench",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/bench.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.87
+  },
+  {
+   "name": "trunk_d1835",
+   "kind": "trunk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/trunk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "sideboard_d1893",
+   "kind": "sideboard",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/sideboard.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.45
+  },
+  {
+   "name": "high_stool_d1933",
+   "kind": "high_stool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/high_stool.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "sewing_basket_d1835",
+   "kind": "sewing_basket",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/sewing_basket.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.15
+  },
+  {
+   "name": "wardrobe_d1893",
+   "kind": "wardrobe",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/wardrobe.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.1
+  },
+  {
+   "name": "desk_d1933",
+   "kind": "desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/desk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.8
+  }
+ ]
+}

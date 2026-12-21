@@ -1,0 +1,16 @@
+{
+  "note": "Reconstructed design studies for the 1893 collection. No claim of historical ownership or placement.",
+  "template": "A single {what}, American, circa 1893. Museum catalog photograph of one entire freestanding object fully visible, in three quarter front view from slightly above, centered with generous margins on a seamless pale neutral background, even diffused studio light. True proportions, realistic materials, sharp focus. No additional objects, no people, no text or watermark.",
+  "pieces": {
+    "office_desk": "quarter sawn oak double pedestal roll top desk, closed tambour, brass drawer pulls",
+    "office_chair": "oak swivel desk chair on a wooden four spoke base with brass casters, low curved spindle back",
+    "show_case": "horizontal glass-fronted merchant display case with golden oak base and framed glass top, empty",
+    "bench": "long public exhibition bench, varnished oak slats, ornate black cast iron end supports and arms",
+    "parlor_stove": "tall Victorian cast iron parlor heating stove with embossed black panels and nickel trim",
+    "bookcase": "walnut Eastlake bookcase with two closed glass front doors, shallow carved crest, two low drawers",
+    "sewing_table": "treadle sewing machine table with ornate cast iron legs, wooden top, central foot pedal and black sewing machine",
+    "sideboard": "Victorian oak dining sideboard with drawers, brass pulls, paneled doors and a high carved gallery back",
+    "wall_clock": "oak schoolhouse regulator clock with an octagonal clock dial case and glass pendulum door",
+    "wardrobe": "large walnut two door wardrobe in Eastlake style, carved cornice and paneled doors"
+  }
+}
