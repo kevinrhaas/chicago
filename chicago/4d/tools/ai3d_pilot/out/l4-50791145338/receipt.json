@@ -1,0 +1,52 @@
+[
+  {
+    "name": "cabinet_met1083",
+    "seconds": 304,
+    "bytes": 12819816,
+    "height_m": 2.438,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/cabinet_met1083.webp",
+    "kind": "cabinet",
+    "seed": 2,
+    "pipeline_type": "1024"
+  },
+  {
+    "name": "sideboard_d1933",
+    "seconds": 119,
+    "bytes": 10354784,
+    "height_m": 0.85,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/sideboard.webp",
+    "kind": "sideboard",
+    "seed": 2,
+    "pipeline_type": "1024"
+  },
+  {
+    "name": "shelf_clock_met14696",
+    "seconds": 180,
+    "bytes": 12521512,
+    "height_m": 0.306,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/shelf_clock_met14696.webp",
+    "kind": "shelf_clock",
+    "seed": 2,
+    "pipeline_type": "512"
+  },
+  {
+    "name": "dresser_d1933",
+    "seconds": 102,
+    "bytes": 9950236,
+    "height_m": 0.85,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/dresser.webp",
+    "kind": "dresser",
+    "seed": 2,
+    "pipeline_type": "512"
+  },
+  {
+    "name": "desk_d1933",
+    "seconds": 94,
+    "bytes": 9165372,
+    "height_m": 0.8,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/desk.webp",
+    "kind": "desk",
+    "seed": 2,
+    "pipeline_type": "512"
+  }
+]
