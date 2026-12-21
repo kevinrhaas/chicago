@@ -96,7 +96,9 @@ function actor() {
     // T-3439: parked levels, pruned when the figure leaves range.
     parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); },
     // T-3553: work at a task (human-tasks.js) eases its posture in on the bounded dt.
-    stepTask(){},dropTaskThings(){}};
+    stepTask(){},dropTaskThings(){},
+    // T-4317: a figure not drawn puts its tools out of sight with it.
+    stowTaskThings(){}};
   a.emotion = createHumanExpression({ id: 'clock-fixture', scene: a.root, pool: standaloneExpressionPool('full') });
   a.distanceForTest = 2;
   a.step = (dt, visualDt) => actorUpdate.call(a,dt,{distanceTo() { return a.distanceForTest; }},visualDt);

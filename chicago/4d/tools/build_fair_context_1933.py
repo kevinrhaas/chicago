@@ -434,7 +434,9 @@ def main():
         read(TRACE / "lagoon_bridges.json"), registration, water, runtime["fair_landmark"])
     from fair_districts import compile_districts
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
-    from fair_walks import compile_walks
+    from fair_walks import compile_walks, drive_curbs
+    drive = next(b for b in runtime["batches"] if b["id"] == "leif_eriksen")
+    drive["curbs_cm"] = drive_curbs(drive["rows"], drive["width_m"])
     runtime["fair_walks"] = compile_walks("1933", runtime, water)
     from fair_planting import compile_planting
     runtime["fair_furnishings"] = compile_planting("1933", runtime, water)

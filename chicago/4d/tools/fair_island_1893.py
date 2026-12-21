@@ -385,3 +385,30 @@ def north_park_trees(context, water, planted):
             a, r = rng.uniform(0, tau), rng.uniform(0, 9)
             place('deciduous', e0 + r*cos(a), n0 + r*sin(a), rng.uniform(11, 19), .34)
     return rows
+
+
+def island_borders(rows):
+    """Fit the local groups to Official Views 43, 54, 55 and 57 (T-4496).
+
+    Work on the finished groves. Rejecting a stem during generation would
+    reseed unrelated beds and tree groups all the way around the island.
+    """
+    for group in read(TRACES / 'wooded-island.json')['borders']:
+        patch = Polygon(group['outline'])
+        west, south, east, north = patch.bounds
+        keep = []
+        for row in rows:
+            kind, e, n, h, yaw = row[:5]
+            if west <= e <= east and south <= n <= north and patch.covers(Point(e, n)):
+                if kind == 'deciduous' and 'trees' in group:
+                    continue
+                if kind in group['caps']:
+                    # Retain shorter plants. Stagger the tops of taller
+                    # clumps with the existing seeded variation in yaw.
+                    lo, hi = group['caps'][kind]
+                    row[3] = min(h, round(lo+(hi-lo)*(.5+.5*sin(yaw*tau/360)), 2))
+            keep.append(row)
+        rows[:] = keep
+        for kind, sites in [('deciduous', 'trees'), ('shrub', 'shrubs')]:
+            for e, n, h in group.get(sites, []):
+                rows.append([kind, e, n, h, round(137.5*(e+n)) % 360, None, 0, 0])

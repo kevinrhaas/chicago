@@ -114,6 +114,22 @@ export function createTeamBodies({ sources = () => [] } = {}) {
       return false;
     },
     /**
+     * T-4320: whether (e, n) will be in a moving team's way (as `at`) `t` seconds from now, the
+     * team driven on at its pace along its heading, or in a standing team's body (`r` about it).
+     * human-spacing.js looks ahead with it, so a walker slows for a team before its edge.
+     */
+    within(e, n, t, r = 0.3) {
+      for (const b of list) {
+        const go = b.moving ? b.v * t : 0;
+        const ce = b.e + b.s * go, cn = b.n - b.c * go;
+        if (Math.abs(e - ce) > b.r + r || Math.abs(n - cn) > b.r + r) continue;
+        const de = e - ce, dn = n - cn, x = b.c * de + b.s * dn, z = b.s * de - b.c * dn;
+        if (b.moving) { if (x >= b.x0 - KEEP_M && x <= b.x1 + KEEP_M && z >= b.za - KEEP_M && z <= b.zb + KEEP_M) return true; }
+        else if (x >= b.x0 - r && x <= b.x1 + r && z >= b.z0 - r && z <= b.z1 + r) return true;
+      }
+      return false;
+    },
+    /**
      * Whether a step to (e, n) from (fe, fn) is not to be taken: into a moving team's way from
      * outside it, or, already in it, deeper (nearer its middle, across its heading) than it was.
      * One caught in the road as a team comes on waits there for it, never walking on across its

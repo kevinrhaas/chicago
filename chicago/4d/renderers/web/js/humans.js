@@ -995,6 +995,11 @@ export class HumanActor {
     // T-3504: a step aside from whoever else stands here, local metres (human-spacing.js).
     this.spaceE = 0;
     this.spaceN = 0;
+    // T-4320: looking ahead (human-spacing.js anticipate), the walk's pace is slowed by `paceK`
+    // and the body turned `steer` degrees off its heading toward where it is drawn going.
+    this.yields = true;
+    this.paceK = 1;
+    this.steer = 0;
     // T-3553: a posture held off the feet (human-life.js POSTURES): { kind, w, to, rate }, w
     // easing toward `to` (1 in it, 0 back on the feet). `animateM` lets a jaunt's staged
     // figure hold a kneel beyond ANIMATE_M, where nobody else is animated.
@@ -1060,13 +1065,21 @@ export class HumanActor {
     if (next === this.task) return true;
     this.task = next;
     const s = this.taskState ??= { w: 0, t: 0, own: taskOwn(this.personId ?? this.id), kind: null, tools: {}, props: [], piles: [] };
-    if (next) {
-      // The same tools in the hands (the work re-fitted to the hour, or taken up again): kept.
-      const same = s.kind && JSON.stringify(TASKS[s.kind]?.tool ?? null) === JSON.stringify(TASKS[next].tool ?? null);
-      if (!same) this.dropTaskThings();
-      s.kind = next; s.t = 0;
-    }
+    // T-4317 (H32): other work given while the last is still in the body (knelt at the bed, bent
+    // over the tub) is taken up once that has been eased out of (stepTask), not swapped in under it:
+    // the kind changed in one frame and the body went from a kneel to standing at the broom at once.
+    // The same work given back before it is out of the body goes on from where it was.
+    if (next && !(s.kind && s.w > 0)) this.takeUpTask(next);
     return true;
+  }
+
+  /** T-3553: the work `next` put in the hands now (the last work's tools kept if they are the same). */
+  takeUpTask(next) {
+    const s = this.taskState;
+    // The same tools in the hands (the work re-fitted to the hour, or taken up again): kept.
+    const same = s.kind && JSON.stringify(TASKS[s.kind]?.tool ?? null) === JSON.stringify(TASKS[next].tool ?? null);
+    if (!same) this.dropTaskThings();
+    s.kind = next; s.t = 0;
   }
 
   /** T-3553: the tools, piles and ground things of the last task, let go. */
@@ -1080,6 +1093,26 @@ export class HumanActor {
     if (s.posed) { this.actions?.hold?.(null); s.posed = false; }
   }
 
+  /**
+   * T-4317 (H32): the figure not drawn this frame (indoors, out of range, held out of a stop's
+   * neighbourhood), so stepTask and placeTaskThings do not run for it. Its tools are in the layer's
+   * group, not under its root, so they stayed drawn where the hands last were: a broom hung in the
+   * air at the door it went in by, an axe beside a figure left to the crowd. Work that is over is
+   * put away (as stepTask puts it away indoors or out of range); work still given keeps its things,
+   * out of sight with the hands until the figure is drawn again. Ground things stay where they lie.
+   */
+  stowTaskThings() {
+    const s = this.taskState;
+    if (!s?.kind) return;
+    if (!this.task) {
+      this.dropTaskThings();
+      s.kind = null; s.pose = null; s.w = 0;
+      if (this.posture?.task) this.posture = null;
+      return;
+    }
+    for (const g of [...Object.values(s.tools), s.item, s.rope]) if (g) g.visible = false;
+  }
+
   /** T-3553: whether the work is being done where they stand now (not walking, not indoors). */
   get atTask() {
     return !!this.task && this.state === 'working' && (!this.path || this.path.arrived) && !this.tow && !this.indoors
@@ -1090,8 +1123,12 @@ export class HumanActor {
   stepTask(dt) {
     const s = this.taskState;
     if (!s || !s.kind) return;
-    const T = TASKS[s.kind];
-    const on = this.atTask;
+    let T = TASKS[s.kind];
+    // T-4317: other work waiting (setTask) takes over once this work is out of the body.
+    if (this.task && s.kind !== this.task && s.w <= 0) { this.takeUpTask(this.task); T = TASKS[s.kind]; }
+    // T-4317 (H32): and only once the feet are down. A figure that had just stopped bent to the pile
+    // in the middle of its closing step, and the foot in the air went up with the stoop (30 cm).
+    const on = this.atTask && s.kind === this.task && !(s.w <= 0 && this.gait?.stepping);
     dt = Math.max(0, dt);
     s.w = Math.min(1, Math.max(0, s.w + (on ? 1 : -1) * dt / TASK_EASE_S));
     if (on) s.t += dt;
@@ -1145,7 +1182,21 @@ export class HumanActor {
     const s = this.taskState, T = TASKS[s.kind], kind = T.haul;
     const h = s.haul ??= { load: kind === 'pail', phase: null, here: false };
     // Called away mid-stoop: the thing stays where it was at that moment, in the hands or on the pile.
-    if (h.phase && !on && this.state === 'walking') h.phase = null;
+    // T-4317 (H32): and the body comes up out of the stoop from as low as it was, as the work's weight
+    // eases off (haulDepthNow), not stood straight up in a frame (the stoop was dropped, so the pose
+    // read the stoop's start: the pelvis rose 13 to 19 cm at once).
+    if (h.phase && !on && this.state === 'walking' && !h.phase.cut) {
+      const ph = h.phase, u = ph.t / ph.len;
+      ph.cut = true; h.here = false;
+      // The empty hands as far on the thing as they were, and as far down (haulPlace).
+      ph.w0 = ph.mode === 'take' && !ph.swapped ? Math.min(1, u / 0.3) : 1; ph.d0 = haulDepth(u);
+      if (!ph.swapped) {
+        ph.swapped = true;
+        // The same depth on the way up (haulDepth: smooth down over [0, 0.42], up over [0.56, 0.95]).
+        ph.t = ph.len * (u < 0.42 ? 0.56 + 0.39 * (1 - u / 0.42) : 0.56);
+      }
+    }
+    if (h.phase?.cut && s.w <= 0) h.phase = null;
     if (h.phase) {
       h.phase.t += dt;
       const u = h.phase.t / h.phase.len;
@@ -1190,6 +1241,14 @@ export class HumanActor {
     }
   }
 
+  /** T-4317: how far down a haul's stoop the body is: a stoop called away comes up as the work eases off. */
+  haulDepthNow(ph) {
+    const d = haulDepth(ph.t / ph.len);
+    if (!ph.cut) return d;
+    const w = Math.max(0, Math.min(1, this.taskState?.w ?? 0));
+    return d * w * w * (3 - 2 * w);
+  }
+
   /**
    * T-3553: where a hauled thing is this frame (world `pos`, `yaw`), and how far the hands are on
    * it (`w`): between the hands before the body, or on its way to or from its place on a pile.
@@ -1206,7 +1265,7 @@ export class HumanActor {
     // (fleet-helm.js stands a hand at `standY`) the ground a stride ahead is her berth's water.
     hold.y = this.spotPoint(0, 0, 0, HAUL_G).y + hip + spec.hold[1] * k;
     const yawHold = headingToYaw((this.heading ?? 0) % 360);
-    const ph = h.phase, u = ph ? ph.t / ph.len : 0, depth = ph ? haulDepth(u) : 0;
+    const ph = h.phase, u = ph ? ph.t / ph.len : 0, depth = ph ? this.haulDepthNow(ph) : 0;
     // Kevin, 2026-12-07: "they jump up and down and the box stays perfectly level ... when people are
     // walking and carrying the box, it does not move with them, it moves in a perfect line and the
     // person moves around it". The hold was a point on a level line ahead of the feet, and the hands
@@ -1224,6 +1283,10 @@ export class HumanActor {
     const pos = hold.clone().lerp(slot, depth);
     const dy = ((yawSlot - yawHold + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     const before = u < HAUL_CONTACT;
+    if (ph.cut) {
+      // T-4317: called away. What is in the hands stays there; empty hands come up off the pile with the body.
+      return { pos, yaw: yawHold + dy * depth, w: h.load ? 1 : ph.w0 * Math.min(1, depth / Math.max(ph.d0, 1e-3)), held: !!h.load, tilt };
+    }
     // The hands: reaching down for it, or let go of it, as the body goes down and comes up.
     const w = ph.mode === 'take' ? (before ? Math.min(1, u / 0.3) : 1) : (before ? 1 : 1 - Math.min(1, (u - HAUL_CONTACT) / 0.35));
     return { pos, yaw: yawHold + dy * depth, w, held: ph.mode === 'take' ? !before : before, tilt };
@@ -1331,7 +1394,7 @@ export class HumanActor {
       out.hold = carry; out.holdW = 1;
       const ph = s.haul?.phase;
       if (ph) {
-        const depth = haulDepth(ph.t / ph.len);
+        const depth = this.haulDepthNow(ph);
         // Held out from the skirt, the pail comes back up to where the hold puts the fist (the push may
         // have grown since it was last in the hand), not to where the fist was.
         const hang = (pp?.m > 0 && carry?.r && this.holdPoint(carry.r.at)) || s.pailHang || this.spotPoint(-0.24, 0.62, 0.06);
@@ -1869,7 +1932,8 @@ export class HumanActor {
     const lying = this.posture && POSTURES[this.posture.kind]?.root ? POSTURES[this.posture.kind] : null;
     const w = lying ? this.posture.w : 0;
     const face = lying && lying.root < 0 ? 180 : 0;
-    this.root.rotation.y = headingToYaw((this.heading + face * (w > 0 ? 1 : 0)) % 360);
+    // T-4320: on their feet, turned `steer` toward where they are drawn going (human-spacing.js).
+    this.root.rotation.y = headingToYaw((this.heading + face * (w > 0 ? 1 : 0) + (lying || this.standY != null ? 0 : this.steer ?? 0)) % 360);
     // T-4434: standing, `lean` (degrees, forward) tips him from the ankles, feet kept where they are (an oarsman's rock).
     this.root.rotation.x = lying ? lying.root * (Math.PI / 180) * w : (this.lean ? this.lean * (Math.PI / 180) : 0);
     if (lying) this.root.position.y += lying.lift * w;
@@ -2612,7 +2676,7 @@ export class HumanActor {
     const off = turnToward(pathBearing(p, this.e, this.n));
     const was = keepOff ? { leg: p.leg, t: p.t, e: this.e, n: this.n, y: this.standY } : null;
     // A figure facing well away from its way turns before it walks on.
-    let left = speed * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
+    let left = speed * (this.paceK ?? 1) * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     while (left > 0 && p.leg < p.pts.length - 1) {
       const a = p.pts[p.leg], b = p.pts[p.leg + 1];
       const len = Math.hypot(b.e - a.e, b.n - a.n);
@@ -2668,7 +2732,7 @@ export class HumanActor {
     const near = !!this.inRange;
     // T-4109: a beat walked into a team going by waits for it, as a path does for a train (T-4141).
     const was = keepOff ? { leg: this.leg, t: this.legT, e: this.e, n: this.n } : null;
-    let left = speed * dt;
+    let left = speed * (this.paceK ?? 1) * dt;
     if (near) {
       const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
       const want = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
@@ -2707,12 +2771,15 @@ export class HumanActor {
   update(dt, cameraPosition, visualDt = dt) {
     if (this.disposed) return false;
     const T = this.timing;
-    if (this.indoors) { this.emotion.release(); this.root.visible = false; this.inRange = false; return false; }
+    if (this.indoors) { this.emotion.release(); this.root.visible = false; this.inRange = false; this.stowTaskThings(); return false; }
     this.recheck -= dt;
     this.clock += dt;
     // T-3481: a figure on a looped route walks it out of range too, so she comes round again.
     // T-3497: a towed teamster is put beside his team first, so his range is read where he is.
     const e0 = this.e, n0 = this.n, h0 = this.heading;
+    // T-4320: the step aside human-spacing.js gave since the last frame (it runs after this).
+    const dsE = (this.spaceE ?? 0) - (this.spaceWas?.[0] ?? this.spaceE ?? 0), dsN = (this.spaceN ?? 0) - (this.spaceWas?.[1] ?? this.spaceN ?? 0);
+    (this.spaceWas ??= [0, 0])[0] = this.spaceE ?? 0; this.spaceWas[1] = this.spaceN ?? 0;
     // Requested trips and doorway approaches must finish beyond drawing range too.
     // They keep only their logical position/path; meshes and animation still stay culled.
     const walkedAway = !!this.tow || (!this.inRange && (!!this.route || !!this.path));
@@ -2745,6 +2812,7 @@ export class HumanActor {
     if (!this.inRange) {
       this.emotion.release();
       this.root.visible = false;
+      this.stowTaskThings();
       this.visualIdleBody = null;
       this.recheck = RECHECK_S;
       return false;
@@ -2759,7 +2827,11 @@ export class HumanActor {
     // doubled back), a figure stepped round on frozen legs; the turn's ground is a foot's
     // circle about the body, so the feet keep stepping as it comes round.
     const turned = this.state === 'walking' && Number.isFinite(h0) ? Math.abs(((this.heading - h0 + 540) % 360) - 180) * (Math.PI / 180) : 0;
-    const moved = Math.hypot(this.e - e0, this.n - n0);
+    // T-4320: walking, the ground the feet cover is the drawn body's (the walk's, and the step aside
+    // human-spacing.js gave since last frame, turned toward: `steer`), never more than a stride's worth more.
+    const walkMoved = Math.hypot(this.e - e0, this.n - n0);
+    const moved = this.state === 'walking' && this.standY == null && (dsE || dsN)
+      ? Math.min(walkMoved + 3 * dt, Math.hypot(this.e - e0 + dsE, this.n - n0 + dsN)) : walkMoved;
     this.animTurned = (this.animTurned || 0) + Math.max(0, turned * TURN_STEP_M - moved);
     const b = this.body;
     this.stepTask(dt);
@@ -2793,7 +2865,7 @@ export class HumanActor {
       // T-4325: each pass's time, read only while a measurement runs (`T.lap`), and the pose
       // layers' option bags refilled in place rather than made anew for every figure every frame.
       let t = T ? T.now() : 0;
-      const P = this.poseArgs ??= { gait: { state: '', root: null, moved: 0, turned: 0, carried: null },
+      const P = this.poseArgs ??= { gait: { state: '', root: null, moved: 0, turned: 0, carried: null, posed: false },
         life: { state: '', root: null, viewer: null, gait: null, posture: null },
         face: { near: false, distance: 0, mouth: null },
         hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false },
@@ -2806,7 +2878,7 @@ export class HumanActor {
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
       if (gait) {
-        const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null;
+        const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null; g.posed = !!(this.posture?.frame?.w > 0);
         gait.apply(clipDt, g); this.carried = null; g.carried = null;
       }
       this.animTurned = 0;
@@ -2972,6 +3044,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   const hide = (a) => {
     a.emotion.release();
     a.root.visible = false;
+    a.stowTaskThings?.();
     if (near.delete(a)) emit('leave', a);
     if (hovered === a) hovered = null;
   };

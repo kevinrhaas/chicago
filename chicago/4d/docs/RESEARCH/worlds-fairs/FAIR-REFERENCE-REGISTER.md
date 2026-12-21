@@ -226,7 +226,7 @@ Each gallery number opens the original catalogue record. External sources open t
 
 ## 1933
 
-79 of 136 sites have at least one reference. 57 still need a linked view.
+The original survey covered 136 sites. The current photo check finds references for 80 of 166 sites. 86 still need a linked view.
 
 | Site | Gallery sources | External sources | Data key |
 | --- | --- | --- | --- |
@@ -296,6 +296,7 @@ Each gallery number opens the original catalogue record. External sources open t
 | Horticultural Building | — | [Entrance to Horticultural Building · COP1148](<https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416852>) · [Scan 89](<https://archive.org/details/officialguideboo00centu/page/n89/mode/1up>) · [UIC-1533](<https://collections.carli.illinois.edu/digital/collection/uic_cop/id/1533>) · [View Book 51](<https://archive.org/details/officialviewbook00cent/page/n51/mode/1up>) | `horticultural_1933` |
 | House of Tomorrow | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) · [View Book 45](<https://archive.org/details/officialviewbook00cent/page/n45/mode/1up>) | `house_of_tomorrow` |
 | Illinois Host House | [1](<https://archive.org/details/officialguideboo00centu/page/n99/mode/1up>) | — | `illinois_host_house` |
+| Infant Incubators | [1](<https://www.loc.gov/pictures/item/2007663371/>) | [Entrance photograph](<https://neonatology.net/wp-content/uploads/2026/06/incubator-building-as-built.jpg>) | `infant_incubators_1933` |
 | Italian Pavilion | [1](<https://archive.org/details/officialguideboo00centu/page/n102/mode/1up>) | [View Book 25](<https://archive.org/details/officialviewbook00cent/page/n25/mode/1up>) | `italian_pavilion` |
 | Japanese Pavilion | — | [Scan 102](<https://archive.org/details/officialguideboo00centu/page/n102/mode/1up>) | `japanese_pavilion` |
 | John G. Shedd Aquarium | [1](<https://archive.org/details/officialguideboo00centu/page/n51/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Illinois_-_Chicago_-_NARA_-_23939593.jpg>) | [View Book 62](<https://archive.org/details/officialviewbook00cent/page/n62/mode/1up>) | `john_g_shedd_aquarium` |

@@ -2,6 +2,7 @@
 // outdoor display. Model the fair's sculptures, including their trailing tails.
 // See SINCLAIR.md for review cameras and the inferred limits.
 import { signWriter } from './exhibition-signs-1933.js';
+import { drawFairFingerpost } from './fair-directions-1933.js';
 
 const tau = Math.PI*2;
 const add = (a,b,t=1) => a.map((v,i)=>v+t*b[i]);
@@ -477,4 +478,22 @@ export function drawSinclair(record,datum,bottom,api) {
     plates.tube([[x,h-.17,w,.18,.119],[x-.07,h+.43*r,w,.43*r,.097],
       [x-.12,h+.93*r,w,.26*r,.063],[x-.05,h+r,w,.049,.024]],i%2?'#94543d':'#b06c45',5);
   });
+
+  // The Kaufmann & Fabry rear view shows six arms in four tiers across
+  // the promenade, just beyond the planted strip. The precise location
+  // and all lettering are inferred from the route past Sinclair and
+  // Firestone in the 1933 Official Guide (p. 207) and the district plan.
+  drawFairFingerpost(datum,api,[1994.40,-3606.50],[
+    {bearing:350,boards:[
+      {label:'GENERAL EXHIBITS',below:'GROUP'},
+      {label:'HALL OF SCIENCE'},
+      null,
+      {label:'SKY RIDE'},
+    ]},
+    {bearing:170,boards:[
+      {label:'FIRESTONE'},
+      {label:'WALGREEN DRUGS'},
+      {label:'23 ST ENTRANCE'},
+    ]},
+  ]);
 }
