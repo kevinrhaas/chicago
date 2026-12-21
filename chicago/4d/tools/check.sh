@@ -1021,6 +1021,8 @@ step "Nobody stands in anybody else's place: a talk in a ring, people standing t
   node tools/test_human_spacing.mjs
 step "Nobody walks through a horse: walkers wait for a team going by at walk, trot and gallop, people standing in its road step out of it (the other way where a wall is), walkers go round one standing, and no push puts anyone into a team (T-4109)" \
   node tools/test_team_bodies.mjs
+step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with overlaps, stand-offs and sideways skating held at or under the ceiling left open (T-4320)" \
+  node tools/test_people_anticipation.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \

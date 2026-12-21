@@ -1,0 +1,9 @@
+{
+  "title": "People see each other and the carriages coming",
+  "kind": "improvement",
+  "items": [
+    "Walkers turn and slow before they meet someone, rather than sliding sideways past them.",
+    "At a doorway, the one already in it goes first and the other waits.",
+    "People crossing a street turn round a standing carriage and wait for a moving one."
+  ]
+}
