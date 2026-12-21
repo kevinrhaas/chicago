@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4056, ts: '2026-12-21T03:07:16.315Z', date: 'Dec 20, 2026, 9:07 PM CT', title: 'Finding your way around the 1933 fair', kind: 'feature',
+    items: [
+      'Look for two-sided direction signs along the avenues, at gates and on both shores of the lagoon. Dark arrows point to public conveniences.',
+      'Green waste cans with rolled rims and lifting handles stand beside the walks. The extra locations and wording are reconstructed.',
+    ] },
   { v: 4055, ts: '2026-12-21T02:16:57.775Z', date: 'Dec 20, 2026, 8:16 PM CT', title: 'People\'s heels come down onto the ground instead of skimming', kind: 'fix',
     items: [
       'A walker\'s foot slows into its next step and comes down on its spot, no longer gliding along the ground and stopping dead.',
