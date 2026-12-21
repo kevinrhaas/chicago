@@ -4,6 +4,7 @@ import { flagPanels } from './roof-cloth-1893.js';
 import { drawMidwayBooth, midwayGate } from './midway-booths-1893.js';
 import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
 import { drawPalm1893 } from './palm-1893.js';
+import { islandFurniture, drawIslandFurniture } from './island-furniture-1893.js';
 import { rushes, willows } from './island-planting-1893.js';
 import * as THREE from 'three';
 import {fairLight,fairLampGlow,stepFountain} from './fair-lighting-1933.js';
@@ -97,7 +98,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate}) {
+function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -316,6 +317,8 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
         }
       }
     }
+  } else if (island) {
+    drawIslandFurniture(kind,light,{box,taper,quad});
   } else if (kind==='bench') {
     for(const x of [-.76,.76]) {
       box(x,0,0,.09,.48,.48,steel);
@@ -742,8 +745,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       (kind==='pool'||kind==='standard');
     const avenue=year==='1933'&&kind==='standard'&&e>1956&&e<1984&&n<-2340&&n>-2850;
     const gate=historic && kind==='kiosk' ? midwayGate(e,n) : null;
-    const key=avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'');
-    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, gate, instances:[] });
+    const island=historic && islandFurniture(kind,e,n);
+    const key=island?'island:'+kind:avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'');
+    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, gate, island, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
@@ -789,7 +793,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       footprints.push({id:'furnishing:'+i,pts,top:y+h});
     }
   }
-  for(const {kind,tint,aspect,esplanade,avenue,gate,instances} of groups.values()) {
+  for(const {kind,tint,aspect,esplanade,avenue,gate,island,instances} of groups.values()) {
     const fronds=kind==='palm'||shoreline.has(kind);
     if (historic && (planted1893.has(kind)||fronds)) {
       const threshold=kind==='palm'?(light?32:55):kind==='flowerbed'?(light?13:18):(light?19:26);
@@ -818,7 +822,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     // compact planting beyond the bed's far edge plus walking distance.
     const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate});
+      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
