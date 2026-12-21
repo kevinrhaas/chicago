@@ -507,7 +507,8 @@ for (const [asset, re] of [['williamson_mattie_1904_cook_study', /separate_plain
 {
   const r = await rig('flynn_mary_1835_dress_study', 0, 'sit_drive'), twin = await rig('flynn_mary_1835_dress_study', 0, 'sit_drive');
   const sk = createHumanSkirt({ id: 'seat', scene: r.scene }), skirt = skirtMeshes(r.scene).skirt;
-  for (let i = 0; i < 10; i++) step(r, sk, 1 / 30, { state: 'standing' });
+  // T-4310: the switch blends over BLEND_S (0.4 s) instead of jumping, so step past it.
+  for (let i = 0; i < 16; i++) step(r, sk, 1 / 30, { state: 'standing' });
   assert.equal(sk.mode, 'asset', 'a thigh raised to the seat: the asset draws the lap');
   const a = skinned(skirt), b = skinned(meshNamed(twin, new RegExp(`^${skirt.name}$`)));
   let dev = 0; for (let i = 0; i < a.length; i++) dev = Math.max(dev, Math.abs(a[i] - b[i]));

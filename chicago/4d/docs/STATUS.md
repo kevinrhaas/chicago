@@ -1,3 +1,11 @@
+## 1871 interior lighting (20 December 2026)
+
+T-4490 keeps the original grid resolution and number of reflections.
+The renderer now computes sun-facing surfaces once per building and
+reuses them as it projects light through each window. The texture
+checks compare all six reflection faces with the general lighting
+calculation and check the padding on all seven bands.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the
@@ -25,6 +33,10 @@ speech timing on tours, the in-world timeout, readiness on target hardware and
 the memory used by levels prepared ahead still need measuring. The predictor
 can take a tour route (`humans.approach.setRoute`), but no tour supplies one yet.
 H36 owns door occlusion.
+
+## Finding the way at the 1893 fair (20 December 2026)
+
+T-4498 adds 57 reconstructed directions beside the walks. Look for the two Ceylon tea boards, a trilingual notice on the Midway, the Donegal Castle lawn sign, the Algerian Bazaar awnings and the tilted sign across the basin from Electricity. Kilauea, Haiti, Costa Rica and the Irish Village have individual painted signs. The cask and two boxes on the Midway have no assigned use. Forty-five unlettered pails near food stands and services are inferred from cleaning records. The 503 regular walk lamps follow the Anthropology photograph. Three stretches of overhead wire on 20 poles show part of the south grounds supply. [Photographic evidence and limits](RESEARCH/worlds-fairs/1893/FAIR-DIRECTIONS.md).
 
 ## Walking the 1893 fair from the gates (20 December 2026)
 

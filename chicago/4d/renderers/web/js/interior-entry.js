@@ -386,7 +386,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const promise = Promise.resolve().then(async () => {
       const payload = r.mansion ? { mansion: r.mansion } : r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
       if (disposed) return;
-      const res = await run({ building, template, library, kits: FD ? libs.kits : null, ...payload });
+      const lighting = lightOn && DL ? { lamps: libs.lamps, day: daylightNow() } : null;
+      const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, ...payload });
       // the generated pieces its rooms hold, fetched before it is installed (they fall back to the
       // procedural models on their own: this never fails the building)
       if (res?.ok && FD && generated && res.furniture?.models?.length) await modelKitOf().preload(res.furniture.models);
@@ -466,7 +467,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     group.updateMatrixWorld(true);
     scene.add(group);
-    lightUp(entry);   // T-4072: its light baked from here on, a slice a frame
+    lightUp(entry);   // T-4072: use the worker’s bake or finish it a slice a frame
     entries.set(r.id, entry);
     cutGround();
     cutShells();
@@ -475,15 +476,18 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     return entry;
   }
   /** A box's UVs in metres, as assemble.mjs writes the rooms' (the surfaces repeat every tile_m). */
-  function metreUvs(geo) {
+  function hingeAndMap(geo, w, h) {
     const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
     for (let i = 0; i < p.count; i += 1) {
+      // Move the origin to the hinge while we visit the vertices for UVs.
+      // A translation leaves all six face normals unchanged.
+      p.setXY(i, p.getX(i) + w / 2, p.getY(i) + h / 2);
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       if (Math.abs(n.getZ(i)) > 0.5) uv.setXY(i, x, y);
       else if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, z, y);
       else uv.setXY(i, x, z);
     }
-    uv.needsUpdate = true;
+    p.needsUpdate = uv.needsUpdate = true;
   }
   /**
    * T-4440: the house-doors layer's own door at a street door of a prepared building (the same
@@ -556,8 +560,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const pair = leaf.width > PAIR_M, w = pair ? leaf.width / 2 : leaf.width;
     const hangLeaf = (at, suffix) => {
       const geo = new THREE.BoxGeometry(w, h, D.LEAF_M);
-      geo.translate(w / 2, h / 2, 0);
-      metreUvs(geo);
+      hingeAndMap(geo, w, h);
       const mesh = new THREE.Mesh(geo, leafMaterial());
       mesh.renderOrder = ROOM_ORDER;
       mesh.name = `interior_leaf:${entry.id}:${d.portal}${suffix}`;
@@ -809,13 +812,10 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   }
 
   // --- T-4072: the rooms' own light -------------------------------------------------------------
-  // From the moment a building is installed (40 m out) its probe grid is baked a slice a frame
-  // (interiors/lib/light.mjs createLightBake); then the hour's light is composed into it, packed
-  // for the GPU and read into its reflection probes, a slice a frame again (relighting), and put on
-  // its rooms (interiors/lib/lit.mjs) with the sun's patches through its windows (daylight.mjs,
-  // T-4071). The street's light is read from world.js interiorDaylight() and the work redone when
-  // it moves. Every frame the room the eye stands in is metered (light.mjs meterStops) and
-  // world.js setIndoorStops eased to it over ADAPT_S. At most SLICE_MS of work a frame, all told.
+  // The entry worker returns the probe transfer and first hour with the mesh.
+  // With no worker we bake a slice a frame. A change of hour or lamp reuses
+  // the transfer and recomposes the grid, reflections and sunlight in slices.
+  // The eye's room is metered every frame and the exposure eased over ADAPT_S.
   // Without the libraries (a test's own libs) nothing here runs and the rooms keep the street's light.
   const LI = libs.light ?? null, LT = libs.lit ?? null, DL = libs.daylight ?? null;
   const lightOn = !!(LI && LT && libs.lamps);
@@ -826,7 +826,13 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   function lightUp(entry) {
     if (!lightOn) return;
     const plan = entry.res.plan, panes = entry.res.mesh.daylight?.panes ?? [];
-    const bake = LI.createLightBake({ plan, panes, kit: libs.lamps, finishes: lightFinishes });
+    const bake = LI.createLightBake({ plan, panes, kit: libs.lamps, finishes: lightFinishes, prepared: entry.res.transfer });
+    if (entry.res.transfer) {
+      entry.res.transfer = null;
+      census.light.baked++;
+      census.light.bakeMs.push(bake.ms);
+      census.light.bakeSlices.push(bake.slices);
+    }
     // T-4075: the lamps seen, their fittings lit by the rooms as the furniture is
     if (libs.lampDraw && bake.lamps.length) {
       try {
@@ -852,31 +858,33 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       q(Math.log2(1e-6 + LI.luminance(d.fillUp)), 0.05), q(d.sunK, 0.02)].join(',');
     return { d, sig };
   }
-  function* relightWork(x, d) {
+  function* relightWork(x, day) {
+    // The clock or a lamp may have changed while the entry was in flight.
+    // Reuse the transfer either way, but never install a stale hour.
+    const first = x.res.initialLight;
+    x.res.initialLight = null;
+    const ready = first?.sig === day.sig && !x.light.bake.lampsSet.size;
+    const d = ready ? first.d : day.d;
     const keyPlan = LI.toPlanDir(x.frame, d.keyDir);
     const daylight = x.res.mesh.daylight;
-    const sun = DL && d.sunK > 0 && daylight;
-    // the sun's patches a pane at a time (daylight.mjs sunPatches over the one pane and its
-    // room's receivers), so no frame clips a whole building's
-    const patches = [];
-    if (sun) {
-      const into = keyPlan.map((v) => -v), byRoom = new Map();
-      for (const r of daylight.receivers) { if (!byRoom.has(r.room)) byRoom.set(r.room, []); byRoom.get(r.room).push(r); }
-      for (const pane of daylight.panes) {
-        yield;
-        patches.push(...DL.sunPatches({ panes: [pane], receivers: byRoom.get(pane.room) ?? [] }, into));
-      }
+    let patches = [], value;
+    if (ready) value = first.value;
+    else {
+      if (DL && d.sunK > 0 && daylight) patches = yield* DL.projectingSun(daylight, keyPlan.map(v => -v));
+      yield;
+      value = yield* LI.relighting(x.light.bake, x.res.plan, { daylight: { ...d, keyPlan }, patches, finishes: lightFinishes, panes: x.light.panes });
     }
-    yield;
-    const value = yield* LI.relighting(x.light.bake, x.res.plan, { daylight: { ...d, keyPlan }, patches, finishes: lightFinishes, panes: x.light.panes });
     // the hour's light on the page, a piece a frame: the textures and materials, then the sun's
     // patches built hidden a class and level a frame, then shown in the last hour's place
     yield;
     const L = x.light;
+    yield* L.draw.applying(value, L.bake.layout);
     L.value = { ...value, sh: null };   // the coefficients are packed: the meter is all the page keeps
-    L.draw.apply(value, L.bake.layout);
     x.lampFix?.glow(value, LI.asDaylight(d).lampScale);   // T-4075: the globes burn with the rooms' lamps
-    const levels = sun && patches.length ? [...new Set(patches.map((p) => p.level))] : [];
+    if (ready) {
+      for (const g of first.buffers) { yield; L.draw.stageSun(g, keyPlan, d.key); }
+    }
+    const levels = [...new Set(patches.map(p => p.level))];
     for (const level of levels) {
       yield;
       for (const g of DL.patchBuffers(patches.filter((p) => p.level === level))) { yield; L.draw.stageSun(g, keyPlan, d.key); }
@@ -905,7 +913,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         if (L.bake.step(left)) { census.light.baked++; census.light.bakeMs.push(L.bake.ms); census.light.bakeSlices.push(L.bake.slices); }
         continue;
       }
-      if (!L.job && day && day.sig !== L.sig) { L.job = LI.job(relightWork(x, day.d), now); L.sig = day.sig; }
+      if (!L.job && day && day.sig !== L.sig) { L.job = LI.job(relightWork(x, day), now); L.sig = day.sig; }
       if (L.job) worked = true;
       if (L.job && L.job.step(left)) {
         L.job = null;
