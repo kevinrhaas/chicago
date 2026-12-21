@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4082, ts: '2026-12-21T21:55:59.139Z', date: 'Dec 21, 2026, 3:55 PM CT', title: 'Lunch, water and comfort stations at the 1933 fair', kind: 'feature',
+    items: [
+      'Thirty round drinking fountains have fifteen spouts each. Search Go to for drinking water to find five of them. Their locations are estimates.',
+      'Search for restrooms or lunch. Follow the TOILETS arrows or look for cups and wrapped sandwiches at the free picnic grounds.',
+    ] },
   { v: 4081, ts: '2026-12-21T19:47:30.951Z', date: 'Dec 21, 2026, 1:47 PM CT', title: 'Find lunch and visitor services at the 1893 fair', kind: 'feature',
     items: [
       'Follow painted hands to cafés and toilet facilities. Inspect the buildings for historical fees and room locations.',

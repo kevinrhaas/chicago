@@ -1,0 +1,16 @@
+{
+  "note": "Reconstructed design studies for the 1835 collection. No claim of historical ownership or placement.",
+  "template": "A single {what}, American, circa 1835. Museum catalog photograph of one entire freestanding object fully visible, in three quarter front view from slightly above, centered with generous margins on a seamless pale neutral background, even diffused studio light. True proportions, realistic materials, sharp focus. No additional objects, no people, no text or watermark.",
+  "pieces": {
+    "chair": "black painted bow-back Windsor chair with fine wooden spindles, yellow pinstriping and a saddle seat",
+    "bench": "long pine bench with a shaped solid board back and panel ends, rubbed red paint",
+    "box_stove": "small heavy rectangular cast iron wood stove with embossed side panels, four short feet, and a short flue collar",
+    "bedstead": "low cherry wood early American rope bed with turned posts and plain striped tick mattress",
+    "tavern_table": "stout rectangular tavern table, scrubbed maple top, dark green turned wooden legs joined by stretchers",
+    "washstand": "painted pine dry sink washstand with a low splashback, a single drawer and two panel doors",
+    "writing_desk": "small cherry slant front desk with closed writing flap, three wide drawers and brass pulls",
+    "standing_desk": "tall pine storekeepers standing desk with a sloped closed lid and four square legs",
+    "trunk": "flat topped brown leather covered travel trunk with a brass lock plate and brass stud trim",
+    "sewing_basket": "oval lidded handwoven willow sewing basket with a low loop handle"
+  }
+}

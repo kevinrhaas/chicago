@@ -52561,3 +52561,9 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A measured site plan or an unreversed photograph of the approaches would locate the path edges.
 **Ticket:** T-4476.
 **Recorded:** 2026-12-20.
+### L-furniture-all-eras — Furniture studies for the four remaining scene years
+**Decision:** Extend the Architecture library with TRELLIS.2 studies for 1812, 1835, 1893 and 1933. A detailed piece can replace a simple shape in its own scene year. Keep the 1871 and 1904 models and room plans intact.
+**Evidence:** The Metropolitan Museum of Art supplies public-domain images of dated objects and dimensions. The museum links and measurements are in tools/ai3d_pilot/inputs under each scene year. The other references are generated drawings, including the entire 1933 set.
+**What is reconstructed:** The collection year is a curatorial choice. No inventory establishes placement or ownership. The drawings, unseen faces, finishes, approximate sizes of drawn pieces and simple fallback shapes are interpretations. A 1933 fallback borrows the last available shape for the same kind. These studies add no room plans.
+**How to resolve:** Replace a drawing with a dated photograph and measurements when available. Use building inventories to identify actual placements.
+**Recorded:** 2026-12-21.
