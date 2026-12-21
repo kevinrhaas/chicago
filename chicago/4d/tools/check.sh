@@ -10466,5 +10466,12 @@ step "Hanging cloth with weight: the Potawatomi man's shirt and blanket through 
 step "A crowd walker keeps their clothes, skin, hair and stature as whole figure, middle body and card, twenty crossings each way of both boundaries with the eye reversing (T-4318)" \
   node tools/test_crowd_handoff_looks.mjs
 
+# T-4308 (People H22): collars, cuffs, neckwear and apron bibs through a turn, a deep breath and
+# three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
+# seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own
+# mapping. Added at the end to keep earlier steps in their --part k/N slots.
+step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
+  node tools/test_human_neckwear_motion.mjs
+
 check_summary
 exit $CHECK_FAILED
