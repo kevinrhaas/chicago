@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-4497. See INCUBATORS.md. The monochrome close view resolves the
 // fingerpost. The upper and lower left boards are the least certain.
+import * as THREE from 'three';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -22,9 +23,12 @@ const plaza=[
 ];
 
 // Clip the curves to a few corners on these small painted capitals.
-// The shared sign writer also needs the numeral 3 and the crossing X.
+// Complete the shared writer's alphabet and numerals for place names and gates.
 const caps={
   3:[[[.05,.93],[.82,.93],[.47,.56],[.82,.42],[.82,.16],[.66,.05],[.06,.05]]],
+  5:[[[.82,.93],[.08,.93],[.08,.54],[.65,.54],[.82,.39],[.82,.18],[.67,.05],[.08,.05]]],
+  7:[[[.05,.93],[.84,.93],[.26,.02]]],
+  9:[[[.82,.5],[.22,.5],[.07,.62],[.07,.82],[.22,.95],[.67,.95],[.82,.82],[.82,.17],[.67,.05],[.09,.05]]],
   A:[[[.02,.02],[.39,.93],[.51,.93],[.88,.02]],[[.19,.38],[.71,.38]]],
   N:[[[.08,0],[.08,1]],[[.08,.96],[.82,.04]],[[.82,0],[.82,1]]],
   X:[[[.04,.98],[.86,.02]],[[.04,.02],[.86,.98]]],
@@ -39,6 +43,7 @@ const caps={
   S:[[[.82,.82],[.67,.95],[.22,.95],[.07,.79],[.07,.64],[.81,.36],[.81,.21],[.66,.05],[.2,.05],[.04,.18]]],
   U:[[[.07,1],[.07,.21],[.25,.04],[.65,.04],[.83,.21],[.83,1]]],
 };
+caps.Q=[...caps.O,[[.51,.3],[.88,-.03]]];
 caps.R=[...caps.P,[[.41,.48],[.85,.01]]];
 
 // Squared bowls keep the small counters open on the light mesh.
@@ -55,6 +60,7 @@ const block={
   S:[[[.82,.95],[.07,.95],[.07,.49],[.81,.49],[.81,.05],[.04,.05]]],
   U:[[[.07,1],[.07,.04],[.83,.04],[.83,1]]],
 };
+block.Q=[...block.O,[[.51,.3],[.88,-.03]]];
 block.R=[...block.P,[[.41,.48],[.85,.01]]];
 
 function standard(datum,api,[e,n],height,paint,finial) {
@@ -106,7 +112,7 @@ function board(datum,api,origin,bearing,outline,paint) {
     add(a,half,edge); add(a,-half,edge); add(b,-half,edge);
     add(a,half,edge); add(b,-half,edge); add(b,half,edge);
   }
-  const write=signWriter(datum,api);
+  const write=api.writeCaption ?? signWriter(datum,api);
   function label(text,x,y,width,size) {
     const ink=paint===navy ? ivory : navy;
     const style={depth:half+.006,width,gap:.014,space:.046,radius:.076,glyphs:api.light ? block : caps,inlay:true};
@@ -159,4 +165,106 @@ export function drawIncubatorDirections(datum,api,main,secondary) {
   gardens.stripe([[-.56,2.63],[-.48,2.62],[-.48,2.69],[-.59,2.70]]);
   gardens.stripe([[-.48,2.62],[.38,2.414],[.38,2.48],[-.48,2.69]]);
   gardens.stripe([[.27,2.35],[.79,2.35],[.38,2.48]]);
+}
+
+// T-4499. The same destination can occur on many approaches. Lay its strokes out
+// once in board coordinates, sharing the joints of adjacent pen strokes.
+function captionStamp(text,size,style) {
+  const points=[], faces=[], joints=new Map();
+  // The shared writer offsets intersecting pieces of raised metal. These
+  // are painted letters, so keep every crossbar on the same plane.
+  const write=signWriter(0,{vertex([x],y) {
+    const key=x+','+y;
+    if (!joints.has(key)) {
+      joints.set(key,points.length);
+      points.push([x,y]);
+    }
+    faces.push(joints.get(key));
+  }});
+  write({xy:(x,d)=>[x,d]},text,0,0,size,null,style);
+  return {points,faces};
+}
+
+// Each cell needs one material pass. The index buffer draws all the metal
+// and enamel first, then the lettering, which can drop out independently.
+export function createFairDirections(rows,ground,confidence,detail) {
+  if (!rows.length) return [];
+  const light=detail==='light';
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75});
+  confidence?.patch(material);
+  const cells=new Map(), stamps=new Map(), palette=new Map(), meshes=[];
+  for (const row of rows) {
+    const key=Math.floor(row.e/120)+':'+Math.floor(row.n/120);
+    if (!cells.has(key)) cells.set(key,[]);
+    cells.get(key).push(row);
+  }
+  for (const [key,posts] of cells) {
+    const positions=[], colors=[], body=[], lettering=[];
+    function point([e,n],y,tint) {
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint).toArray().map(v=>Math.round(v*255)));
+      positions.push(e,y,-n);
+      colors.push(...palette.get(tint));
+    }
+    function vertex(p,y,tint) {
+      body.push(positions.length/3);
+      point(p,y,tint);
+    }
+    function strip(a,b,lo,hi,tint,c,d) {
+      vertex(a,lo,tint); vertex(b,lo,tint); vertex(c,hi,tint);
+      vertex(a,lo,tint); vertex(c,hi,tint); vertex(d,hi,tint);
+    }
+    function slab(ring,y,tint) {
+      for (let i=1;i+1<ring.length;i++) {
+        vertex(ring[0],y,tint); vertex(ring[i],y,tint); vertex(ring[i+1],y,tint);
+      }
+    }
+    for (const {e,n,stacks} of posts) {
+      const datum=ground(e,n);
+      function writeCaption(face,text,x,y,size,tint,style) {
+        const id=text+':'+size+':'+style.width;
+        if (!stamps.has(id)) stamps.set(id,captionStamp(text,size,style));
+        const {points,faces}=stamps.get(id);
+        const start=positions.length/3;
+        for (const [u,v] of points) point(face.xy(x+u,style.depth),datum+y+v,tint);
+        for (const i of faces) lettering.push(start+i);
+      }
+      drawFairFingerpost(datum,{light,vertex,strip,slab,writeCaption},[e,n],stacks);
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    // Keep metre positions precise and pack the paint, confidence and
+    // unit normals. Lettering is by far the largest part of the batch.
+    g.setAttribute('color',new THREE.Uint8BufferAttribute(colors,3,true));
+    g.setAttribute('_confidence',new THREE.BufferAttribute(new Uint8Array(positions.length/3).fill(1),1));
+    g.setIndex(body.concat(lettering));
+    g.computeVertexNormals();
+    const unit=g.attributes.normal.array, normals=new Int8Array(unit.length);
+    for (let i=0;i<unit.length;i++) normals[i]=Math.round(unit[i]*127);
+    g.setAttribute('normal',new THREE.BufferAttribute(normals,3,true));
+    g.computeBoundingBox();
+    const mesh=new THREE.Mesh(g,material);
+    mesh.name='context:fair:directions:1933:'+key;
+    mesh.receiveShadow=true;
+    mesh.castShadow=!light;
+    mesh.userData.bodyCount=body.length;
+    mesh.userData.letterRange=light?60:85;
+    mesh.userData.postRange=light?280:400;
+    meshes.push(mesh);
+  }
+  return meshes;
+}
+
+// Measure from the nearest edge, so a post at a cell boundary retains its
+// captions as the visitor approaches from either side of the line.
+export function updateFairDirections(meshes,camera) {
+  if (!camera?.position) return;
+  const {x,y=0,z}=camera.position;
+  for (const mesh of meshes) {
+    const g=mesh.geometry;
+    const {min,max}=g.boundingBox;
+    const range=Math.hypot(Math.max(min.x-x,0,x-max.x),Math.max(min.y-y,0,y-max.y),Math.max(min.z-z,0,z-max.z));
+    const {postRange,letterRange,bodyCount}=mesh.userData;
+    mesh.visible=range<postRange;
+    g.setDrawRange(0,range<letterRange?g.index.count:bodyCount);
+  }
 }
