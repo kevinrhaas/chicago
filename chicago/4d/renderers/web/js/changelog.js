@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4054, ts: '2026-12-21T01:54:39.235Z', date: 'Dec 20, 2026, 7:54 PM CT', title: 'People see each other and the carriages coming', kind: 'improvement',
+    items: [
+      'Walkers turn and slow before they meet someone, rather than sliding sideways past them.',
+      'At a doorway, the one already in it goes first and the other waits.',
+      'People crossing a street turn round a standing carriage and wait for a moving one.',
+    ] },
   { v: 4053, ts: '2026-12-21T01:34:13.487Z', date: 'Dec 20, 2026, 7:34 PM CT', title: 'Infant Incubators opens on Twenty-third Street Plaza', kind: 'feature',
     items: [
       'Choose Infant Incubators in Go to for the scalloped canopy, raised lettering and pennants beside Streets of Paris.',
