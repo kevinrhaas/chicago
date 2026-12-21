@@ -10473,5 +10473,12 @@ step "A crowd walker keeps their clothes, skin, hair and stature as whole figure
 step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
   node tools/test_human_neckwear_motion.mjs
 
+# T-4327 (People H42): the frame governor and the crowd's extra detail share one detail stager.
+# Shedding is never held; a raise waits while the other's change settles and backs off after
+# failing; a failed 60 fps probe doubles the wait to the next. Synthetic frame times in Node, under
+# a second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Under changing GPU load the governor and the crowd shed at once, settle on a boundary machine instead of see-sawing, stage their raises, stay neutral at idle and under Fixed, keep the tier's population and pose the speaker every frame (T-4327)" \
+  node tools/test_detail_stager.mjs
+
 check_summary
 exit $CHECK_FAILED

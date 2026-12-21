@@ -109,6 +109,11 @@ export const GOVERNOR = Object.freeze({
   /** Paced for this long while moving (ms), try 60 again for one window. At the
    *  floor a device that still cannot hold 60 paces again on that window. */
   probeMs: 8000,
+  /** T-4327 (People H42: "no rapid quality oscillation"). A probe that fails — the window at 60
+   *  paces again at once — doubles the time to the next one, up to this (ms); a probe that holds
+   *  60, or a rest, puts it back to `probeMs`. A device that cannot hold 60 on a dense street was
+   *  switched 30 → 60 → 30 every eight seconds for as long as the walk lasted. */
+  probeMaxMs: 64000,
   /** A drawn-frame interval longer than this (ms) is a gap — a hidden tab, a
    *  long task, a ride arriving — and not a frame time. */
   gapMs: 250,
@@ -158,8 +163,12 @@ const quantile = (xs, p) => {
  *                                    still frames at `weakStillScale`, their
  *                                    shadow every second one too
  * @param {(state) => void} [o.onChange]  called when scale, pace or mode changes
+ * @param {object} [o.stager]  T-4327 (H42): a detail stager (detail-stager.js). Every change of
+ *                             scale and pace is written to it, and a step UP in scale waits while
+ *                             another controller's change settles or after a failed step up.
+ *                             Steps down and pacing are never held. Without one, as before.
  */
-export function createFrameGovernor({ enabled = true, tier = 'full', weak = false, onChange = null } = {}) {
+export function createFrameGovernor({ enabled = true, tier = 'full', weak = false, onChange = null, stager = null } = {}) {
   const G = GOVERNOR;
   let on = !!enabled;
   // T-3736: the weak rule is Settings' Fast pacing now, so it can be switched live.
@@ -184,6 +193,11 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
   let futile = false;
   let stepFrom = null;
   let toward30 = 0;
+  let probeWait = G.probeMs;
+  let probing = false;
+  // T-4327: the time of the frame being decided, and what the stager was last told.
+  let nowT = 0;
+  let toldScale = 1, toldPace = 1;
 
   const snapshot = () => ({
     mode: on ? 'adaptive' : 'fixed', scale, pace, fps: pace === 2 ? 30 : 60,
@@ -195,6 +209,14 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
     const key = `${on}|${weakOn}|${scale}|${pace}|${moving}|${carried}`;
     if (key === told) return;
     told = key;
+    if (stager && (scale !== toldScale || pace !== toldPace)) {
+      // A return to neutral (rest, Fixed, a setting) is logged, never counted as a raise.
+      const why = !on || !moving ? 'rest' : 'adaptive';
+      if (scale !== toldScale) stager.shifted('scale', toldScale, scale, why, nowT);
+      // Pace 1 (60) is more detail in time than pace 2 (30).
+      if (pace !== toldPace) stager.shifted('pace', -toldPace, -pace, why, nowT);
+      toldScale = scale; toldPace = pace;
+    }
     onChange?.(snapshot());
   };
 
@@ -211,6 +233,8 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
     sinceUp = Infinity;
     stepFrom = null;
     toward30 = 0;
+    probeWait = G.probeMs;
+    probing = false;
   }
 
   /** Before a rAF's work: false = skip this rAF (paced at 30 and too soon). */
@@ -227,7 +251,11 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
     stepFrom = null;
     const asked = toward30;
     toward30 = 0;
+    const probed = probing;
+    probing = false;
     if (pace === 1) {
+      // T-4327: the window after a probe either held 60 (the wait goes back) or paces again (it doubles).
+      if (probed && p80 <= G.budget60) probeWait = G.probeMs;
       if (p80 > G.budget60) {
         good = 0;
         if (sinceUp <= 2) upAfter = Math.min(G.upAfterMax, upAfter * 2);
@@ -243,15 +271,16 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
           toward30 = 0;
           pace = 2;
           pacedMs = 0;
+          if (probed) probeWait = Math.min(G.probeMaxMs, probeWait * 2);
         }
-      } else if (p80 <= G.headroom60 && scale < 1 && ++good >= upAfter) {
+      } else if (p80 <= G.headroom60 && scale < 1 && ++good >= upAfter && (!stager || stager.mayRaise('scale', nowT))) {
         scale = Math.min(1, scale * G.stepUp);
         good = 0;
         sinceUp = 0;
       }
     } else if (p80 > G.fail30) {
       pace = 1;
-    } else if (pacedMs >= G.probeMs) {
+    } else if (pacedMs >= probeWait) {
       // The probe: one window at 60. A device that still cannot hold it is at
       // the floor and inside hold30, so the next decision paces it again — at
       // once, having asked for 30 a moment ago, unless that window shows a
@@ -259,6 +288,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
       pace = 1;
       pacedMs = 0;
       toward30 = G.paceAfter - 1;
+      probing = true;
     }
   }
 
@@ -269,6 +299,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
    */
   function frameDrawn(t, moved, { carried: aboard = false } = {}) {
     carried = !!aboard;
+    nowT = t;
     const interval = lastDrawT === null ? null : t - lastDrawT;
     lastDrawT = t;
     drawn += 1;

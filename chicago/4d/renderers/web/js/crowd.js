@@ -80,12 +80,16 @@ export const CAPS = Object.freeze({
 const EXTRA_MID = 32, EXTRA_RIGS = 2, NEAR_STEP_M = 2, MID_STEP_M = 8;
 const FULL_STEPS = 2, ULTRA_STEPS = 4;
 const MAX_MID = CAPS.full.mid + ULTRA_STEPS * EXTRA_MID;
-export function crowdHeadroom() {
+// T-4327 (H42): with a detail stager (detail-stager.js), every step is written to it, and a step
+// up waits while the frame governor's change settles or after a step up that failed (a backoff
+// that doubles); a step down is never held. Without one, as before.
+export function crowdHeadroom(stager = null) {
   let level = 0, good = 0, seconds = 0, frames = 0, tight = 0, spare = 0;
   const clear = () => { seconds = frames = tight = spare = 0; };
+  const told = (from, why) => { if (stager && level !== from) stager.shifted('crowd', from, level, why); };
   return {
     get level() { return level; },
-    reset() { level = good = 0; clear(); },
+    reset() { const was = level; level = good = 0; clear(); told(was, 'reset'); },
     observe(dt, triangles, calls, budget, native, ultra) {
       if (!(dt > 0) || dt > 2) { clear(); good = 0; return; }
       const limit = ultra ? ULTRA_STEPS : FULL_STEPS;
@@ -97,9 +101,11 @@ export function crowdHeadroom() {
       // A single stutter or an occasional expensive shadow pass is harmless.
       const ms = seconds * 1000 / frames;
       if (level > limit || tight * 4 >= frames || ms > (ultra ? 40 : 33)) {
+        const was = level;
         level = Math.max(0, level - 1); good = 0;
+        told(was, 'adaptive');
       } else if (level < limit && spare >= frames * 0.9 && ms < (ultra ? 30 : 24)) {
-        if (++good >= 2) { level++; good = 0; }
+        if (++good >= 2 && (!stager || stager.mayRaise('crowd'))) { level++; good = 0; told(level - 1, 'adaptive'); }
       } else good = 0;
       clear();
     },
@@ -902,7 +908,7 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  * and the far tier stays empty, the middle drawn all the same.
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
-  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null, compact = false } = {}) {
+  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null, compact = false, stager = null } = {}) {
   warmMeasurement(renderer);
   const group = new THREE.Group();
   group.name = 'crowd';
@@ -913,7 +919,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   const walkerGroup = new THREE.Group();
   walkerGroup.name = 'crowd-walkers';
   group.add(walkerGroup);
-  const headroom = crowdHeadroom();
+  const headroom = crowdHeadroom(stager);
   const walkers = typeof humans?.createActor === 'function'
     ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, extra: () => EXTRA_RIGS * headroom.level, groundAt: heightAt, problems, engaged }) : null;
   // Carry a step aside through either change of detail without changing route progress.
