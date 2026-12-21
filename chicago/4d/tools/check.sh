@@ -647,6 +647,8 @@ step "1871 bridge tenders have doors and sash at their actual huts (T-4388)" \
   node tools/test_photo_bridge_houses_1871.mjs
 step "1871 tug clears the Rush swing, mapped gangways meet the quays and stacked freight has support (T-4479)" \
   node tools/test_rush_passage_1871.mjs
+step "1871 Great Central station portals, yard sightlines and main track clearance (T-4478)" \
+  python3 docs/RESEARCH/great-central-1871/measure.py
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs

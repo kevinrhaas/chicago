@@ -33,7 +33,7 @@
   },
   "tracks": [
     {"id": "ic_main_w", "line": "illinois_central", "kind": "main", "plan": "illinois_central_lakefront", "reverse": true, "offset_m": -2.3, "clip_n": [-6000, -600], "fillet_m": 400, "start": "edge", "deck_kind": "trestle",
-     "then": [{"at": [1295.6, -560.0], "heading_deg": 0}, {"at": [1291.5, -425.0], "heading_deg": -6}, {"at": [1262.0, -312.0], "heading_deg": -16}, {"frame": "ic_yard", "u": 18, "v": -77.9}, {"frame": "ic_yard", "u": 228, "v": -77.9}], "end": "buffer",
+     "then": [{"at": [1289.7, -560.0], "heading_deg": 0}, {"at": [1287.0, -425.0], "heading_deg": -6}, {"at": [1262.0, -312.0], "heading_deg": -16}, {"frame": "ic_yard", "u": 18, "v": -77.9}, {"frame": "ic_yard", "u": 228, "v": -77.9}], "end": "buffer",
      "note": "The west main track on the breakwater; north of Randolph Street it swings west as the lead of the train shed's ladder and runs into the shed as its westernmost track."},
     {"id": "ic_main_e", "line": "illinois_central", "kind": "main", "plan": "illinois_central_lakefront", "reverse": true, "offset_m": 2.3, "clip_n": [-6000, -470], "fillet_m": 400, "start": "edge", "deck_kind": "trestle",
      "then": [{"frame": "ic_yard", "u": -40, "v": 0}, {"frame": "ic_yard", "u": 385, "v": 0}], "end": "buffer",

@@ -1,3 +1,7 @@
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) needs an 1871 yard plan to locate the photographed hut, switches, planking, coal stage and tank together. A passenger-house elevation would test its tower, doors, sign and carriage way.
+
 ## The Wild West at Sixty-second Street (20 December 2026)
 
 For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.

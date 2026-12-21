@@ -1,3 +1,7 @@
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) opens the narrow arch visible between two train portals in Corlies’s 1863 stereograph. Two reconstructed bends south of the depot keep the main lines apart. Six tracks pass through the three train portals. A second inspection angle clears the coal stage, which obstructs the original fitted camera.
+
 ## The Wild West riding show in 1893 (20 December 2026)
 
 T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)

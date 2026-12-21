@@ -52473,3 +52473,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A dated programme or photograph could narrow the order of acts, dress and formations.
 **Ticket:** T-4489.
 **Recorded:** 2026-12-20.
+
+### L-1871-depot-yard-4478 — The small opening and two bends south of Great Central
+
+**Decision:** Cut the narrow arch through the stone screen and separate the two main lines south of the station.
+**Evidence:** Corlies’s 1863 stereograph shows the round-headed opening. The 1870 plan locates the railway beside the lagoon. See the [yard comparison](RESEARCH/great-central-1871/README.md).
+**What is reconstructed:** The opening’s exact size and depth, its use as an open passage, the bends and the parked-car clearance. The second inspection camera is a fit constrained by the reconstructed yard.
+**How to resolve:** A section of the screen and a measured Illinois Central yard plan could fix these details.
+**Ticket:** T-4478.
+**Recorded:** 2026-12-21.

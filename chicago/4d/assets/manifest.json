@@ -3158,9 +3158,9 @@
     "great_central_depot_1871__depot_1856_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1615620,
+      "bytes": 1620408,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6e79398e3b54f854afce1946230a5be7cf268a995863cd58e861274e9713770b",
+      "inputs_sha256": "ce6fbe6a9d72f0945941baf5f30f85e9245fd5b55a71f0800a26a0642d4f8b6b",
       "kind": "generated",
       "phase_id": "depot_1856_1871",
       "structure_id": "great_central_depot_1871"
@@ -3168,10 +3168,10 @@
     "great_central_depot_1871__depot_1856_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1446188,
+      "bytes": 1450976,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6e79398e3b54f854afce1946230a5be7cf268a995863cd58e861274e9713770b",
+      "inputs_sha256": "ce6fbe6a9d72f0945941baf5f30f85e9245fd5b55a71f0800a26a0642d4f8b6b",
       "kind": "generated",
       "phase_id": "depot_1856_1871",
       "structure_id": "great_central_depot_1871"
@@ -15570,7 +15570,7 @@
       "baked_ao": false,
       "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "fae08bc6f543e3603aae3992a16ab660f8099411b18d871a58e44b58ff04dd6b",
+      "inputs_sha256": "32b59f0bc99359412ada51c2c7fffe22fee7c00401999029e331e5d45a5b5378",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -16281,7 +16281,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "fae08bc6f543e3603aae3992a16ab660f8099411b18d871a58e44b58ff04dd6b",
+      "inputs_sha256": "32b59f0bc99359412ada51c2c7fffe22fee7c00401999029e331e5d45a5b5378",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
