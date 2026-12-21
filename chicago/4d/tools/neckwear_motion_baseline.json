@@ -1,0 +1,119 @@
+{
+ "glessner_john_j_1904": {
+  "lod0": {
+   "through": {
+    "four_in_hand_tie over lapel_silk": 0.4938
+   },
+   "folds": {
+    "shirt_standing_collar": 42
+   }
+  },
+  "lod1": {
+   "through": {
+    "four_in_hand_tie over frock_coat_skirts": 0.0802,
+    "four_in_hand_tie over lapel_silk": 0.1686,
+    "four_in_hand_tie over sack_skirts": 0.0802
+   }
+  },
+  "lod2": {
+   "lift": {
+    "frock_coat_lapels": 0.3077
+   }
+  }
+ },
+ "reynolds_mary_1904_maid": {
+  "lod0": {
+   "through": {
+    "apron_bib over apron_straps": 0.1059,
+    "white_cuffs over maid_bodice": 0.1034
+   },
+   "folds": {
+    "apron_strap_frills": 83
+   }
+  },
+  "lod1": {
+   "through": {
+    "apron_bib over maid_bodice": 0.0629,
+    "apron_straps over maid_bodice": 0.0618,
+    "white_cuffs over maid_bodice": 0.1501
+   },
+   "folds": {
+    "apron_strap_frills": 57
+   }
+  },
+  "lod2": {
+   "through": {
+    "white_cuffs over maid_bodice": 0.0886
+   },
+   "lift": {
+    "apron_bib": 0.2727
+   }
+  }
+ },
+ "mahoney_patrick_1835": {
+  "lod2": {
+   "through": {
+    "neckerchief_red over shirt_full_sleeves": 0.0989
+   }
+  }
+ },
+ "ryan_kate_1904_cook": {
+  "lod0": {
+   "through": {
+    "cook_apron_bib over cook_bodice": 0.069
+   }
+  },
+  "lod2": {
+   "through": {
+    "cook_apron_bib over cook_bodice": 0.2017
+   }
+  }
+ },
+ "private_first_infantry_1812": {
+  "lod0": {
+   "through": {
+    "coat_body over coat_cuffs_red": 0.0541
+   },
+   "folds": {
+    "crossbelts": 79
+   }
+  },
+  "lod1": {
+   "folds": {
+    "crossbelts": 47
+   }
+  },
+  "lod2": {
+   "through": {
+    "coat_collar_red over coat_body": 0.0815
+   }
+  }
+ },
+ "peck_philip_1835": {
+  "lod0": {
+   "through": {
+    "waistcoat_buff over waistcoat_rolled_collar": 0.4487,
+    "tailcoat_lapels over tailcoat_body": 0.0969
+   },
+   "folds": {
+    "waistcoat_rolled_collar": 70
+   }
+  },
+  "lod1": {
+   "through": {
+    "shirt_collar_points over black_silk_stock": 0.0717,
+    "waistcoat_buff over waistcoat_rolled_collar": 0.5045,
+    "tailcoat_lapels over tailcoat_body": 0.0946
+   }
+  },
+  "lod2": {
+   "through": {
+    "waistcoat_rolled_collar over shirt_front_and_cuffs": 0.051,
+    "tailcoat_lapels over tailcoat_body": 0.1403
+   },
+   "lift": {
+    "waistcoat_rolled_collar": 0.375
+   }
+  }
+ }
+}

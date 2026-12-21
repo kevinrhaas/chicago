@@ -5374,6 +5374,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_human_cloth_weight.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_human_landing.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6346,6 +6350,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_crowd_handoff_looks.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crowd_stride.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6359,6 +6367,10 @@
       "wrote_ignored": []
     },
     "tools/test_destinations.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_detail_stager.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6754,6 +6766,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_group_talk.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_guide_about.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7107,6 +7123,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_natural_idle.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_neckwear_motion.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7935,6 +7955,10 @@
       "wrote_ignored": []
     },
     "tools/test_people_directory.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_door_cycles.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
