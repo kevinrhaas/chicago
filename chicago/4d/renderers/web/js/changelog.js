@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4053, ts: '2026-12-21T01:34:13.487Z', date: 'Dec 20, 2026, 7:34 PM CT', title: 'Infant Incubators opens on Twenty-third Street Plaza', kind: 'feature',
+    items: [
+      'Choose Infant Incubators in Go to for the scalloped canopy, raised lettering and pennants beside Streets of Paris.',
+      'Inspect the building to compare the 1933 panorama with a closer photograph of the entrance.',
+      'Follow the direction signs at four photographed locations and the smoother curb along Leif Eriksen Drive.',
+    ] },
   { v: 4052, ts: '2026-12-21T01:17:40.130Z', date: 'Dec 20, 2026, 7:17 PM CT', title: 'Horticulture comes into view from Wooded Island in 1893', kind: 'improvement',
     items: [
       'Look across the lagoon to the glass dome, then follow the shaded path to the benches and chain rails at Hō-ō-den.',
