@@ -38,3 +38,22 @@ The [56th Street view looking west, 1893](https://photoarchive.lib.uchicago.edu/
 ## Verification
 
 Run `node tools/test_fair_districts.mjs`. The west grounds assertions run in both detail tiers and cover dry placement, street clearances, the 430-foot range, the higher middle dormitory, pick ownership, height bounds and a clear route from the north into the show arena. The two groups are local to the 1893 street renderer. No other era, terrain field or compiled street row is changed.
+
+### The riding show (T-4489)
+
+The [Tribune account of May 7](https://chicagology.com/columbiaexpo/fair025/)
+places the review first and describes a four-way race. The reconstruction
+picks those two acts and closes with a salute. The riders are anonymous.
+The eight faces come from the shared adult photograph collection. They
+stand in for performers whose identities we have not assigned. We reuse
+the 1904 working driver's clothes with coloured waistcoats and hats,
+and the horses, gaits and fitted saddles used for the 1871 riding scenes.
+These choices illustrate the action. We have no evidence for the cut
+of the clothes or the pattern of the saddles in this particular race.
+
+The performance loops during the two estimated show windows in
+L-1893-wild-west-audience-4431. The account gives no July 1 running order.
+
+In the 1893 scene, use `?anchor=wild_west_show` for the south rail at
+2:30 pm. This visit borrows the afternoon hour without saving it as a
+preference. At 8:30 pm the riders return for the evening show.

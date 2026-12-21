@@ -17,6 +17,19 @@
   "margin_scan_max_m": 400,
   "anchors": [
     {
+      "id": "wild_west_show",
+      "local_e": 4055,
+      "local_n": -11762,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 370,
+      "inside_a_roof": null
+    },
+    {
       "id": "grand_basin_west_bank",
       "local_e": 4800,
       "local_n": -11901.89,
@@ -305,7 +318,7 @@
     }
   ],
   "totals": {
-    "anchors": 22,
+    "anchors": 23,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

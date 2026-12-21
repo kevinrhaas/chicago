@@ -114,14 +114,14 @@ The patch of graves was redrawn from what was found about the cemetery itself:
   pedestal or an obelisk. The mix and every marker's design and place are this project's
   (`L-1871-markets-parks-4194`); a new marker kind `cross` (styles wood, stone, monument) was added
   to `generators/archetypes/landmark_1871.py`.
-- **Extent and removals.** The Tribune (8 December 1872, reproduced by Bannos) still calls it "some
-  thirty acres" to be platted "another year"; the bodies were taken up from 1873 (Tribune, 3 August
-  1873) and roughly so by 1876 (15 August 1876). Burials stopped in 1866 and families had moved some
-  of their dead to Calvary since 1860 (Bannos, factors/rural/calvary.html). So in October 1871 the
-  whole ground was still graves, and the patch understates it; it stays one patch because the parks
-  build scatters the ground's trees outside it, and widening it means re-running that build and the
-  1871 city's regeneration chain. Inside it, about one lot in six stands empty and the rest are
-  fuller than before.
+- **Extent and removals, rechecked for T-4477.** Burials stopped in 1866. Some families had
+  moved their dead to Calvary since 1860 (Bannos, factors/rural/calvary.html). The *Tribune* of
+  8 December 1872 still describes “some thirty acres” to be platted “another year.” Its report
+  of 3 August 1873 describes the Catholic grounds as future house lots. The exhumations in the
+  next paragraph concern the separate City Cemetery. The *Tribune* of 15 August 1876 reports
+  removals for building lots on the Catholic ground. These reports leave the number of graves
+  occupied in October 1871 unknown. The model shows a sample, with seven lots empty, and the
+  wider ground remains unresolved. See [the two cemetery checks](../cemeteries-1871-4477/README.md).
 - **Not drawn (first pass):** Pinkerton's arbor vitae and evergreens in the family lots, the graveled
   walks (the alleys were left as grass), lot railings or curbs (no source read describes any here), the
   vault at the plat's centre and the Dearborn Street gateway (both north of the patch, on the 1845

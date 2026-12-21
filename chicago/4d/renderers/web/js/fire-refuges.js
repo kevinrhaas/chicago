@@ -44,6 +44,28 @@ export const APART_M = 1.1;
 const TRIES = 6;
 const CHILD = /^child_/;
 
+// T-4487. The two low fires at a frame house's corners sit 1.3 m outside
+// its walls and reach another 1.9 m (city-fire.js, emittersOf). Leave half
+// a metre for a person's centre and for sampling the path between places.
+export const REFUGE_WALL_M = 3.7;
+
+// A point just outside a lot can be in the next 64 m collision cell. The
+// four corners of this small square visit every cell it intersects. Check
+// the actual rotated building, not its bounding circle.
+export function clearOfRefugeWalls(footprintsNear, e, n) {
+  const pad = REFUGE_WALL_M;
+  for (const x of [e - pad, e + pad]) {
+    for (const y of [n - pad, n + pad]) {
+      for (const b of footprintsNear(x, y)) {
+        const de = e - b.e, dn = n - b.n;
+        if (Math.abs(b.cos * de + b.sin * dn) < b.w / 2 + pad
+          && Math.abs(b.sin * de - b.cos * dn) < b.d / 2 + pad) return false;
+      }
+    }
+  }
+  return true;
+}
+
 /** The share of a refuge's people there at `m` (minutes), read off its `hours` ([[iso, share], ...]). */
 export function shareAt(hours, m) {
   if (!Array.isArray(hours) || !hours.length || !Number.isFinite(m)) return 0;
@@ -92,8 +114,19 @@ export function layRefuge(ref, { standable = () => true, isWater = () => false, 
     return false;
   };
   const toWater = (e, n, reach) => { for (let d = 0; d <= reach; d += 1.5) if (isWater(e + d, n)) return d; return null; };
-  const ok = (e, n) => insidePoly(e, n, poly) && !isWater(e, n) && standable(e, n) && !crowded(e, n)
-    && !clear.some(([ce, cn, cr]) => Math.hypot(e - ce, n - cn) < cr)
+  const obstacles = clear.filter(([x, y, r]) => x + r >= e0 && x - r <= e1 && y + r >= n0 && y - r <= n1);
+  const safe = (e, n) => !isWater(e, n) && standable(e, n)
+    && !obstacles.some(([ce, cn, cr]) => Math.hypot(e - ce, n - cn) < cr);
+  // A straight walk between two dry places can cut across a burning yard.
+  // Check it once when the refuge is laid, never on each crowd update.
+  const clearPath = (e, n, me, mn) => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(me - e, mn - n)));
+    for (let i = 1; i <= steps; i++) {
+      if (!safe(e + (me - e) * i / steps, n + (mn - n) * i / steps)) return false;
+    }
+    return true;
+  };
+  const ok = (e, n) => insidePoly(e, n, poly) && safe(e, n) && !crowded(e, n)
     && (!Number.isFinite(ref.within_water_m) || toWater(e, n, ref.within_water_m) !== null);
   const out = [];
   const r = (k, salt) => hash01(`refuge:${ref.id}:${k}:${salt}`);
@@ -115,14 +148,14 @@ export function layRefuge(ref, { standable = () => true, isWater = () => false, 
       if (d !== null) {
         const back = 1.2 + r(k, 'edge') * Math.max(0.5, (ref.shore.within_m ?? 8) - 1.2);
         const ee = e + Math.max(0, d - back);
-        if (!isWater(ee, n) && standable(ee, n)) edge = { e: ee, n };
+        if (clearPath(e, n, ee, n)) edge = { e: ee, n };
       }
     }
     let mill = null;
     if (r(k, 'mill') < MILL_SHARE) {
       const a = r(k, 'milla') * Math.PI * 2, L = MILL_M[0] + (MILL_M[1] - MILL_M[0]) * r(k, 'millL');
       const me = e + Math.sin(a) * L, mn = n + Math.cos(a) * L;
-      if (insidePoly(me, mn, poly) && !isWater(me, mn) && standable(me, mn)) mill = { e: me, n: mn };
+      if (insidePoly(me, mn, poly) && clearPath(e, n, me, mn)) mill = { e: me, n: mn };
     }
     out.push({ k, e, n, heading, edge, mill, r: r(k, 'keep'), who: r(k, 'who'), load: r(k, 'load'), loadKind: r(k, 'kind') });
   }

@@ -8258,6 +8258,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_residential_runs_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_restamp_inputs.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8299,6 +8303,10 @@
       "wrote_ignored": []
     },
     "tools/test_route_window.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rush_passage_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
