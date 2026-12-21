@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 618" width="1220" height="618">
+<title>Five measured stable perimeters over the reconstructed October 8, 1871 lots</title>
+<rect width="1220" height="618" fill="white"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#22364c">
+<text x="24" y="38" font-size="24">1868–69 stable walls over the October 8, 1871 reconstruction</text>
+<text x="906" y="38" font-size="17">North ↑</text>
+<path d="M1022 35v-5h110v5" fill="none" stroke="#22364c" stroke-width="2"/>
+<text x="1142" y="38" font-size="17">5 m</text>
+<text x="24" y="82" font-size="20">Sheet 15 · State</text>
+<g transform="translate(24 99)">
+<rect width="352" height="396" fill="#f9f4e9"/>
+<path d="M168.5,358.5 0.0,360.6 0.0,0.0 164.1,0.0 168.5,358.5Z" fill="#90a0b0" stroke="white" stroke-width="1"/>
+<path d="M163.9,0.0 352.0,0.0 352.0,396.0 168.8,396.0 163.9,0.0Z" fill="#90a0b0" stroke="white" stroke-width="1"/>
+<path d="M311.3,132.0 312.6,266.0 50.8,268.6 46.4,136.2 311.3,132.0Z" fill="none" stroke="#c92926" stroke-width="3"/>
+<rect x="90.5" y="186.6" width="56" height="28" fill="white"/>
+<text x="97" y="207" font-size="17">0608</text>
+<g stroke-dasharray="9 5">
+</g></g>
+<text x="404" y="82" font-size="20">Sheet 6 · Centre Place</text>
+<g transform="translate(404 99)">
+<rect width="792" height="396" fill="#f9f4e9"/>
+<path d="M83.5,337.9 84.2,396.0 0.0,396.0 0.0,338.9 83.5,337.9Z" fill="#90a0b0" stroke="white" stroke-width="1"/>
+<path d="M252.5,325.4 253.4,396.0 118.3,396.0 117.4,327.1 252.5,325.4Z" fill="#90a0b0" stroke="white" stroke-width="1"/>
+<path d="M581.5,6.6 581.5,6.6 581.9,6.6 583.6,6.6 583.6,6.6 792.0,8.8 792.0,85.8 581.7,83.6 0.0,85.9 0.0,8.9 581.5,6.6Z" fill="#c9def0" stroke="white" stroke-width="1"/>
+<path d="M22.5,90.3 25.6,338.9 3.6,339.2 0.5,90.6 22.5,90.3Z" fill="#14887d" stroke="white" stroke-width="1"/>
+<path d="M193.0,89.7 196.0,327.2 174.0,327.5 171.0,89.9 193.0,89.7Z" fill="#14887d" stroke="white" stroke-width="1"/>
+<path d="M508.8,130.8 508.8,101.1 536.2,101.1 536.2,130.8 508.8,130.8Z" fill="#df9c2e" stroke="white" stroke-width="1"/>
+<path d="M545.5,131.0 545.5,101.3 573.0,101.3 573.0,131.0 545.5,131.0Z" fill="#df9c2e" stroke="white" stroke-width="1"/>
+<path d="M598.8,169.0 598.8,103.0 678.0,103.0 678.0,169.0 598.8,169.0Z" fill="#df9c2e" stroke="white" stroke-width="1"/>
+<path d="M663.7,285.6 683.5,285.6 683.5,334.0 663.7,334.0 663.7,285.6Z" fill="#df9c2e" stroke="white" stroke-width="1"/>
+<path d="M687.5,355.1 707.3,355.1 707.3,394.7 687.5,394.7 687.5,355.1Z" fill="#df9c2e" stroke="white" stroke-width="1"/>
+<path d="M97.0,79.4 243.8,80.7 244.6,264.4 97.7,263.1 97.0,79.4Z" fill="none" stroke="#c92926" stroke-width="3"/>
+<rect x="110.8" y="158.0" width="56" height="28" fill="white"/>
+<text x="117" y="178" font-size="17">0247</text>
+<path d="M243.8,80.7 390.7,80.5 392.9,264.2 244.6,264.4 243.8,80.7Z" fill="none" stroke="#c92926" stroke-width="3"/>
+<rect x="290.0" y="158.6" width="56" height="28" fill="white"/>
+<text x="296" y="179" font-size="17">0251</text>
+<path d="M390.7,80.5 543.8,80.3 544.5,265.3 392.9,264.2 390.7,80.5Z" fill="none" stroke="#c92926" stroke-width="3"/>
+<rect x="440.1" y="158.4" width="56" height="28" fill="white"/>
+<text x="446" y="178" font-size="17">0255</text>
+<path d="M543.8,80.3 698.3,81.4 699.4,301.8 544.9,300.5 544.5,265.3 543.8,80.3Z" fill="none" stroke="#c92926" stroke-width="3"/>
+<rect x="593.6" y="177.0" width="56" height="28" fill="white"/>
+<text x="600" y="197" font-size="17">0259</text>
+<g stroke-dasharray="9 5">
+<path d="M89.7,359.0 90.1,396.0" fill="none" stroke="#663490" stroke-width="4"/>
+<path d="M390.5,396.0 390.5,96.1" fill="none" stroke="#663490" stroke-width="4"/>
+<path d="M540.1,96.1 390.5,96.1" fill="none" stroke="#663490" stroke-width="4"/>
+<path d="M539.4,396.0 539.4,96.4" fill="none" stroke="#663490" stroke-width="4"/>
+<path d="M684.6,396.0 684.6,96.4" fill="none" stroke="#663490" stroke-width="4"/>
+<path d="M684.6,96.4 539.4,96.4" fill="none" stroke="#663490" stroke-width="4"/>
+</g></g>
+<rect x="24" y="530" width="18" height="18" fill="#c92926"/>
+<text x="51" y="545" font-size="17">Stable wall</text>
+<rect x="204" y="530" width="18" height="18" fill="#90a0b0"/>
+<text x="231" y="545" font-size="17">Town building</text>
+<rect x="415" y="530" width="18" height="18" fill="#c9def0"/>
+<text x="442" y="545" font-size="17">Sidewalk</text>
+<rect x="574" y="530" width="18" height="18" fill="#14887d"/>
+<text x="601" y="545" font-size="17">Plank walk</text>
+<rect x="746" y="530" width="18" height="18" fill="#663490"/>
+<text x="773" y="545" font-size="17">Fence</text>
+<rect x="882" y="530" width="18" height="18" fill="#df9c2e"/>
+<text x="909" y="545" font-size="17">Yard structures and wood</text>
+<text x="24" y="588" font-size="17">Numbers identify the first trace inside each X. The comparison shows the fitted walls before any clearance test.</text>
+</g></svg>

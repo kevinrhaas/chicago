@@ -1,3 +1,11 @@
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+Find a closer street control for the [Centre Place row](RESEARCH/sanborn-yards-1871/stable-walls.md)
+and resolve the State footprints before replacing any reconstructed yard.
+The five unobstructed Clark cells lack use labels. Check the adjoining
+stairs and walls, then measure visibility and phone cost for any proposed
+addition.
+
 ## The Wild West at Sixty-second Street (20 December 2026)
 
 For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.

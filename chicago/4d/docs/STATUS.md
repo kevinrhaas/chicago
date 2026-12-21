@@ -1,3 +1,11 @@
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+The [yard sample](RESEARCH/sanborn-yards-1871/README.md) finds five stables
+inside twenty apparent small outlines. Two modeled buildings cover the
+State stable. The Centre Place row crosses a walk to a house door. None of
+441 nearby placements at either site clears the existing obstacles. The
+October 8 scene keeps its current yards.
+
 ## The Wild West riding show in 1893 (20 December 2026)
 
 T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)
