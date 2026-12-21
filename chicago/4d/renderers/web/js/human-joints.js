@@ -109,7 +109,7 @@ export function createHumanJoints({ scene } = {}) {
         // What this layer wrote last frame, and what was there before it (unwind).
         was: [new THREE.Quaternion(), new THREE.Quaternion()],
         put: [new THREE.Quaternion(), new THREE.Quaternion()],
-        changed: false,
+        dirty: false,
       });
     }
     bound = true;
@@ -121,10 +121,10 @@ export function createHumanJoints({ scene } = {}) {
   /** Take back last frame's change, where nothing has written the bone since. */
   function unwind() {
     for (const A of arms) {
-      if (!A.changed) continue;
+      if (!A.dirty) continue;
       if (same(A.lo.quaternion, A.put[0])) A.lo.quaternion.copy(A.was[0]);
       if (same(A.h.quaternion, A.put[1])) A.h.quaternion.copy(A.was[1]);
-      A.changed = false;
+      A.dirty = false;
     }
   }
 
@@ -157,7 +157,7 @@ export function createHumanJoints({ scene } = {}) {
       // Never leave a bone that is not a number.
       if (!Number.isFinite(a.x + a.y + a.z + a.w + b.x + b.y + b.z + b.w)) { a.copy(A.was[0]); b.copy(A.was[1]); continue; }
       A.put[0].copy(a); A.put[1].copy(b);
-      A.changed = true;
+      A.dirty = true;
       n++;
     }
     return n;
