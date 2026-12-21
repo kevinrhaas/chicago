@@ -249,9 +249,10 @@ const actorSource = slice('export function chooseHumanLod(', '\nconst verbOf') +
   + slice('const PROXY_GEOMETRY', '\n/**\n * THE ENGINE.');
 const stub = () => ({ bound: true, bind() { return true; }, apply() {}, nod() {}, takeNod() { return false; } });
 const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions',
-  'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes',
+  'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'createHumanJoints',
   `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stub, stub, stub, () => null, (e, n, h, out) => out.set(e, h, -n), S.restingLid, () => null, null,
-  V.personVariation, V.applyVariationSteps, V.disposePrivateVariations, createHumanExpression, createExpressionPool, S.releaseSeatedEyes);
+  V.personVariation, V.applyVariationSteps, V.disposePrivateVariations, createHumanExpression, createExpressionPool, S.releaseSeatedEyes,
+  () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} }));
 const defer = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const instance = { id: 'private-lifetime-instance', person_id: 'original-visitor-identity', scene: '1904',

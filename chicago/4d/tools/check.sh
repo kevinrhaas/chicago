@@ -10417,5 +10417,13 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4306 (People H20): wrists, shoulders and weight-bearing joints on all 35 bodies at four levels
+# (CPU, about 15 s): every skin keeps 56 joints and binds its clips; human-joints.js gives the forearm
+# its share of a hand's turn without moving a hand, lifts every turned wrist and the worse of wrist
+# and elbow, and pulls out no spike; the collapses it leaves are printed. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "A palm turned 100 degrees down or up shares the turn with the forearm: every hand kept to 0.01 mm, every turned wrist and the forearm's worse joint lifted, no new spike, 56 joints and every clip bound on 35 bodies at four levels (T-4306)" \
+  node tools/test_human_joints.mjs
+
 check_summary
 exit $CHECK_FAILED

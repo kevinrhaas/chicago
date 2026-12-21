@@ -1,0 +1,7 @@
+{
+  "title": "Turned hands no longer pinch the wrist",
+  "kind": "improvement",
+  "items": [
+    "When a person turns a palm up or down while holding something, the forearm now shares the turn, so the wrist keeps its shape."
+  ]
+}
