@@ -129,7 +129,7 @@ for(const [e,n,side] of doc.picnic_lunches) {
 }
 const lunchTables=[];
 for (const detail of ['full','light']) {
-  const furniture=furnishFair(tablesOnly,()=>0,null,detail,'1933',null,null,null,doc.picnic_lunches);
+  const furniture=furnishFair(tablesOnly,()=>0,null,detail,'1933',null,null,null,[],doc.picnic_lunches);
   const served=new Set();
   for(const mesh of furniture.meshes) {
     if (!mesh.name.endsWith(':table')) continue;
