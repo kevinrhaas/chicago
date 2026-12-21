@@ -51670,6 +51670,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4498.
 **Recorded:** 2026-12-20.
 
+### L-1893-services-4503 — Meals, toilets and the Public Comfort station
+**Decision:** Show a lunch window, checked parcels and waiting tables north of the Woman’s Building, an open popcorn bay beside a shuttered lemonade window near the Terminal and directions to food and toilet facilities.
+**Evidence:** Union News mark h and Higinbotham pp. 97–98 locate the triangular station. Handy pp. 183–184 describes tables for packed lunches. A Week at the Fair p. 177 mentions parcels. Official Views plate 38 shows the refreshment stand. Flinn pp. 17 and 19–24 describes directions, meals, toilet rooms and fees.
+**What is reconstructed:** The station elevation, furniture, stock, staff, hand lettering and colors, the size and placement of the refreshment stand, all 22 service boards and the hours of service. A photographed window state stands in for July 1. Historical room directions do not imply that the model has accessible interiors.
+**How to resolve:** A dated frontage view, a floor plan, concession receipts and a schedule of signs would establish the exact arrangements and opening days.
+**Ticket:** T-4503.
+**Recorded:** 2026-12-21.
+
 ### L-1893-island-woods-4429 — Wooded Island massed as a wood
 **Decision:** Plant Wooded Island's groves densely enough that the crowns cover about half the island (about 810 trees, measured with a crown radius of 0.35 of the height), leaving the walks, landings, bridge ends, beds, the open view lines and the glades round them clear.
 **Evidence:** Official Views plates 54 and 57 and the views from the Manufactures roof show the island as a continuous mass of foliage with glades, not single trees on a lawn.

@@ -278,6 +278,19 @@
       "inside_a_roof": null
     },
     {
+      "id": "first_fort_sally_port",
+      "local_e": 1171,
+      "local_n": 235.5,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 3.63,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 30,
+      "inside_a_roof": null
+    },
+    {
       "id": "first_fort_covered_way",
       "local_e": 1166.5,
       "local_n": 227,
@@ -412,7 +425,7 @@
     }
   ],
   "totals": {
-    "anchors": 29,
+    "anchors": 30,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

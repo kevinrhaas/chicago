@@ -455,9 +455,13 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
           tubeThrough(way, .0055, r.mesh.geometry, 4);
           continue;
         }
-        const to = rider?.hands?.[r.side] ?? neckRest().add(new THREE.Vector3(r.side * .05, 0, 0));
+        // T-4307: a closed hand's rein runs from the bit to where it comes out over the index
+        // finger, then into the fist to the socket in the palm (rider-pose.js rootFrame `grips`).
+        const held = rider?.grips?.[r.side];
+        const to = held?.[0] ?? rider?.hands?.[r.side] ?? neckRest().add(new THREE.Vector3(r.side * .05, 0, 0));
         const way = catenary(from, to, rider ? .015 : .05, 14, scratch);
         for (let i = 1; i < way.length - 1; i++) clear(way[i], .012);
+        if (held) for (let i = 1; i < held.length; i++) way.push(held[i]);
         tubeThrough(way, .0055, r.mesh.geometry, 4);
       }
     },

@@ -139,6 +139,10 @@ the memory used by levels prepared ahead still need measuring. The predictor
 can take a tour route (`humans.approach.setRoute`), but no tour supplies one yet.
 H36 owns door occlusion.
 
+## Meals and visitor services at the 1893 fair (21 December 2026)
+
+T-4503 adds 22 signs and visitor information to 79 Inspect cards. Look north from the Woman’s Building for the Public Comfort lunch and parcel counters, and north from the Terminal for the popcorn window. Two apron attendants work behind the counters. The signs point to host buildings. Interior directions describe the historic rooms. [Sources and limits](RESEARCH/worlds-fairs/1893/VISITOR-SERVICES.md).
+
 ## Finding the way at the 1893 fair (20 December 2026)
 
 T-4498 adds 57 reconstructed directions beside the walks. Look for the two Ceylon tea boards, a trilingual notice on the Midway, the Donegal Castle lawn sign, the Algerian Bazaar awnings and the tilted sign across the basin from Electricity. Kilauea, Haiti, Costa Rica and the Irish Village have individual painted signs. The cask and two boxes on the Midway have no assigned use. Forty-five unlettered pails near food stands and services are inferred from cleaning records. The 503 regular walk lamps follow the Anthropology photograph. Three stretches of overhead wire on 20 poles show part of the south grounds supply. [Photographic evidence and limits](RESEARCH/worlds-fairs/1893/FAIR-DIRECTIONS.md).

@@ -10,6 +10,9 @@ import { pointingHand, toiletSign } from './toilet-1893.js';
 import { lawnSign } from './lawn-1893.js';
 import { WALK_LIFT } from './fair-walks.js';
 import { cask1893, vergeBox1893 } from './midway-vessels-1893.js';
+import { visitorBoard } from './visitor-board-1893.js';
+import { visitorBoards, withVisitorNotes } from './visitor-notes-1893.js';
+import { lemonadeStand } from './lemonade-1893.js';
 import { wasteBin1893 } from './fair-bins-1893.js';
 
 const guide = 'flinn_1893_official_guide', views = 'official_views_columbian_1893';
@@ -122,6 +125,15 @@ export function createFairDirections({ground, confidence, detail}) {
     add(new THREE.Mesh(g.geometry(),timber),site,suffix);
   }
   for (const entry of notices) fixture(entry);
+  for (const [host,title,sub,,,e,n,angle,side] of visitorBoards) {
+    const target = withVisitorNotes({id:host});
+    const site = record('visitor_board_'+host, title+' · '+sub,
+      target.note+' The board and its placement are inferred.', ...target.source_ids, photographs);
+    fixture([site, args=>visitorBoard(args,title,sub,side), e,n,angle,1,.80,.06,1.82]);
+  }
+  const stand = record('popcorn_lemonade_1893','Popcorn and lemonade',
+    'Looking north from the Terminal, a photograph shows the popcorn window open. A shade covers the middle bay and the lemonade window is shuttered. The position, colors, stock and attendant are reconstructed.', views);
+  fixture([stand,lemonadeStand,4526,-11977,23,1,2.82,2.82,4.22]);
   vessels.forEach((entry,i)=>fixture(entry,':'+i,WALK_LIFT));
   const g=sculpture();
   wasteBin1893({quad:g.quad,tri:g.tri,light});

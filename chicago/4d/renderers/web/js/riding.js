@@ -355,6 +355,9 @@ export const LOOK_MAX_RAD = .75, RISE_M = .035;
 export const riderRand = seed => { let x = (seed >>> 0) || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const hashOf = str => { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
+/** T-4307: how long a seated rider's hands take to close on the reins (seconds). */
+export const REIN_PICKUP_S = 0.35;
+
 export function leanAt(fit, level) {
   const at = [fit.lean_walk_rad, fit.lean_trot_rad, fit.lean_canter_rad ?? fit.lean_trot_rad, fit.lean_gallop_rad ?? fit.lean_canter_rad ?? fit.lean_trot_rad];
   const i = clamp(Math.floor(level), 0, 2), f = clamp(level - i, 0, 1);
@@ -612,13 +615,15 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     const L = reducedMotion?.() ? null : riderLife(h.life, { level, moving: g.moving ?? 1, phase: g.phase ?? 0, dt, now, rand: h.lifeRand });
     const f = r.fit ?? fit;
     const t = saddleTargets(b.tack, f, { lean: leanAt(f, level) + (L?.lean ?? 0), rise: L?.rise ?? 0, give: L?.give ?? 0 });
+    // T-4307 (People H21): the hands take up the reins over REIN_PICKUP_S once seated (rein-grip.js).
+    r.reins = reducedMotion?.() ? 1 : Math.min(1, (r.reins ?? 0) + dt / REIN_PICKUP_S);
     const targets = t.world(b.root);
     // The arena salute frees the right hand. Carry both reins in the left.
     if (h.salute) {
       targets.hands.r.addScaledVector(targets.up, .66 * h.salute)
         .addScaledVector(targets.forward, -.24 * h.salute);
     }
-    r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f) });
+    r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins });
     const grips = t.rootFrame(b.root, r.pose);
     if (h.salute) grips.hands[-1].lerp(grips.hands[1], Math.min(1, h.salute * 5));
     b.tack.update(grips);
