@@ -21,6 +21,14 @@
   },
   "anchors": [
     {
+      "id": "wild_west_show",
+      "label": "Buffalo Bill’s Wild West · shows at 2:30 and 8:30 pm",
+      "short": "Wild West",
+      "local_e": 4055,
+      "local_n": -11762,
+      "yaw_deg": 0
+    },
+    {
       "id": "grand_basin_west_bank",
       "label": "Grand Basin west bank",
       "short": "Grand Basin",

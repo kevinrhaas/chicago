@@ -254,7 +254,41 @@ def ground_trees():
     ev_trees, ev_cards = cemetery_evergreens_1871()
     trees += ev_trees
     cards.update(ev_cards)
+    oaks, grove = city_cemetery_oaks_1871()
+    trees += oaks
+    cards.update(grove)
     return trees, cards
+
+
+def city_cemetery_oaks_1871():
+    """T-4477. The small oaks among the surviving graves (Colbert and Chamberlin, pp. 265–266).
+    Irregular clumps in just the area checked around the tomb, leaving the grave patch, dead-house,
+    Couch enclosure and the open approach to the name clear. All positions are reconstructed.
+    """
+    gid = "city_cemetery_oaks"
+    # Local metres. Within city_cemetery_remnants, north and east of the modelled grave patch.
+    # The two large context trees in this area are at 587,2876 and 590,3021.
+    clumps = [(521, 2808), (556, 2826), (518, 2857), (474, 2878), (497, 2896),
+              (549, 2881), (605, 2845), (535, 2916), (566, 2926), (531, 2940),
+              (570, 2960), (490, 2947), (602, 2931), (516, 2986), (609, 2988)]
+    trees = []
+    for i, (e, n) in enumerate(clumps):
+        for j in range(3 + i % 3):
+            key = f"{gid}.{i:02}.{j}"
+            a = 2 * math.pi * (phase(f"turn{i}") + j / (3 + i % 3))
+            r = 2.8 + 5.0 * phase("radius" + key)
+            trees.append({"id": key, "ground": gid, "e": r2(e + r * math.cos(a)), "n": r2(n + r * math.sin(a)),
+                          "y_m": 3.2, "kind": "young", "form": "small_oak", "variant": int(phase("var" + key) * 12) % 12,
+                          "yaw_deg": r2(phase("yaw" + key) * 360), "scale": r2(0.76 + 0.49 * phase("sc" + key))})
+    card = {"name": "A small oak in the old City Cemetery", "structure": "old_city_cemetery_1871",
+            "note": "Colbert and Chamberlin (1871, pp. 265–266) describe mounds and headstones among thick grass and "
+                    "small oaks here on 9 October. The clumps near the remaining graves and the Couch tomb, their "
+                    "numbers and sizes are reconstructed for the day before the fire.",
+            "sources": ["colbert_chamberlin_1871_great_conflagration", "mitchell_1870_chicago_map"],
+            "tier": "inferred", "position_tier": "reconstructed", "liberty": "L-1871-city-cemetery-oaks-4477",
+            "trees": len(trees), "species": "Oak (Quercus)", "species_tier": "attested",
+            "species_note": "The account names small oaks. The white oak used for their shape is a reconstruction."}
+    return trees, {gid: card}
 
 
 # T-3985 (owner, 2026-12-04: "dearborn park? are we missing any other parks in the city? be sure to

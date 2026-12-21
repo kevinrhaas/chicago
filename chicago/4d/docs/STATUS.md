@@ -1,3 +1,72 @@
+## The Wild West riding show in 1893 (20 December 2026)
+
+T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)
+at the afternoon and evening performances. The Tribune reported both acts in May.
+The sequence, timing and closing salute are reconstructed.
+
+## Where people stand as the fire reaches the Sands (T-4487, 20 December 2026)
+
+[Four dated sections](RESEARCH/fire-sections-1871.md) compare the front,
+survivors and ruins from DeKoven to Fullerton. At 03:30 Monday the old
+refuge layout placed people within the reach of yard fires at the Sands.
+The new layout keeps people and their walks clear of those corners and
+checks the path to the water's edge before moving anyone there.
+
+## The four unresolved 1871 crossings (T-4485, 20 December 2026)
+
+The [crossing study](RESEARCH/crossings-1871/README.md) keeps the four omissions.
+The March count and April engineering reports leave the October road openings
+or approach locations unresolved. All nine search areas have dry public strips.
+In five areas, the two road ends stop on opposite sides of water.
+
+## Lake Street signs and addresses (T-4481, 20 December 2026)
+
+The [comparison of Lake Street from Clark](RESEARCH/streets-1871/LAKE.md)
+uses both exposures of Carbutt's view, Sanborn's insurance sheet and Edwards's
+1871 listings. A. B. Van Cott now trades at 107 and H. M. Wilmarth at 167
+and 169. The records for Alonzo Burgess and F. A. Pierce also follow the
+printed addresses. On Light, canvas heads clear the deeper signboards.
+
+## Residential gates and blinds · 8 October 1871 (T-4480)
+
+The [four residential runs](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md) compare neighbouring houses at DeKoven, on the North and South sides and near the Seminary. Similar houses use different arrangements of blinds. Regular posts leave the yard gates open. The comparison isolates the houses and their lots.
+
+## Rush Street to the lake · 8 October 1871 (T-4479)
+
+On the [Rush Street passage](RESEARCH/streets-1871/PASSAGE.md), all 18 mapped gangways now land on timber. The tug clears the swing and moving vessels at 10 a.m. Stacked casks meet on their widest rings. The cargo views isolate mesh contacts. Other departure times have not been checked.
+
+## The Couch tomb and the two north cemeteries in 1871
+
+[T-4477](RESEARCH/cemeteries-1871-4477/README.md) · Sixty small oaks stand in groups in the old City Cemetery on 8 October 1871. The location and count of the graves are unchanged. The comparison distinguishes the open ground near the Couch tomb from the separate Catholic Cemetery to the south.
+
+## Grace, Haven and Centenary from the street in 1871
+
+[T-4475](RESEARCH/T-4475/README.md) · Grace Episcopal has a recessed pointed entrance and a pierced rose. A hood shelters the doors at Haven School. Four lights divide the large window at Centenary Methodist.
+
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print.
+
+## St. Paul’s Universalist Church on Wabash Avenue in 1871
+
+[T-4471](RESEARCH/T-4471/README.md) · Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m.
+
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m.
+
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
+
+## 1871 interior lighting (20 December 2026)
+
+T-4490 keeps the original grid resolution and number of reflections.
+The renderer now computes sun-facing surfaces once per building and
+reuses them as it projects light through each window. The texture
+checks compare all six reflection faces with the general lighting
+calculation and check the padding on all seven bands.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

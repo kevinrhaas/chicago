@@ -52372,3 +52372,104 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-plates-4469 — Wright’s Stable at State and Kinzie
+
+**Decision:** The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
+**Evidence:** Andreas, History of Chicago, vol. II, p. 740, an engraving published in 1885. The 14.50 m level comes from the camera fit.
+**What is reconstructed:** The sign projection, brackets, crest decoration and finish are reconstructed. The proportions of the side windows are approximate.
+**How to resolve:** A dated view from State Street would test the projection of the crest and the depth of the side windows.
+**Ticket:** T-4469.
+**Recorded:** 2026-12-20.
+
+### L-1871-plates-4470 — North Presbyterian Church on Cass Street
+
+**Decision:** The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m.
+**Evidence:** Jevne and Almini, Chicago Illustrated, pp. 88–89. The text gives about 104 ft to the cornice and 194 ft to the tip. The lithograph suggests a shorter spire.
+**What is reconstructed:** The precise bearing height follows the existing proportions. The published height governs the tip.
+**How to resolve:** A measured section or a calibrated street photograph could test the height of the belfry.
+**Ticket:** T-4470.
+**Recorded:** 2026-12-20.
+
+### L-1871-plates-4471 — St. Paul’s Universalist Church on Wabash Avenue
+
+**Decision:** Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m.
+**Evidence:** Jevne and Almini, Chicago Illustrated, p. 76 and the accompanying description. The model height is within 0.16 m of the stated 175 ft.
+**What is reconstructed:** The bearing height and cornice profile are reconstructed. Fine carving at the base of the spire remains simplified.
+**How to resolve:** A surveyed elevation would test the cornice profile and the relative heights of the pinnacles.
+**Ticket:** T-4471.
+**Recorded:** 2026-12-20.
+
+### L-1871-plates-4472 — First Congregational Church on Washington Street
+
+**Decision:** Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print.
+**Evidence:** Andreas, History of Chicago, vol. II, p. 762, an engraving published in 1885. It shows the front and west wall before the fire.
+**What is reconstructed:** The scale, stone colour, tracery detail, column spacing, depth of the rear cross-gable and unseen east wall are reconstructed.
+**How to resolve:** A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns.
+**Ticket:** T-4472.
+**Recorded:** 2026-12-20.
+
+### L-1871-entrances-4475 — Entrances on Wabash Avenue and West Monroe Street
+
+**Decision:** Recess the pointed portal at Grace Episcopal and divide the rose into spokes. At Haven School, centre the entrance below paired windows, carry a hood on columns above the steps and give the pavilion curved shoulders with a longer return on its right. At Centenary Methodist, recess the three doorways and divide the great window into four lights.
+**Evidence:** Andreas II, pp. 411 and 107, shows Grace and Haven in engravings published in 1885. Jevne & Almini’s 1867 Centenary plate and Sheahan’s description on pp. 168–170 of Chicago Illustrated give the triple entrance and the divided Gothic window. None gives measured details for 8 October 1871.
+**What is reconstructed:** Grace’s shaft spacing, portal depth, spoke count and centre ring. Haven’s hood and column dimensions, shoulder curves, wheel tracery, right window position and the amount of setback. Centenary’s reveal depths, transom heights and pattern of small round openings.
+**How to resolve:** Compare street photographs dated near the fire with measured plans or elevations showing the entrance sections and tracery.
+**Ticket:** T-4475.
+**Recorded:** 2026-12-20.
+
+### L-1871-city-cemetery-oaks-4477 — Small oaks in the old City Cemetery
+
+**Decision:** Restore the small oaks described among the surviving graves. Leave the number and positions of graves unchanged.
+**Evidence:** Colbert and Chamberlin, *Chicago and the Great Conflagration* (1871), pp. 139–140, 265–266 (`colbert_chamberlin_1871_great_conflagration`). The cemetery was being improved in September. On 9 October the authors describe mounds and old headstones among “the thick undergrowth of grass and small oak trees.” Mitchell’s map (`mitchell_1870_chicago_map`) supplies the parcel.
+**What is reconstructed:** Sixty young trees in fifteen irregular groups north and east of the modelled graves, including on either side of the Couch tomb. The account names oaks. The white oak habit, sizes, spacing, count and placement in this part of the cemetery are our reconstruction. We keep the grave sample, the dead-house and the railings clear.
+**How to resolve:** A dated planting survey, an October 1871 work plan recording the progress of clearance or a pre-fire view locating the tomb among the graves would constrain the planting.
+**Ticket:** T-4477.
+**Review:** Stand north of the Couch tomb at local E 557.4, N 2950 and face the name. Compare with the view south from above the graves in `docs/RESEARCH/cemeteries-1871-4477/`.
+**Recorded:** 2026-12-20 (T-4477).
+
+### L-1871-river-landings-4479 — Quay landings and stacked cargo
+
+**Decision:** Seat the upper barrels on the row below and connect the gangways of vessels at assigned berths to the quay deck.
+**Evidence:** The Rush Street photographs and the open span in Copelin and Melander no. 71 constrain the setting. See [the passage check](RESEARCH/streets-1871/PASSAGE.md).
+**What is reconstructed:** The precise cargo placement and the points where a gangway meets a hull and a quay are inferred from the modeled surfaces. The approach can shift along the rail to find a sound landing.
+**How to resolve:** Wharf measurements or photographs of the loaded vessels at their berths would locate the gangways and racks.
+**Ticket:** T-4479.
+**Recorded:** 2026-12-20.
+
+### L-1871-residential-runs-4480 — Blinds and picket gates
+
+**Decision:** Vary the existing blind treatments on adjacent frame houses and keep fence posts out of gate openings.
+**Evidence:** Newberry no. 95 shows paired blinds at upper windows. See [the street measurements](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md).
+**What is reconstructed:** Which houses had plain, upper-only or fully shuttered fronts is reconstructed. The existing gates retain their jambs and widths.
+**How to resolve:** A sequence of dated street photographs could identify the exact treatment at individual houses.
+**Ticket:** T-4480.
+**Recorded:** 2026-12-20.
+
+### L-1871-lake-shops-4481 — Lake Street signs east and west of Clark
+
+**Decision:** Restore the names and addresses of Alonzo Burgess, A. B. Van Cott and H. M. Wilmarth. Correct Pierce’s listing from 324 to 124.
+**Evidence:** Both exposures of Carbutt no. 70, Sanborn sheet 3 and the 1871 Edwards directory pages in [the storefront comparison](RESEARCH/streets-1871/LAKE.md).
+**Correction to L-1871-directory-signs:** Carbutt shows 124 and 118. The smaller watch advertisement has an uncertain last digit. The earlier reading of 120 in the photograph is withdrawn. Sanborn independently places 120 and 124 on this block.
+**What is reconstructed:** The assignment to generated fronts, lettering and 3 cm clearance between large phone boards and awning heads.
+**How to resolve:** A dated elevation with legible numbers and entrances would help locate each door.
+**Ticket:** T-4481.
+**Recorded:** 2026-12-20.
+
+### L-1871-fire-refuge-paths-4487 — Clearance from burning yards at refuges
+
+**Decision:** Check a standing place and the walk to its next position against dry ground, building clearances and excluded areas when laying the refuge.
+**Evidence:** The accounts for L-1871-fire-refuges-4149 establish the refuge grounds and hours. The [four fire sections](RESEARCH/fire-sections-1871.md) compare those accounts with the scene.
+**What is reconstructed:** The 3.7 m wall setback follows the size and placement of yard flames in the renderer. Each person's position and short walk remain reconstructions.
+**How to resolve:** A dated view or eyewitness account locating people relative to individual lots would narrow the range of plausible positions.
+**Ticket:** T-4487.
+**Recorded:** 2026-12-20.
+
+### L-1893-wild-west-show-4489 — The mounted review and race
+
+**Decision:** Stage two groups of four riders passing the southern stand in review. The front four race, the trailing riders follow and the riders raise a hand to the stands.
+**Evidence:** The 8 May Chicago Tribune describes the 7 May opening review, a race between four riders and a mounted parade around the enclosure (tribune_wild_west_1893).
+**What is reconstructed:** Anonymous performers, horse colours, dress, gaits, start and finish, salute, track and sequence. A 72-second loop shares the estimates in L-1893-wild-west-audience-4431. The paper does not give the 1 July programme.
+**How to resolve:** A dated programme or photograph could narrow the order of acts, dress and formations.
+**Ticket:** T-4489.
+**Recorded:** 2026-12-20.

@@ -148,7 +148,7 @@ import { photoFaceTextureStats } from './human-skin.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
-import { createFireRefuges } from './fire-refuges.js';
+import { createFireRefuges, clearOfRefugeWalls } from './fire-refuges.js';
 import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
@@ -3591,7 +3591,9 @@ async function boot() {
     gateFrame.invalidate();
     return { hhmm: r.hhmm, name: r.name, date: world.sunDate, transient: !!transient };
   }
-  if (timeState.own !== 'daytime') applyTime(timeState.own);
+  // A direct link to the performance borrows the afternoon hour without changing the visitor's preference.
+  if (requestedAnchor?.id === 'wild_west_show') applyTime('14:30', { transient: true });
+  else if (timeState.own !== 'daytime') applyTime(timeState.own);
   api.timeOfDay = {
     /** { hhmm, name, date, transient, own } — the hour in force and the visitor's own. */
     get current() {
@@ -4833,6 +4835,7 @@ async function boot() {
           api.wireLaunches?.(contextCity);
         }
         contextCity.fairFigures?.attach(api.humans?.assets);
+        contextCity.wildWestShow?.attach({ humans: api.humans, dataBase: bases.dataBase, problems: layerProblems('context') });
         contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         contextCity.rollingChairs?.park(!!api.fairClosed);
@@ -5291,6 +5294,7 @@ async function boot() {
     try {
       const { createFleetDecks } = await import('./fleet-decks.js');
       api.fleetDecks = createFleetDecks({ vessels: api.vessels.fleet.vessels.map((v) => v.rec) }, {
+        decks: api.contextCity?.decks,
         isWater: (e, n) => terrain.isWater(e, n), ground: figureGround,
         blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
     } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }
@@ -5808,7 +5812,7 @@ async function boot() {
           if (!engine?.active || !Array.isArray(doc?.refuges) || !doc.refuges.length) return [];
           refuges ??= createFireRefuges({ refuges: doc.refuges, minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [],
             tier: () => api.crowd?.tier ?? detailLevel, isWater: (e, n) => terrain.isWater(e, n),
-            standable: (e, n) => !contextCity?.containsBuilding?.(e, n, 1.2),
+            standable: (e, n) => !contextCity?.footprintsNear || clearOfRefugeWalls(contextCity.footprintsNear, e, n),
             clear: (doc.goods ?? []).flatMap((g) => (g.local_heaps ?? []).map((h) => [h[0], h[1], 1.8])),
             after: () => api.postFire?.crowd ?? null });
           return refuges.outdoors(v, within, limit);
@@ -5995,6 +5999,11 @@ async function boot() {
   }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
+  contextCity?.wildWestShow?.attach({ humans: api.humans, dataBase: bases.dataBase, problems: layerProblems('context') });
+  // At the direct arrival, let the riders dress and mount alongside the
+  // other preparations. They share the city's small per-frame build queue.
+  const arrivalShow = requestedAnchor?.id === 'wild_west_show' && contextCity?.wildWestShow;
+  if (arrivalShow) arrivalShow.update(0, world.sunTime, api.timeOfDay.current.date, arrivalShow.group.position, true);
   // T-4411, T-4412: the fair rides' crews (and 1933's riders) likewise.
   contextCity?.rideFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
@@ -12765,6 +12774,8 @@ async function boot() {
     contextCity.fireworks?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date);
     // T-4431: Buffalo Bill's audience in its stands at show times (wild-west-audience-1893.js).
     contextCity.wildWestAudience?.update(world.sunTime, api.timeOfDay?.current?.date);
+    contextCity.wildWestShow?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date,
+      camera.position, transportReducedMotion.matches);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
@@ -13021,6 +13032,9 @@ async function boot() {
     await uploadSceneSliced(renderer, scene3d, camera, { pause: bootCheckpoint });
   }
   await yieldToPaint();
+  // Wait for that cast before drawing the linked view. On slow devices
+  // drawing the whole fair can leave very little time to prepare a rider.
+  if (arrivalShow) await arrivalShow.ready;
   // T-3728 (Bill's PC, 2026-11-22): from here on, whatever first appears later (a jaunt's stage,
   // the yards, rails and buildings of the place it flies to) is drawn from the frame its
   // program is ready, its link started off the frame, instead of the frame waiting on the link.

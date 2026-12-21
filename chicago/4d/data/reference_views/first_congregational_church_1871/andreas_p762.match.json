@@ -2,35 +2,39 @@
   "structure_id": "first_congregational_church_1871",
   "view": "andreas_p762",
   "glb": "assets/gltf/first_congregational_church_1871__church_1870_1871.glb",
-  "glb_sha256": "a6346cf5aa9b7d2e2f87b2eba4872611b91b90721bf3804d45f39f16d31bbd1f",
+  "glb_sha256": "9c6a93e1b4994f2aad45e47568a7dc8bb8022222f941e67de40be9324f9701a7",
   "camera_sha256": "39b1d56ef80dbbd9a005485124480e889fdaa5ee4f226d243502ae71fdb9b19e",
   "photo_sha256": "9f1c890a22931d8d480ac9138c70c1f3bac89fe3c2c9008385bf525c48c428f4",
   "side_by_side": "docs/RESEARCH/photo-match/first_congregational_church_1871/andreas_p762-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "The auditorium's gabled front on Washington Street, its great pointed window over the three entrances, the corner piers and the long west side under its steep roof stand where the engraving draws them through the solved camera.",
       "status": "fixed"
     },
     {
-      "what": "The engraving's gabled dormers on the roof (three a side) and the rear cross-gable's dormer are not built.",
-      "status": "open"
+      "what": "T-4472 checked the Full and Light models against Andreas p. 762 through the original camera. Three pointed dormers rise from the Ann Street roof and one from the rear cross-gable. The unseen east roof repeats the west arrangement by reconstruction.",
+      "status": "fixed"
     },
     {
-      "what": "The three porches are drawn as gabled hoods on paired columns; the build has flat pent roofs over plain doors.",
-      "status": "open"
+      "what": "Three gabled porches stand on paired columns above a common stair. The middle hood spans three arches and each side hood spans one.",
+      "status": "fixed"
     },
     {
-      "what": "The great window's tracery and the star-shaped light in the gable are glazed openings without their stone pattern.",
-      "status": "open"
+      "what": "The great pointed light carries three stone roundels of interlocking circles. A five-point star lights the gable above it. The fine pattern inside each roundel is reconstructed.",
+      "status": "fixed"
     },
     {
-      "what": "The corner pinnacles and the cross at the apex are lower and plainer than the engraving's.",
+      "what": "The front corner piers have stepped caps and the raised cross at the apex has a transverse arm and a stepped base.",
+      "status": "fixed"
+    },
+    {
+      "what": "All five Ann Street bays now have broad, divided lancets and pairs of pointed basement windows below the sill course.",
+      "status": "fixed"
+    },
+    {
+      "what": "The solved perspective foreshortens the rear cross-gable more than the drawing does. Its depth remains reconstructed within the existing Ann Street footprint. The engraved view supplies no measured depth.",
       "status": "within tolerance"
-    },
-    {
-      "what": "The west side's lancets are narrower than the engraving's, and its basement storey of small windows under them is not drawn.",
-      "status": "open"
     },
     {
       "what": "The engraving's houses beside the church on Ann Street and its street furniture belong to the city filler, not to this building.",
