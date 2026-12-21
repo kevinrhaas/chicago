@@ -10417,6 +10417,13 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4323 (People H38): every person takes the sun's shade where they stand, at every distance they
+# are drawn: a built figure's every piece (hair, hat, spectacles too) and the crowd's bodies, cards
+# and loads; casting unchanged, a hat's only with its body. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "A person walked from 2 m to 300 m takes the sun's shade at every step, built figure or crowd, hat and hair with the face; casting is unchanged and no hat casts without its body (T-4323)" \
+  node tools/test_figure_shade_h38.mjs
+
 # T-4318 (People H33): the same person on both sides of every hand-over (CPU, about 10 s). A crowd
 # walker's whole figure is dealt the dress, complexion, hair colour and stature its shared body and
 # card are drawn in, across every 1871 townsperson and 1904 Prairie dress a walker can wear; and on
