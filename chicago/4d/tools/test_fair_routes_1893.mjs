@@ -78,6 +78,60 @@ const terrain = {surfaceHeight:field.sample,walkHeight:field.sample,isWater:(e,n
 const {bearingToYaw}=await import('../renderers/web/js/terrain.js');
 const move={forward:1,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
 
+// T-4498. Check both the survey direction and the actual meshes at the
+// verge. A correct destination printed on the wrong side is a wrong turn.
+const { boards, pails } = await import('../renderers/web/js/fair-verges-1893.js');
+const { notices, vessels } = await import('../renderers/web/js/fair-directions-1893.js');
+const { pavingOf } = await import('../renderers/web/js/fair-throng-1893.js');
+const { SOUTH_LINES } = await import('../renderers/web/js/overhead-lamps-1893.js');
+function checkVerges(city) {
+  const pavement=pavingOf(city.doc.fair_walks);
+  const seen=new Set();
+  const ray=new THREE.Raycaster();
+  function verify(id,e,n,name,angle=0,height=1.5,onPavement=false) {
+    assert.ok(!seen.has(id),id);
+    seen.add(id);
+    const fp=city.footprintsNear(e,n).find(f=>f.id===id);
+    assert.ok(fp,id+' missing from walking index');
+    for(const [x,y] of [[e,n],...fp.pts]){
+      assert.ok(dry(x,y),id+' in water');
+      assert.equal(pavement.at(x,y)>0,onPavement,id+' ground finish');
+    }
+    const mesh=city.group.getObjectByName('context:fair:'+name);
+    assert.ok(mesh,name);
+    const base=field.sample(e,n);
+    const a=angle*Math.PI/180, towards=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a));
+    ray.set(new THREE.Vector3(e,base+height,-n).addScaledVector(towards,-1),towards);
+    const hit=ray.intersectObject(mesh,false)[0];
+    assert.ok(hit && hit.distance<1.35 && hit.point.y<=fp.top+.02,id+' missing or displaced');
+  }
+  for(const [key,metres,side,e,n,angle,back,onward] of boards) {
+    const walk=paths.find(p=>p.district[0]+p.row===key);
+    assert.ok(walk && back && onward && back!==onward,key);
+    const line=new THREE.CurvePath();
+    const v=walk.line.map(p=>new THREE.Vector2(...p));
+    for(let i=1;i<v.length;i++) line.add(new THREE.LineCurve(v[i-1],v[i]));
+    const at=m=>line.getPoint(m/line.getLength());
+    const theta=angle*Math.PI/180, right=new THREE.Vector2(Math.cos(theta),Math.sin(theta));
+    const ahead=at(metres+3).sub(at(metres-3)).normalize();
+    const toWalk=at(metres).sub(new THREE.Vector2(e,n)).normalize();
+    assert.ok(right.dot(ahead)*side>.999 && right.cross(toWalk)<-.999,key+' turned away from route');
+    verify('direction_'+key+'_'+metres,e,n,'fair_directions_1893:'+key[0],angle,1.605);
+  }
+  for(const [site,,e,n,angle,,,,top] of notices) verify(site.id,e,n,site.id,angle,top>1 ? top-.15 : .42);
+  for(const [id,e,n] of pails) verify('pail_'+id,e,n,'fair_pails_1893',0,.55);
+  vessels.forEach(([site,,e,n,angle],i)=>{
+    const id=site.id+':'+i;
+    verify(id,e,n,id,angle,.4,true);
+  });
+  SOUTH_LINES.forEach(([e,n,de,dn,count],line)=>{
+    for(let i=0;i<count;i++) verify('supply_pole_'+line+'_'+i,e+i*de,n+i*dn,'overhead-supply:'+line);
+  });
+  assert.equal(boards.length,57);
+  assert.equal(pails.length,45);
+  assert.equal(seen.size,128);
+}
+
 for(const detail of ['full','light']){
   const original=globalThis.fetch;
   let city;
@@ -85,6 +139,7 @@ for(const detail of ['full','light']){
     globalThis.fetch=async url=>new Response(await readFile(url));
     city=await createContext({sceneId:'1893',dataBase,terrain,detail});
   }finally{globalThis.fetch=original;}
+  checkVerges(city);
   const camera=new THREE.PerspectiveCamera();
   const walker=createWalker({camera,terrain,decks:city.decks,spawn:scene.spawn});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));

@@ -51662,6 +51662,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4408.
 **Recorded:** 2026-12-19.
 
+### L-1893-directions-4498 — Signs, service pails and the electric supply
+**Decision:** Give the July 1 grounds painted directions, the separate notices visible in period views, a shaded Algerian Bazaar counter, small pails near services, profiled iron lamps and three stretches of overhead wire.
+**Evidence:** Flinn p. 17 documents directions throughout the fair. Jarvis, The Dream City and Official Views show the boards. Higinbotham p. 233 records nightly cleaning. Barrett pp. 30–33 and Anthropology photograph 2160 distinguish the tall supply poles from the lamps. See [Fair directions](RESEARCH/worlds-fairs/1893/FAIR-DIRECTIONS.md).
+**What is reconstructed:** Exact July 1 placement, paint, dimensions, partly hidden letters, interpretation of two Midway views as one notice, all 57 route legends, the pail design and count, use of one lamp profile across the regular single lights, pole runs and sag. The nightly carts are documented. Individual stationary bins are conjectural.
+**How to resolve:** A dated sign schedule, a cleaning equipment inventory and an electrical distribution plan would fix positions and identify the stock designs.
+**Ticket:** T-4498.
+**Recorded:** 2026-12-20.
+
 ### L-1893-island-woods-4429 — Wooded Island massed as a wood
 **Decision:** Plant Wooded Island's groves densely enough that the crowns cover about half the island (about 810 trees, measured with a crown radius of 0.35 of the height), leaving the walks, landings, bridge ends, beds, the open view lines and the glades round them clear.
 **Evidence:** Official Views plates 54 and 57 and the views from the Manufactures roof show the island as a continuous mass of foliage with glades, not single trees on a lawn.
