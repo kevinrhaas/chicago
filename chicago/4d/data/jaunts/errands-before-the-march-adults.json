@@ -186,14 +186,14 @@
       "id": "covered-way",
       "destination": {
         "kind": "anchor",
-        "id": "first_fort_covered_way"
+        "id": "first_fort_sally_port"
       },
       "date": "1812-08-13",
       "hour": "dusk",
       "hour_evidence": [
         "destroyed"
       ],
-      "text": "13 August, evening, above the fort's north-east corner. All day the factory store has been emptied: 'blankets, broadcloths, calicoes, paints'. Now comes the part of the bargain that was never spoken. 'The same evening the ammunition and liquor were carried, part into the sally-port, and thrown into a well which had been dug there to supply the garrison with water in case of emergency'. The muskets 'were broken up and thrown into the well'. The rest goes 'as secretly as possible through the northern gate, the heads of the barrels knocked in, and the contents poured into the river.' Heald feared they 'would make bad use of it'. You carry, and you keep quiet, and the knocking carries anyway.",
+      "text": "13 August, evening, at the fort's north-east corner, by the sally port. All day the factory store has been emptied: 'blankets, broadcloths, calicoes, paints'. Now comes the part of the bargain that was never spoken. 'The same evening the ammunition and liquor were carried, part into the sally-port, and thrown into a well which had been dug there to supply the garrison with water in case of emergency'. The muskets 'were broken up and thrown into the well'. The rest goes 'as secretly as possible through the northern gate, the heads of the barrels knocked in, and the contents poured into the river.' Heald feared they 'would make bad use of it'. You carry, and you keep quiet, and the knocking carries anyway.",
       "narrative": "Where the barrels go down to the river.",
       "read_s": 38,
       "action_s": 5,

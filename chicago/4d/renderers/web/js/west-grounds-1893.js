@@ -361,7 +361,7 @@ export function addWestGrounds(pieces,footprints,ground,material,light) {
   const g=sculpture(), {e,n}=WILD_WEST_ORIGIN, y=ground(e,n);
   const owner={id:'wild_west_1893',label:'Buffalo Bill’s Wild West · grandstand and camp',
     source_ids:['tribune_wild_west_1893','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',
-    note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. A promotional map places the arena between 62nd and 63rd Streets. Dimensions, roofing and tent arrangement are estimates.'};
+    note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. A promotional map places the arena between 62nd and 63rd Streets. The mounted review and race run at 2:30 and 8:30 pm. The staging, hours, dimensions, roofing and tent arrangement are estimates.'};
   let i=0;
   const earth=sculpture();
   grounds(g,earth,light,(points,h)=>footprints.push({id:owner.id+':'+(++i),

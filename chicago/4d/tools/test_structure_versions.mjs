@@ -299,9 +299,10 @@ try {
   const hadFixture = Object.hasOwn(globalThis, '__T3173NoBankKtx2Fixture');
   const oldFixture = globalThis.__T3173NoBankKtx2Fixture;
   globalThis.self = globalThis;
+  let ktx2Read;
   globalThis.__T3173NoBankKtx2Fixture = { load(url, onLoad, onProgress, onError) {
     // Read the real embedded/recovery Blob; byte255 is the explicit decoder-failure control.
-    savedFetch(url).then(response => response.arrayBuffer()).then(buffer => {
+    ktx2Read = savedFetch(url).then(response => response.arrayBuffer()).then(buffer => {
       if (new Uint8Array(buffer)[0] === 255) throw new Error('controlled encoded KTX2 failure');
       const mipmaps = Array.from({ length: 9 }, (_, i) => ({ width: 256 >> i, height: 256 >> i,
         data: new Uint8Array(Math.max(16, (256 >> i) ** 2)).fill(i + 1) }));
@@ -477,9 +478,14 @@ try {
     check('required real refetch/reparse makes second-manager far tail populated at every mip',
       secondManager.state.standInBytes === firstTailBytes && actualTail.mipmaps.length > 0
       && actualTail.mipmaps.every(m => m.data.byteLength > 0));
-    secondManager.tick(new realThree.Vector3()); await new Promise(resolve => setTimeout(resolve, 0)); secondManager.tick(new realThree.Vector3());
+    // A timer can fire before the Blob is read. Wait for this fixture's KTX2 callback
+    // so the second tick can upload the refilled levels even on a busy runner.
+    ktx2Read = null;
+    secondManager.tick(new realThree.Vector3());
+    await ktx2Read;
+    secondManager.tick(new realThree.Vector3());
     check('reread second manager returns through the existing encoded refill path without errors or a raw bank',
-      replacement.gltf.scene.children[0].material.map === newMap && secondManager.state.retranscodes === 1
+      ktx2Read !== null && replacement.gltf.scene.children[0].material.map === newMap && secondManager.state.retranscodes === 1
       && secondManager.state.pending === 0 && secondManager.state.problems.length === 0 && noBankScene.bankedAssets === 0);
     secondManager.dispose();
     for (const failureMode of ['encoded', 'corrupt-glb', 'http']) {

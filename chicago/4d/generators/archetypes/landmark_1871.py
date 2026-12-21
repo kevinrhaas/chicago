@@ -566,6 +566,9 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
     else:
         m.face("backing", [fr.p(q[0], q[1], -depth - o.get("back", 0.4)) for q in ring], conf, fr.out)
         m.face("glass", back, conf, fr.out)
+        if o.get("mullion"):
+            half = o["mullion"] / 2
+            fr.fbox(m, trim, cx - half, cx + half, zs, zh, -depth + 0.025, -0.04, conf)
         gd = -depth + 0.015
         bar = 0.05 if kind != "store" else 0.09
         bars = []
@@ -1020,6 +1023,12 @@ def roof(m: Mesh, block, ztop, conf, sides):
             m.face(cov, [(x1 + e, a0, ztop - dz), (x1 + e, a1, ztop - dz), (xm, a1, ztop + h), (xm, a0, ztop + h)], conf, (1, 0, 1))
             m.face(wmat, [(x0, y0, ztop), (x1, y0, ztop), (xm, y0, ztop + h)], conf, (0, -1, 0))
             m.face(wmat, [(x0, y1, ztop), (x1, y1, ztop), (xm, y1, ztop + h)], conf, (0, 1, 0))
+        # T-4472: actual pitched dormers, sitting on the slope above the eaves.
+        for d in r.get("pitched_dormers") or []:
+            fr, _ = face_frame(block["box"], d["face"])
+            run = (y1 - y0 if along_x else x1 - x0) / 2
+            for s in d["at"]:
+                dormer(m, fr, s, ztop, 0.0, run, h, d, CONF.get(d.get("confidence"), conf), cov)
         return ztop + h
     # mansard: a curved or straight lower slope to a curb, then a low deck
     h = r["h"]
@@ -1075,6 +1084,10 @@ def dormer(m, fr, s, ztop, i0, run, h, d, conf, cov):
     back = front - max(0.9, run)
     kind = d.get("kind", "arched")
     body = d.get("body", "stone_trim")
+    if kind == "pointed":
+        # Carry the little ridge back into the parent slope, no farther.
+        front += 0.12
+        back = front - run * (dh + d["rise"]) / h - 0.18
     if kind == "oculus":
         # a round light in a moulded frame set in the slope's face
         r = w / 2
@@ -1095,18 +1108,24 @@ def dormer(m, fr, s, ztop, i0, run, h, d, conf, cov):
     fr.fbox(m, body, s - w / 2 - 0.15, s + w / 2 + 0.15, zb, zt, back, front, conf, skip=("bottom",))
     o = {"kind": "round" if kind == "arched" else "flat", "s": s, "w": w - 0.25, "zs": zb + 0.25,
          "h": dh - 0.55, "hood": "none", "depth": 0.12, "reveal": body}
+    if kind == "pointed":
+        o.update(kind="pointed", h=dh + d["rise"] * 0.60 - 0.25, w=w - 0.45)
     # the light, laid on the dormer's face as glass in a frame (not cut through it)
     a, b = o["s"] - o["w"] / 2, o["s"] + o["w"] / 2
     arc = _arc(o, a, b, o["zs"] + o["h"] - _rise(o, o["w"]))
     ring = [(a, o["zs"]), (b, o["zs"])] + list(reversed(arc))
+    if kind == "pointed":
+        m.face("backing", [fr.p(*q, front + 0.005) for q in ring], conf, fr.out)
     m.face("glass", [fr.p(q[0], q[1], front + 0.01) for q in ring], conf, fr.out)
     m.quad("sash", fr.p(s - 0.03, o["zs"], front + 0.015), fr.p(s + 0.03, o["zs"], front + 0.015),
            fr.p(s + 0.03, o["zs"] + o["h"], front + 0.015), fr.p(s - 0.03, o["zs"] + o["h"], front + 0.015), conf, fr.out)
     # its head: a pediment, a segment or a round hood
     hk = d.get("head", "pediment")
     if hk == "pediment":
-        tri = [fr.p(s - w / 2 - 0.3, zt, front + 0.08), fr.p(s + w / 2 + 0.3, zt, front + 0.08),
-               fr.p(s, zt + (w + 0.6) * 0.28, front + 0.08)]
+        rake = front if kind == "pointed" else front + 0.08
+        rise = d["rise"] if kind == "pointed" else (w + 0.6) * 0.28
+        tri = [fr.p(s - w / 2 - 0.3, zt, rake), fr.p(s + w / 2 + 0.3, zt, rake),
+               fr.p(s, zt + rise, rake)]
         m.face(body, tri, conf, fr.out)
         tb = [(q[0] + fr.n[0] * (back - front - 0.08), q[1] + fr.n[1] * (back - front - 0.08), q[2]) for q in tri]
         m.quad(cov, tri[0], tri[2], tb[2], tb[0], conf, (-fr.t[0], -fr.t[1], 1))
@@ -1381,7 +1400,8 @@ def porch(m, blocks, p, conf):
             for za, zb, k in ((z0, z0 + 0.45, 1.3), (z0 + h - 0.55, z0 + h, 1.4)):
                 fr.fbox(m, p.get("material", "stone_trim"), s - cr * k, s + cr * k, za, zb, dc - cr * k, dc + cr * k, conf)
     slab = p.get("slab", 0.8)
-    fr.fbox(m, p.get("material", "stone_trim"), s0, s1, z0 + h, z0 + h + slab, 0.0, dep, conf)
+    if slab:  # a porch under a separate arched hood needs no horizontal slab
+        fr.fbox(m, p.get("material", "stone_trim"), s0, s1, z0 + h, z0 + h + slab, 0.0, dep, conf)
     bal = p.get("balcony")
     if bal:
         # T-3688: an open railing round the porch's top (front and both ends), iron unless
@@ -1892,6 +1912,63 @@ def aedicule(m, g, conf):
         finial(m, {"at": [p[0], p[1], p[2]], "h": g["finial"], "w": 0.5}, conf)
 
 
+def _tracery_band(m, fr, inner, outer, base, front, conf, trim="stone_trim"):
+    """A closed moulding on a face. Keep its outline on Light, omit the returns."""
+    for i in range(len(inner)):
+        a, b = inner[i - 1], inner[i]
+        c, d = outer[i], outer[i - 1]
+        m.quad(trim, fr.p(*a, front), fr.p(*b, front), fr.p(*c, front), fr.p(*d, front), conf, fr.out)
+        if not _LIGHT:
+            for p, q, r in ((a, b, d), (c, d, b)):
+                hint = _add(_mul((*fr.t, 0), p[0] - r[0]), (0, 0, p[1] - r[1]))
+                m.quad(trim, fr.p(*p, base), fr.p(*q, base), fr.p(*q, front), fr.p(*p, front), conf, hint)
+
+
+def gable_light(m, blocks, spec, conf):
+    """T-4472. A traceried light can cross the wall head into the gable. Like the
+    dormer glazing, set its backing against the stone and build the frame out."""
+    fr, _ = face_frame(blocks[spec["block"]]["box"], spec["face"])
+    s, z = spec["centre"]
+    w, h = spec["w"], spec["h"]
+    star = spec["kind"] == "star"
+    if star:
+        points = spec.get("points", 5)
+        ring = []
+        for i in range(2 * points):
+            r = 0.33 if i % 2 else 0.5
+            a = i * math.pi / points
+            ring.append((s + w * r * math.sin(a), z + h * r * math.cos(a)))
+    else:
+        # A pointed head above an apron tapering down to the centre.
+        a, b = s - w / 2, s + w / 2
+        ring = [(s, z - h / 2), (a, z - 0.30 * h)]
+        ring += _arc({"kind": "pointed"}, a, b, z + h / 2 - w * math.sqrt(3) / 2)
+        ring += [(b, z - 0.30 * h)]
+    outer = [(x + (x - s) * 0.40 / w, y + (y - z) * 0.40 / h) for x, y in ring]
+    _tracery_band(m, fr, ring, outer, 0, 0.24, conf)
+    # A star is concave, so triangulate from its centre.
+    for i, p in enumerate(ring):
+        for mat, depth in (("backing", 0.02), ("glass", 0.04)):
+            m.face(mat, [fr.p(s, z, depth), fr.p(*p, depth), fr.p(*ring[i - 1], depth)], conf, fr.out)
+    if star:
+        return
+
+    def circle(x, y, radius, band, depth):
+        n = 12 if _LIGHT else 24
+        inner = _circ(x, y, radius - band, 0, math.tau, n)[:-1]
+        outer = _circ(x, y, radius, 0, math.tau, n)[:-1]
+        _tracery_band(m, fr, inner, outer, 0.045, depth, conf)
+
+    # Three touching roundels, each divided by four interlocking circles.
+    r = 0.236 * w
+    for x, y in ((s - r, z - 0.7 * r), (s + r, z - 0.7 * r), (s, z + 1.03 * r)):
+        circle(x, y, r, 0.078 * r, 0.20)
+        for i in range(4):
+            angle = math.pi / 4 + i * math.pi / 2
+            circle(x + 0.45 * r * math.cos(angle), y + 0.45 * r * math.sin(angle),
+                   0.50 * r, 0.052 * r, 0.14 + 0.012 * (i % 2))
+
+
 def medallion(m, md, conf):
     """A round carved panel on a wall (T-3949): `at` [x, y] on the wall line, `normal` its
     outward unit vector, centre height z, radius r; a raised ring round a sunk face."""
@@ -2193,6 +2270,8 @@ def street_detail(m, c, blocks, base_conf):
         finial(m, f, CONF.get(f.get("confidence"), base_conf))
     for g in c.get("aedicules") or []:
         aedicule(m, g, CONF.get(g.get("confidence"), base_conf))
+    for light in c.get("gable_lights") or []:
+        gable_light(m, blocks, light, CONF.get(light.get("confidence"), base_conf))
     for md in c.get("medallions") or []:
         medallion(m, md, CONF.get(md.get("confidence"), base_conf))
     for b in c.get("balconies") or []:

@@ -2,7 +2,7 @@
   "structure_id": "haven_school_1871",
   "view": "andreas_p107",
   "glb": "assets/gltf/haven_school_1871__school_1871.glb",
-  "glb_sha256": "a1e5735b325b23eb14120bbcf51109f5a6b3df98618e6d846f63ba8867c656bf",
+  "glb_sha256": "3ded0b77d570da51702d4967f0fcbc5a26f5de120bf25a008a1df7f0a6d429e4",
   "camera_sha256": "85eb8a1f3c6d3b832758da549788d1a2168876d334eabaf991bd759e6edd6700",
   "photo_sha256": "4807713ea2fe983cc1b0da0960667686c7964642a626d5810c3e87f451b25202",
   "side_by_side": "docs/RESEARCH/photo-match/haven_school_1871/andreas_p107-side-by-side.jpg",
@@ -17,7 +17,11 @@
       "status": "fixed"
     },
     {
-      "what": "The pavilion's gable is drawn with curved shoulders where the model has a plain gable, the part of the front right of the pavilion is drawn set back in shadow where the model keeps it in one plane, and the quoins, the entrance porch's hood and the window hoods' carving are left out.",
+      "what": "T-4475 checked both detail levels from across the street. A hood on columns shades the centred doorway. Two arched lights now sit together on each upper floor. The pavilion's shoulders turn up to a gable with a divided round window. The longer return at the right leads to a single stack of arched windows with one dormer above it, as engraved.",
+      "status": "fixed"
+    },
+    {
+      "what": "The right wing appears broader than in the print at the previously accepted frontage and camera. The exact change of plane, the window spacing, the spoke pattern and the shoulder curves are reconstructed. The quoins and the carving on individual window hoods remain simplified.",
       "status": "within tolerance"
     },
     {

@@ -27,7 +27,7 @@ export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
 import { neighbourhoodFronts } from './neighbourhood-fronts-1871.js';
-import { buildFrontsAsync, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { buildFrontsAsync, houseBlindOverrides, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
@@ -1617,7 +1617,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
     }
     await pause();
-    fronts=await buildFrontsAsync({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt,rooms},breathe);
+    const frontKit = {...definition.fronts, blindOverrides:houseBlindOverrides(rows, value)};
+    fronts=await buildFrontsAsync({rows,rings,fronts:frontKit,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt,rooms},breathe);
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     // T-4120: the boards nearest the eye lettered again at the screen's own density (sign-closeups-1871.js)
     if (signs && (typeof location==='undefined' || new URLSearchParams(location.search).get('signCloseups')!=='0')) {
@@ -1646,7 +1647,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     directoryFrames=[];
     out.census.detail={...fronts.census,showM:fronts.showM};
     if (doc.scene==='1871') {
-      neighbourhood=neighbourhoodFronts({group,collisions,collisionCellM,rings,detail,value,fronts:definition.fronts,materials:frontMaterials,rooms});
+      neighbourhood=neighbourhoodFronts({group,collisions,collisionCellM,rings,detail,value,fronts:frontKit,materials:frontMaterials,rooms});
       out.census.neighbourhood=neighbourhood.census;
     }
   }
