@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4083, ts: '2026-12-21T23:08:34.686Z', date: 'Dec 21, 2026, 5:08 PM CT', title: 'Explore furniture across all six Chicago eras', kind: 'feature',
+    items: [
+      'Browse new 3D collections for 1812, 1835, 1893 and 1933 in Architecture.',
+      'Follow links between related pieces to compare designs across years.',
+      'Open museum references and see which pieces use reconstructed drawings.',
+    ] },
   { v: 4082, ts: '2026-12-21T21:55:59.139Z', date: 'Dec 21, 2026, 3:55 PM CT', title: 'Lunch, water and comfort stations at the 1933 fair', kind: 'feature',
     items: [
       'Thirty round drinking fountains have fifteen spouts each. Search Go to for drinking water to find five of them. Their locations are estimates.',
