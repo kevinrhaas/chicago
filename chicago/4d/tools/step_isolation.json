@@ -7194,6 +7194,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_strand_edge.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_tailor_1835.mjs": {
       "wrote": [],
       "wrote_ignored": []

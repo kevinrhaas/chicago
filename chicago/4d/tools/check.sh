@@ -10417,5 +10417,12 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4324 (People H39): the strand-card edge switch (?hairedge=filtered) leaves today's hair as it
+# is, touches only the multisampled canvas, and the deterministic flicker model (not a GPU reading,
+# about 30 s) cuts resolved strands' tracked edge flicker by 30 % at 1440p and 4K without blur or
+# thickening. Added at the end to keep earlier steps in their --part k/N slots.
+step "Hair cards: today's edge is untouched by default; ?hairedge=filtered changes only the multisampled canvas with one shared program and no frame history, and the model cuts resolved strands' tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening (T-4324)" \
+  node tools/test_human_strand_edge.mjs
+
 check_summary
 exit $CHECK_FAILED
