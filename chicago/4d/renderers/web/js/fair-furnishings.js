@@ -44,7 +44,7 @@ const lawnSpan = {umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h
 // Lohr, Fair Management p. 94: a pipe ring hung from a centre column and
 // guyed, under a gay canvas top wide enough for eight benches. p. 249: round
 // drinking fountains with fifteen fixtures each. Proportions are estimates.
-function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
+function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
   const white='#ece6d6', timber='#8a6a48', grey='#bdb6a5', green='#3f5a43';
   // Turn a continuous shell up from its foot, then back inside the lip.
   // Starting half a face round keeps the fittings centered on the flats.
@@ -87,12 +87,59 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
     box(0,.7,.25,.58,.26,.04,accent,1,0,.025);
     if (!light) for (const y of [.12,.3]) box(0,y,-.22,.54,.025,.025,steel);
   } else if (kind==='table') {
-    // Picnic table, 1.8 x 0.72 m top at 0.76 m, fixed seats both sides.
-    box(0,.95,0,2.37,.05,.95,timber);
-    for (const z of [-.86,.86]) box(0,.55,z,2.37,.045,.36,timber);
-    for (const x of [-.9,.9]) {
-      for (const z of [-1,1]) box(x,0,.3*z,.07,.96,.07,'#6d5238',1,0,.45*z);
-      box(x,.48,0,.07,.06,2.05,'#6d5238');
+    // Five planks on two trestles. Keep the .76 m top, seat centers and
+    // seat height used by the shared sitting pose at both levels of detail.
+    const frame='#704d35', honey='#a77e51';
+    if (light) box(0,.95,0,2.37,.05,.95,timber);
+    else for (let i=0;i<5;i++) {
+      box(0,.95,(i-2)*.191,2.37,.05,.186,[timber,'#95704a',honey,'#90643e','#9d7450'][i]);
+    }
+    for (const side of [-1,1]) {
+      if (light) box(0,.55,side*.86,2.37,.045,.36,timber);
+      else {
+        box(0,.55,side*.768,2.37,.045,.176,honey);
+        box(0,.55,side*.952,2.37,.045,.176,'#94714b');
+      }
+      // Spread the feet outward. Both the seat rail and top cleat
+      // bear directly against the leg pair, with a knee brace inboard.
+      const x=side*.9;
+      for (const z of [-1,1]) box(x,0,.82*z,.08,.95,.104,frame,1,0,-.537*z);
+      box(side*.82,.45,0,.08,.10,2.03,walnut);
+      box(side*.82,.866,0,.08,.084,.92,walnut);
+      if (!light) {
+        box(side*.8,.533,0,.12,.417,.074,frame,1,-side*.55);
+        for (const z of [-1,1]) {
+          for (const y of [.5,.906]) {
+            // Iron carriage bolts through the leg and adjacent crosspiece.
+            const center=z*(.82-.537*y/.95);
+            const cap=[.955*side,y,center];
+            const rim=Array.from({length:6},(_,i)=>
+              [.94*side,y+.022*Math.cos(i*PI/3),center+.022*side*Math.sin(i*PI/3)]);
+            for (let i=0;i<6;i++) tri(cap,rim[i],rim[(i+1)%6],steel);
+          }
+        }
+      }
+    }
+    if (lunch) {
+      // Paper parcels and flared cups face the two sitters. Keep the
+      // shared folded lunch sack clear of hands in the center of the top.
+      if (lunch===1) {
+        box(0,1,0,.22,.26,.158,'#bb8d57');
+        box(0,1.26,0,.22,.062,.158,'#d6aa6e',.56,.02,0);
+        box(.02,1.322,0,.15,.032,.09,'#b78b53');
+      }
+      for (const side of [-1,1]) {
+        const x=.55*side, z=-lunch*side*.236;
+        box(x,1,z,.245,.067,.175,canvas,.89);
+        if (!light) {
+          box(x,1.067,z,.046,.005,.158,white);
+          box(x,1.072,z,.039,.003,.154,'#c6ab81');
+        }
+        const cup=x+(lunch===1 ? .245 : -.23)*side;
+        taper(cup,z,1,.137,.04,.04,1.36,white,light?5:9);
+        if (!light) pole(cup,z,1.137,.008,.058,canvas,1,9);
+        pole(cup,z,light?1.137:1.145,.002,.047,'#643b28',1,light?5:9);
+      }
     }
   } else if (kind==='drinking') {
     // Lohr gives the form and number of fixtures. The cast concrete
@@ -177,7 +224,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island}) {
+function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -674,7 +721,7 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       shoot(d*Math.cos(i*2.4),root,d*Math.sin(i*2.4),.129+(i%5)*.018,i);
     }
   } else if (lawnKinds.has(kind)) {
-    lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring});
+    lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch});
   } else throw new Error('Unknown fair furnishing: '+kind);
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
@@ -770,7 +817,9 @@ function readingPool(confidence) {
 
 // The camera can cross a district instantly during a Jaunt. Update the visible
 // instance lists on the next frame, never rebuild geometry on a teleport.
-export function furnishFair(rows, ground, confidence, detail, year, flags, plantings, tagFairCloth=null) {
+export function furnishFair(rows, ground, confidence, detail, year, flags, plantings, tagFairCloth=null, lunches=[]) {
+  // T-4502. The sign selects which opposite seats have their lunch out.
+  const picnicLunch = new Map(lunches.map(([e,n,side])=>[e+','+n,side]));
   const historic=year==='1893';
   const flying=year==='1933' && flags;
   const gardens=plantings ? [
@@ -825,8 +874,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     const avenue=year==='1933'&&kind==='standard'&&e>1956&&e<1984&&n<-2340&&n>-2850;
     const gate=historic && kind==='kiosk' ? midwayGate(e,n) : null;
     const island=historic && islandFurniture(kind,e,n);
-    const key=island?'island:'+kind:avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'');
-    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, gate, island, instances:[] });
+    const lunch=year==='1933' && kind==='table' ? picnicLunch.get(e+','+n) : null;
+    const key=island?'island:'+kind:avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'')+(lunch?':lunch'+lunch:'');
+    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, gate, island, lunch, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
@@ -875,7 +925,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       footprints.push({id:'furnishing:'+i,pts,top:y+h});
     }
   }
-  for(const {kind,tint,aspect,esplanade,avenue,gate,island,instances} of groups.values()) {
+  for(const {kind,tint,aspect,esplanade,avenue,gate,island,lunch,instances} of groups.values()) {
     const fronds=kind==='palm'||shoreline.has(kind);
     if (historic && (planted1893.has(kind)||fronds)) {
       const threshold=kind==='palm'?(light?32:55):kind==='flowerbed'?(light?13:18):(light?19:26);
@@ -902,9 +952,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     }
     // Keep the same pots and seasonal shader at both distances. Switch
     // planting and the 1933 furnishings to compact geometry beyond walking range.
-    const split = !light && ['flowerbed', 'urn', 'planter', 'can', 'drinking'].includes(kind);
+    const split = !light && ['flowerbed', 'urn', 'planter', 'can', 'drinking', 'table'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island});
+      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island, lunch});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
@@ -916,7 +966,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
       mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
       mesh.receiveShadow = true;
-      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'table' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);
       for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
       mesh.computeBoundingSphere();

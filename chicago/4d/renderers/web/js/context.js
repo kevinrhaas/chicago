@@ -867,7 +867,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       plantings={createFairFlowers,createHedges,applyFairFinish,topiary,...trees};
     }
     const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
-      fairYear, flags, plantings, wind?.tagFairCloth);
+      fairYear, flags, plantings, wind?.tagFairCloth, out.doc.picnic_lunches);
     if (fairYear==='1933') {
       const {createFairDirections,updateFairDirections}=await import('./fair-directions-1933.js');
       const posts=createFairDirections(out.doc.fair_directions ?? [],ground,confidence,detail);

@@ -1,3 +1,7 @@
+## Meals and comfort stations at the 1933 fair (T-4502, 21 December 2026)
+
+Seek interior plans for the comfort stations inside exhibition halls and photographs of their entrances. Check the outdoor sign placements and the picnic furniture against ground photographs as they become available. See [visitor services](RESEARCH/worlds-fairs/1933/WAYFINDING.md#finding-lunch-water-and-comfort-stations).
+
 ## Drinking fountains at the 1933 fair (T-4500, 21 December 2026)
 
 Look for exhibition plumbing plans or a photograph of a circular fountain before moving units into the halls. Bartley describes indoor service, but the relationship between those installations and Lohr’s thirty circular units remains open. See [the evidence](RESEARCH/worlds-fairs/1933/LAWNS.md).

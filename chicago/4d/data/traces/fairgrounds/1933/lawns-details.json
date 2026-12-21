@@ -63,7 +63,8 @@
   "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed.",
   "T-4435. The Midway’s end lawns (the two south of the Oriental Village gate, the one north of the amusement court, the long lawn beside it and the triangle at the south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed.",
   "T-4445. The April Sanborn marks the lawn south of the Streets of Paris only as the dashed India parcel, with nothing built on it; there the model sets a giant umbrella ringed with benches, a short row of food stands, a drinking fountain, waste cans and folding chairs. Every position, count and colour is reconstructed.",
-  "T-4500. The nine lawn fountains and twenty-one on hall approaches represent Lohr’s thirty as a July 1 estimate. The last reference supports giving priority to large halls. Since their interiors are closed, the outdoor placements stand in for service at those buildings. No particular spot or exterior installation is attested."
+  "T-4500. The nine lawn fountains and twenty-one on hall approaches represent Lohr’s thirty as a July 1 estimate. The last reference supports giving priority to large halls. Since their interiors are closed, the outdoor placements stand in for service at those buildings. No particular spot or exterior installation is attested.",
+  "T-4502. The guide allows visitors to bring lunch. At twelve reconstructed tables, lunch_diagonal selects two occupied places across the table, positive for the left near and right far seats in table space and negative for the other pair. Wrapped sandwiches, paper sacks, cups, board joints and iron fixings are inferred."
  ],
  "sites": [
   {
@@ -72,7 +73,8 @@
    "n": -2895.14,
    "height": 0.76,
    "yaw": 77.98,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -88,7 +90,8 @@
    "n": -2832.84,
    "height": 0.76,
    "yaw": 354.21,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -104,7 +107,8 @@
    "n": -2831.96,
    "height": 0.76,
    "yaw": 358.99,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -120,7 +124,8 @@
    "n": -2825.71,
    "height": 0.76,
    "yaw": 85.83,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -184,7 +189,8 @@
    "n": -2833.26,
    "height": 0.76,
    "yaw": 333.27,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -200,7 +206,8 @@
    "n": -2919.8,
    "height": 0.76,
    "yaw": 19.86,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -208,7 +215,8 @@
    "n": -2852.34,
    "height": 0.76,
    "yaw": 91.46,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -216,7 +224,8 @@
    "n": -2855.35,
    "height": 0.76,
    "yaw": 88.91,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -240,7 +249,8 @@
    "n": -2861.79,
    "height": 0.76,
    "yaw": 88.64,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -288,7 +298,8 @@
    "n": -2849.43,
    "height": 0.76,
    "yaw": 17.71,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -328,7 +339,8 @@
    "n": -2917.57,
    "height": 0.76,
    "yaw": 103.66,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -344,7 +356,8 @@
    "n": -2888.59,
    "height": 0.76,
    "yaw": 9.54,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",

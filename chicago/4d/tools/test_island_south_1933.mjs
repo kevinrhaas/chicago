@@ -118,6 +118,38 @@ for (const s of busy.slice(0,60)) {
   const d=sitterOf(s);
   assert.ok(d.asset_id&&d.look1933?.role==='visitor',s.key);
 }
+// An occupied picnic table can carry a lunch. Empty tables, tables under
+// the Pabst parasols and the benches should have no stray food.
+const {furnishFair} = await import(new URL('renderers/web/js/fair-furnishings.js',root));
+const tablesOnly=rows.filter(row=>row[0]==='table');
+const occupied=new Set(busy.map(s=>s.key));
+for(const [e,n,side] of doc.picnic_lunches) {
+  const key='table:'+e.toFixed(2)+':'+n.toFixed(2);
+  assert(occupied.has(key+':-0.42:'+(side===1?'a':'b')) && occupied.has(key+':0.42:'+(side===1?'b':'a')),key);
+}
+const lunchTables=[];
+for (const detail of ['full','light']) {
+  const furniture=furnishFair(tablesOnly,()=>0,null,detail,'1933',null,null,null,doc.picnic_lunches);
+  const served=new Set();
+  for(const mesh of furniture.meshes) {
+    if (!mesh.name.endsWith(':table')) continue;
+    const attr=mesh.geometry.attributes.position;
+    const coords=new THREE.Box3().setFromBufferAttribute(attr);
+    assert(coords.max.y>=1 && coords.max.y<1.55);
+    if (coords.max.y<=1.001) continue;
+    for(let i=0;i<mesh.count;i++) {
+      const m=new THREE.Matrix4();
+      mesh.getMatrixAt(i,m);
+      const pos=new THREE.Vector3().setFromMatrixPosition(m);
+      const key='table:'+pos.x.toFixed(2)+':'+(-pos.z).toFixed(2);
+      assert(pos.x>2500 && busy.some(s=>s.key.startsWith(key+':')), key+' lunch with a seated visitor');
+      served.add(key);
+    }
+  }
+  assert.equal(served.size,12);
+  lunchTables.push([...served].sort());
+}
+assert.deepEqual(...lunchTables);
 assert.ok(POSTURES.bench?.planted==='seat');
 for (const tier of ['full','balanced','light']) assert.ok(SIT_CAP[tier]>=4&&SIT_CAP[tier]<=16&&SIT_NEAR_M[tier]>=40,tier);
 // T-4425: past the whole figures' ring every other taken seat is the crowd's (crowd.js addSource):
