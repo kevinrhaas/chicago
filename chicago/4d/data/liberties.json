@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1711,
+  "count": 1712,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105034,6 +105034,42 @@
       ],
       "work_refs": [
         "T-4473"
+      ]
+    },
+    {
+      "id": "L-1871-water-works-walks-4476",
+      "title": "Water Works approaches and the Court House gate",
+      "section": "per_subject",
+      "subjects": [
+        "court_house_square_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Join the west gate path to the Water Tower’s west steps and bring the pumping station walk up to its pavilion. Open the corner of Court House Square at Clark and Randolph, with a lamp on each side of the new walk."
+        },
+        {
+          "label": "Evidence",
+          "text": "Carbutt’s Sherman House view and Lovejoy and Foster’s lanterns at the square. The Clark stereograph (Newberry 1382) and the Greene views, the existing gate centres and building footprints. See the two grounds and Court House Square (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Two Chicago Avenue planting places take the clear stems and small heads of approximately three-metre trees inferred from Clark. Their identity, correspondence to specific trees, October foliage and species are uncertain. The positions and heights of the four eastern Randolph trees are estimates based on the silhouette in Lovejoy and Foster’s view. The centre lines between the gates and the actual doorways are inferred. The Chicago Avenue print may be reversed. The diagonal walk, gate width and exact lamp positions are inferred. The published Court House camera misses the entrance. Carbutt’s view supports the corner but cannot settle the exact dimensions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured site plan or an unreversed photograph of the approaches would locate the path edges."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4476"
       ]
     },
     {

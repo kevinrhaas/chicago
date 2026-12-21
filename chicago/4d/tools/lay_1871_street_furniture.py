@@ -356,8 +356,8 @@ COURT_HOUSE_SQUARE = {
     "trees": (
         # the Randolph Street lawn, a file inside the fence (the stereograph's side)
         (7.5, 106.4, "mature"), (18.5, 106.8, "mature"), (29.5, 106.2, "mature"), (49.0, 106.5, "mature"),
-        (59.5, 106.0, "mature"), (70.5, 106.6, "mature"), (81.5, 106.2, "young"),
-        (5.5, 94.0, "mature"), (86.0, 93.5, "mature"), (22.0, 92.5, "young"), (62.0, 91.8, "young"),
+        (59.5, 106.0, "mature"), (70.5, 106.6, "young"), (81.5, 106.2, "young"),
+        (5.5, 94.0, "mature"), (85.0, 101.0, "young"), (22.0, 92.5, "young"), (62.0, 91.8, "young"),
         # the Washington Street lawn: the engraving's two large trees at the west end, a file east of the
         # open ground before the south steps
         (5.5, 6.5, "mature"), (14.5, 4.6, "mature"), (6.5, 18.5, "mature"), (26.0, 4.8, "young"),
@@ -416,6 +416,15 @@ def court_house_square_trees(g=None):
                     "kind": kind, "variant": int(phase("var" + key) * 12) % 12,
                     "yaw_deg": r2(phase("yaw" + key) * 360),
                     "scale": r2((0.6 if young else 1.1) + phase("sc" + key) * 0.3)})
+        if g["id"] == "court_house_square":
+            # Lovejoy & Foster, LOC 1s12325. Two narrow trees flank the corner,
+            # with open sky above the front wing to their right (T-4476).
+            if i in (6, 8):
+                out[-1].update(form="high_head", scale=0.60)
+            elif i == 4:
+                out[-1]["scale"] = 0.80
+            elif i == 5:
+                out[-1]["scale"] = 0.26
     card = {"name": g["name"], "note": g["note"], "structure": g["structure"], "sources": g["sources"], "tier": g["tier"],
             "position_tier": g["position_tier"], "liberty": g["liberty"], "trees": len(out)}
     return out, card
@@ -817,6 +826,25 @@ def telegraph_routes(rec) -> list:
     return out
 
 
+# T-4476. Clark, NBY 1382 (newberry_clark_c1869_water_works), shows a few
+# young or pollarded trees with clear stems and narrow heads before the works.
+# In the 1200 px print their silhouettes rise about 105-120 px. At the two
+# reconstructed Chicago Avenue planting places (depths 80 and 72 m in the
+# mirrored fit, focal length 2836 px), that suggests about 3 m, or 0.15 of
+# the parkway elm's 20 m middle height. The correspondence, heights and
+# October foliage are liberties. Keep the two walk slots, not serial ids
+# that change when another street is replanted. A separate head form also
+# keeps these small trees out of the citywide elm template's height range.
+WATER_WORKS_SLOTS = {"chicago_avenue_0051__2961_walk_-1#0", "chicago_avenue_0051__2961_walk_-1#1"}
+
+
+def water_works_saplings(trees):
+    """Change only the habit and size of the two existing trees before the works."""
+    for tree in trees:
+        if tree["id"] in WATER_WORKS_SLOTS:
+            tree.update(kind="young", form="high_head", scale=0.15)
+
+
 def build() -> dict:
     ctx = with_street_walls(json.loads(CONTEXT.read_text()))
     lamp_kind = json.loads(LAMPS_1904.read_text())["kinds"]["gas_lamp"]
@@ -1204,6 +1232,7 @@ def build() -> dict:
     outer = [tr for tr in outer if not on_track(tbins, tr["e"], tr["n"])]
     yard = [tr for tr in yard if not on_track(tbins, tr["e"], tr["n"])]
     LAST.update(trees_on_track=railed - len(trees) - len(outer) - len(yard))
+    water_works_saplings(trees)
     bad = check_trees(trees, walks, ways, ccell, solid) + check_trees(outer, outer_walks, oways, ccell, solid) \
         + check_yard_trees(yard, ctx) + check_tree_walls(trees, wcell) \
         + check_tree_walls(outer, wcell, lambda t: SPECIES_H[t["species"]])
@@ -2650,6 +2679,12 @@ def tree_self_test() -> int:
     L = LAST
     args = (L["walks"], L["ways"], L["ccell"], L["solid"])
     fails = 0
+    saplings = [(t["e"], t["n"], t["kind"], t.get("form"), t["scale"])
+                for t in L["trees"] if t["id"] in WATER_WORKS_SLOTS]
+    if sorted(saplings) != [(1073.37, 1110.77, "young", "high_head", 0.15),
+                            (1082.94, 1110.89, "young", "high_head", 0.15)]:
+        print("FAIL the two young Chicago Avenue trees before the Water Works:", saplings)
+        fails += 1
     good = check_trees(L["trees"], *args)
     if good:
         print("FAIL the committed planting is not clean:", good[:3])

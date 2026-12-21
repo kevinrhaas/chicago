@@ -52518,3 +52518,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Look for measured sections and street views of the backs, especially the theatre after remodelling and St. Michael’s before the fire. A closer photograph could establish the exact ship-side skylights and ornament at the rail stations.
 **Ticket:** T-4473.
 **Recorded:** 2026-12-21.
+
+### L-1871-water-works-walks-4476 — Water Works approaches and the Court House gate
+
+**Decision:** Join the west gate path to the Water Tower’s west steps and bring the pumping station walk up to its pavilion. Open the corner of Court House Square at Clark and Randolph, with a lamp on each side of the new walk.
+**Evidence:** Carbutt’s Sherman House view and Lovejoy and Foster’s lanterns at the square. The Clark stereograph (Newberry 1382) and the Greene views, the existing gate centres and building footprints. See [the two grounds and Court House Square](RESEARCH/grounds-1871/README.md).
+**What is reconstructed:** Two Chicago Avenue planting places take the clear stems and small heads of approximately three-metre trees inferred from Clark. Their identity, correspondence to specific trees, October foliage and species are uncertain. The positions and heights of the four eastern Randolph trees are estimates based on the silhouette in Lovejoy and Foster’s view. The centre lines between the gates and the actual doorways are inferred. The Chicago Avenue print may be reversed. The diagonal walk, gate width and exact lamp positions are inferred. The published Court House camera misses the entrance. Carbutt’s view supports the corner but cannot settle the exact dimensions.
+**How to resolve:** A measured site plan or an unreversed photograph of the approaches would locate the path edges.
+**Ticket:** T-4476.
+**Recorded:** 2026-12-20.

@@ -1,3 +1,7 @@
+## Court House Square and the Water Works in 1871
+
+[T-4476](RESEARCH/grounds-1871/README.md) · Check the wings and lamp spacing against a measured 1870–71 plan. Compare October tree cover to the narrow trees on the early views before treating either site as a match.
+
 ## Chicago before the fire in 26 views
 
 [T-4473](RESEARCH/city-pictures-1871/README.md) · The evidence leaves the Court House roof returns and the relation between Harper’s two elevator views uncertain. Retain the individual fits until better evidence emerges.

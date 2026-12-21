@@ -1386,9 +1386,9 @@
     "court_house_square_1871__square_1853_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1451456,
+      "bytes": 1433672,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "843994bc6eec53a898b022ade4d0bd8dbd83ad61ba87e9f5888b7b805917e33f",
+      "inputs_sha256": "8e52e4752f39fd1fd821c3765786d6f4afd26585e715d0f8576dc0ffff07d426",
       "kind": "generated",
       "phase_id": "square_1853_1871",
       "structure_id": "court_house_square_1871"
@@ -1396,10 +1396,10 @@
     "court_house_square_1871__square_1853_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1161264,
+      "bytes": 1150032,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "843994bc6eec53a898b022ade4d0bd8dbd83ad61ba87e9f5888b7b805917e33f",
+      "inputs_sha256": "8e52e4752f39fd1fd821c3765786d6f4afd26585e715d0f8576dc0ffff07d426",
       "kind": "generated",
       "phase_id": "square_1853_1871",
       "structure_id": "court_house_square_1871"
