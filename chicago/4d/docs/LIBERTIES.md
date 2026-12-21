@@ -52372,3 +52372,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1933-drinking-fountains — Circular drinking fountains at the fair
+
+**Decision:** Extend L-1933-lawn-furniture to thirty public drinking fountains. Keep nine on the lawns and represent twenty-one near the walks serving the exhibition halls.
+**Evidence:** In Fair Management, chapter 26, printed page 249, Lenox Lohr records thirty circular structures with fifteen fixtures apiece (lohr_fair_management_sky_ride). This corrects the earlier page reference. In June 1933 E. Ross Bartley placed drinking fountains inside nearly every large building (century_progress_visitor_guide_june_1933, page 8). See [the lawn study](RESEARCH/worlds-fairs/1933/LAWNS.md).
+**What is reconstructed:** Lohr's retrospective total is an estimate for July 1. Bartley did not specify the type of fixture. The outdoor sites represent service near buildings whose interiors remain closed. All locations, dimensions, colors, concrete aprons, bowls, grates, buttons and metal fittings are inferred.
+**How to resolve:** Look for a 1933 plumbing schedule, installation ledger or photograph showing a complete fountain and its setting.
+**Ticket:** T-4500.
+**Recorded:** 2026-12-21.

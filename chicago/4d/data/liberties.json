@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1695,
+  "count": 1696,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104482,6 +104482,40 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1933-drinking-fountains",
+      "title": "Circular drinking fountains at the fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Extend “Seats, umbrellas, stands, fountains and cans on the open lawns” to thirty public drinking fountains. Keep nine on the lawns and represent twenty-one near the walks serving the exhibition halls."
+        },
+        {
+          "label": "Evidence",
+          "text": "In Fair Management, chapter 26, printed page 249, Lenox Lohr records thirty circular structures with fifteen fixtures apiece (Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233.). This corrects the earlier page reference. In June 1933 E. Ross Bartley placed drinking fountains inside nearly every large building (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, page 8). See the lawn study (the project's notes on lawns)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Lohr's retrospective total is an estimate for July 1. Bartley did not specify the type of fixture. The outdoor sites represent service near buildings whose interiors remain closed. All locations, dimensions, colors, concrete aprons, bowls, grates, buttons and metal fittings are inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for a 1933 plumbing schedule, installation ledger or photograph showing a complete fountain and its setting."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4500"
       ]
     },
     {

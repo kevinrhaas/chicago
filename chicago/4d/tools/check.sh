@@ -10417,5 +10417,8 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+step "Thirty circular drinking fountains have fifteen spouts each in both 1933 detail modes (T-4500)" \
+  node tools/test_fair_drinking_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

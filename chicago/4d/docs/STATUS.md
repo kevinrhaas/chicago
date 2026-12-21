@@ -1,3 +1,7 @@
+## Drinking fountains at the 1933 fair (T-4500, 21 December 2026)
+
+The 1933 scene shows thirty circular drinking fountains with fifteen spouts each on Full and Light. Nine retain their lawn sites and twenty-one stand beside the approaches to the halls. The spouts are static. The exact locations and July 1 inventory are unknown. See [the lawn study](RESEARCH/worlds-fairs/1933/LAWNS.md).
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

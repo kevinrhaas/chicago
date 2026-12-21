@@ -1,3 +1,7 @@
+## Drinking fountains at the 1933 fair (T-4500, 21 December 2026)
+
+Look for exhibition plumbing plans or a photograph of a circular fountain before moving units into the halls. Bartley describes indoor service, but the relationship between those installations and Lohr’s thirty circular units remains open. See [the evidence](RESEARCH/worlds-fairs/1933/LAWNS.md).
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
