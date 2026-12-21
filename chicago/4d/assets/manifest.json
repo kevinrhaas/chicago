@@ -16687,7 +16687,7 @@
       "baked_ao": false,
       "bytes": 1446796,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "9a9463ce8f30d71efcba0d3b7fb22fc41e6d8ea187329f246535e0a6bc4f2f73",
+      "inputs_sha256": "850756a517a3007ce44b4d44006e681d82efb56e33db59871a298f15b7f8cf9c",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "wrights_stable_1871"
@@ -16698,7 +16698,7 @@
       "bytes": 1104812,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "9a9463ce8f30d71efcba0d3b7fb22fc41e6d8ea187329f246535e0a6bc4f2f73",
+      "inputs_sha256": "850756a517a3007ce44b4d44006e681d82efb56e33db59871a298f15b7f8cf9c",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "wrights_stable_1871"
