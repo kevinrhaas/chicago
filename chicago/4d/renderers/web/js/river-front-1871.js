@@ -180,11 +180,11 @@ class Buf {
     const was = this.kind;
     this.kind = PAT.barrel;
     for (const end of heads > 1 ? [0, 1] : [1]) {
-      const R = rad(end) * 0.97, nrm = end ? A : A.map((x) => -x);
-      const P = (k) => { const a = (k / sides) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-        return [base[0] + A[0] * (end * len - (end ? 0.025 : -0.025)) + (U[0] * ca + V[0] * sa) * R,
-          base[1] + A[1] * (end * len - (end ? 0.025 : -0.025)) + (U[1] * ca + V[1] * sa) * R,
-          base[2] + A[2] * (end * len - (end ? 0.025 : -0.025)) + (U[2] * ca + V[2] * sa) * R]; };
+      // T-4479. Use the same rim as the staves. Smaller recessed
+      // heads left an open seam showing daylight through both ends.
+      const nrm = end ? A : A.map((x) => -x);
+      const start = 3 * (v0 + end * segs * w);
+      const P = (k) => this.p.slice(start + 3 * k, start + 3 * (k + 1));
       for (let k = 1; k < sides - 1; k++) this.tri(P(0), P(k), P(k + 1), nrm, col);
     }
     this.kind = was;
@@ -254,13 +254,21 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
     buf.kind = PAT.barrel;
     if (!buf.light && r() < 0.35 && cols >= 2) {
       // a rack of barrels on their sides, a second tier in the hollows of the first
-      const ax = s;   // barrels lie across the pile
+      // T-4479. Keep surplus space at the rack ends. Spreading the
+      // barrels over W left the upper course hanging above its supports.
+      // Their widest section is a regular polygon. Place its bottom on
+      // the deck, then touch two opposing facets across half the pitch.
+      const ax = s, pitch = 2 * rr + .02;
+      const step = 2 * Math.PI / buf.caskSides;
+      const bottom = rr * Math.sin(Math.round(buf.caskSides / 4) * step);
+      const normal = (Math.floor(Math.acos(pitch / (4 * rr)) / step) + .5) * step;
+      const rise = (2 * rr * Math.cos(step / 2) - pitch / 2 * Math.cos(normal)) / Math.sin(normal);
       for (let tier = 0; tier < 2; tier++) {
         const n = cols - tier;
         for (let i = 0; i < n; i++) {
           if (tier === 1 && r() < 0.25) continue;
-          const a = -W / 2 + (i + 0.5 + tier * 0.5) * W / cols;
-          const c = [x + u[0] * a, y + rr + tier * rr * 1.72, z + u[1] * a];
+          const a = (i - (n - 1) / 2) * pitch;
+          const c = [x + u[0] * a, y + bottom + tier * rise, z + u[1] * a];
           buf.cask(c, [ax[0], 0, ax[1]], rr, Math.min(D, 0.86), buf.caskSides, 2, pick(C.barrel, r), 2);
         }
       }
@@ -296,7 +304,7 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
       const colour = pick(palette, r);
       if (buf.light) {
         // the light tier keeps one block a stack, as before; its tiers are drawn by the pattern (PAT)
-        buf.box([x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b], u, s, dims[0], tiers * dims[2] - (kind === 'sacks' ? 0.02 : 0), dims[1], colour, true);
+        buf.box([x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b], u, s, dims[0], tiers * dims[2], dims[1], colour, false);
         continue;
       }
       for (let tier = 0; tier < tiers; tier++) {
@@ -304,9 +312,9 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
         const cross = kind === 'sacks' && tier % 2 === 1;
         const fu = cross ? s : u, fs = cross ? [-u[0], -u[1]] : s;
         const dw = (cross ? dims[1] * 1.6 : dims[0]) * (0.96 + r() * 0.06), dd = (cross ? dims[0] * 0.6 : dims[1]) * (0.96 + r() * 0.06);
-        const h = dims[2] - (kind === 'sacks' ? 0.02 : 0.005);
+        const h = dims[2]; // each piece supports the next one at exactly its top
         const o = [x + u[0] * a + s[0] * b + (r() - 0.5) * 0.06, y + tier * dims[2], z + u[1] * a + s[1] * b + (r() - 0.5) * 0.06];
-        buf.box(o, fu, fs, dw, h, dd, tier ? pick(palette, r) : colour, true);
+        buf.box(o, fu, fs, dw, h, dd, tier ? pick(palette, r) : colour, false);
       }
     }
     buf.kind = was;

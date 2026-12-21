@@ -80,12 +80,16 @@ export const CAPS = Object.freeze({
 const EXTRA_MID = 32, EXTRA_RIGS = 2, NEAR_STEP_M = 2, MID_STEP_M = 8;
 const FULL_STEPS = 2, ULTRA_STEPS = 4;
 const MAX_MID = CAPS.full.mid + ULTRA_STEPS * EXTRA_MID;
-export function crowdHeadroom() {
+// T-4327 (H42): with a detail stager (detail-stager.js), every step is written to it, and a step
+// up waits while the frame governor's change settles or after a step up that failed (a backoff
+// that doubles); a step down is never held. Without one, as before.
+export function crowdHeadroom(stager = null) {
   let level = 0, good = 0, seconds = 0, frames = 0, tight = 0, spare = 0;
   const clear = () => { seconds = frames = tight = spare = 0; };
+  const told = (from, why) => { if (stager && level !== from) stager.shifted('crowd', from, level, why); };
   return {
     get level() { return level; },
-    reset() { level = good = 0; clear(); },
+    reset() { const was = level; level = good = 0; clear(); told(was, 'reset'); },
     observe(dt, triangles, calls, budget, native, ultra) {
       if (!(dt > 0) || dt > 2) { clear(); good = 0; return; }
       const limit = ultra ? ULTRA_STEPS : FULL_STEPS;
@@ -97,9 +101,11 @@ export function crowdHeadroom() {
       // A single stutter or an occasional expensive shadow pass is harmless.
       const ms = seconds * 1000 / frames;
       if (level > limit || tight * 4 >= frames || ms > (ultra ? 40 : 33)) {
+        const was = level;
         level = Math.max(0, level - 1); good = 0;
+        told(was, 'adaptive');
       } else if (level < limit && spare >= frames * 0.9 && ms < (ultra ? 30 : 24)) {
-        if (++good >= 2) { level++; good = 0; }
+        if (++good >= 2 && (!stager || stager.mayRaise('crowd'))) { level++; good = 0; told(level - 1, 'adaptive'); }
       } else good = 0;
       clear();
     },
@@ -377,6 +383,24 @@ export const SORT_MOVE_M = 4;
 /** How far a person may go before their ground is read again (m): a middle body, a card. */
 export const GROUND_MID_M = 0.6;
 export const GROUND_CARD_M = 3;
+/** T-4315 (People H30): a rise read ahead smaller than this is level ground (m), as humans.js STEP_FLAT_M. */
+export const GROUND_AHEAD_FLAT_M = 0.03;
+/**
+ * T-4315 (People H30; T-3553 P4, PR 2670's leftover: "a walker at a plank walk's edge can sink its
+ * feet into the edge for a frame or two before rising"). The ground a walker read every `span`
+ * metres stands on: here, or where the walk is going `span` on, if that is higher. Read only
+ * here, the eased height (KERB_RISE) began to rise only once the walker was past the edge; read
+ * ahead too, it is up by the edge, as humans.js stepGround takes a kerb, and never below it.
+ * (fromE, fromN) is where the last reading was: the walk's direction since.
+ */
+export function groundReadAhead(heightAt, e, n, fromE, fromN, span) {
+  const h = heightAt(e, n);
+  if (!Number.isFinite(h) || !Number.isFinite(fromE) || !Number.isFinite(fromN)) return h;
+  const de = e - fromE, dn = n - fromN, m = Math.hypot(de, dn);
+  if (!(m > 1e-3)) return h;
+  const ahead = heightAt(e + (de / m) * span, n + (dn / m) * span);
+  return Number.isFinite(ahead) && ahead - h > GROUND_AHEAD_FLAT_M ? ahead : h;
+}
 /**
  * T-3553 (the owner, 2026-11-29, the flowers jaunt at 1801 Prairie: people "disappearing and
  * reappearing ... pixely apparitions and sometimes people just appear. if they are from the
@@ -902,7 +926,7 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  * and the far tier stays empty, the middle drawn all the same.
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
-  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null, compact = false } = {}) {
+  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null, compact = false, stager = null } = {}) {
   warmMeasurement(renderer);
   const group = new THREE.Group();
   group.name = 'crowd';
@@ -913,7 +937,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   const walkerGroup = new THREE.Group();
   walkerGroup.name = 'crowd-walkers';
   group.add(walkerGroup);
-  const headroom = crowdHeadroom();
+  const headroom = crowdHeadroom(stager);
   const walkers = typeof humans?.createActor === 'function'
     ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, extra: () => EXTRA_RIGS * headroom.level, groundAt: heightAt, problems, engaged }) : null;
   // Carry a step aside through either change of detail without changing route progress.
@@ -2297,7 +2321,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else if (p.route && p.yPath != null) p.y = p.yPath;
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
-          const h = heightAt(p.e, p.n);
+          const span = p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M;
+          const h = p.walk && p.y != null ? groundReadAhead(heightAt, p.e, p.n, p.ye, p.yn, span) : heightAt(p.e, p.n);
           p.tread = upperTread(p, h, heightAt);
           groundMs += performance.now() - g0;
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;

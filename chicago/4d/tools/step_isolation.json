@@ -6370,6 +6370,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_detail_stager.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_dev_preview.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7018,6 +7022,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_ground_trace.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_grounded_gait.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7211,6 +7219,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_stalls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_strand_edge.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8246,6 +8258,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_residential_runs_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_restamp_inputs.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8287,6 +8303,10 @@
       "wrote_ignored": []
     },
     "tools/test_route_window.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rush_passage_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
