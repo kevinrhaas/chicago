@@ -93,6 +93,44 @@ const PORCH = new Set(['timber_house', 'timber_hip', 'timber_cottage']);
 // 1835 dooryard pickets (enclosures.js / gates.js): pale 0.075 m on a 0.17 m pitch.
 const PALE_PITCH_M = .17, PALE_W_M = .075, FENCE_H_M = 1.1, POST_PITCH_M = 2.4, GATE_W_M = 1.07;
 
+// T-4480. Newberry no. 95 shows paired open blinds above the porch.
+// Keep the existing plain, upper-only and fully shuttered arrangements.
+// Compare built neighbours once, before the fixed and walking batches split.
+export function houseBlindRows(id, storeys, seed = hash(id)) {
+  return seed % 20 < 7 ? 0 : storeys === 1 || (seed & 32) ? storeys : storeys - 1;
+}
+
+export function houseBlindOverrides(rows, value) {
+  const homes = [];
+  for (const r of rows) {
+    if (!PORCH.has(r.t?.id) || !/^context1871_core_\d+_\d+_[ns]_\d{2}$/.test(r.id)) continue;
+    // A numbered slot on a generated block face. Leave named fronts,
+    // attached shops and houses with individual street treatments alone.
+    if (r.wall || value(r.row, 'row') === 'attached' || value(r.row, 'avenue') ||
+        value(r.row, 'facade') || value(r.row, 'sanborn')) continue;
+    homes.push(r);
+  }
+  homes.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const changed = new Map();
+  for (let i = 1; i < homes.length; ++i) {
+    const a = homes[i - 1], b = homes[i];
+    if (a.t !== b.t || a.bearing !== b.bearing ||
+        a.id.slice(0, -2) !== b.id.slice(0, -2) || +b.id.slice(-2) !== +a.id.slice(-2) + 1) continue;
+    // Same kit variant, similar bay pitch and eave, with no vacant lot
+    // between them. These are visual thresholds for the comparison.
+    const spacing = Math.abs((b.e - a.e) * a.cos + (b.n - a.n) * a.sin);
+    if (spacing > (a.w + b.w) / 2 + 3 || Math.abs(a.w - b.w) > .9 || Math.abs(a.h - b.h) > .45) continue;
+    const levels = b.t.storeys;
+    const prev = changed.get(a.id) ?? houseBlindRows(a.id, levels);
+    const seed = hash(b.id);
+    if (prev !== houseBlindRows(b.id, levels, seed)) continue;
+    const bay = b.w / b.t.front_bays;
+    if (bay <= 2 * Math.min(bay * .42, 1) + .22) continue;
+    changed.set(b.id, (prev + 1 + ((seed >>> 10) % levels)) % (levels + 1));
+  }
+  return changed;
+}
+
 /** T-3984: the avenue a generated house fronts in detail (city_1871_emit.py MICHIGAN), or null. */
 const avenueOf = (r, value) => (r.row && !Array.isArray(r.row) ? r.row.avenue : value?.(r.row, 'avenue', null)) ?? null;
 
@@ -1433,7 +1471,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       const paint = trimColor.map(v => Math.min(1.16, v * 1.18));
       // Newberry no. 95, the house beside First Presbyterian. Open blinds
       // stay wholly on the wall beyond each jamb, including on narrow lots.
-      const blinds = porch && seed % 20 >= 7;
+      const blinds = porch ? (fronts.blindOverrides?.get(r.id) ?? houseBlindRows(r.id, storeys, seed)) : 0;
       const blind = [[.08, .15, .12], [.15, .11, .08], [.08, .1, .1]][(seed >>> 7) % 3];
       const leaf = ww / 2;
       // The dressed stone above the plinth continues across the front.
@@ -1452,7 +1490,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           openings(centres, ww, floor, y1, ys, wh, O, style, doorAt, Math.min(1.1 * sx, bw - .3 * sx), doorH);
         } else openings(centres, ww, y0, y1, ys, wh, O, style);
 
-        if (blinds && (k || storeys === 1 || (seed & 32)) && bw > 2 * ww + .22) {
+        if (k >= storeys - blinds && bw > 2 * ww + .22) {
           for (const [i, cx] of centres.entries()) {
             if (k === 0 && i === doorAt) continue;
             for (const a of [cx - ww - .055, cx + leaf + .055]) {
@@ -1575,7 +1613,11 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         const paint = facade === 'frame' ? [tint[0], tint[1], tint[2]] : FRAME_PAINT[(hash(String(r.id)) >>> 3) % FRAME_PAINT.length];
         const color = paint.map(v => v * .98);
         const a0 = -.8, a1 = w + .8, g0 = cx - GATE_W_M / 2, g1 = cx + GATE_W_M / 2;
-        for (let a = a0; a <= a1 + 1e-6; a += POST_PITCH_M) box('boards', a - .06, a + .06, 0, FENCE_H_M + .15, o - .06, o + .06, color, 'ftlr');
+        for (let a = a0; a <= a1 + 1e-6; a += POST_PITCH_M) {
+          // The two jambs below replace any post in the opening (T-4480).
+          if (a + .06 > g0 - .07 && a - .06 < g1 + .07) continue;
+          box('boards', a - .06, a + .06, 0, FENCE_H_M + .15, o - .06, o + .06, color, 'ftlr');
+        }
         for (const a of [g0, g1]) box('boards', a - .07, a + .07, 0, FENCE_H_M + .2, o - .07, o + .07, color, 'ftlr');
         for (const [r0, r1] of [[a0, g0 - .07], [g1 + .07, a1]]) {
           if (r1 - r0 < .2) continue;

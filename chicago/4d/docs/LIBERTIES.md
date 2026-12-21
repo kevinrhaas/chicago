@@ -52372,3 +52372,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-residential-runs-4480 — Blinds and picket gates
+
+**Decision:** Vary the existing blind treatments on adjacent frame houses and keep fence posts out of gate openings.
+**Evidence:** Newberry no. 95 shows paired blinds at upper windows. See [the street measurements](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md).
+**What is reconstructed:** Which houses had plain, upper-only or fully shuttered fronts is reconstructed. The existing gates retain their jambs and widths.
+**How to resolve:** A sequence of dated street photographs could identify the exact treatment at individual houses.
+**Ticket:** T-4480.
+**Recorded:** 2026-12-20.

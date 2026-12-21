@@ -1,3 +1,7 @@
+## Residential gates and blinds · 8 October 1871 (T-4480)
+
+The [four residential runs](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md) compare neighbouring houses at DeKoven, on the North and South sides and near the Seminary. Similar houses use different arrangements of blinds. Regular posts leave the yard gates open. The comparison isolates the houses and their lots.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

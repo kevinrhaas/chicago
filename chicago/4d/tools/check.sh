@@ -627,6 +627,8 @@ step "1871 house fronts follow the walker beyond the fixed tour stops (T-4380)" 
   node tools/test_neighbourhood_fronts_1871.mjs
 step "1871 house entrances and window treatments from period views (T-4380)" \
   node tools/test_photo_homes_1871.mjs
+step "1871 consecutive houses keep their openings and yard gates clear of picket posts (T-4480)" \
+  node tools/test_residential_runs_1871.mjs
 step "1871 open wharves and timber cribs follow both banks (T-4388)" \
   node tools/test_photo_quays_1871.mjs
 step "1871 moorings, freight and crane positions face the same river as the docks (T-4388)" \

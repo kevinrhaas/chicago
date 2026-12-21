@@ -1,3 +1,7 @@
+## Residential gates and blinds · 8 October 1871 (T-4480)
+
+Locate the trees beside the Seminary and check porch and chimney positions in the [four residential runs](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md) against additional dated photographs.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
