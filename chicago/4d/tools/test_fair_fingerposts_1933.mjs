@@ -102,3 +102,28 @@ for(const bridge of [scene.north_bridge,...scene.lagoon_bridges]) {
     assert(posts.some(p=>Math.hypot(x-p.e,y-p.n)<55),bridge.id+' landing');
 }
 console.log(posts.length,'additional posts,',boardsSeen,'arrows,',included.size,'destinations,',bins.length,'total cans');
+
+// A dark arrow should lead to a signed front. Midway already has its own
+// lettering in stalls-1933. The North Entrance has two separate buildings.
+const {comfortSigns}=await import('../renderers/web/js/entrances-1933.js');
+const rooms=scene.fair_districts.flatMap(d=>d.buildings).filter(b=>b.comfort_front!=null);
+assert.deepEqual(rooms.map(b=>b.id).sort(),Object.keys(targets).filter(k=>
+  targets[k].label==='TOILETS' && k!=='midway_washrooms').sort());
+assert.equal(rooms.flatMap(b=>b.parts).length,9);
+for(const b of rooms) {
+  const spot=sites.get(b.id);
+  const pts=b.parts[0].pts, a=pts[b.comfort_front], end=pts[(b.comfort_front+1)%pts.length];
+  const dx=end[0]-a[0], dy=end[1]-a[1];
+  const side=([x,y])=>Math.sign((x-a[0])*dy-(y-a[1])*dx);
+  for(const light of [true,false]) {
+    const letters=[];
+    comfortSigns({...b,parts:[b.parts[0]]},0,{light,strip(){},slab(){},vertex(p,y,tint){
+      if(tint==='#fff4dd') letters.push([p,y]);
+    }});
+    const width=Math.hypot(dx,dy);
+    const offsets=letters.map(([[x,y]])=>((x-spot.of[0])*dx+(y-spot.of[1])*dy)/width);
+    assert(Math.abs(Math.min(...offsets)+Math.max(...offsets))<.04,b.id+' visitor faces the sign');
+    assert(letters.length>60 && letters.every(([p,y])=>
+      side(p)===side([spot.e,spot.n]) && y>2.5 && y<b.parts[0].height_m),b.id+' faces the approach');
+  }
+}

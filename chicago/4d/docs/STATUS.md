@@ -99,6 +99,14 @@ reuses them as it projects light through each window. The texture
 checks compare all six reflection faces with the general lighting
 calculation and check the padding on all seven bands.
 
+## Meals and comfort stations at the 1933 fair (T-4502, 21 December 2026)
+
+Go to now finds the free picnic grounds, five drinking fountains, nine comfort station sites and food stops by everyday search words. The nine sites include two buildings at the North Entrance. Interiors remain closed. The extra arrows, entrance boards and lunches are reconstructions. See [visitor services](RESEARCH/worlds-fairs/1933/WAYFINDING.md#finding-lunch-water-and-comfort-stations).
+
+## Drinking fountains at the 1933 fair (T-4500, 21 December 2026)
+
+The 1933 scene shows thirty circular drinking fountains with fifteen spouts each on Full and Light. Nine retain their lawn sites and twenty-one stand beside the approaches to the halls. The spouts are static. The exact locations and July 1 inventory are unknown. See [the lawn study](RESEARCH/worlds-fairs/1933/LAWNS.md).
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the
