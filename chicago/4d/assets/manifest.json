@@ -15236,7 +15236,7 @@
       "baked_ao": false,
       "bytes": 1176672,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e92373ddd85daa465bedba60b6a71ebb0e1c63edacbf7fcaa772b69a16ad3b63",
+      "inputs_sha256": "b64bcf4deb828c93a4d2466b23cf858dd5f01e7ccc413f9b06fd4d92f68ef09e",
       "kind": "generated",
       "phase_id": "church_1857_1871",
       "structure_id": "st_pauls_universalist_church_1871"
@@ -15247,7 +15247,7 @@
       "bytes": 1123328,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e92373ddd85daa465bedba60b6a71ebb0e1c63edacbf7fcaa772b69a16ad3b63",
+      "inputs_sha256": "b64bcf4deb828c93a4d2466b23cf858dd5f01e7ccc413f9b06fd4d92f68ef09e",
       "kind": "generated",
       "phase_id": "church_1857_1871",
       "structure_id": "st_pauls_universalist_church_1871"
