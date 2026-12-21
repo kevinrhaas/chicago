@@ -151,7 +151,9 @@ function crosbys() {
 
   // --- the way in, and the doors between
   const door = (a, b, edge, kind = 'doorway', head = 2.6) => portal(kind, a, b, edge, { head_m: head });
-  portal('street_door', 'entrance_hall', 'outside', [[-1.7, F], [1.7, F]], { head_m: 3.7, state: 'closed', ...src('inferred', [STEREO]) });
+  const faceS = block.faces.S, arch = faceS.portal;
+  const centre = xOf(arch.s);
+  portal('street_door', 'entrance_hall', 'outside', [[centre - arch.w / 2, F], [centre + arch.w / 2, F]], { head_m: arch.door_h, state: 'closed', ...src('inferred', [STEREO]) });
   door('entrance_hall', 'foyer', [[-HALL, Z_SHOP], [HALL, Z_SHOP]], 'archway', 3.6);
   door('shop_root_cady', 'foyer', [[6, Z_SHOP], [7.2, Z_SHOP]]);
   door('shop_kimball_pianos', 'foyer', [[-7.2, Z_SHOP], [-6, Z_SHOP]]);
@@ -199,7 +201,7 @@ function crosbys() {
 
   // --- the windows: every bay of the Washington Street front, storey by storey, where the
   // exterior draws it (its sidecar's faces.S); bay 6's ground storey is the great door
-  const faceS = block.faces.S, bays = faceS.bays.at;
+  const bays = faceS.bays.at;
   const owner = (level, x) => {
     const inPoly = (poly) => { const xs = poly.map((p) => p[0]); return x >= Math.min(...xs) - 1e-6 && x <= Math.max(...xs) + 1e-6; };
     for (const r of rooms) if (r.level === level && r.polygon.some((p) => Math.abs(p[1] - F) < 1e-6) && inPoly(r.polygon.filter((p) => Math.abs(p[1] - F) < 1e-6))) return r.id;
@@ -208,8 +210,16 @@ function crosbys() {
   bays.forEach((s, b) => storeys.forEach((_, L) => {
     const ov = (faceS.override ?? []).find((o) => o.bays.includes(b) && o.storeys.includes(L));
     const o = { ...faceS.storeys[L], ...(ov ?? {}) };
-    if (o.kind.startsWith('door')) return;
-    const x = xOf(s), a = x + o.w / 2, c = x - o.w / 2;
+    const inArch = faceS.skip.some(([bay, level]) => bay === b && level === L);
+    if ((inArch && L === 0) || o.kind.startsWith('door')) return;
+    if (inArch) {
+      // One glazed arch over the leaves. Keep the saloon's 0.9 m sill.
+      o.w = arch.w;
+      o.sill = 0.9;
+      o.h = arch.h - floors[L] - o.sill;
+    }
+    const x = inArch ? centre : xOf(faceS.storeys[L].bays?.at[b] ?? s);
+    const a = x + o.w / 2, c = x - o.w / 2;
     const rid = owner(L, a) === owner(L, c) ? owner(L, x) : null;
     if (!rid) throw Error(`crosbys: bay ${b} storey ${L} (x ${x}) falls across a party wall`);
     portal('window', rid, 'outside', [[a, F], [c, F]], { sill_m: o.sill, head_m: r3(o.sill + o.h), ...src('inferred', [STEREO]) });
@@ -310,7 +320,7 @@ function crosbys() {
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id,
     label: "Crosby's Opera House",
-    note: "Washington Street front from Carbutt. The auditorium follows the arrangement in Leslie's engraving and Sheahan's description, with the renewed finishes reported on 29 September 1871. Room positions, stairways and seat rows are reconstructed. The State Street concert wing is outside this footprint. See L-1871-crosbys-interior-4086.",
+    note: "The Washington Street shop bays and two-storey entrance follow Carbutt and Clark. The saloon window records the upper arch’s bounding box above a reconstructed sill. The auditorium follows the arrangement in Leslie's engraving and Sheahan's description, with the renewed finishes reported on 29 September 1871. Room positions, stairways and seat rows are reconstructed. The State Street concert wing is outside this footprint. See L-1871-crosbys-interior-4086.",
     grade: 'reconstructed', sources: [STEREO, ANDREAS, LESLIE, SHEAHAN, TRIBUNE],
     footprint: { width_m: W, depth_m: D, eave_m: r3(floors[floors.length - 1]) },
     walk_cell_m: 0.1,

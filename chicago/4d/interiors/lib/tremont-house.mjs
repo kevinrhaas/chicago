@@ -41,19 +41,22 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // The shop divisions follow the narrow piers of the iron shop fronts. The
   // doors to their back stores and the lobby are conjectural. Beers and
   // Emerson stand under the boards the exterior draws on Lake Street.
-  room('rotunda', 0, 'hotel_lobby', 'Rotunda', rect(-8.23, F, 0, 2.5), [WORKS, PHOTO]);
+  // Keep the corrected Dearborn door inside the lobby and divide the shop
+  // on the next pier toward Lake. The stair still rises to the exchange.
+  const lobbyEnd = 5.486;
+  room('rotunda', 0, 'hotel_lobby', 'Rotunda', rect(-8.23, F, lobbyEnd, 2.5), [WORKS, PHOTO]);
   room('south_store', 0, 'sales_room', 'Dearborn Street shop', rect(-X, F, -16.458, -9.956), [PRINT]);
   room('south_office', 0, 'office', 'Dearborn Street office', rect(-16.458, F, -8.23, -9.956));
   room('south_passage', 0, 'back_store', 'South stores', rect(-X, -9.956, -8.23, -6.5));
-  room('north_store', 0, 'sales_room', 'Dearborn Street shop', rect(0, F, 10.972, -9.956), [PRINT]);
+  room('north_store', 0, 'sales_room', 'Dearborn Street shop', rect(lobbyEnd, F, 10.972, -9.956), [PRINT]);
   room('corner', 0, 'office', 'Corner office', rect(10.972, F, X, -9.956), [PRINT]);
-  room('north_passage', 0, 'back_store', 'North stores', rect(0, -9.956, 16.458, -5.69));
+  room('north_passage', 0, 'back_store', 'North stores', rect(lobbyEnd, -9.956, 16.458, -5.69));
   room('lake_passage', 0, 'back_store', 'Lake Street stores', rect(13.5, -5.69, 16.458, Z));
   join('rotunda', 'south_passage', [[-8.23, -9], [-8.23, -7.6]]);
-  join('rotunda', 'north_passage', [[0, -9], [0, -7.6]]);
+  join('rotunda', 'north_passage', [[lobbyEnd, -9], [lobbyEnd, -7.6]]);
   join('south_passage', 'south_store', [[-22, -9.956], [-20.6, -9.956]]);
   join('south_passage', 'south_office', [[-13, -9.956], [-11.6, -9.956]]);
-  join('north_passage', 'north_store', [[4, -9.956], [5.4, -9.956]]);
+  join('north_passage', 'north_store', [[7, -9.956], [8.4, -9.956]]);
   join('north_passage', 'corner', [[12, -9.956], [13.4, -9.956]]);
   join('north_passage', 'lake_passage', [[13.8, -5.69], [16, -5.69]], 'archway');
   for (const [shop, label, start, end, door] of [
@@ -84,7 +87,7 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   };
   for (const r of rooms) if (displays[r.id]) r.use = displays[r.id];
 
-  // The reported 40 by 60 foot exchange, its long axis on the Dearborn door.
+  // The reported 40 by 60 foot exchange, its long axis on the grand stair.
   // The stair rises away from the street. Both landings are clear of doors.
   room('exchange', 1, 'hotel_hall', 'Exchange', rect(-10.21, -8.788, 1.982, 9.5), [WORKS]);
   const stairs = [{ id: 'grand_stair', from: { level: 0, room: 'rotunda' }, to: { level: 1, room: 'exchange' },
