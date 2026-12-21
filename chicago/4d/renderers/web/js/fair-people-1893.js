@@ -120,11 +120,11 @@ const lanes = [
   [5057.63, -12406.62, 5058.43, -12587.67],
   // East stock grounds perimeter
   [5344.02, -12575.66, 5343.58, -12477.32],
-  // Stony Island gate walk
+  // Stony Island gate walk. Keep east of the 57th and 60th Street booths.
   [4197.29, -10409.19, 4194.92, -10486.3],
-  [4190.21, -10596.72, 4191.97, -10494.23],
+  [4193.21, -10596.72, 4194.97, -10494.23],
   [4193.63, -10999.05, 4191.6, -10796.15],
-  [4196.35, -11218.22, 4194.72, -11102.17],
+  [4197.60, -11218.22, 4195.97, -11102.17],
   [4201.57, -11564.14, 4200.56, -11499.28],
   // Fifty-seventh Street to the state buildings
   [4246.61, -10598.06, 4292.33, -10597.75],
@@ -250,6 +250,9 @@ const posts = [
   ['cleanup-wheel', 'grounds', 3181.19, -11108.8, 81],
   ['cleanup-court', 'grounds', 4828.31, -12087.94, 78],
   ['cleanup-midway', 'grounds', 3370.16, -11120.35, 14],
+  // T-4503. At the lunch window and the open western bay in plate 38.
+  ['comfort-lunch', 'refreshments', 4267.86, -10991.55, 179.6],
+  ['popcorn', 'refreshments', 4525.126, -11979.446, 157],
 ];
 
 // The ordinary summer silhouettes in the shared wardrobe. A dress key
