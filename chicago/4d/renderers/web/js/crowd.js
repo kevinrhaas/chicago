@@ -55,6 +55,7 @@ import { COMPLEXION_TINT, dressInSeason } from './human-looks.js';
 import { wornDress } from './human-wear.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 import { figureLightShader } from './figure-light-shader.js';
+import { shadeCrowdMesh } from './figure-shade.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
 export { buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S };
@@ -1051,7 +1052,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     cardMesh.frustumCulled = false;
     // Never picked: a far figure or team is a picture, not a thing to aim at or walk into.
     cardMesh.raycast = () => {};
-    cardMesh.castShadow = false; cardMesh.receiveShadow = false;
+    shadeCrowdMesh(cardMesh, 'card');  // T-4323: takes the sun's shade, casts none
     group.add(cardMesh);
     for (const b of bodies.values()) { b.baked = false; b.bakeAt = 0; }
     return true;
@@ -1306,7 +1307,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     mesh.frustumCulled = false;
     // Never picked: a far figure or team is a picture, not a thing to aim at or walk into.
     mesh.raycast = () => {};
-    mesh.castShadow = false; mesh.receiveShadow = false;
+    shadeCrowdMesh(mesh, 'mid');  // T-4323: takes the sun's shade, casts none
     b.mesh = mesh;
   }
 
@@ -1761,7 +1762,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const mesh = new THREE.InstancedMesh(geometry, material, cap);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     mesh.count = 0; mesh.name = near ? `crowd_load_${kind}_near` : `crowd_load_${kind}`; mesh.frustumCulled = false;
-    mesh.raycast = () => {}; mesh.castShadow = false; mesh.receiveShadow = false;
+    mesh.raycast = () => {}; shadeCrowdMesh(mesh, 'load');  // T-4323: takes the sun's shade, casts none
     group.add(mesh);
     l = { mesh, cap, spec };
     loads.set(key, l);
