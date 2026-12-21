@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1694,
+  "count": 1698,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104448,6 +104448,142 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4469",
+      "title": "Wright’s Stable at State and Kinzie",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, History of Chicago, vol. II, p. 740, an engraving published in 1885. The 14.50 m level comes from the camera fit."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The sign projection, brackets, crest decoration and finish are reconstructed. The proportions of the side windows are approximate."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated view from State Street would test the projection of the crest and the depth of the side windows."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4469"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4470",
+      "title": "North Presbyterian Church on Cass Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m."
+        },
+        {
+          "label": "Evidence",
+          "text": "Jevne and Almini, Chicago Illustrated, pp. 88–89. The text gives about 104 ft to the cornice and 194 ft to the tip. The lithograph suggests a shorter spire."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The precise bearing height follows the existing proportions. The published height governs the tip."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured section or a calibrated street photograph could test the height of the belfry."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4470"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4471",
+      "title": "St. Paul’s Universalist Church on Wabash Avenue",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m."
+        },
+        {
+          "label": "Evidence",
+          "text": "Jevne and Almini, Chicago Illustrated, p. 76 and the accompanying description. The model height is within 0.16 m of the stated 175 ft."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The bearing height and cornice profile are reconstructed. Fine carving at the base of the spire remains simplified."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A surveyed elevation would test the cornice profile and the relative heights of the pinnacles."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4471"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4472",
+      "title": "First Congregational Church on Washington Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, History of Chicago, vol. II, p. 762, an engraving published in 1885. It shows the front and west wall before the fire."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The scale, stone colour, tracery detail, column spacing, depth of the rear cross-gable and unseen east wall are reconstructed."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4472"
       ]
     },
     {

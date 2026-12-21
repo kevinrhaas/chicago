@@ -2179,9 +2179,9 @@
     "first_congregational_church_1871__church_1870_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 784732,
+      "bytes": 1759936,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "35e2602f5527d47684e09f2a68abfe520df36ba88569c1b61cda57d86a3adb29",
+      "inputs_sha256": "87ef5e8f7c32d2304646c75ce04e36fd4dbc43902836ef59a0ebf2b420813aaa",
       "kind": "generated",
       "phase_id": "church_1870_1871",
       "structure_id": "first_congregational_church_1871"
@@ -2189,10 +2189,10 @@
     "first_congregational_church_1871__church_1870_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 761316,
+      "bytes": 1147368,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "35e2602f5527d47684e09f2a68abfe520df36ba88569c1b61cda57d86a3adb29",
+      "inputs_sha256": "87ef5e8f7c32d2304646c75ce04e36fd4dbc43902836ef59a0ebf2b420813aaa",
       "kind": "generated",
       "phase_id": "church_1870_1871",
       "structure_id": "first_congregational_church_1871"
@@ -7659,7 +7659,7 @@
       "baked_ao": false,
       "bytes": 1194696,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "988d1f6b32f203267227357f95e636e6400a9d4cf3cb8950096da92960061312",
+      "inputs_sha256": "939cf4255c8f1ea8d561ec8267b55e96cf5ec319b737302cd03e26ca335eb1df",
       "kind": "generated",
       "phase_id": "church_1866_1871",
       "structure_id": "north_presbyterian_church_1871"
@@ -7670,7 +7670,7 @@
       "bytes": 1007044,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "988d1f6b32f203267227357f95e636e6400a9d4cf3cb8950096da92960061312",
+      "inputs_sha256": "939cf4255c8f1ea8d561ec8267b55e96cf5ec319b737302cd03e26ca335eb1df",
       "kind": "generated",
       "phase_id": "church_1866_1871",
       "structure_id": "north_presbyterian_church_1871"
@@ -15234,9 +15234,9 @@
     "st_pauls_universalist_church_1871__church_1857_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1176644,
+      "bytes": 1176672,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "63e4fade1315189c620c4e0451dd036849ba7ab54e01cc5e119b1e3eca365b30",
+      "inputs_sha256": "e92373ddd85daa465bedba60b6a71ebb0e1c63edacbf7fcaa772b69a16ad3b63",
       "kind": "generated",
       "phase_id": "church_1857_1871",
       "structure_id": "st_pauls_universalist_church_1871"
@@ -15244,10 +15244,10 @@
     "st_pauls_universalist_church_1871__church_1857_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1123300,
+      "bytes": 1123328,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "63e4fade1315189c620c4e0451dd036849ba7ab54e01cc5e119b1e3eca365b30",
+      "inputs_sha256": "e92373ddd85daa465bedba60b6a71ebb0e1c63edacbf7fcaa772b69a16ad3b63",
       "kind": "generated",
       "phase_id": "church_1857_1871",
       "structure_id": "st_pauls_universalist_church_1871"
@@ -16685,9 +16685,9 @@
     "wrights_stable_1871__stable_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1441192,
+      "bytes": 1446796,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0052c43a6e6109e7ab0b76b391eadfd89a902239a1311a1805f129aff291466a",
+      "inputs_sha256": "9a9463ce8f30d71efcba0d3b7fb22fc41e6d8ea187329f246535e0a6bc4f2f73",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "wrights_stable_1871"
@@ -16695,10 +16695,10 @@
     "wrights_stable_1871__stable_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1099208,
+      "bytes": 1104812,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0052c43a6e6109e7ab0b76b391eadfd89a902239a1311a1805f129aff291466a",
+      "inputs_sha256": "9a9463ce8f30d71efcba0d3b7fb22fc41e6d8ea187329f246535e0a6bc4f2f73",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "wrights_stable_1871"

@@ -2,14 +2,14 @@
   "structure_id": "st_pauls_universalist_church_1871",
   "view": "jevne_almini_p76",
   "glb": "assets/gltf/st_pauls_universalist_church_1871__church_1857_1871.glb",
-  "glb_sha256": "c6a9c37e94fbd2f134f5eeff828b58a15b784522320dd1e24b14ad86e9b988e5",
+  "glb_sha256": "d27a7a5e788eaff7edb3bbd9c842a223b327943d763cf61ad918077b4db83316",
   "camera_sha256": "e6d45d341a40d5e27cd5df00e41074586cd40dc2d195931165cc948f8421cf74",
   "photo_sha256": "485ec9d5b3c37fe9fb8070dded680dd7cd999cb4e35d61c140d0ba83aae29c7a",
   "side_by_side": "docs/RESEARCH/photo-match/st_pauls_universalist_church_1871/jevne_almini_p76-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
     {
-      "what": "The central tower, its belfry and the tall spire with the four corner pinnacles round its foot stand where the plate draws them, the tip at the letterpress's 175 ft.",
+      "what": "The spire and all four corner pinnacles now sit on the belfry cornice as in the plate. Raising the cornice to 29.6 m closed a 0.35 m gap while keeping the tip at 53.5 m, within 0.16 m of the letterpress's 175 ft (T-4471).",
       "status": "fixed"
     },
     {

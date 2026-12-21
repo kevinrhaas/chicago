@@ -52363,3 +52363,39 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-plates-4469 — Wright’s Stable at State and Kinzie
+
+**Decision:** The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
+**Evidence:** Andreas, History of Chicago, vol. II, p. 740, an engraving published in 1885. The 14.50 m level comes from the camera fit.
+**What is reconstructed:** The sign projection, brackets, crest decoration and finish are reconstructed. The proportions of the side windows are approximate.
+**How to resolve:** A dated view from State Street would test the projection of the crest and the depth of the side windows.
+**Ticket:** T-4469.
+**Recorded:** 2026-12-20.
+
+### L-1871-plates-4470 — North Presbyterian Church on Cass Street
+
+**Decision:** The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m.
+**Evidence:** Jevne and Almini, Chicago Illustrated, pp. 88–89. The text gives about 104 ft to the cornice and 194 ft to the tip. The lithograph suggests a shorter spire.
+**What is reconstructed:** The precise bearing height follows the existing proportions. The published height governs the tip.
+**How to resolve:** A measured section or a calibrated street photograph could test the height of the belfry.
+**Ticket:** T-4470.
+**Recorded:** 2026-12-20.
+
+### L-1871-plates-4471 — St. Paul’s Universalist Church on Wabash Avenue
+
+**Decision:** Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m.
+**Evidence:** Jevne and Almini, Chicago Illustrated, p. 76 and the accompanying description. The model height is within 0.16 m of the stated 175 ft.
+**What is reconstructed:** The bearing height and cornice profile are reconstructed. Fine carving at the base of the spire remains simplified.
+**How to resolve:** A surveyed elevation would test the cornice profile and the relative heights of the pinnacles.
+**Ticket:** T-4471.
+**Recorded:** 2026-12-20.
+
+### L-1871-plates-4472 — First Congregational Church on Washington Street
+
+**Decision:** Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print.
+**Evidence:** Andreas, History of Chicago, vol. II, p. 762, an engraving published in 1885. It shows the front and west wall before the fire.
+**What is reconstructed:** The scale, stone colour, tracery detail, column spacing, depth of the rear cross-gable and unseen east wall are reconstructed.
+**How to resolve:** A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns.
+**Ticket:** T-4472.
+**Recorded:** 2026-12-20.

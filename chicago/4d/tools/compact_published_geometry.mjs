@@ -7,6 +7,24 @@ import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIELDS = new Map([
+  // T-4472. The new stonework travels in both church models. Recover
+  // space in the mirror without changing the sources or any JSON value.
+  ['data/context/1871/block_names.json', ['blocks', 'faces']],
+  ['data/context/1871/kit.json', ['templates', 'citations', 'fronts', 'vegetation']],
+  ['data/context/1871/parks_1871.json', ['parks']],
+  ['data/context/1871/parks_1871_trees.json', ['parks']],
+  ['data/context/1871/street_names_1871.json', ['rules']],
+  ['data/context/1871/streets_1870_readings.json', ['labels', 'overrides']],
+  ['data/fire/1871.json', ['structures', 'controls', 'zones', 'goods']],
+  ['data/fire/1871_scenes.json', ['scenes']],
+  ['data/transport/parked/placements.json', ['scenes', 'models']],
+  ['data/treks/1871.json', ['treks']],
+  ['data/treks/1893.json', ['treks']],
+  ['data/treks/1933.json', ['treks']],
+  ['data/timestream/1812.json', ['pool']],
+  ['data/timestream/1835.json', ['pool']],
+  ['data/timestream/1871.json', ['pool']],
+  ['data/timestream/1904.json', ['pool']],
   // T-4353. Leave room for the new blocks by compacting street and transport
   // geometry in the mirror. Keep the source files and number spellings intact.
   ['data/context/1871/streets_1870_west.json', ['segments']],

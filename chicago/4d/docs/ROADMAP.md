@@ -1,3 +1,19 @@
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns.
+
+## St. Paul’s Universalist Church on Wabash Avenue in 1871
+
+[T-4471](RESEARCH/T-4471/README.md) · A surveyed elevation would test the cornice profile and the relative heights of the pinnacles.
+
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · A measured section or a calibrated street photograph could test the height of the belfry.
+
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · A dated view from State Street would test the projection of the crest and the depth of the side windows.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
