@@ -1,3 +1,7 @@
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Repeat the ten stops on phone hardware and trace the memory increase at E1187 N−36. Keep T-4009 open. Recheck the six silhouettes after changing the models.
+
 ## The Wild West at Sixty-second Street (20 December 2026)
 
 For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.
