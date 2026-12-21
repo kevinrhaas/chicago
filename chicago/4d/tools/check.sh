@@ -10417,5 +10417,13 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4307 (People H21): every rider's hands closed on the reins at 60 Hz from pickup through
+# release, on the real bodies at lod1 and lod2 (CPU skin, about 20 s): p95 palm-to-rein error
+# under 10 mm, no inverted palm, open rein hand, missed handoff, knuckle through the rein or
+# fingertip through the palm; finger bends and the wrist within range. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
+  node tools/test_rein_grip.mjs
+
 check_summary
 exit $CHECK_FAILED
