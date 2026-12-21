@@ -56,6 +56,26 @@ for(const [id,path] of Object.entries(routes)) {
     // Probe from the Midway. The Donegal shelters have a roof, an open
     // serving space above a solid counter and a matching walking barrier.
     if(id==='midway_37'){
+      // Plate 94. Freestanding nameboard with daylight below the field
+      // and between two posts, wholly inside the restaurant lawn.
+      const boardHit=(e,y)=>new THREE.Raycaster(en([e,-11074],y),new THREE.Vector3(0,0,-1),0,1.45)
+        .intersectObject(piece)[0];
+      for(const east of [3837.694,3840.254])
+        assert.ok(boardHit(east,.14),'Donegal board post '+east);
+      const panel=boardHit(3838.974,.74);
+      assert.ok(panel&&panel.distance>1.31&&panel.distance<1.36,'Donegal board face');
+      assert.ok(!boardHit(3838.974,.32)&&!boardHit(3838.974,1.28),'clear above and below board');
+      w.teleport({local_e:3838.974,local_n:-11074,yaw_deg:0});
+      for(let j=0;j<32;j++)w.update(.04,move);
+      assert.ok(w.state.n>-11073.2&&w.state.n<-11072.75,'blocked by panel between posts '+w.state.n);
+      // Plate 95. A rail above and below the field, directly beneath
+      // the second window. The former location between windows is clear.
+      const notice=(e,y)=>new THREE.Raycaster(en([e,-11072.3],y),new THREE.Vector3(0,0,-1))
+        .intersectObject(piece)[0].distance;
+      const field=notice(3837.42,1.15);
+      assert.ok(field>1.46&&field<1.48,'Irish Village notice');
+      for(const y of [.818,1.48])assert.ok(notice(3837.42,y)<field-.006,'projecting notice rail');
+      assert.ok(notice(3835.8,1.15)>field+.02,'single notice beneath window');
       // The Donegal garden has two raised borders flanking an open lawn.
       // Check their profiles from the walk, independently of leaf count.
       const surface=(e,n)=>{

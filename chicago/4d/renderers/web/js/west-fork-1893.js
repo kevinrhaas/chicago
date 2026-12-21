@@ -300,6 +300,117 @@ function cafe(record,datum,bottom,api) {
   }
 }
 
+// The Dream City, "The Volcano of Kilauea", IIT 00034041. The two
+// advertisements occupy successive facets to the right of the statue.
+// Use the drum itself as the ground for the sign painter's strokes.
+function volcanoSigns(walls,vertex,datum,light) {
+  const ink='#44302b', outline='#ffefc6';
+  function paint(i) {
+    const [e,n]=walls[i],dx=walls[i+1][0]-e,dn=walls[i+1][1]-n;
+    const w=hypot(dx,dn);
+    // Horizontal positions are fractions of one face. Offsets follow
+    // the normal rather than the drum radius, even across the wide words.
+    const face=(color,a,b,c,d)=>{
+      function put([u,y,z]) {
+        vertex([e+u*dx+z*dn/w,n+u*dn-z*dx/w],datum+y,color);
+      }
+      put(a); put(b); put(c);
+      if(d) { put(a); put(c); put(d); }
+    };
+    function line(word,l,r,y,h) {
+      lettering(face,word,(l+r)/2,y,.037,r-l,h,ink);
+    }
+    // Narrow triangular A, long initial H and P, bent L and flared K
+    // in the display lettering. Each word has a different silhouette.
+    function title(word,x,y,w,h) {
+      const advance={H:12,A:12,W:15,I:5,K:11,L:9,U:11,E:10,P:10};
+      const scale=w/([...word].reduce((s,c)=>s+advance[c]+1,0)-1);
+      function glyph(c,x,y,z,color) {
+        const p=(u,v)=>[x+u*scale,y+h*v/10,z];
+        function bar(l,r,b,t) { face(color,p(l,b),p(r,b),p(r,t),p(l,t)); }
+        switch(c) {
+          case 'H':
+            face(color,p(0,-3),p(3.4,-2.6),p(3.4,12.7),p(.8,12));
+            bar(8.5,12,-1.6,12); bar(2.5,9.5,6.4,8.9);
+            break;
+          case 'A':
+            face(color,p(0,0),p(3,0),p(7.5,10),p(4.3,10));
+            face(color,p(8.7,0),p(12,0),p(8.1,10),p(5,10));
+            bar(2,10,1.6,3.6);
+            break;
+          case 'K':
+            bar(.3,3.5,0,10);
+            face(color,p(1.2,4),p(10,9),p(7.7,10.7),p(1.2,7));
+            face(color,p(7.8,0),p(11,0),p(7,8),p(4.1,7));
+            break;
+          case 'I': bar(.5,4.5,0,10); break;
+          case 'L':
+            bar(0,3.2,0,10); bar(1,8.8,0,2);
+            face(color,p(6.6,2),p(8.8,1),p(8.7,3.5));
+            break;
+          case 'E':
+            bar(0,3.2,0,10); bar(1,9.5,7.9,10);
+            bar(1,8,4.6,6.3); bar(1,9.7,0,2.2);
+            break;
+          case 'P':
+            bar(.1,2.74,-2.6,8.7);
+            lettering(face,c,x+5*scale,y,z,10*scale,h,color);
+            break;
+          default: lettering(face,c,x+advance[c]*scale/2,y,z,advance[c]*scale,h,color);
+        }
+      }
+      for(const c of word) {
+        if(!light) glyph(c,x-.01,y-.105,.022,outline);
+        glyph(c,x,y,.042,ink);
+        x+=scale*(advance[c]+1);
+      }
+    }
+    function smallCaps(word,l,r,y,h) {
+      const split=l+(r-l)*1.21/(word.length+.21);
+      line(word[0],l,split,y,h);
+      line(word.slice(1),split+.005,r,y,h*.72);
+    }
+    // The f in both 'of' groups descends below the running line.
+    function of(l,y,h) {
+      line('O',l,l+.049,y,h);
+      const p=(u,v)=>[l+.01*u,y+v*h,.037];
+      face(ink,p(6.6,-.33),p(7.7,-.47),p(7.7,1.25),p(6.6,1.23));
+      face(ink,p(6.6,1.18),p(7.7,1.14),p(8.65,1.55),p(7.7,1.74));
+      face(ink,p(5.39,.84),p(8.56,.84),p(8.56,1.06),p(5.39,1.06));
+    }
+    function dimensions(y) {
+      line('9',.131,.172,y,.355);
+      smallCaps('MILES',.191,.344,y,.429);
+      smallCaps('AROUND.',.363,.544,y,.417);
+      line('1000',.579,.69,y,.328);
+      smallCaps('FT.',.705,.775,y,.424);
+      smallCaps('DEEP.',.787,.929,y,.41);
+    }
+    if(i===13) {
+      title('HAWAII',.145,12.97,.553,1.155);
+      title('KILAUEA',.293,11.022,.573,1.139);
+      smallCaps('GREATEST',.11,.351,9.79,.47);
+      smallCaps('VOLCANO',.373,.641,9.79,.56);
+      line('ON',.661,.713,9.79,.215);
+      smallCaps('EARTH.',.74,.925,9.79,.44);
+      line('IN',.21,.286,8.571,.389);
+      line('ACTION.',.304,.872,8.383,.743);
+      dimensions(7.291);
+    } else {
+      title('HAWAII',.163,12.68,.527,1.208);
+      smallCaps('PALACE',.122,.402,11.226,.818);
+      of(.423,11.207,.378);
+      title('PELE',.526,10.843,.353,1.09);
+      smallCaps('BURNING',.175,.512,9.675,.637);
+      smallCaps('LAKES',.539,.782,9.675,.639);
+      of(.17,8.11,.471);
+      title('KILAUEA',.28,7.87,.613,1.124);
+      dimensions(6.828);
+    }
+  }
+  paint(13); paint(14);
+}
+
 function panorama(record,datum,bottom,api) {
   const [drum,part]=record.parts, {vertex,strip,light,peak}=api;
   const {xy,face,panel,box,width,depth,flag}=frame(api,part,datum);
@@ -322,6 +433,7 @@ function panorama(record,datum,bottom,api) {
     }
   }
   peak(eaves,datum+H-1.56,center,datum+H,drum.roof);
+  volcanoSigns(walls,vertex,datum,light);
 
   // Faceted corners in plan, finer than the survey polygon behind it.
   const radius=5.12, h=width/2, start=h-radius, y=11.52;

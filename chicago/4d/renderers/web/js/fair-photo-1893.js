@@ -33,7 +33,7 @@
 import * as THREE from 'three';
 import { photoStrip, PHOTO_LAYER as L, PHOTO_TILE_M, PHOTO_STRENGTH, PHOTO_RELIEF } from './photo-surfaces-1871.js';
 
-export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9 });
+export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10 });
 
 /** Mesh name → family, first match wins. The record's own material where it states one
  *  (data/context/1893.json: the Grand "buff brick", Hotel Ingram "brick", the Epworth "staff"),
@@ -41,11 +41,12 @@ export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staf
 const NAMED = [
   [/^context:fair:(streets|midway)$|:grade$|^fair_1893_cottage_grove_cable_(north|south)$/, FAMILY.ground],
   [/^context:fair:basin:|^context:fair:furnishing:urn/, FAMILY.staff],
-  [/crossing:iron|^context:fair:rail:intramural$|^context:fair:rail:intramural-gates|^context:fair:rail:structure|wheels|casters|windmill|furnishing:lantern|eiffel_model|naval1893/, FAMILY.iron],
+  [/crossing:iron|^context:fair:rail:intramural$|^context:fair:rail:intramural-gates|^context:fair:rail:structure|wheels|casters|windmill|fair_pails_1893|furnishing:lantern|eiffel_model|naval1893/, FAMILY.iron],
   [/rail:intramural-train|rail:alley-train|rail:exhibit|cottage_grove_cable_(north|south):train|rolling-chairs$|ice-railway-sleds/, FAMILY.vehicle],
   [/hotel_59th|hotel_ingram|yards:brick|neighbors:[^:]+:\d+:\d+:brick/, FAMILY.brick],
   [/neighbors:[^:]+:\d+:\d+:frame|neighbors:cottage|yards:frame|worlds_inn/, FAMILY.frame],
   [/cobb_lecture_hall|divinity_hall|graduate_hall|hotel_epworth/, FAMILY.stone],
+  [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893/, FAMILY.signpaint],
   [/crossing:timber|context:fair:boat:|gondola|viking|landing|context:fair:lake:|edges1893:(stands|fence|gate)|yards:shed|villages1893|australian|rolling-chair-stations|rolling_chair_office|terminal-sheds|intramural-stations|wild_west|siam/, FAMILY.wood],
   [/captive-balloon/, FAMILY.cloth],
 ];
@@ -163,6 +164,12 @@ int fairPhotoLayer(int family, vec3 c, float ny, out float k) {
   }
   if (family == 2) {
     if (top && brown) return ${L.boards};
+    return ${L.metal};
+  }
+  if (family == 10) {
+    // Smooth painted timber. Retain the faint surface variation of enamel
+    // without projecting clapboard joints or masonry courses through the type.
+    k = 0.14;
     return ${L.metal};
   }
   if (family == 9) {
