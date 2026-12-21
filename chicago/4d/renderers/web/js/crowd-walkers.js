@@ -158,6 +158,8 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     }
     const want = w.spec.hold ?? null;
     if (a.actions?.setCarry && w.carrying !== want) { a.actions.setCarry(want); w.carrying = want; }
+    // T-4316: the trunk balances what is carried, on the back too (human-life.js loadPosture).
+    if (a.life?.carry && w.lifeLoad !== w.spec) { a.life.carry({ kind: w.load, mode: w.spec.mode, hold: w.spec.hold ?? null }); w.lifeLoad = w.spec; }
     const g = w.goods;
     if (!g) return;
     const on = a.root.visible && !a.indoors && !!a.body;
