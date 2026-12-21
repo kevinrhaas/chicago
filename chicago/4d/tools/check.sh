@@ -10428,5 +10428,10 @@ step "The landing metric tells a steep landing from a skim, a lifted toe from a 
 step "A person walked from 2 m to 300 m takes the sun's shade at every step, built figure or crowd, hat and hair with the face; casting is unchanged and no hat casts without its body (T-4323)" \
   node tools/test_figure_shade_h38.mjs
 
+# T-4321 (People H36): entrances and exits at plain, opening and blocked doors, cycle by cycle on a
+# modelled 30 Hz clock (about 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "Forty-four entries and exits at plain, swinging, mouthed, busy and stuck doors and for jaunt castmates: nobody in sight vanishes, appears, walks through a shut leaf, meets another on the way, is drawn twice or comes out after the door opened (T-4321)" \
+  node tools/test_people_door_cycles.mjs
+
 check_summary
 exit $CHECK_FAILED

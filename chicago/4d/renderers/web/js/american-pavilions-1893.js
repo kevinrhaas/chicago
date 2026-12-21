@@ -295,6 +295,42 @@ function drawCostaRica(...args) {
       }
     }
   }
+  // The Dream City, 00044023. Keep the signed bay and its two urns
+  // on the pond side, north of the model's existing central stair.
+  {
+    const {face,ledge}=frame(1);
+    const x=2.69;
+    ledge(x-2.15,x+2.15,-.37,base,.43,stone);
+    ledge(x-2.15,x+2.15,-.406,.43,.51,white);
+    ledge(x-2.15,x+2.15,-.41,1.051,1.13,white);
+    // The photograph shows eleven turned balusters between square piers.
+    for(const t of row(11,3.28)) {
+      const u=x+t;
+      ledge(u-.041,u+.041,-.34,.51,1.051,white,-.217);
+      if(!light) {
+        ledge(u-.066,u+.066,-.367,.55,.732,stone,-.189);
+        ledge(u-.055,u+.055,-.354,.973,1.031,white,-.202);
+      }
+    }
+    for(const s of signs) {
+      const u=x+s*1.9;
+      ledge(u-.26,u+.26,-.436,base,1.137,white);
+      ledge(u-.289,u+.289,-.461,1.137,1.194,stone);
+      if(!light) {
+        ledge(u-.164,u+.164,-.447,.676,.929,shade);
+        ledge(u-.158,u+.158,-.381,1.194,1.276,white,-.08);
+        // Flared lip, tapering bowl and foot on the square cap.
+        for(const [a,b,y,h] of [[.108,.067,1.276,1.379],[.067,.194,1.379,1.55],
+          [.194,.167,1.55,1.68],[.167,.202,1.68,1.74]]) {
+          const p=(j,r,H)=>[u+r*Math.cos(pi*j/4),H,-.23+r*Math.sin(pi*j/4)];
+          for(let j=0;j<8;j++) face(white,p(j,a,y),p(j+1,a,y),p(j+1,b,h),p(j,b,h));
+        }
+      }
+    }
+    // A separate painted shadow falls down and right under the narrow caps.
+    if(!light) lettering(face,'COSTA-RICA',x+.039,-.274,-.388,3.004,.532,deep);
+    lettering(face,'COSTA-RICA',x,-.191,-.404,3.004,.532,ink);
+  }
   const lantern=[xy(-13.22,5.11),xy(13.22,5.11),xy(13.22,10.38),xy(-13.22,10.38)];
   walls(lantern,7.88,9.27,iron);
   for(let i=0;i<4;i++) {

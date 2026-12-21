@@ -104,6 +104,19 @@ function drawHaiti(record,datum,bottom,api) {
       }
     }
   }
+  // The Dream City, 00044022. The notice spans the right corner
+  // plinth. Each word rises separately, on a horizontal board.
+  const signX=16.52;
+  box(signX-.705,signX+.705,-.092,0,.452,1.012,pale);
+  function coffee(c,...pts) {
+    face(c,...pts.map(([u,v,z])=>[signX+.799*u-.602*v,.732+.602*u+.799*v,z]));
+  }
+  // Rotate each word around its own centre to keep both ends on the board.
+  for(const [word,offset,width,height] of [
+    ['COFFEE',-.347,.638,.178],['OF',0,.131,.083],['HAYTI',.347,.598,.178]
+  ]) {
+    lettering(coffee,word,.799*offset,-.602*offset-height/2,-.107,width,height,dark,'roman');
+  }
   box(-7.19,7.19,-.16,3.5,5.5,5.82,pale);
   for(let i=0;i<4;i++) {
     const x=(i-2)*.85;
