@@ -312,8 +312,10 @@ ok('4. seeded walks with Ultra switched at random: every switch back draws the F
 });
 
 ok('4. shadows and the pose stride read the budget at the actor and the build (no constant left behind)', () => {
-  assert(/const shadowM = humanShadowM\(this\.tier\), receive = this\.distance < shadowM;/.test(engine), 'applyCosts');
-  assert(/m\.castShadow = this\.distance < humanShadowM\(this\.tier\) && lod <= humanShadowLod\(this\.tier\)/.test(engine), 'a level prepared');
+  // T-4323: casting reads the people's budget; taking the sun's shade is figure-shade.js's, at every distance.
+  assert(/const shadowM = humanShadowM\(this\.tier\), receive = figureTakesShade\(this\.distance\);/.test(engine)
+    && /const shadow = this\.distance < shadowM && b\.lod <= humanShadowLod\(this\.tier\);/.test(engine), 'applyCosts');
+  assert(/shadeFigure\(next, this\.distance < humanShadowM\(this\.tier\) && lod <= humanShadowLod\(this\.tier\)/.test(engine), 'a level prepared');
   assert(/const every = animateEvery\(this\.distance, this\.tier\);/.test(engine), 'the pose stride');
   assert(!/this\.distance < SHADOW_M/.test(engine), 'no figure reads SHADOW_M directly any more');
 });
