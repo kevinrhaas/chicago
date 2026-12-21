@@ -4244,6 +4244,9 @@ async function boot() {
   scene3d.add(houseDoors.group);
   // T-3554: the back doors the back yards hang swing with these, and people walk through them.
   houseDoors.adopt(api.backYards?.passages);
+  // T-4321 (People H36): a plain door whose leaf its model draws (1835's, most of 1812's) opens
+  // its dark doorway for whoever goes in or out, staged or by their day (house-doors.js doorways).
+  houseDoors.plainDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
   // The owner, 2026-11-14: "Anywhere there are stairs I should be able to climb". Every 1904
   // house's stoop and porch tops, and the rails and cheeks beside them, as decks the walker
   // climbs a tread at a time (house-floors.js); the stoops 1835's house models build at their
