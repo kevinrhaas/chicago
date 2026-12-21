@@ -84,6 +84,7 @@ const { boards, pails } = await import('../renderers/web/js/fair-verges-1893.js'
 const { notices, vessels } = await import('../renderers/web/js/fair-directions-1893.js');
 const { pavingOf } = await import('../renderers/web/js/fair-throng-1893.js');
 const { SOUTH_LINES } = await import('../renderers/web/js/overhead-lamps-1893.js');
+const { visitorBoards } = await import('../renderers/web/js/visitor-notes-1893.js');
 function checkVerges(city) {
   const pavement=pavingOf(city.doc.fair_walks);
   const seen=new Set();
@@ -130,6 +131,40 @@ function checkVerges(city) {
   assert.equal(boards.length,57);
   assert.equal(pails.length,45);
   assert.equal(seen.size,128);
+
+  // T-4503. Test the signs on the actual verges, including both faces.
+  const buildings=city.doc.fair_districts.flatMap(d=>d.buildings);
+  const hosts=buildings.filter(b=>city.fairRecord(b.id).sidecar.research_note!==b.note);
+  assert.equal(hosts.length,79);
+  assert.match(city.fairRecord('womans_building').sidecar.research_note,/Free toilets.*southeast stairs/);
+  assert.match(city.fairRecord('comfort_bicycle').sidecar.research_note,/likely but unconfirmed/);
+  assert.doesNotMatch(city.fairRecord('state_utah').sidecar.research_note,/free toilets/i);
+  for(const [host,title,sub,key,m,e,n,angle,side] of visitorBoards) {
+    const id='visitor_board_'+host;
+    assert.ok(title && sub && Math.abs(side)===1 && Number.isFinite(m));
+    verify(id,e,n,id,angle,1.61);
+    const path=paths.find(p=>p.district[0]+p.row===key);
+    const route=new THREE.CurvePath();
+    for(let i=1;i<path.line.length;i++) route.add(new THREE.LineCurve(
+      new THREE.Vector2(...path.line[i-1]),new THREE.Vector2(...path.line[i])));
+    const post=new THREE.Vector2(e,n);
+    const theta=angle*Math.PI/180;
+    const right=new THREE.Vector2(Math.cos(theta),Math.sin(theta));
+    const approach=route.getPoint(m/route.getLength()).sub(post).normalize();
+    assert.ok(right.cross(approach)<-.999,id+' turned away from the path');
+    const b=hosts.find(b=>b.id===host);
+    const box=new THREE.Box2().setFromPoints(b.parts[0].pts.map(p=>new THREE.Vector2(...p)));
+    const bearing=box.getCenter(new THREE.Vector2()).sub(post).normalize();
+    assert.ok(right.dot(bearing)*side>.65,id+' pointing away from its host');
+    const mesh=city.group.getObjectByName('context:fair:'+id);
+    const normal=new THREE.Vector3(Math.sin(theta),0,Math.cos(theta));
+    const origin=new THREE.Vector3(e,field.sample(e,n)+1.61,-n);
+    ray.set(origin.addScaledVector(normal,-1),normal);
+    assert.ok(ray.intersectObject(mesh,false)[0]?.distance<1,id+' reverse');
+  }
+  assert.equal(visitorBoards.length,22);
+  verify('popcorn_lemonade_1893',4526,-11977,'popcorn_lemonade_1893',23,3.85);
+
 }
 
 for(const detail of ['full','light']){
@@ -143,6 +178,10 @@ for(const detail of ['full','light']){
   const camera=new THREE.PerspectiveCamera();
   const walker=createWalker({camera,terrain,decks:city.decks,spawn:scene.spawn});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  if (routes === paths) {
+    const { checkFairPeople } = await import("./test_fair_people_1893.mjs");
+    await checkFairPeople({walker,terrain,dry,detail,city});
+  }
   const {state}=walker;
 
   const idle = {...move,forward:0};

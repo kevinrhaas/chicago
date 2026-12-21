@@ -30,6 +30,7 @@ import { drawGovernment } from './government-1893.js';
 import { drawLifeStation, drawLighthouse } from './north-inlet-1893.js';
 import { drawJapan } from './japan-1893.js';
 import { drawCairo } from './cairo-1893.js';
+import { drawComfortStation } from './comfort-station-1893.js';
 import { drawMarineCafe } from './marine-cafe-1893.js';
 import { drawPolishCafe } from './polish-cafe-1893.js';
 import { drawJava } from './java-1893.js';
@@ -91,6 +92,7 @@ export const halls = new Map([
   ...commonwealth,
   ...americanPavilions,
   ['midway_18', drawCairo],
+  ['comfort_bicycle', drawComfortStation],
   ['marine_cafe', drawMarineCafe],
   ['polish_cafe', drawPolishCafe],
   ['midway_24', drawJava],
