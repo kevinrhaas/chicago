@@ -641,6 +641,21 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const extraLamps = [{ lamps: island.lamps, tints: island.tints, group: 'wooded_island' }];
     let extraSearchlights = [];
     if (out.doc.id === 'jackson_park_neighborhood_1893') {
+      // T-4498. The south grounds had overhead supply on separate tall poles.
+      const { createOverheadLamps1893, SOUTH_LINES, POLE_HEIGHT } = await import('./overhead-lamps-1893.js');
+      const supply = createOverheadLamps1893({ ground, confidence, detail });
+      for (const mesh of supply.meshes) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        pickable.set(mesh, supply.site);
+        out.census.triangles += mesh.geometry.index.count / 3;
+      }
+      SOUTH_LINES.forEach(([e,n,de,dn,count],line)=>{
+        for (let i=0;i<count;i++) {
+          const x=e+i*de, y=n+i*dn;
+          footprints.push({ id:'supply_pole_'+line+'_'+i, pts:corners(x,y,.34,.34,0), top:ground(x,y)+POLE_HEIGHT });
+        }
+      });
       const [{ ILLINOIS, illinoisHalf }, ship] = await Promise.all([import('./naval-1893.js'), import('./illinois-lights-1893.js')]);
       const water = out.doc.fair_basin?.water_m ?? 0.193;
       // her Ardois lanterns spelling their messages, and her lamps inside through her side lights
@@ -777,6 +792,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   // T-4431: the Rolling Chair Company's stations at the gates and building entrances.
   let stations = null;
+  const vergeFeet = [];
   if (historic) {
     const { createChairStations } = await import('./chair-stations-1893.js');
     stations = createChairStations({ ground, confidence, detail });
@@ -787,6 +803,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       out.census.triangles += mesh.geometry.index ? mesh.geometry.index.count / 3 * mesh.count : mesh.geometry.getAttribute('position').count / 3 * mesh.count;
     }
     footprints.push(...stations.footprints);
+
+    // T-4498. Register the signs and stand pails before building the walking index.
+    const { createFairDirections } = await import('./fair-directions-1893.js');
+    const verges = createFairDirections({ ground, confidence, detail });
+    for (const {mesh, site} of verges.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh, site);
+      out.census.triangles += mesh.geometry.index.count / 3 * (mesh.isInstancedMesh ? mesh.count : 1);
+    }
+    footprints.push(...verges.footprints);
+    vergeFeet.push(...verges.feet);
   }
   // T-4431: Buffalo Bill's grandstand, filled at show times (its stands are drawn with the 1893
   // neighbourhood by streets-1893.js / west-grounds-1893.js).
@@ -867,7 +895,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       plantings={createFairFlowers,createHedges,applyFairFinish,topiary,...trees};
     }
     const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
-      fairYear, flags, plantings, wind?.tagFairCloth);
+      fairYear, flags, plantings, wind?.tagFairCloth, vergeFeet);
     if (fairYear==='1933') {
       const {createFairDirections,updateFairDirections}=await import('./fair-directions-1933.js');
       const posts=createFairDirections(out.doc.fair_directions ?? [],ground,confidence,detail);

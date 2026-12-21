@@ -6758,6 +6758,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_group_talk.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_guide_about.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7935,6 +7939,10 @@
       "wrote_ignored": []
     },
     "tools/test_people_directory.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_door_cycles.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1695,
+  "count": 1696,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -101787,6 +101787,40 @@
         "T-4491",
         "T-4493",
         "T-4408"
+      ]
+    },
+    {
+      "id": "L-1893-directions-4498",
+      "title": "Signs, service pails and the electric supply",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the July 1 grounds painted directions, the separate notices visible in period views, a shaded Algerian Bazaar counter, small pails near services, profiled iron lamps and three stretches of overhead wire."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn p. 17 documents directions throughout the fair. Jarvis, The Dream City and Official Views show the boards. Higinbotham p. 233 records nightly cleaning. Barrett pp. 30–33 and Anthropology photograph 2160 distinguish the tall supply poles from the lamps. See Fair directions (the project's notes on fair directions)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Exact July 1 placement, paint, dimensions, partly hidden letters, interpretation of two Midway views as one notice, all 57 route legends, the pail design and count, use of one lamp profile across the regular single lights, pole runs and sag. The nightly carts are documented. Individual stationary bins are conjectural."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated sign schedule, a cleaning equipment inventory and an electrical distribution plan would fix positions and identify the stock designs."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4498"
       ]
     },
     {
