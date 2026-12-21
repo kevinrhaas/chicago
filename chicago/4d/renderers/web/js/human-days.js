@@ -1478,7 +1478,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       youth: /(^|_)teen(_|$)/.test(asset), toddler: /toddler/.test(asset), group: p.entry?.home ?? null };
     p.taskWho = who;
     if (act === 'stand') return idleTask(span.doing, who);
-    return act === 'work' || act === 'walk' ? taskFor(span.doing, who) : null;
+    // T-4317 (H32): a work span that names only a place is at that place's ordinary work (workTask).
+    if (act === 'work') return (tasks?.workTask ?? taskFor)(span.doing, who);
+    return act === 'walk' ? taskFor(span.doing, who) : null;
   }
 
   const between = (p, [lo, hi]) => lo + (hi - lo) * p.rand();
@@ -2986,6 +2988,8 @@ const KIND_FALLBACK = Object.freeze({
   carry: ['Carry goods', '⚒'], scrub: ['Scrub', '⌂'], wash: ['Do the washing', '⌂'], sweep: ['Sweep', '⌂'],
   water: ['Fetch water', '◒'], wood: ['Carry wood', '⚒'], inspect: ['Look things over', '↗'], smoke: ['Take a breather', '◌'],
   sew: ['Mend and repair', '⚒'], cook: ['Prepare food', '♨'],
+  // T-4317 (H32)
+  hay: ['Rake the hay', '⚒'], quench: ['Cool the iron', '⚒'],
 });
 
 /** Short action names, with the full reconstructed description in the detail. `kind`: the work the
