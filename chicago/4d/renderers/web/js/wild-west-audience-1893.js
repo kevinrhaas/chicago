@@ -24,7 +24,7 @@ export const WILD_WEST_SHOWS = Object.freeze({
 });
 export const CAP = Object.freeze({ full: 1800, balanced: 1300, light: 640 });
 
-const minutes = (hhmm) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? '')); return m ? +m[1] * 60 + +m[2] : null; };
+export const minutes = (hhmm) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? '')); return m ? +m[1] * 60 + +m[2] : null; };
 const HOLIDAYS = new Set(['1893-05-30', '1893-07-04', '1893-09-04', '1893-10-09']);
 
 /** The share of the 18,000 seats taken at `hhmm` on `date`, 0 when no show is on. */
@@ -62,9 +62,9 @@ export function wildWestAudience({ ground = () => 0, detail = 'full' } = {}) {
     /** The day and hour (main.js, each frame). */
     update(hhmm, date) { house = houseAt(hhmm, date); },
     riders(eye, reach = Infinity) {
-      if (house <= 0) return (list = []);
+      if (house <= 0) { lastKey = ''; return (list = []); }
       const ex = eye?.e ?? E, en = eye?.n ?? N, far = Math.hypot(ex - E, en - N);
-      if (far > Math.max(reach, 200) + 120) return (list = []);
+      if (far > Math.max(reach, 200) + 120) { lastKey = ''; return (list = []); }
       const key = `${house.toFixed(2)}:${Math.round(ex / 3)}:${Math.round(en / 3)}`;
       if (key === lastKey) return list;
       lastKey = key;

@@ -11,6 +11,7 @@ const { grades, placements } = read(new URL(config.business_placements, base));
 const firms = new Map(directory.firms.map(firm => [firm.id, firm]));
 const directorySource = 'edwards_chicago_directory_1871';
 const photoSource = 'nypl_carbutt_lake_street_east_from_clark_stereo';
+const surveySource = 'sanborn_1868_9_chicago_insurance_map';
 const mapSource = 'mitchell_1870_chicago_map';
 const stateEngraving = 'andreas_1885_v2_buildings';
 
@@ -31,11 +32,11 @@ for (const [id, evidence] of Object.entries(placements)) {
   }
 }
 
-// These are the original generated assignments, not measurements. A future
-// correction should replace the corresponding baseline with its source proof.
+// Original generated coordinates. T-4481 independently corroborates the block
+// at 120 on sheet 3. No tenant door or generated coordinates are implied.
 const pilot = [
-  ['bassett_hammond_124_lake', 'corroborated_block', 'lake_n_dearborn_clark', 0.971, [photoSource, mapSource]],
-  ['cogswell_co_120_lake', 'inferred_interval', 'lake_n_dearborn_clark', 0.857, [photoSource]],
+  ['bassett_hammond_124_lake', 'corroborated_block', 'lake_n_dearborn_clark', 0.971, [photoSource, mapSource, surveySource]],
+  ['cogswell_co_120_lake', 'corroborated_block', 'lake_n_dearborn_clark', 0.857, [photoSource, surveySource]],
   ['b_f_norris_co_123_lake', 'corroborated_corner', 'lake_s_dearborn_clark', 0.943, [mapSource]],
   ['b_f_norris_co_35_clark', 'corroborated_corner', 'clark_e_lake_randolph', 0.026, [mapSource]],
   ['e_brown_co_123_lake', 'corroborated_corner', 'lake_s_dearborn_clark', 0.943, [mapSource]],

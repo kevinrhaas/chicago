@@ -173,6 +173,14 @@
       "yaw_deg": 30.0
     },
     {
+      "id": "first_fort_sally_port",
+      "label": "On the ground outside the fort's north-east corner, by the sally port, looking north beside the covered way to the river",
+      "short": "By the sally port",
+      "local_e": 1171.0,
+      "local_n": 235.5,
+      "yaw_deg": 350.0
+    },
+    {
       "id": "first_fort_covered_way",
       "label": "Above the fort's north-east corner, over the sally port, looking north down the covered way to the river",
       "short": "Covered way to the river",

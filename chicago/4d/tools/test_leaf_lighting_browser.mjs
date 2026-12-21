@@ -279,7 +279,7 @@ try {
     LEAF_SKY.value = 0.22;
     // T-4345. Only the elm mass tile is opaque. Both sides of a fork
     // must find it, without drawing the adjacent tiles in the shadow.
-    const { patchBlade, patchTufts } = await import('/js/leaf-soft.js');
+    const { patchBlade, patchTufts, patchLeafSoft } = await import('/js/leaf-soft.js');
     const distant = buildTreeTemplate({speciesId:'ulmus_americana_vase',form:'gallery',h:[20,20]},0,'distant');
     const texels = new Uint8Array(4*6*4);
     const tile = 4*(4*4+1); // elm mass, column one and second row from the top
@@ -329,6 +329,61 @@ try {
         if (!width(y)) throw Error('detached leaf '+family+' at row '+y);
       }
       if (width(2)>8 || width(20)<16) throw Error('missing petiole or blade '+family);
+    }
+    // T-4501. The distant crown can shimmer with a fixed camera, wind and
+    // simulation. Exercise the real multisampled canvas and compare coverage,
+    // including the partially covered edge pixels omitted by a binary mask.
+    {
+      const msaa = new THREE.WebGLRenderer({antialias: true, alpha: true});
+      const w = 240, h = 100;
+      msaa.setSize(w, h);
+      msaa.setClearColor(0, 0);
+      const gl = msaa.getContext();
+      const leaves = new THREE.Scene();
+      const view = new THREE.PerspectiveCamera(55, w / h, .1, 800);
+      // A mipmapped alpha ramp across the atlas exercises the tuft silhouette
+      // without depending on a download or a particular compression format.
+      const ramp = new Uint8Array(256 * 384 * 4);
+      for (let i = 0; i < ramp.length; i += 4) {
+        ramp[i] = 84; ramp[i+1] = 122; ramp[i+2] = 55;
+        ramp[i+3] = (i * 31 + Math.floor(i / 1024) * 11) % 256;
+      }
+      const sheet = new THREE.DataTexture(ramp, 256, 384);
+      sheet.generateMipmaps = true;
+      sheet.minFilter = THREE.LinearMipmapLinearFilter;
+      sheet.magFilter = THREE.LinearFilter;
+      sheet.needsUpdate = true;
+      const leaf = new THREE.MeshStandardMaterial({map: sheet, bumpMap: sheet, bumpScale: .012,
+        side: THREE.DoubleSide, alphaTest: .5});
+      patchBlade(leaf);
+      patchLeafSoft(leaf);
+      const crowns = [];
+      for (let i = 0; i < 4; i++) {
+        const spec = {speciesId: 'ulmus_americana_vase', form: 'gallery', h: [20, 20]};
+        const t = buildTreeTemplate(spec, i, i % 2 ? 'distant' : 'far');
+        crowns.push(t);
+        const z = 57 + i * 37;
+        for (let j = 0; j < 12; j++) {
+          const elm = new THREE.Mesh(t.leaves, leaf);
+          elm.position.set((j - 5.5) * z * .17 + Math.sin(i * 2) * 7, -5 - i, -z);
+          elm.rotation.y = j * 1.31 + i * .71;
+          leaves.add(elm);
+        }
+      }
+      const read = () => {
+        const rgba = new Uint8Array(w * h * 4);
+        msaa.render(leaves, view);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+        return rgba.filter((_, i) => i % 4 === 3);
+      };
+      const first = read();
+      if (!leaf.alphaToCoverage || !first.some(a => a > 0) || !first.includes(0)
+          || (gl.getParameter(gl.SAMPLES) > 1 && !first.some(a => a > 0 && a < 255))) {
+        throw Error('expected a visible canopy with alpha-to-coverage and open sky');
+      }
+      if (!same(first, read()) || !same(first, read())) throw Error('stationary distant leaves changed coverage');
+      for (const t of crowns) { t.leaves.dispose(); t.wood.dispose(); }
+      leaf.dispose(); sheet.dispose(); msaa.dispose();
     }
     bladePlane.dispose();
     cutout.dispose(); distant.wood.dispose(); distant.leaves.dispose();

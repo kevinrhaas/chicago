@@ -112,6 +112,122 @@ assert.deepEqual(audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORI
 audience.update('12:00', '1893-05-07');
 assert.equal(audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORIGIN.n }, 320).length, 0, 'empty between shows');
 report.push(`Wild West ${seats.length} seats, ${sat.length} drawn at a full house`);
+audience.update('15:00', '1893-05-07');
+const seatsAgain = () => audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORIGIN.n - 60 }, 320).length;
+assert.equal(seatsAgain(), sat.length, 'crowd returns for the same hour');
+audience.riders({ e: 0, n: 0 }, 320);
+assert.equal(seatsAgain(), sat.length, 'crowd returns after a trip across the fair');
+
+const show = await import('../renderers/web/js/wild-west-show-1893.js');
+for (const [date, time, open] of [
+  ['04-02', '14:30', false], ['04-03', '14:29', false], ['04-03', '14:30', true],
+  ['07-01', '16:44', true], ['07-01', '16:45', false], ['07-01', '20:29', false],
+  ['10-31', '20:30', true], ['10-31', '22:30', false], ['11-01', '21:00', false],
+]) assert.equal(!!show.performanceAt(time, '1893-' + date), open, date + ' ' + time);
+for (let t = 0; t <= show.PERIOD; t += .125) {
+  const pos = Array.from({ length: 8 }, (_, i) => show.rideAt(i, t));
+  for (const [i, p] of pos.entries()) {
+    assert.ok(Math.hypot(p.x, p.z) < 77 && p.z > -55, 'clear of stand, coach and scenery');
+    for (const q of pos.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > 3.5, 'separate lanes');
+  }
+}
+// Exercise the same anonymous identities and variation records HumanActor uses.
+// A geometric stand-in or eight copies of a single photograph cannot pass.
+const { loadVariationKit, personVariation } = await import('../renderers/web/js/human-variation.js');
+const kit = await loadVariationKit(new URL('../assets/humans/web/', import.meta.url),
+  async url => new Response(await readFile(url)));
+assert.ok(kit?.photoFaces);
+let fullFaces;
+for (const detail of ['full', 'light']) {
+  const confidence = { hidden: {} }, errors = [], riders = [], moves = new Map(), faces = [];
+  let disposed = 0, released = 0;
+  const firstSeated = Promise.withResolvers(), rest = Promise.withResolvers();
+  const humans = {
+    createActor(instance, { variationRecord }) {
+      assert.equal(instance.appearance.asset_id, 'anonymous_working_driver_1904');
+      assert.equal(instance.scene, '1893');
+      assert.equal(variationRecord.dress.hat.kind, 'round');
+      const { photoFace } = personVariation({ kit, key: instance.id, record: variationRecord,
+        assetId: instance.appearance.asset_id, sceneYear: Number(instance.scene) });
+      assert.ok(photoFace?.id);
+      faces.push(photoFace.id);
+      riders.push(instance.id);
+      return { instance, dispose() { disposed++; } };
+    },
+  };
+  const mount = async ({ sceneId }) => {
+    assert.equal(sceneId, '1893');
+    return {
+      group: new THREE.Group(), dispose() { this.group.removeFromParent(); },
+      async stageHorse({ id }) {
+        if (id === 'wild-west-1') { firstSeated.resolve(); await rest.promise; }
+        return {
+          async seat(actor, { lod, asset }) {
+            assert.equal(this.visible, false, 'no empty saddle while the rider loads');
+            assert.equal(asset, actor.instance.appearance.asset_id);
+            assert.equal(lod, detail === 'light' ? 2 : 1);
+            return true;
+          },
+          observe(eye) { assert.ok(eye.isVector3); },
+          move(p) { moves.set(id, { e: p.e, n: p.n, bearing: p.bearing, salute: p.salute, speed: p.speed }); },
+          dispose() { released++; },
+        };
+      },
+    };
+  };
+  const act = show.wildWestShow({ detail, ground: () => 180, confidence, mount });
+  act.attach({ humans, problems: errors });
+  const eye = new THREE.Vector3(4055, 182, 11762);
+  function step(dt, paused = false, time = '15:00') {
+    act.update(dt, time, '1893-07-01', eye, paused);
+    return [...moves.values()];
+  }
+  step(0, false, '12:00');
+  assert.equal(act.ready, undefined);
+  step(0);
+  await Promise.race([firstSeated.promise, act.ready]);
+  const waiting = step(3);
+  assert.ok(act.group.visible);
+  assert.equal(waiting.length, 1);
+  assert.deepEqual(step(1), waiting, 'wait at the start for the rest of the cast');
+  rest.resolve();
+  await act.ready;
+  const opening = step(0);
+  assert.deepEqual(errors, []);
+  assert.ok(act.group.visible);
+  assert.equal(opening.length, 8);
+  assert.deepEqual(opening[0], waiting[0]);
+  assert.equal(new Set(riders).size, 8);
+  assert.equal(new Set(faces).size, 8);
+  if (detail === 'full') fullFaces = faces;
+  else assert.deepEqual(faces, fullFaces, 'the same faces at both detail levels');
+  assert.deepEqual(step(10, true), opening);
+  const moving = step(12);
+  assert.notDeepEqual(moving, opening);
+  assert.ok(moving.every(p => p.speed > 5 && Object.values(p).every(Number.isFinite)));
+  assert.deepEqual(step(0), moving);
+  assert.ok(step(54).every(p => p.salute === 1 && p.speed === 0));
+  assert.deepEqual(step(show.PERIOD - 66), opening);
+  confidence.hidden.reconstructed = true;
+  step(0);
+  assert.ok(!act.group.visible);
+  confidence.hidden.reconstructed = false;
+  eye.x += 270;
+  step(0);
+  assert.ok(!act.group.visible);
+  assert.equal(disposed, 0, 'keep the same actors near the culling boundary');
+  step(0, false, '17:00');
+  assert.ok(!act.group.visible);
+  assert.equal(disposed, 8);
+  assert.equal(released, 8);
+  eye.x -= 270;
+  step(0);
+  const loading = act.ready;
+  act.dispose();
+  await loading;
+  assert.equal(act.group.children.length, 0, 'no late attachment after disposal');
+}
+report.push('mounted review, race and salute');
 
 // T-4431: the rolling chair stations stand on the fair's paving, outside every building, clear of the
 // walkers' lanes, each with its booth's footprint and two attendants' posts.

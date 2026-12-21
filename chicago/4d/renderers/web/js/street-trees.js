@@ -141,6 +141,9 @@ const FORMS = {
   // 15-20 m tall, boles about 0.3 m.
   high_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_high', form: 'parkway_head_high',
     spreadK: 0.40, dbh: [0.28, 0.35] }),
+  // T-4477: the 1871 account names small oaks. Use the native white oak's habit at sapling scale.
+  small_oak: (mode, date) => ({ ...outerSpec('quercus_alba', mode, date), arch: 'quercus_alba',
+    form: 'open', h: [3.0, 5.4], crownW: [2.3, 4.1], dbh: [0.07, 0.14] }),
   // T-4194: `arborvitae`, the clumps in the old Catholic Cemetery's family lots (Pinkerton 1878, p. 80:
   // "a heavy clump of arbor vita ornamenting a family lot"): the front yards' American arborvitae
   // (front-yards.js YARD_PLANTS.arborvitae, tree-model.js ARCH.thuja_occidentalis), left unclipped and
