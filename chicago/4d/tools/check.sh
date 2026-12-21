@@ -10497,5 +10497,20 @@ step "Hair cards: today's edge is untouched by default; ?hairedge=filtered chang
 step "Each foot on its own ground: a planted shoe's gap and penetration at most 10 mm (p95) on real treads, slopes and plank edges both ways, no root jump over 40 mm a frame, crowd walkers read the walk ahead, and the 1812 runner stands on the ground (T-4315)" \
   node tools/test_human_ground_trace.mjs
 
+# T-4307 (People H21): every rider's hands closed on the reins at 60 Hz from pickup through
+# release, on the real bodies at lod1 and lod2 (CPU skin, about 20 s): p95 palm-to-rein error
+# under 10 mm, no inverted palm, open rein hand, missed handoff, knuckle through the rein or
+# fingertip through the palm; finger bends and the wrist within range. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
+  node tools/test_rein_grip.mjs
+
+# T-4316 (People H31): each person's own bearing (counter-rotation, head steadiness, breath by age
+# and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
+# pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
+# same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+  node tools/test_human_bearing.mjs
+
 check_summary
 exit $CHECK_FAILED

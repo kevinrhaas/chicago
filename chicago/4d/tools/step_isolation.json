@@ -6890,6 +6890,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_bearing.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_body_ray_grid.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8243,6 +8247,10 @@
       "wrote_ignored": []
     },
     "tools/test_recovered_display_diagnostic.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rein_grip.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
