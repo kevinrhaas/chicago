@@ -37,6 +37,11 @@ assert.ok(fr.shareAt(byId.the_sands.hours, M('1871-10-09T04:00')) > 0.5, 'the Sa
 const shoreE = (n) => 1500 - (n - 545) * 0.3;
 const isWater = (e, n) => e >= shoreE(n);
 const standable = (e, n) => !(e > 1300 && e < 1320 && n > 700 && n < 720);
+// T-4487. A sill in the next collision cell still throws flames into this cell.
+const across = (e) => e < 64 ? [{e: 60, n: 10, w: 6, d: 4, cos: 1, sin: 0}] : [];
+assert.equal(fr.clearOfRefugeWalls(across, 64.5, 10), false);
+assert.equal(fr.clearOfRefugeWalls(across, 67, 10), true);
+
 const sands = fr.layRefuge(byId.the_sands, { isWater, standable });
 assert.ok(sands.length > 300, `the Sands laid with its crowd (${sands.length})`);
 assert.deepEqual(fr.layRefuge(byId.the_sands, { isWater, standable }).slice(0, 20), sands.slice(0, 20), 'laid the same every time (seeded)');
@@ -44,6 +49,13 @@ for (const p of sands) {
   assert.ok(!isWater(p.e, p.n), 'nobody laid in the lake');
   assert.ok(standable(p.e, p.n), 'nobody laid inside a building');
   assert.ok(fr.insidePoly(p.e, p.n, byId.the_sands.local), 'on the refuge\'s own ground');
+  for (const to of [p.edge, p.mill]) {
+    if (!to) continue;
+    for (let i = 0; i <= 100; i++) {
+      const e = p.e + (to.e - p.e) * i / 100, n = p.n + (to.n - p.n) * i / 100;
+      assert.ok(standable(e, n) && !isWater(e, n), 'the walk to safety clears the block and water');
+    }
+  }
   if (p.edge) {
     assert.ok(!isWater(p.edge.e, p.edge.n) && shoreE(p.edge.n) - p.edge.e <= byId.the_sands.shore.within_m + 0.01, 'at the water\'s edge, a few steps short of it');
   }

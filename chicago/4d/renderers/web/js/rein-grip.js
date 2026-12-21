@@ -284,11 +284,11 @@ export function createReinGrip(bones, meshes) {
      * forearm turned, the wrist's bend from its relaxed pose, and how far (radians) the asked
      * hold was cut by the wrist's range.
      */
-    apply({ forward, up, hold = 1 }) {
-      const w = THREE.MathUtils.clamp(hold, 0, 1);
+    apply({ forward, up, hold = 1, transfer = 0 }) {
       const left = new THREE.Vector3().crossVectors(up, forward).normalize();
       const out = {};
       for (const s of ['l', 'r']) {
+        const w = THREE.MathUtils.clamp(s === 'r' ? hold * (1 - transfer) : hold, 0, 1);
         const H = hands[s], hand = bones[`hand_${s}`], fore = bones[`lowerarm_${s}`];
         if (w <= 0) { out[s] = { fore: 0, wrist: { flex: 0, dev: 0, twist: 0 }, short: 0 }; solved[s] = null; continue; }
         const medial = left.clone().multiplyScalar(s === 'l' ? -1 : 1);

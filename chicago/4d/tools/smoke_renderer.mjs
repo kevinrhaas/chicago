@@ -119,6 +119,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import { createAudioReplay, standInNarrationIndex } from './audio_smoke_replay.mjs';
+import { standInFurnitureMedia } from './furniture_media_stand_in.mjs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1562,10 +1563,10 @@ function signatureDistance(a, b) {
 /** Diagnostic bracket around the SAME capture, not another rendered frame.
  * Read before the baseline and after restoration; counters can identify a changed
  * scene, but a changed bracket alone does not attribute a pixel residual. */
-async function captureWithRestoreState(page, grid, when, settleMs = 60_000) {
+async function captureWithRestoreState(page, grid, when, settleMs = 60_000, fence = false) {
   // T-3630: the pair's baseline holds the people out of frame (holdPairPeople).
   if (when === 'before') await holdPairPeople(page);
-  return page.evaluate(async ({ grid, when, settleMs }) => {
+  return page.evaluate(async ({ grid, when, settleMs, fence }) => {
     const a = window.__chicago4d;
     // SPDX-License-Identifier: GPL-3.0-or-later
     function sceneCaptureReady(state){
@@ -1651,9 +1652,33 @@ async function captureWithRestoreState(page, grid, when, settleMs = 60_000) {
       } finally {cancelled = true;clearTimeout(timeout);}
     }
     const before = when === 'before' ? fingerprint() : null;
+    if (fence) {
+      // A held clock still lets streamed models arrive between Playwright calls.
+      // Once settled, draw all three frames in this turn. Each step fulfils
+      // the one pending capture through the renderer's ordinary pixel readback.
+      const draw = () => {
+        const frame = a.capture(grid);
+        a.step();
+        return frame;
+      };
+      const { group } = a.enclosures;
+      const visible = group.visible;
+      const shown = draw();
+      let hidden;
+      try {
+        group.visible = false;
+        hidden = draw();
+      } finally {
+        group.visible = visible;
+      }
+      const restored = draw();
+      const after = fingerprint();
+      const images = await Promise.all([shown, hidden, restored]);
+      return { images, before, after };
+    }
     const image = await a.capture(grid);
     return { image, state: when === 'before' ? before : fingerprint(), settle: settleReceipt };
-  }, { grid, when, settleMs });
+  }, { grid, when, settleMs, fence });
 }
 
 /** T-3630. THE PEOPLE ARE HELD OUT OF A HELD PAIR, NOT WAITED ON — the T-3613 rule.
@@ -1715,26 +1740,16 @@ async function checkFenceVisibility(page, name, settleMs) {
   const grid = 96;
   await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
   try {
-    const before = await captureWithRestoreState(page, grid, 'before', settleMs);
-    const hidden = await page.evaluate(async (size) => {
-      const { group } = window.__chicago4d.enclosures;
-      const visible = group.visible;
-      group.visible = false;
-      try {
-        return await window.__chicago4d.capture(size);
-      } finally {
-        group.visible = visible;
-      }
-    }, grid);
-    const after = await captureWithRestoreState(page, grid, 'after');
-    const delta = signatureDistance(before.image, hidden);
-    const restored = signatureDistance(before.image, after.image);
+    const { images: [shown, hidden, restoredImage], before, after } =
+      await captureWithRestoreState(page, grid, 'before', settleMs, true);
+    const delta = signatureDistance(shown, hidden);
+    const restored = signatureDistance(shown, restoredImage);
     check(name,
       delta.worst >= 6 && delta.mean >= 0.3
         && restored.worst <= 1 && restored.mean <= 0.02,
       `${grid}x${grid} cell delta mean ${delta.mean?.toFixed(3)}, worst ${delta.worst} `
       + `(need mean>=0.3, worst>=6); restored mean ${restored.mean?.toFixed(3)}, `
-      + `worst ${restored.worst}; restore states ${JSON.stringify({ before: before.state, after: after.state })}`);
+      + `worst ${restored.worst}; restore states ${JSON.stringify({ before, after })}`);
   } finally {
     await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
     await letGoPairPeople(page);
@@ -1901,7 +1916,12 @@ for (const [label, viewport, touch] of [
   }
   // T-3579: the hosted narration index is mutable and the bucket refuses localhost, so
   // the published app's boot logged a CORS console.error; stand in an empty one.
-  if (wantPublished) await standInNarrationIndex(ctx, { origin: `http://127.0.0.1:${PORT}` });
+  if (wantPublished) {
+    await standInNarrationIndex(ctx, { origin: `http://127.0.0.1:${PORT}` });
+    // T-4501: the furniture host admits public origins only. Serve its
+    // content-addressed GLBs from the same files the upload job checks.
+    await standInFurnitureMedia(ctx);
+  }
   const page = await ctx.newPage();
   const bodyPictureFiles = trackPictureFiles(page); // T-3650: read before part 15 parks this page
   // A few checks import an app module directly to exercise a pure function. The
@@ -21228,7 +21248,24 @@ for (const [label, viewport, touch] of [
           && window.__chicago4d.terrain.epochId === 'e1871_postfire'),
         doorState ?? '');
       if (doorReady) {
-        await enterTown();
+        // The welcome lands on animation frames after ready (T-2186). A slow
+        // software draw can keep it behind the gate for the whole entry wait.
+        // Inspect still fills behind a hidden HUD, but cannot return focus to
+        // a person or show the Compare cues. Let the landing run without extra
+        // draws, then restore them before BOTH real frames and the spawn reads.
+        await holdDraws(true);
+        try {
+          await enterTown();
+          const entry = await page.evaluate(() => {
+            const hud = document.getElementById('hud');
+            return { state: window.__chicago4d.welcome?.state, gateHidden: document.getElementById('gate').hidden,
+              hudShown: !hud.hidden && !hud.inert };
+          });
+          check(`${label}: the 1904 welcome enters the town with its HUD available`,
+            entry.state === 'world' && entry.gateHidden && entry.hudShown, JSON.stringify(entry));
+        } finally {
+          await holdDraws(false);
+        }
         await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
         // T-2741: in 1904 too, the compass says the street in the scene's year and today's,
         // and the Settings toggle names 1904, not the 1835 it said in every year.
@@ -22429,7 +22466,10 @@ for (const [label, viewport, touch] of [
     await ctx14.addInitScript(pictureRefusalProbe); // T-3648: this context's refusals say why too
     // T-3579: this context counts every console.error, and the hosted narration index
     // is CORS-refused at localhost; the same empty stand-in the main context has.
-    if (wantPublished) await standInNarrationIndex(ctx14, { origin: `http://127.0.0.1:${PORT}` });
+    if (wantPublished) {
+      await standInNarrationIndex(ctx14, { origin: `http://127.0.0.1:${PORT}` });
+      await standInFurnitureMedia(ctx14);
+    }
     // Every change of the arrival's year, with whether the scene was ready when it
     // showed. Recorded from the first byte, before any page script can run.
     await ctx14.addInitScript(() => {

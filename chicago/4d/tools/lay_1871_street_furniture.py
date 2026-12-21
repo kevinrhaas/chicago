@@ -254,7 +254,41 @@ def ground_trees():
     ev_trees, ev_cards = cemetery_evergreens_1871()
     trees += ev_trees
     cards.update(ev_cards)
+    oaks, grove = city_cemetery_oaks_1871()
+    trees += oaks
+    cards.update(grove)
     return trees, cards
+
+
+def city_cemetery_oaks_1871():
+    """T-4477. The small oaks among the surviving graves (Colbert and Chamberlin, pp. 265–266).
+    Irregular clumps in just the area checked around the tomb, leaving the grave patch, dead-house,
+    Couch enclosure and the open approach to the name clear. All positions are reconstructed.
+    """
+    gid = "city_cemetery_oaks"
+    # Local metres. Within city_cemetery_remnants, north and east of the modelled grave patch.
+    # The two large context trees in this area are at 587,2876 and 590,3021.
+    clumps = [(521, 2808), (556, 2826), (518, 2857), (474, 2878), (497, 2896),
+              (549, 2881), (605, 2845), (535, 2916), (566, 2926), (531, 2940),
+              (570, 2960), (490, 2947), (602, 2931), (516, 2986), (609, 2988)]
+    trees = []
+    for i, (e, n) in enumerate(clumps):
+        for j in range(3 + i % 3):
+            key = f"{gid}.{i:02}.{j}"
+            a = 2 * math.pi * (phase(f"turn{i}") + j / (3 + i % 3))
+            r = 2.8 + 5.0 * phase("radius" + key)
+            trees.append({"id": key, "ground": gid, "e": r2(e + r * math.cos(a)), "n": r2(n + r * math.sin(a)),
+                          "y_m": 3.2, "kind": "young", "form": "small_oak", "variant": int(phase("var" + key) * 12) % 12,
+                          "yaw_deg": r2(phase("yaw" + key) * 360), "scale": r2(0.76 + 0.49 * phase("sc" + key))})
+    card = {"name": "A small oak in the old City Cemetery", "structure": "old_city_cemetery_1871",
+            "note": "Colbert and Chamberlin (1871, pp. 265–266) describe mounds and headstones among thick grass and "
+                    "small oaks here on 9 October. The clumps near the remaining graves and the Couch tomb, their "
+                    "numbers and sizes are reconstructed for the day before the fire.",
+            "sources": ["colbert_chamberlin_1871_great_conflagration", "mitchell_1870_chicago_map"],
+            "tier": "inferred", "position_tier": "reconstructed", "liberty": "L-1871-city-cemetery-oaks-4477",
+            "trees": len(trees), "species": "Oak (Quercus)", "species_tier": "attested",
+            "species_note": "The account names small oaks. The white oak used for their shape is a reconstruction."}
+    return trees, {gid: card}
 
 
 # T-3985 (owner, 2026-12-04: "dearborn park? are we missing any other parks in the city? be sure to
@@ -544,6 +578,24 @@ def inside(p, poly) -> bool:
 
 def r2(v: float) -> float:
     return round(v, 2)
+
+
+def outer_tree_seed(w):
+    """Keep the T-3885 planting on walks renumbered by T-4484's pavement cuts.
+
+    One new break in West Chicago Avenue and one fewer in West Division Street
+    advance the intervening segment numbers by one. The same walk endpoints
+    (within 1 mm) keep their earlier draw. Geometry and clearance use current IDs.
+    """
+    if w.run == "wside_chicago_avenue" and w.id.startswith("wside_chicago_avenue__9394_walk_"):
+        return w.id.replace("__9394_", "__9393_") + "_2"
+    if w.run == "wside_division_street":
+        number, suffix = w.id.split("__")[1].split("_walk_")
+        if number == "9419" and suffix.endswith("_1"):
+            return w.id[:-2]
+        if 9395 <= int(number) <= 9419:
+            return f"{w.run}__{int(number)-1}_walk_{suffix}"
+    return w.id
 
 
 class Walk:
@@ -1087,7 +1139,7 @@ def build() -> dict:
             and house_district(mid) is not None
     outer_walks = [Walk(s) for s in ctx["walk_surfaces"] if s["kind"] == "walk"]
     outer_walks = [w for w in outer_walks if w.L > 2 and not core_planted(w)]
-    outer_walks.sort(key=lambda w: w.id)
+    outer_walks.sort(key=outer_tree_seed)
     oways = house_ways(ctx, outer_walks, landmarks)
 
     def outer_blocked(w, t, p, want=1.0, hk=1.0):
@@ -1109,12 +1161,13 @@ def build() -> dict:
         gap, young_share = OUTER_GAP_SHARE[district], OUTER_YOUNG_SHARE.get(district, OUTER_YOUNG_DEFAULT)
         # A face planted by its own householders: some full, some thin (OUTER_FACE_SPREAD), mostly
         # of one kind with others among them (outer_species).
-        gap = min(0.92, max(0.05, gap + (phase("wg" + w.id) - 0.5) * OUTER_FACE_SPREAD))
-        face_kind = outer_species("sp" + w.id, district)
-        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + w.id)
+        seed = outer_tree_seed(w)
+        gap = min(0.92, max(0.05, gap + (phase("wg" + seed) - 0.5) * OUTER_FACE_SPREAD))
+        face_kind = outer_species("sp" + seed, district)
+        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + seed)
         k = 0
         while t < w.L - TREE_END_CLEAR_M:
-            key = f"{w.id}#{k}"
+            key = f"{seed}#{k}"
             if phase("gap" + key) >= gap:
                 tt = min(max(t + (phase("jit" + key) - 0.5) * OUTER_JITTER_M, TREE_END_CLEAR_M), w.L - TREE_END_CLEAR_M)
                 p = w.at(tt, TREE_KERB_INSET_M)
@@ -2024,6 +2077,13 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the station is a building, not a corner"})
             continue
         J = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
+        # T-4484. The directory gives these junctions on pp. 34–35. Their riverside divisions
+        # extend beyond DIVISION_OK's rectangular cutoffs. Accept only a single citywide match
+        # on both full plan names (including the prefixes), still subject to the kerb checks.
+        if not J and st["box"] in (49, 51, 156, 173, 182, 327):
+            matches = jidx_all.get(frozenset(st["streets"]), ())
+            if len(matches) == 1:
+                J = matches[0]
         if not J:
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": no_corner_why(st["streets"])})
             continue
@@ -2333,7 +2393,7 @@ def dress_kinds() -> dict:
             "form_note": "Andreas (vol. 2, pp. 92-94): the signal boxes were 'cottage-shaped, of heavy cast-iron, and fastened to the side of a house, or post', and 'at first all the boxes were provided with signs stating where the keys could be found'; Chicago's system (Gamewell's, built by Kinnard & Co.) opened on 2 June 1865 with 106 boxes. No picture of a Chicago box of 1871 has been read: its size, its red paint and its post are ours.",
             "model_m": {"post_h_m": 1.95, "post_w_m": 0.13, "box_w_m": 0.3, "box_h_m": 0.42, "box_d_m": 0.2, "box_at_m": 1.2},
             "what": "A fire-alarm telegraph box", "ticket": DRESS_TICKET,
-            "rule_note": f"Edwards' 1871 directory lists the fire-alarm stations by number and corner ({rec})",
+            "rule_note": f"Edwards' 1871 directory lists the stations by number and location ({rec}). On p. 35 it announces moves and 30 more boxes for August. Which locations changed by October 8 is unknown",
         },
         "fire_hydrant": {
             "name": "fire hydrant",

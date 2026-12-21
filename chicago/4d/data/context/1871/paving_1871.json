@@ -297,6 +297,8 @@
    "street": "W. Randolph st",
    "from": "Halsted st",
    "to": "Union park",
+   "plan_to": "Southwestern Avenue",
+   "plan_note": "T-4484. The Randolph approach meets Union Park at Southwestern Avenue (parks_1871.json, union_park, Mitchell 1870). Edwards 1871 street guide, Ashland Avenue, also confirms the Reuben Street alias for warrants 1170 and 1492.",
    "kind": "woodblock",
    "warrant": "1486",
    "locator": "pp. 25-27, Statement of assessments for wooden-block pavement, warrant 1486"
@@ -545,6 +547,7 @@
  "note_on_reading": "The warrant table is read from the Internet Archive's OCR text of the scan (archive.org annualreportboa06workgoog); street, from and to are as the OCR prints them, abbreviations kept. Stretches whose ends are lots, railways or parks, or which lie outside the drawn city, are recorded and not drawn (paving.unlocated in data/context/1871.json).",
  "aliases": {
   "_doc": "Names the report uses for streets the 1871 network draws under another name (T-3684's crosswalk). Wells Street south of the river was renamed Fifth Avenue in 1870; the report's warrant still says Wells.",
-  "Wells st": "Fifth Avenue"
+  "Wells st": "Fifth Avenue",
+  "Ashland ave": "Reuben Street"
  }
 }

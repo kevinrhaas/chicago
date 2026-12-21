@@ -1,3 +1,96 @@
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Two cold loads restored Full coverage for all six 1871 sites at both sizes. The downtown phone diagnostic peaked at 1,000.3 MiB on a45c420c17, above the 900 MiB target.
+
+## Wind at the train shed · 8 October 1871 (T-4486)
+
+Smoke and steam follow the wind moving the trees. A change in wind turns the trail from its current position. Pausing the clock holds it still. The [moving circuit](RESEARCH/T-4486/README.md) checks State and Madison, Haymarket, DeKoven and the State Street bridge at noon and dusk in Full and Light.
+
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+The [yard sample](RESEARCH/sanborn-yards-1871/README.md) finds five stables
+inside twenty apparent small outlines. Two modeled buildings cover the
+State stable. The Centre Place row crosses a walk to a house door. None of
+441 nearby placements at either site clears the existing obstacles. The
+October 8 scene keeps its current yards.
+
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+The [Sanborn comparison](RESEARCH/sanborn-1871/README.md) separates 401
+outlines in 30 unfitted groups, 58 off-block row members and 128 outlines
+with no nearby block. Moving groups by a metre adds no candidate that
+clears the individual checks. Seven traces follow printing or rail lines.
+The atlas and October 8 scene remain unchanged.
+
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) places six directory alarm stations. Three assessments identify wood paving on West Randolph, West Adams and West Washington. The latter two gain 2,035.5 m of wood block within the existing West Division allowance. Thirty paving descriptions, 51 alarms and eight sampled hydrants remain unplaced.
+
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) opens the narrow arch visible between two train portals in Corlies’s 1863 stereograph. Two reconstructed bends south of the depot keep the main lines apart. Six tracks pass through the three train portals. A second inspection angle clears the coal stage, which obstructs the original fitted camera.
+
+## The Wild West riding show in 1893 (20 December 2026)
+
+T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)
+at the afternoon and evening performances. The Tribune reported both acts in May.
+The sequence, timing and closing salute are reconstructed.
+
+## Where people stand as the fire reaches the Sands (T-4487, 20 December 2026)
+
+[Four dated sections](RESEARCH/fire-sections-1871.md) compare the front,
+survivors and ruins from DeKoven to Fullerton. At 03:30 Monday the old
+refuge layout placed people within the reach of yard fires at the Sands.
+The new layout keeps people and their walks clear of those corners and
+checks the path to the water's edge before moving anyone there.
+
+## The four unresolved 1871 crossings (T-4485, 20 December 2026)
+
+The [crossing study](RESEARCH/crossings-1871/README.md) keeps the four omissions.
+The March count and April engineering reports leave the October road openings
+or approach locations unresolved. All nine search areas have dry public strips.
+In five areas, the two road ends stop on opposite sides of water.
+
+## Lake Street signs and addresses (T-4481, 20 December 2026)
+
+The [comparison of Lake Street from Clark](RESEARCH/streets-1871/LAKE.md)
+uses both exposures of Carbutt's view, Sanborn's insurance sheet and Edwards's
+1871 listings. A. B. Van Cott now trades at 107 and H. M. Wilmarth at 167
+and 169. The records for Alonzo Burgess and F. A. Pierce also follow the
+printed addresses. On Light, canvas heads clear the deeper signboards.
+
+## Residential gates and blinds · 8 October 1871 (T-4480)
+
+The [four residential runs](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md) compare neighbouring houses at DeKoven, on the North and South sides and near the Seminary. Similar houses use different arrangements of blinds. Regular posts leave the yard gates open. The comparison isolates the houses and their lots.
+
+## Rush Street to the lake · 8 October 1871 (T-4479)
+
+On the [Rush Street passage](RESEARCH/streets-1871/PASSAGE.md), all 18 mapped gangways now land on timber. The tug clears the swing and moving vessels at 10 a.m. Stacked casks meet on their widest rings. The cargo views isolate mesh contacts. Other departure times have not been checked.
+
+## The Couch tomb and the two north cemeteries in 1871
+
+[T-4477](RESEARCH/cemeteries-1871-4477/README.md) · Sixty small oaks stand in groups in the old City Cemetery on 8 October 1871. The location and count of the graves are unchanged. The comparison distinguishes the open ground near the Couch tomb from the separate Catholic Cemetery to the south.
+
+## Grace, Haven and Centenary from the street in 1871
+
+[T-4475](RESEARCH/T-4475/README.md) · Grace Episcopal has a recessed pointed entrance and a pierced rose. A hood shelters the doors at Haven School. Four lights divide the large window at Centenary Methodist.
+
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print.
+
+## St. Paul’s Universalist Church on Wabash Avenue in 1871
+
+[T-4471](RESEARCH/T-4471/README.md) · Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m.
+
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m.
+
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
+
 ## 1871 interior lighting (20 December 2026)
 
 T-4490 keeps the original grid resolution and number of reflections.

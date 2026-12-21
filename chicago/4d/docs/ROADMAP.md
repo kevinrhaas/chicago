@@ -1,3 +1,93 @@
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Repeat the ten stops on phone hardware and trace the memory increase at E1187 N−36. Keep T-4009 open. Recheck the six silhouettes after changing the models.
+
+## Walking the street circuit · 8 October 1871 (T-4486)
+
+The [motion checks](RESEARCH/T-4486/README.md) leave a continuous walk over a change in grade open. No active wagon route in the sampled timetable crosses the State Street bridge. The nearest wagon to DeKoven runs along Jefferson. Inspect those transitions, crowd loading, moving shadows and distant texture detail on a handset.
+
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+Find a closer street control for the [Centre Place row](RESEARCH/sanborn-yards-1871/stable-walls.md)
+and resolve the State footprints before replacing any reconstructed yard.
+The five unobstructed Clark cells lack use labels. Check the adjoining
+stairs and walls, then measure visibility and phone cost for any proposed
+addition.
+
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+Check the Monroe block corners on sheet 9, the South Water quays on 3
+and the slip banks and rail curve on 24 against closer controls. Test the
+[seven source corrections](RESEARCH/sanborn-1871/README.md#why-seven-traces-should-be-withdrawn)
+with a full refit before changing the atlas. No rejected tracing establishes
+that a lot stood vacant.
+
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) leaves South Water and Taylor open where the period limits do not meet on the plan. An amended alarm register after the proposed August changes could establish which boxes moved before the fire.
+
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) needs an 1871 yard plan to locate the photographed hut, switches, planking, coal stage and tank together. A passenger-house elevation would test its tower, doors, sign and carriage way.
+
+## The Wild West at Sixty-second Street (20 December 2026)
+
+For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.
+
+## Where people stand as the fire reaches the Sands (T-4487, 20 December 2026)
+
+The [fire sections](RESEARCH/fire-sections-1871.md) follow the model's
+time controls. Dr Foster's house remains an illustrative material response.
+No source yet follows individuals all the way from home to refuge or fixes
+the precise height of loose stone at each burned building.
+
+## The four unresolved 1871 crossings (T-4485, 20 December 2026)
+
+Seek a dated road opening for Erie and Twenty-second, a southwest bridge plat
+that distinguishes the fork, slough and canal, and a record of a second
+North Halsted span. The [approach checks](RESEARCH/crossings-1871/README.md)
+measure the reconstructed terrain and cannot locate historical abutments.
+
+## Lake Street signs and addresses (T-4481, 20 December 2026)
+
+Sanborn places 124 Lake on the second numbered front east of Clark.
+The generated pair still faces Clark. Refitting the corner and neighboring
+fronts together requires better evidence for their entrances. The [Lake
+Street study](RESEARCH/streets-1871/LAKE.md) separates the lot sequence from
+the unsolved tenant doors and records the upper-sill uncertainty on Light.
+
+## Residential gates and blinds · 8 October 1871 (T-4480)
+
+Locate the trees beside the Seminary and check porch and chimney positions in the [four residential runs](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md) against additional dated photographs.
+
+## Rush Street to the lake · 8 October 1871 (T-4479)
+
+Compare gangway angles and cargo positions on the [Rush Street passage](RESEARCH/streets-1871/PASSAGE.md) against dated wharf measurements. Check the swing in traffic at another hour.
+
+## The Couch tomb and the two north cemeteries in 1871
+
+[T-4477](RESEARCH/cemeteries-1871-4477/README.md) · A planting survey or a photograph dated before the fire could locate clearings around the Couch tomb. Verify the extent of clearance before placing more markers or paths.
+
+## Grace, Haven and Centenary from the street in 1871
+
+[T-4475](RESEARCH/T-4475/README.md) · Look for measured entrance sections and photographs close to October 1871 to test the depth of the porches, the gable profile and the tracery.
+
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns.
+
+## St. Paul’s Universalist Church on Wabash Avenue in 1871
+
+[T-4471](RESEARCH/T-4471/README.md) · A surveyed elevation would test the cornice profile and the relative heights of the pinnacles.
+
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · A measured section or a calibrated street photograph could test the height of the belfry.
+
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · A dated view from State Street would test the projection of the crest and the depth of the side windows.
+
 ## Interior lighting on phones (20 December 2026)
 
 For T-4490, compare entering a five-storey commercial building at

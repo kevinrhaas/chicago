@@ -627,6 +627,8 @@ step "1871 house fronts follow the walker beyond the fixed tour stops (T-4380)" 
   node tools/test_neighbourhood_fronts_1871.mjs
 step "1871 house entrances and window treatments from period views (T-4380)" \
   node tools/test_photo_homes_1871.mjs
+step "1871 consecutive houses keep their openings and yard gates clear of picket posts (T-4480)" \
+  node tools/test_residential_runs_1871.mjs
 step "1871 open wharves and timber cribs follow both banks (T-4388)" \
   node tools/test_photo_quays_1871.mjs
 step "1871 moorings, freight and crane positions face the same river as the docks (T-4388)" \
@@ -643,6 +645,14 @@ step "1871 rear sheds and cottages meet their pitched roofs (T-4388)" \
   node tools/test_photo_sheds_1871.mjs
 step "1871 bridge tenders have doors and sash at their actual huts (T-4388)" \
   node tools/test_photo_bridge_houses_1871.mjs
+step "1871 tug clears the Rush swing, mapped gangways meet the quays and stacked freight has support (T-4479)" \
+  node tools/test_rush_passage_1871.mjs
+step "1871 Great Central station portals, yard sightlines and main track clearance (T-4478)" \
+  python3 docs/RESEARCH/great-central-1871/measure.py
+step "1871 assessment limits, six alarm corners and omitted hydrants (T-4484)" \
+  python3 docs/RESEARCH/paving-hardware-1871-4484/check.py
+step "1871 kerb heights, post support and wagon wheel contact (T-4484)" \
+  node docs/RESEARCH/paving-hardware-1871-4484/contact.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -904,6 +914,8 @@ step "1871's trains are what lay_trains_1871.py writes from their spec onto the 
   python3 tools/lay_trains_1871.py --check
 step "1871's trains: ways past the edge, the timetable read, the stock, none appearing in view, solid to the walker (T-3945)" \
   node tools/test_trains_1871.mjs
+step "1871 locomotive smoke follows the town wind and stays in place on pause at Full and Light (T-4486)" \
+  node docs/RESEARCH/T-4486/plume.mjs --check
 step "Any 1871 train can be boarded, ridden and driven: a yard coach boarded and left, a made-up train leaves with the visitor inside its coach, the cab's throttle taken, kept to an 1871 engine's pace and brought up short of the line's end, handed back, a moving train waved down, the visitor put down off the track (T-3945)" \
   node tools/test_train_ride_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
