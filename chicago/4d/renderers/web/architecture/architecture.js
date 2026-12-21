@@ -9,7 +9,7 @@
  * loads it — meshopt, the shared KTX2 loader, the shared texture sheets with their retries,
  * and on the dev preview its publication aliases (the pointer is read from walk/index.html).
  */
-import { sections, label, catalog, matches } from './library.js';
+import { sections, label, catalog, matches, otherCollections, referenceUrl } from './library.js';
 import { furnitureModel } from './furniture.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -457,6 +457,8 @@ function pieceView(row) {
   const g = spec.glb;
   const back = query().get('return');
   const reference = furniture.references[spec.reference];
+  const original = referenceUrl(g?.source);
+  const related = otherCollections(rows, row);
   const url = g && new URL(g.media, furniture.hosting.public_base);
   view().innerHTML = `
     ${back?.startsWith('#inside/') ? `<p><a href="${esc(back)}">← Return to room</a></p>` : ''}
@@ -468,10 +470,15 @@ function pieceView(row) {
         ${g ? '<button class="btn" id="simple" aria-pressed="false">Procedural version</button>' : ''}
         <button class="btn" id="reframe">Reframe</button>
       </div><p class="dim" role="status" id="quality"></p>
+      ${related.length ? `<nav aria-label="Related models"><h3>Across collections</h3>
+        <ul class="links">${related.map(r => `<li><a href="${esc(urlFor(r.path, { from: urlFor('furniture', { year: r.year }) }))}">${esc(r.year)} · ${esc(r.name)}</a></li>`).join('')}</ul>
+      </nav>` : ''}
       <p class="dim">Drag to rotate · Scroll or pinch to zoom · Shift-drag to pan</p>
     </div><div class="panel"><h3>Model reference</h3><p>${chip('reconstructed')}</p>
       <p>${esc(g?.credit || 'Procedural model with simplified material colours.')}</p>
-      ${g ? `<p class="mono">${esc(g.source)}</p><ul class="links"><li><a href="${esc(url)}">Open GLB · ${mib(g.bytes)}</a></li></ul>` :
+      ${g ? `<p class="mono">${esc(g.source)}</p>${g.size ? `<p>Model height · ${Math.round(g.size[1] * 100)} cm</p>` : ''}
+        <ul class="links"><li><a href="${esc(url)}">Open GLB · ${mib(g.bytes)}</a></li>
+        ${original ? `<li><a href="${esc(original)}">Museum reference</a></li>` : ''}</ul>` :
         reference ? `<p>Listed design reference · ${esc(reference.title)}</p>` : ''}
       <h3>Procedural materials</h3>
       ${paramList(Object.entries(spec.materials).map(([role,m]) => [label(role), label(m.material || m.wants || 'stand-in')]))}

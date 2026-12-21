@@ -55,7 +55,7 @@ export function catalog(data, kit, rooms, thumbnails) {
     const year = g?.file.split('/')[0];
     const source = g ? sourceNames[g.source.split(':')[0]] ?? 'Other reference' : 'Procedural';
     const aliases = [...(kinds.get(id) ?? [])];
-    const name = label(g && aliases.length ? aliases[0] : id);
+    const name = g?.label || label(g && aliases.length ? aliases[0] : id);
     const places = uses.get(id) ?? {};
     const context = Object.entries(places).map(([h, groups]) => [houses.get(h)?.name || rooms[h].name || h, ...groups].join(' '));
     const materials = Object.values(spec.materials).map(m => m.material ?? m.wants);
@@ -65,6 +65,20 @@ export function catalog(data, kit, rooms, thumbnails) {
   }
   const order = Object.keys(sections);
   return rows.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
+}
+
+// Only relate detailed pieces with a shared placement kind. A form like
+// "cabinet" can include many unrelated objects (a radio, a desk, a safe).
+export function otherCollections(rows, row) {
+  return rows.filter(r => r.section === 'furniture' && r.year && r.year !== row.year &&
+    r.aliases.some(k => row.aliases.includes(k))).sort((a, b) => a.year.localeCompare(b.year));
+}
+
+export function referenceUrl(source) {
+  if (/^met:\d+$/.test(source)) return 'https://www.metmuseum.org/art/collection/search/' + source.slice(4);
+  if (/^aic:\d+$/.test(source)) return 'https://www.artic.edu/artworks/' + source.slice(4);
+  if (/^si:NMAH-[a-zA-Z0-9-]+$/.test(source)) return 'https://ids.si.edu/ids/deliveryService?id=' + source.slice(3) + '&max=1600';
+  return null;
 }
 
 export function matches(rows, section, params, saved) {

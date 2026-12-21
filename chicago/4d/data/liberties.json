@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1710,
+  "count": 1711,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105001,6 +105001,38 @@
       "work_refs": [
         "T-4489"
       ]
+    },
+    {
+      "id": "L-furniture-all-eras",
+      "title": "Furniture studies for the four remaining scene years",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Extend the Architecture library with TRELLIS.2 studies for 1812, 1835, 1893 and 1933. A detailed piece can replace a simple shape in its own scene year. Keep the 1871 and 1904 models and room plans intact."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Metropolitan Museum of Art supplies public-domain images of dated objects and dimensions. The museum links and measurements are in the inputs tool under each scene year. The other references are generated drawings, including the entire 1933 set."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The collection year is a curatorial choice. No inventory establishes placement or ownership. The drawings, unseen faces, finishes, approximate sizes of drawn pieces and simple fallback shapes are interpretations. A 1933 fallback borrows the last available shape for the same kind. These studies add no room plans."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a drawing with a dated photograph and measurements when available. Use building inventories to identify actual placements."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",

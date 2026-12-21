@@ -1,0 +1,17 @@
+{
+  "note": "Reconstructed design studies for the 1812 collection. No claim of historical ownership or placement.",
+  "template": "A single {what}, American, circa 1812. Museum catalog photograph of one entire freestanding object fully visible, in three quarter front view from slightly above, centered with generous margins on a seamless pale neutral background, even diffused studio light. True proportions, realistic materials, sharp focus. No additional objects, no people, no text or watermark.",
+  "pieces": {
+    "chair": "simple maple ladder-back side chair with three horizontal back slats, a woven rush seat and turned legs",
+    "bench": "backless split pine plank bench on four splayed round legs, hewn edges",
+    "deal_table": "rectangular scrubbed pine kitchen table on four stout square legs with a plain apron",
+    "chest": "small dark oak six-board chest, flat hinged lid closed and simple iron hasp",
+    "trunk": "domed leather clad travel trunk, closed, iron strap hinges, brass studs and side handles",
+    "bedstead": "plain low pine rope bedstead with four short turned posts and unbleached linen tick mattress",
+    "high_stool": "rough three-legged milking stool, thick round maple seat",
+    "washstand": "pine washstand with a plain cream earthenware basin set into its square top and a lower shelf",
+    "kettle": "squat black cast iron hearth kettle with curved spout and upright iron bail handle",
+    "water_pail": "tapered coopered wooden bucket with dark iron hoops and one bail handle",
+    "wood_box": "open pine firewood box, simple plank sides, empty"
+  }
+}

@@ -57,3 +57,47 @@ DINOv3 (Meta's DINOv3 licence, accepted on Hugging Face). Museum photographs are
 CC0 (Art Institute of Chicago, Metropolitan Museum Open Access, Smithsonian Open Access).
 Held back: a Glessner wing chair and partners desk made for a future Glessner interior (their
 kinds already have museum pieces in 1904).
+
+## Filling the other four scene years
+
+The [first Spot L4 run](https://github.com/kevinrhaas/chicago/actions/runs/50681065712)
+used `l4/jobs-1812-1835-1893-1933.json`. It alternates years so partial results cover
+all four. A [second Spot run](https://github.com/kevinrhaas/chicago/actions/runs/50708752270)
+resumed the unfinished pieces. These two runs supplied 32 models. Review excluded
+cabinet_met1083 and sideboard_d1933. A further gltf-transform simplify pass
+(ratio 0.75, error 0.008) brought footstool_met3790 within the size budget.
+
+The 78 checked cutouts are in `inputs/<year>/`. Museum entries include the
+Met collection link, public-domain status, accession, date and measured height in
+`sources.json`. The `ai/` subdirectories hold reconstructed designs. The
+[drawings run](https://github.com/kevinrhaas/chicago/actions/runs/50678394075)
+used fal-ai/flux/dev, with the scene year as seed. The prompt files also include two
+unused designs, the 1812 washstand and 1893 wall clock.
+
+The automatic push workflow tries standard provisioning first. For a Spot-only run,
+stage the request on a separate scratch branch without triggering that push workflow,
+then dispatch `chicago-4d-ai3d-l4.yml` there with `provisioning=SPOT`.
+Keep request files and scratch outputs off the integration branch.
+
+After review, run `wire_generated.py picks.json --era YEAR --scene` once per year.
+This confines the replacement to that scene. The fallback for 1933 borrows a simple
+shape from the last dated model for the kind. Its appearance can differ substantially,
+especially for the console radio and refrigerator. The new collections do not add
+historical placements. Finish with `python3 tools/stamp_furniture_media.py` and
+`node tools/architecture_thumbs.mjs` from the 4D directory.
+
+The [standard L4 batch](https://github.com/kevinrhaas/chicago/actions/runs/50740627510)
+finished another 43 pieces on a single machine. sewing_basket_d1835 received the
+same additional simplification as footstool_met3790. Review set the reconstructed
+wood box to 32 cm high and the basket to 25 cm for the viewer. The batch manifest
+records the original processing heights. Names in the viewer describe the visible
+objects, even when the nearest simple shape has an older name.
+
+The [five-piece retry](https://github.com/kevinrhaas/chicago/actions/runs/50791145338)
+used the second manifest (`*-r2.json`). The clock, dresser and writing desk had
+run out of GPU memory and finished at 512. The new sideboard replaced the open-backed
+version. The second Met cabinet still had a distorted back, so neither cabinet study
+is in the collection.
+
+Of the 77 accepted pieces, 28 are from Met photographs and 49 from generated
+drawings. The 1893 and 1933 sets are available to review independently of room plans.
