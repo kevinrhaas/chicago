@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1695,
+  "count": 1696,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104482,6 +104482,40 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1871-fire-refuge-paths-4487",
+      "title": "Clearance from burning yards at refuges",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Check a standing place and the walk to its next position against dry ground, building clearances and excluded areas when laying the refuge."
+        },
+        {
+          "label": "Evidence",
+          "text": "The accounts for “The Great Fire roam's people going from the fire, the refugees on the Sands, the beach and Lincoln Park, and the broken fronts of the stone shells” establish the refuge grounds and hours. The four fire sections (the project's notes on fire sections 1871) compare those accounts with the scene."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The 3.7 m wall setback follows the size and placement of yard flames in the renderer. Each person's position and short walk remain reconstructions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated view or eyewitness account locating people relative to individual lots would narrow the range of plausible positions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4487"
       ]
     },
     {

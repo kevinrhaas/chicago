@@ -1,3 +1,10 @@
+## Where people stand as the fire reaches the Sands (T-4487, 20 December 2026)
+
+The [fire sections](RESEARCH/fire-sections-1871.md) follow the model's
+time controls. Dr Foster's house remains an illustrative material response.
+No source yet follows individuals all the way from home to refuge or fixes
+the precise height of loose stone at each burned building.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now

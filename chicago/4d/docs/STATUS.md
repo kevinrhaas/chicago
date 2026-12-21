@@ -1,3 +1,11 @@
+## Where people stand as the fire reaches the Sands (T-4487, 20 December 2026)
+
+[Four dated sections](RESEARCH/fire-sections-1871.md) compare the front,
+survivors and ruins from DeKoven to Fullerton. At 03:30 Monday the old
+refuge layout placed people within the reach of yard fires at the Sands.
+The new layout keeps people and their walks clear of those corners and
+checks the path to the water's edge before moving anyone there.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

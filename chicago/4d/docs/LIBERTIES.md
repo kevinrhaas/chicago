@@ -52372,3 +52372,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-fire-refuge-paths-4487 — Clearance from burning yards at refuges
+
+**Decision:** Check a standing place and the walk to its next position against dry ground, building clearances and excluded areas when laying the refuge.
+**Evidence:** The accounts for L-1871-fire-refuges-4149 establish the refuge grounds and hours. The [four fire sections](RESEARCH/fire-sections-1871.md) compare those accounts with the scene.
+**What is reconstructed:** The 3.7 m wall setback follows the size and placement of yard flames in the renderer. Each person's position and short walk remain reconstructions.
+**How to resolve:** A dated view or eyewitness account locating people relative to individual lots would narrow the range of plausible positions.
+**Ticket:** T-4487.
+**Recorded:** 2026-12-20.

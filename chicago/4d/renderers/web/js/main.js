@@ -148,7 +148,7 @@ import { photoFaceTextureStats } from './human-skin.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
-import { createFireRefuges } from './fire-refuges.js';
+import { createFireRefuges, clearOfRefugeWalls } from './fire-refuges.js';
 import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
@@ -5808,7 +5808,7 @@ async function boot() {
           if (!engine?.active || !Array.isArray(doc?.refuges) || !doc.refuges.length) return [];
           refuges ??= createFireRefuges({ refuges: doc.refuges, minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [],
             tier: () => api.crowd?.tier ?? detailLevel, isWater: (e, n) => terrain.isWater(e, n),
-            standable: (e, n) => !contextCity?.containsBuilding?.(e, n, 1.2),
+            standable: (e, n) => !contextCity?.footprintsNear || clearOfRefugeWalls(contextCity.footprintsNear, e, n),
             clear: (doc.goods ?? []).flatMap((g) => (g.local_heaps ?? []).map((h) => [h[0], h[1], 1.8])),
             after: () => api.postFire?.crowd ?? null });
           return refuges.outdoors(v, within, limit);
