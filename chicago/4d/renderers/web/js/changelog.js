@@ -1,4 +1,66 @@
 export const CHANGELOG = [ // newest first
+  { v: 4079, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Steady treetops in the distance', kind: 'fix',
+    items: [
+      'Distant leaves keep their soft edges without flickering when the view stands still.',
+    ] },
+  { v: 4078, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Buffalo Bill’s Wild West riders take the arena', kind: 'feature',
+    items: [
+      'Visit 63rd Street in 1893 at 2:30 or 8:30 pm for a mounted review, a race and a salute.',
+      'Eight riders wear different faces from the photograph collection and ride the city’s horses.',
+      'The review and race come from a May newspaper account. The staging and show hours are reconstructed.',
+    ] },
+  { v: 4077, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'People at the Sands keep clear of yard fires', kind: 'fix',
+    items: [
+      'During the Great Fire, people shelter farther from burning buildings and only head to the water where the walk is clear.',
+    ] },
+  { v: 4076, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Lake Street signs follow the 1871 directory', kind: 'fix',
+    items: [
+      'Find A. B. Van Cott at 107 Lake and H. M. Wilmarth west of LaSalle.',
+      'On phones, the deeper shop signs now clear the tops of the awnings.',
+    ] },
+  { v: 4075, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Blinds and gates on residential streets', kind: 'fix',
+    items: [
+      'Neighbouring frame houses vary in their window blinds. Picket posts no longer block yard gates.',
+    ] },
+  { v: 4074, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Along the wharves at Rush Street', kind: 'fix',
+    items: [
+      'Gangways reach the quays. Stacked barrels rest on the row below, and the crates and sacks have closed sides.',
+    ] },
+  { v: 4073, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Small oaks around the Couch tomb', kind: 'fix',
+    items: [
+      'Young oaks now stand among the clearings in the old City Cemetery, as described in an account of the fire.',
+    ] },
+  { v: 4072, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Three entrances before the fire', kind: 'fix',
+    items: [
+      'Grace Episcopal has a recessed arch and a divided rose. Look for Haven School’s porch and Centenary Methodist’s four lights above three doors.',
+    ] },
+  { v: 4071, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'First Congregational Church on Washington Street', kind: 'fix',
+    items: [
+      'First Congregational has seven dormers, three gabled entries and tracery around its star window.',
+    ] },
+  { v: 4070, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'St. Paul’s Universalist Church on Wabash Avenue', kind: 'fix',
+    items: [
+      'St. Paul’s tower supports its spire and all four pinnacles.',
+    ] },
+  { v: 4069, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'North Presbyterian Church on Cass Street', kind: 'fix',
+    items: [
+      'North Presbyterian’s belfry now reaches the base of its spire.',
+    ] },
+  { v: 4068, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Wright’s Stable at State and Kinzie', kind: 'fix',
+    items: [
+      'The livery crest now rests on the roof of Wright’s Stable at State and Kinzie.',
+    ] },
+  { v: 4067, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'People\'s feet stand on steps, slopes and plank walks', kind: 'fix',
+    items: [
+      'Each foot now lands on the tread, bank or plank under it, not sunk into a stoop\'s steps or floating off a slope.',
+      'Crowds stepping onto a raised plank walk no longer sink into it between steps.',
+      'In Errands before the March, the covered-way stop now stands you on the ground by the fort\'s sally port.',
+    ] },
+  { v: 4066, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Riders close their hands on the reins', kind: 'improvement',
+    items: [
+      'A rider\'s fingers now wrap each rein, the thumb pressing it on top, palms in and thumbs up.',
+      'The rein runs through the fist instead of ending at an open hand, and the hands take it up as the rider sits.',
+    ] },
   { v: 4065, ts: '2026-12-21T13:50:27.462Z', date: 'Dec 21, 2026, 7:50 AM CT', title: 'Steadier picture and crowds when your computer is busy', kind: 'improvement',
     items: [
       'On a busy street a slower computer no longer switches between 30 and 60 frames a second every few seconds.',
