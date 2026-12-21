@@ -2,7 +2,7 @@
   "structure_id": "tribune_building_1871",
   "view": "andreas_p492",
   "glb": "assets/gltf/tribune_building_1871__office_1869_1871.glb",
-  "glb_sha256": "1a8bc75fdf76bcb8dd48ca97c65d0a12806b2c2eeacea3b6b1344abced466754",
+  "glb_sha256": "a43f232c8b8d7c60c986922e63a8f59e83dd29b2239958a8f36b6de364b7d1ad",
   "camera_sha256": "d7c0a8d6ec7428720219589ea328bc574b1d22b0a1bcedcf6a6e3a9229e06761",
   "photo_sha256": "56101834c0a44bc9884cee69b55cd312b17b67ce4b7f4dfe4932870f5a877be4",
   "side_by_side": "docs/RESEARCH/photo-match/tribune_building_1871/andreas_p492-side-by-side.jpg",
@@ -17,12 +17,8 @@
       "status": "fixed"
     },
     {
-      "what": "The corner's crest is a pedimented aedicule in the engraving; it is drawn as a little hipped attic with a round window",
+      "what": "Both upper rows extend to the cut corner with twelve Madison lights and six Dearborn lights per row. (T-4473)",
       "status": "fixed"
-    },
-    {
-      "what": "The windows near the corner, the 'CHICAGO TRIBUNE' sign and the round ornaments over the entrance are not drawn; the corner's piers are plain",
-      "status": "within tolerance"
     },
     {
       "what": "The stone reads as the 1904 kit's Lemont limestone, warmer than the engraving's paper",

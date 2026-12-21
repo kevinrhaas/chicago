@@ -1,0 +1,25 @@
+{
+  "structure_id": "exchange_bank_building_1871",
+  "view": "andreas_p619",
+  "glb": "assets/gltf/exchange_bank_building_1871__bank_building_by_1871.glb",
+  "glb_sha256": "3bbccdda6433529df41f79b3019be5c85d3d905fa3c1867894e2cc5e64f6a811",
+  "camera_sha256": "70d61b8ab305b2e8ea2c2c952ed0b9169db7de12c4b681f6c8dba23f3fffac2e",
+  "photo_sha256": "847b713e06d80aac3f698044b15303f5de455f6500cd4299806835f02ae4e956",
+  "side_by_side": "docs/RESEARCH/photo-match/exchange_bank_building_1871/andreas_p619-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Wider openings, coursing and projecting lintels pick out the nine and five bays. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The stepped entrance has rails, columns, an arch and a pediment. Larger basement lights and three sign bands follow the print. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The dark return may be in shade. The engraving cannot fix the stone hue, rear or roof covering, and the identification of the two streets remains inferred.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -52508,3 +52508,30 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A timed observation of period exhaust in known wind would constrain the apparent drift and rise.
 **Ticket:** T-4486.
 **Recorded:** 2026-12-21.
+
+### L-1871-seven-fronts-4474 — Six commercial fronts and the Clarke House at its first site
+
+**Decision:** Use the engraved frontages, entrance silhouettes and window groupings. Keep Clarke House at its pre-fire site with both porticoes.
+**Evidence:** Andreas, History of Chicago, vol. 2, pp. 487, 619, 620, 628, 637 and 753, reproduced with the six camera comparisons in docs/RESEARCH/leads-1871. The first-site west photograph is habs_clarke_house_il_135_photo_1. Sheets 2 and 3 of habs_clarke_house_il_135_drawings record the later building.
+**What is reconstructed:** The Bee Hive has a 12.4 m frontage and a 24 m return, centred on number 81. Union’s corner is cut back 2.9 m on both sides, with a regular octagon inferred behind the visible facets. The stairs, shops, concealed roofs, bracket depths, lettering, finishes and colours are estimates. The reading of Yunkers on the crown and the smaller Whitney, Cutler and Morford signs is uncertain. The Lind print is later than the fire. The boards reconstruct the images and do not establish October tenancy. Clarke’s sash, door surround, cap profiles and cupola follow the later survey where the first photograph is indistinct. The east portico is inferred.
+**How to resolve:** Compare contemporary street photographs with the engravings and look for a first-site view of Clarke’s east front.
+**Ticket:** T-4474.
+**Recorded:** 2026-12-21.
+
+### L-1871-pictures-4473 — October fronts and rooflines in 26 views
+
+**Decision:** Keep the known footprints and use the closest dated view for the visible openings and the outline. Set the Tremont entrance at the ninth Dearborn bay from Lake with the upper gallery spanning three bays. Keep the Court House dial orientation from the stereograph. View Elevator A from its engine end.
+**Evidence:** The sources, plates and the dated cameras are linked in data/reference_views. See docs/RESEARCH/city-pictures-1871 for the conflicts between views. Carbutt’s right stereo image confirms the Booksellers’ Row grouping and the north eagle. The Tribune of 18 August 1868 describes four Corinthian columns at First National.
+**What is reconstructed:** Projecting hoods, lettering, carved detail, shutter positions and colours, casting profiles, clock bearings, cupola backs, obscured windows, roof returns and metalwork are inferred. The Tremont depth is estimated at ten feet. The eagles flanking the large one at Booksellers’ Row are less clear. The bank uses the stone kit in place of two marbles. The McVicker and Green Room fronts follow the earlier engraving through the 1871 remodelling. The St. Michael’s ruins establish the apertures but leave the earlier glass and roof uncertain. The two elevator fits disagree on a common viewpoint. Both retain their chart positions. The directors’ car, trains, people, moving flags and smoke belong to other layers.
+**How to resolve:** Look for measured sections and street views of the backs, especially the theatre after remodelling and St. Michael’s before the fire. A closer photograph could establish the exact ship-side skylights and ornament at the rail stations.
+**Ticket:** T-4473.
+**Recorded:** 2026-12-21.
+
+### L-1871-water-works-walks-4476 — Water Works approaches and the Court House gate
+
+**Decision:** Join the west gate path to the Water Tower’s west steps and bring the pumping station walk up to its pavilion. Open the corner of Court House Square at Clark and Randolph, with a lamp on each side of the new walk.
+**Evidence:** Carbutt’s Sherman House view and Lovejoy and Foster’s lanterns at the square. The Clark stereograph (Newberry 1382) and the Greene views, the existing gate centres and building footprints. See [the two grounds and Court House Square](RESEARCH/grounds-1871/README.md).
+**What is reconstructed:** Two Chicago Avenue planting places take the clear stems and small heads of approximately three-metre trees inferred from Clark. Their identity, correspondence to specific trees, October foliage and species are uncertain. The positions and heights of the four eastern Randolph trees are estimates based on the silhouette in Lovejoy and Foster’s view. The centre lines between the gates and the actual doorways are inferred. The Chicago Avenue print may be reversed. The diagonal walk, gate width and exact lamp positions are inferred. The published Court House camera misses the entrance. Carbutt’s view supports the corner but cannot settle the exact dimensions.
+**How to resolve:** A measured site plan or an unreversed photograph of the approaches would locate the path edges.
+**Ticket:** T-4476.
+**Recorded:** 2026-12-20.

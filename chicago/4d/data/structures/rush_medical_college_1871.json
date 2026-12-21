@@ -18,7 +18,7 @@
     ],
     "note": "The new building of 1867, 'erected on the vacant college-lot' (Andreas vol. 2, p. 521)."
   },
-  "research_note": "RUSH MEDICAL COLLEGE, rebuilt by T-3888 from Andreas's engraving 'Rush Medical College' (vol. 2, p. 521) on Kevin's 2026-11-29 ruling that the 1871 landmarks read as photographic matches. Andreas: the new edifice was 'sixty feet on Dearborn Street, by seventy-two feet on Indiana Street', with two lecture rooms of 625 seats each. The engraving shows a brick building of four storeys over a raised basement, round-headed windows, the tall windows of the lecture rooms, a bracketed cornice, square brick pinnacles at the corners and a gable over the Indiana Street face with the college's name over its door. The corner (north-east of the crossing) is the earlier massing's choice, kept; the storey heights are scaled to the engraving. T-3953 (2026-12-01): the engraving's camera was solved (data/reference_views/rush_medical_college_1871/) and the building matched to it: the cornice is level all round at about 19.7 m, with a pediment over the middle of each front and the roof flat behind; the gable to Indiana Street the earlier massing drew is not in the engraving.",
+  "research_note": "RUSH MEDICAL COLLEGE, rebuilt by T-3888 from Andreas's engraving 'Rush Medical College' (vol. 2, p. 521) on Kevin's 2026-11-29 ruling that the 1871 landmarks read as photographic matches. Andreas: the new edifice was 'sixty feet on Dearborn Street, by seventy-two feet on Indiana Street', with two lecture rooms of 625 seats each. The engraving shows a brick building of four storeys over a raised basement, round-headed windows, the tall windows of the lecture rooms, a corbelled brick cornice, seven visible capped stacks and the college's name above the Indiana Street basement. The corner (north-east of the crossing) is the earlier massing's choice, kept; the storey heights are scaled to the engraving. T-3953 (2026-12-01): the engraving's camera was solved (data/reference_views/rush_medical_college_1871/) and the building matched to it: the cornice is level all round at about 19.7 m, with a pediment over the middle of each front and the roof flat behind; the gable to Indiana Street the earlier massing drew is not in the engraving.",
   "phases": [
     {
       "id": "college_1867_1871",
@@ -98,12 +98,12 @@
                   2,
                   3
                 ],
-                "water_table": 0.5,
+                "water_table": 0.11,
                 "trim": "stone_trim",
                 "cornice": {
-                  "kind": "bracketed",
-                  "proj": 0.7,
-                  "brackets": 0.9
+                  "kind": "light",
+                  "proj": 0.4,
+                  "material": "brick_wall"
                 },
                 "roof": {
                   "kind": "flat",
@@ -113,13 +113,10 @@
                   "W": {
                     "bays": {
                       "at": [
-                        1.9,
-                        4.4,
-                        6.9,
-                        9.3,
-                        11.7,
-                        14.2,
-                        16.7
+                        1.6,
+                        4.56,
+                        14,
+                        16.98
                       ]
                     },
                     "storeys": [
@@ -147,44 +144,51 @@
                       {
                         "kind": "round",
                         "w": 1.2,
-                        "h": 4.9,
-                        "sill": 1.3,
-                        "hood": "arch"
+                        "h": 4.94,
+                        "sill": 1.02,
+                        "hood": "none",
+                        "bays": {
+                          "at": [
+                            1.6,
+                            3.26,
+                            4.92,
+                            13.64,
+                            15.3,
+                            16.96
+                          ]
+                        }
                       },
                       {
-                        "kind": "round",
+                        "kind": "segment",
                         "w": 1.0,
-                        "h": 2.2,
-                        "sill": 0.9,
-                        "hood": "arch"
+                        "h": 1.82,
+                        "sill": 0.57,
+                        "hood": "none",
+                        "bays": {
+                          "at": [
+                            1.6,
+                            3.26,
+                            4.92,
+                            13.64,
+                            15.3,
+                            16.96
+                          ]
+                        }
                       }
                     ],
-                    "override": [
-                      {
-                        "bays": [
-                          3
-                        ],
-                        "storeys": [
-                          1
-                        ],
-                        "kind": "door_round",
-                        "w": 1.6,
-                        "h": 3.4,
-                        "sill": 0.0,
-                        "hood": "arch"
-                      }
+                    "note": "The tall lecture-room windows in groups, with short windows above. The trees obscure parts of the returns, so the group spacing and hidden lights are inferred.",
+                    "confidence": "inferred",
+                    "sources": [
+                      "andreas_1885_v2_rush_medical_college_plate"
                     ]
                   },
                   "S": {
                     "bays": {
                       "at": [
-                        2.6,
-                        5.6,
-                        8.6,
-                        11.1,
-                        13.6,
-                        16.6,
-                        19.6
+                        2.0,
+                        5.0,
+                        16.8,
+                        20.1
                       ]
                     },
                     "storeys": [
@@ -212,22 +216,46 @@
                       {
                         "kind": "round",
                         "w": 1.2,
-                        "h": 4.9,
-                        "sill": 1.3,
-                        "hood": "arch"
+                        "h": 4.94,
+                        "sill": 1.02,
+                        "hood": "none",
+                        "bays": {
+                          "at": [
+                            1.29,
+                            2.75,
+                            4.98,
+                            6.44,
+                            15.9,
+                            17.36,
+                            19.52,
+                            20.98
+                          ]
+                        }
                       },
                       {
-                        "kind": "round",
+                        "kind": "segment",
                         "w": 1.0,
-                        "h": 2.2,
-                        "sill": 0.9,
-                        "hood": "arch"
+                        "h": 1.82,
+                        "sill": 0.57,
+                        "hood": "none",
+                        "bays": {
+                          "at": [
+                            1.29,
+                            2.75,
+                            4.98,
+                            6.44,
+                            15.9,
+                            17.36,
+                            19.52,
+                            20.98
+                          ]
+                        }
                       }
                     ],
                     "override": [
                       {
                         "bays": [
-                          5
+                          2
                         ],
                         "storeys": [
                           1
@@ -237,22 +265,12 @@
                         "h": 2.9,
                         "sill": 0.0,
                         "hood": "cornice"
-                      },
-                      {
-                        "bays": [
-                          2,
-                          3,
-                          4
-                        ],
-                        "storeys": [
-                          2
-                        ],
-                        "kind": "flat",
-                        "w": 1.3,
-                        "h": 2.4,
-                        "sill": 0.9,
-                        "hood": "none"
                       }
+                    ],
+                    "note": "The tall lecture-room windows in groups, with short windows above. The trees obscure parts of the returns, so the group spacing and hidden lights are inferred.",
+                    "confidence": "inferred",
+                    "sources": [
+                      "andreas_1885_v2_rush_medical_college_plate"
                     ]
                   },
                   "N": {
@@ -356,169 +374,364 @@
                   "andreas_1885_v2",
                   "andreas_1885_v2_rush_medical_college_plate"
                 ],
-                "note": "Brick, four storeys over a raised basement, the lecture rooms' tall round-headed windows in the third storey, a bracketed cornice level all round with a pediment over the middle of each front, as Andreas's engraving 'Rush Medical College' shows it; 60 by 72 feet (Andreas). Storey heights scaled to the engraving's windows. T-3953: the engraving's solved camera reads the cornice at 19.7 m; the storeys are scaled to it, and the roof is flat behind the cornice, with a pediment over each front's middle, as the engraving draws them."
+                "note": "Brick, four storeys over a raised basement, the lecture rooms' tall round-headed windows in the third storey, a corbelled brick cornice level all round with a pediment over the middle of each front, as Andreas's engraving 'Rush Medical College' shows it; 60 by 72 feet (Andreas). Storey heights scaled to the engraving's windows. T-3953: the engraving's solved camera reads the cornice at 19.7 m; the storeys are scaled to it, and the roof is flat behind the cornice, with a pediment over each front's middle, as the engraving draws them.",
+                "corbel_table": {
+                  "z": 19.42,
+                  "every": 0.52,
+                  "h": 0.65,
+                  "proj": 0.27,
+                  "w": 0.28
+                }
+              },
+              {
+                "name": "the Indiana Street projection",
+                "box": [
+                  7.5,
+                  -0.64,
+                  14.7,
+                  0
+                ],
+                "storeys": [
+                  0.85,
+                  4.2,
+                  3.95,
+                  6.95,
+                  3.75
+                ],
+                "wall": "brick_red",
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.4,
+                  "material": "brick_wall"
+                },
+                "corbel_table": {
+                  "z": 19.42,
+                  "every": 0.52,
+                  "h": 0.65,
+                  "proj": 0.27,
+                  "w": 0.28,
+                  "sides": [
+                    "S"
+                  ]
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "at": [
+                        1.91,
+                        3.6,
+                        5.29
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 2.81,
+                        "h": 1.5,
+                        "sill": 0.07,
+                        "hood": "none",
+                        "bays": {
+                          "at": [
+                            2.08,
+                            5.12
+                          ]
+                        },
+                        "mullion": 0.1
+                      },
+                      null,
+                      {
+                        "kind": "flat",
+                        "w": 1.3,
+                        "h": 2.4,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.2,
+                        "h": 4.94,
+                        "sill": 1.02,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.0,
+                        "h": 1.82,
+                        "sill": 0.57,
+                        "hood": "none",
+                        "bays": {
+                          "at": [
+                            1.18,
+                            2.52,
+                            4.68,
+                            6.02
+                          ]
+                        }
+                      }
+                    ],
+                    "levels": [
+                      1.7,
+                      3.35,
+                      3.95,
+                      6.95,
+                      3.75
+                    ]
+                  },
+                  "N": "none"
+                },
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ],
+                "note": "On Indiana Street the two broad basement openings below the name leave a blank wall for both boards. The windows above are grouped within the projection. Depth reconstructed."
+              },
+              {
+                "name": "the Dearborn Street projection",
+                "box": [
+                  -0.64,
+                  6.18,
+                  0,
+                  12.38
+                ],
+                "storeys": [
+                  0.85,
+                  4.2,
+                  3.95,
+                  6.95,
+                  3.75
+                ],
+                "wall": "brick_red",
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.4,
+                  "material": "brick_wall"
+                },
+                "corbel_table": {
+                  "z": 19.42,
+                  "every": 0.52,
+                  "h": 0.65,
+                  "proj": 0.27,
+                  "w": 0.28,
+                  "sides": [
+                    "W"
+                  ]
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "at": [
+                        1.45,
+                        3.1,
+                        4.75
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 0.8,
+                        "h": 0.55,
+                        "sill": 0.15,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.8,
+                        "sill": 0.9,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.05,
+                        "h": 2.3,
+                        "sill": 1.0,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.2,
+                        "h": 4.94,
+                        "sill": 1.02,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.0,
+                        "h": 1.82,
+                        "sill": 0.57,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          1
+                        ],
+                        "kind": "door_round",
+                        "w": 1.6,
+                        "h": 3.4,
+                        "sill": 0.0,
+                        "hood": "arch"
+                      }
+                    ]
+                  },
+                  "E": "none"
+                },
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ],
+                "note": "The pediment over the Dearborn Street entrance and groups of tall lights. Much of this front is hidden by trees, so the projection and the concealed bays are inferred. Depth reconstructed."
               }
             ],
             "chimneys": [
               {
                 "at": [
-                  0.55,
-                  0.55
+                  0.37,
+                  0.37
                 ],
-                "w": 1.1,
-                "d": 1.1,
+                "w": 0.61,
+                "d": 0.61,
                 "z0": 19.7,
-                "h": 3.0,
-                "material": "brick_wall"
+                "h": 2.34,
+                "material": "brick_wall",
+                "cap": true,
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ]
               },
               {
                 "at": [
-                  21.61,
-                  0.55
+                  6.8,
+                  0.37
                 ],
-                "w": 1.1,
-                "d": 1.1,
+                "w": 0.61,
+                "d": 0.61,
                 "z0": 19.7,
-                "h": 3.0,
-                "material": "brick_wall"
+                "h": 1.95,
+                "material": "brick_wall",
+                "cap": true,
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ]
               },
               {
                 "at": [
-                  0.55,
-                  18.01
+                  11.1,
+                  -0.31
                 ],
-                "w": 1.1,
-                "d": 1.1,
+                "w": 0.61,
+                "d": 0.61,
                 "z0": 19.7,
-                "h": 3.0,
-                "material": "brick_wall"
+                "h": 3.49,
+                "material": "brick_wall",
+                "cap": true,
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ]
               },
               {
                 "at": [
-                  21.61,
-                  18.01
+                  16.25,
+                  0.37
                 ],
-                "w": 1.1,
-                "d": 1.1,
+                "w": 0.61,
+                "d": 0.61,
                 "z0": 19.7,
-                "h": 3.0,
-                "material": "brick_wall"
+                "h": 2.17,
+                "material": "brick_wall",
+                "cap": true,
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ]
               },
               {
                 "at": [
-                  11.08,
-                  0.55
+                  20.9,
+                  0.37
                 ],
-                "w": 1.1,
-                "d": 1.1,
+                "w": 0.61,
+                "d": 0.61,
                 "z0": 19.7,
-                "h": 4.2,
-                "material": "brick_wall"
+                "h": 1.97,
+                "material": "brick_wall",
+                "cap": true,
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ]
               },
               {
                 "at": [
-                  11.08,
-                  18.01
+                  0.37,
+                  5.13
                 ],
-                "w": 1.1,
-                "d": 1.1,
+                "w": 0.61,
+                "d": 0.61,
                 "z0": 19.7,
-                "h": 4.2,
-                "material": "brick_wall"
+                "h": 1.93,
+                "material": "brick_wall",
+                "cap": true,
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ]
+              },
+              {
+                "at": [
+                  -0.32,
+                  9.28
+                ],
+                "w": 0.61,
+                "d": 0.61,
+                "z0": 19.7,
+                "h": 3.53,
+                "material": "brick_wall",
+                "cap": true,
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ]
               }
             ],
             "steps": [
               {
-                "block": 0,
+                "block": 2,
                 "face": "W",
-                "s0": 8.3,
-                "s1": 10.3,
+                "s0": 2.1,
+                "s1": 4.1,
                 "n": 5,
-                "rise": 0.18,
+                "rise": 0.17,
                 "tread": 0.3
+              },
+              {
+                "block": 0,
+                "face": "S",
+                "s0": 15.82,
+                "s1": 17.78,
+                "n": 5,
+                "rise": 0.17,
+                "tread": 0.3,
+                "confidence": "reconstructed",
+                "note": "This door shares the raised floor of the Dearborn Street entrance. The tree hides its approach, so the steps are reconstructed."
               }
             ],
-            "timbers": [
-              {
-                "box": [
-                  -0.15,
-                  -0.15,
-                  1.25,
-                  1.25
-                ],
-                "z": [
-                  22.7,
-                  23.05
-                ],
-                "material": "stone_trim"
-              },
-              {
-                "box": [
-                  20.91,
-                  -0.15,
-                  22.31,
-                  1.25
-                ],
-                "z": [
-                  22.7,
-                  23.05
-                ],
-                "material": "stone_trim"
-              },
-              {
-                "box": [
-                  -0.15,
-                  17.31,
-                  1.25,
-                  18.71
-                ],
-                "z": [
-                  22.7,
-                  23.05
-                ],
-                "material": "stone_trim"
-              },
-              {
-                "box": [
-                  20.91,
-                  17.31,
-                  22.31,
-                  18.71
-                ],
-                "z": [
-                  22.7,
-                  23.05
-                ],
-                "material": "stone_trim"
-              },
-              {
-                "box": [
-                  10.38,
-                  -0.15,
-                  11.78,
-                  1.25
-                ],
-                "z": [
-                  23.9,
-                  24.25
-                ],
-                "material": "stone_trim"
-              },
-              {
-                "box": [
-                  10.38,
-                  17.31,
-                  11.78,
-                  18.71
-                ],
-                "z": [
-                  23.9,
-                  24.25
-                ],
-                "material": "stone_trim"
-              }
-            ],
-            "note": "From Andreas's engraving; sizes from his text.",
+            "note": "Andreas vol. 2, p. 521. Seven slim capped stacks visible above the two cornices, five along Indiana Street including the corner and two more on Dearborn. Widths, heights, the obscured wall bays and the depth of the projections are reconstructed. The plate does not show the back.",
             "fire": {
               "fate": "burned",
               "left": "walls",
@@ -529,13 +742,13 @@
             },
             "pediments": [
               {
-                "block": 0,
+                "block": 1,
                 "face": "S",
-                "s": 11.5,
+                "s": 3.6,
                 "w": 7.2,
-                "h": 2.3,
-                "depth": 0.6,
-                "material": "stone_trim",
+                "h": 1.56,
+                "depth": 0.63,
+                "material": "brick_wall",
                 "covering": "tin_dark",
                 "confidence": "inferred",
                 "sources": [
@@ -544,13 +757,13 @@
                 "note": "The pediment over the Indiana Street front's middle bays, as Andreas's engraving (vol. 2, p. 521) draws it."
               },
               {
-                "block": 0,
+                "block": 2,
                 "face": "W",
-                "s": 9.28,
+                "s": 3.1,
                 "w": 6.2,
-                "h": 2.0,
-                "depth": 0.6,
-                "material": "stone_trim",
+                "h": 1.56,
+                "depth": 0.63,
+                "material": "brick_wall",
                 "covering": "tin_dark",
                 "confidence": "inferred",
                 "sources": [
@@ -565,12 +778,12 @@
                 "board": "rush",
                 "line": [
                   [
-                    10.4,
-                    -0.15
+                    9.85,
+                    -0.74
                   ],
                   [
-                    11.8,
-                    -0.15
+                    12.35,
+                    -0.74
                   ]
                 ],
                 "z": [
@@ -583,18 +796,18 @@
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ],
-                "note": "T-3953: RUSH on a board over the Indiana Street front's middle, as Andreas's engraving (vol. 2, p. 521) letters it; its height is read through the engraving's solved camera."
+                "note": "T-3953: RUSH on a board over the Indiana Street front's middle, as Andreas's engraving (vol. 2, p. 521) letters it; its height is read through the engraving's solved camera. The width is scaled to the central projection."
               },
               {
                 "board": "college",
                 "line": [
                   [
-                    9.0,
-                    -0.15
+                    8.4,
+                    -0.74
                   ],
                   [
-                    13.2,
-                    -0.15
+                    13.8,
+                    -0.74
                   ]
                 ],
                 "z": [
@@ -607,13 +820,14 @@
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ],
-                "note": "T-3953: MEDICAL COLLEGE on a board under it, as the engraving letters it."
+                "note": "T-3953: MEDICAL COLLEGE on a board under it, as the engraving letters it. The width is scaled to the central projection."
               }
             ]
           },
           "confidence": "inferred",
           "sources": [
-            "andreas_1885_v2"
+            "andreas_1885_v2",
+            "andreas_1885_v2_rush_medical_college_plate"
           ],
           "note": "Read from Andreas's engraving."
         },

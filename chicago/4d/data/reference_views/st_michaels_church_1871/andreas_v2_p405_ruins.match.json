@@ -2,7 +2,7 @@
   "structure_id": "st_michaels_church_1871",
   "view": "andreas_v2_p405_ruins",
   "glb": "assets/gltf/st_michaels_church_1871__church_1869_1871.glb",
-  "glb_sha256": "4e0372a0097a5d41577eacf0f093eaec6aa75342a68fead80f19e80571e3f1ba",
+  "glb_sha256": "82008cf2ed652412b9064d409ba000f1e550eefe17d8bfb6cf9cb2137724fc85",
   "camera_sha256": "dbcd746caf087d113955d7e57856ffd0719649e5d9c67cd427ac379bbd2e5551",
   "photo_sha256": "4fd37a22d50669a2e3c4b5bd83a3ae7179046a17c49dd6835f6240ab8b58b36a",
   "side_by_side": "docs/RESEARCH/photo-match/st_michaels_church_1871/andreas_v2_p405_ruins-side-by-side.jpg",
@@ -21,8 +21,8 @@
       "status": "not shown"
     },
     {
-      "what": "The great round window sits in the nave's upper storey, a little below where the engraving draws it in the gable; the window rhythm on the front is simpler than the engraving's",
-      "status": "within tolerance"
+      "what": "The nave and west aisle gables each have a round opening above the tall arched lights. The masonry survives in the view of the ruins. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The buttresses between the Hurlbut Street side's tall windows, and a gable rising over the far (south) end of the side, where the engraving shows them",
@@ -33,5 +33,5 @@
       "status": "within tolerance"
     }
   ],
-  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

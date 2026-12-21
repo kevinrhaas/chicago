@@ -93,6 +93,11 @@
         1.0,
         0.97,
         0.9
+       ],
+       "door": [
+        0.23,
+        0.24,
+        0.26
        ]
       },
       "fire": {
@@ -156,21 +161,19 @@
           }
          }
         },
-        "note": "As the plate draws it: coursed pale stone in heavy horizontal joints, round-headed windows under arched hoods in three storeys, a bracketed cornice and a low mansard attic; Andreas: 'an imposing three story structure, with mansard roof', of Joliet stone.",
+        "note": "As the plate draws it: coursed pale stone in heavy horizontal joints, round-headed windows under arched hoods in three storeys, a bracketed cornice and a low mansard attic; Andreas: 'an imposing three story structure, with mansard roof', of Joliet stone. Four widely spaced openings below eight closer arches in each wing, scaled from the Jackson Street front in plate 164.",
         "faces": {
          "N": {
           "bays": {
            "at": [
-            9.04,
-            11.4,
-            13.77,
-            16.13,
-            18.49,
-            32.39,
-            34.48,
-            36.57,
-            38.66,
-            40.75
+            9.46,
+            12.32,
+            15.18,
+            18.04,
+            33.2,
+            35.45,
+            37.7,
+            39.95
            ]
           },
           "storeys": [
@@ -190,10 +193,30 @@
            },
            {
             "kind": "round",
-            "w": 1.09,
+            "w": 0.76,
             "h": 3.09,
             "sill": 1.36,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              8.78,
+              10.2,
+              11.62,
+              13.04,
+              14.46,
+              15.88,
+              17.3,
+              18.72,
+              32.63,
+              33.76,
+              34.89,
+              36.02,
+              37.15,
+              38.28,
+              39.41,
+              40.54
+             ]
+            }
            }
           ]
          },
@@ -323,20 +346,27 @@
          "dormers": {
           "N": {
            "kind": "arched",
-           "w": 1.45,
-           "h": 2.54,
+           "w": 1.04,
+           "h": 4.4,
            "at": [
-            2.73,
-            5.54
-           ]
+            2.44,
+            4.13,
+            5.82
+           ],
+           "projection_m": 0.22,
+           "backing": true
           },
           "E": {
            "kind": "arched",
-           "w": 1.45,
-           "h": 2.54,
+           "w": 0.76,
+           "h": 4.4,
            "at": [
-            3.09
-           ]
+            1.7,
+            3.09,
+            4.48
+           ],
+           "projection_m": 0.22,
+           "backing": true
           }
          }
         },
@@ -356,18 +386,32 @@
             "hood": "arch"
            },
            {
-            "kind": "pair_round",
-            "w": 2.54,
+            "kind": "round",
+            "w": 0.91,
             "h": 3.09,
             "sill": 1.18,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.53,
+              4.13,
+              5.73
+             ]
+            }
            },
            {
-            "kind": "pair_round",
-            "w": 2.54,
+            "kind": "round",
+            "w": 0.91,
             "h": 3.27,
             "sill": 1.45,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.53,
+              4.13,
+              5.73
+             ]
+            }
            },
            null
           ],
@@ -399,18 +443,32 @@
             "hood": "arch"
            },
            {
-            "kind": "pair_round",
-            "w": 2.54,
+            "kind": "round",
+            "w": 0.76,
             "h": 3.09,
             "sill": 1.18,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.75,
+              3.09,
+              4.43
+             ]
+            }
            },
            {
-            "kind": "pair_round",
-            "w": 2.54,
+            "kind": "round",
+            "w": 0.76,
             "h": 3.27,
             "sill": 1.45,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.75,
+              3.09,
+              4.43
+             ]
+            }
            },
            null
           ],
@@ -429,7 +487,8 @@
          },
          "W": "blank",
          "S": "blank"
-        }
+        },
+        "note": "The plate shows three narrow arches on each upper storey on the Jackson Street and lane faces, with a single broad opening below. Widths are inferred from the corner piers."
        },
        {
         "name": "the central tower over the entrance, higher than the others, under a domed mansard with a flag",
@@ -475,20 +534,27 @@
          "dormers": {
           "N": {
            "kind": "arched",
-           "w": 1.54,
-           "h": 2.91,
+           "w": 1.09,
+           "h": 4.75,
            "at": [
-            3.27,
-            8.63
-           ]
+            4.21,
+            5.95,
+            7.69
+           ],
+           "projection_m": 0.22,
+           "backing": true
           },
           "E": {
            "kind": "arched",
-           "w": 1.54,
-           "h": 2.91,
+           "w": 1.09,
+           "h": 4.75,
            "at": [
-            5.91
-           ]
+            4.17,
+            5.91,
+            7.65
+           ],
+           "projection_m": 0.22,
+           "backing": true
           },
           "W": {
            "kind": "arched",
@@ -550,8 +616,8 @@
            {
             "kind": "round",
             "w": 1.09,
-            "h": 2.36,
-            "sill": 0.73,
+            "h": 2.05,
+            "sill": 0.47,
             "hood": "arch"
            }
           ],
@@ -564,10 +630,10 @@
              0.0
             ],
             "kind": "door_round",
-            "w": 2.73,
-            "h": 4.91,
+            "w": 2.8,
+            "h": 5.61,
             "sill": 0.0,
-            "hood": "arch"
+            "hood": "none"
            }
           ],
           "pilasters": [
@@ -723,12 +789,15 @@
          "dormers": {
           "N": {
            "kind": "arched",
-           "w": 1.27,
-           "h": 2.18,
+           "w": 0.95,
+           "h": 3.72,
            "at": [
-            3.54,
-            7.18
-           ]
+            3.79,
+            5.36,
+            6.93
+           ],
+           "projection_m": 0.22,
+           "backing": true
           }
          }
         },
@@ -1684,7 +1753,7 @@
         ]
        }
       ],
-      "note": "The depot read off the plate 'M.S.&N.I. & C.R.I.&P. R.R. Dep.' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/michigan_southern_rock_island_depot_1871/), with Andreas's account of the 'Union Depot Building': three storeys of Joliet stone with a mansard roof and three towers, the central one higher, and a car-shed behind with dormer windows. The plate's two outer towers differ (the north-east one taller); built as drawn. The head house's front is Sheahan's 173 feet; its other sizes are the plate's through the camera, scaled on that front. The shed is cut at Van Buren Street's building line (see the footprint's note); its west wall, its south end and the colours are reconstructed.",
+      "note": "The depot read off the plate 'M.S.&N.I. & C.R.I.&P. R.R. Dep.' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/michigan_southern_rock_island_depot_1871/), with Andreas's account of the 'Union Depot Building': three storeys of Joliet stone with a mansard roof and three towers, the central one higher, and a car-shed behind with dormer windows. The plate's two outer towers differ (the north-east one taller); built as drawn. The head house's front is Sheahan's 173 feet; its other sizes are the plate's through the camera, scaled on that front. The shed is cut at Van Buren Street's building line (see the footprint's note); its west wall, its south end and the colours are reconstructed. The visible tower mansards have grouped lights in the plate. The detailed carved surrounds and the heights of individual lights within each group are simplified. The recessed central door reads dark in the engraving. Its dark brown colour in shade is reconstructed.",
       "sources": [
        "jevne_almini_1866_michigan_southern_depot_plate",
        "jevne_almini_1866_chicago_illustrated",
@@ -1893,6 +1962,57 @@
         ],
         "clear_m": 7.6,
         "note": "T-4170: the car-shed floor inside its stone walls, entered through the two open track arches of its south end and stopping at the head house's back wall; clear to the arches' spring less a margin. Walking in is how the scene is visited, not a claim about who could."
+       }
+      ],
+      "arch_screens": [
+       {
+        "line": [
+         [
+          -24.14,
+          0.65
+         ],
+         [
+          -28.46,
+          0.65
+         ]
+        ],
+        "spring": 5.15,
+        "crown": 6.31,
+        "thick": 0.7,
+        "back": "marble_wall",
+        "edge": "stone_trim",
+        "openings": [
+         {
+          "s": 2.16,
+          "w": 2.87,
+          "h": 5.69,
+          "rise": 0.84
+         }
+        ],
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "The projecting hood of the central entrance in the Jackson Street elevation. Its segment and projection are scaled from the plate."
+       }
+      ],
+      "porches": [
+       {
+        "block": 2,
+        "face": "N",
+        "s0": 3.84,
+        "s1": 8.06,
+        "depth": 1.25,
+        "columns": 2,
+        "column_r": 0.23,
+        "h": 5.27,
+        "capitals": true,
+        "slab": 0,
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "A column with a capital beside each jamb in the plate. Its depth and section are inferred from the drawn arch."
        }
       ]
      },

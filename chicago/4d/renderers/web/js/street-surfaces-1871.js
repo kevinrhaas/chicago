@@ -246,11 +246,14 @@ export const WORKS_GROUND = Object.freeze({
     { id: 'water_tower_grounds_1871', polygon: [[1096, 1115.6], [1137, 1115.6], [1138.9, 1129], [1144.3, 1185.6], [1096, 1185.6]] },
     { id: 'pumping_works_grounds_1871', polygon: [[1157.2, 1115.6], [1250, 1115.6], [1250, 1186.5], [1164.5, 1186.5], [1159.1, 1129]] },
   ],
-  // from the gates in the kerbs (the landmark records' gaps) to the doors: the tower's south door, the works' west front
+  // T-4476. The photographs show approaches, not their courses. Keep the inferred
+  // south run to the tower's south door. Take the west gate to its west steps
+  // (7 × 0.32 m) and the works' shared path to the pavilion, using the 1871
+  // sidecars' bearings. See docs/RESEARCH/grounds-1871/README.md.
   walks: [
-    { width: 1.8, line: [[1116, 1116.1], [1116, 1127], [1132.8, 1139], [1132.8, 1148.2]] },
-    { width: 1.5, line: [[1096.5, 1150.6], [1111, 1150.6], [1121, 1143], [1132.8, 1143]] },
-    { width: 1.8, line: [[1197.6, 1116.1], [1197.6, 1124], [1181, 1140], [1181, 1165], [1187.6, 1165]] },
+    { width: 1.8, line: [[1116, 1116.1], [1116, 1127], [1132.8, 1139], [1132.88, 1148.36]] },
+    { width: 1.5, line: [[1096.5, 1150.6], [1111, 1150.6], [1121, 1154.8], [1124.06, 1154.8]] },
+    { width: 1.8, line: [[1197.6, 1116.1], [1197.6, 1124], [1181, 1140], [1181, 1165], [1189.1, 1164.85]] },
     { width: 1.5, line: [[1160.6, 1136.2], [1181, 1140]] },
     { width: 1.5, line: [[1163.4, 1161.2], [1181, 1161.2]] },
   ],

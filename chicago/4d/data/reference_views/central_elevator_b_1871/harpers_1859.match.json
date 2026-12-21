@@ -2,7 +2,7 @@
   "structure_id": "central_elevator_b_1871",
   "view": "harpers_1859",
   "glb": "assets/gltf/central_elevator_b_1871__elevator_1871.glb",
-  "glb_sha256": "dded766133c26cf836bd11d0e0a8aff177fd050c9ce0b633401078f86370bddc",
+  "glb_sha256": "75ac4128fe2b8ca06087c870fba0710e861f7fef17f8c38988d5977234458f8f",
   "camera_sha256": "71aa52d4916ee4bc7cdcc54aded012bd97c17417276a7a5b26c6aa7f795222a2",
   "photo_sha256": "d1330a83940735f75ba74aa7bc3d5de27d51226776f45dda7f7434d5a28225c4",
   "side_by_side": "docs/RESEARCH/photo-match/central_elevator_b_1871/harpers_1859-side-by-side.jpg",
@@ -13,7 +13,7 @@
       "status": "fixed"
     },
     {
-      "what": "the lantern on the ridge (engraving x 515 px, render x 506 px) and the column of small windows up the gable end",
+      "what": "The ridge lantern and vertical row of small openings remain visible on the right-hand elevator. The lantern is slightly left of its position in the engraving, within the difference between the two fits (T-4473)",
       "status": "fixed"
     },
     {

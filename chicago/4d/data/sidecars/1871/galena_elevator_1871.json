@@ -204,23 +204,28 @@
             "faces": {
               "E": {
                 "bays": {
-                  "n": 5,
-                  "margin": 3.0
+                  "at": [
+                    1.0,
+                    7.7,
+                    14.25,
+                    21.1,
+                    27.55
+                  ]
                 },
                 "storeys": [
                   null,
                   {
                     "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.05,
-                    "sill": 1.9,
+                    "w": 1.0,
+                    "h": 1.45,
+                    "sill": 0.57,
                     "hood": "none"
                   },
                   {
                     "kind": "flat",
-                    "w": 0.75,
-                    "h": 1.05,
-                    "sill": 1.1,
+                    "w": 1.0,
+                    "h": 1.45,
+                    "sill": 0.05,
                     "hood": "none"
                   }
                 ]
@@ -295,6 +300,7 @@
                 ]
               }
             },
+            "note": "Carbutt No. 195 shows pale panels over dark gaps on the track face and two closed lower shutters at the far end. The near bay beyond the crop, the pale paint and the shutter positions on 8 October are reconstructed.",
             "sources": [
               "loc_stereo_1s47911_carbutt_cnw_elevator"
             ]
@@ -486,6 +492,294 @@
           }
         ],
         "timbers": [
+          {
+            "box": [
+              23.18,
+              7.14,
+              23.25,
+              8.26
+            ],
+            "z": [
+              23.16,
+              23.97
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              7.14,
+              23.29,
+              8.26
+            ],
+            "z": [
+              23.14,
+              23.2
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              7.14,
+              23.25,
+              8.26
+            ],
+            "z": [
+              25.94,
+              26.75
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              7.14,
+              23.29,
+              8.26
+            ],
+            "z": [
+              25.92,
+              25.98
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              13.69,
+              23.25,
+              14.81
+            ],
+            "z": [
+              23.16,
+              23.97
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              13.69,
+              23.29,
+              14.81
+            ],
+            "z": [
+              23.14,
+              23.2
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              13.69,
+              23.25,
+              14.81
+            ],
+            "z": [
+              25.94,
+              26.75
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              13.69,
+              23.29,
+              14.81
+            ],
+            "z": [
+              25.92,
+              25.98
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              20.54,
+              23.25,
+              21.66
+            ],
+            "z": [
+              22.47,
+              23.97
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              20.54,
+              23.29,
+              21.66
+            ],
+            "z": [
+              23.14,
+              23.2
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              20.54,
+              23.25,
+              21.66
+            ],
+            "z": [
+              25.94,
+              26.75
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              20.54,
+              23.29,
+              21.66
+            ],
+            "z": [
+              25.92,
+              25.98
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              26.99,
+              23.25,
+              28.11
+            ],
+            "z": [
+              22.47,
+              23.97
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              26.99,
+              23.29,
+              28.11
+            ],
+            "z": [
+              23.14,
+              23.2
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              26.99,
+              23.25,
+              28.11
+            ],
+            "z": [
+              25.94,
+              26.75
+            ],
+            "material": "wood_white",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
+          {
+            "box": [
+              23.18,
+              26.99,
+              23.29,
+              28.11
+            ],
+            "z": [
+              25.92,
+              25.98
+            ],
+            "material": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47911_carbutt_cnw_elevator"
+            ],
+            "note": "Shutter and cross rail scaled from No. 195 on the track face."
+          },
           {
             "box": [
               24.38,

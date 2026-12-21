@@ -2,7 +2,7 @@
   "structure_id": "green_room_saloon_1871",
   "view": "andreas_p598",
   "glb": "assets/gltf/green_room_saloon_1871__saloon_by_1871.glb",
-  "glb_sha256": "d727bbd1e280024922fad0b677b2cf133eb913ac755c5d79b8281691352d1396",
+  "glb_sha256": "20e2c188d53ecbf02620705dfca4e3cceed3f5f94071d728b1d8bc78c365d7cc",
   "camera_sha256": "dc4f5d758a3d367c259d82b5313fb550caf4983adee47f6adc41bfc7b105a478",
   "photo_sha256": "37a0163a781fba307974fb87c949a560cacfc605e16051bd404dd24968b03311",
   "side_by_side": "docs/RESEARCH/photo-match/green_room_saloon_1871/andreas_p598-side-by-side.jpg",
@@ -21,12 +21,12 @@
       "status": "fixed"
     },
     {
-      "what": "Four shuttered upper windows; two tall shuttered windows at the east end of the ground storey; the shop front with two windows and the door under its board numbered 76; the big lantern sign hung out over the walk.",
+      "what": "Six shuttered openings frame the shop and door 76. (T-4473)",
       "status": "fixed"
     },
     {
-      "what": "The raised middle of the false front is round-topped in the engraving and square here; the lantern is a plain dark block, the shutters are drawn as windows. Each under a foot of form at the engraving's distance.",
-      "status": "within tolerance"
+      "what": "The projecting lamp now has a finial, emblem panels and a tapered base. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The engraving draws the walk about 50 px higher at the front's east end than the theatre's camera puts the ground (the front's foot at y 1050 against 1105), so the ground storey looks squatter in the picture; the false front's east end is drawn 40 px further left. Both are the drawn perspective, which the theatre's own fit leaves at 34 px.",
@@ -39,6 +39,10 @@
     {
       "what": "The back and west side are not shown; their windows and the back building's plan are reconstructed.",
       "status": "not shown"
+    },
+    {
+      "what": "The proprietor’s line follows the raised centre above GREEN ROOM. (T-4473)",
+      "status": "fixed"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

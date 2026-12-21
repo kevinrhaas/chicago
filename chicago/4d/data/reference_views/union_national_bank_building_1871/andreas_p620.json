@@ -1,0 +1,23 @@
+{
+ "structure_id": "union_national_bank_building_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_union_national_bank_building_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4192/andreas_1885_v2_p620_union_national_bank_building.jpg",
+ "image_px": [
+  1153,
+  1221
+ ],
+ "principal_px": [
+  576.5,
+  930.73
+ ],
+ "focal_px": 2064.8,
+ "eye": [
+  78.8723,
+  68.4355,
+  0.0
+ ],
+ "yaw_deg": 215.98053,
+ "sky": "overcast",
+ "solve": "T-4474. Andreas, History of Chicago vol. 2 (1885), p. 620. Drawn perspective, retrospective publication and reconstructed scale. LaSalle left, Washington right. Fit grade and cornice at the centre of the cut corner (originally approximated by the previous model's square NE corner, 21 m high, before the corner was cut back), the far end of the 21 m LaSalle wall and about 20 m into the 42 m Washington front, both taken as 20.2 m high. Low confidence as the right edge truncates the block and the near corner differs. Least squares with a level camera and principal point on the crop's centre column. Across 6 points RMS 64.3 px, maximum 82.5 px. Diffuse review light as the plate has no clear cast shadow."
+}
