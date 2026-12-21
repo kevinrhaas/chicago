@@ -27,8 +27,8 @@
   },
   {
    "title": "Lohr, Fair Management, drinking fountains",
-   "url": "https://archive.org/details/fairmanagement00lohrrich/page/248/mode/1up",
-   "reading": "P. 248: thirty drinking fountains, circular structures with fifteen individual fixtures each. Their sites are not given; the drum's size and finish are estimates."
+   "url": "https://archive.org/details/fairmanagement00lohrrich/page/249/mode/1up",
+   "reading": "Printed p. 249 records thirty circular drinking fountains with fifteen fixtures each. The retrospective account does not list sites or dates of installation. The dimensions, materials, spout mechanism and drain are inferred."
   },
   {
    "title": "Lohr, Fair Management, waste paper containers; Bartley's visitor instructions",
@@ -49,6 +49,11 @@
    "title": "The Billboard, 3 June 1933, p. 61: Seminole Indian Village and Alligator Farm",
    "url": "https://archive.org/details/sim_billboard_1933-06-03_45_22/page/n60/mode/1up",
    "reading": "Names the Midway show and describes its grass huts, palmetto trees and coconut palms. Their number, size and places, and the tubs they are drawn in, are estimates."
+  },
+  {
+   "title": "Bartley, Helpful Information for Visitors to Century of Progress, June 1933",
+   "url": "https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=9",
+   "reading": "Printed p. 8 places drinking fountains inside nearly every large building. The leaflet does not specify their shape or whether these were among the thirty units in Lohr."
   }
  ],
  "notes": [
@@ -57,7 +62,9 @@
   "The lawn south of the Horticultural Building is left open on purpose: the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, which are not yet built.",
   "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed.",
   "T-4435. The Midway’s end lawns (the two south of the Oriental Village gate, the one north of the amusement court, the long lawn beside it and the triangle at the south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed.",
-  "T-4445. The April Sanborn marks the lawn south of the Streets of Paris only as the dashed India parcel, with nothing built on it; there the model sets a giant umbrella ringed with benches, a short row of food stands, a drinking fountain, waste cans and folding chairs. Every position, count and colour is reconstructed."
+  "T-4445. The April Sanborn marks the lawn south of the Streets of Paris only as the dashed India parcel, with nothing built on it; there the model sets a giant umbrella ringed with benches, a short row of food stands, a drinking fountain, waste cans and folding chairs. Every position, count and colour is reconstructed.",
+  "T-4500. The nine lawn fountains and twenty-one on hall approaches represent Lohr’s thirty as a July 1 estimate. The last reference supports giving priority to large halls. Since their interiors are closed, the outdoor placements stand in for service at those buildings. No particular spot or exterior installation is attested.",
+  "T-4502. The guide allows visitors to bring lunch. At twelve reconstructed tables, lunch_diagonal selects two occupied places across the table, positive for the left near and right far seats in table space and negative for the other pair. Wrapped sandwiches, paper sacks, cups, board joints and iron fixings are inferred."
  ],
  "sites": [
   {
@@ -66,7 +73,8 @@
    "n": -2895.14,
    "height": 0.76,
    "yaw": 77.98,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -82,7 +90,8 @@
    "n": -2832.84,
    "height": 0.76,
    "yaw": 354.21,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -98,7 +107,8 @@
    "n": -2831.96,
    "height": 0.76,
    "yaw": 358.99,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -114,7 +124,8 @@
    "n": -2825.71,
    "height": 0.76,
    "yaw": 85.83,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -178,7 +189,8 @@
    "n": -2833.26,
    "height": 0.76,
    "yaw": 333.27,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -194,7 +206,8 @@
    "n": -2919.8,
    "height": 0.76,
    "yaw": 19.86,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -202,7 +215,8 @@
    "n": -2852.34,
    "height": 0.76,
    "yaw": 91.46,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -210,7 +224,8 @@
    "n": -2855.35,
    "height": 0.76,
    "yaw": 88.91,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -234,7 +249,8 @@
    "n": -2861.79,
    "height": 0.76,
    "yaw": 88.64,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -282,7 +298,8 @@
    "n": -2849.43,
    "height": 0.76,
    "yaw": 17.71,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -322,7 +339,8 @@
    "n": -2917.57,
    "height": 0.76,
    "yaw": 103.66,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": -1
   },
   {
    "kind": "table",
@@ -338,7 +356,8 @@
    "n": -2888.59,
    "height": 0.76,
    "yaw": 9.54,
-   "ref": 1
+   "ref": 1,
+   "lunch_diagonal": 1
   },
   {
    "kind": "table",
@@ -4746,6 +4765,174 @@
    "yaw": 45,
    "ref": 0,
    "color": "#d8a52e"
+  },
+  {
+   "kind": "drinking",
+   "e": 2025.03,
+   "n": -2462.53,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1912.62,
+   "n": -2538.59,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2424.96,
+   "n": -2647.15,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2316.65,
+   "n": -2753.1,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2400.04,
+   "n": -2481.8,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2027.44,
+   "n": -2811.87,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1917.76,
+   "n": -3146.1,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2341.12,
+   "n": -3142.88,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2361.91,
+   "n": -2939.06,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1893.12,
+   "n": -3452.87,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2432.24,
+   "n": -3449.63,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2370.37,
+   "n": -3633.25,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1973.43,
+   "n": -3714.41,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2265.18,
+   "n": -4841.17,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2498.01,
+   "n": -5398.89,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2417.63,
+   "n": -5423.94,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2543.72,
+   "n": -5676.6,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2735.52,
+   "n": -6164.63,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2539.0,
+   "n": -5916.43,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2582.21,
+   "n": -5573.25,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2374.6,
+   "n": -3292.97,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
   }
  ],
  "views": [

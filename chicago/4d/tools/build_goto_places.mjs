@@ -793,6 +793,14 @@ async function places1933(ground) {
   // T-4445 (round-5 audit item 15): four more, each set back on a walk or lawn with the front, or
   // Firestone's fountain garden, in view (`look`, the point faced) instead of a wall 2-3 m off.
   const fixed = { binga_arcade_1933: { part: 0, stand: [907.3, -6166.0] },
+    // T-4502. Face the TOILETS board from the existing approach. Facing
+    // the closest spot on the wall left the doorway outside the view.
+    foods_agriculture_toilet: { part: 0, stand: [2497.79, -2609.48], look: [2485.45, -2600.79] },
+    north_entrance_comfort_rooms: { part: 0, stand: [2019.34, -2293.79], look: [2023.89, -2303.79] },
+    planning_toilets: { part: 0, stand: [2324.10, -5065.73], look: [2313.32, -5062.43] },
+    pageant_toilets_north: { part: 0, stand: [2577.52, -5670.92], look: [2585.72, -5669.45] },
+    rail_display_toilets: { part: 0, stand: [2661.86, -6002.91], look: [2643.70, -6004.14] },
+    south_gate_services: { part: 0, stand: [2888.35, -6397.76], look: [2900.41, -6387.44] },
     infant_incubators_1933: { part: 0, stand: [2134.2, -3790.22], look: [2148.0, -3814.0] },
     firestone_1933: { part: 0, stand: [1972.0, -3700.0], look: [1991.3, -3696.3] },
     federal_building: { part: 3, stand: [2320.0, -2745.0], look: [2366.0, -2742.0] },
@@ -849,6 +857,25 @@ async function places1933(ground) {
     if (site.id in aim) best.target.pitch_deg = aim[site.id];
     out.push(best.target);
   }
+  // The picnic grounds and water stops have no building outline. Bind each
+  // view to a real piece of furniture and apply the same arrival checks.
+  const survey = await readJson('data/traces/fairgrounds/1933/wayfinding.json');
+  for (const { id, label, sub, kind, at, stand } of survey.visits) {
+    const item = ctx.fair_furnishings.find(([k,e,n]) => k === kind && e === at[0] && n === at[1]);
+    const place = { id, label, sub, at, glyph: 'park', from: 'fair:' + id,
+      poly: rect1904(...at, 1, 1, item?.[4] ?? 0) };
+    if (!item || !dry(stand) || !clearTo(stand, at, place, obstacles))
+      throw new Error(id + ': expected a clear view of the mapped ' + kind);
+    out.push({ ...row(place, stand), pitch_deg: kind === 'table' ? -3 : -10 });
+  }
+  const byId = new Map(out.map(p => [p.id, p]));
+  for (const { terms, sites } of survey.search_groups) {
+    for (const id of sites) {
+      const place = byId.get(id);
+      if (!place) throw new Error('Unknown visitor service ' + id);
+      place.keywords = [place.keywords, terms].filter(Boolean).join(' ');
+    }
+  }
   return out;
 }
 
@@ -859,7 +886,7 @@ const INPUTS = {
   1871: ['data/scenes/1871.json', 'data/context/1871.json', 'data/context/1871/plan.json', 'data/context/1871/street_walls.json',
     'data/landmarks/1871.json', 'data/tunnels/1871.json', 'data/boats/vessels_1871.json', 'data/railway/1871.json',
     'data/transport/horse_railways_1871.json', 'renderers/web/js/tunnels-1871-walk.js'],
-  1933: ['data/scenes/1933.json', 'data/context/1933.json', 'renderers/web/js/paving-data.js'],
+  1933: ['data/scenes/1933.json', 'data/context/1933.json', 'data/traces/fairgrounds/1933/wayfinding.json', 'renderers/web/js/paving-data.js'],
   1904: ['data/scenes/1904.json', 'data/context/1904.json', 'data/landmarks/1904.json'],
 };
 
