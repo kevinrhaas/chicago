@@ -52500,3 +52500,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A timed observation of period exhaust in known wind would constrain the apparent drift and rise.
 **Ticket:** T-4486.
 **Recorded:** 2026-12-21.
+
+### L-1871-seven-fronts-4474 — Six commercial fronts and the Clarke House at its first site
+
+**Decision:** Use the engraved frontages, entrance silhouettes and window groupings. Keep Clarke House at its pre-fire site with both porticoes.
+**Evidence:** Andreas, History of Chicago, vol. 2, pp. 487, 619, 620, 628, 637 and 753, reproduced with the six camera comparisons in docs/RESEARCH/leads-1871. The first-site west photograph is habs_clarke_house_il_135_photo_1. Sheets 2 and 3 of habs_clarke_house_il_135_drawings record the later building.
+**What is reconstructed:** The Bee Hive has a 12.4 m frontage and a 24 m return, centred on number 81. Union’s corner is cut back 2.9 m on both sides, with a regular octagon inferred behind the visible facets. The stairs, shops, concealed roofs, bracket depths, lettering, finishes and colours are estimates. The reading of Yunkers on the crown and the smaller Whitney, Cutler and Morford signs is uncertain. The Lind print is later than the fire. The boards reconstruct the images and do not establish October tenancy. Clarke’s sash, door surround, cap profiles and cupola follow the later survey where the first photograph is indistinct. The east portico is inferred.
+**How to resolve:** Compare contemporary street photographs with the engravings and look for a first-site view of Clarke’s east front.
+**Ticket:** T-4474.
+**Recorded:** 2026-12-21.

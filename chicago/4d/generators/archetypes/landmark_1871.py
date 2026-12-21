@@ -555,7 +555,10 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
     if kind.startswith("open_"):
         return   # T-3944: a train shed's track arch is open — no glass, sash, sill or head
     back = [fr.p(q[0], q[1], -depth) for q in ring]
-    if kind.startswith("door"):
+    if o.get("pane_grid"):
+        from archetypes import landmark_classical
+        landmark_classical.sash(m, fr, o, ring, zt, depth, conf, trim)
+    elif kind.startswith("door"):
         m.face("door", back, conf, fr.out)
         # the leaves' meeting stile and panels' rails, read as dark lines
         m.quad("iron", fr.p(cx - 0.03, zs, -depth + 0.01), fr.p(cx + 0.03, zs, -depth + 0.01),
@@ -1084,6 +1087,10 @@ def dormer(m, fr, s, ztop, i0, run, h, d, conf, cov):
     back = front - max(0.9, run)
     kind = d.get("kind", "arched")
     body = d.get("body", "stone_trim")
+    if d.get("barrel_hood"):
+        from archetypes import landmark_classical
+        landmark_classical.barrel_dormer(m, fr, s, ztop, i0, run, d, conf, cov)
+        return
     if kind == "pointed":
         # Carry the little ridge back into the parent slope, no farther.
         front += 0.12
@@ -1183,6 +1190,8 @@ def _tower(m: Mesh, t, conf, sides):
                     o = {"kind": op.get("kind", "round"), "w": op.get("w", side_len * 0.45),
                          "h": op.get("h", h * 0.6), "s": side_len * (k + 1) / (n + 1),
                          "hood": op.get("hood", "none"), "depth": op.get("depth", 0.25), "reveal": wallmat}
+                    if op.get("pane_grid"):
+                        o.update(pane_grid=op["pane_grid"], s=side_len / 2 + (k - (n - 1) / 2) * op["spacing"])
                     o["zs"] = z + op.get("sill", (h - o["h"]) / 2)
                     ops.append(o)
             wall(m, fr, 0.0, side_len, z, z + h, ops, wallmat, conf)
@@ -2343,9 +2352,10 @@ def _build(params: LandmarkParams) -> Mesh:
         cor = b.get("cornice")
         if cor:
             prof = _profile(cor.get("kind", "bracketed"), cor.get("proj", 0.8))
-            sweep_box(m, cor.get("material", "stone_trim"), b["box"], sides, zt, prof, conf)
+            runs = cor.get("sides", sides)
+            sweep_box(m, cor.get("material", "stone_trim"), b["box"], runs, zt, prof, conf)
             if cor.get("brackets"):
-                brackets(m, cor.get("material", "stone_trim"), b["box"], sides, zt, cor.get("proj", 0.8), cor["brackets"], conf)
+                brackets(m, cor.get("material", "stone_trim"), b["box"], runs, zt, cor.get("proj", 0.8), cor["brackets"], conf)
             zt += 0.08
         roof(m, b, zt, conf, sides)
     for g in c.get("pediments") or []:
@@ -2395,6 +2405,9 @@ def _build(params: LandmarkParams) -> Mesh:
     for sc in c.get("arch_screens") or []:   # T-3944: a train shed's lettered arched front
         arch_screen(m, sc, CONF.get(sc.get("confidence"), base_conf), c.get("sheet"))
     street_detail(m, c, blocks, base_conf)   # T-3949
+    for detail in c.get("classical_trim", ()):
+        from archetypes import landmark_classical
+        landmark_classical.dress(m, c, detail, CONF.get(detail.get("confidence"), base_conf))
     return m
 
 

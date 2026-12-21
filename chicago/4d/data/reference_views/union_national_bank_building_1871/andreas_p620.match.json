@@ -1,0 +1,25 @@
+{
+  "structure_id": "union_national_bank_building_1871",
+  "view": "andreas_p620",
+  "glb": "assets/gltf/union_national_bank_building_1871__bank_building_by_1871.glb",
+  "glb_sha256": "e019ed8086af762d7860eb484cea5ba28ae6698e98c40b371d4a5358e3221707",
+  "camera_sha256": "ac2b998a565954df4f01be229241d47b4df38f9316ef0e1435046df77f913900",
+  "photo_sha256": "6b48e9af314b02caaca16d5781bd0e04092ab4cc6139f983d7ac91c2c92e1352",
+  "side_by_side": "docs/RESEARCH/photo-match/union_national_bank_building_1871/andreas_p620-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The new diagonal wall, arched landing, curved steps and basement openings meet at the cut corner. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "Two pairs and a triple group sit under a lettered crown. Alternating groups, projecting surrounds and the Washington tenant bands follow the plate. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The right edge cuts off the remaining Washington bays. The two distant rooflines resist one perspective solve, so use this view for corner form and grouping. Exact height, brick colour and rear remain uncertain.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

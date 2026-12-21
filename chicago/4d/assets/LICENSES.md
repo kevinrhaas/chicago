@@ -4254,3 +4254,5 @@ textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_roughness.jpg
 are original generated project geometry. The terrain spec credits the Sanborn
 plan, U.S. Lake Survey chart, topographic readings and lake gage. The panorama
 is cited for comparison.
+
+`textures/landmark_1871_sheets/union_national_bank_building_1871.jpg` and its JSON layout (T-4474) are original project work under the project license. The project sign fonts and tools/paint_landmark_sheets.py turn the text in data/landmarks/sheets/union_national_bank_building_1871.json into painted boards. Andreas, volume 2, p. 620, supplies the lettering guide. Letterforms and colours are reconstructed. No third-party image pixels are used.

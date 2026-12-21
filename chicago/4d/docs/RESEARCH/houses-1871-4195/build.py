@@ -110,19 +110,20 @@ def clarke_house():
     upper_h = round(CL_EAVE - CL_FIRST, 2)
     roof_h = round(CL_TOP - CL_EAVE, 2)
     ped_h = round(CL_PED - CL_EAVE, 2)
-    bays = [1.4, 4.1, 7.25, 10.4, 13.1]                 # sheet 2 east elevation, scaled
+    # HABS IL-135 sheet 2, measured across the east wall between the basement corners.
+    bays = [1.68, 4.46, 7.25, 10.04, 12.82]
     src = [HABS]
-    shut = {"shutters": True}
-    basement_w = win("segment", 0.66, 1.41, 0.3, "segment", **shut)
-    first_w = win("flat", 1.0, 2.9, 0.3, "cornice", **shut)
-    frieze_w = win("flat", 1.0, 0.45, 0.55)
-    door = {"bays": [2], "storeys": [0], "kind": "door_flat", "w": 1.9, "h": 3.1, "sill": 0.0, "hood": "cornice"}
+    basement_w = win("segment", 1.16, 1.54, 0.15, "segment", rise=0.10, shutters=True, pane_grid=[4, 4], depth=0.14)
+    first_w = win("flat", 1.12, 2.9, 0.13, "cornice", shutters=True, pane_grid=[3, 6], depth=0.12)
+    frieze_w = win("flat", 1.14, 0.36, 0.79, pane_grid=[3, 1], depth=0.10)
+    # Sheet 3 gives the single leaf as 3 ft 2½ in by 7 ft 7 in.
+    door = {"bays": [2], "storeys": [0], "kind": "door_flat", "w": 2.04, "h": 3.03, "sill": 0.0,
+            "hood": "none", "leaf": [0.98, 2.31], "pane_grid": [4, 1], "shutters": False}
     long_face = face({"at": bays}, [first_w, frieze_w], override=[door])
-    end_face = face({"at": [2.2, 6.475, 10.75]}, [first_w, win("round", 0.95, 1.5, 0.12)],
-                    override=[{"bays": [0, 2], "storeys": [1], "kind": "blank"}])
+    end_face = face({"at": [2.2, 6.475, 10.75]}, [first_w, None])
     base_long = face({"at": bays}, [basement_w], override=[{"bays": [2], "storeys": [0], "kind": "blank"}])
     base_end = face({"at": [2.2, 6.475, 10.75]}, [basement_w])
-    cornice = {"kind": "light", "proj": 0.35, "material": "wood_white"}
+    cornice = {"kind": "light", "proj": 0.35, "material": "wood_white", "sides": ["W", "E"]}
     blocks = [
         part("attested", src,
              "The brick basement, 6 ft 6 in above the ground, with segment-headed shuttered windows, as HABS "
@@ -146,7 +147,11 @@ def clarke_house():
     s0, s1, depth = 2.8, 11.7, 3.0
     for k, (fc, bx) in enumerate((("W", [hx0 - depth, hy0 + s0, hx0, hy0 + s1]), ("E", [hx1, hy0 + s0, hx1 + depth, hy0 + s1]))):
         side = "west, to Michigan Avenue" if fc == "W" else "east, to the garden and the lake"
-        blocks.append(part("attested", [HABS_PHOTO, HABS],
+        # Run the little cross ridge back into the main slope, avoiding
+        # an exposed triangular back above the wall's eaves.
+        run = round(ped_h * CL_W / (2 * roof_h), 2)
+        bx[2 if fc == "W" else 0] += run if fc == "W" else -run
+        blocks.append(part("inferred", [HABS_PHOTO, HABS],
                            f"The roof of the {side} portico: its pediment over the middle three bays, its apex 25 ft "
                            "10 in above the first floor (HABS sheet 2); the photograph at the house's first site "
                            "shows it on four columns.",
@@ -154,14 +159,15 @@ def clarke_house():
                            z0=round(CL_BASE + CL_EAVE - 0.15, 2), storeys=[0.15], wall="clapboard", trim="wood_white",
                            roof={"kind": "gable", "h": ped_h, "eave": 0.25, "covering": "shingle", "ridge": "x"},
                            faces={"W": "none", "E": "none", "N": "none", "S": "none"}))
-        pediments.append(part("attested", [HABS], "The oculus in the pediment, as HABS sheet 2 draws it.",
+        pediments.append(part("inferred", [HABS, HABS_PHOTO], "The oculus appears on the later east elevation. "
+                              "The west photograph shows a plain field, so only the east gets the oculus.",
                               block=len(blocks) - 1, face=fc, s=(s1 - s0) / 2, w=s1 - s0 - 0.2, h=ped_h - 0.05,
-                              depth=0.08, material="wood_white", covering="wood_white", oculus=True))
-        porticoes.append(part("attested", [HABS_PHOTO, HABS],
-                              f"The {side} portico: four columns under a plain entablature, raised on the basement; "
-                              "the house 'originally had porticos with wide steps both front and rear' (HABS sheet "
+                              depth=0.08, material="wood_white", covering="wood_white", oculus=(fc == "E")))
+        porticoes.append(part("attested" if fc == "W" else "inferred", [HABS_PHOTO, HABS],
+                              f"The {side} portico has four columns under a moulded entablature. "
+                              "The house 'originally had porticos with wide steps both front and rear' (HABS sheet "
                               "1), and the photograph of the house at Michigan Avenue and Sixteenth Street shows the "
-                              "front one.",
+                              "front one. The east column spacing and trim are inferred from the west.",
                               block=1, face=fc, s0=s0, s1=s1, z0=CL_BASE, h=round(CL_EAVE - 0.9, 2), depth=depth,
                               columns=4, column_r=0.3, slab=0.9, capitals=True, material="wood_white"))
         steps.append(part("inferred", [HABS, HABS_PHOTO],
@@ -176,17 +182,21 @@ def clarke_house():
     ztop = CL_BASE + CL_TOP
     towers = [part("attested", [HABS, HABS_PHOTO],
                    "The square cupola on the ridge, its paired round-headed windows on each side under a bracketed "
-                   "cornice and a low hipped cap with a spire, as HABS sheet 2 draws it and the photograph shows it.",
+                   "cornice. The cap and spire follow sheet 2, as they disappear against the sky in the photograph. "
+                   "Stage proportions above the ridge are scaled from that later sheet.",
                    name="the cupola", at=[cx, cy], z0=round(ztop - 1.2, 2), plan="square", wall="clapboard",
-                   stages=[{"w": 2.9, "h": 2.9, "cornice_proj": 0.35,
-                            "openings": {"kind": "round", "count": 2, "w": 0.42, "h": 1.35, "sill": 1.05}}],
-                   cap={"kind": "pyramid", "h": 1.0, "covering": "tin_dark"}, finial=1.6)]
+                   stages=[{"w": 3.14, "h": 4.56, "cornice_proj": 0.61,
+                            "openings": {"kind": "round", "count": 2, "w": 0.56, "h": 1.68, "sill": 2.06,
+                                         "spacing": 0.75, "hood": "arch", "depth": 0.13, "pane_grid": [2, 4]}}],
+                   cap={"kind": "pyramid", "h": 0.91, "w_ratio": 1.28, "covering": "tin_dark"}, finial=1.39)]
     chim = []
     for x in (hx0 + 2.6, hx1 - 2.6):
         for y in (hy0 + 0.5, hy1 - 0.5):
-            chim.append(part("attested", [HABS, HABS_PHOTO], "The four brick chimneys at the gable ends (HABS sheet 2).",
-                             at=[round(x, 2), round(y, 2)], w=0.9, d=0.6, z0=round(CL_BASE + CL_EAVE + 1.0, 2),
-                             h=round(CL_TOP - CL_EAVE + 0.6, 2), material="brick_wall"))
+            chim.append(part("attested", [HABS, HABS_PHOTO], "The four capped brick chimneys at the gable ends "
+                             "(HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. "
+                             "The actual colour and surface finish are unknown.",
+                             at=[round(x, 2), round(y, 2)], w=0.85, d=0.7, z0=round(CL_BASE + CL_EAVE + 1.0, 2),
+                             h=round(CL_TOP - CL_EAVE + 0.15, 2), material="brick_cream", cap=True))
     comp = {
         "confidence": "attested",
         "tint": {"clapboard": [0.95, 0.94, 0.9]},
@@ -195,12 +205,24 @@ def clarke_house():
                          "survives (HABS IL-135 data pages)."},
         "blocks": blocks, "towers": towers, "porches": porticoes, "pediments": pediments, "steps": steps,
         "chimneys": chim,
+        "classical_trim": [
+            part("inferred", [HABS_PHOTO, HABS], "The west portico has raised panels on its return in the "
+                 "photograph. Their depth and number and the corresponding east treatment are reconstructed.",
+                 kind="porticoes", parapet_h=0.68),
+            part("inferred", [HABS_PHOTO, HABS], "The photograph shows the south round-headed sash. Its "
+                 "position and the matching north light follow the later survey.",
+                 kind="gable_sash", block=1, sides=["N", "S"], w=0.93, h=2.16, zs=6.68, pane_grid=[2, 4]),
+            part("inferred", [HABS, HABS_PHOTO], "The cornice brackets, corner boards and base course "
+                 "follow the later survey where the first-site photograph is indistinct.",
+                 kind="cupola", tower=0, plinth=1.48),
+        ],
         "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, "
                 "1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth "
                 "Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a "
                 "pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it "
                 "was moved and its porticoes taken off; the porticoes are put back from the photograph and the "
-                "survey's own account. The colours of the shutters and trim are reconstructed.",
+                "survey's own account. The sash, entry panels, chimney caps and cupola profiles use the later "
+                "survey as a reconstruction for 1871. Paint colours and the brick finish remain uncertain.",
         "sources": [HABS, HABS_PHOTO],
     }
     poly = [[0.0, 0.0], [LOT_W, 0.0], [LOT_W, LOT_D], [0.0, LOT_D]]

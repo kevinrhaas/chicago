@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1709,
+  "count": 1710,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104966,6 +104966,40 @@
       ],
       "work_refs": [
         "T-4486"
+      ]
+    },
+    {
+      "id": "L-1871-seven-fronts-4474",
+      "title": "Six commercial fronts and the Clarke House at its first site",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use the engraved frontages, entrance silhouettes and window groupings. Keep Clarke House at its pre-fire site with both porticoes."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, History of Chicago, vol. 2, pp. 487, 619, 620, 628, 637 and 753, reproduced with the six camera comparisons in the research notes on leads. The first-site west photograph is Historic American Buildings Survey photograph IL-135-1, 'Original Location…. Sheets 2 and 3 of Historic American Buildings Survey. The Widow Clarke House, Chicago, Cook… record the later building."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The Bee Hive has a 12.4 m frontage and a 24 m return, centred on number 81. Union’s corner is cut back 2.9 m on both sides, with a regular octagon inferred behind the visible facets. The stairs, shops, concealed roofs, bracket depths, lettering, finishes and colours are estimates. The reading of Yunkers on the crown and the smaller Whitney, Cutler and Morford signs is uncertain. The Lind print is later than the fire. The boards reconstruct the images and do not establish October tenancy. Clarke’s sash, door surround, cap profiles and cupola follow the later survey where the first photograph is indistinct. The east portico is inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare contemporary street photographs with the engravings and look for a first-site view of Clarke’s east front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4474"
       ]
     },
     {

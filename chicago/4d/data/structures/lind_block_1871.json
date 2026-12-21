@@ -113,8 +113,8 @@
         ],
         "water_table": 0.3,
         "cornice": {
-         "kind": "bracketed",
-         "proj": 0.75,
+         "kind": "light",
+         "proj": 0.55,
          "brackets": 0.6
         },
         "roof": {
@@ -126,8 +126,8 @@
           "bays": {
            "at": [
             2.3,
-            5.3,
-            15.3,
+            5.6,
+            15.0,
             18.3
            ]
           },
@@ -135,70 +135,111 @@
            {
             "kind": "store",
             "w": 2.6,
-            "h": 3.7,
-            "sill": 0.25,
+            "h": 3.45,
+            "sill": 0.18,
             "hood": "none"
            },
            {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.6,
-            "sill": 0.8,
-            "hood": "arch"
-           },
-           {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.5,
-            "sill": 0.8,
-            "hood": "arch"
-           },
-           {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.4,
-            "sill": 0.75,
-            "hood": "arch"
+            "kind": "round",
+            "w": 0.89,
+            "h": 2.87,
+            "sill": 0.47,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.73,
+              2.87,
+              5.03,
+              6.17,
+              14.43,
+              15.57,
+              17.73,
+              18.87
+             ]
+            },
+            "depth": 0.18,
+            "back": 0.18
            },
            {
             "kind": "round",
-            "w": 0.42,
-            "h": 1.5,
-            "sill": 0.7,
-            "hood": "none",
+            "w": 0.89,
+            "h": 2.63,
+            "sill": 0.47,
+            "hood": "arch",
             "bays": {
              "at": [
-              1.7,
-              2.3,
-              2.9,
-              4.7,
-              5.3,
-              5.9,
-              14.7,
-              15.3,
-              15.9,
-              17.7,
-              18.3,
-              18.9
+              1.73,
+              2.87,
+              5.03,
+              6.17,
+              14.43,
+              15.57,
+              17.73,
+              18.87
              ]
-            }
+            },
+            "depth": 0.18,
+            "back": 0.18
+           },
+           {
+            "kind": "round",
+            "w": 0.89,
+            "h": 2.52,
+            "sill": 0.47,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.73,
+              2.87,
+              5.03,
+              6.17,
+              14.43,
+              15.57,
+              17.73,
+              18.87
+             ]
+            },
+            "depth": 0.18,
+            "back": 0.18
+           },
+           {
+            "kind": "round",
+            "w": 0.63,
+            "h": 1.56,
+            "sill": 0.2,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.48,
+              2.3,
+              3.12,
+              4.78,
+              5.6,
+              6.42,
+              14.18,
+              15.0,
+              15.82,
+              17.48,
+              18.3,
+              19.12
+             ]
+            },
+            "depth": 0.12
            }
           ],
           "pilasters": [
            {
-            "s": 0.35,
-            "w": 0.7,
-            "proj": 0.15
+            "s": 0.3,
+            "w": 0.6,
+            "proj": 0.15,
+            "material": "stone_trim"
            },
            {
-            "s": 20.25,
-            "w": 0.7,
-            "proj": 0.15
+            "s": 20.3,
+            "w": 0.6,
+            "proj": 0.15,
+            "material": "stone_trim"
            }
-          ],
-          "awnings": [
-           0,
-           3
           ]
          },
          "E": {
@@ -223,102 +264,209 @@
            {
             "kind": "store",
             "w": 2.6,
-            "h": 3.7,
-            "sill": 0.25,
+            "h": 3.45,
+            "sill": 0.18,
             "hood": "none"
            },
            {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.6,
-            "sill": 0.8,
-            "hood": "arch"
-           },
-           {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.5,
-            "sill": 0.8,
-            "hood": "arch"
-           },
-           {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.4,
-            "sill": 0.75,
-            "hood": "arch"
+            "kind": "round",
+            "w": 0.89,
+            "h": 2.87,
+            "sill": 0.47,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.33,
+              2.47,
+              4.85,
+              5.99,
+              8.36,
+              9.5,
+              11.88,
+              13.02,
+              15.4,
+              16.54,
+              18.91,
+              20.05,
+              22.43,
+              23.57,
+              25.95,
+              27.09,
+              29.46,
+              30.6,
+              32.98,
+              34.12,
+              36.5,
+              37.64,
+              40.01,
+              41.15,
+              43.53,
+              44.67
+             ]
+            },
+            "depth": 0.18,
+            "back": 0.18
            },
            {
             "kind": "round",
-            "w": 0.42,
-            "h": 1.5,
-            "sill": 0.7,
-            "hood": "none",
+            "w": 0.89,
+            "h": 2.63,
+            "sill": 0.47,
+            "hood": "arch",
             "bays": {
              "at": [
-              1.3,
-              1.9,
-              2.5,
-              4.82,
-              5.42,
-              6.02,
-              8.33,
-              8.93,
-              9.53,
-              11.85,
-              12.45,
-              13.05,
-              15.37,
-              15.97,
-              16.57,
-              18.88,
-              19.48,
-              20.08,
-              22.4,
-              23.0,
-              23.6,
-              25.92,
-              26.52,
-              27.12,
-              29.43,
-              30.03,
-              30.63,
-              32.95,
-              33.55,
-              34.15,
-              36.47,
-              37.07,
-              37.67,
-              39.98,
-              40.58,
-              41.18,
-              43.5,
-              44.1,
-              44.7
+              1.33,
+              2.47,
+              4.85,
+              5.99,
+              8.36,
+              9.5,
+              11.88,
+              13.02,
+              15.4,
+              16.54,
+              18.91,
+              20.05,
+              22.43,
+              23.57,
+              25.95,
+              27.09,
+              29.46,
+              30.6,
+              32.98,
+              34.12,
+              36.5,
+              37.64,
+              40.01,
+              41.15,
+              43.53,
+              44.67
              ]
-            }
+            },
+            "depth": 0.18,
+            "back": 0.18
+           },
+           {
+            "kind": "round",
+            "w": 0.89,
+            "h": 2.52,
+            "sill": 0.47,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.33,
+              2.47,
+              4.85,
+              5.99,
+              8.36,
+              9.5,
+              11.88,
+              13.02,
+              15.4,
+              16.54,
+              18.91,
+              20.05,
+              22.43,
+              23.57,
+              25.95,
+              27.09,
+              29.46,
+              30.6,
+              32.98,
+              34.12,
+              36.5,
+              37.64,
+              40.01,
+              41.15,
+              43.53,
+              44.67
+             ]
+            },
+            "depth": 0.18,
+            "back": 0.18
+           },
+           {
+            "kind": "round",
+            "w": 0.63,
+            "h": 1.56,
+            "sill": 0.2,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.08,
+              1.9,
+              2.72,
+              4.6,
+              5.42,
+              6.24,
+              8.11,
+              8.93,
+              9.75,
+              11.63,
+              12.45,
+              13.27,
+              15.15,
+              15.97,
+              16.79,
+              18.66,
+              19.48,
+              20.3,
+              22.18,
+              23.0,
+              23.82,
+              25.7,
+              26.52,
+              27.34,
+              29.21,
+              30.03,
+              30.85,
+              32.73,
+              33.55,
+              34.37,
+              36.25,
+              37.07,
+              37.89,
+              39.76,
+              40.58,
+              41.4,
+              43.28,
+              44.1,
+              44.92
+             ]
+            },
+            "depth": 0.12
            }
           ],
           "pilasters": [
            {
-            "s": 0.35,
-            "w": 0.8,
-            "proj": 0.15
+            "s": 0.3,
+            "w": 0.6,
+            "proj": 0.15,
+            "material": "stone_trim"
            },
            {
-            "s": 14.2,
-            "w": 0.8,
-            "proj": 0.15
+            "s": 10.69,
+            "w": 0.6,
+            "proj": 0.15,
+            "material": "stone_trim"
            },
            {
-            "s": 28.4,
-            "w": 0.8,
-            "proj": 0.15
+            "s": 21.24,
+            "w": 0.6,
+            "proj": 0.15,
+            "material": "stone_trim"
            },
            {
-            "s": 45.65,
-            "w": 0.8,
-            "proj": 0.15
+            "s": 31.79,
+            "w": 0.6,
+            "proj": 0.15,
+            "material": "stone_trim"
+           },
+           {
+            "s": 45.7,
+            "w": 0.6,
+            "proj": 0.15,
+            "material": "stone_trim"
            }
           ],
           "override": [
@@ -334,15 +482,6 @@
             "h": 3.2,
             "sill": 0.0
            }
-          ],
-          "awnings": [
-           0,
-           1,
-           2,
-           4,
-           5,
-           8,
-           9
           ]
          },
          "N": "blank",
@@ -367,10 +506,14 @@
          3.9,
          3.7,
          3.6,
-         4.4
+         3.86
         ],
         "wall": "limestone_pale",
-        "water_table": 0.3,
+        "water_table": 0.22,
+        "belts": [
+         1,
+         4
+        ],
         "quoins": true,
         "cornice": {
          "kind": "light",
@@ -390,39 +533,65 @@
           },
           "storeys": [
            {
-            "kind": "door_round",
-            "w": 1.8,
-            "h": 3.6,
-            "sill": 0.0,
-            "hood": "arch"
-           },
-           {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.6,
-            "sill": 0.8,
-            "hood": "arch"
-           },
-           {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.5,
-            "sill": 0.8,
-            "hood": "arch"
-           },
-           {
-            "kind": "pair_round",
-            "w": 1.9,
-            "h": 2.4,
-            "sill": 0.75,
-            "hood": "arch"
+            "kind": "door_flat",
+            "w": 2.55,
+            "h": 3.58,
+            "sill": 0,
+            "hood": "none"
            },
            {
             "kind": "round",
-            "w": 1.1,
-            "h": 2.9,
-            "sill": 0.6,
-            "hood": "arch"
+            "w": 0.89,
+            "h": 2.87,
+            "sill": 0.47,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.98,
+              3.12
+             ]
+            },
+            "depth": 0.18,
+            "back": 0.18
+           },
+           {
+            "kind": "round",
+            "w": 0.89,
+            "h": 2.63,
+            "sill": 0.47,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.98,
+              3.12
+             ]
+            },
+            "depth": 0.18,
+            "back": 0.18
+           },
+           {
+            "kind": "round",
+            "w": 0.89,
+            "h": 2.52,
+            "sill": 0.47,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.98,
+              3.12
+             ]
+            },
+            "depth": 0.18,
+            "back": 0.18
+           },
+           {
+            "kind": "round",
+            "w": 1.38,
+            "h": 2.44,
+            "sill": 0.18,
+            "hood": "arch",
+            "depth": 0.15,
+            "back": 0.15
            }
           ]
          },
@@ -434,112 +603,1001 @@
         "sources": [
          "andreas_1885_v2_lind_block_plate"
         ],
-        "note": "The narrow pavilion in the middle of the Randolph Street front, in pale stone, standing a little forward and rising above the cornice to a parapet cut in battlements, its door in the ground storey and one pair of arched windows over another to the top, a single tall arched light under the parapet, as the engraving draws it; its stone and height are read from the engraving's light tone and drawing."
+        "note": "Projecting pale Randolph pavilion with paired arches, one tall attic arch, tooth-like parapet detail and a raised sign between end piers. Projection, finish and dimensions reconstructed."
        }
       ],
       "sheet": "lind_block_1871",
+      "face_boxes": [
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         3.87,
+         16.73
+        ],
+        "w": 7.72,
+        "z0": 3.73,
+        "z1": 4.45,
+        "d0": 0,
+        "d1": 0.17,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         23.0
+        ],
+        "w": 46.0,
+        "z0": 3.73,
+        "z1": 4.45,
+        "d0": 0,
+        "d1": 0.17,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         0.48,
+         7.36,
+         13.24,
+         20.12
+        ],
+        "w": 0.38,
+        "z0": 18.8,
+        "z1": 19.75,
+        "d0": -0.3,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.44,
+         10.55
+        ],
+        "w": 0.38,
+        "z0": 18.8,
+        "z1": 19.75,
+        "d0": -0.3,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.82,
+         1.9,
+         2.97,
+         4.34,
+         5.42,
+         6.5,
+         7.85,
+         8.93,
+         10.0,
+         11.38,
+         12.45,
+         13.52,
+         14.9,
+         15.97,
+         17.05,
+         18.41,
+         19.48,
+         20.55,
+         21.93,
+         23.0,
+         24.07,
+         25.45,
+         26.52,
+         27.59,
+         28.96,
+         30.03,
+         31.11,
+         32.47,
+         33.55,
+         34.62,
+         35.99,
+         37.07,
+         38.15,
+         39.5,
+         40.58,
+         41.66,
+         43.02,
+         44.1,
+         45.18
+        ],
+        "w": 0.13,
+        "z0": 5.07,
+        "z1": 7.5,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9,
+         5.42,
+         8.93,
+         12.45,
+         15.97,
+         19.48,
+         23.0,
+         26.52,
+         30.03,
+         33.55,
+         37.07,
+         40.58,
+         44.1
+        ],
+        "w": 2.36,
+        "z0": 4.930000000000001,
+        "z1": 5.07,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.82,
+         1.9,
+         2.97,
+         4.34,
+         5.42,
+         6.5,
+         7.85,
+         8.93,
+         10.0,
+         11.38,
+         12.45,
+         13.52,
+         14.9,
+         15.97,
+         17.05,
+         18.41,
+         19.48,
+         20.55,
+         21.93,
+         23.0,
+         24.07,
+         25.45,
+         26.52,
+         27.59,
+         28.96,
+         30.03,
+         31.11,
+         32.47,
+         33.55,
+         34.62,
+         35.99,
+         37.07,
+         38.15,
+         39.5,
+         40.58,
+         41.66,
+         43.02,
+         44.1,
+         45.18
+        ],
+        "w": 0.13,
+        "z0": 8.97,
+        "z1": 11.160000000000002,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9,
+         5.42,
+         8.93,
+         12.45,
+         15.97,
+         19.48,
+         23.0,
+         26.52,
+         30.03,
+         33.55,
+         37.07,
+         40.58,
+         44.1
+        ],
+        "w": 2.36,
+        "z0": 8.83,
+        "z1": 8.97,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.82,
+         1.9,
+         2.97,
+         4.34,
+         5.42,
+         6.5,
+         7.85,
+         8.93,
+         10.0,
+         11.38,
+         12.45,
+         13.52,
+         14.9,
+         15.97,
+         17.05,
+         18.41,
+         19.48,
+         20.55,
+         21.93,
+         23.0,
+         24.07,
+         25.45,
+         26.52,
+         27.59,
+         28.96,
+         30.03,
+         31.11,
+         32.47,
+         33.55,
+         34.62,
+         35.99,
+         37.07,
+         38.15,
+         39.5,
+         40.58,
+         41.66,
+         43.02,
+         44.1,
+         45.18
+        ],
+        "w": 0.13,
+        "z0": 12.67,
+        "z1": 14.75,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9,
+         5.42,
+         8.93,
+         12.45,
+         15.97,
+         19.48,
+         23.0,
+         26.52,
+         30.03,
+         33.55,
+         37.07,
+         40.58,
+         44.1
+        ],
+        "w": 2.36,
+        "z0": 12.53,
+        "z1": 12.67,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.49,
+         2.31,
+         5.01,
+         5.83,
+         8.52,
+         9.34,
+         12.04,
+         12.86,
+         15.56,
+         16.38,
+         19.07,
+         19.89,
+         22.59,
+         23.41,
+         26.11,
+         26.93,
+         29.62,
+         30.44,
+         33.14,
+         33.96,
+         36.66,
+         37.48,
+         40.17,
+         40.99,
+         43.69,
+         44.51
+        ],
+        "w": 0.15,
+        "z0": 16,
+        "z1": 17.25,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         1.22,
+         2.3,
+         3.38,
+         4.52,
+         5.6,
+         6.67,
+         13.93,
+         15.0,
+         16.07,
+         17.23,
+         18.3,
+         19.38
+        ],
+        "w": 0.13,
+        "z0": 5.07,
+        "z1": 7.5,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         2.3,
+         5.6,
+         15.0,
+         18.3
+        ],
+        "w": 2.36,
+        "z0": 4.930000000000001,
+        "z1": 5.07,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         1.22,
+         2.3,
+         3.38,
+         4.52,
+         5.6,
+         6.67,
+         13.93,
+         15.0,
+         16.07,
+         17.23,
+         18.3,
+         19.38
+        ],
+        "w": 0.13,
+        "z0": 8.97,
+        "z1": 11.160000000000002,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         2.3,
+         5.6,
+         15.0,
+         18.3
+        ],
+        "w": 2.36,
+        "z0": 8.83,
+        "z1": 8.97,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         1.22,
+         2.3,
+         3.38,
+         4.52,
+         5.6,
+         6.67,
+         13.93,
+         15.0,
+         16.07,
+         17.23,
+         18.3,
+         19.38
+        ],
+        "w": 0.13,
+        "z0": 12.67,
+        "z1": 14.75,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         2.3,
+         5.6,
+         15.0,
+         18.3
+        ],
+        "w": 2.36,
+        "z0": 12.53,
+        "z1": 12.67,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         1.89,
+         2.71,
+         5.19,
+         6.01,
+         14.59,
+         15.41,
+         17.89,
+         18.71
+        ],
+        "w": 0.15,
+        "z0": 16,
+        "z1": 17.25,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         1.47,
+         2.55,
+         3.62
+        ],
+        "w": 0.13,
+        "z0": 5.07,
+        "z1": 7.5,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         2.55
+        ],
+        "w": 2.36,
+        "z0": 4.930000000000001,
+        "z1": 5.07,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         1.47,
+         2.55,
+         3.62
+        ],
+        "w": 0.13,
+        "z0": 8.97,
+        "z1": 11.160000000000002,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         2.55
+        ],
+        "w": 2.36,
+        "z0": 8.83,
+        "z1": 8.97,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         1.47,
+         2.55,
+         3.62
+        ],
+        "w": 0.13,
+        "z0": 12.67,
+        "z1": 14.75,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         2.55
+        ],
+        "w": 2.36,
+        "z0": 12.53,
+        "z1": 12.67,
+        "d0": 0,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         2.55
+        ],
+        "w": 5.1,
+        "z0": 19.24,
+        "z1": 19.58,
+        "d0": 0,
+        "d1": 0.17,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         0.26,
+         0.91,
+         1.57,
+         2.22,
+         2.88,
+         3.53,
+         4.19,
+         4.84
+        ],
+        "w": 0.28,
+        "z0": 18.82,
+        "z1": 19.31,
+        "d0": 0,
+        "d1": 0.19,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         0.28,
+         4.82
+        ],
+        "w": 0.44,
+        "z0": 19.58,
+        "z1": 20.55,
+        "d0": -0.35,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       }
+      ],
       "lettered": [
        {
         "board": "hall_pavilion",
-        "block": 1,
-        "face": "S",
-        "s0": 0.35,
-        "s1": 4.75,
+        "text": "Z. M. HALL",
+        "dark": true,
         "z": [
-         17.6,
-         18.35
+         19.75,
+         20.59
         ],
-        "d": 0.05,
+        "d": 0.09,
+        "back": "iron",
         "confidence": "attested",
         "sources": [
          "andreas_1885_v2_lind_block_plate"
         ],
-        "note": "'Z. M. HALL' on the pavilion's parapet, as the engraving letters it on a board standing there; painted here on the pavilion's top storey under its cornice, face and colours reconstructed (L-1871-downtown-4192)."
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 1,
+        "face": "S",
+        "s0": 0.52,
+        "s1": 4.58
        },
        {
         "board": "wholesale_s",
-        "block": 0,
-        "face": "S",
-        "s0": 0.9,
-        "s1": 6.9,
+        "text": "WHOLESALE",
+        "dark": true,
         "z": [
-         17.85,
-         18.55
+         18.9,
+         19.75
         ],
-        "d": 0.04,
+        "d": 0.08,
+        "back": "iron",
         "confidence": "attested",
         "sources": [
          "andreas_1885_v2_lind_block_plate"
         ],
-        "note": "'WHOLESALE' over the west section of the Randolph Street front, as the engraving letters it on the roof's edge; painted under the cornice, face and colours reconstructed (L-1871-downtown-4192)."
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "S",
+        "s0": 0.6,
+        "s1": 7.55
        },
        {
         "board": "grocery_s",
-        "block": 0,
-        "face": "S",
-        "s0": 13.7,
-        "s1": 19.7,
+        "text": "GROCERY.",
+        "dark": true,
         "z": [
-         17.85,
-         18.55
+         18.9,
+         19.75
         ],
-        "d": 0.04,
+        "d": 0.08,
+        "back": "iron",
         "confidence": "attested",
         "sources": [
          "andreas_1885_v2_lind_block_plate"
         ],
-        "note": "'GROCERY.' over the corner section of the Randolph Street front, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "S",
+        "s0": 13.05,
+        "s1": 20.0
        },
        {
         "board": "wholesale_grocery_e",
-        "block": 0,
-        "face": "E",
-        "s0": 0.8,
-        "s1": 14.0,
+        "text": "WHOLESALE  GROCERY",
+        "dark": true,
         "z": [
-         17.85,
-         18.55
+         18.9,
+         19.75
         ],
-        "d": 0.04,
+        "d": 0.08,
+        "back": "iron",
         "confidence": "attested",
         "sources": [
          "andreas_1885_v2_lind_block_plate"
         ],
-        "note": "'WHOLESALE GROCERY' along the Market Street front from the corner, as the engraving letters it on the roof's edge; painted under the cornice, face and colours reconstructed (L-1871-downtown-4192)."
-       },
-       {
-        "board": "coffees_e",
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
         "block": 0,
         "face": "E",
         "s0": 0.6,
-        "s1": 13.6,
+        "s1": 10.4
+       },
+       {
+        "board": "hall_s",
+        "text": "Z. M. HALL.    259",
+        "dark": false,
         "z": [
-         4.0,
-         4.55
+         3.78,
+         4.47
         ],
-        "d": 0.06,
+        "d": 0.23,
+        "back": "stone_trim",
         "confidence": "attested",
         "sources": [
          "andreas_1885_v2_lind_block_plate"
         ],
-        "note": "'Z. M. HALL. 259' and 'COFFEES, TEAS & GROCERIES' over the corner shop, as the engraving letters its sign boards; face and colours reconstructed (L-1871-downtown-4192)."
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "S",
+        "s0": 12.95,
+        "s1": 20.5
+       },
+       {
+        "board": "number_s",
+        "text": "261",
+        "dark": false,
+        "z": [
+         3.78,
+         4.47
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "S",
+        "s0": 0.19,
+        "s1": 1.65
+       },
+       {
+        "board": "coffees_e",
+        "text": "COFFEES, TEAS & GROCERIES",
+        "dark": false,
+        "z": [
+         3.78,
+         4.47
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 0.09,
+        "s1": 10.5
+       },
+       {
+        "board": "piano_s",
+        "text": "PIANO FACTORY",
+        "dark": false,
+        "z": [
+         3.78,
+         4.47
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "The legible part of the sign over the centre door. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 1,
+        "face": "S",
+        "s0": 0.13,
+        "s1": 4.97
+       },
+       {
+        "board": "job_printing",
+        "text": "JOB PRINTING OFFICE",
+        "dark": false,
+        "z": [
+         4.47,
+         4.89
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "S",
+        "s0": 14.2,
+        "s1": 19.35
        },
        {
         "board": "pianos_e",
-        "block": 0,
-        "face": "E",
-        "s0": 0.8,
-        "s1": 12.0,
+        "text": "PIANO FORTE MANUFACTORY",
+        "dark": true,
         "z": [
-         11.55,
-         12.1
+         11.88,
+         12.5
         ],
-        "d": 0.04,
+        "d": 0.23,
+        "back": "iron",
         "confidence": "attested",
         "sources": [
          "andreas_1885_v2_lind_block_plate"
         ],
-        "note": "'PIANO FORTE MANUFACTORY' across the Market Street front between the second and third storeys, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 0.65,
+        "s1": 10.4
+       },
+       {
+        "board": "pianos_left",
+        "text": "PIANOS",
+        "dark": true,
+        "z": [
+         11.88,
+         12.5
+        ],
+        "d": 0.23,
+        "back": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "S",
+        "s0": 2.25,
+        "s1": 5.65
+       },
+       {
+        "board": "pianos_right",
+        "text": "PIANOS",
+        "dark": true,
+        "z": [
+         11.88,
+         12.5
+        ],
+        "d": 0.23,
+        "back": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "S",
+        "s0": 15.0,
+        "s1": 18.4
+       },
+       {
+        "board": "flour_e",
+        "text": "FLOUR",
+        "dark": true,
+        "z": [
+         8.13,
+         8.79
+        ],
+        "d": 0.23,
+        "back": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_lind_block_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 16.1,
+        "s1": 20.3
        }
       ],
       "note": "Built to Andreas's engraving of the Lind Block (vol. 2, p. 753), the five-storey brick block Sylvester Lind built on his old lumber yard at the corner of Randolph and Market Streets (Andreas vol. 1; vol. 2), which the fire passed by. The engraving letters a wholesale grocer's (Z. M. Hall, 259 and 261 Randolph; Edwards 1871 lists Z. M. Hall at 261 Randolph) and a piano factory.",

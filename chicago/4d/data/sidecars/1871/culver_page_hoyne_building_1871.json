@@ -8,9 +8,11 @@
   "scene": "1871",
   "target_date": "1871-10-08",
   "grade": {
-    "value": "inferred",
-    "why": "Known from maps or written records; no picture of it has been found.",
-    "pictures": []
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_culver_page_hoyne_building_plate"
+    ]
   },
   "documented_range": {
     "from": "1868-01-01",
@@ -94,17 +96,13 @@
               3.3
             ],
             "wall": "limestone_pale",
-            "belts": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "water_table": 0.3,
             "cornice": {
               "kind": "bracketed",
-              "proj": 0.8,
-              "brackets": 0.5
+              "proj": 0.69,
+              "brackets": 0.47,
+              "sides": [
+                "N"
+              ]
             },
             "roof": {
               "kind": "flat",
@@ -114,68 +112,118 @@
               "N": {
                 "bays": {
                   "at": [
-                    1.75,
+                    1.17,
+                    2.77,
                     5.0,
-                    8.25
+                    7.23,
+                    8.83
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "store",
-                    "w": 2.6,
-                    "h": 3.6,
+                    "w": 1.78,
+                    "h": 3.53,
                     "sill": 0.3,
-                    "hood": "none"
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.28,
+                        3.22,
+                        5.06,
+                        6.84,
+                        8.77
+                      ]
+                    }
                   },
                   {
-                    "kind": "pair_round",
-                    "w": 1.8,
-                    "h": 2.5,
-                    "sill": 0.8,
+                    "kind": "round",
+                    "w": 1.25,
+                    "h": 2.68,
+                    "sill": 0.35,
                     "hood": "arch"
                   },
                   {
-                    "kind": "pair_round",
-                    "w": 1.8,
-                    "h": 2.5,
-                    "sill": 0.8,
-                    "hood": "arch"
+                    "kind": "segment",
+                    "w": 1.25,
+                    "h": 2.31,
+                    "sill": 0.46,
+                    "hood": "segment"
                   },
                   {
-                    "kind": "pair_round",
-                    "w": 1.8,
-                    "h": 2.5,
-                    "sill": 0.8,
-                    "hood": "arch"
+                    "kind": "segment",
+                    "w": 1.25,
+                    "h": 2.31,
+                    "sill": 0.46,
+                    "hood": "segment"
                   },
                   {
-                    "kind": "pair_round",
-                    "w": 1.8,
-                    "h": 2.5,
-                    "sill": 0.8,
+                    "kind": "round",
+                    "w": 1.19,
+                    "h": 2.05,
+                    "sill": 0.32,
                     "hood": "arch"
+                  }
+                ],
+                "belts": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "override": [
+                  {
+                    "storeys": [
+                      0
+                    ],
+                    "bays": [
+                      0,
+                      2
+                    ],
+                    "w": 1.6,
+                    "depth": 0.76,
+                    "sill": 0.02,
+                    "h": 3.81,
+                    "kind": "flat",
+                    "pane_grid": [
+                      2,
+                      1
+                    ],
+                    "transom": 2.84,
+                    "paint": "iron_stone"
+                  },
+                  {
+                    "storeys": [
+                      0
+                    ],
+                    "bays": [
+                      1,
+                      3,
+                      4
+                    ],
+                    "depth": 0.15
                   }
                 ],
                 "pilasters": [
                   {
-                    "s": 0.3,
-                    "w": 0.55,
-                    "proj": 0.15
+                    "s": 0.19,
+                    "w": 0.36,
+                    "proj": 0.17
                   },
                   {
-                    "s": 3.4,
-                    "w": 0.55,
-                    "proj": 0.15
+                    "s": 3.88,
+                    "w": 0.36,
+                    "proj": 0.17
                   },
                   {
-                    "s": 6.6,
-                    "w": 0.55,
-                    "proj": 0.15
+                    "s": 6.12,
+                    "w": 0.36,
+                    "proj": 0.17
                   },
                   {
-                    "s": 9.7,
-                    "w": 0.55,
-                    "proj": 0.15
+                    "s": 9.81,
+                    "w": 0.36,
+                    "proj": 0.17
                   }
                 ]
               },
@@ -187,7 +235,252 @@
             "sources": [
               "andreas_1885_v2_culver_page_hoyne_building_plate"
             ],
-            "note": "A narrow front of five storeys in pale stone, three bays of paired round-arched windows between pilasters over a shop storey of iron columns, a bracketed cornice and a cresting with a carved crown over the middle, as Andreas's engraving 'CULVER, PAGE AND HOYNE'S BUILDING, from a lithograph' draws it (vol. 2, p. 487). Sizes read from the bays; the stone's colour reconstructed."
+            "note": "Andreas's engraving from a lithograph (vol. 2, p. 487) shows a narrow front of five storeys. A single light between two pairs on each upper floor, round-headed on the second and fifth floors and segmental between. The iron shop front has recessed entries. Depths and the colour of the stone are reconstructed."
+          }
+        ],
+        "classical_trim": [
+          {
+            "kind": "piers",
+            "block": 0,
+            "face": "N",
+            "drop": 0.76,
+            "base": 4.65,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "Narrow strips and brackets simplified from the lithograph."
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              9.545,
+              26.0,
+              9.735000000000001,
+              26.21
+            ],
+            "z": [
+              0.02,
+              3.97
+            ],
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+          },
+          {
+            "box": [
+              7.705,
+              26.0,
+              7.895,
+              26.21
+            ],
+            "z": [
+              0.02,
+              3.97
+            ],
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+          },
+          {
+            "box": [
+              5.7250000000000005,
+              26.0,
+              5.915,
+              26.21
+            ],
+            "z": [
+              0.02,
+              3.97
+            ],
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+          },
+          {
+            "box": [
+              3.9649999999999994,
+              26.0,
+              4.154999999999999,
+              26.21
+            ],
+            "z": [
+              0.02,
+              3.97
+            ],
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+          },
+          {
+            "box": [
+              2.105,
+              26.0,
+              2.2950000000000004,
+              26.21
+            ],
+            "z": [
+              0.02,
+              3.97
+            ],
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+          },
+          {
+            "box": [
+              0.19499999999999915,
+              26.0,
+              0.3849999999999991,
+              26.21
+            ],
+            "z": [
+              0.02,
+              3.97
+            ],
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "N",
+            "kind": "scroll",
+            "s": 5,
+            "w": 3.64,
+            "h": 1.47,
+            "depth": 0.44,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The raised central crest in the engraving, reconstructed as a scroll with a carved panel under the finial."
+          }
+        ],
+        "medallions": [
+          {
+            "at": [
+              4.46,
+              26.0
+            ],
+            "normal": [
+              0,
+              1
+            ],
+            "z": 19.46,
+            "r": 0.39,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The scrolls of the crest represented as raised roundels."
+          },
+          {
+            "at": [
+              5.54,
+              26.0
+            ],
+            "normal": [
+              0,
+              1
+            ],
+            "z": 19.46,
+            "r": 0.39,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The scrolls of the crest represented as raised roundels."
+          }
+        ],
+        "finials": [
+          {
+            "at": [
+              5,
+              25.83,
+              20.31
+            ],
+            "h": 0.59,
+            "w": 0.34,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "The crest's central knob above a short stem, profile reconstructed."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              0.45,
+              9.5
+            ],
+            "w": 0.55,
+            "d": 0.72,
+            "z0": 18.8,
+            "h": 1.89,
+            "material": "brick_cream",
+            "cap": true,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "Three stacks above the west wall in the engraving. Their depths, spacing and finish are reconstructed."
+          },
+          {
+            "at": [
+              0.45,
+              16.6
+            ],
+            "w": 0.55,
+            "d": 0.72,
+            "z0": 18.8,
+            "h": 1.89,
+            "material": "brick_cream",
+            "cap": true,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "Three stacks above the west wall in the engraving. Their depths, spacing and finish are reconstructed."
+          },
+          {
+            "at": [
+              0.45,
+              21.8
+            ],
+            "w": 0.55,
+            "d": 0.72,
+            "z0": 18.8,
+            "h": 1.89,
+            "material": "brick_cream",
+            "cap": true,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "Three stacks above the west wall in the engraving. Their depths, spacing and finish are reconstructed."
           }
         ],
         "sheet": "culver_page_hoyne_building_1871",
@@ -199,10 +492,11 @@
             "s0": 0.4,
             "s1": 9.6,
             "z": [
-              4.1,
-              4.55
+              3.95,
+              4.62
             ],
-            "d": 0.05,
+            "d": 0.27,
+            "back": "iron",
             "confidence": "attested",
             "sources": [
               "andreas_1885_v2_culver_page_hoyne_building_plate"
@@ -217,9 +511,10 @@
             "s1": 9.6,
             "z": [
               8.05,
-              8.45
+              8.62
             ],
-            "d": 0.05,
+            "d": 0.27,
+            "back": "iron",
             "confidence": "attested",
             "sources": [
               "andreas_1885_v2_culver_page_hoyne_building_plate"
@@ -331,7 +626,7 @@
       ]
     }
   ],
-  "research_note": "CULVER, PAGE, HOYNE & CO.'S BUILDING, built by T-4192 for the 1871 scene: the stationers' and printers' house at 118 and 120 Monroe Street (Edwards 1871). Andreas engraves it 'from a lithograph' (vol. 2, p. 487): a narrow five-storey stone front of paired arched windows, the firm's name over the shop storey and the American Insurance Company's across the first upper floor. It burned in the fire.",
+  "research_note": "CULVER, PAGE, HOYNE & CO.'S BUILDING, built by T-4192 for the 1871 scene: the stationers' and printers' house at 118 and 120 Monroe Street (Edwards 1871). Andreas engraves it 'from a lithograph' (vol. 2, p. 487): a narrow five-storey stone front of arched windows in pairs flanking a single light, the firm's name above the shop and the insurer's across the first upper floor. It burned in the fire.",
   "research_doc": "",
   "review_required": false,
   "asset_lods": {

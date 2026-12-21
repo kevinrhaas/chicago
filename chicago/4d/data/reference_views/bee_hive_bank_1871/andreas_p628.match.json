@@ -1,0 +1,25 @@
+{
+  "structure_id": "bee_hive_bank_1871",
+  "view": "andreas_p628",
+  "glb": "assets/gltf/bee_hive_bank_1871__bank_1868_1871.glb",
+  "glb_sha256": "4677453468af36f10f18ea3b25e8920800fc30e5e8483c686d77480ab95e29a8",
+  "camera_sha256": "0e940118f9634e1b659b6fe6aab9c81efbde3532759363ac2fff5eaf61ab59ba",
+  "photo_sha256": "1322e26d90111bb9e65a18dab3f21b0f737d5853cb520ac8942e1b6a852cfa4e",
+  "side_by_side": "docs/RESEARCH/photo-match/bee_hive_bank_1871/andreas_p628-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The 12.4 m side faces LaSalle and the blank extension is gone. The return runs 24 m. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The centre pair is closer together. Raised flights, recessed arches, the string course, a panelled parapet, five capped stacks and the dark savings sign follow the plate. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The return is only partly visible and the engraving supplies no exact wall depth, chimney positions or stone hue. The large residual rules out scaling fine details from this angle.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
