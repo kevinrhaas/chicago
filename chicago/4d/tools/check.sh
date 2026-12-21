@@ -10458,5 +10458,13 @@ step "Hanging cloth with weight: the 1812 private's coat tails through starts, t
 step "Hanging cloth with weight: the Potawatomi man's shirt and blanket through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
   node tools/qa_human_cloth_weight.mjs --check --repeats 4 potawatomi_man_1812
 
+# T-4318 (People H33): the same person on both sides of every hand-over (CPU, about 10 s). A crowd
+# walker's whole figure is dealt the dress, complexion, hair colour and stature its shared body and
+# card are drawn in, across every 1871 townsperson and 1904 Prairie dress a walker can wear; and on
+# real figures twenty crossings each way of the near and far boundaries change no colour. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "A crowd walker keeps their clothes, skin, hair and stature as whole figure, middle body and card, twenty crossings each way of both boundaries with the eye reversing (T-4318)" \
+  node tools/test_crowd_handoff_looks.mjs
+
 check_summary
 exit $CHECK_FAILED

@@ -1333,8 +1333,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (slots[k * 4 + 3] > 0.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
       });
     }
+    // T-4318: the complexion and hair colour tinted here, for the whole figure (crowd-walkers.js).
+    const drawn = looks?.complexion?.drawn || looks?.hair?.drawn ? { ...(looks.complexion?.drawn ? { complexion: { drawn: looks.complexion.drawn } } : {}),
+      ...(looks.hair?.drawn ? { hair: { drawn: looks.hair.drawn } } : {}) } : null;
     // Someone in their own dress wears it as the figure does: no shade over it.
-    return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, season, body,
+    return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, season, body, drawn,
       shade: slots ? 1 : 0.92 + hash01(`c:${key}`) * 0.26 * 0.3 };
   }
 
@@ -2130,7 +2133,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (visitor?.flying && !(Number.isFinite(y) && Math.hypot(p.d, eye.y - y) < FLY_HAND_M)) continue;
             if (walkers.count >= walkers.cap && !releaseWorst(p)) break;
             asked++;
-            const w = p.route ? walkers.take(p, p.look?.scale ?? stature(p.lookKey ?? p.key)) : walkers.stand(p, y);
+            const w = p.route ? walkers.take(p, p.look?.scale ?? stature(p.lookKey ?? p.key)) : walkers.stand(p, y, p.look?.scale ?? stature(p.lookKey ?? p.key));
             if (w) {
               if (p.spacing) { w.actor.spaceE = p.spacing.spaceE; w.actor.spaceN = p.spacing.spaceN; p.spacing = null; }
               p.walker = w;
