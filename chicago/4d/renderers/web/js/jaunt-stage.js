@@ -903,6 +903,9 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
   function goodsFrame(m) {
     const a = m.actor, want = m.load?.spec?.hold ?? null;
     if (a.actions?.setCarry && m.held !== want) { a.actions.setCarry(want); m.held = want; }
+    // T-4316: the trunk balances what is carried, on the back too (human-life.js loadPosture).
+    const lifeLoad = m.load ?? null;
+    if (a.life?.carry && m.lifeLoad !== lifeLoad) { a.life.carry(lifeLoad ? { kind: lifeLoad.kind, mode: lifeLoad.spec.mode, hold: lifeLoad.spec.hold ?? null } : null); m.lifeLoad = lifeLoad; }
     const g = m.goods;
     if (!g) return;
     const mode = m.load.spec.mode;

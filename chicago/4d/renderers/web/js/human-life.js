@@ -178,6 +178,240 @@ export const TRUNK = Object.freeze({
 export const RUN_LEAN = Object.freeze({ at25: 8, at60: 15 });
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
 
+/**
+ * T-4316 (People H31): each person carries their body their own way.
+ *
+ * This layer gave every walker the same trunk over the gait: the same share
+ * of counter-rotation against the pelvis, the same head held steady in the world, the same
+ * breath for a child as for a grown man, and the same upright trunk whether the hands were empty
+ * or a basket, a bundle or a featherbed was carried. The audit (2026-12-15): "Use stable, bounded
+ * variation in arm swing, shoulder counter-rotation, head stabilization, breathing and step width.
+ * Condition it on build, action, load and terrain."
+ *
+ * This section answers three questions, all pure and deterministic, and createHumanLife uses them:
+ *
+ *   - bearingFor(): a person's own way of carrying the trunk and head, drawn once from their id on
+ *     a stream of its own (so it moves no other draw) and held within bounds: the share of the
+ *     pelvis's turn the thorax takes back, how steadily the head is held in space, and how deep
+ *     the breath. It is conditioned on build (shoulder breadth against stature, measured on the
+ *     body at bind: a broad heavy chest turns back a little less) and on age: a young child holds
+ *     the head on the trunk rather than steady in space (Assaiante & Amblard 1995, the
+ *     ontogenetic model of balance: the head is stabilised in space only from about seven, and
+ *     then not fully), and breathes faster (BREATH below).
+ *   - loadPosture(): how a carried thing changes the trunk. A body keeps its centre of mass over
+ *     its feet: a load held at one side is balanced by leaning the trunk away from it, a load on
+ *     the back by leaning forward, one held before the chest by leaning back (the forward lean
+ *     under a back load grows with its mass: Hong & Brueggemann 2000, ten-year-old boys carrying
+ *     up to 20 % of body mass). The lean here is worked out by statics from the load's mass and
+ *     where it is held against the upper body's own (HAT: head, arms and trunk, 0.678 of body
+ *     mass with its centre about 0.18 of stature above the hips, Winter 2009), and only a share
+ *     of it is taken by the trunk (the rest by the hips moving over the stance foot and the free
+ *     arm held out): reconstructed within those bounds.
+ *   - the gesture ledger: people standing together do not do the same thing on the same beat. A
+ *     figure about to look aside or shift its weight first asks whether someone within a couple
+ *     of metres began the very same gesture within the last beat; if so it waits a moment. The
+ *     ledger keeps its own clock, the furthest any figure's animation time has run since the
+ *     clock stood where it did when that figure was made, so it is the animation's time (a
+ *     harness stepping faster than real time sees the same result every run), and a figure that
+ *     is let go stops stamping without stopping it.
+ *
+ * Everything here is reconstructed motion within published findings (liberty
+ * L-human-life-3402): how any one person of 1812, 1835 or 1904 carried a basket is not recorded.
+ */
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/**
+ * The bounds of a person's own bearing. `counter` multiplies human-life.js TRUNK's share of the
+ * pelvis's yaw the thorax takes back; `headSteady` is the share of the pelvis's yaw, roll and bob
+ * the head takes out (1 the head fully steady in space); `breath` multiplies the depth of the
+ * breath. A child's head steadiness rises with age from `child.at` [age, share] to an adult's.
+ * Reconstructed within the findings cited above.
+ */
+export const BEARING = Object.freeze({
+  counter: Object.freeze([0.88, 1.1]),
+  headSteady: Object.freeze([0.86, 1.0]),
+  breath: Object.freeze([0.85, 1.15]),
+  // Shoulder breadth (between the upper-arm joints) against stature for a middling build; a
+  // broad chest turns back by `buildCounter` less per unit over it.
+  shoulderRatio: 0.2, buildCounter: 0.6,
+  child: Object.freeze({ from: Object.freeze([2, 0.55]), to: Object.freeze([9, 0.86]) }),
+});
+
+/**
+ * Breathing at rest by age, breaths a minute: about the medians of Fleming et al. 2011 (Lancet
+ * 377:1011, a systematic review of children's rates from birth to 18 years) and an adult's 12-16.
+ * human-life.js scales its own drawn adult rate by the ratio to `adult`, so grown people keep the
+ * breath they had.
+ */
+export const BREATH = Object.freeze({
+  ages: Object.freeze([1, 2, 4, 6, 9, 12, 15, 18]),
+  perMin: Object.freeze([35, 31, 26, 23, 21, 19, 17, 14]),
+  adult: 14,
+});
+export function breathsAtAge(age) {
+  const A = BREATH.ages, R = BREATH.perMin;
+  if (!Number.isFinite(age) || age >= A[A.length - 1]) return BREATH.adult;
+  if (age <= A[0]) return R[0];
+  let i = 0;
+  while (age > A[i + 1]) i++;
+  return lerp(R[i], R[i + 1], (age - A[i]) / (A[i + 1] - A[i]));
+}
+
+/**
+ * The reference ranges a walk is checked against (tools/test_human_bearing.mjs). Adults: cadence
+ * of comfortable walking 95-135 steps a minute (Oberg, Karsznia & Oberg 1993; Bohannon & Andrews
+ * 2011 give means of 105-125 by sex and age); the pelvis rises and falls 15-60 mm a step at those
+ * speeds. Children: Sutherland et al. 1980's means (176 steps a minute at one, 143 at seven)
+ * within 12 %. The waiting group's no-repeat beat is `beat_s`.
+ */
+export const REFERENCE = Object.freeze({
+  adultCadence: Object.freeze([95, 135]),
+  pelvisTravel_m: Object.freeze([0.015, 0.06]),
+  childCadence: Object.freeze({ ages: Object.freeze([1, 7]), perMin: Object.freeze([176, 143]), tolerance: 0.12 }),
+  beat_s: 0.25,
+});
+
+/** A child's walking cadence by Sutherland's means, steps a minute, straight between one and seven. */
+export function childCadenceAt(age) {
+  const C = REFERENCE.childCadence, t = clamp((age - C.ages[0]) / (C.ages[1] - C.ages[0]), 0, 1);
+  return lerp(C.perMin[0], C.perMin[1], t);
+}
+
+/**
+ * A person's own bearing. `id` seeds it; `age` (years) and the body's own `stature` and
+ * `shoulders` (metres between the upper-arm joints) condition it. Stable for a person across LOD
+ * swaps and loads.
+ */
+export function bearingFor({ id = 'human', age = null, stature = null, shoulders = null } = {}) {
+  const r = seededRandom(`bearing:${id}`);
+  const draw = ([a, b]) => lerp(a, b, r());
+  let counter = draw(BEARING.counter), headSteady = draw(BEARING.headSteady);
+  const breath = draw(BEARING.breath);
+  // Build: shoulders broad for the stature turn back a little less (bounded to +/- 10 %).
+  const build = Number.isFinite(stature) && stature > 0.5 && Number.isFinite(shoulders) && shoulders > 0
+    ? clamp(shoulders / stature / BEARING.shoulderRatio, 0.8, 1.25) : 1;
+  counter *= clamp(1 - BEARING.buildCounter * (build - 1), 0.9, 1.1);
+  // A young child holds the head with the trunk (Assaiante & Amblard 1995).
+  const C = BEARING.child;
+  if (Number.isFinite(age) && age < C.to[0]) {
+    const t = clamp((age - C.from[0]) / (C.to[0] - C.from[0]), 0, 1);
+    headSteady = Math.min(headSteady, lerp(C.from[1], C.to[1], t) + (headSteady - BEARING.headSteady[0]) * 0.5);
+  }
+  const breathRate = breathsAtAge(age) / BREATH.adult;
+  return { counter, headSteady, breath, build, breathRate };
+}
+
+/**
+ * Carried things, kilograms (reconstructed: what such a thing of the period weighs). The kinds are
+ * stage-props.js GOODS's and the garrison's; a hand hold with no kind (a dress's market basket) is
+ * a basket.
+ */
+export const LOAD_KG = Object.freeze({
+  basket: 4, shawl_bundle: 3, birdcage: 2, papers: 1, bucket: 9, bundle: 8, bolt: 6, bolt_blue: 6,
+  boards: 12, featherbed: 9, keg: 18, muskets: 13, blanket_bale: 12, trunk: 25, musket: 4.6, fife: 0.3, drum: 5,
+});
+/** Where a load of each mode sits against the body (metres; + to the held side, + forward). */
+const MODE = Object.freeze({
+  hand: { lateral: null, forward: null },   // from the hold
+  shoulder: { lateral: 0.15, forward: -0.04 },
+  back: { lateral: 0, forward: -0.2 },
+  front: { lateral: 0, forward: 0.28 },
+  drag: { lateral: 0, forward: 0 },
+  head: { lateral: 0, forward: 0 },
+});
+/** The trunk's share of the balancing lean, and its bounds (degrees). Reconstructed. */
+export const LOAD_LEAN = Object.freeze({ share: 0.5, maxRoll_deg: 6, maxPitch_deg: 8, drag_deg_per_kg: 0.25, effort_per_bw: 1.5 });
+
+/** A person's mass from stature (kg): a body-mass index of 22 grown, 16 a child. Reconstructed. */
+export function bodyMassKg(stature = 1.7, age = 35) {
+  const bmi = Number.isFinite(age) && age < 15 ? lerp(16, 20, clamp((age - 5) / 10, 0, 1)) : 22;
+  return bmi * stature * stature;
+}
+
+/**
+ * The trunk's lean under a load. `load` is { kind, mode, hold, kg } (hold a figure-frame hold as
+ * human-actions.js setCarry takes it: `side`, `wrist_from_shoulder` [+x the figure's left, y up, +z
+ * forward]); `stature` the body's (m), `shoulderHalf` the shoulder joint's distance from the
+ * middle. Returns { roll, pitch } in degrees (roll + tips the trunk to the figure's right, pitch +
+ * leans it forward) and `effort`, a multiplier on the breath; all 0 / 1 with nothing carried.
+ */
+export function loadPosture(load, { stature = 1.7, age = 35, shoulderHalf = 0.19 } = {}) {
+  if (!load) return { roll: 0, pitch: 0, effort: 1, kg: 0 };
+  const mode = MODE[load.mode] ? load.mode : (load.hold ? 'hand' : 'shoulder');
+  const kg = Number.isFinite(load.kg) ? load.kg : LOAD_KG[load.kind] ?? (mode === 'hand' ? LOAD_KG.basket : 6);
+  const M = bodyMassKg(stature, age), hat = 0.678 * M, lever = 0.18 * stature;
+  const side = load.hold?.side ?? load.side ?? 'r';
+  const w = load.hold?.wrist_from_shoulder;
+  // Lateral and forward offsets of the load from the trunk's axis.
+  let lateral = MODE[mode].lateral, forward = MODE[mode].forward;
+  if (mode === 'hand') {
+    lateral = shoulderHalf + (Array.isArray(w) ? Math.abs(w[0]) : 0.12);
+    forward = Array.isArray(w) ? w[2] : 0.03;
+  }
+  const lean = (d) => Math.atan2(kg * d, hat * lever) * (180 / Math.PI) * LOAD_LEAN.share;
+  // Away from the held side: a load at the left tips the trunk right (+ roll).
+  let roll = clamp(lean(lateral), 0, LOAD_LEAN.maxRoll_deg) * (side === 'l' ? 1 : -1);
+  // A load behind (forward < 0) leans the trunk forward (+ pitch); one in front, back.
+  let pitch = clamp(-lean(forward), -LOAD_LEAN.maxPitch_deg, LOAD_LEAN.maxPitch_deg);
+  if (mode === 'drag') { roll = 0; pitch = clamp(kg * LOAD_LEAN.drag_deg_per_kg, 0, LOAD_LEAN.maxPitch_deg); }
+  const effort = 1 + clamp(LOAD_LEAN.effort_per_bw * kg / M, 0, 0.35);
+  return { roll, pitch, effort, kg };
+}
+
+/**
+ * The gesture ledger: who began which gesture where, on the ledger's clock (`ledgerNow`). A cell is
+ * `cell_m` square; a gesture is matched in its cell and the eight round it, within `beat` seconds
+ * of its owner's clock. Entries older than `keep_s` are dropped as they are met.
+ */
+export const LEDGER = Object.freeze({ cell_m: 2.5, keep_s: 1.5, wait_s: Object.freeze([0.18, 0.45]), maxCells: 1024, perCell: 12 });
+const cells = new Map();
+let ledgerNow = 0;
+/** The ledger's clock (seconds of animation): a figure made now counts its own time from here. */
+export function ledgerClock() { return ledgerNow; }
+/** A figure made at `birth` has run `elapsed` seconds: the ledger's clock is at least there. */
+function ledgerReach(birth, elapsed) { if (birth + elapsed > ledgerNow) ledgerNow = birth + elapsed; }
+const cellKey = (i, j) => `${i},${j}`;
+function prune(list) {
+  for (let k = list.length - 1; k >= 0; k--) if (ledgerNow - list[k].t > LEDGER.keep_s) list.splice(k, 1);
+}
+/**
+ * Has someone else near (x, z) begun `gesture` within the last beat (REFERENCE.beat_s)? `owner` is
+ * the asking figure's ledger handle, so its own entries do not count.
+ */
+export function gestureTaken(gesture, x, z, owner) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
+  const i = Math.floor(x / LEDGER.cell_m), j = Math.floor(z / LEDGER.cell_m);
+  for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+    const list = cells.get(cellKey(i + di, j + dj));
+    if (!list) continue;
+    prune(list);
+    for (const e of list) {
+      if (e.owner === owner || e.gesture !== gesture) continue;
+      const near = Math.hypot(e.x - x, e.z - z) <= LEDGER.cell_m;
+      if (near && ledgerNow - e.t < REFERENCE.beat_s) return true;
+    }
+  }
+  return false;
+}
+/**
+ * Record that `owner` began `gesture` at (x, z) now. Each cell keeps only its `perCell` newest
+ * entries and the ledger is emptied once it reaches `maxCells` cells: it never holds more.
+ */
+export function gestureBegun(gesture, x, z, owner) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+  const key = cellKey(Math.floor(x / LEDGER.cell_m), Math.floor(z / LEDGER.cell_m));
+  let list = cells.get(key);
+  if (!list) {
+    if (cells.size >= LEDGER.maxCells) cells.clear();
+    cells.set(key, list = []);
+  }
+  prune(list);
+  if (list.length >= LEDGER.perCell) list.shift();
+  list.push({ gesture, x, z, owner, t: ledgerNow });
+}
+/** Forget every entry (a harness between runs). */
+export function clearGestures() { cells.clear(); ledgerNow = 0; }
+
 // T-4393: A short dip, then a longer return. The head leads the neck by 60 ms,
 // with both hinges slowing to rest at the bottom and the end of the nod.
 function nodCurve(t) {
@@ -201,7 +435,7 @@ function blinkCurve(t, dur = 0.2) {
  * body and keeps where it was looking and how it was standing. Returns null when the
  * first body is not the contract skeleton.
  */
-export function createHumanLife({ id = 'human', scene = null } = {}) {
+export function createHumanLife({ id = 'human', scene = null, age = null } = {}) {
   const rand = seededRandom(`life:${id}`);
   const between = (a, b) => a + (b - a) * rand();
 
@@ -279,10 +513,29 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       shinLen = at('calf_l').distanceTo(at('foot_l')); ankleY = Math.max(0.04, at('foot_l').y);
     } else { hipY0 = legLen + 0.08; thighLen = legLen * 0.52; shinLen = legLen * 0.48; ankleY = 0.08; }
     pelvisUpScale = 1 / pelvis.parent.getWorldScale(new THREE.Vector3()).y;
+    // T-4316 (People H31): this person's own bearing, from their id, age and build (the body's
+    // stature and shoulder breadth, metres as drawn), drawn at the first bind and kept through
+    // LOD swaps; and what the dress itself carries by the hand (a market basket).
+    if (!bearing) {
+      const sy = next.scale.y || 1;
+      stature = Math.max(0.5, (at('head').y / 0.88) * sy);
+      const sh = found.upperarm_l && found.upperarm_r ? at('upperarm_l').distanceTo(at('upperarm_r')) : at('clavicle_l').distanceTo(at('clavicle_r')) * 1.6;
+      shoulderHalf = (sh * sy) / 2;
+      bearing = bearingFor({ id, age, stature, shoulders: sh * sy });
+    }
+    const wardrobe = next.userData?.chicago4d_human?.wardrobe_assembly_json ?? '';
+    let worn = null;
+    if (typeof wardrobe === 'string' && wardrobe.includes('"carry"')) { try { worn = JSON.parse(wardrobe).carry ?? null; } catch { worn = null; } }
+    ownLoad = worn && typeof worn === 'object' && worn.side ? { kind: worn.kind ?? 'basket', mode: 'hand', hold: worn } : null;
+    loadNow = null;
     bones = found;
     bound = true;
     return true;
   }
+  // T-4316: a person's bearing (bearingFor above) and the load carried now (own: the dress's).
+  let bearing = null, stature = 1.7, shoulderHalf = 0.19, ownLoad = null, stageLoad, loadNow = null;
+  const loadLean = { roll: S(), pitch: S() };
+  const beat = { gazePicks: 0, gaze: '', shifts: 0, shift: '', waits: 0 };
   let hipHalf = 0.1, legLen = 0.86, pelvisUpScale = 1;
   const gazeOrigin = new THREE.Vector3();
   let eyeHome = {}, eyePaths = {}, lidFollow = 0;
@@ -407,7 +660,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
 
   // State that survives a LOD swap.
   let time = rand() * 100;
-  const breathRate = between(0.21, 0.26); // breaths a second standing, about 13-16 a minute
+  // Breaths a second standing, about 13-16 a minute; T-4316: a child's faster by age (BREATH).
+  const breathRate = between(0.21, 0.26) * (breathsAtAge(age) / BREATH.adult);
   const swayPhase = [rand() * 6.28, rand() * 6.28, rand() * 6.28];
   const effort = S(), sway = S();
   let breathPhase = null;
@@ -424,6 +678,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   const walkLean = S(); // the trunk's forward lean on the walk, radians
   const vf = new THREE.Vector3();
   const v = new THREE.Vector3();
+  const born = ledgerNow;
+  let lived = 0; // seconds this figure has run, for the ledger's clock
 
   const pickGaze = (mode, walking, seen) => {
     // A visitor close in front: looked at, but not stared at for ever.
@@ -460,6 +716,21 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
     unwind() { if (bound) rebase(); },
     get bones() { return Object.keys(bones); },
     bind,
+    /**
+     * T-4316: carry `load` ({ kind, mode, hold } as stage-props.js GOODS names it, or a hold as
+     * human-actions.js setCarry takes it); null puts it down and gives back the dress's own.
+     */
+    carry(load) {
+      stageLoad = load ? (load.hold || load.mode || load.kind ? load : { kind: null, mode: 'hand', hold: load }) : undefined;
+      loadNow = null;
+      return life;
+    },
+    /** T-4316: this person's bearing (bearingFor above), null before the first bind. */
+    get bearing() { return bearing; },
+    /** T-4316: the trunk's lean for the load carried now (degrees, loadPosture above). */
+    get load() { return loadNow ?? loadPosture(stageLoad !== undefined ? stageLoad : ownLoad, { stature, age: age ?? 35, shoulderHalf }); },
+    /** T-4316: counts and keys of the gestures begun (gaze picks, weight shifts) and waits for a neighbour's. */
+    get beat() { return beat; },
     /** A small nod, as with a greeting (human-actions.js asks for it). */
     nod() { if (nodT < 0) nodT = 0; return life; },
     /** Look at `point` (a world Vector3) for `seconds`; null lets go. */
@@ -494,6 +765,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
         breathPhase = time * 2 * Math.PI * breathRate * effort.x;
       }
       time += dt;
+      lived += dt; ledgerReach(born, lived);
       lookedAtVisitor += dt;
       rebase();
 
@@ -514,7 +786,18 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
 
       // Gaze: a hold, then somewhere new to look.
       gazeHold -= dt;
-      if (gazeHold <= 0 && !attended) pickGaze(mode, walking, seen);
+      if (gazeHold <= 0 && !attended) {
+        const was = { kind: gazeKind, target: gazeTarget };
+        pickGaze(mode, walking, seen);
+        // T-4316: not the same look as a neighbour on the same beat (the gesture ledger above): wait a moment.
+        if (gazeKind !== 'visitor') {
+          const key = `gaze:${gazeKind}:${gazeKind === 'aside' || gazeKind === 'far' ? Math.sign(gazeTarget.yaw) : 0}`;
+          const x = root?.position.x, z = root?.position.z;
+          if (gestureTaken(key, x, z, life)) {
+            gazeKind = was.kind; gazeTarget = was.target; gazeHold = between(...LEDGER.wait_s); beat.waits++;
+          } else { gestureBegun(key, x, z, life); beat.gazePicks++; beat.gaze = key; }
+        }
+      }
       let target = gazeTarget;
       const follow = attended ?? (gazeKind === 'visitor' ? seen : null);
       if (follow) {
@@ -543,9 +826,14 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       if (mode.weight) {
         weightHold -= dt;
         if (weightHold <= 0) {
-          const r = rand();
+          const r = rand(), was = weightTarget;
           weightTarget = { side: r < 0.2 ? between(-0.25, 0.25) : (weight.side.x > 0 ? -1 : 1) * between(0.55, 1), yaw: between(-2.5, 2.5) * DEG };
           weightHold = between(4, 11);
+          // T-4316: not onto the same leg as a neighbour on the same beat.
+          const key = `weight:${Math.abs(weightTarget.side) < 0.3 ? 0 : Math.sign(weightTarget.side)}`;
+          const x = root?.position.x, z = root?.position.z;
+          if (gestureTaken(key, x, z, life)) { weightTarget = was; weightHold = between(...LEDGER.wait_s); beat.waits++; }
+          else { gestureBegun(key, x, z, life); beat.shifts++; beat.shift = key; }
         }
       }
       // The gait layer owns the pelvis and the legs while it drives: what is left of a
@@ -557,10 +845,12 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       // Keep the same breath when setting off or coming to rest. Multiplying
       // the whole elapsed clock by a new rate could drop the shoulders from
       // full inhale to full exhale in one frame. Only advance by this tick.
-      const depth = spring(effort, mode.breath, 7, dt);
+      // T-4316: a load quickens and deepens the breath; each person breathes their own depth.
+      const load = loadNow ??= loadPosture(stageLoad !== undefined ? stageLoad : ownLoad, { stature, age: age ?? 35, shoulderHalf });
+      const depth = spring(effort, mode.breath * load.effort, 7, dt);
       breathPhase += dt * 2 * Math.PI * breathRate * depth;
       const ph = breathPhase;
-      const breath = (Math.sin(ph) + 0.18 * Math.sin(2 * ph + 0.6)) * calm; // a quicker in, a longer out
+      const breath = (Math.sin(ph) + 0.18 * Math.sin(2 * ph + 0.6)) * calm * (bearing?.breath ?? 1); // a quicker in, a longer out
       const sw = spring(sway, mode.sway, 10, dt) * calm;
       const swayRoll = sw * (0.35 * Math.sin(time * 0.37 + swayPhase[0]) + 0.2 * Math.sin(time * 0.71 + swayPhase[1])) * DEG;
       const swayPitch = sw * (0.3 * Math.sin(time * 0.29 + swayPhase[2]) + 0.15 * Math.sin(time * 0.83 + swayPhase[0])) * DEG;
@@ -608,7 +898,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       // (The lean eases, so a gait that goes away lets it go without a jerk.)
       let rollBack = 0;
       if (gait) {
-        const c = TRUNK.counter, k = clamp(c.at0 + c.perMS * speed, c.min, c.max);
+        // T-4316: this person's own share (bearingFor above), within TRUNK's bounds.
+        const c = TRUNK.counter, k = clamp((c.at0 + c.perMS * speed) * (bearing?.counter ?? 1), c.min, c.max);
         twist = twist * own - k * pYaw;
         rollBack = -TRUNK.roll * pRoll;
       }
@@ -618,11 +909,15 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const walkLeanDeg = clamp(l.at1 + l.perMS * (Math.min(vNow > 0.3 ? vNow : speed, 2) - 1), l.min, l.max);
       const runLeanDeg = RUN_LEAN.at25 + (RUN_LEAN.at60 - RUN_LEAN.at25) * clamp((vNow - 2.5) / 3.5, 0, 1);
       const trunkLean = spring(walkLean, gw * (walkLeanDeg + (runLeanDeg - walkLeanDeg) * rr) * DEG, 3 + 5 * rr, dt);
+      // T-4316: the trunk leans to balance what is carried (away from a hand's load, forward under
+      // one on the back), not in a held posture; the head is kept level over it.
+      const free = (pose ? 1 - pose.w : 1) * calm;
+      const lRoll = spring(loadLean.roll, load.roll * DEG * free, 3, dt), lPitch = spring(loadLean.pitch, load.pitch * DEG * free, 3, dt);
       // The spine counters the hips so the shoulders sit level; the chest breathes. The
       // walk's lean is a forward (negative) pitch, mostly low in the back.
-      turn('spine_01', -wYaw * 0.4, swayPitch * 0.4 - trunkLean * 0.45, -tip * 0.45 + swayRoll * 0.3 + rollBack * 0.45);
-      turn('spine_02', torso * 0.35 + twist * 0.4, breath * 0.9 * DEG * depth + swayPitch * 0.4 - trunkLean * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35);
-      turn('spine_03', torso * 0.65 - wYaw * 0.3 + twist * 0.6, breath * 0.55 * DEG + swayPitch * 0.2 - trunkLean * 0.2, -tip * 0.2 + swayRoll * 0.3 + rollBack * 0.2);
+      turn('spine_01', -wYaw * 0.4, swayPitch * 0.4 - (trunkLean + lPitch) * 0.45, -tip * 0.45 + swayRoll * 0.3 + rollBack * 0.45 + lRoll * 0.45);
+      turn('spine_02', torso * 0.35 + twist * 0.4, breath * 0.9 * DEG * depth + swayPitch * 0.4 - (trunkLean + lPitch) * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35 + lRoll * 0.35);
+      turn('spine_03', torso * 0.65 - wYaw * 0.3 + twist * 0.6, breath * 0.55 * DEG + swayPitch * 0.2 - (trunkLean + lPitch) * 0.2, -tip * 0.2 + swayRoll * 0.3 + rollBack * 0.2 + lRoll * 0.2);
       let neckDip = 0, headDip = 0;
       if (nodT >= 0) {
         nodT += dt;
@@ -637,9 +932,12 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       // gait layer's walk it is held steady in the world: it takes out the pelvis's turn and
       // roll that the thorax left, the trunk's lean, and pitches down as the body rises so
       // the eyes keep the same point of the way ahead (all 0 with no gait).
-      const steadyRoll = -swayRoll * 0.6 - (pRoll + rollBack);
-      const steadyPitch = -(breath * 1.1 * DEG + swayPitch) - posturePitch + trunkLean - Math.atan2(bob, TRUNK.fixation_m);
-      const headTurn = (headYaw - torso - twist - pYaw) * calm;
+      // T-4316: each person holds the head their own share steady in space (a young child less:
+      // the head rides the trunk), over what the pelvis and the walk leave.
+      const hs = bearing?.headSteady ?? 1;
+      const steadyRoll = -swayRoll * 0.6 - (pRoll + rollBack) * hs - lRoll;
+      const steadyPitch = -(breath * 1.1 * DEG + swayPitch) - posturePitch + trunkLean + lPitch - Math.atan2(bob, TRUNK.fixation_m) * hs;
+      const headTurn = (headYaw - torso - (twist + pYaw) * hs) * calm;
       turn('neck_01', headTurn * 0.4, (headPitch * 0.35 + steadyPitch * 0.5 - neckDip) * calm, steadyRoll * 0.5 * calm);
       turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - headDip) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
       // The shoulders lift with each breath.
@@ -706,6 +1004,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       return {
         gaze: gazeKind, attending: !!attention, yaw_deg: +(gaze.yaw.x / DEG).toFixed(2), pitch_deg: +(gaze.pitch.x / DEG).toFixed(2),
         weight: +weight.side.x.toFixed(3), blink: +life.blink.toFixed(3),
+        load_roll_deg: +(loadLean.roll.x / DEG).toFixed(2), load_pitch_deg: +(loadLean.pitch.x / DEG).toFixed(2),
       };
     },
   };

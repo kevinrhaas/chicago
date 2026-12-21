@@ -10483,6 +10483,12 @@ step "Each foot on its own ground: a planted shoe's gap and penetration at most 
 # a second. Added at the end to keep earlier steps in their --part k/N slots.
 step "Under changing GPU load the governor and the crowd shed at once, settle on a boundary machine instead of see-sawing, stage their raises, stay neutral at idle and under Fixed, keep the tier's population and pose the speaker every frame (T-4327)" \
   node tools/test_detail_stager.mjs
+# T-4316 (People H31): each person's own bearing (counter-rotation, head steadiness, breath by age
+# and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
+# pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
+# same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+  node tools/test_human_bearing.mjs
 
 check_summary
 exit $CHECK_FAILED
