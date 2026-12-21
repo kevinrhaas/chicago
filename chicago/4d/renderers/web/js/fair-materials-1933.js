@@ -373,7 +373,7 @@ const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',
   'sample_residence_c','sample_residence_d','table','planter','seminole_village_1933']);
-const plaster=new Set(['florida_tropical_house','streets_paris','oriental_village_1933',
+const plaster=new Set(['florida_tropical_house','streets_paris','infant_incubators_1933','oriental_village_1933',
   'hall_of_religion','christian_science_pavilion','italian_pavilion',
   'design_for_living','home_planning_residence',
   'midway_miniature_village','heidelberg_1933','sinclair_exhibit',
@@ -408,7 +408,7 @@ const gateWall=pigments([0xaf4034,0x558177]);
 // clear wash as the gates (Guide p. 29, the fair's general practice) and
 // every lamp-paint bulb on them lights. So do the Pabst Casino's front and
 // its glass. Which faces and how strongly are estimates (NIGHT.md).
-const midway=new Set(['streets_paris','paris_adjacent_stand','midway_morocco_stand','heidelberg_1933',
+const midway=new Set(['streets_paris','infant_incubators_1933','paris_adjacent_stand','midway_morocco_stand','heidelberg_1933',
   'carlsons_restaurant','oriental_village_1933','midway_funhouse','edwards_rancho','flying_turns_entrance',
   'lindy_loop_1933','bozo_1933','midway_games','ride_booths','fishers_restaurant','midway_miniature_village',
   'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933']);
