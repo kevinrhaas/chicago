@@ -398,6 +398,33 @@ def lagoon_bridges(traces, registration, water, hall):
     return bridges
 
 
+def wayfinding(runtime):
+    """T-4499. Reuse one destination directory on all approaches to a site."""
+    survey = read(ROOT / "data/traces/fairgrounds/1933/wayfinding.json")
+    targets = survey["targets"]
+    for source in survey["source_ids"]:
+        if not (ROOT / "data/sources" / (source + ".json")).is_file():
+            raise ValueError(f"Missing wayfinding source {source}")
+    for e, n in survey["cans"]:
+        runtime["fair_furnishings"].append(["can", e, n, .8, 0, None, 0, 0])
+
+    def board(key):
+        target = targets[key]
+        caption = {"label": target["label"]}
+        if "below" in target:
+            caption["below"] = target["below"]
+        if target["label"] == "TOILETS":
+            caption["dark"] = True
+        return caption
+
+    runtime["fair_directions"] = [
+        {"e": post["e"], "n": post["n"], "stacks": [
+            {"bearing": arm["bearing"], "boards": [board(key) for key in arm["targets"]]}
+            for arm in post["stacks"]
+        ]} for post in survey["posts"]
+    ]
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, default=TRACE / "context_inputs.json")
@@ -434,10 +461,13 @@ def main():
         read(TRACE / "lagoon_bridges.json"), registration, water, runtime["fair_landmark"])
     from fair_districts import compile_districts
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
-    from fair_walks import compile_walks
+    from fair_walks import compile_walks, drive_curbs
+    drive = next(b for b in runtime["batches"] if b["id"] == "leif_eriksen")
+    drive["curbs_cm"] = drive_curbs(drive["rows"], drive["width_m"])
     runtime["fair_walks"] = compile_walks("1933", runtime, water)
     from fair_planting import compile_planting
     runtime["fair_furnishings"] = compile_planting("1933", runtime, water)
+    wayfinding(runtime)
     if not args.no_prairie_reuse:
         fair_mainland_1933.compile_mainland(runtime, water, inputs["usgs_raster"], registration)
     for path, document in ((args.readings, readings), (args.output, runtime)):

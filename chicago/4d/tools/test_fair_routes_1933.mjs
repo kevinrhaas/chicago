@@ -53,6 +53,13 @@ for(const detail of ['full','light']){
     globalThis.fetch=async url=>new Response(await readFile(url));
     city=await createContext({sceneId:'1933',dataBase,terrain,detail});
   }finally{globalThis.fetch=original;}
+  // The join opposite Infant Incubators belongs to the drive on both tiers.
+  const down=new THREE.Raycaster(new THREE.Vector3(2143,20,3819.6),new THREE.Vector3(0,-1,0));
+  const surfaces=[];
+  city.group.traverse(m=>{
+    if(m.isMesh && (m.name==='context:fair:leif_eriksen'||m.name.startsWith('context:fair:walk:'))) surfaces.push(m);
+  });
+  assert.deepEqual(down.intersectObjects(surfaces,false).map(h=>h.object.name),['context:fair:leif_eriksen']);
   const camera=new THREE.PerspectiveCamera();
   const walker=createWalker({camera,terrain,decks:city.decks,spawn:scene.spawn});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));

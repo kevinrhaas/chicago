@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 4056, ts: '2026-12-21T03:07:16.315Z', date: 'Dec 20, 2026, 9:07 PM CT', title: 'Finding your way around the 1933 fair', kind: 'feature',
+    items: [
+      'Look for two-sided direction signs along the avenues, at gates and on both shores of the lagoon. Dark arrows point to public conveniences.',
+      'Green waste cans with rolled rims and lifting handles stand beside the walks. The extra locations and wording are reconstructed.',
+    ] },
+  { v: 4055, ts: '2026-12-21T02:16:57.775Z', date: 'Dec 20, 2026, 8:16 PM CT', title: 'People\'s heels come down onto the ground instead of skimming', kind: 'fix',
+    items: [
+      'A walker\'s foot slows into its next step and comes down on its spot, no longer gliding along the ground and stopping dead.',
+      'The toe lifts off where the foot stood instead of being drawn forward along the ground.',
+      'Stride, pace and where each foot lands are unchanged.',
+    ] },
+  { v: 4054, ts: '2026-12-21T01:54:39.235Z', date: 'Dec 20, 2026, 7:54 PM CT', title: 'People see each other and the carriages coming', kind: 'improvement',
+    items: [
+      'Walkers turn and slow before they meet someone, rather than sliding sideways past them.',
+      'At a doorway, the one already in it goes first and the other waits.',
+      'People crossing a street turn round a standing carriage and wait for a moving one.',
+    ] },
+  { v: 4053, ts: '2026-12-21T01:34:13.487Z', date: 'Dec 20, 2026, 7:34 PM CT', title: 'Infant Incubators opens on Twenty-third Street Plaza', kind: 'feature',
+    items: [
+      'Choose Infant Incubators in Go to for the scalloped canopy, raised lettering and pennants beside Streets of Paris.',
+      'Inspect the building to compare the 1933 panorama with a closer photograph of the entrance.',
+      'Follow the direction signs at four photographed locations and the smoother curb along Leif Eriksen Drive.',
+    ] },
   { v: 4052, ts: '2026-12-21T01:17:40.130Z', date: 'Dec 20, 2026, 7:17 PM CT', title: 'Horticulture comes into view from Wooded Island in 1893', kind: 'improvement',
     items: [
       'Look across the lagoon to the glass dome, then follow the shaded path to the benches and chain rails at Hō-ō-den.',

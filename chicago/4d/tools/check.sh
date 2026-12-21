@@ -1023,6 +1023,8 @@ step "Nobody stands in anybody else's place: a talk in a ring, people standing t
   node tools/test_human_spacing.mjs
 step "Nobody walks through a horse: walkers wait for a team going by at walk, trot and gallop, people standing in its road step out of it (the other way where a wall is), walkers go round one standing, and no push puts anyone into a team (T-4109)" \
   node tools/test_team_bodies.mjs
+step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with overlaps, stand-offs and sideways skating held at or under the ceiling left open (T-4320)" \
+  node tools/test_people_anticipation.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \
@@ -10405,6 +10407,15 @@ step "Building any number of figures from one parsed GLTF leaves its geometry, t
 
 step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
   node tools/test_fair_routes_1893.mjs --audit
+
+# T-4313 (People H28): landing and release by step on real bodies (CPU, about 15 s): no sole
+# skimming in before its plant or dragged at toe-off, stance drift and p95 penetration within the
+# acceptance, the cadence and the step lengths kept; and the metric's own cases. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
+  node tools/qa_human_landing.mjs --check
+step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
+  node tools/test_human_landing_metrics.mjs
 
 check_summary
 exit $CHECK_FAILED

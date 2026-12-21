@@ -176,11 +176,27 @@ function pyramidGeometry() {
 
 /** The faded streets as one ribbon mesh: each segment cut into pieces that each take the
  *  ground's height at their ends, so a street follows the ground and the skirt beyond it. */
-function streetGeometry(streets, at, width, ground, { pieceM = STREET_PIECE_M, liftM = STREET_LIFT_M } = {}) {
+function streetGeometry(streets, at, width, ground, { pieceM = STREET_PIECE_M, liftM = STREET_LIFT_M, curbs = null } = {}) {
   const p = []; const conf = [];
   const half = width / 2;
   const push = (e, n) => { p.push(wx(e), ground(e, n) + liftM, wz(n)); conf.push(1); };
-  for (const st of streets) {
+  // At a bend, successive strips use the same cross section as the
+  // pavement cut. Separate square ends leave a wedge of walk in the road.
+  if (curbs) {
+    for (const run of curbs) for (let i = 1; i < run.length; i++) {
+      const a = run[i - 1], b = run[i];
+      const distance = j => Math.hypot(b[j] - a[j], b[j+1] - a[j+1]) / 100;
+      const steps = Math.max(1, Math.ceil(Math.max(distance(0), distance(2)) / pieceM));
+      const atStep = k => a.map((value, j) => (value + (b[j] - value) * k / steps) / 100);
+      let before = atStep(0);
+      for (let k = 1; k <= steps; k++) {
+        const after = atStep(k);
+        push(before[0], before[1]); push(before[2], before[3]); push(after[2], after[3]);
+        push(before[0], before[1]); push(after[2], after[3]); push(after[0], after[1]);
+        before = after;
+      }
+    }
+  } else for (const st of streets) {
     const e0 = st[at.e0]; const n0 = st[at.n0]; const e1 = st[at.e1]; const n1 = st[at.n1];
     const L = Math.hypot(e1 - e0, n1 - n0);
     if (!(L > 0)) continue;
@@ -842,7 +858,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
     const { furnishFair } = await import('./fair-furnishings.js');
-    let plantings;
+    let plantings, updateDirections;
     if (fairYear==='1933') {
       const [{createFairFlowers},{createHedges},{applyFairFinish},trees]=await Promise.all([
         import('./fair-flowers-1933.js'),import('./hedges-1933.js'),import('./fair-materials-1933.js'),
@@ -853,6 +869,20 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
       fairYear, flags, plantings, wind?.tagFairCloth);
     if (fairYear==='1933') {
+      const {createFairDirections,updateFairDirections}=await import('./fair-directions-1933.js');
+      const posts=createFairDirections(out.doc.fair_directions ?? [],ground,confidence,detail);
+      for (const mesh of posts) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        out.census.triangles += mesh.geometry.index.count / 3;
+      }
+      // Only the foot blocks passage. The lowest blade clears a visitor's head.
+      for (const [i,{e,n}] of (out.doc.fair_directions ?? []).entries()) {
+        const r=.17;
+        footprints.push({id:'fingerpost:'+i,top:ground(e,n)+2.13,
+          pts:[[e-r,n-r],[e+r,n-r],[e+r,n+r],[e-r,n+r]]});
+      }
+      updateDirections=camera=>updateFairDirections(posts,camera);
       const {fairSearchlights,fairSpray,nightSurfaces}=await import('./fair-lighting-1933.js');
       const exhibits=(out.doc.fair_districts??[]).flatMap(d=>d.buildings);
       nightSurfaces(meshes,water,exhibits,ground,confidence);
@@ -873,6 +903,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.treeStems = () => furnishings.stems;
     out.update = (dt,camera) => {
       furnishings.update(dt,camera);
+      updateDirections?.(camera);
       flags?.update(dt);
       if (camera?.position) neighbors?.update(camera);
     };
@@ -1259,7 +1290,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
     // The railway has its own sleepers. Keep the older route for the map
     // without drawing an opaque marking over the centre tracks.
     if ((batch.map_street || !doc.fair_rail) && !(doc.rail_yards && batch.id === 'illinois_central')) {
-      const geo = streetGeometry(batch.rows, at, batch.width_m, ground, { pieceM: 12.5, liftM: batch.lift_m });
+      const geo = streetGeometry(batch.rows, at, batch.width_m, ground, { pieceM: 12.5, liftM: batch.lift_m, curbs: batch.curbs_cm });
       let material = streetMaterials.get(batch.color);
       if (!material) {
         material = new THREE.MeshStandardMaterial({
