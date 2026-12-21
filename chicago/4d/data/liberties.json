@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1694,
+  "count": 1695,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -100083,6 +100083,40 @@
       ],
       "work_refs": [
         "T-4403"
+      ]
+    },
+    {
+      "id": "L-1933-wayfinding",
+      "title": "Direction posts and waste cans on the fair walks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Supplement the five modeled posts and 33 lawn cans with 92 directional posts and 277 waste cans along the main 1933 walks and approaches."
+        },
+        {
+          "label": "Evidence",
+          "text": "In his June 1933 instructions E. Ross Bartley describes waste cans throughout the grounds on page 8 and white signs along thoroughfares on page 9. Four photographed locations guide the forms. See the placement study (the project's notes on wayfinding). Sources include E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, A Century of Progress. Official Guide, Book of the Fair, Sanborn. A Century of Progress International Exposition, Chicago, April 1933 and Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233.."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Counts, exact positions, directions, wording, sign finishes and the form and color of the green cans are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Locate a dated maintenance inventory, sign schedule or close view of a specific junction."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4499"
       ]
     },
     {
