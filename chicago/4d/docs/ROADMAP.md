@@ -1,3 +1,7 @@
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The evidence leaves the Court House roof returns and the relation between Harper’s two elevator views uncertain. Retain the individual fits until better evidence emerges.
+
 ## Seven 1871 buildings in eight pictures
 
 [T-4474](RESEARCH/leads-1871/README.md) · Look for a pre-move east view of Clarke House and an earlier view of the Lind Block to check the reconstructed lettering. Fourteen sites in the original inventory lack an individual camera.

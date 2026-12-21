@@ -2,7 +2,7 @@
   "structure_id": "chamber_of_commerce_1871",
   "view": "nypl_carbutt_140",
   "glb": "assets/gltf/chamber_of_commerce_1871__chamber_1865_1871.glb",
-  "glb_sha256": "ee533a51a9795d80b618751f2dcd74836858d4ec7ec9db3f84aeb1fab55ea9bf",
+  "glb_sha256": "28119b3a6e18de4c2128e984fbd84c7ea50e52a3d0ccde5bf6e4338b1c6f4616",
   "camera_sha256": "4a54c7ae0a954a763e11c8dc53ac0c494488ac51b351a10edc180cba667fdbc8",
   "photo_sha256": "53b78652b3ce588b4eb6fac09ad6e080c08d1bc8fad89bb35e61b42e33dc2350",
   "side_by_side": "docs/RESEARCH/photo-match/chamber_of_commerce_1871/nypl_carbutt_140-side-by-side.jpg",
@@ -29,8 +29,8 @@
       "status": "not shown"
     },
     {
-      "what": "The crowns' carved cartouches and the upper windows' tracery (an oculus over the paired lights) read richer in the photograph",
-      "status": "within tolerance"
+      "what": "Four pairs of lights and a central triple group have large circular openings above. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The lettered boards over the ground storey: CITY NATIONAL BANK east of the entrance, CHAMBER OF COMMERCE over it and the bank's boards on the west, where the photograph shows them; the dentil course under the cornice",
@@ -39,6 +39,10 @@
     {
       "what": "The west boards name the Northwestern National Bank (the 1871 directory) where the photograph, taken some years before the fire, letters SOLOMON STURGES' SONS",
       "status": "within tolerance"
+    },
+    {
+      "what": "The deep sill course and basement lights continue past the corner along Washington. (T-4473)",
+      "status": "fixed"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

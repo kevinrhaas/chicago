@@ -52509,3 +52509,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare contemporary street photographs with the engravings and look for a first-site view of Clarke’s east front.
 **Ticket:** T-4474.
 **Recorded:** 2026-12-21.
+
+### L-1871-pictures-4473 — October fronts and rooflines in 26 views
+
+**Decision:** Keep the known footprints and use the closest dated view for the visible openings and the outline. Set the Tremont entrance at the ninth Dearborn bay from Lake with the upper gallery spanning three bays. Keep the Court House dial orientation from the stereograph. View Elevator A from its engine end.
+**Evidence:** The sources, plates and the dated cameras are linked in data/reference_views. See docs/RESEARCH/city-pictures-1871 for the conflicts between views. Carbutt’s right stereo image confirms the Booksellers’ Row grouping and the north eagle. The Tribune of 18 August 1868 describes four Corinthian columns at First National.
+**What is reconstructed:** Projecting hoods, lettering, carved detail, shutter positions and colours, casting profiles, clock bearings, cupola backs, obscured windows, roof returns and metalwork are inferred. The Tremont depth is estimated at ten feet. The eagles flanking the large one at Booksellers’ Row are less clear. The bank uses the stone kit in place of two marbles. The McVicker and Green Room fronts follow the earlier engraving through the 1871 remodelling. The St. Michael’s ruins establish the apertures but leave the earlier glass and roof uncertain. The two elevator fits disagree on a common viewpoint. Both retain their chart positions. The directors’ car, trains, people, moving flags and smoke belong to other layers.
+**How to resolve:** Look for measured sections and street views of the backs, especially the theatre after remodelling and St. Michael’s before the fire. A closer photograph could establish the exact ship-side skylights and ornament at the rail stations.
+**Ticket:** T-4473.
+**Recorded:** 2026-12-21.

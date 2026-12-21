@@ -415,6 +415,27 @@ def composition(e, pl):
                 "N": {"bays": {"n": 2, "margin": cw / 3}, "storeys": stag},
             },
         })
+        if e["id"] == "galena_elevator_1871":
+            # T-4473. The track face alone is seen in Carbutt No. 195. Along it the
+            # visible sashes centre near x 128, 257, 374 and 471 on the 1400 px crop.
+            # Continue their pitch by one bay off the near edge, without a shutter.
+            centres = [1.0, 7.7, 14.25, 21.1, 27.55]
+            east = blocks[-1]["faces"]["E"]
+            east["bays"] = {"at": centres}
+            east["storeys"] = [None] + [{"kind": "flat", "w": 1.0, "h": 1.45, "sill": sill, "hood": "none"}
+                                    for sill in (0.57, 0.05)]
+            blocks[-1]["note"] = ("Carbutt No. 195 shows pale panels over dark gaps on the track face and two closed lower shutters "
+                                  "at the far end. The near bay beyond the crop, the pale paint and the shutter positions on 8 October are reconstructed.")
+            for i, v in enumerate(centres[1:], 1):
+                for row, head in enumerate((23.92, 26.7)):
+                    # Horizontal meeting rail between the two leaves of each closed pair.
+                    shut = row == 0 and i >= 3
+                    bottom = head - (1.45 if shut else 0.76)
+                    for lo, hi, out, mat in ((bottom, head + 0.05, 0.07, "wood_white"),
+                                             (head - 0.78, head - 0.72, 0.11, "wood_trim")):
+                        timbers.append({"box": [x1, round(v - 0.56, 3), round(x1 + out, 3), round(v + 0.56, 3)],
+                                        "z": [round(lo, 3), round(hi, 3)], "material": mat, "confidence": "inferred",
+                                        "sources": [CARBUTT], "note": "Shutter and cross rail scaled from No. 195 on the track face."})
         # the cribbing's tie-rod plates, small dark squares in columns up the wall (the
         # photograph's enlargement: dots, not stripes; T-3946 photo-match first drew each
         # column as one full-height line), and a pale downpipe one bay in from the end
@@ -445,6 +466,12 @@ def composition(e, pl):
                   "W": {"bays": {"n": 1}, "storeys": [{"kind": "door_flat", "w": 1.4, "h": 2.6, "sill": 0.0, "hood": "none"}]}},
     })
     sx, sy = round(ex0 + en["w"] / 2, 3), round(ey0 + 1.6 if end == "S" else ey1 - 1.6, 3)
+    if pict_engine:
+        # T-4473. After the harbour chart put A's engine at the opposite local
+        # end, retain the original lateral distance from the seen gable's left edge.
+        sx = round(W - sx, 3)
+        blocks[-1]["note"] = ("The south engine house stays on the chart-aligned ground. Its stack is inferred 12 m from "
+                              "the west eave, scaling the plume over the near gable in Harper’s Weekly, 1859.")
     chimneys.append({"at": [sx, sy], "w": 1.8, "d": 1.8, "z0": 0.0, "h": en["stack"], "material": "brick_wall",
                      "confidence": "attested" if pict_engine else "reconstructed"})
     chimneys.append({"at": [sx, sy], "w": 2.1, "d": 2.1, "z0": round(en["stack"] - 0.9, 3), "h": 0.5, "material": "brick_wall",

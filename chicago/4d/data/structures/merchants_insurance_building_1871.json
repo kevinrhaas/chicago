@@ -106,7 +106,9 @@
         "wall": "limestone_pale",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
         "rustic_storeys": 2,
@@ -128,38 +130,44 @@
           "storeys": [
            {
             "kind": "flat",
-            "w": 1.2,
-            "h": 0.8,
+            "w": 1.57,
+            "h": 1.04,
             "sill": 0.35,
             "hood": "none"
            },
            {
             "kind": "round",
-            "w": 1.8,
+            "w": 2.04,
             "h": 3.6,
             "sill": 0.6,
             "hood": "arch"
            },
            {
             "kind": "pair_round",
-            "w": 2.0,
+            "w": 2.32,
             "h": 2.6,
             "sill": 0.8,
-            "hood": "arch"
+            "hood": "arch",
+            "pier": 0.33,
+            "depth": 0.2
            },
            {
             "kind": "pair_round",
-            "w": 2.0,
+            "w": 2.32,
             "h": 2.5,
             "sill": 0.75,
-            "hood": "arch"
+            "hood": "arch",
+            "pier": 0.33,
+            "depth": 0.2
            },
            {
             "kind": "pair_round",
-            "w": 1.9,
+            "w": 2.22,
             "h": 2.4,
-            "sill": 0.7,
-            "hood": "arch"
+            "sill": 0.45,
+            "hood": "arch",
+            "pier": 0.33,
+            "depth": 0.2
            }
           ],
           "pilasters": [
@@ -182,6 +190,16 @@
             "s": 22.822,
             "w": 0.8,
             "proj": 0.25
+           },
+           {
+            "s": 0.32,
+            "w": 0.4,
+            "proj": 0.16
+           },
+           {
+            "s": 30.18,
+            "w": 0.4,
+            "proj": 0.16
            }
           ],
           "override": [
@@ -208,38 +226,56 @@
           "storeys": [
            {
             "kind": "flat",
-            "w": 1.2,
-            "h": 0.8,
+            "w": 1.57,
+            "h": 1.04,
             "sill": 0.35,
             "hood": "none"
            },
            {
             "kind": "round",
-            "w": 1.8,
+            "w": 2.04,
             "h": 3.6,
             "sill": 0.6,
             "hood": "arch"
            },
            {
             "kind": "pair_round",
-            "w": 2.0,
+            "w": 2.32,
             "h": 2.6,
             "sill": 0.8,
-            "hood": "arch"
+            "hood": "arch",
+            "pier": 0.33,
+            "depth": 0.2
            },
            {
             "kind": "pair_round",
-            "w": 2.0,
+            "w": 2.32,
             "h": 2.5,
             "sill": 0.75,
-            "hood": "arch"
+            "hood": "arch",
+            "pier": 0.33,
+            "depth": 0.2
            },
            {
             "kind": "pair_round",
-            "w": 1.9,
+            "w": 2.22,
             "h": 2.4,
-            "sill": 0.7,
-            "hood": "arch"
+            "sill": 0.45,
+            "hood": "arch",
+            "pier": 0.33,
+            "depth": 0.2
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.32,
+            "w": 0.4,
+            "proj": 0.22
+           },
+           {
+            "s": 30.18,
+            "w": 0.4,
+            "proj": 0.22
            }
           ]
          },
@@ -247,7 +283,7 @@
          "W": "blank"
         },
         "confidence": "inferred",
-        "note": "A basement, an arched ground storey, three storeys of paired round-headed windows and a bracketed cornice, eight bays to each front, the LaSalle Street front's two doors framed by piers, as the directory's engraving draws it."
+        "note": "A basement, an arched ground storey, three storeys of paired round-headed windows and a bracketed cornice, eight bays to each front, the LaSalle Street front's two doors framed by piers, as the directory's engraving draws it. The masonry pier between the two round heads is given a reconstructed width of 0.33 m."
        }
       ],
       "pediments": [
@@ -330,7 +366,7 @@
         ]
        }
       ],
-      "note": "The fronts read off the company's advertisement in Edwards's 1871 directory (opposite the title page): Washington Street at left, LaSalle Street at right. No camera was fitted; the plan size is this project's.",
+      "note": "The fronts read off the company's advertisement in Edwards's 1871 directory (opposite the title page): Washington Street at left, LaSalle Street at right. No camera was fitted; the plan size is this project's. T-4473. Each upper bay has two independent round heads in Edwards’s advertisement opposite the title page. The stone piers, sill bands and widths of the lights are estimated against the bay spacing.",
       "sheet": "merchants_insurance_building_1871",
       "lettered": [
        {

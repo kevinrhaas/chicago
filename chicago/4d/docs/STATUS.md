@@ -1,3 +1,7 @@
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The Court House has separate clock dials and an open belfry. The Tremont’s porch lines up with the ninth bay from Lake. Carbutt supplies a second view of Booksellers’ Row.
+
 ## Seven 1871 buildings in eight pictures
 
 [T-4474](RESEARCH/leads-1871/README.md) · The Bee Hive now faces LaSalle with its short side, Union National has a diagonal stair, and Clarke House has a plain west pediment. The comparison classifies 21 leads. The later Clarke survey cannot establish its original east portico.

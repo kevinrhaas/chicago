@@ -2,19 +2,19 @@
   "structure_id": "cnw_wells_street_depot_1871",
   "view": "carbutt_193",
   "glb": "assets/gltf/cnw_wells_street_depot_1871__depot_1865_1871.glb",
-  "glb_sha256": "78567020073c677ae0a2cdcf46f886e183861840f6c8414030ebfd26426ec4cc",
+  "glb_sha256": "07fca1d660612280381a0c9668a3524ff60ac3311e8ad845be1cbe687e18ecb0",
   "camera_sha256": "1b10617ecd06912bf12cb052d5142989c988e0e80feb16ad4e0b1133f20d8cd6",
   "photo_sha256": "2aebdb80223921759a4c58ce617909e314c37d9d946b4f2a1c16f61745765836",
   "side_by_side": "docs/RESEARCH/photo-match/cnw_wells_street_depot_1871/carbutt_193-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
     {
-      "what": "The head house: three storeys, its six-bay long side and three-bay Wells Street end with the paired windows over the arched door, quoins, belts, bracketed cornice, pediments and the lettered band over them, placed and sized as the picture shows (4.3 px rms on its corners).",
+      "what": "Five upper windows line the long side. Two round heads sit over the Wells Street door on each upper floor. (T-4473)",
       "status": "fixed"
     },
     {
-      "what": "The belvedere: raised and enlarged to the picture, with its round-arched openings and cornice; the picture's stands a little taller and its arches are open, the build's are glazed.",
-      "status": "within tolerance"
+      "what": "The round cap stands on slender open posts. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The long low shed: the picture shows it running off west from the head house's south-west corner; by the plan No. 195 fixes, the shed's front stands further south-west. The two pictures' camera fits disagree about where the head house stood against the shed (AGENTS.md rule 11's stopping rule; liberty L-1871-cnw-depot-3944).",
