@@ -49,7 +49,11 @@ if (uv.x > 1.5) {
   #endif
 }
 #endif`);
-    shader.fragmentShader = varying + shader.fragmentShader.replace('#include <map_fragment>', `
+    // T-4501. Neighbouring fragments still contribute to the face normal
+    // and the alpha-to-coverage width. Finish those screen derivatives
+    // before discarding a fragment at a tuft's silhouette.
+    shader.fragmentShader = varying + 'bool chiCutTuft = false;\n' +
+      shader.fragmentShader.replace('#include <map_fragment>', `
 #include <map_fragment>
 #ifdef USE_MAP
 // A multisampled edge can interpolate just past the common ridge.
@@ -63,10 +67,11 @@ if (chiTuft.x>-.5) {
   // Exposed blades remain at the margins. The deep, dark spaces
   // between them open first. Reuse the atlas read in all three passes.
   float nick=clamp(.83-.94*sampledDiffuseColor.g+.18*sin(39.*u+7.*v)+.16*sin(67.*v-29.*u),0.,1.);
-  if (x<0. || x>.65-.16*nick || abs(y)>.8-.81*x-.17*nick || x<(abs(y)-.045)*.34*nick) discard;
+  if (x<0. || x>.65-.16*nick || abs(y)>.8-.81*x-.17*nick || x<(abs(y)-.045)*.34*nick) chiCutTuft = true;
 }
 #endif
-`);
+`).replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+if (chiCutTuft) discard;`);
   };
   material.customProgramCacheKey = () => key+'|tufts';
 }
