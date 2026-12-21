@@ -1,3 +1,10 @@
+## The four unresolved 1871 crossings (T-4485, 20 December 2026)
+
+Seek a dated road opening for Erie and Twenty-second, a southwest bridge plat
+that distinguishes the fork, slough and canal, and a record of a second
+North Halsted span. The [approach checks](RESEARCH/crossings-1871/README.md)
+measure the reconstructed terrain and cannot locate historical abutments.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now

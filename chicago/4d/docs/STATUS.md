@@ -1,3 +1,10 @@
+## The four unresolved 1871 crossings (T-4485, 20 December 2026)
+
+The [crossing study](RESEARCH/crossings-1871/README.md) keeps the four omissions.
+The March count and April engineering reports leave the October road openings
+or approach locations unresolved. All nine search areas have dry public strips.
+In five areas, the two road ends stop on opposite sides of water.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the
