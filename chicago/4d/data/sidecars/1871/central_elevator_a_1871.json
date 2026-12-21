@@ -357,6 +357,7 @@
                 ]
               }
             },
+            "note": "The south engine house stays on the chart-aligned ground. Its stack is inferred 12 m from the west eave, scaling the plume over the near gable in Harper’s Weekly, 1859.",
             "sources": [
               "harpers_weekly_1859_illinois_central_depot"
             ]
@@ -471,7 +472,7 @@
         "chimneys": [
           {
             "at": [
-              18.48,
+              12.0,
               -10.4
             ],
             "w": 1.8,
@@ -486,7 +487,7 @@
           },
           {
             "at": [
-              18.48,
+              12.0,
               -10.4
             ],
             "w": 2.1,

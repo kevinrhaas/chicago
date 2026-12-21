@@ -9,9 +9,10 @@
   "target_date": "1871-10-08",
   "grade": {
     "value": "attested",
-    "why": "Pictured: a picture on the Images tab shows it.",
+    "why": "Pictured: 2 of the pictures on the Images tab show it.",
     "pictures": [
-      "andreas_1885_v2_davis_landmark_plates"
+      "andreas_1885_v2_davis_landmark_plates",
+      "nypl_carbutt_booksellers_row_state_street_stereo"
     ]
   },
   "documented_range": {
@@ -117,8 +118,27 @@
             "faces": {
               "W": {
                 "bays": {
-                  "n": 18,
-                  "margin": 1.6
+                  "at": [
+                    1.35,
+                    4.36,
+                    6.42,
+                    8.44,
+                    11.19,
+                    13.91,
+                    16.63,
+                    19.48,
+                    22.14,
+                    25.92,
+                    29.73,
+                    32.02,
+                    34.46,
+                    37.67,
+                    41.68,
+                    45.69,
+                    47.99,
+                    50.35,
+                    53.98
+                  ]
                 },
                 "storeys": [
                   {
@@ -126,62 +146,142 @@
                     "w": 2.3,
                     "h": 4.4,
                     "sill": 0.1,
-                    "hood": "none"
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.72,
+                        4.81,
+                        7.9,
+                        10.99,
+                        14.08,
+                        17.17,
+                        20.36,
+                        23.45,
+                        26.54,
+                        29.63,
+                        32.72,
+                        35.81,
+                        38.96,
+                        42.05,
+                        45.14,
+                        48.23,
+                        51.32,
+                        54.41
+                      ]
+                    }
                   },
                   {
                     "kind": "round",
                     "w": 1.5,
-                    "h": 2.7,
+                    "h": 2.98,
                     "sill": 0.8,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.5,
-                    "h": 2.6,
+                    "h": 2.88,
                     "sill": 0.7,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.45,
-                    "h": 2.5,
+                    "h": 2.78,
                     "sill": 0.6,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.4,
-                    "h": 2.4,
-                    "sill": 0.9,
+                    "h": 2.68,
+                    "sill": 0.5,
                     "hood": "arch"
                   }
                 ],
                 "pilasters": [
                   {
-                    "s": 9.36,
-                    "w": 0.7,
-                    "proj": 0.2
+                    "s": 0.27,
+                    "w": 0.52,
+                    "proj": 0.22,
+                    "from": 1
                   },
                   {
-                    "s": 18.72,
-                    "w": 0.7,
-                    "proj": 0.2
+                    "s": 2.86,
+                    "w": 0.52,
+                    "proj": 0.22,
+                    "from": 1
                   },
                   {
-                    "s": 28.07,
-                    "w": 0.7,
-                    "proj": 0.2
+                    "s": 9.74,
+                    "w": 0.52,
+                    "proj": 0.22,
+                    "from": 1
                   },
                   {
-                    "s": 37.43,
-                    "w": 0.7,
-                    "proj": 0.2
+                    "s": 18.05,
+                    "w": 0.52,
+                    "proj": 0.22,
+                    "from": 1
                   },
                   {
-                    "s": 46.79,
-                    "w": 0.7,
-                    "proj": 0.2
+                    "s": 23.94,
+                    "w": 0.75,
+                    "proj": 0.22,
+                    "from": 1
+                  },
+                  {
+                    "s": 27.88,
+                    "w": 0.75,
+                    "proj": 0.22,
+                    "from": 1
+                  },
+                  {
+                    "s": 36.11,
+                    "w": 0.75,
+                    "proj": 0.22,
+                    "from": 1
+                  },
+                  {
+                    "s": 39.68,
+                    "w": 0.52,
+                    "proj": 0.22,
+                    "from": 1
+                  },
+                  {
+                    "s": 43.72,
+                    "w": 0.75,
+                    "proj": 0.22,
+                    "from": 1
+                  },
+                  {
+                    "s": 52.1,
+                    "w": 0.75,
+                    "proj": 0.22,
+                    "from": 1
+                  },
+                  {
+                    "s": 55.72,
+                    "w": 0.52,
+                    "proj": 0.22,
+                    "from": 1
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      9,
+                      13,
+                      14,
+                      18
+                    ],
+                    "storeys": [
+                      1,
+                      2,
+                      3,
+                      4
+                    ],
+                    "w": 1.68
                   }
                 ]
               },
@@ -190,7 +290,7 @@
               "S": "blank"
             },
             "confidence": "inferred",
-            "note": "Five storeys of marble fronts, iron shop fronts under round-arched windows with hoods, a heavy bracketed cornice, as Andreas's engraving draws them."
+            "note": "Five storeys of marble fronts, iron shop fronts under round-arched windows with hoods, a heavy bracketed cornice, as Andreas's engraving draws them. The north cornice has a spread eagle between smaller end ornaments as seen also in Carbutt’s stereograph. Their shapes are schematic, especially the outer two."
           },
           {
             "name": "the stores behind",
@@ -250,6 +350,20 @@
               "andreas_1885_v2_davis_landmark_plates"
             ],
             "note": "The crest over the Western News Company's front at the south end, as the engraving draws it."
+          },
+          {
+            "block": 0,
+            "face": "W",
+            "s": 11.2,
+            "w": 7.2,
+            "h": 0.75,
+            "kind": "scroll",
+            "depth": 0.7,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The low raised centre of the cornice under the north eagle in Andreas vol. 2 p. 484."
           }
         ],
         "chimneys": [
@@ -334,7 +448,7 @@
             "d": 1.2
           }
         ],
-        "note": "The front read off Andreas's engraving (vol. 2, p. 484), its north end at left and the bare south wall at right; 190 feet deep (Sheahan and Upton). The front's length read through its camera.",
+        "note": "The front read off Andreas's engraving (vol. 2, p. 484), its north end at left and the bare south wall at right; 190 feet deep (Sheahan and Upton). The front's length read through its camera. T-4473. The lights are located through the solved camera on Andreas vol. 2 p. 484. The three close arches between single outer bays on the Western News front and the two lights to their left repeat up the four upper floors. Bay widths and the reading of the distant ornaments as eagles are inferred.",
         "sheet": "booksellers_row_1871",
         "lettered": [
           {
@@ -425,6 +539,85 @@
               "andreas_1885_v2_davis_landmark_plates"
             ],
             "note": "The board over Keen & Cooke's shop fronts at the north end, where the engraving letters 'STATIONERS &' and a last word ending in '-ERS', read as BINDERS; that word is inferred (L-1871-booksellers-row-signs-T-4159)."
+          }
+        ],
+        "face_boxes": [
+          {
+            "block": 0,
+            "face": "W",
+            "at": [
+              1.72,
+              4.81,
+              7.9,
+              10.99,
+              14.08,
+              17.17,
+              38.96,
+              42.05,
+              45.14,
+              48.23,
+              51.32,
+              54.41
+            ],
+            "w": 2.75,
+            "z0": 4.49,
+            "z1": 4.66,
+            "d0": 0.04,
+            "d1": 0.29,
+            "material": "awning",
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates",
+              "nypl_carbutt_booksellers_row_state_street_stereo"
+            ],
+            "note": "Carbutt’s stereograph shows awnings extended over the north and south shops. They are drawn in here to show the unobstructed glass in Andreas vol. 2 p. 484. The size and subdivision of the folded fabric are reconstructed."
+          }
+        ],
+        "eagles": [
+          {
+            "block": 0,
+            "face": "W",
+            "s": 4.3,
+            "z": 23.08,
+            "d": 0,
+            "w": 1.84,
+            "h": 1.8,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates",
+              "nypl_carbutt_booksellers_row_state_street_stereo"
+            ],
+            "note": "An eagle-like ornament at the north end of the cornice in Andreas vol. 2 p. 484. Outline, dimensions and dark metal finish are reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "W",
+            "s": 11.2,
+            "z": 23.64,
+            "d": 0,
+            "w": 3.39,
+            "h": 2.7,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates",
+              "nypl_carbutt_booksellers_row_state_street_stereo"
+            ],
+            "note": "An eagle-like ornament at the north end of the cornice in Andreas vol. 2 p. 484. Outline, dimensions and dark metal finish are reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "W",
+            "s": 19.45,
+            "z": 23.08,
+            "d": 0,
+            "w": 2.04,
+            "h": 1.92,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates",
+              "nypl_carbutt_booksellers_row_state_street_stereo"
+            ],
+            "note": "An eagle-like ornament at the north end of the cornice in Andreas vol. 2 p. 484. Outline, dimensions and dark metal finish are reconstructed."
           }
         ]
       },
@@ -546,6 +739,23 @@
       "what_it_does_not_supply": [
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "nypl_carbutt_booksellers_row_state_street_stereo",
+      "citation": "John Carbutt, '11. Book Seller's Row, State Street.' Stereograph from Carbutt's Views of Chicago, c. 1868-1871. New York Public Library, Robert N. Dennis collection of stereoscopic views, MFY Dennis Coll 90-F169 (digital ID G90F169_004F).",
+      "url": "https://images.nypl.org/index.php?id=G90F169_004F&t=w",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "pale stone fronts of five storeys built as runs of identical units",
+        "round-arched upper windows and a heavy bracketed cornice",
+        "cast-iron ground-floor storefronts with plate glass, awnings"
+      ],
+      "what_it_does_not_supply": [
+        "the dimensions of any generated front",
+        "the colour of any particular stone front"
       ]
     },
     {

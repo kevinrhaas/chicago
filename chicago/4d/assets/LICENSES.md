@@ -4254,3 +4254,9 @@ textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_roughness.jpg
 are original generated project geometry. The terrain spec credits the Sanborn
 plan, U.S. Lake Survey chart, topographic readings and lake gage. The panorama
 is cited for comparison.
+
+`textures/landmark_1871_sheets/union_national_bank_building_1871.jpg` and its JSON layout (T-4474) are original project work under the project license. The project sign fonts and tools/paint_landmark_sheets.py turn the text in data/landmarks/sheets/union_national_bank_building_1871.json into painted boards. Andreas, volume 2, p. 620, supplies the lettering guide. Letterforms and colours are reconstructed. No third-party image pixels are used.
+
+`textures/landmark_1871_sheets/first_national_bank_1871.jpg` / `textures/landmark_1871_sheets/first_national_bank_1871.json` (T-4473) are original work under the project’s license. `tools/paint_landmark_sheets.py` painted the six boards from `data/landmarks/sheets/first_national_bank_1871.json` in the project’s period sign fonts. The words are read from Andreas vol. 2 p. 626. Type, colours and the repeated entrance name are reconstructed (L-1871-pictures-4473). The boards contain no third-party image pixels.
+
+Carbutt data/sources/assets/landmarks_1871_t4473/carbutt_booksellers_right.png is a reference only. Source nypl_carbutt_booksellers_row_state_street_stereo, John Carbutt, Book Seller's Row, State Street, NYPL G90F169_004F, public domain. https://images.nypl.org/index.php?id=G90F169_004F&t=w, crop from (378,24) to (694,341) in the 759 × 388 image. No pixels enter the GLB.

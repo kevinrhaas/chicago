@@ -1,0 +1,23 @@
+{
+ "structure_id": "booksellers_row_1871",
+ "scene": "1871",
+ "source_id": "nypl_carbutt_booksellers_row_state_street_stereo",
+ "photo": "../../sources/assets/landmarks_1871_t4473/carbutt_booksellers_right.png",
+ "image_px": [
+  316,
+  317
+ ],
+ "principal_px": [
+  158,
+  250.313
+ ],
+ "focal_px": 789.818,
+ "eye": [
+  -45.988,
+  -56.326,
+  1.938
+ ],
+ "yaw_deg": 29.881,
+ "sky": "overcast",
+ "solve": "T-4473. The right image of John Carbutt's Book Seller's Row, State Street (NYPL G90F169_004F, 759 by 388 px), cropped from (378,24) to (694,341). A level view northeast along State Street, with the dimensions held at the Andreas reading and the horizontal principal point at mid-frame. A least-squares fit to nine points on the cornice, corners and belts and the horizontal positions of nine upper lights gives 1.8 px RMS per coordinate. Uncertainty is high on a nearly planar front. Diffuse light approximates the faded print."
+}

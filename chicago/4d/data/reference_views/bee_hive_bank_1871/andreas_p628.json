@@ -1,0 +1,28 @@
+{
+ "structure_id": "bee_hive_bank_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_bee_hive_bank_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4192/andreas_1885_v2_p628_bee_hive_bank.jpg",
+ "image_px": [
+  853,
+  660
+ ],
+ "principal_px": [
+  426.5,
+  483.27
+ ],
+ "focal_px": 6051.09,
+ "eye": [
+  212.3836,
+  54.9003,
+  0.0
+ ],
+ "yaw_deg": 257.69063,
+ "sky": "overcast",
+ "solve": "T-4474. Andreas, History of Chicago vol. 2 (1885), p. 628. Drawn perspective, retrospective publication and reconstructed scale. Use the intended 12.4 m LaSalle frontage starting at the SE corner, with 12.4 m of return and 10.6 m to cornice. Fit grade and cornice at both front corners and the back of the visible return. The previous model ran 24 m across the street face. The revised model follows the 12.4 m frontage and keeps the projection fixed. Least squares with a level camera and principal point on the crop's centre column. Across 6 points RMS 42.2 px, maximum 50.8 px. Overcast key from the brighter face as a tonal approximation. Cast shadows give no reliable solar angle.",
+ "sun_uvy": [
+  1,
+  0.1,
+  1
+ ]
+}

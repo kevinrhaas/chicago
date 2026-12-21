@@ -1,3 +1,15 @@
+## Court House Square and the Water Works in 1871
+
+[T-4476](RESEARCH/grounds-1871/README.md) · Check the wings and lamp spacing against a measured 1870–71 plan. Compare October tree cover to the narrow trees on the early views before treating either site as a match.
+
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The evidence leaves the Court House roof returns and the relation between Harper’s two elevator views uncertain. Retain the individual fits until better evidence emerges.
+
+## Seven 1871 buildings in eight pictures
+
+[T-4474](RESEARCH/leads-1871/README.md) · Look for a pre-move east view of Clarke House and an earlier view of the Lind Block to check the reconstructed lettering. Fourteen sites in the original inventory lack an individual camera.
+
 ## 1871 detail changes and downtown memory
 
 [T-4488](RESEARCH/tiers-1871/README.md) · Repeat the ten stops on phone hardware and trace the memory increase at E1187 N−36. Keep T-4009 open. Recheck the six silhouettes after changing the models.

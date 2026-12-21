@@ -1,0 +1,28 @@
+{
+ "structure_id": "republic_life_building_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_republic_life_building_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4192/andreas_1885_v2_p637_republic_life_building.jpg",
+ "image_px": [
+  1200,
+  1221
+ ],
+ "principal_px": [
+  600.0,
+  1335.5
+ ],
+ "focal_px": 2457.76,
+ "eye": [
+  -35.8952,
+  54.9882,
+  0.4165
+ ],
+ "yaw_deg": 138.76155,
+ "sky": "overcast",
+ "solve": "T-4474. Andreas, History of Chicago vol. 2 (1885), p. 637. Drawn perspective, retrospective publication and reconstructed scale. LaSalle face looking south-east. The crop cuts off the ground. Fit both ends of the 28 m front at the main cornice (17.2 m) and the two lower belts (9.4 and 5.2 m), and the projecting centre at cornice and upper belt. Uncertain as the artist varies storey heights. Least squares with a level camera and principal point on the crop's centre column. Across 8 points RMS 18.7 px, maximum 26.5 px. Overcast key from the brighter face as a tonal approximation. Cast shadows give no reliable solar angle.",
+ "sun_uvy": [
+  -1,
+  0.1,
+  1
+ ]
+}

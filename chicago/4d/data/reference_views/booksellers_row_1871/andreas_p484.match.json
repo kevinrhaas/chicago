@@ -1,33 +1,33 @@
 {
- "structure_id": "booksellers_row_1871",
- "view": "andreas_p484",
- "glb": "assets/gltf/booksellers_row_1871__row_1869_1871.glb",
- "glb_sha256": "9f634512a0adbaff5298a7c6d8e7ae4789b1b27ca59a7937d6511ed8b18bb1ee",
- "camera_sha256": "6ab79a6686cda73b5390e779ecb2373e5dbc2a849408bebdabf348e47cecf21e",
- "photo_sha256": "07c349b86702bd3c1397fbe72b8c43ca7dfb61a4321e365b1167fc01cf39b794",
- "side_by_side": "docs/RESEARCH/photo-match/booksellers_row_1871/andreas_p484-side-by-side.jpg",
- "verdict": "matches",
- "differences": [
-  {
-   "what": "Five storeys of marble fronts, iron shop fronts under four storeys of round-arched windows with hoods, the heavy bracketed cornice, the bare south wall, its north end at left, where the engraving shows them",
-   "status": "fixed"
-  },
-  {
-   "what": "The crests over the middle front and the Western News Company's front at the south end, and the strips dividing the six fronts",
-   "status": "fixed"
-  },
-  {
-   "what": "The fronts' own differing window groupings (paired windows on some, the eagles over the north front) are simplified to one even rhythm",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The lettered signs: the Western News Company's name painted on the bare south wall under its head ('121 & 123 STATE STREET.', 'THE WEST…', 'BOOKSELLERS S…'), '121 THE WESTERN NEWS COMPANY 123' over the south shop fronts, '121 S. S. WHITE DENTAL DEPOT 123' over the second storey and 'BOOKSELLERS & STATIONERS 119' over the middle fronts, where the engraving letters them (T-4159)",
-   "status": "fixed"
-  },
-  {
-   "what": "The wall's name is painted on a whitewashed ground with the brick showing through, where the engraving draws dark letters on the brick itself; the lines past the engraving's frame and the north board's last word ('BINDERS') are read, not seen (L-1871-booksellers-row-signs-T-4159)",
-   "status": "within tolerance"
-  }
- ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "structure_id": "booksellers_row_1871",
+  "view": "andreas_p484",
+  "glb": "assets/gltf/booksellers_row_1871__row_1869_1871.glb",
+  "glb_sha256": "f447ed1a9f92e591de65875c8982c5ada6bc6f85166d23ce067fa60fc79d187e",
+  "camera_sha256": "6ab79a6686cda73b5390e779ecb2373e5dbc2a849408bebdabf348e47cecf21e",
+  "photo_sha256": "07c349b86702bd3c1397fbe72b8c43ca7dfb61a4321e365b1167fc01cf39b794",
+  "side_by_side": "docs/RESEARCH/photo-match/booksellers_row_1871/andreas_p484-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Five storeys of marble fronts, iron shop fronts under four storeys of round-arched windows with hoods, the heavy bracketed cornice, the bare south wall, its north end at left, where the engraving shows them",
+      "status": "fixed"
+    },
+    {
+      "what": "The crests over the middle front and the Western News Company's front at the south end, and the strips dividing the six fronts",
+      "status": "fixed"
+    },
+    {
+      "what": "Groups of three lights between single bays distinguish Western News from its neighbour with paired lights. An eagle and flanking ornaments rise over the north end. (T-4473)",
+      "status": "fixed"
+    },
+    {
+      "what": "The lettered signs: the Western News Company's name painted on the bare south wall under its head ('121 & 123 STATE STREET.', 'THE WEST…', 'BOOKSELLERS S…'), '121 THE WESTERN NEWS COMPANY 123' over the south shop fronts, '121 S. S. WHITE DENTAL DEPOT 123' over the second storey and 'BOOKSELLERS & STATIONERS 119' over the middle fronts, where the engraving letters them (T-4159)",
+      "status": "fixed"
+    },
+    {
+      "what": "The wall's name is painted on a whitewashed ground with the brick showing through, where the engraving draws dark letters on the brick itself; the lines past the engraving's frame and the north board's last word ('BINDERS') are read, not seen (L-1871-booksellers-row-signs-T-4159)",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

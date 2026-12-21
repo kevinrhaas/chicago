@@ -2,14 +2,14 @@
   "structure_id": "crosbys_opera_house_1871",
   "view": "carbutt_139",
   "glb": "assets/gltf/crosbys_opera_house_1871__opera_house_1865_1871.glb",
-  "glb_sha256": "dea429018d8e55fd107a93dcdb99049b6d6a380292a64cdc62a440741875d6e8",
+  "glb_sha256": "3e7f9f2f344b51844f4a7170eef2d60c5483826161920edf856915ee964fe54e",
   "camera_sha256": "e1ee524f28c349e1b641e260a0bafabb2398132c65b2cb3330217bc7325a98ce",
   "photo_sha256": "f54a7c0b010db2510c0f59d2e0fa6fe69ef92f7c1d21567b67c6d38471c4d6a3",
   "side_by_side": "docs/RESEARCH/photo-match/crosbys_opera_house_1871/carbutt_139-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
     {
-      "what": "Four storeys of pale stone on Washington Street, the front's width and height, round-arched shop fronts either side of the tall arched entrance, round-arched windows over them and the top storey's paired arches, where the stereograph shows them",
+      "what": "The four storeys of pale stone on Washington Street, arched windows above the shops and paired arches in the upper row follow the stereograph (T-4473)",
       "status": "fixed"
     },
     {
@@ -37,7 +37,7 @@
       "status": "fixed"
     },
     {
-      "what": "The flag flies from the staff over the raised centre as the 1866 lithograph draws it; the stereograph caught the staff bare. The two pictures disagree, so the flag is kept",
+      "what": "The isolated model shows the bare staff seen by Carbutt. The flag in the 1866 lithograph is supplied in the scene by the animated flag system (T-3961) (T-4473)",
       "status": "within tolerance"
     },
     {
@@ -45,8 +45,8 @@
       "status": "within tolerance"
     },
     {
-      "what": "The entrance's carving is not modelled; the window dressings are simpler than the photograph's",
-      "status": "within tolerance"
+      "what": "The entrance rises through the window row above the shops, with the balcony above the arch. The nearer shops on the west retain their arched heads. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The pair of gas lamps at the kerb either side of the main entrance, where the stereograph shows them",

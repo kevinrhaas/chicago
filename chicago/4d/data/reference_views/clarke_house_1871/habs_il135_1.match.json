@@ -1,0 +1,29 @@
+{
+  "structure_id": "clarke_house_1871",
+  "view": "habs_il135_1",
+  "glb": "assets/gltf/clarke_house_1871__house_1836_1871.glb",
+  "glb_sha256": "ab40d89af099862be3faffbeca2347d91d229b605994bcc76018d03fdc0d63ff",
+  "camera_sha256": "44bf84eb18b0679313290ddee8882aacf04eb7a7334d6b7ea37218d48789afdc",
+  "photo_sha256": "d518604266f2aced14b2b7176d76634b101e756650f7d5d924b35f36a09f4c7c",
+  "side_by_side": "docs/RESEARCH/photo-match/clarke_house_1871/habs_il135_1-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The west portico retains four columns under a plain pediment. A panelled parapet, returning trim and shutters follow the photograph. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "A round-headed light opens in the south gable. The stacks have a pale finish and the cupola lights follow the survey. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The photograph loses the top of the cupola against the sky and hides the east porch. It supports a fence, gate and mature planting at this exposure. The precise lot, date, paint colours and October garden cannot be inferred. This isolated review omits scene landscaping.",
+      "status": "not shown"
+    },
+    {
+      "what": "The early view shows the west front. It does not establish the east portico.",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

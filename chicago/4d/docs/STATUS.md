@@ -1,3 +1,15 @@
+## Court House Square and the Water Works in 1871
+
+[T-4476](RESEARCH/grounds-1871/README.md) · A diagonal walk runs between two lamps at Clark and Randolph. Paths reach the west flight at the Water Tower and the pumping station’s pavilion. The Court House camera still misses the gate.
+
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The Court House has separate clock dials and an open belfry. The Tremont’s porch lines up with the ninth bay from Lake. Carbutt supplies a second view of Booksellers’ Row.
+
+## Seven 1871 buildings in eight pictures
+
+[T-4474](RESEARCH/leads-1871/README.md) · The Bee Hive now faces LaSalle with its short side, Union National has a diagonal stair, and Clarke House has a plain west pediment. The comparison classifies 21 leads. The later Clarke survey cannot establish its original east portico.
+
 ## 1871 detail changes and downtown memory
 
 [T-4488](RESEARCH/tiers-1871/README.md) · Two cold loads restored Full coverage for all six 1871 sites at both sizes. The downtown phone diagnostic peaked at 1,000.3 MiB on a45c420c17, above the 900 MiB target.

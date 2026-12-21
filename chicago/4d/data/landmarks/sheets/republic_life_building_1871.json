@@ -11,36 +11,72 @@
  "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
  "boards": {
   "republic_insurance": {
-   "w_m": 10.4,
-   "h_m": 0.6,
-   "ground": "#d9d2c0",
-   "letter": "#2b221a",
+   "w_m": 11.12,
+   "h_m": 0.66,
+   "ground": "#302822",
+   "letter": "#fff2cd",
    "seams_m": 0,
    "margin_m": 0.02,
    "lines": [
     {
      "text": "REPUBLIC  INSURANCE  CO.",
      "face": "roman",
-     "size": 1.0
+     "size": 1.36
     }
    ],
-   "border": false
+   "border": false,
+   "px_per_m": 72
+  },
+  "security": {
+   "w_m": 11.12,
+   "h_m": 0.68,
+   "ground": "#302822",
+   "letter": "#fff2cd",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "SECURITY  INSURANCE  CO.",
+     "face": "roman",
+     "size": 1.36
+    }
+   ],
+   "border": false,
+   "px_per_m": 72
+  },
+  "lamar": {
+   "w_m": 11.12,
+   "h_m": 0.66,
+   "ground": "#302822",
+   "letter": "#fff2cd",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "LAMAR INSURANCE CO. OF CHICAGO",
+     "face": "roman",
+     "size": 1.36
+    }
+   ],
+   "border": false,
+   "px_per_m": 72
   },
   "republic_life": {
-   "w_m": 10.6,
-   "h_m": 0.6,
-   "ground": "#d9d2c0",
-   "letter": "#2b221a",
+   "w_m": 11.12,
+   "h_m": 0.68,
+   "ground": "#302822",
+   "letter": "#fff2cd",
    "seams_m": 0,
    "margin_m": 0.02,
    "lines": [
     {
      "text": "REPUBLIC  LIFE  INS.  CO.",
      "face": "roman",
-     "size": 1.0
+     "size": 1.36
     }
    ],
-   "border": false
+   "border": false,
+   "px_per_m": 72
   }
  }
 }

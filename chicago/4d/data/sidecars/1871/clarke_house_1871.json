@@ -8,9 +8,12 @@
   "scene": "1871",
   "target_date": "1871-10-08",
   "grade": {
-    "value": "inferred",
-    "why": "Known from maps or written records; no picture of it has been found.",
-    "pictures": []
+    "value": "attested",
+    "why": "Pictured: 2 of the pictures on the Images tab show it.",
+    "pictures": [
+      "habs_clarke_house_il_135_drawings",
+      "habs_clarke_house_il_135_photo_1"
+    ]
   },
   "documented_range": {
     "from": "1836-01-01",
@@ -106,21 +109,27 @@
               "W": {
                 "bays": {
                   "at": [
-                    1.4,
-                    4.1,
+                    1.68,
+                    4.46,
                     7.25,
-                    10.4,
-                    13.1
+                    10.04,
+                    12.82
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "segment",
-                    "w": 0.66,
-                    "h": 1.41,
-                    "sill": 0.3,
+                    "w": 1.16,
+                    "h": 1.54,
+                    "sill": 0.15,
                     "hood": "segment",
-                    "shutters": true
+                    "rise": 0.1,
+                    "shutters": true,
+                    "pane_grid": [
+                      4,
+                      4
+                    ],
+                    "depth": 0.14
                   }
                 ],
                 "override": [
@@ -138,21 +147,27 @@
               "E": {
                 "bays": {
                   "at": [
-                    1.4,
-                    4.1,
+                    1.68,
+                    4.46,
                     7.25,
-                    10.4,
-                    13.1
+                    10.04,
+                    12.82
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "segment",
-                    "w": 0.66,
-                    "h": 1.41,
-                    "sill": 0.3,
+                    "w": 1.16,
+                    "h": 1.54,
+                    "sill": 0.15,
                     "hood": "segment",
-                    "shutters": true
+                    "rise": 0.1,
+                    "shutters": true,
+                    "pane_grid": [
+                      4,
+                      4
+                    ],
+                    "depth": 0.14
                   }
                 ],
                 "override": [
@@ -178,11 +193,17 @@
                 "storeys": [
                   {
                     "kind": "segment",
-                    "w": 0.66,
-                    "h": 1.41,
-                    "sill": 0.3,
+                    "w": 1.16,
+                    "h": 1.54,
+                    "sill": 0.15,
                     "hood": "segment",
-                    "shutters": true
+                    "rise": 0.1,
+                    "shutters": true,
+                    "pane_grid": [
+                      4,
+                      4
+                    ],
+                    "depth": 0.14
                   }
                 ]
               },
@@ -197,11 +218,17 @@
                 "storeys": [
                   {
                     "kind": "segment",
-                    "w": 0.66,
-                    "h": 1.41,
-                    "sill": 0.3,
+                    "w": 1.16,
+                    "h": 1.54,
+                    "sill": 0.15,
                     "hood": "segment",
-                    "shutters": true
+                    "rise": 0.1,
+                    "shutters": true,
+                    "pane_grid": [
+                      4,
+                      4
+                    ],
+                    "depth": 0.14
                   }
                 ]
               }
@@ -230,7 +257,11 @@
             "cornice": {
               "kind": "light",
               "proj": 0.35,
-              "material": "wood_white"
+              "material": "wood_white",
+              "sides": [
+                "W",
+                "E"
+              ]
             },
             "roof": {
               "kind": "gable",
@@ -243,28 +274,38 @@
               "W": {
                 "bays": {
                   "at": [
-                    1.4,
-                    4.1,
+                    1.68,
+                    4.46,
                     7.25,
-                    10.4,
-                    13.1
+                    10.04,
+                    12.82
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "flat",
-                    "w": 1.0,
+                    "w": 1.12,
                     "h": 2.9,
-                    "sill": 0.3,
+                    "sill": 0.13,
                     "hood": "cornice",
-                    "shutters": true
+                    "shutters": true,
+                    "pane_grid": [
+                      3,
+                      6
+                    ],
+                    "depth": 0.12
                   },
                   {
                     "kind": "flat",
-                    "w": 1.0,
-                    "h": 0.45,
-                    "sill": 0.55,
-                    "hood": "none"
+                    "w": 1.14,
+                    "h": 0.36,
+                    "sill": 0.79,
+                    "hood": "none",
+                    "pane_grid": [
+                      3,
+                      1
+                    ],
+                    "depth": 0.1
                   }
                 ],
                 "override": [
@@ -276,38 +317,57 @@
                       0
                     ],
                     "kind": "door_flat",
-                    "w": 1.9,
-                    "h": 3.1,
+                    "w": 2.04,
+                    "h": 3.03,
                     "sill": 0.0,
-                    "hood": "cornice"
+                    "hood": "none",
+                    "leaf": [
+                      0.98,
+                      2.31
+                    ],
+                    "pane_grid": [
+                      4,
+                      1
+                    ],
+                    "shutters": false
                   }
                 ]
               },
               "E": {
                 "bays": {
                   "at": [
-                    1.4,
-                    4.1,
+                    1.68,
+                    4.46,
                     7.25,
-                    10.4,
-                    13.1
+                    10.04,
+                    12.82
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "flat",
-                    "w": 1.0,
+                    "w": 1.12,
                     "h": 2.9,
-                    "sill": 0.3,
+                    "sill": 0.13,
                     "hood": "cornice",
-                    "shutters": true
+                    "shutters": true,
+                    "pane_grid": [
+                      3,
+                      6
+                    ],
+                    "depth": 0.12
                   },
                   {
                     "kind": "flat",
-                    "w": 1.0,
-                    "h": 0.45,
-                    "sill": 0.55,
-                    "hood": "none"
+                    "w": 1.14,
+                    "h": 0.36,
+                    "sill": 0.79,
+                    "hood": "none",
+                    "pane_grid": [
+                      3,
+                      1
+                    ],
+                    "depth": 0.1
                   }
                 ],
                 "override": [
@@ -319,10 +379,19 @@
                       0
                     ],
                     "kind": "door_flat",
-                    "w": 1.9,
-                    "h": 3.1,
+                    "w": 2.04,
+                    "h": 3.03,
                     "sill": 0.0,
-                    "hood": "cornice"
+                    "hood": "none",
+                    "leaf": [
+                      0.98,
+                      2.31
+                    ],
+                    "pane_grid": [
+                      4,
+                      1
+                    ],
+                    "shutters": false
                   }
                 ]
               },
@@ -337,31 +406,18 @@
                 "storeys": [
                   {
                     "kind": "flat",
-                    "w": 1.0,
+                    "w": 1.12,
                     "h": 2.9,
-                    "sill": 0.3,
+                    "sill": 0.13,
                     "hood": "cornice",
-                    "shutters": true
+                    "shutters": true,
+                    "pane_grid": [
+                      3,
+                      6
+                    ],
+                    "depth": 0.12
                   },
-                  {
-                    "kind": "round",
-                    "w": 0.95,
-                    "h": 1.5,
-                    "sill": 0.12,
-                    "hood": "none"
-                  }
-                ],
-                "override": [
-                  {
-                    "bays": [
-                      0,
-                      2
-                    ],
-                    "storeys": [
-                      1
-                    ],
-                    "kind": "blank"
-                  }
+                  null
                 ]
               },
               "S": {
@@ -375,31 +431,18 @@
                 "storeys": [
                   {
                     "kind": "flat",
-                    "w": 1.0,
+                    "w": 1.12,
                     "h": 2.9,
-                    "sill": 0.3,
+                    "sill": 0.13,
                     "hood": "cornice",
-                    "shutters": true
+                    "shutters": true,
+                    "pane_grid": [
+                      3,
+                      6
+                    ],
+                    "depth": 0.12
                   },
-                  {
-                    "kind": "round",
-                    "w": 0.95,
-                    "h": 1.5,
-                    "sill": 0.12,
-                    "hood": "none"
-                  }
-                ],
-                "override": [
-                  {
-                    "bays": [
-                      0,
-                      2
-                    ],
-                    "storeys": [
-                      1
-                    ],
-                    "kind": "blank"
-                  }
+                  null
                 ]
               }
             },
@@ -414,7 +457,7 @@
             "box": [
               5.0,
               8.95,
-              8.0,
+              12.51,
               17.85
             ],
             "z0": 7.24,
@@ -436,7 +479,7 @@
               "N": "none",
               "S": "none"
             },
-            "confidence": "attested",
+            "confidence": "inferred",
             "sources": [
               "habs_clarke_house_il_135_photo_1",
               "habs_clarke_house_il_135_drawings"
@@ -446,7 +489,7 @@
           {
             "name": "the rear portico's pediment",
             "box": [
-              20.95,
+              16.439999999999998,
               8.95,
               23.95,
               17.85
@@ -470,7 +513,7 @@
               "N": "none",
               "S": "none"
             },
-            "confidence": "attested",
+            "confidence": "inferred",
             "sources": [
               "habs_clarke_house_il_135_photo_1",
               "habs_clarke_house_il_135_drawings"
@@ -490,30 +533,38 @@
             "wall": "clapboard",
             "stages": [
               {
-                "w": 2.9,
-                "h": 2.9,
-                "cornice_proj": 0.35,
+                "w": 3.14,
+                "h": 4.56,
+                "cornice_proj": 0.61,
                 "openings": {
                   "kind": "round",
                   "count": 2,
-                  "w": 0.42,
-                  "h": 1.35,
-                  "sill": 1.05
+                  "w": 0.56,
+                  "h": 1.68,
+                  "sill": 2.06,
+                  "spacing": 0.75,
+                  "hood": "arch",
+                  "depth": 0.13,
+                  "pane_grid": [
+                    2,
+                    4
+                  ]
                 }
               }
             ],
             "cap": {
               "kind": "pyramid",
-              "h": 1.0,
+              "h": 0.91,
+              "w_ratio": 1.28,
               "covering": "tin_dark"
             },
-            "finial": 1.6,
+            "finial": 1.39,
             "confidence": "attested",
             "sources": [
               "habs_clarke_house_il_135_drawings",
               "habs_clarke_house_il_135_photo_1"
             ],
-            "note": "The square cupola on the ridge, its paired round-headed windows on each side under a bracketed cornice and a low hipped cap with a spire, as HABS sheet 2 draws it and the photograph shows it."
+            "note": "The square cupola on the ridge, its paired round-headed windows on each side under a bracketed cornice. The cap and spire follow sheet 2, as they disappear against the sky in the photograph. Stage proportions above the ridge are scaled from that later sheet."
           }
         ],
         "porches": [
@@ -535,7 +586,7 @@
               "habs_clarke_house_il_135_photo_1",
               "habs_clarke_house_il_135_drawings"
             ],
-            "note": "The west, to Michigan Avenue portico: four columns under a plain entablature, raised on the basement; the house 'originally had porticos with wide steps both front and rear' (HABS sheet 1), and the photograph of the house at Michigan Avenue and Sixteenth Street shows the front one."
+            "note": "The west, to Michigan Avenue portico has four columns under a moulded entablature. The house 'originally had porticos with wide steps both front and rear' (HABS sheet 1), and the photograph of the house at Michigan Avenue and Sixteenth Street shows the front one. The east column spacing and trim are inferred from the west."
           },
           {
             "block": 1,
@@ -550,12 +601,12 @@
             "slab": 0.9,
             "capitals": true,
             "material": "wood_white",
-            "confidence": "attested",
+            "confidence": "inferred",
             "sources": [
               "habs_clarke_house_il_135_photo_1",
               "habs_clarke_house_il_135_drawings"
             ],
-            "note": "The east, to the garden and the lake portico: four columns under a plain entablature, raised on the basement; the house 'originally had porticos with wide steps both front and rear' (HABS sheet 1), and the photograph of the house at Michigan Avenue and Sixteenth Street shows the front one."
+            "note": "The east, to the garden and the lake portico has four columns under a moulded entablature. The house 'originally had porticos with wide steps both front and rear' (HABS sheet 1), and the photograph of the house at Michigan Avenue and Sixteenth Street shows the front one. The east column spacing and trim are inferred from the west."
           }
         ],
         "pediments": [
@@ -568,12 +619,13 @@
             "depth": 0.08,
             "material": "wood_white",
             "covering": "wood_white",
-            "oculus": true,
-            "confidence": "attested",
+            "oculus": false,
+            "confidence": "inferred",
             "sources": [
-              "habs_clarke_house_il_135_drawings"
+              "habs_clarke_house_il_135_drawings",
+              "habs_clarke_house_il_135_photo_1"
             ],
-            "note": "The oculus in the pediment, as HABS sheet 2 draws it."
+            "note": "The oculus appears on the later east elevation. The west photograph shows a plain field, so only the east gets the oculus."
           },
           {
             "block": 3,
@@ -585,11 +637,12 @@
             "material": "wood_white",
             "covering": "wood_white",
             "oculus": true,
-            "confidence": "attested",
+            "confidence": "inferred",
             "sources": [
-              "habs_clarke_house_il_135_drawings"
+              "habs_clarke_house_il_135_drawings",
+              "habs_clarke_house_il_135_photo_1"
             ],
-            "note": "The oculus in the pediment, as HABS sheet 2 draws it."
+            "note": "The oculus appears on the later east elevation. The west photograph shows a plain field, so only the east gets the oculus."
           }
         ],
         "steps": [
@@ -664,71 +717,119 @@
               10.6,
               6.65
             ],
-            "w": 0.9,
-            "d": 0.6,
+            "w": 0.85,
+            "d": 0.7,
             "z0": 8.39,
-            "h": 4.13,
-            "material": "brick_wall",
+            "h": 3.68,
+            "material": "brick_cream",
+            "cap": true,
             "confidence": "attested",
             "sources": [
               "habs_clarke_house_il_135_drawings",
               "habs_clarke_house_il_135_photo_1"
             ],
-            "note": "The four brick chimneys at the gable ends (HABS sheet 2)."
+            "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
           },
           {
             "at": [
               10.6,
               20.15
             ],
-            "w": 0.9,
-            "d": 0.6,
+            "w": 0.85,
+            "d": 0.7,
             "z0": 8.39,
-            "h": 4.13,
-            "material": "brick_wall",
+            "h": 3.68,
+            "material": "brick_cream",
+            "cap": true,
             "confidence": "attested",
             "sources": [
               "habs_clarke_house_il_135_drawings",
               "habs_clarke_house_il_135_photo_1"
             ],
-            "note": "The four brick chimneys at the gable ends (HABS sheet 2)."
+            "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
           },
           {
             "at": [
               18.35,
               6.65
             ],
-            "w": 0.9,
-            "d": 0.6,
+            "w": 0.85,
+            "d": 0.7,
             "z0": 8.39,
-            "h": 4.13,
-            "material": "brick_wall",
+            "h": 3.68,
+            "material": "brick_cream",
+            "cap": true,
             "confidence": "attested",
             "sources": [
               "habs_clarke_house_il_135_drawings",
               "habs_clarke_house_il_135_photo_1"
             ],
-            "note": "The four brick chimneys at the gable ends (HABS sheet 2)."
+            "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
           },
           {
             "at": [
               18.35,
               20.15
             ],
-            "w": 0.9,
-            "d": 0.6,
+            "w": 0.85,
+            "d": 0.7,
             "z0": 8.39,
-            "h": 4.13,
-            "material": "brick_wall",
+            "h": 3.68,
+            "material": "brick_cream",
+            "cap": true,
             "confidence": "attested",
             "sources": [
               "habs_clarke_house_il_135_drawings",
               "habs_clarke_house_il_135_photo_1"
             ],
-            "note": "The four brick chimneys at the gable ends (HABS sheet 2)."
+            "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
           }
         ],
-        "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The colours of the shutters and trim are reconstructed.",
+        "classical_trim": [
+          {
+            "kind": "porticoes",
+            "parapet_h": 0.68,
+            "confidence": "inferred",
+            "sources": [
+              "habs_clarke_house_il_135_photo_1",
+              "habs_clarke_house_il_135_drawings"
+            ],
+            "note": "The west portico has raised panels on its return in the photograph. Their depth and number and the corresponding east treatment are reconstructed."
+          },
+          {
+            "kind": "gable_sash",
+            "block": 1,
+            "sides": [
+              "N",
+              "S"
+            ],
+            "w": 0.93,
+            "h": 2.16,
+            "zs": 6.68,
+            "pane_grid": [
+              2,
+              4
+            ],
+            "confidence": "inferred",
+            "sources": [
+              "habs_clarke_house_il_135_photo_1",
+              "habs_clarke_house_il_135_drawings"
+            ],
+            "note": "The photograph shows the south round-headed sash. Its position and the matching north light follow the later survey."
+          },
+          {
+            "kind": "cupola",
+            "tower": 0,
+            "plinth": 1.48,
+            "confidence": "inferred",
+            "sources": [
+              "habs_clarke_house_il_135_drawings",
+              "habs_clarke_house_il_135_photo_1"
+            ],
+            "note": "The cornice brackets, corner boards and base course follow the later survey where the first-site photograph is indistinct."
+          }
+        ],
+        "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The sash, entry panels, chimney caps and cupola profiles use the later survey as a reconstruction for 1871. Paint colours and the brick finish remain uncertain.",
         "sources": [
           "habs_clarke_house_il_135_drawings",
           "habs_clarke_house_il_135_photo_1"
@@ -739,7 +840,7 @@
         "habs_clarke_house_il_135_drawings",
         "habs_clarke_house_il_135_photo_1"
       ],
-      "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The colours of the shutters and trim are reconstructed."
+      "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The sash, entry panels, chimney caps and cupola profiles use the later survey as a reconstruction for 1871. Paint colours and the brick finish remain uncertain."
     },
     "function": {
       "value": "dwelling",

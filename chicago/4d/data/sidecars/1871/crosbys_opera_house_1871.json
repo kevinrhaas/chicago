@@ -161,7 +161,24 @@
                     "w": 2.6,
                     "h": 4.8,
                     "sill": 0.3,
-                    "hood": "none"
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.99,
+                        5.36,
+                        8.81,
+                        12.25,
+                        15.68,
+                        19.0,
+                        23.05,
+                        27.1,
+                        30.42,
+                        33.85,
+                        37.29,
+                        40.74,
+                        44.11
+                      ]
+                    }
                   },
                   {
                     "kind": "round",
@@ -188,29 +205,15 @@
                 "override": [
                   {
                     "bays": [
-                      6
+                      9,
+                      10,
+                      11,
+                      12
                     ],
                     "storeys": [
                       0
                     ],
-                    "kind": "door_round",
-                    "w": 3.4,
-                    "h": 5.4,
-                    "sill": 0.0,
-                    "hood": "arch"
-                  },
-                  {
-                    "bays": [
-                      6
-                    ],
-                    "storeys": [
-                      1
-                    ],
-                    "kind": "round",
-                    "w": 2.4,
-                    "h": 3.4,
-                    "sill": 0.9,
-                    "hood": "arch"
+                    "kind": "store"
                   }
                 ],
                 "pilasters": [
@@ -220,14 +223,16 @@
                     "to": 4
                   },
                   {
-                    "s": 20.650000000000002,
-                    "w": 0.7,
-                    "to": 4
+                    "s": 20.74,
+                    "w": 0.52,
+                    "to": 4,
+                    "proj": 0.14
                   },
                   {
-                    "s": 25.45,
-                    "w": 0.7,
-                    "to": 4
+                    "s": 25.36,
+                    "w": 0.52,
+                    "to": 4,
+                    "proj": 0.14
                   },
                   {
                     "s": 45.7,
@@ -235,15 +240,36 @@
                     "to": 4
                   }
                 ],
-                "awnings": []
+                "awnings": [],
+                "skip": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ]
+                ],
+                "portal": {
+                  "kind": "door_round",
+                  "s": 23.05,
+                  "w": 4.1,
+                  "h": 9.38,
+                  "hood": "arch",
+                  "hood_w": 0.33,
+                  "door_h": 3.76,
+                  "depth": 0.22
+                }
               },
               "W": "blank",
               "E": "blank",
               "N": "blank"
             },
             "confidence": "inferred",
-            "note": "Four storeys of pale stone on Washington Street under a slated mansard with arched dormers: shop fronts in round arches either side of the great arched entrance, round-arched windows above, the top storey's in pairs, as Carbutt's stereograph shows them. Heights read through the stereograph's camera.",
+            "note": "The entrance arch on Washington Street rises through the row of windows above the shops in both Carbutt and the Clark album. Carbutt shows arched shops to the west. In Clark's view the four nearest shops at the east end have square heads below a continuous lintel. The recessed doors, glazing above them and depth of the reveal are reconstructed. Heights read through the stereograph's camera.",
             "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
               "newberry_clark_prefire_crosbys_opera_house"
             ]
           }
@@ -252,17 +278,22 @@
           {
             "block": 0,
             "face": "S",
-            "s0": 21.150000000000002,
-            "s1": 24.95,
-            "h": 5.8,
-            "depth": 1.6,
-            "columns": 2,
-            "balcony": true,
+            "s0": 20.45,
+            "s1": 25.65,
+            "h": 9.86,
+            "depth": 0.93,
+            "columns": 0,
+            "balcony": {
+              "kind": "stone",
+              "h": 0.74
+            },
             "confidence": "inferred",
             "sources": [
-              "loc_stereo_1s47902_crosbys_opera_house"
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
             ],
-            "note": "The balcony over the main entrance, as the stereograph shows it."
+            "note": "The balcony sits above the two-storey stone entrance arch in both photographs. The projecting slab and railing dimensions are inferred.",
+            "slab": 0.43
           }
         ],
         "pediments": [
@@ -519,6 +550,27 @@
               "loc_stereo_1s47902_crosbys_opera_house"
             ],
             "note": "One of the pair of gas lamps on posts at the kerb either side of the main entrance, as Carbutt's stereograph shows them."
+          }
+        ],
+        "face_boxes": [
+          {
+            "block": 0,
+            "face": "S",
+            "at": [
+              20.74,
+              25.36
+            ],
+            "w": 0.72,
+            "z0": 5.2,
+            "z1": 5.64,
+            "d1": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The shop lintel returns over the entrance piers at the foot of the arch. The projection is inferred."
           }
         ]
       },

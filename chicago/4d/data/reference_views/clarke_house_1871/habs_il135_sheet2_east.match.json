@@ -1,0 +1,29 @@
+{
+  "structure_id": "clarke_house_1871",
+  "view": "habs_il135_sheet2_east",
+  "glb": "assets/gltf/clarke_house_1871__house_1836_1871.glb",
+  "glb_sha256": "ab40d89af099862be3faffbeca2347d91d229b605994bcc76018d03fdc0d63ff",
+  "camera_sha256": "53d59f474f96e622b8fc43acfe4f9c1e7f3961da4cc1f1c1ad0cb472abb6136f",
+  "photo_sha256": "65372cb0ce3460c41338c574d5acce8567d2b892402c66facb45b4a04318e022",
+  "side_by_side": "docs/RESEARCH/photo-match/clarke_house_1871/habs_il135_sheet2_east-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The raised and widened cupola has paired lights, surrounds and brackets. The stacks have caps. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The wider sash, shutters, basement arches and panelled entrance with sidelights and transom follow the survey. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The east columns and wide stairs in the render had been removed before this elevation was measured. Sheet 1 records the original porch on each side. Its east column spacing, projection, trim and stair count in 1871 remain inferred. Hidden central basement bays and paint colours cannot be judged from this comparison.",
+      "status": "not shown"
+    },
+    {
+      "what": "The survey records the relocated house without the east portico. Its October 1871 form is inferred and the later sash and cupola details are transferred back in time.",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

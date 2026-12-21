@@ -1,0 +1,46 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/first_national_bank_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "first_national_bank_1871.jpg",
+ "px": [
+  1024,
+  384
+ ],
+ "boards": {
+  "bank": [
+   0.004395,
+   0.772135,
+   0.383301,
+   0.89974
+  ],
+  "edward": [
+   0.763184,
+   0.222656,
+   0.989746,
+   0.38151
+  ],
+  "engraving": [
+   0.004395,
+   0.011719,
+   0.789551,
+   0.199219
+  ],
+  "lithographing": [
+   0.004395,
+   0.222656,
+   0.754395,
+   0.410156
+  ],
+  "mendel": [
+   0.004395,
+   0.433594,
+   0.230957,
+   0.592448
+  ],
+  "state": [
+   0.004395,
+   0.615885,
+   0.794434,
+   0.748698
+  ]
+ }
+}
