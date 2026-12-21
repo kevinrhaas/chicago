@@ -10417,5 +10417,12 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4308 (People H22): collars, cuffs, neckwear and apron bibs through a turn, a deep breath and
+# three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
+# seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own
+# mapping. Added at the end to keep earlier steps in their --part k/N slots.
+step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
+  node tools/test_human_neckwear_motion.mjs
+
 check_summary
 exit $CHECK_FAILED
