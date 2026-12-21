@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 4053, ts: '2026-12-21T01:34:13.487Z', date: 'Dec 20, 2026, 7:34 PM CT', title: 'Infant Incubators opens on Twenty-third Street Plaza', kind: 'feature',
+    items: [
+      'Choose Infant Incubators in Go to for the scalloped canopy, raised lettering and pennants beside Streets of Paris.',
+      'Inspect the building to compare the 1933 panorama with a closer photograph of the entrance.',
+      'Follow the direction signs at four photographed locations and the smoother curb along Leif Eriksen Drive.',
+    ] },
+  { v: 4052, ts: '2026-12-21T01:17:40.130Z', date: 'Dec 20, 2026, 7:17 PM CT', title: 'Horticulture comes into view from Wooded Island in 1893', kind: 'improvement',
+    items: [
+      'Look across the lagoon to the glass dome, then follow the shaded path to the benches and chain rails at Hō-ō-den.',
+    ] },
+  { v: 4051, ts: '2026-12-21T01:07:52.644Z', date: 'Dec 20, 2026, 7:07 PM CT', title: 'People put their work down and take it up smoothly', kind: 'fix',
+    items: [
+      'Called away from work, people rise from a kneel or stoop instead of snapping upright, and keep their feet still while working.',
+      'Tools no longer hang in the air where someone went indoors or left the view.',
+      'Haymaking at Lee\'s farm and a smith cooling iron at his trough now show as work.',
+    ] },
   { v: 4050, ts: '2026-12-20T23:58:43.569Z', date: 'Dec 20, 2026, 5:58 PM CT', title: 'Seventeen walks reopen at the 1893 fair', kind: 'fix',
     items: [
       'Follow the Midway through the gate lanes and viaduct passages.',

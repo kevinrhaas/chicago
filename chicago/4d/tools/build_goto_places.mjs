@@ -793,6 +793,7 @@ async function places1933(ground) {
   // T-4445 (round-5 audit item 15): four more, each set back on a walk or lawn with the front, or
   // Firestone's fountain garden, in view (`look`, the point faced) instead of a wall 2-3 m off.
   const fixed = { binga_arcade_1933: { part: 0, stand: [907.3, -6166.0] },
+    infant_incubators_1933: { part: 0, stand: [2134.2, -3790.22], look: [2148.0, -3814.0] },
     firestone_1933: { part: 0, stand: [1972.0, -3700.0], look: [1991.3, -3696.3] },
     federal_building: { part: 3, stand: [2320.0, -2745.0], look: [2366.0, -2742.0] },
     house_of_tomorrow: { part: 0, stand: [2342.0, -4850.0], look: [2365.0, -4851.0] },

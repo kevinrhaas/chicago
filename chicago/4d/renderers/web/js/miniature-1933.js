@@ -1,6 +1,7 @@
 import { ShapeUtils, Vector2 } from 'three';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { drawFairFingerpost } from './fair-directions-1933.js';
 
 // Sanborn image 3 groups the miniature village in irregular rows. The tower
 // heights are mapped. See MINIATURE.md for the tentative location of The Tavern.
@@ -498,4 +499,22 @@ export function drawMiniature(record,datum,bottom,api) {
       portal(edge(pts,4));
     }
   }
+
+  // Newberry 415868 shows the post beyond the right turret, two boards
+  // pointing north and four south. Only FIRE ALARM is legible. The other
+  // destinations and the position on the verge are inferred from the
+  // Midway itinerary (1933 Official Guide, pp. 217–218) and the mapped paths.
+  drawFairFingerpost(datum,api,[2233.90,-4450.20],[
+    {bearing:351,boards:[
+      {label:'FLYING TURNS'},
+      null,
+      {label:'23 ST ENTRANCE'},
+    ]},
+    {bearing:171,boards:[
+      {label:'31 ST ENTRANCE'},
+      {label:'FIRE ALARM',dark:true},
+      {label:'FORT DEARBORN'},
+      {label:'HOME AND INDUSTRIAL',below:'ARTS GROUP'},
+    ]},
+  ]);
 }

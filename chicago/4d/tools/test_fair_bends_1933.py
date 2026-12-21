@@ -1,7 +1,7 @@
 """Geometric checks for the fair's reconstructed pavement bends."""
 from math import dist, hypot
 from shapely.geometry import LineString, Point, Polygon
-from fair_walks import ROOT, read, round_bends, rounded_forks
+from fair_walks import ROOT, read, drive_curbs, road_plans, round_bends, rounded_forks
 
 
 def test_viewing_positions():
@@ -100,6 +100,23 @@ def test_village_aisle():
         assert LineString(line).distance(wall) > 1.5
 
 
+def test_drive_curbs():
+    """The old square road ends let a triangle of sidewalk through at the exhibit."""
+    batch = next(b for b in read(ROOT/'data/context/1933.json')['batches']
+                 if b['id'] == 'leif_eriksen')
+    runs = batch['curbs_cm']
+    assert runs == drive_curbs(batch['rows'], batch['width_m'])
+    assert len(runs) == 3  # retain both real breaks
+    for run in runs:
+        for pair in run:
+            assert abs(dist(pair[:2], pair[2:]) / 100 - batch['width_m']) < .02
+    plans = list(road_plans(batch))
+    assert all(p.is_valid for p in plans)
+    assert sum(p.contains(Point(2143, -3819.6).buffer(1.8)) for p in plans) == 1
+    assert all(p.disjoint(Point(2127.42, -3806.5).buffer(.17)) for p in plans)
+    assert all(p.disjoint(Point(2129.46, -3812).buffer(.17)) for p in plans)
+
+
 def test_survey():
     changed = set()
     keep_square = {
@@ -148,4 +165,5 @@ if __name__ == '__main__':
     test_forks()
     test_washrooms()
     test_village_aisle()
+    test_drive_curbs()
     test_survey()

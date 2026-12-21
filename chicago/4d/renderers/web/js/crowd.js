@@ -936,7 +936,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // Carry a step aside through either change of detail without changing route progress.
   function spacingBody(p, source = null) {
     return { id: `walker:${p.key}`, root: walkerGroup, crowdShown: true, e: p.e, n: p.n,
-      spaceE: source?.spaceE ?? 0, spaceN: source?.spaceN ?? 0 };
+      spaceE: source?.spaceE ?? 0, spaceN: source?.spaceN ?? 0,
+      // T-4320: slowed and turned by those it looks ahead at (human-spacing.js anticipate).
+      yields: true, paceK: 1, strideK: 1, steer: 0 };
   }
   /** T-3553: give walker `p`'s figure back: drawn here again at once, from where it got to. */
   function giveBack(p, walkedUntil = clock) {
@@ -1716,7 +1718,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // The feet keep stepping through a half turn. Hold the root at the
     // endpoint until the same angular limits as the drawn body allow it away.
     if (p.pivot > 0) p.pivot = Math.max(0, p.pivot - Math.min(TURN_DEG_S * step, TURN_FRAME_DEG));
-    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace;
+    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace * (p.spacing?.paceK ?? 1);
     if (p.s >= len) {
       if (p.ending) { p.s = len; p.gone = true; }
       else if (p.returnPath && !p.nextRoute) {
@@ -2210,13 +2212,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
           if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
-          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.steer = a.steer ?? 0; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
         } else if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
           // T-3553: seen here, so whatever moves the figure moves it as someone seen (human-spacing.js).
           a.crowdShown = p.v > 0;
-          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0; p.ae = 0; p.an = 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.steer = a.steer ?? 0; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0; p.ae = 0; p.an = 0;
         } else if (p.handing) {
           // Handed over: drawn here until their figure stands; then the figure is theirs and
           // this layer lets them go (no fade: the same person, in place).
@@ -2233,6 +2235,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
             if (Number.isFinite(a.e) && Number.isFinite(a.n)) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); } p.ae = 0; p.an = 0;
             if (Number.isFinite(a.heading)) p.heading = a.heading;
+            p.steer = a.steer ?? 0;
           }
         } else {
           // placeRoute needs the unshifted position if the next stride is refused.
@@ -2244,6 +2247,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             spacing.push(a);
             p.e += a.spaceE; p.n += a.spaceN;
           } else p.spacing = null;
+          p.steer = p.spacing?.steer ?? 0;
         }
         // The fades, in time: in or out over FADE_S, the middle to the card over CROSS_S.
         // T-4178: a held frame drawn for a harness (setHeld) has them where they are going.
@@ -2332,7 +2336,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
           p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
-        const want = p.heading ?? 0;
+        const want = (p.heading ?? 0) + (p.steer ?? 0);
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) { p.hd = ((want % 360) + 360) % 360; p.turn = 0; }
         else ({ hd: p.hd, dir: p.turn } = turnToward(p.hd, want, Math.min(TURN_DEG_S * step, TURN_FRAME_DEG), p.turn ?? 0));
         p.hdAt = drawNo;
@@ -2343,7 +2347,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const pace = p.pace ?? PACE_M_S;
         const running = pace >= RUN_FROM_M_S && b.body.runFrames > 0;
         const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : b.body.walkStride * p.look.scale;
-        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (step + (p.lag ?? 0))) / stride : 0)) % 1;
+        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (p.spacing?.strideK ?? 1) * (step + (p.lag ?? 0))) / stride : 0)) % 1;
         p.lag = 0;
         // Keep the incoming clip on this footfall while its model streams in.
         if (p.walker && !p.walker.standing) p.walker.actor.phase = p.cycle;

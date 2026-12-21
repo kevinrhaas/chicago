@@ -20,6 +20,7 @@ import { drawHorticulture } from './horticulture-1933.js';
 import { drawPageant } from './pageant-1933.js';
 import { drawRailDisplay } from './rail-display-1933.js';
 import { drawParis } from './paris-1933.js';
+import { drawIncubators } from './incubators-1933.js';
 import { drawInternational } from './international-pavilions-1933.js';
 
 import { drawStalls } from './stalls-1933.js';
@@ -111,6 +112,7 @@ const facades = new Map([
   ['pageant_stage_south', drawPageant],
   ['pageant_grandstand', drawPageant],
   ['streets_paris', drawParis],
+  ['infant_incubators_1933', drawIncubators],
   ['horticultural_1933', drawHorticulture],
   ['heidelberg_1933', drawConcession],
   ['time_fortune_1933', drawConcession],

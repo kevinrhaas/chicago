@@ -6317,6 +6317,52 @@
           -3635
         ]
       ]
+    },
+    {
+      "name": "Twenty-third Street direction post apron",
+      "kind": "promenade",
+      "polygon": [
+        [
+          2117,
+          -3787
+        ],
+        [
+          2118.55,
+          -3787
+        ],
+        [
+          2119.55,
+          -3789
+        ],
+        [
+          2120.31,
+          -3790
+        ],
+        [
+          2121.08,
+          -3790.7
+        ],
+        [
+          2121.88,
+          -3791.1
+        ],
+        [
+          2122.65,
+          -3791.32
+        ],
+        [
+          2123,
+          -3791.36
+        ],
+        [
+          2132,
+          -3814
+        ],
+        [
+          2128,
+          -3814
+        ]
+      ]
     }
   ],
   "notes": [
@@ -6330,6 +6376,7 @@
     "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
     "On images 2 and 3 the building fronts and bridge ends constrain the approaches. The curves along General Exhibits, at the Electrical Group and on the Midway use estimated radii. Only the intermediate bends can move. The ends of these lines, the Hall of Science stair walk and the Court of States perimeter remain as traced.",
     "The visitor stops at the Press Club, island Sky Ride station, Edison Memorial and western sample house leave 2.75 m to the facing wall. Each position follows the final tangent of the reconstructed walk. The terrace walk and promenade still meet at the Press Club.",
-    "On Sanborn image 3 the buildings of the Oriental Village constrain the route to the rides. The reconstructed walk turns through the wider aisle west of the long southern row and around its southwest end. The 1.26 m gap at the opposite end is too narrow for the promenade. The April plan does not establish the precise bends or the public route in July."
+    "On Sanborn image 3 the buildings of the Oriental Village constrain the route to the rides. The reconstructed walk turns through the wider aisle west of the long southern row and around its southwest end. The 1.26 m gap at the opposite end is too narrow for the promenade. The April plan does not establish the precise bends or the public route in July.",
+    "The plaza photographs show the direction posts on an unbroken paved approach. The inferred flare brings the Walgreen concourse to the drive along the posts, at the sheet 2 and 3 join."
   ]
 }

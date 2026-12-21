@@ -158,9 +158,12 @@ export function createFairFlags(confidence,detail) {
     const axis=[b[0]-a[0],lo-hi,a[1]-b[1]];
     const hanging=tip<0;
     cell.reach=Math.max(cell.reach,length,-tip);
-    const nu=light?9:17;
+    // T-4497. Hand-sized triangular signals use the same cloth and wind
+    // as full flags but need far fewer folds. Retain every patterned row.
+    const signal=!sheet && !hem && length<=.4 && Math.abs(tip)<=.05;
+    const nu=signal?(light?3:5):(light?9:17);
     const italy=sheet===7, bands=sheet>=3&&!italy;
-    const nv=bands?14:hanging?(light?5:10):(light?3:6);
+    const nv=signal?(light?1:2):bands?14:hanging?(light?5:10):(light?3:6);
     const cloth=new THREE.Color(sheet?'#ffffff':tint);
     const trim=hem && new THREE.Color(hem);
     const bound=rail ? [rail[0]-a[0],a[1]-rail[1]] : [0,0];
