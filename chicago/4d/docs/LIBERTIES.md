@@ -52473,3 +52473,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A dated programme or photograph could narrow the order of acts, dress and formations.
 **Ticket:** T-4489.
 **Recorded:** 2026-12-20.
+
+### L-1871-plume-4486 — Wind on a locomotive's smoke
+
+**Decision:** Carry the existing reconstructed drift speed along the weather model’s downwind heading, with the same heading as the flags and trees.
+**Evidence:** The 8 October weather setting supplies a southwest wind. The [motion comparison](RESEARCH/T-4486/README.md) measures the stationary engine and the response to a change in heading.
+**What is reconstructed:** The 1.253 m/s apparent drift, puff lifetime, exhaust rise and breakup. The 12 m/s ground weather setting does not measure the motion of a particular plume.
+**How to resolve:** A timed observation of period exhaust in known wind would constrain the apparent drift and rise.
+**Ticket:** T-4486.
+**Recorded:** 2026-12-21.

@@ -1,3 +1,7 @@
+## Walking the street circuit · 8 October 1871 (T-4486)
+
+The [motion checks](RESEARCH/T-4486/README.md) leave a continuous walk over a change in grade open. No active wagon route in the sampled timetable crosses the State Street bridge. The nearest wagon to DeKoven runs along Jefferson. Inspect those transitions, crowd loading, moving shadows and distant texture detail on a handset.
+
 ## The Wild West at Sixty-second Street (20 December 2026)
 
 For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.
