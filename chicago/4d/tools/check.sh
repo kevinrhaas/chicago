@@ -10424,8 +10424,5 @@ step "The landing metric tells a steep landing from a skim, a lifted toe from a 
 step "A person walked from 2 m to 300 m takes the sun's shade at every step, built figure or crowd, hat and hair with the face; casting is unchanged and no hat casts without its body (T-4323)" \
   node tools/test_figure_shade_h38.mjs
 
-step "Thirty circular drinking fountains have fifteen spouts each in both 1933 detail modes (T-4500)" \
-  node tools/test_fair_drinking_1933.mjs
-
 check_summary
 exit $CHECK_FAILED

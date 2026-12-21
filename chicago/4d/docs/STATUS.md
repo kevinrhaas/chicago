@@ -1,3 +1,11 @@
+## 1871 interior lighting (20 December 2026)
+
+T-4490 keeps the original grid resolution and number of reflections.
+The renderer now computes sun-facing surfaces once per building and
+reuses them as it projects light through each window. The texture
+checks compare all six reflection faces with the general lighting
+calculation and check the padding on all seven bands.
+
 ## Meals and comfort stations at the 1933 fair (T-4502, 21 December 2026)
 
 Go to now finds the free picnic grounds, five drinking fountains, nine comfort station sites and food stops by everyday search words. The nine sites include two buildings at the North Entrance. Interiors remain closed. The extra arrows, entrance boards and lunches are reconstructions. See [visitor services](RESEARCH/worlds-fairs/1933/WAYFINDING.md#finding-lunch-water-and-comfort-stations).

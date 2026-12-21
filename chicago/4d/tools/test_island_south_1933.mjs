@@ -361,3 +361,7 @@ for(const tier of ['light','full']){
   assert.ok(Math.abs(dist(position(),[x,y])-WALK.radius)<.03,'ring rail holds visitor out');
 }
 console.log('Florida Show: one tank and cast, three clear banks climbed both ways in both tiers');
+
+// T-4500. Exercise the drinking fixtures alongside the other lawn furniture
+// in this same gate step. The fixture test can also run on its own.
+await import('./test_fair_drinking_1933.mjs');
