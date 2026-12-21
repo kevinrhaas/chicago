@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4057, ts: '2026-12-21T06:26:52.000Z', date: 'Dec 21, 2026, 12:26 AM CT', title: 'People in the shade stay shaded at any distance', kind: 'fix',
+    items: [
+      'Someone walking away down a shaded street no longer lights up at about 30 metres. Farther people darken under eaves and trees too.',
+      'Hats and hair darken in shade with the face. A hat no longer casts a shadow after its wearer\'s shadow has gone.',
+    ] },
   { v: 4056, ts: '2026-12-21T03:07:16.315Z', date: 'Dec 20, 2026, 9:07 PM CT', title: 'Finding your way around the 1933 fair', kind: 'feature',
     items: [
       'Look for two-sided direction signs along the avenues, at gates and on both shores of the lagoon. Dark arrows point to public conveniences.',
