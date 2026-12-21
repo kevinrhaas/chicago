@@ -1,0 +1,401 @@
+[
+  {
+    "name": "chair_d1812",
+    "seconds": 354,
+    "bytes": 13610580,
+    "height_m": 0.9,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/chair.webp",
+    "kind": "chair",
+    "seed": 1
+  },
+  {
+    "name": "work_table_met10012",
+    "seconds": 360,
+    "bytes": 12133416,
+    "height_m": 0.741,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/work_table_met10012.webp",
+    "kind": "work_table",
+    "seed": 1
+  },
+  {
+    "name": "rocking_chair_met6874",
+    "seconds": 221,
+    "bytes": 12339020,
+    "height_m": 0.914,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/rocking_chair_met6874.webp",
+    "kind": "rocking_chair",
+    "seed": 1
+  },
+  {
+    "name": "office_chair_d1933",
+    "seconds": 94,
+    "bytes": 9902060,
+    "height_m": 0.9,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/office_chair.webp",
+    "kind": "office_chair",
+    "seed": 1
+  },
+  {
+    "name": "bench_d1812",
+    "seconds": 92,
+    "bytes": 8883112,
+    "height_m": 0.45,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/bench.webp",
+    "kind": "bench",
+    "seed": 1
+  },
+  {
+    "name": "candlestick_met1184",
+    "seconds": 284,
+    "bytes": 11315804,
+    "height_m": 0.102,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/candlestick_met1184.webp",
+    "kind": "candlestick",
+    "seed": 1
+  },
+  {
+    "name": "settee_met14488",
+    "seconds": 107,
+    "bytes": 14755988,
+    "height_m": 1.006,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/settee_met14488.webp",
+    "kind": "settee",
+    "seed": 1
+  },
+  {
+    "name": "bookcase_d1933",
+    "seconds": 97,
+    "bytes": 8775968,
+    "height_m": 1.02,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/bookcase.webp",
+    "kind": "bookcase",
+    "seed": 1
+  },
+  {
+    "name": "deal_table_d1812",
+    "seconds": 101,
+    "bytes": 11741852,
+    "height_m": 0.75,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/deal_table.webp",
+    "kind": "deal_table",
+    "seed": 1
+  },
+  {
+    "name": "chair_d1835",
+    "seconds": 74,
+    "bytes": 10018752,
+    "height_m": 0.9,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/chair.webp",
+    "kind": "chair",
+    "seed": 1
+  },
+  {
+    "name": "shelf_clock_met14696",
+    "error": "CUDA error: out of memory\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n"
+  },
+  {
+    "name": "cabinet_d1933",
+    "seconds": 165,
+    "bytes": 10553096,
+    "height_m": 1.03,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/cabinet.webp",
+    "kind": "cabinet",
+    "seed": 1
+  },
+  {
+    "name": "chest_d1812",
+    "seconds": 198,
+    "bytes": 10738000,
+    "height_m": 0.6,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/chest.webp",
+    "kind": "chest",
+    "seed": 1
+  },
+  {
+    "name": "bench_d1835",
+    "seconds": 93,
+    "bytes": 9187440,
+    "height_m": 0.9,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/bench.webp",
+    "kind": "bench",
+    "seed": 1
+  },
+  {
+    "name": "office_desk_d1893",
+    "seconds": 182,
+    "bytes": 12029996,
+    "height_m": 1.2,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/office_desk.webp",
+    "kind": "office_desk",
+    "seed": 1
+  },
+  {
+    "name": "kitchen_table_d1933",
+    "seconds": 150,
+    "bytes": 9165752,
+    "height_m": 0.75,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/kitchen_table.webp",
+    "kind": "kitchen_table",
+    "seed": 1
+  },
+  {
+    "name": "trunk_d1812",
+    "seconds": 208,
+    "bytes": 13289708,
+    "height_m": 0.6,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/trunk.webp",
+    "kind": "trunk",
+    "seed": 1
+  },
+  {
+    "name": "box_stove_d1835",
+    "seconds": 148,
+    "bytes": 13106964,
+    "height_m": 0.9,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/box_stove.webp",
+    "kind": "box_stove",
+    "seed": 1
+  },
+  {
+    "name": "office_chair_d1893",
+    "seconds": 105,
+    "bytes": 9622588,
+    "height_m": 0.9,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/office_chair.webp",
+    "kind": "office_chair",
+    "seed": 1
+  },
+  {
+    "name": "ice_box_d1933",
+    "seconds": 103,
+    "bytes": 10124944,
+    "height_m": 1.62,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/ice_box.webp",
+    "kind": "ice_box",
+    "seed": 1
+  },
+  {
+    "name": "bedstead_d1812",
+    "seconds": 101,
+    "bytes": 10266432,
+    "height_m": 0.95,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/bedstead.webp",
+    "kind": "bedstead",
+    "seed": 1
+  },
+  {
+    "name": "bedstead_d1835",
+    "seconds": 130,
+    "bytes": 10500992,
+    "height_m": 1.2,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/bedstead.webp",
+    "kind": "bedstead",
+    "seed": 1
+  },
+  {
+    "name": "show_case_d1893",
+    "seconds": 93,
+    "bytes": 9420064,
+    "height_m": 1.0,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/show_case.webp",
+    "kind": "show_case",
+    "seed": 1
+  },
+  {
+    "name": "cook_stove_d1933",
+    "seconds": 112,
+    "bytes": 11349260,
+    "height_m": 1.03,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/cook_stove.webp",
+    "kind": "cook_stove",
+    "seed": 1
+  },
+  {
+    "name": "high_stool_d1812",
+    "seconds": 105,
+    "bytes": 9938028,
+    "height_m": 0.45,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/high_stool.webp",
+    "kind": "high_stool",
+    "seed": 1
+  },
+  {
+    "name": "tavern_table_d1835",
+    "seconds": 109,
+    "bytes": 10412684,
+    "height_m": 0.75,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/tavern_table.webp",
+    "kind": "tavern_table",
+    "seed": 1
+  },
+  {
+    "name": "bench_d1893",
+    "seconds": 78,
+    "bytes": 11442292,
+    "height_m": 0.85,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/bench.webp",
+    "kind": "bench",
+    "seed": 1
+  },
+  {
+    "name": "bedstead_d1933",
+    "seconds": 130,
+    "bytes": 7013228,
+    "height_m": 1.07,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/bedstead.webp",
+    "kind": "bedstead",
+    "seed": 1
+  },
+  {
+    "name": "kettle_d1812",
+    "seconds": 137,
+    "bytes": 12169412,
+    "height_m": 0.25,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/kettle.webp",
+    "kind": "kettle",
+    "seed": 1
+  },
+  {
+    "name": "washstand_d1835",
+    "seconds": 173,
+    "bytes": 9007244,
+    "height_m": 0.95,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/washstand.webp",
+    "kind": "washstand",
+    "seed": 1
+  },
+  {
+    "name": "parlor_stove_d1893",
+    "seconds": 171,
+    "bytes": 14188996,
+    "height_m": 1.2,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/parlor_stove.webp",
+    "kind": "parlor_stove",
+    "seed": 1
+  },
+  {
+    "name": "dresser_d1933",
+    "error": "CUDA error: out of memory\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n"
+  },
+  {
+    "name": "water_pail_d1812",
+    "seconds": 308,
+    "bytes": 12659416,
+    "height_m": 0.35,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/water_pail.webp",
+    "kind": "water_pail",
+    "seed": 1
+  },
+  {
+    "name": "writing_desk_d1835",
+    "seconds": 160,
+    "bytes": 9532992,
+    "height_m": 1.1,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/writing_desk.webp",
+    "kind": "writing_desk",
+    "seed": 1
+  },
+  {
+    "name": "bookcase_d1893",
+    "seconds": 131,
+    "bytes": 11043008,
+    "height_m": 2.0,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/bookcase.webp",
+    "kind": "bookcase",
+    "seed": 1
+  },
+  {
+    "name": "wardrobe_d1933",
+    "seconds": 205,
+    "bytes": 10887236,
+    "height_m": 2.1,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/wardrobe.webp",
+    "kind": "wardrobe",
+    "seed": 1
+  },
+  {
+    "name": "wood_box_d1812",
+    "seconds": 248,
+    "bytes": 11012828,
+    "height_m": 0.6,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1812/ai/wood_box.webp",
+    "kind": "wood_box",
+    "seed": 1
+  },
+  {
+    "name": "standing_desk_d1835",
+    "seconds": 158,
+    "bytes": 10801616,
+    "height_m": 1.2,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/standing_desk.webp",
+    "kind": "standing_desk",
+    "seed": 1
+  },
+  {
+    "name": "sewing_table_d1893",
+    "seconds": 141,
+    "bytes": 12192828,
+    "height_m": 1.03,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/sewing_table.webp",
+    "kind": "sewing_table",
+    "seed": 1
+  },
+  {
+    "name": "bench_d1933",
+    "seconds": 88,
+    "bytes": 9452200,
+    "height_m": 0.87,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/bench.webp",
+    "kind": "bench",
+    "seed": 1
+  },
+  {
+    "name": "trunk_d1835",
+    "seconds": 184,
+    "bytes": 11850160,
+    "height_m": 0.6,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/trunk.webp",
+    "kind": "trunk",
+    "seed": 1
+  },
+  {
+    "name": "sideboard_d1893",
+    "seconds": 204,
+    "bytes": 8639244,
+    "height_m": 1.45,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/sideboard.webp",
+    "kind": "sideboard",
+    "seed": 1
+  },
+  {
+    "name": "high_stool_d1933",
+    "seconds": 81,
+    "bytes": 9687720,
+    "height_m": 0.75,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/high_stool.webp",
+    "kind": "high_stool",
+    "seed": 1
+  },
+  {
+    "name": "sewing_basket_d1835",
+    "seconds": 251,
+    "bytes": 14568684,
+    "height_m": 0.15,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1835/ai/sewing_basket.webp",
+    "kind": "sewing_basket",
+    "seed": 1
+  },
+  {
+    "name": "wardrobe_d1893",
+    "seconds": 146,
+    "bytes": 8910740,
+    "height_m": 2.1,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/ai/wardrobe.webp",
+    "kind": "wardrobe",
+    "seed": 1
+  },
+  {
+    "name": "desk_d1933",
+    "error": "CUDA error: out of memory\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n"
+  }
+]
