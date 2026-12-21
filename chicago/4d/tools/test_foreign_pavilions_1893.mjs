@@ -88,6 +88,40 @@ for(const detail of ['full','light']) {
       assert.ok(Math.abs(walk(at(0,-2.19),at(0,2.96))-.64)<.002);
       walk(at(0,2.96),at(0,-2.19));
     }
+    if(key==='haiti') {
+      const at=face(2);
+      assert.ok(Math.abs(ray(at,16.52,-1,.921).distance-.908)<.004,'coffee board');
+      // Both diagonal words rise to the right of their own centres.
+      for(const x of [16.173,16.867]) {
+        for(const sign of [-1,1]) {
+          let ink=false;
+          for(let i=0;i<11;i++) {
+            const u=(.12+.009*i)*sign;
+            const distance=y=>ray(at,x+u,-1,.732+y).distance;
+            if(distance(.75*u)<.901) ink=true;
+            assert.ok(distance(-.75*u)>.903,'clear field');
+          }
+          assert.ok(ink,'diagonal lettering');
+        }
+      }
+      assert.ok(Math.abs(walk(at(0,-2.26),at(0,2.68))-1.08)<.002,'Haiti steps');
+      walk(at(0,2.68),at(0,-2.26));
+    }
+    if(key==='costa_rica') {
+      const at=face(1);
+      let runs=0,inside=false;
+      for(let x=1.082;x<4.31;x+=.015) {
+        const solid=ray(at,x,-1,.833).distance<.72;
+        if(solid&&!inside) runs++;
+        inside=solid;
+      }
+      assert.equal(runs,11,'signed bay balusters');
+      assert.ok(Math.abs(ray(at,2.69,-1,.402).distance-.63)<.004,'Costa Rica plinth');
+      assert.ok(Math.abs(ray(at,1.2,-1,.08).distance-.596)<.004,'letter C');
+      const portico=face(3);
+      assert.ok(Math.abs(walk(portico(0,-1.94),portico(0,1.81))-.58)<.002,'Costa Rica steps');
+      walk(portico(0,1.81),portico(0,-1.94));
+    }
     if(key==='canada') {
       // Count distinct shafts at eye height. Each corner appears on two
       // adjacent fronts. Exclude the wall returns behind the colonnade.
