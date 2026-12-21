@@ -10495,6 +10495,13 @@ step "Each person carries their own bearing: a load leans the trunk with the eye
 # thickening. Added at the end to keep earlier steps in their --part k/N slots.
 step "Hair cards: today's edge is untouched by default; ?hairedge=filtered changes only the multisampled canvas with one shared program and no frame history, and the model cuts resolved strands' tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening (T-4324)" \
   node tools/test_human_strand_edge.mjs
+# T-4307 (People H21): every rider's hands closed on the reins at 60 Hz from pickup through
+# release, on the real bodies at lod1 and lod2 (CPU skin, about 20 s): p95 palm-to-rein error
+# under 10 mm, no inverted palm, open rein hand, missed handoff, knuckle through the rein or
+# fingertip through the palm; finger bends and the wrist within range. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
+  node tools/test_rein_grip.mjs
 
 check_summary
 exit $CHECK_FAILED
