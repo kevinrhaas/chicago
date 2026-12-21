@@ -81,3 +81,12 @@ test('each scene year has detailed furniture and comparison links keep the same 
   assert.deepEqual(related.map(r => r.year), related.map(r => r.year).sort());
   assert.equal(search('furniture', { year: '1812', q: 'met 2004' })[0].name, 'Chest of drawers');
 });
+
+test('the modern studies are searchable by object name, with no invented room links', () => {
+  for (const q of ['console radio', 'electric refrigerator', 'soda fountain stool']) {
+    const [r] = search('furniture', { year: '1933', q });
+    assert.equal(r.name.toLowerCase(), q);
+    assert.equal(r.source, 'AI drawing');
+    assert.deepEqual(r.places, {});
+  }
+});

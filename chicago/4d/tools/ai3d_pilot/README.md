@@ -85,3 +85,10 @@ shape from the last dated model for the kind. Its appearance can differ substant
 especially for the console radio and refrigerator. The new collections do not add
 historical placements. Finish with `python3 tools/stamp_furniture_media.py` and
 `node tools/architecture_thumbs.mjs` from the 4D directory.
+
+The [standard L4 batch](https://github.com/kevinrhaas/chicago/actions/runs/50740627510)
+finished another 43 pieces on a single machine. sewing_basket_d1835 received the
+same additional simplification as footstool_met3790. Review set the reconstructed
+wood box to 32 cm high and the basket to 25 cm for the viewer. The batch manifest
+records the original processing heights. Names in the viewer describe the visible
+objects, even when the nearest simple shape has an older name.
