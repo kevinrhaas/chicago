@@ -10417,5 +10417,26 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4310 (People H25): hanging cloth with weight on real bodies (CPU), one step a role so the pool
+# spreads them (about 20 s each): a start-stop, a turn, stairs up and down on each lead leg, a
+# bench and raised arms, four repeats each at 30, 60 and 120 Hz: hem p95 divergence under 2 cm
+# across rates, no sustained penetration, back on the drape after a stop, no pop. The acceptance's
+# 20 repeats a role is the tool without --repeats (about 11 minutes, in the PR). Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Hanging cloth with weight: Frances Glessner's skirt through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 glessner_frances_m_1904
+step "Hanging cloth with weight: the maid's skirt and apron through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 reynolds_mary_1904_maid
+step "Hanging cloth with weight: the cook's skirt and apron through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 williamson_mattie_1904_cook_study
+step "Hanging cloth with weight: the coachman's livery coat through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 nelson_charles_1904_coachman
+step "Hanging cloth with weight: John Glessner's frock coat through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 glessner_john_j_1904
+step "Hanging cloth with weight: the 1812 private's coat tails through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 private_first_infantry_1812
+step "Hanging cloth with weight: the Potawatomi man's shirt and blanket through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 potawatomi_man_1812
+
 check_summary
 exit $CHECK_FAILED
