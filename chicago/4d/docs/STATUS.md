@@ -26,6 +26,12 @@ the memory used by levels prepared ahead still need measuring. The predictor
 can take a tour route (`humans.approach.setRoute`), but no tour supplies one yet.
 H36 owns door occlusion.
 
+## Walking the 1893 fair from the gates (20 December 2026)
+
+T-4491 through T-4495 cover the seventeen routes that stopped short in the December 20 walk test. Start at the [Midway gates](RESEARCH/worlds-fairs/1893/MIDWAY-GATE-WALKS.md) or [Cornell Avenue](RESEARCH/worlds-fairs/1893/NORTH-GATE-WALKS.md). Both [62nd Street station stairs](RESEARCH/worlds-fairs/1893/SIXTY-SECOND.md) now land inside the fence. The [South Inlet bank walks](RESEARCH/worlds-fairs/1893/SOUTH-INLET-WALKS.md) meet the bridge at its ends. [Five shorter repairs](RESEARCH/worlds-fairs/1893/FIVE-WALKS.md) include the Casino chair stand and the pier steps. The service fence stays closed.
+
+Run `node tools/test_fair_routes_1893.mjs --audit` for these seventeen walks or omit the flag for the full set. Each line runs both ways in Full and Light.
+
 ## Rolling chairs at the 1893 fair (19 December 2026)
 
 T-4415 adds 18 rolling chairs on a 1,046 m round of the Court of Honor,

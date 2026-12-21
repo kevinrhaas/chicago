@@ -5,8 +5,12 @@
       "kind": "promenade",
       "line": [
         [
-          2570.71,
-          -11105.74
+          2567.213,
+          -11117.514
+        ],
+        [
+          2575.263,
+          -11117.46
         ],
         [
           2601.12,
@@ -952,8 +956,32 @@
           -11005.958
         ],
         [
+          3785.615,
+          -11006.344
+        ],
+        [
+          3785.803,
+          -11015.343
+        ],
+        [
+          3770.85,
+          -11045.5
+        ],
+        [
           3773.199,
           -11102.229
+        ],
+        [
+          3775.36,
+          -11173.3
+        ],
+        [
+          3779.502,
+          -11187.293
+        ],
+        [
+          3779.585,
+          -11193.793
         ],
         [
           3775.978,
@@ -1425,6 +1453,14 @@
         [
           4200.249,
           -12618.219
+        ],
+        [
+          4201.674,
+          -12616.181
+        ],
+        [
+          4209.624,
+          -12616.131
         ],
         [
           4247.299,
@@ -3450,8 +3486,8 @@
       "kind": "path",
       "line": [
         [
-          5456.26,
-          -12594.25
+          5456.262,
+          -12594.9
         ],
         [
           5456.282,
@@ -3474,7 +3510,8 @@
           -12596.46
         ]
       ],
-      "width_m": 5
+      "width_m": 5,
+      "start_at": "green_house:1"
     },
     {
       "name": "Southern service plots",
@@ -3736,6 +3773,8 @@
     "The gateway approaches follow the openings reconstructed from the entrance views. The interior path lines and widths are estimated. The kiosk, piers and flanking buildings clip the paving.",
     "The west subway walk passes the open fronts of the four booths on the 60th Street approach. At Java Village the two entrance walks pass to either side of the central box. The west opening also serves the north compound. Distances from the booths and gate posts follow the reconstructed structures. The southern entrance near Irish Industries passes west of a second row of four booths. These bends and widths are inferred from the existing reconstructed obstacles.",
     "The boarding court joins the two branches of the Midway around the six platforms on either side of the wheel. The broad paving and estimated limits of the apron are guided by the ground photograph.",
-    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md."
+    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
+    "The walks use reconstructed lanes at Cottage Grove, both Madison gates and the southwest corner. The paired approaches east of the Illinois Central follow the entrances marked on the Union News plan. The fence openings, bends and distances between booths are estimates. See MIDWAY-GATE-WALKS.md.",
+    "The 67th Street service walk begins at the mapped south wall of the Green House. The standing distance on the paved side is an estimate. No public entrance is assumed."
   ]
 }

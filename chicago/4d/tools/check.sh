@@ -10401,6 +10401,9 @@ step "People on Ultra: only a strong computer drawing Ultra takes the people's o
 step "Building any number of figures from one parsed GLTF leaves its geometry, transforms, binds and morph weights as readied; the same person is the same figure whoever came first (T-4455)" \
   node tools/test_human_source_untouched.mjs
 
+step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
+  node tools/test_fair_routes_1893.mjs --audit
+
 # T-4321 (People H36): entrances and exits at plain, opening and blocked doors, cycle by cycle on a
 # modelled 30 Hz clock (about 1 s). Added at the end to keep earlier steps in their --part k/N slots.
 step "Forty-four entries and exits at plain, swinging, mouthed, busy and stuck doors and for jaunt castmates: nobody in sight vanishes, appears, walks through a shut leaf, meets another on the way, is drawn twice or comes out after the door opened (T-4321)" \
