@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4055, ts: '2026-12-21T02:16:57.775Z', date: 'Dec 20, 2026, 8:16 PM CT', title: 'People\'s heels come down onto the ground instead of skimming', kind: 'fix',
+    items: [
+      'A walker\'s foot slows into its next step and comes down on its spot, no longer gliding along the ground and stopping dead.',
+      'The toe lifts off where the foot stood instead of being drawn forward along the ground.',
+      'Stride, pace and where each foot lands are unchanged.',
+    ] },
   { v: 4054, ts: '2026-12-21T01:54:39.235Z', date: 'Dec 20, 2026, 7:54 PM CT', title: 'People see each other and the carriages coming', kind: 'improvement',
     items: [
       'Walkers turn and slow before they meet someone, rather than sliding sideways past them.',
