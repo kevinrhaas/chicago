@@ -2,7 +2,7 @@
   "structure_id": "wrights_stable_1871",
   "view": "andreas_p740",
   "glb": "assets/gltf/wrights_stable_1871__stable_1871.glb",
-  "glb_sha256": "f89f522b9bff899827cedc747dd90de29512d3d4f13debe801b0c46b633d70ea",
+  "glb_sha256": "1a98ada46ff21a89cc5fec29a88b02855047207fb09a50dbdb2415d349dab9d4",
   "camera_sha256": "120e22b66b5a35af832034317bfe0d4f94a397b8d703b5e08dfda7f4709e8dd7",
   "photo_sha256": "775ed5fc6f564baeba45136d7c3182bdc776dba6c52bc15bfb70b126b82feb25",
   "side_by_side": "docs/RESEARCH/photo-match/wrights_stable_1871/andreas_p740-side-by-side.jpg",
@@ -13,7 +13,7 @@
       "status": "fixed"
     },
     {
-      "what": "The arched sign-board 'LIVERY STABLE' over the pavilion and the name 'WRIGHT BROTHERS' on the band along the side stand where the engraving letters them.",
+      "what": "T-4469. In the unchanged Andreas p. 740 view the arched crest and the board between its capped uprights now sit on the pavilion cornice. The 0.88 m gap is gone. LIVERY STABLE is centred on the board. The WRIGHT BROTHERS band clears the upper windows and the belt no longer covers its lower edge.",
       "status": "fixed"
     },
     {
@@ -21,7 +21,7 @@
       "status": "within tolerance"
     },
     {
-      "what": "The engraving is drawn, not measured: the heights are reconstructed (three storeys of the period, 14.5 m to the cornice) and the widths scaled on them.",
+      "what": "The 14.5 m cornice height is the assumption used to fit the camera to the engraving. The sign's projection, the uprights' sizes and the depth of the side windows are reconstructed. The crest decoration is simplified.",
       "status": "within tolerance"
     },
     {

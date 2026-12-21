@@ -148,13 +148,14 @@ import { photoFaceTextureStats } from './human-skin.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
-import { createFireRefuges } from './fire-refuges.js';
+import { createFireRefuges, clearOfRefugeWalls } from './fire-refuges.js';
 import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
 import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
+import { createGroupTalk } from './group-talk.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
@@ -255,6 +256,7 @@ import { isoOf as fireMapIsoOf, minutesOf as fireMapMinutesOf } from './fire-map
 import { loadModernStreets } from './modern-streets.js';
 import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
+import { createDetailStager, poseEveryAt } from './detail-stager.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
@@ -2580,8 +2582,11 @@ async function boot() {
       // T-4174: and Ultra's light, when it is drawn.
       + (ultraWanted({ on: ultraOn, detail: detailLevel }) ? ` ${t('settings.graphics.now.ultra')}` : '');
   };
+  // T-4327 (H42): one clock for the governor's and the crowd's optional detail, so a raise by one
+  // waits while the other's change settles and a raise that fails backs off (detail-stager.js).
+  const detailStager = createDetailStager();
   const governor = createFrameGovernor({ tier: detailLevel, weak: bootPacing === 'fast',
-    enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state) });
+    enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state), stager: detailStager });
   // T-4038: a contrast-adaptive sharpen (sharpen.js) on a frame the governor draws below
   // the Sharpness above, so the stretch to the window costs less of the town's detail.
   const sharpen = createSharpen(renderer);
@@ -3591,7 +3596,9 @@ async function boot() {
     gateFrame.invalidate();
     return { hhmm: r.hhmm, name: r.name, date: world.sunDate, transient: !!transient };
   }
-  if (timeState.own !== 'daytime') applyTime(timeState.own);
+  // A direct link to the performance borrows the afternoon hour without changing the visitor's preference.
+  if (requestedAnchor?.id === 'wild_west_show') applyTime('14:30', { transient: true });
+  else if (timeState.own !== 'daytime') applyTime(timeState.own);
   api.timeOfDay = {
     /** { hhmm, name, date, transient, own } — the hour in force and the visitor's own. */
     get current() {
@@ -4243,6 +4250,9 @@ async function boot() {
   scene3d.add(houseDoors.group);
   // T-3554: the back doors the back yards hang swing with these, and people walk through them.
   houseDoors.adopt(api.backYards?.passages);
+  // T-4321 (People H36): a plain door whose leaf its model draws (1835's, most of 1812's) opens
+  // its dark doorway for whoever goes in or out, staged or by their day (house-doors.js doorways).
+  houseDoors.plainDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
   // The owner, 2026-11-14: "Anywhere there are stairs I should be able to climb". Every 1904
   // house's stoop and porch tops, and the rails and cheeks beside them, as decks the walker
   // climbs a tread at a time (house-floors.js); the stoops 1835's house models build at their
@@ -4833,6 +4843,7 @@ async function boot() {
           api.wireLaunches?.(contextCity);
         }
         contextCity.fairFigures?.attach(api.humans?.assets);
+        contextCity.wildWestShow?.attach({ humans: api.humans, dataBase: bases.dataBase, problems: layerProblems('context') });
         contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         contextCity.rollingChairs?.park(!!api.fairClosed);
@@ -5291,6 +5302,7 @@ async function boot() {
     try {
       const { createFleetDecks } = await import('./fleet-decks.js');
       api.fleetDecks = createFleetDecks({ vessels: api.vessels.fleet.vessels.map((v) => v.rec) }, {
+        decks: api.contextCity?.decks,
         isWater: (e, n) => terrain.isWater(e, n), ground: figureGround,
         blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
     } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }
@@ -5549,7 +5561,7 @@ async function boot() {
     };
     return runner;
   }
-  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour,
+  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour, groupTalk: createGroupTalk,
     // Calls, requested activities, social breaks and jaunts temporarily release a duty.
     held: (actor) => api.days?.isOccupied(actor) ?? false });
   // T-3463..T-3467 (owner, 2026-11-08: "some inside and others active and doing what they
@@ -5720,6 +5732,8 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
+      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods.
+      groupTalk: createGroupTalk,
       walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
         isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
         engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
@@ -5771,7 +5785,7 @@ async function boot() {
     // T-3555 (owner, 2026-11-12: "a living town at a phone's cost"): the town's people beyond
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
-    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene, compact: lowMem,
+    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene, compact: lowMem, stager: detailStager,
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor),
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
@@ -5808,7 +5822,7 @@ async function boot() {
           if (!engine?.active || !Array.isArray(doc?.refuges) || !doc.refuges.length) return [];
           refuges ??= createFireRefuges({ refuges: doc.refuges, minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [],
             tier: () => api.crowd?.tier ?? detailLevel, isWater: (e, n) => terrain.isWater(e, n),
-            standable: (e, n) => !contextCity?.containsBuilding?.(e, n, 1.2),
+            standable: (e, n) => !contextCity?.footprintsNear || clearOfRefugeWalls(contextCity.footprintsNear, e, n),
             clear: (doc.goods ?? []).flatMap((g) => (g.local_heaps ?? []).map((h) => [h[0], h[1], 1.8])),
             after: () => api.postFire?.crowd ?? null });
           return refuges.outdoors(v, within, limit);
@@ -5945,7 +5959,7 @@ async function boot() {
       api.fairClosed = (await import('./fair-attendance-1893.js')).crowdAt(loaded.scene.target_date, 12).closed;
       contextCity.rollingChairs.park(api.fairClosed);
     }
-    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene, compact: lowMem,
+    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene, compact: lowMem, stager: detailStager,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
@@ -5995,6 +6009,11 @@ async function boot() {
   }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
+  contextCity?.wildWestShow?.attach({ humans: api.humans, dataBase: bases.dataBase, problems: layerProblems('context') });
+  // At the direct arrival, let the riders dress and mount alongside the
+  // other preparations. They share the city's small per-frame build queue.
+  const arrivalShow = requestedAnchor?.id === 'wild_west_show' && contextCity?.wildWestShow;
+  if (arrivalShow) arrivalShow.update(0, world.sunTime, api.timeOfDay.current.date, arrivalShow.group.position, true);
   // T-4411, T-4412: the fair rides' crews (and 1933's riders) likewise.
   contextCity?.rideFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
@@ -12765,6 +12784,8 @@ async function boot() {
     contextCity.fireworks?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date);
     // T-4431: Buffalo Bill's audience in its stands at show times (wild-west-audience-1893.js).
     contextCity.wildWestAudience?.update(world.sunTime, api.timeOfDay?.current?.date);
+    contextCity.wildWestShow?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date,
+      camera.position, transportReducedMotion.matches);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
@@ -13021,6 +13042,9 @@ async function boot() {
     await uploadSceneSliced(renderer, scene3d, camera, { pause: bootCheckpoint });
   }
   await yieldToPaint();
+  // Wait for that cast before drawing the linked view. On slow devices
+  // drawing the whole fair can leave very little time to prepare a rider.
+  if (arrivalShow) await arrivalShow.ready;
   // T-3728 (Bill's PC, 2026-11-22): from here on, whatever first appears later (a jaunt's stage,
   // the yards, rails and buildings of the place it flies to) is drawn from the frame its
   // program is ready, its link started off the frame, instead of the frame waiting on the link.
@@ -13415,6 +13439,29 @@ async function boot() {
     peopleBudget: { get: () => ({ id: peopleBudget?.id ?? detailLevel, ultra: !!peopleBudget?.ultra, eligible: !!peopleBudget?.eligible,
       fallback: peopleBudget?.fallback ?? null, portraits: { ...(peopleBudget?.portraits ?? {}) },
       drawn: humanPeopleBudget(detailLevel), hair: api.humans?.hairStats ?? null }), enumerable: true },
+    /** T-4327 (People H42): what is drawn under load, on one reading — the drawing buffer's real
+     *  size and the canvas it is stretched to (`upscaled` and its Settings `label` when fewer pixels
+     *  are drawn than shown), the governor's state, the crowd's extra step and the people in it,
+     *  how often the speaker in an open conversation and the people's distance bands are posed,
+     *  and every scale, pace and crowd transition with the stager's waits (detail-stager.js). */
+    motionGuard: { get: () => {
+      const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
+      const canvas = renderer.domElement;
+      const state = governor.state, ratio = renderer.getPixelRatio();
+      const budget = humanPeopleBudget(detailLevel);
+      const speakers = nearbyMenu?.active ? (api.humans?.actors ?? [])
+        .filter((a) => nearbyMenu.holds((page) => page.actor === a))
+        .map((a) => ({ id: a.id, distance: a.distance, poseEvery: poseEveryAt(a.distance, budget) })) : [];
+      const census = api.crowd?.census?.() ?? null;
+      return {
+        buffer: [buffer.x, buffer.y], css: [canvas.clientWidth, canvas.clientHeight], ratio, ceiling: sharpnessCap,
+        upscaled: ratio < sharpnessCap - 1e-9, label: governorLine?.textContent ?? null,
+        governor: state, crowdStep: census?.detailStep ?? 0,
+        population: census ? { mid: census.mid, far: census.far, outdoors: census.outdoors, built: census.built } : null,
+        poses: { speakers, bands: budget.strideM.map(([m, n]) => ({ from: m * budget.pixelScale, every: n })), until: budget.animateM },
+        transitions: detailStager.report(),
+      };
+    }, enumerable: true },
     /** The ride in progress — phase, destination, distance left — live. */
     travelState: { get: () => travel?.state ?? { phase: 'idle' }, enumerable: true },
     /**

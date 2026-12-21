@@ -67,6 +67,18 @@ for(const detail of ['full','light']) {
     if(detail==='light') assert.ok(totals.get(site.id)>position.count);
     totals.set(site.id,position.count);
     assert.ok(position.array.every(Number.isFinite));
+    if(site===panorama) {
+      // The two Kilauea panels face different parts of the approach.
+      const ink=new T.Color('#44302b'), tint=piece.geometry.attributes.color;
+      for(const [e,n] of [[3077.5,-11072.23],[3082.25,-11067.46]]) {
+        let strokes=0;
+        for(let j=0;j<position.count;j++) {
+          if(Math.hypot(position.getX(j)-e,position.getZ(j)+n)<3 &&
+             position.getY(j)>datum(site)+7 && Math.abs(tint.getX(j)-ink.r)<1e-4) strokes++;
+        }
+        assert.ok(strokes>200,'missing Kilauea sign on facet at '+e);
+      }
+    }
     const maxY=site.parts.map(()=>0);
     for(let i=0;i<position.count;i++) {
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,site.id+' collapsed face '+i/3);

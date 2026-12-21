@@ -1,0 +1,5 @@
+### Festival Hall concert notices
+
+[Official Views 38](https://www.gutenberg.org/files/22847/22847-h/images/038.jpg) shows a **FESTIVAL HALL / ORGAN / CONCERTS** placard near the Philadelphia Café, looking north from Terminal Station. [Plate 42](https://www.gutenberg.org/files/22847/22847-h/images/042.jpg) shows matching placards flanking Choral Hall’s lagoon steps. The oversized C and two dark rules identify the same design. Neither photograph establishes when the notices went up.
+
+The [exposition president’s report, p. 221](https://archive.org/details/reportofpresiden00worluoft/page/221/mode/1up) puts the organ in place by June 10. But [The Musical Courier, August 2, 1893, p. 14, “Thirteenth Columbian Letter”](https://archive.org/details/sim_music-magazine-and-musical-courier_1893-08-02_27_699/page/14/mode/1up) reports that the July 26 opening was postponed because of dampness. The correspondent distinguishes the opening from the organ’s earlier use with a chorus. Leave the three notices out of the July 1 scene until a dated source establishes advance advertising.

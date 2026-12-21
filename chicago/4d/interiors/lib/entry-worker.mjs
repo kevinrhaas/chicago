@@ -4,9 +4,34 @@
 // assemble-worker.mjs does: { id, kind, payload } in, { id, result } or { id, error } out, every
 // array of the result sent home by transfer. It imports nothing with a bare specifier.
 
-import { prepareEntry, transferablesOf } from './door.mjs';
+import { prepareEntry, transferablesOf, contextFrame } from './door.mjs';
+import * as LI from './light.mjs';
+import * as DL from './daylight.mjs';
 
-export const KERNELS = { prepareEntry };
+// Compute the first hour alongside the walk and mesh. The synchronous
+// fallback in entry-job.mjs calls door.mjs directly and stays sliced.
+function prepareWithLight(payload) {
+  const result = prepareEntry(payload);
+  if (!result.ok || !payload.lighting) return result;
+  const { lamps, day } = payload.lighting;
+  const { plan, mesh } = result;
+  const panes = mesh.daylight?.panes ?? [];
+  const finishes = LI.finishesOf(payload.library);
+  const bake = LI.createLightBake({ plan, panes, kit: lamps, finishes });
+  bake.step();
+  result.transfer = bake.transferData();
+  if (day) {
+    const { d, sig } = day;
+    const keyPlan = LI.toPlanDir(contextFrame(payload.building), d.keyDir);
+    const patches = d.sunK > 0 && mesh.daylight ? DL.sunPatches(mesh.daylight, keyPlan.map(v => -v)) : [];
+    const value = LI.drain(LI.relighting(bake, plan, { daylight: { ...d, keyPlan }, patches, finishes, panes }));
+    value.sh = null;   // already packed into the two textures
+    result.initialLight = { sig, d, value, buffers: DL.patchBuffers(patches) };
+  }
+  return result;
+}
+
+export const KERNELS = { prepareEntry: prepareWithLight };
 
 const port = typeof self !== 'undefined' && typeof self.postMessage === 'function'
   ? null : (await import('node:worker_threads')).parentPort;

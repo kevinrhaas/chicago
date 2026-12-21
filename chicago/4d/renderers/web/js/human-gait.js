@@ -234,6 +234,24 @@ const BONES = ['pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'fo
  * one frame is someone put somewhere else, not pushed.
  */
 export const SHUFFLE = Object.freeze({ from_m: 0.05, jump_m: 0.4, again_m: 0.15, settle_m: 0.03, ease_s: 0.1 });
+/**
+ * T-4315 (People H30, the owner's audit 2026-12-15: "plant feet independently on real ground").
+ * Each foot stands on the ground under it: a planted heel and ball on what the figure's own
+ * ground query reads there (a tread, a kerb's top, the bank's slope), a landing on the ground
+ * where it lands, a swinging toe clear of the ground it passes over. The hips come down as far
+ * as a stance foot stands below the body's ground (the road's foot under a body already easing up
+ * a plank walk's edge); within these limits of the body's ground (downM a grown leg's,
+ * downOfHip of a child's hip height; upOfLeg of the leg) a foot is set on what it stands on, and
+ * ground further off than foreignM past them (a wall's top, a floor through a door) is not its.
+ * An even slope up to tiltMaxDeg lies under the sole; a steeper change is an edge, and the foot
+ * stands flat on its higher side. Across the shoe (read sideM either side of its middle) it rolls
+ * with the ground up to rollMaxDeg, is held there and lifted clear up to edgeDeg, and past that
+ * stands flat on the higher side. landM: a swinging foot's landing is read again once it has
+ * moved this far over the ground; aheadM: how far past its toe a swinging foot looks for a riser;
+ * shortM: the most a landing is shortened to keep its toe (and toeM past its toe joint, the shoe's
+ * tip) behind a riser.
+ */
+export const GROUND = Object.freeze({ downM: 0.3, downOfHip: 0.33, upOfLeg: 0.35, foreignM: 0.35, tiltMaxDeg: 16, rollMaxDeg: 20, edgeDeg: 40, sideM: 0.04, landM: 0.03, aheadM: 0.05, shortM: 0.12, toeM: 0.03 });
 const SIDES = ['l', 'r'];
 const OFFSET = { l: 0, r: 0.5 };
 /**
@@ -452,7 +470,13 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const sw = walkStride(P, Math.min(v, 2.4)), sr = runStride(P, v);
     strideNow = Math.max(0.2, sw + (sr - sw) * r);
   }
-  const foot = () => ({ stance: true, fromRest: false, plant: new THREE.Vector3(), facing: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null, left: new THREE.Vector3(), over: 0 });
+  // T-4315 (H30): `heelG`/`ballG` are the world points under a planted heel and ball, at the
+  // ground's height there (NaN when no ground was read); `landSp` the support the swing lands on.
+  const foot = () => ({ stance: true, fromRest: false, plant: new THREE.Vector3(), facing: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null,
+    heelG: new THREE.Vector3(NaN, NaN, NaN), ballG: new THREE.Vector3(NaN, NaN, NaN), rightG: new THREE.Vector3(NaN, NaN, NaN),
+    leftG: new THREE.Vector3(NaN, NaN, NaN), landSp: { h: 0, b: 0, tilt: 0, roll: 0 }, landAt: new THREE.Vector3(NaN, NaN, NaN),
+    landShift: new THREE.Vector3(), left: new THREE.Vector3(), over: 0 });
+  const ground4 = (f) => [f.heelG, f.ballG, f.rightG, f.leftG];
   const feet = { l: foot(), r: foot() };
 
   // Scratch.
@@ -468,24 +492,147 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   const land = new THREE.Vector3(), endFk = new THREE.Vector3(), fk = new THREE.Vector3();
 
   /** The foot's turn: `yaw` about up after `pitch` (toes up +) about the body's right. */
-  const footTurn = (target, pitch, yaw) => target.setFromAxisAngle(UP, yaw).multiply(qr.setFromAxisAngle(right, pitch));
+  // T-4315 (H30): and `roll` about its own length (+ = its right edge down), on ground that falls across it.
+  const qroll = new THREE.Quaternion();
+  const footTurn = (target, pitch, yaw, roll = 0) => {
+    target.setFromAxisAngle(UP, yaw).multiply(qr.setFromAxisAngle(right, pitch));
+    return roll ? target.multiply(qroll.setFromAxisAngle(fwd, roll)) : target;
+  };
 
-  /** The rolled foot's ankle, from its flat-foot ankle `A` and the pivot the roll is about. */
-  function rolled(s, A, pitch, yaw, target) {
+  /**
+   * The rolled foot's ankle, from its flat-foot ankle `A` and the pivot the roll is about.
+   * T-4315 (H30): `sp` ({ h, b, tilt }, body frame) is the ground under the heel and the ball:
+   * the pivot stands at its own ground and the sole lies along the slope (`tilt`, toes up +).
+   */
+  function rolled(s, A, pitch, yaw, target, sp = null) {
     const L = leg[s];
     const o = pitch >= 0 ? L.toHeel : L.toBall;   // the heel rocker, then the forefoot rocker
-    footTurn(q1, pitch, yaw);
+    footTurn(q1, pitch + (sp ? sp.tilt : 0), yaw, sp ? sp.roll : 0);
     q2.setFromAxisAngle(UP, yaw);
     // pivot = A + yaw(o); ankle = pivot + turn(-o)
-    return target.copy(o).applyQuaternion(q2).add(A).add(v3.copy(o).negate().applyQuaternion(q1));
+    target.copy(o).applyQuaternion(q2).add(A).add(v3.copy(o).negate().applyQuaternion(q1));
+    if (sp) target.y += pitch >= 0 ? sp.h : sp.b;
+    return target;
   }
-  /** The inverse: the flat-foot ankle whose roll by `pitch` puts the ankle at `A`. */
-  function unrolled(s, A, pitch, yaw, target) {
+  /** The inverse: the flat-foot ankle whose roll by `pitch` (on `sp`) puts the ankle at `A`. */
+  function unrolled(s, A, pitch, yaw, target, sp = null) {
     const L = leg[s];
     const o = pitch >= 0 ? L.toHeel : L.toBall;
-    footTurn(q1, pitch, yaw);
+    footTurn(q1, pitch + (sp ? sp.tilt : 0), yaw, sp ? sp.roll : 0);
     q2.setFromAxisAngle(UP, yaw);
-    return target.copy(A).sub(v3.copy(o).applyQuaternion(q2)).sub(v1.copy(o).negate().applyQuaternion(q1));
+    target.copy(A).sub(v3.copy(o).applyQuaternion(q2)).sub(v1.copy(o).negate().applyQuaternion(q1));
+    if (sp) target.y -= pitch >= 0 ? sp.h : sp.b;
+    return target;
+  }
+
+  // ---- T-4315 (H30): each foot on its own ground ----
+  // The owner's ground query (world x, z -> world y), for this apply only; null keeps the
+  // feet on the body's own ground (the figure's root), as before.
+  let groundFn = null;
+  const vg = new THREE.Vector3(), vg2 = new THREE.Vector3();
+  const spScratch = { h: 0, b: 0, tilt: 0, roll: 0 }, spStand = { h: 0, b: 0, tilt: 0, roll: 0 }, spDeep = { h: 0, b: 0, tilt: 0, roll: 0 };
+  /** How far below and above the body's own ground a foot is set (body units): the hips drop at
+   *  most this far (the pelvis's clamp below), a step up is a stair's, and ground further off
+   *  than FOREIGN_M past either is not this foot's (a wall's top, a floor through a door). */
+  const groundDown = () => Math.min(GROUND.downM / unit, GROUND.downOfHip * rest.pelvis.p.y);
+  const groundUp = (s) => GROUND.upOfLeg * (leg[s].l1 + leg[s].l2);
+  function groundReach(s, d) {
+    if (!Number.isFinite(d)) return 0;
+    const lo = groundDown(), hi = groundUp(s), far = GROUND.foreignM / unit;
+    return d < -lo - far || d > hi + far ? 0 : clamp(d, -lo, hi);
+  }
+  /** The body-frame height of the world point (x, y, z): the ground read under a foot. */
+  const localY = (x, y, z) => vg.set(x, y, z).applyMatrix4(sceneInv).y;
+  /** The ground (world y) under the body-frame point `p`, or NaN. */
+  function groundUnder(p) {
+    vg.copy(p).applyMatrix4(sceneM);
+    const y = groundFn(vg.x, vg.z);
+    return Number.isFinite(y) ? y : NaN;
+  }
+  /** Heel and ball heights to one support: an even slope up to GROUND.tiltMaxDeg lies along it;
+   *  more is an edge (a tread's nosing, a kerb), and the foot stands flat on the higher side. */
+  function shapeSupport(s, dh, db, dr, dl, out) {
+    const L = leg[s];
+    const span = Math.max(1e-3, Math.hypot(L.toBall.x - L.toHeel.x, L.toBall.z - L.toHeel.z));
+    const h = groundReach(s, dh), b = groundReach(s, db);
+    if (Math.abs(b - h) <= span * Math.tan(GROUND.tiltMaxDeg * DEG)) { out.h = h; out.b = b; out.tilt = Math.atan2(b - h, span); }
+    else { out.h = out.b = Math.max(h, b); out.tilt = 0; }
+    // Across the foot: rolled to an even fall, as far as the ankle turns; steeper, rolled that far
+    // and lifted clear on its high side; an edge along it (a kerb under half the shoe): flat on top.
+    const w = GROUND.sideM / unit, fall = Number.isFinite(dr) && Number.isFinite(dl) ? dl - dr : 0;
+    const t = Math.abs(fall) / (2 * w), tMax = Math.tan(GROUND.rollMaxDeg * DEG);
+    let lift = 0;
+    if (t <= tMax) out.roll = Math.atan(fall / (2 * w));
+    else if (t <= Math.tan(GROUND.edgeDeg * DEG)) { out.roll = Math.sign(fall) * GROUND.rollMaxDeg * DEG; lift = (t - tMax) * w; }
+    else { out.roll = 0; lift = t * w; }
+    out.h += lift; out.b += lift;
+    return out;
+  }
+  /** The body-frame ground heights under a flat foot at `A`, turned `yaw`: heel, ball, then the
+   *  mid-foot's right and left edges (GROUND.sideM out). NaN where unread. */
+  const under4 = [0, 0, 0, 0];
+  function readUnder(s, A, yaw) {
+    const L = leg[s];
+    q2.setFromAxisAngle(UP, yaw);
+    for (let k = 0; k < 4; k++) {
+      if (k < 2) vg2.copy(k ? L.toBall : L.toHeel);
+      else vg2.copy(L.toHeel).add(L.toBall).multiplyScalar(0.5).addScaledVector(right, (k === 2 ? 1 : -1) * GROUND.sideM / unit);
+      vg2.applyQuaternion(q2).add(A);
+      const y = groundUnder(vg2);
+      under4[k] = Number.isFinite(y) ? localY(vg.x, y, vg.z) : NaN;
+    }
+    if (!Number.isFinite(under4[0])) under4[0] = under4[1];
+    if (!Number.isFinite(under4[1])) under4[1] = under4[0];
+    return under4;
+  }
+  /**
+   * A foot set down on a tread with a riser just ahead of its toe (a stoop's riser under the shoe's
+   * tip) lands that much shorter, the toe behind the riser, as a foot finds its tread (its heel off
+   * the tread's back if need be); where the ball would come off, a little longer, the ball over the
+   * riser's nosing and the heel off the back (the support, `sp`, read again there). `out`: the shift (body frame), zero
+   * where no riser is under the shoe or neither fits within GROUND.shortM.
+   */
+  const vfit = new THREE.Vector3();
+  function toeShort(s, A, yaw, sp, out) {
+    out.set(0, 0, 0);
+    const L = leg[s], rise = 0.02 / unit, gap = GROUND.toeM / unit, most = GROUND.shortM / unit;
+    const tip = L.toToe.z - L.toBall.z + gap, heel = L.toHeel.z - L.toBall.z;
+    const top = Math.max(sp.h, sp.b);
+    const above = (d) => {
+      q2.setFromAxisAngle(UP, yaw);
+      vg2.copy(L.toBall).addScaledVector(fwd, d).applyQuaternion(q2).add(A);
+      const y = groundUnder(vg2);
+      return Number.isFinite(y) ? groundReach(s, localY(vg.x, y, vg.z)) - top : 0;
+    };
+    if (!(tip > 0) || !(above(tip) > rise) || above(heel) > rise) return out;
+    // The riser: the first rise along the shoe, heel to tip.
+    let lo = above(0) > rise ? heel : 0, hi = lo === heel ? 0 : tip;
+    for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (above(m) > rise) hi = m; else lo = m; }
+    const dir = vfit.set(0, 0, 0).add(fwd).applyQuaternion(q2.setFromAxisAngle(UP, yaw));
+    // Shorter: the tip behind it, the ball still on this tread (the heel may hang off its back, as
+    // on a stair).
+    const back = tip - lo;
+    if (back <= most && !(above(-back) < -rise)) return out.copy(dir).multiplyScalar(-back);
+    // Longer: the ball onto the tread above, a toe's margin past its nosing.
+    const on = lo + gap;
+    if (on > 0 && on <= most) {
+      out.copy(dir).multiplyScalar(on);
+      supportAt(s, vfit.copy(A).add(out), yaw, sp);
+    }
+    return out;
+  }
+  /** The support under a flat foot whose ankle is at `A` (body frame), turned `yaw`; null without ground. */
+  function supportAt(s, A, yaw, out) {
+    if (!groundFn) return null;
+    const [dh, db, dr, dl] = readUnder(s, A, yaw);
+    return shapeSupport(s, dh, db, dr, dl, out);
+  }
+  /** A planted foot's support now, from the ground read when it was planted (it does not move). */
+  function plantedSupport(s, out) {
+    const f = feet[s];
+    if (!groundFn || !Number.isFinite(f.heelG.y)) return null;
+    return shapeSupport(s, localY(f.heelG.x, f.heelG.y, f.heelG.z), localY(f.ballG.x, f.ballG.y, f.ballG.z),
+      localY(f.rightG.x, f.rightG.y, f.rightG.z), localY(f.leftG.x, f.leftG.y, f.leftG.z), out);
   }
 
   /** The swing's curves at cycle `c`: the ankle relative to its hip, and the foot's pitch. */
@@ -505,7 +652,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
    * proportion to how long this person's stride is for their leg, close to the line of
    * travel. The rest of the stance's ground passes behind the hip.
    */
-  function landing(s, target) {
+  function landing(s, target, sp = null) {
     const L = leg[s], stride = strideNow / unit;
     swingFK(s, 0, v2);
     // A walk's step against the measured walkers' for this leg; a run's against the measured
@@ -517,7 +664,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       .addScaledVector(right, -L.side * (P.stepWidth * (1 + (RUN.stepWidth - 1) * run) / unit) / 2)
       .addScaledVector(fwd, ahead);
     v1.y = L.shape.sole + L.ankleUp - rest.pelvis.p.y;
-    rolled(s, v1, ev.strikeDeg * DEG, L.side * GAIT.toeOutDeg * DEG, target);
+    // T-4315 (H30): set down on the ground where it lands (`sp`: read by swingPose this frame).
+    rolled(s, v1, ev.strikeDeg * DEG, L.side * GAIT.toeOutDeg * DEG, target, sp);
     // The roll about the heel draws the ankle back: put it where the curves have it.
     return target.addScaledVector(fwd, ahead + L.hipOff.dot(fwd) - target.dot(fwd));
   }
@@ -550,22 +698,48 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     // Planted in the world across the ground; its height rides the figure's (steps, slopes).
     v2.copy(f.plant).applyMatrix4(sceneInv);
     v2.y = groundAnkle(s);
-    rolled(s, v2, pitch, yaw, pose.A);
-    pose.pitch = pitch; pose.yaw = yaw; pose.toe = pitch < 0 ? -pitch : 0;
+    // T-4315 (H30): on the ground under this foot, not the body's: a tread, a kerb, a slope.
+    const sp = plantedSupport(s, spStand);
+    rolled(s, v2, pitch, yaw, pose.A, sp);
+    pose.pitch = pitch + (sp ? sp.tilt : 0); pose.yaw = yaw; pose.toe = pitch < 0 ? -pitch : 0; pose.roll = sp ? sp.roll : 0;
     pose.A.y += soleRise(pose.toe);
     return pose;
   }
 
-  /** Plant a foot whose ankle is at `A` (body frame) rolled by `pitch`, turned `yaw`. */
-  function plantAt(s, A, pitch, yaw) {
-    unrolled(s, A, pitch, yaw, v2);
-    feet[s].plant.copy(v2).applyMatrix4(sceneM);
-    feet[s].facing.set(Math.sin(yaw), 0, Math.cos(yaw)).applyQuaternion(sceneQ);
-    feet[s].yaw = yaw;
+  /**
+   * Plant a foot whose ankle is at `A` (body frame) rolled by `pitch` (its rocker's, without the
+   * ground's tilt), turned `yaw`, standing on `sp` (the support it was posed on, or null: flat on
+   * the body's ground). T-4315 (H30): the ground under its heel and ball is read once, here.
+   */
+  const plantShift = new THREE.Vector3();
+  function plantAt(s, A, pitch, yaw, sp = null) {
+    const f = feet[s];
+    unrolled(s, A, pitch, yaw, v2, sp);
+    // Rolled flat about its heel the foot reaches further than the swing's landing: a toe then
+    // into a riser sets the foot down off it (a centimetre or two, unseen; a toe in stone is not).
+    if (sp && groundFn && toeShort(s, v2, yaw, sp, plantShift).lengthSq() > 0) v2.add(plantShift);
+    f.plant.copy(v2).applyMatrix4(sceneM);
+    f.facing.set(Math.sin(yaw), 0, Math.cos(yaw)).applyQuaternion(sceneQ);
+    f.yaw = yaw;
+    for (const g of ground4(f)) g.set(NaN, NaN, NaN);
+    if (!groundFn) return;
+    v2.y = groundAnkle(s);
+    const d = readUnder(s, v2, yaw), L = leg[s];
+    q2.setFromAxisAngle(UP, yaw);
+    // Kept as world points, so a deck under way carries them and a nudge moves them.
+    ground4(f).forEach((g, k) => {
+      if (k < 2) vg2.copy(k ? L.toBall : L.toHeel);
+      else vg2.copy(L.toHeel).add(L.toBall).multiplyScalar(0.5).addScaledVector(right, (k === 2 ? 1 : -1) * GROUND.sideM / unit);
+      vg2.applyQuaternion(q2).add(v2).setY(Number.isFinite(d[k]) ? d[k] : NaN);
+      if (Number.isFinite(vg2.y)) g.copy(vg2.applyMatrix4(sceneM));
+    });
+    // One end unread: both on the other's height. Neither: flat on the body's ground.
+    if (!Number.isFinite(f.heelG.y)) f.heelG.copy(f.ballG);
+    if (!Number.isFinite(f.ballG.y)) f.ballG.copy(f.heelG);
   }
 
   /** Begin a swing at cycle `c` from the body-frame ankle `A` (rolled `pitch`, turned `yaw`). */
-  function beginSwing(s, A, pitch, yaw, c) {
+  function beginSwing(s, A, pitch, yaw, c, toe = pitch < 0 ? -pitch : 0) {
     const f = feet[s];
     f.stance = false;
     // T-3553: the swing keeps the toe-off it began at, so a walk turning to a run (or back)
@@ -576,7 +750,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     f.e0.copy(A).sub(hipNow(s, vh)).sub(fk);
     f.pitch0 = pitch - fkPitch;
     f.yaw0 = yaw;
-    f.toe0 = pitch < 0 ? -pitch : 0;
+    f.toe0 = toe;
     f.left.copy(A).applyMatrix4(sceneM);   // T-4313: where it left the ground, in the world
   }
 
@@ -590,7 +764,22 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const walk = f.u0 === 0 ? 1 - run : 0;
     const fkPitch = swingFK(s, c - 0.18 * walk * (c - st0) * (1 - smooth(u / 0.4)), A);
     const H = hipNow(s, vh);
-    landing(s, land).add(v1.set(pelvisPos.x, rest.pelvis.p.y, pelvisPos.z));
+    // T-4315 (H30): the ground where this foot will land, read under its flat landing place.
+    let lsp = null;
+    if (groundFn) {
+      // Read again once the landing has moved GROUND.landM over the ground (every frame or two).
+      landing(s, land).add(v1.set(pelvisPos.x, rest.pelvis.p.y, pelvisPos.z)).setY(groundAnkle(s));
+      vg2.copy(land).applyMatrix4(sceneM);
+      // The landing goes on with the body to the last, so over the last quarter of the swing it is
+      // read every frame (where the toe meets a riser is a centimetre's matter).
+      if (u > 0.75 || !(Math.hypot(vg2.x - f.landAt.x, vg2.z - f.landAt.z) < GROUND.landM)) {
+        f.landAt.copy(vg2);
+        supportAt(s, land, L.side * GAIT.toeOutDeg * DEG, f.landSp);
+        toeShort(s, land, L.side * GAIT.toeOutDeg * DEG, f.landSp, f.landShift);
+      }
+      lsp = f.landSp;
+    } else { f.landSp.h = 0; f.landSp.b = 0; f.landSp.tilt = 0; f.landSp.roll = 0; f.landShift.set(0, 0, 0); }
+    landing(s, land, lsp).add(v1.set(pelvisPos.x, rest.pelvis.p.y, pelvisPos.z)).add(f.landShift);
     (f.land ??= new THREE.Vector3()).copy(land);
     const endPitch = swingFK(s, 1, endFk);
     // e1 = land - H - FK(1): at c = 1 the ankle is at the landing. T-3553: running, the body is in
@@ -609,7 +798,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     }
     A.add(H).addScaledVector(f.e0, 1 - m).add(v1.copy(land).sub(vh2).sub(endFk).multiplyScalar(m));
     A.y -= soleRise(f.toe0) * smooth((u - f.u0) / 0.12) * (1 - m);
-    let pitch = fkPitch + f.pitch0 * (1 - m) + (ev.strikeDeg * DEG - endPitch) * m;
+    let pitch = fkPitch + f.pitch0 * (1 - m) + (ev.strikeDeg * DEG + f.landSp.tilt - endPitch) * m;
     const yawEnd = L.side * GAIT.toeOutDeg * DEG;
     pose.yaw = f.yaw0 + (yawEnd - f.yaw0) * smooth(u * 1.5);
     pose.toe = f.toe0 * (1 - smooth(u / 0.3));
@@ -656,14 +845,33 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       const sinT = Math.sin(pose.toe), cosT = Math.cos(pose.toe);
       const tipY = L.toBall.y + toeY * cosT + toeZ * sinT;
       const tipZ = L.toBall.z + toeZ * cosT - toeY * sinT;
-      const clear = L.shape.sole + 0.012;
+      // T-4315 (H30): clear of the ground under the heel, the ball and the toe as they pass, and
+      // of a riser just ahead of the toe (eased like the rest); under the shoe itself the sole
+      // never goes through it, eased or not (a stair's nosing under the heel going down).
+      let under = 0, underShoe = -Infinity;
+      if (groundFn) {
+        q2.setFromAxisAngle(UP, pose.yaw);
+        under = -Infinity;
+        for (let k = 0; k < 4; k++) {
+          if (k < 3) vg2.copy(k === 0 ? L.toHeel : k === 1 ? L.toBall : L.toToe);
+          else vg2.copy(L.toToe).addScaledVector(fwd, GROUND.aheadM / unit);
+          vg2.applyQuaternion(q2).add(A);
+          const y = groundUnder(vg2);
+          if (!Number.isFinite(y)) continue;
+          const r = groundReach(s, localY(vg.x, y, vg.z));
+          under = Math.max(under, r);
+          if (k < 3) underShoe = Math.max(underShoe, r);
+        }
+        if (!Number.isFinite(under)) under = 0;
+      }
+      const clear = L.shape.sole + 0.012 + under;
       const minPitch = (y, z) => {
         const r = Math.max(1e-6, Math.sqrt(y * y + z * z));
         return Math.atan2(-y, z) + Math.asin(clamp((clear - A.y) / r, -1, 1));
       };
-      const floorAt = (p) => {
+      const floorAt = (p, c = clear) => {
         const sn = Math.sin(p), cs = Math.cos(p);
-        return clear - Math.min(L.toHeel.y * cs + L.toHeel.z * sn, tipY * cs + tipZ * sn, -L.ankleUp * cs + L.toBall.z * sn);
+        return c - Math.min(L.toHeel.y * cs + L.toHeel.z * sn, tipY * cs + tipZ * sn, -L.ankleUp * cs + L.toBall.z * sn);
       };
       let floor = floorAt(pitch);
       if (A.y < floor && pitch < 0) {
@@ -673,6 +881,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         floor = floorAt(lift);
       }
       if (A.y < floor) A.y += (floor - A.y) * ease;
+      if (Number.isFinite(underShoe)) A.y = Math.max(A.y, floorAt(pose.pitch, L.shape.sole + underShoe));
     }
     return pose;
   }
@@ -702,7 +911,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       plantAt(s, ankle, ev.strikeDeg * DEG, leg[s].side * GAIT.toeOutDeg * DEG);
       if (c >= ev.stance) {
         const toe = stancePose(s, ev.stance - 1e-4, poses[s]);
-        beginSwing(s, toe.A, toe.pitch, toe.yaw, ev.stance);
+        beginSwing(s, toe.A, toe.pitch, toe.yaw, ev.stance, toe.toe);
       }
     }
     closing = [];
@@ -739,6 +948,13 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     closing = SIDES.slice().sort((a, b) => gap(b) - gap(a)).filter((s) => gap(s) > 0.05);
     nextStep();
   }
+  /** The closing step's last look (the body has gone on under it): its toe off a riser. */
+  function closeToe(s, step) {
+    const sp = supportAt(s, step.to, 0, spScratch);
+    if (!sp || !(toeShort(s, step.to, 0, sp, plantShift).lengthSq() > 0)) return;
+    step.to.add(plantShift);
+    step.to.y = groundAnkle(s) + Math.max(sp.h, sp.b);
+  }
   function nextStep() {
     const s = closing.shift();
     if (!s) return;
@@ -746,6 +962,11 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     if (f.stance) stancePose(s, Math.min(f.lastC, ev.stance - 1e-3), pose);
     // An airborne foot is already posed at the last rendered height.
     const to = leg[s].ankle.clone(); to.y = groundAnkle(s);
+    // T-4315 (H30): set down on the ground under its hip, not the body's.
+    const sp = supportAt(s, to, 0, spScratch);
+    // Not with its toe into a riser (T-4315): a little back, or the ball up onto the next tread.
+    if (sp && toeShort(s, to, 0, sp, plantShift).lengthSq() > 0) to.add(plantShift);
+    if (sp) to.y += Math.max(sp.h, sp.b);
     const from = pose.A.clone();
     f.step = { t: 0, T: clamp(0.28 + from.distanceTo(to) * 0.5, 0.3, 0.55), from, to, pitch: pose.pitch, toe: pose.toe, yaw0: pose.yaw, yaw1: 0 };
     f.stance = false;
@@ -790,8 +1011,10 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
      * a hull's deck under way (fleet-helm.js). What the gait keeps in the world (the planted feet,
      * where the body was) goes with that ground, so being carried is neither a push nor a walk.
      */
-    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null, posed = false } = {}) {
+    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null, ground = null, posed = false } = {}) {
       if (!bound) return;
+      // T-4315 (H30): `ground` (world x, z -> world y): each foot is set on the ground under it.
+      groundFn = typeof ground === 'function' ? ground : null;
       const dtRaw = Number.isFinite(dt) && dt > 0 ? dt : 0;
       dt = Math.min(dtRaw, 0.1);
       rebase();
@@ -810,6 +1033,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         for (const s of SIDES) {
           const f = feet[s];
           f.plant.applyMatrix4(carried);
+          for (const g of ground4(f)) g.applyMatrix4(carried);
           f.facing.transformDirection(carried).setY(0);
           if (f.facing.lengthSq() > 1e-12) f.facing.normalize();
         }
@@ -851,7 +1075,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         const ds = Math.max(0, Number.isFinite(moved) ? moved : 0);
         const d = v3.copy(nudge).sub(lastAt).setY(0).addScaledVector(ahead, -ds);
         // (A closing step's targets are in the body's frame and move with it already.)
-        if (d.lengthSq() > 1e-10 && d.lengthSq() < 4) for (const s of SIDES) if (feet[s].stance) feet[s].plant.add(d);
+        if (d.lengthSq() > 1e-10 && d.lengthSq() < 4) for (const s of SIDES) if (feet[s].stance) { feet[s].plant.add(d); for (const g of ground4(feet[s])) g.add(d); }
       }
       const shoved = hasLast && !posed && !(moved > 1e-4) && v3.copy(nudge).sub(lastAt).setY(0).lengthSq() > 1e-8;
       lastAt.copy(nudge); hasLast = true;
@@ -919,7 +1143,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
             f.step.t += dt;
             stepPose(s, pose);
             pose.stance = false;
-            if (f.step.t >= f.step.T) { plantAt(s, f.step.to, 0, 0); f.stance = true; f.lastC = GAIT.footFlat + 0.02; f.step = null; nextStep(); }
+            if (f.step.t >= f.step.T) { closeToe(s, f.step); plantAt(s, f.step.to, 0, 0); f.stance = true; f.lastC = GAIT.footFlat + 0.02; f.step = null; nextStep(); }
           } else if (f.stance) { stancePose(s, f.lastC, pose); pose.stance = true; pose.c = f.lastC; }
           else { swingPose(s, f.lastC, pose); pose.stance = false; }
           continue;
@@ -930,7 +1154,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
           stancePose(s, ev.stance - 1e-4, pose);
           // Carry the fraction of swing already completed since toe-off
           // between frames. The first step from rest has no preceding stride.
-          beginSwing(s, pose.A, pose.pitch, pose.yaw, f.fromRest ? c : ev.stance);
+          beginSwing(s, pose.A, pose.pitch, pose.yaw, f.fromRest ? c : ev.stance, pose.toe);
           f.fromRest = false;
         } else if (!f.stance && c < f.lastC) {
           swingPose(s, 1 - 1e-4, pose);          // heel strike: set down where the swing put it
@@ -938,7 +1162,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
           // c of a stride since the cycle turned.
           pose.A.addScaledVector(fwd, -c * strideNow / unit * (1 - run) * groundShare);
           f.stance = true;
-          plantAt(s, pose.A, pose.pitch, pose.yaw);
+          plantAt(s, pose.A, pose.pitch - f.landSp.tilt, pose.yaw, groundFn ? f.landSp : null);
         }
         f.lastC = c;
         pose.c = c;
@@ -1016,7 +1240,14 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       // Never lower than a grown leg's 12 cm, in proportion to this leg (T-3520); a run's deep
       // stance knee a little lower.
       const dropW = Math.min(0.12 / unit, 0.13 * rest.pelvis.p.y), dropR = Math.min(RUN.dropM / unit, 0.22 * rest.pelvis.p.y);
-      target = clamp(target, rest.pelvis.p.y - (dropW + (dropR - dropW) * run), rest.pelvis.p.y + 0.004);
+      // T-4315 (H30): and lower by as far as a stance foot stands below the body's own ground (the
+      // road's foot under a body already easing up onto a plank walk), so that foot reaches it.
+      let deep = 0;
+      if (groundFn) for (const s of SIDES) {
+        const sp = poses[s].stance ? plantedSupport(s, spDeep) : null;
+        if (sp) deep = Math.max(deep, -Math.min(sp.h, sp.b));
+      }
+      target = clamp(target, rest.pelvis.p.y - (dropW + (dropR - dropW) * run) - deep, rest.pelvis.p.y + 0.004);
       if (mode === 'close') target += (rest.pelvis.p.y - target) * smooth((closeT - 0.2) / 0.8);
       if (pelvisY === null || !Number.isFinite(pelvisY)) { pelvisY = target; pelvisYV = 0; }
       const om = 28 + 52 * run, x = pelvisY - target, e = Math.exp(-om * dt), tmp = (pelvisYV + om * x) * dt;
@@ -1040,8 +1271,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         const p = poses[s];
         const H = hipNow(s, vh);
         solveLeg(s, H, p.A, (p.yaw + now.yaw) / 2, out[`thigh_${s}`], out[`calf_${s}`]);
-        footTurn(out[`foot_${s}`], p.pitch, p.yaw).multiply(rest[`foot_${s}`].q);
-        footTurn(out[`ball_${s}`], p.pitch + p.toe, p.yaw).multiply(rest[`ball_${s}`].q);
+        footTurn(out[`foot_${s}`], p.pitch, p.yaw, p.roll).multiply(rest[`foot_${s}`].q);
+        footTurn(out[`ball_${s}`], p.pitch + p.toe, p.yaw, p.roll).multiply(rest[`ball_${s}`].q);
       }
       if (mode === 'close' && !closing.length && SIDES.every((s) => !feet[s].step) && closeT > 0.2 && !(shuffling && shoved)) {
         weight = Math.max(0, weight - dt / 0.35);

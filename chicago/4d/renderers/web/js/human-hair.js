@@ -32,6 +32,7 @@ export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
 import { HairDynamics } from './human-hair-dynamics.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
+import { strandEdgeMode, applyFilteredStrandEdge } from './human-strand-edge.js';
 
 /** How much hair a near level grows. */
 export const CARDS = Object.freeze({
@@ -847,6 +848,8 @@ function strandMaterial(colour, personKey, dynamic = false, rootShade = .5) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${STRAND_NORMAL}${G.HAIR_NORMAL}`)
       .replace(G.PHYSICAL, `${G.PHYSICAL}${G.HAIR_LIGHT}`);
   });
+  // T-4324 (H39): `?hairedge=filtered` keeps this coverage unsharpened on the multisampled canvas.
+  if (strandEdgeMode() === 'filtered') applyFilteredStrandEdge(m);
   m.userData.chiCards = uniforms.chiCards;
   m.userData.chiHairMotion = uniforms.chiHairMotion ?? null;
   return m;
