@@ -432,9 +432,9 @@ def couch_railing():
 # "the cross, in every manner of design, somber with black paint or bright with fanciful colors, or
 # still white in chiseled marble", on monuments and modest graves alike, among mounds, headstones
 # and foot-stones. In October 1871 the ground was still a burial ground (the Tribune, 8 December 1872:
-# its "thirty acres" to be platted "another year"; the bodies taken up only from 1873, and roughly,
-# by 15 August 1876), but burials had stopped in 1866 and families had been moving their dead to
-# Calvary since 1860, so some lots stand empty.
+# its "thirty acres" to be platted "another year"). T-4477: on 3 August 1873 the Tribune describes
+# proposed housing here and exhumations in the separate City Cemetery. On 15 August 1876 it reports
+# removals here. Burials stopped in 1866 and some families moved their dead to Calvary from 1860.
 CATH_E0, CATH_N0 = 686.0, 2462.0
 CATH_W, CATH_D = 42.0, 64.0
 LOT, ALLEY = 6.1, 1.83        # twenty-foot lots, six-foot alleys (the 1845 plat, Bannos)
@@ -650,7 +650,7 @@ def catholic_graves():
                       "graveled walks and the arborvitae T-4194 (2026-12-19, the cemetery's finish).",
         "history": "The old Catholic burial ground on the lake shore: family lots along graveled walks, some planted with "
                    "arborvitae, their crosses painted black or bright colours or carved in white marble. Burials stopped in 1866 "
-                   "and some families had moved their dead to Calvary. The rest were taken up from 1873 for house lots.",
+                   "and some families had moved their dead to Calvary. By August 1876 workers were removing bodies to make way for house lots.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [CATH_W, 0], [CATH_W, CATH_D], [0, CATH_D]], "confidence": "reconstructed",
                       "sources": [EDWARDS, MITCHELL],

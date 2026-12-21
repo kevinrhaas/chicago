@@ -1,3 +1,7 @@
+## The Couch tomb and the two north cemeteries in 1871
+
+[T-4477](RESEARCH/cemeteries-1871-4477/README.md) · Sixty small oaks stand in groups in the old City Cemetery on 8 October 1871. The location and count of the graves are unchanged. The comparison distinguishes the open ground near the Couch tomb from the separate Catholic Cemetery to the south.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

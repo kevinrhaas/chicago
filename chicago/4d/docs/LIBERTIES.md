@@ -52372,3 +52372,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-city-cemetery-oaks-4477 — Small oaks in the old City Cemetery
+
+**Decision:** Restore the small oaks described among the surviving graves. Leave the number and positions of graves unchanged.
+**Evidence:** Colbert and Chamberlin, *Chicago and the Great Conflagration* (1871), pp. 139–140, 265–266 (`colbert_chamberlin_1871_great_conflagration`). The cemetery was being improved in September. On 9 October the authors describe mounds and old headstones among “the thick undergrowth of grass and small oak trees.” Mitchell’s map (`mitchell_1870_chicago_map`) supplies the parcel.
+**What is reconstructed:** Sixty young trees in fifteen irregular groups north and east of the modelled graves, including on either side of the Couch tomb. The account names oaks. The white oak habit, sizes, spacing, count and placement in this part of the cemetery are our reconstruction. We keep the grave sample, the dead-house and the railings clear.
+**How to resolve:** A dated planting survey, an October 1871 work plan recording the progress of clearance or a pre-fire view locating the tomb among the graves would constrain the planting.
+**Ticket:** T-4477.
+**Review:** Stand north of the Couch tomb at local E 557.4, N 2950 and face the name. Compare with the view south from above the graves in `docs/RESEARCH/cemeteries-1871-4477/`.
+**Recorded:** 2026-12-20 (T-4477).

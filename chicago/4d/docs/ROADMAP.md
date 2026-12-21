@@ -1,3 +1,7 @@
+## The Couch tomb and the two north cemeteries in 1871
+
+[T-4477](RESEARCH/cemeteries-1871-4477/README.md) · A planting survey or a photograph dated before the fire could locate clearings around the Couch tomb. Verify the extent of clearance before placing more markers or paths.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
