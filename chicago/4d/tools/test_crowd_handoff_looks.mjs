@@ -11,7 +11,7 @@
 //     dress the shared body is dealt (as crowd.js looksOf reads it), slot for slot; and the
 //     figure's looks record carries the complexion, hair colour and stature the crowd tinted
 //     them by. Before T-4318 the figure was dealt by another key (its dress_of person's, or
-//     `walker:<key>`) and given no complexion or hair colour, so about one 1871 walker in five
+//     `walker:<key>`) and given no complexion or hair colour, so more than a quarter of 1871 walkers
 //     changed neckerchief, waistcoat or suit at the near hand-over, and all changed skin.
 //  B. End to end, on real figures: a walker whose old dealing changed their clothes crosses the
 //     near boundary (whole figure <-> middle body) and the far boundary (middle body <-> card)
