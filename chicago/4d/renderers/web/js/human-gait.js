@@ -252,6 +252,9 @@ const OFFSET = { l: 0, r: 0.5 };
  * point, the stride and the cadence are unchanged. tools/qa_human_landing.mjs.
  */
 export const LANDING = Object.freeze({ latch: 0.7, glide: 0.35, cap: 0.012, glideIn: 0.25, release: 0.2 });
+/** T-4314: the most a leg's eased last stretch raises a heel about its ball (radians), and how
+ * far that may move the ankle against the ease it takes: ballLift. */
+const BALL_LIFT_MAX = 0.12, BALL_LIFT_AMP = 1.5;
 const UP = Object.freeze(new THREE.Vector3(0, 1, 0));
 
 function seedOf(id) {
@@ -473,6 +476,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qh = new THREE.Quaternion(), qr = new THREE.Quaternion();
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), vh = new THREE.Vector3(), vh2 = new THREE.Vector3();
   const aimB = new THREE.Vector3();   // T-4314: a swing's last aim, in this frame's body
+  const ballAt = new THREE.Vector3(), ballA = new THREE.Vector3(), qb = new THREE.Quaternion();   // T-4314: ballLift
+  let ballReach = 0;
   const mA = new THREE.Matrix4(), mB = new THREE.Matrix4();
   const bend = new THREE.Vector3(), kneeAt = new THREE.Vector3(), reach = new THREE.Vector3();
   const along = new THREE.Vector3(), axis = new THREE.Vector3(), cross = new THREE.Vector3();
@@ -566,6 +571,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     v2.y = groundAnkle(s);
     rolled(s, v2, pitch, yaw, pose.A);
     pose.pitch = pitch; pose.yaw = yaw; pose.toe = pitch < 0 ? -pitch : 0;
+    pose.onBall = pitch < 0 ? 1 : 0;   // T-4314: heel up, the ball and toes on the ground
     pose.A.y += soleRise(pose.toe);
     return pose;
   }
@@ -597,6 +603,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   /** A foot in the air at cycle `c`: the curves, corrected to leave and land where it must. */
   function swingPose(s, c, pose) {
     const f = feet[s], L = leg[s], A = pose.A;
+    pose.onBall = 0;
     const st0 = f.st ?? ev.stance, u = clamp((c - st0) / (1 - st0), 0, 1);
     const m = smooth((u - f.u0) / Math.max(1e-3, 1 - f.u0));
     // T-4393. Ease the knee and ankle out of push-off together, catching
@@ -640,6 +647,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       const p = (tr <= 0 ? 0 : tr * (2 - tr)) + (1 - (tr <= 0 ? 0 : tr * (2 - tr))) * run;
       A.x = vh2.x + (A.x - vh2.x) * p;
       A.z = vh2.z + (A.z - vh2.z) * p;
+      // T-4314: still held on its ball where it left the ground (heel up, toes flat), let go
+      // with the hold.
+      pose.onBall = 1 - p;
     }
     // T-4313 (H28). Terminal swing: the foot's ground speed comes down to the plant's.
     const tl = (u - LANDING.latch) / (1 - LANDING.latch);
@@ -699,6 +709,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   /** A closing step: the foot lifts and is set down under its own hip. */
   function stepPose(s, pose) {
     const st = feet[s].step, t = clamp(st.t / st.T, 0, 1), m = smooth(t);
+    pose.onBall = 0;
     pose.A.lerpVectors(st.from, st.to, m);
     // T-4314: a foot still swinging when the stop came leaves at the speed it had (a Hermite
     // start, along the step only and never past its end), not from a standstill.
@@ -1120,8 +1131,11 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       for (const s of SIDES) {
         const p = poses[s];
         const H = hipNow(s, vh);
-        solveLeg(s, H, p.A, (p.yaw + now.yaw) / 2, out[`thigh_${s}`], out[`calf_${s}`]);
-        footTurn(out[`foot_${s}`], p.pitch, p.yaw).multiply(rest[`foot_${s}`].q);
+        // T-4314: a leg in its last stretch on a foot still on its ball eases the stretch by
+        // the heel rising about the ball (toes kept flat), not by the foot leaving the ground.
+        const lift = ballLift(s, H, p);
+        solveLeg(s, H, lift > 0 ? ballA : p.A, (p.yaw + now.yaw) / 2, out[`thigh_${s}`], out[`calf_${s}`], lift > 0 ? ballReach : null);
+        footTurn(out[`foot_${s}`], p.pitch - lift, p.yaw).multiply(rest[`foot_${s}`].q);
         footTurn(out[`ball_${s}`], p.pitch + p.toe, p.yaw).multiply(rest[`ball_${s}`].q);
       }
       if (mode === 'close' && !closing.length && SIDES.every((s) => !feet[s].step) && closeT > 0.2 && !(shuffling && shoved)) {
@@ -1157,20 +1171,62 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     },
   };
 
+  /** How far the leg's last stretch is eased at reach `dist` (cycle `phase`). */
+  function stretchEase(s, dist, phase) {
+    // On unloading and in swing, ease the final 2% of leg extension.
+    // Fade this out before impact. Loaded shoes keep the exact target.
+    const L = leg[s], length = L.l1 + L.l2, span = 0.02 * length;
+    if (!(mode === 'walk' && phase > ev.stance - 0.1 && dist > length - span)) return 0;
+    const a = dist - (length - span);
+    const free = smooth(1 + (phase - ev.stance) / 0.1) * (1 - smooth((phase - 0.95) / 0.05));
+    return free * a * a / (4 * span);
+  }
+
+  /**
+   * T-4314. A foot on its ball (heel up: late stance, or a swing still held where it left the
+   * ground, `onBall` its share) whose leg reaches into its eased last stretch: the ankle is
+   * brought in by that ease by raising the heel about the ball (the toes stay flat), rather than
+   * along the leg, which lifted the ball and toes off their spot (2.3 mm on child_boy_1812's
+   * trailing foot once each plant was made at the cycle's turn). The knee bends as before
+   * (`ballReach`: the eased reach); any of the ease the heel does not take (`onBall` < 1, or
+   * past `BALL_LIFT_MAX`) is taken along the leg as before. Sets `ballA` and `ballReach`;
+   * returns the extra heel rise (radians), 0 if none.
+   */
+  function ballLift(s, H, p) {
+    const w = (p.onBall ?? 0) * clamp(-p.pitch / (5 * DEG), 0, 1);
+    if (!(w > 0)) return 0;
+    const L = leg[s], length = L.l1 + L.l2;
+    const d0 = clamp(H.distanceTo(p.A), Math.abs(L.l1 - L.l2) + 1e-4, length - 1e-5);
+    const ease = stretchEase(s, d0, p.c);
+    if (!(ease > 1e-7)) return 0;
+    const want = d0 - w * ease;
+    ballReach = d0 - ease;
+    // The ball, which stays: the ankle is the ball less the foot turned to its pitch.
+    footTurn(qb, p.pitch, p.yaw);
+    ballAt.copy(L.toBall).applyQuaternion(qb).add(p.A);
+    const at = (dq) => ballA.copy(L.toBall).negate().applyQuaternion(footTurn(qb, p.pitch - dq, p.yaw)).add(ballAt);
+    // Where the turn about the ball would carry the ankle across the leg more than along it, the
+    // heel takes only what moves the ankle no further than the ease would have (BALL_LIFT_AMP).
+    let lo = 0, hi = Math.min(BALL_LIFT_MAX, BALL_LIFT_AMP * w * ease / Math.max(1e-6, L.toBall.length()));
+    if (H.distanceTo(at(hi)) <= want) {
+      for (let i = 0; i < 20; i++) {
+        const mid = (lo + hi) / 2;
+        if (H.distanceTo(at(mid)) > want) lo = mid; else hi = mid;
+      }
+    }
+    at(hi);
+    return hi;
+  }
+
   /** Two-bone IK, body frame: hip `H`, ankle `T`, the knee forward over a foot turned `yaw`. */
-  function solveLeg(s, H, T, yaw, thighQ, calfQ) {
+  function solveLeg(s, H, T, yaw, thighQ, calfQ, eased = null) {
     const L = leg[s];
     const d = v1.copy(T).sub(H);
     const length = L.l1 + L.l2, phase = poses[s].c;
     let dist = clamp(d.length(), Math.abs(L.l1 - L.l2) + 1e-4, length - 1e-5);
-    // On unloading and in swing, ease the final 2% of leg extension.
-    // Fade this out before impact. Loaded shoes keep the exact target.
-    const span = 0.02 * length;
-    if (mode === 'walk' && phase > ev.stance - 0.1 && dist > length - span) {
-      const a = dist - (length - span);
-      const free = smooth(1 + (phase - ev.stance) / 0.1) * (1 - smooth((phase - 0.95) / 0.05));
-      dist -= free * a * a / (4 * span);
-    }
+    // (A foot on its ball has its eased reach worked out already, towards its new ankle: ballLift.)
+    if (eased !== null) dist = clamp(eased, Math.abs(L.l1 - L.l2) + 1e-4, length - 1e-5);
+    else dist -= stretchEase(s, dist, phase);
     d.normalize();
     const pole = v2.copy(fwd).applyAxisAngle(UP, yaw);
     const n = v3.copy(d).cross(pole);
