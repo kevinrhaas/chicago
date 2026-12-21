@@ -1,3 +1,7 @@
+## Rush Street to the lake · 8 October 1871 (T-4479)
+
+On the [Rush Street passage](RESEARCH/streets-1871/PASSAGE.md), all 18 mapped gangways now land on timber. The tug clears the swing and moving vessels at 10 a.m. Stacked casks meet on their widest rings. The cargo views isolate mesh contacts. Other departure times have not been checked.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

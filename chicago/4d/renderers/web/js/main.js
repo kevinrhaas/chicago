@@ -5291,6 +5291,7 @@ async function boot() {
     try {
       const { createFleetDecks } = await import('./fleet-decks.js');
       api.fleetDecks = createFleetDecks({ vessels: api.vessels.fleet.vessels.map((v) => v.rec) }, {
+        decks: api.contextCity?.decks,
         isWater: (e, n) => terrain.isWater(e, n), ground: figureGround,
         blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
     } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }

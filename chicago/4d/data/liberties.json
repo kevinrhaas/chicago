@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1695,
+  "count": 1696,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104482,6 +104482,40 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1871-river-landings-4479",
+      "title": "Quay landings and stacked cargo",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Seat the upper barrels on the row below and connect the gangways of vessels at assigned berths to the quay deck."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Rush Street photographs and the open span in Copelin and Melander no. 71 constrain the setting. See the passage check (the project's notes on passage)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The precise cargo placement and the points where a gangway meets a hull and a quay are inferred from the modeled surfaces. The approach can shift along the rail to find a sound landing."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Wharf measurements or photographs of the loaded vessels at their berths would locate the gangways and racks."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4479"
       ]
     },
     {

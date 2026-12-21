@@ -52372,3 +52372,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-river-landings-4479 — Quay landings and stacked cargo
+
+**Decision:** Seat the upper barrels on the row below and connect the gangways of vessels at assigned berths to the quay deck.
+**Evidence:** The Rush Street photographs and the open span in Copelin and Melander no. 71 constrain the setting. See [the passage check](RESEARCH/streets-1871/PASSAGE.md).
+**What is reconstructed:** The precise cargo placement and the points where a gangway meets a hull and a quay are inferred from the modeled surfaces. The approach can shift along the rail to find a sound landing.
+**How to resolve:** Wharf measurements or photographs of the loaded vessels at their berths would locate the gangways and racks.
+**Ticket:** T-4479.
+**Recorded:** 2026-12-20.

@@ -1,3 +1,7 @@
+## Rush Street to the lake · 8 October 1871 (T-4479)
+
+Compare gangway angles and cargo positions on the [Rush Street passage](RESEARCH/streets-1871/PASSAGE.md) against dated wharf measurements. Check the swing in traffic at another hour.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
