@@ -608,6 +608,7 @@
                 "material": "brick_wall",
                 "cap": true,
                 "confidence": "inferred",
+                "note": "Andreas (vol. 2, p. 521) shows a capped stack at the corner of Indiana and Dearborn streets. Its position follows the silhouette against the cornice. The setback, width and height are reconstructed.",
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ]
@@ -624,6 +625,7 @@
                 "material": "brick_wall",
                 "cap": true,
                 "confidence": "inferred",
+                "note": "Andreas (vol. 2, p. 521) shows a capped stack second along Indiana Street from the corner. Its position follows the silhouette against the cornice. The setback, width and height are reconstructed.",
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ]
@@ -640,6 +642,7 @@
                 "material": "brick_wall",
                 "cap": true,
                 "confidence": "inferred",
+                "note": "Andreas (vol. 2, p. 521) shows a capped stack above the central projection on Indiana Street. Its position follows the silhouette against the cornice. The setback, width and height are reconstructed.",
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ]
@@ -656,6 +659,7 @@
                 "material": "brick_wall",
                 "cap": true,
                 "confidence": "inferred",
+                "note": "Andreas (vol. 2, p. 521) shows a capped stack fourth along Indiana Street from the corner. Its position follows the silhouette against the cornice. The setback, width and height are reconstructed.",
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ]
@@ -672,6 +676,7 @@
                 "material": "brick_wall",
                 "cap": true,
                 "confidence": "inferred",
+                "note": "Andreas (vol. 2, p. 521) shows a capped stack at the far end of the Indiana Street frontage. Its position follows the silhouette against the cornice. The setback, width and height are reconstructed.",
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ]
@@ -688,6 +693,7 @@
                 "material": "brick_wall",
                 "cap": true,
                 "confidence": "inferred",
+                "note": "Andreas (vol. 2, p. 521) shows a capped stack between the corner and the middle of the Dearborn Street frontage. Its position follows the silhouette against the cornice. The setback, width and height are reconstructed.",
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ]
@@ -704,6 +710,7 @@
                 "material": "brick_wall",
                 "cap": true,
                 "confidence": "inferred",
+                "note": "Andreas (vol. 2, p. 521) shows a capped stack above the central projection on Dearborn Street. Its position follows the silhouette against the cornice. The setback, width and height are reconstructed.",
                 "sources": [
                   "andreas_1885_v2_rush_medical_college_plate"
                 ]
