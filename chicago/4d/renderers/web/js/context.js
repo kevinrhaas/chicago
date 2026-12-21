@@ -1252,11 +1252,14 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     fairSites.set(site.id,site);
   if (out.doc.south_station) fairSites.set(out.doc.south_station.id, out.doc.south_station);
   if (out.doc.congress_terminal) fairSites.set(out.doc.congress_terminal.id,out.doc.congress_terminal);
+  // T-4503. Picking and photograph links share the same historical service notes.
+  const visitorNotes = historic ? (await import('./visitor-notes-1893.js')).withVisitorNotes : null;
   function recordFor(massing) {
+    const description = visitorNotes ? visitorNotes(massing) : massing;
     const sidecar = {
-      name: massing.label, grade: { value: massing.confidence }, change_note: massing.note,
+      name: massing.label, grade: { value: massing.confidence }, change_note: description.note,
       placement: { position_confidence: 'inferred', position_sources: massing.source_ids },
-      research_note: massing.note,
+      research_note: description.note,
     };
     if (!fairSites.has(massing.id)) return { id: massing.id, sidecar };
     if (out.doc.terrain_epoch === 'e1893_downtown') {
