@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
 import { createApproachPlanner } from '../renderers/web/js/human-approach.js';
+// T-4323: the sun's shade on a figure (no imports of its own).
+import { figureTakesShade, shadeFigure } from '../renderers/web/js/figure-shade.js';
 import { createHumanExpression, createExpressionPool, expressionTestScope } from './human_expression_test_scope.mjs';
 const THREE = await import(process.env.C4D_THREE_MODULE
   ? pathToFileURL(process.env.C4D_THREE_MODULE).href
@@ -38,9 +40,10 @@ const stubGarrisonCarry = () => null;
 const stubReleaseSeatedEyes = () => {};
 // T-4306: the wrist-share layer (human-joints.js); these stand-in bodies have no arms.
 const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
-const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'createHumanJoints',
+const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
-  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes, stubJoints);
+  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
+  figureTakesShade, shadeFigure, stubJoints);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];

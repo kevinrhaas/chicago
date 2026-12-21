@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { validatePhotoTemplate } from '../renderers/web/js/photo-template.js';
+// T-4323: the sun's shade on a figure (no imports of its own).
+import { figureTakesShade, shadeFigure } from '../renderers/web/js/figure-shade.js';
 import { createHumanExpression, createExpressionPool } from './human_expression_test_scope.mjs';
 
 const root = new URL('../', import.meta.url), vendor = new URL('renderers/web/vendor/three-0.185.1/', root);
@@ -249,9 +251,10 @@ const actorSource = slice('export function chooseHumanLod(', '\nconst verbOf') +
   + slice('const PROXY_GEOMETRY', '\n/**\n * THE ENGINE.');
 const stub = () => ({ bound: true, bind() { return true; }, apply() {}, nod() {}, takeNod() { return false; } });
 const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions',
-  'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'createHumanJoints',
+  'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
   `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stub, stub, stub, () => null, (e, n, h, out) => out.set(e, h, -n), S.restingLid, () => null, null,
   V.personVariation, V.applyVariationSteps, V.disposePrivateVariations, createHumanExpression, createExpressionPool, S.releaseSeatedEyes,
+  figureTakesShade, shadeFigure,
   () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} }));
 const defer = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));

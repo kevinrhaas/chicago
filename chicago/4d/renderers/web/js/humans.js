@@ -82,6 +82,7 @@ import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { clothHuman } from './fabric.js';
 import { lightFigure } from './figure-light.js';
+import { figureTakesShade, shadeFigure } from './figure-shade.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
@@ -2028,7 +2029,7 @@ export class HumanActor {
       if (stale()) { this.teardown(next); return this.body; }
       if (this.prepare) {
         // Shadows as the level will be drawn, so the programs compiled are the ones it uses.
-        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = this.distance < humanShadowM(this.tier) && lod <= humanShadowLod(this.tier); m.receiveShadow = this.distance < humanShadowM(this.tier); }
+        shadeFigure(next, this.distance < humanShadowM(this.tier) && lod <= humanShadowLod(this.tier), figureTakesShade(this.distance));
         try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
       }
       // Also check without a shader-preparation callback. A retired same-LOD
@@ -2079,7 +2080,7 @@ export class HumanActor {
       if (stale() || (next.season && next.season !== dressSeason)) { this.teardown(next); return null; }
       if (this.prepare) {
         // Shader warmup in the same order: the programs this level will be drawn with.
-        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = this.distance < humanShadowM(this.tier) && lod <= humanShadowLod(this.tier); m.receiveShadow = this.distance < humanShadowM(this.tier); }
+        shadeFigure(next, this.distance < humanShadowM(this.tier) && lod <= humanShadowLod(this.tier), figureTakesShade(this.distance));
         try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
       }
       if (stale()) { this.teardown(next); return null; }
@@ -2135,7 +2136,7 @@ export class HumanActor {
       if (!next) { store.release(assetId, at); return; }
       if (stale()) { this.teardown(next); return; }
       if (this.prepare) {
-        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = false; m.receiveShadow = this.distance < humanShadowM(this.tier); }
+        shadeFigure(next, false, figureTakesShade(this.distance));
         try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
       }
       if (stale()) { this.teardown(next); return; }
@@ -2541,13 +2542,15 @@ export class HumanActor {
   applyCosts() {
     const b = this.body;
     if (!b) return;
-    const shadowM = humanShadowM(this.tier), receive = this.distance < shadowM;
-    const shadow = receive && b.lod <= humanShadowLod(this.tier);
+    // T-4323: taking the sun's shade (figure-shade.js) is no longer tied to casting it.
+    const shadowM = humanShadowM(this.tier), receive = figureTakesShade(this.distance);
+    const shadow = this.distance < shadowM && b.lod <= humanShadowLod(this.tier);
     const face = this.distance < FACE_M && b.faces.length > 0;
-    const key = `${shadow}|${face}`;
+    const key = `${shadow}|${receive}|${face}`;
     if (key === this.costs) return;
     this.costs = key;
-    for (const m of [...b.meshes, ...(b.extras ?? [])]) { m.castShadow = shadow; m.receiveShadow = receive; }
+    // Every piece of them: the hair, hat and spectacles put on after the body too (figure-shade.js).
+    shadeFigure(b, shadow, receive);
     // A face out of reach holds still: the blink is let go, the set expression kept.
     if (!face) this.applyFace({ ...this.expression, ...Object.fromEntries(BLINK.map((k) => [k, this.expression[k] ?? this.variation?.photoFace?.eyes?.lid_rest ?? restingLid(this.variation?.age)])) });
   }
