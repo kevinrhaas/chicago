@@ -10417,6 +10417,13 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4323 (People H38): every person takes the sun's shade where they stand, at every distance they
+# are drawn: a built figure's every piece (hair, hat, spectacles too) and the crowd's bodies, cards
+# and loads; casting unchanged, a hat's only with its body. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "A person walked from 2 m to 300 m takes the sun's shade at every step, built figure or crowd, hat and hair with the face; casting is unchanged and no hat casts without its body (T-4323)" \
+  node tools/test_figure_shade_h38.mjs
+
 # T-4310 (People H25): hanging cloth with weight on real bodies (CPU), one step a role so the pool
 # spreads them (about 20 s each): a start-stop, a turn, stairs up and down on each lead leg, a
 # bench and raised arms, four repeats each at 30, 60 and 120 Hz: hem p95 divergence under 2 cm
