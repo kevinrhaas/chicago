@@ -10477,6 +10477,12 @@ step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, 
 # in their --part k/N slots.
 step "Each foot on its own ground: a planted shoe's gap and penetration at most 10 mm (p95) on real treads, slopes and plank edges both ways, no root jump over 40 mm a frame, crowd walkers read the walk ahead, and the 1812 runner stands on the ground (T-4315)" \
   node tools/test_human_ground_trace.mjs
+# T-4327 (People H42): the frame governor and the crowd's extra detail share one detail stager.
+# Shedding is never held; a raise waits while the other's change settles and backs off after
+# failing; a failed 60 fps probe doubles the wait to the next. Synthetic frame times in Node, under
+# a second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Under changing GPU load the governor and the crowd shed at once, settle on a boundary machine instead of see-sawing, stage their raises, stay neutral at idle and under Fixed, keep the tier's population and pose the speaker every frame (T-4327)" \
+  node tools/test_detail_stager.mjs
 
 check_summary
 exit $CHECK_FAILED

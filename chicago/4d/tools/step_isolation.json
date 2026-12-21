@@ -6370,6 +6370,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_detail_stager.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_dev_preview.mjs": {
       "wrote": [],
       "wrote_ignored": []
