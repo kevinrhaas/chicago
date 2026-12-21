@@ -566,6 +566,9 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
     else:
         m.face("backing", [fr.p(q[0], q[1], -depth - o.get("back", 0.4)) for q in ring], conf, fr.out)
         m.face("glass", back, conf, fr.out)
+        if o.get("mullion"):
+            half = o["mullion"] / 2
+            fr.fbox(m, trim, cx - half, cx + half, zs, zh, -depth + 0.025, -0.04, conf)
         gd = -depth + 0.015
         bar = 0.05 if kind != "store" else 0.09
         bars = []
@@ -1381,7 +1384,8 @@ def porch(m, blocks, p, conf):
             for za, zb, k in ((z0, z0 + 0.45, 1.3), (z0 + h - 0.55, z0 + h, 1.4)):
                 fr.fbox(m, p.get("material", "stone_trim"), s - cr * k, s + cr * k, za, zb, dc - cr * k, dc + cr * k, conf)
     slab = p.get("slab", 0.8)
-    fr.fbox(m, p.get("material", "stone_trim"), s0, s1, z0 + h, z0 + h + slab, 0.0, dep, conf)
+    if slab:  # a porch under a separate arched hood needs no horizontal slab
+        fr.fbox(m, p.get("material", "stone_trim"), s0, s1, z0 + h, z0 + h + slab, 0.0, dep, conf)
     bal = p.get("balcony")
     if bal:
         # T-3688: an open railing round the porch's top (front and both ends), iron unless

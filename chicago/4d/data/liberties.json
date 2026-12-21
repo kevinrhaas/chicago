@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1695,
+  "count": 1696,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104482,6 +104482,40 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1871-entrances-4475",
+      "title": "Entrances on Wabash Avenue and West Monroe Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Recess the pointed portal at Grace Episcopal and divide the rose into spokes. At Haven School, centre the entrance below paired windows, carry a hood on columns above the steps and give the pavilion curved shoulders with a longer return on its right. At Centenary Methodist, recess the three doorways and divide the great window into four lights."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas II, pp. 411 and 107, shows Grace and Haven in engravings published in 1885. Jevne & Almini’s 1867 Centenary plate and Sheahan’s description on pp. 168–170 of Chicago Illustrated give the triple entrance and the divided Gothic window. None gives measured details for 8 October 1871."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Grace’s shaft spacing, portal depth, spoke count and centre ring. Haven’s hood and column dimensions, shoulder curves, wheel tracery, right window position and the amount of setback. Centenary’s reveal depths, transom heights and pattern of small round openings."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare street photographs dated near the fire with measured plans or elevations showing the entrance sections and tracery."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4475"
       ]
     },
     {

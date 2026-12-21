@@ -1,3 +1,7 @@
+## Grace, Haven and Centenary from the street in 1871
+
+[T-4475](RESEARCH/T-4475/README.md) · Grace Episcopal has a recessed pointed entrance and a pierced rose. A hood shelters the doors at Haven School. Four lights divide the large window at Centenary Methodist.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

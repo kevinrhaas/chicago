@@ -678,9 +678,9 @@
     "centenary_methodist_church_1871__church_1867_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1094672,
+      "bytes": 1146656,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ae2466efca8cc39e440ce6e226d5c02e2fdbaec461dff24da2dd2a92f0426dac",
+      "inputs_sha256": "e9ff249194925fff385e47e22a46ead7623f2252b302ed287143df7e5475a6d5",
       "kind": "generated",
       "phase_id": "church_1867_1871",
       "structure_id": "centenary_methodist_church_1871"
@@ -688,10 +688,10 @@
     "centenary_methodist_church_1871__church_1867_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1066272,
+      "bytes": 1112652,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ae2466efca8cc39e440ce6e226d5c02e2fdbaec461dff24da2dd2a92f0426dac",
+      "inputs_sha256": "e9ff249194925fff385e47e22a46ead7623f2252b302ed287143df7e5475a6d5",
       "kind": "generated",
       "phase_id": "church_1867_1871",
       "structure_id": "centenary_methodist_church_1871"
@@ -3095,9 +3095,9 @@
     "grace_episcopal_church_1871__church_1869_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 912628,
+      "bytes": 955280,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0ad55615cd411500352e47d1eac9006e31dd7946f173d60b20016aee97222874",
+      "inputs_sha256": "67230807a57a4eec4e8747bfb87f0fbf0971f4974a265838a4e0e88efbfc680d",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "grace_episcopal_church_1871"
@@ -3105,10 +3105,10 @@
     "grace_episcopal_church_1871__church_1869_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 890628,
+      "bytes": 926884,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0ad55615cd411500352e47d1eac9006e31dd7946f173d60b20016aee97222874",
+      "inputs_sha256": "67230807a57a4eec4e8747bfb87f0fbf0971f4974a265838a4e0e88efbfc680d",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "grace_episcopal_church_1871"
@@ -3340,9 +3340,9 @@
     "haven_school_1871__school_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1265616,
+      "bytes": 1289344,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ddd9e6e8630e20a81784e50f2671925873a6cde336a96d70c0559f65faa4574a",
+      "inputs_sha256": "5443fe440f450f5f37f71a92667978e51ea2a631f0b1ecd74be6ef45d850366e",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "haven_school_1871"
@@ -3350,10 +3350,10 @@
     "haven_school_1871__school_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1002700,
+      "bytes": 1028624,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ddd9e6e8630e20a81784e50f2671925873a6cde336a96d70c0559f65faa4574a",
+      "inputs_sha256": "5443fe440f450f5f37f71a92667978e51ea2a631f0b1ecd74be6ef45d850366e",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "haven_school_1871"

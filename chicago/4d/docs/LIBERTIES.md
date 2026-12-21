@@ -52372,3 +52372,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-entrances-4475 — Entrances on Wabash Avenue and West Monroe Street
+
+**Decision:** Recess the pointed portal at Grace Episcopal and divide the rose into spokes. At Haven School, centre the entrance below paired windows, carry a hood on columns above the steps and give the pavilion curved shoulders with a longer return on its right. At Centenary Methodist, recess the three doorways and divide the great window into four lights.
+**Evidence:** Andreas II, pp. 411 and 107, shows Grace and Haven in engravings published in 1885. Jevne & Almini’s 1867 Centenary plate and Sheahan’s description on pp. 168–170 of Chicago Illustrated give the triple entrance and the divided Gothic window. None gives measured details for 8 October 1871.
+**What is reconstructed:** Grace’s shaft spacing, portal depth, spoke count and centre ring. Haven’s hood and column dimensions, shoulder curves, wheel tracery, right window position and the amount of setback. Centenary’s reveal depths, transom heights and pattern of small round openings.
+**How to resolve:** Compare street photographs dated near the fire with measured plans or elevations showing the entrance sections and tracery.
+**Ticket:** T-4475.
+**Recorded:** 2026-12-20.

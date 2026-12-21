@@ -1,3 +1,7 @@
+## Grace, Haven and Centenary from the street in 1871
+
+[T-4475](RESEARCH/T-4475/README.md) · Look for measured entrance sections and photographs close to October 1871 to test the depth of the porches, the gable profile and the tracery.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
