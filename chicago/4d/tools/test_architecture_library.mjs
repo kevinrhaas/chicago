@@ -3,7 +3,7 @@ import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalog, matches } from '../renderers/web/architecture/library.js';
+import { catalog, matches, otherCollections, referenceUrl } from '../renderers/web/architecture/library.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const kit = read('interiors/furniture/models.json');
@@ -55,4 +55,29 @@ test('kit, component and address search survive an unavailable furniture catalog
   assert.deepEqual(lookup('houses', 'kit=K06&year=1904&q=kimball+sash+round'), ['house/kimball_house_1801_prairie']);
   assert.deepEqual(lookup('parts', 'q=windows+round'), ['kit/K06/sash_round']);
   assert.deepEqual(lookup('houses', 'q=missing'), []);
+});
+
+test('museum references link to the original collection and drawings stay labelled', () => {
+  for (const r of search('furniture', '')) {
+    const source = r.spec.glb?.source;
+    const url = referenceUrl(source);
+    if (!source || source.startsWith('reconstructed:')) assert.equal(url, null);
+    else assert.equal(new URL(url).protocol, 'https:');
+  }
+  assert.equal(referenceUrl('met:2004'), 'https://www.metmuseum.org/art/collection/search/2004');
+  assert.equal(referenceUrl('aic:36520'), 'https://www.artic.edu/artworks/36520');
+});
+
+test('each scene year has detailed furniture and comparison links keep the same kind', () => {
+  for (const year of ['1812', '1835', '1871', '1893', '1904', '1933']) {
+    const found = search('furniture', { year });
+    assert.ok(found.length > 0, year);
+    assert.ok(found.every(r => r.spec.glb && r.year === year));
+  }
+  const chair = search('furniture', { year: '1933', q: 'tubular steel chair' })[0];
+  const related = otherCollections(rows, chair);
+  assert.ok(related.some(r => r.year === '1893' && r.aliases.includes('chair')));
+  assert.ok(related.every(r => r.year !== chair.year && r.aliases.some(k => chair.aliases.includes(k))));
+  assert.deepEqual(related.map(r => r.year), related.map(r => r.year).sort());
+  assert.equal(search('furniture', { year: '1812', q: 'met 2004' })[0].name, 'Chest of drawers');
 });
