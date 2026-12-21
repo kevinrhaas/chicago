@@ -10417,5 +10417,12 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4327 (People H42): the frame governor and the crowd's extra detail share one detail stager.
+# Shedding is never held; a raise waits while the other's change settles and backs off after
+# failing; a failed 60 fps probe doubles the wait to the next. Synthetic frame times in Node, under
+# a second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Under changing GPU load the governor and the crowd shed at once, settle on a boundary machine instead of see-sawing, stage their raises, stay neutral at idle and under Fixed, keep the tier's population and pose the speaker every frame (T-4327)" \
+  node tools/test_detail_stager.mjs
+
 check_summary
 exit $CHECK_FAILED
