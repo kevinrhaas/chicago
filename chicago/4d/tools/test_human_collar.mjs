@@ -388,6 +388,8 @@ for (const asset of ASSETS) for (const lod of [0, 1, 2, 3]) {
     }
     layerPairs.forEach(([i, j], q) => {
       const [f0, f1, d0, d1] = worst[q], label = `${names[i]} over ${names[j]}`;
+      // a layer that is only reweighted (`tuck: false`, the under piece sewn over it) is not a tuck to measure
+      if (LAYERS.find((L) => L.over.test(names[i]) && L.under.test(names[j]))?.tuck === false) { if (lod === 0) res.push(`${label} (sewn over, reweighted only) ${(f0 * 100).toFixed(1)}→${(f1 * 100).toFixed(1)}%`); return; }
       if (LAYERS.find((L) => L.over.test(names[i]) && L.under.test(names[j]))?.byEye) { if (lod === 0) res.push(`${label} (by eye) ${(f0 * 100).toFixed(1)}→${(f1 * 100).toFixed(1)}%`); return; }
       if (lod === 0) check(f1 <= SHOWN_MAX, `${asset} LOD0 ${label}: the under cloth comes through ${(f1 * 100).toFixed(2)}% of it (drawn ${(f0 * 100).toFixed(2)}%), ${(d1 * 1000).toFixed(1)} mm deep`);
       else check(f1 <= Math.max(SHOWN_MAX, f0 + 0.002), `${asset} LOD${lod} ${label}: comes through ${(f1 * 100).toFixed(2)}%, more than drawn (${(f0 * 100).toFixed(2)}%)`);

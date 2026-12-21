@@ -146,7 +146,10 @@
                     "w": 1.6,
                     "h": 6.4,
                     "sill": 1.4,
-                    "hood": "none"
+                    "hood": "arch",
+                    "mullion": 0.12,
+                    "depth": 0.18,
+                    "back": 0.07
                   }
                 ]
               },
@@ -302,7 +305,7 @@
               3.5
             ],
             "storeys": [
-              7.0
+              8.14
             ],
             "wall": "limestone",
             "water_table": 0.5,
@@ -313,7 +316,7 @@
             },
             "roof": {
               "kind": "gable",
-              "h": 5.4,
+              "h": 4.26,
               "eave": 0.3,
               "covering": "slate",
               "ridge": "y"
@@ -328,10 +331,11 @@
                 "storeys": [
                   {
                     "kind": "door_pointed",
-                    "w": 3.6,
-                    "h": 6.4,
-                    "sill": 0.0,
-                    "hood": "arch"
+                    "w": 4.68,
+                    "h": 7.28,
+                    "sill": 0.51,
+                    "hood": "arch",
+                    "depth": 1.68
                   }
                 ]
               },
@@ -343,7 +347,7 @@
             "sources": [
               "andreas_1885_v2_grace_church_plate"
             ],
-            "note": "The tall gabled porch before the front, its deep pointed doorway to Wabash Avenue, its gable rising to the rose's foot, as the engraving draws it; its depth is reconstructed."
+            "note": "The tall gabled porch before the front, its deep pointed doorway to Wabash Avenue, its gable rising to the rose's foot, as the engraving draws it; its depth is reconstructed. T-4475 reads the broad, recessed entry and the two orders of jambs from Andreas p. 411. The depth, mouldings and shaft sizes are reconstructed."
           },
           {
             "name": "the rose's panel",
@@ -386,7 +390,7 @@
             "sources": [
               "andreas_1885_v2_grace_church_plate"
             ],
-            "note": "The rose window in the front gable, its centre at about the side walls' head (16.1 m through the solved camera) and about 5.7 m across, as the engraving draws it in its moulded ring; the archetype opens windows only in a wall under its own head, so the rose is carried on a shallow panel of the gable wall standing 0.3 m proud of it, the rose's ring in the pale trim of the 'exterior ornaments of Iowa marble' (Andreas p. 410); the panel is reconstructed."
+            "note": "The rose window in the front gable, its centre at about the side walls' head (16.1 m through the solved camera) and about 5.7 m across, as the engraving draws it in its moulded ring; the archetype opens windows only in a wall under its own head, so the rose is carried on a shallow panel of the gable wall standing 0.3 m proud of it, the rose's ring in the pale trim of the 'exterior ornaments of Iowa marble' (Andreas p. 410); the panel is reconstructed. T-4475 restores the radial stonework visible in the plate. The spoke count and centre profile are reconstructed."
           }
         ],
         "towers": [
@@ -816,8 +820,8 @@
           {
             "block": 1,
             "face": "S",
-            "s0": 2.1,
-            "s1": 4.7,
+            "s0": 0.52,
+            "s1": 7.08,
             "n": 3,
             "confidence": "reconstructed"
           }
@@ -827,6 +831,305 @@
           "andreas_1885_v2_grace_church_plate",
           "andreas_1885_v2",
           "edwards_chicago_directory_1871"
+        ],
+        "porches": [
+          {
+            "block": 1,
+            "face": "S",
+            "s0": 0.52,
+            "s1": 7.08,
+            "z0": 0.51,
+            "h": 3.44,
+            "depth": 0.55,
+            "columns": 2,
+            "column_r": 0.17,
+            "capitals": true,
+            "slab": 0,
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 1,
+            "face": "S",
+            "s0": 0.93,
+            "s1": 6.67,
+            "z0": 0.51,
+            "h": 3.21,
+            "depth": 0.33,
+            "columns": 2,
+            "column_r": 0.17,
+            "capitals": true,
+            "slab": 0,
+            "confidence": "reconstructed"
+          }
+        ],
+        "slabs": [
+          {
+            "pts": [
+              [
+                6.2,
+                0.4,
+                8.34
+              ],
+              [
+                10,
+                0.4,
+                12.71
+              ],
+              [
+                10,
+                0.83,
+                12.71
+              ],
+              [
+                6.2,
+                0.83,
+                8.34
+              ]
+            ],
+            "t": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                13.8,
+                0.4,
+                8.34
+              ],
+              [
+                10,
+                0.4,
+                12.71
+              ],
+              [
+                10,
+                0.83,
+                12.71
+              ],
+              [
+                13.8,
+                0.83,
+                8.34
+              ]
+            ],
+            "t": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                7.12,
+                3.105,
+                16.162
+              ],
+              [
+                12.88,
+                3.105,
+                16.162
+              ],
+              [
+                12.88,
+                3.02,
+                16.162
+              ],
+              [
+                7.12,
+                3.02,
+                16.162
+              ]
+            ],
+            "t": 0.124,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                7.506,
+                3.105,
+                14.732
+              ],
+              [
+                12.494,
+                3.105,
+                17.612
+              ],
+              [
+                12.494,
+                3.02,
+                17.612
+              ],
+              [
+                7.506,
+                3.02,
+                14.732
+              ]
+            ],
+            "t": 0.143,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                8.56,
+                3.105,
+                13.73
+              ],
+              [
+                11.44,
+                3.105,
+                18.718
+              ],
+              [
+                11.44,
+                3.02,
+                18.718
+              ],
+              [
+                8.56,
+                3.02,
+                13.73
+              ]
+            ],
+            "t": 0.248,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                11.44,
+                3.105,
+                13.73
+              ],
+              [
+                8.56,
+                3.105,
+                18.718
+              ],
+              [
+                8.56,
+                3.02,
+                18.718
+              ],
+              [
+                11.44,
+                3.02,
+                13.73
+              ]
+            ],
+            "t": 0.248,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                12.494,
+                3.105,
+                14.732
+              ],
+              [
+                7.506,
+                3.105,
+                17.612
+              ],
+              [
+                7.506,
+                3.02,
+                17.612
+              ],
+              [
+                12.494,
+                3.02,
+                14.732
+              ]
+            ],
+            "t": 0.143,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          }
+        ],
+        "face_boxes": [
+          {
+            "block": 1,
+            "face": "S",
+            "at": [
+              1.4,
+              6.2
+            ],
+            "w": 0.17,
+            "z0": 0.51,
+            "z1": 3.88,
+            "d0": -0.23,
+            "d1": 0.14,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              3.05
+            ],
+            "w": 0.13,
+            "z0": 13.26,
+            "z1": 18.94,
+            "d0": 0.102,
+            "d1": 0.19,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          }
+        ],
+        "medallions": [
+          {
+            "at": [
+              10,
+              3.274
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 16.1,
+            "r": 2.83,
+            "material": "backing",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              10,
+              3.095
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 16.1,
+            "r": 0.6,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              10,
+              3.5
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 22.65,
+            "r": 0.65,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          }
         ]
       },
       "confidence": "inferred",

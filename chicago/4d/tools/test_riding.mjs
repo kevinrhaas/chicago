@@ -261,9 +261,17 @@ for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
       const f = riding.fitFor(config.fit, asset, side ? 'side' : 'astride');   // T-3644: the body's own fit, aside on a side saddle
       const lean = riding.leanAt(f, gait.level) + L.lean;
       const t = saddleTargets(tack, f, { lean, rise: L.rise, give: L.give }), w = t.world(root);
-      const short = pose.apply({ ...w, look: L.look, sway: L.sway, nod: L.nod, ...riding.bodyPose(f) });
+      // T-4307: the hands closed on the reins, as riding.js poses a seated rider (rein-grip.js).
+      const short = pose.apply({ ...w, look: L.look, sway: L.sway, nod: L.nod, ...riding.bodyPose(f), reins: 1 });
       tack.update(t.rootFrame(root, pose));
       worstShort = Math.max(worstShort, ...Object.values(short));
+      // T-4307: each rein ends in its fist, at the hand's grip socket (rein-grip.js), not at a bone.
+      if (k === 0) for (const m of tack.parts.free.children.filter(c => c.name === 'tack:rein')) {
+        const P = m.geometry.attributes.position, n = 4, end = new THREE.Vector3();
+        for (let i = P.count - n; i < P.count; i++) end.add(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).multiplyScalar(1 / n));
+        const near = Math.min(...['l', 'r'].map(s => pose.grip.socket(s).distanceTo(end)));
+        ok(near < .002, `${yt} ${asset}: a rein ends at a hand's grip socket (${(near * 1000).toFixed(1)} mm)`);
+      }
       // Aside, the side saddle's heads stay clear of her legs (each leg as a capsule on its bones).
       if (side) for (const m of tack.parts.onBody.children.filter(c => c.name.startsWith('tack:head:'))) {
         const W = n => pose.bones[n].getWorldPosition(new THREE.Vector3()), P = m.geometry.attributes.position, p = new THREE.Vector3(), ab = new THREE.Vector3();

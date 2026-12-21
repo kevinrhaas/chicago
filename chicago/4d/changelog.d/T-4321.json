@@ -1,9 +1,0 @@
-{
-  "title": "People open plain doors and come out once ready",
-  "kind": "fix",
-  "items": [
-    "At 1835 and 1812 doors drawn shut, the doorway opens dark as someone goes in or out, instead of them vanishing at the leaf.",
-    "Jaunt castmates coming out of a door are ready behind it before it opens.",
-    "Nobody walks through a door that has not opened, or into someone coming down its steps."
-  ]
-}

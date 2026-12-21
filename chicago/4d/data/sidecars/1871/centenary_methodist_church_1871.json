@@ -297,14 +297,18 @@
                     "w": 1.2,
                     "h": 4.1,
                     "sill": 1.4,
-                    "hood": "none"
+                    "hood": "none",
+                    "depth": 0.16,
+                    "back": 0.055
                   },
                   {
                     "kind": "pointed",
                     "w": 1.4,
                     "h": 4.6,
                     "sill": 2.3,
-                    "hood": "none"
+                    "hood": "none",
+                    "depth": 0.16,
+                    "back": 0.055
                   }
                 ]
               },
@@ -346,7 +350,7 @@
               "kind": "flat",
               "covering": "stone_trim"
             },
-            "note": "Athens marble, rock faced (the letterpress): the three pointed arches of the entrance over the steps, the 'Gothic quadruple mullion window' over them, the steep gable with its round light and cross, as the plate draws them; heights through the plate's camera (the arches' heads about 10 m, the gable's apex 32 m).",
+            "note": "Athens marble, rock faced (the letterpress): the three pointed arches of the entrance over the steps, the 'Gothic quadruple mullion window' over them, the steep gable with its round light and cross, as the plate draws them; heights through the plate's camera (the arches' heads about 10 m, the gable's apex 32 m). T-4475 separates the four lights of the great window and recesses the three entrances with stone heads. The backing of all front windows sits inside the stone facing to avoid intersecting the auditorium wall. The dimensions, transom depth and small tracery openings are reconstructed from the lithograph.",
             "faces": {
               "S": {
                 "bays": {
@@ -363,19 +367,22 @@
                     "w": 2.9,
                     "h": 8.0,
                     "sill": 0.05,
-                    "hood": "none"
+                    "hood": "arch",
+                    "depth": 0.65
                   },
                   {
                     "kind": "pointed",
                     "w": 4.6,
                     "h": 10.6,
                     "sill": 2.6,
-                    "hood": "none",
+                    "hood": "arch",
                     "bays": {
                       "at": [
                         6.98
                       ]
-                    }
+                    },
+                    "depth": 0.16,
+                    "back": 0.055
                   }
                 ]
               },
@@ -431,14 +438,18 @@
                     "w": 1.2,
                     "h": 4.1,
                     "sill": 1.4,
-                    "hood": "none"
+                    "hood": "none",
+                    "depth": 0.16,
+                    "back": 0.055
                   },
                   {
                     "kind": "pointed",
                     "w": 1.4,
                     "h": 4.6,
                     "sill": 2.3,
-                    "hood": "none"
+                    "hood": "none",
+                    "depth": 0.16,
+                    "back": 0.055
                   }
                 ]
               },
@@ -746,6 +757,232 @@
         "sources": [
           "jevne_almini_1866_centenary_plate",
           "jevne_almini_1866_chicago_illustrated"
+        ],
+        "face_boxes": [
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              5.83,
+              6.98,
+              8.13
+            ],
+            "w": 0.16,
+            "z0": 12.6,
+            "z1": 19.35,
+            "d0": -0.135,
+            "d1": -0.035,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              6.98
+            ],
+            "w": 4.51,
+            "z0": 18.96,
+            "z1": 19.12,
+            "d0": -0.145,
+            "d1": -0.012,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              1.66,
+              4.64
+            ],
+            "w": 0.21,
+            "z0": 1.9,
+            "z1": 7.44,
+            "d0": -0.03,
+            "d1": 0.13,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              3.15
+            ],
+            "w": 2.9,
+            "z0": 7.0,
+            "z1": 7.19,
+            "d0": -0.62,
+            "d1": -0.19,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              5.49,
+              8.47
+            ],
+            "w": 0.21,
+            "z0": 1.9,
+            "z1": 7.44,
+            "d0": -0.03,
+            "d1": 0.13,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              6.98
+            ],
+            "w": 2.9,
+            "z0": 7.0,
+            "z1": 7.19,
+            "d0": -0.62,
+            "d1": -0.19,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              9.32,
+              12.3
+            ],
+            "w": 0.21,
+            "z0": 1.9,
+            "z1": 7.44,
+            "d0": -0.03,
+            "d1": 0.13,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "at": [
+              10.81
+            ],
+            "w": 2.9,
+            "z0": 7.0,
+            "z1": 7.19,
+            "d0": -0.62,
+            "d1": -0.19,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          }
+        ],
+        "medallions": [
+          {
+            "at": [
+              10.14,
+              0.13
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 19.94,
+            "r": 0.72,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              11.58,
+              0.13
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 19.94,
+            "r": 0.72,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              13.02,
+              0.13
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 19.94,
+            "r": 0.72,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              11.58,
+              0.13
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 21.31,
+            "r": 0.86,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              7.75,
+              0.55
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 8.03,
+            "r": 0.74,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              11.58,
+              0.55
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 8.03,
+            "r": 0.74,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              15.41,
+              0.55
+            ],
+            "normal": [
+              0,
+              -1
+            ],
+            "z": 8.03,
+            "r": 0.74,
+            "material": "stone_trim",
+            "face_material": "backing",
+            "confidence": "reconstructed"
+          }
         ]
       },
       "confidence": "attested",

@@ -93,6 +93,28 @@ function boundWalker(actor) {
 }
 
 /**
+ * T-4318 (People H33): the whole figure's appearance for crowd presence `p`, so it wears what the
+ * shared body and the card drew (crowd.js looksOf): the dress of whom they are dressed as
+ * (`dress_of`, also their own key's where the kit has one), dealt by the crowd's own key for them
+ * (`dress_key`, human-wear.js wornDress), and the source's wear and 1933 look. Pure.
+ */
+export function figureAppearance(p) {
+  return { asset_id: p.assetId, ...(p.dressOf ? { dress_of: p.dressOf } : {}), dress_key: p.key,
+    ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) };
+}
+
+/**
+ * T-4318: the figure's looks record: a source person's own looks (T-4404), or else the complexion
+ * and hair colour the crowd tinted them by (crowd.js looksOf `drawn`), and the stature it drew
+ * them at. Null when there is nothing of theirs. Pure.
+ */
+export function figureRecord(p, heightScale = p?.look?.scale) {
+  const own = p?.ownLooks ?? p?.look?.drawn ?? null;
+  return Number.isFinite(heightScale) || own
+    ? { looks: { ...(own ?? {}), ...(Number.isFinite(heightScale) ? { height_scale: heightScale } : {}) } } : null;
+}
+
+/**
  * @param {object} o
  * @param {object} o.humans        the people layer (createActor)
  * @param {object} o.parent        the group the figures are drawn in
@@ -196,17 +218,13 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       if (!rest) return null;
       const id = `walker:${p.key}`;
       const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
-        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) },
+        appearance: figureAppearance(p),
         placement: { local_e: rest[0].e, local_n: rest[0].n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
         behaviour: { state: 'walking' }, animation: { clip: 'walk', loop: true, phase: p.cycle ?? p.phase ?? 0 }, lod: { policy: 'auto' },
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
       let actor;
       try {
-        // T-4404: and a source person's own looks (complexion, hair), as crowd.js draws them.
-        const own = p.ownLooks ?? null;
-        const variationRecord = Number.isFinite(heightScale) || own
-          ? { looks: { ...(own ?? {}), ...(Number.isFinite(heightScale) ? { height_scale: heightScale } : {}) } } : null;
-        actor = humans.createActor(instance, { variationRecord, identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
+        actor = humans.createActor(instance, { variationRecord: figureRecord(p, heightScale), identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
       } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be made (${err?.message ?? err})`); return null; }
       actor.routeWalker = true;
       actor.e = rest[0].e; actor.n = rest[0].n; actor.heading = p.heading ?? 0; actor.standY = null;
@@ -229,17 +247,17 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
      * greeted, tell a story, answer and tell their own. They stand on the ground the crowd gave
      * them (`y`: a stand's row is ground). Null when the cap is reached or they cannot be made.
      */
-    stand(p, y = p.y) {
+    stand(p, y = p.y, heightScale = p.look?.scale) {
       if (!humans?.createActor || held.size >= api.cap || held.has(p.key) || !p.assetId) return null;
       const id = `stander:${p.key}`;
       const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
-        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) },
+        appearance: figureAppearance(p),
         placement: { local_e: p.e, local_n: p.n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
         behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: ((p.phase ?? 0) * 0.97) % 1 }, lod: { policy: 'auto' },
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
       let actor;
       try {
-        actor = humans.createActor(instance, { variationRecord: p.ownLooks ? { looks: { ...p.ownLooks } } : null,
+        actor = humans.createActor(instance, { variationRecord: figureRecord(p, heightScale),
           identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
       } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be stood (${err?.message ?? err})`); return null; }
       actor.e = p.e; actor.n = p.n; actor.heading = p.heading ?? 0;

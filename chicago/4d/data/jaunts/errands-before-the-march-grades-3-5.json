@@ -186,14 +186,14 @@
       "id": "covered-way",
       "destination": {
         "kind": "anchor",
-        "id": "first_fort_covered_way"
+        "id": "first_fort_sally_port"
       },
       "date": "1812-08-13",
       "hour": "dusk",
       "hour_evidence": [
         "destroyed"
       ],
-      "text": "It is the evening of 13 August. You are above the fort's north-east corner. All day the store has been giving away its goods: blankets, cloth and paints. Now it is dark, and there is secret work to do. The soldiers carry some of the gunpowder and whiskey to a deep well inside the fort, dug there for water. They throw it all in. They break up the guns and throw them in too. The rest of the whiskey goes out the north gate. The soldiers open the barrels and pour the whiskey into the river. Your job is to carry, and to stay quiet.",
+      "text": "It is the evening of 13 August. You are outside the fort's north-east corner, by a small back gate. All day the store has been giving away its goods: blankets, cloth and paints. Now it is dark, and there is secret work to do. The soldiers carry some of the gunpowder and whiskey to a deep well inside the fort, dug there for water. They throw it all in. They break up the guns and throw them in too. The rest of the whiskey goes out the north gate. The soldiers open the barrels and pour the whiskey into the river. Your job is to carry, and to stay quiet.",
       "narrative": "Where the barrels go down to the river.",
       "read_s": 33,
       "action_s": 5,
