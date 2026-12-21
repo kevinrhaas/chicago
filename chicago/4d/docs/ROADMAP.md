@@ -1,3 +1,11 @@
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+Check the Monroe block corners on sheet 9, the South Water quays on 3
+and the slip banks and rail curve on 24 against closer controls. Test the
+[seven source corrections](RESEARCH/sanborn-1871/README.md#why-seven-traces-should-be-withdrawn)
+with a full refit before changing the atlas. No rejected tracing establishes
+that a lot stood vacant.
+
 ## The Wild West at Sixty-second Street (20 December 2026)
 
 For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.
