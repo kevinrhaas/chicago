@@ -10521,6 +10521,11 @@ step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palm
 # earlier steps in their --part k/N slots.
 step "A palm turned 100 degrees down or up shares the turn with the forearm: every hand kept to 0.01 mm, every turned wrist and the forearm's worse joint lifted, no new spike, 56 joints and every clip bound on 35 bodies at four levels (T-4306)" \
   node tools/test_human_joints.mjs
+# T-4314 (People H29): starts, stops and pivots carry momentum, replayed on the real locomotion
+# (humans.js followPath, human-gait.js, human-life.js) at 30, 60 and 120 Hz. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
+  node tools/qa_people_momentum.mjs --check
 
 check_summary
 exit $CHECK_FAILED

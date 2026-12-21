@@ -1,0 +1,9 @@
+{
+  "title": "People ease into a walk and slow to a stop",
+  "kind": "improvement",
+  "items": [
+    "Walkers now gather speed over their first steps and brake over their last, instead of starting and stopping dead.",
+    "At a corner the head and shoulders turn first and the planted foot no longer slides around the turn.",
+    "A walker sent a new way mid-stride carries on a step before turning, and never takes two steps with the same foot."
+  ]
+}
