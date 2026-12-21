@@ -1,3 +1,7 @@
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

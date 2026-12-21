@@ -16685,9 +16685,9 @@
     "wrights_stable_1871__stable_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1441192,
+      "bytes": 1446796,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0052c43a6e6109e7ab0b76b391eadfd89a902239a1311a1805f129aff291466a",
+      "inputs_sha256": "9a9463ce8f30d71efcba0d3b7fb22fc41e6d8ea187329f246535e0a6bc4f2f73",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "wrights_stable_1871"
@@ -16695,10 +16695,10 @@
     "wrights_stable_1871__stable_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1099208,
+      "bytes": 1104812,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0052c43a6e6109e7ab0b76b391eadfd89a902239a1311a1805f129aff291466a",
+      "inputs_sha256": "9a9463ce8f30d71efcba0d3b7fb22fc41e6d8ea187329f246535e0a6bc4f2f73",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "wrights_stable_1871"

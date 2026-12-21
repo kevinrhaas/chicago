@@ -1,3 +1,7 @@
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · A dated view from State Street would test the projection of the crest and the depth of the side windows.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now

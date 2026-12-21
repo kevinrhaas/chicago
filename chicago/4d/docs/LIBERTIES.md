@@ -52363,3 +52363,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-plates-4469 — Wright’s Stable at State and Kinzie
+
+**Decision:** The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
+**Evidence:** Andreas, History of Chicago, vol. II, p. 740, an engraving published in 1885. The 14.50 m level comes from the camera fit.
+**What is reconstructed:** The sign projection, brackets, crest decoration and finish are reconstructed. The proportions of the side windows are approximate.
+**How to resolve:** A dated view from State Street would test the projection of the crest and the depth of the side windows.
+**Ticket:** T-4469.
+**Recorded:** 2026-12-20.
