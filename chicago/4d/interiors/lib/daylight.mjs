@@ -23,13 +23,22 @@ const area2 = (poly) => { let s = 0; for (let i = 0; i < poly.length; i++) { con
 
 /** Keep the part of a convex 2D polygon where a*x + b*y + c >= 0. */
 function clipHalf(poly, a, b, c) {
-  const out = [];
+  if (poly.length < 3) return [];
+  const first = a * poly[0][0] + b * poly[0][1] + c;
+  let fp = first, out = null;
   for (let i = 0; i < poly.length; i++) {
     const p = poly[i], q = poly[(i + 1) % poly.length];
-    const fp = a * p[0] + b * p[1] + c, fq = a * q[0] + b * q[1] + c;
-    if (fp >= -EPS) out.push(p);
-    if ((fp >= -EPS) !== (fq >= -EPS)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    const fq = i + 1 === poly.length ? first : a * q[0] + b * q[1] + c;
+    // Until the first crossing all vertices are on the same side.
+    if (out && fp >= -EPS) out.push(p);
+    if ((fp >= -EPS) !== (fq >= -EPS)) {
+      if (!out) out = fp >= -EPS ? poly.slice(0, i + 1) : [];
+      const t = fp / (fp - fq);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+    fp = fq;
   }
+  if (!out) return first >= -EPS ? poly : [];
   return out.length >= 3 ? out : [];
 }
 
@@ -89,6 +98,15 @@ function shadowsOf(pane, s) {
  * (u, v)), so a textured patch lines up with the room's own surface.
  */
 export function sunPatches(daylight, dir) {
+  const work = projectingSun(daylight, dir);
+  let step;
+  do step = work.next(); while (!step.done);
+  return step.value;
+}
+
+// T-4490. The walk can stop between panes without rebuilding the list
+// of sun-facing receivers for each one. The synchronous path drains it.
+export function* projectingSun(daylight, dir) {
   const out = [];
   if (!daylight?.panes?.length) return out;
   const L = Math.hypot(dir[0], dir[1], dir[2]);
@@ -96,7 +114,9 @@ export function sunPatches(daylight, dir) {
   const s = [dir[0] / L, dir[1] / L, dir[2] / L];
   if (s[1] >= -1e-4) return out;                         // the sun at or under the horizon
   const byRoom = new Map();
+  let scanned = 0;
   for (const r of daylight.receivers) {
+    if (++scanned % 64 === 0) yield;
     // All panes share the sun direction. Cull back-facing wall strips
     // here, before projecting each pane onto the surfaces in its room.
     const den = r.floor ? 0 : s[0] * r.n[0] + s[2] * r.n[1];
@@ -105,11 +125,15 @@ export function sunPatches(daylight, dir) {
     byRoom.get(r.room).push({ r, den });
   }
   for (const pane of daylight.panes) {
+    yield;
     if (s[0] * pane.n[0] + s[2] * pane.n[1] <= 1e-4) continue;
     // All floor pieces and wall strips see the same swept edges for this
     // pane. Build them once, only if a projection reaches a receiver.
-    let shadows, floorY, floorPts;
-    for (const { r, den } of byRoom.get(pane.room) ?? []) {
+    let shadows, floorY, floorPts, wall, wallPts;
+    const receivers = byRoom.get(pane.room) ?? [];
+    for (let i = 0; i < receivers.length; i++) {
+      if (i && i % 8 === 0) yield;
+      const { r, den } = receivers[i];
       if (r.floor) {
         // A split floor clips the same projection to several polygons.
         if (floorY !== r.y0) {
@@ -132,15 +156,21 @@ export function sunPatches(daylight, dir) {
         }
         for (const x of lit) out.push({ cls: r.cls, level: r.level, room: r.room, pattern: r.pattern, pts: x.map(([px, z]) => [px, r.y0, z]), uv: x, normal: [0, 1, 0] });
       } else {
-        const pts = [];
-        for (const P of pane.pts) {
-          const t = ((r.p[0] - P[0]) * r.n[0] + (r.p[1] - P[2]) * r.n[1]) / den;
-          if (!(t > 1e-6)) { pts.length = 0; break; }
-          const dx = P[0] + s[0] * t - r.p[0], dz = P[2] + s[2] * t - r.p[1];
-          pts.push([dx * r.d[0] + dz * r.d[1], P[1] + s[1] * t - r.y0]);
+        // assemble.mjs emits consecutive strips with the same wall
+        // frame on either side of a window or rail. Project once, then
+        // clip independently so material and pattern boundaries survive.
+        if (!wall || wall.p !== r.p || wall.d !== r.d || wall.n !== r.n || wall.y0 !== r.y0) {
+          wall = r;
+          wallPts = [];
+          for (const P of pane.pts) {
+            const t = ((r.p[0] - P[0]) * r.n[0] + (r.p[1] - P[2]) * r.n[1]) / den;
+            if (!(t > 1e-6)) { wallPts.length = 0; break; }
+            const dx = P[0] + s[0] * t - r.p[0], dz = P[2] + s[2] * t - r.p[1];
+            wallPts.push([dx * r.d[0] + dz * r.d[1], P[1] + s[1] * t - r.y0]);
+          }
         }
-        if (pts.length < 3) continue;
-        const q0 = clipConvex(pts, r.poly);
+        if (wallPts.length < 3) continue;
+        const q0 = clipConvex(wallPts, r.poly);
         if (!q0.length) continue;
         // T-4080: the stretches of this wall another wall of the room hides from the pane
         let lit = [q0];

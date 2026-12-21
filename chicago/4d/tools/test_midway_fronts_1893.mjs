@@ -43,6 +43,31 @@ function contains(pts,x,z,margin=.003) {
     return (u-e)*(z-n)-(v-n)*(x-e)>=-margin*Math.hypot(u-e,v-n);
   });
 }
+// Jarvis stereograph, LOC 2022654526. Check the narrow sign silhouette,
+// outward facing lettering, paired studs and both awning profiles in
+// the actual scene geometry, including the less detailed tier.
+function checkAlgerianBazaar({pts:[A,B,,D]},position,normal) {
+  const front=[];
+  const [x,y]=B.map((v,i)=>v-A[i]),[u,v]=D.map((q,i)=>q-A[i]);
+  const w=Math.hypot(x,y),d=Math.hypot(u,v),det=x*v-y*u;
+  for(let i=0;i<position.count;i++) {
+    const e=position.getX(i)-A[0],n=-position.getZ(i)-A[1],h=position.getY(i);
+    const l=(e*v-n*u)*w/det-w,r=(n*x-e*y)*d/det;
+    if(l>-8&&l<0&&r>=0&&r<1.8) front.push([l,h,r,normal.getZ(i)]);
+  }
+  const sign=front.filter(([,h,z,n])=>z>.825&&z<.856&&h>3.67&&n>.99);
+  const xs=sign.map(([l])=>l),ys=sign.map(([,h])=>h);
+  const aspect=(Math.max(...xs)-Math.min(...xs))/(Math.max(...ys)-Math.min(...ys));
+  assert.ok(aspect>6.5&&aspect<6.7,'Algerian Bazaar sign silhouette');
+  for(const s of [-1,1]) {
+    assert.ok(sign.some(([l,,z])=>Math.abs(l+2.1-s*1.411)<.024&&z<.84),'missing end stud');
+    assert.ok(sign.filter(([l,,z])=>(l+2.1)*s>0&&z<.834).length>100,'missing painted letters');
+  }
+  assert.ok(front.some(([l,h,z])=>l<-4&&z<.16&&h>2.5&&h<2.7),'rolled lip');
+  assert.ok(front.some(([l,h,z])=>l<-4&&z>.8&&z<.9&&Math.abs(h-3.25)<.01),'high hood');
+  assert.ok(front.some(([l,h,z])=>l>-3.9&&z<.1&&h>2.74&&h<2.78),'projecting shade');
+  assert.ok(front.every(([,h,z])=>h<.045||z>1.55||h>2.1),'Bazaar awning obstructs the approach');
+}
 const full=new Map();
 for(const detail of ['full','light']) {
   let count=0;
@@ -73,6 +98,7 @@ for(const detail of ['full','light']) {
     for(const [i,h] of heights.entries()) {
       assert.ok(Math.abs(h-site.parts[i].height_m)<.01,id+' part '+i+' wrong height');
     }
+    if(id==='midway_16') checkAlgerianBazaar(site.parts[1],position,normal);
     count+=position.count/3;
     if(detail==='full') full.set(id,position.count);
     else assert.ok(position.count<full.get(id),id+' missing light tier');

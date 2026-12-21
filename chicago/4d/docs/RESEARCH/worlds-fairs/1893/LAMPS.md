@@ -1,0 +1,9 @@
+### Arc lamps and overhead supply
+
+[Photograph 2160, Anthropology](https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2160.jpg) shows a walk lamp with a broad cast base, slender shaft, pale bowl, paired supports and a flared crown. The taller timber poles behind it carry separate crossarms, insulators and wires. The 503 single light posts already on the grounds now use that lamp profile, keeping their positions, individual heights, iron tints and night glow. The Wooded Island globes and special bridge fixtures retain their own designs.
+
+[John P. Barrett, *Electricity at the Columbian Exposition* (1894), pp. 30–33](https://archive.org/details/electricityatco00barrgoog/page/30/mode/2up) dates completion of the lamp post contract to May 19 and the underground cable work to June 19. He records 115 forty-foot poles and 62,300 feet of rubber-braided wire for overhead service in the south grounds and along the fence. His account also explains why the stock shed courts had incandescent lighting. The engineering account specifies where overhead circuits were used more precisely than [Bancroft’s general description of underground wiring, p. 425](https://archive.org/details/bookfair2banc/page/425/mode/1up).
+
+Twenty timber poles represent three stretches near the boiler house, the west fence by the kitchens and the approach west of Anthropology. Each carries a pair of gently sagging wires. The route, pole spacing, details of the terminations, colors and wire sag are inferred. The photograph establishes the form of the line but cannot identify the circuit or date each pole to July 1. No new span crosses the Court of Honor, stock shed courts or Wooded Island.
+
+Run `node tools/test_overhead_lamps_1893.mjs` for Full and Light checks of dry ground, pavement and furnishing clearance, pole height, both wires at the midpoint of every span and the instanced lamp budget. Run `node tools/test_fair_illumination_1893.mjs` for night lighting.

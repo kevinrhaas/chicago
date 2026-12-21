@@ -49,7 +49,8 @@ const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 *
  * The layers: each `over` piece is worn over each `under` piece of the same body (names
  * matched whole). Options: `gap`, `poke`, `max` (metres) override GAP_M, POKE_M, MAX_M for the
  * tuck; `follow` reweights the over piece as the under one; `settle` stands a collar on the
- * coat's neckline; `cover` draws a collar down over the dress's stand (coverStand); `hug` closes
+ * coat's neckline; `tuck: false` only reweights (the `under` piece is sewn over it, and is not
+ * tucked); `cover` draws a collar down over the dress's stand (coverStand); `hug` closes
  * a child's collar at the front and draws it in to the neck (hugNeck); `near` dresses the
  * nearest level only; `byEye` is tucked but judged by eye, not measured, by
  * tools/test_human_collar.mjs.
@@ -76,6 +77,15 @@ export const LAYERS = Object.freeze([
   // (round 4: the 1904 children's collars closed at the front and drawn in to the neck, `hug`)
   Object.freeze({ over: /^child_collar$/, under: /^(child_jacket|frock_bodice)$/, hug: true }),
   Object.freeze({ over: /^(shirt_collar|pinafore_bib)$/, under: /^(child_jacket|frock_bodice|skeleton_jacket)$/ }),
+  // People H22 (T-4308): the 1904 cook's check apron bib is pinned to her bodice and sewn to the
+  // apron's waistband, but was skinned to neither, so on a turn or a deep breath the waistband
+  // came out through the foot of the bib (more than half of where they overlap) and its sides
+  // stood off the bodice. It takes the bodice's weights where it lies on the bodice and, last,
+  // the waistband's and the apron's where it is sewn to them (tools/test_human_neckwear_motion.mjs).
+  Object.freeze({ over: /^cook_apron_bib$/, under: /^cook_bodice$/, follow: true }),
+  // (the waistband is sewn OVER the bib's foot, so nothing is tucked here, `tuck: false`: the bib
+  // only takes their weights)
+  Object.freeze({ over: /^cook_apron_bib$/, under: /^(apron_waistband|cook_apron_skirt)$/, follow: true, tuck: false }),
 ]);
 
 /** Clearance kept between the under cloth and the cloth over it, metres. */
@@ -1115,6 +1125,7 @@ export function dressCollars(root) {
     // Then in the order listed: what lies outermost first, so what goes under it goes under
     // where it now lies (the crossbelts, then the collar under them, then the coat under both).
     for (const [L, u, cov] of pairs) {
+      if (L.tuck === false) continue;
       const r = tuckUnder(u, cov, skin, { poke: L.poke ?? POKE_M, max: L.max ?? MAX_M, gap: L.gap ?? GAP_M });
       if (r) report.push({ mesh: u.name, under: pieceName(u, id), over: cov.map((c) => pieceName(c, id)), ...r });
     }

@@ -155,6 +155,7 @@ import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.j
 import { createHumanDuties } from './human-duties.js';
 import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
+import { createGroupTalk } from './group-talk.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
@@ -4247,6 +4248,9 @@ async function boot() {
   scene3d.add(houseDoors.group);
   // T-3554: the back doors the back yards hang swing with these, and people walk through them.
   houseDoors.adopt(api.backYards?.passages);
+  // T-4321 (People H36): a plain door whose leaf its model draws (1835's, most of 1812's) opens
+  // its dark doorway for whoever goes in or out, staged or by their day (house-doors.js doorways).
+  houseDoors.plainDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
   // The owner, 2026-11-14: "Anywhere there are stairs I should be able to climb". Every 1904
   // house's stoop and porch tops, and the rails and cheeks beside them, as decks the walker
   // climbs a tread at a time (house-floors.js); the stoops 1835's house models build at their
@@ -5553,7 +5557,7 @@ async function boot() {
     };
     return runner;
   }
-  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour,
+  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour, groupTalk: createGroupTalk,
     // Calls, requested activities, social breaks and jaunts temporarily release a duty.
     held: (actor) => api.days?.isOccupied(actor) ?? false });
   // T-3463..T-3467 (owner, 2026-11-08: "some inside and others active and doing what they
@@ -5724,6 +5728,8 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
+      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods.
+      groupTalk: createGroupTalk,
       walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
         isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
         engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
