@@ -581,7 +581,7 @@ test('fitted hotel carpet follows each parlor on its own floor', async () => {
 
 // T-4090: the Court House climbs its south portico's steps to a raised main floor; the Chamber
 // of Commerce's doors open onto a vestibule sunk to the sidewalk's steps, which climbs inside.
-for (const [name, id, hall, must] of [
+for (const [name, id, hall, must, corner = false] of [
   ['Court House', 'cook_county_court_house_1871', 'circuit_court', ['main_hall', 'upper_hall', 'circuit_court', 'third_hall']],
   ['Chamber of Commerce', 'chamber_of_commerce_1871', 'exchange', ['vestibule', 'lobby', 'exchange', 'gallery']],
   // T-4093: the Water Works' engine room and its gallery, the elevator's floors up to its cupola,
@@ -593,6 +593,7 @@ for (const [name, id, hall, must] of [
   // T-4091: the bank up its corner steps to the banking room and the vault; Field, Leiter & Co.'s
   // salesroom, the cloak room through its railing's gate, and the second floor by the stairway
   ['First National Bank', 'first_national_bank_1871', 'banking_room', ['banking_room', 'president', 'vault', 'cashier']],
+  ['First National Bank by its corner door', 'first_national_bank_1871', 'banking_room', ['banking_room', 'president', 'vault', 'cashier'], true],
   ['Field, Leiter & Co.', 'field_leiter_1871', 'sales_floor', ['sales_floor', 'cloak_room', 'elevator_engines', 'stair_hall', 'second_floor', 'private_office']],
   // T-4092: the Second Presbyterian's body under its galleries, up the stairs to the galleries
   // and the lecture room; St. Michael's nave, its aisles, the sanctuary and the sacristies
@@ -610,10 +611,13 @@ for (const [name, id, hall, must] of [
     const doors = plan.portals.filter(p => p.kind === 'street_door');
     assert.ok(doors.length > 0);
     for (const p of doors) close(p.sill_m, 0);
-    // the main door: on the front, nearest its middle; else (the bank's corner) the only one
-    const main = doors.filter(p => p.edge.every(([, z]) => Math.abs(z - front) < 0.001))
-      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0] ?? (doors.length === 1 ? doors[0] : null);
-    assert.ok(main, 'street entrance on the main front');
+    // Walk the bank through both its cut corner and its State Street entrance.
+    if (id === 'first_national_bank_1871') assert.equal(doors.length, 2);
+    const main = corner
+      ? doors.find(p => Math.abs(p.edge[0][1] - p.edge[1][1]) > 0.001)
+      : doors.filter(p => p.edge.every(([, z]) => Math.abs(z - front) < 0.001))
+        .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0] ?? (doors.length === 1 ? doors[0] : null);
+    assert.ok(main, 'street entrance on the selected front');
     // walk square to the door: from its middle m along n, the normal into its room
     const m = [mid(main), mid(main, 1)], dx = main.edge[1][0] - main.edge[0][0], dz = main.edge[1][1] - main.edge[0][1];
     const L = Math.hypot(dx, dz), own = plan.rooms.find(r => r.id === main.rooms.find(q => q !== 'outside'));

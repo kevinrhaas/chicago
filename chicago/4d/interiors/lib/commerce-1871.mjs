@@ -16,7 +16,7 @@
 // second floor's staple goods, dress goods, silks and muslins with the wholesale, private and
 // department heads' offices. The Evening Post (17 August 1868) gives the storeys' heights. The
 // counters' lines, the iron columns, the stairway and the offices' places are reconstructed.
-import { planner, openings, drawOrder, rect, r3, REC } from './civic-1871.mjs';
+import { planner, openings, stoopOf, drawOrder, rect, r3, REC } from './civic-1871.mjs';
 import { inward } from './works-1871.mjs';
 
 const TRIB_BANK = 'chicago_tribune_1868_08_18_first_national_bank';
@@ -72,14 +72,15 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
   const levels = [{ index: 0, floor_m: FLOOR, height_m: r3(top - FLOOR) }];
   const P = planner(levels);
   const { room, join, seat } = P;
-  const RZ = 7.2;                                 // the officers' rooms and the vault across the back
+  // Keep the rear partition in the pier between the last two Washington Street windows.
+  const RZ = 7.85;
   const CZL = -4.5;                               // the counter's line
   room('banking_room', 0, 'banking_room', 'Banking room', [[CX, F], [X, F], [X, RZ], [-X, RZ], [-X, CZ]].map((p) => p.map(r3)),
     { sources: [TRIB_BANK], grade: 'inferred', lampsEvery: 4.2,
       note: "The Tribune (1868) gives the room the whole first story, its marble floor and its iron and marble counter; the counter's line and the officers' rooms across the back are reconstructed." });
   room('president', 0, 'bank_office', "President's room", rect(-X, RZ, -1.6, Z), { sources: [], lampsEvery: 4 });
   room('vault', 0, 'bank_vault', 'Vault', rect(-1.6, RZ, 1.4, Z), { sources: [TRIB_BANK], grade: 'inferred', lampsEvery: 3,
-    lamp: ['gas_bracket', 'gas'], note: "The cash vault of six by nine feet with its twelve-ton safe (Tribune, 1868), in a vault drawn ten by eighteen feet; its place is reconstructed." });
+    lamp: ['gas_bracket', 'gas'], note: "The cash vault of six by nine feet with its twelve-ton safe (Tribune, 1868), in a vault drawn about ten by fourteen feet; its place is reconstructed." });
   room('cashier', 0, 'bank_office', "Cashier's room", rect(1.4, RZ, X, Z), { sources: [], lampsEvery: 4 });
   join('banking_room', 'president', [[-4.6, RZ], [-3.5, RZ]]);
   join('banking_room', 'vault', [[-0.5, RZ], [0.5, RZ]], 'doorway', 2.2);
@@ -99,11 +100,8 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
     map: (storey) => (storey === 1 ? { level: 0 } : null),
     edgeAt: inward(toPlan, 'E', W),
   });
-  for (const [face, x0, z0, x1, z1] of [[7, -2.567 - 0.75, F, -2.567 + 0.75, F], [1, -X, -7.962, -X, -6.462]]) {
-    P.portals.push({ id: 'p' + (P.portals.length + 1), kind: 'window', rooms: ['banking_room', 'outside'],
-      edge: [[x0, z0], [x1, z1]].map((p) => p.map(r3)), sill_m: r3(2.2 + 0.5 - FLOOR), head_m: r3(2.2 + 0.5 + 3.6 - FLOOR),
-      state: 'fixed', grade: 'inferred', sources: [ANDREAS_BANK], note: `the corner's face ${face}` });
-  }
+  // The revised street wings carry the full rows up to the diagonal door.
+  // The tower no longer has independent windows on its two flanking faces.
 
   // the counter of iron and marble across the room (commerce-decor.mjs draws its marble top and
   // its screen), the tellers' and bookkeepers' desks behind it, the public's side before it
@@ -160,9 +158,23 @@ export function firstNationalBank({ sidecarOf, library, WALL_M, SCHEMA }) {
   for (const [k, x] of [[0, -4.75], [1, 0.65], [2, 6.05]].map(([k, x]) => [k, x])) hung(`teller_ledger_${k}`, 'banking_room', 'ledger', [x, CZL + 1.7], 270, 1.2, [0.45, 0.35], 0.08);
   for (const s of P.seats) if (s.piece === 'carpet_square') s.blocks = false;
   const stoop = towerStoop(step, tower, toPlan, W);
+  const side = sc.steps.find((s) => s.block === 0 && s.face === 'E');
+  // The State Street flight rises to the top of the basement at 2.2 m.
+  // Two inferred risers within the reveal reach the 2.6 m banking floor.
+  const sideFlight = stoopOf(side, state.box, toPlan);
+  const x0 = toPlan(state.box[2], side.s1)[0], x1 = toPlan(state.box[2], side.s0)[0];
+  const risers = Math.round((FLOOR - sideFlight[0].y) / side.rise);
+  for (let i = 0; i < risers; i++) {
+    const z = r3(F - i * W / risers);
+    stoop.push({ kind: i ? 'step' : 'landing', side: 'front', y: r3(FLOOR - i * side.rise),
+      pts: rect(x0, r3(z - W / risers), x1, z) });
+  }
+  const sideDoor = P.portals.find((p) => p.kind === 'street_door' && p.edge.every(([, z]) => z === F));
+  sideDoor.threshold_m = r3(W / risers);
+  stoop.push(...sideFlight);
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'First National Bank',
-    note: "Entered up the flight of steps to the door in the cut-off corner of State and Washington Streets. The Tribune's description of 18 August 1868 gives the banking room on the whole first story, its marble floor, its iron and marble counter and the cash vault with its twelve-ton safe. The counter's line, the officers' rooms, the vault's place, the furniture and the colours are reconstructed; the basement offices and the upper floors are not entered. See L-1871-bank-field-leiter-interiors-4091.",
+    note: "Entered up the flight of steps to the door in the cut-off corner of State and Washington Streets. The Tribune's description of 18 August 1868 gives the banking room on the whole first story, its marble floor, its iron and marble counter and the cash vault with its twelve-ton safe. The two rises inside the State Street reveal, the counter's line, the officers' rooms, the vault's place, the furniture and the colours are reconstructed; the basement offices and the upper floors are not entered. See L-1871-bank-field-leiter-interiors-4091.",
     grade: 'reconstructed', sources: [TRIB_BANK, ANDREAS_BANK],
     footprint: { width_m: r3(2 * X), depth_m: r3(2 * Z), eave_m: r3(state.storeys.reduce((a, h) => a + h, 0)),
       parts: [{ id: 'bank', polygon: [[CX, F], [X, F], [X, Z], [-X, Z], [-X, CZ]].map((p) => p.map(r3)) }] },
