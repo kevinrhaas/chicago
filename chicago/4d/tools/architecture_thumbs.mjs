@@ -29,8 +29,10 @@ try {
     renderer.setSize(400, 300);
     renderer.toneMapping = T.ACESFilmicToneMapping;
     const canvas = document.createElement('canvas');
-    canvas.width = 20 * 200;
-    canvas.height = Math.ceil(ids.length / 20) * 150;
+    // Keep the 4:3 sheet within the Pages budget. Detail views use the original GLBs.
+    const w = 144, h = 108;
+    canvas.width = 20 * w;
+    canvas.height = Math.ceil(ids.length / 20) * h;
     const ctx = canvas.getContext('2d');
     const scene = new T.Scene();
     scene.background = new T.Color('#e4dfd4');
@@ -50,11 +52,11 @@ try {
       camera.zoom = 0.9 * Math.min(2 / size.x, 1.5 / size.y);
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
-      ctx.drawImage(renderer.domElement, i % 20 * 200, Math.floor(i / 20) * 150, 200, 150);
+      ctx.drawImage(renderer.domElement, i % 20 * w, Math.floor(i / 20) * h, w, h);
       scene.remove(object);
       object.traverse(m => { m.geometry?.dispose(); m.material?.map?.dispose(); m.material?.dispose(); });
     }
-    return { ids, sheet: canvas.toDataURL('image/webp', .82).split(',')[1] };
+    return { ids, sheet: canvas.toDataURL('image/webp', .74).split(',')[1] };
   });
   fs.writeFileSync(out + 'pieces.webp', Buffer.from(sheet, 'base64'));
   fs.writeFileSync(out + 'pieces.json', JSON.stringify(ids) + '\n');
