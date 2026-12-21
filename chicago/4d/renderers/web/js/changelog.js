@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 4081, ts: '2026-12-21T19:47:30.951Z', date: 'Dec 21, 2026, 1:47 PM CT', title: 'Find lunch and visitor services at the 1893 fair', kind: 'feature',
+    items: [
+      'Follow painted hands to cafés and toilet facilities. Inspect the buildings for historical fees and room locations.',
+      'Look for the lunch and parcel windows north of the Woman’s Building and the popcorn seller near the Terminal.',
+    ] },
+  { v: 4080, ts: '2026-12-21T19:47:30.951Z', date: 'Dec 21, 2026, 1:47 PM CT', title: 'People carry their weight and loads their own way', kind: 'improvement',
+    items: [
+      'Each walker turns the shoulders and steadies the head a little differently; small children breathe faster and their heads ride with the body.',
+      'Someone carrying a basket, bucket or bundle leans to balance it, eyes still level.',
+      'People waiting together no longer glance or shift weight on the same beat.',
+    ] },
   { v: 4079, ts: '2026-12-21T15:13:33.469Z', date: 'Dec 21, 2026, 9:13 AM CT', title: 'Steady treetops in the distance', kind: 'fix',
     items: [
       'Distant leaves keep their soft edges without flickering when the view stands still.',
