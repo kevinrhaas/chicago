@@ -10424,6 +10424,48 @@ step "The landing metric tells a steep landing from a skim, a lifted toe from a 
 step "A person walked from 2 m to 300 m takes the sun's shade at every step, built figure or crowd, hat and hair with the face; casting is unchanged and no hat casts without its body (T-4323)" \
   node tools/test_figure_shade_h38.mjs
 
+# T-4321 (People H36): entrances and exits at plain, opening and blocked doors, cycle by cycle on a
+# modelled 30 Hz clock (about 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "Forty-four entries and exits at plain, swinging, mouthed, busy and stuck doors and for jaunt castmates: nobody in sight vanishes, appears, walks through a shut leaf, meets another on the way, is drawn twice or comes out after the door opened (T-4321)" \
+  node tools/test_people_door_cycles.mjs
+
+# T-4322 (People H37): a talk's turns as conversation (group-talk.js, wired by main.js into
+# human-days.js and human-duties.js): addressees, pauses, cut-ins by the one spoken to, glances
+# away, nods one at a time, large companies split into conversations of two to four, and the
+# town's talks not starting together. Node only, about 3 s. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Talks have an addressee each turn, pauses and cut-ins only by the one spoken to, no stare over 4.5 s, nods one at a time, conversations of two to four, and the town's talks starting at their own moments (T-4322)" \
+  node tools/test_group_talk.mjs
+
+# T-4310 (People H25): hanging cloth with weight on real bodies (CPU), one step a role so the pool
+# spreads them (about 20 s each): a start-stop, a turn, stairs up and down on each lead leg, a
+# bench and raised arms, four repeats each at 30, 60 and 120 Hz: hem p95 divergence under 2 cm
+# across rates, no sustained penetration, back on the drape after a stop, no pop. The acceptance's
+# 20 repeats a role is the tool without --repeats (about 11 minutes, in the PR). Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Hanging cloth with weight: Frances Glessner's skirt through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 glessner_frances_m_1904
+step "Hanging cloth with weight: the maid's skirt and apron through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 reynolds_mary_1904_maid
+step "Hanging cloth with weight: the cook's skirt and apron through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 williamson_mattie_1904_cook_study
+step "Hanging cloth with weight: the coachman's livery coat through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 nelson_charles_1904_coachman
+step "Hanging cloth with weight: John Glessner's frock coat through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 glessner_john_j_1904
+step "Hanging cloth with weight: the 1812 private's coat tails through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 private_first_infantry_1812
+step "Hanging cloth with weight: the Potawatomi man's shirt and blanket through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 potawatomi_man_1812
+
+# T-4318 (People H33): the same person on both sides of every hand-over (CPU, about 10 s). A crowd
+# walker's whole figure is dealt the dress, complexion, hair colour and stature its shared body and
+# card are drawn in, across every 1871 townsperson and 1904 Prairie dress a walker can wear; and on
+# real figures twenty crossings each way of the near and far boundaries change no colour. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "A crowd walker keeps their clothes, skin, hair and stature as whole figure, middle body and card, twenty crossings each way of both boundaries with the eye reversing (T-4318)" \
+  node tools/test_crowd_handoff_looks.mjs
+
 # T-4308 (People H22): collars, cuffs, neckwear and apron bibs through a turn, a deep breath and
 # three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
 # seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own

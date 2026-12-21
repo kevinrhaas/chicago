@@ -304,14 +304,15 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       return bytes;
     },
     apply(value, layout) {
-      uniforms.uIPMin.value.fromArray(layout.min);
-      uniforms.uIPMax.value.fromArray(layout.max);
-      uniforms.uIPRes.value.fromArray(layout.res);
-      group.updateMatrixWorld(true);
-      uniforms.uIPWorldToPlan.value.copy(group.matrixWorld).invert();
-      upload(value);
+      const work = this.applying(value, layout);
+      while (!work.next().done) { /* synchronous callers */ }
+    },
+    * applying(value, layout) {
       if (!lit) {
         hotel = layout.hotel;
+        // Prepare clones in small batches. Keep the street materials
+        // visible until the complete set and the textures are ready.
+        let count = 0;
         for (const b of batches) {
           if (!b.material?.isMeshStandardMaterial) continue;
           // A coalesced draw can span rooms. Store the cell per vertex,
@@ -328,8 +329,18 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
             b.geometry.setAttribute('ipCell', new THREE.BufferAttribute(cell, 1));
           }
           own.set(b, { street: b.material, lit: litMaterial(b.material, { room }) });
-          b.material = own.get(b).lit;
+          if (++count % 4 === 0) yield;
         }
+        yield;
+      }
+      uniforms.uIPMin.value.fromArray(layout.min);
+      uniforms.uIPMax.value.fromArray(layout.max);
+      uniforms.uIPRes.value.fromArray(layout.res);
+      group.updateWorldMatrix(true, false);
+      uniforms.uIPWorldToPlan.value.copy(group.matrixWorld).invert();
+      upload(value);
+      if (!lit) {
+        for (const [b, pair] of own) b.material = pair.lit;
         lit = true;
       }
     },

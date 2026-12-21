@@ -39,6 +39,7 @@
  *      much more than its panes pass, and the page draws the same patches the grid counts.
  */
 import test from 'node:test';
+import { Worker } from 'node:worker_threads';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -585,11 +586,19 @@ test('what the light costs: the bake on the phone profile, the grid and the prob
 
 // --- 7. the page ------------------------------------------------------------------------------------
 
-test('the page bakes, relights and lights a building\'s rooms a slice a frame, and meters the eye\'s room', async () => {
+test('the page bakes, relights and lights a building\'s rooms a slice a frame, and meters the eye\'s room', async (t) => {
   const { createInteriorEntry } = await import('../renderers/web/js/interior-entry.js');
   const batched = await import('../interiors/lib/batched.mjs');
   const cells = await import('../interiors/lib/cells.mjs');
   const job = await import('../interiors/lib/entry-job.mjs');
+  // Use the page's entry worker, including the transfer of the finished
+  // textures. Fail if it quietly drops back to the main thread.
+  const thread = new Worker(new URL('../interiors/lib/entry-worker.mjs', import.meta.url));
+  const worker = { postMessage: m => thread.postMessage(m), terminate: () => thread.terminate() };
+  thread.on('message', data => worker.onmessage({ data }));
+  thread.on('error', error => worker.onerror(error));
+  job.useEntryWorker(worker);
+  t.after(() => job.useEntryWorker(null));
   const b = slice.b;
   const r = { id: b.id, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, bearing: b.bearing_deg, base: b.base_m, row: b.row };
   const frame = D.contextFrame(b);
@@ -598,7 +607,7 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps,
     lampDraw: await import('../interiors/lib/lamp-draw.mjs') };   // T-4075
   /** The building installed on a fresh page and stepped a frame at a time until lit. */
-  async function page() {
+  async function page(mode = 'worker') {
     const scene = new THREE.Scene();
     const state = { e: fe, n: fn, groundY: frame.y, eyeY: frame.y + 1.6, flying: false };
     const walker = { state, setSubsurface() {}, setContextFootprints() {} };
@@ -609,15 +618,28 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
       interiorDaylight: () => ({ key: day.key, keyDir: day.keyDir, fillUp: day.fillUp, ground: day.ground, exposure: day.exposure, sunK: day.sunK, nightK: 0 }),
     };
     const entry = createInteriorEntry({ THREE, scene, walker, contextCity: city, world, libs,
-      prepare: (p) => D.prepareEntry(p) });
+      prepare: mode === 'fallback' ? D.prepareEntry : undefined });
     entry.scan();
     await entry.pending;
     await new Promise((res) => setTimeout(res, 0));
     const x = entry.entries.get(b.id);
-    let frames = 0;
+    assert.equal(x.light.bake.done, mode !== 'fallback');
+    if (mode !== 'fallback') {
+      assert.equal(job.entryJobState.mode, 'worker');
+      assert.ok(x.res.initialLight?.value.grid.data.length);
+      if (mode === 'changed') world.interiorDaylight = () => streetAt('21:00').day;
+    }
+    let frames = 0, previous = -Infinity;
     const timed = [];
     while (x?.light && (!x.light.draw.lit || x.light.job) && frames < 600) {
+      // T-4490. Drive the page at the same 60 Hz as update's dt. A tight
+      // loop otherwise runs the whole page in one turn, competing with
+      // background compilation and preventing delivery of GC observations.
+      // Wait only between updates. Time every complete slice as before.
+      const delay = 1000 / 60 - (now() - previous);
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
       const n = entry.census.light.sliceMs.length, t0 = now();
+      previous = t0;
       entry.update(1 / 60);
       const t1 = now();
       if (entry.census.light.sliceMs.length > n) timed.push({ t0, t1, ms: entry.census.light.sliceMs.at(-1) });
@@ -646,6 +668,7 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
     for (let i = 0; i < 30; i++) o.entry.update(1 / 60);
   }
   const meterMs = Math.min(...runs.map((o) => o.entry.census.light.meterMsMax));
+  assert.ok(runs.every(o => o.timed.length > 0 && o.frames <= 120 && o.x.light.draw.lit));
   for (const o of runs.slice(1)) o.entry.dispose();
   assert.equal(entry.entries.size, 1, 'the building is installed');
   assert.ok(x.light, 'its light is set up');
@@ -657,7 +680,12 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   assert.equal(x.light.value.sh, null, 'the composed coefficients are let go once packed');
   // the page cuts at SLICE_MS of its own clock; what runs past it (a unit of work, and the
   // frame's daylight read and sort) is four times slower on the phone
-  const over = Math.max(0, Math.min(...runs.map((o) => Math.max(0, ...clean(o).map((f) => f.ms)))) - L.SLICE_MS);
+  // A short install can overlap a collection on every frame. Such a
+  // page has no measurement and must never win as a zero-cost run.
+  const measured = runs.map(clean).filter(frames => frames.length);
+  assert.ok(measured.length > 0);
+  const over = Math.max(0, Math.min(...measured.map(frames => Math.max(...frames.map(f => f.ms)))) - L.SLICE_MS);
+  console.log(`# page light: ${frames} frames, ${(L.SLICE_MS + over * THROTTLE).toFixed(2)} ms at x${THROTTLE} of ${(GOVERNOR.budget60 / 6).toFixed(2)} ms`);
   assert.ok(clean(runs[0]).length >= runs[0].timed.length / 2, 'most frames are free of the collector');
   assert.ok(L.SLICE_MS + over * THROTTLE < GOVERNOR.budget60 / 6, `the light's work in a frame at x${THROTTLE}: ${(L.SLICE_MS + over * THROTTLE).toFixed(2)} ms`);
   assert.ok(stops.length > 0 && Number.isFinite(stops.at(-1)), 'world.js setIndoorStops is fed the room\'s meter');
@@ -669,6 +697,28 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   assert.ok(x.lampFix.meshes.every((m) => m.parent === x.group));
   assert.match(x.lampFix.meshes[1].material.name, /_lit$/, 'the fittings take the rooms\' light');
   assert.ok(x.lampFix.glowOf(x.light.bake.lamps.find((l) => lamps.lamps[l.kind].mount !== 'hearth').id).every(Number.isFinite));
+  // A disabled worker must arrive at the same textures and meter, and
+  // a clock change while the worker was busy must discard its first hour.
+  const fallback = await page('fallback');
+  assert.ok(fallback.frames <= 120 && fallback.x.light.draw.lit);
+  for (const key of ['meter', 'grid', 'refl', 'lit', 'toe']) {
+    assert.deepEqual(x.light.value[key], fallback.x.light.value[key], key);
+  }
+  fallback.entry.dispose();
+  const changed = await page('changed');
+  assert.ok(changed.frames <= 120 && changed.x.light.draw.lit);
+  assert.equal(changed.x.res.initialLight, null);
+  const night = streetAt('21:00').day;
+  const { plan, mesh } = changed.x.res;
+  const panes = mesh.daylight.panes;
+  const atNight = L.createLightBake({ plan, panes, kit: lamps, finishes });
+  atNight.step();
+  const keyPlan = L.toPlanDir(changed.x.frame, night.keyDir);
+  const expected = L.drain(L.relighting(atNight, plan, { daylight: { ...night, keyPlan }, finishes, panes }));
+  for (const key of ['meter', 'grid', 'refl', 'lit', 'toe']) {
+    assert.deepEqual(changed.x.light.value[key], expected[key], 'reused probe transfer at night: ' + key);
+  }
+  changed.entry.dispose();
   entry.dispose();
   assert.equal(x.light.draw.lit, false, 'let go, its light is let go too');
 });
@@ -937,4 +987,61 @@ test('the lamps are seen where they burn: a globe on its fitting, burning with i
   fix.glow(out, scale);
   assert.ok(Math.abs(fix.glowOf(l0.id)[1] - LD.GLASS_OUT * v.meter[ri].key) <= 1e-6 * v.meter[ri].key, 'out, it is glass in the room\'s light');
   fix.dispose();
+});
+
+// T-4490. Exercise all the coefficients, including mixed terms which should
+// disappear on axis normals. The general shader-equivalent lookup is the oracle.
+test('every reflection face matches the full grid lookup and every atlas band has both guards', () => {
+  const room = { id: 'room', kind: 'shop', level: 0, polygon: [[0, 0], [5, 0], [5, 7], [0, 7]], ceiling: { height_m: 3 } };
+  const plan = { rooms: [room], levels: [{ floor_m: 0, height_m: 3.3 }] };
+  const layout = L.probeLayout(plan);
+  const sh = Float32Array.from({ length: 27 * layout.count }, (_, i) => (i % 27 < 3 ? 1 : 0) + Math.sin(i));
+  const grid = L.packGrid(layout, sh), plane = grid.width * grid.height * 4;
+  const at = (z) => grid.data.subarray(z * plane, (z + 1) * plane);
+  const nz = layout.res[2];
+  for (let z = 0; z < grid.depth; z += nz + 2) {
+    assert.deepEqual(at(z), at(z + 1));
+    assert.deepEqual(at(z + nz + 1), at(z + nz));
+  }
+  const refl = L.reflectionProbes(plan, layout, sh, { finishes });
+  const s = L.roomSurface(plan, room, finishes), F = L.FACE_TEXELS;
+  for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) {
+    const u = (i + 0.5) / F, v = (j + 0.5) / F;
+    const faces = [
+      [[0, 3*v, 7*u], [1, 0, 0], s.wall], [[5, 3*v, 7*u], [-1, 0, 0], s.wall],
+      [[5*u, 0, 7*v], [0, 1, 0], s.floor], [[5*u, 3, 7*v], [0, -1, 0], s.ceiling],
+      [[5*u, 3*v, 0], [0, 0, 1], s.wall], [[5*u, 3*v, 7], [0, 0, -1], s.wall],
+    ];
+    faces.forEach(([p, n, rho], face) => {
+      const light = L.irradianceAt(layout, sh, p, n);
+      const offset = (j * refl.width + face * F + i) * 4;
+      for (let c = 0; c < 3; c++) assert.equal(refl.data[offset + c], L.toHalf(rho[c] * light[c] / Math.PI));
+    });
+  }
+});
+
+test('a sliced material update leaves the street visible until every batch is ready', () => {
+  const base = new THREE.MeshStandardMaterial();
+  const batches = Array.from({ length: 12 }, () => ({ material: base }));
+  const group = new THREE.Group(), parent = new THREE.Group();
+  parent.add(group);
+  parent.position.x = 2;
+  group.position.y = 3;
+  const draw = LT.createEntryLight({ THREE, group, batches });
+  const grid = { data: new Uint16Array(2 * 2 * 28 * 4), width: 2, height: 2, depth: 28 };
+  const refl = { data: new Uint16Array(26 * 4 * 4), width: 26, height: 4, faceTexels: 4 };
+  const work = draw.applying({ grid, refl }, { min: [0, 0, 0], max: [1, 1, 1], res: [2, 2, 2] });
+  let pauses = 0;
+  while (!work.next().done) {
+    pauses++;
+    assert.equal(draw.lit, false);
+    assert.ok(batches.every(b => b.material === base));
+  }
+  assert.ok(pauses >= 2);
+  assert.ok(draw.lit && batches.every(b => b.material !== base));
+  const origin = new THREE.Vector3(2, 3, 0).applyMatrix4(draw.uniforms.uIPWorldToPlan.value);
+  assert.equal(origin.length(), 0);
+  draw.dispose();
+  assert.ok(batches.every(b => b.material === base));
+  base.dispose();
 });
