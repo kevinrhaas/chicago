@@ -2159,7 +2159,7 @@ export class HumanActor {
     this.root.add(next.scene);
     this.play(this.clipName ?? this.defaultClip(), { fade: 0, time });
     if (this.life) this.life.bind(next.scene);
-    else this.life = createHumanLife({ id: this.personId ?? this.id, scene: next.scene });
+    else this.life = createHumanLife({ id: this.personId ?? this.id, scene: next.scene, age: Number.isFinite(this.variation?.age) ? this.variation.age : null });
     // The dress assembly's figures greet with a nod (T-3423); the GLB's scene extras name it.
     // A later woman's assembly says `"skirt": true` there itself (T-3447).
     const wardrobe = next.scene.userData?.chicago4d_human?.wardrobe_assembly_json ?? '';
