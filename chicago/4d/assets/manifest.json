@@ -2179,9 +2179,9 @@
     "first_congregational_church_1871__church_1870_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 784732,
+      "bytes": 1759936,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "35e2602f5527d47684e09f2a68abfe520df36ba88569c1b61cda57d86a3adb29",
+      "inputs_sha256": "87ef5e8f7c32d2304646c75ce04e36fd4dbc43902836ef59a0ebf2b420813aaa",
       "kind": "generated",
       "phase_id": "church_1870_1871",
       "structure_id": "first_congregational_church_1871"
@@ -2189,10 +2189,10 @@
     "first_congregational_church_1871__church_1870_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 761316,
+      "bytes": 1147368,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "35e2602f5527d47684e09f2a68abfe520df36ba88569c1b61cda57d86a3adb29",
+      "inputs_sha256": "87ef5e8f7c32d2304646c75ce04e36fd4dbc43902836ef59a0ebf2b420813aaa",
       "kind": "generated",
       "phase_id": "church_1870_1871",
       "structure_id": "first_congregational_church_1871"

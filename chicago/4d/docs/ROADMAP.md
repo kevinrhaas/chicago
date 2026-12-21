@@ -1,3 +1,7 @@
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now

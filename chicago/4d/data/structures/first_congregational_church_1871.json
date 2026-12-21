@@ -33,7 +33,7 @@
     ],
     "note": "Dedicated 5 June 1870, its corner-stone laid 10 July 1869 (Andreas vol. 2, p. 428); listed at 'Washington, cor. Ann' in Edwards's 1871 directory. The scene's phase ends with the fire, which it survived."
    },
-   "build_note": "Built T-4005 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype, read off the Andreas engraving (no camera solved; its size reconstructed).",
+   "build_note": "T-4005 placed the church in 1871. T-4472 compared both levels of detail against the engraving in Andreas vol. 2, p. 762 through the existing southwest camera. The 24 m front sets a reconstructed scale.",
    "history": "Built of limestone at Washington and Ann Streets in 1870. The fire never reached it. On the morning after, the city government and the relief work moved in, and people came for help as soon as the doors opened.",
    "position": {
     "utm_e": 445526.283,
@@ -122,32 +122,60 @@
          30.0
         ],
         "storeys": [
-         1.4,
-         8.1,
-         8.1
+         3.9,
+         13.7
         ],
         "wall": "limestone_pale",
-        "water_table": 0.5,
+        "water_table": 0.34,
         "belts": [
          1
         ],
-        "cornice": {
-         "kind": "light",
-         "proj": 0.35,
-         "material": "stone_trim"
-        },
         "roof": {
          "kind": "gable",
          "h": 14.1,
-         "eave": 0.5,
+         "eave": 0.35,
          "covering": "slate",
-         "ridge": "y"
+         "ridge": "y",
+         "pitched_dormers": [
+          {
+           "kind": "pointed",
+           "face": "W",
+           "at": [
+            8,
+            16,
+            24
+           ],
+           "w": 2.5,
+           "h": 1.6,
+           "rise": 2.5,
+           "z_off": 3.6,
+           "confidence": "attested",
+           "sources": [
+            "andreas_1885_v2_west_division_plates"
+           ],
+           "note": "Andreas, vol. 2, p. 762. The engraving shows three pointed dormers on the near roof slope. The model estimates their dimensions from the adjacent roof."
+          },
+          {
+           "kind": "pointed",
+           "face": "E",
+           "at": [
+            6,
+            14,
+            22
+           ],
+           "w": 2.5,
+           "h": 1.6,
+           "rise": 2.5,
+           "z_off": 3.6,
+           "confidence": "reconstructed"
+          }
+         ]
         },
         "faces": {
          "S": {
           "levels": [
-           1.4,
-           16.2
+           6.5,
+           11.1
           ],
           "bays": {
            "at": [
@@ -157,13 +185,29 @@
            ]
           },
           "storeys": [
-           null,
+           {
+            "kind": "door_pointed",
+            "bays": {
+             "at": [
+              3.1,
+              9.94,
+              12.0,
+              14.06,
+              20.9
+             ]
+            },
+            "w": 1.88,
+            "h": 5.06,
+            "sill": 1.19,
+            "hood": "arch"
+           },
            {
             "kind": "pointed",
-            "w": 2.4,
-            "h": 7.5,
-            "sill": 6.0,
-            "hood": "none"
+            "w": 2.68,
+            "h": 8.1,
+            "sill": 1.68,
+            "hood": "arch",
+            "mullion": 0.16
            }
           ],
           "override": [
@@ -174,10 +218,7 @@
             "storeys": [
              1
             ],
-            "kind": "pointed",
-            "w": 7.0,
-            "h": 9.4,
-            "sill": 6.4
+            "kind": "blank"
            }
           ],
           "pilasters": [
@@ -192,13 +233,24 @@
             "w": 0.9,
             "proj": 0.45,
             "joints": false
+           },
+           {
+            "s": 6.4,
+            "w": 0.72,
+            "proj": 0.18
+           },
+           {
+            "s": 17.6,
+            "w": 0.72,
+            "proj": 0.18
            }
-          ]
+          ],
+          "belts": []
          },
          "W": {
           "levels": [
-           1.4,
-           16.2
+           3.9,
+           13.7
           ],
           "bays": {
            "at": [
@@ -212,62 +264,84 @@
           "storeys": [
            {
             "kind": "pointed",
-            "w": 0.8,
-            "h": 0.9,
-            "sill": 0.25,
-            "hood": "none"
+            "w": 1.26,
+            "h": 2.85,
+            "sill": 0.45,
+            "depth": 0.11,
+            "back": 0.045,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.41,
+              4.99,
+              8.61,
+              10.19,
+              13.81,
+              15.39,
+              19.01,
+              20.59,
+              24.21,
+              25.79
+             ]
+            }
            },
            {
             "kind": "pointed",
-            "w": 1.9,
-            "h": 9.0,
-            "sill": 3.5,
-            "hood": "none"
+            "w": 3.15,
+            "h": 11.6,
+            "sill": 0.56,
+            "depth": 0.13,
+            "back": 0.045,
+            "hood": "arch",
+            "mullion": 0.18
            }
           ],
           "pilasters": [
            {
             "s": 1.6,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 6.8,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 12.0,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 17.2,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 22.4,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 27.6,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            }
+          ],
+          "belts": [
+           1
           ]
          },
          "E": {
           "levels": [
-           1.4,
-           16.2
+           3.9,
+           13.7
           ],
           "bays": {
            "at": [
@@ -281,58 +355,80 @@
           "storeys": [
            {
             "kind": "pointed",
-            "w": 0.8,
-            "h": 0.9,
-            "sill": 0.25,
-            "hood": "none"
+            "w": 1.26,
+            "h": 2.85,
+            "sill": 0.45,
+            "depth": 0.11,
+            "back": 0.045,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              4.21,
+              5.79,
+              9.41,
+              10.99,
+              14.61,
+              16.19,
+              19.81,
+              21.39,
+              25.01,
+              26.59
+             ]
+            }
            },
            {
             "kind": "pointed",
-            "w": 1.9,
-            "h": 9.0,
-            "sill": 3.5,
-            "hood": "none"
+            "w": 3.15,
+            "h": 11.6,
+            "sill": 0.56,
+            "depth": 0.13,
+            "back": 0.045,
+            "hood": "arch",
+            "mullion": 0.18
            }
           ],
           "pilasters": [
            {
             "s": 2.4,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 7.6,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 12.8,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 18.0,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 23.2,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            },
            {
             "s": 28.4,
-            "w": 0.8,
-            "proj": 0.5,
-            "joints": false
+            "w": 0.72,
+            "proj": 0.35,
+            "joints": true
            }
           ],
-          "confidence": "reconstructed"
+          "confidence": "reconstructed",
+          "belts": [
+           1
+          ]
          },
          "N": "blank"
         },
@@ -340,7 +436,18 @@
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ],
-        "note": "The front's three bays, the great traceried window over the middle doorway and a tall pointed window over each side doorway, between corner piers; the long side to Ann Street of five tall lancets between buttresses over a raised basement of small pointed lights, as the engraving draws them. Its size is reconstructed: the engraving draws the front about as high to the eaves as it is wide, and Andreas gives 2,000 seats and a gallery round four sides (vol. 2, p. 428). The east side, which the engraving does not show, is built as the west."
+        "note": "The front's three bays, the great traceried window over the middle doorway and a tall pointed window over each side doorway, between corner piers; the long side to Ann Street of five tall lancets between buttresses over a raised basement of small pointed lights, as the engraving draws them. Its size is reconstructed: the engraving draws the front about as high to the eaves as it is wide, and Andreas gives 2,000 seats and a gallery round four sides (vol. 2, p. 428). The east side, which the engraving does not show, is built as the west.",
+        "course_m": 0.6,
+        "corbel_table": {
+         "sides": [
+          "W",
+          "E"
+         ],
+         "every": 0.68,
+         "h": 0.58,
+         "proj": 0.48,
+         "w": 0.27
+        }
        },
        {
         "name": "the cross-gabled rear, wider than the auditorium",
@@ -356,24 +463,37 @@
          7.4
         ],
         "wall": "limestone_pale",
-        "water_table": 0.5,
-        "cornice": {
-         "kind": "light",
-         "proj": 0.35,
-         "material": "stone_trim"
-        },
+        "water_table": 0.34,
         "roof": {
          "kind": "gable",
-         "h": 9.0,
-         "eave": 0.5,
+         "h": 13.3,
+         "eave": 0.35,
          "covering": "slate",
-         "ridge": "x"
+         "ridge": "x",
+         "pitched_dormers": [
+          {
+           "kind": "pointed",
+           "face": "S",
+           "at": [
+            1.86
+           ],
+           "w": 2.36,
+           "h": 1.68,
+           "rise": 2.3,
+           "z_off": 5.6,
+           "confidence": "attested",
+           "sources": [
+            "andreas_1885_v2_west_division_plates"
+           ],
+           "note": "Andreas, vol. 2, p. 762. The engraving shows a pointed dormer on the crossing roof. The model estimates their dimensions from the adjacent roof."
+          }
+         ]
         },
         "faces": {
          "W": {
           "levels": [
-           1.4,
-           14.8
+           3.9,
+           12.3
           ],
           "bays": {
            "at": [
@@ -381,20 +501,40 @@
            ]
           },
           "storeys": [
-           null,
            {
             "kind": "pointed",
-            "w": 3.6,
-            "h": 9.0,
-            "sill": 3.0,
-            "hood": "none"
+            "w": 1.26,
+            "h": 2.85,
+            "sill": 0.45,
+            "depth": 0.11,
+            "back": 0.045,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.46,
+              4.04
+             ]
+            }
+           },
+           {
+            "kind": "pointed",
+            "w": 3.8,
+            "h": 11.2,
+            "sill": 0.56,
+            "depth": 0.13,
+            "back": 0.045,
+            "hood": "arch",
+            "mullion": 0.18
            }
+          ],
+          "belts": [
+           1
           ]
          },
          "E": {
           "levels": [
-           1.4,
-           14.8
+           3.9,
+           12.3
           ],
           "bays": {
            "at": [
@@ -402,16 +542,36 @@
            ]
           },
           "storeys": [
-           null,
            {
             "kind": "pointed",
-            "w": 3.6,
-            "h": 9.0,
-            "sill": 3.0,
-            "hood": "none"
+            "w": 1.26,
+            "h": 2.85,
+            "sill": 0.45,
+            "depth": 0.11,
+            "back": 0.045,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.46,
+              4.04
+             ]
+            }
+           },
+           {
+            "kind": "pointed",
+            "w": 3.8,
+            "h": 11.2,
+            "sill": 0.56,
+            "depth": 0.13,
+            "back": 0.045,
+            "hood": "arch",
+            "mullion": 0.18
            }
           ],
-          "confidence": "reconstructed"
+          "confidence": "reconstructed",
+          "belts": [
+           1
+          ]
          },
          "N": "blank",
          "S": "blank"
@@ -420,7 +580,18 @@
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ],
-        "note": "The cross-gable at the back, its gable to Ann Street filled with a great traceried window, as the engraving draws it at the far end of the long side; its depth is reconstructed."
+        "note": "The cross-gable at the back, its gable to Ann Street filled with a great traceried window, as the engraving draws it at the far end of the long side; its depth is reconstructed.",
+        "course_m": 0.6,
+        "corbel_table": {
+         "sides": [
+          "S",
+          "N"
+         ],
+         "every": 0.68,
+         "h": 0.58,
+         "proj": 0.48,
+         "w": 0.27
+        }
        },
        {
         "name": "the middle porch",
@@ -431,13 +602,12 @@
          0.0
         ],
         "storeys": [
-         1.2,
-         5.6
+         1.52
         ],
         "wall": "limestone_pale",
         "roof": {
          "kind": "gable",
-         "h": 3.0,
+         "h": 4.12,
          "eave": 0.25,
          "covering": "slate",
          "ridge": "y"
@@ -446,17 +616,19 @@
          "S": {
           "bays": {
            "at": [
-            3.5
+            1.44,
+            3.5,
+            5.56
            ]
           },
           "storeys": [
-           null,
            {
-            "kind": "door_pointed",
-            "w": 4.0,
-            "h": 4.6,
-            "sill": 0.0,
-            "hood": "none"
+            "kind": "open_segment",
+            "w": 1.67,
+            "h": 1.07,
+            "sill": 0,
+            "rise": 0.87,
+            "depth": 2.2
            }
           ]
          },
@@ -468,7 +640,8 @@
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ],
-        "note": "The gabled porch over the main doorway, its triple arch read as one pointed opening."
+        "note": "The Washington Street porch has three arches under one gable. The columns stand in pairs beneath them. Their profiles and spacing are reconstructed.",
+        "z0": 5.54
        },
        {
         "name": "the west porch",
@@ -479,8 +652,7 @@
          0.0
         ],
         "storeys": [
-         1.2,
-         3.8
+         1.15
         ],
         "wall": "limestone_pale",
         "roof": {
@@ -498,13 +670,13 @@
            ]
           },
           "storeys": [
-           null,
            {
-            "kind": "door_pointed",
-            "w": 1.6,
-            "h": 3.2,
-            "sill": 0.0,
-            "hood": "none"
+            "kind": "open_segment",
+            "w": 1.98,
+            "h": 0.87,
+            "sill": 0,
+            "rise": 0.68,
+            "depth": 1.4
            }
           ]
          },
@@ -516,7 +688,8 @@
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ],
-        "note": "The side doorway's gabled hood, as the engraving draws it."
+        "note": "The side doorway's gabled hood, as the engraving draws it.",
+        "z0": 4.45
        },
        {
         "name": "the east porch",
@@ -527,8 +700,7 @@
          0.0
         ],
         "storeys": [
-         1.2,
-         3.8
+         1.15
         ],
         "wall": "limestone_pale",
         "roof": {
@@ -546,13 +718,13 @@
            ]
           },
           "storeys": [
-           null,
            {
-            "kind": "door_pointed",
-            "w": 1.6,
-            "h": 3.2,
-            "sill": 0.0,
-            "hood": "none"
+            "kind": "open_segment",
+            "w": 1.98,
+            "h": 0.87,
+            "sill": 0,
+            "rise": 0.68,
+            "depth": 1.4
            }
           ]
          },
@@ -564,7 +736,8 @@
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ],
-        "note": "The side doorway's gabled hood, as the engraving draws it."
+        "note": "The side doorway's gabled hood, as the engraving draws it.",
+        "z0": 4.45
        }
       ],
       "towers": [
@@ -580,18 +753,23 @@
         "stages": [
          {
           "w": 1.3,
-          "h": 18.4,
-          "cornice": false
+          "h": 17.45,
+          "cornice": true
+         },
+         {
+          "w": 1.1,
+          "h": 1.13,
+          "cornice": true
          }
         ],
         "cap": {
          "kind": "pyramid",
-         "h": 1.8,
+         "h": 1.16,
          "covering": "stone_trim"
         },
         "confidence": "attested",
         "note": "The corner piers of the front, rising past the eaves into gabled caps, as the engraving draws them.",
-        "finial": 0.4,
+        "finial": 0.25,
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ]
@@ -608,18 +786,23 @@
         "stages": [
          {
           "w": 1.3,
-          "h": 18.4,
-          "cornice": false
+          "h": 17.45,
+          "cornice": true
+         },
+         {
+          "w": 1.1,
+          "h": 1.13,
+          "cornice": true
          }
         ],
         "cap": {
          "kind": "pyramid",
-         "h": 1.8,
+         "h": 1.16,
          "covering": "stone_trim"
         },
         "confidence": "attested",
         "note": "The corner piers of the front, rising past the eaves into gabled caps, as the engraving draws them.",
-        "finial": 0.4,
+        "finial": 0.25,
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ]
@@ -627,16 +810,26 @@
        {
         "name": "the cross on the gable",
         "at": [
-         12.0,
-         0.4
+         12,
+         -0.09
         ],
-        "z0": 31.6,
+        "z0": 31.25,
         "plan": "square",
         "wall": "limestone_pale",
         "stages": [
          {
-          "w": 0.45,
-          "h": 2.2,
+          "w": 1.13,
+          "h": 1.14,
+          "cornice": true
+         },
+         {
+          "w": 0.76,
+          "h": 1.16,
+          "cornice": true
+         },
+         {
+          "w": 0.44,
+          "h": 5.5,
           "cornice": false
          }
         ],
@@ -650,36 +843,41 @@
         "sources": [
          "andreas_1885_v2_west_division_plates"
         ]
+       },
+       {
+        "name": "The finial at the end of the rear ridge",
+        "at": [
+         -0.9,
+         33.25
+        ],
+        "z0": 29.1,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.67,
+          "h": 1.51,
+          "cornice": true
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.54,
+         "covering": "stone_trim"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_west_division_plates"
+        ],
+        "note": "Andreas, vol. 2, p. 762. The small projection at the far end of the ridge suggests a finial. Its height and cap follow the proportions of the front pinnacles."
        }
       ],
       "steps": [
        {
         "block": 2,
         "face": "S",
-        "s0": -1.5,
-        "s1": 8.5,
-        "n": 7,
-        "rise": 0.17,
-        "tread": 0.32,
-        "material": "stone_trim",
-        "confidence": "reconstructed"
-       },
-       {
-        "block": 3,
-        "face": "S",
-        "s0": 0.0,
-        "s1": 3.0,
-        "n": 7,
-        "rise": 0.17,
-        "tread": 0.32,
-        "material": "stone_trim",
-        "confidence": "reconstructed"
-       },
-       {
-        "block": 4,
-        "face": "S",
-        "s0": 0.0,
-        "s1": 3.0,
+        "s0": -6.9,
+        "s1": 13.9,
         "n": 7,
         "rise": 0.17,
         "tread": 0.32,
@@ -687,16 +885,646 @@
         "confidence": "reconstructed"
        }
       ],
-      "note": "Built to the engraving 'First Congregational Church' in Andreas vol. 2, p. 762, which shows the church from the street corner: its gabled front of rock-faced stone with three doorways, the great traceried window and the star light in the gable, the long side of five lancets between buttresses and the cross-gable at the back. Reconstructed: its size, the stone's colour, the east side and the back, and which corner of Washington and Ann Streets it stood on. Not built: the dormers on the side roof and the porch's triple arch, read as one opening.",
+      "note": "Andreas vol. 2, p. 762 shows the church's gabled stone front with three columned porches, roundels in the great window and a star above it. On Ann Street the five tall lancets stand over paired basement lights. Three dormers rise from the long roof and one from the cross-gable. The dimensions, stone colour, arrangement of the tracery within each roundel, column spacing, unseen east and rear elevations and choice of corner are reconstructed.",
       "sources": [
        "andreas_1885_v2_west_division_plates"
+      ],
+      "gable_lights": [
+       {
+        "block": 0,
+        "face": "S",
+        "kind": "roundels",
+        "centre": [
+         12,
+         15.71
+        ],
+        "w": 8.0,
+        "h": 9.55,
+        "confidence": "inferred",
+        "note": "Pale divisions suggest tracery scaled to the dark opening."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "kind": "star",
+        "centre": [
+         12,
+         24.4
+        ],
+        "w": 2.55,
+        "h": 2.6,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_west_division_plates"
+        ],
+        "note": "Andreas, vol. 2, p. 762. The star is visible above the main window. Its size is estimated against the width of the gable."
+       },
+       {
+        "block": 1,
+        "face": "W",
+        "kind": "roundels",
+        "centre": [
+         3.25,
+         18.92
+        ],
+        "w": 3.42,
+        "h": 4.41,
+        "confidence": "inferred",
+        "note": "Pale divisions suggest tracery scaled to the dark opening."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "kind": "star",
+        "centre": [
+         3.5,
+         8.11
+        ],
+        "points": 4,
+        "w": 1.25,
+        "h": 1.25,
+        "confidence": "inferred",
+        "note": "Pale divisions suggest tracery scaled to the dark opening."
+       }
+      ],
+      "porches": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 8.61,
+        "s1": 15.39,
+        "z0": 1.19,
+        "h": 4.35,
+        "depth": 2.2,
+        "columns": 4,
+        "column_r": 0.21,
+        "capitals": true,
+        "slab": 0,
+        "confidence": "inferred",
+        "note": "Paired columns follow the recesses under the entrance gables. Door width sets their spacing."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 8.61,
+        "s1": 15.39,
+        "z0": 1.19,
+        "h": 4.35,
+        "depth": 1.6800000000000002,
+        "columns": 4,
+        "column_r": 0.21,
+        "capitals": true,
+        "slab": 0,
+        "confidence": "inferred",
+        "note": "Paired columns follow the recesses under the entrance gables. Door width sets their spacing."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 1.7100000000000002,
+        "s1": 4.489999999999999,
+        "z0": 1.19,
+        "h": 3.26,
+        "depth": 1.4,
+        "columns": 2,
+        "column_r": 0.19,
+        "capitals": true,
+        "slab": 0,
+        "confidence": "inferred",
+        "note": "Paired columns follow the recesses under the entrance gables. Door width sets their spacing."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 1.7100000000000002,
+        "s1": 4.489999999999999,
+        "z0": 1.19,
+        "h": 3.26,
+        "depth": 0.8799999999999999,
+        "columns": 2,
+        "column_r": 0.19,
+        "capitals": true,
+        "slab": 0,
+        "confidence": "inferred",
+        "note": "Paired columns follow the recesses under the entrance gables. Door width sets their spacing."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 19.509999999999998,
+        "s1": 22.29,
+        "z0": 1.19,
+        "h": 3.26,
+        "depth": 1.4,
+        "columns": 2,
+        "column_r": 0.19,
+        "capitals": true,
+        "slab": 0,
+        "confidence": "inferred",
+        "note": "Paired columns follow the recesses under the entrance gables. Door width sets their spacing."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 19.509999999999998,
+        "s1": 22.29,
+        "z0": 1.19,
+        "h": 3.26,
+        "depth": 0.8799999999999999,
+        "columns": 2,
+        "column_r": 0.19,
+        "capitals": true,
+        "slab": 0,
+        "confidence": "inferred",
+        "note": "Paired columns follow the recesses under the entrance gables. Door width sets their spacing."
+       }
+      ],
+      "timbers": [
+       {
+        "box": [
+         6.04,
+         -0.18,
+         6.760000000000001,
+         0.03
+        ],
+        "z": [
+         17.6,
+         23.26
+        ],
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The strips flank the upper lights at the edge of the bay."
+       },
+       {
+        "box": [
+         17.240000000000002,
+         -0.18,
+         17.96,
+         0.03
+        ],
+        "z": [
+         17.6,
+         23.26
+        ],
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The strips flank the upper lights at the edge of the bay."
+       },
+       {
+        "box": [
+         1.6,
+         -2.2,
+         22.4,
+         0
+        ],
+        "z": [
+         0,
+         1.19
+        ],
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The landing follows the steps up to the doors."
+       },
+       {
+        "box": [
+         10.35,
+         -0.365,
+         13.65,
+         0.185
+        ],
+        "z": [
+         37.02,
+         37.5
+        ],
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The crest projections scale with the pinnacle width."
+       },
+       {
+        "box": [
+         10.28,
+         -0.44,
+         10.56,
+         0.26
+        ],
+        "z": [
+         36.86,
+         37.66
+        ],
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The crest projections scale with the pinnacle width."
+       },
+       {
+        "box": [
+         13.44,
+         -0.44,
+         13.72,
+         0.26
+        ],
+        "z": [
+         36.86,
+         37.66
+        ],
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The crest projections scale with the pinnacle width."
+       }
+      ],
+      "slabs": [
+       {
+        "pts": [
+         [
+          0,
+          0.04,
+          17.86
+         ],
+         [
+          12.0,
+          0.04,
+          31.96
+         ],
+         [
+          12.0,
+          -0.54,
+          31.96
+         ],
+         [
+          0,
+          -0.54,
+          17.86
+         ]
+        ],
+        "t": 0.56,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Stone bands follow the gable pitch and span."
+       },
+       {
+        "pts": [
+         [
+          24,
+          0.04,
+          17.86
+         ],
+         [
+          12.0,
+          0.04,
+          31.96
+         ],
+         [
+          12.0,
+          -0.54,
+          31.96
+         ],
+         [
+          24,
+          -0.54,
+          17.86
+         ]
+        ],
+        "t": 0.56,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Stone bands follow the gable pitch and span."
+       },
+       {
+        "pts": [
+         [
+          0.64,
+          0.04,
+          17.4
+         ],
+         [
+          12.0,
+          0.04,
+          30.75
+         ],
+         [
+          12.0,
+          -0.22,
+          30.75
+         ],
+         [
+          0.64,
+          -0.22,
+          17.4
+         ]
+        ],
+        "t": 0.27,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Stone bands follow the gable pitch and span."
+       },
+       {
+        "pts": [
+         [
+          23.36,
+          0.04,
+          17.4
+         ],
+         [
+          12.0,
+          0.04,
+          30.75
+         ],
+         [
+          12.0,
+          -0.22,
+          30.75
+         ],
+         [
+          23.36,
+          -0.22,
+          17.4
+         ]
+        ],
+        "t": 0.27,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Stone bands follow the gable pitch and span."
+       },
+       {
+        "pts": [
+         [
+          8.5,
+          -2.16,
+          7.24
+         ],
+         [
+          12.0,
+          -2.16,
+          11.36
+         ],
+         [
+          12.0,
+          -2.5500000000000003,
+          11.36
+         ],
+         [
+          8.5,
+          -2.5500000000000003,
+          7.24
+         ]
+        ],
+        "t": 0.36,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Door width sets the span of the triangular stone trim above it."
+       },
+       {
+        "pts": [
+         [
+          15.5,
+          -2.16,
+          7.24
+         ],
+         [
+          12.0,
+          -2.16,
+          11.36
+         ],
+         [
+          12.0,
+          -2.5500000000000003,
+          11.36
+         ],
+         [
+          15.5,
+          -2.5500000000000003,
+          7.24
+         ]
+        ],
+        "t": 0.36,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Door width sets the span of the triangular stone trim above it."
+       },
+       {
+        "pts": [
+         [
+          1.6,
+          -1.3599999999999999,
+          5.779999999999999
+         ],
+         [
+          3.0999999999999996,
+          -1.3599999999999999,
+          7.779999999999999
+         ],
+         [
+          3.0999999999999996,
+          -1.75,
+          7.779999999999999
+         ],
+         [
+          1.6,
+          -1.75,
+          5.779999999999999
+         ]
+        ],
+        "t": 0.36,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Door width sets the span of the triangular stone trim above it."
+       },
+       {
+        "pts": [
+         [
+          4.6,
+          -1.3599999999999999,
+          5.779999999999999
+         ],
+         [
+          3.0999999999999996,
+          -1.3599999999999999,
+          7.779999999999999
+         ],
+         [
+          3.0999999999999996,
+          -1.75,
+          7.779999999999999
+         ],
+         [
+          4.6,
+          -1.75,
+          5.779999999999999
+         ]
+        ],
+        "t": 0.36,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Door width sets the span of the triangular stone trim above it."
+       },
+       {
+        "pts": [
+         [
+          19.4,
+          -1.3599999999999999,
+          5.779999999999999
+         ],
+         [
+          20.9,
+          -1.3599999999999999,
+          7.779999999999999
+         ],
+         [
+          20.9,
+          -1.75,
+          7.779999999999999
+         ],
+         [
+          19.4,
+          -1.75,
+          5.779999999999999
+         ]
+        ],
+        "t": 0.36,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Door width sets the span of the triangular stone trim above it."
+       },
+       {
+        "pts": [
+         [
+          22.4,
+          -1.3599999999999999,
+          5.779999999999999
+         ],
+         [
+          20.9,
+          -1.3599999999999999,
+          7.779999999999999
+         ],
+         [
+          20.9,
+          -1.75,
+          7.779999999999999
+         ],
+         [
+          22.4,
+          -1.75,
+          5.779999999999999
+         ]
+        ],
+        "t": 0.36,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Door width sets the span of the triangular stone trim above it."
+       }
+      ],
+      "face_boxes": [
+       {
+        "block": 0,
+        "face": "W",
+        "s0": 0,
+        "s1": 30,
+        "z0": 16.76,
+        "z1": 16.950000000000003,
+        "d0": -0.03,
+        "d1": 0.48,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The courses below the eaves and above the basement continue on both sides."
+       },
+       {
+        "block": 0,
+        "face": "W",
+        "s0": 0,
+        "s1": 30,
+        "z0": 3.67,
+        "z1": 3.86,
+        "d0": -0.03,
+        "d1": 0.6,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The courses below the eaves and above the basement continue on both sides."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 0,
+        "s1": 30,
+        "z0": 16.76,
+        "z1": 16.950000000000003,
+        "d0": -0.03,
+        "d1": 0.48,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The courses below the eaves and above the basement continue on both sides."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 0,
+        "s1": 30,
+        "z0": 3.67,
+        "z1": 3.86,
+        "d0": -0.03,
+        "d1": 0.6,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "The courses below the eaves and above the basement continue on both sides."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 7.1,
+        "s1": 16.9,
+        "z0": 10.6,
+        "z1": 10.79,
+        "d0": -0.03,
+        "d1": 0.105,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Trim follows the tiers of front windows and their shadow lines."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 5.6,
+        "s1": 18.4,
+        "z0": 21.8,
+        "z1": 21.990000000000002,
+        "d0": -0.03,
+        "d1": 0.105,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Trim follows the tiers of front windows and their shadow lines."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 7.2,
+        "s1": 10.5,
+        "z0": 24.48,
+        "z1": 24.67,
+        "d0": -0.03,
+        "d1": 0.105,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Trim follows the tiers of front windows and their shadow lines."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 13.5,
+        "s1": 16.8,
+        "z0": 24.48,
+        "z1": 24.67,
+        "d0": -0.03,
+        "d1": 0.105,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "note": "Trim follows the tiers of front windows and their shadow lines."
+       }
       ]
      },
      "confidence": "attested",
      "sources": [
       "andreas_1885_v2_west_division_plates"
      ],
-     "note": "Built to the Andreas engraving; see the research note."
+     "note": "Andreas vol. 2, p. 762, shows the church from Washington and Ann. The detailed inferences below use this plate and the proportions of the model."
     }
    }
   }

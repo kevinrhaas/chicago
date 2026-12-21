@@ -1,3 +1,7 @@
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

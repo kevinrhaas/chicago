@@ -52363,3 +52363,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-plates-4472 — First Congregational Church on Washington Street
+
+**Decision:** Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print.
+**Evidence:** Andreas, History of Chicago, vol. II, p. 762, an engraving published in 1885. It shows the front and west wall before the fire.
+**What is reconstructed:** The scale, stone colour, tracery detail, column spacing, depth of the rear cross-gable and unseen east wall are reconstructed.
+**How to resolve:** A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns.
+**Ticket:** T-4472.
+**Recorded:** 2026-12-20.
