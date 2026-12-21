@@ -794,6 +794,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { wildWestAudience } = await import('./wild-west-audience-1893.js');
     out.wildWestAudience = wildWestAudience({ ground, detail });
     fairRuns.push(out.wildWestAudience);
+    const { wildWestShow } = await import('./wild-west-show-1893.js');
+    out.wildWestShow = wildWestShow({ ground, detail, confidence });
+    out.group.add(out.wildWestShow.group);
   }
   // T-4430: the halls' visitors, seen through the doors (the door views the halls drew).
   if (fairRuns.length) {
@@ -1379,6 +1382,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
   out.dispose = () => {
     out.disposeFairWind?.();
+    out.wildWestShow?.dispose();
     out.rideFigures?.dispose();
     out.fairFigures?.dispose();
     for (const mesh of meshes) { mesh.geometry.dispose(); mesh.dispose?.(); }

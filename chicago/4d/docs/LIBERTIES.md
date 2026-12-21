@@ -52363,3 +52363,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1893-wild-west-show-4489 — The mounted review and race
+
+**Decision:** Stage two groups of four riders passing the southern stand in review. The front four race, the trailing riders follow and the riders raise a hand to the stands.
+**Evidence:** The 8 May Chicago Tribune describes the 7 May opening review, a race between four riders and a mounted parade around the enclosure (tribune_wild_west_1893).
+**What is reconstructed:** Anonymous performers, horse colours, dress, gaits, start and finish, salute, track and sequence. A 72-second loop shares the estimates in L-1893-wild-west-audience-4431. The paper does not give the 1 July programme.
+**How to resolve:** A dated programme or photograph could narrow the order of acts, dress and formations.
+**Ticket:** T-4489.
+**Recorded:** 2026-12-20.

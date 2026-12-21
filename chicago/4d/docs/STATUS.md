@@ -1,3 +1,9 @@
+## The Wild West riding show in 1893 (20 December 2026)
+
+T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)
+at the afternoon and evening performances. The Tribune reported both acts in May.
+The sequence, timing and closing salute are reconstructed.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

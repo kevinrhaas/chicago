@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1694,
+  "count": 1695,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104448,6 +104448,40 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1893-wild-west-show-4489",
+      "title": "The mounted review and race",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Stage two groups of four riders passing the southern stand in review. The front four race, the trailing riders follow and the riders raise a hand to the stands."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 8 May Chicago Tribune describes the 7 May opening review, a race between four riders and a mounted parade around the enclosure (Chicago Tribune, May 8, 1893, Thousands See the Wild West)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Anonymous performers, horse colours, dress, gaits, start and finish, salute, track and sequence. A 72-second loop shares the estimates in “Buffalo Bill's audience”. The paper does not give the 1 July programme."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated programme or photograph could narrow the order of acts, dress and formations."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4489"
       ]
     },
     {

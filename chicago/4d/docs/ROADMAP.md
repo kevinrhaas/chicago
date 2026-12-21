@@ -1,3 +1,7 @@
+## The Wild West at Sixty-second Street (20 December 2026)
+
+For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
