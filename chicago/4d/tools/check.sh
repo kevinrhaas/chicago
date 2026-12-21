@@ -10417,5 +10417,13 @@ step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift 
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
 
+# T-4318 (People H33): the same person on both sides of every hand-over (CPU, about 10 s). A crowd
+# walker's whole figure is dealt the dress, complexion, hair colour and stature its shared body and
+# card are drawn in, across every 1871 townsperson and 1904 Prairie dress a walker can wear; and on
+# real figures twenty crossings each way of the near and far boundaries change no colour. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "A crowd walker keeps their clothes, skin, hair and stature as whole figure, middle body and card, twenty crossings each way of both boundaries with the eye reversing (T-4318)" \
+  node tools/test_crowd_handoff_looks.mjs
+
 check_summary
 exit $CHECK_FAILED

@@ -6346,6 +6346,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_crowd_handoff_looks.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crowd_stride.mjs": {
       "wrote": [],
       "wrote_ignored": []
