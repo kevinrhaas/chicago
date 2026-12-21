@@ -627,6 +627,8 @@ step "1871 house fronts follow the walker beyond the fixed tour stops (T-4380)" 
   node tools/test_neighbourhood_fronts_1871.mjs
 step "1871 house entrances and window treatments from period views (T-4380)" \
   node tools/test_photo_homes_1871.mjs
+step "1871 consecutive houses keep their openings and yard gates clear of picket posts (T-4480)" \
+  node tools/test_residential_runs_1871.mjs
 step "1871 open wharves and timber cribs follow both banks (T-4388)" \
   node tools/test_photo_quays_1871.mjs
 step "1871 moorings, freight and crane positions face the same river as the docks (T-4388)" \
@@ -643,6 +645,8 @@ step "1871 rear sheds and cottages meet their pitched roofs (T-4388)" \
   node tools/test_photo_sheds_1871.mjs
 step "1871 bridge tenders have doors and sash at their actual huts (T-4388)" \
   node tools/test_photo_bridge_houses_1871.mjs
+step "1871 tug clears the Rush swing, mapped gangways meet the quays and stacked freight has support (T-4479)" \
+  node tools/test_rush_passage_1871.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -10479,6 +10483,27 @@ step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, 
 # a second. Added at the end to keep earlier steps in their --part k/N slots.
 step "Under changing GPU load the governor and the crowd shed at once, settle on a boundary machine instead of see-sawing, stage their raises, stay neutral at idle and under Fixed, keep the tier's population and pose the speaker every frame (T-4327)" \
   node tools/test_detail_stager.mjs
+
+# T-4324 (People H39): the strand-card edge switch (?hairedge=filtered) leaves today's hair as it
+# is, touches only the multisampled canvas, and the deterministic flicker model (not a GPU reading,
+# about 30 s) cuts resolved strands' tracked edge flicker by 30 % at 1440p and 4K without blur or
+# thickening. Added at the end to keep earlier steps in their --part k/N slots.
+step "Hair cards: today's edge is untouched by default; ?hairedge=filtered changes only the multisampled canvas with one shared program and no frame history, and the model cuts resolved strands' tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening (T-4324)" \
+  node tools/test_human_strand_edge.mjs
+
+# T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
+# bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Each foot on its own ground: a planted shoe's gap and penetration at most 10 mm (p95) on real treads, slopes and plank edges both ways, no root jump over 40 mm a frame, crowd walkers read the walk ahead, and the 1812 runner stands on the ground (T-4315)" \
+  node tools/test_human_ground_trace.mjs
+
+# T-4307 (People H21): every rider's hands closed on the reins at 60 Hz from pickup through
+# release, on the real bodies at lod1 and lod2 (CPU skin, about 20 s): p95 palm-to-rein error
+# under 10 mm, no inverted palm, open rein hand, missed handoff, knuckle through the rein or
+# fingertip through the palm; finger bends and the wrist within range. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
+  node tools/test_rein_grip.mjs
 
 # T-4306 (People H20): wrists, shoulders and weight-bearing joints on all 35 bodies at four levels
 # (CPU, about 15 s): every skin keeps 56 joints and binds its clips; human-joints.js gives the forearm

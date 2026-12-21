@@ -19,7 +19,7 @@
  *                   [local_e, local_n, heading].
  *
  * The gangway is found at load: from her side at the plan's `gang` station, toward the bank
- * (`bank` in data/boats/vessels_1871.json), to the first ground that is not water (`isWater`),
+ * (`bank` in data/boats/vessels_1871.json), to the quay or, without a mapped deck, the first dry ground,
  * and a little onto it. A hull whose quay is not found within GANG_MAX_M has no gangway and no
  * quay places: her own hands work aboard, nobody is put on the water.
  *
@@ -27,6 +27,7 @@
  * north metres; heights from the waterline (y 0), as the fleet draws the hulls. Reconstructed:
  * where the gangways go and where goods stand are ours (L-river-work-1871-3553).
  */
+import { hasLandingDeck } from './deck-surface.js';
 import { fleetDeckPlan } from './fleet-model.js';
 
 const DEG = Math.PI / 180;
@@ -58,7 +59,9 @@ function bearingOf(b, dx, dz) {
  * `doc` is data/boats/vessels_1871.json; `isWater(e, n)` the terrain's water; `ground(e, n)` the
  * height of the ground and decks ashore (null where unknown); `blocked(e, n)` a building there.
  */
-export function createFleetDecks(doc, { isWater = () => false, ground = () => null, blocked = () => false } = {}) {
+export function createFleetDecks(doc, { decks = [], isWater = () => false, ground = () => null, blocked = () => false } = {}) {
+  const quays = decks.filter(d => d.kind === 'quay');
+  const quayIds = new Set(quays.map(d => d.id));
   const hulls = [];
   const byId = new Map();
   const cells = new Map();
@@ -75,20 +78,33 @@ export function createFleetDecks(doc, { isWater = () => false, ground = () => nu
     const [be, bn] = Array.isArray(rec.bank) ? rec.bank : [pose.e, pose.n];
     const side = ((be - pose.e) * fn - (bn - pose.n) * fe) >= 0 ? 1 : -1;
     const h = { rec, plan, pose, fe, fn, side, gang: null, r: plan.L / 2 + 1 };
-    // The gangway: from her side at the plan's station, out toward the bank, to dry ground.
-    const zs = side * (plan.half(plan.gang) - 0.3);
-    const from = toEnu(pose, plan.gang, zs);
-    const fromY = plan.floor(plan.gang, zs);
-    const out = [side * fn, -side * fe];   // local +z*side in ENU
-    for (let s = 0.5; s <= GANG_MAX_M + plan.B / 2; s += 0.25) {
-      const e = from[0] + out[0] * s, n = from[1] + out[1] * s;
-      if (isWater(e, n)) continue;
-      const end = [e + out[0] * GANG_ONTO_M, n + out[1] * GANG_ONTO_M];
-      const endY = ground(end[0], end[1]);
-      if (!Number.isFinite(endY) || !Number.isFinite(fromY)) break;
-      h.gang = { from, fromY, to: end, toY: endY, len: s + GANG_ONTO_M, out };
-      census.gangways++;
-      break;
+    // T-4479. Shallow ground breaks the water before the first planks.
+    // Search the actual quay polygons, including the next bay along.
+    // A short bay can end just before the usual gangway station. Try
+    // other stations within a quarter length, alternating fore and aft.
+    const mapped = quayIds.has(rec.quay);
+    const out = [side * fn, -side * fe];
+    const search = mapped ? Math.floor(plan.L / 4) : 0;
+    const reachM = mapped ? GANG_MAX_M : GANG_MAX_M + plan.B / 2;
+    for (let k = 0; k <= 2 * search; k++) {
+      const shift = k % 2 ? (k + 1) / 2 : -k / 2;
+      const x = plan.gang + shift;
+      const zs = side * (plan.half(x) - 0.3);
+      const fromY = plan.floor(x, zs);
+      if (!Number.isFinite(fromY)) continue;
+      const from = toEnu(pose, x, zs);
+      for (let s = 0.5; s <= reachM; s += 0.25) {
+        const e = from[0] + out[0] * s, n = from[1] + out[1] * s;
+        if (mapped ? !hasLandingDeck(quays, e, n) : isWater(e, n)) continue;
+        const end = [e + out[0] * GANG_ONTO_M, n + out[1] * GANG_ONTO_M];
+        if (mapped && !hasLandingDeck(quays, end[0], end[1])) continue;
+        const endY = ground(end[0], end[1]);
+        if (!Number.isFinite(endY)) break;
+        h.gang = { from, fromY, to: end, toY: endY, len: s + GANG_ONTO_M, out };
+        census.gangways++;
+        break;
+      }
+      if (h.gang) break;
     }
     hulls.push(h);
     byId.set(rec.id, h);

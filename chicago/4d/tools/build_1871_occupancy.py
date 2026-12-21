@@ -306,7 +306,7 @@ def canonical(h):
 def extract(ocr, vocab):
     B = _fronts_module()
     raw = Path(ocr).read_text(encoding="utf-8", errors="replace")
-    lines = [re.sub(r"[ \t]+", " ", l) for l in raw.split("\n")]
+    lines = B.reviewed_lines(raw)
     pages = B.page_index(lines)
     words = Counter(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'\-]{2,}", raw))
     cls_start = next(i for i, l in enumerate(lines) if "Classified List of all Trades" in l)
