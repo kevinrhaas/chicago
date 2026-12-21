@@ -146,5 +146,30 @@ for (const [id, , e, n] of CS.CHAIR_STATIONS_1893) {
   }
   assert.ok(lanes.every((l) => segD([e, n], l) >= 5), `${id}: clear of the walkers' lanes`);
 }
+
+// T-4495: the booth is solid, but the parked chairs are scenery. Keep the
+// entire station, including their wheels, clear of the walk and pier stair.
+const { createLandingPier } = await import('../renderers/web/js/landing-pier-1893.js');
+const { features } = JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1893/honor-walks.json', import.meta.url)));
+const terrace = features.find(f => f.name === 'Casino south terrace').line;
+const station = CS.CHAIR_STATIONS_1893.findIndex(([id]) => id === 'casino');
+assert.ok(station >= 0);
+const frame = new THREE.Matrix4();
+stations.meshes[0].getMatrixAt(station, frame);
+const rank = new THREE.Box3().setFromBufferAttribute(stations.meshes[0].geometry.attributes.position).applyMatrix4(frame);
+const plan = new THREE.Box2(new THREE.Vector2(rank.min.x, -rank.max.z), new THREE.Vector2(rank.max.x, -rank.min.z));
+const steps = createLandingPier('light').decks.filter(d => d.id.includes(':casino-step:'));
+assert.equal(steps.length, 3);
+for (const step of steps) {
+  const tread = new THREE.Box2().setFromPoints(step.pts.map(p => new THREE.Vector2(...p)));
+  assert.ok(!plan.intersectsBox(tread), 'Casino station clear of ' + step.id);
+}
+for (let i = 1; i < terrace.length; i++) {
+  const a = new THREE.Vector2(...terrace[i - 1]), b = new THREE.Vector2(...terrace[i]);
+  const count = Math.ceil(a.distanceTo(b) / .1);
+  for (let j = 0; j <= count; j++) {
+    assert.ok(plan.distanceToPoint(a.clone().lerp(b, j / count)) > .5, 'terrace clears the waiting chairs');
+  }
+}
 report.push(`${CS.CHAIR_STATIONS_1893.length} chair stations`);
 console.log(`fair attractions 1893 OK: ${report.join(', ')}`);
