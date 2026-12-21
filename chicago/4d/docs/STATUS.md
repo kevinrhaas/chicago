@@ -1,3 +1,7 @@
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

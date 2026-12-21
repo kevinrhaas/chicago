@@ -1,3 +1,7 @@
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · A measured section or a calibrated street photograph could test the height of the belfry.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now

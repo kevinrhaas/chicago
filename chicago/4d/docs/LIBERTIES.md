@@ -52363,3 +52363,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-plates-4470 — North Presbyterian Church on Cass Street
+
+**Decision:** The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m.
+**Evidence:** Jevne and Almini, Chicago Illustrated, pp. 88–89. The text gives about 104 ft to the cornice and 194 ft to the tip. The lithograph suggests a shorter spire.
+**What is reconstructed:** The precise bearing height follows the existing proportions. The published height governs the tip.
+**How to resolve:** A measured section or a calibrated street photograph could test the height of the belfry.
+**Ticket:** T-4470.
+**Recorded:** 2026-12-20.

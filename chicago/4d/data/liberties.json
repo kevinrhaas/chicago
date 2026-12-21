@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1694,
+  "count": 1695,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104448,6 +104448,40 @@
         "T-4466",
         "T-4467",
         "T-4468"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4470",
+      "title": "North Presbyterian Church on Cass Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m."
+        },
+        {
+          "label": "Evidence",
+          "text": "Jevne and Almini, Chicago Illustrated, pp. 88–89. The text gives about 104 ft to the cornice and 194 ft to the tip. The lithograph suggests a shorter spire."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The precise bearing height follows the existing proportions. The published height governs the tip."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured section or a calibrated street photograph could test the height of the belfry."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4470"
       ]
     },
     {

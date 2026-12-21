@@ -2,7 +2,7 @@
   "structure_id": "north_presbyterian_church_1871",
   "view": "jevne_almini_p88",
   "glb": "assets/gltf/north_presbyterian_church_1871__church_1866_1871.glb",
-  "glb_sha256": "aa0f420cbeae0757c79883eae08e12f5dfa818cb42e46feccebfc78263bdbaf1",
+  "glb_sha256": "e37723d2257b649aaef952bbacb698fd764488a098846070d2a9949d2cd3d769",
   "camera_sha256": "c72343044c21a98045e938f076100e6bcb58055544d4d894c0d20e92a643fd05",
   "photo_sha256": "3a5c0964cfb5486f23ffb90d69f65e20651a1df8e635ea30f59a6dd51b37bc83",
   "side_by_side": "docs/RESEARCH/photo-match/north_presbyterian_church_1871/jevne_almini_p88-side-by-side.jpg",
@@ -10,6 +10,10 @@
   "differences": [
     {
       "what": "The tower at the corner of Cass and Indiana Streets with its round-arched door, tall round-headed windows, belfry of paired openings and corner pinnacles, and its tall octagonal spire, where the lithograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "T-4470. The octagonal spire now rests on the belfry cornice in Full and Light as on page 88. The former 0.476 m strip of sky above the flat cap is gone. The joint height of 31.624 m is reconstructed from the proportions and the approximately 104 ft tower on page 89.",
       "status": "fixed"
     },
     {

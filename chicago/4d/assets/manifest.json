@@ -7659,7 +7659,7 @@
       "baked_ao": false,
       "bytes": 1194696,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "988d1f6b32f203267227357f95e636e6400a9d4cf3cb8950096da92960061312",
+      "inputs_sha256": "939cf4255c8f1ea8d561ec8267b55e96cf5ec319b737302cd03e26ca335eb1df",
       "kind": "generated",
       "phase_id": "church_1866_1871",
       "structure_id": "north_presbyterian_church_1871"
@@ -7670,7 +7670,7 @@
       "bytes": 1007044,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "988d1f6b32f203267227357f95e636e6400a9d4cf3cb8950096da92960061312",
+      "inputs_sha256": "939cf4255c8f1ea8d561ec8267b55e96cf5ec319b737302cd03e26ca335eb1df",
       "kind": "generated",
       "phase_id": "church_1866_1871",
       "structure_id": "north_presbyterian_church_1871"
