@@ -238,6 +238,14 @@ export const TOOLS = Object.freeze({
     P(g, 'cyl6', 'gun', [0.035, 0.8, 0.035], [0, -0.45, 0]);
     P(g, 'cyl6', 'iron', [0.022, 1.05, 0.022], [0, -0.42, 0.012]);
   },
+  // T-4317 (H32): a smith's tongs, held by its reins in the fist (the reins up +Y to the rivet),
+  // the jaws beyond it closed on a short bar still dull red from the fire.
+  tongs(g) {
+    for (const x of [-0.008, 0.008]) P(g, 'cyl6', 'iron', [0.012, 0.44, 0.012], [x, 0.13, 0]);
+    P(g, 'cyl', 'dark', [0.03, 0.02, 0.03], [0, 0.35, 0], [0, 0, Math.PI / 2]);
+    for (const x of [-0.012, 0.012]) P(g, 'box', 'dark', [0.012, 0.1, 0.02], [x, 0.4, 0]);
+    P(g, 'box', 'ember', [0.028, 0.028, 0.16], [0, 0.45, 0.03]);
+  },
   // A cleaning rod, worked down the barrel.
   rod(g) { P(g, 'cyl6', 'iron', [0.008, 0.85, 0.008], [0, 0.36, 0]); },
   // A scrubbing brush under the palm, its bristles down (+X, the palm's facing).
@@ -500,6 +508,14 @@ export const GROUND = Object.freeze({
   },
   // A wooden bucket.
   bucket(g) { P(g, 'tube', 'pail', [0.27, 0.26, 0.27], [0, 0.13, 0]); P(g, 'cyl', 'water', [0.24, 0.01, 0.24], [0, 0.22, 0]); P(g, 'cyl', 'pail', [0.24, 0.02, 0.24], [0, 0.01, 0]); },
+  // T-4317 (H32): a smith's slack trough, a plank box of water before the shop door, long across
+  // the worker (+X), its near side toward him (+Z).
+  trough(g) {
+    for (const z of [-0.17, 0.17]) P(g, 'box', 'plank', [0.9, 0.5, 0.04], [0, 0.25, z]);
+    for (const x of [-0.43, 0.43]) P(g, 'box', 'plank', [0.04, 0.5, 0.3], [x, 0.25, 0]);
+    P(g, 'box', 'plank', [0.86, 0.04, 0.3], [0, 0.04, 0]);
+    P(g, 'box', 'water', [0.84, 0.01, 0.3], [0, 0.44, 0]);
+  },
   // A wash tub with linen in the water.
   tub(g) {
     P(g, 'tube', 'pail', [0.66, 0.3, 0.66], [0, 0.15, 0]);

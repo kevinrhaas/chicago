@@ -7190,6 +7190,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_task_interrupts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_tasks.mjs": {
       "wrote": [],
       "wrote_ignored": []

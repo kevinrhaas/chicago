@@ -155,6 +155,20 @@ export const TASKS = Object.freeze({
       [1, [0, 0, 1.35], [0.1, -0.34, 0.28]],
     ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
   },
+  // T-4317 (H32): raking hay about the stacks in the haying months, as Lee's son is "at the
+  // haystacks across the branch" through an August afternoon of 1812: the rake's own stroke (the
+  // head out on the ground, drawn back, lifted), with the rake's grip and carry, but in season from
+  // June to September, when the leaves' raking is not.
+  hay: {
+    cycle: 2.2, label: 'raking hay', tool: { r: 'rake' },
+    body: (u, d) => standing(d, { tip: 14 + 7 * pulse(u, 0.12, 0.3), stance: 0.32, look: -22 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [0, 0, 1.4], [0.1, -0.34, 0.28]],
+      [0.55, [0, 0, 0.82], [0.08, -0.32, 0.06]],
+      [0.72, [0, 0.08, 0.88], [0.08, -0.3, 0.08]],
+      [1, [0, 0, 1.4], [0.1, -0.34, 0.28]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
+  },
   // Sweeping, as Muybridge photographed a woman at it (Animal Locomotion, 1887; Library of Congress
   // 92502831): the broom held across the body, the left hand high on the handle before the chest, the
   // right hand lower down it, the head out on the ground to the right. Each stroke draws the head
@@ -196,6 +210,22 @@ export const TASKS = Object.freeze({
         [1, R([0.14, -0.5, 0.46], [0, -0.52, 0.85], [1, 0, 0], [-0.9, -0.4, 0.1]), { fore: -0.1 }],
       ]),
     },
+  },
+  // T-4317 (H32): a smith before his shop "cooling a piece in the trough" (Mirandeau, 1812): the
+  // piece held in the tongs before him and looked at, plunged into the slack trough at his side and
+  // held under while it hisses, lifted out and looked at again. Standing, the trunk going over to
+  // the trough with the plunge; the tongs in the right hand.
+  quench: {
+    cycle: 4.2, label: 'cooling iron', tool: { r: 'tongs' }, props: [['trough', 0.78, 0.04, 0]],
+    body: (u, d) => standing(d, { tip: 6 + 18 * pulse(u, 0.42, 0.3), soft: 0.02 + 0.05 * pulse(u, 0.42, 0.3), stance: 0.3, look: -18 - 16 * pulse(u, 0.42, 0.3) }),
+    hands: (u) => keyed(u, [
+      [0, R([0.12, -0.3, 0.36], [0, 0.32, 0.95], [1, 0, 0], [-0.9, -0.4, -0.2])],
+      [0.18, R([0.12, -0.3, 0.38], [0, 0.3, 0.95], [1, 0, 0], [-0.9, -0.4, -0.2])],
+      [0.34, R([0.1, -0.64, 0.36], [0, -0.86, 0.5], [1, 0, 0], [-0.9, -0.3, -0.3])],
+      [0.6, R([0.11, -0.66, 0.38], [0, -0.88, 0.47], [1, 0, 0], [-0.9, -0.3, -0.3])],
+      [0.78, R([0.12, -0.26, 0.36], [0, 0.36, 0.93], [1, 0, 0], [-0.9, -0.4, -0.2])],
+      [1, R([0.12, -0.3, 0.36], [0, 0.32, 0.95], [1, 0, 0], [-0.9, -0.4, -0.2])],
+    ]),
   },
   // Pounding corn: a long wooden pestle lifted and dropped into the mortar, both hands on it.
   pound: {
@@ -929,7 +959,7 @@ export function walkHands(kind, { skirt = false } = {}) {
 // entrance's step and walk, the deck, the shop's door), and is never moved about to places a day
 // invents near them (human-days.js jobAbout), which fall where they will, on the grass beside;
 // work done on `soft` ground may potter about its place, as it always has.
-export const TASK_GROUND = Object.freeze({ sweep: 'hard', scrub: 'hard', hoe: 'soft', weed: 'soft', rake: 'soft' });
+export const TASK_GROUND = Object.freeze({ sweep: 'hard', scrub: 'hard', hoe: 'soft', weed: 'soft', rake: 'soft', hay: 'soft' });
 /** True when `kind` is done only at the places its span writes, never about them (TASK_GROUND). */
 export const keepsPlace = (kind) => TASK_GROUND[kind] === 'hard';
 
@@ -1123,6 +1153,9 @@ const RULES = [
   [/carrying (the )?(boards|planks|lumber)|unloading the lumber|piling (the )?(boards|lumber)/i, 'boards'],
   [/carrying (the )?(sacks|grain bags)|sacks of|loading (the )?sacks/i, 'sack'],
   [/play|toddling/i, 'play'],
+  // T-4317 (H32): the haying, and a smith's piece cooled in the trough.
+  [/at the haystacks|haying|haymaking|making hay|raking (the )?hay/i, 'hay'],
+  [/cooling (a|the) piece|in the (slack )?trough|quench/i, 'quench'],
   [/eating|evening meal with|meal at the|meal with the lodge|early meal/i, 'eat'],
   [/smoking|his pipe|a pipe/i, 'smoke'],
   [/fishing/i, 'fish'],
@@ -1158,6 +1191,9 @@ const RULES = [
   [/canoe/i, 'whittle'],
   [/dairy|cattle|stock|fodder/i, 'water'],
   [/farm|about (his|the) place/i, 'hoe'],
+  // T-4317 (H32): a farm known by its owner's name (Charles Lee's farm up the South Branch, 1812,
+  // "Lee's Place" in the 1812 records): a day there is the farm's work.
+  [/^at [A-Z][a-z]+'s Place\b/, 'hoe'],
   [/evening chores|morning at the yard/i, 'wood'],
   [/fatigue duty|opening for the day|clearing up|at work,? in the open/i, 'carry'],
   [/inspect|checking|looking over|seeing to|check the/i, 'inspect'],
@@ -1271,6 +1307,36 @@ export function idleTask(doing, { child = false, youth = false, female = false, 
   return female ? (r < 0.5 ? 'sew' : 'water') : (r < 0.5 ? 'whittle' : 'wood');
 }
 
+/**
+ * T-4317 (H32): the work a `work` span has someone at. Its words' kind (taskFor), else, for a span
+ * that names only a place ("at home before his house", "at the yard"), the ordinary work of that
+ * place and hour as someone standing there is given it (idleTask), so a span written as work is
+ * never stood through where a span written as standing would be worked.
+ */
+export function workTask(doing, who = {}) {
+  const found = taskFor(doing, who);
+  if (found) return found;
+  return idleTask(doing, who);
+}
+
+/**
+ * T-4317 (H32): the outdoor `work` spans that are rested on purpose: words that name work done in a
+ * formation or with no thing in the hands, which no task here would make truer. Each is [words,
+ * why]. Someone at one walks between the places their span writes and stands at each (human-days.js
+ * startActivity), as before; tools/test_human_tasks.mjs holds every other work span to a task.
+ */
+export const WORK_RESTS = Object.freeze([
+  // The 1835 garrison's morning drill before the barracks (inside_1835.json routine `soldier`,
+  // 102 men): a drill is the company's marching and halting in rank, which their walk between the
+  // places of the front and the halt at each is; a chore or a tool would make it less true.
+  Object.freeze([/^drill$/i, 'a company drill: marched and halted in rank, nothing in the hands']),
+]);
+/** The documented reason a `work` span with no task is rested (WORK_RESTS), or null. */
+export function workRest(doing) {
+  const text = String(doing ?? '');
+  return WORK_RESTS.find(([re]) => re.test(text))?.[1] ?? null;
+}
+
 // ── the hour and the season (owner, 2026-11-29: "time of day and season dependent activities so
 // people don't garden at night in winter") ──────────────────────────────────────────────────────
 // Sunrise and sunset at Chicago (41.9° N) on the middle of each month, in local standard hours,
@@ -1280,13 +1346,13 @@ const SUN = [null, [7.3, 16.7], [6.9, 17.3], [6.2, 17.9], [5.4, 18.4], [4.7, 19.
   [4.5, 19.3], [5.0, 18.8], [5.6, 18.0], [6.1, 17.1], [6.8, 16.5], [7.2, 16.3]];
 const TWILIGHT_H = 0.5;
 /** Kinds that need daylight: none of them is done by a lantern or the fire's light. */
-const DAYLIGHT = new Set(['weed', 'hoe', 'rake', 'sweep', 'split', 'pound', 'sew', 'whittle', 'clean_gun', 'scrub',
+const DAYLIGHT = new Set(['weed', 'hoe', 'rake', 'hay', 'sweep', 'split', 'pound', 'sew', 'whittle', 'clean_gun', 'scrub',
   'wash', 'scrape', 'cut', 'fish', 'play', 'jacks', 'top', 'skip',
   // T-4023: and the 1871 trades out of doors: no building, yard or street trade after dark.
   'saw', 'hammer', 'trowel', 'bricks', 'shovel', 'boards', 'beat_rug', 'basket', 'papers', 'hod', 'shovel_sand', 'shovel_grain']);
 /** Months each seasonal kind is done in: the garden grows April to September, its leaves are raked
  *  in the fall and the spring clearing, the wash and the fishing stop while the ground is frozen. */
-const MONTHS = { weed: [4, 5, 6, 7, 8, 9], hoe: [4, 5, 6, 7, 8, 9, 10], rake: [3, 4, 9, 10, 11],
+const MONTHS = { weed: [4, 5, 6, 7, 8, 9], hoe: [4, 5, 6, 7, 8, 9, 10], rake: [3, 4, 9, 10, 11], hay: [6, 7, 8, 9],
   wash: [3, 4, 5, 6, 7, 8, 9, 10, 11], fish: [3, 4, 5, 6, 7, 8, 9, 10, 11], scrub: [3, 4, 5, 6, 7, 8, 9, 10, 11],
   // T-4023: brick is not laid in the frost (the mortar freezes), and rugs are beaten in the open months.
   trowel: [4, 5, 6, 7, 8, 9, 10, 11], bricks: [4, 5, 6, 7, 8, 9, 10, 11], hod: [4, 5, 6, 7, 8, 9, 10, 11], beat_rug: [3, 4, 5, 6, 7, 8, 9, 10, 11] };
