@@ -286,7 +286,22 @@ for (const tier of ['full', 'balanced', 'light']) {
     .filter((sc) => sc.archetype === 'landmark_1871');
   const porch = porchPosts(sidecars);
   const mcv = porch.filter((p) => p.e > 750 && p.e < 778 && p.n > -540 && p.n < -538);
-  ok(mcv.length === 9, `McVicker's Theatre's nine colonnade columns on Madison Street's walk (${mcv.length})`);
+  // T-4473. The Madison Street elevation in Andreas, vol. 2, p. 598
+  // has eight shafts. Check the whole row, including the plinths a walker
+  // can strike, against the revised frontage.
+  const theatre = sidecars.find((sc) => sc.id === 'mcvickers_theatre_1871');
+  const colonnade = theatre.attributes.composition.value.porches.find((p) => p.face === 'N');
+  ok(colonnade.columns === 8 && colonnade.capitals && colonnade.column_r === 0.19,
+    "McVicker's Theatre has eight iron columns on square plinths");
+  ok(mcv.length === colonnade.columns, `all McVicker's columns on Madison Street's walk (${mcv.length})`);
+  // Model endpoints in local E/N. The 22.82 m run spans seven equal gaps.
+  mcv.sort((a, b) => a.e - b.e);
+  for (const [i, post] of mcv.entries()) {
+    const e = 752.494 + 22.819 * i / 7;
+    const n = -539.037 + 0.239 * i / 7;
+    ok(Math.hypot(post.e - e, post.n - n) < 0.01 && Math.abs(post.r - 1.3 * colonnade.column_r) < 1e-6,
+      `Madison Street column ${i + 1} has its plinth at the theatre frontage`);
+  }
   const doc = JSON.parse(fs.readFileSync(new URL('../data/street_furniture/1871.json', import.meta.url), 'utf8'));
   const furniture = doc.items.map((it) => ({ ...doc.item_defaults, ...doc.kind_defaults[it.kind], ...it }));
   const posts = [...porch, ...furniturePosts(furniture)];
