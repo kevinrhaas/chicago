@@ -155,6 +155,7 @@ import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.j
 import { createHumanDuties } from './human-duties.js';
 import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
+import { createGroupTalk } from './group-talk.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
@@ -5552,7 +5553,7 @@ async function boot() {
     };
     return runner;
   }
-  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour,
+  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour, groupTalk: createGroupTalk,
     // Calls, requested activities, social breaks and jaunts temporarily release a duty.
     held: (actor) => api.days?.isOccupied(actor) ?? false });
   // T-3463..T-3467 (owner, 2026-11-08: "some inside and others active and doing what they
@@ -5723,6 +5724,8 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
+      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods.
+      groupTalk: createGroupTalk,
       walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
         isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
         engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),

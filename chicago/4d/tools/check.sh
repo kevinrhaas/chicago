@@ -10429,5 +10429,13 @@ step "A person walked from 2 m to 300 m takes the sun's shade at every step, bui
 step "Forty-four entries and exits at plain, swinging, mouthed, busy and stuck doors and for jaunt castmates: nobody in sight vanishes, appears, walks through a shut leaf, meets another on the way, is drawn twice or comes out after the door opened (T-4321)" \
   node tools/test_people_door_cycles.mjs
 
+# T-4322 (People H37): a talk's turns as conversation (group-talk.js, wired by main.js into
+# human-days.js and human-duties.js): addressees, pauses, cut-ins by the one spoken to, glances
+# away, nods one at a time, large companies split into conversations of two to four, and the
+# town's talks not starting together. Node only, about 3 s. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Talks have an addressee each turn, pauses and cut-ins only by the one spoken to, no stare over 4.5 s, nods one at a time, conversations of two to four, and the town's talks starting at their own moments (T-4322)" \
+  node tools/test_group_talk.mjs
+
 check_summary
 exit $CHECK_FAILED
