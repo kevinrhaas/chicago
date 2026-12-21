@@ -1179,11 +1179,17 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     const g = b.rOut;
     let R = (g[i0 * RAYS + j0] * (1 - fa) + g[(i0 + 1) * RAYS + j0] * fa) * (1 - a) + (g[i0 * RAYS + j1] * (1 - fa) + g[(i0 + 1) * RAYS + j1] * fa) * a;
     // The panels' own displacement out along this ray (the knee's above the knee, the hem's below).
+    // T-4314: eased between the two rays either side as the radius is, not ray j0's panels alone:
+    // where j0's pair (say 0 and 1) gives way to j1's (1 and 2), a leg pushing panel 2 out put
+    // 4 cm on the depth in one step of the angle, and a hand kept out of John Glessner's coat
+    // skirts at the end of a turn swung its forearm 7 deg in one 120 Hz frame.
     const sn = Math.sin(theta), cs = Math.cos(theta);
-    const k0 = b.rayK[j0 * 2], k1 = b.rayK[j0 * 2 + 1];
     const tt = (b.yTop - y) / b.len;
     const knee = Math.min(1, tt / b.tMid), hem = clamp((tt - b.tMid) / (1 - b.tMid), 0, 1);
-    R += Math.max(rayPush(k0, sn, cs, hem, knee), rayPush(k1, sn, cs, hem, knee));
+    const K = b.rayK;
+    const push0 = Math.max(rayPush(K[j0 * 2], sn, cs, hem, knee), rayPush(K[j0 * 2 + 1], sn, cs, hem, knee));
+    const push1 = Math.max(rayPush(K[j1 * 2], sn, cs, hem, knee), rayPush(K[j1 * 2 + 1], sn, cs, hem, knee));
+    R += push0 * (1 - a) + push1 * a;
     const scale = tmp2.setFromMatrixColumn(b.hang.matrixWorld, 0).length() || 1;
     if (out) {
       out.copy(b.Lf).multiplyScalar(sn).addScaledVector(b.Fw, cs).transformDirection(b.hang.matrixWorld);

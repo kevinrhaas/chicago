@@ -245,8 +245,8 @@ const OFFSET = { l: 0, r: 0.5 };
  * body still has (1 - c) of a stride to cover), so its ground speed comes down to the plant's
  * by contact; `glide` keeps the heel above the ground by that share of its distance from the
  * spot (`cap` at most: the swing's clearance), so it comes down onto it rather than along it;
- * and the plant is made on that spot, the one it was made on before (the body-frame landing
- * in the frame the cycle turns), not wherever the body has carried the foot to. At the
+ * and the plant is made on that spot (the body-frame landing where the cycle turns, c = 1,
+ * whichever frame the heel strikes in: T-4314), not wherever the body has carried the foot to. At the
  * other end, a foot leaving the ground starts from rest where it left (`release` of the swing
  * to gather pace), so the toe lifts off its spot instead of being drawn along it. The contact
  * point, the stride and the cadence are unchanged. tools/qa_human_landing.mjs.
@@ -434,7 +434,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   // running), the cycle's events and joint tables for that, and the stride it takes.
   let vNow = 0, run = 0, strideNow = P.stride;
   // T-4313: the share of the cycle's advance that is ground walked (not stepping round on the spot), eased.
-  let groundShare = 1, advance = 0;
+  let groundShare = 1;
+  // T-4314: the share of this frame's advance that was turning on the spot (not eased).
+  let turnNow = 0;
   const ev = { stance: GAIT.stance, footFlat: GAIT.footFlat, heelOff: GAIT.heelOff, strikeDeg: GAIT.strikeDeg, toeOffDeg: GAIT.toeOffDeg, tilt: GAIT.pelvisTiltDeg };
   const tb = { hip: [...GAIT_CURVES.hip], knee: [...GAIT_CURVES.knee], ankle: [...GAIT_CURVES.ankle] };
   const runTb = { hip: new Array(21), knee: new Array(21), ankle: new Array(21) };
@@ -457,7 +459,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const sw = walkStride(P, Math.min(v, 2.4)), sr = runStride(P, v);
     strideNow = Math.max(0.2, sw + (sr - sw) * r);
   }
-  const foot = () => ({ stance: true, fromRest: false, plant: new THREE.Vector3(), facing: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null, left: new THREE.Vector3(), over: 0,
+  const foot = () => ({ stance: true, fromRest: false, plant: new THREE.Vector3(), facing: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null, left: new THREE.Vector3(),
+    // T-4314 (with H28): where the closing swing last aimed to land, in the world, and whether it did.
+    aim: new THREE.Vector3(), aimed: false,
     // T-4314: where the ankle was drawn last frame (body frame) and how fast it was going, so a
     // swing cut short by a stop carries on into its closing step rather than stopping dead.
     was: new THREE.Vector3(NaN, NaN, NaN), vel: new THREE.Vector3(NaN, NaN, NaN) });
@@ -468,6 +472,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   const sceneM = new THREE.Matrix4(), sceneInv = new THREE.Matrix4(), sceneQ = new THREE.Quaternion(), sceneQInv = new THREE.Quaternion();
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qh = new THREE.Quaternion(), qr = new THREE.Quaternion();
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), vh = new THREE.Vector3(), vh2 = new THREE.Vector3();
+  const aimB = new THREE.Vector3();   // T-4314: a swing's last aim, in this frame's body
   const mA = new THREE.Matrix4(), mB = new THREE.Matrix4();
   const bend = new THREE.Vector3(), kneeAt = new THREE.Vector3(), reach = new THREE.Vector3();
   const along = new THREE.Vector3(), axis = new THREE.Vector3(), cross = new THREE.Vector3();
@@ -576,7 +581,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   /** Begin a swing at cycle `c` from the body-frame ankle `A` (rolled `pitch`, turned `yaw`). */
   function beginSwing(s, A, pitch, yaw, c) {
     const f = feet[s];
-    f.stance = false;
+    f.stance = false; f.aimed = false;
     // T-3553: the swing keeps the toe-off it began at, so a walk turning to a run (or back)
     // under way never jumps a foot in the air back to where it left the ground.
     f.st = Math.min(c, ev.stance);
@@ -639,10 +644,15 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     // T-4313 (H28). Terminal swing: the foot's ground speed comes down to the plant's.
     const tl = (u - LANDING.latch) / (1 - LANDING.latch);
     const k = (1 - run) * groundShare;
+    f.aimed = false;
     if (tl > 0 && k > 0) {
-      // The landing as it will lie in the world, in this frame: `land` as it will be in the
-      // frame the heel strikes, `over` of a cycle past c = 1 (where it was planted before).
-      vh2.copy(land).addScaledVector(fwd, (1 - c + f.over) * strideNow / unit * k);
+      // The landing as it will lie in the world, in this frame: `land` as it will be when the
+      // cycle turns (c = 1), the ground still to walk (1 - c of a stride) ahead of where it is now.
+      // T-4314 (with H29): not as it will be in whichever frame the heel strikes, `over` of a cycle
+      // past c = 1: that put each plant a frame's walk further on by chance (up to 4% of a stride at
+      // 30 Hz), and its forecast of `over` failed where the cycle ends in a turn on the spot.
+      vh2.copy(land).addScaledVector(fwd, (1 - c) * strideNow / unit * k);
+      f.aim.copy(vh2).applyMatrix4(sceneM); f.aimed = true;
       const q = 1 - (tl > 1 ? 1 : tl * tl);   // the remaining way, closed with no jerk at the latch
       A.x += (vh2.x + (A.x - vh2.x) * q - A.x) * k;
       A.z += (vh2.z + (A.z - vh2.z) * q - A.z) * k;
@@ -843,6 +853,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         for (const s of SIDES) {
           const f = feet[s];
           f.plant.applyMatrix4(carried);
+          f.aim.applyMatrix4(carried);
           f.facing.transformDirection(carried).setY(0);
           if (f.facing.lengthSq() > 1e-12) f.facing.normalize();
         }
@@ -891,7 +902,10 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         }
         const d = v3.copy(nudge).sub(lastAt).setY(0).sub(ahead);
         // (A closing step's targets are in the body's frame and move with it already.)
-        if (d.lengthSq() > 1e-10 && d.lengthSq() < 4) for (const s of SIDES) if (feet[s].stance) feet[s].plant.add(d);
+        // T-4314: a swing's aim (in the world) goes with them; put somewhere else, it is let go.
+        if (d.lengthSq() > 1e-10 && d.lengthSq() < 4) {
+          for (const s of SIDES) { if (feet[s].stance) feet[s].plant.add(d); else feet[s].aim.add(d); }
+        } else if (d.lengthSq() >= 4) for (const s of SIDES) feet[s].aimed = false;
       }
       const shoved = hasLast && !posed && !(moved > 1e-4) && v3.copy(nudge).sub(lastAt).setY(0).lengthSq() > 1e-8;
       lastAt.copy(nudge); hasLast = true;
@@ -931,8 +945,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         walked += ds;
         // T-3553: turning on the spot, the feet step round (`turned`: their ground, not the body's).
         const byGround = ds / strideNow, byTurn = turned > 0 ? turned / Math.max(strideNow, 0.6 * P.stride) : 0;
-        advance = byGround + byTurn;
-        phase = mod1(phase + advance);
+        phase = mod1(phase + byGround + byTurn);
+        turnNow = byGround + byTurn > 1e-9 ? byTurn / (byGround + byTurn) : 0;
         if (byGround + byTurn > 1e-9) groundShare += (byGround / (byGround + byTurn) - groundShare) * (1 - Math.exp(-dt / 0.1));
       } else {
         closeT += dt;
@@ -981,18 +995,30 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
           beginSwing(s, pose.A, pose.pitch, pose.yaw, f.fromRest ? c : ev.stance);
           f.fromRest = false;
         } else if (!f.stance && c < f.lastC) {
+          const aimed = f.aimed;
+          if (aimed) aimB.copy(f.aim).applyMatrix4(sceneInv);
           swingPose(s, 1 - 1e-4, pose);          // heel strike: set down where the swing put it
           // T-4313 (H28): planted where the swing put it, the spot it closed on; the body has walked
           // c of a stride since the cycle turned.
-          pose.A.addScaledVector(fwd, -c * strideNow / unit * (1 - run) * groundShare);
+          const k = (1 - run) * groundShare;
+          pose.A.addScaledVector(fwd, -c * strideNow / unit * k);
+          // T-4314 (with H28): a cycle finished by turning on the spot (a pivot: at 30 Hz 7 deg a
+          // frame) swung the landing round with the body in the frame it struck, and the foot
+          // snapped 3-4 cm. As far as this frame's advance was turning (`turnNow`), the foot comes
+          // down where the swing last aimed it in the world. Walking (no turn on the spot) is as it was.
+          const t = turnNow;
+          if (aimed && t > 0) {
+            vh2.copy(f.land).addScaledVector(fwd, -c * strideNow / unit * k);
+            if (Math.hypot(aimB.x - vh2.x, aimB.z - vh2.z) < 0.25 * strideNow / unit) {
+              pose.A.x += (aimB.x - vh2.x) * k * t; pose.A.z += (aimB.z - vh2.z) * k * t;
+            }
+          }
           f.stance = true; lastDown = s;
           plantAt(s, pose.A, pose.pitch, pose.yaw);
         }
         f.lastC = c;
         pose.c = c;
         pose.stance = f.stance;
-        // T-4313: how far past c = 1 the frame that strikes will fall, at this frame's pace.
-        if (!f.stance) f.over = advance > 1e-6 ? Math.ceil((1 - c) / advance - 1e-6) * advance - (1 - c) : 0;
         if (f.stance) stancePose(s, c, pose); else swingPose(s, c, pose);
       }
 
