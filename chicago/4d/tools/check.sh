@@ -649,6 +649,10 @@ step "1871 tug clears the Rush swing, mapped gangways meet the quays and stacked
   node tools/test_rush_passage_1871.mjs
 step "1871 Great Central station portals, yard sightlines and main track clearance (T-4478)" \
   python3 docs/RESEARCH/great-central-1871/measure.py
+step "1871 assessment limits, six alarm corners and omitted hydrants (T-4484)" \
+  python3 docs/RESEARCH/paving-hardware-1871-4484/check.py
+step "1871 kerb heights, post support and wagon wheel contact (T-4484)" \
+  node docs/RESEARCH/paving-hardware-1871-4484/contact.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs

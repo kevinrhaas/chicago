@@ -1,3 +1,7 @@
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) places six directory alarm stations. Three assessments identify wood paving on West Randolph, West Adams and West Washington. The latter two gain 2,035.5 m of wood block within the existing West Division allowance. Thirty paving descriptions, 51 alarms and eight sampled hydrants remain unplaced.
+
 ## Great Central Depot and the lagoon · 8 October 1871
 
 [T-4478](RESEARCH/great-central-1871/README.md) opens the narrow arch visible between two train portals in Corlies’s 1863 stereograph. Two reconstructed bends south of the depot keep the main lines apart. Six tracks pass through the three train portals. A second inspection angle clears the coal stage, which obstructs the original fitted camera.

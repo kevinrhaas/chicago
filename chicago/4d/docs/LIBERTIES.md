@@ -52482,3 +52482,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A section of the screen and a measured Illinois Central yard plan could fix these details.
 **Ticket:** T-4478.
 **Recorded:** 2026-12-21.
+
+### L-1871-west-paving-and-alarms-4484 — Assessed paving and six directory alarms
+
+**Decision:** Use three assessment limits for wood paving and place the six uniquely matched alarm junctions outside the division estimates.
+**Evidence:** The Board of Public Works report, pp. 25–27 and 37, and Edwards’s 1871 directory, pp. 34–35 and street guide. See [the register](RESEARCH/paving-hardware-1871-4484/README.md).
+**What is reconstructed:** Completion by October, the allocation of remaining wood blocks, the side of each junction, the offset, the box form and the survival of these placements after the proposed August changes.
+**How to resolve:** Contractor returns and a revised fire telegraph register would test completion and corner assignments.
+**Ticket:** T-4484.
+**Recorded:** 2026-12-21.

@@ -580,6 +580,24 @@ def r2(v: float) -> float:
     return round(v, 2)
 
 
+def outer_tree_seed(w):
+    """Keep the T-3885 planting on walks renumbered by T-4484's pavement cuts.
+
+    One new break in West Chicago Avenue and one fewer in West Division Street
+    advance the intervening segment numbers by one. The same walk endpoints
+    (within 1 mm) keep their earlier draw. Geometry and clearance use current IDs.
+    """
+    if w.run == "wside_chicago_avenue" and w.id.startswith("wside_chicago_avenue__9394_walk_"):
+        return w.id.replace("__9394_", "__9393_") + "_2"
+    if w.run == "wside_division_street":
+        number, suffix = w.id.split("__")[1].split("_walk_")
+        if number == "9419" and suffix.endswith("_1"):
+            return w.id[:-2]
+        if 9395 <= int(number) <= 9419:
+            return f"{w.run}__{int(number)-1}_walk_{suffix}"
+    return w.id
+
+
 class Walk:
     def __init__(self, s: dict):
         self.id = s["id"]
@@ -1121,7 +1139,7 @@ def build() -> dict:
             and house_district(mid) is not None
     outer_walks = [Walk(s) for s in ctx["walk_surfaces"] if s["kind"] == "walk"]
     outer_walks = [w for w in outer_walks if w.L > 2 and not core_planted(w)]
-    outer_walks.sort(key=lambda w: w.id)
+    outer_walks.sort(key=outer_tree_seed)
     oways = house_ways(ctx, outer_walks, landmarks)
 
     def outer_blocked(w, t, p, want=1.0, hk=1.0):
@@ -1143,12 +1161,13 @@ def build() -> dict:
         gap, young_share = OUTER_GAP_SHARE[district], OUTER_YOUNG_SHARE.get(district, OUTER_YOUNG_DEFAULT)
         # A face planted by its own householders: some full, some thin (OUTER_FACE_SPREAD), mostly
         # of one kind with others among them (outer_species).
-        gap = min(0.92, max(0.05, gap + (phase("wg" + w.id) - 0.5) * OUTER_FACE_SPREAD))
-        face_kind = outer_species("sp" + w.id, district)
-        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + w.id)
+        seed = outer_tree_seed(w)
+        gap = min(0.92, max(0.05, gap + (phase("wg" + seed) - 0.5) * OUTER_FACE_SPREAD))
+        face_kind = outer_species("sp" + seed, district)
+        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + seed)
         k = 0
         while t < w.L - TREE_END_CLEAR_M:
-            key = f"{w.id}#{k}"
+            key = f"{seed}#{k}"
             if phase("gap" + key) >= gap:
                 tt = min(max(t + (phase("jit" + key) - 0.5) * OUTER_JITTER_M, TREE_END_CLEAR_M), w.L - TREE_END_CLEAR_M)
                 p = w.at(tt, TREE_KERB_INSET_M)
@@ -2058,6 +2077,13 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the station is a building, not a corner"})
             continue
         J = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
+        # T-4484. The directory gives these junctions on pp. 34–35. Their riverside divisions
+        # extend beyond DIVISION_OK's rectangular cutoffs. Accept only a single citywide match
+        # on both full plan names (including the prefixes), still subject to the kerb checks.
+        if not J and st["box"] in (49, 51, 156, 173, 182, 327):
+            matches = jidx_all.get(frozenset(st["streets"]), ())
+            if len(matches) == 1:
+                J = matches[0]
         if not J:
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": no_corner_why(st["streets"])})
             continue
@@ -2367,7 +2393,7 @@ def dress_kinds() -> dict:
             "form_note": "Andreas (vol. 2, pp. 92-94): the signal boxes were 'cottage-shaped, of heavy cast-iron, and fastened to the side of a house, or post', and 'at first all the boxes were provided with signs stating where the keys could be found'; Chicago's system (Gamewell's, built by Kinnard & Co.) opened on 2 June 1865 with 106 boxes. No picture of a Chicago box of 1871 has been read: its size, its red paint and its post are ours.",
             "model_m": {"post_h_m": 1.95, "post_w_m": 0.13, "box_w_m": 0.3, "box_h_m": 0.42, "box_d_m": 0.2, "box_at_m": 1.2},
             "what": "A fire-alarm telegraph box", "ticket": DRESS_TICKET,
-            "rule_note": f"Edwards' 1871 directory lists the fire-alarm stations by number and corner ({rec})",
+            "rule_note": f"Edwards' 1871 directory lists the stations by number and location ({rec}). On p. 35 it announces moves and 30 more boxes for August. Which locations changed by October 8 is unknown",
         },
         "fire_hydrant": {
             "name": "fire hydrant",

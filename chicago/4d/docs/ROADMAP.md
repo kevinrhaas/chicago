@@ -1,3 +1,7 @@
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) leaves South Water and Taylor open where the period limits do not meet on the plan. An amended alarm register after the proposed August changes could establish which boxes moved before the fire.
+
 ## Great Central Depot and the lagoon · 8 October 1871
 
 [T-4478](RESEARCH/great-central-1871/README.md) needs an 1871 yard plan to locate the photographed hut, switches, planking, coal stage and tank together. A passenger-house elevation would test its tower, doors, sign and carriage way.
