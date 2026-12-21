@@ -37,6 +37,7 @@ import { chooseMotion, motionFrame } from './human-motions.js';
 import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, CARRY_HOLDS } from './human-tasks.js';
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
+import { createHumanJoints } from './human-joints.js';
 import { createHumanExpression, createExpressionPool } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
@@ -942,6 +943,8 @@ export class HumanActor {
     this.life = null;
     // T-3415: what the arms and hands do (human-actions.js), after the life layer.
     this.actions = null;
+    // T-4306: a hand turned about its forearm shares the turn with the forearm (human-joints.js), last.
+    this.joints = null;
     // T-3472: the walk itself (human-gait.js): pelvis, legs and feet while walking, before
     // the life and arm layers, which read its phase.
     this.gait = null;
@@ -2212,6 +2215,8 @@ export class HumanActor {
     if (wardrobe.includes('"carry"')) { try { carry = JSON.parse(wardrobe).carry ?? null; } catch { carry = null; } }
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
     carry ??= garrisonCarry(next.garrison);
+    if (this.joints) this.joints.bind(next.scene);
+    else this.joints = createHumanJoints({ scene: next.scene });
     if (this.actions) this.actions.bind(next.scene);
     else this.actions = createHumanActions({ id: this.personId ?? this.id, scene: next.scene, greeting: dressed ? 'nod' : 'brow', skirt: dressed, carry, fightMotions });
     // The dressed skin, teeth and facial cards are all present; a level swap gives the old
@@ -2921,6 +2926,7 @@ export class HumanActor {
       b.rest ??= restBones(b.scene);
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
       if (this.life?.bound && !b.oneShot) this.life.unwind?.();
+      this.joints?.unwind();
       b.mixer.update(clipDt);
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
@@ -2960,6 +2966,8 @@ export class HumanActor {
         this.skirt.apply(clipDt, k); k.gait = null;
         if (T) t = T.lap('cloth', t);
       }
+      // T-4306: a wrist keeps only its share of a turn about the forearm; the hand stays put.
+      if (this.joints?.bound) this.joints.apply();
       // T-3553: and nothing any layer did leaves a bone that is not a number (a limb drawn nowhere).
       const mended = mendBones(b.rest);
       if (mended) this.counters.mended = (this.counters.mended ?? 0) + mended;

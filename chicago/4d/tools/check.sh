@@ -10502,6 +10502,13 @@ step "Hair cards: today's edge is untouched by default; ?hairedge=filtered chang
 # earlier steps in their --part k/N slots.
 step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
   node tools/test_rein_grip.mjs
+# T-4306 (People H20): wrists, shoulders and weight-bearing joints on all 35 bodies at four levels
+# (CPU, about 15 s): every skin keeps 56 joints and binds its clips; human-joints.js gives the forearm
+# its share of a hand's turn without moving a hand, lifts every turned wrist and the worse of wrist
+# and elbow, and pulls out no spike; the collapses it leaves are printed. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "A palm turned 100 degrees down or up shares the turn with the forearm: every hand kept to 0.01 mm, every turned wrist and the forearm's worse joint lifted, no new spike, 56 joints and every clip bound on 35 bodies at four levels (T-4306)" \
+  node tools/test_human_joints.mjs
 
 check_summary
 exit $CHECK_FAILED
