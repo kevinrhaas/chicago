@@ -92,3 +92,12 @@ same additional simplification as footstool_met3790. Review set the reconstructe
 wood box to 32 cm high and the basket to 25 cm for the viewer. The batch manifest
 records the original processing heights. Names in the viewer describe the visible
 objects, even when the nearest simple shape has an older name.
+
+The [five-piece retry](https://github.com/kevinrhaas/chicago/actions/runs/50791145338)
+used the second manifest (`*-r2.json`). The clock, dresser and writing desk had
+run out of GPU memory and finished at 512. The new sideboard replaced the open-backed
+version. The second Met cabinet still had a distorted back, so neither cabinet study
+is in the collection.
+
+Of the 77 accepted pieces, 28 are from Met photographs and 49 from generated
+drawings. The 1893 and 1933 sets are available to review independently of room plans.

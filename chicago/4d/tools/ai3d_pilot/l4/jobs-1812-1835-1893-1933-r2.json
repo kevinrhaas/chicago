@@ -1,0 +1,50 @@
+{
+ "note": "Retry three memory failures at 512 and two rejected pieces with a second seed and the direct 1024 pipeline.",
+ "jobs": [
+  {
+   "name": "cabinet_met1083",
+   "kind": "cabinet",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/cabinet_met1083.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 2.438,
+   "pipeline_type": "1024"
+  },
+  {
+   "name": "sideboard_d1933",
+   "kind": "sideboard",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/sideboard.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 0.85,
+   "pipeline_type": "1024"
+  },
+  {
+   "name": "shelf_clock_met14696",
+   "kind": "shelf_clock",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1893/shelf_clock_met14696.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 0.306,
+   "pipeline_type": "512"
+  },
+  {
+   "name": "dresser_d1933",
+   "kind": "dresser",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/dresser.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 0.85,
+   "pipeline_type": "512"
+  },
+  {
+   "name": "desk_d1933",
+   "kind": "desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/2f35520cc1e74cd8a2690a24e3f80418f8006ee6/chicago/4d/tools/ai3d_pilot/inputs/1933/ai/desk.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 0.8,
+   "pipeline_type": "512"
+  }
+ ]
+}
