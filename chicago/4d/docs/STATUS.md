@@ -1,3 +1,7 @@
+## St. Paul’s Universalist Church on Wabash Avenue in 1871
+
+[T-4471](RESEARCH/T-4471/README.md) · Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m.
+
 ## 1893 · Midway subway entrances (20 December 2026)
 
 T-4463 restores the west approaches from 59th and 60th streets through the

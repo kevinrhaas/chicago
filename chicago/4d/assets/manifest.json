@@ -15234,9 +15234,9 @@
     "st_pauls_universalist_church_1871__church_1857_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1176644,
+      "bytes": 1176672,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "63e4fade1315189c620c4e0451dd036849ba7ab54e01cc5e119b1e3eca365b30",
+      "inputs_sha256": "e92373ddd85daa465bedba60b6a71ebb0e1c63edacbf7fcaa772b69a16ad3b63",
       "kind": "generated",
       "phase_id": "church_1857_1871",
       "structure_id": "st_pauls_universalist_church_1871"
@@ -15244,10 +15244,10 @@
     "st_pauls_universalist_church_1871__church_1857_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1123300,
+      "bytes": 1123328,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "63e4fade1315189c620c4e0451dd036849ba7ab54e01cc5e119b1e3eca365b30",
+      "inputs_sha256": "e92373ddd85daa465bedba60b6a71ebb0e1c63edacbf7fcaa772b69a16ad3b63",
       "kind": "generated",
       "phase_id": "church_1857_1871",
       "structure_id": "st_pauls_universalist_church_1871"

@@ -52363,3 +52363,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
 **Recorded:** 2026-12-20.
+
+### L-1871-plates-4471 — St. Paul’s Universalist Church on Wabash Avenue
+
+**Decision:** Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m.
+**Evidence:** Jevne and Almini, Chicago Illustrated, p. 76 and the accompanying description. The model height is within 0.16 m of the stated 175 ft.
+**What is reconstructed:** The bearing height and cornice profile are reconstructed. Fine carving at the base of the spire remains simplified.
+**How to resolve:** A surveyed elevation would test the cornice profile and the relative heights of the pinnacles.
+**Ticket:** T-4471.
+**Recorded:** 2026-12-20.
