@@ -15302,7 +15302,8 @@ for (const [label, viewport, touch] of [
     // control junction must have a button; a real search must narrow both kinds.
     // Part 12 can take 21–27 s per frame on desktop software GL. Allow the
     // Navigator transition to finish before hit-testing the Look controls.
-    await openSection('settings', 'look', touch ? 60_000 : 120_000);
+    const settingsTimeout = touch ? 60_000 : 120_000;
+    await openSection('settings', 'look', settingsTimeout);
     // ---- T-2661: Settings' "Show the controls" opens Guide's sheet in the Navigator (Look tab, T-3563).
     await clickChrome('#s-show-control-help');
     // T-2620: the switch to Guide is immediate; its sheet is a lazy module that fills in
@@ -15546,7 +15547,7 @@ for (const [label, viewport, touch] of [
         opened: { ...aboutDest.opened, text: (aboutDest.opened.text.match(aboutLore) ?? [null])[0] } }));
     await page.evaluate(() => window.__chicago4d.researcher?.set(true));   // back to Expert mode (T-3897)
     // <<< T-2667
-    await openSection('settings');
+    await openSection('settings', null, settingsTimeout);
     const unitChoice = await page.evaluate(async () => {
       const api = window.__chicago4d;
       const select = document.getElementById('s-units');
