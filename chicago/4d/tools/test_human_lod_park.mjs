@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
 import { createApproachPlanner } from '../renderers/web/js/human-approach.js';
+// T-4323: the sun's shade on a figure (no imports of its own).
+import { figureTakesShade, shadeFigure } from '../renderers/web/js/figure-shade.js';
 import { createHumanExpression, createExpressionPool, expressionTestScope } from './human_expression_test_scope.mjs';
 const THREE = await import(process.env.C4D_THREE_MODULE
   ? pathToFileURL(process.env.C4D_THREE_MODULE).href
@@ -36,9 +38,10 @@ const stubGarrisonCarry = () => null;
 // T-3553: the 18+ jaunts' fight motions (human-fight.js) handed to the hands; these figures fight nothing.
 // T-4455: teardown lets go of moved eyes shared between figures; the stand-in bodies have none.
 const stubReleaseSeatedEyes = () => {};
-const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes',
+const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
-  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes);
+  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
+  figureTakesShade, shadeFigure);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];
