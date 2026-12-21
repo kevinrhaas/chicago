@@ -858,7 +858,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
     const { furnishFair } = await import('./fair-furnishings.js');
-    let plantings;
+    let plantings, updateDirections;
     if (fairYear==='1933') {
       const [{createFairFlowers},{createHedges},{applyFairFinish},trees]=await Promise.all([
         import('./fair-flowers-1933.js'),import('./hedges-1933.js'),import('./fair-materials-1933.js'),
@@ -869,6 +869,20 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
       fairYear, flags, plantings, wind?.tagFairCloth);
     if (fairYear==='1933') {
+      const {createFairDirections,updateFairDirections}=await import('./fair-directions-1933.js');
+      const posts=createFairDirections(out.doc.fair_directions ?? [],ground,confidence,detail);
+      for (const mesh of posts) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        out.census.triangles += mesh.geometry.index.count / 3;
+      }
+      // Only the foot blocks passage. The lowest blade clears a visitor's head.
+      for (const [i,{e,n}] of (out.doc.fair_directions ?? []).entries()) {
+        const r=.17;
+        footprints.push({id:'fingerpost:'+i,top:ground(e,n)+2.13,
+          pts:[[e-r,n-r],[e+r,n-r],[e+r,n+r],[e-r,n+r]]});
+      }
+      updateDirections=camera=>updateFairDirections(posts,camera);
       const {fairSearchlights,fairSpray,nightSurfaces}=await import('./fair-lighting-1933.js');
       const exhibits=(out.doc.fair_districts??[]).flatMap(d=>d.buildings);
       nightSurfaces(meshes,water,exhibits,ground,confidence);
@@ -889,6 +903,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.treeStems = () => furnishings.stems;
     out.update = (dt,camera) => {
       furnishings.update(dt,camera);
+      updateDirections?.(camera);
       flags?.update(dt);
       if (camera?.position) neighbors?.update(camera);
     };
