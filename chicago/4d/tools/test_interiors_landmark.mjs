@@ -80,6 +80,7 @@ test('the Washington Street door and all windows meet their exterior bays', () =
   const block = sidecar.attributes.composition.value.blocks[0];
   const face = block.faces.S;
   assert.equal(crosbys.front, 'S');
+  assert.deepEqual(face.skip, [[6, 0], [6, 1]]);
   assert.deepEqual(plan.levels.map((l) => l.height_m), block.storeys);
   for (const { index } of plan.levels) {
     const front = plan.portals.filter((p) => p.rooms.includes('outside')
@@ -92,8 +93,33 @@ test('the Washington Street door and all windows meet their exterior bays', () =
       return { p, middle: (u + u1) / 2, width: Math.abs(u1 - u) };
     }).sort((a, b) => a.middle - b.middle);
     openings.forEach(({ p, middle, width }, bay) => {
-      const spec = face.override.find((o) => o.bays.includes(bay) && o.storeys.includes(index)) ?? face.storeys[index];
-      close(middle, face.bays.at[bay]);
+      // The arched entrance replaces the central openings on two floors.
+      // The plan records the upper glazing by the arch's bounding box.
+      const row = face.storeys[index];
+      const override = face.override.find((o) => o.bays.includes(bay) && o.storeys.includes(index));
+      const spec = { ...row, ...override };
+      const at = (row.bays ?? face.bays).at[bay];
+      close(middle, at);
+      if (face.skip.some(([b, level]) => b === bay && level === index)) {
+        const arch = face.portal;
+        assert.equal(bay, 6);
+        assert.ok(index === 0 || index === 1);
+        assert.equal(arch.kind, 'door_round');
+        close(middle, arch.s);
+        close(width, arch.w);
+        if (index === 0) {
+          assert.equal(p.kind, 'street_door');
+          assert.equal(p.rooms[0], 'entrance_hall');
+          close(p.sill_m, 0);
+          close(p.head_m, arch.door_h);
+        } else {
+          assert.equal(p.kind, 'window');
+          assert.equal(p.rooms[0], 'saloon');
+          close(p.sill_m, 0.9);
+          close(p.head_m + plan.levels[index].floor_m, arch.h);
+        }
+        return;
+      }
       close(width, spec.w);
       close(p.sill_m, spec.sill);
       if (spec.kind.startsWith('door')) {
