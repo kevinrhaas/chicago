@@ -1408,10 +1408,31 @@ building; `interiors/light/lamps.json` is the lamp kit.
   slice at the scene's hour the sales room's floor in its back third takes 2.9 stops less light
   than its floor within 2 m of the front glass (1.4 under T-4075), the back store's 1.1 (it was
   -0.2: brighter at the back); `tools/test_interiors_light.mjs` holds both to a stop.
-- **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
-  for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
-  are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
-  textures, then the patches built hidden a class and level a frame, then shown together).
+- **Spread over frames.** The renderer shares a 1 ms slice across nearby interiors, nearest
+  first. It prepares materials in small groups and swaps them together. Each new set of sun
+  patches stays hidden until all its levels are ready.
+
+**T-4490 (December 2026).** As the visitor approaches, the entry worker computes the initial
+lighting alongside the walk and mesh. It sends the packed textures, sun patches and four
+buffers of probe data to the page. If the light has changed by the time they arrive, the page
+uses the probe data and recomputes the hour. Later changes of lamp or hour also run in
+slices. Without a worker the page does the initial calculation in slices too. The lighting
+test runs the actual worker, compares the result to the fallback and switches from afternoon
+to night while an entry is pending.
+
+The page groups receivers facing the sun once per relight and
+can pause after eight receivers of a single pane. Rooms without openings need a single bounce
+calculation because their incoming light never changes. Empty probes take light from the
+previous ring only. The packed texture copies the two outside planes into its padding. The
+six reflection faces read only the coefficients that contribute along their axis, interpolated
+in the same order as the general shader lookup. The grid, probe count and phone limits remain
+the same.
+
+At the doorway, each material class reuses one temporary geometry while Three.js copies
+its parts into the batch. Door leaves move to the hinge during the same pass that maps their
+textures. Against the earlier renderer, the 35 buildings produced identical attributes,
+indices and draw ranges for 1,686 parts across 196 batches. The hinge and texture coordinates
+also matched for 24 combinations of door width and height.
 
 `tools/test_interiors_light.mjs`, 2026-12-08, on 35 buildings (two of every enterable 1871 kit and
 the slice): the bake and relight take a median of 27 to 33 ms and at most 74 ms at the phone

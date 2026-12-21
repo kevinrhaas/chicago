@@ -53,8 +53,13 @@
  * the weight onto one leg and softens the other knee, the bell keeps hanging (the asset's
  * own weights carried the hem a few cm with that knee: the trousers in small). Seated, or
  * with a thigh raised past SEATED_DEG, the asset's own leg weights come back (a lap is the
- * legs' job). The panels open at most MAX_WAIST_M at the knee and MAX_HEM_M at the hem;
- * the pendulum swings at most PENDULUM.maxDeg. Nothing else on the body moves.
+ * legs' job): going over and back the weights blend over BLEND_S, through at most four
+ * influences a vertex, from the moment the thigh crossed the line within the frame. The panels
+ * open at most MAX_WAIST_M at the knee and MAX_HEM_M at the hem, and a leg opens them no faster
+ * than OPEN_MS (the bell after the lap, and a figure's first timed frame, at once); the pendulum
+ * swings at most PENDULUM.maxDeg, and stops on a leg standing where it was drawn (SWAY_STOP)
+ * rather than the leg opening it. Nothing else on the body moves. (T-4310, People H25: the same
+ * motion at 30, 60 and 120 Hz, tools/qa_human_cloth_weight.mjs.)
  *
  * Cost: SAMPLES leg samples (the shin and the foot as three sections each, so a shin lying
  * across the hem is caught), each tested on the rays it covers only when it has moved from
@@ -133,11 +138,28 @@ const SHIFT = 1.2;             // the whole bell follows the mean push this much
 const OPEN_GAP = 140 * DEG;    // a garment with a gap wider than this round the body is open
 const TRAIL = { perMS: 0.022, max: 0.035 }; // the hem trails with the pace (m per m/s)
 const OMEGA = { waist: 16, hem: 9, pace: 4 }; // critically damped springs (1/s)
-export const MAX_WAIST_M = 0.32, MAX_HEM_M = 0.45;
+// T-4310 (People H25): a thigh raised onto a stair or a bench (45 to 70 degrees, short of SEATED_DEG)
+// puts its knee 35 to 40 cm out in front of the hips, high on the cloth where the waist bone's share is
+// small: at 0.32 / 0.45 the panels stopped short and the knee came 6 to 15 cm through the front of a
+// skirt, a frock coat or a breechcloth (tools/qa_human_cloth_weight.mjs, stairs and bench). These are
+// only the bounds; the legs still open the cloth no further than they reach.
+export const MAX_WAIST_M = 0.6, MAX_HEM_M = 0.45;
+// T-4310: how fast a leg may open the cloth (m/s, radially at the knee's and the hem's bone). Contact
+// was never late, so a push that came on in one frame (a leg starting to move against cloth drawn
+// close over it, the cloth swinging back onto a standing leg) moved the hem 3 to 5 cm in that frame
+// at any rate: a pop. Now the cloth goes out as fast as a leg swings, a frame or two behind at most.
+export const OPEN_MS = 3;
+// T-4310: sitting down or standing up, the cloth goes over from the panels' weights to the asset's own
+// (the lap) over this long, not in one frame (the hem jumped 20 to 35 cm in a frame at the switch).
+export const BLEND_S = 0.4;
 export const PENDULUM = Object.freeze({ omega: 4.2, zeta: 0.35, length: 0.7, maxDeg: 5, maxAccel: 6 });
 export const SEATED_DEG = 70;  // a thigh raised past this: sitting, the asset's own weights
 const STAND_DEG = 55;          // and back below this
 const NEED_MIN = 0.002;        // a push under 2 mm is no push
+// T-4310: a leg that has not moved and stands past this far into the swinging bell stops its swing
+// rather than opening it, at up to SWAY_STOP (1/s), in full once it is SWAY_FULL_M further in (by
+// how far, not whether, so the same swing stops alike at any rate).
+const SWAY_HIT_M = 0.004, SWAY_STOP = 12, SWAY_FULL_M = 0.005;
 // T-4456: solve()'s hand-off from the waist bone to the hem bone, by the hem's share of a sample
 // over the waist's (it was a step at 0.5), and the least share a bone takes a sample with.
 const HAND_OFF = Object.freeze([0.35, 0.65]);
@@ -832,19 +854,28 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const pend = { f: 0, l: 0, vf: 0, vl: 0 }, pace = { x: new Float64Array(1), v: new Float64Array(1) };
   const prev = { p: new THREE.Vector3(), v: new THREE.Vector3(), dt: 0, has: 0 };
   let mode = 'bell', seated = false;
+  let fresh = false; // T-4310: the first frame of the bell after the lap holds the legs at once
+  let timed = false; // T-4310: a timed frame has posed this figure (before it, the first one holds at once too)
+  let lastRaise = NaN; // T-4310: the thigh's raise last frame (where a blend began within the frame)
+  let mix = 0; // T-4310: how far the weights are over to the asset's own (the lap): 0 the panels, 1 the asset
+  const mixIds = new Int32Array(8), mixWs = new Float64Array(8), bIds = new Int32Array(4), bWs = new Float64Array(4), sIds = new Int32Array(4), sWs = new Float64Array(4), kIds = new Int32Array(4), uIds = new Int32Array(8);
   // Scratch, so a frame allocates nothing.
   const need = new Float64Array(N_PANELS * SAMPLES), sy = new Float64Array(SAMPLES), sX = new Float64Array(SAMPLES), sZ = new Float64Array(SAMPLES), sR = new Float64Array(SAMPLES);
+  const mX = new Float64Array(SAMPLES), mY = new Float64Array(SAMPLES), mZ = new Float64Array(SAMPLES), f3u = [0, 0, 0];
+  let swayHit = 0; // T-4310: how far a leg standing where it was drawn is in the way of the bell's swing (m)
   const gainQ = new Float64Array(SAMPLES), gainH = new Float64Array(SAMPLES);
   const reqQ = new Float64Array(N_PANELS), reqH = new Float64Array(N_PANELS), tgtQ = new Float64Array(N_PANELS), tgtH = new Float64Array(N_PANELS);
   const mT = new THREE.Matrix4(), mC = new THREE.Matrix4(), mF = new THREE.Matrix4(), mB = new THREE.Matrix4();
   const pHip = new THREE.Vector3(), pKnee = new THREE.Vector3(), pAnk = new THREE.Vector3(), pBall = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qK = new THREE.Quaternion(), qHang = new THREE.Quaternion(), qHangInv = new THREE.Quaternion(), qUp = new THREE.Quaternion();
+  const qKInv = new THREE.Quaternion(), tmpU = new THREE.Vector3(); // T-4310: the hang without its sway
   const qW = new THREE.Quaternion(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), f3 = [0, 0, 0];
   const pw = new THREE.Vector3(), vel = new THREE.Vector3(), acc = new THREE.Vector3();
 
   function bind(next) { return finish(bindSteps(next)); }
   function* bindSteps(next, found = null) {
     const lod = next?.userData?.chicago4d_human?.lod;
+    finishBlend();
     cur = null;
     if (!next || (Number.isFinite(lod) && lod > maxLod)) return false;
     let b = bindings.get(next);
@@ -855,6 +886,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     }
     if (!b) return false;
     cur = b;
+    if (!timed) fresh = true;
     useCur(mode === 'bell');
     // Pose the new body from the state as it is; the state itself is left as it was.
     const keep = X.slice();
@@ -888,11 +920,15 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   function segment(b, a, c, along, g, n, secs) {
     for (let i = 0; i < along.length; i++) {
       const u = along[i];
-      tmp.copy(a).lerp(c, u).sub(b.Wc).applyQuaternion(qHangInv).add(b.Wc);
+      tmp.copy(a).lerp(c, u);
+      // T-4310: where it is in the bell's hang without its sway too, for whether it moved (measure).
+      tmpU.copy(tmp).sub(b.Wc).applyQuaternion(qKInv).add(b.Wc);
+      toFrame(b, tmpU, f3u);
+      tmp.sub(b.Wc).applyQuaternion(qHangInv).add(b.Wc);
       toFrame(b, tmp, f3);
       const rho = girthAt(g, u) + MARGIN_M;
       // T-4325: indexed, not destructured through an iterator, for every leg sample every frame.
-      for (let k = 0; k < secs.length; k++) { const sec = secs[k], up = sec[0], share = sec[1]; sX[n] = f3[0]; sy[n] = f3[1] + up * rho; sZ[n] = f3[2]; sR[n] = share * rho; n++; }
+      for (let k = 0; k < secs.length; k++) { const sec = secs[k], up = sec[0], share = sec[1]; sX[n] = f3[0]; sy[n] = f3[1] + up * rho; sZ[n] = f3[2]; sR[n] = share * rho; mX[n] = f3u[0]; mY[n] = f3u[1] + up * rho; mZ[n] = f3u[2]; n++; }
     }
     return n;
   }
@@ -933,6 +969,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     qb.setFromAxisAngle(b.Fw, pend.l);
     qHang.copy(qK).multiply(qa).multiply(qb);
     qHangInv.copy(qHang).invert();
+    qKInv.copy(qK).invert();
   }
 
   /** The pelvis's motion in the world: the pendulum and the pace. */
@@ -972,6 +1009,8 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   /** How far each panel must open at each leg sample (radial, m), from the rays. */
   function measure(b, n) {
     need.fill(0);
+    swayHit = 0;
+    const swinging = Math.abs(pend.f) + Math.abs(pend.l) > 1e-4; // T-4310: no swing, nothing to stop
     const { allow, rayK, rayGain, raySin, rayCos, rowAllow, yHem, yTop, restS } = b;
     for (let s = 0; s < n; s++) {
       // Where it stood (the allowance clears it there): it cannot push by more than it moved.
@@ -981,9 +1020,20 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       // the first 1/120 s of his start, and his right hand, kept out of them, with them. A sample
       // now pushes at most PUSH_PER_MOVED times as far as it has moved; past a centimetre or two of
       // stride that is its whole depth, as before (the back vent stays lapped: test_human_coat).
-      const ex = sX[s] - restS[s * 3], ey = sy[s] - restS[s * 3 + 1], ez = sZ[s] - restS[s * 3 + 2];
+      // T-4310: moved against the bell's hang, not counting its sway. The bell swinging a fraction of a degree
+      // over a leg standing where it was drawn read as the leg moving, and its push (high on the cloth,
+      // over a small share of the bone) opened the hem 5 to 6 cm and held it there as long as the sway
+      // lasted: the coachman's livery and the frock coats stood off the legs 2 s after a stop. A leg that
+      // has not moved stops the swing instead (swayHit, in pose), as cloth swinging onto a leg stops on it.
+      const ex = mX[s] - restS[s * 3], ey = mY[s] - restS[s * 3 + 1], ez = mZ[s] - restS[s * 3 + 2];
       const moved = Math.sqrt(ex * ex + ey * ey + ez * ez);
-      if (moved < NEED_MIN) continue;
+      if (moved < NEED_MIN) {
+        if (!swinging || sy[s] > yTop - 0.01 || sy[s] < yHem) continue;
+        const X = sX[s], Z = sZ[s], rc = Math.hypot(X, Z), j = ((Math.round((Math.atan2(X, Z) / TAU) * RAYS) % RAYS) + RAYS) % RAYS;
+        const f = clamp((sy[s] - yHem) / ((yTop - yHem) / (ROWS - 1)), 0, ROWS - 1), i0 = Math.min(ROWS - 2, Math.floor(f)), fa = f - i0;
+        swayHit = Math.max(swayHit, rc + sR[s] - (allow[i0 * RAYS + j] * (1 - fa) + allow[(i0 + 1) * RAYS + j] * fa) - SWAY_HIT_M);
+        continue;
+      }
       // A leg just under the hem still reaches into the cloth by its own girth (the calf of a
       // shin swung back under a coat's skirts): it pushes there with its section at the hem.
       let y = sy[s], rho = sR[s];
@@ -1051,12 +1101,15 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   /** Set the bones, advancing the cloth only on a timed frame. */
   function pose(dt) {
     const b = cur; if (!b) return;
+    const atOnce = fresh; if (dt > 0) { fresh = false; timed = true; }
     hangRotation(b);
     // Only the swing changes during this step. Keep the pelvis rotation.
     if (dt > 0) { motion(b, dt); applySway(b); }
     b.hang.quaternion.copy(qHang);
     const n = sampleLegs(b);
     measure(b, n); solve(b, n);
+    // T-4310: a swing that meets a leg standing still loses its way (seen next frame), as cloth does on a leg.
+    if (swayHit > 0 && dt > 0) { const k = Math.exp(-SWAY_STOP * dt * Math.min(1, swayHit / SWAY_FULL_M)); pend.f *= k; pend.l *= k; pend.vf *= k; pend.vl *= k; }
     const lamH = 1 / b.tMid;
     for (let k = 0; k < N_PANELS; k++) {
       const l = (k + N_PANELS - 1) % N_PANELS, r = (k + 1) % N_PANELS;
@@ -1087,12 +1140,16 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     b.atRest = false;
     for (let k = 0; k < N_PANELS; k++) {
       const [dx, dz] = b.dir[k], o = k * 4;
+      // T-4310: how far out each bone was before this frame, so a push opens it at most OPEN_MS.
+      const wasQ = X[o] * dx + X[o + 1] * dz, wasH = X[o + 2] * dx + X[o + 3] * dz, open = atOnce ? Infinity : OPEN_MS * dt;
       if (dt > 0) {
         spring(X, V, o, tgtQ[k] * dx + sQx, b.omega.waist, dt); spring(X, V, o + 1, tgtQ[k] * dz + sQz, b.omega.waist, dt);
         spring(X, V, o + 2, tgtH[k] * dx + sHx, b.omega.hem, dt); spring(X, V, o + 3, tgtH[k] * dz + sHz, b.omega.hem, dt);
       }
-      // Contact is never late: the leg holds the panel out however the spring lags.
-      hold(o, reqQ[k], MAX_WAIST_M, dx, dz); hold(o + 2, reqH[k], MAX_HEM_M, dx, dz);
+      // The leg holds the panel out however the spring lags, opening it as fast as a leg swings (an
+      // untimed frame, a bind, at once).
+      hold(o, dt > 0 ? Math.min(reqQ[k], wasQ + open) : reqQ[k], MAX_WAIST_M, dx, dz);
+      hold(o + 2, dt > 0 ? Math.min(reqH[k], wasH + open) : reqH[k], MAX_HEM_M, dx, dz);
       if (dt > 0 && !needsMotion(o)) for (let i = 0; i < 4; i++) { X[o + i] = 0; V[o + i] = 0; }
       // The waist bone swings P->Q onto Q + its displacement; the hem bone Q'->H onto H + its own.
       const Pk = b.P[k], Qk = b.Q[k], Hk = b.H[k];
@@ -1119,16 +1176,120 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     void root; void gait; // the legs and the pelvis say it all; the gait's numbers are not needed
     if (!cur) return;
     dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
-    const raise = thighRaise(cur);
+    const raise = thighRaise(cur), raised = lastRaise;
+    lastRaise = raise;
     seated = state === 'seated' || (seated ? raise > STAND_DEG : raise > SEATED_DEG);
     const want = seated ? 'asset' : 'bell';
+    // T-4310: a blend starts when the thigh crossed the line, within the frame, not at the frame's end,
+    // so it runs the same at any rate (a record's 'seated' starts at the frame).
+    let since = dt;
     if (want !== mode) {
-      mode = want; useCur(mode === 'bell');
-      if (mode === 'asset') { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
+      mode = want;
       prev.has = 0; // the pelvis's last place is stale: no kick when the bell comes back
+      // The bell comes back holding the legs where the lap left them, not opening after them.
+      if (mode === 'bell') fresh = true;
+      const line = mode === 'asset' ? SEATED_DEG : STAND_DEG;
+      if (state !== 'seated' && Number.isFinite(raised) && raise !== raised) since = dt * clamp((raise - line) / (raise - raised), 0, 1);
     }
-    if (mode === 'asset') return;
+    // T-4310: the weights go over to the lap, or back to the panels, over BLEND_S (an untimed frame at once).
+    const target = mode === 'asset' ? 1 : 0;
+    if (mix !== target) {
+      mix = !(dt > 0) ? target : target ? Math.min(1, mix + since / BLEND_S) : Math.max(0, mix - since / BLEND_S);
+      blendTo(cur, smooth(mix));
+      if (mix === 1) { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
+    }
+    if (mode === 'asset' && mix === 1) return;
     pose(dt);
+  }
+
+  /** T-4310: a blend cut short (a new LOD, a release) ends where it was going. */
+  function finishBlend() {
+    const target = mode === 'asset' ? 1 : 0;
+    if (!cur || mix === target) return;
+    mix = target;
+    blendTo(cur, mix);
+    if (mix === 1) { X.fill(0); V.fill(0); pend.f = pend.l = pend.vf = pend.vl = 0; }
+  }
+
+  /**
+   * T-4310: one vertex's weights `a` of the way from the panels' (bIds/bWs, nb of them) to the asset's
+   * (sIds/sWs, ns), into mixIds/mixWs; returns how many (at most four). Where the two together have
+   * four bones or fewer, the straight blend. Where they have more, a straight blend would need more
+   * than four, and dropping the smallest makes the cloth jump as one drops out; so it goes in four
+   * straight steps that never need more than four, through the four bones that carry most of the
+   * halfway blend (K, holding the largest of each): the panels' weights on their own bones in K, the
+   * halfway blend on K, the asset's on its own bones in K, the asset's. Continuous, and exact at 0 and 1.
+   */
+  function blendWeights(nb, ns, a) {
+    let m = 0;
+    const add = (id, w) => { let j = 0; while (j < m && mixIds[j] !== id) j++; if (j === m) { mixIds[m] = id; mixWs[m] = 0; m++; } mixWs[j] += w; };
+    for (let c = 0; c < nb; c++) add(bIds[c], 0);
+    for (let c = 0; c < ns; c++) add(sIds[c], 0);
+    const union = m;
+    const wB = (id) => { let w = 0, t = 0; for (let c = 0; c < nb; c++) { t += bWs[c]; if (bIds[c] === id) w = bWs[c]; } return t > 0 ? w / t : 0; };
+    const wS = (id) => { let w = 0, t = 0; for (let c = 0; c < ns; c++) { t += sWs[c]; if (sIds[c] === id) w = sWs[c]; } return t > 0 ? w / t : 0; };
+    if (union <= 4) { for (let j = 0; j < m; j++) mixWs[j] = (1 - a) * wB(mixIds[j]) + a * wS(mixIds[j]); return m; }
+    // K: the four largest of the halfway blend, holding the largest of each set.
+    for (let j = 0; j < m; j++) mixWs[j] = 0.5 * wB(mixIds[j]) + 0.5 * wS(mixIds[j]);
+    for (let p = 0; p < m; p++) { let best = p; for (let q = p + 1; q < m; q++) if (mixWs[q] > mixWs[best]) best = q; const ti = mixIds[p], tw = mixWs[p]; mixIds[p] = mixIds[best]; mixWs[p] = mixWs[best]; mixIds[best] = ti; mixWs[best] = tw; }
+    const topOf = (n, ids, ws) => { let k = 0; for (let c = 1; c < n; c++) if (ws[c] > ws[k]) k = c; return ids[k]; };
+    for (const id of [topOf(nb, bIds, bWs), topOf(ns, sIds, sWs)]) {
+      let j = 0; while (j < m && mixIds[j] !== id) j++;
+      if (j >= 4) { // swap it in for the smallest of K not the other set's largest
+        let r = 3; if (mixIds[r] === topOf(nb, bIds, bWs) || mixIds[r] === topOf(ns, sIds, sWs)) r = 2;
+        const t = mixIds[r]; mixIds[r] = mixIds[j]; mixIds[j] = t;
+      }
+    }
+    for (let c = 0; c < 4; c++) kIds[c] = mixIds[c];
+    for (let c = 0; c < union; c++) uIds[c] = mixIds[c];
+    const inK = (id) => kIds[0] === id || kIds[1] === id || kIds[2] === id || kIds[3] === id;
+    // Each end on K (its mass off K moved onto its own bones in K, by their shares), and the halfway.
+    let tB = 0, tS = 0, tM = 0;
+    for (let c = 0; c < 4; c++) { const id = kIds[c]; tB += wB(id); tS += wS(id); tM += 0.5 * wB(id) + 0.5 * wS(id); }
+    const bK = (id) => (inK(id) && tB > 0 ? wB(id) / tB : 0), sK = (id) => (inK(id) && tS > 0 ? wS(id) / tS : 0), mK = (id) => (inK(id) ? (0.5 * wB(id) + 0.5 * wS(id)) / tM : 0);
+    const u = clamp(a * 4, 0, 4), step = Math.min(3, Math.floor(u)), f = u - step;
+    const ends = [[wB, bK], [bK, mK], [mK, sK], [sK, wS]][step];
+    // The bones the step needs: its two ends' (at most four).
+    m = 0;
+    for (let c = 0; c < union; c++) { const id = uIds[c], w = (1 - f) * ends[0](id) + f * ends[1](id); if (w > 0) { mixIds[m] = id; mixWs[m] = w; m++; } }
+    return m;
+  }
+
+  /**
+   * T-4310: each driven garment's weights `a` of the way from the panels' (0) to the asset's own (1).
+   * At 0 and 1 each is exactly as before: its own copy of the weights on the panels' skeleton, or the
+   * asset's geometry and skeleton. Between, its own copy holds the blend (the asset's bones are the
+   * first bones of the panels' skeleton, at the same places): the four largest of the two sets'
+   * influences, summing to 255; the panels' weights are kept aside until the blend ends.
+   */
+  function blendTo(b, a) {
+    for (const o of b.own) {
+      const g = o.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight;
+      if (a <= 0 || a >= 1) {
+        if (o.blend) { I.array.set(o.blend.I); W.array.set(o.blend.W); I.needsUpdate = true; W.needsUpdate = true; o.blend = null; }
+        useBell(o, a <= 0);
+        continue;
+      }
+      if (!o.blend) o.blend = { I: I.array.slice(), W: W.array.slice() };
+      useBell(o, true);
+      const bI = o.blend.I, bW = o.blend.W, sI = o.origGeometry.attributes.skinIndex, sW = o.origGeometry.attributes.skinWeight;
+      const I8 = I.array, W8 = W.array;
+      for (let i = 0, n = I.count; i < n; i++) {
+        let nb = 0, ns = 0;
+        for (let c = 0; c < 4; c++) { const w = bW[i * 4 + c]; if (w) { bIds[nb] = bI[i * 4 + c]; bWs[nb] = w; nb++; } }
+        for (let c = 0; c < 4; c++) { const w = sW.getComponent(i, c); if (w > 0) { sIds[ns] = sI.getComponent(i, c); sWs[ns] = w; ns++; } }
+        const m = blendWeights(nb, ns, a);
+        // As bytes summing to 255, the rounding to the largest.
+        let sum = 0, big = 0; for (let c = 0; c < m; c++) { sum += mixWs[c]; if (mixWs[c] > mixWs[big]) big = c; }
+        let left = 255;
+        for (let c = 0; c < 4; c++) {
+          const q = c < m && sum > 0 ? Math.round((mixWs[c] / sum) * 255) : 0;
+          I8[i * 4 + c] = c < m ? mixIds[c] : 0; W8[i * 4 + c] = q; left -= q;
+        }
+        W8[i * 4 + big] += left;
+      }
+      I.needsUpdate = true; W.needsUpdate = true;
+    }
   }
 
   const round = (x) => Math.round(x * 1e6) / 1e6;
@@ -1137,7 +1298,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     for (let k = 0; k < N_PANELS; k++) hem = Math.max(hem, Math.hypot(X[k * 4 + 2], X[k * 4 + 3]));
     return {
       bound: !!cur, mode, panels: N_PANELS, meshes: cur ? cur.own.length : 0,
-      hem_open_m: round(hem), sway_deg: [round(pend.f / DEG), round(pend.l / DEG)], pace_ms: round(pace.x[0]),
+      hem_open_m: round(hem), blend: round(mix), sway_deg: [round(pend.f / DEG), round(pend.l / DEG)], pace_ms: round(pace.x[0]),
       state: Array.from(X, round).concat(Array.from(V, round)),
     };
   }
@@ -1146,7 +1307,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   function release(target) {
     const b = bindings.get(target);
     if (!b) return;
-    if (b === cur) cur = null;
+    if (b === cur) { finishBlend(); cur = null; }
     unbind(b);
   }
 

@@ -681,6 +681,109 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       }
     }
   }
+  // Official Views, plate 94. The lawn board is separate from the
+  // two-line signs against the tower in plate 95. See DONEGAL-BOARD.md.
+  function donegalBoard(){
+    const x=18.85,z=.2,l=x-1.28,r=x+1.28,b=.49,t=b+.75;
+    for(const u of [l,r])box(u-.019,u+.019,z-.038,z+.038,ground,t+.018,black);
+    box(l,r,z-.022,z+.022,b,t,chalk);
+    for(const y of [b,t])box(l,r,z-.031,z+.031,y-.009,y+.009,black);
+    walkEdges(part,[xy(l,z),xy(r,z)]);
+    // Hand-set condensed grotesque. Units from a 780 by 228 crop of
+    // the field, measured from the common baseline. D and C rise above
+    // the other capitals. The unphotographed reverse repeats the name.
+    for(const side of [-1,1]){
+      const at=([u,v],d)=>[x-side*(u-390)*2.56/780,b+(v+60)*.75/228,z+side*d];
+      function stroke(points,band=false){
+        face(black,...points.map(p=>at(p,.025)));
+        if(!light)points.forEach((p,i)=>{
+          if(band && i%2)return;
+          const q=points[(i+1)%points.length];
+          face(black,at(p,.022),at(q,.022),at(q,.025),at(p,.025));
+        });
+      }
+      function bar(a,c,y,h){stroke([[a,y],[c,y],[c,h],[a,h]]);}
+      function arc(u,v,rx,ry,a,d){
+        const n=Math.ceil((d-a)*(light?6:10));
+        const point=(i,w)=>{
+          const angle=PI*(a+(d-a)*i/n);
+          const c=cos(angle);
+          return [u+(rx-w)*Math.sign(c)*Math.pow(Math.abs(c),.65),v+(ry-w)*sin(angle)];
+        };
+        for(let i=0;i<n;i++)stroke([point(i,0),point(i+1,0),point(i+1,19),point(i,19)],true);
+      }
+      function A(u){
+        stroke([[u,0],[u+19,0],[u+32,116],[u+13,116]]);
+        stroke([[u+36,0],[u+55,0],[u+42,116],[u+23,116]]);
+        bar(u+13,u+42,23,42);
+      }
+      function E(u){
+        bar(u,u+19,0,116);bar(u+19,u+38,96,116);
+        bar(u+19,u+33,53,72);bar(u+19,u+40,0,21);
+      }
+      function L(u){bar(u,u+19,0,116);bar(u+19,u+40,0,23);}
+      // DONEGAL
+      bar(33,53,0,134);arc(53,67,38,67,-.5,.5);
+      arc(126,58,27,58,0,2);
+      bar(163,181,0,116);bar(192,210,0,116);
+      stroke([[197,0],[210,0],[176,116],[163,116]]);
+      E(222);
+      arc(290,58,27,58,.15,2);bar(293,322,51,69);
+      A(323);L(385);
+      // CASTLE
+      arc(470,69,31,69,.13,1.96);A(504);
+      arc(589,88,25,30,.15,1.34);
+      stroke([[597,43],[610,59],[585,79],[573,61]]);
+      arc(591,32,29,32,1.07,2.34);
+      bar(619,669,96,116);bar(635,654,0,96);
+      L(677);E(722);
+    }
+  }
+  // Official Views, plate 95. Coordinates in the 440 × 132 field under
+  // the second window. Taller initials, a raised o and paired flourishes.
+  function villageNotice(x,z){
+    const unit=.7/132, l=x-220*unit, r=x+220*unit, b=.8;
+    box(l,r,z-.042,z,b,b+.7,'#f3e8cd');
+    for(const y of [b,b+.665])box(l-.01,r+.01,z-.056,z,y,y+.035,black);
+    const point=([u,v],depth)=>[l+u*unit,b+v*unit,z-depth];
+    function paint(c,...ps){
+      const raised=ps[0][1]>84;
+      const front=ps.map(p=>point(p,raised?.047:.045));
+      face(c,...front);
+      if(raised&&!light)for(let i=0;i<ps.length;i++){
+        const j=(i+1)%ps.length;
+        face(c,point(ps[i],.042),point(ps[j],.042),front[j],front[i]);
+      }
+    }
+    const text=(s,a,w,y,h,font='sans')=>lettering(paint,s,a+w/2,y,0,w,h,black,font);
+    text('T',71,26,87,36,'roman');text('HE',96,39,87,26);
+    text('I',139,13,87,36,'roman');text('RISH',154,66,87,26);
+    text('V',222,37,87,36,'roman');text('ILLAGE',257,106,87,26);
+    text('SEE OFFICIAL PLAN N',105,181,65,14);
+    text('O',288,8,71,8);text('37',301,21,65,14);
+    paint(black,[288,67],[296,67],[296,68],[288,68]);
+    text('R',7,14,43,23);text('EPRESENTATIVE OF',22,182,43,17);
+    text('I',213,6,43,21);text('RISH',222,47,43,17);
+    text('I',276,6,43,21);text('NDUSTRIES',285,118,43,17);
+    text('H',91,24,15,26,'roman');text('ISTORY',117,98,15,19,'roman');
+    text('&',219,13,15,15,'roman');
+    text('A',234,24,15,24,'roman');text('RT',260,39,15,19,'roman');
+    for(const s of [-1,1]){
+      // A scrolling leaf either side of the name, waves under the text.
+      const p=(u,v)=>[220+s*u,v];
+      const ornament=(...ps)=>paint(black,...(s>0?ps:ps.reverse()));
+      const curl=(a,r)=>p(155+(9+r)*cos(a),96+(9+r)*sin(a));
+      for(let i=0;i<12;i++){
+        const a=(i-2)*PI/10,d=a+PI/10;
+        ornament(curl(a,1),curl(d,1),curl(d,-1),curl(a,-1));
+      }
+      for(const u of [155,174]){
+        ornament(p(u-4,96),p(u,91),p(u+5,96),p(u,101));
+      }
+      const wave=(i,h)=>[196+s*(109+i*3),25+2*sin(i*PI/3)+h];
+      for(let i=0;i<10;i++)ornament(wave(i,-1),wave(i+1,-1),wave(i+1,1),wave(i,1));
+    }
+  }
   // Plate 95 and Laird 188: east of the gate, set back behind a lawn,
   // a long whitewashed range with four curtained windows, end chimneys
   // and a slate roof painted DONEGAL CASTLE / IRISH VILLAGE.
@@ -688,16 +791,18 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     const l=12,r=25.7,z=2.05,t=5.95,h=2.9,o=.25,rise=2.2;
     const L=l-o,R=r+o,Z=z-o,T=t+o,m=(Z+T)/2,y1=h-.1,y2=y1+rise;
     top(8.9,26.1,0,1.95,.095,'#7d8a4c');
+    donegalBoard();
     box(l,r,z,t,ground,h,chalk);
     if(!light)box(l-.03,r+.03,z-.03,t+.03,ground,.32,'#d8d0bd');
     for(const x of [14.05,17.3,20.6,23.85]){
-      pane(x,z,1.05,.84,1.02);
+      const y=x===20.6?1.46:1.73;
+      pane(x,z,y,.84,.87);
       if(!light){
-        for(const s of [-1,1])wall(x+s*.42-(s>0?.2:0),x+s*.42+(s<0?.2:0),z-.05,1.12,2.0,'#ece3cf');
-        box(x-.52,x+.52,z-.16,z,.92,1.0,'#d8d0bd');
+        for(const s of [-1,1])wall(x+s*.42-(s>0?.2:0),x+s*.42+(s<0?.2:0),z-.05,y+.04,y+.83,'#ece3cf');
+        box(x-.52,x+.52,z-.16,z,y-.13,y-.05,'#d8d0bd');
       }
     }
-    board(15.67,z-.07,.55,2.0,['THE IRISH VILLAGE','SEE OFFICIAL PLAN NO. 37','REPRESENTATIVE OF IRISH INDUSTRIES'],chalk,black,.17);
+    villageNotice(17.3,z);
     turn(l,4,3);pane(0,0,.1,.96,2.05,true);turn();
     box(l-.3,l,3.3,4.7,.09,.2,flint);
     // A hipped slate roof; the painted letters lie on the Midway slope.

@@ -1,4 +1,46 @@
 export const CHANGELOG = [ // newest first
+  { v: 4064, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'Prairie Avenue cooks\' apron bibs stay on their dresses', kind: 'fix',
+    items: [
+      'When a cook turns or breathes deeply, her check apron bib moves with her bodice and waistband, and the waistband no longer shows through it.',
+    ] },
+  { v: 4063, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'Follow pointing hands through the 1893 fair', kind: 'feature',
+    items: [
+      'Find directions along the walks, read the Midway notice in three languages and look for the Ceylon tea boards.',
+      'Visit the shaded Algerian Bazaar and see the Donegal Castle sign on the lawn.',
+      'Look for new lamp posts, overhead wires in the south grounds and waste pails beside the stands.',
+    ] },
+  { v: 4062, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'Interior light in 1871', kind: 'fix',
+    items: [
+      'Doorways and rooms take less time to prepare as you approach. When you change the hour, windows on the same wall share sunlight calculations.',
+    ] },
+  { v: 4061, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'People in a group take turns and listen', kind: 'improvement',
+    items: [
+      'Each speaker talks to someone, who turns first and often answers or cuts in.',
+      'Listeners glance away and nod one at a time instead of staring together.',
+      'Large gatherings split into small conversations, and talks across town start at their own moments.',
+    ] },
+  { v: 4060, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'People open plain doors and come out once ready', kind: 'fix',
+    items: [
+      'At 1835 and 1812 doors drawn shut, the doorway opens dark as someone goes in or out, instead of them vanishing at the leaf.',
+      'Jaunt castmates coming out of a door are ready behind it before it opens.',
+      'Nobody walks through a door that has not opened, or into someone coming down its steps.',
+    ] },
+  { v: 4059, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'Street walkers keep their clothes as you approach', kind: 'fix',
+    items: [
+      'A walker in the 1871 crowds keeps the same suit, neckerchief, skin and hair from far away to up close.',
+      'The fair crowds of 1893 and 1933 keep their outfits the same way.',
+    ] },
+  { v: 4058, ts: '2026-12-21T11:41:27.148Z', date: 'Dec 21, 2026, 5:41 AM CT', title: 'Skirts and coat tails swing and settle with weight', kind: 'improvement',
+    items: [
+      'Climbing steps or sitting, the knee no longer comes through a skirt or a frock coat.',
+      'Sitting down and standing up, the skirt eases onto the lap instead of jumping.',
+      'Coats and skirts come back to rest after a stop instead of standing off the legs.',
+    ] },
+  { v: 4057, ts: '2026-12-21T06:26:52.000Z', date: 'Dec 21, 2026, 12:26 AM CT', title: 'People in the shade stay shaded at any distance', kind: 'fix',
+    items: [
+      'Someone walking away down a shaded street no longer lights up at about 30 metres. Farther people darken under eaves and trees too.',
+      'Hats and hair darken in shade with the face. A hat no longer casts a shadow after its wearer\'s shadow has gone.',
+    ] },
   { v: 4056, ts: '2026-12-21T03:07:16.315Z', date: 'Dec 20, 2026, 9:07 PM CT', title: 'Finding your way around the 1933 fair', kind: 'feature',
     items: [
       'Look for two-sided direction signs along the avenues, at gates and on both shores of the lagoon. Dark arrows point to public conveniences.',
