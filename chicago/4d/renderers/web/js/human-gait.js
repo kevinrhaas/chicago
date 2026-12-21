@@ -447,6 +447,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   // its closing steps, the pose it left them in, eased out of over RESTART_S.
   let lastDown = null, restart = 0;
   const RESTART_S = 0.15;
+  // The restart spans frames and can outlive the bound model. Keep its
+  // local pose with the gait, separate from the per-model mixer cache.
+  const restartPose = {};
   // T-3553: a stander's push saved up (world, m), and whether the closing steps are a shuffle after one.
   const drift = new THREE.Vector3(), shove = new THREE.Vector3();
   let shuffling = false;
@@ -1177,8 +1180,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         const lead = resume == null ? leadSide() : 'l';
         if (resume == null && mode === 'close' && weight > 0 && Number.isFinite(held.__pos.out.x)) {
           restart = 1;
-          for (const n of BONES) held[n].from = (held[n].from ?? new THREE.Quaternion()).copy(held[n].out);
-          held.__pos.from = (held.__pos.from ?? new THREE.Vector3()).copy(held.__pos.out);
+          for (const n of BONES) (restartPose[n] ??= new THREE.Quaternion()).copy(held[n].out);
+          (restartPose.position ??= new THREE.Vector3()).copy(held.__pos.out);
         }
         mode = 'walk'; phase = resume ?? mod1(0.78 + OFFSET[lead]); walked = resume == null ? 0 : P.stride;
         resume = null; fresh = true; shuffling = false;
@@ -1401,8 +1404,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       bones.pelvis.position.lerp(v1.copy(pelvisPos).applyMatrix4(mA), weight);
       if (restart > 0) {
         const k = smooth(restart);
-        for (const n of BONES) bones[n].quaternion.slerp(held[n].from, k);
-        bones.pelvis.position.lerp(held.__pos.from, k);
+        for (const n of BONES) bones[n].quaternion.slerp(restartPose[n], k);
+        bones.pelvis.position.lerp(restartPose.position, k);
         restart = Math.max(0, restart - dt / RESTART_S);
       }
       settle();
