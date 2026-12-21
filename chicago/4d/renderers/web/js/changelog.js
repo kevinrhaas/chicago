@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4051, ts: '2026-12-21T01:07:52.644Z', date: 'Dec 20, 2026, 7:07 PM CT', title: 'People put their work down and take it up smoothly', kind: 'fix',
+    items: [
+      'Called away from work, people rise from a kneel or stoop instead of snapping upright, and keep their feet still while working.',
+      'Tools no longer hang in the air where someone went indoors or left the view.',
+      'Haymaking at Lee\'s farm and a smith cooling iron at his trough now show as work.',
+    ] },
   { v: 4050, ts: '2026-12-20T23:58:43.569Z', date: 'Dec 20, 2026, 5:58 PM CT', title: 'Seventeen walks reopen at the 1893 fair', kind: 'fix',
     items: [
       'Follow the Midway through the gate lanes and viaduct passages.',
