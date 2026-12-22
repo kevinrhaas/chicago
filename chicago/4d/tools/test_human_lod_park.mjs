@@ -38,10 +38,12 @@ const stubGarrisonCarry = () => null;
 // T-3553: the 18+ jaunts' fight motions (human-fight.js) handed to the hands; these figures fight nothing.
 // T-4455: teardown lets go of moved eyes shared between figures; the stand-in bodies have none.
 const stubReleaseSeatedEyes = () => {};
-const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure',
+// T-4306: the wrist-share layer (human-joints.js); these stand-in bodies have no arms.
+const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
+const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
   (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
-  figureTakesShade, shadeFigure);
+  figureTakesShade, shadeFigure, stubJoints);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];

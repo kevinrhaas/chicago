@@ -1918,9 +1918,8 @@ for (const [label, viewport, touch] of [
   // the published app's boot logged a CORS console.error; stand in an empty one.
   if (wantPublished) {
     await standInNarrationIndex(ctx, { origin: `http://127.0.0.1:${PORT}` });
-    // T-4501: the furniture host admits public origins only. Serve its
-    // content-addressed GLBs from the same files the upload job checks.
-    await standInFurnitureMedia(ctx);
+    // The sparse bake uses the catalog in the downloaded mirror.
+    await standInFurnitureMedia(ctx, { site: ROOT });
   }
   const page = await ctx.newPage();
   const bodyPictureFiles = trackPictureFiles(page); // T-3650: read before part 15 parks this page
@@ -2223,11 +2222,11 @@ for (const [label, viewport, touch] of [
   // T-3563: Settings draws its own icon tabs (#settings-tabs), What's new among them, and only
   // the chosen tab's groups are drawn, so a check that hit-tests a Settings row names its tab
   // (`pane`: display, show, look, graphics, sound, about, research) and it is clicked here.
-  const openSection = async (tab, pane = null) => {
+  const openSection = async (tab, pane = null, openTimeout = 60_000) => {
     const opened = () => page.waitForFunction(() => {
       const r = document.getElementById('navigator')?.getBoundingClientRect();
       return r && (innerWidth > 620 ? r.width >= 380 : r.height >= innerHeight * 0.4);
-    }, null, { timeout: 60_000, polling: 100 });
+    }, null, { timeout: openTimeout, polling: 100 });
     if (touch && await page.evaluate(() => window.__chicago4d.navigator?.level === 0)) {
       await clickChrome('#nav-grip');
       await opened();
@@ -2239,7 +2238,7 @@ for (const [label, viewport, touch] of [
     } else await clickChrome(`#nav-rail [data-app="${SECTION_APP[tab]}"]`);
     await opened();
     await page.waitForFunction(() => { const p = document.getElementById('panel'); return p && !p.hidden && !!p.closest('.nav-screen:not([hidden])'); },
-      null, { timeout: 60_000, polling: 100 });
+      null, { timeout: openTimeout, polling: 100 });
     if (SECTION_APP[tab] === 'settings') {
       const want = tab === 'whatsnew' ? 'whatsnew' : (pane ?? await page.evaluate(() => window.__chicago4d.hud.settingsTabs?.pane ?? 'display'));
       if (await page.evaluate(() => window.__chicago4d.hud.tab) !== tab || (pane && await page.evaluate(() => window.__chicago4d.hud.settingsTabs?.pane) !== pane)) {
@@ -15301,7 +15300,10 @@ for (const [label, viewport, touch] of [
     // The menu is built from the two runtime collections, not from a sampled
     // shortlist.  With an empty query every loaded structure and every compiled
     // control junction must have a button; a real search must narrow both kinds.
-    await openSection('settings', 'look');
+    // Part 12 can take 21–27 s per frame on desktop software GL. Allow the
+    // Navigator transition to finish before hit-testing the Look controls.
+    const settingsTimeout = touch ? 60_000 : 120_000;
+    await openSection('settings', 'look', settingsTimeout);
     // ---- T-2661: Settings' "Show the controls" opens Guide's sheet in the Navigator (Look tab, T-3563).
     await clickChrome('#s-show-control-help');
     // T-2620: the switch to Guide is immediate; its sheet is a lazy module that fills in
@@ -15545,7 +15547,7 @@ for (const [label, viewport, touch] of [
         opened: { ...aboutDest.opened, text: (aboutDest.opened.text.match(aboutLore) ?? [null])[0] } }));
     await page.evaluate(() => window.__chicago4d.researcher?.set(true));   // back to Expert mode (T-3897)
     // <<< T-2667
-    await openSection('settings');
+    await openSection('settings', null, settingsTimeout);
     const unitChoice = await page.evaluate(async () => {
       const api = window.__chicago4d;
       const select = document.getElementById('s-units');

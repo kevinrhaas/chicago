@@ -175,16 +175,20 @@ for (const tier of ['full', 'balanced', 'light']) {
   const car = (e, n) => t >= 3 && t < 9 && Math.abs(e - 10) < 1.45 + 0.6;
   setHumanKeepOff(car);
   ok(actor.walkPath([{ e: 0, n: 0 }, { e: 20, n: 0 }]), 'he sets off across the line');
-  let inside = 0, waited = 0, maxE = 0;
+  let inside = 0, waited = 0, maxE = 0, stood = null;
   for (let i = 0; i < 60 * 25 && actor.path; i++) {
     const was = actor.e;
     actor.walk(1 / 60); t += 1 / 60;
     if (car(actor.e, actor.n)) inside++;
-    if (t > 3 && t < 9 && Math.abs(actor.e - was) < 1e-9) waited++;
+    if (t > 3 && t < 9 && Math.abs(actor.e - was) < 1e-9) { waited++; stood ??= t; }
     maxE = Math.max(maxE, actor.e);
   }
   ok(inside === 0, `never inside the car going by (${inside} frames)`);
-  ok(waited > 60 * 3, `he waits for it (${(waited / 60).toFixed(1)} s)`);
+  // T-4314: he sets off from a stand (humans.js WALK_ACCEL_M_S2), so he reaches the line a little
+  // later than at a dead start; what is checked is that he gets there while it goes by and then
+  // waits there, without a step, until it has gone.
+  ok(stood !== null && stood < 7 && waited >= (9 - stood) * 60 - 2,
+    `he waits for it (${(waited / 60).toFixed(1)} s, from ${stood?.toFixed(1)} s until it has gone at 9 s)`);
   ok(!actor.path && Math.abs(actor.e - 20) < 0.05, 'and walks on over once it has gone by');
   ok(KEEP_OFF_AHEAD_M > 0 && KEEP_OFF_AHEAD_M < 1.5, 'he looks a step ahead');
   // one already in its way walks on out of it, never held there

@@ -10484,27 +10484,29 @@ step "A crowd walker keeps their clothes, skin, hair and stature as whole figure
 # mapping. Added at the end to keep earlier steps in their --part k/N slots.
 step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
   node tools/test_human_neckwear_motion.mjs
-
+# T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
+# bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Each foot on its own ground: a planted shoe's gap and penetration at most 10 mm (p95) on real treads, slopes and plank edges both ways, no root jump over 40 mm a frame, crowd walkers read the walk ahead, and the 1812 runner stands on the ground (T-4315)" \
+  node tools/test_human_ground_trace.mjs
 # T-4327 (People H42): the frame governor and the crowd's extra detail share one detail stager.
 # Shedding is never held; a raise waits while the other's change settles and backs off after
 # failing; a failed 60 fps probe doubles the wait to the next. Synthetic frame times in Node, under
 # a second. Added at the end to keep earlier steps in their --part k/N slots.
 step "Under changing GPU load the governor and the crowd shed at once, settle on a boundary machine instead of see-sawing, stage their raises, stay neutral at idle and under Fixed, keep the tier's population and pose the speaker every frame (T-4327)" \
   node tools/test_detail_stager.mjs
-
+# T-4316 (People H31): each person's own bearing (counter-rotation, head steadiness, breath by age
+# and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
+# pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
+# same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+  node tools/test_human_bearing.mjs
 # T-4324 (People H39): the strand-card edge switch (?hairedge=filtered) leaves today's hair as it
 # is, touches only the multisampled canvas, and the deterministic flicker model (not a GPU reading,
 # about 30 s) cuts resolved strands' tracked edge flicker by 30 % at 1440p and 4K without blur or
 # thickening. Added at the end to keep earlier steps in their --part k/N slots.
 step "Hair cards: today's edge is untouched by default; ?hairedge=filtered changes only the multisampled canvas with one shared program and no frame history, and the model cuts resolved strands' tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening (T-4324)" \
   node tools/test_human_strand_edge.mjs
-
-# T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
-# bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
-# in their --part k/N slots.
-step "Each foot on its own ground: a planted shoe's gap and penetration at most 10 mm (p95) on real treads, slopes and plank edges both ways, no root jump over 40 mm a frame, crowd walkers read the walk ahead, and the 1812 runner stands on the ground (T-4315)" \
-  node tools/test_human_ground_trace.mjs
-
 # T-4307 (People H21): every rider's hands closed on the reins at 60 Hz from pickup through
 # release, on the real bodies at lod1 and lod2 (CPU skin, about 20 s): p95 palm-to-rein error
 # under 10 mm, no inverted palm, open rein hand, missed handoff, knuckle through the rein or
@@ -10512,13 +10514,18 @@ step "Each foot on its own ground: a planted shoe's gap and penetration at most 
 # earlier steps in their --part k/N slots.
 step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
   node tools/test_rein_grip.mjs
-
-# T-4316 (People H31): each person's own bearing (counter-rotation, head steadiness, breath by age
-# and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
-# pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
-# same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
-step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
-  node tools/test_human_bearing.mjs
+# T-4306 (People H20): wrists, shoulders and weight-bearing joints on all 35 bodies at four levels
+# (CPU, about 15 s): every skin keeps 56 joints and binds its clips; human-joints.js gives the forearm
+# its share of a hand's turn without moving a hand, lifts every turned wrist and the worse of wrist
+# and elbow, and pulls out no spike; the collapses it leaves are printed. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "A palm turned 100 degrees down or up shares the turn with the forearm: every hand kept to 0.01 mm, every turned wrist and the forearm's worse joint lifted, no new spike, 56 joints and every clip bound on 35 bodies at four levels (T-4306)" \
+  node tools/test_human_joints.mjs
+# T-4314 (People H29): starts, stops and pivots carry momentum, replayed on the real locomotion
+# (humans.js followPath, human-gait.js, human-life.js) at 30, 60 and 120 Hz. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
+  node tools/qa_people_momentum.mjs --check
 
 check_summary
 exit $CHECK_FAILED

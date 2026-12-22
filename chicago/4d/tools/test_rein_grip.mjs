@@ -248,6 +248,18 @@ for (const asset of assets) for (const lod of lods) {
       horse.updateMatrixWorld(true);
     }
   }
+  // The 1893 show transfers the reins, raises the free hand and resumes riding.
+  const salute = saddleTargets(fake(1.4), fit, {});
+  for (const transfer of [0, .5, 1, .5, 0]) {
+    const targets = salute.world(horse);
+    targets.hands.r.addScaledVector(targets.up, .66 * transfer);
+    pose.apply({ ...targets, reins: 1, transfer });
+    horse.updateMatrixWorld(true);
+    const frame = salute.rootFrame(horse, pose, transfer);
+    ok(frame.grips[1] && frame.grips[-1], 'both reins follow a grip throughout the salute');
+    ok(!!pose.grip.path('r') === (transfer < 1), 'right hand opens and takes up the rein again');
+    ok((frame.grips[-1] === frame.grips[1]) === (transfer === 1), 'both reins in the left hand at full salute');
+  }
   const P = p95(row.palm);
   report.push(`${asset} lod${lod}: palm p95 ${(P / MM).toFixed(2)} mm (max ${(Math.max(...row.palm) / MM).toFixed(2)}), open ${row.open}, inverted ${row.inverted}, missed ${row.missed}, `
     + `rein-core vertices ${row.core} (deepest ${(row.deepest / MM).toFixed(2)} mm), tips in palm ${row.tipIn} (deepest ${((row.tipDeep ?? 0) / MM).toFixed(1)} mm), socket step max ${(row.maxJump / MM).toFixed(1)} mm/frame, `

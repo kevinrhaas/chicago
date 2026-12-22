@@ -615,18 +615,16 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     const L = reducedMotion?.() ? null : riderLife(h.life, { level, moving: g.moving ?? 1, phase: g.phase ?? 0, dt, now, rand: h.lifeRand });
     const f = r.fit ?? fit;
     const t = saddleTargets(b.tack, f, { lean: leanAt(f, level) + (L?.lean ?? 0), rise: L?.rise ?? 0, give: L?.give ?? 0 });
-    // T-4307 (People H21): the hands take up the reins over REIN_PICKUP_S once seated (rein-grip.js).
-    r.reins = reducedMotion?.() ? 1 : Math.min(1, (r.reins ?? 0) + dt / REIN_PICKUP_S);
     const targets = t.world(b.root);
-    // The arena salute frees the right hand. Carry both reins in the left.
+    // Carry both reins in the left hand before the salute reaches full height.
+    const transfer = Math.min(1, (h.salute ?? 0) * 5);
     if (h.salute) {
       targets.hands.r.addScaledVector(targets.up, .66 * h.salute)
         .addScaledVector(targets.forward, -.24 * h.salute);
     }
-    r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins });
-    const grips = t.rootFrame(b.root, r.pose);
-    if (h.salute) grips.hands[-1].lerp(grips.hands[1], Math.min(1, h.salute * 5));
-    b.tack.update(grips);
+    r.reins = reducedMotion?.() ? 1 : Math.min(1, (r.reins ?? 0) + dt / REIN_PICKUP_S);
+    r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins, transfer });
+    b.tack.update(t.rootFrame(b.root, r.pose, transfer));
     if (r.drape) { r.actor.root.updateMatrixWorld(true); r.drape.update(); }
   }
 

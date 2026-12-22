@@ -110,7 +110,7 @@ export function createRiderPose(scene, root) {
      * how far the hands are closed on the reins and turned to the rider's hold after the arms
      * reach (rein-grip.js); 0, the default, leaves the hands as the arms' reach left them.
      */
-    apply({ seat, feet, hands, forward, up, lean = .08, look = 0, sway = 0, nod = 0, knee = { forward: .6, out: 1.2 }, thighRoll = 0, legs = null, reins = 0 }) {
+    apply({ seat, feet, hands, forward, up, lean = .08, look = 0, sway = 0, nod = 0, knee = { forward: .6, out: 1.2 }, thighRoll = 0, legs = null, reins = 0, transfer = 0 }) {
       for (const [b, q] of base) b.quaternion.copy(q);
       root.position.copy(basePos);
       root.updateMatrixWorld(true);
@@ -171,7 +171,7 @@ export function createRiderPose(scene, root) {
         short[`arm_${s}`] = reach(bones[`upperarm_${s}`], bones[`lowerarm_${s}`], bones[`hand_${s}`], hands[s], elbow);
       }
       // T-4307: the hands on the reins (the wrists stay where the arms put them).
-      pose.gripState = grip ? grip.apply({ forward, up, hold: reins }) : null;
+      pose.gripState = grip ? grip.apply({ forward, up, hold: reins, transfer }) : null;
       return short;
     },
     /** Back to the figure's own standing pose. */
@@ -208,15 +208,20 @@ export function saddleTargets(tack, fit, { lean = fit.lean_walk_rad ?? .08, rise
       return { seat: W(root, up), feet: { l: W(root, ankle(1)), r: W(root, right) }, hands: { l: W(root, hand(1)), r: W(root, hand(-1)) },
         forward: new THREE.Vector3(0, 0, 1).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q), lean };
     },
-    rootFrame(root, pose) {
+    rootFrame(root, pose, transfer = 0) {
       const grip = s => pose.bones[`middle_01_${s}`] ?? pose.bones[`hand_${s}`];
       const local = b => root.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
       // T-4307: a hand closed on its rein holds it at its socket, the rein's way out of the fist
       // beside the index finger and under the thumb (rein-grip.js path; saddlery.js `grips`).
       const way = s => pose.grip?.path(s)?.map(p => root.worldToLocal(p)) ?? null;
       const l = way('l'), r = way('r');
-      return { feet: { 1: iron(1), [-1]: iron(-1) }, hands: { 1: l ? l[2] : local(grip('l')), [-1]: r ? r[2] : local(grip('r')) },
-        grips: { 1: l, [-1]: r } };
+      const left = l?.[2] ?? local(grip('l'));
+      const right = r?.[2] ?? local(grip('r'));
+      // The tack follows the entire path through the palm when a grip is bound.
+      if (transfer && l && r) r.forEach((p, i) => p.lerp(l[i], transfer));
+      else if (transfer) right.lerp(left, transfer);
+      return { feet: { 1: iron(1), [-1]: iron(-1) }, hands: { 1: left, [-1]: right },
+        grips: { 1: l, [-1]: transfer === 1 ? l : r } };
     },
   };
 }
