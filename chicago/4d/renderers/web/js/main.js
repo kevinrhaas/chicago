@@ -85,7 +85,7 @@ import { toggleByGrade, restoreLooks, applyPreset } from './confidence-presets.j
 import { createConfidenceLegend } from './confidence-legend.js';
 import { createIntent, createBackendSwitch } from './controls/intent.js';
 import { createPointerLockBackend, isTyping } from './controls/pointerlock.js';
-import { createDesktopKeyCapture, createWalkRelease } from './controls/keyboard.js';
+import { createDesktopKeyCapture, createWalkRelease, ownsKeyboard } from './controls/keyboard.js';
 import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
@@ -6539,7 +6539,9 @@ async function boot() {
   });
   api.destinations = destinations;
   const cameraAvailable = allowsWalkCamera(loaded.scene, location);
+  let cycleCamera = null;
   const hud = createHud({
+    cameraAvailable,
     // T-2661: Settings' "Show the controls" opens Guide's controls sheet in the Navigator.
     onShowGuide: () => navigatorUi?.select('guide'),
     destinations,
@@ -7438,6 +7440,7 @@ async function boot() {
    * the arrival screen, a card, Settings or a key it put focus on, it drives the page instead.
    */
   const gamepad = createGamepadBackend({
+    onCamera: cameraAvailable ? () => cycleCamera?.() : null,
     intent, backends,
     lookSpeed: () => hud.settings.lookSpeed,
     gateOpen: () => gateOpen,
@@ -12258,9 +12261,10 @@ async function boot() {
     shown: hud.settings.bugKey !== false });
   // T-3939: the keys round the map, in the visitor's order (Settings › Display › Map ring). The ring
   // makes Sound, Music and the Navigator shortcuts; the keys other modules made keep their jobs.
-  api.ring = mountRing({ doc: document, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
+  api.ring = mountRing({ doc: document, cameraAvailable, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
     act: (id, app) => {
-      if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
+      if (id === 'camera') cycleCamera?.();
+      else if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
       else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
       // T-4118: Expert mode on or off, the same switch as Settings › Expert.
       else if (id === 'expert' && api.researcher) hud.say(t(api.researcher.toggle() ? 'ring.key.expert.on' : 'ring.key.expert.off'));
@@ -12548,11 +12552,14 @@ async function boot() {
   }
   document.getElementById('tour-start')?.addEventListener('click', () => { hud.setPanel(false); tour.start(); });
 
-  // ---- resize ----------------------------------------------------------- //
-
   // T-4508. No query or stored setting can opt a visitor in. Check the
   // actual loaded scene as well as the requested one before installing UI.
   let camera1835 = null;
+  function cameraPaused() {
+    return gateOpen || tour.running || xrMode.presenting || windowMode.on || document.hidden
+      || !!popup.openId || hud.panelOpen() || navigation.fullOpen || nearbyMenu.active
+      || inspectingByHand() || api.timeNav?.isOpen || !!pendingPhoto;
+  }
   if (cameraAvailable) {
     const label = document.createElement('label');
     label.className = 'field row';
@@ -12564,32 +12571,56 @@ async function boot() {
     caption.textContent = 'Camera modes';
     label.append(caption, control);
     document.getElementById('s-look-speed')?.closest('label')?.after(label);
+    let extraPresses = 0;
+    const onMode = camera => api.ring?.paint({ camera });
     function disableCamera() {
+      extraPresses = 0;
+      onMode('first');
       control.checked = false;
       camera1835?.dispose();
       camera1835 = null;
     }
-    control.addEventListener('change', async () => {
-      if (!control.checked) { disableCamera(); return; }
+    async function enableCamera(initialMode) {
+      control.checked = true;
       control.disabled = true;
       try {
         const { createCamera1835 } = await import('./camera1835.js');
         if (!control.checked || xrMode.presenting || windowMode.on) { disableCamera(); return; }
         camera1835 = createCamera1835({
+          initialMode, onMode,
           walker, camera, scene: scene3d, year: String(CIVIL_YEAR), person: () => api.person, humans: () => api.humans,
           pick: () => hitUnderAim(null, { names: false, pad: false }),
           selected: () => interactKey.selected, onDisable: disableCamera, motionReduced: reducedMotion,
           obstacles: { terrain, footprints, decks, occluders: standOccluders,
             bodies: (e, n, r, y0, y1) => api.humans?.bodiesNear?.(e, n, r, y0, y1) },
         });
+        for (let i = 0; i < extraPresses; i++) camera1835.cycle();
+        extraPresses = 0;
       } catch (error) {
         disableCamera();
         hud.say('Could not start the camera.');
         console.warn('Walk camera', error);
       } finally { control.disabled = false; }
+    }
+    control.addEventListener('change', () => control.checked ? enableCamera() : disableCamera());
+    // T-4539. The ordinary walk is already first person. Start one step
+    // beyond that view, even when Settings remembers a different preference.
+    cycleCamera = () => {
+      if (cameraPaused() || walker.state.flying || intent.flying) return;
+      if (camera1835) camera1835.cycle();
+      else if (control.disabled) extraPresses++;
+      else void enableCamera('shoulder');
+    };
+    window.addEventListener('keydown', e => {
+      // Once loaded, the controls own J along with the other camera keys.
+      if (camera1835 || e.code !== 'KeyJ' || e.defaultPrevented || e.repeat || e.isComposing ||
+          e.metaKey || e.ctrlKey || e.altKey || ownsKeyboard(e.target)) return;
+      cycleCamera();
     });
     window.addEventListener('pagehide', disableCamera);
   }
+
+  // ---- resize ----------------------------------------------------------- //
 
   function resize() {
     const { width: w, height: h } = viewportSize();
@@ -12751,9 +12782,7 @@ async function boot() {
       // Jaunts guide the visitor. The onboarding tutorial tests the walker's
       // own yaw, so give it the normal camera throughout its Look step.
       touring: ['travelling', 'atStop'].includes(api.jaunts?.state?.phase),
-      paused: gateOpen || tour.running || xrMode.presenting || windowMode.on || document.hidden
-        || !!popup.openId || hud.panelOpen() || navigation.fullOpen || nearbyMenu.active
-        || inspectingByHand() || api.timeNav?.isOpen || !!pendingPhoto });
+      paused: cameraPaused() });
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
     if (!gateOpen) for (let i = 0; i < walkSteps; i++) {

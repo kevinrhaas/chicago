@@ -31,7 +31,7 @@ const standard = Object.values(BUTTON);
 export function createControllerProfile(storage) {
   let saved = {};
   try { saved = JSON.parse(storage?.getItem(STORAGE) || '{}') || {}; } catch { /* use defaults */ }
-  let device = null, menu = false, capture = null;
+  let device = null, menu = false, capture = null, cameraAvailable = false;
   const prefs = { layout: Object.hasOwn(LAYOUTS, saved.layout) ? saved.layout : 'auto', help: saved.help === true,
     leftHanded: saved.leftHanded === true, invertY: saved.invertY === true, devices: Object.assign(Object.create(null), saved.devices) };
   const listeners = new Set();
@@ -53,6 +53,9 @@ export function createControllerProfile(storage) {
       device = pad ? { id: pad.id, index: pad.index, mapping: pad.mapping } : null;
       capture = null; readBinding(); notify();
     },
+    // Availability follows the current walkthrough, never the stored device.
+    get cameraAvailable() { return cameraAvailable; },
+    setCameraAvailable(value) { if (value !== cameraAvailable) { cameraAvailable = value; notify(); } },
     setMenu(value) { if (value !== menu) { menu = value; notify(); } },
     set(key, value) {
       if (key === 'layout' ? !Object.hasOwn(LAYOUTS, value) : !['help', 'leftHanded', 'invertY'].includes(key) || typeof value !== 'boolean') return;
@@ -89,6 +92,8 @@ export function controlRows(p = controller, menu = false) {
   return [[move, 'WASD', 'Walk'], [look, 'Mouse', 'Look'], [b(0), 'E', 'Inspect'], [b(2), 'R', 'Nearby'],
     [b(1), 'Esc', 'Back'], [b(3), 'F', 'Fly / Walk'], [b(3), 'V', 'The view, while driving'], [b(7), 'Shift / Space', 'Run / Climb'],
     [b(6), 'Q', 'Descend'], [b(10), 'Shift', 'Run while moving'], [b(9), 'N', 'Navigator'], [b(8), 'M', 'Map'],
+    ...(p.cameraAvailable ? [[b(BUTTON.RIGHT), 'J', 'Camera mode'], [b(BUTTON.LEFT), 'U', 'Recenter camera'],
+      [[BUTTON.LB, BUTTON.RB].map(b).join(' / '), '[ / ]', 'Camera distance'], [b(BUTTON.LT), 'L', 'Hold to focus']] : []),
     [b(12), 'Tab', 'Quick controls'], [b(13), 'G', 'Go to'], [[4, 14].map(b).join(' / '), '', 'Previous stop'],
     [[5, 15].map(b).join(' / '), '', 'Next stop'], [b(11), 'K', 'Show controls']];
 }
