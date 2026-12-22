@@ -56,6 +56,7 @@ import { weather } from './weathering.js';
 import { townWindScene } from './wind-gust.js';
 import { LANG } from './strings/index.js';
 import { tripWordsEs } from './train-words-es.js'; // T-4170: the trains named in Spanish
+import { prepareStaticTemplate } from './upload-release.js';
 import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
   flatGeometry, locoFarGeometry, farBoxGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry,
   locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS } from './train-stock-1871.js';
@@ -315,6 +316,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   for (const x of [...doc.trips, ...(doc.locals ?? [])]) for (const k of x.consist) consistMax[k] = Math.max(consistMax[k] ?? 0, x.consist.filter(y => y === k).length);
   const meshes = {};
   const instanced = (geometry, capacity, name, shadow = true, seeded = false) => {
+    // Boarding and collision checks use car poses. Motion and weather change the instances,
+    // so the stock's vertices stay fixed from the first upload to disposal.
+    if (coarse) prepareStaticTemplate(geometry);
     // T-4168: a car body's mesh carries each instance's wear seed (weathering.js aWxSeed), set by put()
     if (seeded) geometry.setAttribute('aWxSeed', new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, capacity)), 1).setUsage(THREE.DynamicDrawUsage));
     const m = new THREE.InstancedMesh(geometry, bodyMat, Math.max(1, capacity));
