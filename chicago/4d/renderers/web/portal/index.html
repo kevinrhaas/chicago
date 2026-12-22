@@ -14,6 +14,12 @@
 <link rel="stylesheet" href="walk/css/time-portal.css">
 <script>/* T-3798: old deep links (/4d/?year=1904&anchor=…) still land in their year, before paint. */(function(){var p=new URLSearchParams(location.search),keep=['skin','utm_source','utm_medium','utm_campaign','signin'];var k=[];p.forEach(function(v,key){k.push(key)});if(k.some(function(key){return keep.indexOf(key)<0})){var y=/^\d{4}$/.test(p.get('year')||'')?p.get('year'):'1835';location.replace(new URL(y+'/'+location.search+location.hash,location.href).href)}})();</script>
 <script src="walk/js/skin.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"./walk/vendor/three-0.185.1/three.module.js",
+  "three/addons/":"./walk/vendor/three-0.185.1/addons/"
+}}
+</script>
 <script type="module" src="walk/portal/launch.js"></script>
 <script type="module" src="walk/portal/guest-film.js"></script>
 </head>
@@ -115,6 +121,12 @@
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
   <form method="dialog" class="sheet-body">
     <header class="sheet-head"><h2 id="settings-title">Settings</h2><button class="sheet-close" value="close" aria-label="Close settings">×</button></header>
+    <section class="set-group" id="set-character" aria-labelledby="character-title" hidden>
+      <h3 id="character-title">Your character</h3>
+      <label class="set-row"><span>Wardrobe year</span><select id="character-year"></select></label>
+      <button type="button" id="character-edit" aria-haspopup="dialog" aria-describedby="character-note">Edit your character</button>
+      <p class="set-note" id="character-note" role="status">Your appearance carries across years. Each year keeps its own outfit and haircut.</p>
+    </section>
     <section class="set-group" aria-labelledby="set-sound"><h3 id="set-sound">Sound</h3>
       <label class="set-row"><span>Music on this page</span><input type="checkbox" id="set-music" role="switch"></label>
       <label class="set-row"><span>Music volume</span><input type="range" id="set-music-volume" min="0" max="100" step="5" value="60"></label>

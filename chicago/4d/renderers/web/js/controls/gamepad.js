@@ -185,7 +185,11 @@ export function createGamepadBackend({
   say = () => {},
   /** T-4118: driving (a helm, the reins, a throttle) or riding (a saddle, a seat aboard): the Fly key changes the view. */
   driving = () => false,
+  /** T-4539: the same action as the camera key on the map ring. */
+  onCamera = null,
 } = {}) {
+  profile.setCameraAvailable?.(!!onCamera);
+  let cameraHeld = false;
   let pads = 0;
   let enabled = false;
   let prev = [];
@@ -404,7 +408,13 @@ export function createGamepadBackend({
       if (!focus(quick && candidates(quick)[0])) focusFirst();
     }
     if (down[BUTTON.LB] || down[BUTTON.LEFT]) jauntStep(-1);
-    if (down[BUTTON.RB] || down[BUTTON.RIGHT]) jauntStep(1);
+    if (down[BUTTON.RB] || down[BUTTON.RIGHT]) {
+      // The jaunt keeps the direction even at its final stop or when
+      // Next is unavailable. One edge must never advance both.
+      const onJaunt = visible(doc.getElementById?.('jaunt-panel'));
+      if (onJaunt) jauntStep(1);
+      else if (down[BUTTON.RIGHT] && !cameraHeld && !intent.flying && !doc.hidden) onCamera?.();
+    }
     if (down[BUTTON.L3]) runLatch = !runLatch;
     if (s.lx === 0 && s.ly === 0) runLatch = false;
 
@@ -450,7 +460,12 @@ export function createGamepadBackend({
      * with the frame's real seconds, whether or not this backend is the live one.
      */
     poll(dt = 1 / 60) {
-      if (!pads || paused()) { prev = []; return; }
+      if (!pads || paused()) {
+        // Do not take a right press held over a headset or Window session.
+        cameraHeld = !!pads;
+        prev = [];
+        return;
+      }
       let pad = null;
       try { pad = pickPad(nav?.getGamepads?.(), lastIndex); } catch { pad = null; }
       if (!pad) { prev = []; if (enabled) still(); return; }
@@ -467,6 +482,7 @@ export function createGamepadBackend({
       }
       rawPrev = raw;
       const s = readPad(pad, profile);
+      if (!s.pressed[BUTTON.RIGHT]) cameraHeld = false;
       const down = edges(prev, s.pressed);
       prev = s.pressed;
 
@@ -506,6 +522,7 @@ export function createGamepadBackend({
     },
 
     dispose() {
+      profile.setCameraAvailable?.(false);
       win?.removeEventListener?.('gamepadconnected', onConnect);
       win?.removeEventListener?.('gamepaddisconnected', onDisconnect);
       win?.removeEventListener?.('pointerdown', unmark, { capture: true });

@@ -77,7 +77,7 @@ const valid = fixture();
 // reconstructed wardrobe. The 1871 adapter carries the whole approved dress, not a 1904 outfit.
 const project = new URL('../', import.meta.url);
 const catalog = JSON.parse(fs.readFileSync(new URL('data/humans/visitor_person.json', project), 'utf8'));
-same(catalog.years, ['1812', '1835', '1871', '1904'], 'the creator offers all four app years');
+same(catalog.years, ['1812', '1835', '1871', '1893', '1904', '1933'], 'the creator offers all six playable years');
 const dresses1871 = JSON.parse(fs.readFileSync(new URL('data/humans/variation/dress_1871_town.json', project), 'utf8')).persons;
 for (const sex of ['male', 'female']) {
   const choice = normalChoice({ sex }, catalog);

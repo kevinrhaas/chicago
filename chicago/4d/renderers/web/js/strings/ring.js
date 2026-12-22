@@ -1,11 +1,25 @@
 /** T-3939 — the instrument's ring of keys round the map (js/instrument-ring.js) and its Settings group. */
-import { register } from './index.js';
+import { register, t } from './index.js';
+
+// Shared by the map ring and the camera menu. The ring can name the next
+// view before the visitor asks to load the camera or their character.
+export const cameraModes = Object.freeze(['first', 'shoulder', 'close', 'follow', 'high', 'orbit']);
+export const cameraName = mode => t(`ring.camera.${mode}`);
+export const nextCameraMode = mode => cameraModes[(cameraModes.indexOf(mode) + 1) % cameraModes.length];
 
 export default register('ring', {
   'key.fly': 'Fly',
   'key.streets': 'Street names',
   'key.sound': 'Sound',
   'key.sound.off': 'Sound is off',
+  'key.camera': 'Camera mode',
+  'camera.label': 'Camera mode · {current}. Switch to {next} (J)',
+  'camera.first': 'First person',
+  'camera.shoulder': 'Shoulder',
+  'camera.close': 'Close',
+  'camera.follow': 'Follow',
+  'camera.high': 'High',
+  'camera.orbit': 'Orbit',
   'key.window': 'Window',
   'key.recenter': 'Recenter',
   'key.vr': 'VR headset',

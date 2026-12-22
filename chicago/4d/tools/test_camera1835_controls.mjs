@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// T-4515. Real keyboard, touch and DOM, synthetic Standard Gamepad. Run with Node + Playwright.
+// T-4515, T-4539. Real keyboard, touch and DOM, synthetic Standard Gamepad. Run with Node + Playwright.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -23,13 +23,49 @@ try {
   await page.evaluate(async () => {
     const { createCameraControls } = await import('/camera1835-controls.js');
     const { controller } = await import('/controls/controller-profile.js');
-    window.setup = () => { window.cam = createCameraControls({ onDisable: () => cam.dispose(), onRetry: () => { window.retried = true; return 'loading'; } }); };
+    const { createGamepadBackend } = await import('/controls/gamepad.js');
+    const { createIntent, createBackendSwitch } = await import('/controls/intent.js');
+    const { mountRing } = await import('/instrument-ring.js');
+    const hud = document.getElementById('hud');
+    hud.innerHTML = '<div id="hud-instrument" style="position:fixed;top:0;right:0"><div id="overview-map"></div><div class="instrument-keys"></div></div>';
+    const cycle = () => window.cam ? cam.cycle() : setup('shoulder');
+    window.ring = mountRing({ cameraAvailable: true, act: id => { if (id === 'camera') cycle(); } });
+    window.setup = initialMode => {
+      window.cam = createCameraControls({
+        initialMode,
+        onMode: camera => ring.paint({ camera }),
+        onDisable: () => { cam.dispose(); window.cam = null; ring.paint({ camera: 'first' }); },
+        onRetry: () => { window.retried = true; return 'loading'; },
+      });
+    };
     window.pad = { id: 'test', index: 0, connected: true, mapping: 'standard', buttons: [] };
     navigator.getGamepads = () => [pad];
-    controller.observe(pad);
-    setup();
+    const intent = createIntent();
+    window.backend = createGamepadBackend({ intent, backends: createBackendSwitch(intent), onCamera: cycle });
+    localStorage.setItem('chicago4d.dev.1835.camera.v1', JSON.stringify({ zoom: 1.2 }));
   });
   const read = (paused = false) => page.evaluate(pause => cam.read(1 / 60, pause), paused);
+  const key = page.locator('#ring-camera');
+  assert.match(await key.getAttribute('aria-label'), /First person.*Shoulder/);
+  assert.equal(await page.locator('#camera1835').count(), 0);
+  // A held press starts the camera in Shoulder and cannot cycle a second
+  // time on either the first camera frame or the next backend poll.
+  await page.evaluate(() => {
+    pad.buttons[15] = { pressed: true };
+    backend.poll();
+    cam.read(1 / 60);
+    backend.poll();
+  });
+  assert.equal((await read()).mode, 'shoulder');
+  assert.equal((await read()).zoom, 1.2, 'the previous 1835 preferences still work');
+  await page.evaluate(() => { pad.buttons[15].pressed = false; backend.poll(); });
+  assert.match(await key.getAttribute('aria-label'), /Shoulder.*Close/);
+  for (const mode of ['close', 'follow', 'high', 'orbit', 'first', 'shoulder']) {
+    await key.tap();
+    assert.equal((await read()).mode, mode);
+    assert.equal(await key.getAttribute('data-camera-mode'), mode);
+  }
+  await page.evaluate(() => { cam.dispose(); localStorage.clear(); setup(); });
   const button = name => page.locator('[data-' + name + ']');
   assert.equal((await read()).mode, 'follow');
   assert(await page.evaluate(() => cam.wantsVisitor));
@@ -80,11 +116,25 @@ try {
   // Chromium can acknowledge a touch cancellation before dispatching pointercancel.
   await page.waitForFunction(() => !cam.read(1/60).focus);
   assert(!(await read()).focus);
-  await page.evaluate(() => { pad.buttons[15] = { pressed: true }; pad.buttons[6] = { pressed: true }; });
+  await page.evaluate(() => {
+    pad.buttons[15] = { pressed: true };
+    pad.buttons[6] = { pressed: true };
+    backend.poll();
+  });
   const padState = await read();
   assert.equal(padState.mode, 'first');
   assert(padState.focus);
   assert.equal((await read()).mode, 'first', 'single edge');
+  await page.evaluate(() => {
+    pad.buttons[15].pressed = pad.buttons[6].pressed = false;
+    backend.poll();
+    cam.read(1 / 60);
+    pad.buttons[14] = { pressed: true };
+    pad.buttons[4] = { pressed: true };
+    backend.poll();
+  });
+  assert((await read()).recenter);
+  assert(!(await read()).recenter, 'hold left to recenter only once');
   await page.evaluate(() => { pad.connected = false; });
   assert(!(await read()).focus);
   await page.keyboard.press('j');
@@ -104,6 +154,7 @@ try {
   assert(panel.x >= 0 && panel.x + panel.width <= 390 && panel.y + panel.height <= 780);
   await button('off').tap();
   assert.equal(await page.locator('#camera1835').count(), 0);
+  assert.equal(await key.getAttribute('data-camera-mode'), 'first');
   await page.keyboard.press('j');
   await page.evaluate(() => setup());
   const restored = await read();
@@ -112,7 +163,7 @@ try {
   assert.equal(restored.sensitivity, 1.1);
   assert(!restored.orbit);
   assert.deepEqual(errors, []);
-  console.log('1835 camera controls OK · keyboard, touch, gamepad, suspension, reduced motion and teardown');
+  console.log('Walk camera controls OK · keyboard, touch, gamepad, suspension, reduced motion and teardown');
 } finally {
   await browser.close();
 }

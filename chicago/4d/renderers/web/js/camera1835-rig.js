@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// T-4512..4514, T-4517..4518. Only the 1835 development experiment imports this.
+// T-4512..4514, T-4517..4518. Walk camera framing and obstruction checks.
 // The walker supplies an eye each frame. Never feed the rendered pose back to the walker.
 import { deckGroundHeight, insideDeck } from './deck-surface.js';
 

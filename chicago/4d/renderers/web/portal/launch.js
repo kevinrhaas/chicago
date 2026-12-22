@@ -320,6 +320,44 @@ function paintSettings() {
   $('#set-lang').value = store.get(LANG_KEY) === 'es' ? 'es' : 'en';
   paintMusic();
 }
+// T-4540. The wardrobe picker never changes the destination on the launch page.
+const character = $('#set-character');
+const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const dev = (local || location.hostname === 'dev.chicago.polecat.live') && /^\/4d\/dev\/(?:index\.html)?$/.test(location.pathname);
+if (!placesCatalog && tiles.length && dev) {
+  const year = $('#character-year'), edit = $('#character-edit'), note = $('#character-note');
+  const intro = note.textContent;
+  for (const tile of tiles) year.add(new Option(tile.dataset.year, tile.dataset.year));
+  character.hidden = false;
+  let revision = 0;
+  const reset = () => {
+    revision++;
+    edit.disabled = year.disabled = false;
+    note.textContent = intro;
+  };
+  $('#settings-open').addEventListener('click', () => { year.value = chosen || '1835'; reset(); });
+  settingsDialog.addEventListener('close', reset);
+  year.addEventListener('change', reset);
+  edit.addEventListener('click', async () => {
+    const request = ++revision;
+    edit.disabled = year.disabled = true;
+    note.textContent = 'Loading your character…';
+    try {
+      const [{ editCharacter }] = await Promise.all([import('./launch-person.js'), restoreSession()]);
+      const account = state.account;
+      const current = () => settingsDialog.open && revision === request && state.account === account;
+      if (!current()) return;
+      const tier = readTown().detail || state.verdict?.detail || 'balanced';
+      const result = await editCharacter({ year: year.value, account, settings: settingsDialog, current, tier });
+      if (revision === request) note.textContent = result || intro;
+    } catch (error) {
+      if (revision === request) note.textContent = 'Could not open the editor. Try again or edit your character in town.';
+      console.warn('[launch] character setup', error);
+    } finally {
+      if (revision === request) { edit.disabled = year.disabled = false; edit.focus(); }
+    }
+  });
+}
 $('#settings-open').addEventListener('click', () => { paintSettings(); settingsDialog.showModal(); });
 $('#set-music').addEventListener('change', (e) => void setMusic(e.target.checked));
 $('#set-music-volume').addEventListener('input', (e) => { const v = Number(e.target.value) / 100; store.set(MUSIC_VOLUME_KEY, String(v)); if (audio && !audio.paused) { clearInterval(fadeTimer); audio.volume = v; } });
@@ -697,8 +735,10 @@ $('#account-sign-out').addEventListener('click', async () => {
   paintAccount(); paintVerdict();
   accountDialog.close();
 });
-// Who is already signed in on this device (the years' own session), after first paint.
-(window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(async () => {
+// The editor may open before idle. Both paths await the same account restore.
+let restoreTask;
+function restoreSession() { return restoreTask ??= restoreAccount(); }
+async function restoreAccount() {
   try {
     await loadSignIn();
     if (gateModeHere() !== 'on') return;
@@ -713,7 +753,8 @@ $('#account-sign-out').addEventListener('click', async () => {
   } catch (err) { console.warn('[launch] account', err); }
   // T-3934: /4d/#teach, once the page knows who is signed in.
   if (teachAsked) $('#account-open').click();
-});
+}
+(window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(restoreSession);
 paintAccount();
 
 // The launch page uses the same focus, Back and assignment handling as a year.

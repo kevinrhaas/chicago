@@ -183,7 +183,7 @@ const KEY_CAP = /^(?:[A-Z]|[A-Z]\/[A-Z]|Shift|Space|Esc|Enter|Tab|Ctrl|Alt|[↑�
 const STOP_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h4a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 18 19h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>';
 
 export function createHud({
-  root, destinations, scene, registry, intersections = [], people = null, positionOf = null, visitor = null,
+  root, destinations, scene, registry, cameraAvailable = false, intersections = [], people = null, positionOf = null, visitor = null,
   onConfidence, onConfidenceKey = null, onFly, onHelp, onSetting, onGoTo, onHideLevel, onTravelStop, onShowGuide,
   isTouch, indoor = false, resolvedDetail = 'full', resolvedQuality = 1.5, resolvedSeason = null, lowered = null, device = null, structureVersion = null,
 }) {
@@ -848,7 +848,7 @@ export function createHud({
   // wants the ring "fully customizable by the user". Report a bug's switch is its row (it was the
   // last row of Show › On screen, T-3743) and keeps its own setting.
   ringRows = ringSettings({ doc, after: $('s-machine'),
-    list: ringList(settings.ring, { bugKey: settings.bugKey }),
+    list: ringList(settings.ring, { bugKey: settings.bugKey, cameraAvailable }),
     change: (list, id) => {
       settings.ring = ringValue(list);
       const bug = list.find((x) => x.id === 'bug')?.on !== false;

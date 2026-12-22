@@ -11,9 +11,9 @@ register('data:text/javascript,' + encodeURIComponent(`export function resolve(s
 const THREE = await import('three');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const { createIntent } = await import('../renderers/web/js/controls/intent.js');
-const { allowsCamera1835 } = await import('../renderers/web/js/scene-loader.js');
+const { allowsWalkCamera } = await import('../renderers/web/js/scene-loader.js');
 const { createCamera1835, createShots, createSeat, focusPoint } = await import('../renderers/web/js/camera1835.js');
-const permitted = (url, id = '1835') => allowsCamera1835({ id }, new URL(url));
+const permitted = (url, id = '1835') => allowsWalkCamera({ id }, new URL(url));
 const preview = 'https://dev.chicago.polecat.live/4d/dev/1835/';
 assert.ok(permitted(preview));
 assert.ok(permitted('http://localhost:3000/chicago/4d/renderers/web/?year=1835'));
@@ -28,6 +28,20 @@ for (const id of ['1812', '1871', '1880', '1893', '1893_downtown', '1904', '1933
     assert.equal(permitted(entry + '?year=' + id + '&camera=1'), false, 'wrong requested year ' + id);
   }
   assert.equal(permitted(new URL('../' + id + '/?year=1835', preview).href), false);
+}
+for (const id of ['1812', '1835', '1871', '1893', '1904', '1933']) {
+  const door = new URL('../' + id + '/', preview);
+  assert.ok(permitted(door, id));
+  assert.ok(permitted(walk + '?year=' + id, id));
+  assert.ok(permitted(local + '?year=' + id, id));
+  assert.equal(permitted(door + '?assets=elsewhere', id), false);
+  assert.equal(permitted('https://chicago.polecat.live/4d/' + id + '/', id), false);
+}
+for (const entry of [walk, local, new URL('../1893/', preview).href]) {
+  assert.ok(permitted(entry + '?year=1893_downtown', '1893_downtown'));
+}
+for (const id of ['1880', 'unknown', '1893_invented']) {
+  assert.equal(permitted(walk + '?year=' + id, id), false);
 }
 for (const entry of [preview, local, walk]) {
   for (const override of ['data=other', 'assets=other', 'data=', 'assets=']) {

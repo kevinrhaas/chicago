@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// T-4515. Mounted only by the opted-in 1835 development camera. Camera preferences
+// T-4515. Mounted only by the opted-in development camera. Camera preferences
 // never activate a visit. Look and walk still come from the existing input backend.
 import { ownsKeyboard } from './controls/keyboard.js';
 import { BUTTON, controller } from './controls/controller-profile.js';
 import { reducedMotion, onMotionChange } from './motion.js';
+import { cameraModes as modes, cameraName, nextCameraMode } from './strings/ring.js';
 
-const STORAGE = 'chicago4d.dev.1835.camera.v1';
-const views = { first: 'First person', shoulder: 'Shoulder', close: 'Close', follow: 'Follow', high: 'High', orbit: 'Orbit' };
-const modes = Object.keys(views);
+const STORAGE = 'chicago4d.dev.camera.v1';
 
 function preferences() {
   let saved;
-  try { saved = JSON.parse(localStorage.getItem(STORAGE)); } catch { /* private browsing */ }
+  try { saved = JSON.parse(localStorage.getItem(STORAGE) ?? localStorage.getItem('chicago4d.dev.1835.camera.v1')); } catch { /* private browsing */ }
   const valid = n => Number.isFinite(n) && n >= .5 && n <= 2 ? n : 1;
   return {
     mode: modes.includes(saved?.mode) ? saved.mode : 'follow',
@@ -20,15 +19,16 @@ function preferences() {
   };
 }
 
-export function createCameraControls({ onDisable, onRetry } = {}) {
+export function createCameraControls({ onDisable, onRetry, onMode, initialMode } = {}) {
   const prefs = preferences();
+  if (modes.includes(initialMode)) prefs.mode = initialMode;
   const reduce = () => prefs.reduced || reducedMotion();
   const save = () => {
     try { localStorage.setItem(STORAGE, JSON.stringify(prefs)); } catch { /* valid for this visit */ }
   };
   const bar = document.createElement('section');
   bar.id = 'camera1835';
-  bar.setAttribute('aria-label', '1835 camera');
+  bar.setAttribute('aria-label', 'Camera');
   bar.innerHTML = `
     <style>
       #camera1835 {
@@ -93,12 +93,12 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
       <label><input type="checkbox" data-cinematic> Cinematic tours</label>
       <label><input type="checkbox" data-reduced> Reduce camera motion</label>
       <small>J cycles views · U recenters · O orbits · Hold L to focus · [ ] change distance · I / B tilt</small>
-      <small>Controller · Hold left trigger to focus. Outside jaunts, press D-pad right to cycle and left to recenter. Bumpers change distance.</small>
+      <small data-pad></small>
       <div><button type="button" data-off>Disable camera</button><button type="button" data-done>Done</button></div>
     </fieldset>`;
   const get = name => bar.querySelector('[data-' + name + ']');
   const panel = bar.querySelector('fieldset'), toggle = get('open'), focusButton = get('focus'), select = get('mode');
-  for (const id of modes) select.add(new Option(views[id], id));
+  for (const id of modes) select.add(new Option(cameraName(id), id));
   (document.getElementById('hud') ?? document.body).append(bar);
   const events = new AbortController();
   const listen = (el, name, fn, opts) => el.addEventListener(name, fn, { ...opts, signal: events.signal });
@@ -110,8 +110,8 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
     if (reduced) orbit = false;
     select.value = prefs.mode;
     get('zoom').disabled = prefs.mode === 'first';
-    toggle.textContent = views[prefs.mode] + ' ▾';
-    toggle.setAttribute('aria-label', 'Camera view, ' + views[prefs.mode]);
+    toggle.textContent = cameraName(prefs.mode) + ' ▾';
+    toggle.setAttribute('aria-label', 'Camera view, ' + cameraName(prefs.mode));
     get('reduced').checked = reduced;
     get('reduced').disabled = reducedMotion();
     get('orbit').disabled = get('cinematic').disabled = reduced;
@@ -123,17 +123,27 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
       slider.nextElementSibling.value = prefs[key].toFixed(1) + '×';
     }
   }
+  function padHint() {
+    const label = (button, name) => controller.device ? controller.label(button) : name;
+    get('pad').textContent = `Controller · Hold ${label(BUTTON.LT, 'left trigger')} to focus. Outside jaunts, press `
+      + `${label(BUTTON.RIGHT, 'D-pad right')} to cycle and ${label(BUTTON.LEFT, 'D-pad left')} to recenter. `
+      + `${label(BUTTON.LB, 'Left bumper')} and ${label(BUTTON.RB, 'right bumper')} change distance.`;
+  }
+  padHint();
+  const unsubscribePad = controller.listen(padHint);
   const unsubscribe = onMotionChange(paint);
   function stopOrbit() {
     if (orbit) { orbit = false; paint(); }
   }
   function choose(mode, spin = mode === 'orbit') {
+    if (!modes.includes(mode)) return;
     prefs.mode = mode;
+    onMode?.(mode);
     orbit = spin && !reduce();
     paint();
     save();
   }
-  function cycle() { choose(modes[(modes.indexOf(prefs.mode) + 1) % modes.length]); }
+  function cycle() { choose(nextCameraMode(prefs.mode)); }
   function frame(deg) {
     angle = deg * Math.PI / 180;
     if (deg !== 0) choose('orbit', false);
@@ -222,8 +232,8 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
     distance(Math.sign(e.deltaY) / 10);
   }, { passive: false });
 
-  // The pad backend already polls sticks and handles menus and jaunt buttons. Only
-  // consume otherwise idle actions, following its active device and remappings.
+  // The backend owns D-pad right even before the camera has loaded. Never
+  // consume that edge here too, including on the very first frame.
   let prev = 0, waitForRelease = false;
   function padFocus() {
     const device = controller.device;
@@ -232,9 +242,11 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
     let pad;
     try { pad = navigator.getGamepads?.()[device.index]; } catch { /* permission denied */ }
     if (!pad?.connected || pad.mapping !== 'standard') { prev = 0; return false; }
-    const pressed = b => pad.buttons[controller.binding[b]]?.pressed;
-    const now = (pressed(BUTTON.RIGHT) ? 1 : 0) | (pressed(BUTTON.LEFT) ? 2 : 0)
-      | (pressed(BUTTON.LB) ? 4 : 0) | (pressed(BUTTON.RB) ? 8 : 0);
+    const pressed = b => {
+      const raw = pad.buttons[controller.binding[b]];
+      return typeof raw === 'number' ? raw > .5 : raw?.pressed || raw?.value > .5;
+    };
+    const now = (pressed(BUTTON.LEFT) ? 1 : 0) | (pressed(BUTTON.LB) ? 2 : 0) | (pressed(BUTTON.RB) ? 4 : 0);
     const down = now & ~prev;
     prev = now;
     // A button used to dismiss a menu shouldn't also change the camera.
@@ -244,10 +256,9 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
       return false;
     }
     if (down && !document.querySelector('#jaunt-panel:not([hidden])')) {
-      if (down & 1) cycle();
-      if (down & 2) frame(0);
-      if (down & 4) distance(-.1);
-      if (down & 8) distance(.1);
+      if (down & 1) frame(0);
+      if (down & 2) distance(-.1);
+      if (down & 4) distance(.1);
     }
     return focus;
   }
@@ -261,8 +272,10 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
   listen(window, 'blur', release);
   listen(document, 'visibilitychange', release);
   paint();
+  onMode?.(prefs.mode);
 
   return {
+    cycle,
     stopOrbit,
     visitorStatus,
     get wantsVisitor() { return prefs.mode !== 'first'; },
@@ -288,6 +301,7 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
       disposed = true;
       events.abort();
       unsubscribe();
+      unsubscribePad();
       release();
       bar.remove();
     },

@@ -22,7 +22,19 @@ const read = (p) => fs.readFileSync(path.join(WEB, p), 'utf8');
 // ---- the list a visitor arranges -------------------------------------------------------
 {
   const fresh = ringList(null);
-  assert.deepEqual(fresh.map((x) => x.id), RING_KEYS.map((k) => k.id), 'every key once, in the default order');
+  const available = { cameraAvailable: true };
+  const all = ringList(null, available);
+  assert.deepEqual(all.map((x) => x.id), RING_KEYS.map((k) => k.id), 'every key once, in the default order');
+  assert.deepEqual(fresh, all.filter(x => x.id !== 'camera'), 'a scene without a camera offers no placeholder');
+  assert.ok(!ringList(['camera']).some(x => x.id === 'camera'), 'a saved order never enables a disabled scene');
+  assert.deepEqual(all.filter(x => x.on).map(x => x.id),
+    ['fly', 'streets', 'sound', 'expert', 'camera', 'window', 'recenter', 'vr', 'bug']);
+  const upgraded = ringList(ringValue(fresh), available);
+  assert.deepEqual(upgraded, all, 'a ring saved before the camera gets it by default');
+  const custom = ringList(['-camera', 'bug', '-fly', 'streets', 'sound', 'expert', '~window'], available);
+  assert.equal(custom[0].id, 'camera');
+  assert.equal(custom[0].on, false);
+  assert.deepEqual(ringList(ringValue(custom), available), custom, 'turning off the camera shortcut and reordering it persist');
   assert.deepEqual(fresh.filter((x) => x.on).map((x) => x.id), ['fly', 'streets', 'sound', 'expert', 'window', 'recenter', 'vr', 'bug'],
     'a new visitor gets the keys the instrument had, Sound, and Expert mode (T-4118)');
   assert.equal(RING_KEYS.find((k) => k.id === 'fly').when, 'expert', 'T-4118: the fly key waits for Expert mode');
@@ -38,7 +50,7 @@ const read = (p) => fs.readFileSync(path.join(WEB, p), 'utf8');
     'the visitor\'s order and switches; an unknown id or a second mention is dropped');
   assert.equal(mine[mine.findIndex((x) => x.id === 'fly') + 1].id, 'streets', 'a key the list never named takes its default place, after the key before it');
   assert.ok(mine.find((x) => x.id === 'jaunts').on, 'an optional key can be put on the ring');
-  assert.equal(new Set(mine.map((x) => x.id)).size, RING_KEYS.length, 'keys the stored list never named are added once each');
+  assert.equal(new Set(mine.map((x) => x.id)).size, fresh.length, 'keys the stored list never named are added once each');
   assert.equal(ringList(['~fly']).find((x) => x.id === 'fly').dim, false, 'only a context key can dim');
   assert.ok(dimmable('window') && dimmable('recenter') && dimmable('vr') && !dimmable('fly') && !dimmable('streets'));
   assert.equal(ringList(['bug'], { bugKey: false }).find((x) => x.id === 'bug').on, false,
