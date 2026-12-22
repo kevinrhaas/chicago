@@ -52595,3 +52595,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **What is reconstructed:** The fair layouts divide the main traced footprints into display areas, including an illustrative soda counter at Walgreen and exhibit screens in the galleries. The House of Tomorrow uses its smaller upper trace for the sunroom. Prairie Avenue studies borrow selected room polygons from the 1904 reconstructions. The boundaries, functions, furniture groups, quantities, positions, floor surfaces, low cutaway walls and colors illustrate possible arrangements. No inventory, ownership or route through a building follows from these displays.
 **How to resolve:** Compare each display with a dated interior photograph, floor plan or contents inventory for that address and year.
 **Recorded:** 2026-12-22.
+
+### L-1904-prairie-light — Reflections in the Prairie Avenue windows
+
+**Decision:** In Ultra, draw a nearby sun shadow over the existing district shadow and let opaque panes reflect visible parts of the street.
+**Evidence:** The positions come from the 1904 reconstruction and the sun follows the scene clock. There is no dated record of these particular reflections.
+**What is reconstructed:** Shadow edges depend on sampling and bias. The pane reflection estimates the surface normal from depth, fades at the screen border and cannot show objects behind the viewer. Transparent panes keep their existing treatment.
+**How to resolve:** Check the distribution of light and shade against a photograph with a known camera position and hour. Keep individual reflections illustrative.
+**Ticket:** T-4507.
+**Recorded:** 2026-12-22.

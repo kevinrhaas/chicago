@@ -19,6 +19,7 @@
  */
 
 import * as THREE from 'three';
+import { closeSun, CLOSE_TEXEL_M, stableTreeShadows } from './prairie-light.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import {
   cloudSkyUniforms, createSkyClouds, installCloudShade, SKY_UNIFORMS_GLSL, SKY_COMPOSITE_GLSL,
@@ -1222,15 +1223,37 @@ ${SKY_COMPOSITE_GLSL}
   };
   snapBasis();
   const snapCentre = new THREE.Vector3();
-  function centreFor(position) {
+  function centreFor(position, texel = shadowRig.texelM) {
     snapCentre.set(position.x, 0, position.z);
     if (!shadowRig.snapped || shadowRig.carried) return snapCentre;
-    const texel = shadowRig.texelM;
     const e = snapCentre.dot(snapRight);
     const u = snapCentre.dot(snapUp);
     return snapCentre
       .addScaledVector(snapRight, Math.round(e / texel) * texel - e)
       .addScaledVector(snapUp, Math.round(u / texel) * texel - u);
+  }
+  // T-4507. Allocate only on an Ultra frame. Removing the light restores the
+  // original program keys and releases the depth and colour attachments.
+  let close = null;
+  function streetShadows(enabled) {
+    if (!enabled) {
+      if (close) {
+        scene.remove(close, close.target);
+        close.dispose();
+        close = null;
+      }
+      return;
+    }
+    if (!close) {
+      close = closeSun(shadowBiasFor(CLOSE_TEXEL_M));
+      leanShadowColour(close.shadow);
+      scene.add(close, close.target);
+      renderer.shadowMap.needsUpdate = true;
+    }
+    close.target.position.copy(centreFor(lastFollow, CLOSE_TEXEL_M));
+    close.target.updateMatrixWorld();
+    close.position.copy(close.target.position).addScaledVector(dir, 320);
+    close.updateMatrixWorld();
   }
   let brightness = 0;
   // The haze's own state: which of the ring's 36 bearings the fog is currently
@@ -1366,7 +1389,8 @@ ${SKY_COMPOSITE_GLSL}
   const aimForward = new THREE.Vector3();
 
   return {
-    sky, light,
+    sky, light, streetShadows,
+    trackTreeShadows: shade => stableTreeShadows(shade, () => close !== null),
     /** sky-clouds.js, or null. */
     get clouds() { return clouds; },
     /** Once a frame, before the draw: the clouds' re-projection and background march. */
@@ -1739,6 +1763,7 @@ ${SKY_COMPOSITE_GLSL}
     /** T-3331 — the Time of day's hour, on the date in force. */
     setSunTime(time) { return this.setSun({ time: time || '' }); },
     dispose() {
+      streetShadows(false);
       nightSky?.dispose();
       envRT.dispose();
       pmrem.dispose();

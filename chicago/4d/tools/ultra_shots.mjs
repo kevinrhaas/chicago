@@ -7,6 +7,8 @@
  *   node tools/ultra_shots.mjs <root> <out-dir> --year 1904 [--page /renderers/web/index.html]
  *        [--viewport desktop|mobile] [--stands name,name] [--zero] [--label after]
  *
+ * T-4507: use --stands kimball-front,glessner-front to compare Prairie Avenue.
+ * Take a second set with --prairie-before --label before to keep the old Ultra sun and glass.
  * --dev origin/dev takes Full alone, with this branch's renderer files as that ref has them.
  * <root> is chicago/4d (the source tree, --page /renderers/web/index.html) or a published site
  * (--page /4d/walk/). Prints each pair's mean difference, and the Ultra state read in the page.
@@ -49,6 +51,10 @@ mkdirSync(OUT, { recursive: true });
 // A walk stand { local_e, local_n, yaw_deg, pitch_deg } or a fly stand (altitude_m).
 const STANDS = {
   1904: [
+    { name: 'kimball-sidewalk', walk: { local_e: 1411, local_n: -3236, yaw_deg: 44, pitch_deg: 15 } },
+    { name: 'glessner-sidewalk', walk: { local_e: 1393.5, local_n: -3219.5, yaw_deg: 224, pitch_deg: 14 } },
+    { name: 'kimball-front', walk: { local_e: 1404, local_n: -3236, yaw_deg: 57, pitch_deg: 12 } },
+    { name: 'glessner-front', walk: { local_e: 1397, local_n: -3223, yaw_deg: 251, pitch_deg: 9 } },
     { name: 'glessner-corner', walk: { local_e: 2210, local_n: -4890, yaw_deg: 220, pitch_deg: 2 } },
     { name: 'prairie-south', walk: { local_e: 2236, local_n: -4900, yaw_deg: 180, pitch_deg: 1 } },
     // The WebGPU look test's stands (renderers/web-hd/js/look.js), so both are shot from one place.
@@ -117,7 +123,8 @@ await page.addInitScript((detail) => {
 }, flags['--detail'] ?? 'full');
 page.setDefaultTimeout(240000);
 const t0 = Date.now();
-await page.goto(`${base}${PAGE}?year=${YEAR}`, { waitUntil: 'load' });
+const before = flags['--prairie-before'] ? '&prairieLight=0' : '';
+await page.goto(`${base}${PAGE}?year=${YEAR}${before}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 1700000, polling: 2000 });
 console.log(`ready in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 await page.evaluate(() => {
@@ -169,17 +176,17 @@ for (const s of shots) {
   if (DEV || flags['--detail']) { await shoot(`${s.name}-${VP}-full-${LABEL}`); report.stands.push({ stand: s.name }); continue; }
   await page.evaluate(() => window.__chicago4d.setUltra(false));
   const full = await shoot(`${s.name}-${VP}-full-${LABEL}`);
-  await page.evaluate(() => { const a = window.__chicago4d; a.setUltra(true); a.ultra.set({ ao: 0.9, ssr: 0.85 }); });
+  await page.evaluate(() => { const a = window.__chicago4d; a.setUltra(true); a.ultra.set({ ao: 0.9, ssr: 0.85, glass: 1 }); });
   await page.waitForTimeout(4000);
   const ultra = await shoot(`${s.name}-${VP}-ultra-${LABEL}`);
   const row = { stand: s.name, state: await page.evaluate(() => window.__chicago4d.ultraState), fullVsUltra: await meanDiff(full, ultra) };
   if (CHECK) {
-    await page.evaluate(() => window.__chicago4d.ultra.set({ ao: 0, ssr: 0 }));
+    await page.evaluate(() => window.__chicago4d.ultra.set({ ao: 0, ssr: 0, glass: 0 }));
     // the finer shadow map stays, so take the null check with Full's map too
     await page.evaluate(() => { window.__chicago4d.setUltra(true); });
     const zero = await shoot(`${s.name}-${VP}-ultra-zero-${LABEL}`);
     row.fullVsUltraZero = await meanDiff(full, zero);
-    await page.evaluate(() => window.__chicago4d.ultra.set({ ao: 0.9, ssr: 0.85 }));
+    await page.evaluate(() => window.__chicago4d.ultra.set({ ao: 0.9, ssr: 0.85, glass: 1 }));
   }
   console.log(JSON.stringify(row));
   report.stands.push(row);

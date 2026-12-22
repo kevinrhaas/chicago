@@ -25,6 +25,11 @@ const hud = await fs.readFile(new URL('renderers/web/js/hud.js', here), 'utf8');
 const settingsApp = await fs.readFile(new URL('renderers/web/js/settings-app.js', here), 'utf8');
 const cloudSave = await fs.readFile(new URL('renderers/web/js/cloud-save.js', here), 'utf8');
 
+const closeRaw = await fs.readFile(new URL('renderers/web/js/prairie-light.js', here), 'utf8');
+const { closeSun, CLOSE_TEXEL_M, prairieLighting, stableTreeShadows } =
+  await import(data(closeRaw.replace("from 'three'", `from '${threeURL}'`)));
+const THREE = await import(threeURL);
+
 let passed = 0;
 const ok = (name, fn) => { fn(); passed += 1; console.log(`  ok  ${name}`); };
 
@@ -71,5 +76,66 @@ ok('the numbers are sane: a finer map than Full, the river weaker than the lake'
 ok('the shaders credit the methods they follow', () => {
   assert.match(raw, /McGuire et al\./);
   assert.match(raw, /Jimenez et al\./);
+});
+ok('the close sun supplies depth alone and covers 48 metres at 2048 pixels', () => {
+  const light = closeSun({ bias: -0.00008, normalBias: 0.009 });
+  const { shadow } = light;
+  assert.equal(light.intensity, 0);
+  assert.equal(light.castShadow, true);
+  assert.equal(shadow.intensity, 0);
+  assert.equal(shadow.normalBias, 0.009);
+  assert.equal(shadow.bias, -0.00008);
+  assert.deepEqual(shadow.mapSize.toArray(), [2048, 2048]);
+  for (const span of [shadow.camera.right - shadow.camera.left, shadow.camera.top - shadow.camera.bottom]) {
+    assert.equal(span, 48);
+    assert.equal(span / shadow.mapSize.x, CLOSE_TEXEL_M);
+  }
+  light.dispose();
+});
+ok('only the two-map program blends receiver shadows and tags solid panes', () => {
+  const original = THREE.ShaderLib.standard.fragmentShader;
+  const pane = new THREE.MeshStandardMaterial();
+  pane.userData.nightWindows = true;
+  for (const numDirLightShadows of [0, 1, 2]) {
+    const shader = { numDirLightShadows, fragmentShader: original };
+    prairieLighting(shader, pane);
+    if (numDirLightShadows !== 2) assert.equal(shader.fragmentShader, original);
+    else {
+      assert.match(shader.fragmentShader, /mix\(shade, fine, closeWeight\)/);
+      assert.match(shader.fragmentShader, /gl_FragColor.a = 0.5;/);
+    }
+  }
+  for (const m of [new THREE.MeshStandardMaterial(), Object.assign(pane, { transparent: true })]) {
+    const shader = { numDirLightShadows: 2, fragmentShader: original };
+    prairieLighting(shader, m);
+    assert.doesNotMatch(shader.fragmentShader, /gl_FragColor.a = 0.5;/);
+  }
+});
+ok('both sun passes keep a stable tree through a dissolve and restore the view on exit', () => {
+  let enabled = true;
+  const ids = { mid: { wood: 4, leaves: 7 }, close: { wood: 5, leaves: 8 } };
+  const stem = { v: { ids: { shade: ids } } };
+  const batch = id => ({
+    geometry: [id, id, 99],
+    setGeometryIdAt(i, g) { this.geometry[i] = g; },
+    onBeforeShadow(fail) { if (fail) throw Error('interrupted'); return this.geometry.slice(); },
+  });
+  const shade = { wood: batch(5), leaves: batch(8) };
+  const close = stableTreeShadows(shade, () => enabled);
+  for (const i of [0, 1]) close.add({ s: stem, wood: i, leaves: i });
+  for (const part of ['wood', 'leaves']) {
+    const b = shade[part], view = b.geometry.slice();
+    for (let i = 0; i < 2; i++) {
+      assert.deepEqual(b.onBeforeShadow(), [ids.mid[part], ids.mid[part], 99]);
+      assert.deepEqual(b.geometry, view);
+    }
+    assert.throws(() => b.onBeforeShadow(true), /interrupted/);
+    assert.deepEqual(b.geometry, view);
+    enabled = false;
+    assert.deepEqual(b.onBeforeShadow(), view);
+    enabled = true;
+  }
+  close.clear();
+  assert.deepEqual(shade.wood.onBeforeShadow(), [5, 5, 99]);
 });
 console.log(`test_ultra: ${passed} passed`);

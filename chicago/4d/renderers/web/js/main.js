@@ -2618,7 +2618,9 @@ async function boot() {
   // A lost context keeps every page; its return re-uploads them from their kept images.
   watchPhotoContext(renderer.domElement);
   api.photoFaces = () => photoFaceTextureStats();
-  const ultra = createUltra(renderer, { multisample });
+  // T-4507: keep the original Ultra render accessible at the same pose.
+  const prairieLight = YEAR === '1904' && params.get('prairieLight') !== '0';
+  const ultra = createUltra(renderer, { multisample, prairieLight });
   const ultraShadow = (level) => ultraOn && level === 'full';
   function applySharpness(value) {
     if (value !== undefined) {
@@ -3368,6 +3370,7 @@ async function boot() {
     problems: layerProblems('street_trees'), lowSpec: lowMem,
     mode: streetTreeMode(seasonPref.season, seasonPref.treesShown),
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
+    trackTreeShadows: prairieLight ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
   });
   scene3d.add(streetTrees.group);
@@ -4343,6 +4346,10 @@ async function boot() {
     const want = DETAIL[level] ?? DETAIL.full;
     // T-4174: Ultra draws Full's reach on a finer map (ultra.js ULTRA.shadowMapScale).
     const rig = world.setShadowRig(want.shadowReachM, ultraShadow(level) ? ULTRA.shadowMapScale : 1);
+    // Include the second light during boot compilation, before the first
+    // Ultra frame. Releasing it on a tier change also frees its attachments
+    // immediately, even if no more frames are drawn.
+    world.streetShadows(prairieLight && ultraShadow(level) && !renderer.xr.isPresenting);
     const casts = want.furnitureCastsShadow !== false;
     shadowCasters.on = want.castersTowardView === true;
     // T-3249: where the tier says so, a structure piece casts from its clustered
@@ -13001,6 +13008,7 @@ async function boot() {
       keepSkinsCurrent(renderer);
       // T-4174: on Ultra the town is drawn into Ultra's own frame, then shaded onto the canvas.
       const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
+      world.streetShadows(prairieLight && ultraFrame);
       try {
         confidence.render(renderer, scene3d, camera);
         if (!visualHeld && !force && detailLevel === 'full') {
