@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4110, ts: '2026-12-22T21:21:08.574Z', date: 'Dec 22, 2026, 3:21 PM CT', title: 'Finer shadows on Prairie Avenue in Ultra', kind: 'improvement',
+    items: [
+      'Walk beside Glessner House or Kimball House in 1904 and look under the stone trim and window ledges.',
+      'At an angle, solid window panes catch reflections from the street.',
+    ] },
   { v: 4109, ts: '2026-12-22T18:35:24.923Z', date: 'Dec 22, 2026, 12:35 PM CT', title: 'Explore furnished rooms from both Chicago world’s fairs', kind: 'feature',
     items: [
       'Explore reconstructed interiors at the 1893 and 1933 fairs and on Prairie Avenue.',
