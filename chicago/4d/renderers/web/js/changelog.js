@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 4096, ts: '2026-12-22T05:21:19.548Z', date: 'Dec 21, 2026, 11:21 PM CT', title: 'Clothes get wet, muddy and dusty by cloth and work', kind: 'improvement',
+    items: [
+      'In the rain a coat soaks and dries by its own cloth; a shirt under it stays drier.',
+      'Workers\' hems and boots carry mud after rain and dust on dry days, more than passersby\'.',
+      'Nobody indoors is drawn wet unless they came in from the rain.',
+    ] },
+  { v: 4095, ts: '2026-12-22T05:21:19.548Z', date: 'Dec 21, 2026, 11:21 PM CT', title: 'People in conversation meet each other\'s eyes', kind: 'improvement',
+    items: [
+      'Talkers look at each other\'s eyes, a child looking up at a grown-up included, and glance a little aside rather than darting away and back.',
+      'Big eye movements sweep instead of snapping, and people standing together no longer blink in step.',
+      'Bystanders glance at you as you pass, but not all of them at once.',
+    ] },
   { v: 4094, ts: '2026-12-22T05:13:36.236Z', date: 'Dec 21, 2026, 11:13 PM CT', title: 'Wool, cotton and brass look like themselves', kind: 'improvement',
     items: [
       'Cotton trousers and drill now read flatter than a wool coat under the same light.',
