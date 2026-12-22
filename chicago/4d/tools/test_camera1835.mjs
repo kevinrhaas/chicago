@@ -17,12 +17,27 @@ const permitted = (url, id = '1835') => allowsCamera1835({ id }, new URL(url));
 const preview = 'https://dev.chicago.polecat.live/4d/dev/1835/';
 assert.ok(permitted(preview));
 assert.ok(permitted('http://localhost:3000/chicago/4d/renderers/web/?year=1835'));
-assert.ok(!permitted(preview + '?camera=1', '1904'));
-assert.ok(!permitted(preview + '?year=1904'));
-assert.ok(!permitted(preview + '?data=other'));
-assert.ok(!permitted(preview.replace('/1835/', '/1904/?year=1835')));
-assert.ok(!permitted('https://chicago.polecat.live/4d/1835/?debug=1'));
-assert.ok(!permitted('https://chicago.polecat.live/4d/dev/1835/'));
+// T-4528. These are synthetic locations and scene IDs. No other town
+// is loaded and no routing, data or preference is changed.
+const local = 'http://localhost:3000/chicago/4d/renderers/web/';
+const walk = new URL('../walk/', preview).href;
+assert.ok(permitted(walk + '?year=1835'));
+for (const id of ['1812', '1871', '1880', '1893', '1893_downtown', '1904', '1933', 'unknown']) {
+  for (const entry of [preview, local, walk]) {
+    assert.equal(permitted(entry + '?year=1835&camera=1', id), false, 'wrong loaded scene ' + id);
+    assert.equal(permitted(entry + '?year=' + id + '&camera=1'), false, 'wrong requested year ' + id);
+  }
+  assert.equal(permitted(new URL('../' + id + '/?year=1835', preview).href), false);
+}
+for (const entry of [preview, local, walk]) {
+  for (const override of ['data=other', 'assets=other', 'data=', 'assets=']) {
+    assert.equal(permitted(entry + '?year=1835&' + override), false);
+  }
+}
+for (const url of ['https://chicago.polecat.live/4d/1835/?debug=1',
+  'https://chicago.polecat.live/4d/dev/1835/', 'https://dev.chicago.polecat.live/4d/1835/',
+  'https://other.example/4d/dev/1835/?camera=1']) assert.equal(permitted(url), false);
+assert.equal(permitted(preview, null), false);
 
 const camera = new THREE.PerspectiveCamera(70, 1.6, .05, 1000);
 const terrain = { walkHeight: () => 1, surfaceHeight: () => 1, heightAt: () => 1 };
