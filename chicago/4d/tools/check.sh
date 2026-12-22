@@ -10558,5 +10558,13 @@ step "Eyelines among people: a dialogue, a passing visitor and a talking group o
 step "People's clothes take the weather by cloth and work: a worker and a passerby dry, wet and drying the same at 30, 60 and 120 Hz with no frame-to-frame pop, no damp indoors without cause, seven cloths told apart wet, mud outlasting the damp and 400 people's stains not repeated (T-4328)" \
   node tools/test_garment_weather_h43.mjs
 
+# T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
+# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
+# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+  node tools/test_human_eye_seat.mjs
+
 check_summary
 exit $CHECK_FAILED

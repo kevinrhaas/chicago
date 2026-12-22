@@ -6986,6 +6986,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_eye_seat.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_face_articulation.mjs": {
       "wrote": [],
       "wrote_ignored": []
