@@ -10010,7 +10010,8 @@ async function boot() {
             api.jauntHosts ??= createJauntHosts({ humans: api.humans, days: api.days ?? null,
               router: { plan: (...args) => api.router?.plan(...args) ?? null },
               visitor: () => ({ e: walker.state.e, n: walker.state.n }),
-              eye: () => camera.getWorldPosition(new THREE.Vector3()) });
+              eye: () => camera.getWorldPosition(new THREE.Vector3()),
+              cue: () => api.narration?.cue?.() ?? null });   // T-4301: the clip sounding, for timed lips
             const standOf = (at) => {
               const target = at ? resolveJaunt(at.destination) : null;
               const stand = target ? travel.destinationOf(target, { mode: 'walk', card: false }) : null;

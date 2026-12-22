@@ -52,7 +52,7 @@
     "tools/human_export.sh": "520bc004711e0125d7a2b231cc6fdb6be061aad4895a36f67b164b3e2a99a68e"
   },
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "6b1ab4a1f7a04987dc79cfb328dc0a810bc1623da370c22032e6ee82f3799b5f",
+    "renderers/web/js/fabric.js": "ba5cec9d77aab9e4c8e47cdbc3f6ff26ed8c1064a8d0eee586faf6a4ceb75395",
     "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
@@ -82,6 +82,11 @@
       "ticket": "T-4455",
       "date": "2026-12-20",
       "basis": "fabric.js hatBand measures a hat's band under the figure's own root and gives a figure whose hat is another figure's moved copy a twin of the material with its own band; it acts only on felt or plush hat materials, and Charles's coat is neither, so its cloth draws as before."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-22",
+      "basis": "fabric.js gave cotton drill a lower sheen (cotton_twill .16 to .04), faded the heather's two fine octaves by their screen rate before they alias, and drew brass, gilt and white-metal button materials as metal (metalFor); Charles's coat is wool, not cotton, its portable map zeroes the heather on it, and its buttons are the livery's horn-coloured ones, which metalFor does not take, so its cloth draws as before. His cotton-class breeches take the lower sheen."
     }
   ]
 }

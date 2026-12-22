@@ -51,7 +51,10 @@ export const CLOTHS = Object.freeze({
   // is finer"): a suiting's twill is a fine thing, its wales a couple of millimetres apart, not the
   // centimetre that read as a coarse zigzag on every coat; linen's weave finer with it.
   wool: Object.freeze({ pitch_m: .0024, weave: .8, heather: .12, rumple: 1, sheen: .22, twill: 1 }),
-  cotton_twill: Object.freeze({ pitch_m: .003, weave: .8, heather: .1, rumple: 1, sheen: .16, twill: 1 }),
+  // T-4309 (H24): a cotton drill's smooth, flat fibres show little of a wool's halo edge-on; at .16
+  // the two read alike under one moving light (tools/test_fabric_swatches.mjs), so cotton .04,
+  // wool .22, felt's nap .55.
+  cotton_twill: Object.freeze({ pitch_m: .003, weave: .8, heather: .1, rumple: 1, sheen: .04, twill: 1 }),
   linen: Object.freeze({ pitch_m: .0018, weave: .5, heather: .06, rumple: .8, sheen: .1, twill: 0 }),
 });
 /**
@@ -98,6 +101,18 @@ export function clothFor(material) {
   if (/wool|stroud|broadcloth|coat|waistcoat|vest|jacket/.test(name)) return CLOTHS.wool;
   if (/linen|shirt/.test(name)) return CLOTHS.linen;
   return CLOTHS.cotton_twill;
+}
+
+/** T-4309 (H24, "brass stays metal"): the bodies export their brass, gilt and white-metal buttons
+ * and fittings as dielectrics (metalness 0), so under the sun each read as yellow or grey paint
+ * with a white glint. Drawn as the metals they are, at the garrison's metalness (human-garrison.js),
+ * their exported colour and roughness kept. A livery's horn-coloured buttons (human-wear.js) are not
+ * metal. A value, not a program: no texture, no shader, nothing for memory. */
+export const METAL = Object.freeze({ name: /^accessory__(brass|gilt_buttons|white_metal_buttons)/, metalness: .9 });
+export function metalFor(material) {
+  if (!material?.isMeshStandardMaterial || !METAL.name.test(material.name ?? '')) return null;
+  material.metalness = Math.max(material.metalness ?? 0, METAL.metalness);
+  return material;
 }
 
 const KEY = 'chicago-fabric-v2';
@@ -184,7 +199,12 @@ const COLOR = `
     // Fade the weave by how fast it changes per pixel, before it can alias.
     float rate = max( fwidth( t.x ), fwidth( t.y ) );
     weave *= clamp( 1.6 - rate * 0.9, 0.0, 1.0 );
-    float heather = chiFabricNoise( p * 160.0 ) * 0.45 + chiFabricNoise( p * 41.0 ) * 0.35 + chiFabricNoise( p * 9.0 ) * 0.2;
+    // T-4309 (H24): the heather's two fine octaves fade to their mean before they can alias, as the
+    // weave does (unfiltered, a coat at street range shimmered in a slow pan); from 2.5 pixels a
+    // cell to 1.25.
+    float hpx = length( fwidth( p ) );
+    float heather = mix( 0.5, chiFabricNoise( p * 160.0 ), clamp( 2.0 - hpx * 400.0, 0.0, 1.0 ) ) * 0.45
+      + mix( 0.5, chiFabricNoise( p * 41.0 ), clamp( 2.0 - hpx * 102.5, 0.0, 1.0 ) ) * 0.35 + chiFabricNoise( p * 9.0 ) * 0.2;
     float rumple = chiFabricNoise( p * 13.0 + 7.1 ) * 0.65 + chiFabricNoise( p * 31.0 + 3.7 ) * 0.35;
     float worn = smoothstep( 0.62, 0.9, chiFabricNoise( p * 5.5 + 1.9 ) );
     // Linen's slubs: thick places in the thread, streaks across a plain weave.
@@ -464,13 +484,13 @@ export function hatBand(mesh, root = null) {
   return { foot, half };
 }
 
-/** Every plain garment under a loaded human. Returns the names of the materials clothed. */
+/** Every plain garment under a loaded human, and its metal fittings (metalFor). Returns the names of the materials clothed. */
 export function clothHuman(root) {
   const names = new Set();
   root?.traverse(node => {
     if (!node.isMesh) return;
     hatBand(node, root);
-    for (const m of Array.isArray(node.material) ? node.material : [node.material]) if (patchFabric(m)) names.add(m.name);
+    for (const m of Array.isArray(node.material) ? node.material : [node.material]) { metalFor(m); if (patchFabric(m)) names.add(m.name); }
   });
   return [...names];
 }
