@@ -14,6 +14,7 @@
 
 import { formatDistance, normalUnitSystem } from './units.js';
 import { occupiedPolygons } from './occupied-footprints.js';
+import { compactHousePaths } from './city-footprints-1871.js';
 import { isTyping } from './controls/pointerlock.js';
 import { todayText, withLotNumber } from './modern-streets.js';
 
@@ -199,7 +200,9 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const contextRoads = (context?.streets ?? []).filter((r) => Array.isArray(r?.a) && Array.isArray(r?.b) && r.width_m > 0)
     .map((r) => ({ name: r.name ?? null, w: r.width_m, pts: [r.a[0], r.a[1], r.b[0], r.b[1]],
       box: [Math.min(r.a[0], r.b[0]), Math.min(r.a[1], r.b[1]), Math.max(r.a[0], r.b[0]), Math.max(r.a[1], r.b[1])] }));
-  const contextHouses = (context?.footprints ?? []).filter((pts) => pts?.length >= 3).map((pts) => ({ pts, box: boxOf(pts) }));
+  // The 1871 Light map already carries the bounds and four corners in doubles.
+  const flatHouses = context?.footprints instanceof Float64Array ? context.footprints : null;
+  const contextHouses = flatHouses ?? (context?.footprints ?? []).filter((pts) => pts?.length >= 3).map((pts) => ({ pts, box: boxOf(pts) }));
   // T-3898 (the owner, 2026-11-29: "where all the horse car lines are and what they were called and
   // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).
   let transit = null;
@@ -566,8 +569,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     // The houses go in paths of HOUSES_PER_PATH: one path of 39,000 houses took 6 s to fill
     // in Chromium (15 s on a UHD 630 PC while 1871 loaded), a hundred at a time under 0.1 s.
     // Every fill goes down before any edge, as when it was one path.
-    const shown = view ? contextHouses.filter((house) => !outsideView(house.box, view)) : contextHouses;
-    const tracePaths = (paint) => {
+    const shown = view && !flatHouses ? contextHouses.filter((house) => !outsideView(house.box, view)) : contextHouses;
+    const tracePaths = flatHouses ? compactHousePaths(flatHouses, view, dest, toPx, HOUSES_PER_PATH) : (paint) => {
       for (let start = 0; start < shown.length; start += HOUSES_PER_PATH) {
         dest.beginPath();
         for (const house of shown.slice(start, start + HOUSES_PER_PATH)) {

@@ -1,5 +1,7 @@
 # T-4484 · Paving, alarms and hydrants, 8 October 1871
 
+[The T-4509 follow-up](../street-corners-1871-4509/README.md) revisits the eight missing hydrants, Lake and Market and station 272. The figures below describe the T-4484 comparison.
+
 Run `python3 docs/RESEARCH/paving-hardware-1871-4484/check.py` from `chicago/4d` to list both end conditions for every outstanding paving entry and the evidence for each unplaced device. Distances are the minimum separation of named plan centrelines in metres. A small gap alone does not establish a junction. Of the 1,985 unnamed segments in the reviewed plan, 1,772 had unread lettering and 213 were reconstructed. Assigning names from the modern grid would conceal that distinction.
 
 ## Paving

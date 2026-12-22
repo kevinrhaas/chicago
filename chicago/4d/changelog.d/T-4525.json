@@ -1,0 +1,8 @@
+{
+  "title": "A smaller memory footprint for the 1871 walk",
+  "kind": "fix",
+  "items": [
+    "Phones keep the street map and the surfaces underfoot in less memory. Blocks out of view can stay compressed until you look their way.",
+    "Trains and river craft share matching corners within each model and release their spare copies after drawing."
+  ]
+}

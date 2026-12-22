@@ -4,6 +4,8 @@
  * Distance changes only the GLB tier, keeping every district and roof silhouette.
  */
 import * as THREE from 'three';
+import { surfaceIndex } from './surface-index-1871.js';
+import { CityPlacement, mapFootprints } from './city-footprints-1871.js';
 import { onesAttribute } from './shared-ones.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -142,47 +144,7 @@ export function splitByCell(geometry,cellM,minTriangles=3000) {
  * Walk offsets and heights are generator data, never reconstructed in the viewer.
  * A lookup examines only the local cell; it never scans the city's street list. */
 export function createContextFloorIndex(surfaces = [], cellM = 64) {
-  if (!Number.isFinite(cellM) || cellM <= 0) throw Error('1871 context: invalid floor index cell size');
-  const cells=new Map();
-  for (const surface of surfaces) {
-    const {a,b,width_m:width,y}=surface;
-    // T-3869: a ribbon may slope, from y at a to y1 at b (the State Street viaduct's ramps).
-    const y1=surface.y1 ?? y;
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length!==2 || b.length!==2
-      || ![...a,...b,width,y,y1].every(Number.isFinite) || width<=0) throw Error('1871 context: invalid floor ribbon');
-    const de=b[0]-a[0], dn=b[1]-a[1], length=Math.hypot(de,dn);
-    if (length<=0) throw Error('1871 context: floor ribbon has no length');
-    const ue=de/length, un=dn/length, half=width/2;
-    // T-3944: a ribbon high enough to walk under (the viaduct's deck over the track) says so,
-    // and a walker below it is not lifted onto it
-    const row={a,ue,un,length,half,y,dy:(y1-y)/length,under:surface.clear_below_m>0};
-    const e0=Math.min(a[0],b[0])-Math.abs(un)*half, e1=Math.max(a[0],b[0])+Math.abs(un)*half;
-    const n0=Math.min(a[1],b[1])-Math.abs(ue)*half, n1=Math.max(a[1],b[1])+Math.abs(ue)*half;
-    for (let i=Math.floor(e0/cellM);i<=Math.floor(e1/cellM);i++) {
-      for (let j=Math.floor(n0/cellM);j<=Math.floor(n1/cellM);j++) {
-        const key=`${i},${j}`;
-        if (!cells.has(key)) cells.set(key,[]);
-        cells.get(key).push(row);
-      }
-    }
-  }
-  return {
-    heightAt(e,n,fromY) {
-      let y=null;
-      const below=Number.isFinite(fromY);
-      for (const r of cells.get(`${Math.floor(e/cellM)},${Math.floor(n/cellM)}`) ?? []) {
-        const de=e-r.a[0],dn=n-r.a[1];
-        const along=de*r.ue+dn*r.un, across=-de*r.un+dn*r.ue;
-        if (along < -1e-8 || along > r.length+1e-8 || Math.abs(across)>r.half+1e-8) continue;
-        const h=r.y+r.dy*along;
-        if (below && r.under && h-fromY>1.2) continue;
-        if (y===null || h>y) y=h;
-      }
-      return y;
-    },
-    clear() { cells.clear(); },
-    get cells() { return cells.size; },
-  };
+  return surfaceIndex(surfaces, cellM);
 }
 
 /** A generated instance's card, distinct from a compiled structure sidecar.
@@ -833,12 +795,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
   });
   remember(kit.scene);
-  let floors=createContextFloorIndex(doc.walk_surfaces ?? []);
-  out.floorHeight=(e,n,fromY)=>floors.heightAt(e,n,fromY);
   // T-4075: the held interiors' ground floors, cut out of the buildings' stone bases
   out.holdCut=(cuts)=>setHoldCut(cuts);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
-  out.census.floorCells=floors.cells;
   const infrastructureMeshes=[], houseFrames=[];
   const PLANK_FLOOR=new Map();
   let walkMaterial=null;
@@ -923,11 +882,6 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // and the raised walks' kerb boards and crossing steps, from the floors.
   const surfacing=dressStreetSurfaces(infrastructureMeshes,{walkSurfaces:doc.walk_surfaces ?? [],
     heights:doc.surface_heights_m ?? {},detail,confidence,rings:rings?.rings ? rings : null,streets:doc.streets ?? []});
-  // T-3807: the raised stretches of walk round the stops, and their steps, are floors too.
-  if (surfacing.floors?.length) {
-    floors.clear(); floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...surfacing.floors]);
-    out.census.floorCells=floors.cells;
-  }
   for (const texture of surfacing.textures) textures.add(texture);
   for (const material of surfacing.materials) materials.add(material);
   for (const mesh of surfacing.meshes) {
@@ -982,10 +936,6 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         geometries.add(mesh.geometry); infrastructureMeshes.push(mesh); group.add(mesh);
         out.census.infrastructureTriangles+=mesh.userData.triangles;
       }
-      if (viaductBuilt.floors.length) {
-        floors.clear(); floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...viaductBuilt.floors]);
-        out.census.floorCells=floors.cells;
-      }
       out.viaductHeight=viaductBuilt.heightAt;
       // T-3944: the posts of the bents a walker can pass under are solid
       for (const p of viaductBuilt.posts ?? []) {
@@ -996,6 +946,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       out.census.viaducts=viaductBuilt.census;
     } catch (error) { problems.push(`1871 viaducts: ${error.message}`); viaductBuilt=null; }
   }
+  // Build once, after raised walks, steps and the viaduct have supplied their floors.
+  const floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...(viaductBuilt?.floors ?? [])]);
+  out.floorHeight=floors.heightAt;
+  out.census.floorCells=floors.cells;
   // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view
   // drew every street of the city (some 315,000 triangles on the light tier at each stop),
   // whatever lay behind the camera. Each large one is cut into squares of two context tiles
@@ -1128,12 +1082,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // (`sheet_storeys`) is met by that reading exactly, and by no other building.
     const sheet=value(row,'sheet_storeys',null);
     const t=(kitT.variants ?? []).find(v=>Object.entries(v.when ?? {}).every(([k,x])=>k==='sheet_storeys' ? sheet===x : sized[k]<x)) ?? kitT;
-    const bearing=+value(row,'bearing_deg',0), radians=-bearing*Math.PI/180;
+    const bearing=+value(row,'bearing_deg',0);
     if (![e,n,w,d,h,bearing].every(Number.isFinite) || Math.min(w,d,h)<=0) throw Error('1871 context: invalid placement dimensions');
     const base=+value(row,'base_m',terrain.surfaceHeight(e,n));
-    const r={row,t,e,n,w,d,h,base,bearing,cos:Math.cos(radians),sin:Math.sin(radians),radius:Math.hypot(w,d)/2,
-      id:value(row,'id',`${e},${n}`), district:enumValue('district',value(row,'district','city')), wall:Array.isArray(row)?null:row.wall ?? null};
-    r.pts=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,z])=>[e+r.cos*x+r.sin*z,n+r.sin*x-r.cos*z]);
+    const r=new CityPlacement(row,t,e,n,w,d,h,base,bearing,
+      value(row,'id',`${e},${n}`),enumValue('district',value(row,'district','city')));
     if (droppedByStructure(r)) { out.census.dropped++; continue; }
     const key=`${Math.floor(e/tileM)},${Math.floor(n/tileM)}`;
     if (!tiles.has(key)) tiles.set(key,{e:(Math.floor(e/tileM)+.5)*tileM,n:(Math.floor(n/tileM)+.5)*tileM,sets:new Map(),pairs:[]});
@@ -1182,11 +1135,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     return list;
   };
   // T-3896: every house's outline, for the minimap and the Map app.
-  out.mapFootprints = () => {
-    const list=[];
-    for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const r of rows) if (!r.isTree && r.pts) list.push(r.pts);
-    return list;
-  };
+  out.mapFootprints = options => mapFootprints(tiles, options?.compact, out.census.buildings);
   // T-4075: a placed row's own field, packed (columns) or not, for the interiors' planner
   out.rowValue = (row,key,fallback=null) => {
     if (row == null) return fallback;
@@ -1852,6 +1801,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     return null;
   };
+  // The yard map and detailed fronts have finished with their construction
+  // outlines. All public users of a row will share its next outline.
+  if (detail==='light') for (const r of lotFootprints) r.releaseBuildOutline();
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;

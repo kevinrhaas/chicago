@@ -52568,3 +52568,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare with a dated sign inventory and close photographs of the picnic lawn and comfort station approaches.
 **Ticket:** T-4502.
 **Recorded:** 2026-12-21.
+
+### L-1871-street-corners-4509 — Hydrants on split walks and alarm 272
+
+**Decision:** Place five listed hydrants at T junctions, move the Lake and Market hydrant to the northeast corner and place station 272 at West Madison and Southwestern.
+**Evidence:** The Board of Public Works report, pp. 80–81 and 84–85, Edwards’s 1871 directory, pp. 34–35, and Mitchell’s 1870 street map. See [the seven sites](RESEARCH/street-corners-1871-4509/README.md).
+**What is reconstructed:** The precise kerb offsets, the side of the crossing for 272, the post designs and whether the listed locations persisted through 8 October.
+**How to resolve:** Compare with dated water service plans and a revised fire telegraph register.
+**Ticket:** T-4509.
+**Recorded:** 2026-12-22.

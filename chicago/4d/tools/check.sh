@@ -649,9 +649,9 @@ step "1871 tug clears the Rush swing, mapped gangways meet the quays and stacked
   node tools/test_rush_passage_1871.mjs
 step "1871 Great Central station portals, yard sightlines and main track clearance (T-4478)" \
   python3 docs/RESEARCH/great-central-1871/measure.py
-step "1871 assessment limits, six alarm corners and omitted hydrants (T-4484)" \
+step "1871 assessment limits, seven alarm corners and listed hydrants (T-4484, T-4509)" \
   python3 docs/RESEARCH/paving-hardware-1871-4484/check.py
-step "1871 kerb heights, post support and wagon wheel contact (T-4484)" \
+step "1871 kerb heights, post support and wagon wheel contact (T-4484, T-4509)" \
   node docs/RESEARCH/paving-hardware-1871-4484/contact.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
@@ -1001,6 +1001,10 @@ step "The fire night's crowd: at every Great Fire stop the streets in reach carr
   node tools/test_fire_crowd.mjs
 step "1871's Sunday street crowd: at four on the Sunday every block face of State, Clark, Randolph, Lake and Dearborn by the owner's cameras carries several people on every detail, each on the walk on their right on a one-way stretch in and out at the building line (nobody pops), and no stretch lies in a railway's clearance (T-4141)" \
   node tools/test_town_crowd_1871.mjs
+step "1871 map paths and roadway heights agree across the compact street indexes (T-4525)" \
+  node tools/test_1871_context_memory.mjs
+step "1871 cold geometry restores exact bits and stays packed through a resident estimate (T-4525)" \
+  node tools/test_cold_geometry_1871.mjs
 step "1871's ball grounds on game days: the White Stockings' sixteen home dates before the fire, sourced; the grounds fill through the afternoon, the stands first and the outfield ropes only for the biggest crowds, 29 September fullest, everyone in by a gate, facing the field, standing on the stands' rows; nobody on another day, outside the hours or while the fire has the city (T-4172)" \
   node tools/test_ball_crowd_1871.mjs
 step "1871's ball game on game days: both nines in their club's 1871 wear (spring and summer for the White Stockings), unnamed, out from the gate to their benches, underhand pitches from the box, swings, throws and catches whose ball reaches a player, an umpire, spectators cheering the hits, innings looping to the same places, on game days in the players' hours only (T-4175)" \

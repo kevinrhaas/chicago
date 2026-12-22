@@ -346,6 +346,66 @@ function markObject(o, layerKeep, lazyKeep = false) {
   if (keep.includes('position')) pickWithoutReleased(o);
 }
 
+/**
+ * T-4009: the phone's rolling stock and hulls. These templates belong to a single mount,
+ * picked by car or vessel pose and never read back. Prepare the bare geometry before the
+ * instance attributes go on. Later draws and tier changes rewrite the instances alone.
+ */
+export function prepareStaticTemplate(geometry) {
+  const n = geometry.attributes.position.count;
+  const attrs = Object.entries(geometry.attributes);
+  if (geometry.index || !n || n > 65535 || geometry.userData.rereadBeforeRelease || geometry.userData.uploadReleased) return;
+  if (attrs.some(([, a]) => a.isInstancedBufferAttribute || a.isInterleavedBufferAttribute
+    || a.usage !== THREE.StaticDrawUsage || a.count !== n || !(a.array instanceof Float32Array))) return;
+  indexStaticCorners(geometry, attrs, n);
+  markObject({ geometry }, []);
+}
+
+// Keep the builder's order of triangles, sharing a corner only where every float of
+// every attribute agrees bit for bit, including the surface finish and face normal.
+function indexStaticCorners(g, attrs, n) {
+  const lanes = attrs.map(([name, a]) => ({ name, size: a.itemSize, normalized: a.normalized,
+    words: new Uint32Array(a.array.buffer, a.array.byteOffset, a.array.length) }));
+  // Hash the words into an open-addressed table as in landmarks.js indexedGround. Collisions
+  // only cost an extra comparison. No tolerance or conversion through decimal strings.
+  const hashes = new Uint32Array(n);
+  for (const { words, size } of lanes) {
+    for (let i = 0, k = 0; i < n; i++) {
+      let h = hashes[i];
+      for (let j = 0; j < size; j++) h = Math.imul(h ^ words[k++], 16777619);
+      hashes[i] = h;
+    }
+  }
+  const same = (i, j) => {
+    for (const { words, size } of lanes) {
+      for (let k = 0; k < size; k++) if (words[i * size + k] !== words[j * size + k]) return false;
+    }
+    return true;
+  };
+  let slots = 1;
+  while (slots < n * 2) slots *= 2;
+  const table = new Int32Array(slots).fill(-1);
+  const first = new Uint16Array(n), index = new Uint16Array(n);
+  let count = 0;
+  for (let i = 0; i < n; i++) {
+    const h = hashes[i];
+    let s = (h ^ (h >>> 16)) & (slots - 1);
+    while (table[s] !== -1 && !same(i, first[table[s]])) s = (s + 1) & (slots - 1);
+    if (table[s] === -1) { first[count] = i; table[s] = count++; }
+    index[i] = table[s];
+  }
+  const stride = lanes.reduce((sum, a) => sum + 4 * a.size, 0);
+  if (count * stride + index.byteLength >= n * stride) return;
+  for (const { name, words, size, normalized } of lanes) {
+    const dst = new Uint32Array(count * size);
+    for (let i = 0; i < count; i++) {
+      for (let k = 0; k < size; k++) dst[i * size + k] = words[first[i] * size + k];
+    }
+    g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(dst.buffer), size, normalized));
+  }
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+}
+
 /** Mark one layer's geometries to let go of their page arrays once uploaded. */
 /**
  * T-4009 (the owner's phone, 1871, 2026-12-06): an attribute a layer keeps for only some
