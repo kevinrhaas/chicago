@@ -806,7 +806,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
 
     // T-4498. Register the signs and stand pails before building the walking index.
     const { createFairDirections } = await import('./fair-directions-1893.js');
-    const verges = createFairDirections({ ground, confidence, detail });
+    const verges = createFairDirections({ ground, confidence, detail, furnishings:out.doc.fair_furnishings });
     for (const {mesh, site} of verges.pieces) {
       out.group.add(mesh);
       meshes.push(mesh);

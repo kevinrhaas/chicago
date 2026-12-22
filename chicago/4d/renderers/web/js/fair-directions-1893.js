@@ -12,6 +12,8 @@ import { WALK_LIFT } from './fair-walks.js';
 import { cask1893, vergeBox1893 } from './midway-vessels-1893.js';
 import { visitorBoard } from './visitor-board-1893.js';
 import { visitorBoards, withVisitorNotes } from './visitor-notes-1893.js';
+import { terminalBench1893 } from './terminal-bench-1893.js';
+import { lawnCord1893 } from './terminal-cord-1893.js';
 import { lemonadeStand } from './lemonade-1893.js';
 import { wasteBin1893 } from './fair-bins-1893.js';
 
@@ -82,7 +84,7 @@ function fingerboard({quad, light}, left, right, midway) {
   }
 }
 
-export function createFairDirections({ground, confidence, detail}) {
+export function createFairDirections({ground, confidence, detail, furnishings=[]}) {
   const pieces=[], footprints=[], feet=[], light=detail==='light';
   const timber=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,side:THREE.DoubleSide});
   const zinc=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.64,metalness:.24,side:THREE.DoubleSide});
@@ -133,7 +135,30 @@ export function createFairDirections({ground, confidence, detail}) {
   }
   const stand = record('popcorn_lemonade_1893','Popcorn and lemonade',
     'Looking north from the Terminal, a photograph shows the popcorn window open. A shade covers the middle bay and the lemonade window is shuttered. The position, colors, stock and attendant are reconstructed.', views);
-  fixture([stand,lemonadeStand,4526,-11977,23,1,2.82,2.82,4.22]);
+  // T-4505. In plate 38 a path crosses between the kiosk and the low
+  // cord. The box belongs to the foreground lamp, well short of the booth.
+  const kioskE=4526, kioskN=-11977, yaw=23, theta=yaw*Math.PI/180;
+  const local=(x,z)=>[kioskE+x*Math.cos(theta)+z*Math.sin(theta),
+    kioskN+x*Math.sin(theta)-z*Math.cos(theta)];
+  fixture([stand,lemonadeStand,kioskE,kioskN,yaw,1,2.82,2.82,4.22],'',WALK_LIFT);
+  const seat=record('terminal_bench_1893','A seat on the Terminal promenade',
+    'A pale slatted bench faces the passing crowd between two arc lamps. The photograph shows open iron supports. The paint and fittings are inferred.',views);
+  fixture([seat,terminalBench1893,...local(-4.92,5.92),yaw+79,1,.98,.33,.94],'',WALK_LIFT);
+  const chest=record('terminal_box_1893','Box beside the arc lamp',
+    'A pale box stands at the foot of the nearest lamp in the view north from the Terminal. Horizontal boards are visible. Its purpose is unknown.',views);
+  fixture([chest,vergeBox1893,...local(-3.05,14.5),yaw-11,1.08,.31,.31,1.08],'',WALK_LIFT);
+  const cord=record('terminal_lawn_1893','The lawns beside the popcorn stand',
+    'Low stakes carry a single drooping line along each lawn. The paved way between the lawns leads to the open popcorn window. The distances are estimates.',views);
+  for(const [end,x,z,length] of [['south',.92,5.32,6.6],['north',-.28,-6.32,8.4]]) {
+    fixture([cord,lawnCord1893(length),...local(x,z),yaw,1,length/2+.036,.036,.54],':'+end);
+  }
+  // The lantern register supplies both the rendered posts and their night
+  // lights. Use those same centres for the three nearby iron feet.
+  for(const [kind,e,n,h] of furnishings) {
+    if(kind==='lantern' && Math.hypot(e-kioskE,n-kioskN)<18)
+      place('terminal_lamp_'+e,e,n,0,.23,.23,h);
+  }
+  feet.push([...local(-3.05,14.5),ground(...local(-3.05,14.5)),1.42]);
   vessels.forEach((entry,i)=>fixture(entry,':'+i,WALK_LIFT));
   const g=sculpture();
   wasteBin1893({quad:g.quad,tri:g.tri,light});
