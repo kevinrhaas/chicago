@@ -2,6 +2,10 @@
 // T-4508. Only the opt-in in the development walkthrough imports this module.
 // Nothing here owns a location, interaction, or ride. The ordinary walker writes
 // the seat/eye each frame. The experiment only frames it for the current draw.
+import { Vector3 } from 'three';
+import { createAvatar } from './camera1835-avatar.js';
+import { createCameraControls } from './camera1835-controls.js';
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -40,4 +44,21 @@ export function createCourse() {
     },
     angles(state) { return { yaw: state.yaw + offset, pitch: clamp(state.pitch + elevation, -1.25, 1.25) }; },
   };
+}
+
+// T-4519. Resolve the inspection ray once on press. Track an actor by its
+// live transform, never by the screen coordinates of a subsequent frame.
+export function focusPoint(camera, picked, selected) {
+  const actor = selected?.actor ?? picked?.hit?.actor;
+  const point = new Vector3();
+  if (actor?.root) return () => {
+    if (actor.disposed || actor.indoors || !actor.root.visible) return null;
+    actor.root.getWorldPosition(point);
+    point.y += 1.35;
+    return point;
+  };
+  const distance = picked?.hit?.distance;
+  if (!Number.isFinite(distance) || distance <= 0) return null;
+  camera.getWorldDirection(point).multiplyScalar(distance).add(camera.position);
+  return () => point;
 }
