@@ -1,3 +1,7 @@
+## Prairie Avenue light in Ultra (T-4507)
+
+In the 1904 walkthrough, Ultra blends a 48 m shadow map into the district map on building surfaces. Opaque panes can reflect visible street geometry. The Glessner photograph tool now applies the same granite tint as the walkthrough. When a nearby street tree gains finer leaves, both shadow maps keep its mid-distance shape so the shade on the wall and pavement stays in place. This approximation can leave a difference between individual leaves and their shadows. See T-4507 for Mac timings and visual findings. The lighting is illustrative. Comparison with a dated photograph remains open.
+
 ## Furniture at the Chicago world’s fairs
 
 The Architecture library includes 58 studies for 1893 and 14 for 1933. Their 741 selected rooms use the 39 detailed furniture models for these years. The displays are conjectural and separate from the walk. See [the liberties](LIBERTIES.md#l-fair-era-interiors--furnished-room-studies-for-1893-and-1933).

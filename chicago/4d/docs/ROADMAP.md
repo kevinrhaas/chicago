@@ -1,3 +1,7 @@
+## Prairie Avenue light in Ultra (T-4507)
+
+Keep the pilot in 1904 while comparing the same views on other desktop GPUs. Watch the distant tree transitions and reflections at grazing angles. Add `prairieLight=0` to the walk URL to restore the earlier Ultra lighting, including the original tree shadows.
+
 ## Furniture at the Chicago world’s fairs
 
 Compare the 1893 and 1933 room studies with dated floor plans, interior photographs and inventories. Verify doorways and circulation before using a study for the walk.
