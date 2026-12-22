@@ -720,6 +720,20 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
         return { speaker, level: voiceLevel(routed.samples) };
       } catch { return { speaker, level: null }; }
     },
+    /**
+     * T-4301: the clip sounding now and how far into it, for a speaker's timed lips
+     * (human-visemes.js): { clip, t, latency } whenever `voice()` is someone's, else null.
+     * `clip` is the index's entry (its `timing`, where a line has reviewed timings), `t` the
+     * element's own clock in seconds, `latency` how long its sound takes to reach the ear
+     * (Web Audio's output and base latency), where the page says.
+     */
+    cue() {
+      if (!playing || el?.paused || starved || !el) return null;
+      const clip = clipAt(playing), t = Number(el.currentTime);
+      if (!clip || !Number.isFinite(t)) return null;
+      const ctx = routed?.ctx, latency = (Number(ctx?.outputLatency) || 0) + (Number(ctx?.baseLatency) || 0);
+      return { clip, t, latency: Number.isFinite(latency) ? latency : 0 };
+    },
     /** The part an outing now shows. Arriving at a new one with narration audible plays it,
      *  or queues it behind a voice still speaking. Null (travelling) changes nothing. */
     at(jaunt, part, id) {

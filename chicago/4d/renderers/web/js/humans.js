@@ -2620,6 +2620,8 @@ export class HumanActor {
 
   /** T-3902: a reconstructed facial response, eased over the person's own neutral likeness. */
   setEmotion(name = 'neutral', options = {}) { return this.emotion.set(name, options); }
+  /** T-4300: speech's lip shapes ({ upper, lower, round }, 0..1) over the emotion; null gives them back. */
+  setSpeech(lips = null) { return this.emotion.speak(lips); }
 
   applyFace(weights) {
     const applied = new Set();
