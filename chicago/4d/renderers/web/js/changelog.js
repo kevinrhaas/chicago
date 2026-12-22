@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4106, ts: '2026-12-22T16:36:12.578Z', date: 'Dec 22, 2026, 10:36 AM CT', title: 'Café tables and lagoon seats at the 1933 fair', kind: 'feature',
+    items: [
+      'Search for Lido parasols to visit the Time-Fortune terraces. Look for folding chairs and glasses at the Streets of Paris cafés.',
+      'Search for eating areas to find twelve more places, including the Brown Derby, the Dance Ship and the Sears cafeteria.',
+    ] },
   { v: 4105, ts: '2026-12-22T15:31:05.090Z', date: 'Dec 22, 2026, 9:31 AM CT', title: 'Walk up to the popcorn counter at the 1893 fair', kind: 'feature',
     items: [
       'Follow the paving from the Transportation Building to the popcorn window. A slatted bench, two corded lawns and three arc lamps mark the way north from the Terminal.',
