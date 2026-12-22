@@ -1162,6 +1162,10 @@ step "Scalp undercoats follow their strand palette without changing skin, hairli
   node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
   node tools/test_human_hair_dynamics.mjs
+step "A moustache stays rooted on the upper lip through speech and jaw opening, and facial hair stays clear of the lips and cheeks (T-4302)" \
+  node tools/test_human_facial_hair_speech.mjs
+step "Hairlines and sideburns around a full turn: no scalp gaps, steady card density, whiskers covered, the cap's open edge share held (T-4302)" \
+  node tools/test_human_hair_rotation.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
   python3 tools/human_wardrobe.py --check
 step "The shared body-and-face kit reproduces from its pinned MakeHuman targets, and each drawn person's age from their record (T-3412)" \
