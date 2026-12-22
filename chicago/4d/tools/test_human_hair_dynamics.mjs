@@ -39,8 +39,10 @@ for (const hz of [30, 60, 120]) {
       'only loose tips trail a steady walk by a few millimetres');
     for (let i = 0; i < hz; i++) step();
     assert(Math.abs(tip.y) < 1e-8, 'after stopping, the tip comes to rest in still air');
+    // T-4303: a teleport keeps the (settled) tip where it is rather than zeroing it in a frame.
+    const settled = Math.hypot(tip.x, tip.y);
     walker.root.position.x += 10; step();
-    assert.equal(Math.hypot(tip.x, tip.y), 0, 'teleport velocity never enters the airflow');
+    assert(Math.hypot(tip.x, tip.y) <= settled + 1e-12, 'teleport velocity never enters the airflow');
   }
 }
 const actors = Array.from({ length: 60 }, (_, i) => make('person-'+i, 1 + i / 10));
