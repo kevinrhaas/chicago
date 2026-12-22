@@ -17,7 +17,8 @@
  *                                     `stand` ({ e, n }) is where the visitor will stand, so
  *                                     each turns to it; `arrived` greets them (once a stop)
  *   speak(voice)                      every frame: the voice reading the stop aloud now
- *                                     (narration.js `voice()`), or null; its host talks
+ *                                     (narration.js `voice()`), or null; its host talks (T-4301:
+ *                                     option `cue`, narration.js `cue()`, times their lips)
  *   release()                         every host back to their day
  *   active                            the person ids held as hosts now
  *
@@ -31,9 +32,12 @@
  * does the Glessner household jaunt with people can you see them talking?"). Their hand comes
  * up and moves (human-actions.js `setTalk`), they keep their eyes on the visitor, and their
  * jaw opens with the loudness of the voice itself (human-mouth.js `say`), so it shuts in the
- * voice's own pauses. The lips shape no words. Otherwise the figure only turns, looks and
- * greets, as anywhere.
+ * voice's own pauses. T-4301: where a clip carries reviewed timings of its sounds, the lips,
+ * jaw, teeth and tongue follow those instead (human-visemes.js). Otherwise the figure only
+ * turns, looks and greets, as anywhere.
  */
+
+import { createLipDriver } from './human-visemes.js';
 
 /** The owner, 2026-12-07 ("i have to wait a long time ... so we dont have to wait a bunch of time
  *  for this to start"): a stop never waits longer than this for its host. Hosts set out early
@@ -53,7 +57,7 @@ export function markOf(host) {
 /** The person ids a stop's `hosts` name. */
 export const hostIds = (stop) => (Array.isArray(stop?.hosts) ? stop.hosts : []).map((h) => h?.person).filter((id) => typeof id === 'string' && id);
 
-export function createJauntHosts({ humans, days = null, router = null, visitor = () => null, eye = () => null } = {}) {
+export function createJauntHosts({ humans, days = null, router = null, visitor = () => null, eye = () => null, cue: cueNow = () => null } = {}) {
   /** person id -> { actor, mark, via: 'days'|'self', back, route, arrived, greeted } */
   const held = new Map();
   // Released dayless figures keep their original place until a safe return succeeds.
@@ -94,6 +98,7 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
   function hush(h) {
     if (!h.speaking) return;
     h.speaking = false;
+    h.lips?.reset();
     const a = h.actor;
     if (!a || a.disposed) return;
     a.actions?.setTalk?.(false);
@@ -245,15 +250,21 @@ export function createJauntHosts({ humans, days = null, router = null, visitor =
      * talking hand, and the jaw by the voice's level (0..1), or by the mouth's own run of
      * syllables where the level is not known (null). Nobody else is touched, and a host is
      * hushed the frame the voice stops, passes to another, or they are let go.
+     * T-4301: `cue`, narration.js `cue()` ({ clip, t, latency }; by default the `cue` option's):
+     * where the clip carries reviewed timings of its sounds, the lips, jaw, teeth and tongue
+     * follow them instead.
      */
-    speak(voice = null) {
+    speak(voice = null, cue = voice ? cueNow() : null) {
       const who = typeof voice?.speaker === 'string' ? voice.speaker : null;
       for (const [person, h] of held) {
         const a = h.actor;
         if (person !== who || !h.arrived || !a || a.disposed) { hush(h); continue; }
         h.speaking = true;
         a.actions?.setTalk?.(true);
-        a.actions?.mouth?.say?.(Number.isFinite(voice.level) ? voice.level : null);
+        // T-4301: a clip with reviewed timings shapes the lips sound by sound (human-visemes.js);
+        // without them, the jaw goes by the voice's level as before.
+        if (cue && a.actions?.mouth) (h.lips ??= createLipDriver()).drive(a.actions.mouth, { voice, cue, now: clock });
+        else a.actions?.mouth?.say?.(Number.isFinite(voice.level) ? voice.level : null);
       }
     },
     release() {

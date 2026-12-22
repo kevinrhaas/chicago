@@ -1154,14 +1154,23 @@ step "Where a person's hair stands out of their skin the near levels draw it fin
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
+step "A host's lips follow the timed sounds of a reviewed line: closures median under 50 ms and p95 under 90 ms on synthetic lines, seek, interrupt, language and silence, else the voice's level as before (T-4301)" \
+  node tools/test_human_visemes.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
+step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \
+  node tools/test_human_face_articulation.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
 step "Scalp undercoats follow their strand palette without changing skin, hairlines or source assets (T-3905)" \
   node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
   node tools/test_human_hair_dynamics.mjs
+step "A moustache stays rooted on the upper lip through speech and jaw opening, and facial hair stays clear of the lips and cheeks (T-4302)" \
+  node tools/test_human_facial_hair_speech.mjs
+step "Hairlines and sideburns around a full turn: no scalp gaps, steady card density, whiskers covered, the cap's open edge share held (T-4302)" \
+  node tools/test_human_hair_rotation.mjs
+
 step "Near hair blends in and out of the groom's budget by its size on screen, never swapping density in a frame, and its sway on real heads stays clear of ears, collars and hats, roots fixed, tied hair within 2 mm, through a pause (T-4303)" \
   node tools/test_human_hair_transfer.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
@@ -10528,6 +10537,14 @@ step "A palm turned 100 degrees down or up shares the turn with the forearm: eve
 # keep earlier steps in their --part k/N slots.
 step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
   node tools/qa_people_momentum.mjs --check
+# T-4309 (People H24): wool, cotton, silk, felt and leather under one identical moving light,
+# drawn with fabric.js's own numbers through three r185's lighting in node (its plain-cloth GLSL
+# must be the statements the port evaluates; about 60 s): every pair of the five apart by 2 L* at
+# equal mid and dark albedo, a black silk facing told from its wool coat, brass drawn as metal, and
+# a slow pan's aliasing under 0.5 L* from 0.5 to 20 mm a pixel. Not a human review. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Wool, cotton, silk, felt and leather under one moving light: every pair apart by 2 L* at equal mid and dark albedo, a black silk lapel told from its wool coat, brass drawn as metal, and a slow pan's aliasing under 0.5 L* RMS from 0.5 to 20 mm a pixel (T-4309)" \
+  node tools/test_fabric_swatches.mjs
 
 check_summary
 exit $CHECK_FAILED

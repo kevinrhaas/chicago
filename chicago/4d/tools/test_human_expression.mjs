@@ -78,7 +78,7 @@ function exactOriginal(skin, original) {
   assert.deepEqual(skin.geometry.morphAttributes.position, original.targets);
 }
 
-assert.deepEqual(EXPRESSION_NAMES, ['smile', 'laugh', 'surprise', 'mad', 'scared', 'sad', 'indifferent']);
+assert.deepEqual(EXPRESSION_NAMES, ['smile', 'laugh', 'surprise', 'mad', 'scared', 'sad', 'indifferent', 'concentration']);
 
 // Public expression commands cannot inherit Object prototype properties as poses.
 {
@@ -147,7 +147,7 @@ for (const [asset, lod] of [['settler_1812', 0], ['lady_1812', 1], ['child_boy_1
     if (name === 'surprise' || name === 'scared') assert(x.composeBlink(0) < 0, `${name}: lids widen`);
     if (name === 'smile' || name === 'laugh') assert(x.composeBlink(0) > 0, `${name}: cheeks and lids rise together`);
   }
-  assert.equal(signatures.size, 6, 'all six non-neutral commands really differ');
+  assert.equal(signatures.size, 7, 'all seven non-neutral commands really differ (T-4300 adds concentration)');
   // Between commands the immutable fields are the same objects and retain their versions.
   x.set('smile', { transition_s: .4 }); x.apply(.1, { near: true, distance: 1 });
   const fields = EXPRESSION_TARGETS.map(name => f.skin.geometry.morphAttributes.position[f.skin.morphTargetDictionary[name]]), arrays = fields.map(a => a.array.slice());
@@ -184,7 +184,8 @@ for (const [asset, lod] of [['settler_1812', 0], ['lady_1812', 1], ['child_boy_1
   const f = await body('glessner_john_j_1904'), teeth = addTeeth(f);
   const hair = dressHair(f.root, { lod: 0, person: 'glessner_john_j', year: 1904 }); assert(hair?.face);
   const originals = [f.skin, teeth, hair.face].map(mesh => ({ mesh, geometry: mesh.geometry }));
-  const before = expressionCost(f.root), pool = poolOf(), x = createHumanExpression({ scene: f.root, pool });
+  // T-4300: a Full pool with spare bytes admits the articulated set (eleven fields).
+  const before = expressionCost(f.root, { articulated: true }), pool = poolOf(), x = createHumanExpression({ scene: f.root, pool });
   x.set('smile', { intensity: .6, transition_s: 0 }); x.apply(0, { near: true, distance: 1 });
   assert.equal(before.meshes, 3); assert.equal(pool.snapshot().bytes, before.bytes);
   assert.equal(f.skin.geometry.morphAttributes.position.length, teeth.geometry.morphAttributes.position.length, 'one material keeps one program for skin and teeth');

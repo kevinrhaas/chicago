@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4092, ts: '2026-12-22T04:34:16.140Z', date: 'Dec 21, 2026, 10:34 PM CT', title: 'Near faces move their lips and brows separately', kind: 'improvement',
+    items: [
+      'At Full, a nearby face can lift one lip, set one brow higher and narrow or widen the skin round the eyes.',
+      'A new concentrating look knits the brows; neutral still returns to the person\'s own face exactly.',
+    ] },
   { v: 4091, ts: '2026-12-22T02:48:11.492Z', date: 'Dec 21, 2026, 8:48 PM CT', title: 'People ease into a walk and slow to a stop', kind: 'improvement',
     items: [
       'Walkers now gather speed over their first steps and brake over their last, instead of starting and stopping dead.',

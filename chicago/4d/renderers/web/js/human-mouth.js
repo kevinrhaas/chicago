@@ -338,6 +338,7 @@ const DEG = Math.PI / 180;
 export function createMouth({ id = 'human', scene = null } = {}) {
   const rand = seededRandom(`mouth:${id}`);
   let faces = [], jaw = null, teeth = [], shown = false, time = rand() * 40, smile = 0, after = 0, open = 0, said = null, rest = false, last = 0;
+  let sharp = false;   // T-4301: the voice's level is exact (say(level, { exact: true }))
   // T-3902: one coordinated expression channel, over the greeting's own smile and jaw.
   // Its values are already eased by human-expression.js. A voice still owns its jaw level.
   let expressionWeight = 0, expressionSmile = 0, expressionJaw = 0;
@@ -389,15 +390,24 @@ export function createMouth({ id = 'human', scene = null } = {}) {
       show();
       return api;
     },
-    /** A voice's level now (0..1) turns the jaw in place of the talk's own run; null gives it back. */
-    say(level) { said = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : null; rest = false; return api; },
+    /**
+     * A voice's level now (0..1) turns the jaw in place of the talk's own run; null gives it back.
+     * T-4301: `exact`, a level already eased by its caller (human-visemes.js, on the recording's
+     * clock): the jaw takes it at once, this frame, with no easing of its own to lag a closure.
+     */
+    say(level, { exact = false } = {}) {
+      said = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : null; rest = false;
+      sharp = exact === true && said !== null;
+      if (sharp) { open = MOUTH.say_deg * said; show(); }
+      return api;
+    },
     /**
      * The voice has stopped: the jaw is given back and rests. The talking hand takes about a
      * second to come down, and the talk's own run of syllables would mouth through it in
      * silence, so there is none until that talk is over, or another is taken up (the talk's
      * level no longer falling), or a voice or `say(null)` comes.
      */
-    hush() { said = null; rest = true; return api; },
+    hush() { said = null; sharp = false; rest = true; return api; },
     /** Hold the face so (a still): `smile` 0..1 of the smile, `jaw` degrees open; its drawn teeth are in view where the jaw is open, until the next `apply`. */
     pose({ smile: s = smile, jaw: j = open } = {}) {
       smile = Math.min(1, Math.max(0, Number(s) || 0)); open = Math.max(0, Number(j) || 0); shown = true;
@@ -457,7 +467,7 @@ export function createMouth({ id = 'human', scene = null } = {}) {
         const phrase = Math.min(1, Math.max(0, 1.6 + 2.2 * Math.sin(time * .7 + off[1])));
         to = MOUTH.jaw_deg * talking * beat * height * phrase;
       }
-      open += (to - open) * (1 - Math.exp(-dt / .04));
+      open = sharp && said !== null ? to : open + (to - open) * (1 - Math.exp(-dt / .04));
       if (open < 1e-3 && to === 0) open = 0;
       show();
     },
