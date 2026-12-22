@@ -10558,5 +10558,14 @@ step "Eyelines among people: a dialogue, a passing visitor and a talking group o
 step "People's clothes take the weather by cloth and work: a worker and a passerby dry, wet and drying the same at 30, 60 and 120 Hz with no frame-to-frame pop, no damp indoors without cause, seven cloths told apart wet, mud outlasting the damp and 400 people's stains not repeated (T-4328)" \
   node tools/test_garment_weather_h43.mjs
 
+# T-4322 (People H37): people walking together keep one pace side by side (group-pace.js), and in
+# 1835 and 1871 people out talking at their doors stand in knots of three to six (street-knots.js),
+# in Node with real HumanActor figures and the real towns (about 10 s): an outing of two before and
+# after, knots in the 1835 and 1871 towns with no place in a building, a knot built from the crowd
+# talking one speaker a conversation and going in one by one. Not a visual review. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Groups respond to one another: two walking together stay side by side at one pace past passers-by (single file 96 s before), and 1835's and 1871's people out at their doors stand in knots of three to six that talk one speaker a conversation and break up one by one, no place in a building (T-4322)" \
+  node tools/test_group_pace_knots.mjs
+
 check_summary
 exit $CHECK_FAILED

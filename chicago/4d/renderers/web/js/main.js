@@ -156,6 +156,8 @@ import { createHumanDuties } from './human-duties.js';
 import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import { createGroupTalk } from './group-talk.js';
+import * as groupPace from './group-pace.js';
+import { streetKnots } from './street-knots.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
@@ -5732,8 +5734,10 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
-      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods.
-      groupTalk: createGroupTalk,
+      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods; two walking
+      // together at one pace; and, in 1835's and 1871's town, neighbours out talking at their
+      // doors at one hour standing together in knots.
+      groupTalk: createGroupTalk, groupPace, streetKnots,
       walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
         isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
         engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
