@@ -1162,6 +1162,8 @@ step "Scalp undercoats follow their strand palette without changing skin, hairli
   node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
   node tools/test_human_hair_dynamics.mjs
+step "Near hair blends in and out of the groom's budget by its size on screen, never swapping density in a frame, and its sway on real heads stays clear of ears, collars and hats, roots fixed, tied hair within 2 mm, through a pause (T-4303)" \
+  node tools/test_human_hair_transfer.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
   python3 tools/human_wardrobe.py --check
 step "The shared body-and-face kit reproduces from its pinned MakeHuman targets, and each drawn person's age from their record (T-3412)" \
