@@ -1,0 +1,7 @@
+{
+  "title": "The preview banner clears the clock and compass",
+  "kind": "fix",
+  "items": [
+    "On desktop walks, the dev banner and its collapsed button sit between the clock and map, leaving both visible."
+  ]
+}
