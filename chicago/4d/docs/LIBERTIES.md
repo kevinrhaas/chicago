@@ -52598,15 +52598,16 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 ### L-cloth-fall-4543 — How clothes hang across the six years
 
-**Decision** — Give the shared bodies room inside their clothes. Keep the waist attached and let skirt and coat hems lag behind the hips through a turn. Vary the shoulder, sleeve, apron and skirt shapes by garment and year.
+**Decision:** Give the shared bodies room inside their clothes. Keep the waist attached and let skirt and coat hems lag behind the hips through a turn. Vary the shoulder, sleeve, apron and skirt shapes by garment and year.
 
-**Evidence** — The early cuts use paintings and fashion plates, including [Mount’s The Raffle (1837)](https://www.metmuseum.org/art/collection/search/11627) for working clothes near 1835 and an [1830s riding habit](https://commons.wikimedia.org/wiki/File:Riding_habit_1830s.jpg). Compare the 1871 rear fullness with the existing Met records `met_ci_1872_afternoon_dress` and `met_ci_1870_1875_walking_dress`, and the later riding jacket with a [1900–1910 habit](https://commons.wikimedia.org/wiki/File:Riding_habit,_including_jacket,_riding_skirt_and_divided_skirt,_1900-1910.jpg). For the two fairs see [the Columbian Guard](RESEARCH/worlds-fairs/1893/ATTENDANCE.md) and [1933 visitors](RESEARCH/worlds-fairs/1933/VISITORS.md).
+**Evidence:** The early cuts use paintings and fashion plates, including [Mount’s The Raffle (1837)](https://www.metmuseum.org/art/collection/search/11627) for working clothes near 1835 and an [1830s riding habit](https://commons.wikimedia.org/wiki/File:Riding_habit_1830s.jpg). Compare the 1871 rear fullness with the existing Met records `met_ci_1872_afternoon_dress` and `met_ci_1870_1875_walking_dress`, and the later riding jacket with a [1900–1910 habit](https://commons.wikimedia.org/wiki/File:Riding_habit,_including_jacket,_riding_skirt_and_divided_skirt,_1900-1910.jpg). For the two fairs see [the Columbian Guard](RESEARCH/worlds-fairs/1893/ATTENDANCE.md) and [1933 visitors](RESEARCH/worlds-fairs/1933/VISITORS.md).
 
-**Reconstruction** — The early kerchief closure, collars, five buttons on the working waistcoat, sleeve gathers, bustle projection, guard braid, apron overlaps, prints, choice of shirtsleeves and omission of the basket are illustrative. The 1904 boys’ descriptions follow the model’s trouser length. No individual’s ownership of these clothes is inferred. Fold depth, trouser width and the spring response of the hanging panels are artistic estimates. The photographs guide silhouette and layering only.
+**What is reconstructed:** The early kerchief closure, collars, five buttons on the working waistcoat, sleeve gathers, bustle projection, guard braid, apron overlaps, prints, choice of shirtsleeves and omission of the basket are illustrative. The 1904 boys’ descriptions follow the model’s trouser length. No individual’s ownership of these clothes is inferred. Fold depth, trouser width and the spring response of the hanging panels are artistic estimates. The photographs guide silhouette and layering only.
 
-**How to refine** — Compare front, side and rear views against dated Chicago photographs and surviving garments. Check the layered pieces during a reach, a step and a seated pose.
+**How to resolve:** Compare front, side and rear views against dated Chicago photographs and surviving garments. Check the layered pieces during a reach, a step and a seated pose.
 
-**Ticket** — T-4543, recorded 2026-12-22.
+**Ticket:** T-4543.
+**Recorded:** 2026-12-22.
 
 ### L-1904-prairie-light — Reflections in the Prairie Avenue windows
 
