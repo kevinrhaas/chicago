@@ -1,4 +1,28 @@
 export const CHANGELOG = [ // newest first
+  { v: 4089, ts: '2026-12-22T00:32:13.399Z', date: 'Dec 21, 2026, 6:32 PM CT', title: 'Smoke over the 1871 railway', kind: 'fix',
+    items: [
+      'Steam and smoke from locomotives drift in the direction of the wind moving the trees. Pausing the clock holds the puffs in place.',
+    ] },
+  { v: 4088, ts: '2026-12-22T00:32:13.399Z', date: 'Dec 21, 2026, 6:32 PM CT', title: 'West Division paving and alarms in 1871', kind: 'fix',
+    items: [
+      'West Adams and West Washington gain wood paving. Six more corners have fire alarm boxes.',
+    ] },
+  { v: 4087, ts: '2026-12-22T00:32:13.399Z', date: 'Dec 21, 2026, 6:32 PM CT', title: 'Great Central Depot in 1871', kind: 'fix',
+    items: [
+      'The depot has a small arch between two train entrances. The main tracks stay apart by the lagoon.',
+    ] },
+  { v: 4086, ts: '2026-12-22T00:32:13.399Z', date: 'Dec 21, 2026, 6:32 PM CT', title: 'Walks at the Water Works and Court House', kind: 'fix',
+    items: [
+      'From Clark and Randolph, enter the square between the lamps. Two other walks reach the Water Tower steps and the pumping station door.',
+    ] },
+  { v: 4085, ts: '2026-12-22T00:32:13.399Z', date: 'Dec 21, 2026, 6:32 PM CT', title: 'A corner entrance on LaSalle', kind: 'fix',
+    items: [
+      'Union National’s steps rise to a diagonal entrance. Look for six dormers at Republic Life and paired windows on the Lind Block.',
+    ] },
+  { v: 4084, ts: '2026-12-22T00:32:13.399Z', date: 'Dec 21, 2026, 6:32 PM CT', title: 'Under the arches of Dearborn Street', kind: 'fix',
+    items: [
+      'Look up from the Tremont’s porch to its arched canopy and two galleries. Across town, the Court House clock, Crosby’s entrance and the dormers at Field & Leiter follow the early pictures.',
+    ] },
   { v: 4083, ts: '2026-12-21T23:08:34.686Z', date: 'Dec 21, 2026, 5:08 PM CT', title: 'Explore furniture across all six Chicago eras', kind: 'feature',
     items: [
       'Browse new 3D collections for 1812, 1835, 1893 and 1933 in Architecture.',
