@@ -30,7 +30,8 @@ import { restMatrix, boneRest, STRAND_GLSL, chainPatch, HAIR, headFrame, lidEdge
 
 export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
-import { HairDynamics } from './human-hair-dynamics.js';
+import { HairDynamics, HAIR_QUALITY } from './human-hair-dynamics.js';
+import { hairRoom } from './human-hair-room.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
 import { strandEdgeMode, applyFilteredStrandEdge } from './human-strand-edge.js';
 import { FACIAL_BIND, weightsAt, deltaAt, skinLookup, facialBox, clearOfSkin, jawShare } from './human-facial-bind.js';
@@ -1305,6 +1306,9 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       if (lod <= 1) {
         const free = new Float32Array(to - from);
         free.fill(1, 0, Math.max(0, Math.min(to, grown.facialFrom < 0 ? to : grown.facialFrom) - from));
+        // T-4303 (H17): no further than the room each card has by the ears, collar or a worn hat.
+        hairRoom(root, { position: grown.position, normal: grown.normal, card: grown.card, free, from, to,
+          reach: Math.max(...Object.values(HAIR_QUALITY).map(q => q.motion_m)) * (HAIR_CUTS[style.cut]?.hang ? 1 : .25) });
         g.setAttribute('chiHairFree', new THREE.Float32BufferAttribute(free, 1));
       }
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(at(grown.skinIndex, 4), 4));
@@ -1399,6 +1403,10 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     tied: !HAIR_CUTS[style.cut]?.hang,
     phase: seeded(person ?? 'anon')() * Math.PI * 2,
     setVisible: on => { if (mesh) mesh.visible = on; if (face) face.visible = on; },
+    // T-4303 (H17): a budget change blends the cards' density (chiCards.y) and ranks the layer by
+    // its projected size, the cards' own radius over its distance.
+    setDensity: d => { material.userData.chiCards.value.y = d; if (faceMaterial) faceMaterial.userData.chiCards.value.y = d; },
+    radius: (watch.geometry.boundingSphere ?? (watch.geometry.computeBoundingSphere(), watch.geometry.boundingSphere)).radius,
   }) : null;
   // A newly built layer enters the next frame's shared admission pass before
   // it can draw. Standalone one-person review scenes have no crowd budget.

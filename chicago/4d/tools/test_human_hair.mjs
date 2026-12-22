@@ -400,7 +400,9 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
   assert.notEqual(ha.mesh.material.userData.chiHairMotion.value.x,0);
   assert.equal(hb.mesh.material.userData.chiHairMotion.value.x,0,'a neighbouring body remains still');
   assert.deepEqual(ha.mesh.geometry.attributes.position.array,before,'motion is a GPU deformation, without CPU buffer rewrites');
-  assert(Array.from(ha.mesh.geometry.attributes.chiHairFree.array).every(x=>x===1),'scalp vertices can bend');
+  // T-4303: a card vertex by the body (here the synthetic face) bends only as far as its room.
+  const bend = Array.from(ha.mesh.geometry.attributes.chiHairFree.array);
+  assert(bend.every(x=>x>=0&&x<=1)&&bend.filter(x=>x===1).length>=.95*bend.length,'scalp vertices can bend');
   let disposedA=0,disposedB=0;
   ha.mesh.material.addEventListener('dispose',()=>disposedA++);hb.mesh.material.addEventListener('dispose',()=>disposedB++);
   ha.dispose();ha.dispose();assert.equal(disposedA,1);assert.equal(disposedB,0);hb.dispose();assert.equal(disposedB,1);

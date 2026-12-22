@@ -1,4 +1,4 @@
-// T-4484. Paired inspection of the emitted street mesh and the six alarms.
+// T-4484. Paired inspection of the emitted street mesh and its furniture.
 // Run in chicago/4d. BASELINE_4D needs the old city, streets.glb and furniture.
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
@@ -9,7 +9,17 @@ const [out, previous] = process.argv.slice(2);
 if (!out || !previous) throw Error('Usage: node pairs.mjs OUT BASELINE_4D');
 mkdirSync(out, {recursive:true});
 
-const cameras = {
+// T-4509. Keep both positions of the Lake Street hydrant in the same frame.
+const corners = process.argv.includes('--corners');
+const cameras = corners ? {
+  'hydrant.0049': [80.38,-114.28,80.38,-102.78],
+  'hydrant.0071': [-508.23,-1191.35,-512.53,-1191.41],
+  'hydrant.0072': [64.95,1272.10,60.65,1272.01],
+  'hydrant.0073': [61.35,1445.51,57.05,1445.41],
+  'hydrant.0074': [-20.04,1891.67,-19.97,1887.37],
+  'hydrant.0075': [-63.71,1707.41,-63.72,1711.71],
+  'firebox.272': [-2314.84,-555.13,-2318.27,-557.70],
+} : {
   49: [-756.39,-4399.57,-752.64,-4400.64],
   51: [-1369.50,-4789.90,-1365.78,-4791.08],
   156: [-441.20,2212.58,-437.32,2212.99],
@@ -62,11 +72,11 @@ try {
     const page = await browser.newPage();
     page.on('console',msg => { if (msg.type()!=='warning') console.log(msg.text()); });
     await page.exposeFunction('save', (name,src) => {
-      if (!/^(full|light)-(\d+|Adams|Randolph|Washington)$/.test(name)) throw Error(name);
+      if (!Object.keys(cameras).some(id => name==='full-'+id || name==='light-'+id)) throw Error(name);
       writeFileSync(path.join(out,name+'-'+phase+'.jpg'),Buffer.from(src.split(',')[1],'base64'));
     });
     await page.goto('http://127.0.0.1:'+server.address().port+'/?assets=/assets/');
-    await page.evaluate(async ({phase,cameras}) => {
+    await page.evaluate(async ({phase,cameras,corners}) => {
       const T = await import('three');
       const {GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js');
       const {mergeGeometries} = await import('three/addons/utils/BufferGeometryUtils.js');
@@ -118,8 +128,15 @@ try {
         const problems = [];
         const furniture = await createStreetFurniture({dataBase,sceneId:'1871',terrain,detail,problems});
         if (problems.length) throw Error(problems.join(', '));
-        const count = furniture.records.filter(r => r.kind==='fire_alarm_box' && cameras[r.box]).length;
-        if (count !== (phase==='before'?0:6)) throw Error('unexpected station count '+count);
+        if (corners) {
+          for (const id of Object.keys(cameras)) {
+            const present = furniture.records.some(r => r.id===id);
+            if (present !== (phase==='after' || id==='hydrant.0049')) throw Error('unexpected placement '+id);
+          }
+        } else {
+          const count = furniture.records.filter(r => r.kind==='fire_alarm_box' && cameras[r.box]).length;
+          if (count !== (phase==='before'?0:6)) throw Error('unexpected station count '+count);
+        }
         scene.add(...meshes,...surfaces.meshes,furniture.group);
         const camera = new T.PerspectiveCamera(light?64:54,w/h,.1,40);
         // Wait for the asynchronous ground-detail photographs, before the first frame is saved.
@@ -127,7 +144,8 @@ try {
         for (const [name,[e,n,x,y]] of Object.entries(cameras)) {
           ground.position.set(e,3.197,-n);
           camera.position.set(e,4.88,-n);
-          camera.lookAt(x, Number.isFinite(+name)?4.19:3.23,-y);
+          const aim = corners ? (name.startsWith('hydrant') ? 3.85 : 4.19) : (Number.isFinite(+name) ? 4.19 : 3.23);
+          camera.lookAt(x,aim,-y);
           camera.updateMatrixWorld();
           furniture.update(0,camera);
           renderer.render(scene,camera);
@@ -135,7 +153,7 @@ try {
           console.log(phase,detail,name,'OK');
         }
       }
-    },{phase,cameras});
+    },{phase,cameras,corners});
     await page.close();
   }
 } finally {await browser.close();server.close();}
