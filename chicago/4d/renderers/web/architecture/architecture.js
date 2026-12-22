@@ -10,7 +10,7 @@
  * and on the dev preview its publication aliases (the pointer is read from walk/index.html).
  */
 import { sections, label, catalog, matches, otherCollections, referenceUrl } from './library.js';
-import { furnitureModel } from './furniture.js';
+import { furnitureModel, furnishedRoom } from './furniture.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -132,9 +132,9 @@ const viewer = (() => {
     return box;
   }
 
-  function frame() {
+  function frame(wholeRoom = false) {
     if (!root) return;
-    const box = visibleBox(root);
+    const box = wholeRoom ? visibleBox(root) : root.userData.displayBounds ?? visibleBox(root);
     if (box.isEmpty()) return;
     const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
     target.copy(centre);
@@ -142,6 +142,13 @@ const viewer = (() => {
     orbit.radius = Math.max(0.035, fit * 1.35);
     orbit.theta = Math.PI * 0.22; orbit.phi = Math.PI * 0.36;
     if (grid) { scene.remove(grid); grid.dispose(); }
+    if (root.userData.displayBounds) {
+      grid = null;
+      orbit.radius = Math.max(3.5,fit * 1.55);
+      orbit.phi = Math.PI * 0.29;
+      draw();
+      return;
+    }
     // Squares of 1 m under a part or a house; 5 or 10 m under a long specimen row, so the
     // grid stays a scale and never a solid sheet. The HUD names the square.
     const span = Math.max(size.x, size.z) * 1.3;
@@ -166,7 +173,7 @@ const viewer = (() => {
     if (el) el.innerHTML = `<span>${size.x.toFixed(2)} × ${size.z.toFixed(2)} m, ${size.y.toFixed(2)} m high</span><span>${tris.toLocaleString()} triangles · grid ${gridStep} m</span>`;
   }
 
-  async function show(container, url, { published = false, piece = null, simple = false } = {}) {
+  async function show(container, url, { published = false, piece = null, simple = false, room = null, year = null } = {}) {
     try { ensure(); } catch {
       container.querySelector('.msg').textContent = '3D preview requires WebGL. The model record is available below.';
       return null;
@@ -182,9 +189,12 @@ const viewer = (() => {
     draw();
     try {
       if (published) await aliasPointer();
-      const bytes = piece ? null : await fetchPublishedAssetBytes(url);
+      const bytes = piece || room ? null : await fetchPublishedAssetBytes(url);
       if (mine !== serial) return null;
-      const gltf = piece ? await furnitureModel(furniture, piece, glbLoader, simple) : await new Promise((ok, no) => glbLoader.parse(bytes, new URL('.', url).href, ok, no));
+      let gltf;
+      if (room) gltf = await furnishedRoom(furniture, room, glbLoader, year);
+      else if (piece) gltf = await furnitureModel(furniture, piece, glbLoader, simple);
+      else gltf = await new Promise((ok, no) => glbLoader.parse(bytes, new URL('.', url).href, ok, no));
       if (mine !== serial) { dispose(gltf.scene); return null; }
       root = gltf.scene;
       scene.add(root);
@@ -270,7 +280,7 @@ function planFilter(current) {
     if (!years.has(year)) years.set(year, []);
     years.get(year).push([id, planName(id)]);
   }
-  return `<select name="house" aria-label="All interiors"><option value="">All interiors</option>${[...years].map(([year, items]) =>
+  return `<select name="house" aria-label="All interiors"><option value="">All interiors</option>${[...years].sort(([a],[b]) => a-b).map(([year, items]) =>
     `<optgroup label="${year}">${options(items.sort((a,b) => a[1].localeCompare(b[1])), current)}</optgroup>`).join('')}</select>`;
 }
 
@@ -281,6 +291,7 @@ function filters(section, p) {
     select(key, name, [...new Set(values.filter(Boolean))].sort().map(v => [v, label(v)]));
   const house = p.get('house');
   const year = section === 'interiors' && p.get('year');
+  const fairYear = year === '1893' || year === '1933';
   const rooms = () => Object.entries(plans).filter(([id, plan]) =>
     (!house || house === id) && (!year || String(plan.year) === year)).flatMap(([, plan]) => plan.rooms.map(r => r.kind));
   const kits = DATA_JSON.kits.map(k => [k.code, k.code + ' ' + k.name]);
@@ -288,7 +299,7 @@ function filters(section, p) {
     distinct('source', 'All references') + planFilter(house) +
     distinct('room', 'All room types', rooms());
   if (section === 'interiors') return distinct('year', 'All years') + distinct('room', 'All room types', rooms()) +
-    distinct('grade', 'All exterior grades');
+    (fairYear ? distinct('setting', 'Both settings') : distinct('grade', 'All exterior grades'));
   if (section === 'houses' || section === 'parts') return (section === 'houses' ? distinct('year', 'All years') : '') +
     select('kit', 'All kits', kits) + distinct('grade', 'All grades');
   return '';
@@ -312,7 +323,7 @@ function card(r, from) {
     note = k.line;
   } else if (r.section === 'interiors') {
     image = floorPlan(r.plan, entryLevel(r.plan));
-    code = r.year + ' · ' + plural(r.plan.rooms.length, 'room');
+    code = [r.year, r.setting, plural(r.plan.rooms.length, 'room')].filter(Boolean).join(' · ');
     note = r.groups.map(label).join(' · ');
   } else if (r.h) {
     code = [r.year, r.grade, ...r.h.kits].filter(Boolean).join(' · ');
@@ -347,6 +358,7 @@ function libraryView(section) {
       <nav id="sections" aria-label="Collections"></nav>
       <div class="facets">${filters(section, query())}</div>
     </form>
+    <div id="related-year"></div>
     <p id="n" role="status" class="count"></p><div id="results"></div>`;
   const form = $('form.filters');
   $('#q').value = query().get('q') ?? '';
@@ -366,6 +378,10 @@ function libraryView(section) {
     $('#sections').innerHTML = savedOnly ? '' : Object.entries(sections).map(([key, name]) =>
       `<a href="${esc(urlFor(key, search))}" ${section === key ? 'aria-current="page"' : ''}>${name}
       <span>${key === section ? found.length : matches(rows, key, new URLSearchParams(search), saved).length}</span></a>`).join('');
+    const year = p.get('year');
+    const related = section === 'interiors' ? 'furniture' : 'interiors';
+    $('#related-year').innerHTML = ['interiors','furniture'].includes(section) && ['1893','1933'].includes(year)
+      ? `<a href="#${related}?year=${year}">Explore ${year} ${related} →</a>` : '';
     $('#n').textContent = found.length ? plural(found.length, 'result') :
       savedOnly && !saved.size ? 'Open a model and choose Save to start a review list.' : 'No matches. Clear the filters or try another search.';
     const visible = paged(section) ? found.slice((page-1)*pageSize, page*pageSize) : found;
@@ -445,6 +461,14 @@ function floorPlan(plan, level, active = -1) {
     }).join('')}${markers}</svg>`;
 }
 
+function relatedPlans(id) {
+  const building = plans[id]?.exterior || id;
+  const years = Object.entries(plans).filter(([other, p]) => other !== id && (p.exterior || other) === building);
+  if (!years.length) return '';
+  return years.sort(([,a],[,b]) => a.year-b.year).map(([key, p]) =>
+    `<li><a href="#inside/${esc(key)}">${p.year} interior</a></li>`).join('');
+}
+
 function interiorView(row) {
   const { id, plan } = row;
   const levels = [...new Set(plan.rooms.map(r => r.level))].sort((a,b) => a-b);
@@ -453,14 +477,53 @@ function interiorView(row) {
   const requested = plan.rooms.findIndex(r => r.kind === filter);
   const index = p.has('room') && plan.rooms[Number(p.get('room'))] ? Number(p.get('room')) :
     requested >= 0 ? requested : plan.rooms.findIndex(r => r.level === entryLevel(plan));
-  view().innerHTML = `<span class="label sky">${plan.year} · Reconstructed interior</span>
-    <h1>${esc(planName(id))}</h1><p class="lede">Select a room on the plan or use the menus. The furniture shows a reconstructed arrangement.</p>
+  const study = !!plan.record;
+  const canShow = study && furniture;
+  const explanation = plan.exterior ? 'Selected rooms use the reconstructed 1904 house plan.' : 'Selected rooms follow the fair building’s mapped outline.';
+  view().innerHTML = `<span class="label sky">${plan.year} · ${study ? esc(row.setting) + ' · ' : ''}Reconstructed interior</span>
+    <h1>${esc(planName(id))}</h1>
+    ${study ? `<p class="lede">${explanation} The partitions and furniture are illustrative.</p>
+      <details class="evidence"><summary>Historical record and liberties</summary>
+        <p>${esc(plan.note)}</p>
+        <p>The room uses, finishes and placements are conjectural. The record documents the site. The furniture illustrates the period.</p>
+        <a href="https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/data/${esc(plan.record)}">View site record</a>
+      </details>` : '<p class="lede">Select a room on the plan or use the menus. The furniture shows a reconstructed arrangement.</p>'}
     <div class="split"><div><div class="filters">
       <select id="level" aria-label="Level"></select><select id="room" aria-label="Room"></select>
-    </div><div id="floor"></div></div><div class="panel" id="contents"></div></div>
+    </div>
+    ${canShow ? `<div class="room-modes"><button class="btn" id="plan-mode">Floor plan</button>
+      <button class="btn" id="model-mode">3D room</button></div>
+      <div id="room-view" class="viewer" hidden><div class="stage"></div><div class="msg"></div></div>
+      <div class="viewer-tools" id="room-tools" hidden><button class="btn" id="reframe">Furniture</button>
+      <button class="btn" id="whole-room">Whole room</button><span class="dim" id="room-quality" role="status"></span></div>` : ''}
+    <div id="floor"></div></div><div class="panel" id="contents"></div></div>
     <ul class="links">${byHouse.has(id) ? `<li><a href="#house/${esc(id)}">${byHouse.get(id).kits.length ? 'Exterior and kits' : 'View exterior'}</a></li>` : ''}
+      ${plan.exterior ? `<li><a href="#house/${esc(plan.exterior)}">1904 exterior</a></li>` : ''}
+      ${relatedPlans(id)}
       <li><a href="${esc(urlFor('furniture', {house:id}))}">All furniture in this building</a></li>
       <li><a href="${esc(new URL(plan.year + '/', APP))}">Walk ${plan.year}</a></li></ul>`;
+  function selectMode(model) {
+    if (model) p.set('view','3d'); else p.delete('view');
+    select(Number(p.get('room')));
+  }
+  function setMode(model) {
+    $('#plan-mode').setAttribute('aria-pressed', !model);
+    $('#model-mode').setAttribute('aria-pressed', model);
+    $('#floor').hidden = model;
+    $('#room-view').hidden = $('#room-tools').hidden = !model;
+    if (!model) return viewer.release();
+    const status = $('#room-quality');
+    status.textContent = '';
+    viewer.show($('#room-view'), null, {room:plan.rooms[Number(p.get('room'))], year:plan.year}).then(result => {
+      if (result) status.textContent = result.detailed ? 'Detailed models · Drag to rotate' : 'Some detailed models unavailable · Simplified geometry shown';
+    });
+  }
+  if (canShow) {
+    $('#plan-mode').onclick = () => selectMode(false);
+    $('#model-mode').onclick = () => selectMode(true);
+    $('#reframe').onclick = () => viewer.frame();
+    $('#whole-room').onclick = () => viewer.frame(true);
+  }
   function select(i) {
     const room = plan.rooms[i];
     p.set('room', i);
@@ -469,6 +532,7 @@ function interiorView(row) {
     const list = plan.rooms.map((r,j) => [j, label(r.kind) + ' · ' + (j+1)]).filter(([j]) => plan.rooms[j].level === room.level);
     $('#room').innerHTML = options(list, i);
     $('#floor').innerHTML = floorPlan(plan, room.level, i);
+    if (canShow) setMode(p.get('view') === '3d');
     const pieces = Object.entries(room.pieces).filter(([id]) => byPath.has('piece/' + id));
     $('#contents').innerHTML = `<h3>${esc(label(room.kind))} · ${i+1}</h3>
       <p>${chip(room.grade)} <span class="count">${plural(pieces.length, 'model')}</span></p>
@@ -674,6 +738,7 @@ function houseView(id) {
       ${h.aka.length ? `<p class="lede">${esc(h.aka.join(' · '))}</p>` : ''}
       <ul class="links">
         ${plans[id] ? `<li><a href="#inside/${esc(id)}">Explore interior</a></li><li><a href="${esc(urlFor('furniture', {house:id}))}">Furniture</a></li>` : ''}
+        ${relatedPlans(id)}
         <li><a href="${esc(h.record)}" rel="noopener">Building record</a></li>
         <li><a href="${esc(new URL(`sidecars/${h.year}/${h.id}.json`, DATA))}">Compiled sidecar</a></li>
         <li><a href="${esc(modelUrl)}" download>Model GLB</a></li>
@@ -724,7 +789,8 @@ function aboutView() {
       <p><b>Which buildings use a kit</b> is read from the records: a building is listed under a kit when its record names
         one of that kit's parts or is built on its archetype.</p>
       <p><b>Interiors.</b> The 1812 and 1835 layouts are generated from building footprints, doors and windows.
-        The later plans come from reconstructed landmarks and houses.
+        The 1871 and 1904 plans come from reconstructed landmarks and houses. The 1893 and 1933 studies show selected
+        rooms based on fairground traces or the 1904 Prairie Avenue plans. These are library displays, separate from the walk.
         Room numbers identify rooms in the plan. The layouts and placements are interpretations.
         A museum credit identifies the reference for a model. It does not establish who owned an object.
         The collection year identifies the set of models, which can be used across several years.</p>

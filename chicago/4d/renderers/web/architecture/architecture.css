@@ -226,3 +226,9 @@ details.more summary{cursor:pointer;font:500 11px var(--mono);letter-spacing:.1e
 .part.selected{border-color:var(--accent)}
 .panel .part{margin-bottom:16px}
 .filters input::placeholder{color:var(--ink-dim)}
+.room-modes{display:flex;gap:8px;margin:0 0 12px}
+#room-tools[hidden],#room-view[hidden]{display:none}
+#room-quality{font-size:14px}
+.evidence{margin:12px 0 22px;max-width:76ch}
+.evidence summary{color:var(--sky);cursor:pointer}
+#related-year:not(:empty){margin:14px 0}

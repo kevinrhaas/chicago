@@ -1,3 +1,7 @@
+## Furniture at the Chicago world’s fairs
+
+The Architecture library includes 58 studies for 1893 and 14 for 1933. Their 741 selected rooms use the 39 detailed furniture models for these years. The displays are conjectural and separate from the walk. See [the liberties](LIBERTIES.md#l-fair-era-interiors--furnished-room-studies-for-1893-and-1933).
+
 ## Hydrants and fire alarms in 1871
 
 [T-4509](RESEARCH/street-corners-1871-4509/README.md) · Five hydrants stand at documented T junctions. The hydrant at Lake and Market moved to the northeast corner. Station 272 is on West Madison at Southwestern Avenue.

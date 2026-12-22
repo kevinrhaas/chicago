@@ -1,6 +1,7 @@
 // Index the same reconstructed room placements the walk prepares. The
 // building's world transform is immaterial to the room-local furniture list.
 import fs from 'node:fs';
+import { periodStudies } from './architecture_studies.mjs';
 import { gzipSync } from 'node:zlib';
 import { generateEarlyPlan } from '../interiors/lib/early.mjs';
 import { bakeWalk } from '../interiors/lib/walk.mjs';
@@ -72,4 +73,6 @@ for (const shell of read('interiors/shells/1904.json').houses) {
   const mansion = { shell, people: censusOf(inside, roster, shell.id) };
   collect(prepareEntry({ building, template: null, library, kits, mansion }));
 }
+// The fair-year studies are library exhibits, separate from walkable rooms.
+Object.assign(index, periodStudies(index, kits.models));
 fs.writeFileSync(new URL('../renderers/web/architecture/rooms.json.gz', import.meta.url), gzipSync(JSON.stringify(index) + '\n', { level: 9 }));
