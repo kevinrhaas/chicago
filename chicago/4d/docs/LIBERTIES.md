@@ -51465,12 +51465,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 ### L-1933-seated-visitors-4419 — Visitors resting on the fair's seats
 
-**Decision:** Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors.
-**Evidence:** century_of_progress_1933_official_guide (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); tribune_1933_06_04_pabst_casino_ad (the garden drawn full of seated guests). No source places any individual on any seat.
-**What is reconstructed:** Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (human-life.js POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form.
+**Decision:** Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors. The Time-Fortune terraces have up to fourteen visitors at seven tables.
+**Evidence:** century_of_progress_1933_official_guide (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); tribune_1933_06_04_pabst_casino_ad (the garden drawn full of seated guests). No source places any individual on any seat. The guide on page 104 describes seats under Lido parasols facing the lagoon.
+**What is reconstructed:** Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (human-life.js POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form. The terrace parties, cups and wrapped snacks are inferred. The model assumes visitors brought refreshments with them.
 **How to resolve:** Photographs of the lawns and the picnic grounds in use would set the share and the mix of people.
-**Ticket:** T-4419.
+**Ticket:** T-4419, T-4506.
 **Recorded:** 2026-12-18.
+**Revised:** 2026-12-22.
 
 ### L-1933-boat-crew-4420 — A pilot or boatman at the helm of each 1933 lagoon boat and 1893 fair boat
 
@@ -52562,9 +52563,10 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 ### L-1933-visitor-services — Finding the comfort stations and picnic grounds
 
-**Decision:** Add directions to the picnic lawn and six food stops, mark the approaches to eight comfort station sites and furnish twelve occupied picnic tables with lunches.
-**Evidence:** The April Sanborn (sanborn_1933_century_progress) marks the toilet buildings. The guide (century_of_progress_1933_official_guide, pages 133–136, 145 and 185) describes eating places and free facilities on the picnic grounds. Bartley's June advice (century_progress_visitor_guide_june_1933, pages 8–9) mentions indoor comfort stations and direction posts. See [the survey](RESEARCH/worlds-fairs/1933/WAYFINDING.md).
-**What is reconstructed:** The dark boards borrow their contrast and wording from an arrow in the Infant Incubators photograph. Their placement, the high windows and door widths at six stations, the door on the South Entrance service return, new arrows and modern search terms are interpretations. Picnic table construction, who brought a lunch and the packaging are estimates. No indoor fixtures, hours or prices are implied.
+**Decision:** Add directions to the picnic lawn and six food stops, mark the approaches to eight comfort station sites and furnish twelve occupied picnic tables with lunches. Include the buildings identified as dining locations on pages 133–136 of the Official Guide.
+**Evidence:** The April Sanborn (sanborn_1933_century_progress) marks the toilet buildings. The guide (century_of_progress_1933_official_guide, pages 133–136, 145 and 185) describes eating places and free facilities on the picnic grounds. Bartley's June advice (century_progress_visitor_guide_june_1933, pages 8–9) mentions indoor comfort stations and direction posts. See [the survey](RESEARCH/worlds-fairs/1933/WAYFINDING.md). The [Streets of Paris study](RESEARCH/worlds-fairs/1933/PARIS.md) compares the café tables with the night photograph.
+**What is reconstructed:** The dark boards borrow their contrast and wording from an arrow in the Infant Incubators photograph. Their placement, the high windows and door widths at six stations, the door on the South Entrance service return, new arrows and modern search terms are interpretations. Picnic table construction, who brought a lunch and the packaging are estimates. No indoor fixtures, hours or prices are implied. The Paris canopy colors, framing, bottle labels and grouping of the table settings are estimates.
 **How to resolve:** Compare with a dated sign inventory and close photographs of the picnic lawn and comfort station approaches.
-**Ticket:** T-4502.
+**Ticket:** T-4502, T-4506.
 **Recorded:** 2026-12-21.
+**Revised:** 2026-12-22.

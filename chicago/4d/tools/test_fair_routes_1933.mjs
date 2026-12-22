@@ -79,6 +79,24 @@ for(const detail of ['full','light']){
     }
     return null;
   }
+  // The north entrance is now the public start. Exercise the stepped
+  // Time-Fortune aisle separately from the old Hall court arrival test.
+  const arrival = JSON.parse(await readFile(new URL('goto/1933.json', dataBase))).places
+    .find(p => p.id === 'time_fortune_terraces_1933');
+  walker.teleport({local_e:arrival.e,local_n:arrival.n,yaw_deg:arrival.yaw_deg});
+  assert.ok(dry(state.e,state.n) && Math.hypot(state.e-arrival.e,state.n-arrival.n)<.01);
+  const aisle=[[2030.889,-3222.838],[2030.142,-3191.847]];
+  for(const [start,end] of [aisle,[...aisle].reverse()]) {
+    walker.teleport({local_e:start[0], local_n:start[1]});
+    const distance=()=>Math.hypot(state.e-end[0],state.n-end[1]);
+    while(distance()>.2) {
+      const before=distance(),y=state.groundY;
+      state.yaw=bearingToYaw(Math.atan2(end[0]-state.e,end[1]-state.n)*180/Math.PI);
+      walker.update(.05,move);
+      assert.ok(dry(state.e,state.n) && before-distance()>.01,'blocked Time-Fortune aisle');
+      assert.ok(Math.abs(y-state.groundY)<.161,'Time-Fortune step too high');
+    }
+  }
   const failed=[];
   for (const {line,name} of [...paths,...curves]){
     const id=auditIds.get(name);

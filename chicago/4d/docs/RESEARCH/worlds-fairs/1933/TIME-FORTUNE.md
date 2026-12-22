@@ -94,6 +94,18 @@ The [1933 Official Guide, p. 104](https://archive.org/details/officialguideboo00
 
 The model uses 8 tables on the upper terrace and 12 below, with four chairs per table. The two levels differ by 62 cm. The number and arrangement of the seats, rise, dimensions of the walls and layout of the short flights and northern landing are estimates. The view from the lagoon includes a public promenade and boat passengers in front of the terraces. The frontmost waterfront wall belongs to that promenade.
 
+### Finding a seat
+
+Search **Lido parasols** in Go to. From the boardwalk, look for the two levels of yellow and dark parasols. An aisle and short flights on the building side connect the decks. The [Official Guide, p. 104](https://archive.org/details/officialguideboo00centu/page/n113/mode/1up) invites visitors to take in the lagoon and the lights opposite. It uses “Lido” to describe the parasols. It gives no name or menu for a restaurant here.
+
+Full seats fourteen visitors in pairs, four on the upper deck and ten on the lower deck. Balanced shows four pairs and Light shows two. The waxed paper cups and wrapped snacks suggest refreshments carried from nearby concessions. Their materials, colors and placement are estimates. The [food guide](WAYFINDING.md#finding-lunch-water-and-comfort-stations) covers the documented eating places.
+
+![The chairs and tables under the Lido parasols, looking across the lagoon](visitor-views/lagoon-seats.jpg)
+
+In the app, looking across the lower terrace in Full detail after the figures load. Camera E 2030.60, N −3205.80, height 1.77 m, aimed at E 2034.90, N −3202.90, height 1.25 m, with a 48° vertical field of view.
+
+Close-view check still open on the upper terrace. From E 2031.20, N −3213.00 looking along the water, part of a seated visitor’s knee can show through the printed skirt. Check the shared seated pose and the return to standing when adjusting the cloth.
+
 ## Was the reflecting pool built?
 
 The [1933 Official Guide, p. 104](https://archive.org/details/officialguideboo00centu/page/n113/mode/1up) shows the window reflected below a pale horizontal rim. Even the diagonal inserts are inverted. This is strong photographic evidence of water in front of the reading room. The guide's text describes the glass and lagoon terraces without giving basin dimensions. The dimensions on p. 102 belong to Firestone.

@@ -25,13 +25,26 @@ Type **restroom**, **bathroom**, **washroom**, **toilet** or **comfort station**
 
 [Bartley, June 1933, printed p. 8](https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=9) describes comfort stations in every display building and most concessions. The map covers exterior stops identified on the [April Sanborn plans](https://www.loc.gov/resource/g4104cm.g017901933/). The indoor service network remains unmodeled. The [photograph at Infant Incubators](INCUBATORS.md) supports dark wayfinding arrows. The location, proportions and enamel finish of the boards on the buildings are estimates. The six plain washroom buildings use high windows for privacy and narrower doors. The South Entrance has an estimated side entrance beside the concession.
 
-Search for **eating areas** to find ten places to buy food and the **Free picnic grounds**. Seven new arrows indicate the lawn, and twenty more point to the restaurant near the diorama, Carlson’s, Edwards’ Rancho, Fisher’s, Rutledge Tavern and the Victor Vienna Garden Café. The wording and the assignment of arrows to posts are inferred. **Drinking water** finds five examples of the [thirty circular fountains](LAWNS.md#drinking-water-on-the-way-to-the-halls).
+Search for **eating areas** to find 22 dining locations and the **Free picnic grounds**. Some dining rooms were inside other attractions. Go to takes you to the host building’s exterior. The [1933 guide, pp. 133–136](https://archive.org/details/officialguideboo00centu/page/n144/mode/2up) gives the following leads.
+
+| Search for | Where to look |
+| --- | --- |
+| Cafeteria or rooftop lunchroom | Sears, Roebuck |
+| Crown Grill, Walgreen or Triangle | Hall of Science |
+| Café de la Paix, La Rotonde, Du Dôme or Le Select | [Streets of Paris](PARIS.md) |
+| Schlitz Oasis | Electrical Group |
+| Toy Town Tavern | Enchanted Island |
+| Brown Derby | Hollywood beach |
+
+The guide also describes meals at the Czechoslovakian and Japanese pavilions, the Oriental and Miniature villages, Food and Agriculture, and Horticulture. The [Dance Ship](DANCE-SHIP.md) offered dining and dancing. For the separate resting place overlooking the lagoon, search **Lido parasols** at [Time-Fortune](TIME-FORTUNE.md#finding-a-seat).
+
+Seven new arrows indicate the lawn, and twenty more point to the restaurant near the diorama, Carlson’s, Edwards’ Rancho, Fisher’s, Rutledge Tavern and the Victor Vienna Garden Café. The wording and the assignment of arrows to posts are inferred. **Drinking water** finds five examples of the [thirty circular fountains](LAWNS.md#drinking-water-on-the-way-to-the-halls).
 
 The [Official Guide, p. 145](https://archive.org/details/officialguideboo00centu/page/n156/mode/1up) puts the picnic grounds beside the Scout camp, south and east of the Federal Building. Visitors could bring their own food. The model places 37 tables there. Twelve have wrapped sandwiches and cups at two occupied places, six with paper sacks. The specific lunches and the timber trestles are interpretations. Fifteen other tables belong to the Pabst garden. They keep their parasols.
 
 ### In the app
 
-[Download the visitor map (PDF)](visitor-views/visitor-map.pdf) for all nine restroom locations, eleven eating areas and thirty drinking fountains.
+[Download the visitor map (PDF)](visitor-views/visitor-map.pdf) for the nine restroom locations, eleven selected eating areas and thirty drinking fountains.
 
 ![Visitors eating at the free picnic grounds with the Electrical Group in the distance](visitor-views/picnic-lunch.jpg)
 

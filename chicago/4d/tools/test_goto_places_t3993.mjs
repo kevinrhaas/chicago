@@ -100,12 +100,20 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
     assert.deepEqual(find(query), toilets, query);
   assert.deepEqual(find('picnic'), ['picnic_grounds_1933']);
   assert.equal(find('drinking water').length, 5);
-  assert(find('eating areas').includes('picnic_grounds_1933'));
+  const eating = find('eating areas');
+  assert(eating.includes('picnic_grounds_1933'));
+  for (const id of ['sears_roebuck','czechoslovak_pavilion','japanese_pavilion','hall_of_science_1933',
+      'oriental_village_1933','midway_miniature_village','dance_ship_1933','foods_agriculture',
+      'electrical_court','enchanted_island','horticultural_1933','hollywood_beach_1933']) assert(eating.includes(id),id);
+  for (const [phrase,id] of [['Toy Town Tavern','enchanted_island'],['Crown Grill','hall_of_science_1933'],
+      ['Schlitz Oasis','electrical_court'],['Café de la Paix','streets_paris'],['Lido parasols','time_fortune_terraces_1933']])
+    assert(find(phrase).includes(id),phrase);
+  assert(!eating.includes('time_fortune_terraces_1933'),'seating alone does not establish a restaurant');
   assert(find('lunch').includes('edwards_rancho'));
   assert(find('café').includes('streets_paris'));
   assert(find('restaurants').includes('blue_ribbon_restaurant'));
   for (const {id,at,kind} of visits) {
-    assert.deepEqual(d.byId('place',id).of,at);
+    assert.deepEqual(d.byId('place',id).of,at.map(x=>Math.round(x*100)/100),'centimetre target '+id);
     assert(ctx.fair_furnishings.some(([k,e,n]) => k === kind && e === at[0] && n === at[1]),id);
   }
   for (const house of ctx.reused_structures) {

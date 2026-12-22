@@ -5,6 +5,7 @@
     "E. Ross Bartley, Helpful Information for Visitors to Century of Progress, June 1933, pages 8–9, describes large white signs along thoroughfares. The photographed posts discussed in INCUBATORS.md guide the short wording, stacked lines, TOILETS and numbered entrance names. The exact wording on these additional boards, their destinations and their positions are estimates.",
     "Comfort fronts give the numbered edge facing the approach on each traced Sanborn outline, starting at zero. Navy boards follow the photographed TOILETS arrows near Infant Incubators. Their locations, wording on the buildings, colors and trim are estimates. Midway washrooms already carry a sign.",
     "The Official Guide on pp. 136 and 145 puts free picnic facilities lakeward of the Federal Building. Visitor positions face reconstructed furnishings in lawns-details.json. Search terms are modern synonyms. The additional dining and picnic arrows are inferred.",
+    "The 1933 Official Guide, pp. 133–136 and 218, names dining venues inside exhibits. Search returns the host buildings. Page 104 describes parasols and seats on the Time-Fortune terraces without naming a restaurant.",
     "Signs indicate the general direction along the walk. Bearings run clockwise from north. Cans and posts stand on verges at the edges of paved walks. Locations and numbers are inferred. See WAYFINDING.md for the placement method and photographic controls."
   ],
   "source_ids": [
@@ -24,6 +25,7 @@
     "south_gate_services": 2
   },
   "visits": [
+    {"id":"time_fortune_terraces_1933","label":"Time-Fortune lagoon terraces","sub":"Shaded seating under Lido parasols by the boardwalk","kind":"lido","stand":[2041.5,-3202],"at":[2037.2584,-3203.0867]},
     {"id":"picnic_grounds_1933","label":"Free picnic grounds","sub":"Northerly Island, lakeward of the Federal Building","kind":"table","stand":[2566.8,-2835.1],"at":[2579.6,-2832.84]},
     {"id":"water_foods_1933","label":"Drinking fountain by Food and Agriculture","sub":"Northerly Island","kind":"drinking","stand":[2397.99,-2485.35],"at":[2400.04,-2481.8]},
     {"id":"water_science_1933","label":"Drinking fountain near the Hall of Science","sub":"Mainland","kind":"drinking","stand":[1916.36,-3142.25],"at":[1917.76,-3146.1]},
@@ -38,8 +40,16 @@
     },
     {
       "terms":"food dining eating areas meals lunch restaurants",
-      "sites":["blue_ribbon_restaurant","lagoon_lunch_room","streets_paris","heidelberg_1933","carlsons_restaurant","edwards_rancho","fishers_restaurant","rutledge_tavern_1933","vienna_garden_cafe","pabst_casino_1933"]
+      "sites":["blue_ribbon_restaurant","lagoon_lunch_room","streets_paris","heidelberg_1933","carlsons_restaurant","edwards_rancho","fishers_restaurant","rutledge_tavern_1933","vienna_garden_cafe","pabst_casino_1933",
+        "sears_roebuck","czechoslovak_pavilion","japanese_pavilion","hall_of_science_1933","oriental_village_1933","midway_miniature_village","dance_ship_1933","foods_agriculture","electrical_court","enchanted_island","horticultural_1933","hollywood_beach_1933"]
     },
+    {"terms":"cafeteria rooftop lunchroom","sites":["sears_roebuck"]},
+    {"terms":"Crown Grill Walgreen Triangle","sites":["hall_of_science_1933"]},
+    {"terms":"Schlitz Oasis","sites":["electrical_court"]},
+    {"terms":"Oasis","sites":["oriental_village_1933"]},
+    {"terms":"Harvey Toy Town Tavern","sites":["enchanted_island"]},
+    {"terms":"La Rotonde Le Select Du Dome De La Paix","sites":["streets_paris"]},
+    {"terms":"terrace seating Lido parasols","sites":["time_fortune_terraces_1933"]},
     {"terms":"cafes","sites":["streets_paris","vienna_garden_cafe"]},
     {"terms":"barbecue sandwiches","sites":["edwards_rancho"]},
     {"terms":"food eating areas meals lunch picnic tables","sites":["picnic_grounds_1933"]},

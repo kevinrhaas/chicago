@@ -52,7 +52,13 @@ for(const tier of ['light','full']) {
         assert.equal(hit.object.geometry.attributes.aFairFinish.getX(3*hit.faceIndex)%16,finish,label);
       }
     }
-    return {width,check};
+    function below(u,d,start,height) {
+      const eye=new THREE.Vector3(x,grade+start,-n).addScaledVector(along,u).addScaledVector(out,d);
+      const [hit]=new THREE.Raycaster(eye,new THREE.Vector3(0,-1,0),0,start).intersectObjects(meshes);
+      const label=tier+' café terrace part '+part+' at '+[u,d];
+      assert(hit && Math.abs(hit.point.y-grade-height)<.003,label+' expected height '+height);
+    }
+    return {width,check,below};
   }
   // Test all fifteen bays on the four named café fronts, including both
   // orientations of the central block. A continuous backing wall in front
@@ -60,7 +66,7 @@ for(const tier of ['light','full']) {
   for(const [part,left,right,count,firstDoorLeft,firstSill] of [
     [2,7,6,4,false,.98], [4,1,0,4,false,.98], [4,3,2,4,false,.98], [9,1,0,3,true,.63]
   ]) {
-    const {width,check}=wall(part,left,right);
+    const {width,check,below}=wall(part,left,right);
     const span=width/count;
     for(let k=0;k<count;k++) {
       const a=k*span,b=a+span;
@@ -73,6 +79,15 @@ for(const tier of ['light','full']) {
       check(display,1.443,-.64,glass);
       check(display,1.59,-.41);
       check(display,2.12,.09);
+      if(k!==1) {
+        // From below the parasol, look down on each built table,
+        // labelled bottle, tumbler and folding chair in both tiers.
+        const x=(a+b)/2;
+        below(x,2.27,1.2,.76);
+        below(x+.115,2.093,1.2,1.07);
+        below(x+.207,1.971,1.2,tier==='light' ? .879:.858);
+        for(const side of [-1,1]) below(x+side*.58,2.05,1.2,.451);
+      }
     }
     check(span/2,firstSill-.04,.224);
     if(tier==='full') {

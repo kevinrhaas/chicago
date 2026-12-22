@@ -111,6 +111,10 @@ reuses them as it projects light through each window. The texture
 checks compare all six reflection faces with the general lighting
 calculation and check the padding on all seven bands.
 
+## Paris cafés and Time-Fortune terraces (T-4506, 22 December 2026)
+
+Go to finds the Time-Fortune lagoon terraces and twelve additional dining locations. The two decks seat up to fourteen visitors at seven tables. Both detail modes show the folding chairs, striped parasols and bottles in the [Streets of Paris](RESEARCH/worlds-fairs/1933/PARIS.md). The [terrace study](RESEARCH/worlds-fairs/1933/TIME-FORTUNE.md#finding-a-seat) explains the inferred refreshments.
+
 ## Meals and comfort stations at the 1933 fair (T-4502, 21 December 2026)
 
 Go to now finds the free picnic grounds, five drinking fountains, nine comfort station sites and food stops by everyday search words. The nine sites include two buildings at the North Entrance. Interiors remain closed. The extra arrows, entrance boards and lunches are reconstructions. See [visitor services](RESEARCH/worlds-fairs/1933/WAYFINDING.md#finding-lunch-water-and-comfort-stations).
