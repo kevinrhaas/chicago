@@ -178,6 +178,8 @@ details.more summary{cursor:pointer;font:500 11px var(--mono);letter-spacing:.1e
 #sections span,.group-title a{font:500 12px var(--mono)}
 .count,.dim,.users{color:var(--ink-dim)}
 .group-title{justify-content:space-between;margin:24px 0 10px}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.grid + .pager{margin:24px 0}
 .group-title h2,.group-title + .grid{margin:0}
 .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .card{overflow-wrap:anywhere}
@@ -195,6 +197,7 @@ details.more summary{cursor:pointer;font:500 11px var(--mono);letter-spacing:.1e
 #floor polygon{cursor:pointer}
 #floor polygon:hover{fill:#38779f}
 #floor polygon.active{fill:var(--accent);stroke:var(--page)}
+.plan-link .plan{height:200px;margin:10px 0}
 #floor .plan{max-height:65vh}
 #room{flex:1}
 .inventory,.placements{max-height:48vh;overflow:auto}
@@ -216,7 +219,7 @@ details.more summary{cursor:pointer;font:500 11px var(--mono);letter-spacing:.1e
   .review{gap:6px;font-size:14px}
   .review .btn{padding:7px;letter-spacing:0}
   .filters input[type=search]{flex-basis:180px}
-  .inventory,.placements{max-height:none}
+  .inventory{max-height:none}
 }
 .viewer .stage{position:absolute;inset:0}
 .plan text{text-anchor:middle;dominant-baseline:central;pointer-events:none;font-family:var(--mono)}
