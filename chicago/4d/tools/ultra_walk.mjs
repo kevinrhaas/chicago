@@ -238,7 +238,11 @@ async function run(browser, year) {
   } finally { await context.close(); }
 }
 
-const browser = await chromium.launch({channel:'chrome',headless:false});
+const browser = await chromium.launch({
+  executablePath: process.env.PW_EXECUTABLE || undefined,
+  channel: process.env.PW_EXECUTABLE ? undefined : 'chrome',
+  headless: false
+});
 try {
   for (const year of years.length ? years : Object.keys(routes)) {
     try { await run(browser,year); }
