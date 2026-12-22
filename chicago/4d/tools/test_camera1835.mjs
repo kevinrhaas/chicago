@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Exercise real input, walker and rig without loading any other scene.
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register('data:text/javascript,' + encodeURIComponent(`export function resolve(s, c, next) {
+  if (s === 'three') return {url:'${vendor}three.module.js',shortCircuit:true};
+  if (s.startsWith('three/addons/')) return {url:'${vendor}addons/' + s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`), import.meta.url);
+const THREE = await import('three');
+const { createWalker } = await import('../renderers/web/js/walker.js');
+const { createIntent } = await import('../renderers/web/js/controls/intent.js');
+const { allowsCamera1835 } = await import('../renderers/web/js/scene-loader.js');
+const { createCamera1835, createShots, createSeat, focusPoint } = await import('../renderers/web/js/camera1835.js');
+const permitted = (url, id = '1835') => allowsCamera1835({ id }, new URL(url));
+const preview = 'https://dev.chicago.polecat.live/4d/dev/1835/';
+assert.ok(permitted(preview));
+assert.ok(permitted('http://localhost:3000/chicago/4d/renderers/web/?year=1835'));
+assert.ok(!permitted(preview + '?camera=1', '1904'));
+assert.ok(!permitted(preview + '?year=1904'));
+assert.ok(!permitted(preview + '?data=other'));
+assert.ok(!permitted(preview.replace('/1835/', '/1904/?year=1835')));
+assert.ok(!permitted('https://chicago.polecat.live/4d/1835/?debug=1'));
+assert.ok(!permitted('https://chicago.polecat.live/4d/dev/1835/'));
+
+const camera = new THREE.PerspectiveCamera(70, 1.6, .05, 1000);
+const terrain = { walkHeight: () => 1, surfaceHeight: () => 1, heightAt: () => 1 };
+const walker = createWalker({ camera, terrain, spawn: {local_e:0, local_n:0} });
+const intent = createIntent();
+const keys = { mode: 'follow', zoom: 1, sensitivity: 1, yawDelta: 0, pitchDelta: 0, reduced: false, angle: null };
+let visible = false, picked = 0, disposed = 0;
+const runtime = createCamera1835({
+  camera, walker, obstacles: {terrain}, motionReduced: () => false,
+  pick() { picked++; return { hit: { distance: 15 } }; }, selected: () => null,
+  controls: () => ({ read: () => keys, stopOrbit() {}, dispose() { disposed++; } }),
+  avatarFactory: () => ({ update(opts) { visible = opts.visible; }, dispose() { disposed++; } }),
+});
+const idle = {phase:'idle'};
+function tick(paused = false) {
+  const dt = 1/60;
+  runtime.before({ dt, intent, paused, travelling: idle });
+  walker.update(dt, intent);
+  runtime.after({ dt, carried: false, showPeople: true });
+}
+intent.forward = 1;
+tick();
+assert.ok(visible);
+intent.yawDelta = Math.PI;
+for (let i = 0; i < 60; i++) tick();
+assert.ok(Math.abs(walker.state.e) < 1e-7 && walker.state.n > 1);
+assert.ok(camera.position.z < -walker.state.n);
+intent.forward = 0; tick();
+const prevN = walker.state.n;
+intent.forward = 1; tick();
+assert.ok(walker.state.n < prevN, 'new stick press adopts facing');
+keys.focus = true; tick(); tick();
+assert.equal(picked, 1);
+tick(true);
+assert.equal(camera.fov, 70);
+assert.equal(visible, false);
+keys.focus = false;
+intent.forward = 0;
+keys.mode = 'first';
+for (let frame = 0; frame < 60; frame++) tick();
+assert.equal(visible, false);
+const originalEye = camera.position.clone(), originalRotation = camera.quaternion.clone();
+keys.mode = 'high';
+for (let frame = 0; frame < 30; frame++) tick();
+assert.ok(camera.position.distanceTo(originalEye) > .6);
+runtime.dispose();
+assert.equal(disposed, 2);
+assert.equal(visible, false);
+assert.equal(camera.fov, 70);
+assert.ok(camera.position.distanceTo(originalEye) < .001, 'restores standing eye on exit');
+assert.ok(camera.quaternion.angleTo(originalRotation) < .001, 'restores heading on exit');
+
+const person = { root: new THREE.Group() };
+const follow = focusPoint(camera, null, {actor:person});
+person.root.position.x = 11;
+assert.equal(follow().x, 11);
+person.root.visible = false;
+assert.equal(follow(), null);
+assert.equal(focusPoint(camera, null, null), null);
+const seat = createSeat();
+const cam = {view:'chase', horse:{}, cycleView() {
+  this.view = {chase:'overhead', overhead:'helm', helm:'chase'}[this.view]; return this.view;
+}};
+const ride = {seat:'saddle',cam};
+assert.equal(seat.resolve(ride,'high').deferToRide, false);
+assert.equal(cam.view,'helm');
+cam.cycleView();
+assert.equal(seat.resolve(ride,'high').deferToRide, true);
+seat.resolve(null);
+for (const kind of ['helm','box','seat']) {
+  const transport = {seat:kind,cam:{...cam,view:'helm',craft:{length:14}}};
+  assert.ok(seat.resolve(transport,'orbit').scale > 1);
+  assert.equal(seat.resolve(null),null);
+}
+const shot = createShots();
+const options = {mode:'follow',cinematic:true};
+const going = {phase:'moving',dist_m:40};
+assert.equal(shot(options,.1,going,false,false).mode,'high');
+assert.equal(shot(options,3,going,false,false).mode,'follow');
+assert.equal(shot(options,.1,idle,true,false).mode,'shoulder');
+assert.equal(shot(options,.1,going,true,true),null);
+assert.equal(shot(options,.1,going,true,false),null);
+assert.equal(shot(options,.1,idle,false,false),null);
+assert.equal(shot({...options,reduced:true},.1,going,false,false),null);
+console.log('1835 integration passed: guard, course, focus, teardown, seat handoff and guided shots');

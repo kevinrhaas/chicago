@@ -48,6 +48,19 @@ export function resolveBases(loc = window.location) {
   };
 }
 
+// T-4508. Only a local source checkout or an explicit dev route can
+// offer the experiment. A previous visit, query flag or alternate data root
+// cannot opt in a different scene or a production page.
+export function allowsCamera1835(scene, { hostname, pathname, search }) {
+  const params = new URLSearchParams(search);
+  if (String(scene?.id) !== '1835' || params.has('data') || params.has('assets')) return false;
+  if ((params.get('year') ?? '1835') !== '1835') return false;
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  const preview = /^\/4d\/dev\/(?:1835\/|walk\/)?(?:index\.html)?$/.test(pathname);
+  return (preview && (local || hostname === 'dev.chicago.polecat.live'))
+    || (local && /\/renderers\/web\/(?:index\.html)?$/.test(pathname));
+}
+
 /** T-1730: only this explicitly selected comparison build has a detail derivative.
  * It remains the same record, version, placement and confidence at every setting. */
 export function hasInspectionLod(record) {

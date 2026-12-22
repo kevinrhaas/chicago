@@ -69,7 +69,7 @@ import { createTogether } from './class-together-view.js';
 import { fieldNotebook } from './field-notebook.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { syncReading, setLevelsSource, loadSceneLevels, readingTabs, forgetAge } from './reading-level.js';
-import { loadScene, resolveBases, hasInspectionLod, detailAssetUrl,
+import { loadScene, resolveBases, allowsCamera1835, hasInspectionLod, detailAssetUrl,
   createLatestDetailSwitch, disposeLoadedAsset, bootPoolFromSearch } from './scene-loader.js';
 import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
@@ -12549,6 +12549,47 @@ async function boot() {
 
   // ---- resize ----------------------------------------------------------- //
 
+  // T-4508. No query or stored setting can opt a visitor in. Check the
+  // actual loaded scene as well as the requested one before installing UI.
+  let camera1835 = null;
+  if (YEAR === '1835' && allowsCamera1835(loaded.scene, location)) {
+    const label = document.createElement('label');
+    label.className = 'field row';
+    const control = document.createElement('input');
+    control.type = 'checkbox';
+    control.id = 's-camera-1835';
+    control.autocomplete = 'off';
+    const caption = document.createElement('span');
+    caption.textContent = 'Experimental camera (1835)';
+    label.append(caption, control);
+    document.getElementById('s-look-speed')?.closest('label')?.after(label);
+    function disableCamera() {
+      control.checked = false;
+      camera1835?.dispose();
+      camera1835 = null;
+    }
+    control.addEventListener('change', async () => {
+      if (!control.checked) { disableCamera(); return; }
+      control.disabled = true;
+      try {
+        const { createCamera1835 } = await import('./camera1835.js');
+        if (!control.checked || xrMode.presenting || windowMode.on) { disableCamera(); return; }
+        camera1835 = createCamera1835({
+          walker, camera, scene: scene3d, person: () => api.person, humans: () => api.humans,
+          pick: () => hitUnderAim(null, { names: false, pad: false }),
+          selected: () => interactKey.selected, onDisable: disableCamera, motionReduced: reducedMotion,
+          obstacles: { terrain, footprints, decks, occluders: standOccluders,
+            bodies: (e, n, r, y0, y1) => api.humans?.bodiesNear?.(e, n, r, y0, y1) },
+        });
+      } catch (error) {
+        disableCamera();
+        hud.say('Could not start the experimental camera.');
+        console.warn('1835 camera', error);
+      } finally { control.disabled = false; }
+    });
+    window.addEventListener('pagehide', disableCamera);
+  }
+
   function resize() {
     const { width: w, height: h } = viewportSize();
     // Pinch/pan emits visual-viewport events without changing the layout. Keep
@@ -12703,6 +12744,15 @@ async function boot() {
         api.ferrisRide.cancel({land:near && !intent.flying});
       } else intent.forward = intent.strafe = 0;
     }
+    // Let inspection and the reins finish with their native inputs first.
+    camera1835?.before({ dt: elapsed, intent, ride: rideViewNow(),
+      travelling: travel.state, following: follow.active,
+      // Jaunts guide the visitor. The onboarding tutorial tests the walker's
+      // own yaw, so give it the normal camera throughout its Look step.
+      touring: ['travelling', 'atStop'].includes(api.jaunts?.state?.phase),
+      paused: gateOpen || tour.running || xrMode.presenting || windowMode.on || document.hidden
+        || !!popup.openId || hud.panelOpen() || navigation.fullOpen || nearbyMenu.active
+        || inspectingByHand() || api.timeNav?.isOpen || !!pendingPhoto });
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
     if (!gateOpen) for (let i = 0; i < walkSteps; i++) {
@@ -12841,6 +12891,9 @@ async function boot() {
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.
     if (teamRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
+    // The final seat pose has now been applied. Never feed the displaced
+    // view back to the walker, routing, follow or transport controllers.
+    camera1835?.after({ dt: elapsed, carried: visitorCarried, showPeople: shownLayers.people });
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);
