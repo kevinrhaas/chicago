@@ -10527,5 +10527,15 @@ step "A palm turned 100 degrees down or up shares the turn with the forearm: eve
 step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
   node tools/qa_people_momentum.mjs --check
 
+# T-4311 (People H26): riders measured on the body, not the target (CPU skin, about 55 s): every
+# riding body at both riding levels through the sit and a stride of each pace keeps its hips
+# within 15 mm of where they sit on the drawn seat leather (how deep they sit is only guarded:
+# see the test's header) and each foot's ball on its tread; a
+# woman riding aside, drawn from five sides, shows none of her legs through the habit, and the
+# habit before T-4311 is still caught at lod2 (52 px). Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Riders measured on the body: hips move no more than 15 mm against the drawn seat leather and each foot stays on its tread from sit through walk, trot, canter and gallop at both riding levels, and no leg shows through a side-saddle habit from five sides (T-4311)" \
+  node tools/test_seated_fit.mjs
+
 check_summary
 exit $CHECK_FAILED

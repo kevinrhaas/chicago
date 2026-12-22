@@ -160,7 +160,17 @@ export function pressPoint(q, env, zone) {
 // rider_drawn.mjs): bare leg went from 460 to 550 pixels in the worst view to none. Where it
 // falls over the saddle on the off side the cloth is laid over the saddle cloth and flaps
 // (drapePoint `over`, overLift; the shader's drapeTackLift), not on the coat under them.
-export const HABIT = Object.freeze({ cols: 32, rows: 16, margin_m: 0.08, waist_m: 0.10, below_foot_m: 0.1, lift_m: 0.012, blend: 0.04 });
+//
+// T-4311 (People H26): at the coarse level (lod2, the phones' rider) the skirt has few rows
+// between the waist and the hips, and none just under them: a flat panel from the waist to the
+// hips stayed where the standing figure's skin put it, and the right thigh, raised forward over
+// the fixed head, came up through it (52 pixels of leg from above at the walk, Mary Flynn's 1835
+// habit, against the 10 the drawn check allows). So where a leg lies under the sheet's top (its
+// first row stands RISE_M or more over the hips: the front and the near side, never the back),
+// the cloth begins its ease onto the sheet `above_m` over the hips rather than at them. Measured
+// by tools/test_seated_fit.mjs and test_riding.mjs's drawn check at lod1 and lod2: none of any
+// side-saddle woman's legs shows from five sides at any pace.
+export const HABIT = Object.freeze({ cols: 32, rows: 16, margin_m: 0.08, waist_m: 0.10, below_foot_m: 0.1, lift_m: 0.012, blend: 0.04, above_m: 0.06, rise_m: 0.03 });
 const HABIT_KINDS = new Set(['hang', 'ride']);
 /** Whether a rider's mesh is laid on the habit (its hanging cloth, and what rides on that). */
 export const habitCloth = (mesh, kind) => !!mesh?.isSkinnedMesh && HABIT_KINDS.has(kind) && drapes(mesh, kind);
@@ -257,7 +267,9 @@ export function habitSheet(balls, hips, H = HABIT, out = new Float32Array(H.cols
       const nr = -ty / tl, ny = tr / tl; // the outward side of the outline
       const o = (i * cols + j) * 4, n = ((rows + i) * cols + j) * 4;
       out[o] = hips.x + sx * rho; out[o + 1] = y; out[o + 2] = hips.z + sz * rho; out[o + 3] = 1;
-      out[n] = sx * nr; out[n + 1] = ny; out[n + 2] = sz * nr; out[n + 3] = 0;
+      // T-4311: the first row's normal carries how high the sheet's top stands over the hips
+      // this way (a leg under it), for the ease above the hips (habitVertex, the shader).
+      out[n] = sx * nr; out[n + 1] = ny; out[n + 2] = sz * nr; out[n + 3] = i === 0 ? yStart - hips.y : 0;
     }
   }
   return out;
@@ -282,14 +294,25 @@ export function habitPoint(sheet, u, t, H = HABIT, out = new THREE.Vector3(), no
  * cloth's depth, `lift` its layer's. Moved in place; returns whether it moved.
  */
 export function habitVertex(sheet, rest, now, L, lift = 0, H = HABIT) {
-  const t = -rest.y / L;
-  if (!(t > 0)) return false;
+  const t = -rest.y / L, above = (H.above_m ?? 0) / L;
+  if (!(t > -above)) return false;
   const u = Math.atan2(rest.x, rest.z) / (Math.PI * 2) + 1;
-  const n = new THREE.Vector3(), p = habitPoint(sheet, u, t, H, new THREE.Vector3(), n);
+  // T-4311: over the hips only where a leg lies under the sheet's top (habitRise), eased in.
+  const from = -above * smooth(0, H.rise_m ?? 1, habitRise(sheet, u, H));
+  if (!(t > from)) return false;
+  const n = new THREE.Vector3(), p = habitPoint(sheet, u, Math.max(0, t), H, new THREE.Vector3(), n);
   p.addScaledVector(n.normalize(), lift);
-  const w = smooth(0, H.blend, t);
+  const w = smooth(from, H.blend, t);
   now.lerp(p, w);
   return true;
+}
+
+/** T-4311: how high the sheet's top stands over the hips at way `u` (0..1, wrapping). */
+export function habitRise(sheet, u, H = HABIT) {
+  const { cols, rows } = H;
+  const x = (((u % 1) + 1) % 1) * cols, i0 = Math.floor(x) % cols, i1 = (i0 + 1) % cols, fx = x - Math.floor(x);
+  const w = (i) => sheet[(rows * cols + i) * 4 + 3];
+  return w(i0) * (1 - fx) + w(i1) * fx;
 }
 
 /** The envelope as a texture: phi across (wrapping), s down; a byte a bin, SCALE_M at 255. */
@@ -328,7 +351,7 @@ float drapeRad(float s, float phi) {
 const GLSL_HABIT_HEAD = /* glsl */`
 uniform mat4 habitRest;
 uniform vec4 habitK; // the longest hanging cloth's depth, this cloth's lift, cols, rows
-uniform vec2 habitB; // the blend's depth
+uniform vec4 habitB; // the blend's depth; T-4311: the ease's start over the hips (depth), the rise for all of it
 uniform sampler2D habitG;
 vec3 habitTex(int i, int j) { return texelFetch(habitG, ivec2(i, j), 0).xyz; }
 `;
@@ -336,16 +359,20 @@ const GLSL_HABIT = /* glsl */`
 {
   vec3 hr = (habitRest * vec4(position, 1.0)).xyz;
   float ht = -hr.y / habitK.x;
-  if (ht > 0.0) {
-    int nc = int(habitK.z), nr = int(habitK.w);
-    float hx = fract(atan(hr.x, hr.z) / 6.28318530718 + 1.0) * habitK.z, hy = clamp(ht, 0.0, 1.0) * (habitK.w - 1.0);
-    int i0 = int(floor(hx)) % nc, i1 = (i0 + 1) % nc, j0 = min(nr - 1, int(floor(hy))), j1 = min(nr - 1, j0 + 1);
-    float fx = hx - floor(hx), fy = hy - float(j0);
+  int nc = int(habitK.z), nr = int(habitK.w);
+  float hx = fract(atan(hr.x, hr.z) / 6.28318530718 + 1.0) * habitK.z;
+  int i0 = int(floor(hx)) % nc, i1 = (i0 + 1) % nc;
+  float fx = hx - floor(hx);
+  float hfrom = -habitB.y * drapeSmooth(0.0, habitB.z, mix(texelFetch(habitG, ivec2(i0, nr), 0).w, texelFetch(habitG, ivec2(i1, nr), 0).w, fx));
+  if (ht > hfrom) {
+    float hy = clamp(ht, 0.0, 1.0) * (habitK.w - 1.0);
+    int j0 = min(nr - 1, int(floor(hy))), j1 = min(nr - 1, j0 + 1);
+    float fy = hy - float(j0);
     vec3 hp = mix(mix(habitTex(i0, j0), habitTex(i1, j0), fx), mix(habitTex(i0, j1), habitTex(i1, j1), fx), fy);
     vec3 hn = mix(mix(habitTex(i0, j0 + nr), habitTex(i1, j0 + nr), fx), mix(habitTex(i0, j1 + nr), habitTex(i1, j1 + nr), fx), fy);
     hp += normalize(hn + vec3(0.0, 1e-6, 0.0)) * habitK.y;
     vec3 dq = (drapeIn * vec4(transformed, 1.0)).xyz;
-    dq = mix(dq, hp, drapeSmooth(0.0, habitB.x, ht));
+    dq = mix(dq, hp, drapeSmooth(hfrom, habitB.x, ht));
     transformed = (drapeOut * vec4(dq, 1.0)).xyz;
   }
 }
@@ -436,7 +463,7 @@ export function drapeRider({ meshes, kindOf = null, tack, seatHalfDeg = 45, pres
     // The habit's cloth lies over the saddle cloth (the press zone's lift) where there is one.
     const body = draped ? (H ? GLSL_HABIT + (Z ? GLSL_BODY_OVER : GLSL_BODY) : GLSL_BODY) : GLSL_PRESS;
     const habitU = H ? { habitRest: { value: H.rest.matrix }, habitK: { value: new THREE.Vector4(habitL, H.layer * HABIT.lift_m, HABIT.cols, HABIT.rows) },
-      habitB: { value: new THREE.Vector2(HABIT.blend, 0) }, habitG: { value: sheetTex } } : null;
+      habitB: { value: new THREE.Vector4(HABIT.blend, HABIT.above_m / habitL, HABIT.rise_m, 0) }, habitG: { value: sheetTex } } : null;
     const uIn = { value: new THREE.Matrix4() }, uOut = { value: new THREE.Matrix4() };
     const was = mesh.material;
     const list = (Array.isArray(was) ? was : [was]).map((m) => {
