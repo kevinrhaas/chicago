@@ -95,7 +95,7 @@ export function createSeat() {
       const horse = ride.seat === 'saddle' ? cam.horse : null;
       return {
         pass: native || cam.view !== 'helm',
-        scale: horse ? 1.28 : 1,
+        scale: horse ? 1.28 : ride.seat === 'helm' ? clamp((cam.craft?.length ?? 8) / 4, 1.6, 5) : 1.7,
         rider: horse?.built?.rider?.actor?.root,
         speed: Math.abs(cam.speed ?? 0),
       };
