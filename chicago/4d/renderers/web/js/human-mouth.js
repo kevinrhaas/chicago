@@ -67,14 +67,18 @@ const JAW = 'jaw';
 // UV cuts in the child meshes split a point under the jaw into two rows with
 // different skin weights. Bind both to the same mean so even the widest
 // laugh cannot pull the copies apart. Clones share the weight buffer.
-const joinedJaws = new WeakSet();
-function joinJawSeams(mesh) {
-  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
-  if (!position || !skinIndex || !skinWeight || joinedJaws.has(skinWeight)) return;
+const joinedJaws = new WeakMap();
+export function joinJawSeams(mesh) {
+  if (!mesh.isSkinnedMesh || mesh.morphTargetDictionary?.eyeBlinkLeft === undefined) return;
+  const source = mesh.geometry;
+  const cached = joinedJaws.get(source);
+  if (cached) { mesh.geometry = cached; return; }
+  const { position, skinIndex, skinWeight } = source.attributes;
+  if (!position || !skinIndex || !skinWeight) return;
   const bones = mesh.skeleton.bones;
   const jaw = bones.findIndex(b => b.name === JAW), head = bones.findIndex(b => b.name === 'head');
   if (jaw < 0 || head < 0) return;
-  joinedJaws.add(skinWeight);
+  let corrected;
   const rows = new Map();
   for (let i = 0; i < position.count; i++) {
     // Only two-bone blends. Keep all other influences and the UVs intact.
@@ -90,14 +94,38 @@ function joinJawSeams(mesh) {
     const weights = group.map(([i, slot]) => skinWeight.getComponent(i, slot));
     // Leave ordinary one-byte quantisation differences alone.
     if (Math.max(...weights) - Math.min(...weights) <= 1 / 255 + 1e-6) continue;
+    corrected ??= skinWeight.clone();
     const mean = weights.reduce((a, b) => a + b, 0) / weights.length;
     for (const [i, slot] of group) {
-      skinWeight.setComponent(i, slot, mean);
+      corrected.setComponent(i, slot, mean);
       // Use the stored value so byte rounding preserves the sum exactly.
-      skinWeight.setComponent(i, 1 - slot, 1 - skinWeight.getComponent(i, slot));
+      corrected.setComponent(i, 1 - slot, 1 - corrected.getComponent(i, slot));
     }
-    skinWeight.needsUpdate = true;
   }
+  if (!corrected) { joinedJaws.set(source, source); return; }
+
+  // SkeletonUtils clones still point at the parsed geometry. Keep that source
+  // immutable, sharing all but the corrected weights until the source retires.
+  const g = new THREE.BufferGeometry();
+  g.name = source.name;
+  g.setIndex(source.index);
+  g.attributes = { ...source.attributes, skinWeight: corrected };
+  g.morphAttributes = source.morphAttributes;
+  g.morphTargetsRelative = source.morphTargetsRelative;
+  g.userData = { ...source.userData };
+  for (const group of source.groups) g.addGroup(group.start, group.count, group.materialIndex);
+  g.setDrawRange(source.drawRange.start, source.drawRange.count);
+  function release() {
+    source.removeEventListener('dispose', release);
+    joinedJaws.delete(source);
+    g.setIndex(null);
+    g.attributes = { skinWeight: corrected };
+    g.morphAttributes = {};
+    g.dispose();
+  }
+  source.addEventListener('dispose', release);
+  joinedJaws.set(source, g);
+  mesh.geometry = g;
 }
 
 /** A record's `teeth` block as numbers ({ cols, rows, at, uv, bone, rect }), or null where it does not parse. */
@@ -401,7 +429,6 @@ export function createMouth({ id = 'human', scene = null } = {}) {
         if (o.userData?.chiTeeth === true) { teeth.push(o); return; }   // human-skin.js: this figure's drawn teeth (no face: its targets move nothing)
         const at = o.isMesh ? o.morphTargetDictionary?.[SMILE] : undefined;
         if (at !== undefined && o.morphTargetInfluences) faces.push({ mesh: o, smile: at });
-        if (o.isSkinnedMesh && o.morphTargetDictionary?.eyeBlinkLeft !== undefined) joinJawSeams(o);
         if (jaw || !o.isSkinnedMesh) return;
         // The hinge: the body's own left-to-right, as its jaw's parent bone holds it in the bind
         // pose, so it does not depend on how the head is turned when this is read.

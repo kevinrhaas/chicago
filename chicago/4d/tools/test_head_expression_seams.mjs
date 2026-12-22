@@ -47,7 +47,7 @@ const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vend
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 const { surfaceFor, restMatrix, headFrame, shapeBlink, lidEdges, fitEyePivots, fitBlinkTargets } = await import(new URL('renderers/web/js/human-skin.js', here));
 const V = await import(new URL('renderers/web/js/human-variation.js', here));
-const { createMouth, MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
+const { createMouth, MOUTH, joinJawSeams } = await import(new URL('renderers/web/js/human-mouth.js', here));
 const { createExpressionPool, createHumanExpression } = await import(new URL('renderers/web/js/human-expression.js', here));
 await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
@@ -117,6 +117,7 @@ async function load(asset, lod) {
     && (!skin || o.geometry.attributes.position.count > skin.geometry.attributes.position.count)) skin = o; });
   if (!skin) return null;
   shapeBlink(skin, root);
+  joinJawSeams(skin);
   const mouth = createMouth({ id: asset, scene: root }); mouth.bind(root); root.userData.chiMouth = mouth;
   return { root, skin, mouth };
 }

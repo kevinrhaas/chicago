@@ -51,6 +51,7 @@ import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
+import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
@@ -2410,7 +2411,9 @@ export class HumanActor {
     // step of its own (the first figure of each parse pays it), so no later step writes the source.
     if (!figureSourceReady(gltf.scene)) { this.buildPhase = 'source'; readyFigureSource(gltf.scene); yield; }
     this.buildPhase = 'clone';
-    const scene = cloneSkinned(gltf.scene); yield;
+    const scene = cloneSkinned(gltf.scene);
+    scene.traverse(joinJawSeams);
+    yield;
     this.buildPhase = 'variation';
     yield* this.vary(scene, variation); // before dressSkin, which reads the varied rest pose
     yield;
