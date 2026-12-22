@@ -18,6 +18,7 @@ import { setTownWind, gustAtScene } from './wind-gust.js';
 import { plantWeather } from './season.js';
 import { createWetness } from './rain-wet.js';
 import { createLightning } from './lightning.js';
+import { stepGarmentWeather } from './garment-weather.js';
 
 const SETTING_KEYS = Object.keys(WEATHER_DEFAULTS);
 /** Minutes since 1 Jan of the date's year (a jump in time is a change of more than a few). */
@@ -53,6 +54,7 @@ export function createWeatherView({ scene, renderer, world, flags = null, settin
   let current = null;
   let appliedKey = '';
   let shownLine = '';
+  let clothesSnap = true;  // T-4328: people's clothes settle at once on arrival or a jump in time
 
   function decide() {
     const s = {};
@@ -75,6 +77,7 @@ export function createWeatherView({ scene, renderer, world, flags = null, settin
       const at = minutesAt(world.sunDate, world.sunTime);
       const jumped = lastAt == null || at == null || Math.abs(at - lastAt) > 20;
       wetness.set({ wet: w.wet, puddles: w.puddles, rain: w.falling && w.precip === 'rain' ? w.intensity : 0, snap: jumped });
+      if (jumped) clothesSnap = true;
       world.setWeatherHaze?.({ density: w.haze, grey: w.hazeGrey });
       lightning.set({ storm: w.storm, intensity: w.intensity });
       rainHeard = w.falling && w.precip === 'rain' ? w.intensity : 0;
@@ -112,6 +115,8 @@ export function createWeatherView({ scene, renderer, world, flags = null, settin
       try { g = ground(); } catch { g = null; }
       precip.update(camera, dt, { light, gust: gustAtScene(p.x, p.z), ground: g, indoor: world.indoor ?? 0 });
       wetness.update(dt);
+      // T-4328: each person's clothes eased toward this weather (garment-weather.js).
+      stepGarmentWeather(dt, current, { snap: clothesSnap }); clothesSnap = false;
       lightning.update(dt);
     },
     dispose() { precip.dispose(); lightning.dispose(); listeners.clear(); },

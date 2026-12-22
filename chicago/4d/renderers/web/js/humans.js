@@ -81,6 +81,7 @@ import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { clothHuman } from './fabric.js';
+import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
@@ -2487,6 +2488,8 @@ export class HumanActor {
     // each resident's colours and any replacement uniform materials are chosen.
     // No texture is allocated, and no material but a hat's twin with its own band (T-4455, a
     // varied person's hat); a driver's later call is idempotent.
+    // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
+    weatherGarments(scene, looked, this);
     clothHuman(scene);
     // T-4455: a hat band of its own on a twin of the shared material (fabric.js hatBand) goes with the figure.
     scene.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m?.userData?.chiBandOwned && !looked.includes(m)) looked.push(m); });

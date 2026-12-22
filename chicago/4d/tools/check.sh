@@ -10527,5 +10527,13 @@ step "A palm turned 100 degrees down or up shares the turn with the forearm: eve
 step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
   node tools/qa_people_momentum.mjs --check
 
+# T-4328 (People H43): each person's clothes take the weather by cloth, work and time out of doors
+# (garment-weather.js), replayed in Node (about 40 s): a worker and a passerby dry, in the rain and
+# recovering, the same at 30, 60 and 120 Hz, no frame-to-frame pop on the state or the drawn colour,
+# no damp indoors without cause, cloths told apart wet, 400 people's stains not repeated. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "People's clothes take the weather by cloth and work: a worker and a passerby dry, wet and drying the same at 30, 60 and 120 Hz with no frame-to-frame pop, no damp indoors without cause, seven cloths told apart wet, mud outlasting the damp and 400 people's stains not repeated (T-4328)" \
+  node tools/test_garment_weather_h43.mjs
+
 check_summary
 exit $CHECK_FAILED
