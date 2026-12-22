@@ -12,9 +12,9 @@ import * as THREE from 'three';
 const scenes = Object.freeze({
   '1812': true,
   '1835': true,
-  '1871': false,
+  '1871': true,
   '1893': false,
-  '1893_downtown': false,
+  '1893_downtown': true,
   '1904': true,
   '1933': false,
 });
