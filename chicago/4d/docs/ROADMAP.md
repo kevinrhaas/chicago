@@ -110,6 +110,10 @@ For T-4490, compare entering a five-storey commercial building at
 16:00 and 21:00 on a phone. Measure the texture upload separately
 from the CPU time in the lighting benchmark.
 
+## Paris cafés and Time-Fortune terraces (T-4506, 22 December 2026)
+
+Look for dated lagoon views that resolve the number and occupancy of the terrace tables. Check the Paris café awning colors against color evidence. For the dining rooms inside exhibition buildings, establish the individual entrances before moving the arrival points from their host buildings.
+
 ## Meals and comfort stations at the 1933 fair (T-4502, 21 December 2026)
 
 Seek interior plans for the comfort stations inside exhibition halls and photographs of their entrances. Check the outdoor sign placements and the picnic furniture against ground photographs as they become available. See [visitor services](RESEARCH/worlds-fairs/1933/WAYFINDING.md#finding-lunch-water-and-comfort-stations).

@@ -12,6 +12,7 @@ import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
 import { blossom } from './blossom.js';
 import { adlerBasin, adlerLamp, terrazzoWater } from './esplanade-1933.js';
 import { fairPlantSeason } from './fair-plant-season.js';
+import { lidoDeck, lidoPlaces } from './lido-1933.js';
 
 const shoreline = new Set(['willow','rush']);
 const plants = new Set([...shoreline,'flowerbed','urn','planter','hedge','shrub','palm','cypress','conifer']);
@@ -32,6 +33,8 @@ const steel = '#313938', canvas = '#faedcf', walnut = '#75513a', leaf = '#547437
 const treeKinds = new Set(['elm','deciduous','poplar']);
 const wide = new Set(['flowerbed','hedge','pool','balustrade','rope','lido','lido_floor','lido_wall']);
 const booths = new Set(['kiosk','awning']);
+const lidoTop = .309; // Fraction of the height of the parasol.
+const snackBand = '#a4422e';
 const banners = new Set(['flag','us_flag','avenue_flag','banner']);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 // T-4403 lawn furniture (lawns-details.json): Lohr's giant umbrellas, the
@@ -532,8 +535,8 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     const frame='#593a2b', cane='#be8553', ochre='#f8bb30', black='#201e23';
     pole(0,0,0,.04,.102,frame,.34);
     pole(0,0,.04,.248,.023,frame);
-    pole(0,0,.288,.021,.202,cane,1,light?10:18);
-    pole(0,0,.309,.674,.01,frame);
+    pole(0,0,.288,lidoTop-.288,.202,cane,1,light?10:18);
+    pole(0,0,lidoTop,.674,.01,frame);
     pole(0,0,.976,.024,.022,brass,.7);
     for (const s of [-1,1]) {
       for (const axis of [0,1]) {
@@ -573,6 +576,36 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
         quad(c,b,f,g,tint);
         quad(d,c,g,h,'#dfb252');
         a=e;b=f;c=g;d=h;
+      }
+    }
+  } else if (kind==='lido_refreshment') {
+    // The guide attests the seating. Drinks brought to the parasols are
+    // estimated. Dimensions in metres from the tabletop, guest at +Z.
+    const snack=tint===snackBand, paper='#fff3d9', n=light?6:10;
+    const x=snack ? .103 : .046, z=snack ? .193 : .225;
+    // A flared waxed paper cup with a printed band and turned lip.
+    const wall=(a,b,r,s,color)=>taper(x,z,a,b-a,r,r,s/r,color,n,0,0,false);
+    wall(0,.047,.027,.032,paper);
+    wall(.047,.068,.032,.034,accent);
+    wall(.068,.098,.034,.037,paper);
+    if (!light) {
+      wall(.098,.102,.037,.039,paper);
+      wall(.102,.102,.039,.035,paper);
+      wall(.102,.091,.035,.034,'#efdabb');
+      taper(x,z,.091,.083,.003,.003,1,paper,5,.009,.023);
+    }
+    const level=light ? .098 : .091;
+    pole(x,z,level-.001,.001,light ? .037 : .034,'#dfa53c',1,n);
+    // A few visitors have a wrapped sandwich resting on a folded napkin.
+    if (snack) {
+      box(-.038,0,.235,.158,.003,.128,paper);
+      box(-.04,.003,.23,.136,.046,.102,'#dcc093',.89);
+      if (!light) {
+        box(-.04,.049,.23,.12,.003,.029,'#f5dfb6');
+        for (const side of [-1,1]) {
+          const edge=.23+side*.052;
+          tri([-.108,.003,edge],[.028,.003,edge],[-.04,.042,edge-side*.004],'#ecd1a6');
+        }
       }
     }
   } else if (kind==='parasol') {
@@ -914,12 +947,18 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
-      const deck=terraces.find(([,x,z,,yaw,,w,d])=>{
-        const a=yaw*PI/180, c=Math.cos(a), s=Math.sin(a);
-        return Math.abs((e-x)*c-(n-z)*s)<w/2 && Math.abs((e-x)*s+(n-z)*c)<d/2;
-      });
+      const deck=lidoDeck(terraces,e,n);
       floor=ground(deck[1],deck[2])+deck[3];
       seats.set(i,floor);
+      // One instance per guest, sharing the chair angle and the terrace
+      // height. Only the original furniture contributes walking boundaries.
+      for (const chair of lidoPlaces(e,n,detail)) {
+        const band=(Math.round(e*10)+Math.round(n*10)+chair)%2 ? snackBand : '#246b68';
+        const key='lido_refreshment:'+band;
+        if (!groups.has(key)) groups.set(key,{kind:'lido_refreshment',tint:band,instances:[]});
+        const xform=mat.makeRotationY(chair*PI/2-angle).setPosition(e,floor+lidoTop*h,-n).clone();
+        groups.get(key).instances.push({e,n,xform,reach:light?28:46});
+      }
     }
     const range=flying && banners.has(kind) ? flags.street(kind,e,n,h,angle,floor,tint??'#b14830') : null;
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();

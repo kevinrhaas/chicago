@@ -100989,19 +100989,19 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-12-18",
-      "revised": null,
+      "revised": "2026-12-22",
       "fields": [
         {
           "label": "Decision",
-          "text": "Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors."
+          "text": "Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors. The Time-Fortune terraces have up to fourteen visitors at seven tables."
         },
         {
           "label": "Evidence",
-          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); Chicago Sunday Tribune, 1933-06-04, Century of Progress section, p. 12 (the garden drawn full of seated guests). No source places any individual on any seat."
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); Chicago Sunday Tribune, 1933-06-04, Century of Progress section, p. 12 (the garden drawn full of seated guests). No source places any individual on any seat. The guide on page 104 describes seats under Lido parasols facing the lagoon."
         },
         {
           "label": "What is reconstructed",
-          "text": "Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (the walkthrough's human life code POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form."
+          "text": "Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (the walkthrough's human life code POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form. The terrace parties, cups and wrapped snacks are inferred. The model assumes visitors brought refreshments with them."
         },
         {
           "label": "How to resolve",
@@ -101010,10 +101010,15 @@
         {
           "label": "Recorded",
           "text": "2026-12-18."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-22."
         }
       ],
       "work_refs": [
-        "T-4419"
+        "T-4419",
+        "T-4506"
       ]
     },
     {
@@ -105247,19 +105252,19 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-12-21",
-      "revised": null,
+      "revised": "2026-12-22",
       "fields": [
         {
           "label": "Decision",
-          "text": "Add directions to the picnic lawn and six food stops, mark the approaches to eight comfort station sites and furnish twelve occupied picnic tables with lunches."
+          "text": "Add directions to the picnic lawn and six food stops, mark the approaches to eight comfort station sites and furnish twelve occupied picnic tables with lunches. Include the buildings identified as dining locations on pages 133–136 of the Official Guide."
         },
         {
           "label": "Evidence",
-          "text": "The April Sanborn (Sanborn. A Century of Progress International Exposition, Chicago, April 1933) marks the toilet buildings. The guide (A Century of Progress. Official Guide, Book of the Fair, pages 133–136, 145 and 185) describes eating places and free facilities on the picnic grounds. Bartley's June advice (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, pages 8–9) mentions indoor comfort stations and direction posts. See the survey (the project's notes on wayfinding)."
+          "text": "The April Sanborn (Sanborn. A Century of Progress International Exposition, Chicago, April 1933) marks the toilet buildings. The guide (A Century of Progress. Official Guide, Book of the Fair, pages 133–136, 145 and 185) describes eating places and free facilities on the picnic grounds. Bartley's June advice (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, pages 8–9) mentions indoor comfort stations and direction posts. See the survey (the project's notes on wayfinding). The Streets of Paris study (the project's notes on paris) compares the café tables with the night photograph."
         },
         {
           "label": "What is reconstructed",
-          "text": "The dark boards borrow their contrast and wording from an arrow in the Infant Incubators photograph. Their placement, the high windows and door widths at six stations, the door on the South Entrance service return, new arrows and modern search terms are interpretations. Picnic table construction, who brought a lunch and the packaging are estimates. No indoor fixtures, hours or prices are implied."
+          "text": "The dark boards borrow their contrast and wording from an arrow in the Infant Incubators photograph. Their placement, the high windows and door widths at six stations, the door on the South Entrance service return, new arrows and modern search terms are interpretations. Picnic table construction, who brought a lunch and the packaging are estimates. No indoor fixtures, hours or prices are implied. The Paris canopy colors, framing, bottle labels and grouping of the table settings are estimates."
         },
         {
           "label": "How to resolve",
@@ -105268,10 +105273,15 @@
         {
           "label": "Recorded",
           "text": "2026-12-21."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-22."
         }
       ],
       "work_refs": [
-        "T-4502"
+        "T-4502",
+        "T-4506"
       ]
     },
     {

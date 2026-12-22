@@ -100,12 +100,19 @@ for (const s of seats) {
 const rows=doc.fair_furnishings;
 const all=seatsOf(rows,[pergola]);
 const count=kind=>rows.filter(r=>r[0]===kind).length;
-assert.equal(all.length,4*count('table')+2*count('bench')+count('chair')+10);
+assert.equal(all.length,4*(count('table')+count('lido'))+2*count('bench')+count('chair')+10);
 const near=(s,[kind,e,n])=>Math.hypot(s.at[0]-e,s.at[1]-n)<1e-6&&s.key.startsWith(kind);
 for (const s of all.filter(s=>!s.key.startsWith('pergola'))) {
   const row=rows.find(r=>near(s,r));
   assert.ok(row,s.key);
   const [kind,,,h,yaw]=row;
+  if(kind==='lido') {
+    const heading=s.heading*Math.PI/180;
+    const d=Math.hypot(s.e-row[1],s.n-row[2]);
+    assert.ok(Math.abs(d-.345*row[6])<1e-6 && Math.abs(s.seat-.195*h)<1e-6,s.key);
+    assert.ok(Math.hypot(s.e+d*Math.sin(heading)-row[1],s.n+d*Math.cos(heading)-row[2])<1e-6,'face the parasol');
+    continue;
+  }
   assert.ok(Math.hypot(s.e-row[1],s.n-row[2])<(kind==='table'?.95*h+.5:.6),s.key+' on its seat');
   assert.ok(s.seat>.3&&s.seat<.6,s.key+' seat height');
   const turn=((s.heading-yaw)%360+360)%360, off=a=>Math.abs(((turn-a)%360+540)%360-180);
@@ -150,6 +157,42 @@ for (const detail of ['full','light']) {
   lunchTables.push([...served].sort());
 }
 assert.deepEqual(...lunchTables);
+
+// T-4506. The two decks are level even when the ground under the tables
+// slopes. Check the actual cup instances against the visitors and the chairs.
+const terraceRows=rows.filter(r=>r[0]==='lido'||r[0]==='lido_floor');
+const visitors=busy.filter(s=>s.deck);
+assert.equal(visitors.length,14);
+assert.equal(new Set(visitors.map(s=>s.at.join())).size,7);
+assert.equal(visitors.filter(s=>s.deck[3]===.76).length,4);
+const slope=(e,n)=>175+(e-2035)*.04+(n+3210)*.02;
+const deckY=s=>slope(s.deck[1],s.deck[2])+s.deck[3];
+for(const tier of ['light','balanced','full']) {
+  const guests=taken(seatsOf(terraceRows,[],tier));
+  assert.equal(guests.length,SIT_CAP[tier]);
+  const f=furnishFair(terraceRows,slope,null,tier,'1933');
+  const cups=f.meshes.filter(m=>m.name.endsWith(':lido_refreshment'));
+  const served=new Set();
+  for(const mesh of cups) {
+    const bounds=new THREE.Box3().setFromBufferAttribute(mesh.geometry.attributes.position);
+    assert(Math.abs(bounds.min.y)<1e-5 && bounds.max.y>.09,'cup rests on the top');
+    for(let i=0;i<mesh.count;i++) {
+      const m=new THREE.Matrix4();
+      mesh.getMatrixAt(i,m);
+      const chair=new THREE.Vector3(0,0,.345*1.92).applyMatrix4(m);
+      const guest=guests.find(s=>Math.hypot(s.e-chair.x,s.n+chair.z)<.001);
+      assert(guest && !served.has(guest.key),'one cup per occupied chair');
+      assert(Math.abs(chair.y-deckY(guest)-2.52*.309)<.001,'cup and table on the same deck');
+      served.add(guest.key);
+    }
+  }
+  assert.equal(served.size,guests.length);
+  for(const [x,n] of [[2600,0],[2035,guests.length]]) {
+    f.update(.1,{position:{x,z:3202}});
+    assert.equal(cups.reduce((v,m)=>v+m.count,0),n);
+  }
+}
+
 assert.ok(POSTURES.bench?.planted==='seat');
 for (const tier of ['full','balanced','light']) assert.ok(SIT_CAP[tier]>=4&&SIT_CAP[tier]<=16&&SIT_NEAR_M[tier]>=40,tier);
 // T-4425: past the whole figures' ring every other taken seat is the crowd's (crowd.js addSource):
@@ -157,6 +200,34 @@ for (const tier of ['full','balanced','light']) assert.ok(SIT_CAP[tier]>=4&&SIT_
 {
   const humans={createActor(inst){return {inst,root:{removeFromParent(){}},setState(){},setPosture(){},place(){},update(){},dispose(){}};}};
   let changes=0;
+  const {figureGroundHeight}=await import('../renderers/web/js/deck-surface.js');
+  const {decks}=furnishFair(terraceRows,slope,null,'full','1933');
+  const onTerrace=(e,n)=>figureGroundHeight({surfaceHeight:slope,isWater:()=>false},decks,e,n);
+  for(const tier of ['light','balanced','full']) {
+    const local=createFairSitters({humans,tier,rows,ground:onTerrace,group:{add(){}}});
+    for(const [x,z] of [[1990,3190],[2041.5,3202],[2031,3216]]) {
+      local.update(.1,{position:{x,z}});
+      if(x<2000) continue;
+      assert.equal(local.figures.filter(a=>a.inst.id.startsWith('sitter:lido:')).length,SIT_CAP[tier]);
+      assert(!local.outdoors({e:x,n:-z},35).some(o=>o.person.startsWith('sit1933:lido:')));
+    }
+    local.dispose();
+  }
+  const terrace=createFairSitters({humans,tier:'full',rows:terraceRows,ground:onTerrace,group:{add(){}}});
+  const view={e:2041.5,n:-3202};
+  const far=terrace.outdoors(view,80);
+  assert.equal(far.length,visitors.length);
+  for(const o of far) {
+    const s=visitors.find(v=>'sit1933:'+v.key===o.person);
+    assert(Math.abs(o.y+.93-deckY(s)-s.seat-.09)<1e-6,'distant hips follow deck '+o.person);
+  }
+  terrace.update(.1,{position:{x:view.e,z:-view.n}});
+  assert.equal(terrace.figures.length,SIT_CAP.full);
+  for(const a of terrace.figures) {
+    const s=visitors.find(v=>'sitter:'+v.key===a.inst.id);
+    assert(Math.abs(a.standY+.12-deckY(s)-s.seat-.09)<1e-6,'near hips follow deck');
+  }
+  terrace.dispose();
   const ground=()=>176.2;
   const sit=createFairSitters({humans,tier:'light',rows,records:[pergola],ground,group:{add(){}},changed:()=>changes++});
   const grove=busy.filter(s=>s.key.startsWith('table')).sort((a,b)=>a.e-b.e)[0];
@@ -174,7 +245,7 @@ for (const tier of ['full','balanced','light']) assert.ok(SIT_CAP[tier]>=4&&SIT_
     assert.ok(o.far===true&&o.d<=320&&Math.abs(o.d-Math.hypot(s.e-v.e,s.n-v.n))<1e-9,o.person+' far, at its seat');
     assert.equal(o.asset_id,sitterOf(s).asset_id,o.person+' dressed as its whole figure');
     const hip=o.asset_id.startsWith('child_')?.62:.93;
-    assert.ok(Math.abs(o.y+hip-(176.2-.012+s.seat+.09))<1e-9,o.person+' sunk to the hip at the seat');
+    assert.ok(Math.abs(o.y+hip-(176.2-(s.deck?0:.012)+s.seat+.09))<1e-9,o.person+' sunk to the hip at the seat');
     assert.ok(o.at.e===s.e&&o.at.n===s.n&&o.at.heading_deg===s.heading,o.person+' facing as the seat');
   }
   assert.ok(list.every((o,i)=>!i||list[i-1].d<=o.d),'nearest first');
