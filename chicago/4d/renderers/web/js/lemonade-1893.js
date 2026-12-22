@@ -114,7 +114,7 @@ export function lemonadeStand({quad,tri,light}) {
   }
   side=0;
   box(0,2.304,0,5.18,.035,5.18,dark);
-  quad([-2.42,.037,2.42],[2.42,.037,2.42],[2.42,.037,-2.42],[-2.42,.037,-2.42],dark);
+  // T-4505. The continuous court now supplies the floor under the seller.
   box(0,3.908,0,.12,.118,.12,putty);
   const top=Array.from({length:8},(_,i)=>{
     const a=i*Math.PI/4;

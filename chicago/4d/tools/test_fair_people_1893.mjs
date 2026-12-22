@@ -88,7 +88,9 @@ export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
       const {e,n,heading_deg}=p.at;
       const fp=city.footprintsNear(e,n).find(f=>f.id===staff.get(p.person));
       assert.ok(fp && insideDeck(e,n,fp.pts) && dry(e,n),p.person);
-      const a=heading_deg*Math.PI/180, y=terrain.walkHeight(e,n);
+      // Match the height used by the live figure on a paved court.
+      const a=heading_deg*Math.PI/180, y=fairFooting(city,e,n) ?? terrain.walkHeight(e,n);
+      if (p.person==='fair1893-popcorn') assert.ok(y>terrain.walkHeight(e,n)+.07,'counter paving');
       const look=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));
       const cast=(h,dir)=> {
         ray.set(new THREE.Vector3(e,y+h,-n),dir);

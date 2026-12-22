@@ -163,7 +163,19 @@ function checkVerges(city) {
     assert.ok(ray.intersectObject(mesh,false)[0]?.distance<1,id+' reverse');
   }
   assert.equal(visitorBoards.length,22);
-  verify('popcorn_lemonade_1893',4526,-11977,'popcorn_lemonade_1893',23,3.85);
+  verify('popcorn_lemonade_1893',4526,-11977,'popcorn_lemonade_1893',23,3.85,true);
+  // T-4505. Only the lawn dividers stand off the paved counter approach.
+  verify('terminal_bench_1893',4523.784,-11984.372,'terminal_bench_1893',102,.72,true);
+  verify('terminal_box_1893',4528.858,-11991.539,'terminal_box_1893',12,.66,true);
+  for (const [side,e,n] of [['south',4528.927,-11981.538],['north',4523.272,-11971.292]]) {
+    const id='terminal_lawn_1893:'+side;
+    verify(id,e,n,id,23,.41);
+  }
+  for (const [e,n] of [[4528.094,-11991.863],[4521.098,-11980.167],[4514.997,-11967.765]]) {
+    assert.ok(city.doc.fair_furnishings.some(([kind,x,y,h])=>kind==='lantern'&&x===e&&y===n&&h===6.2));
+    assert.ok(city.footprintsNear(e,n).some(f=>f.id==='terminal_lamp_'+e));
+    assert.ok(pavement.at(e,n)>0 && dry(e,n),'arc lamp on dry paving');
+  }
 
 }
 
@@ -206,6 +218,21 @@ for(const detail of ['full','light']){
     }
     return null;
   }
+  // Reach the counter from the Transportation walk and return around
+  // the west wall without ever having to cross the low lawn cord.
+  const window=[4525.826,-11981.094];
+  const approach=[[4514.485,-11985.907],[4523.764,-11981.969],window,
+    [4523.626,-11982.028],[4520.343,-11974.295],[4513.118,-11977.362]];
+  const court=pavingOf(city.doc.fair_walks);
+  for (let i=1;i<approach.length;i++){
+    const [a,b]=approach[i-1],[c,d]=approach[i];
+    for (let j=0;j<=50;j++) assert.ok(court.at(a+(c-a)*j/50,b+(d-b)*j/50)>0,
+      detail+' gap in the Terminal counter approach, leg '+i+' sample '+j);
+  }
+  assert.equal(walk(approach),null,detail+' west approach');
+  assert.equal(walk([...approach].reverse()),null,detail+' return from the counter');
+  assert.equal(walk([[4526.98,-11983.55],window])?.reason,'stalled',detail+' south lawn cord');
+
   // Keep the visitor at the named facade. Moving an endpoint far down
   // the walk could make a round trip pass while losing the approach.
   const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));

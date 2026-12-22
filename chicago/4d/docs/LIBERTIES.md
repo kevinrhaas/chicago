@@ -51678,6 +51678,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4503.
 **Recorded:** 2026-12-21.
 
+### L-1893-terminal-verge-4505 — The lawns at the popcorn stand
+**Decision:** Carry the Terminal court up to the open window and around the stand. Set a low cord along each of the two facing lawn edges, a bench overlooking the promenade, three single-light standards and a horizontal-board box near the closest lamp.
+**Evidence:** Arnold and Higinbotham, Official Views, plate 38, lower right. The pale crosswalk runs between the near cord and the counter. A second patch of turf separates the stand from the restaurant. Plate 94 also shows low corded boundaries.
+**What is reconstructed:** The projection onto the ground, court finish, post intervals, sag, colors, lamp height, box lid, bench supports and fastenings. The photograph does not identify the box’s contents or date this arrangement to July 1.
+**How to resolve:** A measured concession plan and another dated view along the crosswalk could establish the court extents and the fixtures’ spacing and purpose.
+**Ticket:** T-4505.
+**Recorded:** 2026-12-22.
+
 ### L-1893-island-woods-4429 — Wooded Island massed as a wood
 **Decision:** Plant Wooded Island's groves densely enough that the crowns cover about half the island (about 810 trees, measured with a crown radius of 0.35 of the height), leaving the walks, landings, bridge ends, beds, the open view lines and the glades round them clear.
 **Evidence:** Official Views plates 54 and 57 and the views from the Manufactures roof show the island as a continuous mass of foliage with glades, not single trees on a lawn.
