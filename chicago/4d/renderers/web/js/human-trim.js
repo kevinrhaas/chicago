@@ -1307,10 +1307,13 @@ export function fitWaistcoatShoulders(vest, shirt) {
   if (!match || !shirt || vest.geometry.userData.shoulderPanels) return null;
   const J = bindJoints(shirt);
   if (!J.clavicle_l || !J.upperarm_l || !J.upperarm_r) return null;
-  const lod = Number(match[3]), rows = [24, 20, 14, 10][lod], cols = [6, 5, 4, 3][lod];
+  const lod = Number(match[3]), open = match[2] === 'open';
+  // Patrick's full sleeve gathers tightly as he raises an arm. Span
+  // those gathers with wider faces and leave his neckerchief room to turn.
+  const rows = (open ? [16, 14, 12, 10] : [24, 20, 14, 10])[lod];
+  const cols = open ? 3 : [6, 5, 4, 3][lod];
   const S = surfaceOf(shirt), P = [], UV = [], SI = [], SW = [], index = [];
   const bones = shirt.skeleton.bones.map(b => vest.skeleton.bones.findIndex(v => v.name === b.name));
-  const open = match[2] === 'open';
   for (const side of [-1, 1]) {
     const arm = side > 0 ? J.upperarm_l : J.upperarm_r;
     const span = Math.abs(arm[0]), y = arm[1] - 0.142, z = arm[2] - 0.016;
@@ -1324,7 +1327,7 @@ export function fitWaistcoatShoulders(vest, shirt) {
       const openFront = open && front > 0;
       const neck = front < 0 ? 0 : openFront ? 0.116 : 0.026;
       const curve = Math.sin(2 * angle) ** 2;
-      const inside = neck + (span * 0.46 - neck) * up - (openFront ? 0.043 : 0.012) * curve;
+      const inside = neck + (span * (open ? 0.54 : 0.46) - neck) * up - (openFront ? 0.043 : 0.012) * curve;
       const outside = span * (0.74 + 0.12 * up - 0.1 * curve);
       for (let c = 0; c <= cols; c++) {
         const x = side * (inside + (outside - inside) * c / cols);
