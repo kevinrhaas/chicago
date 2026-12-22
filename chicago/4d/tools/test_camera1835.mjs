@@ -135,19 +135,109 @@ person.root.visible = false;
 assert.equal(follow(), null);
 assert.equal(focusPoint(camera, null, null), null);
 const seat = createSeat();
-const cam = {view:'chase', horse:{}, cycleView() {
-  this.view = {chase:'overhead', overhead:'helm', helm:'chase'}[this.view]; return this.view;
+const rider = { visible: true };
+const cam = {view:'chase', horse:{built:{rider:{actor:{root:rider}}}}, cycleView() {
+  assert(!this.stepping, 'the native boarding animation owns the view');
+  this.view = {chase:'helm', helm:'overhead', overhead:'chase'}[this.view]; return this.view;
 }};
 const ride = {seat:'saddle',cam};
+cam.stepping = true;
+assert.equal(seat.resolve(ride,'high').deferToRide, true);
+assert.equal(cam.view,'chase');
+cam.stepping = false;
 assert.equal(seat.resolve(ride,'high').deferToRide, false);
+assert.equal(cam.view,'helm');
+rider.visible = false;
+seat.suspend({...ride});
+assert.equal(cam.view,'chase');
+assert.equal(rider.visible,true);
+seat.suspend({...ride});
+assert.equal(seat.resolve({...ride},'high').deferToRide,false);
 assert.equal(cam.view,'helm');
 cam.cycleView();
 assert.equal(seat.resolve(ride,'high').deferToRide, true);
+seat.suspend(ride);
+assert.equal(seat.resolve({...ride},'high').deferToRide,true);
+assert.equal(cam.view,'overhead');
+assert.equal(seat.resolve(ride,'first').deferToRide,false);
+assert.equal(cam.view,'helm');
+rider.visible = false;
+seat.release();
+assert.equal(cam.view,'overhead','restore the latest native choice');
+assert.equal(rider.visible,true);
+seat.resolve(ride,'follow');
+seat.suspend(ride);
+cam.cycleView();
+assert.equal(seat.resolve(ride,'follow').deferToRide,true,'V during a menu takes over');
+cam.cycleView();
+assert.equal(cam.view,'helm');
+assert.equal(seat.resolve(ride,'follow').deferToRide,true,'native seat remains native');
+cam.horse = {};
+cam.view = 'chase';
+const replacement = seat.resolve(ride,'follow');
+assert.equal(replacement.subject,cam.horse);
+assert.equal(replacement.seat,'saddle');
+assert.equal(replacement.deferToRide,false,'new horse does not inherit a V override');
+cam.horse = null;
+cam.view = 'chase';
+cam.stepping = true;
 seat.resolve(null);
 for (const kind of ['helm','box','seat']) {
-  const transport = {seat:kind,cam:{...cam,view:'helm',craft:{length:14}}};
+  const subject = kind === 'helm' ? 'craft' : 'actor';
+  const transport = {seat:kind,cam:{...cam,stepping:false,view:'helm',[subject]:{length:14}}};
   assert.ok(seat.resolve(transport,'orbit').scale > 1);
+  transport.cam.cycleView();
+  assert.equal(seat.resolve(transport,'orbit').deferToRide,true);
+  transport.cam[subject] = {length:18};
+  transport.cam.view = 'helm';
+  assert.equal(seat.resolve(transport,'orbit').deferToRide,false);
   assert.equal(seat.resolve(null),null);
+}
+// T-4527. Exercise the complete frame path, including suspension between
+// two native views, handback during a glide and a focus held across boarding.
+{
+  const key = { ...keys, mode: 'follow', focus: true };
+  let notice, visible, picks = 0;
+  const mounted = createCamera1835({
+    camera, walker, obstacles: { terrain }, motionReduced: () => false,
+    controls: () => ({ read: () => key, visitorStatus(s) { notice = s; }, dispose() {} }),
+    avatarFactory: () => ({ update(o) { visible = o.visible; }, dispose() {} }),
+    selected: () => null, pick() { picks++; return { hit: { distance: 4 } }; },
+  });
+  const transport = { seat: 'saddle', cam: { ...cam, stepping: false, horse: {}, view: 'chase' } };
+  function place(ride, paused = false, altitude = 0) {
+    const dt = 1/60;
+    mounted.before({ dt, intent, paused, ride, travelling: idle });
+    walker.state.altitude = altitude;
+    walker.apply();
+    const eye = camera.position.clone();
+    mounted.after({ dt, carried: !!ride, showPeople: true });
+    return eye.distanceTo(camera.position);
+  }
+  place(null);
+  assert.equal(picks, 1);
+  assert.equal(place(transport, false, 3), 0, 'one arm during the native glide');
+  assert(!visible);
+  assert(place(transport) > 5);
+  assert.equal(picks, 1);
+  assert.equal(transport.cam.view, 'helm');
+  transport.cam.cycleView();
+  assert.equal(place(transport), 0);
+  assert.equal(notice, 'ride');
+  place(transport, true);
+  assert.equal(place(transport), 0);
+  assert.equal(transport.cam.view, 'overhead');
+  assert.equal(camera.fov, 70);
+  key.mode = 'high';
+  assert(place(transport) > 8);
+  assert.equal(notice, null);
+  assert(!visible);
+  key.focus = false;
+  place(null);
+  assert(visible);
+  assert.equal(transport.cam.view, 'overhead');
+  mounted.dispose();
+  assert.equal(camera.fov, 70);
 }
 const shot = createShots();
 const options = {mode:'follow',cinematic:true};

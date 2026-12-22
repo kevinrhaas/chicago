@@ -148,7 +148,8 @@ export function createCameraControls({ onDisable, onRetry } = {}) {
   // T-4526. Keep the camera menu available, including a way out of a
   // failed build. A temporary loading state must never become a preference.
   const visitor = get('visitor'), retry = get('retry');
-  const notices = { loading: 'Preparing your character…', failed: 'Character unavailable.', hidden: 'People are hidden.' };
+  const notices = { loading: 'Preparing your character…', failed: 'Character unavailable.', hidden: 'People are hidden.',
+    ride: 'Ride camera active. Choose another view to return.' };
   let notice = '';
   function visitorStatus(status) {
     const next = notices[status] ?? '';
