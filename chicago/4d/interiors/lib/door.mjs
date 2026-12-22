@@ -174,7 +174,7 @@ export function prepareEntry({ building, template, library, kits = null, busines
     const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
     // T-4086: an authored plan's own seats (an opera house's rows), set after the rooms are furnished
     if (authored && Array.isArray(g.plan.seats) && g.plan.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...g.plan.seats] };
-    furniture = instancesOf(d.plan, kits.models);
+    furniture = instancesOf(d.plan, kits.models, bake.flights);
     inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
     bake = holdDressing(bake, d.plan);
     // T-4094: who belongs to it and where each can stand in every room their day takes them, on
