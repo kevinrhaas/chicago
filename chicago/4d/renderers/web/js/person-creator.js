@@ -108,10 +108,11 @@ export const choiceKey = (choice, year, catalog) => JSON.stringify([personAsset(
  * Make the creator (once; `open` shows it). `person` is visitor-person.js's, `year` the scene's,
  * `portrait` person-portrait.js's (or null: the choices still work, with no pictures), `tints`
  * human-looks.js COMPLEXION_TINT, `eyes` its EYE_COLOUR, `skin(tint)` the complexion swatch.
+ * `onDone` means a draft. Closing discards it. File management stays in town since it writes immediately.
  * `onOpen`/`onClose` let the You tab hold its own drawing while the creator is up.
  */
 export function createPersonCreator({ doc = globalThis.document, person, year, portrait = null, tints = {}, eyes = {},
-  skin = () => null, onOpen = () => {}, onClose = () => {}, win = doc?.defaultView ?? globalThis } = {}) {
+  skin = () => null, onOpen = () => {}, onDone = null, onClose = () => {}, win = doc?.defaultView ?? globalThis } = {}) {
   if (!doc || !person) return null;
   const C = person.catalog;
   const Y = String(year);
@@ -125,7 +126,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   dialog.setAttribute('role', 'dialog');
 
   // The head: what this is, the year it dresses for, close.
-  const close = el(doc, 'button', { type: 'button', class: 'pc-close', 'aria-label': 'Close', title: 'Close (Esc)' }, [svg(doc, 'close')]);
+  const close = el(doc, 'button', { type: 'button', class: 'pc-close', 'aria-label': onDone ? 'Discard changes' : 'Close', title: onDone ? 'Discard changes (Esc)' : 'Close (Esc)' }, [svg(doc, 'close')]);
   const head = el(doc, 'header', { class: 'pc-head' }, [
     el(doc, 'h2', { id: 'pc-title', class: 'pc-title', text: 'Your person' }),
     el(doc, 'span', { class: 'pc-year', text: Y, title: `Dressed for ${Y}` }), close]);
@@ -191,7 +192,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   const rollBtn = footBtn('pc-roll', 'dice', 'Randomize', () => commit(randomChoice(person.choice, Y, C)));
   const undoBtn = footBtn('pc-undo', 'undo', 'Undo', undo);
   const resetBtn = footBtn('pc-reset', 'restart', 'Start again', () => change(() => person.reset()));
-  const doneBtn = footBtn('pc-done', 'check', 'Done', () => hide());
+  const doneBtn = footBtn('pc-done', 'check', onDone ? 'Save' : 'Done', () => { onDone?.(person.choice); hide(); });
   const foot = el(doc, 'footer', { class: 'pc-foot' }, [rollBtn, undoBtn, resetBtn, doneBtn]);
   const note = el(doc, 'p', { class: 'pc-liberty', text: 'Liberty: nobody of the town. Dress and looks are drawn from the year\'s own people.' });
 
@@ -371,7 +372,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
           media: picture(`age:${a.id}`, { age: a.id }, { frame: 'face', turn: 20, w: 96, h: 96 }) })))]),
       ];
     },
-    face(choice) { return [photoFiles(choice), faceLibrary(choice)]; },
+    face(choice) { return onDone ? [faceLibrary(choice)] : [photoFiles(choice), faceLibrary(choice)]; },
     skin(choice) {
       if (choice.photo_template) return [section('Fitted face', [el(doc, 'p', { class: 'pc-note', text: 'Your face file keeps its photographic skin and eyes. Choose a library face to use these colours again.' })])];
       return [
@@ -599,7 +600,14 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     // The pictures wanted are the open panel's: the rest wait for their panel.
     queue.length = 0;
     const scroll = panel.scrollTop;
+    // Radio selection redraws the panel. Keep the keyboard or pad on that group.
+    const group = doc.activeElement?.closest?.('[role="radiogroup"]');
+    const label = group && panel.contains(group) ? group.getAttribute('aria-label') : null;
     panel.replaceChildren(...panels[tab](choice));
+    if (label) {
+      const next = [...panel.querySelectorAll('[role="radiogroup"]')].find(g => g.getAttribute('aria-label') === label);
+      next?.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+    }
     panel.scrollTop = scroll;
     summary.textContent = draft ? `Preview · ${draft.label}` : summaryOf(C, choice, person.year(Y), person.photoTemplate);
     const notice = person.photoStatus?.message;
@@ -614,7 +622,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     for (const [k, b] of tabBtns) b.setAttribute('aria-selected', String(k === id));
     panel.setAttribute('aria-labelledby', `pc-tab-${id}`);
     dialog.dataset.tab = id;
-    if (id === 'face' && !photoLoaded) void loadPhotoFiles();
+    if (id === 'face' && !onDone && !photoLoaded) void loadPhotoFiles();
     panel.scrollTop = 0;
     render();
   }
