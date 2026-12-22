@@ -1295,6 +1295,67 @@ function fairNeck(coat) {
   return top.length;
 }
 
+// T-4542. Several work shirts show through the waistcoat at the top of the
+// chest. Some levels have no shoulder faces there at all. Cut a panel in
+// the waistcoat's own cloth over each shoulder, from chest to back. Like
+// the lapels, these are reconstructed proportions, not measured tailoring.
+// The 1850s blacksmith in LOC 2008680496 shows the uninterrupted shoulder,
+// the V of shirt at the throat and a full sleeve outside the armhole.
+const WORK_VEST = /^(settler_1812|mahoney_patrick_1835|bardwell_otis_1835|anonymous_working_driver_1904)_waistcoat_(brown|open|0)_lod([0-3])$/;
+export function fitWaistcoatShoulders(vest, shirt) {
+  const match = WORK_VEST.exec(vest.name);
+  if (!match || !shirt || vest.geometry.userData.shoulderPanels) return null;
+  const J = bindJoints(shirt);
+  if (!J.clavicle_l || !J.upperarm_l || !J.upperarm_r) return null;
+  const lod = Number(match[3]), rows = [24, 20, 14, 10][lod], cols = [6, 5, 4, 3][lod];
+  const S = surfaceOf(shirt), P = [], UV = [], SI = [], SW = [], index = [];
+  const bones = shirt.skeleton.bones.map(b => vest.skeleton.bones.findIndex(v => v.name === b.name));
+  const open = match[2] === 'open';
+  for (const side of [-1, 1]) {
+    const arm = side > 0 ? J.upperarm_l : J.upperarm_r;
+    const span = Math.abs(arm[0]), y = arm[1] - 0.142, z = arm[2] - 0.016;
+    const first = P.length / 3;
+    for (let r = 0; r <= rows; r++) {
+      // Fan the rays out from inside the rib cage to follow the linen
+      // right over the shoulder. Leave room around the collar at the crest.
+      const angle = Math.PI * r / rows, up = Math.sin(angle), front = Math.cos(angle);
+      // Shape the open fronts across the top of the braces. Keep
+      // their lower ends clear of the shirt between the braces.
+      const openFront = open && front > 0;
+      const neck = front < 0 ? 0 : openFront ? 0.116 : 0.026;
+      const curve = Math.sin(2 * angle) ** 2;
+      const inside = neck + (span * 0.46 - neck) * up - (openFront ? 0.043 : 0.012) * curve;
+      const outside = span * (0.74 + 0.12 * up - 0.1 * curve);
+      for (let c = 0; c <= cols; c++) {
+        const x = side * (inside + (outside - inside) * c / cols);
+        // A ray can fall into a seam at a simplified level. Sample
+        // alongside it without stepping onto a different sleeve.
+        const sample = dx => S.hit([x + dx, y + up * 0.38, z + front * 0.38], [0, -up, -front], 0.38);
+        const hit = sample(0) ?? sample(0.004) ?? sample(-0.004) ?? sample(0.012) ?? sample(-0.012);
+        if (!hit) return null;
+        // Turn the ends under the existing fronts and back. At the top
+        // keep the new cloth above both the shirt and any braces.
+        const lift = 0.002 + (0.011 - 0.006 * (c / cols) ** 4) * Math.min(1, up * 1.65);
+        P.push(x, hit[1] + up * lift, hit[2] + front * lift);
+        S.skinAt(hit, SI, SW);
+        UV.push(c / cols, r / rows);
+        if (!r || !c) continue;
+        const i = first + r * (cols + 1) + c, a = i - cols - 2, b = a + 1;
+        if (side > 0) index.push(a, b, i, a, i, i - 1);
+        else index.push(a, i, b, a, i - 1, i);
+      }
+    }
+  }
+  for (let i = 0; i < SI.length; i++) {
+    SI[i] = bones[SI[i]];
+    if (!(SI[i] >= 0)) return null;
+  }
+  const panels = { from: vest.geometry.attributes.position.count, rows, cols };
+  appendGeometry(vest, { P, N: graphNormals(P, index, P.length / 3), UV, SI, SW, index });
+  vest.geometry.userData.shoulderPanels = panels;
+  return panels;
+}
+
 /** A waistcoat's edges as exported saw in and out in teeth a face wide (the export left out the
  * faces it found under the coat, face by face), and where the coat stands open they show
  * ("the collar of the coats often have a jagged end", the owner, 2026-11-29). Every open edge
@@ -1380,6 +1441,15 @@ export function* refineTrimsSteps(root) {
   for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const k = fairNeck(coat); if (k) (report.necklines ??= []).push({ mesh: coat.name, points: k }); }
   // A waistcoat's open edges (neck, front, armholes) faired along their line, every level.
   for (const wc of skinned.filter((m) => WAISTCOAT_EDGES.test(m.name))) { yield; const k = fairEdges(wc, WAISTCOAT_EDGE_ITERS); if (k) (report.waistcoatEdges ??= []).push({ mesh: wc.name, points: k }); }
+  for (const vest of skinned) {
+    const match = WORK_VEST.exec(vest.name);
+    if (!match) continue;
+    yield;
+    const shirt = skinned.find(m => m.name === match[1] + '_shirt_full_sleeves_lod' + match[3] ||
+      m.name === match[1] + '_shirt_0_lod' + match[3]);
+    const panels = fitWaistcoatShoulders(vest, shirt);
+    if (panels) (report.shoulders ??= []).push({ mesh: vest.name, ...panels });
+  }
   // A livery coat's collar hooks faired out and its V filled with a shirt front, every level.
   if (body) for (const coat of skinned.filter((m) => LIVERY.coat.test(m.name))) {
     const lod = +((/_lod(\d+)$/.exec(coat.name) ?? [0, 0])[1]), stock = skinned.find((m) => LIVERY.stock.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod);
