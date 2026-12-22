@@ -102,3 +102,104 @@ export function createSeat() {
     },
   };
 }
+
+// T-4522. The guide still decides the route, bearings and dwell time. A manual
+// look ends the shot for the rest of this tour or journey.
+export function createShots() {
+  let active = false, cancelled = false, time = 0, lastMode = null;
+  return (input, dt, travel, touring, manual) => {
+    const moving = travel.phase !== 'idle';
+    if (!input.cinematic || input.reduced || (!moving && !touring)) {
+      active = cancelled = false;
+      time = 0;
+      return null;
+    }
+    if (manual || (active && lastMode !== input.mode)) cancelled = true;
+    lastMode = input.mode;
+    active = true;
+    if (cancelled) return null;
+    time += dt;
+    const arriving = !moving || (Number.isFinite(travel.dist_m) && travel.dist_m < 9);
+    return arriving ? { mode: 'shoulder', turn: 0 } :
+      time < 2.5 ? { mode: 'high', turn: 0 } : { mode: 'follow', turn: Math.sin((time - 2.5) * 0.24) * 0.32 };
+  };
+}
+
+export function createCamera1835({ camera, walker, scene, humans, person, pick, selected,
+  obstacles, onDisable, motionReduced, controls = createCameraControls, avatarFactory = createAvatar }) {
+  const course = createCourse(), seat = createSeat(), shots = createShots();
+  const rig = createRig(obstacles), avatar = avatarFactory({ scene, humans, person });
+  const ui = controls({ onDisable });
+  let input = null, tracked = null, held = false, shot = null, mount = null;
+  let lastE = null, lastN = null, dormant = true;
+  function suspend() {
+    if (!dormant) {
+      rig.reset();
+      course.clear();
+      seat.release();
+      avatar.update({ state: walker.state, dt: 0, visible: false });
+      walker.apply();
+      dormant = true;
+    }
+    tracked = null;
+    held = false;
+    input = null;
+    lastE = lastN = null;
+  }
+  return {
+    before({ dt, intent, paused, ride, travelling, touring, following }) {
+      const state = walker.state;
+      const skip = paused || state.flying || intent.flying;
+      const cmd = ui.read(dt, skip);
+      if (skip) { suspend(); return; }
+      dormant = false;
+      input = { ...cmd, reduced: cmd.reduced || motionReduced() };
+      mount = seat.resolve(ride, input.mode);
+      if (mount?.pass) {
+        rig.reset(); course.clear(); tracked = null; held = false;
+        return;
+      }
+      const manual = !!(intent.yawDelta || intent.pitchDelta || input.yawDelta || input.pitchDelta
+        || input.recenter || input.focus || Number.isFinite(input.angle));
+      if (manual || input.reduced) {
+        if (input.orbit) ui.stopOrbit();
+        input.orbit = false;
+      }
+      if (input.focus && !held) {
+        const chosen = selected();
+        tracked = focusPoint(camera, chosen?.actor ? null : pick(), chosen);
+      }
+      if (!input.focus) tracked = null;
+      held = input.focus;
+      shot = shots(input, dt, travelling, touring, manual || !!ride);
+      course.steer(state, intent, input, !!ride || following || travelling.phase !== 'idle' || touring);
+    },
+    after({ dt, carried, showPeople }) {
+      if (!input) return;
+      const state = walker.state;
+      const distance = lastE === null ? 0 : Math.hypot(state.e - lastE, state.n - lastN);
+      lastE = state.e; lastN = state.n;
+      if (distance > Math.max(4, dt * 40)) {
+        course.clear(); rig.reset(); tracked = null;
+      }
+      if (mount?.pass || carried !== !!mount || state.flying) {
+        avatar.update({ state, dt, visible: false });
+        rig.reset();
+        return;
+      }
+      const focus = tracked?.() ?? null;
+      if (!focus) tracked = null;
+      const { yaw, pitch } = course.angles(state);
+      const mode = shot?.mode ?? input.mode;
+      const result = rig.update({ camera, dt, mode, yaw: yaw + (shot?.turn ?? 0), pitch,
+        speed: mount?.speed ?? (dt > 0 ? Math.min(distance / dt, 9) : 0),
+        zoom: input.zoom, reduced: input.reduced, focus, scale: mount?.scale ?? 1,
+        orbit: input.orbit && !shot && !focus });
+      course.drawn(result.yaw);
+      if (mount?.rider) mount.rider.visible = result.visible && showPeople;
+      avatar.update({ state, dt, viewer: camera.position, visible: result.visible && !carried && showPeople });
+      camera.updateMatrixWorld();
+    },
+    dispose() { suspend(); ui.dispose(); avatar.dispose(); },
+  };
+}
