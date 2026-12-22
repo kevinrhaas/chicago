@@ -1,8 +1,0 @@
-{
-  "title": "Near hair fades in and out instead of popping",
-  "kind": "improvement",
-  "items": [
-    "As people come and go nearby, their finer hair blends in over a fraction of a second rather than switching in one frame.",
-    "Loose hair now sways without passing into ears, collars or hats."
-  ]
-}

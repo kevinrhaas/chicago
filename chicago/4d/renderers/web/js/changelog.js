@@ -1,4 +1,38 @@
 export const CHANGELOG = [ // newest first
+  { v: 4104, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'A smaller memory footprint for the 1871 walk', kind: 'fix',
+    items: [
+      'Phones keep the street map and the surfaces underfoot in less memory. Blocks out of view can stay compressed until you look their way.',
+      'Trains and river craft share matching corners within each model and release their spare copies after drawing.',
+    ] },
+  { v: 4103, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'Five more hydrants on Chicago’s 1871 streets', kind: 'fix',
+    items: [
+      'Five hydrants now stand at corners named in the city’s water records. The one at Lake and Market moved to the northeast corner.',
+      'Fire alarm box 272 stands on West Madison at Southwestern Avenue, the old plank road.',
+    ] },
+  { v: 4102, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'Neighbours gather to talk; pairs walk side by side', kind: 'improvement',
+    items: [
+      'In 1835 and 1871, people out at their doors stand in small groups of three to six and talk together.',
+      'Each group thins out as people go back in, one at a time.',
+      'A grown-up and child out walking keep pace side by side instead of in single file.',
+    ] },
+  { v: 4101, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'Side-saddle riders\' habits cover their legs on phones', kind: 'fix',
+    items: [
+      'At the far detail level a woman riding aside no longer shows her raised thigh through the skirt of her riding habit.',
+    ] },
+  { v: 4100, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'Near hair fades in and out instead of popping', kind: 'improvement',
+    items: [
+      'As people come and go nearby, their finer hair blends in over a fraction of a second rather than switching in one frame.',
+      'Loose hair now sways without passing into ears, collars or hats.',
+    ] },
+  { v: 4099, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'Closed eyes close fully, with no white showing', kind: 'fix',
+    items: [
+      'A blink now shuts the lids over the eye without a thin line of white or iris between them.',
+    ] },
+  { v: 4098, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'Softer shadows in Chicago’s three 1871 hotels', kind: 'polish',
+    items: [
+      'Light reaches the floor between dining chair and table legs at the Palmer, Sherman and Tremont.',
+      'Shadows deepen at the first step and soften as the stairs rise.',
+    ] },
   { v: 4097, ts: '2026-12-22T11:45:05.527Z', date: 'Dec 22, 2026, 5:45 AM CT', title: 'Explore early Chicago interiors and their furniture', kind: 'feature',
     items: [
       'Explore 779 reconstructed interiors from 1812 and 1835, from the Kinzie house to the Green Tree Tavern.',
