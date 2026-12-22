@@ -56,6 +56,33 @@ const DEG = Math.PI / 180;
  *  step before the body, the trunk following (reconstructed; no reference capture yet). */
 const LEAD = Object.freeze({ head: 0.6, chest: 0.2, max: 40 * Math.PI / 180, omega: 9 });
 
+/**
+ * T-4299 (People H13): eyes, lids and head moving together among other people (reconstructed;
+ * tools/test_human_gaze_scenes.mjs plays a dialogue, a passing visitor and a talking group).
+ *   - saccade_dps: the eyes' fastest turn. A saccade's peak speed grows with its size and levels
+ *     off at about 500-700 deg/s (the main sequence); the eye spring alone reached 1500 deg/s on
+ *     a 100 degree change of target, which reads as a snap.
+ *   - dwell_s: a look, once begun, is held at least this long before the next begins (a
+ *     fixation). A talk that turned a listener away and, a moment later, back to a new speaker
+ *     made the eyes dart away and straight back (0.03-0.27 s); the next look now waits its turn.
+ *   - up_deg: how far up a look follows what it attends to (25 before: a girl a metre from a man
+ *     looked 3.5 deg under his eyes).
+ *   - visitor: a visitor near in front is looked at with chance `fresh`, rising to it from none
+ *     over `rest_s` since they were last looked at, never twice running, each person by their own
+ *     curiosity (`curious`, a share drawn from their id), and by `crowd.share` of that when someone
+ *     within `crowd.reach_m` began watching them in the last `crowd.beat_s`; a waiting group
+ *     looked at them 53-73 % of the time each, all three at once 14 %.
+ *   - blink: no two people within `reach_m` begin a blink within `beat_s` (blinks in step read as
+ *     mechanical); one is put off at most `defer` times, so a crowd still blinks.
+ */
+export const GAZE = Object.freeze({
+  saccade_dps: 560,
+  dwell_s: 0.35,
+  up_deg: 35,
+  visitor: Object.freeze({ fresh: 0.75, rest_s: 6, curious: Object.freeze([0.5, 1]), crowd: Object.freeze({ beat_s: 3, reach_m: 4, share: 0.3 }) }),
+  blink: Object.freeze({ beat_s: 0.15, reach_m: 4, defer: 2 }),
+});
+
 /** A critically damped spring toward `target`; `omega` is its stiffness (1/s). */
 function spring(s, target, omega, dt) {
   if (!(dt > 0)) return s.x;
@@ -368,7 +395,8 @@ export function loadPosture(load, { stature = 1.7, age = 35, shoulderHalf = 0.19
  * `cell_m` square; a gesture is matched in its cell and the eight round it, within `beat` seconds
  * of its owner's clock. Entries older than `keep_s` are dropped as they are met.
  */
-export const LEDGER = Object.freeze({ cell_m: 2.5, keep_s: 1.5, wait_s: Object.freeze([0.18, 0.45]), maxCells: 1024, perCell: 12 });
+// T-4299: kept 3 s (1.5 before) so a neighbour's look at the visitor is still known (GAZE.visitor.crowd).
+export const LEDGER = Object.freeze({ cell_m: 2.5, keep_s: 3, wait_s: Object.freeze([0.18, 0.45]), maxCells: 1024, perCell: 12 });
 const cells = new Map();
 let ledgerNow = 0;
 /** The ledger's clock (seconds of animation): a figure made now counts its own time from here. */
@@ -383,17 +411,19 @@ function prune(list) {
  * Has someone else near (x, z) begun `gesture` within the last beat (REFERENCE.beat_s)? `owner` is
  * the asking figure's ledger handle, so its own entries do not count.
  */
-export function gestureTaken(gesture, x, z, owner) {
+export function gestureTaken(gesture, x, z, owner, { beat = REFERENCE.beat_s, reach = LEDGER.cell_m } = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
   const i = Math.floor(x / LEDGER.cell_m), j = Math.floor(z / LEDGER.cell_m);
-  for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+  // T-4299: a wider `reach` looks in as many cells round as it needs (a blink, 4 m).
+  const k = Math.max(1, Math.ceil(reach / LEDGER.cell_m));
+  for (let di = -k; di <= k; di++) for (let dj = -k; dj <= k; dj++) {
     const list = cells.get(cellKey(i + di, j + dj));
     if (!list) continue;
     prune(list);
     for (const e of list) {
       if (e.owner === owner || e.gesture !== gesture) continue;
-      const near = Math.hypot(e.x - x, e.z - z) <= LEDGER.cell_m;
-      if (near && ledgerNow - e.t < REFERENCE.beat_s) return true;
+      const near = Math.hypot(e.x - x, e.z - z) <= reach;
+      if (near && ledgerNow - e.t < beat) return true;
     }
   }
   return false;
@@ -673,7 +703,14 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   const gaze = { yaw: S(), pitch: S(), eyeYaw: S(), eyePitch: S(), torso: S(), tracking: S(), inverseRange: S() };
   let gazeTarget = { yaw: 0, pitch: -4 * DEG }, gazeHold = between(0.5, 2), gazeKind = 'ahead';
   let micro = { yaw: 0, pitch: 0 }, microNext = between(0.3, 0.9);
-  let lookedAtVisitor = 0; // seconds since the visitor was last looked at
+  let lookedAtVisitor = GAZE.visitor.rest_s; // seconds since the visitor was last looked at (T-4299: never yet)
+  // T-4299: this person's own interest in a visitor (GAZE.visitor.curious), drawn apart from `rand`
+  // so everything else they do keeps its sequence; and what the eyes were on when a look ended.
+  const curious = (([a, b]) => a + (b - a) * seededRandom(`curious:${id}`)())(GAZE.visitor.curious);
+  let lookAge = Infinity, pending, blinkPutOff = 0, lastRoot = null, lastDrop = 0;
+  // T-4299: where the last thing attended to was (figure frame), and whether its look just ended.
+  const lastSeen = { yaw: 0, pitch: 0 };
+  let avert = false;
   let attention = null; // { point: Vector3, left: seconds }
   const weight = { side: S(), soft: S(), yaw: S() };
   let weightTarget = { side: between(-1, 1), yaw: between(-2, 2) * DEG }, weightHold = between(2, 6);
@@ -689,10 +726,19 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   let lived = 0; // seconds this figure has run, for the ledger's clock
 
   const pickGaze = (mode, walking, seen) => {
-    // A visitor close in front: looked at, but not stared at for ever.
-    if (seen && seen.dist < mode.visitor_m && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG
-        && rand() < (lookedAtVisitor > 6 ? 0.85 : 0.55)) {
-      gazeKind = 'visitor'; gazeHold = between(1.6, 4.2); lookedAtVisitor = 0; return;
+    // A visitor close in front: looked at, but not stared at for ever. T-4299: let go, then looked
+    // at again the likelier the longer since (fully after GAZE.visitor.rest_s), never twice running,
+    // and by each person their own amount, so a group does not all watch the visitor.
+    const V = GAZE.visitor;
+    if (seen && seen.dist < mode.visitor_m && Math.abs(seen.yaw) < (walking ? 70 : 100) * DEG && gazeKind !== 'visitor') {
+      // One already watching near by makes another less likely to join in (V.crowd).
+      const x = lastRoot?.position.x, z = lastRoot?.position.z;
+      const crowd = gestureTaken('gaze:visitor', x, z, life, { beat: V.crowd.beat_s, reach: V.crowd.reach_m }) ? V.crowd.share : 1;
+      if (rand() < V.fresh * Math.min(1, lookedAtVisitor / V.rest_s) * curious * crowd) {
+        gazeKind = 'visitor'; gazeHold = between(1.6, 4.2); lookedAtVisitor = 0;
+        gestureBegun('gaze:visitor', x, z, life);
+        return;
+      }
     }
     const r = rand(), g = mode.gaze;
     if (walking) {
@@ -740,9 +786,19 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     get beat() { return beat; },
     /** A small nod, as with a greeting (human-actions.js asks for it). */
     nod() { if (nodT < 0) nodT = 0; return life; },
-    /** Look at `point` (a world Vector3) for `seconds`; null lets go. */
-    attend(point, seconds = 3) {
-      attention = point ? { point: point.clone(), left: Math.max(0, seconds) } : null;
+    /**
+     * Look at `point` (a world Vector3) for `seconds`; null lets go. T-4299: `of`, another person's
+     * life, keeps the look on their eyes as they move (its `eyePoint`), `point` until it can say.
+     */
+    attend(point, seconds = 3, of = null) {
+      const next = point ? { point: point.clone(), left: Math.max(0, seconds), of: of?.eyePoint ? of : null } : null;
+      const same = next && attention && (next.of ? next.of === attention.of : !attention.of && attention.point.distanceToSquared(next.point) < 0.01);
+      // T-4299: a new look waits until the eyes have dwelt on the last one (GAZE.dwell_s).
+      if (!same && lookAge < GAZE.dwell_s && (next || attention)) { pending = next; return life; }
+      pending = undefined;
+      if (!same && (next || attention)) lookAge = 0;
+      avert = !next && !!attention;
+      attention = next;
       if (attention) gazeHold = 0;
       return life;
     },
@@ -779,6 +835,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // Where the visitor (or the thing attended to) is, in the figure's frame: the root
       // turns only about up, so undo its yaw instead of inverting a matrix.
       const drop = pose?.def.planted ? Math.max(0, hipY0 - hipIn(pose.def)) * pose.w : 0;
+      lastRoot = root; lastDrop = drop;
       const toFigure = (p) => {
         if (!root || !p) return null;
         v.copy(p).sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
@@ -788,12 +845,29 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         return { dist, yaw: Math.atan2(v.x, v.z), pitch: Math.atan2(v.y, Math.hypot(v.x, v.z)) };
       };
       const seen = toFigure(viewer);
-      if (attention) { attention.left -= dt; if (attention.left <= 0) { attention = null; gazeHold = 0; } }
+      if (attention) { attention.left -= dt; if (attention.left <= 0) { attention = null; gazeHold = 0; avert = true; } }
+      lookAge += dt;
+      if (pending !== undefined && lookAge >= GAZE.dwell_s) life.attend(pending?.point ?? null, pending?.left ?? 0, pending?.of);
+      if (attention?.of && attention.of !== life) attention.of.eyePoint(attention.point);
       const attended = attention ? toFigure(attention.point) : null;
+      if (attended) { lastSeen.yaw = clamp(attended.yaw, -85 * DEG, 85 * DEG); lastSeen.pitch = clamp(attended.pitch, -30 * DEG, GAZE.up_deg * DEG); }
 
       // Gaze: a hold, then somewhere new to look.
       gazeHold -= dt;
-      if (gazeHold <= 0 && !attended) {
+      // On the walk a glance away is short: the way ahead comes first.
+      if (walking) { avert = false; if (gazeKind === 'away') gazeHold = Math.min(gazeHold, 0.5); }
+      if (avert && !attended) {
+        // T-4299: a look let go (a talk's listener glancing away) goes a little aside and down from
+        // what was looked at, not to a new look anywhere (a turn of the head to the visitor and,
+        // a moment later, back the other way to the next speaker).
+        avert = false;
+        const side = rand() < 0.5 ? -1 : 1;
+        gazeKind = 'away'; lookAge = 0;
+        gazeTarget = { yaw: clamp(lastSeen.yaw + side * between(8, 20) * DEG, -85 * DEG, 85 * DEG), pitch: clamp(lastSeen.pitch - between(3, 12) * DEG, -30 * DEG, GAZE.up_deg * DEG) };
+        // Held about as long as a talk's glance away lasts (group-talk.js away_s, speaker_away_s), so
+        // the look comes back from here, not from a fresh look across the street.
+        gazeHold = between(1.4, 2.6);
+      } else if (gazeHold <= 0 && !attended) {
         const was = { kind: gazeKind, target: gazeTarget };
         pickGaze(mode, walking, seen);
         // T-4316: not the same look as a neighbour on the same beat (the gesture ledger above): wait a moment.
@@ -804,18 +878,30 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
             gazeKind = was.kind; gazeTarget = was.target; gazeHold = between(...LEDGER.wait_s); beat.waits++;
           } else { gestureBegun(key, x, z, life); beat.gazePicks++; beat.gaze = key; }
         }
+        if (gazeKind !== was.kind || gazeTarget !== was.target) lookAge = 0;
       }
+      if (gazeKind === 'visitor' && !attended) lookedAtVisitor = 0;
       let target = gazeTarget;
       const follow = attended ?? (gazeKind === 'visitor' ? seen : null);
       if (follow) {
         if (Math.abs(follow.yaw) > 130 * DEG) { if (!attended) gazeHold = 0; }
-        else target = { yaw: clamp(follow.yaw, -85 * DEG, 85 * DEG), pitch: clamp(follow.pitch, -30 * DEG, 25 * DEG) };
+        // T-4299: up to GAZE.up_deg, so a child a metre from a grown-up meets their eyes (28 deg up).
+        else target = { yaw: clamp(follow.yaw, -85 * DEG, 85 * DEG), pitch: clamp(follow.pitch, -30 * DEG, GAZE.up_deg * DEG) };
       } else if (gazeKind === 'visitor') gazeHold = 0;
       // Fixational micro-saccades: the eyes never rest exactly still.
       microNext -= dt;
       if (microNext <= 0) { micro = { yaw: between(-0.7, 0.7) * DEG, pitch: between(-0.5, 0.5) * DEG }; microNext = between(0.25, 0.9); }
       const ty = target.yaw, tp = target.pitch;
-      const eyeYaw = spring(gaze.eyeYaw, ty + micro.yaw, 30, dt), eyePitch = spring(gaze.eyePitch, tp + micro.pitch, 30, dt);
+      const ey0 = gaze.eyeYaw.x, ep0 = gaze.eyePitch.x;
+      let eyeYaw = spring(gaze.eyeYaw, ty + micro.yaw, 30, dt), eyePitch = spring(gaze.eyePitch, tp + micro.pitch, 30, dt);
+      // T-4299: no faster than a saccade's peak (GAZE.saccade_dps): a large change of target is
+      // a quick sweep, not a jump.
+      const sweep = Math.hypot(eyeYaw - ey0, eyePitch - ep0), most = GAZE.saccade_dps * DEG * dt;
+      if (sweep > most) {
+        const k = most / sweep;
+        eyeYaw = gaze.eyeYaw.x = ey0 + (eyeYaw - ey0) * k; eyePitch = gaze.eyePitch.x = ep0 + (eyePitch - ep0) * k;
+        gaze.eyeYaw.v = (eyeYaw - ey0) / dt; gaze.eyePitch.v = (eyePitch - ep0) / dt;
+      }
       const tracking = follow && Math.abs(follow.yaw) <= 85 * DEG && !pose?.def.root && !pose?.def.frame;
       const blend = spring(gaze.tracking, tracking ? 1 : 0, 20, dt);
       const inverseRange = spring(gaze.inverseRange, tracking ? 1 / Math.max(.35, follow.dist) : 0, 20, dt);
@@ -999,7 +1085,13 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // Blinks: irregular, sometimes doubled, and one when the gaze jumps.
       blinkNext -= dt;
       const jump = Math.abs(ty - lastBlinkYaw) > 25 * DEG;
-      if (blinkT < 0 && (blinkNext <= 0 || (jump && rand() < 0.6))) {
+      const blinkDue = blinkT < 0 && (blinkNext <= 0 || (jump && rand() < 0.6));
+      // T-4299: not in step with someone near by (GAZE.blink): a moment later instead.
+      const B = GAZE.blink, bx = root?.position.x, bz = root?.position.z;
+      if (blinkDue && blinkPutOff < B.defer && gestureTaken('blink', bx, bz, life, { beat: B.beat_s, reach: B.reach_m })) {
+        blinkPutOff++; blinkNext = between(...LEDGER.wait_s) * 0.5; lastBlinkYaw = ty;
+      } else if (blinkDue) {
+        gestureBegun('blink', bx, bz, life); blinkPutOff = 0;
         blinkT = 0; blinkDur = between(0.16, 0.26);
         blinkNext = rand() < 0.12 ? 0.3 : between(2, 6);
         lastBlinkYaw = ty;
@@ -1008,6 +1100,28 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       settle();
     },
     get lidFollow() { return lidFollow; },
+    /**
+     * T-4299: where this person's eyes are now, between the two, in the world (into `out`), for
+     * someone else's look at them (human-days.js and human-duties.js `headOf`, `attend`'s `of`): a
+     * look aimed at a fixed 1.6 m over the feet missed a woman's eyes by 3.8 degrees at 1.4 m and a
+     * girl's by 28, and one aimed where the eyes were when the look began missed by 4 once the
+     * other turned their head. Read from the posed eye bones up to the root (no world matrices);
+     * null before the first frame.
+     */
+    eyePoint(out) {
+      if (!bound || !lastRoot) return null;
+      let n = 0;
+      out.set(0, 0, 0);
+      for (const name of EYES) {
+        const path = eyePaths[name];
+        if (!path) continue;
+        ray.set(0, 0, 0);
+        for (let i = path.length - 1; i >= 0; i--) { const node = path[i]; ray.multiply(node.scale).applyQuaternion(node.quaternion).add(node.position); }
+        out.add(ray); n++;
+      }
+      if (n) out.multiplyScalar(1 / n); else { out.copy(gazeOrigin); out.y -= lastDrop; }
+      return out.applyAxisAngle(THREE.Object3D.DEFAULT_UP, lastRoot.rotation.y).add(lastRoot.position);
+    },
     /** The eyelids now, 0 open .. 1 shut, for humans.js to write into the face. */
     get blink() { return blinkT >= 0 ? blinkCurve(blinkT, blinkDur) : 0; },
     snapshot() {

@@ -92,11 +92,12 @@ export function createHumanDuties({ humans, three = null, hour = () => null, hel
   const Vec = three?.Vector3;
 
   function headOf(actor) {
-    // The life layer reads a world point; the root's world position is the feet.
-    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); v.y += HEAD_M; return v; }
+    // The life layer reads a world point; the root's world position is the feet. T-4299: the eyes
+    // themselves where the body can say (human-life.js eyePoint), kept on them as they move.
+    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); if (actor.life?.eyePoint?.(v)) return v; v.y += HEAD_M; return v; }
     return null;
   }
-  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds); };
+  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds, at.life); };
   const talk = (actor, on) => actor.actions?.setTalk?.(on);
 
   /**
