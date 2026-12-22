@@ -6982,6 +6982,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_face_articulation.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_fatigue_shades.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7267,6 +7271,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_variation.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_visemes.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
