@@ -23,7 +23,7 @@ try {
   await page.evaluate(async () => {
     const { createCameraControls } = await import('/camera1835-controls.js');
     const { controller } = await import('/controls/controller-profile.js');
-    window.setup = () => { window.cam = createCameraControls({ onDisable: () => cam.dispose() }); };
+    window.setup = () => { window.cam = createCameraControls({ onDisable: () => cam.dispose(), onRetry: () => { window.retried = true; return 'loading'; } }); };
     window.pad = { id: 'test', index: 0, connected: true, mapping: 'standard', buttons: [] };
     navigator.getGamepads = () => [pad];
     controller.observe(pad);
@@ -32,6 +32,20 @@ try {
   const read = (paused = false) => page.evaluate(pause => cam.read(1 / 60, pause), paused);
   const button = name => page.locator('[data-' + name + ']');
   assert.equal((await read()).mode, 'follow');
+  assert(await page.evaluate(() => cam.wantsVisitor));
+  await page.evaluate(() => cam.visitorStatus('loading'));
+  assert(await button('visitor').isVisible());
+  assert(!(await button('retry').isVisible()));
+  await page.evaluate(() => cam.visitorStatus('failed'));
+  await button('retry').tap();
+  assert(await page.evaluate(() => window.retried));
+  assert(!(await button('retry').isVisible()));
+  await button('open').tap();
+  assert(!(await button('visitor').isVisible()));
+  await button('done').tap();
+  assert(await button('visitor').isVisible());
+  await page.evaluate(() => cam.visitorStatus('ready'));
+  assert(!(await button('visitor').isVisible()));
   await page.keyboard.press('j');
   assert.equal((await read()).mode, 'high');
   await page.keyboard.press('o');

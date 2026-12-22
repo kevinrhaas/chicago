@@ -68,33 +68,63 @@ export function focusPoint(camera, picked, selected) {
 // chase and overhead. Work from the true seat only. V or the native drive bar
 // can always take over without a second boom hanging off the first one.
 export function createSeat() {
-  let current = null, requested = null, original = null, native = false;
+  let current = null;
+  // T-4527. The descriptor is new each frame, but a controller can be reused
+  // for another horse, vessel or team. Never cycle the next occupant's view.
+  const subjectOf = cam => cam.horse ?? cam.craft ?? cam.actor ?? cam.aboard?.id ?? cam;
+  const matches = ride => current && current.cam === ride?.cam &&
+    current.subject === subjectOf(ride.cam) && current.seat === ride.seat;
   function choose(cam, view) {
     for (let n = 0; n < 3 && cam.view !== view; n++) if (!cam.cycleView?.()) break;
   }
+  function restore() {
+    if (!current || current.native || current.paused || !current.original) return;
+    const { cam, subject, original } = current;
+    if (subject !== subjectOf(cam) || cam.stepping) return;
+    if (cam.view !== 'helm') { current.native = true; return; }
+    choose(cam, original);
+    // A menu can disable the experiment between draws, before riding.hold
+    // next recalculates whether the rider is far enough from the eye.
+    const rider = cam.horse?.built?.rider?.actor?.root;
+    if (rider) rider.visible = cam.view !== 'helm';
+  }
   function release() {
-    if (current && !native && current.view === 'helm' && original) choose(current, original);
-    current = requested = original = null;
-    native = false;
+    restore();
+    current = null;
   }
   return {
     release,
+    suspend(ride) {
+      if (!matches(ride)) { release(); return; }
+      if (current.paused) return;
+      restore();
+      current.paused = true;
+      current.pausedView = current.cam.view;
+    },
     resolve(ride, mode) {
       const cam = ride?.cam;
-      if (cam !== current) {
-        release();
-        if (cam) { current = cam; original = cam.view; }
+      if (!cam) { release(); return null; }
+      if (!matches(ride)) {
+        if (current?.cam !== cam) release();
+        current = { cam, seat: ride.seat, subject: subjectOf(cam), native: false };
       }
-      if (!cam) return null;
-      if (cam.stepping) return { deferToRide: true };
-      if (requested !== mode) {
-        requested = mode;
-        native = false;
+      const { subject, seat } = current;
+      if (cam.stepping) return { subject, seat, deferToRide: true };
+      // An explicit V/bar selection survives menus, even when the user
+      // cycles all the way back to the native first-person seat.
+      const expected = current.paused ? current.pausedView : 'helm';
+      if (current.requested && cam.view !== expected) current.native = true;
+      if (current.requested !== mode || (current.paused && !current.native)) {
+        if (!current.original || current.native) current.original = cam.view;
+        current.requested = mode;
+        current.native = false;
         choose(cam, 'helm');
-      } else if (cam.view !== 'helm') native = true;
+      }
+      current.paused = false;
       const horse = ride.seat === 'saddle' ? cam.horse : null;
       return {
-        deferToRide: native || cam.view !== 'helm',
+        subject, seat,
+        deferToRide: current.native || cam.view !== 'helm',
         scale: horse ? 1.28 : ride.seat === 'helm' ? clamp((cam.craft?.length ?? 8) / 4, 1.6, 5) : 1.7,
         rider: horse?.built?.rider?.actor?.root,
         speed: Math.abs(cam.speed ?? 0),
@@ -129,14 +159,19 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
   obstacles, onDisable, motionReduced, controls = createCameraControls, avatarFactory = createAvatar }) {
   const course = createCourse(), seat = createSeat(), shots = createShots();
   const rig = createRig(obstacles), avatar = avatarFactory({ scene, humans, person });
-  const ui = controls({ onDisable });
+  const ui = controls({ onDisable, onRetry: () => avatar.retry() });
+  // T-4526. The module exists only after opt-in. Use the time spent
+  // closing Settings to start building the actual selected visitor.
+  if (ui.wantsVisitor) avatar.prepare();
+  let waiting = false;
   let input = null, tracked = null, held = false, shot = null, mount = null;
   let lastE = null, lastN = null, dormant = true;
-  function suspend() {
+  function suspend(ride) {
+    seat.suspend(ride);
+    mount = null;
     if (!dormant) {
       rig.reset();
       course.clear();
-      seat.release();
       avatar.update({ state: walker.state, dt: 0, visible: false });
       walker.apply();
       dormant = true;
@@ -144,6 +179,8 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
     tracked = null;
     held = false;
     input = null;
+    waiting = false;
+    ui.visitorStatus?.(null);
     lastE = lastN = null;
   }
   return {
@@ -151,12 +188,25 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       const state = walker.state;
       const skip = paused || state.flying || intent.flying;
       const cmd = ui.read(dt, skip);
-      if (skip) { suspend(); return; }
+      if (skip) { suspend(ride); return; }
       dormant = false;
       input = { ...cmd, reduced: cmd.reduced || motionReduced() };
+      const previous = mount;
       mount = seat.resolve(ride, input.mode);
+      if (previous?.subject !== mount?.subject || previous?.seat !== mount?.seat ||
+          previous?.deferToRide !== mount?.deferToRide) {
+        // An offset, target or speed from the old seat is never input to
+        // the next one. A held focus key needs a new press on the new ride.
+        rig.reset();
+        course.clear();
+        tracked = null;
+        held = input.focus;
+        lastE = lastN = null;
+      }
+      waiting = false;
       if (mount?.deferToRide) {
-        rig.reset(); course.clear(); tracked = null; held = false;
+        ui.visitorStatus?.('ride');
+        held = input.focus;
         return;
       }
       const manual = !!(intent.yawDelta || intent.pitchDelta || input.yawDelta || input.pitchDelta
@@ -172,6 +222,17 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       if (!input.focus) tracked = null;
       held = input.focus;
       shot = shots(input, dt, travelling, touring, manual || !!ride);
+      const outside = (shot?.mode ?? input.mode) !== 'first' || !!tracked;
+      const status = !mount && outside ? avatar.prepare?.(dt) : null;
+      ui.visitorStatus?.(status);
+      waiting = !!status && status !== 'ready';
+      if (waiting) {
+        // No empty exterior view. Leave native look and walking inputs
+        // alone, even if a change of clothes starts another build.
+        rig.reset();
+        course.clear();
+        return;
+      }
       course.steer(state, intent, input, !!ride || following || travelling.phase !== 'idle' || touring);
     },
     after({ dt, carried, showPeople }) {
@@ -182,9 +243,19 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       if (distance > Math.max(4, dt * 40)) {
         course.clear(); rig.reset(); tracked = null;
       }
-      if (mount?.deferToRide || carried !== !!mount || state.flying) {
+      // drive-view keeps an above-ground offset while its native arm
+      // glides back to the seat. Don't add our own arm on top of that.
+      const returning = mount && !input.reduced && state.altitude > 0;
+      if (mount?.deferToRide || returning || carried !== !!mount || state.flying) {
         avatar.update({ state, dt, visible: false });
         rig.reset();
+        return;
+      }
+      if (waiting) {
+        avatar.update({ state, dt, visible: false });
+        // Prime the transition at this frame's eye, without carrying over
+        // the previous visitor's zoom or a camera offset from a seat.
+        rig.update({ camera, dt: 0, mode: 'first', yaw: state.yaw, pitch: state.pitch });
         return;
       }
       const focus = tracked?.() ?? null;
@@ -200,6 +271,6 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       avatar.update({ state, dt, viewer: camera.position, visible: result.visible && !carried && showPeople });
       camera.updateMatrixWorld();
     },
-    dispose() { suspend(); ui.dispose(); avatar.dispose(); },
+    dispose() { suspend(); seat.release(); ui.dispose(); avatar.dispose(); },
   };
 }
