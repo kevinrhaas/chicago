@@ -10550,5 +10550,13 @@ step "Wool, cotton, silk, felt and leather under one moving light: every pair ap
 step "Eyelines among people: a dialogue, a passing visitor and a talking group of four (a girl among them) hold each other's eyes within 3 degrees, with no eye faster than a saccade, no dart away and back, no head going back and forth, no two blinks in step, and bystanders looking at a passing visitor under 40 % of the time on average and seldom all at once, at 60 and 30 Hz (T-4299)" \
   node tools/test_human_gaze_scenes.mjs
 
+# T-4328 (People H43): each person's clothes take the weather by cloth, work and time out of doors
+# (garment-weather.js), replayed in Node (about 40 s): a worker and a passerby dry, in the rain and
+# recovering, the same at 30, 60 and 120 Hz, no frame-to-frame pop on the state or the drawn colour,
+# no damp indoors without cause, cloths told apart wet, 400 people's stains not repeated. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "People's clothes take the weather by cloth and work: a worker and a passerby dry, wet and drying the same at 30, 60 and 120 Hz with no frame-to-frame pop, no damp indoors without cause, seven cloths told apart wet, mud outlasting the damp and 400 people's stains not repeated (T-4328)" \
+  node tools/test_garment_weather_h43.mjs
+
 check_summary
 exit $CHECK_FAILED
