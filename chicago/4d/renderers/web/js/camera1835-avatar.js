@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * T-4511, T-4516. The optional 1835 camera's on-foot visitor. As for a rider,
+ * T-4511, T-4516. The optional walk camera's on-foot visitor. As for a rider,
  * visitorActor gives us a detached HumanActor. Never add it to the residents'
  * index, selection proxies or bodiesNear. The walker alone owns its collision.
  */
 import { visitorActor } from './visitor-person.js';
 import { DEG, yawToBearing } from './angles.js';
 
-export function createAvatar({ humans, person, scene }) {
+export function createAvatar({ humans, person, scene, year = '1835' }) {
   let layer, me, tier, unsubscribe, actor, loading, disposed = false;
   let revision = 0, retryIn = 0, placed = false, prepared = false;
   const target = { e: 0, n: 0, heading: 0 };
@@ -38,8 +38,8 @@ export function createAvatar({ humans, person, scene }) {
     loading = true;
     try {
       const lod = layer.peopleBudget?.allowedLods?.[0] ?? 1;
-      if (!me.asset('1835')) throw new Error('No 1835 visitor asset selected');
-      const next = await visitorActor(layer, me, '1835', { id: 'visitor:1835:on-foot', lod });
+      if (!me.asset(year)) throw new Error('No visitor asset selected for ' + year);
+      const next = await visitorActor(layer, me, year, { id: `visitor:${year}:on-foot`, lod });
       if (version !== revision) { next?.dispose(); return; }
       if (!next) throw new Error('No visitor actor available');
       actor = next;
@@ -56,7 +56,7 @@ export function createAvatar({ humans, person, scene }) {
       if (version === revision) {
         invalidate();
         retryIn = 10;
-        console.warn('[4D Chicago] 1835 walking visitor:', error);
+        console.warn('[4D Chicago] ' + year + ' walking visitor:', error);
       }
     } finally {
       if (version === revision) loading = false;

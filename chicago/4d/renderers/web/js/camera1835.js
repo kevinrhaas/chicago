@@ -156,9 +156,9 @@ export function createShots() {
 }
 
 export function createCamera1835({ camera, walker, scene, humans, person, pick, selected,
-  obstacles, onDisable, motionReduced, controls = createCameraControls, avatarFactory = createAvatar }) {
+  obstacles, onDisable, motionReduced, year = '1835', controls = createCameraControls, avatarFactory = createAvatar }) {
   const course = createCourse(), seat = createSeat(), shots = createShots();
-  const rig = createRig(obstacles), avatar = avatarFactory({ scene, humans, person });
+  const rig = createRig(obstacles), avatar = avatarFactory({ scene, humans, person, year });
   const ui = controls({ onDisable, onRetry: () => avatar.retry() });
   // T-4526. The module exists only after opt-in. Use the time spent
   // closing Settings to start building the actual selected visitor.

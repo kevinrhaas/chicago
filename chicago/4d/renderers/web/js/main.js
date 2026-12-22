@@ -69,7 +69,7 @@ import { createTogether } from './class-together-view.js';
 import { fieldNotebook } from './field-notebook.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { syncReading, setLevelsSource, loadSceneLevels, readingTabs, forgetAge } from './reading-level.js';
-import { loadScene, resolveBases, allowsCamera1835, hasInspectionLod, detailAssetUrl,
+import { loadScene, resolveBases, allowsWalkCamera, hasInspectionLod, detailAssetUrl,
   createLatestDetailSwitch, disposeLoadedAsset, bootPoolFromSearch } from './scene-loader.js';
 import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
@@ -6356,7 +6356,7 @@ async function boot() {
       // creator's stage): its full head of strands and whiskers. The Light tier keeps the lighter one.
       lod: () => ((api.humans?.tier ?? detailLevel) === 'light' ? 1 : 0) });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
-    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
+    api.personSettings = wirePersonSettings({ doc: document, person, year: String(CIVIL_YEAR ?? YEAR), portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
       photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
     person.onChange(() => { void api.riding?.reseat?.(); });
     // The teen playtest (2026-12-05): "the character creator, which kids would love, is buried in
@@ -6538,6 +6538,7 @@ async function boot() {
     exhibitRecord: id => contextCity?.exhibitRecord?.(id),
   });
   api.destinations = destinations;
+  const cameraAvailable = allowsWalkCamera(loaded.scene, location);
   const hud = createHud({
     // T-2661: Settings' "Show the controls" opens Guide's controls sheet in the Navigator.
     onShowGuide: () => navigatorUi?.select('guide'),
@@ -12552,7 +12553,7 @@ async function boot() {
   // T-4508. No query or stored setting can opt a visitor in. Check the
   // actual loaded scene as well as the requested one before installing UI.
   let camera1835 = null;
-  if (YEAR === '1835' && allowsCamera1835(loaded.scene, location)) {
+  if (cameraAvailable) {
     const label = document.createElement('label');
     label.className = 'field row';
     const control = document.createElement('input');
@@ -12560,7 +12561,7 @@ async function boot() {
     control.id = 's-camera-1835';
     control.autocomplete = 'off';
     const caption = document.createElement('span');
-    caption.textContent = 'Experimental camera (1835)';
+    caption.textContent = 'Camera modes';
     label.append(caption, control);
     document.getElementById('s-look-speed')?.closest('label')?.after(label);
     function disableCamera() {
@@ -12575,7 +12576,7 @@ async function boot() {
         const { createCamera1835 } = await import('./camera1835.js');
         if (!control.checked || xrMode.presenting || windowMode.on) { disableCamera(); return; }
         camera1835 = createCamera1835({
-          walker, camera, scene: scene3d, person: () => api.person, humans: () => api.humans,
+          walker, camera, scene: scene3d, year: String(CIVIL_YEAR), person: () => api.person, humans: () => api.humans,
           pick: () => hitUnderAim(null, { names: false, pad: false }),
           selected: () => interactKey.selected, onDisable: disableCamera, motionReduced: reducedMotion,
           obstacles: { terrain, footprints, decks, occluders: standOccluders,
@@ -12583,8 +12584,8 @@ async function boot() {
         });
       } catch (error) {
         disableCamera();
-        hud.say('Could not start the experimental camera.');
-        console.warn('1835 camera', error);
+        hud.say('Could not start the camera.');
+        console.warn('Walk camera', error);
       } finally { control.disabled = false; }
     });
     window.addEventListener('pagehide', disableCamera);
