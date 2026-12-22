@@ -121,7 +121,7 @@ const VERTEX = `
   vChiFabricN = normal;`;
 const DECLARE = `
 uniform vec4 chiFabric;
-uniform vec2 chiFabricWear;
+uniform vec3 chiFabricWear; // sheen, twill, direction of the hanging folds
 uniform vec4 chiFin;          // garment's own y from, y to (bind units), units a metre, silk
 uniform vec4 chiFinPat;       // pattern kind, repeat (bind units), contrast, velvet
 uniform vec3 chiFinPatRgb;
@@ -215,6 +215,27 @@ const COLOR = `
     // The height the shading normal is tipped by, in metres: a fraction of a
     // millimetre of thread relief, a millimetre or two of rumple.
     chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;
+    // T-4543. The broad folds are in the mesh. Add the smaller valleys
+    // between them in the same bind space so they stay on the cloth under
+    // skinning. The arms run across X at bind, the legs down Y. A little
+    // bias from the rumple keeps a valley from running dead straight.
+    if ( chiFabricWear.z > 0.5 ) {
+      vec3 grain = p * vec3( 19.0, 3.2, 19.0 );
+      float strength = 1.0;
+      if ( chiFabricWear.z > 2.5 ) {
+        float arm = smoothstep( 0.19, 0.33, abs( p.x ) );
+        grain += arm * vec3( -14.0 * ( p.x - sign( p.x ) * 0.26 ), 20.8 * ( p.y - 0.54 ), 5.0 * p.z );
+        strength = 0.55 + arm * 0.35;
+      } else if ( chiFabricWear.z > 1.5 ) {
+        grain.xz *= 1.35;
+        strength = 0.76;
+      }
+      float valley = chiFabricNoise( grain + vec3( 0.7, 0.0, -0.4 ) * rumple );
+      float relief = ( 1.0 - smoothstep( 0.1, 0.7, valley ) ) * strength
+        * ( 1.0 - smoothstep( 0.009, 0.021, hpx ) );
+      diffuseColor.rgb *= 1.0 - 0.30 * relief;
+      chiFabricH -= 0.0035 * relief;
+    }
     chiFabricGloss = worn;
   }
   float chiFinGloss = 0.0;
@@ -404,11 +425,16 @@ export function patchFabric(material) {
   const hadKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey');
   const priorKey = hadKey ? String(material.customProgramCacheKey())
     : (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile ? prior.toString() : '');
+  const name = material.name;
+  const folds = !name.startsWith('garment_') ? 0
+    : /trousers|pantaloons/.test(name) ? 2
+    : /skirt|apron|petticoat|^garment_lower__.*(?:dress|frock)/.test(name) ? 1
+    : /^garment_upper__.*(?:shirt|dress|gown|blouse|bodice)/.test(name) ? 3 : 0;
   const uniforms = {
     chiFabric: { value: new THREE.Vector4(cloth.pitch_m,
       portableCoatThreads(material) ? 0 : cloth.weave,
       portableCoatThreads(material) && material.map ? 0 : cloth.heather, cloth.rumple * .01) },
-    chiFabricWear: { value: new THREE.Vector2(cloth.sheen, cloth.twill) },
+    chiFabricWear: { value: new THREE.Vector3(cloth.sheen, cloth.twill, folds) },
     ...fineryUniforms(material.userData?.chiFinery),
   };
   material.onBeforeCompile = (shader, renderer) => {

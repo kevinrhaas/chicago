@@ -94,6 +94,18 @@ assert.equal(wool.customProgramCacheKey(), 'chicago4d-confidence|chicago-fabric-
 for (const anchor of ['#include <begin_vertex>']) assert(shader.vertexShader.includes(anchor));
 for (const anchor of ['#include <color_fragment>', '#include <clipping_planes_fragment>', '#include <opaque_fragment>']) assert(shader.fragmentShader.includes(anchor), anchor);
 
+// T-4543. Only hanging cloth gets fold relief. Lower garments and shirts
+// have different directions of fall. The upper garment follows arms in bind.
+for (const [name, kind] of [
+  ['garment_lower__errand_skirt_navy', 1], ['garment_outer__plain_apron', 1],
+  ['garment_lower__highwaist_pantaloons', 2], ['garment_upper__shirt_linen', 3],
+  ['headwear__derby_felt', 0], ['garment_outer__waistcoat_wool', 0],
+]) {
+  const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
+  patchFabric(m);
+  assert.equal(compile(m).uniforms.chiFabricWear.value.z, kind, name);
+}
+
 // Cloths differ by uniforms, never code: one program for all three.
 const texts = Object.keys(CLOTHS).map(k => {
   const m = Object.assign(new THREE.MeshStandardMaterial(), { name: { wool: 'garment_outer__waistcoat_wool', cotton_twill: 'garment_lower__trousers', linen: 'garment_upper__shirt_linen' }[k] });

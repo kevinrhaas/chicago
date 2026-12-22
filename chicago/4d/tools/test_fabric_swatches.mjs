@@ -118,7 +118,22 @@ const MIRROR = Object.freeze({
     'float slub = chiFabricNoise( vec3( uv.x * 9.0, uv.y * 260.0, 0.5 ) );',
     'diffuseColor.rgb *= 1.0 + chiFabric.z * ( heather - 0.5 ) * 2.0 + chiFabric.y * 0.07 * weave + ( 1.0 - chiFabricWear.y ) * ( slub - 0.5 ) * 0.14;',
     'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );',
-    'chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;', 'chiFabricGloss = worn;',
+    'chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;',
+    'if ( chiFabricWear.z > 0.5 ) {',
+    'vec3 grain = p * vec3( 19.0, 3.2, 19.0 );',
+    'float strength = 1.0;',
+    'if ( chiFabricWear.z > 2.5 ) {',
+    'float arm = smoothstep( 0.19, 0.33, abs( p.x ) );',
+    'grain += arm * vec3( -14.0 * ( p.x - sign( p.x ) * 0.26 ), 20.8 * ( p.y - 0.54 ), 5.0 * p.z );',
+    'strength = 0.55 + arm * 0.35;',
+    'else if ( chiFabricWear.z > 1.5 ) {',
+    'grain.xz *= 1.35;',
+    'strength = 0.76;',
+    'float valley = chiFabricNoise( grain + vec3( 0.7, 0.0, -0.4 ) * rumple );',
+    'float relief = ( 1.0 - smoothstep( 0.1, 0.7, valley ) ) * strength * ( 1.0 - smoothstep( 0.009, 0.021, hpx ) );',
+    'diffuseColor.rgb *= 1.0 - 0.30 * relief;',
+    'chiFabricH -= 0.0035 * relief;',
+    'chiFabricGloss = worn;',
   ],
   roughness: [
     'roughnessFactor = clamp( roughnessFactor - chiFabricGloss * 0.12, 0.35, 1.0 );',
@@ -323,7 +338,26 @@ function colourAndHeight(mat, g, rate, hpx) {
   let d = mat.color.map((c) => c * k);
   const grey = (d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11) * 1.12;
   d = d.map((c) => c + (grey - c) * worn * 0.18);
-  return { diffuse: d, H: weave * wv * 0.0004 + (rumple - 0.5) * rw * 0.6, gloss: worn };
+  let H = weave * wv * 0.0004 + (rumple - 0.5) * rw * 0.6;
+  const folds = mat.wear[2];
+  if (folds > 0.5) {
+    let grain = [19 * p[0], 3.2 * p[1], 19 * p[2]], strength = 1;
+    if (folds > 2.5) {
+      const arm = smooth(0.19, 0.33, Math.abs(p[0]));
+      grain[0] -= arm * 14 * (p[0] - Math.sign(p[0]) * 0.26);
+      grain[1] += arm * 20.8 * (p[1] - 0.54);
+      grain[2] += arm * 5 * p[2];
+      strength = 0.55 + arm * 0.35;
+    } else if (folds > 1.5) {
+      grain[0] *= 1.35; grain[2] *= 1.35;
+      strength = 0.76;
+    }
+    const valley = noise(grain[0] + 0.7 * rumple, grain[1], grain[2] - 0.4 * rumple);
+    const relief = (1 - smooth(0.1, 0.7, valley)) * strength * (1 - smooth(0.009, 0.021, hpx));
+    d = d.map(v => v * (1 - 0.30 * relief));
+    H -= 0.0035 * relief;
+  }
+  return { diffuse: d, H, gloss: worn };
 }
 function geoRough(quad) {
   const dx = quad[1].N.map((v, i) => Math.abs(v - quad[0].N[i])), dy = quad[2].N.map((v, i) => Math.abs(v - quad[0].N[i]));
