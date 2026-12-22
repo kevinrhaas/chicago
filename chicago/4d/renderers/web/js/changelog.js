@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4107, ts: '2026-12-22T17:30:02.452Z', date: 'Dec 22, 2026, 11:30 AM CT', title: 'Try a different view of 1835 in development', kind: 'feature',
+    items: [
+      'In Settings, turn on Experimental camera to see your chosen visitor on foot.',
+      'Press J to switch views or use the camera menu. Turn while walking to look behind you without changing course.',
+      'The experiment starts off each visit.',
+    ] },
   { v: 4106, ts: '2026-12-22T16:36:12.578Z', date: 'Dec 22, 2026, 10:36 AM CT', title: 'Café tables and lagoon seats at the 1933 fair', kind: 'feature',
     items: [
       'Search for Lido parasols to visit the Time-Fortune terraces. Look for folding chairs and glasses at the Streets of Paris cafés.',
