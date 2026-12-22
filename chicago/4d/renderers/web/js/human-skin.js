@@ -1116,7 +1116,10 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
           const marginY = meetY + (upper ? 1 : -1) * (Math.max(0, h) - lap);
           const moveY = (marginY - y) * w, nextY = dy + moveY;
           // Out to the globe's surface by as much of the way as the lid moves (w), no further.
-          const r = Math.hypot(dy, dz), out = dz > 0 && clear > r * r ? (Math.sqrt(clear) - r) * w : 0;
+          // The hinge turns in the YZ plane. At this lateral offset the globe's
+          // cross-section is smaller than its equator, especially near the corners.
+          const section = clear - (x - c[0]) ** 2;
+          const r = Math.hypot(dy, dz), out = dz > 0 && section > r * r ? (Math.sqrt(section) - r) * w : 0;
           const nextZ = Math.sign(dz || 1) * Math.sqrt(Math.max(0, (r + out) ** 2 - nextY * nextY));
           d = [0, moveY, nextZ - dz];
         }

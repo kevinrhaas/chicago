@@ -21,9 +21,6 @@
  * when copies of one point go different ways. Every group of coincident rest vertices must stay
  * within SEAM_MM in every pose.
  *
- * Seams the published bodies already open (KNOWN_SEAMS) are pinned at their measured size until
- * their GLBs are rebuilt; any other seam fails.
- *
  * Asymmetry. In the head's frame (human-skin.js headFrame: the eyes' midpoint, their line, up,
  * forward) each moving vertex is paired with its mirror at rest. The left lid's blink must be
  * the right lid's mirrored within BLINK_SIDES_MM, and the jaw, smile and laugh must move both
@@ -70,19 +67,6 @@ const PAIR_MM = 0.3;                  // a vertex's mirror must lie this close t
 // is gated by test_human_skin.mjs (T-3860, 0.5 mm). Here only a lid left visibly open fails.
 export const LID_OPEN_MM = 2;
 export const LID_SIDES_MM = 0.1;      // the two eyes shut alike
-
-/**
- * Seams the published bodies already open, measured here and not mendable without rebuilding their
- * GLBs (assets/humans is read only to this check). Each is pinned at its size: a listed seam that
- * grows, or one that closes (when the entry must go), fails, and any seam not listed fails.
- * child boy bodies, level 0: two copies of one point under the jaw line carry different head/jaw
- * weights (0.718/0.282 against 0.612/0.388, the mirror copies swapped), so the jaw tears them apart.
- */
-export const KNOWN_SEAMS = Object.freeze({
-  'child_boy_1812 lod0': 1.62,
-  'child_boy_1904 lod0': 1.62,
-  'potawatomi_boy_1812 lod0': 1.62,
-});
 
 function bare(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -319,19 +303,15 @@ if (process.argv[1] && new URL(`file://${process.argv[1]}`).href === import.meta
   const results = [], failures = [];
   // Cloning the meshopt-packed attributes warns once per body; keep the report clean.
   THREE.setConsoleFunction((level, message, ...rest) => { if (!/InterleavedBufferAttribute\.clone/.test(String(message))) console[level](message, ...rest); });
-  const pinned = new Map();
   for (const [asset, lod, person] of jobs) {
     let r;
     try { r = await measure(asset, lod, { person }); } catch (e) { if (e.code === 'ENOENT') continue; throw e; }
     if (!r) { if (person) failures.push(`${person}: a fitted person has no body to draw on`); continue; }
     results.push(r);
     const who = `${person ?? r.asset} lod${lod}`;
-    const known = KNOWN_SEAMS[`${r.asset} lod${lod}`];
-    if (!person && known !== undefined) pinned.set(`${r.asset} lod${lod}`, Math.max(...Object.values(r.poses).map((p) => p.seam_mm)));
     for (const [pose, p] of Object.entries(r.poses)) {
       if (p.seam_mm <= SEAM_MM) continue;
-      if (!person && known !== undefined && p.seam_mm <= known + 0.01) continue;
-      failures.push(`${who} ${pose}: a seam opens ${p.seam_mm} mm at vertex ${p.worst_vertex}${known !== undefined ? ` (pinned at ${known} mm)` : ''}`);
+      failures.push(`${who} ${pose}: a seam opens ${p.seam_mm} mm at vertex ${p.worst_vertex}`);
     }
     for (const pose of ['jaw_open', 'smile', 'laugh']) if (r.asymmetry[pose].max_mm > MOTION_ASYM_MM) failures.push(`${who} ${pose}: one side moves ${r.asymmetry[pose].max_mm} mm unlike its mirror`);
     if (r.asymmetry.blink_left_vs_right.max_mm > BLINK_SIDES_MM) failures.push(`${who}: the left lid's blink is ${r.asymmetry.blink_left_vs_right.max_mm} mm unlike the right's mirrored`);
@@ -343,11 +323,6 @@ if (process.argv[1] && new URL(`file://${process.argv[1]}`).href === import.meta
     for (const pose of POSES) assert(r.poses[pose].moved_vertices > 0, `${who} ${pose}: the pose moves the face`);
   }
   THREE.setConsoleFunction(null);
-  if (!quick) for (const [key, mm] of Object.entries(KNOWN_SEAMS)) {
-    const got = pinned.get(key);
-    if (got === undefined) failures.push(`${key}: a pinned seam's body was not measured`);
-    else if (got <= SEAM_MM) failures.push(`${key}: the pinned ${mm} mm seam has closed (${got} mm): take it off KNOWN_SEAMS`);
-  }
   const worst = (list, fn) => list.reduce((m, r) => Math.max(m, fn(r) ?? 0), 0);
   const of = (list) => ({
     levels: list.length,
@@ -358,10 +333,15 @@ if (process.argv[1] && new URL(`file://${process.argv[1]}`).href === import.meta
     worst_rest_asymmetry_p95_mm: worst(list, (r) => r.rest_asymmetry_p95_mm),
   });
   const bodies = results.filter((r) => !r.person), fittedFaces = results.filter((r) => r.person);
+  // These three meshes used to tear along both jaw seams. Keep them in
+  // the full run even if the asset list or the set of levels changes.
+  if (!quick) for (const asset of ['child_boy_1812', 'child_boy_1904', 'potawatomi_boy_1812']) {
+    assert(bodies.some(r => r.asset === asset && r.lod === 0), `${asset}: missing near-level jaw regression`);
+  }
   const summary = { bodies: new Set(bodies.map((r) => r.asset)).size, shipped: of(bodies), fitted_faces: fittedFaces.length ? of(fittedFaces) : null };
   console.log(JSON.stringify({ summary, results: process.argv.includes('--all') ? results : undefined }, null, 1));
   assert(bodies.length >= (quick ? 4 : 35), `every body is measured (${bodies.length})`);
   assert(fittedFaces.length >= (quick ? 2 : fitted.length), `every fitted face is measured (${fittedFaces.length})`);
   if (failures.length) { for (const f of failures) console.error(`FAIL ${f}`); process.exit(1); }
-  console.log(`PASS head expression seams: ${bodies.length} shipped body levels and ${fittedFaces.length} fitted faces blink, open the jaw, smile and laugh with no seam over ${SEAM_MM} mm (but ${Object.keys(KNOWN_SEAMS).length} pinned asset seams), no one-sided motion over ${MOTION_ASYM_MM} mm, and both lids shut alike (T-4295)`);
+  console.log(`PASS head expression seams: ${bodies.length} shipped body levels and ${fittedFaces.length} fitted faces blink, open the jaw, smile and laugh with no seam over ${SEAM_MM} mm, no one-sided motion over ${MOTION_ASYM_MM} mm, and both lids shut alike (T-4295)`);
 }

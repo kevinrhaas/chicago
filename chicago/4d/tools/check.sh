@@ -10576,7 +10576,7 @@ step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m an
 # Added at the end to keep earlier steps in their --part k/N slots.
 step "Fitted heads reproduce their front fits and documented profiles from the shipped kit, and the head-shape study (features as a share of head width, missing views) is current (T-4295)" \
   node tools/head_fit_views.mjs --check
-step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm beyond the pinned child-boy jaw seam, both sides moving alike and both lids shutting alike, on every shipped body and fitted face (T-4295)" \
+step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm, both sides moving alike and both lids shutting alike, on every shipped body and fitted face (T-4295)" \
   node tools/test_head_expression_seams.mjs
 
 # T-4311 (People H26): riders measured on the body, not the target (CPU skin, about 55 s): every

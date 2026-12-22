@@ -64,6 +64,42 @@ import { SMILE, seededRandom } from './human-variation.js';
 
 const JAW = 'jaw';
 
+// UV cuts in the child meshes split a point under the jaw into two rows with
+// different skin weights. Bind both to the same mean so even the widest
+// laugh cannot pull the copies apart. Clones share the weight buffer.
+const joinedJaws = new WeakSet();
+function joinJawSeams(mesh) {
+  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+  if (!position || !skinIndex || !skinWeight || joinedJaws.has(skinWeight)) return;
+  const bones = mesh.skeleton.bones;
+  const jaw = bones.findIndex(b => b.name === JAW), head = bones.findIndex(b => b.name === 'head');
+  if (jaw < 0 || head < 0) return;
+  joinedJaws.add(skinWeight);
+  const rows = new Map();
+  for (let i = 0; i < position.count; i++) {
+    // Only two-bone blends. Keep all other influences and the UVs intact.
+    if (skinWeight.getZ(i) || skinWeight.getW(i)) continue;
+    const a = skinIndex.getX(i), b = skinIndex.getY(i);
+    if (!(a === jaw && b === head || a === head && b === jaw)) continue;
+    const key = position.getX(i) + ',' + position.getY(i) + ',' + position.getZ(i);
+    if (!rows.has(key)) rows.set(key, []);
+    rows.get(key).push([i, a === jaw ? 0 : 1]);
+  }
+  for (const group of rows.values()) {
+    if (group.length < 2) continue;
+    const weights = group.map(([i, slot]) => skinWeight.getComponent(i, slot));
+    // Leave ordinary one-byte quantisation differences alone.
+    if (Math.max(...weights) - Math.min(...weights) <= 1 / 255 + 1e-6) continue;
+    const mean = weights.reduce((a, b) => a + b, 0) / weights.length;
+    for (const [i, slot] of group) {
+      skinWeight.setComponent(i, slot, mean);
+      // Use the stored value so byte rounding preserves the sum exactly.
+      skinWeight.setComponent(i, 1 - slot, 1 - skinWeight.getComponent(i, slot));
+    }
+    skinWeight.needsUpdate = true;
+  }
+}
+
 /** A record's `teeth` block as numbers ({ cols, rows, at, uv, bone, rect }), or null where it does not parse. */
 export function teethStrip(teeth) {
   const [cols, rows] = teeth?.grid ?? [], n = cols * rows;
@@ -365,6 +401,7 @@ export function createMouth({ id = 'human', scene = null } = {}) {
         if (o.userData?.chiTeeth === true) { teeth.push(o); return; }   // human-skin.js: this figure's drawn teeth (no face: its targets move nothing)
         const at = o.isMesh ? o.morphTargetDictionary?.[SMILE] : undefined;
         if (at !== undefined && o.morphTargetInfluences) faces.push({ mesh: o, smile: at });
+        if (o.isSkinnedMesh && o.morphTargetDictionary?.eyeBlinkLeft !== undefined) joinJawSeams(o);
         if (jaw || !o.isSkinnedMesh) return;
         // The hinge: the body's own left-to-right, as its jaw's parent bone holds it in the bind
         // pose, so it does not depend on how the head is turned when this is read.
