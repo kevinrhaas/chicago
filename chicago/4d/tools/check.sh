@@ -10543,5 +10543,12 @@ step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a do
 step "Wool, cotton, silk, felt and leather under one moving light: every pair apart by 2 L* at equal mid and dark albedo, a black silk lapel told from its wool coat, brass drawn as metal, and a slow pan's aliasing under 0.5 L* RMS from 0.5 to 20 mm a pixel (T-4309)" \
   node tools/test_fabric_swatches.mjs
 
+# T-4299 (People H13): eyes, lids, head and shoulders together among other people, on the real
+# bodies' fitted eyes through human-life.js and group-talk.js (CPU, 10-25 s): a two-person
+# dialogue, a visitor passing three waiting at a kerb and a talking group of four, 30 s each at 60
+# and 30 Hz. Added at the end to keep earlier steps in their --part k/N slots.
+step "Eyelines among people: a dialogue, a passing visitor and a talking group of four (a girl among them) hold each other's eyes within 3 degrees, with no eye faster than a saccade, no dart away and back, no head going back and forth, no two blinks in step, and bystanders looking at a passing visitor under 40 % of the time on average and seldom all at once, at 60 and 30 Hz (T-4299)" \
+  node tools/test_human_gaze_scenes.mjs
+
 check_summary
 exit $CHECK_FAILED
