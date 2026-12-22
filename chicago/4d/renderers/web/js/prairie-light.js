@@ -10,8 +10,8 @@ import * as THREE from 'three';
 // Roll back a single scene here, or use prairieLightOff=<scene> for a visit.
 // Neither comparison path changes the saved Ultra or detail preference.
 const scenes = Object.freeze({
-  '1812': false,
-  '1835': false,
+  '1812': true,
+  '1835': true,
   '1871': false,
   '1893': false,
   '1893_downtown': false,
