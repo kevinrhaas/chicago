@@ -264,21 +264,39 @@ const planName = id => byHouse.has(id) ? shortName(byHouse.get(id)) : plans[id]?
 const options = (pairs, current) => pairs.map(([key, name]) =>
   `<option value="${esc(key)}" ${key === current ? 'selected' : ''}>${esc(name)}</option>`).join('');
 
+function planFilter(current) {
+  const years = new Map();
+  for (const [id, { year }] of Object.entries(plans)) {
+    if (!years.has(year)) years.set(year, []);
+    years.get(year).push([id, planName(id)]);
+  }
+  return `<select name="house" aria-label="All interiors"><option value="">All interiors</option>${[...years].map(([year, items]) =>
+    `<optgroup label="${year}">${options(items.sort((a,b) => a[1].localeCompare(b[1])), current)}</optgroup>`).join('')}</select>`;
+}
+
 function filters(section, p) {
   const subset = rows.filter(r => r.section === section);
   const select = (key, name, pairs) => `<select name="${key}" aria-label="${name}"><option value="">${name}</option>${options(pairs, p.get(key))}</select>`;
   const distinct = (key, name, values = subset.map(r => r[key])) =>
     select(key, name, [...new Set(values.filter(Boolean))].sort().map(v => [v, label(v)]));
   const house = p.get('house');
-  const rooms = Object.entries(plans).filter(([id]) => !house || house === id).flatMap(([, plan]) => plan.rooms.map(r => r.kind));
+  const year = section === 'interiors' && p.get('year');
+  const rooms = () => Object.entries(plans).filter(([id, plan]) =>
+    (!house || house === id) && (!year || String(plan.year) === year)).flatMap(([, plan]) => plan.rooms.map(r => r.kind));
   const kits = DATA_JSON.kits.map(k => [k.code, k.code + ' ' + k.name]);
   if (section === 'furniture') return distinct('year', 'All collections') + distinct('family', 'All forms') +
-    distinct('source', 'All references') + select('house', 'All interiors', Object.keys(plans).map(id => [id, planName(id)])) +
-    distinct('room', 'All room types', rooms);
-  if (section === 'interiors') return distinct('year', 'All years') + distinct('room', 'All room types', rooms);
+    distinct('source', 'All references') + planFilter(house) +
+    distinct('room', 'All room types', rooms());
+  if (section === 'interiors') return distinct('year', 'All years') + distinct('room', 'All room types', rooms()) +
+    distinct('grade', 'All exterior grades');
   if (section === 'houses' || section === 'parts') return (section === 'houses' ? distinct('year', 'All years') : '') +
     select('kit', 'All kits', kits) + distinct('grade', 'All grades');
   return '';
+}
+
+function entryLevel(plan) {
+  const levels = plan.rooms.map(room => room.level);
+  return plan.year < 1871 ? 0 : levels.includes(1) ? 1 : Math.min(...levels);
 }
 
 function card(r, from) {
@@ -293,8 +311,7 @@ function card(r, from) {
     code = k.code + ' · ' + plural(k.houses.length, 'building');
     note = k.line;
   } else if (r.section === 'interiors') {
-    const levels = [...new Set(r.plan.rooms.map(room => room.level))];
-    image = floorPlan(r.plan, levels.includes(1) ? 1 : levels[0]);
+    image = floorPlan(r.plan, entryLevel(r.plan));
     code = r.year + ' · ' + plural(r.plan.rooms.length, 'room');
     note = r.groups.map(label).join(' · ');
   } else if (r.h) {
@@ -306,6 +323,15 @@ function card(r, from) {
   }
   return `<a class="card" href="${esc(urlFor(r.path, { from }))}">${image}
     <span class="body"><span class="code">${esc(code)}</span><h3>${esc(display(r))}</h3><p>${esc(note)}</p></span></a>`;
+}
+
+const pageSize = 32;
+const paged = section => section === 'houses' || section === 'interiors';
+function pageLink(section, params, page) {
+  const p = new URLSearchParams(params);
+  if (page > 1) p.set('page', page);
+  else p.delete('page');
+  return urlFor(section, p);
 }
 
 function libraryView(section) {
@@ -324,30 +350,37 @@ function libraryView(section) {
     <p id="n" role="status" class="count"></p><div id="results"></div>`;
   const form = $('form.filters');
   $('#q').value = query().get('q') ?? '';
-  function fill() {
+  function fill(requestedPage = 1) {
     const p = new URLSearchParams();
     for (const [key, value] of new FormData(form)) if (value.trim()) p.set(key, value.trim());
-    const from = urlFor(section, p);
+    const found = matches(rows, section, p, saved);
+    const pages = paged(section) ? Math.ceil(found.length / pageSize) : 1;
+    const page = Math.max(1, Math.min(pages, Math.floor(requestedPage) || 1));
+    const from = pageLink(section, p, page);
+    const link = (n, text) => n >= 1 && n <= pages ?
+      `<a class="btn" href="${esc(pageLink(section, p, n))}">${text}</a>` : '';
+    const pager = pages > 1 ? `<nav class="pager" aria-label="Result pages">
+      ${link(page-1, '← Previous')}<span class="count">Page ${page} of ${pages}</span>${link(page+1, 'Next →')}</nav>` : '';
     history.replaceState(null, '', from);
     const search = p.has('q') ? { q: p.get('q') } : {};
-    const found = matches(rows, section, p, saved);
     $('#sections').innerHTML = savedOnly ? '' : Object.entries(sections).map(([key, name]) =>
       `<a href="${esc(urlFor(key, search))}" ${section === key ? 'aria-current="page"' : ''}>${name}
       <span>${key === section ? found.length : matches(rows, key, new URLSearchParams(search), saved).length}</span></a>`).join('');
     $('#n').textContent = found.length ? plural(found.length, 'result') :
       savedOnly && !saved.size ? 'Open a model and choose Save to start a review list.' : 'No matches. Clear the filters or try another search.';
+    const visible = paged(section) ? found.slice((page-1)*pageSize, page*pageSize) : found;
     $('#results').innerHTML = Object.entries(sections).map(([key, name]) => {
-      const group = found.filter(r => r.section === key);
+      const group = visible.filter(r => r.section === key);
       if (!group.length) return '';
       const preview = section === 'library' && group.length > 4;
       return `<section><div class="group-title"><h2>${name}</h2>
-        ${preview ? `<a href="${esc(urlFor(key, search))}">View all ${group.length} →</a>` : ''}</div>
-        <div class="grid">${(preview ? group.slice(0, 4) : group).map(r => card(r, from)).join('')}</div></section>`;
+        ${preview ? `<a href="${esc(urlFor(key, search))}">View all ${group.length} →</a>` : pager}</div>
+        <div class="grid">${(preview ? group.slice(0, 4) : group).map(r => card(r, from)).join('')}</div>${pager}</section>`;
     }).join('');
   }
   form.onsubmit = e => e.preventDefault();
   form.oninput = e => {
-    if (e.target.name === 'house') {
+    if (e.target.name === 'house' || (section === 'interiors' && e.target.name === 'year')) {
       const p = new URLSearchParams(new FormData(form));
       p.delete('room');
       $('.facets').innerHTML = filters(section, p);
@@ -360,7 +393,7 @@ function libraryView(section) {
     fill();
     $('#q').focus();
   };
-  fill();
+  fill(query().get('page'));
 }
 
 // Carry the result set in the hash so Back, reload and shared links retain context.
@@ -370,6 +403,7 @@ function review(row) {
   const [section, filters] = from.slice(1).split('?');
   const group = matches(rows, section, new URLSearchParams(filters), saved);
   const i = group.indexOf(row);
+  if (i >= 0 && paged(section)) from = pageLink(section, filters, Math.floor(i / pageSize) + 1);
   const step = (r, text) => r ? `<a class="btn" href="${esc(urlFor(r.path, { from }))}">${text}</a>` : '';
   view().insertAdjacentHTML('afterbegin', `<div class="review">
     <a href="${esc(from)}">← ${sections[section] || 'Saved'}</a>
@@ -418,20 +452,20 @@ function interiorView(row) {
   const filter = new URLSearchParams(p.get('from')?.split('?')[1]).get('room');
   const requested = plan.rooms.findIndex(r => r.kind === filter);
   const index = p.has('room') && plan.rooms[Number(p.get('room'))] ? Number(p.get('room')) :
-    requested >= 0 ? requested : plan.rooms.findIndex(r => r.level === (levels.includes(1) ? 1 : levels[0]));
-  view().innerHTML = `<span class="label sky">${plan.year} · Interior plan</span>
+    requested >= 0 ? requested : plan.rooms.findIndex(r => r.level === entryLevel(plan));
+  view().innerHTML = `<span class="label sky">${plan.year} · Reconstructed interior</span>
     <h1>${esc(planName(id))}</h1><p class="lede">Select a room on the plan or use the menus. The furniture shows a reconstructed arrangement.</p>
     <div class="split"><div><div class="filters">
       <select id="level" aria-label="Level"></select><select id="room" aria-label="Room"></select>
     </div><div id="floor"></div></div><div class="panel" id="contents"></div></div>
-    <ul class="links">${byHouse.has(id) ? `<li><a href="#house/${esc(id)}">Exterior and kits</a></li>` : ''}
+    <ul class="links">${byHouse.has(id) ? `<li><a href="#house/${esc(id)}">${byHouse.get(id).kits.length ? 'Exterior and kits' : 'View exterior'}</a></li>` : ''}
       <li><a href="${esc(urlFor('furniture', {house:id}))}">All furniture in this building</a></li>
       <li><a href="${esc(new URL(plan.year + '/', APP))}">Walk ${plan.year}</a></li></ul>`;
   function select(i) {
     const room = plan.rooms[i];
     p.set('room', i);
     history.replaceState(null, '', urlFor(row.path, p));
-    $('#level').innerHTML = options(levels.map(l => [l, 'Level ' + l]), room.level);
+    $('#level').innerHTML = options(levels.map(l => [l, plan.year < 1871 && l === 0 ? 'Ground floor' : 'Level ' + l]), room.level);
     const list = plan.rooms.map((r,j) => [j, label(r.kind) + ' · ' + (j+1)]).filter(([j]) => plan.rooms[j].level === room.level);
     $('#room').innerHTML = options(list, i);
     $('#floor').innerHTML = floorPlan(plan, room.level, i);
@@ -486,7 +520,7 @@ function pieceView(row) {
       <h3>In the interior plans</h3>
       <div class="placements">${Object.entries(places).map(([house, kinds]) =>
         `<div><a href="#inside/${esc(house)}?room=${plans[house].rooms.findIndex(r => r.pieces[id])}">${esc(planName(house))}</a>
-        <p>${esc(kinds.map(label).join(' · '))}</p></div>`).join('') || 'No indexed placements.'}</div>
+        <p>${plans[house].year} · ${esc(kinds.map(label).join(' · '))}</p></div>`).join('') || 'No indexed placements.'}</div>
     </div></div>`;
   const button = $('#simple'), quality = $('#quality');
   function show(simple) {
@@ -629,12 +663,13 @@ const title = (key) => ({ variants: 'Variants', fabrics: 'Fabrics', recipes: 'Re
 function houseView(id) {
   setCurrent('library');
   const h = byHouse.get(id);
-  if (!h) return notFound(`There is no kit-built building ${id}.`);
+  if (!h) return notFound(`There is no building ${id}.`);
   const modelUrl = new URL(h.asset, DATA);
+  const plan = plans[id];
   view().innerHTML = `
     <p class="crumbs"><a href="#houses">Buildings</a> / ${esc(h.id)}</p>
     <div class="detail-head">
-      <span class="label sky">${esc(h.year)} · ${esc(h.archetype)}</span>
+      <span class="label sky">${esc(h.year)} · ${esc(label(h.archetype || 'building'))}</span>
       <h1>${esc(shortName(h))}</h1>
       ${h.aka.length ? `<p class="lede">${esc(h.aka.join(' · '))}</p>` : ''}
       <ul class="links">
@@ -654,7 +689,10 @@ function houseView(id) {
         <h3>How sure the model is</h3>
         <p>${chip(h.grade)}</p>
         ${h.grade_why ? `<p>${esc(h.grade_why)}</p>` : ''}
-        <h3 style="margin-top:14px">Built from</h3>
+        ${plan ? `<h3>Reconstructed interior</h3>
+          <a class="plan-link" href="#inside/${esc(id)}">
+            ${floorPlan(plan, entryLevel(plan))}Explore ${plural(plan.rooms.length, 'room')} →</a>` : ''}
+        ${h.kits.length ? '<h3>Built from</h3>' : ''}
         <div class="kits-used">${h.kits.map((c) => {
           const k = byKit.get(c);
           const parts = h.parts[c] ?? [];
@@ -685,7 +723,8 @@ function aboutView() {
         <b>Building models</b> are the files the town draws, at web detail. The grid under every model is in metres.</p>
       <p><b>Which buildings use a kit</b> is read from the records: a building is listed under a kit when its record names
         one of that kit's parts or is built on its archetype.</p>
-      <p><b>Interiors.</b> The floor plans and furniture lists come from the walk’s reconstructed rooms.
+      <p><b>Interiors.</b> The 1812 and 1835 layouts are generated from building footprints, doors and windows.
+        The later plans come from reconstructed landmarks and houses.
         Room numbers identify rooms in the plan. The layouts and placements are interpretations.
         A museum credit identifies the reference for a model. It does not establish who owned an object.
         The collection year identifies the set of models, which can be used across several years.</p>
@@ -735,19 +774,17 @@ async function json(url, fallback) {
 
 async function boot() {
   const status = $('#status');
-  try {
-    const r = await fetch(new URL('data.json', HERE));
-    if (!r.ok) throw new Error(`data.json: HTTP ${r.status}`);
-    DATA_JSON = await r.json();
-  } catch (err) {
-    status.textContent = `The kits did not load (${err.message}).`;
-    status.classList.add('err');
-    return;
-  }
-  const [kit, rooms, thumbnails] = await Promise.all([
+  const [data, kit, rooms, thumbnails] = await Promise.all([
+    json(new URL('data.json.gz', HERE), null),
     json(new URL('interiors/furniture/models.json', APP), null),
     json(new URL('rooms.json.gz', HERE), null), json(new URL('pieces.json', HERE), []),
   ]);
+  if (!data) {
+    status.textContent = 'The building and kit catalogue did not load. Please reload the page.';
+    status.classList.add('err');
+    return;
+  }
+  DATA_JSON = data;
   furniture = kit;
   plans = rooms ?? {};
   sheetRows = Math.ceil(thumbnails.length / 20);
