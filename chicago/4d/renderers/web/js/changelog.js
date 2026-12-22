@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4105, ts: '2026-12-22T15:31:05.090Z', date: 'Dec 22, 2026, 9:31 AM CT', title: 'Walk up to the popcorn counter at the 1893 fair', kind: 'feature',
+    items: [
+      'Follow the paving from the Transportation Building to the popcorn window. A slatted bench, two corded lawns and three arc lamps mark the way north from the Terminal.',
+    ] },
   { v: 4104, ts: '2026-12-22T15:04:09.379Z', date: 'Dec 22, 2026, 9:04 AM CT', title: 'A smaller memory footprint for the 1871 walk', kind: 'fix',
     items: [
       'Phones keep the street map and the surfaces underfoot in less memory. Blocks out of view can stay compressed until you look their way.',
