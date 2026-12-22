@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4097, ts: '2026-12-22T11:45:05.527Z', date: 'Dec 22, 2026, 5:45 AM CT', title: 'Explore early Chicago interiors and their furniture', kind: 'feature',
+    items: [
+      'Explore 779 reconstructed interiors from 1812 and 1835, from the Kinzie house to the Green Tree Tavern.',
+      'Go from a room to its furniture or open the building’s exterior in 3D.',
+      'Search by historic names and browse buildings and interiors a page at a time.',
+    ] },
   { v: 4096, ts: '2026-12-22T05:21:19.548Z', date: 'Dec 21, 2026, 11:21 PM CT', title: 'Clothes get wet, muddy and dusty by cloth and work', kind: 'improvement',
     items: [
       'In the rain a coat soaks and dries by its own cloth; a shirt under it stays drier.',
