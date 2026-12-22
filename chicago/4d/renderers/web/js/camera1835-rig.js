@@ -130,7 +130,7 @@ export function createRig(environment = {}) {
     const frame = blend(10);
     const aim = focus && focus.distanceToSquared(eye) > 0.04;
     const view = aim ? VIEWS.shoulder : VIEWS[mode] ?? VIEWS.first;
-    const adapt = false;
+    const adapt = !reduced && (view === VIEWS.follow || view === VIEWS.high);
     const pace = adapt ? clamp(speed / 10, 0, 1) : 0;
     const multiplier = scale * (aim ? 1 : clamp(zoom, 0.35, 3));
     length = mix(length, view[0] * multiplier * (1 + 0.24 * pace), frame);
