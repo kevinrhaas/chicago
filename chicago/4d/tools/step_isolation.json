@@ -6986,6 +6986,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_facial_hair_speech.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_fatigue_shades.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7059,6 +7063,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_hair_proxy.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_hair_rotation.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
