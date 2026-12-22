@@ -10589,5 +10589,14 @@ step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm beyond
 step "Riders measured on the body: hips move no more than 15 mm against the drawn seat leather and each foot stays on its tread from sit through walk, trot, canter and gallop at both riding levels, and no leg shows through a side-saddle habit from five sides (T-4311)" \
   node tools/test_seated_fit.mjs
 
+# T-4322 (People H37): people walking together keep one pace side by side (group-pace.js), and in
+# 1835 and 1871 people out talking at their doors stand in knots of three to six (street-knots.js),
+# in Node with real HumanActor figures and the real towns (about 10 s): an outing of two before and
+# after, knots in the 1835 and 1871 towns with no place in a building, a knot built from the crowd
+# talking one speaker a conversation and going in one by one. Not a visual review. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Groups respond to one another: two walking together stay side by side at one pace past passers-by (single file 96 s before), and 1835's and 1871's people out at their doors stand in knots of three to six that talk one speaker a conversation and break up one by one, no place in a building (T-4322)" \
+  node tools/test_group_pace_knots.mjs
+
 check_summary
 exit $CHECK_FAILED
