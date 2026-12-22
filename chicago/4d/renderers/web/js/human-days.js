@@ -947,11 +947,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   const byStructure = new Map();
   for (const s of doors?.structures ?? []) byStructure.set(s.structure, s);
 
+  // T-4299: at the eyes themselves where the body can say (human-life.js eyePoint; a girl's are not
+  // at 1.6 m), and kept on them as they move (attend's `of`).
   const headOf = (actor) => {
-    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); v.y += HEAD_M; return v; }
+    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); if (actor.life?.eyePoint?.(v)) return v; v.y += HEAD_M; return v; }
     return null;
   };
-  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds); };
+  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds, at.life); };
   const talk = (actor, on) => actor.actions?.setTalk?.(on);
   // T-3744: a visitor in the air (Fly, a film's camera) has no feet in the town, but their eye
   // still sees it: within NEAR_M of the eye, people walk and turn rather than jump into place.

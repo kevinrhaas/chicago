@@ -49,7 +49,10 @@ export function streetLife(held, engaged) {
       s.stood = true;
       a.setState('standing');
       const height = s.other ? b.root.position.y + 1.55 : a.root.position.y + (b.height ?? 1.32);
-      a.life?.attend(new Vector3(b.e, height, -b.n), s.duration - s.elapsed);
+      // T-4299: a partner's own eyes (human-life.js eyePoint), kept on them as they move.
+      const at = new Vector3(b.e, height, -b.n);
+      if (s.other) b.life?.eyePoint?.(at);
+      a.life?.attend(at, s.duration - s.elapsed, s.other ? b.life : null);
     }
     if (!s.other) return;
     // Let both finish turning. One talks with a hand, the listener nods,
