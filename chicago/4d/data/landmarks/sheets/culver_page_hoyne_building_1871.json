@@ -12,7 +12,7 @@
  "boards": {
   "culver": {
    "w_m": 9.2,
-   "h_m": 0.45,
+   "h_m": 0.67,
    "ground": "#d9d2c0",
    "letter": "#2b221a",
    "seams_m": 0,
@@ -21,26 +21,28 @@
     {
      "text": "CULVER, PAGE, HOYNE & CO.",
      "face": "roman",
-     "size": 1.0
+     "size": 1.36
     }
    ],
-   "border": false
+   "border": false,
+   "px_per_m": 72
   },
   "american": {
    "w_m": 9.2,
-   "h_m": 0.4,
-   "ground": "#d9d2c0",
-   "letter": "#2b221a",
+   "h_m": 0.57,
+   "ground": "#302822",
+   "letter": "#fff2cd",
    "seams_m": 0,
    "margin_m": 0.02,
    "lines": [
     {
      "text": "AMERICAN  INSURANCE  COMPANY",
      "face": "roman",
-     "size": 1.0
+     "size": 1.36
     }
    ],
-   "border": false
+   "border": false,
+   "px_per_m": 72
   }
  }
 }

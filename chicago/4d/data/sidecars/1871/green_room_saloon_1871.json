@@ -123,7 +123,7 @@
                     "w": 0.85,
                     "h": 2.0,
                     "sill": 1.8,
-                    "hood": "cornice",
+                    "hood": "none",
                     "bays": {
                       "at": [
                         0.95,
@@ -139,7 +139,8 @@
                     "w": 0.8,
                     "h": 1.2,
                     "sill": 0.8,
-                    "hood": "cornice"
+                    "hood": "none",
+                    "shuttered": true
                   }
                 ],
                 "override": [
@@ -181,13 +182,23 @@
                     "h": 3.15,
                     "sill": 0.25,
                     "hood": "none"
+                  },
+                  {
+                    "bays": [
+                      0,
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "shuttered": true
                   }
                 ],
                 "confidence": "attested",
                 "sources": [
                   "andreas_1885_v2_mcvickers_theatre_plate"
                 ],
-                "note": "The front: two tall shuttered windows at its east end and the shop front with its door under the '76' board to the west on the ground storey, four shuttered windows over them, as engraved."
+                "note": "The front: two tall shuttered windows at its east end and the shop front with its door under the '76' board to the west on the ground storey, four shuttered windows over them, as engraved. The closed louvres are pictured. Their pitch and finish are reconstructed."
               },
               "E": {
                 "bays": {
@@ -402,7 +413,7 @@
             ],
             "z": [
               8.6,
-              9.6
+              10.26
             ],
             "d": 0.12,
             "back": "wood_white",
@@ -410,7 +421,8 @@
             "sources": [
               "andreas_1885_v2_mcvickers_theatre_plate"
             ],
-            "note": "The raised middle of the false front, FRANK MUNROE'S over GREEN ROOM; the engraving rounds its top, which is drawn square."
+            "note": "FRANK MUNROE'S curves along the crown of the raised centre above a straight GREEN ROOM line. The rise is estimated from Andreas p. 598.",
+            "arched_line": 0.56
           },
           {
             "board": "num76",
@@ -487,24 +499,6 @@
             "note": "The deep cornice and frieze under the false front."
           },
           {
-            "box": [
-              6.1,
-              15.95,
-              6.8,
-              16.65
-            ],
-            "z": [
-              4.9,
-              7.2
-            ],
-            "material": "iron",
-            "confidence": "attested",
-            "sources": [
-              "andreas_1885_v2_mcvickers_theatre_plate"
-            ],
-            "note": "The big lantern sign hung out over the walk on its bracket, drawn as a dark block."
-          },
-          {
             "line": [
               [
                 6.45,
@@ -516,8 +510,8 @@
               ]
             ],
             "z": [
-              7.0,
-              7.12
+              7.08,
+              7.2
             ],
             "w": 0.08,
             "material": "iron",
@@ -532,6 +526,22 @@
         "sources": [
           "andreas_1885_v2_mcvickers_theatre_plate",
           "edwards_chicago_directory_1871"
+        ],
+        "lantern_signs": [
+          {
+            "at": [
+              6.45,
+              16.3,
+              4.18
+            ],
+            "w": 1.07,
+            "h": 3.45,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "The projecting sign over the walk, its tapered base, finial and round emblems from Andreas p. 598. The outlines are scaled from the plate. The emblems are too small to read and are represented by roundels. Colours and the two unseen panes are reconstructed."
+          }
         ]
       },
       "confidence": "attested",
@@ -588,7 +598,7 @@
       "tier": 3,
       "tier_label": "compiled secondary (Andreas)",
       "what_it_supplies": [
-        "the theatre's front: storeys, window hoods, lettered cornice, belvedere, ground-storey colonnade and balcony",
+        "the theatre's front: storeys, window hoods, lettered cornice, roof pavilions, eagle, ground-storey colonnade and balcony",
         "that it stood among brick blocks and frame shops on Madison Street"
       ],
       "what_it_does_not_supply": [

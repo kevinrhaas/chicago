@@ -356,8 +356,8 @@ COURT_HOUSE_SQUARE = {
     "trees": (
         # the Randolph Street lawn, a file inside the fence (the stereograph's side)
         (7.5, 106.4, "mature"), (18.5, 106.8, "mature"), (29.5, 106.2, "mature"), (49.0, 106.5, "mature"),
-        (59.5, 106.0, "mature"), (70.5, 106.6, "mature"), (81.5, 106.2, "young"),
-        (5.5, 94.0, "mature"), (86.0, 93.5, "mature"), (22.0, 92.5, "young"), (62.0, 91.8, "young"),
+        (59.5, 106.0, "mature"), (70.5, 106.6, "young"), (81.5, 106.2, "young"),
+        (5.5, 94.0, "mature"), (85.0, 101.0, "young"), (22.0, 92.5, "young"), (62.0, 91.8, "young"),
         # the Washington Street lawn: the engraving's two large trees at the west end, a file east of the
         # open ground before the south steps
         (5.5, 6.5, "mature"), (14.5, 4.6, "mature"), (6.5, 18.5, "mature"), (26.0, 4.8, "young"),
@@ -416,6 +416,15 @@ def court_house_square_trees(g=None):
                     "kind": kind, "variant": int(phase("var" + key) * 12) % 12,
                     "yaw_deg": r2(phase("yaw" + key) * 360),
                     "scale": r2((0.6 if young else 1.1) + phase("sc" + key) * 0.3)})
+        if g["id"] == "court_house_square":
+            # Lovejoy & Foster, LOC 1s12325. Two narrow trees flank the corner,
+            # with open sky above the front wing to their right (T-4476).
+            if i in (6, 8):
+                out[-1].update(form="high_head", scale=0.60)
+            elif i == 4:
+                out[-1]["scale"] = 0.80
+            elif i == 5:
+                out[-1]["scale"] = 0.26
     card = {"name": g["name"], "note": g["note"], "structure": g["structure"], "sources": g["sources"], "tier": g["tier"],
             "position_tier": g["position_tier"], "liberty": g["liberty"], "trees": len(out)}
     return out, card
@@ -578,6 +587,24 @@ def inside(p, poly) -> bool:
 
 def r2(v: float) -> float:
     return round(v, 2)
+
+
+def outer_tree_seed(w):
+    """Keep the T-3885 planting on walks renumbered by T-4484's pavement cuts.
+
+    One new break in West Chicago Avenue and one fewer in West Division Street
+    advance the intervening segment numbers by one. The same walk endpoints
+    (within 1 mm) keep their earlier draw. Geometry and clearance use current IDs.
+    """
+    if w.run == "wside_chicago_avenue" and w.id.startswith("wside_chicago_avenue__9394_walk_"):
+        return w.id.replace("__9394_", "__9393_") + "_2"
+    if w.run == "wside_division_street":
+        number, suffix = w.id.split("__")[1].split("_walk_")
+        if number == "9419" and suffix.endswith("_1"):
+            return w.id[:-2]
+        if 9395 <= int(number) <= 9419:
+            return f"{w.run}__{int(number)-1}_walk_{suffix}"
+    return w.id
 
 
 class Walk:
@@ -797,6 +824,25 @@ def telegraph_routes(rec) -> list:
         grade = "attested" if pics else ("inferred" if boxes else "reconstructed")
         out.append({"street": name, "grade": grade, "pictures": pics, "fire_alarm_boxes": boxes})
     return out
+
+
+# T-4476. Clark, NBY 1382 (newberry_clark_c1869_water_works), shows a few
+# young or pollarded trees with clear stems and narrow heads before the works.
+# In the 1200 px print their silhouettes rise about 105-120 px. At the two
+# reconstructed Chicago Avenue planting places (depths 80 and 72 m in the
+# mirrored fit, focal length 2836 px), that suggests about 3 m, or 0.15 of
+# the parkway elm's 20 m middle height. The correspondence, heights and
+# October foliage are liberties. Keep the two walk slots, not serial ids
+# that change when another street is replanted. A separate head form also
+# keeps these small trees out of the citywide elm template's height range.
+WATER_WORKS_SLOTS = {"chicago_avenue_0051__2961_walk_-1#0", "chicago_avenue_0051__2961_walk_-1#1"}
+
+
+def water_works_saplings(trees):
+    """Change only the habit and size of the two existing trees before the works."""
+    for tree in trees:
+        if tree["id"] in WATER_WORKS_SLOTS:
+            tree.update(kind="young", form="high_head", scale=0.15)
 
 
 def build() -> dict:
@@ -1121,7 +1167,7 @@ def build() -> dict:
             and house_district(mid) is not None
     outer_walks = [Walk(s) for s in ctx["walk_surfaces"] if s["kind"] == "walk"]
     outer_walks = [w for w in outer_walks if w.L > 2 and not core_planted(w)]
-    outer_walks.sort(key=lambda w: w.id)
+    outer_walks.sort(key=outer_tree_seed)
     oways = house_ways(ctx, outer_walks, landmarks)
 
     def outer_blocked(w, t, p, want=1.0, hk=1.0):
@@ -1143,12 +1189,13 @@ def build() -> dict:
         gap, young_share = OUTER_GAP_SHARE[district], OUTER_YOUNG_SHARE.get(district, OUTER_YOUNG_DEFAULT)
         # A face planted by its own householders: some full, some thin (OUTER_FACE_SPREAD), mostly
         # of one kind with others among them (outer_species).
-        gap = min(0.92, max(0.05, gap + (phase("wg" + w.id) - 0.5) * OUTER_FACE_SPREAD))
-        face_kind = outer_species("sp" + w.id, district)
-        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + w.id)
+        seed = outer_tree_seed(w)
+        gap = min(0.92, max(0.05, gap + (phase("wg" + seed) - 0.5) * OUTER_FACE_SPREAD))
+        face_kind = outer_species("sp" + seed, district)
+        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + seed)
         k = 0
         while t < w.L - TREE_END_CLEAR_M:
-            key = f"{w.id}#{k}"
+            key = f"{seed}#{k}"
             if phase("gap" + key) >= gap:
                 tt = min(max(t + (phase("jit" + key) - 0.5) * OUTER_JITTER_M, TREE_END_CLEAR_M), w.L - TREE_END_CLEAR_M)
                 p = w.at(tt, TREE_KERB_INSET_M)
@@ -1185,6 +1232,7 @@ def build() -> dict:
     outer = [tr for tr in outer if not on_track(tbins, tr["e"], tr["n"])]
     yard = [tr for tr in yard if not on_track(tbins, tr["e"], tr["n"])]
     LAST.update(trees_on_track=railed - len(trees) - len(outer) - len(yard))
+    water_works_saplings(trees)
     bad = check_trees(trees, walks, ways, ccell, solid) + check_trees(outer, outer_walks, oways, ccell, solid) \
         + check_yard_trees(yard, ctx) + check_tree_walls(trees, wcell) \
         + check_tree_walls(outer, wcell, lambda t: SPECIES_H[t["species"]])
@@ -2058,6 +2106,13 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the station is a building, not a corner"})
             continue
         J = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
+        # T-4484. The directory gives these junctions on pp. 34–35. Their riverside divisions
+        # extend beyond DIVISION_OK's rectangular cutoffs. Accept only a single citywide match
+        # on both full plan names (including the prefixes), still subject to the kerb checks.
+        if not J and st["box"] in (49, 51, 156, 173, 182, 327):
+            matches = jidx_all.get(frozenset(st["streets"]), ())
+            if len(matches) == 1:
+                J = matches[0]
         if not J:
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": no_corner_why(st["streets"])})
             continue
@@ -2367,7 +2422,7 @@ def dress_kinds() -> dict:
             "form_note": "Andreas (vol. 2, pp. 92-94): the signal boxes were 'cottage-shaped, of heavy cast-iron, and fastened to the side of a house, or post', and 'at first all the boxes were provided with signs stating where the keys could be found'; Chicago's system (Gamewell's, built by Kinnard & Co.) opened on 2 June 1865 with 106 boxes. No picture of a Chicago box of 1871 has been read: its size, its red paint and its post are ours.",
             "model_m": {"post_h_m": 1.95, "post_w_m": 0.13, "box_w_m": 0.3, "box_h_m": 0.42, "box_d_m": 0.2, "box_at_m": 1.2},
             "what": "A fire-alarm telegraph box", "ticket": DRESS_TICKET,
-            "rule_note": f"Edwards' 1871 directory lists the fire-alarm stations by number and corner ({rec})",
+            "rule_note": f"Edwards' 1871 directory lists the stations by number and location ({rec}). On p. 35 it announces moves and 30 more boxes for August. Which locations changed by October 8 is unknown",
         },
         "fire_hydrant": {
             "name": "fire hydrant",
@@ -2624,6 +2679,12 @@ def tree_self_test() -> int:
     L = LAST
     args = (L["walks"], L["ways"], L["ccell"], L["solid"])
     fails = 0
+    saplings = [(t["e"], t["n"], t["kind"], t.get("form"), t["scale"])
+                for t in L["trees"] if t["id"] in WATER_WORKS_SLOTS]
+    if sorted(saplings) != [(1073.37, 1110.77, "young", "high_head", 0.15),
+                            (1082.94, 1110.89, "young", "high_head", 0.15)]:
+        print("FAIL the two young Chicago Avenue trees before the Water Works:", saplings)
+        fails += 1
     good = check_trees(L["trees"], *args)
     if good:
         print("FAIL the committed planting is not clean:", good[:3])

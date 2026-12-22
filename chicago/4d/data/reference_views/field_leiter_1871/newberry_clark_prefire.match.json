@@ -2,7 +2,7 @@
   "structure_id": "field_leiter_1871",
   "view": "newberry_clark_prefire",
   "glb": "assets/gltf/field_leiter_1871__store_1868_1871.glb",
-  "glb_sha256": "d1d608bea4487ae9730b0e5a0c34c7e8709a988ae2a2d7169742604c48e75666",
+  "glb_sha256": "c2f8bb23a5505bc709153d5197a7b7284f8391c3fe20b2623276b14d79976cd9",
   "camera_sha256": "98d80b5ac735928610c4698172e71cb8dfccfdcc1b9f7132860510ce27a8aa80",
   "photo_sha256": "d129ed27e82dbe5e367303c0a309174ed43e69a7a6a17e7e4737fb91dc934af0",
   "side_by_side": "docs/RESEARCH/photo-match/field_leiter_1871/newberry_clark_prefire-side-by-side.jpg",
@@ -33,7 +33,7 @@
       "status": "fixed"
     },
     {
-      "what": "The pilasters' carved capitals, the window aedicules' columns and the pavilions' carved crests and pediments are drawn as plain pilasters, arch hoods and dormers",
+      "what": "The pilaster capitals and window columns have simpler profiles than the photograph shows (T-4473)",
       "status": "within tolerance"
     },
     {
@@ -50,6 +50,10 @@
     },
     {
       "what": "The dentil course under the cornice, as the photograph shows it",
+      "status": "fixed"
+    },
+    {
+      "what": "At the north pavilion two tall lights rise between round openings. Round openings also flank the corner dormer. The three intermediate dormers clear the balustrade. (T-4473)",
       "status": "fixed"
     }
   ],

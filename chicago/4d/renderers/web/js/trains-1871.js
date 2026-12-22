@@ -53,6 +53,7 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireMap, minutesOf } from './fire-map.js';
 import { weather } from './weathering.js';
+import { townWindScene } from './wind-gust.js';
 import { LANG } from './strings/index.js';
 import { tripWordsEs } from './train-words-es.js'; // T-4170: the trains named in Spanish
 import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
@@ -952,7 +953,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   // the smoke and steam: each engine near the eye keeps its own puffs where they were let go, in the world, and they rise,
   // spread and drift on the wind; the stack beats four times a turn of the drivers, harder the faster and the harder it works
   const smokeM = new THREE.Matrix4(), smokeQ = new THREE.Quaternion(), smokeP = new THREE.Vector3(), smokeSc = new THREE.Vector3();
-  const wind = { e: 1.1, n: 0.6 };   // a light south-west wind, as on the day (the fire ran before it)
+  // T-4486: keep the plume's slow horizontal drift, with the direction of the town's wind.
+  const driftMps = Math.hypot(1.1, 0.6);
   const SMOKE_COLOR = { coal: C('#4a4541'), wood: C('#857e74'), steam: C('#f1f0ec') };   // T-4146: wood a shade deeper
   const BEAT_M = (2 * Math.PI * DRIVER_R) / 4;
   const rings = new Map();             // trip -> { puffs: [], beat, lastRoll, blow, cock }
@@ -973,7 +975,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   let frameEnd = 0;
   function emit(R, kind, p, o) {
     if (R.puffs.length >= PUFF_RING) R.puffs.shift();
-    R.puffs.push({ x: p.x, y: p.y, z: p.z, t: frameEnd - (o.age0 ?? 0), kind, life: o.life, v: o.v ?? 0, size: o.size ?? 0.6, grow: o.grow ?? 3,
+    R.puffs.push({ x: p.x, y: p.y, z: p.z, driftAge: 0, t: frameEnd - (o.age0 ?? 0), kind, life: o.life, v: o.v ?? 0, size: o.size ?? 0.6, grow: o.grow ?? 3,
       vx: o.vx ?? 0, vz: o.vz ?? 0, a: o.a ?? 0.7, k: o.k ?? 1.6, buoy: o.buoy ?? 0.45 });
   }
   // T-4146: the plume. The stack's exhaust leaves it as a continuous column (PLUME_HZ puffs a second, set down along the
@@ -1062,7 +1064,13 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         if (i >= smoke.instanceMatrix.count) return;
         const rise = q.v * (1 - Math.exp(-q.k * age)) / q.k + q.buoy * age;    // thrown up, slowed by the air, then buoyant
         const drag = (1 - Math.exp(-1.4 * age)) / 1.4;                         // the speed it left with, lost to the air
-        smokeP.set(q.x + wind.e * age + q.vx * drag, q.y + rise, q.z - wind.n * age + q.vz * drag);
+        // Advance only the elapsed part, including the first fractional frame. A weather change
+        // bends the trail from here, without moving old smoke while the clock is paused.
+        const step = (age - q.driftAge) * driftMps;
+        q.x += townWindScene.x * step;
+        q.z += townWindScene.y * step;
+        q.driftAge = age;
+        smokeP.set(q.x + q.vx * drag, q.y + rise, q.z + q.vz * drag);
         const size = q.size + q.grow * Math.pow(f, 0.75);
         smokeSc.set(size, size, size);
         smokeQ.copy(camera.quaternion);

@@ -5,7 +5,7 @@
  "kit": "landmark",
  "library": "rooms-1871",
  "label": "Crosby's Opera House",
- "note": "Washington Street front from Carbutt. The auditorium follows the arrangement in Leslie's engraving and Sheahan's description, with the renewed finishes reported on 29 September 1871. Room positions, stairways and seat rows are reconstructed. The State Street concert wing is outside this footprint. See L-1871-crosbys-interior-4086.",
+ "note": "The Washington Street shop bays and two-storey entrance follow Carbutt and Clark. The saloon window records the upper arch’s bounding box above a reconstructed sill. The auditorium follows the arrangement in Leslie's engraving and Sheahan's description, with the renewed finishes reported on 29 September 1871. Room positions, stairways and seat rows are reconstructed. The State Street concert wing is outside this footprint. See L-1871-crosbys-interior-4086.",
  "grade": "reconstructed",
  "sources": [
   "loc_stereo_1s47902_crosbys_opera_house",
@@ -1595,16 +1595,16 @@
    ],
    "edge": [
     [
-     -1.7,
+     -2.05,
      -27.18
     ],
     [
-     1.7,
+     2.05,
      -27.18
     ]
    ],
    "sill_m": 0,
-   "head_m": 3.7,
+   "head_m": 3.76,
    "state": "closed",
    "grade": "inferred",
    "sources": [
@@ -3410,11 +3410,11 @@
    ],
    "edge": [
     [
-     22.577,
+     22.36,
      -27.18
     ],
     [
-     19.977,
+     19.76,
      -27.18
     ]
    ],
@@ -3510,11 +3510,11 @@
    ],
    "edge": [
     [
-     19.031,
+     18.99,
      -27.18
     ],
     [
-     16.431,
+     16.39,
      -27.18
     ]
    ],
@@ -3610,11 +3610,11 @@
    ],
    "edge": [
     [
-     15.485,
+     15.54,
      -27.18
     ],
     [
-     12.885,
+     12.94,
      -27.18
     ]
    ],
@@ -3710,11 +3710,11 @@
    ],
    "edge": [
     [
-     11.938,
+     12.1,
      -27.18
     ],
     [
-     9.338,
+     9.5,
      -27.18
     ]
    ],
@@ -3810,11 +3810,11 @@
    ],
    "edge": [
     [
-     8.392,
+     8.67,
      -27.18
     ],
     [
-     5.792,
+     6.07,
      -27.18
     ]
    ],
@@ -3910,11 +3910,11 @@
    ],
    "edge": [
     [
-     4.846,
+     5.35,
      -27.18
     ],
     [
-     2.246,
+     2.75,
      -27.18
     ]
    ],
@@ -4010,16 +4010,16 @@
    ],
    "edge": [
     [
-     1.2,
+     2.05,
      -27.18
     ],
     [
-     -1.2,
+     -2.05,
      -27.18
     ]
    ],
    "sill_m": 0.9,
-   "head_m": 4.3,
+   "head_m": 3.78,
    "state": "fixed",
    "grade": "inferred",
    "sources": [
@@ -4085,11 +4085,11 @@
    ],
    "edge": [
     [
-     -2.246,
+     -2.75,
      -27.18
     ],
     [
-     -4.846,
+     -5.35,
      -27.18
     ]
    ],
@@ -4185,11 +4185,11 @@
    ],
    "edge": [
     [
-     -5.792,
+     -6.07,
      -27.18
     ],
     [
-     -8.392,
+     -8.67,
      -27.18
     ]
    ],
@@ -4285,11 +4285,11 @@
    ],
    "edge": [
     [
-     -9.338,
+     -9.5,
      -27.18
     ],
     [
-     -11.938,
+     -12.1,
      -27.18
     ]
    ],
@@ -4385,11 +4385,11 @@
    ],
    "edge": [
     [
-     -12.885,
+     -12.94,
      -27.18
     ],
     [
-     -15.485,
+     -15.54,
      -27.18
     ]
    ],
@@ -4485,11 +4485,11 @@
    ],
    "edge": [
     [
-     -16.431,
+     -16.39,
      -27.18
     ],
     [
-     -19.031,
+     -18.99,
      -27.18
     ]
    ],
@@ -4585,11 +4585,11 @@
    ],
    "edge": [
     [
-     -19.977,
+     -19.76,
      -27.18
     ],
     [
-     -22.577,
+     -22.36,
      -27.18
     ]
    ],

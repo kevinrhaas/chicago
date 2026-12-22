@@ -1,0 +1,28 @@
+{
+ "structure_id": "lind_block_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_lind_block_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4192/andreas_1885_v2_p753_lind_block.jpg",
+ "image_px": [
+  1292,
+  957
+ ],
+ "principal_px": [
+  646.0,
+  755.74
+ ],
+ "focal_px": 1581.96,
+ "eye": [
+  51.7258,
+  -38.4446,
+  0.4919
+ ],
+ "yaw_deg": 326.30725,
+ "sky": "overcast",
+ "solve": "T-4474. Andreas, History of Chicago vol. 2 (1885), p. 753. Drawn perspective, retrospective publication and reconstructed scale. Randolph left, Market right. Fit the three visible wall corners at grade and cornice, 20.6 by 46 m and 18.8 m high. Wagons obscure the feet and the signboard stands above the cornice. Least squares with a level camera and principal point on the crop's centre column. Across 6 points RMS 14.9 px, maximum 21.0 px. Overcast key from the brighter face as a tonal approximation. Cast shadows give no reliable solar angle.",
+ "sun_uvy": [
+  0.15,
+  -1,
+  1
+ ]
+}

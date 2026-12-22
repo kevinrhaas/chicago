@@ -2,7 +2,7 @@
   "structure_id": "michigan_southern_rock_island_depot_1871",
   "view": "jevne_almini_p164",
   "glb": "assets/gltf/michigan_southern_rock_island_depot_1871__depot_1867_1871.glb",
-  "glb_sha256": "e7db5a70916f6a2338aefa06334b460b25fb37bff39b178ddbc422668a5e1afb",
+  "glb_sha256": "f80f4816e647360dfbc4a75fa8648b82236e9bb5ee55606b336feb756dcc454d",
   "camera_sha256": "87312fd7410dc0baaaa4f6452aea86f6b150554873d8977768e3f4af90366b37",
   "photo_sha256": "7aa0036c6087e40e9ff855027f3cd35dd945419e60686ee5e49e650a9add9fac",
   "side_by_side": "docs/RESEARCH/photo-match/michigan_southern_rock_island_depot_1871/jevne_almini_p164-side-by-side.jpg",
@@ -13,7 +13,7 @@
       "status": "fixed"
     },
     {
-      "what": "Three storeys of round-headed windows under arched hoods, paired windows in the towers, the arched entrance, bracketed cornices, the towers' tall curved mansards with dormers and iron cresting (the central one highest, with a chimney and the flag), the wings' low mansard attic.",
+      "what": "The three storeys, tall central mansard with the flagstaff, lower towers and intervening wings follow the plate. The flag cloth is supplied in the animated scene (T-3961) (T-4473)",
       "status": "fixed"
     },
     {
@@ -33,8 +33,8 @@
       "status": "within tolerance"
     },
     {
-      "what": "The plate's rusticated tower corners, window groups of three in the towers (built as pairs), the wings' varying window counts and the carved ornament over the cornices are plainer here; each under a foot at the plate's distance.",
-      "status": "within tolerance"
+      "what": "Three separately arched windows span each upper row of the near Jackson Street tower. Columns frame the recessed entrance below a projecting stone arch. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The flag flies in the app as cloth (flags.js) and is not drawn by this review render.",

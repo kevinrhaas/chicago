@@ -53746,27 +53746,31 @@
    "ticket": "T-3949",
    "liberty": "L-1871-court-house-square-walks",
    "where": "inside Court House Square's fence, between the Court House and Randolph and Washington Streets",
-   "surface": "flagged stone walks through the lawns: one from each street gate straight to the flight of steps before the north and south porticoes, and one along each front from wing to wing",
-   "says": "The square's walks as its pictures show them: Lovejoy & Foster's stereograph has a paved way inside the Randolph Street gate to the north steps, and Andreas's engraving a broad walk from the Washington Street gate across the lawn to the south steps, with people on a walk along the front.",
+   "surface": "Flagged walks along the wings, from the central street gates to the steps and through the northeast corner.",
+   "says": "The stereographs show pale paving and paired lamps near Clark and Randolph. The engraving shows people on paths across the south lawn.",
    "grade": "documented",
    "position_grade": "reconstructed",
    "surface_grade": "inferred",
-   "placed_by": "the square's own frame (the structure court_house_square_1871): each gate walk on its gate in the fence, ending at its flight (the structure cook_county_court_house_1871's steps); the front walks along the wings' fronts",
+   "placed_by": "In the square’s frame the northeast walk joins the Clark street walk to the path along the north wing. The mid-block walks line up with the two flights of steps.",
    "sources": [
     {
      "id": "loc_stereo_1s12325_court_house",
-     "locator": "from Clark and Randolph: the north gate between its two lamps, a pale paved way inside it up to the north steps, the lawn behind the fence either side"
+     "locator": "The iron fence recedes either way from a lamped entrance, with paving inside it and the north steps beyond."
     },
     {
      "id": "andreas_1885_v2_court_house_plate",
-     "locator": "vol. 2, p. 65, 'The Court-House before the fire': the Washington Street gate between two lamps, a broad walk from it across the lawn to the south flight, people walking along the front"
+     "locator": "Vol. 2, p. 65. Two lamps at the turn from Washington to Clark, with people on walks across the lawn."
     },
     {
      "id": "palmatary_1857_chicago_view",
      "locator": "the square drawn round the 1853 house before the wings: walks through the lawn to the doors, trees in clumps, the fence round it"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "At lower left, two lamps on the turn in the railing near Clark and Randolph and a pale walk approaching the corner."
     }
    ],
-   "note": "The pictures show the gates, the walks to the steps and the lawn; the walks' widths, the front walks' ends and their stone are reconstructed. T-4140: the lawn inside the four walks (street-surfaces-1871.js YARD_KEEP) is marked as the square's watered grass, which draws nothing and keeps greener through the drought.",
+   "note": "T-4476. The corner walk, its exact course, the four existing walks, their widths and the choice of stone are reconstructed. T-4140 keeps the watered lawn greener through drought.",
    "polys": [
     {
      "kind": "park_grass",
@@ -53870,6 +53874,27 @@
       [
        477.74,
        -303.57
+      ]
+     ]
+    },
+    {
+     "kind": "flag_walk",
+     "pts": [
+      [
+       524.84,
+       -303.3
+      ],
+      [
+       529.96,
+       -303.26
+      ],
+      [
+       568.43,
+       -271.96
+      ],
+      [
+       568.4,
+       -267.87
       ]
      ]
     }

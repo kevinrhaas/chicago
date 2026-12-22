@@ -1,46 +1,194 @@
 {
- "_doc": "T-4192. The lettering on The Exchange Bank Building, Lake and Clark Streets: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/exchange_bank_building_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "_doc": "T-4474. Sign lettering read from the linked Andreas engraving.",
  "structure_id": "exchange_bank_building_1871",
- "px_per_m": 40,
+ "px_per_m": 64,
  "sheet_px": [
   1024,
-  256
+  512
  ],
- "grade": "attested",
+ "grade": "inferred",
  "liberty": "L-1871-downtown-4192",
- "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "note": "Readings and uncertainties accompany each board. Fonts, dimensions and colours reconstructed.",
  "boards": {
   "exchange_bank": {
-   "w_m": 10.0,
-   "h_m": 0.5,
-   "ground": "#d9d2c0",
-   "letter": "#2b221a",
-   "seams_m": 0,
-   "margin_m": 0.02,
-   "lines": [
+   "kind": "composed",
+   "w_m": 12.96,
+   "h_m": 0.74,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
     {
-     "text": "EXCHANGE  BANK",
-     "face": "roman",
-     "size": 1.0
+     "type": "text",
+     "face": "condensed",
+     "text": "EXCHANGE   BANK",
+     "x_m": 6.48,
+     "y_m": 0.37,
+     "cap_m": 0.503,
+     "cap_ratio": 0.86,
+     "max_w_m": 12.312,
+     "track_m": 0.126
     }
-   ],
-   "border": false
+   ]
   },
   "tinkham": {
-   "w_m": 10.0,
-   "h_m": 0.5,
-   "ground": "#d9d2c0",
-   "letter": "#2b221a",
-   "seams_m": 0,
-   "margin_m": 0.02,
-   "lines": [
+   "kind": "composed",
+   "w_m": 12.96,
+   "h_m": 0.74,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
     {
+     "type": "text",
+     "face": "condensed",
      "text": "E. I. TINKHAM & CO.",
-     "face": "roman",
-     "size": 1.0
+     "x_m": 6.48,
+     "y_m": 0.37,
+     "cap_m": 0.503,
+     "cap_ratio": 0.86,
+     "max_w_m": 12.312,
+     "track_m": 0.126
     }
-   ],
-   "border": false
+   ]
+  },
+  "agency": {
+   "kind": "composed",
+   "w_m": 7.93,
+   "h_m": 0.4,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "COMMERCIAL  AGENCY",
+     "x_m": 3.965,
+     "y_m": 0.2,
+     "cap_m": 0.272,
+     "cap_ratio": 0.86,
+     "max_w_m": 7.533499999999999,
+     "track_m": 0.068
+    }
+   ]
+  },
+  "ogden": {
+   "kind": "composed",
+   "w_m": 10.48,
+   "h_m": 0.44,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "OGDEN, FLEETWOOD & CO.",
+     "x_m": 5.24,
+     "y_m": 0.22,
+     "cap_m": 0.299,
+     "cap_ratio": 0.86,
+     "max_w_m": 9.956,
+     "track_m": 0.075
+    }
+   ]
+  },
+  "whitney": {
+   "kind": "composed",
+   "w_m": 6.43,
+   "h_m": 0.5,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "WHITNEY & SON",
+     "x_m": 3.215,
+     "y_m": 0.25,
+     "cap_m": 0.34,
+     "cap_ratio": 0.86,
+     "max_w_m": 6.108499999999999,
+     "track_m": 0.085
+    }
+   ]
+  },
+  "cutler": {
+   "kind": "composed",
+   "w_m": 6.51,
+   "h_m": 0.5,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "CUTLER & FARLEY",
+     "x_m": 3.255,
+     "y_m": 0.25,
+     "cap_m": 0.34,
+     "cap_ratio": 0.86,
+     "max_w_m": 6.1845,
+     "track_m": 0.085
+    }
+   ]
+  },
+  "huntington": {
+   "kind": "composed",
+   "w_m": 6.51,
+   "h_m": 0.5,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "HUNTINGTON & CO.",
+     "x_m": 3.255,
+     "y_m": 0.25,
+     "cap_m": 0.34,
+     "cap_ratio": 0.86,
+     "max_w_m": 6.1845,
+     "track_m": 0.085
+    }
+   ]
+  },
+  "morford": {
+   "kind": "composed",
+   "w_m": 6.43,
+   "h_m": 0.5,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "MORFORD BROTHERS",
+     "x_m": 3.215,
+     "y_m": 0.25,
+     "cap_m": 0.34,
+     "cap_ratio": 0.86,
+     "max_w_m": 6.108499999999999,
+     "track_m": 0.085
+    }
+   ]
+  },
+  "exchange_lake": {
+   "kind": "composed",
+   "w_m": 11.73,
+   "h_m": 0.74,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "EXCHANGE   BANK",
+     "x_m": 5.865,
+     "y_m": 0.37,
+     "cap_m": 0.503,
+     "cap_ratio": 0.86,
+     "max_w_m": 11.1435,
+     "track_m": 0.126
+    }
+   ]
   }
  }
 }

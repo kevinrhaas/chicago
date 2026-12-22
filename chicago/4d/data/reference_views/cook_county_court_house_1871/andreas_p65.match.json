@@ -2,7 +2,7 @@
   "structure_id": "cook_county_court_house_1871",
   "view": "andreas_p65",
   "glb": "assets/gltf/cook_county_court_house_1871__court_house_1870_1871.glb",
-  "glb_sha256": "ad74fae8b9094896a785cc68895fdccc7dea6d22a5a4ac4c7796773dfa4ad1ef",
+  "glb_sha256": "8671b48be6c6f1bb5f38b86dd1d7991f7fb1c337403990387ede268dbd2e6fde",
   "camera_sha256": "d747afa2b9809b9c905a77f4a34b78e8a1a0980c4a93021e90015b62c172d04c",
   "photo_sha256": "a6a2476a950e5cbdc5e5ff9d45736b78546a39b7c80125124a3cdcb2777c170d",
   "side_by_side": "docs/RESEARCH/photo-match/cook_county_court_house_1871/andreas_p65-side-by-side.jpg",
@@ -17,12 +17,20 @@
       "status": "within tolerance"
     },
     {
-      "what": "The middle building reads darker than the wings, where the plate draws all three alike in pale stone",
+      "what": "The new stone texture makes the 1853 building markedly darker than the wings. Andreas draws all three alike, but the contrast follows the Lovejoy & Foster stereograph (T-4473)",
       "status": "within tolerance"
     },
     {
       "what": "The square's iron fence, lamps, walks and trees and the surrounding blocks are not part of this model",
       "status": "not shown"
+    },
+    {
+      "what": "The facing clock dial is distinct from the one in profile. (T-4473)",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate puts the dial in profile on the other side and shows more of the minor roofs than the stereograph fit permits. The stereograph governs the roof centres.",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

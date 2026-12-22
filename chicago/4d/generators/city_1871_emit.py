@@ -1670,7 +1670,8 @@ class City:
             hint={"N":"north","S":"south","W":"west"}.get(name[:1]) if name[1:2]=="." else None
             ends=[]
             for key in ("from","to"):
-                c=base(st[key])
+                # T-4484: keep the report wording when a park edge supplies the cross street.
+                c=base(st.get("plan_"+key, st[key]))
                 if "river" in c:
                     # the street's end at the river: its drawn point nearest the water
                     pts=[q for x in by_base.get(S,[]) for q in (x[2],x[3])]

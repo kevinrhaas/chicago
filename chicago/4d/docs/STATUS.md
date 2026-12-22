@@ -1,3 +1,47 @@
+## Court House Square and the Water Works in 1871
+
+[T-4476](RESEARCH/grounds-1871/README.md) · A diagonal walk runs between two lamps at Clark and Randolph. Paths reach the west flight at the Water Tower and the pumping station’s pavilion. The Court House camera still misses the gate.
+
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The Court House has separate clock dials and an open belfry. The Tremont’s porch lines up with the ninth bay from Lake. Carbutt supplies a second view of Booksellers’ Row.
+
+## Seven 1871 buildings in eight pictures
+
+[T-4474](RESEARCH/leads-1871/README.md) · The Bee Hive now faces LaSalle with its short side, Union National has a diagonal stair, and Clarke House has a plain west pediment. The comparison classifies 21 leads. The later Clarke survey cannot establish its original east portico.
+
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Two cold loads restored Full coverage for all six 1871 sites at both sizes. The downtown phone diagnostic peaked at 1,000.3 MiB on a45c420c17, above the 900 MiB target.
+
+## Wind at the train shed · 8 October 1871 (T-4486)
+
+Smoke and steam follow the wind moving the trees. A change in wind turns the trail from its current position. Pausing the clock holds it still. The [moving circuit](RESEARCH/T-4486/README.md) checks State and Madison, Haymarket, DeKoven and the State Street bridge at noon and dusk in Full and Light.
+
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+The [yard sample](RESEARCH/sanborn-yards-1871/README.md) finds five stables
+inside twenty apparent small outlines. Two modeled buildings cover the
+State stable. The Centre Place row crosses a walk to a house door. None of
+441 nearby placements at either site clears the existing obstacles. The
+October 8 scene keeps its current yards.
+
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+The [Sanborn comparison](RESEARCH/sanborn-1871/README.md) separates 401
+outlines in 30 unfitted groups, 58 off-block row members and 128 outlines
+with no nearby block. Moving groups by a metre adds no candidate that
+clears the individual checks. Seven traces follow printing or rail lines.
+The atlas and October 8 scene remain unchanged.
+
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) places six directory alarm stations. Three assessments identify wood paving on West Randolph, West Adams and West Washington. The latter two gain 2,035.5 m of wood block within the existing West Division allowance. Thirty paving descriptions, 51 alarms and eight sampled hydrants remain unplaced.
+
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) opens the narrow arch visible between two train portals in Corlies’s 1863 stereograph. Two reconstructed bends south of the depot keep the main lines apart. Six tracks pass through the three train portals. A second inspection angle clears the coal stage, which obstructs the original fitted camera.
+
 ## The Wild West riding show in 1893 (20 December 2026)
 
 T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)

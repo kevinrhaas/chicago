@@ -2,7 +2,7 @@
   "structure_id": "mcvickers_theatre_1871",
   "view": "andreas_p598",
   "glb": "assets/gltf/mcvickers_theatre_1871__theatre_1857_1871.glb",
-  "glb_sha256": "c5fc1797a1c909966678fb0f4063af82d96b465a013b81423900798d42ded344",
+  "glb_sha256": "af6aea280648e0d93687f0157ccc50b31c8a0ffc46be3c7618ea0984864dffd3",
   "camera_sha256": "9f9cd1f9e93f41f306f6e7e499c06d2c6bcea20f4e46cc75e5754f22921ad773",
   "photo_sha256": "37a0163a781fba307974fb87c949a560cacfc605e16051bd404dd24968b03311",
   "side_by_side": "docs/RESEARCH/photo-match/mcvickers_theatre_1871/andreas_p598-side-by-side.jpg",
@@ -17,11 +17,11 @@
       "status": "fixed"
     },
     {
-      "what": "The belvedere over the front with its arched lights and bracketed cornice, the three flagstaffs and the flag, and the eagle on its pedestal over the front's middle.",
+      "what": "Two windowed pavilions stand at opposite ends of the cornice. (T-4473)",
       "status": "fixed"
     },
     {
-      "what": "McVICKER'S THEATRE lettered along the east side under the cornice.",
+      "what": "The lettering fits above the east window heads. (T-4473)",
       "status": "fixed"
     },
     {
@@ -29,8 +29,8 @@
       "status": "fixed"
     },
     {
-      "what": "The windows' ornate crowns are drawn as plain moulded cornices; the eagle is a dark block. Both under a foot of form at the engraving's distance.",
-      "status": "within tolerance"
+      "what": "The eagle has a body and extended wings against the sky. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The engraving's perspective is drawn, not photographed: corners fit to about 34 px, and the auditorium's far end lies a little lower in the picture than the camera puts it.",
@@ -38,6 +38,10 @@
     },
     {
       "what": "Colour: the engraving gives none; the brick is drawn red and the trim pale.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "All three flagstaffs remain. The cloth visible in the engraving is supplied separately in the animated scene (T-3961) (T-4473)",
       "status": "within tolerance"
     }
   ],

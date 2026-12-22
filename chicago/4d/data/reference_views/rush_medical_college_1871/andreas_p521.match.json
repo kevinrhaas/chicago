@@ -2,7 +2,7 @@
   "structure_id": "rush_medical_college_1871",
   "view": "andreas_p521",
   "glb": "assets/gltf/rush_medical_college_1871__college_1867_1871.glb",
-  "glb_sha256": "4506a6d121e5d4dd17d83379b98fe0ec0e081d73ca0591ce9f46e49184bed35e",
+  "glb_sha256": "5ede80b2a81fd70177fe6abf4174514bb4609396168f412fca36b7bc7fdcef3a",
   "camera_sha256": "7eea00b20cea86e62d6e791eba74170daac1102d60f467ade2f156dac71b88b9",
   "photo_sha256": "afbae00da90e1f68cdaba820a95f958899f3175a7015ed82ad86d010a099db1c",
   "side_by_side": "docs/RESEARCH/photo-match/rush_medical_college_1871/andreas_p521-side-by-side.jpg",
@@ -13,16 +13,16 @@
       "status": "fixed"
     },
     {
-      "what": "The college's name, RUSH over MEDICAL COLLEGE on two boards over the Indiana Street front's middle, was a plain board elsewhere; now lettered where the engraving draws it",
+      "what": "Both boards now sit on uninterrupted masonry above broad basement openings. (T-4473)",
       "status": "fixed"
     },
     {
-      "what": "The engraving groups the tall third-storey windows in pairs and threes and draws more and slimmer chimney stacks than the model's four",
-      "status": "within tolerance"
+      "what": "The lecture rooms have paired and triple arches. Seven slim capped stacks rise along the cornices. (T-4473)",
+      "status": "fixed"
     },
     {
-      "what": "The engraving draws the cornice in corbelled brick; the model's is pale stone with brackets",
-      "status": "within tolerance"
+      "what": "Corbelled brick replaces the pale projecting cornice. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The parts sit up to about 9 px off their places (the camera fits 5.5 px rms on a drawn perspective)",

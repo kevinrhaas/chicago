@@ -1,0 +1,21 @@
+{
+  "structure_id": "booksellers_row_1871",
+  "view": "carbutt_state_street",
+  "glb": "assets/gltf/booksellers_row_1871__row_1869_1871.glb",
+  "glb_sha256": "f447ed1a9f92e591de65875c8982c5ada6bc6f85166d23ce067fa60fc79d187e",
+  "camera_sha256": "bee04cfd9a31f7d47eddaa5048f42f7f44765e5f8854de5cdc6a7eaee207f87c",
+  "photo_sha256": "9a8653861778ce73067d6e2faa0b904c0fdc73ac615a1178d1d6f3bc25a16e09",
+  "side_by_side": "docs/RESEARCH/photo-match/booksellers_row_1871/carbutt_state_street-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The right half of the stereograph confirms the triple and paired bays, the north eagle and the cornice line visible in Andreas.",
+      "status": "fixed"
+    },
+    {
+      "what": "Carbutt shows extended awnings while Andreas leaves the shop windows exposed. The model keeps them furled.",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

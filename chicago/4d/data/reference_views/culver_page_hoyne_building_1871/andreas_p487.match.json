@@ -1,0 +1,25 @@
+{
+  "structure_id": "culver_page_hoyne_building_1871",
+  "view": "andreas_p487",
+  "glb": "assets/gltf/culver_page_hoyne_building_1871__building_by_1871.glb",
+  "glb_sha256": "e67fafd17676c2f106086a48473019268310a9e1a6062445f0de2a895e1bc3f3",
+  "camera_sha256": "01e2589c0490371e8a53d38d742b0cffd536502d964c66bc0400557c5c375cb3",
+  "photo_sha256": "a142907111a7a9628cd4acdf6e732085119075270f40ef37f6bd95fb2c105579",
+  "side_by_side": "docs/RESEARCH/photo-match/culver_page_hoyne_building_1871/andreas_p487-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Pairs flanking a single bay, segmental heads and round top lights follow the plate. A recessed shop and columns frame the entrance. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The raised crest and three stacks break the roof line. The projecting cornice stops at the corner and both signs span the front. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The illustrated neighbours cover most of the lower side. Their omission from this isolated review is expected. The lithograph cannot establish the exact shade of the stone, the rear elevation or the contents of the shop.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

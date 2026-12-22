@@ -1,0 +1,398 @@
+[
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 1,
+    "name": "wrights_stable",
+    "row": {
+      "height_m": 16.501604788165203,
+      "range_m": 128.69878392839954,
+      "both": 33601,
+      "changed": 1,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 1,
+    "name": "north_presbyterian_church",
+    "row": {
+      "height_m": 59.130001068115234,
+      "range_m": 145.30304935026996,
+      "both": 47796,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 1,
+    "name": "st_pauls_universalist_church",
+    "row": {
+      "height_m": 53.5,
+      "range_m": 115.5954013228402,
+      "both": 58291,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 1,
+    "name": "field_leiter",
+    "row": {
+      "height_m": 34.51299466863995,
+      "range_m": 147.35395308804377,
+      "both": 47667,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 1,
+    "name": "great_central_depot",
+    "row": {
+      "height_m": 19.790117311263742,
+      "range_m": 267.78729036512635,
+      "both": 22056,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 1,
+    "name": "clark_bridge",
+    "row": {
+      "height_m": 3.520352363586426,
+      "range_m": 15.757719738523338,
+      "both": 45946,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": null
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 2,
+    "name": "wrights_stable",
+    "row": {
+      "height_m": 16.501604788165203,
+      "range_m": 128.69878392839954,
+      "both": 33601,
+      "changed": 1,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 2,
+    "name": "north_presbyterian_church",
+    "row": {
+      "height_m": 59.130001068115234,
+      "range_m": 145.30304935026996,
+      "both": 47796,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 2,
+    "name": "st_pauls_universalist_church",
+    "row": {
+      "height_m": 53.5,
+      "range_m": 115.5954013228402,
+      "both": 58291,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 2,
+    "name": "field_leiter",
+    "row": {
+      "height_m": 34.51299466863995,
+      "range_m": 147.35395308804377,
+      "both": 47667,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 2,
+    "name": "great_central_depot",
+    "row": {
+      "height_m": 19.790117311263742,
+      "range_m": 267.78729036512635,
+      "both": 22056,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 780,
+    "pass": 2,
+    "name": "clark_bridge",
+    "row": {
+      "height_m": 3.520352363586426,
+      "range_m": 15.757719738523338,
+      "both": 45946,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": null
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 1,
+    "name": "wrights_stable",
+    "row": {
+      "height_m": 16.501604788165203,
+      "range_m": 53.63056294783583,
+      "both": 260298,
+      "changed": 4,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 1,
+    "name": "north_presbyterian_church",
+    "row": {
+      "height_m": 59.130001068115234,
+      "range_m": 106.4353717959651,
+      "both": 96550,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 1,
+    "name": "st_pauls_universalist_church",
+    "row": {
+      "height_m": 53.5,
+      "range_m": 96.55492042084994,
+      "both": 90224,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 1,
+    "name": "field_leiter",
+    "row": {
+      "height_m": 34.51299466863995,
+      "range_m": 75.27694378207299,
+      "both": 216615,
+      "changed": 1,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 1,
+    "name": "great_central_depot",
+    "row": {
+      "height_m": 19.790117311263742,
+      "range_m": 136.71140531438422,
+      "both": 220094,
+      "changed": 1,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 1,
+    "name": "clark_bridge",
+    "row": {
+      "height_m": 3.520352363586426,
+      "range_m": 7.359349346916469,
+      "both": 236973,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": null
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 2,
+    "name": "wrights_stable",
+    "row": {
+      "height_m": 16.501604788165203,
+      "range_m": 53.63056294783583,
+      "both": 260298,
+      "changed": 4,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 2,
+    "name": "north_presbyterian_church",
+    "row": {
+      "height_m": 59.130001068115234,
+      "range_m": 106.4353717959651,
+      "both": 96550,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 2,
+    "name": "st_pauls_universalist_church",
+    "row": {
+      "height_m": 53.5,
+      "range_m": 96.55492042084994,
+      "both": 90224,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 2,
+    "name": "field_leiter",
+    "row": {
+      "height_m": 34.51299466863995,
+      "range_m": 75.27694378207299,
+      "both": 216615,
+      "changed": 1,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 2,
+    "name": "great_central_depot",
+    "row": {
+      "height_m": 19.790117311263742,
+      "range_m": 136.71140531438422,
+      "both": 220094,
+      "changed": 1,
+      "back": 0,
+      "verticalGaps_m": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "pass": 2,
+    "name": "clark_bridge",
+    "row": {
+      "height_m": 3.520352363586426,
+      "range_m": 7.359349346916469,
+      "both": 236973,
+      "changed": 0,
+      "back": 0,
+      "verticalGaps_m": null
+    }
+  }
+]

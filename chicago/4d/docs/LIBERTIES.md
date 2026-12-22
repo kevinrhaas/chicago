@@ -52508,6 +52508,59 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4489.
 **Recorded:** 2026-12-20.
 
+### L-1871-depot-yard-4478 — The small opening and two bends south of Great Central
+
+**Decision:** Cut the narrow arch through the stone screen and separate the two main lines south of the station.
+**Evidence:** Corlies’s 1863 stereograph shows the round-headed opening. The 1870 plan locates the railway beside the lagoon. See the [yard comparison](RESEARCH/great-central-1871/README.md).
+**What is reconstructed:** The opening’s exact size and depth, its use as an open passage, the bends and the parked-car clearance. The second inspection camera is a fit constrained by the reconstructed yard.
+**How to resolve:** A section of the screen and a measured Illinois Central yard plan could fix these details.
+**Ticket:** T-4478.
+**Recorded:** 2026-12-21.
+
+### L-1871-west-paving-and-alarms-4484 — Assessed paving and six directory alarms
+
+**Decision:** Use three assessment limits for wood paving and place the six uniquely matched alarm junctions outside the division estimates.
+**Evidence:** The Board of Public Works report, pp. 25–27 and 37, and Edwards’s 1871 directory, pp. 34–35 and street guide. See [the register](RESEARCH/paving-hardware-1871-4484/README.md).
+**What is reconstructed:** Completion by October, the allocation of remaining wood blocks, the side of each junction, the offset, the box form and the survival of these placements after the proposed August changes.
+**How to resolve:** Contractor returns and a revised fire telegraph register would test completion and corner assignments.
+**Ticket:** T-4484.
+**Recorded:** 2026-12-21.
+
+### L-1871-plume-4486 — Wind on a locomotive's smoke
+
+**Decision:** Carry the existing reconstructed drift speed along the weather model’s downwind heading, with the same heading as the flags and trees.
+**Evidence:** The 8 October weather setting supplies a southwest wind. The [motion comparison](RESEARCH/T-4486/README.md) measures the stationary engine and the response to a change in heading.
+**What is reconstructed:** The 1.253 m/s apparent drift, puff lifetime, exhaust rise and breakup. The 12 m/s ground weather setting does not measure the motion of a particular plume.
+**How to resolve:** A timed observation of period exhaust in known wind would constrain the apparent drift and rise.
+**Ticket:** T-4486.
+**Recorded:** 2026-12-21.
+
+### L-1871-seven-fronts-4474 — Six commercial fronts and the Clarke House at its first site
+
+**Decision:** Use the engraved frontages, entrance silhouettes and window groupings. Keep Clarke House at its pre-fire site with both porticoes.
+**Evidence:** Andreas, History of Chicago, vol. 2, pp. 487, 619, 620, 628, 637 and 753, reproduced with the six camera comparisons in docs/RESEARCH/leads-1871. The first-site west photograph is habs_clarke_house_il_135_photo_1. Sheets 2 and 3 of habs_clarke_house_il_135_drawings record the later building.
+**What is reconstructed:** The Bee Hive has a 12.4 m frontage and a 24 m return, centred on number 81. Union’s corner is cut back 2.9 m on both sides, with a regular octagon inferred behind the visible facets. The stairs, shops, concealed roofs, bracket depths, lettering, finishes and colours are estimates. The reading of Yunkers on the crown and the smaller Whitney, Cutler and Morford signs is uncertain. The Lind print is later than the fire. The boards reconstruct the images and do not establish October tenancy. Clarke’s sash, door surround, cap profiles and cupola follow the later survey where the first photograph is indistinct. The east portico is inferred.
+**How to resolve:** Compare contemporary street photographs with the engravings and look for a first-site view of Clarke’s east front.
+**Ticket:** T-4474.
+**Recorded:** 2026-12-21.
+
+### L-1871-pictures-4473 — October fronts and rooflines in 26 views
+
+**Decision:** Keep the known footprints and use the closest dated view for the visible openings and the outline. Set the Tremont entrance at the ninth Dearborn bay from Lake with the upper gallery spanning three bays. Keep the Court House dial orientation from the stereograph. View Elevator A from its engine end.
+**Evidence:** The sources, plates and the dated cameras are linked in data/reference_views. See docs/RESEARCH/city-pictures-1871 for the conflicts between views. Carbutt’s right stereo image confirms the Booksellers’ Row grouping and the north eagle. The Tribune of 18 August 1868 describes four Corinthian columns at First National.
+**What is reconstructed:** Projecting hoods, lettering, carved detail, shutter positions and colours, casting profiles, clock bearings, cupola backs, obscured windows, roof returns and metalwork are inferred. The Tremont depth is estimated at ten feet. The eagles flanking the large one at Booksellers’ Row are less clear. The bank uses the stone kit in place of two marbles. The McVicker and Green Room fronts follow the earlier engraving through the 1871 remodelling. The St. Michael’s ruins establish the apertures but leave the earlier glass and roof uncertain. The two elevator fits disagree on a common viewpoint. Both retain their chart positions. The directors’ car, trains, people, moving flags and smoke belong to other layers.
+**How to resolve:** Look for measured sections and street views of the backs, especially the theatre after remodelling and St. Michael’s before the fire. A closer photograph could establish the exact ship-side skylights and ornament at the rail stations.
+**Ticket:** T-4473.
+**Recorded:** 2026-12-21.
+
+### L-1871-water-works-walks-4476 — Water Works approaches and the Court House gate
+
+**Decision:** Join the west gate path to the Water Tower’s west steps and bring the pumping station walk up to its pavilion. Open the corner of Court House Square at Clark and Randolph, with a lamp on each side of the new walk.
+**Evidence:** Carbutt’s Sherman House view and Lovejoy and Foster’s lanterns at the square. The Clark stereograph (Newberry 1382) and the Greene views, the existing gate centres and building footprints. See [the two grounds and Court House Square](RESEARCH/grounds-1871/README.md).
+**What is reconstructed:** Two Chicago Avenue planting places take the clear stems and small heads of approximately three-metre trees inferred from Clark. Their identity, correspondence to specific trees, October foliage and species are uncertain. The positions and heights of the four eastern Randolph trees are estimates based on the silhouette in Lovejoy and Foster’s view. The centre lines between the gates and the actual doorways are inferred. The Chicago Avenue print may be reversed. The diagonal walk, gate width and exact lamp positions are inferred. The published Court House camera misses the entrance. Carbutt’s view supports the corner but cannot settle the exact dimensions.
+**How to resolve:** A measured site plan or an unreversed photograph of the approaches would locate the path edges.
+**Ticket:** T-4476.
+**Recorded:** 2026-12-20.
 ### L-furniture-all-eras — Furniture studies for the four remaining scene years
 **Decision:** Extend the Architecture library with TRELLIS.2 studies for 1812, 1835, 1893 and 1933. A detailed piece can replace a simple shape in its own scene year. Keep the 1871 and 1904 models and room plans intact.
 **Evidence:** The Metropolitan Museum of Art supplies public-domain images of dated objects and dimensions. The museum links and measurements are in tools/ai3d_pilot/inputs under each scene year. The other references are generated drawings, including the entire 1933 set.

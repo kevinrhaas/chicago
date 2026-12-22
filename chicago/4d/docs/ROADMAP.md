@@ -1,3 +1,47 @@
+## Court House Square and the Water Works in 1871
+
+[T-4476](RESEARCH/grounds-1871/README.md) · Check the wings and lamp spacing against a measured 1870–71 plan. Compare October tree cover to the narrow trees on the early views before treating either site as a match.
+
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The evidence leaves the Court House roof returns and the relation between Harper’s two elevator views uncertain. Retain the individual fits until better evidence emerges.
+
+## Seven 1871 buildings in eight pictures
+
+[T-4474](RESEARCH/leads-1871/README.md) · Look for a pre-move east view of Clarke House and an earlier view of the Lind Block to check the reconstructed lettering. Fourteen sites in the original inventory lack an individual camera.
+
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Repeat the ten stops on phone hardware and trace the memory increase at E1187 N−36. Keep T-4009 open. Recheck the six silhouettes after changing the models.
+
+## Walking the street circuit · 8 October 1871 (T-4486)
+
+The [motion checks](RESEARCH/T-4486/README.md) leave a continuous walk over a change in grade open. No active wagon route in the sampled timetable crosses the State Street bridge. The nearest wagon to DeKoven runs along Jefferson. Inspect those transitions, crowd loading, moving shadows and distant texture detail on a handset.
+
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+Find a closer street control for the [Centre Place row](RESEARCH/sanborn-yards-1871/stable-walls.md)
+and resolve the State footprints before replacing any reconstructed yard.
+The five unobstructed Clark cells lack use labels. Check the adjoining
+stairs and walls, then measure visibility and phone cost for any proposed
+addition.
+
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+Check the Monroe block corners on sheet 9, the South Water quays on 3
+and the slip banks and rail curve on 24 against closer controls. Test the
+[seven source corrections](RESEARCH/sanborn-1871/README.md#why-seven-traces-should-be-withdrawn)
+with a full refit before changing the atlas. No rejected tracing establishes
+that a lot stood vacant.
+
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) leaves South Water and Taylor open where the period limits do not meet on the plan. An amended alarm register after the proposed August changes could establish which boxes moved before the fire.
+
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) needs an 1871 yard plan to locate the photographed hut, switches, planking, coal stage and tank together. A passenger-house elevation would test its tower, doors, sign and carriage way.
+
 ## The Wild West at Sixty-second Street (20 December 2026)
 
 For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.
