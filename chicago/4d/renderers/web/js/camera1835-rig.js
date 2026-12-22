@@ -93,3 +93,83 @@ function clearanceProbe({ terrain, decks = [], footprints = [], occluders, bodie
     return length;
   };
 }
+
+export function createRig(environment = {}) {
+  const clearance = clearanceProbe(environment);
+  let initialized = false, previousEye, length = 0, side = 0, elevation = 0, trim = 0;
+  let heading = 0, tilt = 0, fieldDelta = 0, available = 0;
+  let lens, baseFov, writtenFov, focusYaw = 0, focusPitch = 0;
+
+  function applyFov(camera, value) {
+    if (camera.fov === value) return;
+    camera.fov = value;
+    camera.updateProjectionMatrix();
+  }
+
+  function reset() {
+    if (lens && lens.fov === writtenFov) applyFov(lens, baseFov);
+    lens = null;
+    initialized = false;
+  }
+
+  function update({ camera, dt, mode, yaw = 0, pitch = 0, speed = 0, zoom = 1,
+    reduced = false, focus = null, scale = 1, orbit = false }) {
+    if (lens !== camera) {
+      reset();
+      lens = camera;
+      baseFov = camera.fov;
+      previousEye = camera.position.clone();
+    }
+    // Settings and orientation changes can change FOV while the camera is in use.
+    if (camera.fov !== writtenFov) baseFov = camera.fov;
+    const eye = camera.position;
+    const snap = reduced || !initialized || previousEye.distanceToSquared(eye) > 25;
+    previousEye.copy(eye);
+    const seconds = clamp(dt ?? 0, 0, 0.25);
+    const blend = rate => snap ? 1 : 1 - Math.exp(-rate * seconds);
+    const frame = blend(10);
+    const aim = focus && focus.distanceToSquared(eye) > 0.04;
+    const view = aim ? VIEWS.shoulder : VIEWS[mode] ?? VIEWS.first;
+    const adapt = false;
+    const pace = adapt ? clamp(speed / 10, 0, 1) : 0;
+    const multiplier = scale * (aim ? 1 : clamp(zoom, 0.35, 3));
+    length = mix(length, view[0] * multiplier * (1 + 0.24 * pace), frame);
+    side = mix(side, view[1] * scale, frame);
+    elevation = mix(elevation, view[2] + 0.045 * pace, frame);
+    trim = mix(trim, view[3], frame);
+    fieldDelta = mix(fieldDelta, view[4] + 6 * pace, frame);
+    if (view === VIEWS.first && length < 0.004) length = side = elevation = trim = fieldDelta = 0;
+    const field = fieldDelta === 0 ? baseFov : clamp(baseFov + fieldDelta, 35, 105);
+    writtenFov = field;
+    applyFov(camera, field);
+
+    let focusRange = 0;
+    heading = turn(heading + turn(yaw - heading) * blend(aim ? 16 : 25));
+    tilt = mix(tilt, pitch, blend(aim ? 16 : 25));
+    // Rotate the arm about the current eye. Do not interpolate world positions
+    // across a corner or follow the walker with an ever-growing lag.
+    const angle = clamp(elevation - tilt, -1.47, 1.49);
+    const sin = Math.sin(heading), cos = Math.cos(heading), back = length * Math.cos(angle);
+    const dx = sin * back + cos * side, dy = length * Math.sin(angle), dz = cos * back - sin * side;
+    const desired = Math.hypot(dx, dy, dz);
+    const nearHalf = camera.near * Math.tan(field * Math.PI / 360);
+    const radius = Math.max(0.21, Math.hypot(camera.near, nearHalf, nearHalf * camera.aspect) + 0.04);
+    const clear = clearance(eye, dx, dy, dz, radius, scale > 1);
+    // Obstructions pull in on this frame. Only the release is damped.
+    available = clear < available ? clear : mix(available, clear, blend(13));
+    const fraction = desired ? available / desired : 0;
+    eye.x += dx * fraction; eye.y += dy * fraction; eye.z += dz * fraction;
+    // Account for shoulder parallax, using the shortened arm. Ease this small
+    // correction separately so releasing Focus cannot jerk the horizon.
+    const along = focusRange + back * fraction;
+    const across = side * fraction;
+    const aimTilt = aim ? Math.atan2(focus.y - eye.y, Math.hypot(along, across)) : 0;
+    focusYaw = mix(focusYaw, aim ? Math.atan2(across, along) : 0, frame);
+    focusPitch = mix(focusPitch, aim ? aimTilt + angle + trim : 0, frame);
+    if (!aim && !length) focusYaw = focusPitch = 0;
+    camera.rotation.set(clamp(-angle - trim + focusPitch, -1.55, 1.55), heading + focusYaw, 0, 'YXZ');
+    initialized = true;
+    return { visible: available > 0.59 * scale, yaw: heading, pitch: tilt };
+  }
+  return { update, reset };
+}
