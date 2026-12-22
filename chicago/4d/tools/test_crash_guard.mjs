@@ -3,7 +3,7 @@
 // drives the same module in the real app: a stale marker, and two lost contexts.
 import assert from 'node:assert/strict';
 import {
-  createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, NOTICE,
+  createCrashGuard, stepDown, MARKER_KEY, STEPDOWN_KEY, RELOADS_KEY, BEAT_STALE_MS, BOOT_RESTORE_MS, NOTICE,
 } from '../renderers/web/js/crash-guard.js';
 
 const ORDER = ['full', 'balanced', 'light'];
@@ -162,6 +162,51 @@ assert.deepEqual(stepDown({ detail: 'light', quality: 1 }, ORDER), { detail: 'li
   assert.equal(reloads, 1);
   assert.equal(guard(t).boot({ detail: 'full', quality: 1.5 }).detail, 'light',
     'recovery never raises the detail above the current tier');
+  hide(t);
+}
+
+// A GPU process can die without ever delivering a restore event. Drive the
+// browser clock explicitly, including a late restore racing the timeout.
+for (const outcome of ['timeout', 'restore', 'second loss', 'pagehide', 'live', 'no storage']) {
+  const t = tab(), canvas = new EventTarget();
+  let deadline = null, reloads = 0;
+  t.win.setTimeout = (fn, ms) => {
+    assert.equal(ms, BOOT_RESTORE_MS);
+    deadline = fn;
+    return 1;
+  };
+  t.win.clearTimeout = () => { deadline = null; };
+  if (outcome === 'no storage') t.session = null;
+  const g = guard(t, { reload: () => { reloads++; } });
+  g.boot({ detail: 'balanced', quality: 1 });
+  g.watchContext(canvas, { needsReload: () => false });
+  const loss = () => canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  const restore = () => canvas.dispatchEvent(new Event('webglcontextrestored'));
+  assert.equal(deadline, null, 'a slow boot alone has no deadline');
+  if (outcome === 'live') g.live();
+  loss();
+  if (outcome === 'live') {
+    assert.equal(deadline, null, 'a running walk still waits for restoration');
+  } else {
+    assert.equal(typeof deadline, 'function');
+    if (outcome === 'restore') restore();
+    else if (outcome === 'second loss') loss();
+    else if (outcome === 'pagehide') hide(t);
+    else deadline();
+    assert.equal(deadline, null, outcome);
+  }
+  restore();
+  assert.equal(reloads, outcome === 'timeout' ? 1 : 0, outcome);
+  if (outcome === 'timeout') {
+    assert.equal(t.session.getItem(RELOADS_KEY), '1');
+    assert.equal(t.session.getItem(MARKER_KEY), null);
+    assert.equal(g.state.lowered.to.detail, 'light');
+    loss();
+    assert.equal(deadline, null);
+    restore();
+    assert.equal(reloads, 1);
+  }
+  if (outcome === 'no storage') assert.equal(g.state.reloads, 0);
   hide(t);
 }
 
