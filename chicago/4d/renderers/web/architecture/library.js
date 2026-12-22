@@ -24,22 +24,27 @@ export function catalog(data, kit, rooms, thumbnails) {
       ...Object.values(h.parts).flat()].join(' '), { h, year: String(h.year), grade: h.grade });
   }
   const uses = new Map();
-  const names = id => [houses.get(id)?.name, rooms[id].name, ...(houses.get(id)?.aka ?? [])].join(' ');
+  const names = id => {
+    const h = houses.get(rooms[id].exterior || id);
+    return [h?.name, rooms[id].name, ...(h?.aka ?? [])].join(' ');
+  };
   for (const [house, plan] of Object.entries(rooms)) {
     const name = houses.get(house)?.name || plan.name || label(house);
     const groups = [...new Set(plan.rooms.map(r => r.kind))];
+    const setting = plan.record ? (plan.exterior ? 'Prairie Avenue' : 'Fairgrounds') : undefined;
     const contents = new Set();
     plan.rooms.forEach(({ kind, pieces }) => {
       for (const id of Object.keys(pieces)) {
         contents.add(id);
+        if (kit?.models[id]?.glb) contents.add(kit.models[id].glb.label);
         if (!uses.has(id)) uses.set(id, {});
         const places = uses.get(id);
         const types = places[house] ??= [];
         if (!types.includes(kind)) types.push(kind);
       }
     });
-    add('interiors', 'inside/' + house, name, [plan.year, names(house), ...groups, ...contents].join(' '),
-      { id: house, plan, groups, grade: houses.get(house)?.grade, year: String(plan.year) });
+    add('interiors', 'inside/' + house, name, [plan.year, names(house), setting, ...groups, ...contents].join(' '),
+      { id: house, plan, groups, setting, grade: houses.get(house)?.grade, year: String(plan.year) });
   }
   if (!kit) return rows;
   const kinds = new Map();
@@ -90,7 +95,7 @@ export function matches(rows, section, params, saved) {
     if (house && !r.places?.[house]) return false;
     if (room && !r.groups?.includes(room) && !(house ? r.places[house].includes(room) : Object.values(r.places ?? {}).some(a => a.includes(room)))) return false;
     if (kit && !(r.h?.kits.includes(kit) || r.k?.code === kit)) return false;
-    for (const key of ['year', 'source', 'family', 'grade']) {
+    for (const key of ['year', 'source', 'family', 'grade', 'setting']) {
       if (params.get(key) && r[key] !== params.get(key)) return false;
     }
     return words.every(w => r.search.includes(w));

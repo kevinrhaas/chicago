@@ -1,3 +1,7 @@
+## Furniture at the Chicago world’s fairs
+
+Compare the 1893 and 1933 room studies with dated floor plans, interior photographs and inventories. Verify doorways and circulation before using a study for the walk.
+
 ## Hydrants and fire alarms in 1871
 
 [T-4509](RESEARCH/street-corners-1871-4509/README.md) · Find plan evidence for Meridian and Union, La Salle and Locust, and Rush and Whiting. Check the 121 plotted stations against a fire telegraph register revised after August.

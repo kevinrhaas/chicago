@@ -3,6 +3,8 @@ import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { periodStudies } from './architecture_studies.mjs';
+import { area, isSimple, sharedArea } from '../interiors/lib/geometry.mjs';
 import { generateEarlyPlan } from '../interiors/lib/early.mjs';
 import { catalog, matches, otherCollections, referenceUrl } from '../renderers/web/architecture/library.js';
 
@@ -42,7 +44,7 @@ test('the room index covers the walkable shells and landmarks and links to exist
       assert.equal(Number(plans[building.id].year), year);
     }
   }
-  assert.deepEqual(Object.keys(plans).sort(), records.map(r => r.id).sort(), 'regenerate with tools/architecture_rooms.mjs');
+  assert.deepEqual(Object.keys(plans).filter(id => !plans[id].record).sort(), records.map(r => r.id).sort(), 'regenerate with tools/architecture_rooms.mjs');
   for (const plan of Object.values(plans)) {
     assert.ok(plan.rooms.length);
     for (const room of plan.rooms) {
@@ -97,12 +99,13 @@ test('each scene year has detailed furniture and comparison links keep the same 
   assert.equal(search('furniture', { year: '1812', q: 'met 2004' })[0].name, 'Chest of drawers');
 });
 
-test('the modern studies are searchable by object name, with no invented room links', () => {
+test('the modern studies are searchable by object name and linked to their era', () => {
   for (const q of ['console radio', 'electric refrigerator', 'soda fountain stool']) {
     const [r] = search('furniture', { year: '1933', q });
     assert.equal(r.name.toLowerCase(), q);
     assert.equal(r.source, 'AI drawing');
-    assert.deepEqual(r.places, {});
+    assert.ok(Object.keys(r.places).length);
+    assert.ok(Object.keys(r.places).every(key => plans[key].year === 1933));
   }
 });
 
@@ -116,5 +119,49 @@ test('early buildings, room types and detailed furniture can be found by histori
   const [house] = search('interiors', { year: '1812', q: 'Point du Sable', room: 'cabin_room' });
   assert.equal(house.id, 'kinzie_house_1812');
   assert.ok(search('furniture', { house: house.id, year: '1812', room: 'cabin_room' }).length);
-  assert.equal(search('interiors', { year: '1933' }).length, 0);
+  assert.equal(search('interiors', { year: '1933', room: 'cabin_room' }).length, 0);
+});
+
+test('fair-year studies regenerate from the mapped venues and selected Prairie shells', () => {
+  const studies = Object.fromEntries(Object.entries(plans).filter(([,p]) => p.record));
+  const originals = Object.fromEntries(Object.entries(plans).filter(([,p]) => !p.record));
+  const expected = JSON.parse(JSON.stringify(periodStudies(originals, kit)));
+  assert.deepEqual(Object.keys(studies), Object.keys(expected));
+  for (const [id, plan] of Object.entries(studies)) {
+    assert.deepEqual(plan, expected[id], id);
+    assert.ok(plan.note && plan.rooms.length);
+    if (plan.exterior) assert.equal(originals[plan.exterior].year, 1904);
+  }
+  assert.ok(search('interiors', {year:'1893', setting:'Fairgrounds', q:'display case'}).some(r => r.id === 'womans_building_1893'));
+  assert.deepEqual(search('interiors', {year:'1933', setting:'Prairie Avenue', q:'Kimball'}).map(r => r.id), ['kimball_house_1801_prairie_1933']);
+  assert.equal(search('interiors', {year:'1933', q:'architects club', room:'bedroom'}).length, 0);
+  assert.equal(search('interiors', {year:'1933', room:'soda_fountain'})[0].id, 'walgreen_luncheonette_1933');
+});
+
+test('every fair-year piece has a placement and its footprint fits without collisions', () => {
+  for (const year of ['1893','1933']) {
+    const seen = new Set();
+    for (const { id, plan } of search('interiors', { year })) {
+      for (const room of plan.rooms) {
+        assert.ok(isSimple(room.polygon), id + ' ' + room.kind);
+        assert.equal(room.grade, 'reconstructed');
+        const counts = {}, footprints = [];
+        for (const [key,x,z,angle,on] of room.positions) {
+          const glb = kit.models[key].glb;
+          assert.ok(glb.file.startsWith(year + '/'), key);
+          seen.add(key);
+          counts[key] = (counts[key] ?? 0) + 1;
+          const [width,,depth] = glb.size;
+          const w = (angle % 180 ? depth : width)/2, d = (angle % 180 ? width : depth)/2;
+          const box = [[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]];
+          assert.ok(Math.abs(sharedArea(room.polygon, box) - area(box)) < 1e-5, id + ' ' + key);
+          if (on) assert.ok(footprints.some(f => f.key === on && Math.abs(sharedArea(f.box, box)-area(box)) < 1e-5));
+          for (const f of footprints) if (on !== f.key) assert.ok(sharedArea(f.box, box) < 1e-5, key + ' vs ' + f.key);
+          footprints.push({ key, box });
+        }
+        assert.deepEqual(counts, room.pieces);
+      }
+    }
+    assert.deepEqual([...seen].sort(), search('furniture', { year }).map(r => r.id).sort());
+  }
 });

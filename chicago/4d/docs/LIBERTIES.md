@@ -52587,3 +52587,11 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare with dated water service plans and a revised fire telegraph register.
 **Ticket:** T-4509.
 **Recorded:** 2026-12-22.
+
+### L-fair-era-interiors — Furnished room studies for 1893 and 1933
+
+**Decision:** Offer selected rooms in the Architecture library for the two fairs and for Prairie Avenue during each fair. Keep them separate from the walk.
+**Evidence:** The fairground traces for Jackson Park and Burnham Park give the venue names and approximate exterior outlines. The 1893 downtown scene and its Prairie Avenue frontage review identify houses present in July. The 1933 structure history records changes of use, including the Architects Club in the Kimball house and the Esther Club in the Edson Keith house. Each study links to its site record. The model catalogue credits the reference for each piece.
+**What is reconstructed:** The fair layouts divide the main traced footprints into display areas, including an illustrative soda counter at Walgreen and exhibit screens in the galleries. The House of Tomorrow uses its smaller upper trace for the sunroom. Prairie Avenue studies borrow selected room polygons from the 1904 reconstructions. The boundaries, functions, furniture groups, quantities, positions, floor surfaces, low cutaway walls and colors illustrate possible arrangements. No inventory, ownership or route through a building follows from these displays.
+**How to resolve:** Compare each display with a dated interior photograph, floor plan or contents inventory for that address and year.
+**Recorded:** 2026-12-22.

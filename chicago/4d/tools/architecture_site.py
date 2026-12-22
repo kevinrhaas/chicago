@@ -271,7 +271,17 @@ def build(out: Path):
     with gzip.open(out / 'rooms.json.gz') as f:
         plans = json.load(f)
     houses = houses_of(kits, plans)
-    missing = plans.keys() - {h['id'] for h in houses}
+    # Fair buildings use map traces, not standalone published GLBs. Prairie
+    # studies explicitly refer back to the original 1904 exterior.
+    required = set()
+    for key, plan in plans.items():
+        if 'record' in plan:
+            if not (ROOT / 'data' / plan['record']).is_file():
+                raise ValueError(f'Missing study record for {key}')
+            if 'exterior' not in plan:
+                continue
+        required.add(plan.get('exterior', key))
+    missing = required - {h['id'] for h in houses}
     if missing:
         raise ValueError(f'Interior plans without published exterior models: {sorted(missing)}')
     (out / 'specimens').mkdir(parents=True, exist_ok=True)
