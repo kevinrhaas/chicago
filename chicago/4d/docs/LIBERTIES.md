@@ -52604,3 +52604,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Check the distribution of light and shade against a photograph with a known camera position and hour. Keep individual reflections illustrative.
 **Ticket:** T-4507.
 **Recorded:** 2026-12-22.
+
+### L-ultra-street-light — Nearby shadows and solid window reflections across the years
+
+**Decision:** In Ultra, use the Prairie Avenue lighting treatment in each playable scene. Keep one tree shape for nearby shadows while finer branches appear. Where a material distinguishes opaque panes, allow them to reflect the visible street.
+**Evidence:** The position and date of each scene determine the sun direction. The buildings and trees use the scene's existing geometry. No dated photograph establishes these particular reflections or patterns of shade.
+**What is reconstructed:** A shadow can differ from the outline of an individual leaf. A reflection depends on which surfaces the camera can see. Painted windows without a separate pane mask and transparent glass keep their existing appearance.
+**How to resolve:** Compare a view with a dated photograph from the same stand at a known hour. Treat the individual reflections and leaves as illustrative.
+**Ticket:** T-4532, T-4536, T-4537, T-4538.
+**Recorded:** 2026-12-22.
