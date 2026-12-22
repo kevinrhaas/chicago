@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 4091, ts: '2026-12-22T02:48:11.492Z', date: 'Dec 21, 2026, 8:48 PM CT', title: 'People ease into a walk and slow to a stop', kind: 'improvement',
+    items: [
+      'Walkers now gather speed over their first steps and brake over their last, instead of starting and stopping dead.',
+      'At a corner the head and shoulders turn first and the planted foot no longer slides around the turn.',
+      'A walker sent a new way mid-stride carries on a step before turning, and never takes two steps with the same foot.',
+    ] },
+  { v: 4090, ts: '2026-12-22T02:48:11.492Z', date: 'Dec 21, 2026, 8:48 PM CT', title: 'Turned hands no longer pinch the wrist', kind: 'improvement',
+    items: [
+      'When a person turns a palm up or down while holding something, the forearm now shares the turn, so the wrist keeps its shape.',
+    ] },
   { v: 4089, ts: '2026-12-22T00:32:13.399Z', date: 'Dec 21, 2026, 6:32 PM CT', title: 'Smoke over the 1871 railway', kind: 'fix',
     items: [
       'Steam and smoke from locomotives drift in the direction of the wind moving the trees. Pausing the clock holds the puffs in place.',
