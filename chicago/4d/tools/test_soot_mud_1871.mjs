@@ -260,6 +260,26 @@ test('walls darken where they meet the street and in recesses; glass mirrors the
   assert.ok(W.CW_AO.foot < W.CW_AO.reveal && W.CW_AO.door < 1 && W.CW_ACROSS_M > 10);
 });
 
+test('only opaque panes on detailed shop fronts write the Ultra reflection mask (T-4537)', () => {
+  const parts = W.weatherParts(new THREE.MeshStandardMaterial());
+  const full = THREE.ShaderLib.standard;
+  const compile = (material, numDirLightShadows) => {
+    const shader = { uniforms: {}, vertexShader: full.vertexShader, fragmentShader: full.fragmentShader, numDirLightShadows };
+    material.onBeforeCompile(shader, null);
+    return shader.fragmentShader;
+  };
+  const mask = 'if (cwGlass > 0.5) gl_FragColor.a = 0.5;';
+  const fragment = compile(parts, 2);
+  assert.ok(fragment.includes('cwGlass = cwPane;') && fragment.includes(mask));
+  assert.match(fragment, /#include <opaque_fragment>\s*#if .*USE_MAP.*!defined\(CHICAGO_GHOST_PASS\)/);
+  assert.ok(!compile(parts, 1).includes(mask));
+  const atlas = W.weatherCity(new THREE.MeshStandardMaterial());
+  assert.notEqual(atlas.customProgramCacheKey(), parts.customProgramCacheKey());
+  assert.ok(!compile(atlas, 2).includes(mask));
+  assert.ok(!compile(W.weatherParts(new THREE.MeshStandardMaterial({ transparent: true })), 2).includes(mask));
+  assert.ok(!compile(W.weatherParts(new THREE.MeshPhysicalMaterial({ transmission: 1 })), 2).includes(mask));
+});
+
 // T-4180 (visible). The 2026-12-14 rescore found the phone's 1871 frames pixel-identical before and
 // after #2904/#2907/#2909/#2911. Nothing was gated off on phones: the commit shot had merged a stale
 // origin/dev that held none of them, and nothing in the run said so. These hold both halves: each

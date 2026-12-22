@@ -201,7 +201,7 @@ void main() {
     vec3 aoc = max(vec3(ao), ((ao * A + B) * ao + C) * ao);
     lin *= mix(vec3(1.0), aoc, uAO);
   }
-  // T-4507. Opaque panes in the Prairie pilot write 0.5. Reflect only
+  // T-4507. Tagged opaque panes write 0.5. Reflect only
   // geometry actually visible in the frame. Misses, borders and distant
   // panes keep their existing sky reflection, blinds and night lighting.
   if (uGlass > 0.0 && abs(src.a - 0.5) < 0.003) {

@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 4112, ts: '2026-12-22T22:37:13.970Z', date: 'Dec 22, 2026, 4:37 PM CT', title: 'Finer shadows in every year with Ultra', kind: 'improvement',
+    items: [
+      'See finer shadows nearby while distant buildings keep their shade.',
+      'Trees keep steadier shadows near Fort Dearborn and the Sauganash.',
+      'Look under Lake Street signs in 1871 or the elevated tracks downtown in 1893.',
+      'Walk beside the Grand Basin in 1893 or the lagoon in 1933.',
+    ] },
   { v: 4111, ts: '2026-12-22T22:07:43.674Z', date: 'Dec 22, 2026, 4:07 PM CT', title: 'See your character in every year on dev', kind: 'feature',
     items: [
       'Walk in first person or see your character from five outside views, from 1812 through 1933.',

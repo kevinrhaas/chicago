@@ -52596,15 +52596,6 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare each display with a dated interior photograph, floor plan or contents inventory for that address and year.
 **Recorded:** 2026-12-22.
 
-### L-1904-prairie-light — Reflections in the Prairie Avenue windows
-
-**Decision:** In Ultra, draw a nearby sun shadow over the existing district shadow and let opaque panes reflect visible parts of the street.
-**Evidence:** The positions come from the 1904 reconstruction and the sun follows the scene clock. There is no dated record of these particular reflections.
-**What is reconstructed:** Shadow edges depend on sampling and bias. The pane reflection estimates the surface normal from depth, fades at the screen border and cannot show objects behind the viewer. Transparent panes keep their existing treatment.
-**How to resolve:** Check the distribution of light and shade against a photograph with a known camera position and hour. Keep individual reflections illustrative.
-**Ticket:** T-4507.
-**Recorded:** 2026-12-22.
-
 ### L-cloth-fall-4543 — How clothes hang across the six years
 
 **Decision** — Give the shared bodies room inside their clothes. Keep the waist attached and let skirt and coat hems lag behind the hips through a turn. Vary the shoulder, sleeve, apron and skirt shapes by garment and year.
@@ -52616,3 +52607,21 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to refine** — Compare front, side and rear views against dated Chicago photographs and surviving garments. Check the layered pieces during a reach, a step and a seated pose.
 
 **Ticket** — T-4543, recorded 2026-12-22.
+
+### L-1904-prairie-light — Reflections in the Prairie Avenue windows
+
+**Decision:** In Ultra, draw a nearby sun shadow over the existing district shadow and let opaque panes reflect visible parts of the street.
+**Evidence:** The positions come from the 1904 reconstruction and the sun follows the scene clock. There is no dated record of these particular reflections.
+**What is reconstructed:** Shadow edges depend on sampling and bias. The pane reflection estimates the surface normal from depth, fades at the screen border and cannot show objects behind the viewer. Transparent panes keep their existing treatment.
+**How to resolve:** Check the distribution of light and shade against a photograph with a known camera position and hour. Keep individual reflections illustrative.
+**Ticket:** T-4507.
+**Recorded:** 2026-12-22.
+
+### L-ultra-street-light — Nearby shadows and solid window reflections across the years
+
+**Decision:** In Ultra, use the Prairie Avenue lighting treatment in each playable scene. Keep one tree shape for nearby shadows while finer branches appear. Where a material distinguishes opaque panes, allow them to reflect the visible street.
+**Evidence:** The position and date of each scene determine the sun direction. The buildings and trees use the scene's existing geometry. No dated photograph establishes these particular reflections or patterns of shade.
+**What is reconstructed:** A shadow can differ from the outline of an individual leaf. A reflection depends on which surfaces the camera can see. Painted windows without a separate pane mask and transparent glass keep their existing appearance.
+**How to resolve:** Compare a view with a dated photograph from the same stand at a known hour. Treat the individual reflections and leaves as illustrative.
+**Ticket:** T-4532, T-4536, T-4537, T-4538.
+**Recorded:** 2026-12-22.

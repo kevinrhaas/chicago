@@ -261,6 +261,7 @@ import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
 import { createDetailStager, poseEveryAt } from './detail-stager.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
+import { streetLightingFor, lightContext } from './prairie-light.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
@@ -2618,9 +2619,13 @@ async function boot() {
   // A lost context keeps every page; its return re-uploads them from their kept images.
   watchPhotoContext(renderer.domElement);
   api.photoFaces = () => photoFaceTextureStats();
-  // T-4507: keep the original Ultra render accessible at the same pose.
-  const prairieLight = YEAR === '1904' && params.get('prairieLight') !== '0';
-  const ultra = createUltra(renderer, { multisample, prairieLight });
+  const lighting = streetLightingFor(YEAR, params, device.ultraEligible);
+  let streetMode = lighting;
+  const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined' });
+  function prepareCity(city) {
+    if (lighting !== 'original' && (YEAR === '1871' || fairScene || YEAR === '1933')) lightContext(city.group);
+    return city;
+  }
   const ultraShadow = (level) => ultraOn && level === 'full';
   function applySharpness(value) {
     if (value !== undefined) {
@@ -3198,7 +3203,7 @@ async function boot() {
     // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
     trackLaid: Boolean(layerBase('railway')),
   });
-  let contextCity = await buildCityContext(detailLevel, layerProblems('context'));
+  let contextCity = prepareCity(await buildCityContext(detailLevel, layerProblems('context')));
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
   if (YEAR === '1933') {
@@ -3370,7 +3375,7 @@ async function boot() {
     problems: layerProblems('street_trees'), lowSpec: lowMem,
     mode: streetTreeMode(seasonPref.season, seasonPref.treesShown),
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
-    trackTreeShadows: prairieLight ? world.trackTreeShadows : null,
+    trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
   });
   scene3d.add(streetTrees.group);
@@ -4076,6 +4081,7 @@ async function boot() {
   // T-3319: the fort's gates, hung to swing, and the walls the walker meets in place of
   // the stockade's solid footprint. Every gate starts shut; the Interact key works them.
   const fortGates = createFortGates({ registry: loaded.registry, buildings, footprints, confidence, problems });
+  if (lighting !== 'original') lightContext(fortGates.group);
   scene3d.add(fortGates.group);
   for (const thing of fortGates.gates) interactions.add(thing);
   api.fortGates = fortGates;
@@ -4349,7 +4355,7 @@ async function boot() {
     // Include the second light during boot compilation, before the first
     // Ultra frame. Releasing it on a tier change also frees its attachments
     // immediately, even if no more frames are drawn.
-    world.streetShadows(prairieLight && ultraShadow(level) && !renderer.xr.isPresenting);
+    world.streetShadows(streetMode !== 'original' && ultraShadow(level) && !renderer.xr.isPresenting);
     const casts = want.furnitureCastsShadow !== false;
     shadowCasters.on = want.castersTowardView === true;
     // T-3249: where the tier says so, a structure piece casts from its clustered
@@ -4610,6 +4616,7 @@ async function boot() {
   });
   scene3d.add(flora.group);
   let trees = await createTrees({
+    trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     initialDate: seasonState.season === 'summer' ? seasonState.date : null,
     checkpoint: bootCheckpoint,
     onProgress: (done, total) => {
@@ -4789,6 +4796,7 @@ async function boot() {
             trackLaid: Boolean(layerBase('railway')),
           });
           if (contextProblems.length) throw new Error(contextProblems.join('; '));
+          prepareCity(next.contextCity);
           next.contextCity.group.visible = contextCity.group.visible;
         }
         next.flora = await createFlora({
@@ -4799,6 +4807,7 @@ async function boot() {
           confidence, problems: layerProblems('flora'), detail: level, renderer, placementRender,
         });
         next.trees = await createTrees({
+          trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
           initialDate: seasonState.season === 'summer' ? seasonState.date : null,
           checkpoint: switchCheckpoint,
           dataBase: layerBase('flora'), terrain, footprints: planting, sceneId: loaded.scene.id ?? YEAR,
@@ -4944,6 +4953,7 @@ async function boot() {
     },
     commit(city) {
       api.tunnels1871?.cutStreets(city.group);
+      prepareCity(city);
       city.group.visible = contextCity.group.visible;
       if (fireState.engine?.iso) city.setSignsBurnt?.((e,n) => fireState.engine.treeBurnt(e,n));
       afterRoam.detailAt = null;
@@ -5052,6 +5062,7 @@ async function boot() {
       flora = nextFlora;
 
       const nextTrees = await createTrees({
+        trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
         initialDate: seasonState.season === 'summer' ? seasonState.date : null,
         checkpoint: switchCheckpoint,
         dataBase: layerBase('flora'), terrain, footprints: planting, sceneId: loaded.scene.id ?? YEAR,
@@ -13038,7 +13049,7 @@ async function boot() {
       keepSkinsCurrent(renderer);
       // T-4174: on Ultra the town is drawn into Ultra's own frame, then shaded onto the canvas.
       const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
-      world.streetShadows(prairieLight && ultraFrame);
+      world.streetShadows(streetMode !== 'original' && ultraFrame);
       try {
         confidence.render(renderer, scene3d, camera);
         if (!visualHeld && !force && detailLevel === 'full') {
@@ -13456,6 +13467,15 @@ async function boot() {
     setSharpen(on) { sharpenOn = !!on; return sharpenOn; },
     /** T-4174: Ultra (ultra.js) on or off for a harness, past the device's offer; `set` its strengths. */
     ultra,
+    // T-4532. A held comparison changes neither the camera nor saved settings.
+    // A disabled scene cannot be enabled through the comparison harness.
+    setStreetLighting(mode) {
+      if (mode !== 'original' && mode !== lighting && !(mode === 'shadows' && lighting === 'combined')) return false;
+      streetMode = mode;
+      ultra.set({ glass: mode === 'combined' ? 1 : 0 });
+      gateFrame.invalidate();
+      return true;
+    },
     setUltra(on) { ultraOn = !!on; if (!ultraOn) ultra.release(); applyPeopleBudget(); applyShadowTier(detailLevel); paintDrawing(); gateFrame.invalidate(); return ultraOn; },
     /** T-2106. Let `step()` spread the flora rebuild as the animation loop
      *  does — for `tools/measure_walk_frames.mjs`, which times that loop. */
@@ -13535,7 +13555,7 @@ async function boot() {
     sharpenState: { get: () => ({ on: sharpenOn, ...sharpen.stats }), enumerable: true },
     /** T-4174: whether Ultra is chosen, whether it is drawn now, and its frame's size. */
     ultraState: { get: () => ({ on: ultraOn, eligible: device.ultraEligible, drawn: ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }),
-      shadowMap: world.shadowRig?.mapSize ?? null, ...ultra.stats }), enumerable: true },
+      streetMode, shadowMap: world.shadowRig?.mapSize ?? null, ...ultra.stats }), enumerable: true },
     /** T-4291 (H05): the people's budget in force: which (`id`: ultra, full, balanced or light),
      *  whether this device may take Ultra's, why not (`fallback`), the numbers the figures are
      *  drawn by now (`drawn`), the face pages' capacity, and the groom's heads this frame. */

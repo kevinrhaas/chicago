@@ -26,7 +26,7 @@ const settingsApp = await fs.readFile(new URL('renderers/web/js/settings-app.js'
 const cloudSave = await fs.readFile(new URL('renderers/web/js/cloud-save.js', here), 'utf8');
 
 const closeRaw = await fs.readFile(new URL('renderers/web/js/prairie-light.js', here), 'utf8');
-const { closeSun, CLOSE_TEXEL_M, prairieLighting, stableTreeShadows } =
+const { streetLightingFor, lightContext, closeSun, CLOSE_TEXEL_M, prairieLighting, stableTreeShadows } =
   await import(data(closeRaw.replace("from 'three'", `from '${threeURL}'`)));
 const THREE = await import(threeURL);
 
@@ -77,6 +77,52 @@ ok('the shaders credit the methods they follow', () => {
   assert.match(raw, /McGuire et al\./);
   assert.match(raw, /Jimenez et al\./);
 });
+ok('each scene rolls back independently, including downtown and the fair in 1893', () => {
+  const enabled = ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'];
+  const mode = (scene, query = '', eligible = true) => streetLightingFor(scene, new URLSearchParams(query), eligible);
+  for (const scene of enabled) {
+    assert.equal(mode(scene), 'combined');
+    assert.equal(mode(scene, 'prairieLight=shadows'), 'shadows');
+    assert.equal(mode(scene, 'prairieLight=0'), 'original');
+    assert.equal(mode(scene, 'ultra=1', false), 'original');
+    for (const off of enabled) {
+      assert.equal(mode(scene, 'prairieLightOff=' + off), scene === off ? 'original' : 'combined');
+    }
+  }
+  for (const scene of ['1880', '1893_future', '', 'constructor']) {
+    assert.equal(mode(scene, 'ultra=1&prairieLight=1'), 'original');
+  }
+});
+ok('context receivers keep prior hooks, exclude transparent glass and wrap shared materials once', () => {
+  const group = new THREE.Group();
+  const solid = new THREE.MeshStandardMaterial();
+  const glass = new THREE.MeshPhysicalMaterial({ transmission: 0.8 });
+  const clear = new THREE.MeshStandardMaterial({ transparent: true });
+  const plain = new THREE.MeshBasicMaterial();
+  const materials = [solid, glass, clear, plain];
+  const prior = function (shader) { assert.equal(this, solid); shader.uniforms.prior = true; };
+  solid.onBeforeCompile = prior;
+  solid.customProgramCacheKey = () => 'night';
+  for (const material of [materials, solid]) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), material);
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  lightContext(group);
+  const hook = solid.onBeforeCompile;
+  lightContext(group);
+  assert.equal(hook, solid.onBeforeCompile);
+  assert.equal(solid.customProgramCacheKey(), 'night|close');
+  for (const m of [glass, clear, plain]) assert.equal(m.onBeforeCompile, THREE.Material.prototype.onBeforeCompile);
+  for (const count of [1, 2]) {
+    const original = THREE.ShaderLib.standard.fragmentShader;
+    const shader = { numDirLightShadows: count, fragmentShader: original, uniforms: {} };
+    solid.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.prior, true);
+    if (count === 1) assert.equal(shader.fragmentShader, original);
+    else assert.match(shader.fragmentShader, /mix\(shade, fine, closeWeight\)/);
+  }
+});
 ok('the close sun supplies depth alone and covers 48 metres at 2048 pixels', () => {
   const light = closeSun({ bias: -0.00008, normalBias: 0.009 });
   const { shadow } = light;
@@ -113,16 +159,16 @@ ok('only the two-map program blends receiver shadows and tags solid panes', () =
 });
 ok('both sun passes keep a stable tree through a dissolve and restore the view on exit', () => {
   let enabled = true;
-  const ids = { mid: { wood: 4, leaves: 7 }, close: { wood: 5, leaves: 8 } };
+  const ids = { near: { wood: 6, leaves: 9 }, mid: { wood: 4, leaves: 7 }, close: { wood: 5, leaves: 8 } };
   const stem = { v: { ids: { shade: ids } } };
   const batch = id => ({
-    geometry: [id, id, 99],
+    geometry: [id, id+1, 99],
     setGeometryIdAt(i, g) { this.geometry[i] = g; },
     onBeforeShadow(fail) { if (fail) throw Error('interrupted'); return this.geometry.slice(); },
   });
   const shade = { wood: batch(5), leaves: batch(8) };
   const close = stableTreeShadows(shade, () => enabled);
-  for (const i of [0, 1]) close.add({ s: stem, wood: i, leaves: i });
+  for (const i of [0, 1]) close.add({ s: stem, wood: i, leaves: i, visibleLevel: i ? 'near' : 'close' });
   for (const part of ['wood', 'leaves']) {
     const b = shade[part], view = b.geometry.slice();
     for (let i = 0; i < 2; i++) {
@@ -136,6 +182,6 @@ ok('both sun passes keep a stable tree through a dissolve and restore the view o
     enabled = true;
   }
   close.clear();
-  assert.deepEqual(shade.wood.onBeforeShadow(), [5, 5, 99]);
+  assert.deepEqual(shade.wood.onBeforeShadow(), [5, 6, 99]);
 });
 console.log(`test_ultra: ${passed} passed`);

@@ -6,6 +6,25 @@
  */
 import * as THREE from 'three';
 
+// T-4532. The fair and the city share a date, but not a rendering budget.
+// Roll back a single scene here, or use prairieLightOff=<scene> for a visit.
+// Neither comparison path changes the saved Ultra or detail preference.
+const scenes = Object.freeze({
+  '1812': true,
+  '1835': true,
+  '1871': true,
+  '1893': true,
+  '1893_downtown': true,
+  '1904': true,
+  '1933': true,
+});
+
+export function streetLightingFor(scene, params, eligible) {
+  if (!eligible || scenes[scene] !== true || params.getAll('prairieLightOff').includes(scene)) return 'original';
+  const mode = params.get('prairieLight');
+  return mode === '0' ? 'original' : mode === 'shadows' ? 'shadows' : 'combined';
+}
+
 export const CLOSE_HALF_M = 24;
 export const CLOSE_SIZE = 2048;
 export const CLOSE_TEXEL_M = 2 * CLOSE_HALF_M / CLOSE_SIZE;
@@ -71,10 +90,33 @@ export function prairieLighting(shader, material) {
   }
 }
 
+// The two downtowns and fairs build their own meshes outside buildings.js.
+// Wrap each shared receiver once, retaining the existing confidence, weather
+// and night hooks. Mixed painted surfaces only get the shadow blend.
+const prepared = new WeakSet();
+export function lightContext(group) {
+  group.traverse(mesh => {
+    if (!mesh.isMesh || !mesh.receiveShadow) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!m || prepared.has(m) || m.transparent || m.transmission || !m.depthWrite ||
+          !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) continue;
+      prepared.add(m);
+      const prior = m.onBeforeCompile;
+      const key = m.customProgramCacheKey();
+      m.onBeforeCompile = function (shader, renderer) {
+        prior.call(this, shader, renderer);
+        prairieLighting(shader, this);
+      };
+      m.customProgramCacheKey = () => key + (m.userData.nightWindows ? '|close-pane' : '|close');
+      m.needsUpdate = true;
+    }
+  });
+}
+
 // The last switch to individual leaf sprays changes the silhouette enough
 // to repaint a whole wall. Use the same mid-distance crown on both sides
 // of that switch in both sun maps. The colour pass keeps the fine sprays.
-// Only the close instances (including outgoing dissolve ghosts) need a swap.
+// Only close and near instances (including outgoing dissolve ghosts) need a swap.
 export function stableTreeShadows(shade, active) {
   const close = new Set();
   for (const part of ['wood', 'leaves']) {
@@ -88,7 +130,7 @@ export function stableTreeShadows(shade, active) {
         for (const pair of close) this.setGeometryIdAt(pair[part], pair.s.v.ids.shade.mid[part]);
         return prepare.apply(this, args);
       } finally {
-        for (const pair of close) this.setGeometryIdAt(pair[part], pair.s.v.ids.shade.close[part]);
+        for (const pair of close) this.setGeometryIdAt(pair[part], pair.s.v.ids.shade[pair.visibleLevel][part]);
       }
     };
   }
