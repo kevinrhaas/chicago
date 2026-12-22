@@ -10526,6 +10526,13 @@ step "A palm turned 100 degrees down or up shares the turn with the forearm: eve
 # keep earlier steps in their --part k/N slots.
 step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
   node tools/qa_people_momentum.mjs --check
+# T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
+# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
+# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+  node tools/test_human_eye_seat.mjs
 
 check_summary
 exit $CHECK_FAILED

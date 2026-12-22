@@ -987,9 +987,10 @@ export function lidEdges(face, f) {
  * the eye's own centre, so they slide over the eyeball as a lid does: the upper lid's edge
  * down to `meet` of the way from the lower lid's edge, the lower lid's up to the same line,
  * the skin above the upper edge following less and less to `upper_cm` above it, below the
- * lower to `lower_cm`, and nothing past `corner_cm` beyond either corner.
+ * lower to `lower_cm`, and nothing past `corner_cm` beyond either corner. T-4298: shut, the
+ * two margins overlap by `overlap_cm`, and a fitted globe's lid passes `clear_cm` outside it.
  */
-export const BLINK = Object.freeze({ meet: .3, upper_cm: 1.1, lower_cm: .55, corner_cm: .45 });
+export const BLINK = Object.freeze({ meet: .3, upper_cm: 1.1, lower_cm: .55, corner_cm: .45, clear_cm: .02, overlap_cm: .02 });
 const blinked = new WeakSet();
 
 /** T-3860: a lid's turn varies across its surface. Rotating each normal by
@@ -1088,6 +1089,10 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
     };
     const x0 = Math.min(U[0][0], D[0][0]), x1 = Math.max(U[U.length - 1][0], D[D.length - 1][0]);
     const c = eye(side > 0 ? 'eye_l' : 'eye_r');
+    // T-4298: where the globe was fitted (fitEyePivots, before fitBlinkTargets), a shut lid
+    // passes over it: a varied face's lid margin can rest up to 0.8 mm inside its globe, and
+    // turned at its own radius it closed inside the white, which showed through the shut seam.
+    const globe = root.userData.chiEyeGlobe?.[side > 0 ? 'eye_l' : 'eye_r'], clear = globe ? (globe * 100 + BLINK.clear_cm) ** 2 : 0;
     for (let i = 0; i < n; i++) {
       const x = L[3 * i], y = L[3 * i + 1], z = L[3 * i + 2], ax = Math.abs(x);
       let d = [0, 0, 0];
@@ -1104,9 +1109,15 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
           // vertex's own radius about the globe. Rows above/below remain
           // ordered; the small overhanging rim cannot cross the seam.
           const dy = y - c[1], dz = z - c[2];
-          const marginY = meetY + (upper ? 1 : -1) * Math.max(0, h);
+          // T-4298: the two margins are polylines that meet vertex for vertex, not edge for edge;
+          // between their vertices a sliver of up to 0.2 mm stayed open at full shut and showed the
+          // eye at 1 m. The margins overlap by `overlap_cm`, fading out within a millimetre of them.
+          const lap = BLINK.overlap_cm * (1 - smooth(0, .1, Math.max(0, h)));
+          const marginY = meetY + (upper ? 1 : -1) * (Math.max(0, h) - lap);
           const moveY = (marginY - y) * w, nextY = dy + moveY;
-          const nextZ = Math.sign(dz || 1) * Math.sqrt(Math.max(0, dy * dy + dz * dz - nextY * nextY));
+          // Out to the globe's surface by as much of the way as the lid moves (w), no further.
+          const r = Math.hypot(dy, dz), out = dz > 0 && clear > r * r ? (Math.sqrt(clear) - r) * w : 0;
+          const nextZ = Math.sign(dz || 1) * Math.sqrt(Math.max(0, (r + out) ** 2 - nextY * nextY));
           d = [0, moveY, nextZ - dz];
         }
       }
@@ -1206,7 +1217,7 @@ export function fitEyePivots(root) {
   const rootInv = root.matrixWorld.clone().invert(), R = restMatrix(sclera, root);
   const p = sclera.geometry.attributes.position, v = new THREE.Vector3();
   const iris = meshes.find(m => m.material?.name === 'eyes__iris'), ip = iris?.geometry.attributes.position;
-  const irisRest = ip ? restMatrix(iris, root) : null, forward = {};
+  const irisRest = ip ? restMatrix(iris, root) : null, forward = {}, globes = {};
   let changed = 0;
   for (const [name, side] of [['eye_l', 1], ['eye_r', -1]]) {
     const bone = root.getObjectByName(name);
@@ -1236,6 +1247,7 @@ export function fitEyePivots(root) {
     const c = new THREE.Vector3(A[0][4], A[1][4], A[2][4]);
     const radius = Math.sqrt(A[3][4] + c.lengthSq()) / 100;
     if (!(radius > .006 && radius < .02) || pts.some(q => Math.abs(q.distanceTo(c)/100 - radius) > .0003)) continue;
+    globes[name] = radius;   // T-4298: the fitted lids keep outside it (shapeBlink)
     const delta = c.multiplyScalar(.01);
     if (ip) {
       const box = new THREE.Box3();
@@ -1252,6 +1264,7 @@ export function fitEyePivots(root) {
   }
   root.updateMatrixWorld(true);
   if (Object.keys(forward).length) root.userData.chiEyeForward = forward;
+  if (Object.keys(globes).length) root.userData.chiEyeGlobe = globes;
   seatEyeGlobes(root, meshes);
   root.userData.chiEyePivotsFitted = true;
   return changed;
