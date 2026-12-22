@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4109, ts: '2026-12-22T18:35:24.923Z', date: 'Dec 22, 2026, 12:35 PM CT', title: 'Explore furnished rooms from both Chicago world’s fairs', kind: 'feature',
+    items: [
+      'Explore reconstructed interiors at the 1893 and 1933 fairs and on Prairie Avenue.',
+      'Switch between floor plans and 3D rooms to see all 39 furniture models from these collections in context.',
+      'Compare the Kimball house across three dates, including its years as the Architects Club.',
+    ] },
   { v: 4108, ts: '2026-12-22T18:32:48.946Z', date: 'Dec 22, 2026, 12:32 PM CT', title: 'Stay on course while your 1835 character loads', kind: 'feature',
     items: [
       'The experimental camera keeps your walking view until your character is ready. Retry a failed load from the camera bar.',
