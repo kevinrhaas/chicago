@@ -9,71 +9,100 @@ import { DEG, yawToBearing } from './angles.js';
 
 export function createAvatar({ humans, person, scene }) {
   let layer, me, tier, unsubscribe, actor, loading, disposed = false;
-  let revision = 0, retryIn = 0, placed = false;
+  let revision = 0, retryIn = 0, placed = false, prepared = false;
   const target = { e: 0, n: 0, heading: 0 };
 
   function invalidate() {
     revision++;
-    loading = null;
+    loading = false;
     retryIn = 0;
     placed = false;
     actor?.dispose();
     actor = null;
   }
 
-  // Clothing changes and leaving the experiment can overtake both asynchronous
-  // steps. Dispose a stale build through the actor so it returns its photo lease.
+  function sync() {
+    const people = humans(), choice = person();
+    if (people === layer && me === choice && tier === people?.tier) return;
+    unsubscribe?.();
+    invalidate();
+    layer = people;
+    tier = people?.tier;
+    me = choice;
+    unsubscribe = me?.onChange(invalidate);
+  }
+
+  // T-4526. Own the actor as soon as it exists. A change while setLod is
+  // waiting can then retire it immediately, including its queued build.
   async function build(version) {
-    const lod = layer.peopleBudget?.allowedLods?.[0] ?? 1;
-    let next;
+    loading = true;
     try {
-      next = await visitorActor(layer, me, '1835', { id: 'visitor:1835:on-foot', lod });
-      if (!next || version !== revision) return;
-      await next.setLod(lod);
-      if (version !== revision) return;
-      if (!next.body) throw new Error('No visitor body loaded');
+      const lod = layer.peopleBudget?.allowedLods?.[0] ?? 1;
+      if (!me.asset('1835')) throw new Error('No 1835 visitor asset selected');
+      const next = await visitorActor(layer, me, '1835', { id: 'visitor:1835:on-foot', lod });
+      if (version !== revision) { next?.dispose(); return; }
+      if (!next) throw new Error('No visitor actor available');
+      actor = next;
       next.root.visible = false;
       // THREE.Raycaster also supports whole-scene queries. Skip this subtree.
       next.root.raycast = () => false;
       next.tow = () => target;
-      scene.add(next.root);
-      actor = next;
+      // Use the same person's already cached coarser level if available.
+      // The actor swaps in the requested level on the same root when ready.
+      next.interimFor?.(lod);
+      await next.setLod(lod);
+      if (version === revision && !next.body) throw new Error('No visitor body loaded');
     } catch (error) {
       if (version === revision) {
+        invalidate();
         retryIn = 10;
         console.warn('[4D Chicago] 1835 walking visitor:', error);
       }
     } finally {
-      if (next && next !== actor) next.dispose();
-      if (version === revision) loading = null;
+      if (version === revision) loading = false;
     }
+  }
+
+  function hide() {
+    if (!placed) return;
+    actor.root.visible = false;
+    actor.inRange = false;
+    actor.emotion?.release();
+    placed = false;
+  }
+
+  // Preparation never attaches a body to the town. Only update knows the
+  // current stance and whether the chosen view has room to show the visitor.
+  function ensureBody(dt) {
+    if (disposed) return 'hidden';
+    sync();
+    if (layer?.shown === false) { hide(); return 'hidden'; }
+    if (!layer?.createActor || !me) return 'loading';
+    if (actor?.body) return 'ready';
+    if (retryIn > 0 && dt > 0) retryIn = Math.max(0, retryIn - dt);
+    if (!loading && !retryIn) void build(revision);
+    return retryIn ? 'failed' : 'loading';
+  }
+
+  function prepare(dt = 0) {
+    prepared = true;
+    return ensureBody(dt);
+  }
+
+  function retry() {
+    retryIn = 0;
+    return prepare();
   }
 
   function update({ state, dt, visible, viewer }) {
     if (disposed) return;
-    const people = humans(), choice = person();
-    if (people !== layer || me !== choice || tier !== people?.tier) {
-      unsubscribe?.();
-      invalidate();
-      layer = people;
-      tier = people?.tier;
-      me = choice;
-      unsubscribe = me?.onChange(invalidate);
-    }
-    if (!visible || state.flying || layer?.shown === false) {
-      if (placed) {
-        actor.root.visible = false;
-        actor.inRange = false;
-        actor.emotion?.release();
-        placed = false;
-      }
-      return;
-    }
-    if (!actor) {
-      retryIn -= dt;
-      if (!loading && retryIn <= 0 && layer?.createActor && me?.asset('1835')) loading = build(revision);
-      return;
-    }
+    // Standalone callers may use update without prepare. Count the retry
+    // interval only once when the camera checks readiness first.
+    const elapsed = prepared ? 0 : dt;
+    prepared = false;
+    if (!visible || state.flying) { sync(); hide(); return; }
+    if (ensureBody(elapsed) !== 'ready') return;
+    if (actor.root.parent !== scene) scene.add(actor.root);
 
     // HumanActor.walk samples tow() *inside* update, so its gait sees actual
     // horizontal displacement, including a partial step when sliding along a
@@ -105,10 +134,11 @@ export function createAvatar({ humans, person, scene }) {
   }
 
   function dispose() {
+    if (disposed) return;
     disposed = true;
     unsubscribe?.();
     invalidate();
   }
 
-  return { update, dispose };
+  return { prepare, retry, update, dispose };
 }

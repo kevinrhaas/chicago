@@ -129,7 +129,11 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
   obstacles, onDisable, motionReduced, controls = createCameraControls, avatarFactory = createAvatar }) {
   const course = createCourse(), seat = createSeat(), shots = createShots();
   const rig = createRig(obstacles), avatar = avatarFactory({ scene, humans, person });
-  const ui = controls({ onDisable });
+  const ui = controls({ onDisable, onRetry: () => avatar.retry() });
+  // T-4526. The module exists only after opt-in. Use the time spent
+  // closing Settings to start building the actual selected visitor.
+  if (ui.wantsVisitor) avatar.prepare();
+  let waiting = false;
   let input = null, tracked = null, held = false, shot = null, mount = null;
   let lastE = null, lastN = null, dormant = true;
   function suspend() {
@@ -144,6 +148,8 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
     tracked = null;
     held = false;
     input = null;
+    waiting = false;
+    ui.visitorStatus?.(null);
     lastE = lastN = null;
   }
   return {
@@ -155,7 +161,9 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       dormant = false;
       input = { ...cmd, reduced: cmd.reduced || motionReduced() };
       mount = seat.resolve(ride, input.mode);
+      waiting = false;
       if (mount?.deferToRide) {
+        ui.visitorStatus?.(null);
         rig.reset(); course.clear(); tracked = null; held = false;
         return;
       }
@@ -172,6 +180,17 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       if (!input.focus) tracked = null;
       held = input.focus;
       shot = shots(input, dt, travelling, touring, manual || !!ride);
+      const outside = (shot?.mode ?? input.mode) !== 'first' || !!tracked;
+      const status = !mount && outside ? avatar.prepare?.(dt) : null;
+      ui.visitorStatus?.(status);
+      waiting = !!status && status !== 'ready';
+      if (waiting) {
+        // No empty exterior view. Leave native look and walking inputs
+        // alone, even if a change of clothes starts another build.
+        rig.reset();
+        course.clear();
+        return;
+      }
       course.steer(state, intent, input, !!ride || following || travelling.phase !== 'idle' || touring);
     },
     after({ dt, carried, showPeople }) {
@@ -185,6 +204,13 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       if (mount?.deferToRide || carried !== !!mount || state.flying) {
         avatar.update({ state, dt, visible: false });
         rig.reset();
+        return;
+      }
+      if (waiting) {
+        avatar.update({ state, dt, visible: false });
+        // Prime the transition at this frame's eye, without carrying over
+        // the previous visitor's zoom or a camera offset from a seat.
+        rig.update({ camera, dt: 0, mode: 'first', yaw: state.yaw, pitch: state.pitch });
         return;
       }
       const focus = tracked?.() ?? null;

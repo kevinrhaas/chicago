@@ -75,6 +75,58 @@ assert.equal(camera.fov, 70);
 assert.ok(camera.position.distanceTo(originalEye) < .001, 'restores standing eye on exit');
 assert.ok(camera.quaternion.angleTo(originalRotation) < .001, 'restores heading on exit');
 
+
+// T-4526. Simulate a slow first entry and an outfit change. Before the
+// visitor is available a real walk must still receive every look input.
+{
+  let status = 'loading', starts = 0, showing = false, notice;
+  const input = { ...keys, mode: 'follow', reduced: false };
+  const demo = createCamera1835({
+    camera, walker, obstacles: { terrain }, motionReduced: () => false,
+    controls: () => ({ wantsVisitor: true, read: () => input, visitorStatus(s) { notice = s; }, dispose() {} }),
+    avatarFactory: () => ({
+      prepare() { starts++; return status; },
+      update({ visible }) { showing = visible; }, dispose() {},
+    }),
+  });
+  assert.equal(starts, 1, 'begin before the settings panel closes');
+  const advance = () => {
+    const dt = 1 / 60;
+    demo.before({ dt, intent, travelling: idle });
+    walker.update(dt, intent);
+    const eye = camera.position.clone();
+    demo.after({ dt, carried: false, showPeople: true });
+    return camera.position.distanceTo(eye);
+  };
+  intent.forward = 1;
+  const yaw = walker.state.yaw;
+  intent.yawDelta = .12;
+  assert.equal(advance(), 0);
+  assert.notEqual(walker.state.yaw, yaw);
+  assert.equal(notice, 'loading');
+  assert(!showing);
+  status = 'failed';
+  assert.equal(advance(), 0);
+  assert.equal(notice, 'failed');
+  status = 'ready';
+  assert(advance() < 2, 'ease out from the eye');
+  for (let i = 0; i < 40; i++) advance();
+  assert(showing);
+  status = 'loading';
+  assert.equal(advance(), 0);
+  assert(!showing);
+  status = 'ready';
+  input.reduced = true;
+  assert(advance() > 4.9);
+  assert(showing);
+  input.mode = 'first';
+  assert.equal(advance(), 0);
+  assert(!showing);
+  assert.equal(notice, null);
+  intent.forward = 0;
+  demo.dispose();
+}
+
 const person = { root: new THREE.Group() };
 const follow = focusPoint(camera, null, {actor:person});
 person.root.position.x = 11;

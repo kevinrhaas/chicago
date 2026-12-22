@@ -28,9 +28,10 @@ for (const name of ['mahoney_patrick_1835', 'flynn_mary_1835_dress_study']) {
   models.set(name, await loader.parseAsync(geometryOnly(bytes), ''));
 }
 const changes = new Set();
+const male = normalChoice({ years: { 1835: { male: { outfit: 'labourer' } } } }, catalog);
 const me = {
   catalog,
-  choice: normalChoice({ years: { 1835: { male: { outfit: 'labourer' } } } }, catalog),
+  choice: male,
   asset(year) { return personAsset(this.choice, year, catalog); },
   onChange(fn) { changes.add(fn); return () => changes.delete(fn); },
 };
@@ -60,7 +61,8 @@ const assets = {
 const humans = createHumanLayer({ assets, tier: 'balanced', sceneId: '1835', heightAt: e => e >= 13 ? 0.2 : 0 });
 const make = humans.createActor;
 humans.createActor = (...args) => (actor = make(...args));
-const avatar = createAvatar({ humans: () => humans, person: () => me, scene });
+let selected;
+const avatar = createAvatar({ humans: () => humans, person: () => selected, scene });
 const state = { e: 10, n: 3, yaw: 0, groundY: 0 };
 const viewer = new THREE.Vector3();
 function step(visible = true) {
@@ -70,8 +72,16 @@ function step(visible = true) {
 step(false);
 await settle();
 assert.equal(leases, 0);
-step();
+assert.equal(avatar.prepare(), 'loading', 'the person may still be loading at opt-in');
+selected = me;
+humans.setShown(false);
+assert.equal(avatar.prepare(), 'hidden');
+humans.setShown(true);
+assert.equal(avatar.prepare(), 'loading');
+assert.equal(avatar.prepare(), 'loading');
 await settle();
+assert.equal(avatar.prepare(), 'ready');
+assert.equal(scene.children.length, 0, 'the prepared visitor waits for a visible placement');
 step();
 assert.equal(scene.children.length, 1);
 assert.equal(leases, 1);
@@ -81,6 +91,12 @@ assert.equal(humans.count, 0);
 assert.deepEqual(humans.bodiesNear(10, 3), []);
 assert.deepEqual(actor.root.position.toArray(), [10, 0, -3]);
 assert(actor.root.visible && actor.gait.bound);
+humans.setShown(false);
+assert.equal(avatar.prepare(), 'hidden');
+assert(!actor.root.visible);
+humans.setShown(true);
+step();
+assert(actor.root.visible);
 scene.updateMatrixWorld(true);
 const ray = new THREE.Raycaster(new THREE.Vector3(10, 1, 1), new THREE.Vector3(0, 0, -1));
 assert.equal(ray.intersectObject(scene, true).length, 0);
@@ -125,5 +141,122 @@ await settle();
 assert.equal(leases, 0);
 assert.equal(changes.size, 0);
 assert.equal(scene.children.length, 0);
+assert.equal(avatar.prepare(), 'hidden');
+assert.equal(avatar.retry(), 'hidden');
+
+// Exit before even the appearance data arrives. The actor created later
+// must retire its photo lease without asking for a body.
+let releasePhoto;
+const beforeActor = createAvatar({ humans: () => humans, person: () => me, scene });
+let photos = 0;
+me.acquirePhotoTemplate = () => new Promise(resolve => {
+  releasePhoto = () => { photos++; resolve({ release: () => { photos--; } }); };
+});
+assert.equal(beforeActor.prepare(), 'loading');
+beforeActor.dispose();
+releasePhoto();
+await settle();
+delete me.acquirePhotoTemplate;
+assert.equal(photos, 0);
+assert.equal(leases, 0);
+assert.equal(scene.children.length, 0);
 humans.dispose();
-console.log('1835 walking visitor: appearance, gait, visibility, inspection and teardown passed.');
+
+// T-4526. Simulate a slow full-quality source behind an already dressed,
+// coarser one. The two levels must share a single personalized actor.
+const body = await readFile(new URL('assets/humans/web/mahoney_patrick_1835.lod2.glb', root));
+const coarse = await loader.parseAsync(geometryOnly(body), '');
+me.choice = male;
+let finish, attempts = 0;
+const delayed = createHumanLayer({ tier: 'balanced', sceneId: '1835', assets: {
+  ...assets,
+  ready: (name, lod) => name === 'mahoney_patrick_1835' && lod === 2,
+  async acquire(name, lod) {
+    if (lod === 2) { leases++; return coarse; }
+    attempts++;
+    if (name === 'mahoney_patrick_1835') await new Promise(resolve => { finish = resolve; });
+    return assets.acquire(name, lod);
+  },
+} });
+const makeDelayed = delayed.createActor;
+delayed.createActor = (...args) => (actor = makeDelayed(...args));
+const waiting = createAvatar({ humans: () => delayed, person: () => me, scene });
+const show = () => waiting.update({ state, dt: 1 / 60, visible: true, viewer });
+assert.equal(waiting.prepare(), 'loading');
+await settle();
+assert.equal(waiting.prepare(), 'ready');
+show();
+const firstRoot = scene.children[0];
+assert.equal(actor.lod, 2);
+assert(firstRoot.visible);
+assert.equal(attempts, 1);
+assert.equal(leases, 1);
+finish();
+await settle();
+show();
+assert.equal(scene.children.length, 1);
+assert.equal(scene.children[0], firstRoot);
+assert.equal(actor.lod, 1);
+assert.equal(leases, 2, 'the earlier level is parked on that actor');
+
+// The previous outfit may complete only after its replacement is visible.
+for (const fn of changes) fn();
+assert.equal(leases, 0);
+assert.equal(waiting.prepare(), 'loading');
+await settle();
+me.choice = normalChoice({ sex: 'female' }, catalog);
+for (const fn of changes) fn();
+show();
+await settle();
+show();
+const replacement = scene.children[0];
+assert(replacement.visible);
+assert.equal(actor.instance.appearance.asset_id, 'flynn_mary_1835_dress_study');
+finish();
+await settle();
+assert.equal(scene.children.length, 1);
+assert.equal(scene.children[0], replacement);
+assert.equal(leases, 1);
+waiting.dispose();
+assert.equal(leases, 0);
+delayed.dispose();
+
+// A synchronous error must not leave a phantom pending request. A rejected
+// request must respect both the retry clock and an explicit Retry.
+let fail = true;
+const unreliableLayer = createHumanLayer({ assets: {
+  ...assets,
+  async acquire(name, lod) {
+    if (fail) throw new Error('simulated network failure');
+    return assets.acquire(name, lod);
+  },
+}, tier: 'balanced', sceneId: '1835' });
+const flaky = createAvatar({ humans: () => unreliableLayer, person: () => me, scene });
+const asset = me.asset;
+const warn = console.warn, failures = [];
+try {
+  console.warn = (label, error) => failures.push(error.message);
+  me.asset = () => { throw new Error('simulated setup failure'); };
+  assert.equal(flaky.prepare(), 'failed');
+  me.asset = asset;
+  assert.equal(flaky.retry(), 'loading');
+  await settle();
+  assert.equal(flaky.prepare(6), 'failed');
+  flaky.update({ state, dt: 6, visible: true, viewer });
+  assert.equal(flaky.prepare(3), 'failed');
+  assert.equal(scene.children.length, 0);
+  fail = false;
+  assert.equal(flaky.prepare(1), 'loading');
+  await settle();
+  assert.equal(flaky.prepare(), 'ready');
+  assert.deepEqual(failures, ['simulated setup failure', 'simulated network failure']);
+} finally {
+  console.warn = warn;
+  me.asset = asset;
+  flaky.dispose();
+  unreliableLayer.dispose();
+}
+assert.equal(leases, 0);
+assert.equal(changes.size, 0);
+assert.equal(scene.children.length, 0);
+console.log('1835 walking visitor: preparation, retry, appearance, gait, visibility, inspection and teardown passed.');

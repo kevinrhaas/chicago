@@ -20,7 +20,7 @@ function preferences() {
   };
 }
 
-export function createCameraControls({ onDisable } = {}) {
+export function createCameraControls({ onDisable, onRetry } = {}) {
   const prefs = preferences();
   const reduce = () => prefs.reduced || reducedMotion();
   const save = () => {
@@ -48,6 +48,13 @@ export function createCameraControls({ onDisable } = {}) {
       #camera1835 button { cursor:pointer; touch-action:manipulation; user-select:none }
       #camera1835 [aria-pressed=true], #camera1835 [aria-expanded=true] { color:var(--accent); border-color:currentColor }
       #camera1835 [data-focus] { touch-action:none; -webkit-touch-callout:none }
+      #camera1835 [data-visitor] {
+        position:absolute; top:calc(100% + 5px); left:0; align-items:center;
+        width:max-content; max-width:min(220px,100vw - 32px); box-sizing:border-box;
+        background:var(--panel-solid); border:1px solid var(--edge); border-radius:var(--r,8px);
+        font-size:13px; line-height:1.35; padding:6px 9px; gap:8px;
+      }
+      #camera1835 [data-visitor] button { flex-shrink:0; color:var(--accent) }
       #camera1835 fieldset {
         position:absolute; top:calc(100% + 5px); box-sizing:border-box;
         width:min(290px,100vw - 24px); min-width:0; padding:10px;
@@ -68,6 +75,10 @@ export function createCameraControls({ onDisable } = {}) {
     <div>
       <button type="button" data-open aria-expanded="false" aria-controls="camera1835-settings"></button>
       <button type="button" data-focus aria-pressed="false" aria-keyshortcuts="L" title="Hold to focus (L)">Focus</button>
+    </div>
+    <div data-visitor hidden>
+      <span role="status" aria-live="polite"></span>
+      <button type="button" data-retry hidden>Retry</button>
     </div>
     <fieldset id="camera1835-settings" aria-label="Camera settings" hidden>
       <label>View <select data-mode></select></label>
@@ -134,7 +145,23 @@ export function createCameraControls({ onDisable } = {}) {
     paint();
     save();
   }
+  // T-4526. Keep the camera menu available, including a way out of a
+  // failed build. A temporary loading state must never become a preference.
+  const visitor = get('visitor'), retry = get('retry');
+  const notices = { loading: 'Preparing your character…', failed: 'Character unavailable.', hidden: 'People are hidden.' };
+  let notice = '';
+  function visitorStatus(status) {
+    const next = notices[status] ?? '';
+    if (next === notice) return;
+    notice = next;
+    visitor.querySelector('[role=status]').textContent = notice;
+    if (document.activeElement === retry && status !== 'failed') retry.blur();
+    retry.hidden = status !== 'failed';
+    visitor.hidden = !notice || !panel.hidden;
+  }
+  listen(retry, 'click', () => visitorStatus(onRetry?.()));
   function open(show) {
+    visitor.hidden = show || !notice;
     panel.hidden = !show;
     toggle.setAttribute('aria-expanded', String(show));
     if (!show && bar.contains(document.activeElement)) document.activeElement.blur();
@@ -236,6 +263,8 @@ export function createCameraControls({ onDisable } = {}) {
 
   return {
     stopOrbit,
+    visitorStatus,
+    get wantsVisitor() { return prefs.mode !== 'first'; },
     read(dt, pause = false) {
       const inactive = disposed || !!pause || document.hidden;
       if (inactive !== suspended) {
