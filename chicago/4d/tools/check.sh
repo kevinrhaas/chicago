@@ -10579,5 +10579,15 @@ step "Fitted heads reproduce their front fits and documented profiles from the s
 step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm beyond the pinned child-boy jaw seam, both sides moving alike and both lids shutting alike, on every shipped body and fitted face (T-4295)" \
   node tools/test_head_expression_seams.mjs
 
+# T-4311 (People H26): riders measured on the body, not the target (CPU skin, about 55 s): every
+# riding body at both riding levels through the sit and a stride of each pace keeps its hips
+# within 15 mm of where they sit on the drawn seat leather (how deep they sit is only guarded:
+# see the test's header) and each foot's ball on its tread; a
+# woman riding aside, drawn from five sides, shows none of her legs through the habit, and the
+# habit before T-4311 is still caught at lod2 (52 px). Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Riders measured on the body: hips move no more than 15 mm against the drawn seat leather and each foot stays on its tread from sit through walk, trot, canter and gallop at both riding levels, and no leg shows through a side-saddle habit from five sides (T-4311)" \
+  node tools/test_seated_fit.mjs
+
 check_summary
 exit $CHECK_FAILED
