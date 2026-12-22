@@ -97,7 +97,7 @@ function clearanceProbe({ terrain, decks = [], footprints = [], occluders, bodie
 export function createRig(environment = {}) {
   const clearance = clearanceProbe(environment);
   let initialized = false, previousEye, length = 0, side = 0, elevation = 0, trim = 0;
-  let heading = 0, tilt = 0, fieldDelta = 0, available = 0;
+  let heading = 0, tilt = 0, fieldDelta = 0, available = 0, spinning = false;
   let lens, baseFov, writtenFov, focusYaw = 0, focusPitch = 0;
 
   function applyFov(camera, value) {
@@ -109,7 +109,7 @@ export function createRig(environment = {}) {
   function reset() {
     if (lens && lens.fov === writtenFov) applyFov(lens, baseFov);
     lens = null;
-    initialized = false;
+    initialized = spinning = false;
   }
 
   function update({ camera, dt, mode, yaw = 0, pitch = 0, speed = 0, zoom = 1,
@@ -144,7 +144,20 @@ export function createRig(environment = {}) {
     applyFov(camera, field);
 
     let focusRange = 0;
-    heading = turn(heading + turn(yaw - heading) * blend(aim ? 16 : 25));
+    const spin = !aim && mode === 'orbit' && orbit && !reduced;
+    if (aim) {
+      const dx = focus.x - eye.x, dz = focus.z - eye.z, r = Math.hypot(dx, dz);
+      focusRange = r;
+      if (r > 0.001) yaw = Math.atan2(-dx, -dz);
+      pitch = Math.atan2(focus.y - eye.y, r);
+    }
+    if (spin) {
+      if (!spinning || snap) heading = yaw;
+      heading = turn(heading + seconds * 0.39);
+    } else {
+      heading = turn(heading + turn(yaw - heading) * blend(aim ? 16 : 25));
+    }
+    spinning = spin;
     tilt = mix(tilt, pitch, blend(aim ? 16 : 25));
     // Rotate the arm about the current eye. Do not interpolate world positions
     // across a corner or follow the walker with an ever-growing lag.
