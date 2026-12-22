@@ -29,6 +29,7 @@
  */
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -455,14 +456,14 @@ const TRANSFORMED = [
     } },
   // T-3750: the Architecture site. Its page is copied with the renderer (walk/); these are
   // what tools/architecture_site.py writes beside it, and the short door publish.sh writes.
-  { re: /^walk\/architecture\/(?:data\.json|studies\/k\d\d\.(?:jpg|webp))$/,
+  { re: /^walk\/architecture\/(?:data\.json\.gz|studies\/k\d\d\.(?:jpg|webp))$/,
     what: 'tools/architecture_site.py derives the Architecture site\'s data from the kit, structure and sidecar '
         + 'records, and writes each kit\'s study picture at 1600 px',
     gate: 'checked here: every kit is K01..K16, every specimen and study it names ships beside it, and every '
         + 'building model it names ships in data/gltf/; tools/architecture_site.py --check builds it afresh',
     verify: (rel) => {
-      if (!rel.endsWith('data.json')) return null;
-      const d = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+      if (!rel.endsWith('data.json.gz')) return null;
+      const d = JSON.parse(gunzipSync(readFileSync(path.join(SITE, rel))));
       const codes = (d.kits ?? []).map((k) => k.code).join(' ');
       if (codes !== Array.from({ length: 16 }, (_, i) => `K${String(i + 1).padStart(2, '0')}`).join(' '))
         return `${rel} does not hold the sixteen kits in order (${codes})`;
