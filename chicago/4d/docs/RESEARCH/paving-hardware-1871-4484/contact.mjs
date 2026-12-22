@@ -47,9 +47,11 @@ for (const light of [false, true]) {
     tyres++;
   });
   assert.equal(tyres, 4);
-  for (const box of [49, 51, 156, 173, 182, 327]) {
-    const post = furniture.items.find(i => i.kind === 'fire_alarm_box' && i.box === box);
-    assert.ok(post, 'missing station ' + box);
+  // T-4509 adds a station and five hydrants and moves the Lake Street hydrant.
+  const ids = [49, 51, 156, 173, 182, 327, 272].map(n => 'firebox.' + String(n).padStart(3, '0'));
+  for (const id of [...ids, ...[49,71,72,73,74,75].map(n => 'hydrant.' + String(n).padStart(4,'0'))]) {
+    const post = furniture.items.find(i => i.id === id);
+    assert.ok(post, 'missing post ' + id);
     const walk = walks.get(post.face);
     if (!light) {
       // At an angled junction there may be a second ribbon at the same height.
@@ -62,7 +64,7 @@ for (const light of [false, true]) {
       });
       assert.ok(supports.includes(walk));
       assert.ok(supports.every(w => w.y === grade.walk));
-      console.log('Box', box, 'on', supports.map(w => w.id).join(', '));
+      console.log(id, 'on', supports.map(w => w.id).join(', '));
     }
     const edge = walkEdgeGeometry([walk], { light });
     edge.computeBoundingBox();

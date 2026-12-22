@@ -894,7 +894,12 @@
     "box": 272,
     "division": "west",
     "text": "Madison street and Southwestern plank road",
-    "streets": null,
+    "streets": [
+     "West Madison Street",
+     "Southwestern Avenue"
+    ],
+    "unique_junction": true,
+    "note": "The West Division register names Madison. The 1870 street map labels the old Southwestern plank road S. Western Av. (street_names_1871.json, ogden_avenue).",
     "djvu_line": 2544
    },
    {
@@ -1847,7 +1852,7 @@
    {
     "corner": "NW",
     "streets": [
-     "North Desplaines Street",
+     "South Desplaines Street",
      "Pierce Street"
     ],
     "division": "west",

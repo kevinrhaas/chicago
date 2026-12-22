@@ -117,7 +117,7 @@ stations = {i["box"]: i for i in rec["fire_alarm"]["stations"]}
 pending = {i["box"]: i for i in fur["unplaced"] if i["kind"] == "fire_alarm_box"}
 assert not placed.keys() & pending.keys()
 assert placed.keys() | pending.keys() == stations.keys()
-for box in (49, 51, 156, 173, 182, 327):
+for box in (49, 51, 156, 173, 182, 327, 272):
     st = stations[box]
     matches = [j for j in ctx["junctions"] if set(j[2:]) == set(st["streets"])]
     assert len(matches) == 1
@@ -125,7 +125,7 @@ for box in (49, 51, 156, 173, 182, 327):
     assert dist((it["e"], it["n"]), matches[0][:2]) < 30
     assert it["y_m"] == ctx["surface_heights_m"]["walk"]
     assert it["grade"] == "inferred"
-assert (len(placed), len(pending)) == (120, 51)
+assert (len(placed), len(pending)) == (121, 50)
 assert "August" in fur["kinds"]["fire_alarm_box"]["rule_note"]
 for i in fur["unplaced"]:
     if i["kind"] == "fire_alarm_box":
@@ -136,7 +136,43 @@ for i in fur["unplaced"]:
         assert i["why"].startswith("withdrawn")
         continue
     print(i.get("box", "H"), entry["text"], i["why"], endpoint(*entry["streets"]) if entry.get("streets") else "")
-assert sum(i["kind"] == "fire_hydrant" for i in fur["unplaced"]) == 8
+# T-4509. Check the entire Board list independently of the placement code.
+assert stations[272]["text"] == "Madison street and Southwestern plank road"
+assert stations[272]["streets"] == ["West Madison Street", "Southwestern Avenue"]
+assert read("data/context/1871/street_names_1871.json")["arterials"]["ogden_avenue"]["name"] == "Southwestern Avenue"
+hydrants = [it for it in fur["items"] if it["kind"] == "fire_hydrant"]
+omitted = {it["text"] for it in fur["unplaced"] if it["kind"] == "fire_hydrant"}
+assert len(hydrants) == 76
+assert omitted == {rec["hydrants"]["listed"][i]["text"] for i in (11, 22, 33)}
+checked = 0
+for h in rec["hydrants"]["listed"]:
+    got = [it for it in hydrants if h["text"] in it.get("note", "")]
+    if h["text"] in omitted:
+        assert not got
+        continue
+    post, = got
+    assert post["grade"] == "inferred" and post["sources"] == [rec["hydrants"]["source_id"]]
+    near = [j for j in cross[frozenset(map(short, h["streets"]))] if dist(j[:2], (post["e"], post["n"])) < 30]
+    assert near, h
+    j = min(near, key=lambda q: dist(q[:2], (post["e"], post["n"])))
+    assert (post["e"] - j[0]) * (1 if "E" in h["corner"] else -1) > 0.22, h
+    assert (post["n"] - j[1]) * (1 if "N" in h["corner"] else -1) > 0.22, h
+    checked += 1
+assert checked == 33
+print("Hydrants", checked, "listed corners verified,", len(omitted), "unplaced")
+if len(sys.argv) == 2:
+    # Optional pre-T-4509 snapshot. No renumbering or silent move of an old item.
+    baseline = read(sys.argv[1])
+    before = {it["id"]: it for it in baseline["items"]}
+    after = {it["id"]: it for it in fur["items"]}
+    assert len(before) == len(baseline["items"]) and len(after) == len(fur["items"])
+    assert baseline["wires"] == fur["wires"]
+    assert not before.keys() - after.keys()
+    assert after.keys() - before.keys() == {"firebox.272", *(f"hydrant.{k:04}" for k in range(71, 76))}
+    assert [key for key, it in before.items() if after[key] != it] == ["hydrant.0049"]
+    old, new = before["hydrant.0049"], after["hydrant.0049"]
+    assert old["e"] < 80.4 < new["e"] and new["n"] > -111.2
+    print(len(before) - 1, "untouched items, Lake and Market corrected, six additions")
 assert sum(i["why"].startswith("withdrawn") for i in fur["unplaced"]) == 2
 assert not any("tobacconist" in i["kind"] for i in fur["items"])
 print("Stations", len(placed), "placed,", len(pending), "unplaced")

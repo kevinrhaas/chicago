@@ -1974,7 +1974,27 @@ def find_junction(jidx, streets, division):
 QUAD = {"NE": (1, 1), "NW": (-1, 1), "SE": (1, -1), "SW": (-1, -1)}
 
 
-def corner_walks(walks_by_cell, J, quad, names, street_half):
+def unique_junction(jidx, streets):
+    """One junction on the whole plan, with both names and their prefixes intact."""
+    matches = jidx.get(frozenset(streets), ())
+    return matches[0] if len(matches) == 1 else None
+
+
+def alarm_junction(jidx, jidx_all, st):
+    # T-4509. The historic plank-road reading for 272 needs one exact pair, even
+    # if the core alone has one candidate. Do not fall through to a short name.
+    if st.get("unique_junction"):
+        j = unique_junction(jidx_all, st["streets"])
+        return j if j and DIVISION_OK[st["division"]](*j[:2]) else None
+    j = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
+    # T-4484. These six directory junctions lie outside the rectangular division
+    # cutoffs. Require one citywide match on both full plan names instead.
+    if not j and st["box"] in (49, 51, 156, 173, 182, 327):
+        return unique_junction(jidx_all, st["streets"])
+    return j
+
+
+def corner_walks(walks_by_cell, J, quad, names, street_half, tip_slack=0.0):
     """The walks whose ends stop at junction J in quadrant `quad`, with the end's t (0 or L)."""
     sx, sy = QUAD[quad]
     out = []
@@ -1988,10 +2008,42 @@ def corner_walks(walks_by_cell, J, quad, names, street_half):
                 reach = street_half.get(w.run, 10) + CORNER_REACH_M + 8
                 for tip, t_end in ((w.a, 0.0), (w.b, w.L)):
                     d = math.hypot(tip[0] - J[0], tip[1] - J[1])
-                    if d < reach and (tip[0] - J[0]) * sx > 0 and (tip[1] - J[1]) * sy > 0:
+                    if d < reach and (tip[0] - J[0]) * sx > -tip_slack and (tip[1] - J[1]) * sy > -tip_slack:
                         out.append((d, w, t_end, names.get(w.run)))
     out.sort(key=lambda x: x[0])
     return out
+
+
+def in_quadrant(junction, quad, point, radius):
+    """The finished post, including its radius, must lie on the stated side of both axes."""
+    sx, sy = QUAD[quad]
+    return (point[0] - junction[0]) * sx >= radius and (point[1] - junction[1]) * sy >= radius
+
+
+def listed_t_corner(cells, jidx, h, names, street_half, clear):
+    """T-4509. A continuous kerb opposite a terminating street is split at its axis.
+    The walk tip can lie slightly across that axis. Check the actual post instead.
+    Use only when the usual pass misses a listed hydrant or gives the wrong corner.
+    """
+    junction = unique_junction(jidx, h["streets"])
+    if not junction or not DIVISION_OK[h["division"]](*junction[:2]):
+        return None
+    radius = DRESS_R["fire_hydrant"]
+    # At the five junctions the tips miss by 0.028–0.233 m. The allowance applies
+    # only to the tip. Keep the entire post on the stated side of both axes.
+    for _, w, end, street in corner_walks(cells, junction, h["corner"], names, street_half, tip_slack=0.25):
+        tip = w.a if end == 0.0 else w.b
+        if street not in h["streets"] or min(abs(tip[i] - junction[i]) for i in (0, 1)) > 0.25:
+            continue
+        t = 2.3 if end == 0.0 else w.L - 2.3
+        if not END_KERB_M <= t <= w.L - END_KERB_M:
+            continue
+        point = tuple(r2(v) for v in w.at(t, 0.4))
+        if not in_quadrant(junction, h["corner"], point, radius):
+            continue
+        if clear(point, radius):
+            return w, t, point
+    return None
 
 
 def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, all_walks=None):
@@ -2056,11 +2108,13 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
             return "the 1871 plan does not draw " + " or ".join(gone)
         return f"the 1871 plan draws {streets[0]} and {streets[1]} but not their corner"
 
-    def at_corner(J, quad, prefer, inset, t_from, r, kind, cells=None):
+    def at_corner(J, quad, prefer, inset, t_from, r, kind, cells=None, named_only=False):
         """A kerb spot on a walk ending at J's `quad` corner, `t_from` back from the corner, clear."""
         cands = corner_walks(cells or walks_by_cell, J, quad, names, street_half)
         cands.sort(key=lambda c: (short_name(c[3]) != short_name(prefer), c[0]))
         for _, w, t_end, _name in cands:
+            if named_only and _name not in J[2:]:
+                continue
             for step in range(8):
                 dt = t_from + 0.7 * step
                 t = dt if t_end == 0.0 else w.L - dt
@@ -2105,14 +2159,7 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
         if not st.get("streets"):
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the station is a building, not a corner"})
             continue
-        J = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
-        # T-4484. The directory gives these junctions on pp. 34–35. Their riverside divisions
-        # extend beyond DIVISION_OK's rectangular cutoffs. Accept only a single citywide match
-        # on both full plan names (including the prefixes), still subject to the kerb checks.
-        if not J and st["box"] in (49, 51, 156, 173, 182, 327):
-            matches = jidx_all.get(frozenset(st["streets"]), ())
-            if len(matches) == 1:
-                J = matches[0]
+        J = alarm_junction(jidx, jidx_all, st)
         if not J:
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": no_corner_why(st["streets"])})
             continue
@@ -2121,7 +2168,7 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
         got = None
         for qi in range(4):
             got = at_corner(J, quads[(q0 + qi) % 4], st["streets"][0], 0.42, 3.4, DRESS_R["fire_alarm_box"], "fire_alarm_box",
-                            cells_all)
+                            cells_all, named_only=st.get("unique_junction", False))
             if got:
                 break
         if not got:
@@ -2145,12 +2192,18 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
             unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": no_corner_why(h["streets"])})
             continue
         got = at_corner(J, h["corner"], h["streets"][0], 0.4, 2.3, DRESS_R["fire_hydrant"], "fire_hydrant", cells_all)
+        # Sort newly recovered posts after existing ones for stable short IDs.
+        # At Lake and Market even the preferred tip is on the requested side,
+        # but the walk leads away from it. Check the rounded position we publish.
+        group = "listed" if got else "t_corner"
+        if not got or not in_quadrant(J, h["corner"], tuple(r2(v) for v in got[2]), DRESS_R["fire_hydrant"]):
+            got = listed_t_corner(cells_all, jidx_all, h, names, street_half, clear)
         if not got:
             unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": "no clear kerb at the corner"})
             continue
         w, t, p = got
         listed_at.append(p)
-        add({"id": f"hydrant.listed.{k:03}", "kind": "fire_hydrant", "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
+        add({"id": f"hydrant.{group}.{k:03}", "kind": "fire_hydrant", "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
              "heading_deg": r2(w.heading), "face": w.id, "place": "corner",
              "where": f"at the {h['corner']} corner of {J[2]} and {J[3]}", "grade": "inferred",
              "sources": [hy["source_id"]], "liberty": DRESS_LIBERTY,
@@ -2636,7 +2689,7 @@ def self_test() -> int:
     """Prove the furniture check refuses what it must: a case in a shop's doorway, a hydrant in the
     walk's through-path, a barrel on a board crossing, a crate on a walk too narrow to pass it, and
     two posts in one spot."""
-    build()
+    doc, _ = build()
     L = LAST
     good = check_dress(L["dress"], L["ctx"], L["dress_walks"], L["fronts"], L["landmarks"], L["posts"])
     fails = 0
@@ -2669,7 +2722,60 @@ def self_test() -> int:
     print(f"   a lamp on the North Water Street track: {'refused' if hit else 'FAIL — not refused for it'}")
     fails += 0 if hit else 1
     print("SELF-TEST PASS: the furniture check refuses all six" if not fails else f"SELF-TEST FAIL ({fails})")
-    return (1 if fails else 0) | tree_self_test()
+    return (1 if fails else 0) | tree_self_test() | listed_corner_self_test(doc, L["ctx"])
+
+
+def listed_corner_self_test(doc, ctx):
+    """T-4509. Exercise both sides of the centreline, the clear callback and the real register."""
+    failures = []
+
+    def expect(value, label):
+        if not value:
+            failures.append(label)
+
+    # A split in the continuous west walk at a T. Only the northern segment
+    # leads into NW, even though the other segment ends in NW.
+    names = {"a": "A", "b": "Elsewhere"}
+    h = {"streets": ["A", "B"], "corner": "NW", "division": "north"}
+    j = [0, 100, "A", "B"]
+    index = {frozenset(h["streets"]): [j]}
+
+    def try_walk(start, stop, run="a", lookup=index, clear=lambda p, r: True):
+        w = Walk({"id": run + "__1_walk_1", "a": [-8, start], "b": [-8, stop], "width_m": 3.5, "y": 3.38})
+        cells = defaultdict(list)
+        cells[(-1, 2)].append(w)
+        return listed_t_corner(cells, lookup, h, names, {}, clear)
+
+    expect(try_walk(99.77, 140), "slightly south tip leading north")
+    expect(not try_walk(60, 100.1), "north tip leading south")
+    expect(not try_walk(99.6, 140), "tip too far from the junction axis")
+    expect(not try_walk(99.8, 103), "walk ends too soon")
+    expect(not try_walk(99.8, 140, run="b"), "unrelated walk")
+    expect(not try_walk(99.8, 140, lookup={}), "missing junction")
+    expect(not try_walk(99.8, 140, lookup={frozenset(h["streets"]): [j, j]}), "ambiguous junction")
+    expect(not try_walk(99.8, 140, clear=lambda p, r: False), "blocked kerb")
+    rail = {(-1, 2): [((-7, 100), (-7, 110))]}
+    expect(not try_walk(99.8, 140, clear=lambda p, r: not on_track(rail, *p, TRACK_ITEM_CLEAR_M + r)), "railway")
+
+    rec = json.loads(RECORDS.read_text())
+    all_j = junction_index(ctx, None)
+    core = junction_index(ctx, ctx["street_names"]["core_polygon"])
+    st = next(r for r in rec["fire_alarm"]["stations"] if r["box"] == 272)
+    pair = frozenset(st["streets"])
+    single = {pair: all_j[pair]}
+    expect(alarm_junction(core, all_j, st) == [-2338.6, -566.2, "Southwestern Avenue", "West Madison Street"], "box 272")
+    expect(not alarm_junction(single, {}, st), "box 272 absent")
+    expect(not alarm_junction(single, {pair: single[pair] * 2}, st), "box 272 ambiguous")
+    items = {it["id"]: it for it in doc["items"]}
+    expect("firebox.272" in items, "box 272 missing from the scene")
+    for name, h in zip(("0049", "0071", "0072", "0073", "0074", "0075"),
+                       (rec["hydrants"]["listed"][i] for i in (6, 16, 24, 26, 34, 35))):
+        post = items.get("hydrant." + name)
+        j = unique_junction(all_j, h["streets"])
+        expect(post and h["text"] in post["note"] and j and
+               in_quadrant(j, h["corner"], (post["e"], post["n"]), DRESS_R["fire_hydrant"]), h["text"])
+    print("SELF-TEST FAIL: " + ", ".join(failures) if failures else "SELF-TEST PASS: T junctions and box 272")
+    return int(bool(failures))
 
 
 def tree_self_test() -> int:
