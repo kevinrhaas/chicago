@@ -16,7 +16,7 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
-import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, classesOf, tintOf } from './models.mjs';
+import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_SHAPE, classesOf, tintOf } from './models.mjs';
 
 export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
 
@@ -293,7 +293,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
   // T-4075: the soft patches under what stands on the floor (models.mjs CONTACT): one draw of a
   // flat square whose darkness falls off to its rim, laid over the boards and any rug
   const contact = contactOf(THREE, inst.contact, renderOrder);
-  let lastRooms = null, dropped = [];
+  let lastRooms = null, dropped = [], lastSelection = null, hasPatches = false;
   return {
     meshes,
     /** T-4075: the patches' one InstancedMesh (null with nothing on the floor), drawn with the rest. */
@@ -302,9 +302,10 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     /** Draw the rooms in `rooms` (a Set of plan.rooms indices) seen from `eye` ([x, y, z], plan frame) within `allowance` draws. */
     show(rooms, eye = null, allowance = Infinity, focus = null) {
       const key = [...rooms].sort((a, b) => a - b).join(',');
-      // the patches take one of the draws allowed, while any lies in a room in view
-      const patches = contact ? (key !== lastRooms ? contact.pack(rooms) : contact.mesh.count) : 0;
-      const pick = drawsInView(inst, rooms, eye, allowance - (patches > 0 ? 1 : 0), focus);
+      // With a single draw left, keep the furniture ahead of its shadows.
+      if (key !== lastRooms) hasPatches = contact && inst.contact.room.some(r => rooms.has(r));
+      const reserve = hasPatches && allowance > 1;
+      const pick = drawsInView(inst, rooms, eye, allowance - (reserve ? 1 : 0), focus);
       const on = new Set(pick.show);
       dropped = pick.dropped;
       for (const mesh of meshes) {
@@ -312,9 +313,24 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
         if (key !== lastRooms) u.shown = pack(mesh, u.d ?? inst.draws[u.draw], rooms);
         mesh.visible = !u.off && on.has(u.draw) && u.shown > 0;
       }
-      if (contact) contact.mesh.visible = patches > 0;
+      if (contact) {
+        // A turn of the head can change which pieces fit without changing rooms.
+        const selection = inst.contact.owner ? pick.show.join(',') : '';
+        if (reserve && (key !== lastRooms || selection !== lastSelection)) {
+          let shown = null;
+          if (inst.contact.owner) {
+            shown = new Uint8Array(inst.instances.room.length);
+            for (const mesh of meshes) if (mesh.visible) {
+              for (const i of mesh.userData.furniture.d.instances) shown[i] = 1;
+            }
+          }
+          contact.pack(rooms, shown);
+        }
+        lastSelection = reserve ? selection : null;
+        contact.mesh.visible = !!reserve && contact.mesh.count > 0;
+      }
       lastRooms = key;
-      return on.size + (patches > 0 ? 1 : 0);
+      return on.size + (contact?.mesh.visible ? 1 : 0);
     },
     dispose() {
       for (const mesh of meshes) mesh.dispose();   // its instance buffers; the geometry (and a generated piece's material) is the kit's
@@ -334,34 +350,79 @@ export function contactAlpha(s, t) {
   const k = Math.min(1, Math.max(0, (1 - r) / (2 * fx)));   // 0 at the rim, 1 a reach in
   return CONTACT.strength * k * k * (3 - 2 * k);
 }
+// Hotel masks in plane UVs. Open frames have a faint pool under the seat
+// or top, with stronger occlusion at the approximate four foot positions.
+export function hotelContactAlpha(s, t, shape) {
+  const x = Math.abs(2 * s - 1), z = Math.abs(2 * t - 1);
+  const fade = r => {
+    const a = Math.max(0, 1 - r);
+    return a * a * (3 - 2 * a);
+  };
+  if (shape === CONTACT_SHAPE.stair) {
+    // A short penumbra before the first riser, fading as the soffit rises.
+    return 0.48 * fade(x ** 6) * fade((1 - t) ** 0.65) * fade(t ** 30);
+  }
+  const pool = fade(Math.hypot(x * x, z * z));
+  if (shape === CONTACT_SHAPE.solid) return 0.36 * pool;
+  const chair = shape === CONTACT_SHAPE.chair;
+  const foot = chair ? Math.hypot((x - 0.56) / 0.38, (z - 0.52) / 0.38)
+    : Math.hypot((x - 0.77) / 0.22, (z - 0.67) / 0.3);
+  return 0.13 * pool + 0.33 * fade(foot);
+}
+
+// Three normally samples only green. Select a channel per instance without
+// another texture, shader variant per shape, or transparent draw.
+function hotelContactShader(shader) {
+  shader.vertexShader = 'attribute vec4 ipContact; varying vec4 vContact;\n' + shader.vertexShader
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvContact = ipContact;');
+  shader.fragmentShader = 'varying vec4 vContact;\n' + shader.fragmentShader
+    .replace('#include <alphamap_fragment>', 'diffuseColor.a *= dot(texture2D(alphaMap, vAlphaMapUv), vContact);');
+}
+
 function contactOf(THREE, c, renderOrder) {
   const n = c ? c.room.length : 0;
   if (!n) return null;
   const size = CONTACT_MAP, data = new Uint8Array(size * size * 4);
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
-    const a = Math.round(255 * contactAlpha((i + 0.5) / size, (j + 0.5) / size)), o = (j * size + i) * 4;
-    data[o] = data[o + 1] = data[o + 2] = a; data[o + 3] = 255;
+    const o = (j * size + i) * 4;
+    if (c.shape) {
+      // Sample the endpoints so clamping never extends a dark texel to the rim.
+      const s = i / (size - 1), t = j / (size - 1);
+      for (let k = 0; k < 4; k++) data[o + k] = Math.round(255 * hotelContactAlpha(s, t, k));
+    } else {
+      data[o] = data[o + 1] = data[o + 2] = Math.round(255 * contactAlpha((i + 0.5) / size, (j + 0.5) / size));
+      data[o + 3] = 255;
+    }
   }
   const map = new THREE.DataTexture(data, size, size);
   map.magFilter = THREE.LinearFilter; map.minFilter = THREE.LinearFilter; map.needsUpdate = true;
   const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const material = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: map, transparent: true, depthWrite: false });
   material.name = 'interior_contact';
+  const channel = c.shape && new THREE.InstancedBufferAttribute(new Uint8Array(n * 4), 4, true);
+  if (channel) {
+    geo.setAttribute('ipContact', channel.setUsage(THREE.DynamicDrawUsage));
+    material.onBeforeCompile = hotelContactShader;
+  }
   const mesh = new THREE.InstancedMesh(geo, material, n);
   mesh.name = 'interior_contact';
   mesh.renderOrder = renderOrder;
   mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  function pack(rooms) {
+  function pack(rooms, shown = null) {
     const im = mesh.instanceMatrix.array;
+    if (channel) channel.array.fill(0);
     let k = 0;
     for (let i = 0; i < n; i++) {
       if (rooms && !rooms.has(c.room[i])) continue;
+      if (shown && c.owner[i] >= 0 && !shown[c.owner[i]]) continue;
+      if (channel) channel.array[k * 4 + c.shape[i]] = 255;
       im.set(c.matrix.subarray(i * 16, i * 16 + 16), k * 16);
       k++;
     }
     mesh.count = k;
     mesh.instanceMatrix.needsUpdate = true;
+    if (channel) channel.needsUpdate = true;
     return k;
   }
   pack(null);

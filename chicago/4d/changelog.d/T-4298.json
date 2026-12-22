@@ -1,0 +1,7 @@
+{
+  "title": "Closed eyes close fully, with no white showing",
+  "kind": "fix",
+  "items": [
+    "A blink now shuts the lids over the eye without a thin line of white or iris between them."
+  ]
+}

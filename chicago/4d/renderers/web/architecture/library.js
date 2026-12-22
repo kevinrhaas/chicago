@@ -24,6 +24,7 @@ export function catalog(data, kit, rooms, thumbnails) {
       ...Object.values(h.parts).flat()].join(' '), { h, year: String(h.year), grade: h.grade });
   }
   const uses = new Map();
+  const names = id => [houses.get(id)?.name, rooms[id].name, ...(houses.get(id)?.aka ?? [])].join(' ');
   for (const [house, plan] of Object.entries(rooms)) {
     const name = houses.get(house)?.name || plan.name || label(house);
     const groups = [...new Set(plan.rooms.map(r => r.kind))];
@@ -37,8 +38,8 @@ export function catalog(data, kit, rooms, thumbnails) {
         if (!types.includes(kind)) types.push(kind);
       }
     });
-    add('interiors', 'inside/' + house, name, [plan.year, ...groups, ...contents].join(' '),
-      { id: house, plan, groups, year: String(plan.year) });
+    add('interiors', 'inside/' + house, name, [plan.year, names(house), ...groups, ...contents].join(' '),
+      { id: house, plan, groups, grade: houses.get(house)?.grade, year: String(plan.year) });
   }
   if (!kit) return rows;
   const kinds = new Map();
@@ -57,7 +58,7 @@ export function catalog(data, kit, rooms, thumbnails) {
     const aliases = [...(kinds.get(id) ?? [])];
     const name = g?.label || label(g && aliases.length ? aliases[0] : id);
     const places = uses.get(id) ?? {};
-    const context = Object.entries(places).map(([h, groups]) => [houses.get(h)?.name || rooms[h].name || h, ...groups].join(' '));
+    const context = Object.entries(places).map(([h, groups]) => [names(h), ...groups].join(' '));
     const materials = Object.values(spec.materials).map(m => m.material ?? m.wants);
     add('furniture', 'piece/' + id, name, [year, source, spec.family, g?.source, g?.credit, g?.file,
       ...materials, ...aliases, ...new Set(context)].join(' '), { id, spec, source, year, places,

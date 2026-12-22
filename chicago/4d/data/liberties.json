@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1717,
+  "count": 1718,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105248,6 +105248,40 @@
       "work_refs": [
         "T-4502",
         "T-4506"
+      ]
+    },
+    {
+      "id": "L-1871-street-corners-4509",
+      "title": "Hydrants on split walks and alarm 272",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-22",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place five listed hydrants at T junctions, move the Lake and Market hydrant to the northeast corner and place station 272 at West Madison and Southwestern."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Board of Public Works report, pp. 80–81 and 84–85, Edwards’s 1871 directory, pp. 34–35, and Mitchell’s 1870 street map. See the seven sites (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The precise kerb offsets, the side of the crossing for 272, the post designs and whether the listed locations persisted through 8 October."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare with dated water service plans and a revised fire telegraph register."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": [
+        "T-4509"
       ]
     },
     {

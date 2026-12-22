@@ -156,6 +156,8 @@ import { createHumanDuties } from './human-duties.js';
 import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import { createGroupTalk } from './group-talk.js';
+import * as groupPace from './group-pace.js';
+import { streetKnots } from './street-knots.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
@@ -4109,7 +4111,7 @@ async function boot() {
   const sunHourNow = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
   const vessels = await createVessels({
     dataBase: layerBase('vessels'), sceneId: YEAR, terrain, confidence, problems: layerProblems('vessels'),
-    detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
+    lowMem, detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
     // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
@@ -5242,7 +5244,9 @@ async function boot() {
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
     // A year may carry its mapped streets and footprints in its context layer.
     context: typeof contextCity?.streetRows === 'function'
-      ? { streets: contextCity.streetRows(), footprints: contextCity.mapFootprints?.() ?? [] } : null,
+      ? { streets: contextCity.streetRows(), footprints: contextCity.mapFootprints?.({
+          compact: lowMem && detailLevel === 'light' && String(YEAR) === '1871',
+        }) ?? [] } : null,
     // T-2626: the round instrument opens the Map app (its stub opens the whole field).
     onOpen: () => (navigatorUi ? navigatorUi.select('map', { focus: true }) : navigation.setFullVisible(true)),
     // T-4009: a memory-saving phone holds the whole-field map picture under 3 Mpx (1871's was 7.5).
@@ -5732,8 +5736,10 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
-      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods.
-      groupTalk: createGroupTalk,
+      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods; two walking
+      // together at one pace; and, in 1835's and 1871's town, neighbours out talking at their
+      // doors at one hour standing together in knots.
+      groupTalk: createGroupTalk, groupPace, streetKnots,
       walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
         isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
         engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
@@ -13060,6 +13066,11 @@ async function boot() {
     const primed = await api.programWarm.primeBoot({ pause: bootCheckpoint });
     performance.measure('boot-prime', 'boot-prime:start');
     if (primed.read) console.info(`[4D Chicago] read ${primed.read} programs before the first frame in ${primed.ms} ms`);
+  }
+  if (lowMem && detailLevel === 'light' && String(YEAR) === '1871' && contextCity?.group
+      && !uploadReleaseState().keptForHarness) {
+    const { packColdGeometry } = await import('./cold-geometry-1871.js');
+    api.coldGeometry = await packColdGeometry(contextCity.group, bootCheckpoint);
   }
   // Bill's PC, 2026-11-29: 1871's Great Fire brings two point lights (city-fire.js) the first
   // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside

@@ -649,9 +649,9 @@ step "1871 tug clears the Rush swing, mapped gangways meet the quays and stacked
   node tools/test_rush_passage_1871.mjs
 step "1871 Great Central station portals, yard sightlines and main track clearance (T-4478)" \
   python3 docs/RESEARCH/great-central-1871/measure.py
-step "1871 assessment limits, six alarm corners and omitted hydrants (T-4484)" \
+step "1871 assessment limits, seven alarm corners and listed hydrants (T-4484, T-4509)" \
   python3 docs/RESEARCH/paving-hardware-1871-4484/check.py
-step "1871 kerb heights, post support and wagon wheel contact (T-4484)" \
+step "1871 kerb heights, post support and wagon wheel contact (T-4484, T-4509)" \
   node docs/RESEARCH/paving-hardware-1871-4484/contact.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
@@ -1001,6 +1001,10 @@ step "The fire night's crowd: at every Great Fire stop the streets in reach carr
   node tools/test_fire_crowd.mjs
 step "1871's Sunday street crowd: at four on the Sunday every block face of State, Clark, Randolph, Lake and Dearborn by the owner's cameras carries several people on every detail, each on the walk on their right on a one-way stretch in and out at the building line (nobody pops), and no stretch lies in a railway's clearance (T-4141)" \
   node tools/test_town_crowd_1871.mjs
+step "1871 map paths and roadway heights agree across the compact street indexes (T-4525)" \
+  node tools/test_1871_context_memory.mjs
+step "1871 cold geometry restores exact bits and stays packed through a resident estimate (T-4525)" \
+  node tools/test_cold_geometry_1871.mjs
 step "1871's ball grounds on game days: the White Stockings' sixteen home dates before the fire, sourced; the grounds fill through the afternoon, the stands first and the outfield ropes only for the biggest crowds, 29 September fullest, everyone in by a gate, facing the field, standing on the stands' rows; nobody on another day, outside the hours or while the fire has the city (T-4172)" \
   node tools/test_ball_crowd_1871.mjs
 step "1871's ball game on game days: both nines in their club's 1871 wear (spring and summer for the White Stockings), unnamed, out from the gate to their benches, underhand pitches from the box, swings, throws and catches whose ball reaches a player, an umpire, spectators cheering the hits, innings looping to the same places, on game days in the players' hours only (T-4175)" \
@@ -1170,6 +1174,9 @@ step "A moustache stays rooted on the upper lip through speech and jaw opening, 
   node tools/test_human_facial_hair_speech.mjs
 step "Hairlines and sideburns around a full turn: no scalp gaps, steady card density, whiskers covered, the cap's open edge share held (T-4302)" \
   node tools/test_human_hair_rotation.mjs
+
+step "Near hair blends in and out of the groom's budget by its size on screen, never swapping density in a frame, and its sway on real heads stays clear of ears, collars and hats, roots fixed, tied hair within 2 mm, through a pause (T-4303)" \
+  node tools/test_human_hair_transfer.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
   python3 tools/human_wardrobe.py --check
 step "The shared body-and-face kit reproduces from its pinned MakeHuman targets, and each drawn person's age from their record (T-3412)" \
@@ -10557,6 +10564,43 @@ step "Eyelines among people: a dialogue, a passing visitor and a talking group o
 # the end to keep earlier steps in their --part k/N slots.
 step "People's clothes take the weather by cloth and work: a worker and a passerby dry, wet and drying the same at 30, 60 and 120 Hz with no frame-to-frame pop, no damp indoors without cause, seven cloths told apart wet, mud outlasting the damp and 400 people's stains not repeated (T-4328)" \
   node tools/test_garment_weather_h43.mjs
+
+# T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
+# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
+# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+  node tools/test_human_eye_seat.mjs
+
+# T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
+# views as a share of head width, reprojected from the shipped kit (CPU, about 10 s); the study
+# data/humans/studies/head_fit_views_h09.json names the views each head lacks. Then the blink,
+# smile, laugh and jaw-open extremes on every shipped body and fitted face (CPU skin, about 2 min).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Fitted heads reproduce their front fits and documented profiles from the shipped kit, and the head-shape study (features as a share of head width, missing views) is current (T-4295)" \
+  node tools/head_fit_views.mjs --check
+step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm, both sides moving alike and both lids shutting alike, on every shipped body and fitted face (T-4295)" \
+  node tools/test_head_expression_seams.mjs
+
+# T-4311 (People H26): riders measured on the body, not the target (CPU skin, about 55 s): every
+# riding body at both riding levels through the sit and a stride of each pace keeps its hips
+# within 15 mm of where they sit on the drawn seat leather (how deep they sit is only guarded:
+# see the test's header) and each foot's ball on its tread; a
+# woman riding aside, drawn from five sides, shows none of her legs through the habit, and the
+# habit before T-4311 is still caught at lod2 (52 px). Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Riders measured on the body: hips move no more than 15 mm against the drawn seat leather and each foot stays on its tread from sit through walk, trot, canter and gallop at both riding levels, and no leg shows through a side-saddle habit from five sides (T-4311)" \
+  node tools/test_seated_fit.mjs
+
+# T-4322 (People H37): people walking together keep one pace side by side (group-pace.js), and in
+# 1835 and 1871 people out talking at their doors stand in knots of three to six (street-knots.js),
+# in Node with real HumanActor figures and the real towns (about 10 s): an outing of two before and
+# after, knots in the 1835 and 1871 towns with no place in a building, a knot built from the crowd
+# talking one speaker a conversation and going in one by one. Not a visual review. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Groups respond to one another: two walking together stay side by side at one pace past passers-by (single file 96 s before), and 1835's and 1871's people out at their doors stand in knots of three to six that talk one speaker a conversation and break up one by one, no place in a building (T-4322)" \
+  node tools/test_group_pace_knots.mjs
 
 check_summary
 exit $CHECK_FAILED

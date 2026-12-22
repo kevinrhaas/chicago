@@ -1,3 +1,7 @@
+## Hydrants and fire alarms in 1871
+
+[T-4509](RESEARCH/street-corners-1871-4509/README.md) · Find plan evidence for Meridian and Union, La Salle and Locust, and Rush and Whiting. Check the 121 plotted stations against a fire telegraph register revised after August.
+
 ## Court House Square and the Water Works in 1871
 
 [T-4476](RESEARCH/grounds-1871/README.md) · Check the wings and lamp spacing against a measured 1870–71 plan. Compare October tree cover to the narrow trees on the early views before treating either site as a match.

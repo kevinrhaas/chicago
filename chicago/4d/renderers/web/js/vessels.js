@@ -151,13 +151,13 @@ function cardRecordFor(v, ctx) {
 
 /**
  * @param {object} o
- *   dataBase · sceneId · terrain · confidence · problems · detail · coarse · humans (the people
+ *   dataBase · sceneId · terrain · confidence · problems · detail · coarse · lowMem · humans (the people
  *   layer, for crews) · getPeople () => Promise<{people}> · hour () => number|null · season () =>
  *   'summer'|'spring'|'fall'|'winter' · pilot () => the boat pilot (boat-pilot.js), once made ·
  *   city () => the context city (1871: its quays and swing bridges) · people () => { humans, hands, decks }
  */
 export async function createVessels({
-  dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', coarse = false,
+  dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', coarse = false, lowMem = false,
   humans = null, getPeople = null, hour = () => null, season = () => 'summer', pilot = () => null,
   date = () => null, fire = () => null, city = () => null, people = () => null, rail = () => null, horse = () => null,
 } = {}) {
@@ -182,7 +182,7 @@ export async function createVessels({
   // T-3877: the 1871 port's crowd of hulls is a fleet, drawn as instances (fleet.js).
   if (doc.kind === 'fleet') {
     const { createFleet } = await import('./fleet.js');
-    return createFleet({ doc, terrain, confidence, problems, detail, coarse, hour, season, fire, city, people, pilot, rail, horse }, out);
+    return createFleet({ doc, terrain, confidence, problems, detail, coarse, lowMem, hour, season, fire, city, people, pilot, rail, horse }, out);
   }
   out.nav = doc.navigation ?? null;
   const route = doc.routes?.harbour_loop ?? null;

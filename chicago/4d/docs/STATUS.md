@@ -1,3 +1,7 @@
+## Hydrants and fire alarms in 1871
+
+[T-4509](RESEARCH/street-corners-1871-4509/README.md) · Five hydrants stand at documented T junctions. The hydrant at Lake and Market moved to the northeast corner. Station 272 is on West Madison at Southwestern Avenue.
+
 ## Court House Square and the Water Works in 1871
 
 [T-4476](RESEARCH/grounds-1871/README.md) · A diagonal walk runs between two lamps at Clark and Randolph. Paths reach the west flight at the Water Tower and the pumping station’s pavilion. The Court House camera still misses the gate.

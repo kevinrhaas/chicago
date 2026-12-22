@@ -3,6 +3,7 @@ import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { generateEarlyPlan } from '../interiors/lib/early.mjs';
 import { catalog, matches, otherCollections, referenceUrl } from '../renderers/web/architecture/library.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
@@ -11,7 +12,9 @@ const plans = JSON.parse(gunzipSync(readFileSync(new URL('../renderers/web/archi
 const sheet = read('renderers/web/architecture/pieces.json');
 const data = {
   houses: [{ id: 'kimball_house_1801_prairie', name: '1801 Prairie Avenue', year: '1904',
-    aka: ['Kimball'], kits: ['K06'], parts: { K06: ['sash_round'] } }],
+    aka: ['Kimball'], kits: ['K06'], parts: { K06: ['sash_round'] } },
+    { id: 'green_tree_tavern', name: 'Green Tree Tavern', year: '1835', grade: 'attested',
+      aka: read('data/sidecars/1835/green_tree_tavern.json').aka, kits: [], parts: {} }],
   kits: [{ code: 'K06', name: 'Windows', collections: [
     { key: 'variants', items: [{ id: 'sash_round', params: [['width', 1]] }] },
   ] }],
@@ -27,6 +30,18 @@ test('every furniture model has a unique detail link and a contact sheet tile', 
 
 test('the room index covers the walkable shells and landmarks and links to existing models', () => {
   const records = [...read('interiors/landmarks/1871.json').landmarks, ...read('interiors/shells/1904.json').houses];
+  for (const year of [1812, 1835]) {
+    const library = read(`interiors/library/rooms-${year}.json`);
+    for (const building of read(`interiors/exteriors/${year}.json`).buildings) {
+      const result = generateEarlyPlan(building, library);
+      if (!result.ok && result.drawn) continue;
+      assert.ok(result.ok, building.id);
+      if (!read(`data/sidecars/${year}/${building.id}.json`).asset) continue;
+      records.push(building);
+      assert.equal(plans[building.id]?.rooms.length, result.plan.rooms.length, building.id);
+      assert.equal(Number(plans[building.id].year), year);
+    }
+  }
   assert.deepEqual(Object.keys(plans).sort(), records.map(r => r.id).sort(), 'regenerate with tools/architecture_rooms.mjs');
   for (const plan of Object.values(plans)) {
     assert.ok(plan.rooms.length);
@@ -89,4 +104,17 @@ test('the modern studies are searchable by object name, with no invented room li
     assert.equal(r.source, 'AI drawing');
     assert.deepEqual(r.places, {});
   }
+});
+
+test('early buildings, room types and detailed furniture can be found by historic name', () => {
+  const tavern = { year: '1835', q: 'Green Tree House' };
+  assert.equal(search('houses', tavern)[0].h.id, 'green_tree_tavern');
+  assert.deepEqual(search('interiors', { ...tavern, grade: 'attested', room: 'bar_room' }).map(r => r.id), ['green_tree_tavern']);
+  const [bench] = search('furniture', { ...tavern, q: 'Green Tree House bench', room: 'bar_room' });
+  assert.ok(bench.spec.glb);
+  assert.ok(bench.places.green_tree_tavern.includes('bar_room'));
+  const [house] = search('interiors', { year: '1812', q: 'Point du Sable', room: 'cabin_room' });
+  assert.equal(house.id, 'kinzie_house_1812');
+  assert.ok(search('furniture', { house: house.id, year: '1812', room: 'cabin_room' }).length);
+  assert.equal(search('interiors', { year: '1933' }).length, 0);
 });
