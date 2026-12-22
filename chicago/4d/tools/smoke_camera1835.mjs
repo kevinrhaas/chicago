@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// T-4523. Run from chicago/4d with the development source or published mirror.
-// PW_EXECUTABLE=/usr/bin/chromium node tools/smoke_camera1835.mjs [--published] [--fixture | --logic-only] [--weak] [--light] [desktop|mobile] [--out DIR]
-// SMOKE_ROOT overrides the source or mirror directory. No other scene is opened.
+// T-4523, T-4541. Run from chicago/4d with the development source or published mirror.
+// PW_EXECUTABLE=/usr/bin/chromium node tools/smoke_camera1835.mjs [--published] [--year ID] [--ring] [--fixture | --logic-only] [--weak] [--light] [desktop|mobile] [--out DIR]
+// SMOKE_ROOT overrides the source or mirror directory. Defaults to 1835. Use --year ID and --ring to test the map shortcut.
 // Report observed frame intervals, not a hardware frame-rate certification.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,6 +13,11 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
+const year = args.includes('--year') ? args[args.indexOf('--year') + 1] : '1835';
+assert(['1812','1835','1871','1893','1893_downtown','1904','1933'].includes(year));
+assert(!args.includes('--fixture') || year === '1835', 'The Western Hotel fixture depicts 1835');
+const visitor = 'human:visitor:' + year.split('_')[0] + ':on-foot';
+const ring = args.includes('--ring');
 const logic = args.includes('--logic-only');
 assert(!logic || !args.includes('--fixture'), 'Choose either the rendered fixture or the full-scene logic check');
 const published = args.includes('--published');
@@ -40,7 +45,7 @@ const server = http.createServer((req, res) => {
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const url = 'http://127.0.0.1:' + server.address().port + prefix + entry + '?year=1835&seed=4523&look=drag';
+const url = 'http://127.0.0.1:' + server.address().port + prefix + entry + '?year=' + year + '&seed=4523&look=drag';
 const query = args.includes('--weak') ? '&device=weak' : '';
 const screens = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 780 } };
 const only = args.find(x => x in screens);
@@ -73,7 +78,7 @@ async function verify(device) {
   const mobile = device === 'mobile', viewport = screens[device];
   const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
     args: ['--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
-  const report = { device, viewport, published, logicOnly: logic, views: [], errors: [] };
+  const report = { year, ring, device, viewport, published, logicOnly: logic, views: [], errors: [] };
   try {
     const page = await browser.newPage({ viewport, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1, reducedMotion: 'reduce' });
     page.setDefaultTimeout(180000);
@@ -93,7 +98,7 @@ async function verify(device) {
       }
     });
     page.on('pageerror', e => report.errors.push(e.message));
-    page.on('console', m => { if (/1835 camera|1835 walking visitor/.test(m.text())) console.log(device, m.text()); });
+    page.on('console', m => { if (/Walk camera|walking visitor/.test(m.text())) console.log(device, m.text()); });
     const boot = Date.now();
     console.log(device, 'loading', url + query);
     await page.goto(url + query, { waitUntil: 'domcontentloaded' });
@@ -116,20 +121,21 @@ async function verify(device) {
     });
     report.bootMs = Date.now() - boot;
     console.log(device, 'boot', report.bootMs, 'ms');
-    await page.evaluate(() => {
+    await page.evaluate(year => {
       const a = window.__chicago4d;
       if (a.error) throw Error(a.error);
-      if (a.year !== '1835' || String(a.scene.id) !== '1835') throw Error('Wrong scene');
+      if (a.year !== year || String(a.scene.id) !== year) throw Error('Wrong scene');
       if (document.querySelector('#s-camera-1835')?.checked !== false || document.querySelector('#camera1835')) throw Error('Expected opt-in off');
       if (performance.getEntriesByType('resource').some(r => /\/camera1835[^/]*\.js/.test(r.name))) throw Error('Camera loaded before opt-in');
-    });
+      if (document.getElementById('ring-camera')?.dataset.cameraMode !== 'first') throw Error('Missing default camera key');
+    }, year);
     await page.waitForFunction(() => ['welcome', 'world'].includes(window.__chicago4d.welcome?.state));
     await page.evaluate(() => {
       const a = window.__chicago4d;
       if (a.welcome.state === 'welcome') a.welcome.enter('spawn');
     });
     await page.waitForFunction(() => document.getElementById('gate').hidden);
-    report.baseline = await page.evaluate(() => {
+    report.baseline = await page.evaluate(year => {
       const a = window.__chicago4d;
       document.exitPointerLock?.();
       document.getElementById('control-help-gotit')?.click();
@@ -138,16 +144,24 @@ async function verify(device) {
       document.activeElement?.blur?.();
       a.setFly(false);
       // The west prairie station in smoke_renderer.mjs gives all six views room.
-      a.walker.teleport({ local_e: -250, local_n: -150, yaw_deg: 90, pitch_deg: 0 });
+      a.walker.teleport(year === '1835' ? { local_e: -250, local_n: -150, yaw_deg: 90, pitch_deg: 0 } : { ...a.scene.spawn, pitch_deg: 0 });
       a.step();
       return { position: a.camera.position.toArray(), fov: a.camera.fov, e: a.walker.state.e, n: a.walker.state.n };
-    });
+    }, year);
     report.off = logic ? { drawSuppressed: true } : await sample(page);
     console.log(device, 'off', report.off);
     const started = Date.now();
-    await page.evaluate(() => document.querySelector('#s-camera-1835').click());
+    const key = page.locator('#ring-camera');
+    const cycle = () => mobile ? key.tap({ timeout: 30000 }) : key.click({ timeout: 30000 });
+    if (ring) {
+      for (const mode of ['shoulder', 'close', 'follow']) {
+        await cycle();
+        await page.waitForFunction(mode => document.querySelector('#ring-camera')?.dataset.cameraMode === mode, mode,
+          { timeout: 30000 });
+      }
+    } else await page.evaluate(() => document.querySelector('#s-camera-1835').click());
     await page.waitForFunction(() => document.querySelector('#camera1835')?.hidden === false);
-    await page.waitForFunction(() => window.__chicago4d.scene3d.getObjectByName('human:visitor:1835:on-foot')?.visible, null,
+    await page.waitForFunction(visitor => window.__chicago4d.scene3d.getObjectByName(visitor)?.visible, visitor,
       { polling: 500, timeout: 900000 });
     report.activationMs = Date.now() - started;
     console.log(device, 'visitor ready', report.activationMs, 'ms');
@@ -158,18 +172,23 @@ async function verify(device) {
     };
     await capture('follow');
     const bar = page.locator('#camera1835');
-    await bar.locator('[data-open]').click();
+    if (!ring) await bar.locator('[data-open]').click();
     const select = bar.locator('[data-mode]');
-    for (const mode of ['follow', 'first', 'shoulder', 'close', 'high', 'orbit']) {
-      await select.selectOption(mode);
-      const result = await page.evaluate(() => {
+    const sequence = ring ? ['follow', 'high', 'orbit', 'first', 'shoulder', 'close'] :
+      ['follow', 'first', 'shoulder', 'close', 'high', 'orbit'];
+    for (const mode of sequence) {
+      if (!ring) await select.selectOption(mode);
+      else if (mode !== 'follow') await cycle();
+      assert.equal(await key.getAttribute('data-camera-mode'), mode);
+      assert.equal(await select.inputValue(), mode);
+      const result = await page.evaluate(visitor => {
         const a = window.__chicago4d, w = a.walker.state;
         a.step();
-        const actors = a.scene3d.children.filter(o => o.name === 'human:visitor:1835:on-foot');
+        const actors = a.scene3d.children.filter(o => o.name === visitor);
         return { e: w.e, n: w.n, fov: a.camera.fov, position: a.camera.position.toArray(),
           arm: Math.hypot(a.camera.position.x - w.e, a.camera.position.y - w.eyeY, a.camera.position.z + w.n),
           visible: actors.filter(x => x.visible).length, count: actors.length };
-      });
+      }, visitor);
       report.views.push({ mode, ...result });
       assert.equal(result.e, report.baseline.e);
       assert.equal(result.n, report.baseline.n);
@@ -178,6 +197,7 @@ async function verify(device) {
       assert(mode === 'first' ? result.arm < .01 : result.arm > .6, mode + ' camera distance');
     }
     assert.equal(new Set(report.views.map(x => x.arm.toFixed(2))).size, 6, 'Each view changes framing');
+    if (ring) await bar.locator('[data-open]').click();
     await bar.locator('[data-angle="180"]').click();
     await page.evaluate(() => window.__chicago4d.step());
     await capture('front');
@@ -189,8 +209,9 @@ async function verify(device) {
       return { position: a.camera.position.toArray(), fov: a.camera.fov, e: a.walker.state.e, n: a.walker.state.n };
     });
     assert.deepEqual(report.restored, report.baseline, 'Normal eye returns on disable');
-    assert.equal(await page.evaluate(() => !document.querySelector('#camera1835') && !document.querySelector('#s-camera-1835').checked &&
-      !window.__chicago4d.scene3d.getObjectByName('human:visitor:1835:on-foot')), true);
+    assert.equal(await key.getAttribute('data-camera-mode'), 'first');
+    assert.equal(await page.evaluate(visitor => !document.querySelector('#camera1835') && !document.querySelector('#s-camera-1835').checked &&
+      !window.__chicago4d.scene3d.getObjectByName(visitor), visitor), true);
     report.disabled = logic ? { drawSuppressed: true } : await sample(page);
     assert.deepEqual(report.errors, []);
     console.log(device, 'passed', JSON.stringify(report));

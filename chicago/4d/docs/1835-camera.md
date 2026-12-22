@@ -1,14 +1,22 @@
-# Camera experiment for the 1835 development walkthrough
+# Walk cameras and character setup on dev
 
-Open the [1835 dev walkthrough](https://dev.chicago.polecat.live/4d/dev/1835/), enter town and open Settings. Under Display, next to mouse sensitivity, turn on **Experimental camera (1835)**. Close Settings. The camera menu shows your current view. Use **Disable camera** in that menu to return to the ordinary walk.
+Open [Chicago 4D dev](https://dev.chicago.polecat.live/4d/dev/). The walk cameras are available in 1812, 1835, 1871, both 1893 scenes, 1904 and 1933. The original module and test names still refer to 1835.
 
-The switch starts off on each visit. The menu remembers your preferred view, distance, sensitivity and comfort settings locally. It never saves an instruction to turn the experiment on. Free flight, window mode and headset sessions keep their own cameras.
+## Set up your character
+
+On the launch page open **Settings → Your character**, choose a **Wardrobe year** and select **Edit your character**. Turn the preview to check your face and clothes. **Save** keeps the character for town. Closing without saving discards the draft. Changing the wardrobe year leaves your travel destination alone. Your appearance carries across years and each year keeps its own outfit and haircut. In town, **Settings → You** opens the same editor.
+
+## Switch views
+
+Start walking in first person. Press the camera icon on the circle around the map, **J** or **D-pad right** for Shoulder. Repeat for Close, Follow, High, Orbit and back to first person. On a controller, use **D-pad left** to recenter, the bumpers to adjust distance and the left trigger to focus. These are the default bindings. Menus and guided walks retain their own controls.
+
+**Settings → Display → Camera modes** opens the camera controls with your saved preferences. Choose **Disable camera** to go back to the ordinary walk. A fresh visit starts in first person. Free flight, window mode and headset sessions keep their own cameras.
 
 ## Review the character
 
 Open **Settings → You** in town and choose a body and outfit. Turn on the camera. While the selected character loads, you can still walk and look from the normal eye. Follow pulls back once the visitor is ready. Check **Front** and **Side**, then change clothes and confirm the new outfit appears on a single visitor. First person should hide the body.
 
-If the character cannot load, use **Retry** or stay in first person. If people are hidden, restore the People layer. To check a slow start, turn the experiment off while the character is loading. No figure or camera menu should appear afterward.
+If the character cannot load, use **Retry** or stay in first person. If people are hidden, restore the People layer. To check a slow start, disable the camera while the character is loading. No figure or camera menu should appear afterward.
 
 ## Try a walk
 
@@ -23,7 +31,7 @@ On a touch screen use the view menu, the walking stick and the ordinary drag ges
 
 ## Rides and tours
 
-Mount a horse, board an available team or take a boat's helm. The first-person view uses the occupied seat. Change camera view to frame the ride from outside. The existing **V** key and the ride bar take over for the native ride views. Select a different experimental view to return. Check both boarding and dismounting. Try switching to a native ride view, opening a menu, then closing it. The ride should keep your choice. Get off and check that only the walking visitor appears. On a second ride, check that a previous override does not take control.
+Mount a horse, board an available team or take a boat's helm. The first-person view uses the occupied seat. Change camera view to frame the ride from outside. The existing **V** key and the ride bar take over for the native ride views. Select a different camera view to return. Check both boarding and dismounting. Try switching to a native ride view, opening a menu, then closing it. The ride should keep your choice. Get off and check that only the walking visitor appears. On a second ride, check that a previous override does not take control.
 
 The 1835 checks cover a saddle horse, a Kinzie wagon seat and the helm of the Hiram. A seat depends on the vehicle and route available in town. The camera adds no new driver or passenger roles.
 
@@ -38,6 +46,11 @@ node tools/test_camera1835.mjs
 node tools/test_camera1835_rig.mjs
 node tools/test_camera1835_avatar.mjs
 node tools/test_camera1835_controls.mjs
+node tools/test_instrument_ring.mjs
+node tools/check_gamepad.mjs
+node tools/test_waistcoat_shoulders.mjs
+PW_EXECUTABLE=/usr/bin/chromium node tools/test_launch_character.mjs
+PW_EXECUTABLE=/usr/bin/chromium node tools/smoke_camera1835.mjs --published --logic-only --weak --light --year 1904 --ring --out /path/to/1904
 PW_EXECUTABLE=/usr/bin/chromium node tools/smoke_camera1835.mjs --fixture --out /path/to/framing
 PW_EXECUTABLE=/usr/bin/chromium node tools/smoke_camera1835.mjs --logic-only --weak --out /path/to/logic
 PW_EXECUTABLE=/usr/bin/chromium node tools/smoke_camera1835.mjs --out /path/to/results
@@ -49,21 +62,17 @@ With `--logic-only`, the test boots the full town with browser drawing suppresse
 
 With neither option, the smoke script starts a loopback server, opens the full 1835 scene and compares the same viewpoint before activation, in Follow and after disabling. It uses desktop and touch viewports. Pass `desktop` or `mobile` to run one size. Add `--weak` to request the weak device profile. Use `--light` to select Light detail during the test. Check the reported detail level. Measure frame pacing on physical devices separately before drawing conclusions about performance.
 
-The experiment is limited to local development and the 1835 dev preview. T-4524 requires explicit owner approval for each additional year. No test result or merge grants permission to enable it in 1904.
+For the published mirror, run `./tools/publish.sh` first. Repeat the ring check with each scene ID, including `1893_downtown`. Check the launch editor and town with the same saved profile. The two 1893 scenes share a wardrobe.
 
-## Review before another year
+## Review a scene
 
 Record the dev build, browser, device, input, detail and motion settings. Include the starting place, the view and what you did just before a problem. Compare the same walk with the camera disabled, enabled and disabled again. Record time to first visible character, frame intervals, draw calls and memory. Keep physical devices and emulated viewports separate.
 
-| Check | What to look for in 1835 |
+| Check | What to look for in each scene |
 | --- | --- |
-| Cold entry and return | A usable eye during loading, the correct visitor, no duplicated figure and a fresh opt-in after reload |
+| Cold entry and return | A usable eye during loading, the correct visitor, no duplicated figure and first person after reload |
 | Movement and focus | A steady course under orbit, predictable turns on a new press, and free look after releasing focus or opening a menu |
 | Tight spaces | Walls, the fort gate, a riverbank and passing people do not trap the lens |
 | Rides | The occupied seat, native views, interruptions and the walk after dismount keep their own controls |
 | Comfort and access | Keyboard, touch and controller can select and exit views. Reduced motion prevents automatic sweeps |
 | Guided travel | Tutorial prompts remain usable. A Jaunt can change framing, accept manual control and end normally |
-
-Keep T-4524 blocked until the owner has reviewed 1835 and explicitly named the next year. Record the decision and scope separately for each year. Before any later implementation, identify that year's character assets, walkable boundaries, special camera owners, available seats and route-specific obstructions. Choose a representative walk and ride for comparison. Keep unapproved routes and production excluded, and run the synthetic isolation checks above.
-
-For a future approved trial, preserve opt-in, check a saved link and a fresh visit, and compare against the same starting location with the feature off. If a trial breaks normal movement, inspection or headset tracking, disable the camera and revert only that trial's activation in a dev PR. Verify the original eye, controls and saved character before considering another rollout.
