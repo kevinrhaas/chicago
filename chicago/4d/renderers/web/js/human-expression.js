@@ -24,15 +24,20 @@ import * as THREE from 'three';
 import { surfaceFor, restMatrix, headFrame, boneRest } from './human-skin.js';
 import { lipRim } from './human-mouth.js';
 import { SMILE, seededRandom } from './human-variation.js';
+// T-4300 (H14): independent lips, one-sided brows and mouth, and the lids' skin, in Full.
+import { ARTICULATION_TARGETS, articulationField, articulationPose, createSpeechLips, lowerShares, mouthCurve, personalLean, UPPER_FACE } from './human-face-articulation.js';
 
-export const EXPRESSION_NAMES = Object.freeze(['smile', 'laugh', 'surprise', 'mad', 'scared', 'sad', 'indifferent']);
+export const EXPRESSION_NAMES = Object.freeze(['smile', 'laugh', 'surprise', 'mad', 'scared', 'sad', 'indifferent', 'concentration']);
 export const EXPRESSION_TARGETS = Object.freeze(['chiExprInnerBrow', 'chiExprOuterBrow', 'chiExprCheek', 'chiExprCorner', 'chiExprWidth', 'chiExprTension']);
 export const EXPRESSION_LIMITS = Object.freeze({ inner_brow_m: .004, outer_brow_m: .004, cheek_m: .0025, corner_m: .004, width_m: .003,
   full_heads: 4, balanced_heads: 2, full_bytes: 32 * 1024 ** 2, balanced_bytes: 16 * 1024 ** 2 });
 const N = EXPRESSION_TARGETS.length, LID = 6, JAW = 7, FITTED = 8, CONTROL = 9, LAUGH = 10, CHANNELS = 11;
 // T-4393: Extra scalar weights for faces with their own fitted smile, including after
 // a level change mid-transition. These use the same six geometry fields.
-const CHEEK = 2, CORNER = 3, WIDTH = 4, PORTRAIT = CHANNELS, TOTAL = PORTRAIT + 3;
+const CHEEK = 2, CORNER = 3, WIDTH = 4, PORTRAIT = CHANNELS;
+// T-4300: then the five articulated fields' eased weights (human-face-articulation.js).
+const M = ARTICULATION_TARGETS.length, ART = PORTRAIT + 3, TOTAL = ART + M;
+const ARTICULATED = Object.freeze([...EXPRESSION_TARGETS, ...ARTICULATION_TARGETS]);
 // Inner brow, outer brow, cheek, lip corner, width/funnel, tension; then lid, jaw degrees,
 // pictured smile, control of the automatic smile, and the share of the laugh's jaw pulse.
 const POSES = Object.freeze({
@@ -43,6 +48,9 @@ const POSES = Object.freeze({
   scared: [.7, .3, 0, -.22, .85, .1, -.16, 3.5, 0, 1, 0],
   sad: [.65, -.12, 0, -.65, -.1, .1, .05, 0, 0, 1, 0],
   indifferent: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+  // T-4300: brows drawn down and in, lips set, lids a little narrowed; human-face-articulation.js
+  // adds the squint and one brow lower than the other.
+  concentration: [-.45, -.15, .1, -.08, -.12, .5, .1, 0, 0, 1, 0],
   neutral: new Array(CHANNELS).fill(0),
 });
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -97,6 +105,8 @@ export function createExpressionPool({ detail = 'balanced', maxHeads = null, max
       return true;
     },
     release: drop,
+    /** T-4300: whether `cost` would be admitted now without evicting anybody. */
+    fits(cost) { return !!cost && entries.size < heads && used + cost.bytes <= bytes; },
     get maxTextureSize() { return texture; },
     get detail() { return tier; },
     snapshot() {
@@ -124,16 +134,17 @@ function meshesOf(root) {
 }
 
 /** Conservatively price an admission before allocating it, including padded Three textures. */
-export function expressionCost(root, { maxTextureSize = 4096 } = {}) {
+export function expressionCost(root, { maxTextureSize = 4096, articulated = false } = {}) {
   let fields = 0, packed = 0, vertices = 0, scratch = 0;
+  const count = articulated ? N + M : N;
   const list = meshesOf(root);
   for (const { mesh, teeth } of list) {
     const g = expressionSources.get(mesh.geometry) ?? mesh.geometry, n = g.attributes.position.count, ma = g.morphAttributes, old = ma.position?.length ?? 0;
     const channels = Object.values(ma).reduce((sum, targets) => sum + (targets[0]?.itemSize ?? 0), 0);
     const stride = ma.color ? 3 : ma.normal ? 2 : 1;
     const w = Math.min(n * stride, maxTextureSize), h = Math.ceil(n * stride / w);
-    fields += n * channels * 4 * N;
-    packed += w * h * 4 * 4 * (old + N);
+    fields += n * channels * 4 * count;
+    packed += w * h * 4 * 4 * (old + count);
     vertices += n;
     if (!teeth && ma.normal) scratch = Math.max(scratch, n * 3 * 4 * 3);
   }
@@ -148,14 +159,16 @@ function landmarks(skin, root) {
   if (!f || ids.length < 8) return null;
   const R = restMatrix(skin, root), p = skin.geometry.attributes.position, v = new THREE.Vector3();
   let x0 = Infinity, x1 = -Infinity, y = 0;
+  const rim = [];
   for (const i of ids) {
     v.fromBufferAttribute(p, i).applyMatrix4(R).sub(f.o);
     const x = v.dot(f.x); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y += v.dot(f.y) / ids.length;
+    rim.push([x, 0, v.dot(f.z)]);
   }
   const bones = skin.skeleton.bones, left = bones.findIndex(b => b.name === 'eye_l'), right = bones.findIndex(b => b.name === 'eye_r');
   if (left < 0 || right < 0 || !(x1 - x0 > .015 && x1 - x0 < .09)) return null;
   const scale = clamp(boneRest(skin, root, left).distanceTo(boneRest(skin, root, right)) / .064, .55, 1.3);
-  return { ...f, scale, mouthX: (x0 + x1) / 2, mouthY: y, mouthHalf: (x1 - x0) / 2, picturedSmile: skin.morphTargetDictionary?.[SMILE] !== undefined };
+  return { ...f, scale, mouthX: (x0 + x1) / 2, mouthY: y, mouthHalf: (x1 - x0) / 2, ...mouthCurve(rim, (x0 + x1) / 2), picturedSmile: skin.morphTargetDictionary?.[SMILE] !== undefined };
 }
 
 /** A field in the face's metric frame. Its six bases have compact, smooth support. */
@@ -236,7 +249,7 @@ function nameWeights(mesh, saved, dictionary) {
   for (const [name, i] of Object.entries(mesh.morphTargetDictionary ?? {})) mesh.morphTargetInfluences[i] = saved[name] ?? 0;
 }
 
-function* prepareSteps(mesh, root, f, teeth, pending) {
+function* prepareSteps(mesh, root, f, teeth, pending, names = EXPRESSION_TARGETS) {
   const src = mesh.geometry, p = src.attributes.position, n = p.count, dictionary = { ...mesh.morphTargetDictionary }, g = new THREE.BufferGeometry();
   const binding = { mesh, source: src, geometry: g, dictionary, nextNames: null, slots: null, picturedSmile: f.picturedSmile, teeth, disposed: false };
   pending.push(binding);
@@ -257,33 +270,34 @@ function* prepareSteps(mesh, root, f, teeth, pending) {
   }
   const before = raw ? yield* vertexNormalsSteps(raw, src.index, n) : null;
   const positions = [], normals = [];
-  const originalRows = src.userData?.chiTeeth?.of ?? n;
-  for (let k = 0; k < N; k++) {
+  const originalRows = src.userData?.chiTeeth?.of ?? n, K = names.length, shares = K > N && !teeth ? lowerShares(mesh) : null;
+  for (let k = 0; k < K; k++) {
     const D = new Float32Array(n * 3);
     if (!teeth) for (let i = 0; i < originalRows; i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(R).sub(f.o);
-      field(k, v.dot(f.x), v.dot(f.y), v.dot(f.z), f, d);
+      if (k < N) field(k, v.dot(f.x), v.dot(f.y), v.dot(f.z), f, d);
+      else articulationField(k - N, v.dot(f.x), v.dot(f.y), v.dot(f.z), f, shares ? shares[i] : null, d);
       v.copy(f.x).multiplyScalar(d.x).addScaledVector(f.y, d.y).addScaledVector(f.z, d.z).applyMatrix3(back).toArray(D, 3 * i);
       if ((i & 511) === 511) yield;
     }
-    positions.push(Object.assign(new THREE.BufferAttribute(D, 3), { name: EXPRESSION_TARGETS[k] }));
+    positions.push(Object.assign(new THREE.BufferAttribute(D, 3), { name: names[k] }));
     if (ma.normal) {
       const normal = before ? yield* normalDeltaSteps(src, D, before, raw) : new Float32Array(n * 3);
-      normals.push(Object.assign(new THREE.BufferAttribute(normal, 3), { name: EXPRESSION_TARGETS[k] }));
+      normals.push(Object.assign(new THREE.BufferAttribute(normal, 3), { name: names[k] }));
     }
     yield;
   }
   for (const [kind, targets] of Object.entries(ma)) {
     const additions = kind === 'position' ? positions : kind === 'normal' ? normals
-      : EXPRESSION_TARGETS.map(name => Object.assign(new THREE.BufferAttribute(new Float32Array(n * targets[0].itemSize), targets[0].itemSize), { name }));
+      : names.map(name => Object.assign(new THREE.BufferAttribute(new Float32Array(n * targets[0].itemSize), targets[0].itemSize), { name }));
     g.morphAttributes[kind] = [...targets.slice(0, at), ...additions, ...targets.slice(at)];
   }
-  if (src.userData?.[SMILE] >= 0) g.userData[SMILE] = at + N;
+  if (src.userData?.[SMILE] >= 0) g.userData[SMILE] = at + K;
   const nextNames = {};
-  for (const [name, i] of Object.entries(dictionary)) nextNames[name] = i < at ? i : i + N;
-  for (let k = 0; k < N; k++) nextNames[EXPRESSION_TARGETS[k]] = at + k;
+  for (const [name, i] of Object.entries(dictionary)) nextNames[name] = i < at ? i : i + K;
+  for (let k = 0; k < K; k++) nextNames[names[k]] = at + k;
   expressionSources.set(g, src);
-  binding.nextNames = nextNames; binding.slots = EXPRESSION_TARGETS.map(name => nextNames[name]);
+  binding.nextNames = nextNames; binding.slots = names.map(name => nextNames[name]);
   return binding;
 }
 
@@ -307,7 +321,9 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
   const from = new Float64Array(TOTAL), target = new Float64Array(TOTAL), current = new Float64Array(TOTAL);
   const mouthPose = { weight: 0, smile: 0, jaw: 0 };
   const phase = seededRandom(`expression:${id}`)() * Math.PI * 2;
-  let root = null, candidates = [], shape = null, bindings = [], price = null, priceTexture = 0, admitted = false, disposed = false;
+  // T-4300: the person's own lean (which brow sits higher), speech's lips, and their composed weights.
+  const lean = personalLean(seededRandom(`face-lean:${id}`)), speech = createSpeechLips(), lips = new Float64Array(M);
+  let root = null, candidates = [], shape = null, bindings = [], price = null, richPrice = null, priceTexture = 0, admitted = false, disposed = false, articulated = false;
   let name = 'indifferent', intensity = 0, elapsed = 1, transition = 0, hold = Infinity, manual = false, clock = 0, nearNow = false, lastMouth = null;
   let generation = 0, building = null, failure = null, geometryBlend = 1;
   const drop = () => {
@@ -318,7 +334,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       building = null;
     }
     for (const binding of bindings) unprepare(binding);
-    bindings.length = 0; admitted = false;
+    bindings.length = 0; admitted = false; articulated = false;
     root?.userData?.chiMouth?.bind?.(root);
   };
   const release = () => { if (!pool?.release(api) && (admitted || building || bindings.length)) drop(); };
@@ -337,7 +353,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
     if (!valid(job)) return;
     try {
       for (const binding of job.pending) if (binding.mesh.geometry !== binding.source) throw new Error('Expression source changed during preparation');
-      bindings = job.pending;
+      bindings = job.pending; articulated = job.rich;
       for (const binding of bindings) {
         const saved = keepWeights(binding.mesh);
         binding.mesh.geometry = binding.geometry;
@@ -349,15 +365,15 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       else complete(job);
     } catch (error) { fail(job, error); }
   };
-  const start = () => {
-    const job = { generation: ++generation, pending: [], cancelled: false };
+  const start = (rich = false) => {
+    const job = { generation: ++generation, pending: [], cancelled: false, rich };
     building = job;
     // In particular transition_s:0 does not put a new pose on an unprepared face. The
     // command starts once its shapes and program are ready, over the face held here.
     if (elapsed === 0) current.set(from);
     const steps = (function* () {
       for (const candidate of candidates) {
-        const work = prepareSteps(candidate.mesh, root, shape, candidate.teeth, job.pending);
+        const work = prepareSteps(candidate.mesh, root, shape, candidate.teeth, job.pending, rich ? ARTICULATED : EXPRESSION_TARGETS);
         for (;;) {
           if (!valid(job)) { work.return(); return; }
           const step = work.next();
@@ -378,6 +394,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
     const strength = next === 'neutral' ? 0 : clamp(finite(options?.intensity, .7), 0, 1);
     from.set(current);
     for (let k = 0; k < CHANNELS; k++) target[k] = pose[k] * (k === CONTROL ? 1 : strength);
+    articulationPose(next, strength, options?.asymmetry ?? null, lean, target, ART);
     // Resolve the fitted smile at the endpoint. Suppressing the lip fields
     // as soon as a smile became nonzero erased a wide mouth in one frame.
     const fitted = target[FITTED] > 0;
@@ -398,14 +415,19 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       release(); lastMouth?.express?.(null); lastMouth = null;
       root = next; candidates = meshesOf(root); shape = candidates.length ? landmarks(candidates[0].mesh, root) : null;
       if (!shape) candidates = [];
-      price = null; priceTexture = 0; failure = null;
+      price = richPrice = null; priceTexture = 0; failure = null;
       return candidates.length > 0;
     },
     set(next, options = {}) { if (typeof next !== 'string') return false; const key = next.toLowerCase(); return command(key, options, key !== 'neutral'); },
     clear(options = {}) { return command('neutral', options, false); },
     /** A real greeting, never proximity alone. A commanded emotion keeps its face. */
     greet() { return !manual && command('smile', { intensity: .28, hold_s: 1.5, transition_s: .45 }, false); },
-    setPool(next) { if (next !== pool) { release(); pool = next; price = null; priceTexture = 0; failure = null; } return api; },
+    setPool(next) { if (next !== pool) { release(); pool = next; price = richPrice = null; priceTexture = 0; failure = null; } return api; },
+    /**
+     * T-4300: speech's lip shapes this frame ({ upper, lower, round }, each 0..1), over the
+     * expression and separate from it; null gives the lips back. The jaw stays with the mouth's say().
+     */
+    speak(next = null) { return speech.set(next); },
     release() { release(); lastMouth?.express?.(null); nearNow = false; return api; },
     get bound() { return candidates.length > 0; },
     get admitted() { return admitted; },
@@ -420,12 +442,22 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       if (disposed) return;
       dt = dt > 0 && Number.isFinite(dt) ? Math.min(dt, .1) : 0;
       nearNow = near === true;
-      let moving = false;
-      for (let k = 0; k < N; k++) if (Math.abs(current[k]) > 1e-5 || Math.abs(target[k]) > 1e-5) { moving = true; break; }
+      let moving = speech.active;
+      for (let k = 0; k < TOTAL && !moving; k++) if ((k < N || k >= ART) && (Math.abs(current[k]) > 1e-5 || Math.abs(target[k]) > 1e-5)) moving = true;
       if (!nearNow || !moving || !shape || !pool) release();
       else {
-        if (!price || priceTexture !== pool.maxTextureSize) { price = expressionCost(root, { maxTextureSize: pool.maxTextureSize }); priceTexture = pool.maxTextureSize; }
-        if (!failure && pool.request(api, price, distance, drop) && !admitted && !building) start();
+        if (!price || priceTexture !== pool.maxTextureSize) {
+          price = expressionCost(root, { maxTextureSize: pool.maxTextureSize }); priceTexture = pool.maxTextureSize;
+          richPrice = expressionCost(root, { maxTextureSize: pool.maxTextureSize, articulated: true });
+        }
+        // T-4300: Full articulates a face only from budget nobody else holds; otherwise the six
+        // fields compete nearest-first exactly as before.
+        if (failure) { /* an observed failure is never retried every frame */ }
+        else if (admitted || building) pool.request(api, price, distance, drop);
+        else {
+          const rich = pool.detail === 'full' && !!pool.fits?.(richPrice);
+          if (pool.request(api, rich ? richPrice : price, distance, drop)) start(rich);
+        }
       }
       if (!building) {
         clock += dt; elapsed += dt;
@@ -441,7 +473,7 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
           const upper = eyesFirst ? early(t) : mouthFirst ? 1 - early(1 - t) : blend;
           const lower = mouthFirst ? early(t) : eyesFirst ? 1 - early(1 - t) : blend;
           for (let k = 0; k < TOTAL; k++) {
-            const w = k <= CHEEK || k === LID || k === PORTRAIT ? upper : lower;
+            const w = k <= CHEEK || k === LID || k === PORTRAIT || k === ART + UPPER_FACE[0] || k === ART + UPPER_FACE[1] ? upper : lower;
             current[k] = from[k] + (target[k] - from[k]) * w;
           }
         }
@@ -451,9 +483,14 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
         }
         if (admitted) geometryBlend = Math.min(1, geometryBlend + dt / .2);
       }
-      if (admitted) for (const binding of bindings) for (let k = 0; k < N; k++) {
-        const channel = binding.picturedSmile && k >= CHEEK && k <= WIDTH ? PORTRAIT + k - CHEEK : k;
-        binding.mesh.morphTargetInfluences[binding.slots[k]] = current[channel] * geometryBlend;
+      if (admitted) for (const binding of bindings) {
+        const influences = binding.mesh.morphTargetInfluences, rich = binding.slots.length > N;
+        const widen = rich ? speech.compose(current, ART, lips) : 0;
+        for (let k = 0; k < N; k++) {
+          const channel = binding.picturedSmile && k >= CHEEK && k <= WIDTH ? PORTRAIT + k - CHEEK : k;
+          influences[binding.slots[k]] = (k === WIDTH && widen ? clamp(current[channel] + widen, -1, 1) : current[channel]) * geometryBlend;
+        }
+        if (rich) for (let j = 0; j < M; j++) influences[binding.slots[N + j]] = lips[j] * geometryBlend;
       }
       if (mouth !== lastMouth) { lastMouth?.express?.(null); lastMouth = mouth; }
       if (lastMouth?.express) {
@@ -469,7 +506,8 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       }
     },
     snapshot() { return { expression: name, intensity, admitted, preparing: !!building, error: failure, near: nearNow, manual, blend: transition ? clamp(elapsed / transition, 0, 1) : 1,
-      lid: current[LID], jaw_deg: current[JAW], weights: Array.from(current.subarray(0, N)), cost: price ? { ...price } : null }; },
+      lid: current[LID], jaw_deg: current[JAW], weights: Array.from(current.subarray(0, N)), cost: (articulated ? richPrice : price) ? { ...(articulated ? richPrice : price) } : null,
+      articulated, articulation: Array.from(current.subarray(ART, TOTAL)), speech: speech.state }; },
     dispose() { if (disposed) return; release(); lastMouth?.express?.(null); root = null; candidates = []; shape = null; lastMouth = null; nearNow = false; disposed = true; },
   };
   if (scene) api.bind(scene);
