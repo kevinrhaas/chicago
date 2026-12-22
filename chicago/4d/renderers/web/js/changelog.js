@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 4094, ts: '2026-12-22T05:13:36.236Z', date: 'Dec 21, 2026, 11:13 PM CT', title: 'Wool, cotton and brass look like themselves', kind: 'improvement',
+    items: [
+      'Cotton trousers and drill now read flatter than a wool coat under the same light.',
+      'Brass and gilt buttons catch the light as metal.',
+      'Distant woollen coats no longer shimmer as the camera pans.',
+    ] },
+  { v: 4093, ts: '2026-12-22T05:13:36.236Z', date: 'Dec 21, 2026, 11:13 PM CT', title: 'Moustaches stay on the upper lip when people talk', kind: 'fix',
+    items: [
+      'A moustache now moves with the skin it grows from, so it no longer slides or dips into the lip as the jaw opens.',
+      'Beard and whisker cards sit just clear of the lips and cheeks instead of poking through them.',
+    ] },
   { v: 4092, ts: '2026-12-22T04:34:16.140Z', date: 'Dec 21, 2026, 10:34 PM CT', title: 'Near faces move their lips and brows separately', kind: 'improvement',
     items: [
       'At Full, a nearby face can lift one lip, set one brow higher and narrow or widen the skin round the eyes.',
