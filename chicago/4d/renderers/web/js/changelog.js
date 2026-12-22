@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4113, ts: '2026-12-22T23:37:12.797Z', date: 'Dec 22, 2026, 5:37 PM CT', title: 'The preview banner clears the clock and compass', kind: 'fix',
+    items: [
+      'On desktop walks, the dev banner and its collapsed button sit between the clock and map, leaving both visible.',
+    ] },
   { v: 4112, ts: '2026-12-22T22:37:13.970Z', date: 'Dec 22, 2026, 4:37 PM CT', title: 'Finer shadows in every year with Ultra', kind: 'improvement',
     items: [
       'See finer shadows nearby while distant buildings keep their shade.',

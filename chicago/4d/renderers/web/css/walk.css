@@ -3063,6 +3063,19 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
    so that should come back"): on a phone the DEV pill always shows in place of the
    full-width banner, which is the piece that covered the HUD's top row, and the arrival
    card prints its build stamp again. Production draws neither. */
+/* On a desktop the preview assembler's full-width strip covers the clock
+   and the top of the map ring. Leave room for both corners, including
+   when the banner is collapsed. These elements exist only on dev. */
+@media (min-width: 621px) {
+  #__dev {
+    left: min(41vw, 300px) !important;
+    right: min(30vw, 300px) !important;
+    margin-inline: auto;
+    max-width: fit-content;
+    border-radius: 0 0 8px 8px;
+  }
+  #__devpill { right: 50% !important; transform: translateX(50%); }
+}
 @media (max-width: 620px) {
   #__dev { display: none !important; }
   #__devpill { display: inline-block !important; }
