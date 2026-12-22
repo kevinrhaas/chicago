@@ -10526,6 +10526,15 @@ step "A palm turned 100 degrees down or up shares the turn with the forearm: eve
 # keep earlier steps in their --part k/N slots.
 step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
   node tools/qa_people_momentum.mjs --check
+# T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
+# views as a share of head width, reprojected from the shipped kit (CPU, about 10 s); the study
+# data/humans/studies/head_fit_views_h09.json names the views each head lacks. Then the blink,
+# smile, laugh and jaw-open extremes on every shipped body and fitted face (CPU skin, about 2 min).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Fitted heads reproduce their front fits and documented profiles from the shipped kit, and the head-shape study (features as a share of head width, missing views) is current (T-4295)" \
+  node tools/head_fit_views.mjs --check
+step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm beyond the pinned child-boy jaw seam, both sides moving alike and both lids shutting alike, on every shipped body and fitted face (T-4295)" \
+  node tools/test_head_expression_seams.mjs
 
 check_summary
 exit $CHECK_FAILED
