@@ -45,6 +45,8 @@ export const DRAWS_INSIDE_BY_TIER = Object.freeze({ light: 60, balanced: 100, fu
 export const drawsInsideFor = (tier) => DRAWS_INSIDE_BY_TIER[tier] ?? DRAWS_INSIDE;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
 const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };
+// The hotel's four contact masks share one RGBA texture, in this channel order.
+export const CONTACT_SHAPE = { chair: 0, solid: 1, table: 2, stair: 3 };
 /** T-4075: the soft patch under a piece that stands on the floor: how far it reaches past the
  *  piece's footprint, how high over the floor it lies (over a rug's textile, 0.007 + its steps),
  *  and how dark it is at its middle (critic 4, 2026-12-12: "nothing casts a shadow ... the barrel,
@@ -1429,7 +1431,7 @@ export function regionTintOf(kit, model, entry) {
  * small or wall layers), kind: [piece ids] }, missing: [kinds with no model] }.
  * A draw is one model's part in one class: one instanced draw on the page.
  */
-export function instancesOf(plan, kit) {
+export function instancesOf(plan, kit, flights = []) {
   const year = plan.year;
   const rooms = new Map((plan.rooms ?? []).map((r, i) => [r.id, i]));
   const parts = new Map((plan.parts ?? []).map((p) => [p.id, p]));
@@ -1467,6 +1469,7 @@ export function instancesOf(plan, kit) {
     const ok = tops.filter((y, k) => y <= thing.base_m + 0.05 && (k === n - 1 || y + h <= tops[k + 1] - 0.022 * sy));
     return ok.length ? ok[ok.length - 1] : null;
   };
+  const hotel = year === 1871 && plan.rooms?.some(r => r.kind === 'hotel_lobby');
   const flats = new Map(), contacts = [];
   const take = (thing, layer) => {
     const r = byRoom.get(thing.room);
@@ -1497,7 +1500,10 @@ export function instancesOf(plan, kit) {
     // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
     if (!flat && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
       const gw = w + 2 * CONTACT.grow_m, gd = d + 2 * CONTACT.grow_m;
-      contacts.push({ room: rooms.get(thing.room),
+      const shape = spec.family === 'chair' ? CONTACT_SHAPE.chair
+        : spec.family === 'table' && !spec.params?.round && !['trestle', 'pedestal'].includes(spec.params?.legs)
+          ? CONTACT_SHAPE.table : CONTACT_SHAPE.solid;
+      contacts.push({ room: rooms.get(thing.room), owner: list.length, shape,
         matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
     }
     list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry,
@@ -1516,7 +1522,27 @@ export function instancesOf(plan, kit) {
     kind: list.map((x) => x.kind),
   };
   list.forEach((x, i) => { instances.matrix.set(x.matrix, i * 16); instances.centre.set(x.centre, i * 3); });
+  // Reuse the walk's signed flight direction. The well can be longer than the steps.
+  // Local +z runs uphill, so the plane's high-v edge is on the lower landing.
+  if (hotel) for (const { id, below, profile, y0 } of flights) {
+    const stair = plan.stairs.find(s => s.id === id);
+    const { alongX, dir, foot, risers, tread } = profile;
+    const run = (risers - 1) * tread, across = stair.polygon.map(p => p[alongX ? 1 : 0]);
+    // The Palmer guest stair runs flush against the reception room's outside wall.
+    const wall = byRoom.get(below).polygon.map(p => p[alongX ? 1 : 0]);
+    const lo = Math.max(Math.min(...wall), Math.min(...across) - CONTACT.grow_m);
+    const hi = Math.min(Math.max(...wall), Math.max(...across) + CONTACT.grow_m);
+    const mid = (lo + hi) / 2, width = hi - lo, depth = run + 0.5;
+    const dx = alongX ? dir : 0, dz = alongX ? 0 : dir, centre = foot + dir * run / 2;
+    contacts.push({ room: rooms.get(below), owner: -1, shape: CONTACT_SHAPE.stair,
+      matrix: [dz * width, 0, -dx * width, 0, 0, 1, 0, 0, dx * depth, 0, dz * depth, 0,
+        alongX ? centre : mid, y0 + CONTACT.lift_m, alongX ? mid : centre, 1] });
+  }
   const contact = { room: Uint16Array.from(contacts, (x) => x.room ?? 0xffff), matrix: new Float32Array(contacts.length * 16) };
+  if (hotel) {
+    contact.shape = Uint8Array.from(contacts, x => x.shape);
+    contact.owner = Int32Array.from(contacts, x => x.owner);
+  }
   contacts.forEach((x, i) => contact.matrix.set(x.matrix, i * 16));
   const draws = [];
   models.forEach((id, mi) => {

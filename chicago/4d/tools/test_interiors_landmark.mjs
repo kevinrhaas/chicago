@@ -10,6 +10,7 @@ import { validatePlan } from '../interiors/lib/plan.mjs';
 import { cellOf, reach, standAt, STEP_M } from '../interiors/lib/walk.mjs';
 import { PATTERN, REPEAT_M } from '../interiors/lib/crosby-patterns.mjs';
 import { HOTEL_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
+import { CONTACT, CONTACT_SHAPE } from '../interiors/lib/models.mjs';
 import { BUDGET } from '../interiors/lib/assemble.mjs';
 import * as door from '../interiors/lib/door.mjs';
 import * as job from '../interiors/lib/entry-job.mjs';
@@ -244,6 +245,55 @@ function checkLighting(x, entry, plan) {
   }
 }
 
+function checkHotelContacts(x, plan) {
+  const { furniture: { contact: c, draws }, bake } = x.res;
+  const view = x.furniture, mesh = view.contact, channel = mesh.geometry.getAttribute('ipContact');
+  const shader = { ...THREE.ShaderLib.basic };
+  mesh.material.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /vContact = ipContact/);
+  assert.match(shader.fragmentShader, /dot\(texture2D\(alphaMap, vAlphaMapUv\), vContact\)/);
+  assert.equal(mesh.material.alphaMap.image.data.length, 32 * 32 * 4);
+  const { chair, table, stair } = CONTACT_SHAPE;
+  const alpha = furniture.hotelContactAlpha;
+  assert.ok(alpha(0.78, 0.76, chair) > alpha(0.5, 0.5, chair));
+  assert.ok(alpha(0.885, 0.835, table) > alpha(0.5, 0.5, table));
+  assert.ok(alpha(0.5, 0.95, stair) > alpha(0.5, 0.4, stair));
+  assert.equal(c.shape.filter(k => k === stair).length, plan.stairs.length);
+  for (const [j, f] of bake.flights.entries()) {
+    const i = c.shape.length - bake.flights.length + j;
+    const { alongX, dir, foot, risers, tread } = f.profile;
+    const m = c.matrix.subarray(i * 16, i * 16 + 16), axis = alongX ? 0 : 2;
+    assert.equal(c.shape[i], stair);
+    assert.equal(plan.rooms[c.room[i]].id, f.below);
+    close(m[13], f.y0 + CONTACT.lift_m);
+    close(m[12 + axis], foot + dir * (risers - 1) * tread / 2);
+    assert.equal(Math.sign(m[8 + axis]), dir);
+    const width = Math.hypot(m[0], m[2]), stairWidth = plan.stairs.find(s => s.id === f.id).width_m;
+    assert.ok(width >= stairWidth - 0.001 && width <= stairWidth + 2 * CONTACT.grow_m + 0.001);
+    const bounds = plan.rooms[c.room[i]].polygon.map(p => p[alongX ? 1 : 0]);
+    assert.ok(m[14 - axis] - width / 2 >= Math.min(...bounds) - 0.001);
+    assert.ok(m[14 - axis] + width / 2 <= Math.max(...bounds) + 0.001);
+  }
+  const dining = new Set(plan.rooms.flatMap((r, i) => r.kind === 'hotel_dining' ? [i] : []));
+  assert.equal(view.show(dining, null, 0), 0);
+  assert.ok(!mesh.visible);
+  for (const budget of [3, 5, Infinity]) {
+    assert.ok(view.show(dining, null, budget) <= budget);
+    const shown = new Set(view.meshes.filter(m => m.visible).flatMap(m => [...draws[m.userData.furniture.draw].instances]));
+    let k = 0;
+    for (let i = 0; i < c.room.length; i++) {
+      if (!dining.has(c.room[i]) || !shown.has(c.owner[i])) continue;
+      assert.equal(channel.getComponent(k, c.shape[i]), 1);
+      close(mesh.instanceMatrix.array[k * 16 + 12], c.matrix[i * 16 + 12]);
+      k++;
+    }
+    if (budget === Infinity) assert.ok(k > 0);
+    assert.equal(mesh.visible, k > 0);
+    assert.equal(mesh.count, k);
+  }
+  view.show(x.view.rooms);
+}
+
 function checkDraw(x, camera, eye) {
   let tris = 0, submitted = 0;
   x.group.traverseVisible((o) => {
@@ -433,6 +483,7 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
 
     assert.ok(plan.stairs.length > 0);
     const reached = checkReach(bake, plan);
+    checkHotelContacts(x, plan);
     const props = furniture.instances;
     const count = (kind, model) => props.kind.filter((k, i) => k === model && plan.rooms[props.room[i]].kind === kind).length;
     const pendant = plan.lamps.find(l => l.room === lobby.id && l.kind === 'gas_pendant');
