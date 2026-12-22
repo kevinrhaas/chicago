@@ -13,10 +13,10 @@ const scenes = Object.freeze({
   '1812': true,
   '1835': true,
   '1871': true,
-  '1893': false,
+  '1893': true,
   '1893_downtown': true,
   '1904': true,
-  '1933': false,
+  '1933': true,
 });
 
 export function streetLightingFor(scene, params, eligible) {

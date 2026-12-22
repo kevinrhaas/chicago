@@ -78,7 +78,7 @@ ok('the shaders credit the methods they follow', () => {
   assert.match(raw, /Jimenez et al\./);
 });
 ok('each scene rolls back independently, including downtown and the fair in 1893', () => {
-  const enabled = ['1812', '1835', '1871', '1893_downtown', '1904'];
+  const enabled = ['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933'];
   const mode = (scene, query = '', eligible = true) => streetLightingFor(scene, new URLSearchParams(query), eligible);
   for (const scene of enabled) {
     assert.equal(mode(scene), 'combined');
