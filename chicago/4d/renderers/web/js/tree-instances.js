@@ -349,8 +349,10 @@ export class TreeInstances {
     };
     const shape = (p, set, v, l) => {
       if (closePairs) {
-        if (l === 'close') closePairs.add(p);
-        else closePairs.delete(p);
+        if (l === 'close' || l === 'near') {
+          p.visibleLevel = l;
+          closePairs.add(p);
+        } else closePairs.delete(p);
       }
       batches[set].wood.setGeometryIdAt(p.wood, v.ids[set][l].wood);
       batches[set].leaves.setGeometryIdAt(p.leaves, v.ids[set][l].leaves);

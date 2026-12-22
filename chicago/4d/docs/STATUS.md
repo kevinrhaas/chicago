@@ -1,3 +1,9 @@
+## Ultra lighting in all seven scenes (T-4532, T-4536, T-4537, T-4538)
+
+The Prairie Avenue treatment now follows the existing desktop Ultra setting at Full detail. The two 1893 scenes have separate switches. Close and district shadows use the same silhouette for nearby woodland and street trees. The fort gates and the separate city and fair meshes receive the close shadows. Detailed 1871 shop fronts can reflect the street where their material identifies solid panes. The treatment leaves water, transparent glazing, mixed painted facades and confidence colors on their existing paths.
+
+Compare the same view with `prairieLight=0`, `prairieLight=shadows` or the default combined effect. Use `prairieLightOff=1893` to omit just the fair or `prairieLightOff=1893_downtown` to omit just the city. These URL switches leave saved preferences alone. Unknown scenes use the original lighting. The close target adds about 20 MiB at 2048 square. This estimate excludes driver overhead. See the four tickets for the Mac measurements and review. Slower GPUs and physical headset performance remain unverified.
+
 ## Prairie Avenue light in Ultra (T-4507)
 
 In the 1904 walkthrough, Ultra blends a 48 m shadow map into the district map on building surfaces. Opaque panes can reflect visible street geometry. The Glessner photograph tool now applies the same granite tint as the walkthrough. When a nearby street tree gains finer leaves, both shadow maps keep its mid-distance shape so the shade on the wall and pavement stays in place. This approximation can leave a difference between individual leaves and their shadows. See T-4507 for Mac timings and visual findings. The lighting is illustrative. Comparison with a dated photograph remains open.

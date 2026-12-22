@@ -1,6 +1,6 @@
-## Prairie Avenue light in Ultra (T-4507)
+## Ultra lighting across the years (T-4532, T-4536, T-4537, T-4538)
 
-Keep the pilot in 1904 while comparing the same views on other desktop GPUs. Watch the distant tree transitions and reflections at grazing angles. Add `prairieLight=0` to the walk URL to restore the earlier Ultra lighting, including the original tree shadows.
+Compare the busiest Fort Dearborn and fairground walks on other desktop GPUs. Watch the farther tree transitions and window reflections at grazing angles. Future scenes need their own comparison before joining the list in `prairie-light.js`. Repeat the matched routes with `node tools/ultra_walk.mjs <local-walk-url> <output-directory>` in visible Chrome.
 
 ## Furniture at the Chicago world’s fairs
 
