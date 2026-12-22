@@ -28,7 +28,10 @@ for (const id of ['settler_1812', 'mahoney_patrick_1835', 'bardwell_otis_1835', 
     });
     const original = vest.geometry.attributes.position.count;
     const linen = shirt.geometry;
-    refineTrims(scene);
+    const report = refineTrims(scene);
+    const closed = /_waistcoat_0_lod/.test(vest.name);
+    const buttons = report.buttoned?.find(b => b.mesh === vest.name);
+    assert.equal(buttons?.buttons ?? 0, closed && lod < 2 ? 5 : 0, name + ' cloth buttons');
     const panels = vest.geometry.userData.shoulderPanels;
     assert(panels, name);
     assert.equal(shirt.geometry, linen);
@@ -41,6 +44,13 @@ for (const id of ['settler_1812', 'mahoney_patrick_1835', 'bardwell_otis_1835', 
     for (let i = from; i < position.count; i++) {
       const w = new THREE.Vector4().fromBufferAttribute(skinWeight, i);
       assert(Math.abs(w.x + w.y + w.z + w.w - 1) < 1e-5, name + ' skin weights');
+    }
+    if (closed) {
+      // The inner edge of each facing reaches the centre below the V.
+      const end = from + (rows + 1) * (cols + 1);
+      const a = new THREE.Vector3().fromBufferAttribute(position, from);
+      const b = new THREE.Vector3().fromBufferAttribute(position, end);
+      assert(a.distanceTo(b) < 0.001, name + ' closed front');
     }
     const mixer = new THREE.AnimationMixer(scene);
     const walk = animations.find(a => a.name === 'walk');

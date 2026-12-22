@@ -257,7 +257,50 @@ export function* layOverSteps(root) {
     const under = skinned.find((m) => m.name === name);
     if (under) { yield; seatNeckband(mesh, under, scarf); }
   }
+  for (const strap of skinned) {
+    if (strap.userData.hem && /_(maid|cook)_apron_skirt_lod\d+$/.test(strap.name)) easeApron(strap);
+    if (!/_apron_straps_lod\d+$/.test(strap.name)) continue;
+    const skirt = skinned.find((m) => /_(maid|gathered_ankle)_skirt_lod\d+$/.test(m.name));
+    if (skirt) tuckApronEnds(strap, skirt);
+  }
   return report;
+}
+
+// The shortened skirt and apron bend across differently spaced triangles at
+// the hip. Allow another 8 mm of ease across the front panel where the dark
+// undercloth would otherwise come through, tapering to zero at the belt.
+function easeApron(apron) {
+  const W = weldMeshes([apron]), P = W.P;
+  let top = -Infinity;
+  for (let i = 1; i < P.length; i += 3) top = Math.max(top, P[i]);
+  for (let i = 0; i < P.length; i += 3) {
+    const drop = Math.min(1, (top - P[i + 1]) / 0.18);
+    const front = Math.max(0, Math.min(1, P[i + 2] / 0.15));
+    P[i + 2] += 0.008 * drop * front;
+  }
+  writeBack(W, null);
+}
+
+// Simplification shortens the back of these two aprons to a point above the
+// skirt. Let the last few centimetres run under the skirt top, where it flares
+// out over the bodice. Keep the bib, shoulder gathering and front edge fixed.
+function tuckApronEnds(strap, skirt) {
+  const back = kit.bindPositions(skirt);
+  let waist = -Infinity;
+  for (const i of skirt.geometry.index.array) if (back[3 * i + 2] < 0) waist = Math.max(waist, back[3 * i + 1]);
+  const W = weldMeshes([strap]), P = W.P;
+  let end = Infinity;
+  for (let i = 0; i < P.length; i += 3) if (P[i + 2] < 0) end = Math.min(end, P[i + 1]);
+  if (!(end > waist && end < waist + 0.05)) return;
+  // On the light mesh a longer extension cuts across the flared waistband
+  // when the torso turns. Keep a shallow overlap there.
+  const tuck = /_lod[01]$/.test(strap.name) ? 0.025 : 0.008;
+  for (let i = 0; i < P.length; i += 3) {
+    if (P[i + 2] >= 0 || P[i + 1] > end + 0.09) continue;
+    const t = (end + 0.09 - P[i + 1]) / 0.09;
+    P[i + 1] -= (end - waist + tuck) * t * t * (3 - 2 * t);
+  }
+  writeBack(W, null);
 }
 
 /** Braces as a strap lies: the exporter left them crumpled (folds standing off the shirt, sides

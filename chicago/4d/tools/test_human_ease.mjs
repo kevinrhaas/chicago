@@ -98,6 +98,25 @@ for (const asset of Object.keys(E.EASE)) {
 ok((moved['teen_boy_1904|trousers|0'] ?? 0) > .015, `a lad's trousers fall straight from the knee (${moved['teen_boy_1904|trousers|0']})`);
 ok((moved['teen_boy_1904|jacket|0'] ?? 0) > .01 && (moved['child_boy_1904|jacket|0'] ?? 0) > .01, 'the boys\' jackets hang from the chest');
 ok((moved['billings_august_1904_stable_helper|trousers|0'] ?? 0) > .005, 'a working man\'s trousers eased over the thigh (already straight below the knee)');
+// T-4543. Detect a silently missed trousers_0 on the shared working body.
+// Sleeve gathers and skirt falls are applied separately after easing.
+ok(moved['anonymous_working_driver_1904|trousers|0'] > .01, 'workers have room over the leg');
+for (const [asset, year, part] of [
+  ['woman_working_1812', 1812, 'petticoat'], ['flynn_mary_1835_dress_study', 1835, 'gathered_ankle_skirt'],
+  ['glessner_frances_m_1904', 1871, 'gored_skirt'], ['nelson_christine_1904_errand', 1893, 'walking_skirt'],
+  ['billings_august_1904_stable_helper', 1904, 'work_shirt'], ['reynolds_mary_1904_maid', 1933, 'maid_apron_skirt'],
+]) {
+  const scene = await load(asset, 1);
+  const mesh = meshesOf(scene).find(m => m.name.endsWith('_' + part + '_lod1'));
+  const before = snap(mesh);
+  E.drapeFolds(scene, year);
+  const after = snap(mesh);
+  ok(!same(before.pos, after.pos) && after.pos.every(Number.isFinite), part + ' takes folds');
+  ok(same(before.sw, after.sw) && same(before.uv, after.uv), part + ' keeps its skinning and texture coordinates');
+  E.drapeFolds(scene, year);
+  ok(same(after.pos, snap(mesh).pos), part + ' cannot be pleated twice');
+}
+
 // A body not named is left alone.
 {
   const scene = await load('glessner_frances_m_1904', 3);

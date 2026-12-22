@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Exercise the real, quantized cloth. A new cut must stay with its year or
+// individual, and follow the same skirt panels and armature through a stride.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { registerHooks } from 'node:module';
+
+const base = new URL('../', import.meta.url);
+const vendor = new URL('renderers/web/vendor/three-0.185.1/', base);
+registerHooks({ resolve: (s, c, next) => s === 'three'
+  ? { url: new URL('three.module.js', vendor).href, shortCircuit: true } : next(s, c) });
+const T = await import('three');
+const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vendor));
+const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
+const { clone } = await import(new URL('addons/utils/SkeletonUtils.js', vendor));
+const js = (name) => import(new URL('renderers/web/js/' + name + '.js', base));
+const { frameOf } = await js('human-frockcoat');
+const { fitGown } = await js('human-gown');
+const { fitRidingHabit } = await js('human-habit');
+const { hemSkirts } = await js('human-hem');
+const { shapePeriod } = await js('human-shape-1893');
+const { fairOuterSteps } = await js('human-fair');
+const { createHumanSkirt } = await js('human-skirt');
+const { wornDress } = await js('human-wear');
+const { dressCloth } = await js('human-looks');
+const { clothHuman } = await js('fabric');
+const { outfits } = JSON.parse(await readFile(new URL('data/humans/visitor_person.json', base)));
+globalThis.self ??= globalThis;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+loader.register((parser) => {
+  const get = parser.getDependency.bind(parser);
+  parser.getDependency = (type, index) => type === 'texture' ? Promise.resolve(new T.Texture()) : get(type, index);
+  return { name: 'chicago_blank_pictures' };
+});
+async function load(asset, lod) {
+  const bytes = await readFile(new URL('assets/humans/web/' + asset + '.lod' + lod + '.glb', base));
+  const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  gltf.scene.updateMatrixWorld(true);
+  fitGown(gltf.scene);
+  return gltf;
+}
+function find(root, name) {
+  let result;
+  root.traverse((o) => { if (o.isSkinnedMesh && o.name.includes('_' + name + '_lod')) result = o; });
+  assert(result, name);
+  return result;
+}
+function points(mesh) {
+  const p = mesh.geometry.attributes.position, f = frameOf(mesh.skeleton);
+  return Array.from({ length: p.count }, (_, i) => {
+    const v = new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(mesh.bindMatrix).sub(f.O);
+    return new T.Vector3(v.dot(f.L), v.dot(f.U), v.dot(f.F)).divideScalar(f.scale);
+  });
+}
+const maxOffset = (before, mesh) => Math.max(...points(mesh).map((v, i) => v.distanceTo(before[i])));
+function walk(scene, animations, name) {
+  const root = new T.Group();
+  root.add(scene);
+  const mixer = new T.AnimationMixer(scene);
+  const panel = createHumanSkirt({ id: name, scene });
+  assert(panel);
+  const mesh = find(scene, name);
+  const p = mesh.geometry.attributes.position;
+  let travel = 0;
+  const first = [];
+  for (const clip of animations.filter((c) => ['walk', 'sit_drive'].includes(c.name))) {
+    mixer.clipAction(clip).play();
+    for (let f = 0; f < 30; f++) {
+      mixer.update(1 / 30);
+      panel.apply(1 / 30, { state: clip.name === 'walk' ? 'walking' : 'sitting', root });
+      root.updateMatrixWorld(true);
+      if (f % 5 !== 0) continue;
+      for (let i = 0; i < p.count; i += 13) {
+        const v = mesh.getVertexPosition(i, new T.Vector3()).applyMatrix4(mesh.matrixWorld);
+        assert(v.length() < 3, name + ' stays finite in ' + clip.name);
+        first[i] ??= v;
+        travel = Math.max(travel, first[i].distanceTo(v));
+      }
+    }
+    mixer.stopAllAction();
+  }
+  assert(travel > .015, name + ' moves through the stride');
+}
+for (const lod of [0, 1]) {
+  const gl = await load('glessner_frances_m_1904', lod);
+  const skirt = find(gl.scene, 'gored_skirt'), jacket = find(gl.scene, 'lady_jacket_basque');
+  const old = points(skirt), oldJacket = points(jacket);
+  shapePeriod(gl.scene, { sceneId: '1904' });
+  assert.equal(maxOffset(old, skirt), 0);
+  shapePeriod(gl.scene, { sceneId: '1871' });
+  const full = points(skirt);
+  const rear = full.map((v, i) => old[i].z - v.z);
+  assert(Math.max(...rear) > .14 && Math.min(...rear) > -.001, 'extra cloth behind, front left in place');
+  assert(maxOffset(oldJacket, jacket) > .16, 'basque follows the bustle');
+  shapePeriod(gl.scene, { sceneId: '1871' });
+  assert.equal(maxOffset(full, skirt), 0, 'bustle is applied once');
+  const basque = points(jacket);
+  for (const _ of fairOuterSteps(gl.scene)) {} // finish the production outer layer pass
+  assert.equal(maxOffset(basque, jacket), 0, 'the fitted jacket stays on top of the bustle');
+  walk(gl.scene, gl.animations, 'gored_skirt');
+
+  for (const year of [1835, 1904]) {
+    const habit = outfits[year].female.find((o) => o.id === 'riding_habit');
+    const { scene, animations } = await load(habit.asset, lod);
+    const bodice = year === 1835 ? 'plain_closed_bodice' : 'errand_shirtwaist';
+    const lower = year === 1835 ? 'gathered_ankle_skirt' : 'walking_skirt';
+    const top = find(scene, bodice), sleeve = points(top);
+    hemSkirts(scene, { sceneId: year });
+    if (year === 1835) assert(maxOffset(sleeve, top) > .02, 'upper sleeves gathered');
+    const copy = clone(scene);
+    const recorded = wornDress(habit.dress, { instance: { scene: year, appearance: { asset_id: habit.asset } } });
+    assert.equal(recorded.ridingHabit, year);
+    const materials = dressCloth(copy, recorded);
+    const plain = points(find(scene, lower));
+    const owned = fitRidingHabit(copy, recorded.ridingHabit);
+    assert.equal(owned.length, 4);
+    assert.equal(fitRidingHabit(copy, year).length, 0);
+    assert(maxOffset(plain, find(copy, lower)) > .04, 'extra cloth behind rider');
+    assert.equal(maxOffset(plain, find(scene, lower)), 0, 'ordinary dress unchanged');
+    clothHuman(copy);
+    const shader = { ...T.ShaderLib.standard, uniforms: {} };
+    find(copy, bodice).material.onBeforeCompile(shader);
+    assert(shader.uniforms.chiHabitFrame && shader.uniforms.chiFabric, 'facings and fabric compose');
+    walk(copy, animations, lower);
+    for (const resource of [...owned, ...materials]) resource.dispose();
+    if (year === 1904) {
+      hemSkirts(scene, { sceneId: '1893' });
+      const lift = maxOffset(sleeve, top);
+      assert(lift > .02 && lift < .08, 'rounded 1893 sleeve head');
+    }
+  }
+  console.log('Period cuts, independent riding clothes and posed skirts passed at LOD ' + lod);
+}
