@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4111, ts: '2026-12-22T22:07:43.674Z', date: 'Dec 22, 2026, 4:07 PM CT', title: 'See your character in every year on dev', kind: 'feature',
+    items: [
+      'Walk in first person or see your character from five outside views, from 1812 through 1933.',
+      'Use the camera on the map ring, press J or tap right on the D-pad to change views.',
+      'Open Settings on the launch page to preview your character and save an outfit for each year.',
+    ] },
   { v: 4110, ts: '2026-12-22T21:21:08.574Z', date: 'Dec 22, 2026, 3:21 PM CT', title: 'Finer shadows on Prairie Avenue in Ultra', kind: 'improvement',
     items: [
       'Walk beside Glessner House or Kimball House in 1904 and look under the stone trim and window ledges.',
