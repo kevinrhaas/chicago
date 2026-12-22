@@ -87,10 +87,10 @@ const cam = {view:'chase', horse:{}, cycleView() {
   this.view = {chase:'overhead', overhead:'helm', helm:'chase'}[this.view]; return this.view;
 }};
 const ride = {seat:'saddle',cam};
-assert.equal(seat.resolve(ride,'high').pass, false);
+assert.equal(seat.resolve(ride,'high').deferToRide, false);
 assert.equal(cam.view,'helm');
 cam.cycleView();
-assert.equal(seat.resolve(ride,'high').pass, true);
+assert.equal(seat.resolve(ride,'high').deferToRide, true);
 seat.resolve(null);
 for (const kind of ['helm','box','seat']) {
   const transport = {seat:kind,cam:{...cam,view:'helm',craft:{length:14}}};

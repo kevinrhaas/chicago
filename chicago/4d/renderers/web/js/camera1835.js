@@ -86,7 +86,7 @@ export function createSeat() {
         if (cam) { current = cam; original = cam.view; }
       }
       if (!cam) return null;
-      if (cam.stepping) return { pass: true };
+      if (cam.stepping) return { deferToRide: true };
       if (requested !== mode) {
         requested = mode;
         native = false;
@@ -94,7 +94,7 @@ export function createSeat() {
       } else if (cam.view !== 'helm') native = true;
       const horse = ride.seat === 'saddle' ? cam.horse : null;
       return {
-        pass: native || cam.view !== 'helm',
+        deferToRide: native || cam.view !== 'helm',
         scale: horse ? 1.28 : ride.seat === 'helm' ? clamp((cam.craft?.length ?? 8) / 4, 1.6, 5) : 1.7,
         rider: horse?.built?.rider?.actor?.root,
         speed: Math.abs(cam.speed ?? 0),
@@ -155,7 +155,7 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       dormant = false;
       input = { ...cmd, reduced: cmd.reduced || motionReduced() };
       mount = seat.resolve(ride, input.mode);
-      if (mount?.pass) {
+      if (mount?.deferToRide) {
         rig.reset(); course.clear(); tracked = null; held = false;
         return;
       }
@@ -182,7 +182,7 @@ export function createCamera1835({ camera, walker, scene, humans, person, pick, 
       if (distance > Math.max(4, dt * 40)) {
         course.clear(); rig.reset(); tracked = null;
       }
-      if (mount?.pass || carried !== !!mount || state.flying) {
+      if (mount?.deferToRide || carried !== !!mount || state.flying) {
         avatar.update({ state, dt, visible: false });
         rig.reset();
         return;
