@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4108, ts: '2026-12-22T18:32:48.946Z', date: 'Dec 22, 2026, 12:32 PM CT', title: 'Stay on course while your 1835 character loads', kind: 'feature',
+    items: [
+      'The experimental camera keeps your walking view until your character is ready. Retry a failed load from the camera bar.',
+      'On horseback or aboard a boat or wagon, your chosen ride view now survives opening a menu.',
+    ] },
   { v: 4107, ts: '2026-12-22T17:30:02.452Z', date: 'Dec 22, 2026, 11:30 AM CT', title: 'Try a different view of 1835 in development', kind: 'feature',
     items: [
       'In Settings, turn on Experimental camera to see your chosen visitor on foot.',

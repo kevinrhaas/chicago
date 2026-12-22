@@ -1,8 +1,0 @@
-{
-  "title": "Stay on course while your 1835 character loads",
-  "kind": "feature",
-  "items": [
-    "The experimental camera keeps your walking view until your character is ready. Retry a failed load from the camera bar.",
-    "On horseback or aboard a boat or wagon, your chosen ride view now survives opening a menu."
-  ]
-}
