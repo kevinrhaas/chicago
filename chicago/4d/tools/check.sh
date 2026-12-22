@@ -10566,5 +10566,15 @@ step "People's clothes take the weather by cloth and work: a worker and a passer
 step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
   node tools/test_human_eye_seat.mjs
 
+# T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
+# views as a share of head width, reprojected from the shipped kit (CPU, about 10 s); the study
+# data/humans/studies/head_fit_views_h09.json names the views each head lacks. Then the blink,
+# smile, laugh and jaw-open extremes on every shipped body and fitted face (CPU skin, about 2 min).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Fitted heads reproduce their front fits and documented profiles from the shipped kit, and the head-shape study (features as a share of head width, missing views) is current (T-4295)" \
+  node tools/head_fit_views.mjs --check
+step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm beyond the pinned child-boy jaw seam, both sides moving alike and both lids shutting alike, on every shipped body and fitted face (T-4295)" \
+  node tools/test_head_expression_seams.mjs
+
 check_summary
 exit $CHECK_FAILED

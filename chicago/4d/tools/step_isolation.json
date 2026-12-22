@@ -4463,6 +4463,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/head_fit_views.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/historical_photo_faces.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6815,6 +6819,10 @@
       "wrote_ignored": []
     },
     "tools/test_haven_school_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_head_expression_seams.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
