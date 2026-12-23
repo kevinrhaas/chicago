@@ -10619,5 +10619,8 @@ step "All six wardrobes attach cloth to the right seams, with matching borders (
 step "Animated clothes follow turns and stops, change to a seated lap and release private geometry (T-4544)" \
   node tools/test_human_garments.mjs
 
+step "Grandstand audiences keep their seats on approach, enter by party, watch, turn, eat and leave on the show clock (T-4568)" \
+  node tools/test_stand_audience.mjs
+
 check_summary
 exit $CHECK_FAILED
