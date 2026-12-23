@@ -296,6 +296,37 @@ function checkFingers(skin, s, label) {
   assert.equal(handCrossings(ring, little), 0, `${label}: ${s} little finger outside ring finger`);
   return thumb;
 }
+// T-4560. Measure the hand in its own frame. A moving torso or camera
+// must not make a rigid elbow, wrist or set of fingers pass this check.
+{
+  const r = await rig('bardwell_otis_1835', 1, 'idle'), id = 'relaxed';
+  const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene });
+  const opts = { state: 'standing', root: r.root };
+  acts.hold('rest');
+  const hand = r.bone('hand_l'), wrist0 = new THREE.Quaternion();
+  const point = name => world(r.bone(name + '_l'));
+  const elbows = [], wrists = [], thumbs = [], indices = [], little = [];
+  for (let i = 0; i < 90; i++) {
+    step(r, life, acts, 0.1, opts);
+    if (!i) wrist0.copy(hand.quaternion);
+    const palm = point('middle_01').sub(world(hand));
+    const angle = f => palm.angleTo(point(f + '_03').sub(point(f + '_02'))) * 180 / Math.PI;
+    elbows.push(arm(r, 'l').elbow);
+    wrists.push(wrist0.angleTo(hand.quaternion) * 180 / Math.PI);
+    thumbs.push(point('thumb_03').distanceTo(point('index_02')));
+    indices.push(angle('index')); little.push(angle('pinky'));
+  }
+  const range = a => Math.max(...a) - Math.min(...a);
+  assert(Math.min(...elbows) > 9 && Math.max(...elbows) < 22 && range(elbows) > 1, 'elbow rests softly and settles');
+  assert(range(wrists) > 2 && range(wrists) < 15, 'wrist rolls independently of the forearm');
+  assert(range(thumbs) > .0005 && range(indices) > 4 && range(little) > 3, 'each digit yields with the wrist');
+  assert(indices.every((v, i) => v > 25 && little[i] > v + 3 && little[i] < 55), 'index leads the loose curl');
+  const before = point('pinky_03');
+  step(r, life, acts, 0, opts);
+  assert(before.distanceTo(point('pinky_03')) < 1e-8, 'pausing freezes the relaxed hand');
+  console.log('idle: elbow, wrist, thumb and staggered finger curl settle on the action clock: PASS');
+}
+
 // T-4379. A rear clasp used to push John's little knuckle 6 mm
 // out of the hand. Check the posed skin beside its middle joint, away
 // from the web where the two fingers naturally meet.
@@ -507,8 +538,9 @@ for (const [asset, skirt] of [['bardwell_otis_1835', false], ['glessner_frances_
     const verts = (ms) => { const out = []; for (const m of ms) { const pos = m.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < pos.count; i++) { m.getVertexPosition(i, v); out.push(figure(r, v.clone().applyMatrix4(m.matrixWorld))); } } return out; };
     let worstHold = 0, worstGap = Infinity, lowest = Infinity, grip = 0, rMin = 9, rMax = -9;
     for (let i = 0; i < 150; i++) {
-      step(r, life, acts, 1 / 30, { state, root: r.root });
+      step(r, life, acts, 1 / 30, { state, root: r.root, basket: acts.basket });
       if (i < 45 || i % 15) continue;
+      if (state === 'standing') assert(acts.basket && figure(r, world(r.bone('hand_r'))).x < -.24, 'free hand beside the skirt');
       const want = figure(r, world(r.bone('upperarm_l'))).add(new THREE.Vector3(...carry.wrist_from_shoulder));
       worstHold = Math.max(worstHold, figure(r, world(r.bone('hand_l'))).distanceTo(want));
       const b = verts(basket), sk = verts(skirt);
@@ -845,11 +877,31 @@ const excursion = (rows, s) => { const v = rows.map(x => x[s].flex); return Math
     const life = createHumanLife({ id: 'carry-skin', scene: r.scene });
     const acts = createHumanActions({ id: 'carry-skin', scene: r.scene, greeting: 'nod', skirt: true, carry });
     const props = [];
-    r.scene.traverse(o => { if (o.isSkinnedMesh && /basket/.test(o.name)) props.push(o); });
+    let skin, skirt;
+    r.scene.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      if (/basket/.test(o.name)) props.push(o);
+      if (o.material?.name === 'skin') skin = o;
+      if (/^garment_lower/.test(o.material?.name)) skirt = o;
+    });
     assert(props.length, `${asset} LOD${lod}: actual basket found`);
     for (let frame = 0; frame < 90; frame++) {
-      step(r, life, acts, 1 / 30, { state, root: r.root });
-      if (frame % 30 === 0) inspect(r, 'l', props);
+      step(r, life, acts, 1 / 30, { state, root: r.root, basket: acts.basket });
+      if (frame % 30) continue;
+      inspect(r, 'l', props);
+      // T-4560. The load follows the live shoulder and the free hand
+      // hangs outside the skirt, even where the mesh is coarse.
+      const wrist = figure(r, world(r.bone('hand_l')));
+      const shoulder = figure(r, world(r.bone('upperarm_l')));
+      assert(wrist.sub(shoulder).distanceTo(new THREE.Vector3(...carry.wrist_from_shoulder)) < .001, 'basket follows shoulder');
+      if (state === 'standing') {
+        const hand = handTriangles(skin, n => /^(hand|(?:thumb|index|middle|ring|pinky)_0[1-3])_r$/.test(n));
+        const box = new THREE.Box3().setFromPoints(hand.flat());
+        const cloth = handTriangles(skirt, () => true);
+        assert(hand.length && cloth.length, 'free hand and skirt surfaces present');
+        assert.equal(handCrossings(hand, cloth.filter(t => box.intersectsBox(new THREE.Box3().setFromPoints(t)))), 0,
+          'resting fingers outside the skirt');
+      }
     }
   }
   for (const lod of [0, 3]) for (const s of ['l', 'r']) {

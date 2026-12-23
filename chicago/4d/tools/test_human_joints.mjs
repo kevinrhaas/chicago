@@ -419,10 +419,14 @@ for (const asset of ASSETS) {
       const life = createHumanLife({ id: `joints:${asset}`, scene: r.scene });
       const acts = createHumanActions({ id: `joints:${asset}`, scene: r.scene, greeting: dress ? 'nod' : 'brow', skirt: dress });
       const viewer = new THREE.Vector3(0, 1.6, 2.2);
-      const opts = { state: 'standing', root, viewer };
+      // T-4560. Match the clip and grip information passed by HumanActor.
+      // A free stance and an arm reaching for a fixed grip differ at the shoulder.
+      const opts = { state: 'standing', root, viewer, naturalStanding: idle?.name === 'idle_natural_v1' };
       for (const beat of BEATS) {
         beat.start?.(acts);
+        opts.busy = !!(acts?.carrying || acts?.held);
         for (let f = 0; f < beat.frames; f++) {
+          life?.unwind();
           joints.unwind();
           mixer.update(1 / 30);
           life?.apply(1 / 30, opts);

@@ -3,7 +3,7 @@
 // Otis Bardwell export and its real clips, and on the CI fixture, on the CPU (no WebGL).
 // It must: bind to the contract skeleton and refuse anything else; breathe, sway, look
 // around and shift its weight; keep both feet planted while it does (the loaded leg
-// straight, the free knee softened, nothing sinking or sliding); look at a visitor close
+// supporting, the free knee softened, nothing sinking or sliding); look at a visitor close
 // in front and never crane round at one behind; attend to a point when told; blink at an
 // irregular natural interval; hold a held frame (no accumulation through three's
 // skip-unchanged track writes); keep its state across a LOD swap; and be deterministic.
@@ -230,7 +230,7 @@ for (const [asset, lod, clip] of [['bardwell_otis_1835', 0, 'idle_natural_v1'], 
   assert(kinds.size >= 3, `${asset} LOD${lod}: several kinds of look: ${[...kinds]}`);
   assert(sides.size === 2, `${asset} LOD${lod}: the weight goes onto each leg in a minute`);
   assert(maxHips > 0.02 && maxHips < 0.05, `${asset} LOD${lod}: the hips carry over the loaded foot (${(maxHips * 100).toFixed(1)} cm)`);
-  // Feet planted: the loaded leg straight on the ground, the free foot neither sunk nor slid.
+  // Keep both feet on the ground as the free knee softens.
   assert(maxSlide < 0.02, `${asset} LOD${lod}: feet do not slide (${(maxSlide * 100).toFixed(2)} cm)`);
   assert(maxSink < 0.006, `${asset} LOD${lod}: no foot sinks into the ground (${(maxSink * 1000).toFixed(1)} mm)`);
   assert(maxLift < 0.012, `${asset} LOD${lod}: no foot floats (${(maxLift * 1000).toFixed(1)} mm)`);
@@ -580,5 +580,63 @@ async function gaitRun({ speed = 1.25, move = true, pass = true, weight = 1, fra
     assert(lo > 0.05 && hi < 0.2, `T-3754 ${first}: seated after the walk, the pelvis stays on the seat (${lo.toFixed(3)}..${hi.toFixed(3)} m)`);
     console.log(`T-3754 ${first} then seated: pelvis ${lo.toFixed(3)}..${hi.toFixed(3)} m over the root: PASS`);
   }
+}
+// T-4560. Watch the change of support through centre, including a person
+// already standing on their first visible frame. Compare the soles with
+// the clip each frame, before adding the idle pose, on scaled bodies too.
+for (const [asset, clip, age, hz, scale] of [
+  ['bardwell_otis_1835', 'idle_natural_v1', 35, 60, 1],
+  ['glessner_frances_m_1904', 'idle', 72, 30, .92],
+  ['child_toddler_1812', 'idle', 3, 30, 1.06],
+]) {
+  const r = await rig(asset, 1, clip);
+  r.scene.scale.multiplyScalar(scale);
+  const life = createHumanLife({ id: 't3402:' + asset, scene: r.scene, age });
+  const pelvis = r.bone('pelvis');
+  const feet = ['foot_l', 'ball_l', 'foot_r', 'ball_r'].map(r.bone);
+  const legs = ['l', 'r'].map(s => ['thigh_', 'calf_', 'foot_'].map(n => r.bone(n + s)));
+  const options = { root: r.root, state: 'standing', naturalStanding: clip === 'idle_natural_v1' };
+  let slip = 0, speed = 0, least = 180, most = 0, left = false, right = false;
+  const last = [];
+  for (let i = 0; i <= 30 * hz; i++) {
+    const dt = i ? 1 / hz : 0;
+    life.unwind(); r.mixer.update(dt);
+    const soles = feet.map(world), origin = world(pelvis);
+    life.apply(dt, options);
+    const weight = life.snapshot().weight;
+    if (!i) {
+      assert(Math.abs(weight) > .3, asset + ' starts resting on one leg');
+      assert(world(pelvis).distanceTo(origin) > .004, asset + ' already shifted on entry');
+    }
+    left ||= weight < -.4;
+    right ||= weight > .4;
+    feet.forEach((f, j) => { slip = Math.max(slip, world(f).distanceTo(soles[j])); });
+    legs.forEach(([hip, knee, ankle], j) => {
+      const k = world(knee), bend = ang(k.clone().sub(world(hip)), world(ankle).sub(k));
+      least = Math.min(least, bend);
+      most = Math.max(most, bend);
+      if (i) speed = Math.max(speed, Math.abs(last[j] - bend) * hz);
+      last[j] = bend;
+    });
+    if (Math.abs(weight) > .55)
+      assert((last[0] - last[1]) * Math.sign(weight) > 4, asset + ' free knee bends more');
+  }
+  assert(left && right && least > 1 && most < 20, asset + ' changes legs without either knee locking');
+  assert(slip < .0005, asset + ' soles moved ' + slip + ' m');
+  assert(speed < 32, asset + ' knee snapped at ' + speed + ' deg/s');
+  console.log(`T-4560 ${asset} at ${hz} Hz: knees ${least.toFixed(1)}..${most.toFixed(1)} deg, max ${speed.toFixed(1)} deg/s, sole drift ${(slip * 1000).toFixed(3)} mm: PASS`);
+}
+
+// A standing task, a work clip and a seated clip own their lower body on
+// entry, even when the first update does not advance the clock.
+for (const state of ['standing', 'working', 'seated']) {
+  const r = await rig('bardwell_otis_1835', 1, 'idle');
+  const life = createHumanLife({ id: 'occupied', scene: r.scene });
+  const legs = ['pelvis', 'calf_l', 'calf_r', 'foot_l', 'foot_r'].map(r.bone);
+  const start = legs.map(world);
+  for (let i = 0; i <= 210; i++)
+    life.apply(i ? 1 / 30 : 0, { root: r.root, state, busy: state === 'standing' });
+  assert.equal(life.beat.shifts, 0);
+  legs.forEach((bone, j) => assert(world(bone).distanceTo(start[j]) < 1e-8, state + ' holds the task pose'));
 }
 console.log('human life: PASS');

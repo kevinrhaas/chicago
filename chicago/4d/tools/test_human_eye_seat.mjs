@@ -223,6 +223,14 @@ function bindEyes(actor) {
   const lashes = [], lashRoots = [];
   if (card) for (let i = 0; i < card.count; i++) if (Math.abs(card.getW(i) + 1.3) < 1e-3) { lashes.push(i); if (card.getY(i) === 0) lashRoots.push(i); }
   const f = headFrame(skin, scene);
+  // T-4560. Even at time zero the person can rest on one leg. headFrame
+  // and lidEdges use the bind pose. Carry their measuring frame with the
+  // head so the plane separating left and right still bisects the face.
+  // Leave the posed geometry, eye pivots and limits untouched.
+  const R = restMatrix(skin, scene);
+  const sk = skin.skeleton, h = sk.bones.findIndex(b => b.name === 'head');
+  const faceWorld = sk.bones[h].matrixWorld.clone().multiply(sk.boneInverses[h])
+    .multiply(skin.bindMatrix).multiply(R.clone().invert());
   const bones = Object.fromEntries(['eye_l', 'eye_r', 'head'].map(n => [n, scene.getObjectByName(n)]));
   // The life layer's frame (human-life.js bind): up, right from the left hip to the right.
   const sceneInv = scene.getWorldQuaternion(new THREE.Quaternion()).invert(), sceneInvM = scene.matrixWorld.clone().invert();
@@ -236,12 +244,17 @@ function bindEyes(actor) {
     const fw = scene.userData.chiEyeForward?.[name];
     const d = fw ? new THREE.Vector3(...fw).transformDirection(scene.matrix) : null;
     // The fitted iris axis, carried in the bone's own frame so it turns with the globe.
-    const local = fw ? new THREE.Vector3(...fw).transformDirection(scene.matrixWorld).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()) : null;
+    const local = fw ? new THREE.Vector3(...fw).transformDirection(faceWorld).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()) : null;
     eyes[name] = { side, bone: b, base: b.quaternion.clone(), up: up.clone().applyQuaternion(q), right: right.clone().applyQuaternion(q),
       home: d ? { yaw: Math.atan2(d.x, d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) } : null, local };
   }
   // The skin round the eyes: triangles with a corner within 3.5 cm of either eye bone.
   const centres = Object.values(eyes).map(e => e.bone.getWorldPosition(v3()));
+  if (centres.length === 2) {
+    const midpoint = centres[0].clone().lerp(centres[1], .5);
+    assert(midpoint.distanceTo(f.o.clone().applyMatrix4(faceWorld)) < .0001,
+      'T-4560: the measuring frame follows the eye midpoint within 0.1 mm');
+  }
   const sp = posed(skin), I = skin.geometry.index.array, near = [], used = new Set();
   for (let t = 0; t < I.length; t += 3) {
     const tri = [I[t], I[t + 1], I[t + 2]];
@@ -250,14 +263,14 @@ function bindEyes(actor) {
   const skinIds = [...used].sort((a, b) => a - b), slot = new Map(skinIds.map((v, k) => [v, k]));
   const skinTris = Uint32Array.from(near, i => slot.get(i));
   // The lids' margins (lidEdges, in the metric bind pose), as skin slots.
-  const R = restMatrix(skin, scene), P = new Float32Array(skin.geometry.attributes.position.count * 3);
+  const P = new Float32Array(skin.geometry.attributes.position.count * 3);
   for (let i = 0; i < P.length / 3; i++) v3().fromBufferAttribute(skin.geometry.attributes.position, i).applyMatrix4(R).toArray(P, 3 * i);
   const rims = f ? lidEdges({ P, index: I, count: P.length / 3 }, f).filter(e => slot.has(e.a) && slot.has(e.b)) : [];
   // The rest lid as humans.js composes it.
   const rest = actor.variation?.photoFace?.eyes?.lid_rest ?? restingLid(actor.variation?.age);
   const faces = actor.body.faces;
   const blinks = faces.some(m => m.morphTargetDictionary?.eyeBlinkLeft !== undefined);
-  return { inv: scene.matrixWorld.clone().invert(), scene, skin, skinIds, slot, skinTris, rims, parts, hats, glasses, lashMesh, lashes, lashRoots, eyes, f, rest, blinks, frame: f };
+  return { faceWorld, inv: faceWorld.clone().invert(), scene, skin, skinIds, slot, skinTris, rims, parts, hats, glasses, lashMesh, lashes, lashRoots, eyes, f, rest, blinks, frame: f };
 }
 
 /** Turn each eye as human-life.js does: yaw, then pitch less home pitch, then less home yaw. */
@@ -506,7 +519,7 @@ for (const who of people) {
         }
         // The shut lids' remaining gap across the opening.
         if (look.lid === 'shut') {
-          const fy = E.f.y.clone().transformDirection(E.scene.matrixWorld), fx = E.f.x.clone().transformDirection(E.scene.matrixWorld), o = E.f.o.clone().applyMatrix4(E.scene.matrixWorld);
+          const fy = E.f.y.clone().transformDirection(E.faceWorld), fx = E.f.x.clone().transformDirection(E.faceWorld), o = E.f.o.clone().applyMatrix4(E.faceWorld);
           const line = upper => E.rims.filter(e => (e.side > 0) === (eye.side > 0) && e.upper === upper).flatMap(e => [e.a, e.b])
             .map(a => { const p = v3().fromArray(S.skin, 3 * E.slot.get(a)).sub(o); return [Math.abs(p.dot(fx)), p.dot(fy)]; }).sort((a, b) => a[0] - b[0]);
           const U = line(true), D = line(false);
@@ -522,7 +535,7 @@ for (const who of people) {
         // Leaks, from nine viewpoints at each level's own distances (VIEW.distances).
         if (lod <= 1 && (look.lid === 'open' || look.lid === 'shut' || look.lid === 'wide')) {
           const mid = Object.values(S.eyes).reduce((a, e) => a.add(e.c), v3()).multiplyScalar(1 / Object.keys(S.eyes).length);
-          const fz = E.f.z.clone().transformDirection(E.scene.matrixWorld), fy = E.f.y.clone().transformDirection(E.scene.matrixWorld);
+          const fz = E.f.z.clone().transformDirection(E.faceWorld), fy = E.f.y.clone().transformDirection(E.faceWorld);
           const leaks = { open: 0, shut: 0, over: 0, pupil_min: Infinity, kinds: { eye: 0, back: 0, empty: 0 }, worstView: null, worstN: 0 };
           for (const dist of VIEW.distances[lod]) for (const vy of VIEW.yaw) for (const vp of VIEW.pitch) {
             const dir = fz.clone().applyAxisAngle(fy, vy * DEG);

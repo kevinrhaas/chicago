@@ -626,7 +626,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   }
 
   /** Two-bone IK: put side `s`'s wrist at world `T`, the elbow toward world `pole`. */
-  function reach(s, T, pole, w) {
+  function reach(s, T, pole, w, fromShoulder = false) {
     if (!(w > 1e-4)) return;
     if (!Number.isFinite(T.x + T.y + T.z) || !Number.isFinite(pole.x + pole.y + pole.z)) return;
     const up = bones[`upperarm_${s}`];
@@ -636,7 +636,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     // person's own height) reaches as far as its arm is drawn.
     const k = va.setFromMatrixColumn(sceneM, 0).length();
     const a = L[`upper_${s}`] * k, b = L[`lower_${s}`] * k;
-    const d = T.clone().sub(S);
+    // A carried basket is free to follow a shift of the shoulder.
+    // Its authored offset stays in the figure frame so the handle stays upright.
+    const d = fromShoulder ? T.clone().applyQuaternion(sceneQ).multiplyScalar(k) : T.clone().sub(S);
     const dist = clamp(d.length(), Math.abs(a - b) + 1e-3, a + b - 1e-3);
     d.normalize();
     const cosA = clamp((a * a + dist * dist - b * b) / (2 * a * dist), -1, 1);
@@ -1266,7 +1268,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
 
   // State, kept across a LOD swap.
   let time = rand() * 50;
-  let pose = skirt ? 'clasp' : 'rest', poseW = 1, prevPose = pose, poseHold = between(6, 14);
+  // T-4560. A basket occupies one hand for the whole outing. The other
+  // hand rests beside the bell instead of forming half of a clasp.
+  const basket = !!(skirt && ownHold);
+  let pose = skirt && !basket ? 'clasp' : 'rest', poseW = 1, prevPose = pose, poseHold = between(6, 14);
   let greet = -1, greetCool = 0, nodRequest = 0;
   // The adults-only jaunts (owner, 2026-11-15): what the right hand holds, the motion under way
   // and how far into it, the fight's share of the arms, and shots gone off and not yet taken.
@@ -1286,7 +1291,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   function choosePose() {
     const r = rand();
     prevPose = pose;
-    if (skirt) pose = pose !== 'clasp' && r < 0.65 ? 'clasp' : r < 0.9 ? 'behind' : 'clasp';
+    if (basket) pose = 'rest';
+    else if (skirt) pose = pose !== 'clasp' && r < 0.65 ? 'clasp' : r < 0.9 ? 'behind' : 'clasp';
     else pose = pose !== 'rest' && r < 0.45 ? 'rest' : r < 0.72 ? 'hips' : r < 0.95 ? 'behind' : 'rest';
     poseW = pose === prevPose ? 1 : 0; // Holding the same pose does not start another arc.
     poseHold = pose === 'rest' ? between(8, 20) : between(10, 26);
@@ -1308,7 +1314,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // The skirt raises the clasp and sets it out over the bustle.
       const H = L.handLen, height = skirt ? L.waistY : L.pelvisY;
       const back = skirt ? Math.min(L.backZ - 0.06, L.backCloth - 0.035) : L.backZ - 0.035;
-      const depth = skirt ? 0.28 : 0.25 + 0.04 * clamp((0.16 - H) / 0.04, 0, 1);
+      const depth = skirt ? 0.28 : 0.25 - 0.009 * L.longHand + 0.04 * clamp((0.16 - H) / 0.04, 0, 1);
       return { wrist: new THREE.Vector3(sx * H * (skirt ? 0.5 : 0.4), height - H * 0.1, back - (s === 'r' ? depth * H : 0)),
         pole: BEHIND_POLE(sx), fingers: new THREE.Vector3(-sx, skirt ? -0.85 : -1, skirt ? -0.15 : -0.32),
         palm: new THREE.Vector3(0, 0.15, -1), curl: 0.4 };
@@ -1360,6 +1366,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       return api;
     },
     get carrying() { return hold?.side ?? null; },
+    get basket() { return basket && hold === ownHold; },
     /** T-3553: how many times an arm bone's turn was not a number and was put back (mend). */
     get mended() { return mended; },
     /** Adults jaunts: take up `kind` in the right hand (human-fight.js WEAPON_KINDS; 'none' puts it down). */
@@ -1403,7 +1410,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // targets if caught halfway between clasps. A newly visible walker
       // starts with no standing weight, even in a skirt.
       if (standing) {
-        if (state !== lastState && skirt && pose === 'rest') { prevPose = 'rest'; pose = 'clasp'; poseW = 0; }
+        if (state !== lastState && skirt && !basket && pose === 'rest') { prevPose = 'rest'; pose = 'clasp'; poseW = 0; }
         standingHands = standingHands > 0 ? Math.min(1, standingHands + dt / releaseSeconds) : 1;
       } else {
         standingHands = walking && (pose !== 'rest' || poseW < 1) ? Math.max(0, standingHands - dt / releaseSeconds) : 0;
@@ -1415,23 +1422,42 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // keeps them: the arms hanging by the sides were drawn over them (owner, 2026-11-16: the
       // stiff fallen; seen again 2026-11-27).
       const keepLaid = clamp(fin(plant?.yield), 0, 1);
-      // The arms hang in by the sides, elbows soft: the base every pose starts from.
+      // T-4560. Let the elbow settle just behind the shoulder, the wrist
+      // a little forward. Ease out of this stance before a clasp or hold.
+      // These small offsets are reconstructed. The figure's clock already
+      // has its own seed and survives a body change or a paused frame.
+      const free = !task && !plant && !still && fight.w < 1e-3;
+      const rest = free && (!skirt || basket) && state === 'standing'
+        ? (pose === 'rest' ? smooth(poseW) : prevPose === 'rest' ? 1 - smooth(poseW) : 0) : 0;
       for (const s of SIDES) {
         if (s === hold?.side || keepLaid >= 0.999) continue;
         const sx = s === 'l' ? 1 : -1;
-        const inward = toWorldDir(fig.up.clone().multiplyScalar(-1).addScaledVector(fig.left, sx * (skirt ? 0.16 : 0.075))
-          .addScaledVector(fig.fwd, 0.04));
-        aim(`upperarm_${s}`, inward, 0.85 * (1 - keepLaid));
+        const loose = rest * (s === talkSide ? 1 - talkW : 1);
+        // The two arms settle at different times. The wrist follows the
+        // forearm and the index releases before the other fingers.
+        const phase = time * (0.87 + 0.11 * own.elbow / 4) + sx * 1.13;
+        const settleArm = loose ? Math.sin(phase) : 0;
+        const trail = loose ? Math.sin(phase - 0.45) : 0;
+        const open = loose ? Math.sin(phase - 0.74) : 0;
+        // Leave just enough room beside the thighs for the curled pads.
+        const room = walking && free && !skirt ? 1 : loose;
+        const upper = 0.04 + loose * (-0.065 + 0.022 * settleArm);
+        const fore = walking ? 0.32 : 0.2 + loose * (0.072 + 0.040 * trail + 0.006 * own.elbow);
+        upDir.copy(fig.up).negate().addScaledVector(fig.left, sx * (skirt ? 0.16 : 0.075 + 0.041 * room))
+          .addScaledVector(fig.fwd, upper).applyQuaternion(sceneQ);
+        aim(`upperarm_${s}`, upDir, 0.85 * (1 - keepLaid));
         bones[`upperarm_${s}`].updateMatrixWorld(true);
-        const forearm = toWorldDir(fig.up.clone().multiply(new THREE.Vector3(0, -1, 0)).addScaledVector(fig.left, sx * (skirt ? 0.12 : 0.03))
-          .addScaledVector(fig.fwd, walking ? 0.32 : 0.2));
-        aim(`lowerarm_${s}`, forearm, 0.85 * (1 - keepLaid));
-        // The hand hangs relaxed: fingers down and a little forward, palm to the thigh,
-        // fingers loosely curled (the clip holds them open and turned out).
+        foreDir.copy(fig.up).negate().addScaledVector(fig.left, sx * (skirt ? 0.12 : 0.03 + 0.054 * room))
+          .addScaledVector(fig.fwd, fore).applyQuaternion(sceneQ);
+        aim(`lowerarm_${s}`, foreDir, 0.85 * (1 - keepLaid));
         bones[`lowerarm_${s}`].updateMatrixWorld(true);
-        orientHand(s, toWorldDir(new THREE.Vector3(0, -1, walking ? 0.25 : 0.12)), toWorldDir(new THREE.Vector3(-sx, 0, -0.25)), 0.8 * (1 - keepLaid));
-        curl(s, 0.34, 1, 0, 'loose');
-        thumbIn(s, 0.8);
+        handDir.set(sx * 0.19 * room, -1, walking ? 0.25 : 0.12 + 0.045 * loose * open).applyQuaternion(sceneQ);
+        palmDir.set(-sx, 0, -0.25 + loose * (0.065 + 0.07 * trail)).applyQuaternion(sceneQ);
+        orientHand(s, handDir, palmDir, 0.8 * (1 - keepLaid));
+        curl(s, 0.34 - loose * (0.012 + 0.026 * open), 1, 0, 'loose', -loose * (0.21 + 0.24 * trail));
+        // Preserve the open web of a short hand. A larger thumb can
+        // follow the index as the hand gathers.
+        thumbIn(s, 0.8 + loose * L.longHand * (0.044 - 0.025 * open));
       }
 
       // Walking: each arm swings opposite its own side's leg, as far as the stride is long.
@@ -1462,6 +1488,12 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           const lq = lo.parent.getWorldQuaternion(new THREE.Quaternion());
           const lw = lq.clone().multiply(lo.quaternion).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, fwdSwing * 0.7));
           lo.quaternion.copy(lq.invert().multiply(lw));
+          // The walk clip without a gait driver still has a free hand.
+          if (free) {
+            const sweep = swing[s] / 0.3;
+            curl(s, 0.34 + 0.026 * sweep, keep, 0, 'loose', -0.26 * sweep);
+            thumbIn(s, 0.8 + L.longHand * (0.03 + 0.022 * sweep), keep);
+          }
         }
       } else { swing.l = 0; swing.r = 0; }
       // The gait layer's walk: the swing from its phase (ARM_SWING above), blended by its
@@ -1483,7 +1515,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         const k = clamp((rom / UPPER_ROM) * (speed / at) * (1 - A.older * clamp(fin(P.old), 0, 1)), 0.2, 1.6) * (skirt ? A.skirt.scale : 1);
         // Open the upper arm and forearm slightly over the bell so the
         // base of the thumb clears it as the palm passes the hip.
-        const abd = skirt ? 0.22 : 0.075, carry = skirt ? 0.18 : 0.03, inK = skirt ? A.skirt.inward : A.inward;
+        const clearance = free && !skirt ? 1 - rr : 0;
+        const abd = skirt ? 0.22 : 0.075 + 0.033 * clearance, carry = skirt ? 0.18 : 0.03 + 0.015 * clearance;
+        const inK = skirt ? A.skirt.inward : A.inward;
         for (const s of SIDES) {
           if (s === hold?.side) { gaitArm[s] = 0; continue; } // T-3481: the carrying arm is held, not swung
           const sx = s === 'l' ? 1 : -1, ks = k * own.range * own[s];
@@ -1512,18 +1546,22 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           // pointed a moment ago (flexing as the arm comes back, extending as it goes forward).
           const lagged = (shoulderAt(c - A.wristLag) + elbowAt(c - A.wristLag)) - (th + elbow);
           const wrist = clamp(A.wrist_deg * DEG + lagged, -14 * DEG, 18 * DEG);
-          handDir.copy(foreDir).applyAxisAngle(bend, wrist).applyQuaternion(sceneQ);
+          handDir.copy(foreDir).applyAxisAngle(bend, wrist)
+            .addScaledVector(fig.left, sx * 0.055 * clearance).applyQuaternion(sceneQ);
           // Palm to the thigh, turning back as the arm goes behind (0 at the front, 1 at the back).
           const back = clamp((Math.max(...A.upper) - cycleAt(A.upper, c)) / UPPER_ROM, 0, 1);
-          palmDir.copy(fig.left).multiplyScalar(-sx).addScaledVector(fig.fwd, -(0.12 + A.palmBack * back)).applyQuaternion(sceneQ);
+          // The palm rolls a little later than the shoulder as the
+          // forearm reverses. Keep the measured arm and elbow curves.
+          const sweep = -lagged / Math.hypot(lagged, 0.14);
+          const release = free ? sweep * (1 - rr) : 0;
+          palmDir.copy(fig.left).multiplyScalar(-sx).addScaledVector(fig.fwd, -(0.12 + A.palmBack * back + 0.065 * release)).applyQuaternion(sceneQ);
           orientHand(s, handDir, palmDir, gw);
           // T-4379. The fingers gather as the forearm swings forward and
           // release on the return. Let the index start before the little
           // finger at each reversal. Both follow the stride even on a held frame.
-          const sweep = -lagged / Math.hypot(lagged, 0.14);
           const closing = A.curl + (RUN_ARM.curl - A.curl) * rr + (0.04 - 0.02 * rr) * sweep;
           curl(s, closing, gw, 0, 'loose', 0.36 * (2 * back - 1));
-          thumbIn(s, 0.8 + 0.1 * clamp((L.handLen - 0.12) / 0.03, 0, 1), gw);
+          thumbIn(s, 0.8 + 0.1 * clamp((L.handLen - 0.12) / 0.03, 0, 1) + (free ? 0.009 * (1 + release) * L.longHand * (1 - rr) : 0), gw);
         }
       } else { gaitArm.l = 0; gaitArm.r = 0; }
 
@@ -1570,7 +1608,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
             const clasp = name === 'clasp', behind = name === 'behind';
             if ((clasp || behind) && w0 < 1) {
               const arc = L.handLen * (1 - w0);
-              t.wrist.x += (s === 'l' ? 1 : -1) * arc * (skirt ? 2.2 : 1.65);
+              // Keep the trailing wrist outside the loaded hip as weight
+              // shifts onto that leg. The palms still meet at full reach.
+              t.wrist.x += (s === 'l' ? 1 : -1) * arc * (skirt ? 2.2 : 2.18);
               if (skirt) t.wrist.y += arc * 1.2;
             }
             if (behind && out > 0) t.wrist.z -= out;
@@ -1650,7 +1690,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // T-3481: the carrying arm, held out a little from the skirt with what it carries.
       if (hold) {
         const s = hold.side;
-        reach(s, toWorldPos(hold.wrist), toWorldDir(hold.pole), 1);
+        const mobile = basket && hold === ownHold;
+        reach(s, mobile ? hold.offset : toWorldPos(hold.wrist), toWorldDir(hold.pole), 1, mobile);
         bones[`lowerarm_${s}`].updateMatrixWorld(true);
         orientHand(s, toWorldDir(hold.fingers), toWorldDir(hold.palm), 1);
         curl(s, hold.curl);
