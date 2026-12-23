@@ -91,6 +91,21 @@ ok(!at('1871-09-28', [15, 30]), 'no game on a day with none');
 ok(bg.wearsOn(pl, { date: '1871-05-08', visitors: 'Cleveland Forest Citys' }).home === 'ball_chicago_spring_1871', 'blue breeches in May');
 ok(bg.wearsOn(pl, { date: '1871-07-04', visitors: 'Rockford Forest Citys' }).home === 'ball_chicago_1871', 'white throughout from July');
 
+// T-4567: the dates and viewing hours printed on the grounds must agree with the game.
+{
+  const { key } = read(`data/summaries/${doc.structure}.json`);
+  const dates = key.filter(k => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /.test(k.label));
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
+  const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
+  ok(pl.innings.from === '15:00' && pl.innings.to === '17:00', 'scoreboard hours on the card');
+  assert.deepEqual(dates.map(k => [k.label, k.value]), doc.games.map(g => {
+    const d = new Date(g.date);
+    return [`${weekday.format(d)} ${d.getUTCDate()} ${month.format(d)} · 3–5 PM`, g.visitors];
+  }));
+  ok(key.some(k => k.value.includes('2:30–5:05 PM')) && pl.come === '14:30' && pl.end === '17:05', 'player hours on the card');
+  ok(key.some(k => k.value.includes('29 September 1871 at 3:05 PM')), 'the documented last start is separate from the viewing hours');
+}
+
 // ---- who --------------------------------------------------------------------------------------
 const plan = at('1871-09-29', [15, 30]);
 const D = bg.diamond(pl);

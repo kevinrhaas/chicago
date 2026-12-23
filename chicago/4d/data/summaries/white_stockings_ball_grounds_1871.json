@@ -32,20 +32,206 @@
       ]
     },
     {
-      "label": "Last game",
-      "value": "29 September 1871: Chicago 10, Boston 8",
-      "grade": "attested",
-      "sources": [
-        "sabr_wolf_1871_09_29_last_game_before_fire"
-      ]
-    },
-    {
       "label": "Width",
       "value": "355 feet",
       "grade": "attested",
       "sources": [
         "chicago_tribune_1871_01_28_base_ball_grounds"
       ]
+    },
+    {
+      "label": "Last home game",
+      "value": "29 September 1871 at 3:05 PM. Chicago beat Boston 10–8.",
+      "grade": "attested",
+      "sources": [
+        "sabr_wolf_1871_09_29_last_game_before_fire"
+      ]
+    },
+    {
+      "label": "16 home games",
+      "value": "Open the clock, pick a date below and choose Afternoon (4 PM).",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ]
+    },
+    {
+      "label": "Players on the field",
+      "value": "2:30–5:05 PM on game days.",
+      "grade": "reconstructed",
+      "note": "The players arrive before the scoreboard starts and leave five minutes after it finishes.",
+      "liberty": "L-1871-ball-players-4175"
+    },
+    {
+      "label": "When to watch",
+      "value": "The hours below follow the reconstructed scoreboard.",
+      "grade": "reconstructed",
+      "note": "The last home game began at 3:05 PM. The same afternoon window is used for all 16 games.",
+      "sources": [
+        "sabr_wolf_1871_09_29_last_game_before_fire"
+      ],
+      "liberty": "L-1871-ball-players-4175"
+    },
+    {
+      "label": "Mon 8 May · 3–5 PM",
+      "value": "Cleveland Forest Citys",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Tue 16 May · 3–5 PM",
+      "value": "Washington Olympics",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Fri 19 May · 3–5 PM",
+      "value": "Washington Olympics",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Mon 22 May · 3–5 PM",
+      "value": "Rockford Forest Citys",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Sat 24 Jun · 3–5 PM",
+      "value": "Rockford Forest Citys",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Fri 30 Jun · 3–5 PM",
+      "value": "Washington Olympics",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Tue 4 Jul · 3–5 PM",
+      "value": "Rockford Forest Citys",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Fri 7 Jul · 3–5 PM",
+      "value": "Boston Red Stockings",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Fri 14 Jul · 3–5 PM",
+      "value": "Philadelphia Athletics",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Fri 28 Jul · 3–5 PM",
+      "value": "New York Mutuals",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Tue 1 Aug · 3–5 PM",
+      "value": "New York Mutuals",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Sat 5 Aug · 3–5 PM",
+      "value": "Fort Wayne Kekiongas",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Thu 10 Aug · 3–5 PM",
+      "value": "Cleveland Forest Citys",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Wed 16 Aug · 3–5 PM",
+      "value": "Washington Olympics",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Mon 18 Sep · 3–5 PM",
+      "value": "Philadelphia Athletics",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
+    },
+    {
+      "label": "Fri 29 Sep · 3–5 PM",
+      "value": "Boston Red Stockings",
+      "grade": "attested",
+      "sources": [
+        "baseball_reference_1871_schedule",
+        "retrosheet_game_logs_1871"
+      ],
+      "note": "The date and visiting club are recorded. The viewing hours follow the reconstructed scoreboard."
     }
   ],
   "residents": [],
