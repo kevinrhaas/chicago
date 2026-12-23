@@ -53,6 +53,44 @@ const same = (a, b) => (!a && !b) || (a && b && a.length === b.length && a.every
 const snap = (m) => ({ pos: items(m.geometry.attributes.position), index: m.geometry.index ? Uint32Array.from(m.geometry.index.array) : null,
   uv: items(m.geometry.attributes.uv), sw: items(m.geometry.attributes.skinWeight) });
 
+// Measure the allowance in the skeleton's frame, independent of the GLB transform.
+function axes(mesh) {
+  const { bones, boneInverses } = mesh.skeleton;
+  const bone = name => new THREE.Vector3().setFromMatrixPosition(boneInverses[bones.findIndex(b => b.name === name)].clone().invert());
+  const hip = bone('thigh_l').lerp(bone('thigh_r'), 0.5);
+  const up = hip.clone().sub(bone('foot_l').lerp(bone('foot_r'), 0.5)).normalize();
+  const left = bone('thigh_l').sub(bone('thigh_r')).normalize();
+  const front = left.clone().cross(up).normalize();
+  return { hip, up, left, front, knee: bone('calf_l').sub(hip).dot(up) };
+}
+
+function checkTrouserCut(m, before, asset) {
+  const { hip, up, left, front, knee } = axes(m);
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), a = m.geometry.attributes.position;
+  let rear = 0, drop = 0, band = 0, bend = 0, crossed = 0, hem = Infinity, cuff = 0;
+  for (let i = 0; i < a.count; i++) {
+    p.fromArray(before, i * 3).applyMatrix4(m.bindMatrix).sub(hip);
+    q.fromBufferAttribute(a, i).applyMatrix4(m.bindMatrix).sub(hip);
+    const h = p.dot(up);
+    if (p.dot(left) * q.dot(left) < 0) crossed++;
+    if (h < hem) { hem = h; cuff = p.distanceTo(q); }
+    if (h > 0.04) band = Math.max(band, p.distanceTo(q));
+    if (Math.abs(h - knee) < 0.02) bend = Math.max(bend, p.distanceTo(q));
+    if (h < -0.04 && h > -0.14) {
+      rear = Math.max(rear, p.dot(front) - q.dot(front));
+      drop = Math.max(drop, h - q.dot(up));
+    }
+  }
+  ok(!crossed && band < 1e-6, m.name + ' keeps the waistband and inside seams clear');
+  if (asset === 'glessner_john_j_1904') {
+    ok(rear < .005, m.name + ' stays inside the formal coat');
+    return;
+  }
+  ok(rear > .020 && drop > .010, m.name + ' hangs below the seat and clears the thigh');
+  if (asset === 'child_boy_1904') ok(hem > knee && cuff < 1e-6, m.name + ' keeps short trousers bound');
+  else ok(bend > .008, m.name + ' has bending room at the knee');
+}
+
 const moved = {};
 for (const asset of Object.keys(E.EASE)) {
   for (const lod of [0, 3]) {
@@ -84,6 +122,7 @@ for (const asset of Object.keys(E.EASE)) {
       ok(far <= E.MAX_M + 1e-4, `${m.name}: at most ${E.MAX_M} m (${far.toFixed(4)})`);
       ok(armMoved === 0, `${m.name}: no sleeve point moved (${armMoved})`);
       moved[`${asset}|${r.kind}|${lod}`] = r.max_m;
+      if (r.kind === 'trousers') checkTrouserCut(m, b.pos, asset);
       if (r.kind === 'jacket') {
         const buttons = meshesOf(scene).find((o) => /child_jacket_buttons/.test(o.name));
         if (buttons && lod === 0) {
@@ -115,6 +154,58 @@ for (const [asset, year, part] of [
   ok(same(before.sw, after.sw) && same(before.uv, after.uv), part + ' keeps its skinning and texture coordinates');
   E.drapeFolds(scene, year);
   ok(same(after.pos, snap(mesh).pos), part + ' cannot be pleated twice');
+}
+
+// A shirt and the garments over it must move together above the belt.
+for (const [asset, year, parts] of [
+  ['engage_1812', 1812, ['shirt_calico']],
+  ['bardwell_otis_1835', 1835, ['shirt_0', 'waistcoat_0']],
+  ['mahoney_patrick_1835', 1871, ['shirt_full_sleeves', 'braces', 'waistcoat_open']],
+  ['anonymous_working_driver_1904', 1893, ['shirt_0', 'waistcoat_0']],
+  ['billings_august_1904_stable_helper', 1933, ['work_shirt', 'braces_black']],
+]) {
+  const scene = await load(asset, 1);
+  const garments = parts.map(part => meshesOf(scene).find(m => m.name === asset + '_' + part + '_lod1'));
+  const before = garments.map(snap);
+  E.drapeFolds(scene, year);
+  const ease = garments.map((mesh, j) => {
+    const { hip, up } = axes(mesh), pos = mesh.geometry.attributes.position;
+    const p = new THREE.Vector3(), q = new THREE.Vector3();
+    let waist = 0, band = 0;
+    for (let i = 0; i < pos.count; i++) {
+      p.fromArray(before[j].pos, i * 3).applyMatrix4(mesh.bindMatrix).sub(hip);
+      q.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(hip);
+      const h = p.dot(up);
+      if (h < .125) band = Math.max(band, p.distanceTo(q));
+      if (h > .15 && h < .25) waist = Math.max(waist, p.distanceTo(q));
+    }
+    ok(band < 1e-6 && waist > .008, mesh.name + ' hangs over the fixed waist');
+    return waist;
+  });
+  ok(Math.max(...ease) - Math.min(...ease) < .005, asset + ' layers follow the shirt');
+}
+
+// The wool jacket spans the hollow below the lapels without lifting the
+// waist seam, shoulders or sleeve. The revers follow it above that hollow.
+for (const lod of [0, 1, 2, 3]) {
+  const scene = await load('glessner_frances_m_1904', lod);
+  const cloth = meshesOf(scene).filter(m => /lady_jacket_(body|revers)_/.test(m.name));
+  const before = cloth.map(snap);
+  E.drapeFolds(scene, 1871);
+  ok(cloth.length > 0, 'lady wears a jacket at level ' + lod);
+  for (const [j, mesh] of cloth.entries()) {
+    const { hip, up } = axes(mesh), pos = mesh.geometry.attributes.position;
+    const p = new THREE.Vector3(), q = new THREE.Vector3();
+    let room = 0;
+    for (let i = 0; i < pos.count; i++) {
+      p.fromArray(before[j].pos, 3 * i).applyMatrix4(mesh.bindMatrix).sub(hip);
+      q.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(hip);
+      const d = p.distanceTo(q);
+      if (p.dot(up) < .16 || p.dot(up) > .46) assert(d < 1e-6, mesh.name);
+      room = Math.max(room, d);
+    }
+    ok(room > .005 && room < .026, mesh.name + ' comes forward under the lapel');
+  }
 }
 
 // A body not named is left alone.

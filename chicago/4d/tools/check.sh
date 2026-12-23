@@ -10610,5 +10610,12 @@ step "Riders measured on the body: hips move no more than 15 mm against the draw
 step "Groups respond to one another: two walking together stay side by side at one pace past passers-by (single file 96 s before), and 1835's and 1871's people out at their doors stand in knots of three to six that talk one speaker a conversation and break up one by one, no place in a building (T-4322)" \
   node tools/test_group_pace_knots.mjs
 
+step "Fabric holds its seams, bends, settles and responds consistently across frame rates (T-4544)" \
+  node tools/test_human_fabric_solver.mjs
+step "All six wardrobes attach cloth to the right seams, with matching borders (T-4544)" \
+  node tools/test_garment_cuts.mjs
+step "Animated clothes follow turns and stops, change to a seated lap and release private geometry (T-4544)" \
+  node tools/test_human_garments.mjs
+
 check_summary
 exit $CHECK_FAILED

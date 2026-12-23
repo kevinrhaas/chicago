@@ -625,6 +625,9 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     r.reins = reducedMotion?.() ? 1 : Math.min(1, (r.reins ?? 0) + dt / REIN_PICKUP_S);
     r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins, transfer });
     b.tack.update(t.rootFrame(b.root, r.pose, transfer));
+    // The saddle envelope is applied in the shader after cloth and skinning.
+    if (!reducedMotion?.()) r.actor.moveGarments?.(dt, h === riding ? 0 : h.clothDistance ?? Infinity, true);
+    else r.actor.releaseGarments?.();
     if (r.drape) { r.actor.root.updateMatrixWorld(true); r.drape.update(); }
   }
 
@@ -856,6 +859,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         onRound(r);
         b.gait.advance(Math.hypot(step, lateral), Math.max(r.speed, Math.abs(lateral) / Math.max(dt, 1e-3)), dt);
         place(r, dt);
+        r.clothDistance = at ? Math.hypot(at.e - r.pose.e, at.n - r.pose.n) : Infinity;
         poseRider(r);
         if (cameraPosition) seen(b, b.root.getWorldPosition(new THREE.Vector3()).distanceTo(cameraPosition));
       }
