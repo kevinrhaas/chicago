@@ -4860,6 +4860,7 @@ async function boot() {
           for (const service of [previous.launches, ...(previous.gondolas ?? []), ...(previous.lakeCraft ?? [])]) interactions.remove(service.thing.id);
           api.wireLaunches?.(contextCity);
         }
+        if (contextCity.wildWestAudience && api.standAudience) contextCity.wildWestAudience.dedicated = true;
         contextCity.fairFigures?.attach(api.humans?.assets);
         contextCity.wildWestShow?.attach({ humans: api.humans, dataBase: bases.dataBase, problems: layerProblems('context') });
         contextCity.rideFigures?.attach(api.humans?.assets);
@@ -5902,7 +5903,7 @@ async function boot() {
         const ballCrowd = createBallCrowd({ doc: ballDoc, date: () => world.sunDate ?? null, hour: sunHour, people: inside?.people ?? [],
           tier: () => api.crowd?.tier ?? detailLevel, cheer: () => api.ballGame?.cheering?.() ?? null,
           off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; } });
-        api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit) });
+        api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit, !!api.standAudience) });
         api.ballCrowd = ballCrowd;
         // T-4175 (P6, Kevin 2026-12-18: "We should add the ball players"): and the two nines at
         // play on the field, an umpire and the cheering before the stand, staged on the people rigs
@@ -6030,6 +6031,16 @@ async function boot() {
       api.crowd?.addSource?.(api.fairSitters);
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
+  }
+  // T-4568. Load once, before the first walk. Detail swaps replace the
+  // city and its fallbacks but preserve the seating plan and party clock.
+  if (api.humans && (api.ballCrowd || contextCity?.wildWestAudience || daysScene === '1933')) {
+    try {
+      const { createStandAudience } = await import('./stand-figures.js');
+      api.standAudience = await createStandAudience({ city: contextCity, ball: api.ballCrowd,
+        ground: (e, n) => terrain.surfaceHeight(e, n), scene: scene3d });
+      api.crowd?.refresh?.();
+    } catch (error) { layerProblems('humans').push(`Grandstands: ${error.message}`); }
   }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
@@ -12933,6 +12944,9 @@ async function boot() {
     // T-4428: the fireworks over the lake, on the show nights (fireworks-1893.js).
     contextCity.fireworks?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date);
     // T-4431: Buffalo Bill's audience in its stands at show times (wild-west-audience-1893.js).
+    api.standAudience?.update(camera.position, visualDt, world.sunDate ?? api.timeOfDay?.current?.date, world.sunTime,
+      detailLevel, api.humans?.shown !== false && contextCity.group.visible && !confidence.hidden.reconstructed,
+      transportReducedMotion.matches);
     contextCity.wildWestAudience?.update(world.sunTime, api.timeOfDay?.current?.date);
     contextCity.wildWestShow?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date,
       camera.position, transportReducedMotion.matches);

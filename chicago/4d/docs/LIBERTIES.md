@@ -52626,3 +52626,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare a view with a dated photograph from the same stand at a known hour. Treat the individual reflections and leaves as illustrative.
 **Ticket:** T-4532, T-4536, T-4537, T-4538.
 **Recorded:** 2026-12-22.
+
+### L-grandstand-audiences — Watching four outdoor shows
+
+**Decision:** Keep parties together on the modeled tiers at Lake Park in 1871, the Wild West in 1893 and the Florida Show and Wings of a Century in 1933.
+**Evidence:** The ball games use the calendar and attendance shares in ball_games_1871.json. The Wild West follows L-1893-wild-west-audience-4431. For the Florida arena see L-1933-florida-arena-4411. The benches and treads give places to sit.
+**What is reconstructed:** The visitors share clothing and poses with fair travelers. Their faces, numbers, conversations, food, cups, lanes, openings in the arena rail and routes to seats are illustrative. The 1933 houses fill from 9 and 10 in the morning respectively and empty by 9:45 and 10 at night. These hours suggest a day of shows. They are not a period timetable.
+**How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
+**Ticket:** T-4568.
+**Recorded:** 2026-12-23.

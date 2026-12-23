@@ -154,7 +154,7 @@ export function createBallCrowd({ doc, date = () => null, hour = () => null, peo
   let laid = null, box = null;
   const stats = { laid: 0, out: 0, game: null };
 
-  function outdoors(v, within = 600, limit = 1500) {
+  function outdoors(v, within = 600, limit = 1500, dedicated = false) {
     stats.out = 0;
     const g = gameOn(doc, date());
     stats.game = g?.date ?? null;
@@ -169,6 +169,7 @@ export function createBallCrowd({ doc, date = () => null, hour = () => null, peo
     const share = (g.share ?? 0.6) * (TIER_SHARE[tier()] ?? 1);
     const out = [];
     for (const p of laid) {
+      if (dedicated && /^t\d+:/.test(p.k)) continue;
       if (p.fill >= share || m < p.come || m >= p.go + 1) continue;
       const atGate = p.gate && (m < p.come + 1 || m >= p.go);
       const place = atGate ? p.gate : p;
@@ -208,5 +209,5 @@ export function createBallCrowd({ doc, date = () => null, hour = () => null, peo
     heardLast = people ? { people, d: best, e: near.e, n: near.n } : null;
     return heardLast;
   }
-  return { outdoors, heard, stats, laid: () => laid };
+  return { outdoors, heard, stats, doc, off, cheer, laid: () => laid };
 }

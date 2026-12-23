@@ -8,10 +8,8 @@
  * and "about 2,000" the evening's (Chicago Tribune, 8 May 1893: tribune_wild_west_1893). The hours, the
  * house on other days and the evening's growth into the summer are ours (L-1893-wild-west-audience-4431).
  *
- * The audience are the fair visitors' own seated figures (fair-figures-1893.js), placed on the
- * grandstand's treads (west-grounds-1893.js wildWestSeats): every seat near the eye at the day's house,
- * fewer with distance (a far sitter is a few pixels), never more than CAP. Who sits where is seeded per
- * seat, so a sitter stays put while the eye moves.
+ * T-4568: stand-figures.js draws the entire house. Keep a fixed sample
+ * for the shared train figures if the dedicated pose pack is unavailable.
  */
 import * as THREE from 'three';
 import { wildWestSeats, WILD_WEST_ORIGIN } from './west-grounds-1893.js';
@@ -54,27 +52,23 @@ export function wildWestAudience({ ground = () => 0, detail = 'full' } = {}) {
     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw), new THREE.Vector3(1, 1, 1)));
   let house = 0, lastKey = '', list = [];
   return {
-    seats: seats.length,
+    seats: seats.length, dedicated: false,
     get house() { return house; },
     /** The day and hour (main.js, each frame). */
     update(hhmm, date) { house = houseAt(hhmm, date); },
     riders(eye, reach = Infinity) {
-      if (house <= 0) { lastKey = ''; return (list = []); }
+      if (this.dedicated || house <= 0) { lastKey = ''; return (list = []); }
       const ex = eye?.e ?? E, en = eye?.n ?? N, far = Math.hypot(ex - E, en - N);
       if (far > Math.max(reach, 200) + 120) { lastKey = ''; return (list = []); }
-      const key = `${house.toFixed(2)}:${Math.round(ex / 3)}:${Math.round(en / 3)}`;
+      const key = house.toFixed(3);
       if (key === lastKey) return list;
       lastKey = key;
-      const near = [];
-      for (let i = 0; i < seats.length; i++) {
-        if (luck[i] >= house) continue;
-        const s = seats[i], d = Math.hypot(E + s.x - ex, N - s.z - en);
-        // near the eye every taken seat; farther, a thinning share (never below one in eight)
-        const keep = Math.max(1 / 8, Math.min(1, (28 / Math.max(d, 1)) ** 2));
-        if ((luck[i] / house) < keep) near.push({ d, i });
+      list = [];
+      const cutoff = house * cap / seats.length;
+      for (let i = 0; i < seats.length && list.length < cap; i++) {
+        if (luck[i] < cutoff) list.push({ m: mats[i], i: who[i] });
       }
-      if (near.length > cap) { near.sort((a, b) => a.d - b.d); near.length = cap; }
-      return (list = near.map(({ i }) => ({ m: mats[i], i: who[i] })));
+      return list;
     },
   };
 }

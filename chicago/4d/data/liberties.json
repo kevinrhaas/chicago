@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1723,
+  "count": 1724,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105453,6 +105453,40 @@
         "T-4536",
         "T-4537",
         "T-4538"
+      ]
+    },
+    {
+      "id": "L-grandstand-audiences",
+      "title": "Watching four outdoor shows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-23",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Keep parties together on the modeled rows at Lake Park in 1871, the Wild West in 1893 and the Florida Show and Wings of a Century in 1933."
+        },
+        {
+          "label": "Evidence",
+          "text": "The ball games use the calendar and attendance shares in the ball games 1871 data. The Wild West follows “Buffalo Bill's audience”. For the Florida arena see “The Florida Show's stands, arena, tank and alligators”. The benches and treads give places to sit."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The visitors share clothing and poses with fair travelers. Their faces, numbers, conversations, food, cups, lanes, openings in the arena rail and routes to seats are illustrative. The 1933 houses fill from 9 and 10 in the morning respectively and empty by 9:45 and 10 at night. These hours suggest a day of shows. They are not a period timetable."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated views of the stands, gate counts, programs and concession records."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-23."
+        }
+      ],
+      "work_refs": [
+        "T-4568"
       ]
     },
     {
