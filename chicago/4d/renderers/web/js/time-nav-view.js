@@ -108,6 +108,25 @@ export function mountTimeNav(host, ctx) {
   const status = make('span', 'tn-status');
   well.append(clock, dateLine, status);
 
+  // The ordinary town clock owns the day. The fair, fire and jaunts have their own calendars.
+  const day = ctx.viewingDate;
+  const dayRow = make('label', 'tn-line tn-view-day');
+  const dayInput = make('input', 'tn-date-input');
+  if (day) {
+    dayInput.type = 'date';
+    dayInput.required = true;
+    dayInput.min = day.min;
+    dayInput.max = day.max;
+    dayRow.append(make('span', 'tn-label', t('timenav.viewingDate')), dayInput);
+    dayInput.addEventListener('change', () => {
+      if (dayInput.validity.valid && dayInput.value !== day.current() && ctx.mode() === 'town') {
+        day.set(dayInput.value);
+        refresh();
+      }
+    });
+    dayInput.addEventListener('blur', () => { dayInput.value = day.current(); });
+  }
+
   // Transport: −¼h, Run / Hold, +¼h, «, the speed, ».
   // The owner, 2026-11-29: back and on a quarter hour as a music player's skip keys, and the speed
   // as a small key that opens its list, as a video player's does.
@@ -327,7 +346,7 @@ export function mountTimeNav(host, ctx) {
     roamGo.focus({ preventScroll: true });
   }
 
-  root.append(head, mini, jhead, jline, well, transport, noteLine, scale, names, stops, ownNote, slot, moments, fairSect, seasonSect, yearSect, roamSect);
+  root.append(head, mini, jhead, jline, well, dayRow, transport, noteLine, scale, names, stops, ownNote, slot, moments, fairSect, seasonSect, yearSect, roamSect);
   host.append(root);
   const home = host;
 
@@ -368,6 +387,7 @@ export function mountTimeNav(host, ctx) {
     seasonSect.hidden = mode === 'jaunt' || mode === 'fire' || mode === 'after';
     roamSect.hidden = !ctx.roams || mode === 'jaunt';
     fairSect.hidden = !fair || mode !== 'town';
+    dayRow.hidden = !day || mode !== 'town';
     yearSect.hidden = mode !== 'town';
     leaveKey.hidden = miniLeave.hidden = !(mode === 'fire' || mode === 'after');
     x.hidden = mode !== 'town';
@@ -428,6 +448,8 @@ export function mountTimeNav(host, ctx) {
     build();
     const c = clockOf();
     dateLine.textContent = ctx.dateLine();
+    // The clock repaints four times a second. Leave a partially typed date alone.
+    if (!dayRow.hidden && doc.activeElement !== dayInput && dayInput.value !== day.current()) dayInput.value = day.current();
     const running = !!c && c.rate() > 0;
     if (c) {
       const m = c.minute();

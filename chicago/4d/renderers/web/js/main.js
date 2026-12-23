@@ -6823,8 +6823,9 @@ async function boot() {
   document.getElementById('row-season')?.removeAttribute('hidden');
   // T-2864: every year has its own day, so the choice says which one it is.
   const seasonDay = String(loaded.scene.target_date ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const viewingDate = document.getElementById('s-view-day');
   if (seasonDay) {
-    const picker = document.getElementById('s-view-day');
+    const picker = viewingDate;
     const select = document.getElementById('s-season');
     if (picker && select) {
       const row = document.getElementById('row-view-day');
@@ -9384,6 +9385,16 @@ async function boot() {
       },
     },
     year: { label: String(CIVIL_YEAR ?? YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
+    // Free roam and Settings share the same date change, including seasonal planting.
+    viewingDate: !fairScene && seasonDay && viewingDate ? {
+      min: viewingDate.min, max: viewingDate.max,
+      current: () => seasonState.date.slice(0, 10),
+      set(day) {
+        if (timeNavMode() !== 'town') return;
+        viewingDate.value = day;
+        viewingDate.dispatchEvent(new Event('change', { bubbles: true }));
+      },
+    } : null,
     // T-4398: the 1893 fair's day, any day it was open; going to another builds the fair for it.
     fairDay: fairScene ? {
       current: () => fairDay(), min: FAIR_1893.opens, max: FAIR_1893.closes,
