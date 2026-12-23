@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4116, ts: '2026-12-23T01:19:43.467Z', date: 'Dec 22, 2026, 7:19 PM CT', title: 'Quicker steps on busy streets', kind: 'fix',
+    items: [
+      'Walkers check nearby walls as they choose a way past each other, saving time on crowded streets in 1871.',
+    ] },
   { v: 4115, ts: '2026-12-23T00:50:29.391Z', date: 'Dec 22, 2026, 6:50 PM CT', title: 'Clothes hang and move with each step', kind: 'improvement',
     items: [
       'Skirts and coat tails follow a turn and settle as you stop. Shirts gather at the elbow and trousers fall more freely.',
