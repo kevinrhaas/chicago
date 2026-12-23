@@ -69,6 +69,7 @@ const glbMaterials = async (asset) => {
 };
 const SOURCES = Object.freeze({
   wool: ['glessner_john_j_1904', 'garment_outer__frock_coat_black'],
+  sleeve: ['billings_august_1904_stable_helper', 'garment_upper__shirt_striped_1904'],
   cotton: ['anonymous_working_driver_1904', /^garment_lower__/],
   silk: ['glessner_john_j_1904', 'accessory__silk_tie_black'],
   felt: ['glessner_john_j_1904', 'headwear__derby_felt'],
@@ -137,6 +138,30 @@ const MIRROR = Object.freeze({
     'float relief = ( 1.0 - smoothstep( 0.1, 0.7, valley ) ) * strength * ( 1.0 - smoothstep( 0.009, 0.021, hpx ) );',
     'diffuseColor.rgb *= 1.0 - 0.30 * relief;',
     'chiFabricH -= 0.0035 * relief;',
+    'if ( chiFoldEnd > 0.0 && hpx < 0.012 ) {',
+    'bool sleeve = chiFolds > 2.5;',
+    'float along = sleeve ? abs( p.x ) - 0.48 : -p.y - 0.38;',
+    'float across = sleeve ? p.y - 0.58 : abs( p.x ) - 0.12;',
+    'float depth = p.z + ( sleeve ? 0.035 : 0.060 );',
+    'float start = sleeve ? -0.22 : -0.46;',
+    'float panel = smoothstep( start, start + 0.08, along ) * ( 1.0 - smoothstep( chiFoldEnd - 0.04, chiFoldEnd, along ) );',
+    'float bias = ( rumple - 0.5 ) * 0.030 + 0.007 * sign( p.x );',
+    'float bend = along + bias + 2.8 * across * across + 0.12 * depth;',
+    'float slope = 0.32 + 0.13 * sign( p.x ) + depth;',
+    'vec3 crease = vec3( bend + slope * across, bend + ( slope - 0.76 ) * across - 0.050, bend + 0.23 * across - chiFoldEnd + 0.070 );',
+    'vec3 taper = vec3( smoothstep( -0.060, 0.025, across ), 1.0 - smoothstep( -0.012, 0.065, across ), smoothstep( -0.085, 0.012, across ) );',
+    'float tucked = dot( 1.0 - smoothstep( vec3( 0.0 ), vec3( 0.023, 0.017, 0.019 ), abs( crease ) ), taper );',
+    'float lip = dot( 1.0 - smoothstep( vec3( 0.0 ), vec3( 0.024 ), abs( crease + 0.023 ) ), taper );',
+    'float face = smoothstep( 0.014, 0.060, abs( depth ) );',
+    'float hanging = 1.0 - smoothstep( 0.0, 0.023, abs( across - 0.021 + bias + along * 0.055 ) );',
+    'float seam = 1.0 - smoothstep( 0.0, 0.009, abs( depth + bias * 0.18 ) );',
+    'float gather = 1.0 - smoothstep( 0.03, 0.17, abs( along ) );',
+    'float fine = panel * ( 1.0 - smoothstep( 0.004, 0.012, hpx ) );',
+    'float compression = 0.61 + 0.30 * smoothstep( -0.06, 0.06, sleeve ? depth : -depth );',
+    'float hip = sleeve ? 0.0 : ( 1.0 - smoothstep( 0.0, 0.026, abs( bend + 0.295 - across * 0.46 ) ) ) * ( 1.0 - smoothstep( -0.025, 0.085, across ) );',
+    'float furrow = fine * ( face * ( compression * ( tucked - 0.29 * lip ) + 0.60 * hanging * ( 1.0 - gather ) + 0.68 * hip ) + 0.32 * seam );',
+    'diffuseColor.rgb *= 1.0 - 0.18 * furrow;',
+    'chiFabricH -= 0.0023 * furrow;',
   ],
   roughness: [
     'roughnessFactor = clamp( roughnessFactor - chiFabricGloss * 0.12, 0.35, 1.0 );',
@@ -270,6 +295,7 @@ function prepare(material, albedo = null, { runtime = true } = {}) {
     checkMirror(shader.fragmentShader, shader.uniforms.chiFolds);
     const u = shader.uniforms;
     out.fabric = u.chiFabric.value.toArray(); out.wear = u.chiFabricWear.value.toArray(); out.folds = u.chiFolds?.value ?? 0;
+    out.foldEnd = u.chiFoldEnd?.value ?? 0;
     out.fin = u.chiFin.value.toArray(); out.pat = u.chiFinPat.value.toArray();
     assert(out.pat.every((v) => v === 0) && u.chiFinBand.value.every((b) => b.z === 0), `${m.name}: no pattern or trims, so the finery block is identity`);
   }
@@ -360,6 +386,34 @@ function colourAndHeight(mat, g, rate, hpx) {
     const relief = (1 - smooth(0.1, 0.7, valley)) * strength * (1 - smooth(0.009, 0.021, hpx));
     d = d.map(v => v * (1 - 0.30 * relief));
     H -= 0.0035 * relief;
+    const end = mat.foldEnd;
+    if (end > 0 && hpx < .012) {
+      const sleeve = folds > 2.5;
+      const along = sleeve ? Math.abs(p[0]) - .48 : -p[1] - .38;
+      const across = sleeve ? p[1] - .58 : Math.abs(p[0]) - .12;
+      const depth = p[2] + (sleeve ? .035 : .060);
+      const start = sleeve ? -.22 : -.46;
+      const panel = smooth(start, start + .08, along) * (1 - smooth(end - .04, end, along));
+      const bias = (rumple - .5) * .030 + .007 * Math.sign(p[0]);
+      const bend = along + bias + 2.8 * across * across + .12 * depth;
+      const slope = .32 + .13 * Math.sign(p[0]) + depth;
+      const a = bend + slope * across, b = bend + (slope - .76) * across - .050, c = bend + .23 * across - end + .070;
+      const ta = smooth(-.060, .025, across), tb = 1 - smooth(-.012, .065, across), tc = smooth(-.085, .012, across);
+      const tucked = (1 - smooth(0, .023, Math.abs(a))) * ta + (1 - smooth(0, .017, Math.abs(b))) * tb
+        + (1 - smooth(0, .019, Math.abs(c))) * tc;
+      const lip = (1 - smooth(0, .024, Math.abs(a + .023))) * ta + (1 - smooth(0, .024, Math.abs(b + .023))) * tb
+        + (1 - smooth(0, .024, Math.abs(c + .023))) * tc;
+      const face = smooth(.014, .060, Math.abs(depth));
+      const hanging = 1 - smooth(0, .023, Math.abs(across - .021 + bias + along * .055));
+      const seam = 1 - smooth(0, .009, Math.abs(depth + bias * .18));
+      const gather = 1 - smooth(.03, .17, Math.abs(along));
+      const fine = panel * (1 - smooth(.004, .012, hpx));
+      const compression = .61 + .30 * smooth(-.06, .06, sleeve ? depth : -depth);
+      const hip = sleeve ? 0 : (1 - smooth(0, .026, Math.abs(bend + .295 - across * .46))) * (1 - smooth(-.025, .085, across));
+      const furrow = fine * (face * (compression * (tucked - .29 * lip) + .60 * hanging * (1 - gather) + .68 * hip) + .32 * seam);
+      d = d.map(v => v * (1 - .18 * furrow));
+      H -= .0023 * furrow;
+    }
   }
   return { diffuse: d, H, gloss: worn };
 }
@@ -561,14 +615,18 @@ for (const [k, b] of Object.entries(report.brass)) console.log(`${k === 'exporte
 }
 
 // 4. slow pan
-function plane(mm, shift) {
+function plane(mm, shift, zone) {
   const px = mm / 1000, W = 32, H = 16, tilt = 25 * Math.PI / 180;
   const N = [Math.sin(tilt), 0, Math.cos(tilt)];
   const geom = (ix, iy, ox, oy) => {
     const sx = (ix + ox - W / 2) * px, sy = (iy + oy - H / 2) * px;
     // a coat's front, turned 25 degrees, 1.5 m off; it moves `shift` pixels right
     const u = (sx - shift * px) / Math.cos(tilt);
-    return { P: [sx, sy, -SWATCH.distance - u * Math.sin(tilt)], N, p: [u, 1.2 + sy, 0], n: N };
+    // Also pan across the two new creases, where the original patch
+    // high on the coat cannot exercise the workwear relief.
+    const p = zone === 'sleeve' ? [.48 + u, .58 + sy, .039]
+      : zone === 'knee' ? [.12 + u, -.38 + sy, .04] : [u, 1.2 + sy, 0];
+    return { P: [sx, sy, -SWATCH.distance - u * Math.sin(tilt)], N, p, n: N };
   };
   return { W, H, geom };
 }
@@ -577,13 +635,14 @@ if (run('flicker')) {
 report.flicker = {};
 const PAN = 10, Lpan = sunDir(-35);
 const Ydisp = (rgb) => { const d = display(rgb).map(decode); return 0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]; };
-for (const k of FIVE) {
-  const m = prepare(shipped[k], SEPARATE.albedo.mid);
+const patches = [...FIVE, 'sleeve', 'knee'];
+for (const k of patches) {
+  const m = prepare(shipped[k === 'knee' ? 'cotton' : k], SEPARATE.albedo.mid);
   report.flicker[k] = {};
   for (const mm of FLICKER.mm) {
     const pt = [], ref = [];
     for (let f = 0; f < PAN; f++) {
-      const fx = plane(mm, f * FLICKER.step_px);
+      const fx = plane(mm, f * FLICKER.step_px, k);
       pt.push(surface(m, fx.W, fx.H, fx.geom, 1).map((s) => lstar(Ydisp(light(s[0], Lpan)))));
       // the reference pixel: the mean displayed luminance of its 3x3 samples
       ref.push(surface(m, fx.W, fx.H, fx.geom, 3).map((ss) => lstar(mean(ss.map((s) => Ydisp(light(s, Lpan)))))));
@@ -598,7 +657,7 @@ for (const k of FIVE) {
 }
 console.log(`\nslow pan (${FLICKER.step_px} px a frame, ${PAN} frames), aliasing change RMS/p99 L* by mm a pixel:`);
 console.log('  ' + 'swatch'.padEnd(9) + FLICKER.mm.map((mm) => `${mm}mm`.padStart(12)).join(''));
-for (const k of FIVE) console.log('  ' + k.padEnd(9) + FLICKER.mm.map((mm) => `${report.flicker[k][mm].alias_rms_L.toFixed(2)}/${report.flicker[k][mm].alias_p99_L.toFixed(2)}`.padStart(12)).join(''));
+for (const k of patches) console.log('  ' + k.padEnd(9) + FLICKER.mm.map((mm) => `${report.flicker[k][mm].alias_rms_L.toFixed(2)}/${report.flicker[k][mm].alias_p99_L.toFixed(2)}`.padStart(12)).join(''));
 }
 
 if (jsonOut) { await fs.writeFile(jsonOut, JSON.stringify(report, null, 1)); console.log(`\nwrote ${jsonOut}`); }

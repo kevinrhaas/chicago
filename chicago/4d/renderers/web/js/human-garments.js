@@ -5,6 +5,7 @@
 // pleats and UV seams. Response and contact distances are visual estimates
 // in the spirit of L-cloth-fall-4543, not measurements of surviving clothes.
 import * as THREE from 'three';
+import { EASE } from './human-ease.js';
 import { kit } from './human-drape.js';
 import { frameOf } from './human-frockcoat.js';
 import { garmentCut, freedom } from './human-garment-cuts.js';
@@ -287,6 +288,82 @@ function* support(s, other, fitted) {
   };
 }
 
+// T-4553. The cloth stretching over the kneecap stays smooth. On the
+// compressed side two short ridges fan out toward the side seam. Work in
+// metres on the reference leg. Keep both ridges outside the fitted cloth.
+function kneeFold(x, y, z, side) {
+  const back = THREE.MathUtils.smoothstep(-z / Math.sqrt(x * x + z * z), -.35, .85);
+  // The mesh compresses sharply at the inside of the joint. Release
+  // the relief before those narrow triangles can fold over one another.
+  const inside = THREE.MathUtils.smoothstep(side, .086, .125);
+  const upper = Math.max(0, 1 - ((y - .033 - .30 * x) / .059) ** 2);
+  const lower = Math.max(0, 1 - ((y + .043 + .19 * x) / .048) ** 2);
+  return inside * back * (.008 * upper * upper + .005 * lower * lower);
+}
+
+// These folds are finer than the solver's grid. Store the relief and its
+// slope on the private skin, in garment coordinates. Use the same fullness
+// as the standing pattern, including the smaller allowance on deerskin.
+function* kneeBreaks(s, xyz, axes, align) {
+  const { mesh, g, blend } = s;
+  const id = Object.keys(EASE).find(key => mesh.name.startsWith(key + '_'));
+  const fullness = EASE[id]?.fullness;
+  if (!fullness) return;
+  const { O, L, U, F, scale } = frameOf(mesh.skeleton);
+  const local = new THREE.Matrix3().setFromMatrix4(mesh.bindMatrix).invert();
+  const position = g.attributes.position.array, normal = g.attributes.normal?.array;
+  for (const sign of [1, -1]) {
+    const chain = sign > 0 ? axes.left : axes.right;
+    if (chain.length !== 2) continue;
+    const { start: hip, end: knee } = chain[0], ankle = chain[1].end;
+    const index = mesh.skeleton.bones.indexOf(knee);
+    v.setFromMatrixPosition(bone.copy(mesh.skeleton.boneInverses[index]).invert()).sub(O).divideScalar(scale);
+    const cx = v.dot(L), cy = v.dot(U), cz = v.dot(F);
+    const rows = [];
+    for (let i = 0, k = 0; i < xyz.length; i += 3, k += 4) {
+      if ((k & 1023) === 1020) yield;
+      const side = sign * xyz[i], x = side - sign * cx, y = xyz[i + 1] - cy, z = xyz[i + 2] - cz;
+      if (!blend[k] || side <= .086 || Math.abs(y) >= .14 || x * x + z * z < .0001) continue;
+      const lift = kneeFold(x, y, z, side);
+      if (!lift) continue;
+      // The normal turns with the gradient across the fold. Sample it
+      // once in the same frame so both copies of a UV seam move together.
+      const d = .001;
+      const dx = kneeFold(x + d, y, z, side + d) - kneeFold(x - d, y, z, side - d);
+      const dy = kneeFold(x, y + d, z, side) - kneeFold(x, y - d, z, side);
+      const dz = kneeFold(x, y, z + d, side) - kneeFold(x, y, z - d, side);
+      a.copy(L).multiplyScalar(sign * x).addScaledVector(F, z).normalize();
+      b.copy(L).multiplyScalar(sign * dx).addScaledVector(U, dy).addScaledVector(F, dz);
+      b.cross(a).multiplyScalar(fullness / (2 * d));
+      a.multiplyScalar(lift * scale * fullness);
+      a.applyMatrix3(local);
+      b.applyMatrix3(local);
+      rows.push(i, a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    const table = Float32Array.from(rows);
+    align.push(fade => {
+      // The walk clips range from about 15 to 56 degrees of flexion.
+      // A straight leg releases the fold. Sitting holds it at full depth.
+      v.setFromMatrixPosition(knee.matrixWorld);
+      a.setFromMatrixPosition(hip.matrixWorld).sub(v);
+      b.setFromMatrixPosition(ankle.matrixWorld).sub(v);
+      const amount = fade * THREE.MathUtils.smoothstep(Math.PI - a.angleTo(b), .23, 1.04);
+      if (!amount) return;
+      for (let k = 0; k < table.length; k += 7) {
+        const i = table[k];
+        position[i] += amount * table[k + 1];
+        position[i + 1] += amount * table[k + 2];
+        position[i + 2] += amount * table[k + 3];
+        if (normal) {
+          v.fromArray(normal, i);
+          a.fromArray(table, k + 4).cross(v);
+          v.addScaledVector(a, amount).normalize().toArray(normal, i);
+        }
+      }
+    });
+  }
+}
+
 function* sheet(cut, meshes, inner) {
   const nodes = [], cells = new Map(), surfaces = [], coords = [];
   for (const mesh of meshes) {
@@ -333,6 +410,9 @@ function* sheet(cut, meshes, inner) {
     }
   }
   const align = [];
+  if (cut.zone === 'leg') {
+    for (let i = 0; i < surfaces.length; i++) yield* kneeBreaks(surfaces[i], coords[i], axes, align);
+  }
   const fitted = cut.zone === 'vest';
   if (fitted || (cut.kind === 'apron' && cut.zone !== 'ties')) {
     for (const layer of inner) {
@@ -424,7 +504,7 @@ function* sheet(cut, meshes, inner) {
       turn[i] = x * weight; turn[i + 1] = y * weight; turn[i + 2] = z * weight;
     }
     for (const s of surfaces) deform(s, local, turn);
-    for (let i = 0; i < align.length; i++) align[i]();
+    for (let i = 0; i < align.length; i++) align[i](fade);
   }
   return { cut, nodes, surfaces, world, step, translate };
 }

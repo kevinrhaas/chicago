@@ -327,10 +327,40 @@ export function easeCloth(root) {
 // elbow and narrows again before reaching the cuff. Fit in the bind frame
 // so the folds follow the existing arm weights during a reach.
 const LOOSE = /_(?:shirt_0|shirt_full_sleeves|work_shirt|shirt_calico|errand_shirtwaist|short_gown_body|plain_closed_bodice|gown_bodice)_lod\d+$/;
+// T-4553. A work sleeve has two different tensions. The back spans the
+// elbow while the front folds into the bend. Both panels fall towards a
+// fixed wristband. In the arms-out bind pose a hanging sleeve's fall
+// runs along the arm from shoulder to hand.
+function fitWorkSleeve(point, radial, axis, length, t, a, elbow, weight, full) {
+  const front = 0.5 + 0.5 * Math.cos(a);
+  const forearm = smooth((t - elbow + 0.07) / 0.28);
+  const wrist = smooth((t - 0.70) / 0.16);
+  // Follow a straight grain between shoulder, elbow and wrist. Some
+  // exports have almost no ease, others already have a very full sleeve.
+  const width = 0.122 + (full ? 0.012 : 0) - 0.017 * forearm - 0.012 * wrist;
+  const grain = 4 * a + 1.4 * t + 0.4 * Math.sin(3 * a);
+  const fold = 0.008 * Math.sin(grain) + 0.005 * Math.cos(6 * a - t);
+  const bend = t - elbow + 0.055 * Math.sin(a);
+  const compression = Math.exp(-62 * bend * bend);
+  const seam = smooth((0.98 + Math.sin(a)) / 0.32);
+  const elbowFold = compression * seam * (0.012 * (1 - front) - 0.019 * front * Math.cos(48 * bend));
+  const gather = Math.exp(-200 * (t - 0.804) ** 2) * (0.014 + 0.011 * Math.cos(6 * a + 0.7));
+  const target = length * (width + fold + elbowFold + gather);
+  // Keep the room for skin and motion of the original narrower pattern.
+  const radius = radial.length();
+  const room = 0.027 - (full ? 0.013 : 0.008) * forearm;
+  const give = Math.max(full ? -0.018 + 0.006 * forearm : 0.002, Math.min(room, (target - radius) * 0.83));
+  point.addScaledVector(radial.normalize(), weight * give);
+  const fall = 0.018 + 0.004 * forearm + 0.007 * compression * (1 - front);
+  point.addScaledVector(axis, length * weight * fall);
+}
+
 function looseSleeves(mesh, S, Q, moved, fr, work) {
-  // Open a work shirt above the elbow. Gather it into the cuff without
-  // building up another billow over the forearm of the original sleeve.
   const start = work ? 0.09 : 0.18;
+  const full = work && !/_shirt_0_lod/.test(mesh.name);
+  // At the coarsest cut one triangle can span both sides of the elbow
+  // break. Soften the fold before it can turn that thin face inside out.
+  const detail = /_lod3$/.test(mesh.name) ? 0.8 : 1;
   const dir = new THREE.Vector3(), radial = new THREE.Vector3();
   for (const side of ['l', 'r']) {
     const upper = bonePos(mesh, 'upperarm_' + side), elbow = bonePos(mesh, 'lowerarm_' + side);
@@ -351,12 +381,17 @@ function looseSleeves(mesh, S, Q, moved, fr, work) {
       radial.addScaledVector(axis, -radial.dot(axis));
       if (radial.lengthSq() > 0.019 || radial.lengthSq() < 1e-7) continue;
       const a = Math.atan2(radial.dot(fr.U), radial.dot(fr.F));
+      if (work) {
+        const weight = share * smooth((t - start) / 0.13) * smooth((0.88 - t) / 0.09);
+        fitWorkSleeve(Q[g], radial, axis, length, t, a, along / length, weight * detail, full);
+        moved[g] = 1;
+        continue;
+      }
       const gather = 0.5 + 0.5 * Math.sin(6 * a + 2.1 * t + Math.sin(3 * a));
       const bend = (h - along) / length + 0.045 * Math.sin(a);
       const crease = Math.exp(-65 * bend * bend) * (0.5 + 0.5 * Math.cos(48 * bend));
       const weight = share * smooth((t - start) / 0.17) * smooth((0.88 - t) / 0.15);
-      const cut = work ? 1.25 - 0.78 * smooth((t - 0.35) / 0.28) : 1;
-      Q[g].addScaledVector(radial.normalize(), length * weight * cut * (0.009 + 0.016 * gather + 0.014 * crease));
+      Q[g].addScaledVector(radial.normalize(), length * weight * (0.009 + 0.016 * gather + 0.014 * crease));
       moved[g] = 1;
     }
   }

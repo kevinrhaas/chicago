@@ -113,6 +113,34 @@ for (const [name, kind] of [
   assert.equal(result.fragmentShader.includes('min( d - foot, 1.0 - d )'), !!kind, 'flounce relief fades at both edges on ' + name);
 }
 
+// T-4553. The work cuts share the fold program. The cuff limit differs
+// by garment, and inserts, short trousers and skirts keep the old relief.
+const workPrograms = new Set();
+for (const [asset, shirt, trousers, end] of [
+  ['settler_1812', 'shirt_tow_linen_1810', 'trousers_linen_1810', .51],
+  ['mahoney_patrick_1835', 'shirt_unbleached_1835', 'trousers_brown_1835', .51],
+  ['bardwell_otis_1835', 'shirt_linen', 'highwaist_pantaloons', .40],
+  ['billings_august_1904_stable_helper', 'shirt_striped_1904', 'trousers_dark_1904', .51],
+]) {
+  const names = await materialNames(asset + '.lod1');
+  for (const [name, value] of [['garment_upper__' + shirt, .23], ['garment_lower__' + trousers, end]]) {
+    assert(names.includes(name), asset + ' wears ' + name);
+    const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
+    patchFabric(m); foldMaterial(m);
+    const shader = compile(m);
+    assert.equal(shader.uniforms.chiFoldEnd.value, value, name + ' reaches its own cuff');
+    assert(shader.vertexShader.includes('vChiFabricP = position;'), 'bind coordinates before skinning');
+    assert(shader.fragmentShader.includes('chiFabricH -= 0.0023 * furrow;'), 'fine relief reaches normal perturbation');
+    workPrograms.add(m.customProgramCacheKey() + shader.fragmentShader);
+  }
+}
+assert.equal(workPrograms.size, 1, 'one program for work shirts and trousers');
+for (const name of ['garment_upper__shirt_linen_1904', 'garment_lower__child_trousers_1904', 'garment_lower__errand_skirt_navy']) {
+  const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
+  patchFabric(m); foldMaterial(m);
+  assert.equal(compile(m).uniforms.chiFoldEnd.value, 0, name);
+}
+
 // Cloths differ by uniforms, never code: one program for all three.
 const texts = Object.keys(CLOTHS).map(k => {
   const m = Object.assign(new THREE.MeshStandardMaterial(), { name: { wool: 'garment_outer__waistcoat_wool', cotton_twill: 'garment_lower__trousers', linen: 'garment_upper__shirt_linen' }[k] });

@@ -61,7 +61,7 @@ function axes(mesh) {
   const up = hip.clone().sub(bone('foot_l').lerp(bone('foot_r'), 0.5)).normalize();
   const left = bone('thigh_l').sub(bone('thigh_r')).normalize();
   const front = left.clone().cross(up).normalize();
-  return { hip, up, left, front, knee: bone('calf_l').sub(hip).dot(up) };
+  return { hip, up, left, front, bone, knee: bone('calf_l').sub(hip).dot(up) };
 }
 
 function checkTrouserCut(m, before, asset) {
@@ -173,8 +173,37 @@ for (const [asset, year, part] of [
   ok(same(after.pos, snap(mesh).pos), part + ' cannot be pleated twice');
 }
 
+// T-4553. The cloth must fall towards each hand, with the top of
+// the armhole and the whole wristband still sewn in their original places.
+function checkWorkSleeve(mesh, before) {
+  const { bone } = axes(mesh), pos = mesh.geometry.attributes.position;
+  const p = new THREE.Vector3(), q = new THREE.Vector3();
+  for (const side of ['l', 'r']) {
+    const shoulder = bone('upperarm_' + side);
+    const axis = bone('hand_' + side).sub(shoulder), length = axis.length();
+    axis.normalize();
+    let fixed = 0, drop = 0, mid = 0, top = 0, sleeve = 0, end = 0, count = 0, cuff = 0;
+    for (let i = 0; i < pos.count; i++) {
+      p.fromArray(before, i * 3).applyMatrix4(mesh.bindMatrix).sub(shoulder);
+      q.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(shoulder);
+      const t = p.dot(axis) / length;
+      if (t < 0 || t > 1.05) continue;
+      if (t < .09 || t > .88) fixed = Math.max(fixed, p.distanceTo(q));
+      const h = q.dot(axis), radius = q.addScaledVector(axis, -h).length();
+      if (t > .22 && t < .44) { top += radius; mid++; }
+      if (t > .32 && t < .76) { drop += h - t * length; count++; }
+      if (t > .74 && t < .82) { sleeve += radius; end++; }
+      if (t > .90 && t < .97) cuff = Math.max(cuff, radius);
+    }
+    ok(fixed < 1e-6 && drop / count > .008, mesh.name + ' hangs towards the fixed ' + side + ' cuff');
+    ok(top / mid > .060 && top / mid < .082, mesh.name + ' keeps the upper sleeve clear without inflation');
+    ok(sleeve / end > cuff + .005, mesh.name + ' gathers above the ' + side + ' wristband');
+  }
+}
+
 // A shirt and the garments over it must move together above the belt.
 for (const [asset, year, parts] of [
+  ['settler_1812', 1812, ['shirt_full_sleeves', 'waistcoat_brown']],
   ['engage_1812', 1812, ['shirt_calico']],
   ['bardwell_otis_1835', 1835, ['shirt_0', 'waistcoat_0']],
   ['mahoney_patrick_1835', 1871, ['shirt_full_sleeves', 'braces', 'waistcoat_open']],
@@ -185,6 +214,7 @@ for (const [asset, year, parts] of [
   const garments = parts.map(part => meshesOf(scene).find(m => m.name === asset + '_' + part + '_lod1'));
   const before = garments.map(snap);
   E.drapeFolds(scene, year);
+  checkWorkSleeve(garments[0], before[0].pos);
   const ease = garments.map((mesh, j) => {
     const { hip, up, left } = axes(mesh), pos = mesh.geometry.attributes.position;
     const p = new THREE.Vector3(), q = new THREE.Vector3();
@@ -205,6 +235,24 @@ for (const [asset, year, parts] of [
     return waist;
   });
   ok(Math.max(...ease) - Math.min(...ease) < .005, asset + ' layers follow the shirt');
+}
+
+// A narrow triangle spans the elbow crease on the coarsest calico
+// sleeve. Its two ends must keep the same winding through the fold.
+{
+  const scene = await load('engage_1812', 3);
+  const mesh = meshesOf(scene).find(m => m.name.endsWith('_shirt_calico_lod3'));
+  const { index } = mesh.geometry, before = snap(mesh).pos;
+  E.drapeFolds(scene, 1812);
+  const after = snap(mesh).pos;
+  const point = (a, i) => new THREE.Vector3().fromArray(a, 3 * index.getX(i)).applyMatrix4(mesh.bindMatrix);
+  function normal(a, i) {
+    const p = point(a, i);
+    return point(a, i + 1).sub(p).cross(point(a, i + 2).sub(p));
+  }
+  let reversed = 0;
+  for (let i = 0; i < index.count; i += 3) if (normal(before, i).dot(normal(after, i)) < 0) reversed++;
+  ok(!same(before, after) && !reversed, 'calico folds retain the winding of the coarse mesh');
 }
 
 // The coat fronts must overlap across the fastening and part further

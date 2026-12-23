@@ -75,14 +75,76 @@ function checkLayers(source) {
   if (fitted) assert(loss < .002, over.name + ' shirt lost ' + loss + ' m of clearance');
 }
 
+// T-4553. Seek the real walk without advancing solver time. This isolates
+// knee compression from inertia. The legs alternate through deep flexion
+// and near extension, with the avatar turned and far from the world origin.
+function checkKnees(actor, source, mixer, walk) {
+  const mesh = [...source.keys()].find(m => garmentCut(m).zone === 'leg');
+  if (!mesh) return;
+  const { O, L, U, F, scale, knee } = frameOf(mesh.skeleton);
+  const base = source.get(mesh)[0].attributes, live = mesh.geometry.attributes;
+  const leather = garmentCut(mesh).material === 'leather';
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), t = new THREE.Vector3();
+  const deep = new Set(), straight = new Set();
+  const skin = (v, i) => mesh.applyBoneTransform(i, v).applyMatrix4(mesh.matrixWorld);
+  for (const phase of [.14, .30, .64, .80]) {
+    mixer.setTime(walk.duration * phase);
+    actor.garments.step(0, actor.root);
+    for (const sign of [1, -1]) {
+      const joint = name => new THREE.Vector3().setFromMatrixPosition(
+        mesh.skeleton.getBoneByName(name + (sign > 0 ? '_l' : '_r')).matrixWorld);
+      const hip = joint('thigh'), center = joint('calf'), ankle = joint('foot');
+      const thigh = new THREE.Line3(hip, center), shin = new THREE.Line3(center, ankle);
+      const bend = thigh.delta(p).angleTo(shin.delta(q));
+      const radius = v => Math.min(thigh.closestPointToPoint(v, true, t).distanceTo(v),
+        shin.closestPointToPoint(v, true, t).distanceTo(v));
+      let above = 0, below = 0, turn = 0;
+      for (let i = 0; i < base.position.count; i++) {
+        p.fromBufferAttribute(base.position, i);
+        q.fromBufferAttribute(live.position, i);
+        if (q.distanceToSquared(p) < 1e-12) continue;
+        t.copy(p).applyMatrix4(mesh.bindMatrix).sub(O);
+        const side = sign * t.dot(L) / scale, h = (t.dot(U) - knee) / scale;
+        if (side < 0) continue;
+        assert(side > .085 && Math.abs(h) < .14 && t.dot(F) / scale < .05, mesh.name + ' anchors');
+        skin(p, i); skin(q, i);
+        const lift = q.distanceTo(p);
+        assert(lift < (leather ? .0055 : .01), mesh.name + ' excessive knee fold');
+        assert(radius(q) >= radius(p) - 1e-6, mesh.name + ' pushed through the leg');
+        if (h > 0) above = Math.max(above, lift);
+        else below = Math.max(below, lift);
+        turn = Math.max(turn, p.fromBufferAttribute(base.normal, i).angleTo(q.fromBufferAttribute(live.normal, i)));
+      }
+      if (bend > .9) {
+        deep.add(sign);
+        assert(Math.min(above, below) > (leather ? .002 : .004), mesh.name + ' folds above and below the knee');
+        assert(turn > .06 && turn < .3, mesh.name + ' light turns across the fold');
+      } else if (bend < .35) {
+        straight.add(sign);
+        assert(Math.max(above, below) < .0005, mesh.name + ' fold released');
+      }
+    }
+  }
+  assert.equal(deep.size, 2);
+  assert.equal(straight.size, 2);
+  const held = live.position.array.slice();
+  actor.garments.step(0, actor.root);
+  assert.deepEqual(live.position.array, held, 'holding the same knee angle has no drift');
+  actor.garments.step(0, actor.root, 0);
+  for (let i = 0; i < live.position.count; i++)
+    assert(p.fromBufferAttribute(base.position, i).distanceTo(q.fromBufferAttribute(live.position, i)) < 1e-6,
+      'knee relief fades with the rest of the cloth');
+}
+
 const loader = await gltfLoader();
 const { outfits } = JSON.parse(await readFile(new URL('data/humans/visitor_person.json', root)));
 const pool = new Set();
 let pieces = 0;
 for (const [year, sex, id] of [
+  [1812, 'male', 'settler'], [1812, 'male', 'engage'],
   [1812, 'female', 'working'], [1835, 'male', 'labourer'], [1835, 'male', 'teamster'],
-  [1871, 'female', 'day_dress_1871'], [1893, 'female', 'blouse'], [1904, 'female', 'maid'],
-  [1904, 'female', 'work_dress'], [1933, 'male', 'fair_shirt'],
+  [1871, 'female', 'day_dress_1871'], [1893, 'male', 'working'], [1893, 'female', 'blouse'],
+  [1904, 'female', 'maid'], [1904, 'female', 'work_dress'], [1933, 'male', 'fair_shirt'],
 ]) {
   const { asset } = outfits[year][sex].find(o => o.id === id);
   const file = new URL('assets/humans/web/' + asset + '.lod1.glb', root);
@@ -162,6 +224,7 @@ for (const [year, sex, id] of [
   actor.root.position.x += 500;
   frame(1 / 60);
   assert(actor.garments.snapshot().every(s => s.peak === 0), 'no kick across a teleport');
+  checkKnees(actor, source, mixer, walk);
   actor.releaseGarments();
   for (const [mesh, [g]] of source) assert.equal(mesh.geometry === g, true, mesh.name);
   actor.personId = 'resident';
@@ -175,4 +238,4 @@ for (const [year, sex, id] of [
   assert(!actor.garments && !pool.size, 'leaving range releases the slot and the private surfaces');
   skirt?.dispose();
 }
-console.log('PASS six years of animated garment meshes, ' + pieces + ' pieces, shared assets, seating, teleport and distance budget');
+console.log('PASS six years of animated garment meshes, ' + pieces + ' pieces, knee flexion, shared assets, seating, teleport and distance budget');
