@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4117, ts: '2026-12-23T07:16:38.850Z', date: 'Dec 23, 2026, 1:16 AM CT', title: 'Furnish a Place with twelve more historical pieces', kind: 'feature',
+    items: [
+      'Choose Furnish in Room views to keep your layout or clear the whole Place. Undo brings it back.',
+      'Add a piece nearby, then drag, rotate, duplicate or remove it. Edit placement finds the latest copy.',
+    ] },
   { v: 4116, ts: '2026-12-23T01:19:43.467Z', date: 'Dec 22, 2026, 7:19 PM CT', title: 'Quicker steps on busy streets', kind: 'fix',
     items: [
       'Walkers check nearby walls as they choose a way past each other, saving time on crowded streets in 1871.',
