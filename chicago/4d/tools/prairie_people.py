@@ -118,7 +118,8 @@ def dress_for(pid, role, age=None):
         name, rgb = choose(pid, 'cloth', palette)
         boy = 'boy' in role
         mats = ['garment_upper__child_jacket_1904', 'garment_lower__child_trousers_1904'] if boy else ['garment_upper__child_frock_1904', 'garment_lower__child_frock_1904']
-        return {'asset': role, 'colours': {m: rgb for m in mats}, 'hide': [], 'worn': f'{name} jacket and knee trousers' if boy else f'{name} frock and stockings'}
+        trousers = 'long' if role == 'teen_boy_1904' else 'knee'  # human_child_1904.construct
+        return {'asset': role, 'colours': {m: rgb for m in mats}, 'hide': [], 'worn': f'{name} jacket and {trousers} trousers' if boy else f'{name} frock and stockings'}
     name, rgb = choose(pid, 'cloth', PALETTE[:4] if role in ('gentleman', 'steward') else PALETTE)
     material = {'gentleman': 'garment_outer__frock_coat_black', 'steward': 'garment_outer__frock_coat_black',
                 'lady': 'garment_outer__lady_jacket_black', 'coachman': 'garment_outer__livery_coat_green_1904',

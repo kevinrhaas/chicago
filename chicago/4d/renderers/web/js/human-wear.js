@@ -237,6 +237,10 @@ export const WEARS = Object.freeze({
       hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
       colours: Object.freeze({ garment_outer__frock_coat_black: GUARD_BLUE, garment_upper__shirt_linen_1904: LINEN,
         garment_lower__trousers_grey_1904: GUARD_BLUE, footwear__black_boots: BOOT }),
+      // The braid placement is reconstructed. Keep the attendant's coat plain.
+      finery: { garment_outer__frock_coat_black: { trims: [
+        { kind: 'braid', from: 'cuff', at_m: 0.045, width_m: 0.022, rgb: [0.033, 0.054, 0.105], rows: 2 },
+      ] } },
       hat: Object.freeze({ kind: 'cap', rgb: GUARD_BLUE, crown_m: 0.06, brim_m: 0.045, puff: 0.02 }),
     }),
     looks: Object.freeze([]),

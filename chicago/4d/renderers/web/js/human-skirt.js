@@ -852,7 +852,8 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   // displacement (2 x 2 numbers: left, front) and their velocities; the pendulum; the pace.
   const X = new Float64Array(N_PANELS * 4), V = new Float64Array(N_PANELS * 4);
   const pend = { f: 0, l: 0, vf: 0, vl: 0 }, pace = { x: new Float64Array(1), v: new Float64Array(1) };
-  const prev = { p: new THREE.Vector3(), v: new THREE.Vector3(), dt: 0, has: 0 };
+  const prev = { forward: new THREE.Vector3(), p: new THREE.Vector3(), v: new THREE.Vector3(), dt: 0, has: 0 };
+  let turn = 0;
   let mode = 'bell', seated = false;
   let fresh = false; // T-4310: the first frame of the bell after the lap holds the legs at once
   let timed = false; // T-4310: a timed frame has posed this figure (before it, the first one holds at once too)
@@ -977,10 +978,23 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     b.pelvis.updateWorldMatrix(true, false);
     pw.setFromMatrixPosition(b.pelvis.matrixWorld);
     if (!(dt > 0)) return;
+    // T-4543. A turning body carries the waistband first. Measure its yaw
+    // around the upright in pelvis space, including turns made on the spot.
+    // Ignore teleports and snap turns, which have no physical angular speed.
+    b.pelvis.getWorldQuaternion(qW);
+    vC.copy(b.Fw).applyQuaternion(qW);
+    qW.invert();
+    turn = 0;
     let af = 0, al = 0, vf = 0;
     if (prev.has && pw.distanceTo(prev.p) < 1.5) {
       vel.subVectors(pw, prev.p).divideScalar(dt);
-      b.pelvis.getWorldQuaternion(qW).invert();
+      vA.copy(prev.forward).applyQuaternion(qW);
+      const yaw = Math.atan2(vA.dot(b.Lf), vA.dot(b.Fw));
+      if (Math.abs(yaw) < 0.65) {
+        // Tangential slip in metres, smaller for a short or tailored coat.
+        const limit = Math.min(0.046, 0.061 * b.len) * (b.coat ? 0.55 : b.close ? 0.75 : 1);
+        turn = limit * clamp(yaw / (dt * 2.6), -1, 1);
+      }
       tmp2.copy(vel).applyQuaternion(qW).applyQuaternion(qHangInv);
       vf = tmp2.dot(b.Fw);
       if (prev.has > 1) {
@@ -994,7 +1008,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       }
       prev.v.copy(vel); prev.dt = dt; prev.has = 2;
     } else prev.has = 1;
-    prev.p.copy(pw);
+    prev.forward.copy(vC); prev.p.copy(pw);
     const { omega, zeta, length } = PENDULUM, max = b.swingMax;
     const steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps;
     for (let i = 0; i < steps; i++) {
@@ -1130,7 +1144,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     const sh = b.shift / N_PANELS, trail = b.trail * Math.min(TRAIL.max, TRAIL.perMS * pace.x[0]);
     sQx *= sh; sQz *= sh; sHx *= sh; sHz = sHz * sh - trail; sQz -= trail * 0.5;
     // Nothing pushing and nothing still moving: the panels at rest (the asset as drawn).
-    let still = trail === 0;
+    let still = trail === 0 && turn === 0;
     for (let k = 0; k < N_PANELS && still; k++) if (tgtQ[k] || tgtH[k]) still = false;
     for (let i = 0; i < X.length && still; i++) if (X[i] || V[i]) still = false;
     if (still) {
@@ -1144,7 +1158,10 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       const wasQ = X[o] * dx + X[o + 1] * dz, wasH = X[o + 2] * dx + X[o + 3] * dz, open = atOnce ? Infinity : OPEN_MS * dt;
       if (dt > 0) {
         spring(X, V, o, tgtQ[k] * dx + sQx, b.omega.waist, dt); spring(X, V, o + 1, tgtQ[k] * dz + sQz, b.omega.waist, dt);
-        spring(X, V, o + 2, tgtH[k] * dx + sHx, b.omega.hem, dt); spring(X, V, o + 3, tgtH[k] * dz + sHz, b.omega.hem, dt);
+        // Tangent to the panel, so the radial leg clearance stays independent.
+        // Reuse the hem springs so the fabric catches up after the turn stops.
+        spring(X, V, o + 2, tgtH[k] * dx + sHx + dz * turn, b.omega.hem, dt);
+        spring(X, V, o + 3, tgtH[k] * dz + sHz - dx * turn, b.omega.hem, dt);
       }
       // The leg holds the panel out however the spring lags, opening it as fast as a leg swings (an
       // untimed frame, a bind, at once).
@@ -1185,7 +1202,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     let since = dt;
     if (want !== mode) {
       mode = want;
-      prev.has = 0; // the pelvis's last place is stale: no kick when the bell comes back
+      turn = 0; prev.has = 0; // the pelvis's last place is stale: no kick when the bell comes back
       // The bell comes back holding the legs where the lap left them, not opening after them.
       if (mode === 'bell') fresh = true;
       const line = mode === 'asset' ? SEATED_DEG : STAND_DEG;

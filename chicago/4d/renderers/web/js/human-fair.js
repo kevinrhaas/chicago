@@ -164,7 +164,10 @@ export function* fairOuterSteps(root) {
   root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.attributes?.position) skinned.push(o); });
   const body = skinned.find((m) => m.material?.name === 'skin'), report = { faired: [], carried: [], trimmed: [] };
   if (!body) return report;
-  const worn = skinned.filter((m) => m !== body && LOOK.test(m.material?.name ?? ''));
+  // The 1871 basque is already cut to the bustle. Fitting it back to the
+  // torso here would pull the rear hem through its supporting overskirt.
+  const worn = skinned.filter((m) => m !== body && LOOK.test(m.material?.name ?? '')
+    && !(m.geometry.userData.periodCut === 1871 && /_lady_jacket_basque_lod\d+$/.test(m.name)));
   const groups = [];
   for (const m of worn) {
     const f = FAIRED.find((k) => k.piece.test(m.name)); if (!f || kindOf(m)) continue;
