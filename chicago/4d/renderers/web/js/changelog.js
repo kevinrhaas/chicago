@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4115, ts: '2026-12-23T00:50:29.391Z', date: 'Dec 22, 2026, 6:50 PM CT', title: 'Clothes hang and move with each step', kind: 'improvement',
+    items: [
+      'Skirts and coat tails follow a turn and settle as you stop. Shirts gather at the elbow and trousers fall more freely.',
+      'Period sleeves, riding jackets, waistcoats and aprons fit more naturally across all six years.',
+      'Try shirtsleeves or a basket-free promenade outfit at the 1933 fair.',
+    ] },
   { v: 4114, ts: '2026-12-23T00:38:31.154Z', date: 'Dec 22, 2026, 6:38 PM CT', title: 'A stalled graphics restart gets one lighter retry', kind: 'fix',
     items: [
       'If the display is lost during arrival and stays unavailable for 15 seconds, Chicago tries loading once at lighter settings.',

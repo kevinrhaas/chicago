@@ -6050,6 +6050,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_1812_shoulder_cloth.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_1871_business_placements.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7211,6 +7215,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_officer_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_period_shapes.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8935,6 +8943,10 @@
       "wrote_ignored": []
     },
     "tools/test_walkup_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_wardrobe_hem.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

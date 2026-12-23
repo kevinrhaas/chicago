@@ -24,10 +24,14 @@
  * (liberty L-1893-fair-dress).
  */
 import * as THREE from 'three';
+import { sceneYear } from './human-regulars.js';
+import { kit } from './human-drape.js';
 
 /** The sleeve's fullness: the most the upper sleeve is let out (a share of its own radius), where
  *  along the upper arm it is fullest (0 shoulder, 1 elbow) and where it is fitted again. */
-export const PUFF = Object.freeze({ most: 0.62, at: 0.22, from: -0.12, to: 0.78 });
+export const PUFF = Object.freeze({ most: 0.50, at: 0.29, from: -0.20, to: 0.85 });
+// The plainer 1835 bodice gathers lower, nearer the elbow.
+const PLAIN = Object.freeze({ most: 0.48, at: 0.46, from: -0.12, to: 1.00 });
 /** The bell: the most a skirt is let out (a share of its distance from the body's line) and how
  *  much more behind. */
 export const BELL = Object.freeze({ most: 0.16, behind: 1.35 });
@@ -48,10 +52,10 @@ function bonesOf(sk, re) {
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /** How much the sleeve is let out at `t` along the upper arm (0 at both ends of the puff). */
-export function puffAt(t) {
-  if (!(t > PUFF.from && t < PUFF.to)) return 0;
-  const up = smooth((t - PUFF.from) / (PUFF.at - PUFF.from)), down = 1 - smooth((t - PUFF.at) / (PUFF.to - PUFF.at));
-  return PUFF.most * (t <= PUFF.at ? up : down);
+export function puffAt(t, cut = PUFF) {
+  if (!(t > cut.from && t < cut.to)) return 0;
+  const up = smooth((t - cut.from) / (cut.at - cut.from)), down = 1 - smooth((t - cut.at) / (cut.to - cut.at));
+  return cut.most * (t <= cut.at ? up : down);
 }
 /** How much the skirt is let out at `s` of the way from the hips (0) to the hem (1). */
 export function bellAt(s) {
@@ -59,7 +63,7 @@ export function bellAt(s) {
   return BELL.most * smooth(Math.min(1, s / 0.55));
 }
 
-function sleeve(mesh) {
+function sleeve(mesh, cut = PUFF) {
   const sk = mesh.skeleton, geo = mesh.geometry;
   const pos = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
   if (!pos || !si || !sw) return 0;
@@ -71,7 +75,7 @@ function sleeve(mesh) {
     if (!S || !E) continue;
     const arm = bonesOf(sk, new RegExp(`^upperarm(_twist_\\d+)?_${side}$`));
     axis.copy(E).sub(S);
-    const L2 = axis.lengthSq();
+    const L2 = axis.lengthSq(), length = Math.sqrt(L2);
     if (!(L2 > 1e-6)) continue;
     for (let i = 0; i < pos.count; i++) {
       let w = 0;
@@ -80,11 +84,15 @@ function sleeve(mesh) {
       const share = smooth((w - 0.25) / 0.5);
       if (!(share > 0)) continue;
       v.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix);
-      const t = v.clone().sub(S).dot(axis) / L2;
-      const k = puffAt(t) * share;
+      const t = r.copy(v).sub(S).dot(axis) / L2;
+      const k = puffAt(t, cut) * share;
       if (!(k > 0)) continue;
-      r.copy(v).sub(S).addScaledVector(axis, -t);
-      v.addScaledVector(r, k).applyMatrix4(Binv);
+      r.addScaledVector(axis, -t);
+      // Keep outliers near the armpit from turning into sharp shoulder corners.
+      // Scale the allowance with arm length and ease it over the existing radius.
+      const radius = r.length() / length;
+      const allowance = k * (1 - 0.68 * smooth((radius - 0.25) / 0.19));
+      v.addScaledVector(r, allowance).applyMatrix4(Binv);
       pos.setXYZ(i, v.x, v.y, v.z);
       moved++;
     }
@@ -124,7 +132,7 @@ function frameOf(sk) {
   const O = hl.clone().add(hr).multiplyScalar(0.5), U = O.clone().sub(al.clone().add(ar).multiplyScalar(0.5)).normalize();
   const L = hl.clone().sub(hr); L.addScaledVector(U, -L.dot(U)).normalize();
   const F = new THREE.Vector3().crossVectors(L, U).normalize();
-  return { O, U, L, F };
+  return { O, U, L, F, scale: (hl.distanceTo(al) + hr.distanceTo(ar)) / 1.7 };
 }
 
 /**
@@ -148,5 +156,69 @@ export function shape1893(root) {
     mesh.geometry.computeBoundingBox(); mesh.geometry.computeBoundingSphere();
     report[piece.replace(/^.*?_(lady_|errand_|child_|gored_|walking_)/, '$1')] = moved;
   }
+  return Object.keys(report).length ? report : null;
+}
+
+/**
+ * The 1871 basque and skirt share the same sweep, so their waist seam stays
+ * together. Fit a rounded pad behind the hips and carry its folds down the
+ * back, spreading toward the floor. The front falls more nearly straight.
+ * Reconstructed from the profiles of met_ci_1872_afternoon_dress and
+ * met_ci_1870_1875_walking_dress (L-wardrobe-1871). Distances are metres
+ * per 0.85 m of leg. The apron dresses and the later gored skirts keep their cut.
+ */
+function bustle(mesh, fr) {
+  const { O, U, L, F, scale } = fr;
+  const pos = mesh.geometry.attributes.position, v = new THREE.Vector3();
+  const inv = mesh.bindMatrix.clone().invert();
+  const basque = /_lady_jacket_basque$/.test(pieceOf(mesh));
+  let moved = 0;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(O);
+    const x = v.dot(L) / scale, y = v.dot(U) / scale, z = v.dot(F) / scale;
+    const waist = smooth((0.158 - y) / 0.205);
+    if (waist === 0) continue;
+    const back = smooth((-z + 0.018) / 0.16);
+    const flare = smooth((0.12 - y) / 0.79);
+    const drop = smooth((-0.055 - y) / 0.46);
+    const fold = Math.cos(12 * Math.atan2(x, -z)) * 0.014 * drop;
+    // Let the outer jacket edge clear the broad panel spanning the skirt's
+    // hip and thigh, including where the coarse levels interpolate that panel.
+    const sweep = (basque ? 0.173 : 0.161) - 0.052 * drop + 0.115 * flare + fold;
+    v.addScaledVector(F, -scale * waist * back * sweep);
+    v.addScaledVector(L, scale * x * waist * (0.085 + 0.31 * flare));
+    v.add(O).applyMatrix4(inv);
+    pos.setXYZ(i, v.x, v.y, v.z);
+    moved++;
+  }
+  return moved;
+}
+
+/** Earlier shapes are applied once to the corresponding year’s shared parse.
+ * The 1893 pass remains in hemSkirts alongside that year's hat change. */
+export function shapePeriod(root, { sceneId } = {}) {
+  const year = sceneYear(sceneId);
+  if (year !== 1835 && year !== 1871) return null;
+  const report = {};
+  root.traverse((mesh) => {
+    if (!mesh.isSkinnedMesh || !mesh.skeleton || !mesh.geometry?.attributes.position || mesh.geometry.userData.periodCut) return;
+    const piece = pieceOf(mesh);
+    let moved = 0;
+    if (year === 1835 && /_plain_closed_bodice$/.test(piece)) moved = sleeve(mesh, PLAIN);
+    if (year === 1871 && /_(lady_jacket_basque|gored_skirt)$/.test(piece)) {
+      const fr = frameOf(mesh.skeleton);
+      if (fr) moved = bustle(mesh, fr);
+    }
+    if (!moved) return;
+    if (year === 1871) {
+      const w = kit.weldMeshes([mesh]);
+      kit.writeBack(w, kit.graphNormals(w.P, w.tris, w.G));
+    }
+    mesh.geometry.userData.periodCut = year;
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+    report[piece] = moved;
+  });
   return Object.keys(report).length ? report : null;
 }

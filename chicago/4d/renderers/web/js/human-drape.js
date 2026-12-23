@@ -630,9 +630,18 @@ export function* cullHiddenSteps(root) {
     // T-3553: this body always wears its opaque gored skirt. Its close cut can
     // cross the knees in a deep kneel even though they are well above its hem.
     const skirtName = mesh.name.replace('_body_0_', '_gored_skirt_');
-    const wearsGoredSkirt = skin && /^glessner_frances_m_1904_body_0_lod\d+$/.test(mesh.name)
-      && skinned.some((m) => m.name === skirtName && m.material?.name === 'garment_lower__lady_skirt_black' && opaque(m));
-    if (!others.length && !wearsGoredSkirt) continue;
+    const goredSkirt = skin && /^glessner_frances_m_1904_body_0_lod\d+$/.test(mesh.name)
+      && skinned.find((m) => m.name === skirtName && m.material?.name === 'garment_lower__lady_skirt_black' && opaque(m));
+    if (!others.length && !goredSkirt) continue;
+    // Keep the old long-skirt knee protection, but never cut into a calf exposed by
+    // a raised hem. Read the actual sewn edge in the same bind metres as the skin.
+    let kneeCut = -0.72;
+    if (goredSkirt) {
+      const cloth = bind.get(goredSkirt);
+      let hem = Infinity;
+      for (const i of goredSkirt.geometry.index.array) hem = Math.min(hem, cloth[i * 3 + 1]);
+      kneeCut = Math.max(kneeCut, hem + 0.05);
+    }
     for (const c of others) if (!casts.has(c)) casts.set(c, castOf(c));
     const hit = (x, y, z, dx, dy, dz, reach) => { for (const c of others) if (Number.isFinite(casts.get(c)(x, y, z, dx, dy, dz, reach))) return true; return false; };
     yield;
@@ -642,7 +651,7 @@ export function* cullHiddenSteps(root) {
       if ((g & 511) === 511) yield;
       const x0 = W.P[g * 3], y0 = W.P[g * 3 + 1];
       // Bind metres: keep the ankles and the skin beside the skirt opening.
-      if (wearsGoredSkirt && y0 > -0.72 && y0 < -0.20 && Math.abs(x0) < 0.24) {
+      if (goredSkirt && y0 > kneeCut && y0 < -0.20 && Math.abs(x0) < 0.24) {
         covered[g] = 1;
         continue;
       }

@@ -57,7 +57,8 @@ import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
-import { dressFinery } from './human-finery.js';
+import { dressFinery, fitPrints } from './human-finery.js';
+import { fitRidingHabit } from './human-habit.js';
 import { dressHat } from './human-hats.js';
 import { dressSpectacles } from './human-spectacles.js';
 import { fitWaist } from './human-waist.js';
@@ -82,6 +83,7 @@ import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { clothHuman } from './fabric.js';
+import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
@@ -2437,6 +2439,7 @@ export class HumanActor {
     const dress = dressInSeason(recorded, dressSeason);
     if (dress) looked.push(...dressCloth(scene, dress)); wearCut(scene, dress);
     if (dress?.finery) looked.push(...dressFinery(scene, dress.finery, looked));
+    if (dress?.ridingHabit) looked.push(...fitRidingHabit(scene, dress.ridingHabit));
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
@@ -2494,6 +2497,8 @@ export class HumanActor {
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
     clothHuman(scene);
+    foldRelief(scene);
+    if (year >= 1920 && dress?.finery) fitPrints(scene);
     // T-4455: a hat band of its own on a twin of the shared material (fabric.js hatBand) goes with the figure.
     scene.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m?.userData?.chiBandOwned && !looked.includes(m)) looked.push(m); });
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night

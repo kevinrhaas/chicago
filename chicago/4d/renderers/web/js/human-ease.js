@@ -33,16 +33,20 @@ export const EASE = Object.freeze({
   billings_august_1904_stable_helper: Object.freeze({ trousers: 'work_trousers' }),
   bardwell_otis_1835: Object.freeze({ trousers: 'trousers_0' }),
   mahoney_patrick_1835: Object.freeze({ trousers: 'full_trousers' }),
-  anonymous_working_driver_1904: Object.freeze({ trousers: 'work_trousers' }),
+  anonymous_working_driver_1904: Object.freeze({ trousers: 'trousers_0' }),
+  settler_1812: Object.freeze({ trousers: 'loose_trousers' }),
+  engage_1812: Object.freeze({ trousers: 'deerskin_trousers' }),
+  child_boy_1812: Object.freeze({ trousers: 'skeleton_trousers' }),
+  glessner_john_j_1904: Object.freeze({ trousers: 'straight_trousers' }),
 });
 /** The hem's section, as a share of the knee's: a straight leg narrows a little to the instep. */
-export const HEM_SHARE = 0.86;
+export const HEM_SHARE = 0.95;
 /** Ease over the thigh, metres, at its fullest halfway from the knee to the fork. */
-export const THIGH_M = 0.007;
+export const THIGH_M = 0.016;
 /** A jacket's front and back are held out to this share of the chest's section. */
 export const CHEST_SHARE = 1;
 /** The sides (where the arms hang) take this share of the front's ease; the hem flares this much. */
-export const SIDE_SHARE = 0.35, HEM_FLARE_M = 0.008;
+export const SIDE_SHARE = 0.46, HEM_FLARE_M = 0.014;
 /** Never more than this far out from where the export laid the cloth. */
 export const MAX_M = 0.035;
 /** A button takes the cloth's move within this reach of it. */
@@ -158,7 +162,12 @@ function easeTrousers(mesh, S, Q, frame) {
       if (straight && q.h < hK - 0.02 && q.h > 0 && q.r > 1e-4) {
         // Below the knee: out to the knee's section (narrowing to HEM_SHARE at the ankle).
         const t = smooth((hK - 0.02 - q.h) / 0.06), share = HEM_SHARE + (1 - HEM_SHARE) * Math.min(1, q.h / hK);
-        const want = q.r + Math.min(MAX_M, Math.max(0, kneeAt(q.a) * share - q.r) * t);
+        // Leave a little extra cloth over the shin and a shallow diagonal
+        // break over the instep. Keep the inside seams clear of one another.
+        const outer = smooth((0.75 + sign * q.d.dot(L) / q.r) / 0.9);
+        const fold = (q.h - 0.17 * hK) / hK + 0.045 * Math.sin(q.a);
+        const extra = outer * (0.009 + 0.008 * Math.exp(-160 * fold * fold) + 0.003 * Math.cos(4 * q.a));
+        const want = q.r + Math.min(MAX_M, (Math.max(0, kneeAt(q.a) * share - q.r) + extra) * t);
         if (want > q.r + 2e-4) { Q[g].addScaledVector(q.d.normalize(), want - q.r); moved[g] = 1; }
         continue;
       }
@@ -171,7 +180,7 @@ function easeTrousers(mesh, S, Q, frame) {
       const inner = -sign * d.dot(L) / r;                 // 1 facing the other leg
       const t = Math.sin(Math.PI * Math.min(1, h / ((hH - hK) * 0.75))) * smooth((0.4 - inner) / 0.6);
       if (h > (hH - hK) * 0.75 || t <= 0.02) continue;
-      Q[g].addScaledVector(d.normalize(), THIGH_M * t); moved[g] = 1;
+      Q[g].addScaledVector(d.normalize(), THIGH_M * t * (1 + 0.18 * Math.cos(4 * Math.atan2(d.dot(L), d.dot(F))))); moved[g] = 1;
     }
   }
   return moved;
@@ -261,4 +270,79 @@ export function easeCloth(root) {
     }
   }
   return report;
+}
+
+// Loose linen falls in lengthwise folds. It bunches diagonally at the
+// elbow and narrows again before reaching the cuff. Fit in the bind frame
+// so the folds follow the existing arm weights during a reach.
+const LOOSE = /_(?:shirt_0|shirt_full_sleeves|work_shirt|shirt_calico|errand_shirtwaist|short_gown_body|plain_closed_bodice|gown_bodice)_lod\d+$/;
+function looseSleeves(mesh, S, Q, moved, fr) {
+  const dir = new THREE.Vector3(), radial = new THREE.Vector3();
+  for (const side of ['l', 'r']) {
+    const upper = bonePos(mesh, 'upperarm_' + side), elbow = bonePos(mesh, 'lowerarm_' + side);
+    const hand = bonePos(mesh, 'hand_' + side);
+    if (!upper || !elbow || !hand) continue;
+    const axis = hand.clone().sub(upper).normalize();
+    const length = upper.distanceTo(hand);
+    const along = dir.subVectors(elbow, upper).dot(axis);
+    if (along <= 0 || length <= along) continue;
+    for (let g = 0; g < Q.length; g++) {
+      const h = dir.subVectors(Q[g], upper).dot(axis), t = h / length;
+      if (t <= 0.18 || t >= 0.88) continue;
+      const share = smooth((armWeight(mesh, S.first[g]) - 0.45) / 0.45);
+      if (!share) continue;
+      if (h < along) dir.lerpVectors(upper, elbow, h / along);
+      else dir.lerpVectors(elbow, hand, (h - along) / (length - along));
+      radial.subVectors(Q[g], dir);
+      radial.addScaledVector(axis, -radial.dot(axis));
+      if (radial.lengthSq() > 0.019 || radial.lengthSq() < 1e-7) continue;
+      const a = Math.atan2(radial.dot(fr.U), radial.dot(fr.F));
+      const gather = 0.5 + 0.5 * Math.sin(6 * a + 2.1 * t + Math.sin(3 * a));
+      const bend = (h - along) / length + 0.045 * Math.sin(a);
+      const crease = Math.exp(-65 * bend * bend) * (0.5 + 0.5 * Math.cos(48 * bend));
+      const weight = share * smooth((t - 0.18) / 0.17) * smooth((0.88 - t) / 0.15);
+      Q[g].addScaledVector(radial.normalize(), length * weight * (0.009 + 0.016 * gather + 0.014 * crease));
+      moved[g] = 1;
+    }
+  }
+}
+
+// T-4543. One continuous fold field for the shell and its apron. Working in
+// metres from the hips keeps the layers in register even with different UVs,
+// vertex counts and hems. The waist stays sewn, the fall opens toward the foot.
+const FALL = /_(?:petticoat|gown_skirt|gathered_ankle_skirt|walking_skirt|gored_skirt|(?:child_)?frock_skirt|(?:maid|cook)_(?:apron_)?skirt|pinafore_apron|separate_plain_apron|1812_apron)_lod\d+$/;
+export function drapeFolds(root, year) {
+  root.traverse(mesh => {
+    if (!mesh.isSkinnedMesh || !mesh.skeleton || (!FALL.test(mesh.name) && !LOOSE.test(mesh.name)) || mesh.geometry.userData.fall) return;
+    const fr = frameOf(mesh);
+    if (!fr) return;
+    const { O, U, L, F, legs } = fr;
+    const length = O.distanceTo(legs.l.A);
+    if (length < 0.1) return;
+    const S = survey(mesh), Q = S.first.map(i => S.P[i].clone()), moved = new Uint8Array(Q.length);
+    if (LOOSE.test(mesh.name)) {
+      looseSleeves(mesh, S, Q, moved, fr);
+      if (moved.some(Boolean)) commit(mesh, S, Q, moved);
+      mesh.geometry.userData.fall = year;
+      return;
+    }
+    const radial = new THREE.Vector3();
+    // A tailored gored skirt falls in shallower folds than gathered linen.
+    const amount = /_(walking|gored)_skirt_/.test(mesh.name) ? 0.018 : 0.028;
+    for (let g = 0; g < Q.length; g++) {
+      radial.subVectors(Q[g], O);
+      const height = radial.dot(U), drop = -height / length;
+      if (drop < -0.04) continue;
+      radial.addScaledVector(U, -height);
+      if (radial.lengthSq() < 1e-6) continue;
+      const angle = Math.atan2(radial.dot(L), radial.dot(F));
+      const phase = 9 * angle + 0.52 * Math.sin(3 * angle + 0.7 * drop);
+      const ridge = 0.52 + 0.33 * Math.cos(phase) + 0.15 * Math.cos(13 * angle - 0.6 * drop);
+      const give = smooth((drop + 0.04) / 0.60) * (0.7 + 0.3 * smooth(drop));
+      Q[g].addScaledVector(radial.normalize(), length * amount * give * ridge);
+      moved[g] = 1;
+    }
+    commit(mesh, S, Q, moved);
+    mesh.geometry.userData.fall = year;
+  });
 }

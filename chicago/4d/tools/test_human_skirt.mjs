@@ -585,6 +585,35 @@ for (const [asset] of HANGING) {
   console.log(`${asset} [${HANGING.find(([a]) => a === asset)[1].join(', ')}]: standing exact; ${lines.join(', ')}; tubes on the legs: PASS`);
 }
 
+// T-4543. In an in-place turn there is no translation to drive the pendulum.
+// Measure the hem's mean tangential slip, separately from leg clearance.
+{
+  async function slip(rate, direction) {
+    const r = await rig('glessner_frances_m_1904', 1, 'idle', 0);
+    const sk = createHumanSkirt({ scene: r.scene });
+    const advance = (angle) => {
+      r.root.rotation.y = angle;
+      r.root.updateMatrixWorld(true);
+      sk.apply(1 / rate);
+    };
+    const tangent = () => {
+      const x = sk.snapshot().state;
+      return sk.binding.dir.reduce((sum, [dx, dz], k) => sum + x[4*k + 2]*dz - x[4*k + 3]*dx, 0) / N_PANELS;
+    };
+    for (let i = 0; i <= rate; i++) advance(1.6 * direction * i / rate);
+    const atStop = tangent();
+    advance(1.6 * direction);
+    assert(Math.abs(tangent()) > Math.abs(atStop) * 0.65, 'the hem has weight as the wearer stops');
+    for (let i = 0; i < 2 * rate; i++) advance(1.6 * direction);
+    assert(Math.abs(tangent()) < 0.0002, 'a stationary hem settles');
+    sk.dispose();
+    return atStop;
+  }
+  const left = await slip(30, 1), right = await slip(120, -1);
+  assert(left < -0.005 && right > 0.005 && Math.abs(left + right) < 0.001, 'turns trail in opposite directions at 30 and 120 Hz');
+  console.log('T-4543: turning hem lag, metres', left, right);
+}
+
 // T-4367. Equal acceleration on steady and uneven frames should produce
 // the same sway. Both paths use the same 120 Hz pendulum substeps.
 {

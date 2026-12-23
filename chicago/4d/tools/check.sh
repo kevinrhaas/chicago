@@ -1129,6 +1129,12 @@ step "Clothes are worked as cloth in background workers on a computer, the same 
   node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
+step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
+  node tools/test_1812_shoulder_cloth.mjs
+step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \
+  node tools/test_human_period_shapes.mjs
+step "Shortened hems keep the legs visible and aprons clear (T-4543)" \
+  node tools/test_wardrobe_hem.mjs
 step "Working waistcoats cover both shoulders through the walk at every detail level (T-4542)" \
   node tools/test_waistcoat_shoulders.mjs
 step "Each man of the 1812 garrison has his own complexion, hair, eyes and height from the period's registers, drawn on clones, on his card with a stand-in portrait (T-3491)" \
