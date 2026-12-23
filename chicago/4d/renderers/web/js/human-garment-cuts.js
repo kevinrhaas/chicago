@@ -123,5 +123,8 @@ export function freedom({ zone }, x, y, z, arm) {
   const clear = 1 - front * ramp(side, edge + .05, edge);
   const body = ramp(y, waist, waist + .095) * ramp(y, .49, .395) *
     clear * ramp(arm, .7, .15);
-  return Math.max(sleeve, body * (fitted ? .52 : .66));
+  // The underside of a shirt sleeve brushes the waistcoat as the arm
+  // lowers. Keep some give there and full travel on top of the arm.
+  const inside = braces || zone === 'shirt' ? .25 + .75 * ramp(y, .43, .48) : 1;
+  return Math.max(inside * sleeve, body * (fitted ? .52 : .66));
 }

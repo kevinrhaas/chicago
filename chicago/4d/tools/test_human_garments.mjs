@@ -17,15 +17,72 @@ const hooks = registerHooks({ resolve(id, context, next) {
 const THREE = await import('three');
 const { HumanActor } = await import('../renderers/web/js/humans.js');
 const { createHumanSkirt } = await import('../renderers/web/js/human-skirt.js');
+const { kit } = await import('../renderers/web/js/human-drape.js');
+const { frameOf } = await import('../renderers/web/js/human-frockcoat.js');
 hooks.deregister();
+
+// T-4545. Probe the actual skinned triangles with and without the solver at
+// exactly the same pose. The sleeve can be on the far side of the waistcoat
+// when the arm drops, so use just the shirt torso as the inside surface.
+// The folded-back rims of aprons have reversed normals. Use an outward ray
+// from the pelvis axis carried by each vertex's own bone transform instead.
+function checkLayers(source) {
+  const meshes = [...source.keys()];
+  const over = meshes.find(m => garmentCut(m).zone === 'vest' || garmentCut(m).kind === 'apron');
+  if (!over) return;
+  const fitted = garmentCut(over).zone === 'vest';
+  const under = meshes.find(m => fitted ? ['braces', 'shirt'].includes(garmentCut(m).zone) : garmentCut(m).kind === 'skirt');
+  const { O, U, L, scale } = frameOf(under.skeleton);
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), dir = new THREE.Vector3();
+  const skin = (mesh, i, v) => mesh.applyBoneTransform(i, v).applyMatrix4(mesh.matrixWorld);
+  const pattern = m => source.get(m)[0].attributes.position;
+  const live = m => m.geometry.attributes.position;
+  const tris = under.geometry.index.array, subset = [];
+  for (let i = 0; i < tris.length; i += 3) {
+    if (fitted && tris.subarray(i, i + 3).some(j =>
+      Math.abs(p.fromBufferAttribute(pattern(under), j).applyMatrix4(under.bindMatrix).sub(O).dot(L)) > .26 * scale)) continue;
+    subset.push(tris[i], tris[i + 1], tris[i + 2]);
+  }
+  function surface(position) {
+    const xyz = new Float64Array(position.count * 3);
+    for (let i = 0; i < position.count; i++)
+      skin(under, i, p.fromBufferAttribute(position, i)).toArray(xyz, i * 3);
+    return kit.triangleGrid(xyz, subset, .03);
+  }
+  function gap(cast, point) {
+    const { x, y, z } = point;
+    const inside = cast(x, y, z, -dir.x, -dir.y, -dir.z, .05);
+    const outside = cast(x, y, z, dir.x, dir.y, dir.z, .012);
+    return inside < outside ? inside : -outside;
+  }
+  const before = surface(pattern(under)), after = surface(live(under));
+  const inv = over.bindMatrix.clone().invert();
+  let close = 0, worst = 0, loss = 0;
+  for (let i = 0; i < pattern(over).count; i++) {
+    q.fromBufferAttribute(pattern(over), i);
+    p.copy(q).applyMatrix4(over.bindMatrix);
+    dir.copy(p).sub(O).addScaledVector(U, -dir.dot(U)).normalize().add(p).applyMatrix4(inv);
+    skin(over, i, dir).sub(skin(over, i, q)).normalize();
+    const from = gap(before, q), to = gap(after, skin(over, i, p.fromBufferAttribute(live(over), i)));
+    if (from > .0001 && from < .012 && Number.isFinite(to)) {
+      close++;
+      worst = Math.min(worst, to);
+      loss = Math.max(loss, from - to);
+    }
+  }
+  assert(close > 20, over.name + ' sampled close contacts');
+  assert(worst > -.0005, over.name + ' layer reversed by ' + -worst);
+  if (fitted) assert(loss < .002, over.name + ' shirt lost ' + loss + ' m of clearance');
+}
 
 const loader = await gltfLoader();
 const { outfits } = JSON.parse(await readFile(new URL('data/humans/visitor_person.json', root)));
 const pool = new Set();
 let pieces = 0;
 for (const [year, sex, id] of [
-  [1812, 'female', 'working'], [1835, 'male', 'labourer'], [1871, 'female', 'day_dress_1871'],
-  [1893, 'female', 'blouse'], [1904, 'female', 'work_dress'], [1933, 'male', 'fair_shirt'],
+  [1812, 'female', 'working'], [1835, 'male', 'labourer'], [1835, 'male', 'teamster'],
+  [1871, 'female', 'day_dress_1871'], [1893, 'female', 'blouse'], [1904, 'female', 'maid'],
+  [1904, 'female', 'work_dress'], [1933, 'male', 'fair_shirt'],
 ]) {
   const { asset } = outfits[year][sex].find(o => o.id === id);
   const file = new URL('assets/humans/web/' + asset + '.lod1.glb', root);
@@ -65,6 +122,7 @@ for (const [year, sex, id] of [
     actor.root.rotation.y = Math.sin(i * .082) * 1.4;
     mixer.update(1 / 60);
     frame(1 / 60);
+    if ([3, 8, 16, 24, 36].includes(i)) checkLayers(source);
   }
   assert(actor.garments.snapshot().some(s => s.peak > .002), asset);
   assert.equal(pool.size, 0);

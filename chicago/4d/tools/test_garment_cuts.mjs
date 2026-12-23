@@ -92,7 +92,11 @@ const shirt = profile('work_shirt');
 for (const sign of [-1, 1]) {
   assert.equal(freedom(shirt, .08 * sign, .36, .12, 0), 0, 'brace');
   assert.equal(freedom(shirt, .65 * sign, .48, 0, 1), 0, 'cuff');
-  assert.equal(freedom(shirt, .42 * sign, .48, 0, 1), 1, 'sleeve');
+  for (const cut of [shirt, profile('shirt_0')]) {
+    const underside = freedom(cut, .42 * sign, .42, 0, 1);
+    assert(underside > 0 && underside < .5, 'inside sleeve can slide against the vest');
+    assert.equal(freedom(cut, .42 * sign, .48, 0, 1), 1, 'outside sleeve moves freely');
+  }
 }
 assert.equal(freedom(profile('waistcoat_0'), .02, .32, .16, 0), 0, 'buttons');
 assert.equal(freedom(profile('frock_coat_body'), .105, .40, .16, 0), 0, 'lapel');

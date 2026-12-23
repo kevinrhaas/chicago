@@ -15,6 +15,8 @@ const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
 const { hemSkirts } = await import('../renderers/web/js/human-hem.js');
 const { cullHidden, kit } = await import('../renderers/web/js/human-drape.js');
+const { fairOuter } = await import('../renderers/web/js/human-fair.js');
+const { frameOf } = await import('../renderers/web/js/human-frockcoat.js');
 const { layOver } = await import('../renderers/web/js/human-layover.js');
 const { fitPrints, dressFinery } = await import('../renderers/web/js/human-finery.js');
 const { clothHuman } = await import('../renderers/web/js/fabric.js');
@@ -33,6 +35,33 @@ async function load(asset, lod = 1) {
   gltf.scene.updateMatrixWorld(true);
   const part = name => gltf.scene.getObjectByName(`${asset}_${name}_lod${lod}`);
   return { ...gltf, part };
+}
+
+// T-4545. The same waistband is worn above the bell, walking and shortened
+// day skirts. Probe all the way around at both portrait and street detail.
+for (const [year, lod] of [[1893, 0], [1904, 1], [1933, 1]]) {
+  const { scene, part } = await load('nelson_christine_1904_errand', lod);
+  hemSkirts(scene, { sceneId: year });
+  fairOuter(scene);
+  layOver(scene);
+  const skirt = kit.weldMeshes([part('walking_skirt')]), belt = part('errand_belt');
+  const cast = kit.triangleGrid(skirt.P, skirt.tris, .03);
+  const { O, U, scale } = frameOf(belt.skeleton);
+  const p = new THREE.Vector3(), radial = new THREE.Vector3();
+  const P = kit.bindPositions(belt);
+  let count = 0;
+  for (let i = 0; i < P.length; i += 3) {
+    p.fromArray(P, i).sub(O);
+    const y = p.dot(U);
+    if (y > .17 * scale) continue;
+    assert(y < .15 * scale, 'belt overlaps the top of the skirt');
+    radial.copy(p).addScaledVector(U, -y).normalize();
+    p.add(O);
+    const gap = cast(p.x, p.y, p.z, -radial.x, -radial.y, -radial.z, .016 * scale);
+    assert(Number.isFinite(gap), year + ' lower rim lies just outside the skirt');
+    count++;
+  }
+  assert(count > 40, 'sampled the lower rim');
 }
 
 for (const lod of [0, 1]) {

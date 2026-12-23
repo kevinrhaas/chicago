@@ -3,7 +3,7 @@
 // human-ease.js lets everyday trousers fall straight from the knee and a boy's jacket hang from the
 // chest. On the real bodies, at the nearest and farthest levels, it must:
 //   1. move the trousers below the knee and the jackets below the chest, outward only, never more
-//      than MAX_M, and leave every sleeve point (cloth weighted to the arm) where it was;
+//      than MAX_M (WORK_RISE_M at a worker's fork), and leave the jacket sleeves fixed;
 //   2. leave the triangles, UVs and skin weights as they were (positions and normals only);
 //   3. carry the jacket's buttons with the cloth under them;
 //   4. do nothing to a body it does not name, and be wired in both cloth paths (page and worker)
@@ -68,6 +68,7 @@ function checkTrouserCut(m, before, asset) {
   const { hip, up, left, front, knee } = axes(m);
   const p = new THREE.Vector3(), q = new THREE.Vector3(), a = m.geometry.attributes.position;
   let rear = 0, drop = 0, band = 0, bend = 0, crossed = 0, hem = Infinity, cuff = 0;
+  let pleat = 0, fly = 0, lower = 0;
   for (let i = 0; i < a.count; i++) {
     p.fromArray(before, i * 3).applyMatrix4(m.bindMatrix).sub(hip);
     q.fromBufferAttribute(a, i).applyMatrix4(m.bindMatrix).sub(hip);
@@ -76,6 +77,12 @@ function checkTrouserCut(m, before, asset) {
     if (h < hem) { hem = h; cuff = p.distanceTo(q); }
     if (h > 0.04) band = Math.max(band, p.distanceTo(q));
     if (Math.abs(h - knee) < 0.02) bend = Math.max(bend, p.distanceTo(q));
+    if (h < -0.27) lower = Math.max(lower, p.distanceTo(q));
+    if (h < -0.03 && h > -0.16 && p.dot(front) > .075) {
+      const x = Math.abs(p.dot(left)), depth = q.dot(front) - p.dot(front);
+      if (Math.abs(x - .107) < .027) pleat = Math.max(pleat, depth);
+      if (x < .05) fly = Math.max(fly, depth);
+    }
     if (h < -0.04 && h > -0.14) {
       rear = Math.max(rear, p.dot(front) - q.dot(front));
       drop = Math.max(drop, h - q.dot(up));
@@ -87,6 +94,15 @@ function checkTrouserCut(m, before, asset) {
     return;
   }
   ok(rear > .020 && drop > .010, m.name + ' hangs below the seat and clears the thigh');
+  // T-4545. The pleats must stand proud of the fly. The export's
+  // visible seat crease should be bridged down to the top of the thigh.
+  ok(lower <= E.MAX_M + 1e-4, m.name + ' retains the narrow allowance below the thigh');
+  if (asset === 'engage_1812') {
+    ok(drop > .030 && drop < .043 && pleat > .020, m.name + ' deerskin keeps a smaller allowance');
+  } else if (!/boy_/.test(asset)) {
+    ok(drop > .040 && rear > .035, m.name + ' work trousers clear the seat and fork');
+    ok(pleat > .025 && pleat > fly + .002, m.name + ' falls in pleats either side of the fly');
+  }
   if (asset === 'child_boy_1904') ok(hem > knee && cuff < 1e-6, m.name + ' keeps short trousers bound');
   else ok(bend > .008, m.name + ' has bending room at the knee');
 }
@@ -119,7 +135,8 @@ for (const asset of Object.keys(E.EASE)) {
       }
       if (!r && !/buttons/.test(m.name)) { ok(n === 0, `${m.name}: not eased, not moved (${n})`); continue; }
       if (!r) continue;
-      ok(far <= E.MAX_M + 1e-4, `${m.name}: at most ${E.MAX_M} m (${far.toFixed(4)})`);
+      const limit = r.kind === 'trousers' && E.EASE[asset].fullness ? E.WORK_RISE_M : E.MAX_M;
+      ok(far <= limit + 1e-4, `${m.name}: at most ${limit} m (${far.toFixed(4)})`);
       ok(armMoved === 0, `${m.name}: no sleeve point moved (${armMoved})`);
       moved[`${asset}|${r.kind}|${lod}`] = r.max_m;
       if (r.kind === 'trousers') checkTrouserCut(m, b.pos, asset);
@@ -169,20 +186,49 @@ for (const [asset, year, parts] of [
   const before = garments.map(snap);
   E.drapeFolds(scene, year);
   const ease = garments.map((mesh, j) => {
-    const { hip, up } = axes(mesh), pos = mesh.geometry.attributes.position;
+    const { hip, up, left } = axes(mesh), pos = mesh.geometry.attributes.position;
     const p = new THREE.Vector3(), q = new THREE.Vector3();
-    let waist = 0, band = 0;
+    let waist = 0, band = 0, upper = 0, lower = 0, cuff = 0;
     for (let i = 0; i < pos.count; i++) {
       p.fromArray(before[j].pos, i * 3).applyMatrix4(mesh.bindMatrix).sub(hip);
       q.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(hip);
       const h = p.dot(up);
       if (h < .125) band = Math.max(band, p.distanceTo(q));
       if (h > .15 && h < .25) waist = Math.max(waist, p.distanceTo(q));
+      const x = Math.abs(p.dot(left));
+      if (x > .32 && x < .43) upper = Math.max(upper, p.distanceTo(q));
+      if (x > .58 && x < .65) lower = Math.max(lower, p.distanceTo(q));
+      if (x > .71) cuff = Math.max(cuff, p.distanceTo(q));
     }
     ok(band < 1e-6 && waist > .008, mesh.name + ' hangs over the fixed waist');
+    if (j === 0) ok(upper > .010 && upper > lower && cuff < 1e-6, mesh.name + ' has room above the elbow and a fixed cuff');
     return waist;
   });
   ok(Math.max(...ease) - Math.min(...ease) < .005, asset + ' layers follow the shirt');
+}
+
+// The coat fronts must overlap across the fastening and part further
+// down for walking. Neither the boot end nor back vent may move.
+for (const lod of [0, 1, 2, 3]) {
+  const scene = await load('nelson_charles_1904_coachman', lod);
+  const mesh = meshesOf(scene).find(m => /_livery_coat_skirt_lod/.test(m.name));
+  const { hip, up, left, front } = axes(mesh);
+  const before = snap(mesh);
+  E.drapeFolds(scene, 1904);
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), pos = mesh.geometry.attributes.position;
+  let under = -Infinity, over = Infinity, vent = 0;
+  for (let i = 0; i < pos.count; i++) {
+    p.fromArray(before.pos, 3 * i).applyMatrix4(mesh.bindMatrix).sub(hip);
+    q.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(hip);
+    if (p.dot(up) < -.10 || p.dot(front) < 0) vent = Math.max(vent, p.distanceTo(q));
+    if (p.dot(up) < .10 || p.dot(front) < .13) continue;
+    if (p.dot(left) < 0) under = Math.max(under, q.dot(left));
+    else over = Math.min(over, q.dot(left));
+  }
+  ok(under - over > .007 && vent < 1e-6, mesh.name + ' laps at the waist but leaves the vents free');
+  const after = snap(mesh);
+  E.drapeFolds(scene, 1904);
+  ok(same(after.pos, snap(mesh).pos) && same(after.sw, before.sw) && same(after.uv, before.uv), mesh.name + ' fixed once without changing seams');
 }
 
 // The wool jacket spans the hollow below the lapels without lifting the
@@ -218,4 +264,4 @@ const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'u
 const worker = await fs.readFile(new URL('renderers/web/js/human-cloth-worker.js', here), 'utf8');
 ok(/tailor1835\(gltf\.scene\);\s*easeCloth\(gltf\.scene\);/.test(humans), 'humans.js eases after the tailoring');
 ok(/tailor1835\(gltf\.scene\);\s*easeCloth\(gltf\.scene\);/.test(worker), 'the cloth worker eases after the tailoring');
-console.log(`human ease: trousers straight from the knee, boys' jackets from the chest, sleeves untouched: ${checks} checks PASS`);
+console.log(`human ease: work trousers, shirt sleeves, jackets and livery: ${checks} checks PASS`);

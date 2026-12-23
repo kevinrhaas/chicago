@@ -41,9 +41,15 @@ export function foldMaterial(material) {
     const anchor = 'chiFabricGloss = worn;';
     if (!shader.uniforms.chiFabric || !shader.fragmentShader.includes(anchor)) return;
     shader.uniforms.chiFolds = { value: direction };
-    shader.fragmentShader = 'uniform float chiFolds;\n' + shader.fragmentShader.replace(anchor, relief + anchor);
+    shader.fragmentShader = 'uniform float chiFolds;\n' + shader.fragmentShader
+      .replace(anchor, relief + anchor)
+      // The flounce's 2.5 mm relief used to end in a single pixel. Across
+      // that step the normal flipped between bright and dark dashes. Ease
+      // the gathers into the stitching on both edges, including the scallops.
+      .replace('chiFabricH += g * 0.0025 * fadeB;',
+        'chiFabricH += g * 0.0025 * fadeB * smoothstep( 0.0, 0.34, min( d - foot, 1.0 - d ) );');
   };
-  material.customProgramCacheKey = () => key + '|chicago-folds-v1';
+  material.customProgramCacheKey = () => key + '|chicago-folds-v2';
   material.needsUpdate = true;
   patched.add(material);
 }

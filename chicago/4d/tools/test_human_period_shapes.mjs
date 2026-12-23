@@ -131,3 +131,68 @@ for (const lod of [0, 1]) {
   }
   console.log('Period cuts, independent riding clothes and posed skirts passed at LOD ' + lod);
 }
+
+// T-4545. Exercise the real, separately skinned panels. Neither changing
+// detail level nor revisiting the same garment should move the waist seam.
+const { fitBodices } = await js('human-bodice-fit');
+const { drapeFolds } = await js('human-ease');
+const { tuckPits } = await js('human-pits');
+for (const [year, asset, top, trim] of [
+  [1812, 'woman_working_1812', 'short_gown_body', 'neck_kerchief'],
+  [1835, 'flynn_mary_1835_dress_study', 'plain_closed_bodice'],
+  [1871, 'glessner_frances_m_1904', 'lady_jacket_body', 'lady_jacket_revers'],
+  [1893, 'nelson_christine_1904_errand', 'errand_shirtwaist'],
+  [1904, 'williamson_mattie_1904_cook_study', 'plain_closed_bodice', 'apron_straps'],
+  [1933, 'nelson_christine_1904_errand', 'errand_shirtwaist'],
+]) {
+  for (const lod of [0, 1, 2, 3]) {
+    const { scene, animations } = await load(asset, lod);
+    drapeFolds(scene, year);
+    const mesh = find(scene, top), old = points(mesh);
+    const rider = trim && find(scene, trim), before = rider && points(rider);
+    fitBodices(scene);
+    const after = points(mesh);
+    let under = 0, front = 0;
+    for (const [i, v] of old.entries()) {
+      const move = after[i].z - v.z;
+      assert(move > -.0001 && move < .045, top + ' moves only outward');
+      if (v.y < .17 || v.y > .51 || Math.abs(v.x) > .19) assert(after[i].distanceTo(v) < .0001, top + ' cuffs, collar and waist');
+      if (v.y > .21 && v.y < .35 && Math.abs(v.x) > .065) under = Math.max(under, move);
+      if (v.y > .35 && v.y < .43 && Math.abs(v.x) < .06) front = Math.max(front, move);
+    }
+    if (year === 1871) assert(under > .022 && front > .018, 'jacket bridges centre and sides at level ' + lod);
+    else assert(maxOffset(old, mesh) > .008, 'folds above waistband of ' + top + ' at level ' + lod);
+    if (trim) assert(maxOffset(before, rider) > .001, trim + ' follows bodice');
+    if (year === 1904) {
+      const straps = points(find(scene, 'apron_straps'));
+      const bib = Math.max(...points(find(scene, 'apron_bib')).map(v => v.y));
+      for (const sign of [-1, 1]) {
+        const end = Math.min(...straps.filter(v => sign * v.x > 0 && v.z > .1).map(v => v.y));
+        assert(end < bib - .015, 'each front strap overlaps the bib');
+      }
+    }
+    fitBodices(scene);
+    assert.equal(maxOffset(after, mesh), 0, 'fit only once');
+    if (lod === 1) {
+      const { tucked } = tuckPits(scene, animations, T);
+      const pit = tucked.find(piece => piece.mesh === mesh.name);
+      assert(pit && pit.max <= .016, top + ' keeps its sleeve seam at the arm');
+    }
+  }
+}
+// Uniform aprons have separately fitted seams. Preserve their existing
+// geometry and underarm tuck through this pass, including the frill.
+for (const [asset, pieces] of [
+  ['reynolds_mary_1904_maid', ['maid_bodice', 'apron_bib', 'apron_straps', 'apron_strap_frills']],
+  ['ryan_kate_1904_cook', ['cook_bodice', 'cook_apron_bib']],
+]) {
+  const { scene } = await load(asset, 1);
+  const uniform = pieces.map(name => find(scene, name));
+  const before = uniform.map(points);
+  fitBodices(scene);
+  uniform.forEach((mesh, i) => {
+    assert.equal(maxOffset(before[i], mesh), 0, mesh.name + ' keeps the fitted uniform seam');
+    assert(!mesh.geometry.userData.bodiceFit, 'keep the uniform sleeve tuck');
+  });
+}
+console.log('Bodices, sleeve seams and trims passed across all eras');
