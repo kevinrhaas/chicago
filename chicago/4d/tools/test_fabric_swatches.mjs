@@ -47,6 +47,7 @@ const here = new URL('../', import.meta.url);
 const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', here).href;
 const THREE = await import(threeURL);
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
+const { foldMaterial } = await import(new URL('renderers/web/js/human-folds.js', here));
 const F = await import(new URL('renderers/web/js/fabric.js', here));
 const { LAPEL: TRIM_LAPEL } = await import(new URL('renderers/web/js/human-trim.js', here));
 const { FACING } = await import(new URL('renderers/web/js/human-frockcoat.js', here));
@@ -119,21 +120,23 @@ const MIRROR = Object.freeze({
     'diffuseColor.rgb *= 1.0 + chiFabric.z * ( heather - 0.5 ) * 2.0 + chiFabric.y * 0.07 * weave + ( 1.0 - chiFabricWear.y ) * ( slub - 0.5 ) * 0.14;',
     'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );',
     'chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;',
-    'if ( chiFabricWear.z > 0.5 ) {',
+    'chiFabricGloss = worn;',
+  ],
+  folds: [
+    'if ( chiFolds > 0.5 ) {',
     'vec3 grain = p * vec3( 19.0, 3.2, 19.0 );',
     'float strength = 1.0;',
-    'if ( chiFabricWear.z > 2.5 ) {',
+    'if ( chiFolds > 2.5 ) {',
     'float arm = smoothstep( 0.19, 0.33, abs( p.x ) );',
     'grain += arm * vec3( -14.0 * ( p.x - sign( p.x ) * 0.26 ), 20.8 * ( p.y - 0.54 ), 5.0 * p.z );',
     'strength = 0.55 + arm * 0.35;',
-    'else if ( chiFabricWear.z > 1.5 ) {',
+    'else if ( chiFolds > 1.5 ) {',
     'grain.xz *= 1.35;',
     'strength = 0.76;',
     'float valley = chiFabricNoise( grain + vec3( 0.7, 0.0, -0.4 ) * rumple );',
     'float relief = ( 1.0 - smoothstep( 0.1, 0.7, valley ) ) * strength * ( 1.0 - smoothstep( 0.009, 0.021, hpx ) );',
     'diffuseColor.rgb *= 1.0 - 0.30 * relief;',
     'chiFabricH -= 0.0035 * relief;',
-    'chiFabricGloss = worn;',
   ],
   roughness: [
     'roughnessFactor = clamp( roughnessFactor - chiFabricGloss * 0.12, 0.35, 1.0 );',
@@ -154,7 +157,7 @@ const MIRROR = Object.freeze({
     'return normalize( abs( det ) * surfNorm - grad );',
   ],
 });
-function checkMirror(fragment) {
+function checkMirror(fragment, folds) {
   const color = statements(between(fragment, 'float chiFabricH = 0.0;', 'float chiFinGloss = 0.0;'));
   const rough = statements(between(fragment, '#include <roughnessmap_fragment>', '#include <metalnessmap_fragment>').slice('#include <roughnessmap_fragment>'.length));
   assert(squash(THREE.ShaderChunk.roughnessmap_fragment).startsWith('float roughnessFactor = roughness;'), 'three r185 reads roughness');
@@ -164,7 +167,7 @@ function checkMirror(fragment) {
     const extra = got.filter((s) => !w.includes(s)), missing = w.filter((s) => !got.includes(s));
     assert.deepEqual({ extra, missing }, { extra: [], missing: [] }, `${what}: fabric.js changed; bring tools/test_fabric_swatches.mjs's port along`);
   };
-  same(color, MIRROR.color, 'plain cloth colour and relief');
+  same(color, folds ? MIRROR.color.concat(MIRROR.folds) : MIRROR.color, 'plain cloth colour and relief');
   same(rough, MIRROR.roughness, 'roughness');
   same(sheen, MIRROR.sheen, 'sheen');
   for (const s of [...MIRROR.normal, ...MIRROR.functions]) assert(squash(fragment).includes(squash(s)), `fabric.js no longer reads: ${s}`);
@@ -259,13 +262,14 @@ function prepare(material, albedo = null, { runtime = true } = {}) {
   const m = material.clone(); m.name = material.name; m.userData = { ...material.userData };
   if (albedo != null) m.color.setRGB(albedo, albedo, albedo, THREE.LinearSRGBColorSpace);
   const cloth = F.patchFabric(m);
+  if (cloth) foldMaterial(m);
   if (runtime) F.metalFor(m);
   const out = { name: m.name, cloth, color: [m.color.r, m.color.g, m.color.b], roughness: m.roughness, metalness: m.metalness };
   if (cloth) {
     const shader = compiled(m);
-    checkMirror(shader.fragmentShader);
+    checkMirror(shader.fragmentShader, shader.uniforms.chiFolds);
     const u = shader.uniforms;
-    out.fabric = u.chiFabric.value.toArray(); out.wear = u.chiFabricWear.value.toArray();
+    out.fabric = u.chiFabric.value.toArray(); out.wear = u.chiFabricWear.value.toArray(); out.folds = u.chiFolds?.value ?? 0;
     out.fin = u.chiFin.value.toArray(); out.pat = u.chiFinPat.value.toArray();
     assert(out.pat.every((v) => v === 0) && u.chiFinBand.value.every((b) => b.z === 0), `${m.name}: no pattern or trims, so the finery block is identity`);
   }
@@ -339,7 +343,7 @@ function colourAndHeight(mat, g, rate, hpx) {
   const grey = (d[0] * 0.3 + d[1] * 0.59 + d[2] * 0.11) * 1.12;
   d = d.map((c) => c + (grey - c) * worn * 0.18);
   let H = weave * wv * 0.0004 + (rumple - 0.5) * rw * 0.6;
-  const folds = mat.wear[2];
+  const folds = mat.folds;
   if (folds > 0.5) {
     let grain = [19 * p[0], 3.2 * p[1], 19 * p[2]], strength = 1;
     if (folds > 2.5) {

@@ -83,6 +83,7 @@ import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { clothHuman } from './fabric.js';
+import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
@@ -2496,6 +2497,7 @@ export class HumanActor {
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
     clothHuman(scene);
+    foldRelief(scene);
     if (year >= 1920 && dress?.finery) fitPrints(scene);
     // T-4455: a hat band of its own on a twin of the shared material (fabric.js hatBand) goes with the figure.
     scene.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m?.userData?.chiBandOwned && !looked.includes(m)) looked.push(m); });
