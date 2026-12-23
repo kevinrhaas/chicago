@@ -151,9 +151,12 @@ export function profiledGroundHeight(terrain, decks, e, n) {
  * heightfield under it. Over water a deck wins; with no deck the terrain's own surface
  * answers (not walkHeight's wading barrier: nobody is placed standing in the river).
  */
-export function deckGroundHeight(terrain, decks, e, n, visibleBase = null) {
+export function deckGroundHeight(terrain, decks, e, n, visibleBase = null, forFigure = false) {
   let height = null;
   for (const d of decksNear(decks, e, n)) {
+    // T-4562: a road spanning an explicitly lower pedestrian route is
+    // overhead for its crowd. Keep the ordinary upper deck for the camera.
+    if (forFigure && d.figuresBelow) continue;
     // A house floor's walls (house-floors.js) turn the visitor back; nobody is stood on one.
     if (d.wall || !insideDeck(e, n, d.pts)) continue;
     const y = deckHeightAt(d, e, n);
@@ -169,8 +172,8 @@ export function deckGroundHeight(terrain, decks, e, n, visibleBase = null) {
  * Navigation's water barrier and explicit actor stair/path heights are not involved. */
 export function figureGroundHeight(terrain, decks, e, n, yardLift = 0, maskedStreetHeight = null) {
   if (!finite(maskedStreetHeight) || terrain.isWater(e, n)) {
-    return Math.max(deckGroundHeight(terrain, decks, e, n), terrain.surfaceHeight(e, n) + yardLift);
+    return Math.max(deckGroundHeight(terrain, decks, e, n, null, true), terrain.surfaceHeight(e, n) + yardLift);
   }
-  const floor = deckGroundHeight(terrain, decks, e, n, maskedStreetHeight);
+  const floor = deckGroundHeight(terrain, decks, e, n, maskedStreetHeight, true);
   return Math.max(floor, yardLift > 0 ? terrain.surfaceHeight(e, n) + yardLift : maskedStreetHeight);
 }

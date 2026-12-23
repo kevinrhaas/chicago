@@ -296,7 +296,7 @@ function fairSight({ e, n, heading }) {
 export function createFairPeople(hour) {
   const people = [];
   function add(key, role, [asset_id, dress], at, detail = {}) {
-    people.push({ person:'fair1893-'+key, asset_id, role, at, far:true,
+    people.push({ person:'fair1893-'+key, asset_id, role, at, far:true, wholeNear:true,
       ...(dress ? { dress_of:'pa1904_'+dress } : {}), ...detail });
   }
   let cook = 0;

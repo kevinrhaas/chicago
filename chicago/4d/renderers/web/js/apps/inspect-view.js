@@ -227,6 +227,12 @@ function render(root, ctx) {
     : [...fallbackChips(s), ...(opening.kind[0] ? [{ text: opening.kind[0], grade: useGrade }] : [])];
   for (const c of chipList.filter((x) => x.text)) chips.append(line(doc, 'li', 'insp-chip', c.text, c.grade));
   if (chips.children.length) page.append(chips);
+  for (const schedule of record?.showtimes ?? []) {
+    const times = el(doc, 'section', 'insp-showtimes');
+    times.append(el(doc, 'h3', 'insp-kicker', schedule.title));
+    for (const text of schedule.lines) times.append(el(doc, 'p', 'insp-time', text));
+    page.append(times);
+  }
 
   // 3. Summary.
   // The fair has authored site notes in its context layer. Preserve their

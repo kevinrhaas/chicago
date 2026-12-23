@@ -247,7 +247,7 @@ export function gripHands(root, grip, fit = { x: 0, y: 0, z: 0 }) {
  * The layer. `parent` takes its meshes; `attach(store)` (humans.js's asset store) starts the
  * loads; until a dress has loaded nobody of it is drawn (a train runs empty a moment at boot).
  */
-export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = false, grips = [] } = {}) {
+export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = false, grips = [], benches = null } = {}) {
   const pool = new Map(); // `${kind}:${dress}` -> InstancedMesh
   const held = [];
   let store = null, disposed = false;
@@ -285,8 +285,9 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
             : r >= 0 ? bakeFigure(gltf, clip, true, { rise: (r + 0.5) / RISE_FRAMES })
               : kind === 'footboard' ? bakeFigure(gltf, clip, true, { calf: FOOTBOARD.calf })
               : grip ? bakeFigure(gltf, clip, true, { grip })
-                : bakeFigure(gltf, clip, kind === 'seated');
+                : bakeFigure(gltf, clip, kind === 'seated', {dress: kind === 'seated' ? benches?.stowBasket : null});
         } catch { continue; }
+        if (kind === 'seated') benches?.register(dress,store,clip,baked.fit);
         const cap = Math.round((f >= 0 ? CAP.walking : r >= 0 ? CAP.rising : grip ? CAP.grip : CAP[kind]) / (light ? 2 : 1));
         const mesh = new THREE.InstancedMesh(baked.geometry, baked.materials, cap);
         mesh.name = `fair-figures:${kind}:${dress}`;
@@ -337,6 +338,7 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
     matrix: () => m4,
     dispose() {
       disposed = true;
+      benches?.dispose();
       for (const mesh of pool.values()) {
         mesh.removeFromParent(); mesh.geometry.dispose();
         for (const m of mesh.material) m.dispose();

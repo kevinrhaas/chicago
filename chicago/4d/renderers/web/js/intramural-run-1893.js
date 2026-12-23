@@ -20,6 +20,7 @@
  * stops are reconstructions (liberty L-1893-rail-runs-4414).
  */
 import * as THREE from 'three';
+import { insideDeck } from './deck-surface.js';
 import { sculpture } from './basin-mesh.js';
 import { drawTrain, drawWheelset, drawGateLeaf, axlesOf, WHEEL_R, CAR_PITCH, BENCHES, SEAT_Y, SEAT_X, BAYS, BAY_STEP,
   GATE_X, GATE_TRAVEL } from './intramural-train-1893.js';
@@ -77,11 +78,11 @@ export function circuit(main, north, south) {
  * Build the running trains. `stations`: drawStations' list ({ site, s, start, end, point });
  * `material`: the rail's own. Returns { meshes, service, update(dt), riders(), crews() }.
  */
-export function intramuralRun({ main, north, south, stations, light, material, ground }) {
+export function intramuralRun({ main, north, south, stations, decks, light, material, ground }) {
   const track = circuit(main, north, south);
   const trainLength = CARS * CAR_PITCH;
   // A stop each way at each station: the train centred on the platform, the head half a train on.
-  const stops = [];
+  const stops = [], platforms = new Map();
   for (const st of stations) {
     for (const side of [1, -1]) {
       const u = track.onMain(st.s + side * trainLength / 2, side);
@@ -89,10 +90,15 @@ export function intramuralRun({ main, north, south, stations, light, material, g
       const seatS = st.s + side * (trainLength / 2 - 1.5 * CAR_PITCH);
       const p = main.at(seatS);
       const mid = 4.825;
-      stops.push({ id: `intramural:${st.site}:${side > 0 ? 'south' : 'north'}`, u, side,
+      // Station sections measure positive offsets to the right. The
+      // circuit measures its track offset to the left.
+      const deck = decks.find(d => d.id === `intramural:${st.site}:platform:${-side}`);
+      const stop = { id: `intramural:${st.site}:${side > 0 ? 'south' : 'north'}`, u, side,
         name: `${st.site} · Intramural ${side > 0 ? 'southbound' : 'northbound'}`,
-        e: p.e + p.z * mid * side, n: p.n + p.x * mid * side, y: p.y + FLOOR, raised: true,
-        yaw_deg: deg(-side * p.z, -side * p.x) });
+        e: p.e + p.z * mid * side, n: p.n + p.x * mid * side, y: deck.y, raised: true,
+        yaw_deg: deg(-side * p.z, -side * p.x) };
+      stops.push(stop);
+      platforms.set(stop, deck);
     }
   }
   const line = loopLine({ length: track.length, stops, trains: TRAINS, train: trainLength, cruise: CRUISE_M_S,
@@ -222,6 +228,30 @@ export function intramuralRun({ main, north, south, stations, light, material, g
   // the gate's line and one behind, on the platform's inner half. No gate where a canopy post
   // stands in its way or past the platform's end.
   const stopFrames = line.stops.map((st) => Array.from({ length: CARS }, (_, c) => frameAt(st.u, c, { m: new THREE.Matrix4() })));
+  // T-4565. Leave the map pin and exit beside car two. The whole
+  // curved platform can board, including the stair end at Mount Vernon.
+  function boardAt(stop, e, n, groundY) {
+    const deck = platforms.get(stop);
+    if (!Number.isFinite(groundY) || Math.abs(groundY - deck.y) > .25 ||
+        !insideDeck(e, n, deck.pts)) return null;
+    // First half of the deck outline follows the track. Use the closest
+    // point along that edge for Interact, even before the train arrives.
+    let best = Infinity, x, y;
+    for (let i = 1; i < deck.pts.length / 2; i++) {
+      const [a,b] = deck.pts[i-1], [c,d] = deck.pts[i];
+      const de = c-a, dn = d-b;
+      const t = Math.max(0,Math.min(1,((e-a)*de+(n-b)*dn)/(de*de+dn*dn)));
+      const pe = a+t*de, pn = b+t*dn, dist = Math.hypot(pe-e,pn-n);
+      if (dist < best) { best = dist; x = pe; y = pn; }
+    }
+    // A click at the rear must hit the rear car, not an elongated
+    // rectangle centred on the reserved visitor seat in the second car.
+    const cars = stopFrames[line.stops.indexOf(stop)];
+    const distance = f => Math.hypot(f.e-e,f.n-n);
+    const f = cars.reduce((a,b) => distance(a) < distance(b) ? a : b);
+    return { e:x, n:y, from:{e,n,y:groundY},
+      hit:{e:f.e,n:f.n,y:f.y+FLOOR,yaw:f.yaw,width:2*HALF_W,length:CAR_PITCH,height:2.4} };
+  }
   const PLATFORM = { span: 58, bays: 12 };
   const spots = line.stops.map((st, k) => {
     const station = stations.find((s) => st.id.startsWith(`intramural:${s.site}:`));
@@ -310,6 +340,11 @@ export function intramuralRun({ main, north, south, stations, light, material, g
   let current = [];
   const service = {
     stops: line.stops,
+    boardAt,
+    visitorSeat() {
+      const train = line.trains.find(t => t.visitor);
+      return train ? current[train.i] : null;
+    },
     routes: [],
     cars: () => current,
     update(dt) { line.update(dt); exchange.update(dt); place(); current = line.trains.map(record); },

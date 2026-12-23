@@ -1001,7 +1001,8 @@ function headHtml(s, record, called, p, place, { titleRow = true } = {}) {
     ${s.id === 'glessner_house' ? `<p><a href="${new URL('../glessner-baseline.html', import.meta.url).href}" target="_blank" rel="noopener">Photographic comparison baseline ↗</a></p>` : ''}
     ${aka}
     ${kindLine}
-    ${whereLine}
+    ${whereLine}${(record?.showtimes ?? []).map(({ title, lines }) => `<p class="pop-account"><strong>${escapeHtml(title)}</strong><br>${
+      lines.map(escapeHtml).join('<br>')}</p>`).join('')}
     ${flagBlock}
   </div>`;
 }

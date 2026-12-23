@@ -292,6 +292,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // share one transform and one clock, even for a train of instanced cars.
   const services = new Set();
   const fairRuns = [];
+  let intramural = null;
   let chairHires1933 = [];
   function registerService(service) {
     if (!service || services.has(service)) return;
@@ -693,7 +694,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // T-4414: the Intramural's trains run, with riders and motormen.
     if (rail.electric?.run) {
       registerService(rail.electric.run.service);
-      fairRuns.push(rail.electric.run);
+      intramural = rail.electric.run;
+      fairRuns.push(intramural);
       (out.fairTrains ??= []).push({ kind: 'intramural', service: rail.electric.run.service });
     }
     // T-4414: and the Alley L's trains run into the fair terminal over the Annex.
@@ -837,8 +839,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
   }
   if (fairRuns.length) {
-    const { createFairFigures } = await import('./fair-figures-1893.js');
-    const figures = createFairFigures({ parent: out.group, light: detail === 'light' });
+    const { createFairFigures, RIDER_DRESSES } = await import('./fair-figures-1893.js');
+    const benches = intramural ? (await import('./intramural-riders-1893.js')).createBenchRiders({
+      parent:out.group, dresses:RIDER_DRESSES, light:detail==='light', visitorSeat:intramural.service.visitorSeat,
+    }) : null;
+    const figures = createFairFigures({ parent: out.group, light: detail === 'light', benches });
     out.fairFigures = figures;
     // T-4415: the chairs' attendants, baked from the same asset store when it is attached.
     let attendants = null;
@@ -860,12 +865,14 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // aboard is under a couple of pixels.
     const reach = detail === 'light' ? 160 : detail === 'balanced' ? 240 : 320;
     const eye = { e: 0, n: 0 };
-    out.placeFairFigures = (camera, more = null) => {
+    out.placeFairFigures = (camera, more = null, dt = 0) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
       const seated = [], standing = [], walking = [], rising = [], footboard = [];
       for (const run of fairRuns) {
         run.watch?.(camera); // T-4414: who may come up or go from a stair's foot is out of view
-        (run.riderKind === 'footboard' ? footboard : seated).push(...(run.riders?.(eye, reach) ?? []));
+        const riders = run.riders?.(eye, reach) ?? [];
+        if (run === intramural) seated.push(...benches.place(riders,camera,dt));
+        else (run.riderKind === 'footboard' ? footboard : seated).push(...riders);
         standing.push(...(run.crews?.(eye, reach) ?? []));
         // T-4414: those waiting on the platforms, and riders stepping off and on
         standing.push(...(run.waiting?.(eye, reach) ?? []));
@@ -1124,7 +1131,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
       const riders = out.placeRideFigures?.(camera) ?? null;
-      out.placeFairFigures?.(camera, riders);
+      out.placeFairFigures?.(camera, riders, dt);
     };
   }
   if (smallCraft && water) {
@@ -1239,6 +1246,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     for (const district of out.doc.fair_districts ?? []) {
       for (const building of district.buildings) fairSites.set(building.id, building);
     }
+    // The independent arena is built with Woodlawn, outside the fair districts.
+    const arena = neighbors?.pieces.find(({ owner }) => owner?.id === 'wild_west_1893')?.owner;
+    if (arena) fairSites.set(arena.id, arena);
     if (landmark) fairSites.set(landmark.id, landmark);
     for (const site of out.doc.fair_basin?.sites ?? []) fairSites.set(site.id, site);
     for (const site of landing.sites) fairSites.set(site.id,site);
@@ -1257,6 +1267,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   if (out.doc.congress_terminal) fairSites.set(out.doc.congress_terminal.id,out.doc.congress_terminal);
   // T-4503. Picking and photograph links share the same historical service notes.
   const visitorNotes = historic ? (await import('./visitor-notes-1893.js')).withVisitorNotes : null;
+  const shows = historic ? await import('./showtimes-1893.js') : null;
   function recordFor(massing) {
     const description = visitorNotes ? visitorNotes(massing) : massing;
     const sidecar = {
@@ -1278,7 +1289,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
         sidecar.placement.local_e = origin[0];
         sidecar.placement.local_n = origin[1];
       }
-      return { id: massing.id, sidecar };
+      // Show hours belong to the running scene, separate from the historical sidecar.
+      const showtimes = shows.showtimesFor1893(massing.id);
+      return showtimes.length ? { id: massing.id, sidecar, showtimes } : { id: massing.id, sidecar };
     }
     const sources = massing.source_ids ?? [];
     const plan = sources.filter(id => id === 'sanborn_1933_century_progress');

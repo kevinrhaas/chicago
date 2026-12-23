@@ -1002,6 +1002,39 @@ for (const fail of [false, true]) {
   ok(coarseNear.every((p) => Math.hypot(p.e - eyeE, p.n) > furthest - walkersMod.SWAP_M - 0.5), `nobody coarse much nearer than a figure (${coarseNear.length} coarse within 12 m; furthest figure ${furthest.toFixed(1)} m)`);
   light.dispose();
   camera.position.set(0, 1.6, 0);
+
+  // T-4562: more people in one Midway bay than there are rigs, including
+  // somebody about to turn. No proxy while a skin loads or after a turn.
+  for (const tier of ['full', 'balanced', 'light']) {
+    const fair = crowd.createCrowd({ humans, days, tier, scene: '1893' });
+    const rows = Array.from({ length: 45 }, (_, i) => {
+      const n = -3 - i / 6;
+      const path = [[-5, n], [5, n]];
+      return { person: 'fair1893-crowd-' + i, asset_id: 'dress_0', wholeNear: true, far: true,
+        d: -n, minute: 600, phase: .9, pace: 1.4, path, returnPath: [path[1], path[0]] };
+    });
+    rows.push({ person: 'fair1893-party-1', asset_id: 'dress_0', wholeNear: true,
+      d: 11, at: { e: 0, n: -11, heading_deg: 0 }, far: true });
+    rows.push({ ...rows[0], person: 'distant', d: 54, path: [[-5,-54],[5,-54]], returnPath: [[5,-54],[-5,-54]] });
+    fair.addSource({ outdoors: () => rows });
+    const start = made.length;
+    for (let i = 0; i < 120; i++) {
+      // An actor can clear a completed path between two crowd sorts.
+      for (const a of made.slice(start)) if (a.path?.arrived) a.path = null;
+      fair.update(.1, camera, { e: 0, n: 0 });
+      const near = fair.sample(60).filter(p => p.d < 14);
+      ok(near.length && near.every(p => p.wm === 0 && p.wf === 0), tier + ' no foreground proxies');
+      ok(fair.census().walkersNow <= CAP[tier], tier + ' fair respects the rig limit');
+      if (i === 15) ok(made[start]?.e < 4.9 && !made[start].disposed, tier + ' first walker turns back');
+    }
+    const live = made.slice(start).filter(a => !a.disposed);
+    ok(live.length === CAP[tier] && live.every(a => a.body), tier + ' fills the foreground with detailed figures');
+    ok(!fair.draws('fair1893-party-1') && !fair.placeOf('fair1893-party-1'), tier + ' hidden extras cannot be picked');
+    ok(live.includes(made[start]) && made[start].e > -2, tier + ' keeps the same walker through both returns');
+    ok(fair.sample(60).some(p => p.key === 'distant' && p.wm + p.wf > .9), tier + ' keeps the background crowd');
+    ok(fair.spacingActors().length === CAP[tier], tier + ' no invisible walkers pushing the crowd');
+    fair.dispose();
+  }
 }
 
 // ── T-4185 (Kevin 2026-12-13: "Crowd extras still can't tell stories"): a source's standing people

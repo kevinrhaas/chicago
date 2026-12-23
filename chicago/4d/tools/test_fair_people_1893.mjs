@@ -22,6 +22,7 @@ export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
     const female = /frances|christine|ryan_kate|reynolds_mary|child_girl/.test(asset);
     assert.equal(kind.sex, female ? 'f' : 'm', asset);
   }
+  assert.ok(people.every(p=>p.wholeNear), 'no simplified figures up close, including attendants');
   const paths = people.filter(p => p.path);
   assert.equal(paths.length, 237);
   assert.ok(people.filter(p => !p.path).every(p => !p.sightAt), 'leave workers and families in place');

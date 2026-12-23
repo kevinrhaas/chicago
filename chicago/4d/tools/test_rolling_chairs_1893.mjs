@@ -20,6 +20,7 @@
  *      seat"): every rider dress, baked as `footboard`, keeps its shins out of the seat's front and
  *      its soles on, not through, the footboard
  *      (team-bodies.js bodies).
+ *   7. the same dresses on the Intramural benches, up close in Full and Light.
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -215,13 +216,14 @@ ok(blue[2] > blue[1] && blue[1] > blue[0] && blue[2] > 0.5, `in light blue: ${bl
     out.writeUInt32LE(bin.length, 20 + j.length); out.writeUInt32LE(0x004e4942, 24 + j.length); bin.copy(out, 28 + j.length);
     return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
   };
-  const load = (id) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    .parseAsync(geometryOnly(fs.readFileSync(new URL(`../assets/humans/web/${id}.lod3.glb`, import.meta.url))), '');
+  const load = (id,lod=3) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(geometryOnly(fs.readFileSync(new URL(`../assets/humans/web/${id}.lod${lod}.glb`, import.meta.url))), '');
   const clip = (await load('anonymous_working_driver_1904')).animations.find((c) => c.name === 'sit_drive_look_v2');
   ok(clip, 'the seated clip loads');
   // the seat's front half and its apron (chairGeometry), and the footboard's board
   const front = [[-0.27, 0.21, 0.25], [0.27, 0.45, 0.43]], board = [[-0.22, 0.215, 0.57], [0.22, 0.24, 0.93]];
   const inside = (x, y, z, [a, b]) => x > a[0] && x < b[0] && y > a[1] && y < b[1] && z > a[2] && z < b[2];
+  const benchFits = new Map();
   for (const id of FF.RIDER_DRESSES) {
     const { geometry } = FF.bakeFigure(await load(id), clip, true, { calf: FF.FOOTBOARD.calf });
     const P = geometry.attributes.position;
@@ -231,12 +233,118 @@ ok(blue[2] > blue[1] && blue[1] > blue[0] && blue[2] > 0.5, `in light blue: ${bl
       if (inside(x, y, z, front)) cut++;
       if (inside(x, y, z, board)) sunk++;
     }
-    const { geometry: g60 } = FF.bakeFigure(await load(id), clip, true);
+    const { geometry: g60,fit } = FF.bakeFigure(await load(id), clip, true);
+    benchFits.set(id,fit);
     for (let i = 0; i < g60.attributes.position.count; i++) {
       if (inside(g60.attributes.position.getX(i) + C.SEAT[0], g60.attributes.position.getY(i) + C.SEAT[1], g60.attributes.position.getZ(i) + C.SEAT[2], front)) bench++;
     }
     ok(cut === 0, `${id}: no leg through the seat's front (${cut} points; a bench's pose would put ${bench} there)`);
     ok(sunk <= 16, `${id}: soles on the footboard, not through it (${sunk} points within its 2.5 cm)`);
+  }
+
+  // T-4566. The same four people on a nearby Intramural bench get
+  // separate live skeletons. Real assets, including both near levels.
+  const { createBenchRiders } = await js('intramural-riders-1893.js');
+  for (const light of [false,true]) {
+    const parent = new THREE.Group(), dresses = FF.RIDER_DRESSES;
+    let aboard=null;
+    const bench = createBenchRiders({parent,dresses,light,visitorSeat:()=>aboard});
+    const assets = new Map(), refs = new Set();
+    const store = {
+      acquire(id,lod) {
+        ok(lod === (light ? 1 : 0) && !refs.has(id),'one detailed asset per dress');
+        refs.add(id);
+        return Promise.resolve(assets.get(id));
+      },
+      release(id,lod) { ok(lod === (light ? 1 : 0) && refs.delete(id),'matching lease'); },
+    };
+    for (const dress of dresses) {
+      assets.set(dress,await load(dress,light ? 1 : 0));
+      bench.register(dress,store,clip,benchFits.get(dress));
+    }
+    const camera = {position:new THREE.Vector3(0,1,0)};
+    const seats = Array.from({length:12},(_,i)=>({i,m:new THREE.Matrix4().makeTranslation((i%4-1.5)*.59,0,Math.floor(i/4))}));
+    const far = {i:20,m:new THREE.Matrix4().makeTranslation(0,0,50)};
+    const all = [...seats,far];
+    const step = dt => {
+      const keep = bench.place(all,camera,dt);
+      ok(keep.length === 1 && keep[0] === far,'distant bench stays batched, no duplicate up close');
+      parent.updateMatrixWorld(true);
+    };
+    step(0);
+    await Promise.resolve();
+    for (let i=0;i<9;i++) step(1/30);
+    ok(parent.children.length === (light ? 4 : 8),'bounded live rigs');
+    const people = parent.children.map(root=>{
+      const bone = n=>root.getObjectByName(n);
+      const at = n=>bone(n).getWorldPosition(new THREE.Vector3()).sub(root.position);
+      const head = bone('head'), chest = bone('spine_02');
+      let face, sole=Infinity;
+      root.traverse(o=>{
+        if (!o.isMesh || !o.visible) return;
+        ok(!/market_basket|basket_cloth/.test(o.name),'carry basket set aside');
+        if (o.morphTargetDictionary?.eyeBlinkLeft != null) face=o;
+        if (/closed_shoes/.test(o.name)) {
+          o.skeleton.update();
+          for (let k=0;k<o.geometry.attributes.position.count;k++) {
+            const p = o.getVertexPosition(k,v).applyMatrix4(o.matrixWorld);
+            sole=Math.min(sole,p.y-root.position.y);
+          }
+        }
+      });
+      ok(face && Math.abs(sole+.451)<.012,'blink targets and soles at the floor: '+sole);
+      if (/frances|christine/.test(root.name)) {
+        // Check the actual posed skin under the skirt on both flanks.
+        // The standing garment alone exposed a wedge by the hip when
+        // the legs were bent and the waist was pulled forward.
+        const panel=root.getObjectByName('intramural:skirt-yoke');
+        ok(panel && panel.visible,'seated skirt follows the hip');
+        const ray=new THREE.Raycaster(), inward=new THREE.Vector3(), local=new THREE.Vector3();
+        let covered=0;
+        face.skeleton.update();
+        for (let k=0;k<face.geometry.attributes.position.count;k++) {
+          face.getVertexPosition(k,v).applyMatrix4(face.matrixWorld);
+          const {x,y,z}=local.subVectors(v,root.position);
+          if (y<.145 || y>.275 || z<.16 || z>.38 || Math.abs(x)<.09) continue;
+          inward.set(-Math.sign(x),0,0);
+          ray.set(v.addScaledVector(inward,-.3),inward);
+          const hit=ray.intersectObject(panel)[0];
+          ok(hit && hit.distance<.3,'cloth covers seated skin at '+[x,y,z]);
+          covered++;
+        }
+        ok(covered>8,'hip regression samples both skirted bodies');
+      }
+      const hand=at('hand_l'), knee=at('calf_l');
+      ok(hand.y>knee.y+.04 && hand.y<knee.y+.22 && hand.z<knee.z,'hand above the thigh');
+      return {head,chest,face,at,start:head.quaternion.clone(),rest:chest.quaternion.clone(),hip:at('thigh_l'),blink:0,look:0,breath:0};
+    });
+    for (let i=0;i<180;i++) {
+      step(1/30);
+      for (const a of people) {
+        a.blink=Math.max(a.blink,a.face.morphTargetInfluences[a.face.morphTargetDictionary.eyeBlinkLeft]);
+        a.look=Math.max(a.look,a.head.quaternion.angleTo(a.start));
+        a.breath=Math.max(a.breath,a.chest.quaternion.angleTo(a.rest));
+      }
+    }
+    for (const a of people) {
+      ok(a.blink>.5 && a.look>.02 && a.breath>.001,'blink, glance and breathe independently');
+      ok(a.hip.distanceTo(a.at('thigh_l'))<.002,'seated pelvis stays on the bench');
+    }
+    ok(people[0].head.quaternion.angleTo(people[1].head.quaternion)>.01,'different gazes');
+    // During the context update the rider's provisional camera can be
+    // more than seven metres below the elevated bench (Mount Vernon).
+    aboard={e:0,n:0,y:-.451,seated:true};
+    camera.position.y=-7;
+    step(.02);
+    ok(parent.children.every(r=>r.visible),'the moving seat keeps its neighbours above street level');
+    aboard=null;
+    camera.position.y=1;
+    const still=people[0].head.quaternion.clone();
+    step(0);
+    ok(still.angleTo(people[0].head.quaternion)<.00001,'a held frame keeps the pose');
+    camera.position.y=100;
+    ok(bench.place(all,camera,16).length===all.length && !refs.size && !parent.children.length,'leave the trains in the distance');
+    bench.dispose();
   }
 }
 
