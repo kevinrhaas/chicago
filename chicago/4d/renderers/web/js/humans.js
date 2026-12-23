@@ -2565,7 +2565,9 @@ export class HumanActor {
       pool.add(this);
     }
     this.garments ??= createHumanGarments(this.body.scene);
-    this.garments.step(dt, this.root, visitor ? 1 : Math.min(1, reach - distance), mounted);
+    // Slice admission as we do for hair. The articulated garment stays
+    // visible throughout, even when several neighbours arrive together.
+    this.garments.step(dt, this.root, visitor ? 1 : Math.min(1, reach - distance), mounted, visitor ? 2 : 1);
   }
 
   /** The clip names this figure can play now (body plus library). */

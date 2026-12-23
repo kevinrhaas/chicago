@@ -16,7 +16,8 @@ const bone = new THREE.Matrix4(), skin = new THREE.Matrix4();
 // Lend all immutable attributes to the moving skin, as human-skirt does for
 // its weight binding. A neighbour may be wearing precisely the same asset.
 function surface(mesh) {
-  const source = mesh.geometry, g = new THREE.BufferGeometry();
+  let source = mesh.geometry;
+  const g = new THREE.BufferGeometry();
   g.name = source.name;
   g.userData = { ...source.userData };
   g.setIndex(source.index);
@@ -36,6 +37,17 @@ function surface(mesh) {
   }
   const n = source.attributes.position.count;
   const links = new Uint32Array(n * 4), blend = new Float32Array(n * 4);
+  // The lap and the bell share all points and triangles. Switch just
+  // their influence rows, even if the pose changes during preparation.
+  function bind() {
+    const next = mesh.geometry;
+    if (next === g || next === source) return true;
+    if (next.attributes.position !== source.attributes.position || next.index !== source.index) return false;
+    source = next;
+    g.setAttribute('skinIndex', source.attributes.skinIndex);
+    g.setAttribute('skinWeight', source.attributes.skinWeight);
+    return true;
+  }
   function dispose() {
     if (mesh.geometry === g) mesh.geometry = source;
     for (const k of Object.keys(g.attributes)) if (!base[k]) g.deleteAttribute(k);
@@ -43,17 +55,18 @@ function surface(mesh) {
     g.morphAttributes = {};
     g.dispose();
   }
-  return { mesh, source, g, base, links, blend, dispose };
+  return { mesh, get source() { return source; }, g, base, links, blend, bind, dispose };
 }
 
 // Group by piece, not draw call. Border strips and the two sides of a UV
 // seam find the same particles. Do not weld across legs or under an arm.
-function sample(s, cut, cells, nodes) {
+function* sample(s, cut, cells, nodes) {
   const { mesh, source } = s, sk = mesh.skeleton, f = frameOf(sk);
   const { skinIndex, skinWeight, position } = source.attributes;
   const armBones = sk.bones.map(o => ARM.test(o.name));
   const xyz = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
+    if ((i & 255) === 255) yield;
     v.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix).sub(f.O).divideScalar(f.scale);
     const x = v.dot(f.L), y = v.dot(f.U), z = v.dot(f.F);
     v.set(x, y, z).toArray(xyz, i * 3);
@@ -77,6 +90,7 @@ function sample(s, cut, cells, nodes) {
       p.dist = dist;
       p.point.copy(v);
       p.mesh = mesh;
+      p.surface = s;
       p.vertex = i;
       p.arm = arm > .5;
     }
@@ -87,7 +101,7 @@ function sample(s, cut, cells, nodes) {
 
 // Collapse the real triangle edges, including diagonals, onto the samples.
 // A two-edge span across each fold gives bending resistance.
-function network(surfaces, nodes) {
+function* network(surfaces, nodes) {
   const edges = [], bends = [];
   function link(i, j) {
     if (i === j || nodes[i].near.has(j)) return;
@@ -98,12 +112,14 @@ function network(surfaces, nodes) {
   for (const s of surfaces) {
     const idx = s.source.index, count = idx?.count ?? s.source.attributes.position.count;
     for (let k = 0; k + 2 < count; k += 3) {
+      if (k % 1536 === 1533) yield;
       const i = s.links[4 * (idx ? idx.getX(k) : k)], j = s.links[4 * (idx ? idx.getX(k + 1) : k)];
       const l = s.links[4 * (idx ? idx.getX(k + 2) : k + 2)];
       link(i, j); link(j, l); link(l, i);
     }
   }
   for (const p of nodes) {
+    if ((p.index & 31) === 31) yield;
     const seen = new Set();
     for (const j of p.near) {
       a.subVectors(p.point, nodes[j].point).normalize();
@@ -120,9 +136,10 @@ function network(surfaces, nodes) {
 
 // Blend with the nearest three connected neighbours, fading to zero at
 // sewn edges. Keep the high resolution pin mask even on a coarse surface.
-function interpolate(s, xyz, nodes, h) {
+function* interpolate(s, xyz, nodes, h) {
   const { blend, links } = s;
   for (let k = 0; k < links.length; k += 4) {
+    if ((k & 1023) === 1020) yield;
     const free = blend[k];
     if (!free) continue;
     v.fromArray(xyz, 3 * k / 4);
@@ -149,7 +166,7 @@ function interpolate(s, xyz, nodes, h) {
 // the original skin. Attached skins cancel their own world transform.
 function pose(p, origin, target) {
   const { mesh, vertex: i } = p, sk = mesh.skeleton;
-  const { skinWeight, skinIndex, position } = p.source.attributes;
+  const { skinWeight, skinIndex, position } = p.surface.source.attributes;
   const e = skin.elements;
   e.fill(0);
   for (let j = 0; j < 4; j++) {
@@ -202,17 +219,22 @@ function joints(mesh) {
   return axes;
 }
 
-function sheet(cut, meshes, inner) {
-  const nodes = [], cells = new Map(), surfaces = meshes.map(surface);
-  const coords = surfaces.map(s => sample(s, cut, cells, nodes));
-  const { edges, bends } = network(surfaces, nodes);
-  surfaces.forEach((s, i) => interpolate(s, coords[i], nodes, cut.spacing));
+function* sheet(cut, meshes, inner) {
+  const nodes = [], cells = new Map(), surfaces = [], coords = [];
+  for (const mesh of meshes) {
+    const s = surface(mesh);
+    surfaces.push(s);
+    yield;
+    coords.push(yield* sample(s, cut, cells, nodes));
+  }
+  const { edges, bends } = yield* network(surfaces, nodes);
+  for (let i = 0; i < surfaces.length; i++) yield* interpolate(surfaces[i], coords[i], nodes, cut.spacing);
   const size = 3 * nodes.length;
   const rest = new Float32Array(size), limits = new Float32Array(nodes.length);
   const axes = joints(meshes[0]);
   for (const p of nodes) {
     const { x, y } = p.point;
-    p.source = p.mesh.geometry;
+    if ((p.index & 31) === 31) yield;
     p.axes = p.arm ? (x > 0 ? axes.sleeveL : axes.sleeveR) : y > 0 ? axes.chest
       : cut.kind === 'trousers' ? (x > 0 ? axes.left : axes.right) : axes.both;
     p.allowance = y < 0 && cut.kind !== 'trousers' ? cut.travel : .003;
@@ -341,21 +363,34 @@ export function createHumanGarments(scene) {
     groups.get(key).meshes.push(o);
   });
   const sheets = [], origin = new THREE.Vector3(), at = new THREE.Vector3();
-  let first = true;
+  // Leave the original garment on screen until all layers are ready.
+  // No private geometry is attached or uploaded while this iterator is live.
+  function* prepare() {
+    const ordered = [...groups.values()].sort((a, b) => a.cut.layer - b.cut.layer);
+    for (const { cut, meshes } of ordered) {
+      sheets.push(yield* sheet(cut, meshes, sheets));
+      yield;
+    }
+  }
+  let pending = prepare(), first = true;
   function dispose() {
     for (const group of sheets) for (const s of group.surfaces) s.dispose();
     sheets.length = 0;
+    pending = prepare();
     first = true;
   }
-  function step(dt, root, fade = 1, mounted = false) {
-    if (!groups.size) return;
+  function step(dt, root, fade = 1, mounted = false, budgetMs = Infinity) {
+    if (pending) {
+      const until = performance.now() + budgetMs;
+      do {
+        if (pending.next().done) { pending = null; break; }
+      } while (performance.now() < until);
+      if (pending) return;
+    }
+    if (!sheets.length) return;
     // The skirt changes weights and skeleton for the lap of a seated figure.
     for (const group of sheets) for (const s of group.surfaces) {
-      if (s.mesh.geometry !== s.g && s.mesh.geometry !== s.source) dispose();
-    }
-    if (first) {
-      const ordered = [...groups.values()].sort((a, b) => a.cut.layer - b.cut.layer);
-      for (const { cut, meshes } of ordered) sheets.push(sheet(cut, meshes, sheets));
+      if (!s.bind()) { dispose(); return; }
     }
     root.updateWorldMatrix(true, false);
     scene.updateMatrixWorld(true);
@@ -370,11 +405,12 @@ export function createHumanGarments(scene) {
     for (const group of sheets) group.step(dt, origin, mounted ? -Infinity : at.y - origin.y, fade);
   }
   function snapshot() {
+    if (pending) return [];
     return sheets.map(({ cut, nodes, world }) => {
       let peak = 0;
       for (let i = 0; i < world.length; i += 3) peak = Math.max(peak, v.fromArray(world, i).length());
       return { kind: cut.kind, zone: cut.zone, particles: nodes.length, peak, travel: cut.travel };
     });
   }
-  return { step, dispose, snapshot };
+  return { step, dispose, snapshot, get ready() { return !pending; } };
 }

@@ -55,6 +55,11 @@ for (const [year, sex, id] of [
     for (const s of actor.garments.snapshot()) assert(s.peak <= s.travel + 1e-5, asset + ' ' + s.zone);
   };
   frame(0);
+  for (let i = 0; i < 500 && !actor.garments.ready; i++) {
+    for (const [mesh, [g]] of source) assert(mesh.geometry === g, 'no half-dressed frame');
+    frame(0);
+  }
+  assert(actor.garments.ready);
   for (let i = 1; i <= 36; i++) {
     actor.root.position.x += .027;
     actor.root.rotation.y = Math.sin(i * .082) * 1.4;
@@ -89,10 +94,12 @@ for (const [year, sex, id] of [
   frame(0, 'standing');
   assert.deepEqual(actor.garments.snapshot(), paused, 'pause holds motion');
   if (skirt) {
+    const attached = Array.from(source.keys(), mesh => mesh.geometry);
     for (let i = 0; i < 8; i++) frame(.05, 'seated');
     assert.equal(skirt.snapshot().blend, 1);
     for (let i = 0; i < 8; i++) frame(.05, 'standing');
     assert.equal(skirt.snapshot().blend, 0);
+    assert(Array.from(source.keys()).every((mesh, i) => mesh.geometry === attached[i]), 'seating reuses the surface');
   }
   actor.root.position.x += 500;
   frame(1 / 60);
