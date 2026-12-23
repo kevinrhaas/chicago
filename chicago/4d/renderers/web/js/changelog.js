@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4122, ts: '2026-12-23T17:33:08.336Z', date: 'Dec 23, 2026, 11:33 AM CT', title: 'Pick a day from the clock', kind: 'feature',
+    items: [
+      'Tap the clock in free roam and choose a viewing date without turning on Expert mode.',
+      'Try September 29, 1871 at 4 PM to catch the White Stockings at Lake Park.',
+    ] },
   { v: 4121, ts: '2026-12-23T15:23:05.507Z', date: 'Dec 23, 2026, 9:23 AM CT', title: 'People stand more naturally across all six years', kind: 'improvement',
     items: [
       'People shift their weight onto one leg, soften the other knee and let their shoulders follow their breathing.',
