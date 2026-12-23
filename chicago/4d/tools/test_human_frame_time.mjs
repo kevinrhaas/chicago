@@ -108,9 +108,12 @@ function actor() {
 // grip. Neither a held prop nor an authored idle should leave a stale flag.
 {
   const person = actor(), seen = [];
-  person.life = { bound: true, apply(_, opts) { seen.push([opts.naturalStanding, opts.busy]); } };
+  person.life = { bound: true, apply(_, opts) { seen.push([opts.naturalStanding, opts.busy, opts.basket]); } };
   person.actions = { carrying: 'r' };
   person.step(.05, .05);
+  person.actions.basket = true;
+  person.step(.05, .05);
+  person.actions.basket = false;
   person.actions.carrying = null;
   person.step(.05, .05);
   person.clipName = 'idle';
@@ -119,7 +122,7 @@ function actor() {
   person.step(.05, .05);
   person.taskState = null;
   person.step(.05, .05);
-  assert.deepEqual(seen, [[true, true], [true, false], [false, true], [false, false]]);
+  assert.deepEqual(seen, [[true, true, false], [true, false, true], [true, false, false], [false, true, false], [false, false, false]]);
 }
 const a = actor(); a.step(.05,50); assert.equal(a.body.values.at(-1),0,'New body starts without unseen animation');
 a.step(.05,1.8); assert.equal(a.body.values.at(-1),1.8); assert.equal(a.walks.at(-1),.05); assert(Math.abs(a.blinkClock-.1)<1e-12,'Face and routes keep bounded dt');

@@ -85,7 +85,8 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
       // this instant through every turn and close-up. A full actor update
       // here would also advance town logic and reserve crowd resources.
       const pose = { root: actor.root, state: 'standing', naturalStanding: actor.clipName === 'idle_natural_v1',
-        busy: !!actor.actions?.carrying, cloth: actor.skirt?.bound ? actor.skirt.depth : null };
+        busy: !!actor.actions?.carrying && !actor.actions.basket, basket: !!actor.actions?.basket,
+        cloth: actor.skirt?.bound ? actor.skirt.depth : null };
       if (actor.life?.bound) actor.life.apply(0, pose);
       if (actor.actions?.bound) actor.actions.apply(0, pose);
       if (actor.skirt?.bound) actor.skirt.apply(0, pose);

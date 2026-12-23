@@ -883,7 +883,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
      * naturalStanding identifies idle_natural_v1. busy keeps the shoulders
      * steady for a task, a grasp or a planted hand.
      */
-    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null, lead = 0, naturalStanding = false, busy = false } = {}) {
+    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null, lead = 0, naturalStanding = false, busy = false, basket = false } = {}) {
       if (!bound) return;
       // T-3553: a held posture ({ kind, w }), and how much of a lifeless stillness it asks.
       const pose = posture?.frame && posture.frame.w > 0 ? { def: { frame: posture.frame }, w: clamp(posture.frame.w, 0, 1) }
@@ -899,9 +899,13 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const pYaw = gait ? fin(gait.pelvisYaw) * gw : 0, pRoll = gait ? fin(gait.pelvisRoll) * gw : 0, bob = gait ? fin(gait.bob) * gw : 0;
       const speed = gait ? fin(gait.speed, 1.25) : 0;
       const contact = busy || state === 'working' || state === 'seated';
+      // A market basket moves with the person, unlike a planted grip.
+      // Keep the load close by shortening the transfer over the feet.
+      const freedom = contact ? 0 : basket ? .55 : 1;
+      const stanceRoom = basket ? .45 : 1;
       if (breathPhase === null) {
         natural.x = naturalStanding ? 1 : 0;
-        release.x = contact ? 0 : 1;
+        release.x = freedom;
         effort.x = mode.breath; sway.x = mode.sway;
         breathPhase = time * 2 * Math.PI * breathRate * effort.x;
       }
@@ -1000,7 +1004,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
         if (shifting && !pose && !gw) {
           weightTarget.side = Math.sign(weightTarget.side) * (.32 + .60 * Math.abs(weightTarget.side));
           weight.side.x = weightTarget.side;
-          weight.soft.x = 1;
+          weight.soft.x = stanceRoom;
           weight.yaw.x = weightTarget.yaw;
         }
         firstPose = false;
@@ -1022,7 +1026,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // The gait layer owns the pelvis and the legs while it drives: what is left of a
       // weight shift (its springs settle over a second after the walk starts) yields to it.
       const own = (1 - gw) * (pose ? 1 - pose.w : 1);
-      const ease = spring(weight.soft, shifting ? 1 : 0, 6, dt) * own;
+      const ease = spring(weight.soft, shifting ? stanceRoom : 0, 6, dt) * own;
       const side = spring(weight.side, shifting ? weightTarget.side : 0, pace, dt) * ease; // +1: weight on the RIGHT leg
       const wYaw = spring(weight.yaw, shifting ? weightTarget.yaw : 0, .85 * pace, dt) * ease;
 
@@ -1040,7 +1044,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       const volume = (bearing?.breath ?? 1) * (1 + .10 * Math.sin(time * .32 + swayPhase[0]));
       const breath = (Math.sin(ph) + .18 * Math.sin(2 * ph + .6)) * volume;
       const idle = spring(natural, naturalStanding ? 1 : 0, 8, dt);
-      const loose = spring(release, contact ? 0 : 1, 9, dt);
+      const loose = spring(release, freedom, 9, dt);
       // The authored idle already extends the chest by a degree. Follow
       // its actual pitch for the shoulders rather than playing a second
       // cycle against it. A spring lets them trail the chest just a little.

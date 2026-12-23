@@ -626,7 +626,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   }
 
   /** Two-bone IK: put side `s`'s wrist at world `T`, the elbow toward world `pole`. */
-  function reach(s, T, pole, w) {
+  function reach(s, T, pole, w, fromShoulder = false) {
     if (!(w > 1e-4)) return;
     if (!Number.isFinite(T.x + T.y + T.z) || !Number.isFinite(pole.x + pole.y + pole.z)) return;
     const up = bones[`upperarm_${s}`];
@@ -636,7 +636,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     // person's own height) reaches as far as its arm is drawn.
     const k = va.setFromMatrixColumn(sceneM, 0).length();
     const a = L[`upper_${s}`] * k, b = L[`lower_${s}`] * k;
-    const d = T.clone().sub(S);
+    // A carried basket is free to follow a shift of the shoulder.
+    // Its authored offset stays in the figure frame so the handle stays upright.
+    const d = fromShoulder ? T.clone().applyQuaternion(sceneQ).multiplyScalar(k) : T.clone().sub(S);
     const dist = clamp(d.length(), Math.abs(a - b) + 1e-3, a + b - 1e-3);
     d.normalize();
     const cosA = clamp((a * a + dist * dist - b * b) / (2 * a * dist), -1, 1);
@@ -1266,7 +1268,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
 
   // State, kept across a LOD swap.
   let time = rand() * 50;
-  let pose = skirt ? 'clasp' : 'rest', poseW = 1, prevPose = pose, poseHold = between(6, 14);
+  // T-4560. A basket occupies one hand for the whole outing. The other
+  // hand rests beside the bell instead of forming half of a clasp.
+  const basket = !!(skirt && ownHold);
+  let pose = skirt && !basket ? 'clasp' : 'rest', poseW = 1, prevPose = pose, poseHold = between(6, 14);
   let greet = -1, greetCool = 0, nodRequest = 0;
   // The adults-only jaunts (owner, 2026-11-15): what the right hand holds, the motion under way
   // and how far into it, the fight's share of the arms, and shots gone off and not yet taken.
@@ -1286,7 +1291,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   function choosePose() {
     const r = rand();
     prevPose = pose;
-    if (skirt) pose = pose !== 'clasp' && r < 0.65 ? 'clasp' : r < 0.9 ? 'behind' : 'clasp';
+    if (basket) pose = 'rest';
+    else if (skirt) pose = pose !== 'clasp' && r < 0.65 ? 'clasp' : r < 0.9 ? 'behind' : 'clasp';
     else pose = pose !== 'rest' && r < 0.45 ? 'rest' : r < 0.72 ? 'hips' : r < 0.95 ? 'behind' : 'rest';
     poseW = pose === prevPose ? 1 : 0; // Holding the same pose does not start another arc.
     poseHold = pose === 'rest' ? between(8, 20) : between(10, 26);
@@ -1360,6 +1366,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       return api;
     },
     get carrying() { return hold?.side ?? null; },
+    get basket() { return basket && hold === ownHold; },
     /** T-3553: how many times an arm bone's turn was not a number and was put back (mend). */
     get mended() { return mended; },
     /** Adults jaunts: take up `kind` in the right hand (human-fight.js WEAPON_KINDS; 'none' puts it down). */
@@ -1403,7 +1410,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // targets if caught halfway between clasps. A newly visible walker
       // starts with no standing weight, even in a skirt.
       if (standing) {
-        if (state !== lastState && skirt && pose === 'rest') { prevPose = 'rest'; pose = 'clasp'; poseW = 0; }
+        if (state !== lastState && skirt && !basket && pose === 'rest') { prevPose = 'rest'; pose = 'clasp'; poseW = 0; }
         standingHands = standingHands > 0 ? Math.min(1, standingHands + dt / releaseSeconds) : 1;
       } else {
         standingHands = walking && (pose !== 'rest' || poseW < 1) ? Math.max(0, standingHands - dt / releaseSeconds) : 0;
@@ -1420,7 +1427,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // These small offsets are reconstructed. The figure's clock already
       // has its own seed and survives a body change or a paused frame.
       const free = !task && !plant && !still && fight.w < 1e-3;
-      const rest = free && !skirt && state === 'standing'
+      const rest = free && (!skirt || basket) && state === 'standing'
         ? (pose === 'rest' ? smooth(poseW) : prevPose === 'rest' ? 1 - smooth(poseW) : 0) : 0;
       for (const s of SIDES) {
         if (s === hold?.side || keepLaid >= 0.999) continue;
@@ -1683,7 +1690,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // T-3481: the carrying arm, held out a little from the skirt with what it carries.
       if (hold) {
         const s = hold.side;
-        reach(s, toWorldPos(hold.wrist), toWorldDir(hold.pole), 1);
+        const mobile = basket && hold === ownHold;
+        reach(s, mobile ? hold.offset : toWorldPos(hold.wrist), toWorldDir(hold.pole), 1, mobile);
         bones[`lowerarm_${s}`].updateMatrixWorld(true);
         orientHand(s, toWorldDir(hold.fingers), toWorldDir(hold.palm), 1);
         curl(s, hold.curl);
