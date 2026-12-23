@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4125, ts: '2026-12-23T22:26:53.540Z', date: 'Dec 23, 2026, 4:26 PM CT', title: 'Watch the grandstands fill', kind: 'improvement',
+    items: [
+      'See spectators from across the Wild West arena, Lake Park ball grounds, Florida Show and Wings of a Century.',
+      'Arrive early to see parties find their rows. Up close, companions turn to chat, sip drinks and eat.',
+    ] },
   { v: 4124, ts: '2026-12-23T22:24:33.037Z', date: 'Dec 23, 2026, 4:24 PM CT', title: 'Ride the Midway and the Intramural', kind: 'fix',
     items: [
       'Detailed fairgoers walk under Woodlawn Avenue.',
