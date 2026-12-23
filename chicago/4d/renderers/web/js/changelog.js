@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 4124, ts: '2026-12-23T22:24:33.037Z', date: 'Dec 23, 2026, 4:24 PM CT', title: 'Ride the Midway and the Intramural', kind: 'fix',
+    items: [
+      'Detailed fairgoers walk under Woodlawn Avenue.',
+      'Follow Ferris Wheel boarding prompts. Check showtimes on fairground cards.',
+      'The balloon rail and hotel roofs flicker less.',
+      'Board along either platform at all eleven stations.',
+      'Nearby train passengers blink, breathe and look around.',
+    ] },
   { v: 4123, ts: '2026-12-23T18:23:09.416Z', date: 'Dec 23, 2026, 12:23 PM CT', title: 'Lake Park lists all 16 home games', kind: 'feature',
     items: [
       'Inspect the White Stockings’ grounds to find the 1871 home dates, visiting clubs and viewing hours.',
