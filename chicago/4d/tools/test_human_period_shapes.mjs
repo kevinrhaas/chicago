@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// T-4553 covers the separate front and back shaping of work trousers.
 // Exercise the real, quantized cloth. A new cut must stay with its year or
 // individual, and follow the same skirt panels and armature through a stride.
 import assert from 'node:assert/strict';
@@ -196,3 +197,51 @@ for (const [asset, pieces] of [
   });
 }
 console.log('Bodices, sleeve seams and trims passed across all eras');
+
+// T-4553. The work trouser fronts, backs and instep folds share the
+// exported seam. At coarse levels that seam can be a very long, thin
+// triangle. Check the orientation of every one after the seat pass.
+const { easeSeats } = await js('human-seat');
+const { EASE, easeCloth } = await js('human-ease');
+const { fitTrouserPanels } = await js('human-trouser-panels');
+let levels = 0;
+for (const [asset, cut] of Object.entries(EASE)) {
+  if (!cut.fullness) continue;
+  for (const lod of [0, 1, 2, 3]) {
+    const { scene } = await load(asset, lod);
+    easeSeats(scene);
+    easeCloth(scene);
+    const mesh = find(scene, cut.trousers), before = points(mesh);
+    const hem = Math.min(...before.map(p => p.y));
+    hemSkirts(scene, { sceneId: Number(/_(1812|1835|1904)/.exec(asset)[1]) });
+    const after = points(mesh);
+    let drop = 0, seat = 0, fly = 0, crease = 0, instep = 0;
+    for (const [i, v] of before.entries()) {
+      const p = after[i], d = v.distanceTo(p);
+      assert(d < .045 * cut.fullness + .0001, 'limited panel movement');
+      if (v.y >= .012 || v.y < hem + .012) assert(d < .0001, 'waist and hem fixed');
+      if (Math.abs(v.x) < .08) {
+        drop = Math.max(drop, v.y - p.y);
+        seat = Math.max(seat, v.z - p.z);
+        fly = Math.max(fly, p.z - v.z);
+      }
+      if (v.y < -.30 && v.y > -.65 && v.z > 0) crease = Math.max(crease, p.z - v.z);
+      if (v.y < hem + .22 && v.z > 0) instep = Math.max(instep, p.z - v.z);
+    }
+    assert(drop > .024 * cut.fullness && seat > .010 * cut.fullness && fly > .008 * cut.fullness, mesh.name + ' panels span the seat');
+    assert(crease > .009 * cut.fullness && instep > .009 * cut.fullness, mesh.name + ' falls and breaks above the shoe');
+    const index = mesh.geometry.index.array;
+    const edge = new T.Vector3(), old = new T.Vector3(), normal = new T.Vector3();
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i], b = index[i + 1], c = index[i + 2];
+      old.subVectors(before[b], before[a]).cross(edge.subVectors(before[c], before[a]));
+      normal.subVectors(after[b], after[a]).cross(edge.subVectors(after[c], after[a]));
+      assert(old.dot(normal) >= 0, mesh.name + ' keeps triangle winding');
+    }
+    fitTrouserPanels(scene);
+    assert.equal(maxOffset(after, mesh), 0, 'panel allowance applied once');
+    levels++;
+  }
+}
+assert.equal(levels, 24);
+console.log('Work trouser panels keep their anchors and triangle winding at all four levels');
