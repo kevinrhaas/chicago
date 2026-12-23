@@ -5,6 +5,7 @@
 // pleats and UV seams. Response and contact distances are visual estimates
 // in the spirit of L-cloth-fall-4543, not measurements of surviving clothes.
 import * as THREE from 'three';
+import { kit } from './human-drape.js';
 import { frameOf } from './human-frockcoat.js';
 import { garmentCut, freedom } from './human-garment-cuts.js';
 import { createFabricSolver } from './human-fabric-solver.js';
@@ -232,6 +233,60 @@ function joints(mesh) {
   return axes;
 }
 
+// T-4545. The solver's samples can be 10 cm apart. A pair of touching
+// skins may be separated by only millimetres, and the two layers' seam
+// weights can differ. Check the final motion at the drawn vertices too.
+// A fitted vest holds the shirt beneath it. A loose skirt carries the
+// apron in front of it. Compare displacements in the common bind space
+// so turning, re-posing or rebasing never counts as fabric compression.
+function* support(s, other, fitted) {
+  if (!s.mesh.bindMatrix.equals(other.mesh.bindMatrix)) return;
+  const p = s.base.position, q = other.base.position;
+  const { O, U } = frameOf(s.mesh.skeleton), inv = s.mesh.bindMatrix.clone().invert();
+  U.transformDirection(inv);
+  O.applyMatrix4(inv);
+  // At the second level of detail a skirt triangle can span more than
+  // 7 cm from the apron to the nearest vertex near the flared hem.
+  const reach = fitted ? .055 : .11;
+  const near = kit.pointGrid(q, reach / 2), rows = [];
+  for (let i = 0, k = 0; i < p.length; i += 3, k += 4) {
+    if ((k & 1023) === 1020) yield;
+    if (!s.blend[k]) continue;
+    v.fromArray(p, i);
+    const j = 3 * near(v.x, v.y, v.z, 2);
+    if (j < 0) continue;
+    const d = a.fromArray(q, j).distanceTo(v);
+    if (d >= reach) continue;
+    v.sub(O).addScaledVector(U, -v.dot(U)).normalize();
+    const free = s.blend[k] + s.blend[k + 1] + s.blend[k + 2] + s.blend[k + 3];
+    const ease = Math.min(1, (reach - d) / .025, free * 10);
+    rows.push(i, j, v.x, v.y, v.z, ease);
+  }
+  // Pack each match once. The radial direction is consistent across
+  // duplicate vertices and the reversed normals on turned hems.
+  const map = Float32Array.from(rows);
+  const xyz = s.g.attributes.position.array, otherXYZ = other.g.attributes.position.array;
+  return () => {
+    for (let k = 0; k < map.length; k += 6) {
+      const i = map[k], j = map[k + 1], u = map[k + 2], w = map[k + 3], t = map[k + 4];
+      const dx = otherXYZ[j] - q[j] - (xyz[i] - p[i]);
+      const dy = otherXYZ[j + 1] - q[j + 1] - (xyz[i + 1] - p[i + 1]);
+      const dz = otherXYZ[j + 2] - q[j + 2] - (xyz[i + 2] - p[i + 2]);
+      const radial = u * dx + w * dy + t * dz;
+      // Allow a little room for a sliding pleat. It should lift off
+      // freely. A shirt under a waistcoat follows the snug outer shell.
+      const gap = fitted ? 0 : Math.min(.004, .75 * Math.sqrt(dx * dx + dy * dy + dz * dz));
+      const push = radial + gap;
+      if (!fitted && push <= 0) continue;
+      const grip = fitted ? .9 : Math.min(.5, push * 150);
+      const e = map[k + 5], normal = push - grip * radial;
+      xyz[i] += e * (grip * dx + u * normal);
+      xyz[i + 1] += e * (grip * dy + w * normal);
+      xyz[i + 2] += e * (grip * dz + t * normal);
+    }
+  };
+}
+
 function* sheet(cut, meshes, inner) {
   const nodes = [], cells = new Map(), surfaces = [], coords = [];
   for (const mesh of meshes) {
@@ -274,6 +329,17 @@ function* sheet(cut, meshes, inner) {
           p.under = layer;
           p.offset = q.index * 3;
         }
+      }
+    }
+  }
+  const align = [];
+  const fitted = cut.zone === 'vest';
+  if (fitted || (cut.kind === 'apron' && cut.zone !== 'ties')) {
+    for (const layer of inner) {
+      if (fitted ? !['braces', 'shirt'].includes(layer.cut.zone) : layer.cut.kind !== 'skirt') continue;
+      for (const s of surfaces) for (const other of layer.surfaces) {
+        const correction = yield* (fitted ? support(other, s, true) : support(s, other, false));
+        if (correction) align.push(correction);
       }
     }
   }
@@ -358,6 +424,7 @@ function* sheet(cut, meshes, inner) {
       turn[i] = x * weight; turn[i + 1] = y * weight; turn[i + 2] = z * weight;
     }
     for (const s of surfaces) deform(s, local, turn);
+    for (let i = 0; i < align.length; i++) align[i]();
   }
   return { cut, nodes, surfaces, world, step, translate };
 }

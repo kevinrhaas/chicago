@@ -110,6 +110,7 @@ for (const [name, kind] of [
   assert.equal(result.uniforms.chiFolds?.value ?? 0, kind, name);
   assert.equal(result.fragmentShader.split('float valley =').length, kind ? 2 : 1);
   assert.equal(m.customProgramCacheKey() === base, !kind, name);
+  assert.equal(result.fragmentShader.includes('min( d - foot, 1.0 - d )'), !!kind, 'flounce relief fades at both edges on ' + name);
 }
 
 // Cloths differ by uniforms, never code: one program for all three.

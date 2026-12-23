@@ -117,7 +117,10 @@ function skirt(mesh, fr) {
     if (!(k0 > 0)) continue;
     v.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix);
     h.copy(v).sub(fr.O).addScaledVector(fr.U, -Y[i]);
-    const back = h.dot(fr.F) < 0 ? BELL.behind : 1;
+    // Blend the extra fullness across the side seams. A step at z = 0
+    // left a two-centimetre ledge at the wide hem when a panel turned.
+    const rear = -h.dot(fr.F) / Math.max(1e-6, h.length());
+    const back = 1 + (BELL.behind - 1) * smooth(.5 + rear);
     v.addScaledVector(h, k0 * back).applyMatrix4(Binv);
     pos.setXYZ(i, v.x, v.y, v.z);
     moved++;
@@ -176,6 +179,12 @@ function bustle(mesh, fr) {
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix).sub(O);
     const x = v.dot(L) / scale, y = v.dot(U) / scale, z = v.dot(F) / scale;
+    // At the fastening the basque and skirt share a ring. Roll the
+    // jacket edge out over the band to keep the two layers separate.
+    if (basque && y > .095) {
+      const roll = .006 * scale * smooth((y - .095) / .055) / Math.max(.06, Math.hypot(x, z));
+      v.addScaledVector(L, x * roll).addScaledVector(F, z * roll);
+    }
     const waist = smooth((0.158 - y) / 0.205);
     if (waist === 0) continue;
     const back = smooth((-z + 0.018) / 0.16);

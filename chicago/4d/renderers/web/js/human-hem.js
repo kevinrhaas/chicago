@@ -32,6 +32,7 @@ import { frameOf } from './human-frockcoat.js';
 import { sceneYear } from './human-regulars.js';
 import { SACK } from './human-menswear.js';
 import { drapeFolds } from './human-ease.js';
+import { fitBodices } from './human-bodice-fit.js';
 import { shape1893, shapePeriod } from './human-shape-1893.js';
 
 export { compactGeometry };
@@ -65,6 +66,7 @@ export function hemSkirts(root, { sceneId = null } = {}) {
   const year = sceneYear(sceneId);
   if (root?.traverse && year) {
     drapeFolds(root, year);
+    fitBodices(root);
     shapePeriod(root, { sceneId });
   }
   // T-4415: at the 1893 fair the 1904 picture hat's ostrich plumes are put away too (a woman of
