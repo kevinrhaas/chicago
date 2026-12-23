@@ -41,6 +41,7 @@ import { createHumanJoints } from './human-joints.js';
 import { createHumanExpression, createExpressionPool } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
+import { createHumanGarments } from './human-garments.js';
 import { createHumanSkirt } from './human-skirt.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { registerKTX2 } from './ktx2.js';
@@ -979,7 +980,7 @@ function turnLimit(actor, dt) {
 const fineFacial = (style, record) => (style && record?.visitor ? { ...style, fine_facial: true } : style);
 
 export class HumanActor {
-  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, expressionPool = null }) {
+  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, garmentPool = null, expressionPool = null }) {
     this.instance = instance;
     this.person = person;
     this.identity = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
@@ -1054,6 +1055,7 @@ export class HumanActor {
     // (every key, every frame), so a busy street's posing allocates none (update()).
     this.poseArgs = null;
     this.expression = {};
+    this.garmentPool = garmentPool;
     this.expressionPool = expressionPool;
     this.emotion = createHumanExpression({ id: this.personId ?? this.id, pool: expressionPool ?? standaloneExpressionPool(tier),
       schedule: steps => queueBuild(this, () => steps, false, 'expression'), prepare: scene => this.prepare?.(scene) });
@@ -2271,6 +2273,7 @@ export class HumanActor {
 
   /** Draw `next` in place of the body drawn now, which is parked, not let go. */
   show(next) {
+    if (this.garments) this.releaseGarments();
     const prev = this.body;
     next.prefetched = false;
     // The new LOD takes up the clip where the old one was, so a swap is not a stumble.
@@ -2528,6 +2531,7 @@ export class HumanActor {
   }
 
   teardown(body) {
+    if (body === this.body && this.garments) this.releaseGarments();
     body.hair?.dispose?.();
     body.mixer.stopAllAction();
     body.mixer.uncacheRoot(body.scene);
@@ -2540,6 +2544,30 @@ export class HumanActor {
     releaseSeatedEyes(body.meshes); // T-4455: moved eyes shared with figures that move theirs alike
     if (body.scene.userData?.chiPrivatePhotoGeometries) disposePrivateVariations(body.scene);
     this.assets.release(body.assetId, body.lod);
+  }
+
+  // T-4544. Reserve the visitor's simulation independently of the town.
+  // Beyond conversation distance the existing animated panels take over.
+  releaseGarments() {
+    if (!this.garments) return;
+    this.garments.dispose();
+    this.garments = null;
+    this.garmentPool?.delete(this);
+  }
+
+  moveGarments(dt, distance = this.distance, mounted = false) {
+    const visitor = this.personId === 'visitor:you';
+    const pool = this.garmentPool;
+    const reach = this.tier === 'full' ? 5 : 3.5;
+    if (!visitor) {
+      if (distance >= reach || !pool) return this.releaseGarments();
+      if (!this.garments && (distance > reach - .75 || pool.size >= (this.tier === 'full' ? 2 : 1))) return;
+      pool.add(this);
+    }
+    this.garments ??= createHumanGarments(this.body.scene);
+    // Slice admission as we do for hair. The articulated garment stays
+    // visible throughout, even when several neighbours arrive together.
+    this.garments.step(dt, this.root, visitor ? 1 : Math.min(1, reach - distance), mounted, visitor ? 2 : 1);
   }
 
   /** The clip names this figure can play now (body plus library). */
@@ -2978,7 +3006,7 @@ export class HumanActor {
   update(dt, cameraPosition, visualDt = dt) {
     if (this.disposed) return false;
     const T = this.timing;
-    if (this.indoors) { this.emotion.release(); this.root.visible = false; this.inRange = false; this.stowTaskThings(); return false; }
+    if (this.indoors) { if (this.garments) this.releaseGarments(); this.emotion.release(); this.root.visible = false; this.inRange = false; this.stowTaskThings(); return false; }
     this.recheck -= dt;
     this.clock += dt;
     // T-3481: a figure on a looped route walks it out of range too, so she comes round again.
@@ -3017,6 +3045,7 @@ export class HumanActor {
     this.inRange = lod >= 0;
     if (this.parked.size) this.prune(!this.inRange);
     if (!this.inRange) {
+      if (this.garments) this.releaseGarments();
       this.emotion.release();
       this.root.visible = false;
       this.stowTaskThings();
@@ -3047,6 +3076,7 @@ export class HumanActor {
     // past the court's edge), the root keeps settling onto what it stands on, not on its next walk.
     else if (this.stepped?.off && this.state !== 'walking') this.place();
     if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
+    if (this.garments && this.distance >= 5 && this.personId !== 'visitor:you') this.releaseGarments();
     const every = animateEvery(this.distance, this.tier);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
     // T-4318. A moving Full walker can return to the shared mesh at
@@ -3136,7 +3166,9 @@ export class HumanActor {
       // T-3553: and nothing any layer did leaves a bone that is not a number (a limb drawn nowhere).
       const mended = mendBones(b.rest);
       if (mended) this.counters.mended = (this.counters.mended ?? 0) + mended;
-      if (T) T.lap('skeleton', t);
+      if (T) t = T.lap('skeleton', t);
+      if (this.garmentPool) this.moveGarments(clipDt);
+      if (T) T.lap('cloth', t);
       this.visualIdleBody = naturalStanding ? b : null;
       this.counters.animated++;
     } else { this.visualIdleBody = null; this.animTurned = 0; this.emotion.release(); }
@@ -3222,6 +3254,7 @@ function hashPhase(id) {
  */
 export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0, tier = 'full', clipLibrary = [], prepare = null, sceneId = null, maxTextureSize = null } = {}) {
   const hairBudget = new HairBudget();
+  const garmentPool = new Set();
   const expressionPool = createExpressionPool({ detail: tier, maxTextureSize });
   const group = new THREE.Group();
   group.name = 'humans';
@@ -3263,6 +3296,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   /** T-3553: whether `a` is in sight now (drawn, out of doors), so a hold falling on it lets it be. */
   const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disposed;
   const hide = (a) => {
+    if (a.garments) a.releaseGarments();
     a.emotion.release();
     a.root.visible = false;
     a.stowTaskThings?.();
@@ -3400,7 +3434,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const identity = validatedIdentity ?? (instance.anonymous_profile_id
         ? resolveHumanIdentity(instance, { profiles: profile ? [profile] : [] })
         : { kind: 'person', personId: instance.person_id, person, profile: null, role: null });
-      const actor = new HumanActor({ instance, person, identity, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
+      const actor = new HumanActor({ instance, person, identity, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, garmentPool, expressionPool });
       actor.timing = timing;
       actors.set(instance.id, actor);
       group.add(actor.root);
@@ -3412,7 +3446,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     createActor(instance, { person = null, identity = null, variationRecord = null } = {}) {
       if (disposed) throw Error('humans: layer disposed');
       const id = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
-      const actor = new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
+      const actor = new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, garmentPool, expressionPool });
       actor.timing = timing;
       return actor;
     },
