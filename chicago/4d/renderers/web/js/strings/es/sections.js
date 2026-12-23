@@ -1371,6 +1371,7 @@ export default {
   "placeCourt": "la plaza del Palacio de Justicia",
   "placeHere": "donde estás",
   "loading": "Cargando el incendio…",
+  "viewingDate": "Fecha de visita",
   "fairDay": "Día de la feria",
   "fairPick": "Elige un día de la feria, del 1 de mayo al 30 de octubre de 1893",
   "fairBack": "El día anterior",

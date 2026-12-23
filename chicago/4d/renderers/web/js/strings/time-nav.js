@@ -75,6 +75,7 @@ export default register('timenav', {
   placeCourt: 'the Court House square',
   placeHere: 'where you stand',
   loading: 'Loading the fire…',
+  viewingDate: 'Viewing date',
   fairDay: 'Fair day',
   fairPick: 'Pick a day of the fair, 1 May to 30 October 1893',
   fairBack: 'The day before',
