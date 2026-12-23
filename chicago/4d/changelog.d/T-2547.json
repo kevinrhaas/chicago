@@ -1,8 +1,0 @@
-{
-  "title": "A stalled graphics restart gets one lighter retry",
-  "kind": "fix",
-  "items": [
-    "If the display is lost during arrival and stays unavailable for 15 seconds, Chicago tries loading once at lighter settings.",
-    "If it happens again, you choose when to reload."
-  ]
-}

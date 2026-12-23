@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4114, ts: '2026-12-23T00:38:31.154Z', date: 'Dec 22, 2026, 6:38 PM CT', title: 'A stalled graphics restart gets one lighter retry', kind: 'fix',
+    items: [
+      'If the display is lost during arrival and stays unavailable for 15 seconds, Chicago tries loading once at lighter settings.',
+      'If it happens again, you choose when to reload.',
+    ] },
   { v: 4113, ts: '2026-12-22T23:37:12.797Z', date: 'Dec 22, 2026, 5:37 PM CT', title: 'The preview banner clears the clock and compass', kind: 'fix',
     items: [
       'On desktop walks, the dev banner and its collapsed button sit between the clock and map, leaving both visible.',
