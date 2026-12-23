@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4120, ts: '2026-12-23T12:52:59.135Z', date: 'Dec 23, 2026, 6:52 AM CT', title: 'Work shirts and trousers hang more naturally', kind: 'improvement',
+    items: [
+      'Work shirts gather above the cuffs and fold at the elbows.',
+      'Trousers hang more freely below the seat and break over the boots.',
+      'Folds behind the knees deepen as people bend and relax as they straighten.',
+    ] },
   { v: 4119, ts: '2026-12-23T12:09:45.854Z', date: 'Dec 23, 2026, 6:09 AM CT', title: 'More room in work clothes and smoother dress seams', kind: 'improvement',
     items: [
       'Work trousers fall more loosely from the waist, and shirts gather into their cuffs.',
