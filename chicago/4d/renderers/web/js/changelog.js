@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4121, ts: '2026-12-23T15:23:05.507Z', date: 'Dec 23, 2026, 9:23 AM CT', title: 'People stand more naturally across all six years', kind: 'improvement',
+    items: [
+      'People shift their weight onto one leg, soften the other knee and let their shoulders follow their breathing.',
+      'Resting fingers curl loosely, and elbows and wrists relax.',
+      'The character preview in Settings holds the same relaxed stance as you turn the figure.',
+    ] },
   { v: 4120, ts: '2026-12-23T12:52:59.135Z', date: 'Dec 23, 2026, 6:52 AM CT', title: 'Work shirts and trousers hang more naturally', kind: 'improvement',
     items: [
       'Work shirts gather above the cuffs and fold at the elbows.',
