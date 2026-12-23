@@ -201,8 +201,39 @@ export function wallsFrom(list) {
   });
 }
 
+/**
+ * T-4320: walkers try many steps per frame. Index the fixed walls once, in
+ * source order, so each step tests only nearby walls and the same wall wins
+ * where two overlap. Include the full body radius across cell boundaries.
+ */
+export function wallClearance(walls) {
+  const scan = (e, n) => keepOutOf(walls, e, n);
+  if (walls.length < 16) return scan;
+  const cell = (v) => Math.floor(v / 16);
+  const columns = new Map();
+  for (const w of walls) {
+    const x0 = cell(w.box[0] - BODY_R_M), x1 = cell(w.box[2] + BODY_R_M);
+    const y0 = cell(w.box[1] - BODY_R_M), y1 = cell(w.box[3] + BODY_R_M);
+    // Bound construction even for a malformed or unusually large footprint.
+    if (![x0, x1, y0, y1].every(Number.isSafeInteger) || (x1 - x0 + 1) * (y1 - y0 + 1) > 1024) return scan;
+    for (let x = x0; x <= x1; x++) {
+      if (!columns.has(x)) columns.set(x, new Map());
+      const column = columns.get(x);
+      for (let y = y0; y <= y1; y++) {
+        if (!column.has(y)) column.set(y, []);
+        column.get(y).push(w);
+      }
+    }
+  }
+  return (e, n) => {
+    const near = columns.get(cell(e))?.get(cell(n));
+    return near ? keepOutOf(near, e, n) : null;
+  };
+}
+
 export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, crowd = () => null, goods = [], teams = null } = {}) {
   const walls = wallsFrom(keepOut);
+  const outsideWall = wallClearance(walls);
   /** T-4109: whether a body at (e, n) is in a team, or in a moving one's way. */
   const inTeam = teams ? (e, n) => teams.blocks(e, n, BODY_R_M) || teams.at(e, n) : null;
   /** T-4109: those in a moving team's way who could step nowhere this frame. */
@@ -343,13 +374,13 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (len > most) { e *= most / len; n *= most / len; }
       // T-4109: never pulled in past an offset it already has (a step aside for a team, up to
       // TEAM_MAX_M): that would be a jump back toward the team in one frame.
-      const cap = Math.max(q.cap ?? (walls.length && keepOutOf(walls, a.e, a.n) ? WALL_MAX_M : MAX_M), Math.hypot(a.spaceE, a.spaceN));
+      const cap = Math.max(q.cap ?? (walls.length && outsideWall(a.e, a.n) ? WALL_MAX_M : MAX_M), Math.hypot(a.spaceE, a.spaceN));
       const ok = (de, dn) => {
         let se = a.spaceE + de, sn = a.spaceN + dn;
         const off = Math.hypot(se, sn);
         if (off > cap) { se *= cap / off; sn *= cap / off; }
         if (hitsGoods(a, a.e + se, a.n + sn) && !hitsGoods(a, a.e + a.spaceE, a.n + a.spaceN)) return null;
-        if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) return null;
+        if (walls.length && outsideWall(a.e + se, a.n + sn) && !outsideWall(a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (clearOf && !walking(a) && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (inTeam && inTeam(a.e + se, a.n + sn) && !inTeam(a.e + a.spaceE, a.n + a.spaceN)) return null;
@@ -588,7 +619,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           if (nearTeam && !a.staged && teams.within?.(pe, pn, t, BODY_R_M + 0.02)) hits += 25 * w;
           if (t <= 1.2) {
             if (!baseBlocked && blockedAt?.(pe, pn)) cost += 30 * w;
-            if (walls.length && keepOutOf(walls, pe, pn)) cost += 30 * w;
+            if (walls.length && outsideWall(pe, pn)) cost += 30 * w;
             if (hitsGoods(a, pe, pn)) cost += 20 * w;
           }
         }
@@ -663,7 +694,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         const off = Math.hypot(se, sn);
         if (off > TEAM_MAX_M + 1e-6) continue;
         // Where they are going must be standable: not a wall, a building, a stair or another team.
-        if (walls.length && keepOutOf(walls, q.e, q.n)) continue;
+        if (walls.length && outsideWall(q.e, q.n)) continue;
         if (blockedAt && blockedAt(q.e, q.n)) continue;
         if (clearOf && !walking(a) && clearOf(q.e, q.n)) continue;
         if (teams.blocks(q.e, q.n, BODY_R_M)) continue;
@@ -685,9 +716,9 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (fixed(a)) continue;
       const p = where(a);
       // Out of one wall can be into the next lodge's: out of each in turn, a few at most.
-      let q = keepOutOf(walls, p.e, p.n);
+      let q = outsideWall(p.e, p.n);
       if (!q) continue;
-      for (let k = 0; k < 4; k++) { const r = keepOutOf(walls, q.e, q.n); if (!r) break; q = r; }
+      for (let k = 0; k < 4; k++) { const r = outsideWall(q.e, q.n); if (!r) break; q = r; }
       let e = q.e - p.e, n = q.n - p.n;
       const len = Math.hypot(e, n), seen = shownNow(a);
       const most = seen ? RATE_M_S * dt : Infinity;
@@ -752,7 +783,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       let se = a.spaceE + de * len, sn = a.spaceN + dn * len;
       const off = Math.hypot(se, sn);
       if (off > MAX_M) { se *= MAX_M / off; sn *= MAX_M / off; }
-      if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) continue;
+      if (walls.length && outsideWall(a.e + se, a.n + sn) && !outsideWall(a.e + a.spaceE, a.n + a.spaceN)) continue;
       if (hitsGoods(a, a.e + se, a.n + sn)) continue;
       if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) continue;
       if (!walks && clearOf && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) continue;
@@ -777,7 +808,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const k = seen ? Math.max(0, off - rate * dt) / off : 0;
       const se = a.spaceE * k, sn = a.spaceN * k;
       const p = { e: a.e + se, n: a.n + sn };
-      let clear = !(walls.length && keepOutOf(walls, p.e, p.n)) && !(clearOf && !walking(a) && clearOf(p.e, p.n));
+      let clear = !(walls.length && outsideWall(p.e, p.n)) && !(clearOf && !walking(a) && clearOf(p.e, p.n));
       if (hitsGoods(a, p.e, p.n)) clear = false;
       // T-3553: and not back into the visitor's way.
       if (clear && v && Math.hypot(p.e - v.e, p.n - v.n) < VISITOR_M) clear = false;
