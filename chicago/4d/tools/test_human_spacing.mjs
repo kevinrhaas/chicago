@@ -15,11 +15,33 @@ import assert from 'node:assert/strict';
 const here = new URL('../', import.meta.url);
 const data = (text) => `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`;
 const js = async (name) => fs.readFile(new URL(`renderers/web/js/${name}`, here), 'utf8');
-const { createHumanSpacing, keepOutOf, wallsFrom, BODY_R_M, MIN_M, RATE_M_S, MAX_M, AHEAD_M } = await import(data(await js('human-spacing.js')));
+const { createHumanSpacing, keepOutOf, wallClearance, wallsFrom, BODY_R_M, MIN_M, RATE_M_S, MAX_M, AHEAD_M } = await import(data(await js('human-spacing.js')));
 const { createHumanDays, planDay, dayOn, spanAt, POST_RE } = await import(data(await js('human-days.js')));
 const { createHumanDuties } = await import(data(await js('human-duties.js')));
 const doors = JSON.parse(await fs.readFile(new URL('data/humans/doors_1812.json', here), 'utf8'));
 const three = { Vector3: class { constructor() { this.x = 0; this.y = 0; this.z = 0; } } };
+
+// The grid must return the same correction as the original ordered scan,
+// including on the other side of a cell boundary and at overlapping walls.
+{
+  const box = (e, n, w, h) => ({ pts: [[e,n], [e+w,n], [e+w,n+h], [e,n+h]] });
+  const local = [box(-16.1, -0.1, 32, 16), box(15, 0, 4, 20), box(-32.1, -32.1, 16, 16)];
+  const remote = Array.from({ length: 200 }, (_, i) => box(i * 20 + 100, 100, 4, 5));
+  const walls = wallsFrom([...local, ...remote]);
+  const lookup = wallClearance(walls);
+  const points = [-32.2, -32, -16.3, -16, -15.9, -0.2, 0, 0.1, 15.5, 15.95, 16, 16.1, 19, 20, 100];
+  for (const e of points) for (const n of points) {
+    assert.deepEqual(lookup(e, n), keepOutOf(walls, e, n), 'same wall correction at ' + e + ',' + n);
+  }
+  const large = wallsFrom([...remote, box(-5000, -5000, 10000, 10000)]);
+  assert.deepEqual(wallClearance(large)(0, 0), keepOutOf(large, 0, 0), 'oversized footprint');
+  let reads = 0;
+  const counted = wallClearance(walls.map(w => ({ ...w, get box() { reads++; return w.box; } })));
+  reads = 0;
+  assert.deepEqual(counted(15.5, 10), keepOutOf(walls, 15.5, 10));
+  assert.equal(counted(50, 50), null);
+  assert.ok(reads < 20, 'a local step and an empty cell skip distant walls');
+}
 
 function actor(id, e, n, extra = {}) {
   const a = {
