@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4118, ts: '2026-12-23T10:10:03.047Z', date: 'Dec 23, 2026, 4:10 AM CT', title: 'Fabric follows a turn and settles at rest', kind: 'improvement',
+    items: [
+      'Working trousers hang more loosely over the seat and knees. Shirts blouse over the waist, and boys’ jackets fall straighter.',
+      'Across all six years, sleeves, trousers, skirts, aprons and coat tails follow a turn and settle when you stop.',
+      'The visitor and nearby people get the most detailed movement.',
+    ] },
   { v: 4117, ts: '2026-12-23T07:16:38.850Z', date: 'Dec 23, 2026, 1:16 AM CT', title: 'Furnish a Place with twelve more historical pieces', kind: 'feature',
     items: [
       'Choose Furnish in Room views to keep your layout or clear the whole Place. Undo brings it back.',
