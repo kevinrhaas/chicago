@@ -115,12 +115,12 @@ python3 tools/places/scan_matterpak.py Next_Place_MatterPak.zip \
 
 ### Review and bake an arrangement
 
-Open **Edit place** in the Navigator of the published review. Compare the
+Open **Room views** in the Navigator of the published review. Compare the
 original scan, the tidied draft, and a view with the prepared objects cleared.
 Click a tagged model or find it by name. Keep its scanned form, refine it, or
 remove it. Drag, rotate, snap, and undo with the inspector open. Walk the layout
 to check the modeled furniture and the required stops. Use **Saved
-arrangements** for drafts in this browser and **Export plan** for a portable
+arrangements** for drafts in this browser and **Download edit plan** for a portable
 copy. The scan checksum, recipe checksum, and patch and object IDs keep plans
 associated with the source review.
 
@@ -136,27 +136,31 @@ python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
   --plan places-cleanup-choices.json
 ```
 
-### Save a cleared room for refurnishing
+### Furnish a Place
 
-Use **Empty the room** to remove the editable objects in one step and keep
-the floor and wall finishes. Undo brings the previous arrangement back.
-You can name and export this draft for a permanent bake.
+Choose **Room views → Furnish**. **Keep existing furniture** opens your current
+arrangement. **Start empty** clears editable objects throughout the Place and
+keeps floor and wall finishes. **Undo** restores the previous layout. The
+**Emptied** view alone just previews the shell.
 
-Open **Furniture** to browse the prepared catalog by category or search by
-name. **Add to room** restores a piece as its refined, photographed model
-at its saved position. **Edit placement** opens the move and rotation
-controls. The walking check updates as you furnish the room, and the same
-arrangement can be saved in the browser or exported for baking.
+Browse **Furniture library** by name or category and choose **Add to room**.
+The editor looks for clear floor nearby. Drag a piece to reposition it, or
+select it to rotate by 15°, enter an exact angle, duplicate it or remove it.
+If a piece lands out of view, choose **Edit placement** on its library card
+to find the most recently added visible copy.
+**Snap to grid** helps with alignment. **Walk this layout** lets you check
+the result. **Furniture** lists the original scanned pieces you can restore.
 
-Open **Shared library** to place a café table, club armchair, round stool,
-open shelving unit, or floor lamp in any prepared Place with editable walking
-surfaces. Each piece can be dragged, rotated, duplicated, hidden, or removed.
-Turn on **Snap to grid** for drag alignment, and use **Walk this layout** to
-try the route with furniture in place. Saved and exported plans include the
-instance positions and the source and cleanup checksums.
+The default library combines five Places models with twelve historical
+reconstructions from the Interiors collection. The browser downloads each
+historical model from the shared media host when needed. For local use,
+`write_places.mjs --private-preview` copies them into the preview. To refresh those
+thumbnails from the local models, run
+`blender -b -P tools/places/render_furniture_thumbnails.py -- --period`.
 
-Pass an exported plan to `prepare_place.py --plan` to bake those instances.
-The tool reads `places/furniture/catalog.json` and its sibling GLBs by default.
+Pass a downloaded plan to `prepare_place.py --plan` to bake those instances.
+The tool uses `places/furniture/catalog.json` and the same selection of
+local Interiors models as the publisher in `tools/places/period_furniture.mjs`.
 Use `--furniture-catalog` with an alternate catalog. To build or verify
 the shared catalog from its approved photos, run:
 

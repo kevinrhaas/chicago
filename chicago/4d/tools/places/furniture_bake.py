@@ -5,6 +5,8 @@ import json
 import re
 import shutil
 import struct
+import subprocess
+from pathlib import Path
 from sys import float_info
 
 from cleanup_recipe import identifier, read_document, unique_choice_keys, words
@@ -44,6 +46,15 @@ def stage_furniture(catalog_path, placements, directory):
     def dimension(value):
         return type(value) in (int, float) and 0 < value <= float_info.max
 
+    # Only the built-in catalog can reference models outside its folder.
+    root = Path(__file__).resolve().parents[2]
+    period = {}
+    if (catalog_path == root / "places/furniture/catalog.json"
+            and any(p["catalogId"].startswith("period-") for p in placements)):
+        for piece in json.loads(subprocess.check_output(["node", Path(__file__).with_name("period_furniture.mjs")])):
+            period[piece["id"]] = root / "interiors/furniture/generated" / piece["provenance"]["file"]
+            catalog["pieces"].append(piece)
+
     pieces = {}
     for piece in catalog["pieces"]:
         if not isinstance(piece, dict):
@@ -75,8 +86,10 @@ def stage_furniture(catalog_path, placements, directory):
             raise ValueError(f"Unknown Places furniture piece {ident}")
         piece = pieces[ident]
         if ident not in models:
-            source = (catalog_path.parent / piece["model"]).resolve(strict=True)
-            if source.parent != catalog_path.parent or source.stat().st_size != piece["bytes"]:
+            source = period.get(ident, catalog_path.parent / piece["model"]).resolve(strict=True)
+            valid = (source.is_relative_to(root / "interiors/furniture/generated") if ident in period
+                     else source.parent == catalog_path.parent)
+            if not valid or source.stat().st_size != piece["bytes"]:
                 raise ValueError(f"{ident} model path or byte count does not match its catalog")
             model = directory / f"{ident}.glb"
             shutil.copyfile(source, model)

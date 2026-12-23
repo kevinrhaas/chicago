@@ -1,22 +1,38 @@
 """Render public gallery thumbnails from the same verified meshes used for placement.
 
 blender -b -P tools/places/render_furniture_thumbnails.py
+blender -b -P tools/places/render_furniture_thumbnails.py -- --period
 """
 import hashlib
 import json
+import math
+import subprocess
+import sys
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
 
 library = Path(__file__).resolve().parents[2] / "places" / "furniture"
-for piece in json.loads((library / "catalog.json").read_text())["pieces"]:
-    model = library / piece["model"]
+period = "--period" in sys.argv
+if period:
+    pieces = json.loads(subprocess.check_output(["node", Path(__file__).with_name("period_furniture.mjs")]))
+else:
+    pieces = json.loads((library / "catalog.json").read_text())["pieces"]
+for piece in pieces:
+    model = (library.parents[1] / "interiors/furniture/generated" / piece["provenance"]["file"]
+             if period else library / piece["model"])
     if hashlib.sha256(model.read_bytes()).hexdigest() != piece["sha256"]:
         raise ValueError(f"Catalog model mismatch: {model.name}")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(model))
     scene = bpy.context.scene
+    if piece.get("turn"):
+        for obj in scene.objects:
+            if obj.parent is None:
+                obj.rotation_mode = "XYZ"
+                obj.rotation_euler.z += math.radians(piece["turn"])
+        bpy.context.view_layer.update()
     corners = [obj.matrix_world @ Vector(point) for obj in scene.objects
                if obj.type == "MESH" for point in obj.bound_box]
     low = Vector([min(p[i] for p in corners) for i in range(3)])
@@ -39,6 +55,9 @@ for piece in json.loads((library / "catalog.json").read_text())["pieces"]:
     light.data.size = 3 * size
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 10
+    if period:
+        scene.cycles.use_denoising = False
+        scene.cycles.samples = 32
     scene.render.film_transparent = True
     scene.render.resolution_x, scene.render.resolution_y = 288, 248
     scene.render.resolution_percentage = 100

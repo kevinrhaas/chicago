@@ -1,3 +1,7 @@
+## Furnishing a Place
+
+In a prepared Place, Room views → Furnish opens a library of 17 pieces. Twelve come from the historical Interiors collection. The arrangement belongs to the visitor and stays in the browser. It makes no claim about the original contents of the scan. Start empty removes editable objects throughout the Place. Furniture embedded in the scan can remain visible. Mouse and emulated touch tests cover Wine Store and Aon Lobby. Physical phones remain unverified.
+
 ## Ultra lighting in all seven scenes (T-4532, T-4536, T-4537, T-4538)
 
 The Prairie Avenue treatment now follows the existing desktop Ultra setting at Full detail. The two 1893 scenes have separate switches. Close and district shadows use the same silhouette for nearby woodland and street trees. The fort gates and the separate city and fair meshes receive the close shadows. Detailed 1871 shop fronts can reflect the street where their material identifies solid panes. The treatment leaves water, transparent glazing, mixed painted facades and confidence colors on their existing paths.

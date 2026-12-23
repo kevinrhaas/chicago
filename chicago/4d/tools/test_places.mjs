@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { writePlaces } from './write_places.mjs';
 import { checkMatterPak } from '../renderers/web/portal/places-preflight.js';
 import { placeRecord, walkGrid } from '../renderers/web/js/places.js';
-import { furniturePlacements } from '../renderers/web/js/places-furniture-data.js';
+import { furniturePlacements, readFurnitureCatalog } from '../renderers/web/js/places-furniture-data.js';
 import './test_places_cleanup_replay.mjs';
 
 const slug = 'scan-test';
@@ -155,6 +155,11 @@ try {
   assert.ok(!existsSync(path.join(dest, slug)));
 
   assert.deepEqual(writePlaces(site, { imports, privatePreview: true }), [slug]);
+  const preview = readFurnitureCatalog(JSON.parse(read('4d', 'places', '_furniture', 'catalog.json')));
+  const bench = preview.find(piece => piece.id === 'period-bench');
+  assert.equal(bench.mediaUrl, undefined);
+  assert.equal(bench.turn, 90);
+  assert.equal(createHash('sha256').update(readFileSync(path.join(site, 'places/_furniture', bench.model))).digest('hex'), bench.sha256);
   const catalog = read('places', 'index.html');
   assert.match(catalog, /href="\.\.\/places\/scan-test\/" data-place-entry/);
   assert.match(catalog, /src="\.\.\/4d\/places\/scan-test\/thumbnail.webp"/);
@@ -190,6 +195,15 @@ try {
   write('place.json', JSON.stringify({ ...record, source: { ...record.source, license: 'Test permission' } }));
   assert.deepEqual(writePlaces(site, { imports }), [slug]);
   assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop');
+  const gallery = readFurnitureCatalog(JSON.parse(read('4d', 'places', '_furniture', 'catalog.json')));
+  const period = gallery.filter(piece => piece.mediaUrl);
+  assert.equal(period.length, 12);
+  for (const piece of period) {
+    assert.ok(existsSync(path.join(site, 'places/_furniture', piece.thumbnail)));
+    assert.ok(!existsSync(path.join(site, 'places/_furniture', piece.model)), 'use existing hosted models');
+    assert.ok(piece.provenance.credit && piece.provenance.source);
+    assert.throws(() => readFurnitureCatalog({ version: 1, pieces: [{ ...piece, mediaUrl: 'https://invalid/model.glb' }] }));
+  }
   const permitted = { ...record, source: { ...record.source, license: 'Test permission' } };
   const desktopParts = { count: 2, bytes: 7, sha256: createHash('sha256').update('desktop').digest('hex') };
   write('place.json', JSON.stringify({ ...permitted, desktopParts }));

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { periodFurniture } from './places/period_furniture.mjs';
 import { placeRecord, validSlug } from '../renderers/web/js/places.js';
 import { readFurnitureCatalog, readFurnishedPlan } from '../renderers/web/js/places-furniture-data.js';
 import { door } from './write_entry_pages.mjs';
@@ -165,13 +166,15 @@ function repositoryModelBase(src, models) {
   return `https://raw.githubusercontent.com/kevinrhaas/chicago/${revision}/${relative}/`;
 }
 
-function readLibrary(directory) {
+function readLibrary(directory, privatePreview) {
   const catalog = path.join(directory, 'catalog.json');
   if (!existsSync(catalog)) return null;
   const pieces = readFurnitureCatalog(JSON.parse(read(catalog)));
+  const localModels = new Map();
   for (const piece of pieces) {
     const filename = path.join(directory, piece.model);
     if (!lstatSync(filename).isFile()) throw new Error('Invalid Places furniture file ' + piece.model);
+    localModels.set(piece.model, filename);
     const data = readFileSync(filename);
     if (data.length !== piece.bytes || data.subarray(0, 4).toString() !== 'glTF'
         || data.readUInt32LE(4) !== 2 || data.readUInt32LE(8) !== data.length
@@ -179,14 +182,26 @@ function readLibrary(directory) {
       throw new Error('Places furniture model fails verification for ' + piece.id);
     }
   }
-  return { directory, pieces };
+  // Custom catalogs stand alone. Public Places share the walkthrough's media
+  // host. Local previews need the verified files because the host limits origins.
+  if (path.resolve(directory) === path.resolve(defaultFurniture)) {
+    for (const piece of periodFurniture()) {
+      if (privatePreview) {
+        delete piece.mediaUrl;
+        localModels.set(piece.model, new URL('../interiors/furniture/generated/' + piece.provenance.file, import.meta.url));
+      }
+      pieces.push(piece);
+    }
+    readFurnitureCatalog({ version: 1, pieces });
+  }
+  return { directory, pieces, localModels };
 }
 
 export function writePlaces(site, { imports = defaultImports, privatePreview = false, furniture = defaultFurniture } = {}) {
   const walk = read(path.join(site, 'walk/index.html'));
   const catalog = read(path.join(renderer, 'portal/index.html'));
   const items = packages(imports, privatePreview);
-  const library = items.length ? readLibrary(furniture) : null;
+  const library = items.length ? readLibrary(furniture, privatePreview) : null;
   // Check all inputs before replacing either generated route tree.
   for (const item of items) {
     const { src, record } = item;
@@ -243,9 +258,12 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
       if (nested && library) {
         const dest = path.join(staged, '_furniture');
         mkdirSync(dest);
-        for (const name of new Set(['catalog.json', ...library.pieces.flatMap(piece => piece.thumbnail && existsSync(path.join(library.directory, piece.thumbnail))
-          ? [piece.model, piece.thumbnail] : [piece.model])])) {
-          copyFileSync(path.join(library.directory, name), path.join(dest, name));
+        writeFileSync(path.join(dest, 'catalog.json'), JSON.stringify({ version: 1, pieces: library.pieces }));
+        for (const [model, source] of library.localModels) copyFileSync(source, path.join(dest, model));
+        for (const { thumbnail } of library.pieces) {
+          if (thumbnail && existsSync(path.join(library.directory, thumbnail))) {
+            copyFileSync(path.join(library.directory, thumbnail), path.join(dest, thumbnail));
+          }
         }
       }
       for (const { src, record, thumb, modelBase, reviewBase, furnishedPlan } of items) {

@@ -17,6 +17,8 @@ const copy = LANG === 'es' ? {
   allCategories: 'Todas las categorías', otherPieces: 'Otras piezas',
   available: 'Disponible', inRoom: 'En la sala', addToRoom: 'Añadir a la sala',
   editPlacement: 'Editar ubicación',
+  furnishPlace: 'Amueblar', startEmpty: 'Empezar sin muebles', keepExisting: 'Conservar los muebles',
+  emptyHint: 'Empezar sin muebles retira los objetos editables de todo el lugar. Puedes deshacerlo.',
   sharedLibrary: 'Biblioteca compartida', findLibrary: 'Buscar muebles de la biblioteca',
   duplicate: 'Duplicar', removeFurniture: 'Retirar mueble', furniturePosition: 'Ubicación',
   furnished: 'Mueble añadido.', furnitureRemoved: 'Mueble retirado.',
@@ -60,6 +62,8 @@ const copy = LANG === 'es' ? {
   allCategories: 'All categories', otherPieces: 'Other pieces',
   available: 'Available', inRoom: 'In room', addToRoom: 'Add to room',
   editPlacement: 'Edit placement',
+  furnishPlace: 'Furnish', startEmpty: 'Start empty', keepExisting: 'Keep existing furniture',
+  emptyHint: 'Starting empty clears editable objects across the whole Place. You can undo this.',
   sharedLibrary: 'Furniture library', findLibrary: 'Find library furniture',
   duplicate: 'Duplicate', removeFurniture: 'Remove furniture', furniturePosition: 'Position',
   furnished: 'Furniture added.', furnitureRemoved: 'Furniture removed.',
@@ -497,8 +501,8 @@ export function createCleanupEditor({
     setWalking(false);
     const request = operation + 1;
     const shown = await present({ plan: draft.plan(false, removals, []), previewView: 'restored', previewHidden: [] });
-    if (request !== operation || !reviewOpen) return;
     emptying = false;
+    if (request !== operation || !reviewOpen) return;
     if (!shown) {
       editFeedback = copy.emptyRoomFailed;
       paintPanel();
@@ -508,9 +512,12 @@ export function createCleanupEditor({
     remember(before, true);
     view = 'restored';
     walkFailed = false;
+    selectedId = null;
+    onMode(view);
     editFeedback = copy.roomEmptied;
     paintInspector();
     paintPanel();
+    return true;
   }
 
   function addFurniture(catalogId, { near, rotation = 0, browse = false } = {}) {
@@ -607,6 +614,15 @@ export function createCleanupEditor({
           <button type="button" class="recall-cancel" data-action="restored" data-copy="restored" aria-pressed="false"></button>
           <button type="button" class="recall-cancel" data-action="empty" data-copy="empty" aria-pressed="false"></button>
         </div>
+        <button type="button" class="nav-key nav-primary" data-action="furnish-place" data-copy="furnishPlace"
+          aria-expanded="false" aria-controls="place-furnish-options"></button>
+        <div id="place-furnish-options" hidden>
+          <div class="place-edit-actions">
+            <button type="button" class="recall-cancel" data-action="keep-existing" data-copy="keepExisting"></button>
+            <button type="button" class="recall-cancel" data-action="start-empty" data-copy="startEmpty" aria-describedby="place-empty-hint"></button>
+          </div>
+          <p id="place-empty-hint" class="place-object-status" data-copy="emptyHint"></p>
+        </div>
         <div data-source-credit><strong data-credit-name></strong><details><summary>Source permissions</summary><p data-license></p></details></div>
         <p data-shell-info>The clean shell shows the room without movable furnishings. Your saved arrangement stays available in Restored.</p>
         <label data-tidy-level>Cleanup level <select><option value="gentle">Preserve scanned pieces</option><option value="reviewed">Preview reviewed refinements</option></select></label>
@@ -662,26 +678,26 @@ export function createCleanupEditor({
             </div>
             <div class="place-edit-properties" data-properties="object">
               <label data-object-treatment><span data-copy="treatment"></span><select data-treatment></select></label>
+              <div class="place-edit-actions" data-placement-actions hidden>
+                <button type="button" class="recall-cancel" data-action="duplicate" data-copy="duplicate"></button>
+                <button type="button" class="recall-cancel" data-action="remove-furniture" data-copy="removeFurniture"></button>
+              </div>
               <fieldset data-position>
                 <legend data-copy="position"></legend>
                 <p class="place-object-status" data-copy="drag"></p>
+                <div class="place-edit-actions">
+                  <button type="button" class="recall-cancel" data-action="turn-left">↶ +15°</button>
+                  <button type="button" class="recall-cancel" data-action="turn-right">↷ −15°</button>
+                </div>
                 <label class="place-edit-snap"><input type="checkbox" data-snap checked><span data-copy="snap"></span></label>
                 <div class="place-edit-axes">
                   <label><span data-copy="east"></span><input data-offset="east" type="number" step=".01" min="-${moveLimit}" max="${moveLimit}"></label>
                   <label><span data-copy="north"></span><input data-offset="north" type="number" step=".01" min="-${moveLimit}" max="${moveLimit}"></label>
                 </div>
                 <label><span data-copy="rotation"></span><input data-rotation type="number" step="1" min="-${rotationLimit}" max="${rotationLimit}"></label>
-              <div class="place-edit-actions">
-                <button type="button" class="recall-cancel" data-action="turn-left">+15°</button>
-                <button type="button" class="recall-cancel" data-action="turn-right">−15°</button>
-              </div>
                 <button type="button" class="recall-cancel" data-action="reset-position" data-copy="resetPosition"></button>
               </fieldset>
               <button type="button" class="recall-cancel" data-action="hide"></button>
-              <div class="place-edit-actions" data-placement-actions hidden>
-                <button type="button" class="recall-cancel" data-action="duplicate" data-copy="duplicate"></button>
-                <button type="button" class="recall-cancel" data-action="remove-furniture" data-copy="removeFurniture"></button>
-              </div>
             </div>
             <div class="place-edit-properties" data-properties="surface" hidden>
               <p class="place-object-status" data-surface-summary></p>
@@ -721,6 +737,16 @@ export function createCleanupEditor({
       action('empty-room').textContent = 'Blank arrangement';
       action('export').textContent = 'Download edit plan';
       const emptyRoomButton = action('empty-room');
+      const furnishPlace = action('furnish-place');
+      const options = get('#place-furnish-options');
+      const keepExisting = action('keep-existing');
+      const startEmpty = action('start-empty');
+      furnishPlace.hidden = !pieces.size || !draft.canSaveArrangements;
+      function showOptions(open) {
+        options.hidden = !open;
+        furnishPlace.setAttribute('aria-expanded', String(open));
+      }
+      furnishPlace.onclick = () => showOptions(options.hidden);
       const walk = action('walk');
       const undoButton = action('undo');
       const play = action('replay');
@@ -788,6 +814,7 @@ export function createCleanupEditor({
         button.addEventListener('click', () => {
           if (!transform) chooseItem(id, true, { browseFurniture: kind === 'furniture' });
         });
+        let editPlacement;
         if (rowKind === 'library') {
           row.classList.add('place-gallery-item');
           if (entry.thumbnail && catalogURL) {
@@ -798,18 +825,26 @@ export function createCleanupEditor({
             button.prepend(img);
           }
           const meta = document.createElement('small');
-          meta.textContent = [entry.category, entry.footprint.join(' × ') + ' m', entry.provenance.credit].filter(Boolean).join(' · ');
-          button.append(meta);
+          meta.textContent = entry.category;
+          const dimensions = document.createElement('small');
+          dimensions.textContent = entry.footprint.map(n => n.toFixed(2)).join(' × ') + ' m';
+          button.append(meta, dimensions);
           const add = document.createElement('button');
           add.type = 'button'; add.className = 'nav-key'; add.append(placeIcon('add'), document.createTextNode(copy.addToRoom));
-          add.setAttribute('aria-label', 'Add ' + entry.name + ' to room');
+          add.setAttribute('aria-label', LANG === 'es' ? 'Añadir ' + entry.name + ' a la sala' : 'Add ' + entry.name + ' to room');
           add.onclick = () => addFurniture(entry.id, {browse: true});
-          row.append(button, add);
+          editPlacement = document.createElement('button');
+          editPlacement.type = 'button';
+          editPlacement.className = 'recall-cancel';
+          editPlacement.textContent = copy.editPlacement;
+          editPlacement.setAttribute('aria-label', copy.editPlacement + ' · ' + entry.name);
+          editPlacement.onclick = () => chooseItem(editPlacement.dataset.instance, true);
+          row.append(button, add, editPlacement);
         } else row.append(button);
         list.append(row);
         const terms = [entry.name, entry.id, entry.category, entry.archetype, group, ...(entry.tags ?? [])];
         const index = normal(terms.filter((term) => typeof term === 'string').join(' '));
-        return { id, kind: rowKind, row, button, badge, index, group, category, catalogId };
+        return { id, kind: rowKind, row, button, badge, index, group, category, catalogId, editPlacement };
       }
 
       const rows = [...items.values()].sort((a, b) => a.name.localeCompare(b.name))
@@ -839,6 +874,14 @@ export function createCleanupEditor({
       function paintList() {
         const terms = normal(search.value).trim().split(/\s+/);
         const browseCatalog = kind === 'furniture' || kind === 'library';
+        // A nearby drop can be outside the current view. Jump straight to
+        // the last visible copy, keeping Add available for repeated pieces.
+        const latest = new Map();
+        if (kind === 'library') {
+          for (const [id, placed] of draft.placements) {
+            if (!hidden.has(id)) latest.set(placed.catalogId, id);
+          }
+        }
         let found = false;
         for (const item of allRows()) {
           const { id, row, group, category, button, badge, index } = item;
@@ -846,6 +889,12 @@ export function createCleanupEditor({
             || !terms.every((term) => index.includes(term));
           if (id === selectedId) button.setAttribute('aria-current', 'true');
           else button.removeAttribute('aria-current');
+          if (item.editPlacement) {
+            const instance = latest.get(library.get(id).id);
+            item.editPlacement.hidden = !instance;
+            item.editPlacement.disabled = pending || walking || !!transform || emptying;
+            item.editPlacement.dataset.instance = instance ?? '';
+          }
           const decision = draft.decisions.get(id);
           const placed = draft.placements.get(id);
           if (placed && !hidden.has(id)) {
@@ -912,7 +961,7 @@ export function createCleanupEditor({
         get('[data-properties="surface"]').hidden = !surface;
         get('[data-properties="furniture"]').hidden = !browseCatalog;
         if (browseCatalog) {
-          description.textContent = entry.description ?? '';
+          description.textContent = [entry.description, entry.provenance?.credit].filter(Boolean).join(' · ');
           furnishButton.textContent = kind === 'library' || availableToFurnish(selectedId) ? copy.addToRoom : copy.editPlacement;
         } else if (surface) paintFinish();
         else {
@@ -973,6 +1022,7 @@ export function createCleanupEditor({
         }
         const alreadyEmpty = view === 'restored' && !hidden.size && !draft.placements.size
           && [...draft.decisions.values()].every((choice) => choice === 'remove');
+        furnishPlace.disabled = keepExisting.disabled = startEmpty.disabled = !ready || pending || !!transform || emptying;
         emptyRoomButton.disabled = !ready || pending || !!transform || emptying || (alreadyEmpty && !failed);
         play.textContent = failed ? copy.retry : copy.preview;
         play.disabled = pending || !!transform || emptying || (!ready && !failed);
@@ -1034,22 +1084,46 @@ export function createCleanupEditor({
         if (focus) setWalking(false);
         selectedId = id;
         paintInspector();
-        panel.scrollTop = 0;
+        if (draft.placements.has(id) || library.has(id)) inspector.scrollIntoView({ block: 'start' });
+        else panel.scrollTop = 0;
         if (focus) title.focus({ preventScroll: true });
         if (preview) void present({ focus: focus && !browseFurniture && !library.has(id) });
       };
 
-      kinds.addEventListener('click', (event) => {
-        const next = event.target.closest('button[data-kind]')?.dataset.kind;
-        if (!next || next === kind || transform || emptying) return;
+      function browse(next) {
         kind = next;
         if (kind === 'library') onLibrary();
         selectedId = null;
         search.value = '';
         paintKind();
         paintInspector();
+      }
+
+      kinds.addEventListener('click', (event) => {
+        const next = event.target.closest('button[data-kind]')?.dataset.kind;
+        if (!next || next === kind || transform || emptying) return;
+        browse(next);
         void present();
       });
+      async function furnish(clear) {
+        if (clear && !await emptyRoom()) return;
+        showOptions(false);
+        setWalking(false);
+        // The library belongs to the editable arrangement, even from the Emptied preview.
+        if (view !== 'restored') {
+          view = 'restored';
+          onMode(view);
+        }
+        if (!clear) editFeedback = '';
+        walkFailed = false;
+        browse('library');
+        if (clear) paintPanel();
+        else void present();
+        get('[data-kind="library"]').focus();
+        search.scrollIntoView({ block: 'center' });
+      }
+      keepExisting.onclick = () => furnish(false);
+      startEmpty.onclick = () => furnish(true);
       search.addEventListener('input', paintList);
       room.addEventListener('change', paintList);
       furnishButton.addEventListener('click', () => {
