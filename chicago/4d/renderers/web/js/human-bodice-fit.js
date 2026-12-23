@@ -7,8 +7,11 @@ import { kit } from './human-drape.js';
 import { frameOf } from './human-frockcoat.js';
 
 const JACKET = /_(lady_jacket_body|lady_jacket_revers|lady_shirtwaist_collar)_lod\d+$/;
-const BODICE = /_(short_gown_body|calico_shirt_body|calico_blouse|plain_closed_bodice|errand_shirtwaist|maid_bodice|cook_bodice)_lod\d+$/;
-const TRIM = /_(neck_kerchief|apron_bib|apron_straps|apron_strap_frills)_lod\d+$/;
+// The uniform bodices (maid_bodice and cook_bodice) already have fitted
+// bibs and rebuilt trim. Gathering the foundation again pulls the frill
+// through the strap on a cross-body reach. Only fit the plain dresses here.
+const BODICE = /_(short_gown_body|calico_shirt_body|calico_blouse|plain_closed_bodice|errand_shirtwaist)_lod\d+$/;
+const TRIM = /_(neck_kerchief|apron_bib|apron_straps)_lod\d+$/;
 const ramp = (x, a, b) => THREE.MathUtils.smoothstep((x - a) / (b - a), 0, 1);
 
 // The high points of the wool jacket are to either side of the revers.
@@ -31,7 +34,7 @@ export function fitBodices(root) {
   for (const mesh of pieces) {
     const jacket = JACKET.test(mesh.name);
     if (!jacket && !(bodice && (mesh === bodice || TRIM.test(mesh.name)))) continue;
-    const straps = /_apron_strap(s|_frills)_lod/.test(mesh.name);
+    const straps = /_apron_straps_lod/.test(mesh.name);
     const f = frameOf(mesh.skeleton);
     if (!f) continue;
     const w = kit.weldMeshes([mesh]);
