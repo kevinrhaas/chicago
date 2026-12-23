@@ -104,6 +104,23 @@ function actor() {
   a.step = (dt, visualDt) => actorUpdate.call(a,dt,{distanceTo() { return a.distanceForTest; }},visualDt);
   return a;
 }
+// T-4560. Reuse the actor options across a change of clip and a released
+// grip. Neither a held prop nor an authored idle should leave a stale flag.
+{
+  const person = actor(), seen = [];
+  person.life = { bound: true, apply(_, opts) { seen.push([opts.naturalStanding, opts.busy]); } };
+  person.actions = { carrying: 'r' };
+  person.step(.05, .05);
+  person.actions.carrying = null;
+  person.step(.05, .05);
+  person.clipName = 'idle';
+  person.taskState = { kind: 'haul' };
+  person.placeTaskThings = () => {};
+  person.step(.05, .05);
+  person.taskState = null;
+  person.step(.05, .05);
+  assert.deepEqual(seen, [[true, true], [true, false], [false, true], [false, false]]);
+}
 const a = actor(); a.step(.05,50); assert.equal(a.body.values.at(-1),0,'New body starts without unseen animation');
 a.step(.05,1.8); assert.equal(a.body.values.at(-1),1.8); assert.equal(a.walks.at(-1),.05); assert(Math.abs(a.blinkClock-.1)<1e-12,'Face and routes keep bounded dt');
 for (const mode of [{state:'walking'},{state:'talking'},{state:'working'},{state:'standing',clipName:'idle'},{state:'standing',clipName:'idle_natural_v1',oneShot:true}]) {

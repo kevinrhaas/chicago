@@ -81,6 +81,15 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
       actor.body.mixer?.update(0);
       for (const m of actor.body.meshes ?? []) m.frustumCulled = false;
       actor.root.position.set(0, 0, 0);
+      // T-4560. Pose once in the same order as a standing visitor. Keep
+      // this instant through every turn and close-up. A full actor update
+      // here would also advance town logic and reserve crowd resources.
+      const pose = { root: actor.root, state: 'standing', naturalStanding: actor.clipName === 'idle_natural_v1',
+        busy: !!actor.actions?.carrying, cloth: actor.skirt?.bound ? actor.skirt.depth : null };
+      if (actor.life?.bound) actor.life.apply(0, pose);
+      if (actor.actions?.bound) actor.actions.apply(0, pose);
+      if (actor.skirt?.bound) actor.skirt.apply(0, pose);
+      if (actor.joints?.bound) actor.joints.apply();
       builds.count++; builds.ms += performance.now() - t0;
       kept = true;
       return actor;

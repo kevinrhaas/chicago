@@ -95,7 +95,18 @@ ok(!/\b(men|women|man|woman|male|female|masculine|feminine|gender)\b/i.test(pc.m
     const root = new THREE.Group(), mesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 0.2), new THREE.MeshBasicMaterial());
     root.add(mesh);
     const lod = nextLod, settled = nextSettled; nextLod = nextSettled = null;
-    const actor = { root, body: { meshes: [mesh] }, disposed: 0,
+    const layers = [];
+    const layer = name => ({ bound: true, apply(dt, opts) {
+      assert.equal(dt, 0);
+      assert.equal(opts.state, 'standing');
+      assert.equal(opts.root, root);
+      assert.equal(opts.cloth, actor.skirt.depth);
+      assert.equal(opts.busy, true);
+      layers.push(name);
+    } });
+    const actor = { root, body: { meshes: [mesh] }, disposed: 0, layers,
+      life: layer('life'), actions: { ...layer('hands'), carrying: 'l' },
+      skirt: { ...layer('skirt'), depth() {} }, joints: { bound: true, apply() { layers.push('joints'); } },
       async setLod() { await lod?.promise; }, play() {},
       dispose() { actor.disposed++; root.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); },
       whenSettled() { return settled?.promise ?? Promise.resolve(); } };
@@ -118,6 +129,7 @@ ok(!/\b(men|women|man|woman|male|female|masculine|feminine|gender)\b/i.test(pc.m
     ok(await first && painted === 1, 'the actual portrait paints after readiness completes');
     await portrait.turnTo(canvas, { year: '1904', turn: 30 });
     ok(actors.length === 1 && painted === 2, 'turning retains the already-built figure');
+    assert.deepEqual(actors[0].layers, ['life', 'hands', 'skirt', 'joints'], 'T-4560: one standing pose, held through a turn');
     const pending = deferred(); actors[0].whenSettled = () => pending.promise;
     const forgotten = portrait.forget();
     const replacing = portrait.draw(canvas, { year: '1904' });

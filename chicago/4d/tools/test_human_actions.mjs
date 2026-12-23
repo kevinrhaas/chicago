@@ -296,6 +296,37 @@ function checkFingers(skin, s, label) {
   assert.equal(handCrossings(ring, little), 0, `${label}: ${s} little finger outside ring finger`);
   return thumb;
 }
+// T-4560. Measure the hand in its own frame. A moving torso or camera
+// must not make a rigid elbow, wrist or set of fingers pass this check.
+{
+  const r = await rig('bardwell_otis_1835', 1, 'idle'), id = 'relaxed';
+  const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene });
+  const opts = { state: 'standing', root: r.root };
+  acts.hold('rest');
+  const hand = r.bone('hand_l'), wrist0 = new THREE.Quaternion();
+  const point = name => world(r.bone(name + '_l'));
+  const elbows = [], wrists = [], thumbs = [], indices = [], little = [];
+  for (let i = 0; i < 90; i++) {
+    step(r, life, acts, 0.1, opts);
+    if (!i) wrist0.copy(hand.quaternion);
+    const palm = point('middle_01').sub(world(hand));
+    const angle = f => palm.angleTo(point(f + '_03').sub(point(f + '_02'))) * 180 / Math.PI;
+    elbows.push(arm(r, 'l').elbow);
+    wrists.push(wrist0.angleTo(hand.quaternion) * 180 / Math.PI);
+    thumbs.push(point('thumb_03').distanceTo(point('index_02')));
+    indices.push(angle('index')); little.push(angle('pinky'));
+  }
+  const range = a => Math.max(...a) - Math.min(...a);
+  assert(Math.min(...elbows) > 9 && Math.max(...elbows) < 22 && range(elbows) > 1, 'elbow rests softly and settles');
+  assert(range(wrists) > 2 && range(wrists) < 15, 'wrist rolls independently of the forearm');
+  assert(range(thumbs) > .0005 && range(indices) > 4 && range(little) > 3, 'each digit yields with the wrist');
+  assert(indices.every((v, i) => v > 25 && little[i] > v + 3 && little[i] < 55), 'index leads the loose curl');
+  const before = point('pinky_03');
+  step(r, life, acts, 0, opts);
+  assert(before.distanceTo(point('pinky_03')) < 1e-8, 'pausing freezes the relaxed hand');
+  console.log('idle: elbow, wrist, thumb and staggered finger curl settle on the action clock: PASS');
+}
+
 // T-4379. A rear clasp used to push John's little knuckle 6 mm
 // out of the hand. Check the posed skin beside its middle joint, away
 // from the web where the two fingers naturally meet.

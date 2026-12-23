@@ -3110,7 +3110,7 @@ export class HumanActor {
       // layers' option bags refilled in place rather than made anew for every figure every frame.
       let t = T ? T.now() : 0;
       const P = this.poseArgs ??= { gait: { state: '', root: null, moved: 0, turned: 0, carried: null, posed: false },
-        life: { state: '', root: null, viewer: null, gait: null, posture: null },
+        life: { state: '', root: null, viewer: null, gait: null, posture: null, naturalStanding: false, busy: false },
         face: { near: false, distance: 0, mouth: null },
         hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false },
         skirt: { state: '', root: null, gait: null } };
@@ -3133,6 +3133,10 @@ export class HumanActor {
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) {
         const l = P.life; l.state = this.state; l.root = this.root; l.viewer = cameraPosition; l.gait = gait; l.posture = this.posture;
+        // T-4560. An authored idle has motion of its own. Leave room for
+        // fixed grips and planted wrists when adding shoulder movement.
+        l.naturalStanding = naturalStanding;
+        l.busy = !!(this.taskState?.kind || this.actions?.carrying || this.actions?.held || this.posture?.w || this.posture?.frame?.w);
         l.lead = this.path ? this.turnLead ?? 0 : 0;
         this.life.apply(clipDt, l); l.viewer = null; l.posture = null;
       }
