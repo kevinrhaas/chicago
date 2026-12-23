@@ -14,10 +14,14 @@ export function readFurnitureCatalog(value) {
   }
   const seen = new Set();
   for (const piece of value.pieces) {
-    const { id, name, category, description, model, footprint, height, bytes, sha256, provenance } = piece ?? {};
+    const { id, name, category, description, model, footprint, height, bytes, sha256, provenance, mediaUrl, turn } = piece ?? {};
     if (!slug(id) || seen.has(id)
         || ![name, category, description].every(text)
         || typeof model !== 'string' || !model.endsWith('.glb') || !slug(model.slice(0, -4))
+        || (mediaUrl !== undefined && (typeof mediaUrl !== 'string'
+          || !/^https:\/\/[a-z0-9.-]+\/media\/[a-f0-9]{64}\.glb$/.test(mediaUrl)
+          || !mediaUrl.endsWith('/' + sha256 + '.glb') || turn === undefined))
+        || (turn !== undefined && ![0, 90, 180, 270].includes(turn))
         || (piece.thumbnail !== undefined && piece.thumbnail !== id + '.webp')
         || !pair(footprint, positive) || !positive(height)
         || !Number.isSafeInteger(bytes) || bytes < 20

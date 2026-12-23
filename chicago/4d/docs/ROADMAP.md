@@ -1,3 +1,7 @@
+## Furnishing a Place
+
+The Places library starts with twelve floor-standing pieces from Interiors alongside the five original models. Check new additions against the gallery thumbnail, floor contact and walking clearance before expanding the selection. See [Furnish a Place](../README.md#furnish-a-place).
+
 ## Ultra lighting across the years (T-4532, T-4536, T-4537, T-4538)
 
 Compare the busiest Fort Dearborn and fairground walks on other desktop GPUs. Watch the farther tree transitions and window reflections at grazing angles. Future scenes need their own comparison before joining the list in `prairie-light.js`. Repeat the matched routes with `node tools/ultra_walk.mjs <local-walk-url> <output-directory>` in visible Chrome.

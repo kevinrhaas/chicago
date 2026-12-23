@@ -58,6 +58,17 @@ def load_model(piece):
             meshes.append((obj.data, obj.matrix_world.copy(), tuple(Vector(v) for v in obj.bound_box)))
     if not meshes:
         raise ValueError(f"{piece['id']} does not contain any furniture geometry")
+    if piece.get("mediaUrl"):
+        # Mirror the viewer's uniform scale and floor pivot in Blender's Z-up frame.
+        turn = Matrix.Rotation(math.radians(piece["turn"]), 4, "Z")
+        corners = [turn @ local @ vertex for _, local, bounds in meshes for vertex in bounds]
+        low = Vector([min(v[i] for v in corners) for i in range(3)])
+        high = Vector([max(v[i] for v in corners) for i in range(3)])
+        foot = (low + high) / 2
+        foot.z = low.z
+        scale = piece["height"] / (high.z - low.z)
+        fit = Matrix.Scale(scale, 4) @ Matrix.Translation(-foot) @ turn
+        meshes = [(mesh, fit @ local, bounds) for mesh, local, bounds in meshes]
     for material in set(bpy.data.materials) - materials:
         # The packager makes the photographed scan unlit. Keep the GLB's own furniture materials.
         material["placesFurniture"] = True
