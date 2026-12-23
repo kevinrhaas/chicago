@@ -81,7 +81,10 @@ try {
     await page.evaluate(() => window.__chicago4d.walker.teleport({ local_e: 1190, local_n: -320, yaw_deg: 180, pitch_deg: 0 }));
     await page.click('#time-nav .tn-name[data-name="afternoon"]');
     await picker.fill('1871-09-29');
-    await page.waitForFunction(() => window.__chicago4d.ballGame?.snapshot().plan?.date === '1871-09-29', null, { timeout: 60000 });
+    await page.waitForFunction(() => {
+      const game = window.__chicago4d.ballGame?.snapshot().plan;
+      return game?.id === 'ball:1871-09-29' && game.visitors === 'Boston Red Stockings';
+    }, null, { timeout: 60000 });
     r = await reading();
     if (!r.chip.includes('09.29') || r.sun !== '16:00' || await page.inputValue('#s-view-day') !== '1871-09-29'
         || await page.inputValue('#s-season') !== 'fall') fail.push('the clock and Settings should agree on game day at 4 PM');
