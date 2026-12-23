@@ -444,13 +444,23 @@ function balloonGeometry(light) {
     b.cord([ring_r*Math.cos(a),ringY,ring_r*Math.sin(a)],[car_r*Math.cos(a),car_h,car_r*Math.sin(a)],.04,cord);
   }
   // The car: a round wicker basket, open at the top, with a rail.
-  const sides=light?12:20;
+  // The two crossed ribbons of a cord put a vertical strip exactly on
+  // the wicker. Terminate the wall under a solid, bevelled rail instead.
+  // Walk the profile up the inside, across the top and down the outside.
+  const sides=light?12:20, lip=car_h-.05;
+  const profile=[[-.05,lip],[-.05,car_h+.02],[-.03,car_h+.05],
+    [.03,car_h+.05],[.05,car_h+.02],[.05,lip]];
+  const section=a=>profile.map(([dr,y])=>[(car_r+dr)*Math.cos(a),y,(car_r+dr)*Math.sin(a)]);
   for(let i=0;i<sides;i++){
     const a=2*Math.PI*i/sides, c=2*Math.PI*(i+1)/sides;
     const A=[car_r*Math.cos(a),0,car_r*Math.sin(a)], C=[car_r*Math.cos(c),0,car_r*Math.sin(c)];
-    b.quad(A,C,[C[0],car_h,C[2]],[A[0],car_h,A[2]],wicker,true);
+    b.quad(A,C,[C[0],lip,C[2]],[A[0],lip,A[2]],wicker,true);
     b.tri([0,0,0],C,A,'#7a5d3a',true);
-    b.cord([A[0],car_h,A[2]],[C[0],car_h,C[2]],.1,'#5c4630');
+    const start=section(a), end=section(i+1===sides ? 0 : c);
+    for(let j=0;j<profile.length;j++){
+      const k=(j+1)%profile.length;
+      b.quad(start[j],end[j],end[k],start[k],'#5c4630',false);
+    }
   }
   return {geometry:b.done(),ringY};
 }

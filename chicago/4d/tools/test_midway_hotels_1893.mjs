@@ -17,7 +17,8 @@ const { thomasHotel } = await import('../renderers/web/js/thomas-hotel-1893.js')
 const { createWalker } = await import('../renderers/web/js/walker.js');
 
 const { worldsInn } = await import('../renderers/web/js/worlds-inn-1893.js');
-const {thomas:site, worlds_inn:inn} = JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1893/neighborhood.json', import.meta.url)));
+const { epworthHotel } = await import('../renderers/web/js/epworth-1893.js');
+const {thomas:site, worlds_inn:inn, epworth} = JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1893/neighborhood.json', import.meta.url)));
 const {e,n,w,d} = site;
 assert.equal(w,100*.3048);
 assert.equal(d,150*.3048);
@@ -25,7 +26,7 @@ assert.equal(site.bearing_deg,0);
 const field = await loadHeightfield('e1893_jackson_park');
 const terrain={surfaceHeight:field.sample,walkHeight:field.sample,
   isWater:(u,v)=>!field.contains(u,v)||field.sample(u,v)<=field.meta.water_surface_m};
-const corners=()=>[[e+w/2,n+d/2],[e-w/2,n+d/2],[e-w/2,n-d/2],[e+w/2,n-d/2]];
+const corners=(e,n,w,d)=>[[e+w/2,n+d/2],[e-w/2,n+d/2],[e-w/2,n-d/2],[e+w/2,n-d/2]];
 const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook() {}};
 const modelMaterial=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide});
 let fullCount;
@@ -79,6 +80,27 @@ for(const light of [false,true]) {
 }
 
 assert.equal(inn.bearing_deg,0);
+// T-4564. From the Captive Balloon the hidden tops of the wall blocks
+// used to break through the roof. Check both faces, including slab soffits.
+function singleRoof(mesh,e,n,h) {
+  const target=new THREE.Vector3(e,mesh.position.y+h,-n);
+  const above=target.clone().add(new THREE.Vector3(0,2,0));
+  const balloon=new THREE.Vector3(2922.5,150,11069);
+  for(const from of [above,balloon]) {
+    const direction=target.clone().sub(from), dist=direction.length();
+    const hits=new THREE.Raycaster(from,direction.normalize(),dist-1.25,dist+1.25).intersectObject(mesh);
+    assert.equal(hits.length,1,mesh.name+' roof layers at '+[e,n]);
+    assert.ok(Math.abs(hits[0].distance-dist)<.001,'original roof level');
+    assert.ok(hits[0].face.normal.y>.99,'upward roof face');
+  }
+}
+
+for(const light of [false,true]) {
+  const {piece:{mesh}}=epworthHotel(epworth,field.sample,modelMaterial,light,corners);
+  mesh.updateMatrixWorld();
+  for(const x of [-29,-13,5,24]) singleRoof(mesh,epworth.e+x,epworth.n+2,14.845);
+}
+
 assert.equal(inn.w,300*.3048);
 const south=inn.n-inn.d/2, north=inn.n+inn.d/2, range=240*.3048;
 for(const light of [false,true]) {
@@ -91,6 +113,12 @@ for(const light of [false,true]) {
   if(light) assert.ok(count<fullCount);
   else fullCount=count;
   for(const attr of Object.values(mesh.geometry.attributes)) assert.ok(attr.array.every(Number.isFinite));
+  const wing=25*.3048;
+  for(let i=0;i<8;i++) {
+    const x=inn.e-inn.w/2+i*(inn.w-wing)/7+wing/2;
+    for(const z of [12,36,64]) singleRoof(mesh,x,south+z,7.87);
+    singleRoof(mesh,x,north-7,7.88);
+  }
   const roofAt=(x,y)=>new THREE.Raycaster(new THREE.Vector3(x,footprint.top+1,-y),new THREE.Vector3(0,-1,0))
     .intersectObject(mesh)[0]?.point.y;
   for(let i=0;i<7;i++) {

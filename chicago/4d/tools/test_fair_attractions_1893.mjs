@@ -124,6 +124,23 @@ for (const [date, time, open] of [
   ['07-01', '16:44', true], ['07-01', '16:45', false], ['07-01', '20:29', false],
   ['10-31', '20:30', true], ['10-31', '22:30', false], ['11-01', '21:00', false],
 ]) assert.equal(!!show.performanceAt(time, '1893-' + date), open, date + ' ' + time);
+// The card remains useful between shows. Its times are the show's start and
+// end, not the earlier seating or later departure of the audience.
+const { showtimesFor1893 } = await import('../renderers/web/js/showtimes-1893.js');
+const [arena] = showtimesFor1893('wild_west_1893');
+assert.match(arena.title, /reconstructed showtimes/);
+assert.deepEqual(arena.lines.slice(0, 3), [
+  'Daily, Apr 3–Oct 31, 1893', 'Afternoon · 2:30 pm–4:45 pm', 'Evening · 8:30 pm–10:30 pm',
+]);
+const [band, lake] = showtimesFor1893('lakefront_music_stand');
+assert.deepEqual(lake.lines.slice(-3), ['Jun 8 · 9:00 pm–9:30 pm', 'Jul 4 · 8:55 pm–10:00 pm', 'Oct 9 · 7:30 pm–8:30 pm']);
+assert.match(lake.lines[0], /Tue and Sat, Jul 1–Oct 30, 1893/);
+assert.equal(showtimesFor1893('great_landing_pier')[0], lake);
+assert.equal(showtimesFor1893('grand_basin_south')[1], band);
+assert.match(showtimesFor1893('grand_basin_north')[0].lines[0], /dusk to 11:00 pm/);
+for (const id of ['midway_16', 'midway_18', 'midway_24']) assert.match(showtimesFor1893(id)[0].title, /listening hours/);
+assert.match(showtimesFor1893('midway_26')[0].lines[0], /four performances daily. Exact times are unknown/);
+assert.deepEqual(showtimesFor1893('fisheries'), []);
 for (let t = 0; t <= show.PERIOD; t += .125) {
   const pos = Array.from({ length: 8 }, (_, i) => show.rideAt(i, t));
   for (const [i, p] of pos.entries()) {

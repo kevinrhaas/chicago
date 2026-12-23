@@ -1579,6 +1579,10 @@ body.is-touch .crosshair { display: none; }
   display: grid; gap: 8px; justify-items: end; pointer-events: none;
 }
 .quick-column > [hidden] { display: none; }
+.quick-column > .ride-action {
+  max-width: min(16rem, 62vw); white-space: normal; pointer-events: auto;
+  line-height: 1.35; height: auto; padding: 9px 12px; color: var(--accent);
+}
 /* T-3319: the Interact key. With one thing to do it says what a press will do ("Open gate"),
    and keeps those words on a phone; the "Interact ·" lead and the R key hint are for a wider
    screen. T-2977: it keeps its place while hidden and fades, 200 ms in and 250 ms out. */

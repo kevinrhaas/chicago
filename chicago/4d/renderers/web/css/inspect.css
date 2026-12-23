@@ -27,6 +27,9 @@
   letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
 
 /* 3. Summary. */
+.insp-showtimes { display: grid; gap: 4px; padding-inline-start: 12px; border-inline-start: 2px solid var(--accent, currentColor); }
+.insp-showtimes .insp-kicker, .insp-showtimes .insp-time { margin: 0; }
+.insp-showtimes .insp-time { font-size: .9375rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .insp-summary { margin: 0; font: 400 1rem/1.55 var(--font-body, inherit); color: var(--ink); max-width: 65ch; }
 
 /* 4. Key facts. */

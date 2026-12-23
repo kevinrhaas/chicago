@@ -30,16 +30,19 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     const offers = [];
     for (const point of stations) {
       const {id, stop, word} = point;
-      if (Math.hypot(e-stop.e,n-stop.n)>reach) continue;
+      // A line with long platforms supplies its local point of access.
+      // All other stops keep their fixed mark.
+      const access=point.line.boardAt ? point.line.boardAt(stop,e,n,groundY) : stop;
+      if (!access || Math.hypot(e-access.e,n-access.n)>reach) continue;
       if ((word==='elevated train'||stop.raised) && Number.isFinite(groundY) && Math.abs(groundY-stop.y)>1) continue;
       const car=at(point);
       // Offer the fixed stop even when the car is away. The ray for a
       // click can also hit the actual car alongside it.
       offers.push({id,kind:'fair',word:car?.word ?? word,name:stop.name,station:point,waiting:!car,upperDeck:!!point.line.upperDeck,
-        e:stop.e,n:stop.n,y:stop.y ?? car?.y ?? 0,length:1,width:0,height:2,yaw:0,speed:0,
-        hit:car && {e:car.body?.e ?? car.e,n:car.body?.n ?? car.n,y:car.y,
+        e:access.e,n:access.n,boardFrom:access.from,y:stop.y ?? car?.y ?? 0,length:1,width:0,height:2,yaw:0,speed:0,
+        hit:car && (access.hit ?? {e:car.body?.e ?? car.e,n:car.body?.n ?? car.n,y:car.y,
           yaw:Math.PI-(car.travel ?? car.heading)/degrees, height:car.height ?? 3,
-          width:2*car.halfWidth,length:car.body?.length ?? 5}});
+          width:2*car.halfWidth,length:car.body?.length ?? 5})});
     }
     return offers;
   }
@@ -61,7 +64,9 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     line.hold(car.id,true);
     line.riding?.(car.id,true);
     const name=line.upperDeck ? car.name+(active.rise?' · Upper deck':' · Lower deck') : car.name;
-    return {...car,name,kind:'fair',transfer:transfer(car,stop)};
+    // Transfer from the visitor's actual position. A long walk down the
+    // platform must not be animated diagonally through several carriages.
+    return {...car,name,kind:'fair',transfer:transfer(car,offer.boardFrom ?? stop)};
   }
   function seat(id) {
     if (id !== active?.id) return null;

@@ -161,7 +161,7 @@ export function intramural({doc,ground,light,base,add,addMesh,material,roadbed,s
   line.castShadow=!light;
   add(stations.geometry(),'intramural-stations').castShadow=!light;
   // T-4414: the trains run the circuit (intramural-run-1893.js); none stands parked any more.
-  const run=intramuralRun({main,north:returns[0],south:returns[1],stations:stops,light,material,ground});
+  const run=intramuralRun({main,north:returns[0],south:returns[1],stations:stops,decks,light,material,ground});
   for(const mesh of run.meshes) addMesh(mesh);
   const length=2*main.length+returns[0].length+returns[1].length;
   line.userData.railway={length,double:main.length,stops,trains:run.line.trains.length,bents:bents.length+7*stops.length};

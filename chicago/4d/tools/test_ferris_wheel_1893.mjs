@@ -13,6 +13,8 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 }`)}`, import.meta.url);
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
+const { figureGroundHeight, deckGroundHeight } = await import('../renderers/web/js/deck-surface.js');
+const { fairFooting } = await import('../renderers/web/js/fair-people-1893.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const dataBase = new URL('../data/', import.meta.url);
 const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
@@ -202,7 +204,17 @@ for (const detail of ['full','light']) {
     }
     close(high,base+(upper?5.88:0),'visiting '+(upper?'street':'Midway'));
   };
-  for (const t of [-8,0,8]) walk([viaduct(t,-8.5),viaduct(t,8.5),viaduct(t,-8.5)],false);
+  for (const t of [-8,0,8]) {
+    walk([viaduct(t,-8.5),viaduct(t,8.5),viaduct(t,-8.5)],false);
+    // T-4562: the generic highest deck and the crowd's pavement diverge here.
+    close(deckGroundHeight(terrain,city.decks,...viaduct(t)),base+5.88,'street over the crowd');
+    for (const dir of [-1,1]) for (let i=-34;i<=34;i++) {
+      const [e,n]=viaduct(t,dir*i*.25);
+      const paving=fairFooting(city,e,n);
+      close(figureGroundHeight(terrain,city.decks,e,n,0,paving),paving??field.sample(e,n),'crowd under Woodlawn');
+      close(figureGroundHeight(terrain,city.decks,e,n),field.sample(e,n),'before paving loads');
+    }
+  }
   walk([viaduct(-89),viaduct(97),viaduct(-89),viaduct(0)],true);
   close(foot.groundY,base+5.88,'roadway grade');
   walker.teleport({yaw_deg:90});

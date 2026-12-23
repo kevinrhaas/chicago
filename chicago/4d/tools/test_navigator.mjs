@@ -1766,6 +1766,32 @@ console.log('NAVIGATOR PASS — the probe looks only when asked and moved, each 
   + 'DOCK, HALF and FULL by tap, drag and flick, the desktop panel to its rail; Home paints the place, the target, the Jaunt, Move and the Confidence view; the rail opens the drawer’s sections');
 
 // First opening calls mount then shown with the same link (nav-rail.select).
+// T-4563. A show has scene hours even with no compiled building sidecar or summary.
+{
+  const inspect = await import('../renderers/web/js/apps/inspect-view.js');
+  const { createPopup } = await import('../renderers/web/js/popup.js');
+  const { showtimesFor1893 } = await import('../renderers/web/js/showtimes-1893.js');
+  const dom = miniDom(), panel = dom.doc.createElement('div');
+  dom.root.append(panel);
+  panel.removeEventListener = () => {};
+  const id = 'wild_west_1893';
+  const record = { id, sidecar: { name: 'Wild West', placement: {} }, showtimes: showtimesFor1893(id) };
+  const popup = createPopup({ addEventListener() {} });
+  const ctx = { selected: id, scene: { id: '1893' }, isPhone: true,
+    link: { app: 'inspect', id, tab: 'overview' },
+    actions: { record: () => record, inspectSummaries: async () => null, pictures: async () => null,
+      cardSections: () => popup.sections(record) } };
+  await inspect.mount(panel, ctx);
+  await inspect.shown(panel, ctx);
+  const times = panel.querySelector('.insp-showtimes');
+  assert(times, 'showtimes are on the main card');
+  const head = popup.sections(record).research.head;
+  for (const text of record.showtimes[0].lines) {
+    assert(Array.from(times.querySelectorAll('.insp-time')).some(p => p.textContent === text), text);
+    assert(head.includes(text), text);
+  }
+}
+
 // The actual Inspect view must retain the linked card through both async draws.
 {
   const previousCSS = globalThis.CSS;

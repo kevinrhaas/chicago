@@ -7385,7 +7385,7 @@ async function boot() {
           intramural: seat?.word === 'Intramural train',
         };
       },
-      vehicleAt: (kind) => (kind === 'switching_engine'
+      vehicleAt: (kind) => kind === 'ferris_wheel' ? api.ferrisRide?.waypoint() : (kind === 'switching_engine'
         ? api.trains1871?.snapshot?.().shown?.find((x) => x.id === 'cnw_north_water')?.at ?? null : null),
       busy: () => gateOpen || travel.state.phase !== 'idle',
       othersOpen: (e) => !!(gateOpen || document.querySelector('dialog[open], .pic-viewer:not([hidden]), .trek-modal')
@@ -10932,7 +10932,7 @@ async function boot() {
     }
     return out;
   }
-  let ferrisActions = null;
+  let ferrisActions = null, paintIntramural = null;
   if (daysScene === '1893' && draws('context')) {
     const { createFerrisRide, mountFerris } = await import('./ferris-ride-1893.js');
     let city, controller;
@@ -10944,9 +10944,38 @@ async function boot() {
       return controller;
     };
     const ride = api.ferrisRide = createFerrisRide({wheel,walker,hour:sunHour,eyeHeight:()=>WALK.eyeHeight});
-    ferrisActions = mountFerris({ride,hud,column:document.getElementById('quick-column'),
-      canUse: () => viewIsOwn() && !navigation.fullOpen && !popup.openId,
-      menuOpen: () => nearbyMenu?.active});
+    const column = document.getElementById('quick-column');
+    const canUse = () => viewIsOwn() && !navigation.fullOpen && !popup.openId;
+    ferrisActions = mountFerris({ride,hud,column,canUse,menuOpen: () => nearbyMenu?.active});
+
+    // T-4565. The same Board action as Interact, visible even when a
+    // passenger or a station sign has the visitor's attention.
+    const board = document.createElement('button');
+    board.id = 'intramural-action';
+    board.type = 'button';
+    board.className = 'chip ride-action';
+    board.hidden = true;
+    board.setAttribute('aria-live','polite');
+    column?.prepend(board);
+    const trainOffer = () => {
+      const target = transitRide.target;
+      if (!target?.id?.startsWith('stop:1893:intramural:') || !canUse() || nearbyMenu?.active ||
+          transitRide.thing.running || !inReach(transitRide.thing)) return null;
+      const action = interactions.actionsOf(transitRide.thing).find(a => a.id === 'board');
+      return action && {id:target.id, action, label:action.label + (target.id.endsWith(':south') ? ' · Southbound' : ' · Northbound')};
+    };
+    let offered = null;
+    paintIntramural = () => {
+      const next = trainOffer();
+      if (next?.label !== offered?.label) board.textContent = next?.label ?? '';
+      board.hidden = !next;
+      offered = next;
+    };
+    board.addEventListener('click', () => {
+      const next = trainOffer();
+      if (next && next.id === offered?.id && next.label === offered.label) actionRow(transitRide.thing,next.action).run();
+      paintIntramural();
+    });
     window.addEventListener('keydown',event=>{
       if (event.key !== 'Escape' || !ride.active || event.defaultPrevented || nearbyMenu?.active
           || popup.openId || navigation.fullOpen || hud.panelOpen() || isTyping(event.target) || document.querySelector('dialog[open]') || !viewIsOwn()) return;
@@ -10961,7 +10990,8 @@ async function boot() {
     // Their own thing answers nothing here (it follows another drawing of them): talk to this one.
     if (!thing || !nearbyActions(thing).length) thing = talkThing(entry) ?? thing;
     const rows = [];
-    if ((entry.actor ?? thing?.actor)?.id === 'stander:fair1893-ferris-north') {
+    const post = (entry.actor ?? thing?.actor)?.id;
+    if (post === 'stander:fair1893-ferris-north' || post === 'stander:fair1893-ferris-south') {
       const offer = ferrisActions?.row();
       if (offer) rows.push(offer);
     }
@@ -10976,6 +11006,10 @@ async function boot() {
   const examinePlace = (place) => place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id);
   function placeRows(place) {
     const rows = [examineRow(() => examinePlace(place))];
+    if (place.id === 'ferris_wheel') {
+      const offer = ferrisActions?.row();
+      if (offer) rows.unshift(offer);
+    }
     for (const thing of place.things) if (interactions.get(thing.id) === thing) rows.push(...nearbyActions(thing));
     return rows;
   }
@@ -12981,6 +13015,7 @@ async function boot() {
       interactPaintAt = 0;
       tickNearby();
       ferrisActions?.paint();
+      paintIntramural?.();
       if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
       // Kevin 2026-12-07: the picked person's name card is marked, unless the setting says not.
       api.nameCards?.setPicked?.(['card', 'both'].includes(hud.settings.pickMark ?? 'card') ? interactKey.selected?.actor ?? null : null);

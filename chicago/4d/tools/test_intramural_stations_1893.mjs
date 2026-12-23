@@ -13,6 +13,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 }`)}`, import.meta.url);
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
+const { createTransitRide, BOARD_REACH_M } = await import('../renderers/web/js/transit-ride.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const dataBase = new URL('../data/', import.meta.url);
 const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
@@ -58,6 +59,54 @@ for (const detail of ['full','light']) {
   const mid=(a,b)=>a.map((x,i)=>(x+b[i])/2);
   const inside=d=>d.pts.slice(0,d.pts.length/2).map((p,j)=>mid(p,d.pts.at(-1-j)));
   const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  // T-4565. Interact from the stair end, either edge of each bay, and
+  // the far end. The matching direction alone is offered, including
+  // where the track curves away from a straight line through the stop.
+  const ft=city.fairTransit;
+  const ride=createTransitRide({sources:[ft],reducedMotion:()=>true});
+  const platforms=station.filter(d=>/:platform:-?1$/.test(d.id));
+  assert.equal(platforms.length,22);
+  let waited=0;
+  for(const d of platforms) {
+    const id=d.id.replace(/platform:(-?1)$/,(_,side)=>side==='-1'?'south':'north');
+    const key='stop:1893:'+id;
+    const offers=(x,y,h)=>ft.boardable(x,y,BOARD_REACH_M,h).filter(o=>o.word==='Intramural train');
+    const centre=inside(d);
+    const mix=(p,q,f)=>p.map((x,i)=>x+(q[i]-x)*f);
+    const start=mix(centre[0],centre[1],.05);
+    const end=mix(centre.at(-1),centre.at(-2),.05);
+    for(const [x,y] of [start,end]) {
+      ride.aim(x,y,{groundY:d.y});
+      assert.equal(ride.target?.id,key,'board at either end of '+d.id);
+      assert.ok(dist(ride.thing.at,[x,y])<=BOARD_REACH_M);
+      ride.aim(x,y,{groundY:d.y,onFoot:false});
+      assert.equal(ride.target,null,'no offer while flying');
+      assert.equal(offers(x,y,field.sample(x,y)).length,0,'no ride from below '+d.id);
+      assert.equal(offers(x,y,d.y+4.55).length,0,'no ride above '+d.id);
+    }
+    for(let j=0;j<centre.length-1;j++) {
+      const inner=mid(d.pts[j],d.pts[j+1]),outer=mid(d.pts.at(-1-j),d.pts.at(-2-j));
+      for(const fraction of [.05,.95]) {
+        const [x,y]=mix(inner,outer,fraction);
+        assert.deepEqual(offers(x,y,d.y).map(o=>o.id),[key],d.id+' bay '+j);
+      }
+      assert.equal(offers(...mix(inner,outer,-.5),d.y).length,0,'track is not a platform');
+    }
+    const [at]=offers(...start,d.y);
+    if(at.waiting) waited++;
+    const car=ft.prepare(at);
+    assert.equal(car?.stop?.id,id,'train stops at '+d.id);
+    assert.ok(car.transfer,'transfer from platform end to the visitor seat');
+    assert.equal(ft.seat(car.id).stop.id,id);
+    assert.equal(at.station.line.visitorSeat().id,car.id,'near riders follow the boarded car');
+    ft.release(car.id);
+    assert.equal(at.station.line.visitorSeat(),null,'off the train the camera sets the detail');
+    const [ready]=offers(...end,d.y);
+    assert.ok(!ready.waiting && ready.hit,'stopped train at '+d.id);
+    assert.ok(dist([ready.hit.e,ready.hit.n],end)<10,'click the nearest car at '+d.id);
+    assert.equal(offers(at.station.stop.e,at.station.stop.n,d.y)[0]?.id,key,'exit on same platform');
+  }
+  assert.ok(waited,'wait and board is available between departures');
   let total=0;
   function visit(expected,start,route,guard=false) {
     assert.ok(dry(...start));
