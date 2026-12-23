@@ -2,6 +2,7 @@
 // reproduced with the May Tribune account guides the two street elevations.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
+import { roofedRange } from './hotel-roof-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
@@ -12,8 +13,9 @@ export function epworthHotel(site,ground,material,light,corners) {
   const box=(x,y,z,a,b,c,tint)=>g.box([x,y,z],[a,b,c],tint);
   const hw=w/2, hd=d/2;
   const corner=9.6, center=15.8;
-  box(0,roof/2-.12,0,w-1.6,roof+.24,d-1.6,staff);
-  box(0,roof,0,w-1.48,.13,d-1.48,tile);
+  roofedRange(g,0,0,w-1.6,d-1.6,-.24,[
+    [roof-.065,staff],[roof+.065,tile,.12,.12],
+  ]);
 
   const cloth=[];
   function clothPanel(tint,...points) {

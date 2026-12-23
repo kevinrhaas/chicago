@@ -16,12 +16,9 @@
 import * as THREE from 'three';
 import { wildWestSeats, WILD_WEST_ORIGIN } from './west-grounds-1893.js';
 
-export const WILD_WEST_SHOWS = Object.freeze({
-  season: Object.freeze(['1893-04-03', '1893-10-31']),
-  // [first seated, show begins, show ends, last gone] in minutes
-  afternoon: Object.freeze([13 * 60 + 45, 14 * 60 + 30, 16 * 60 + 45, 17 * 60 + 15]),
-  evening: Object.freeze([19 * 60 + 45, 20 * 60 + 30, 22 * 60 + 30, 23 * 60]),
-});
+import { WILD_WEST_SHOWS } from './showtimes-1893.js';
+export { WILD_WEST_SHOWS };
+
 export const CAP = Object.freeze({ full: 1800, balanced: 1300, light: 640 });
 
 export const minutes = (hhmm) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? '')); return m ? +m[1] * 60 + +m[2] : null; };

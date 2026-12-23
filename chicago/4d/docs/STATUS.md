@@ -1,3 +1,25 @@
+## Inside the Intramural cars (T-4566)
+
+The nearest riders use articulated seated figures. Their hands rest over their clothes and their feet stay near the floor. The errand basket stays off the bench. Full detail can show up to eight of these riders and Light up to four. More distant passengers still share poses. Close seats can be empty while figures load.
+
+## Intramural platforms (T-4565)
+
+Board from either raised platform at Mount Vernon and the other ten stations. The direction follows the platform. Choose Wait and board between trains, or Board when one stops. Both the quick button and Interact use the same ride.
+
+## Looking east from the Captive Balloon (T-4564)
+
+The wicker ends under a bevelled handrail. Hotel Epworth and the World’s Inn keep their roof heights with the covered surfaces removed. Check both hotels looking east along 59th Street as the car rises.
+
+## Boarding from the Midway (T-4563)
+
+Inspect the Wild West grandstand for both daily performances and season dates. The lakefront, Grand Basin and three Midway music sites list the reconstructed hours for their shows or sound. Special fireworks nights have their own times.
+
+In 1893 the Ferris Wheel trek now points first to the north ticket booth and then to a boarding platform. The exit attendant on the south side offers a shortcut to the ticket window. The ride action is available in Interact and on the wheel's menu. Only the ticket holder can use the optional jump to a north landing. The six stair approaches still work. The clock and fare checks also apply to the shortcuts.
+
+## Walking through the 1893 fair (T-4562)
+
+Face west by Libbey Glass or walk toward the wheel under Woodlawn Avenue. The ambient crowd keeps its existing allowance of detailed actors. Surplus simplified bodies and cards dissolve farther away, staggered by walking phase. On foot they are excluded inside 14 m in Full, 16 m in Balanced and 18 m in Light. Service posts and attendance data stay in place. Walkers on open two-way paths can keep their detailed figure through the turn. The Woodlawn roadway remains available to the visitor from the ramps. People on the Midway use the pavement through the three lower bays.
+
 ## Furnishing a Place
 
 In a prepared Place, Room views → Furnish opens a library of 17 pieces. Twelve come from the historical Interiors collection. The arrangement belongs to the visitor and stays in the browser. It makes no claim about the original contents of the scan. Start empty removes editable objects throughout the Place. Furniture embedded in the scan can remain visible. Mouse and emulated touch tests cover Wine Store and Aon Lobby. Physical phones remain unverified.

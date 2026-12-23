@@ -1411,6 +1411,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.wear = o.wear ?? null;
         // T-4404: a source's anonymous person may carry their own looks (complexion, hair).
         p.ownLooks = o.looks ?? null;
+        p.wholeNear = !!walkers && o.wholeNear;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
@@ -1468,6 +1469,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.ownLooks = o.looks ?? null;   // T-4404, as above
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
+        p.wholeNear = !!walkers && o.wholeNear;
         p.farOnly = o.far === true;
         // T-4175: a source's standing people may jump up at a moment of its own (`bounce(key)`, metres
         // over where they stand: the ball grounds' crowd at a home hit), drawn here only.
@@ -1804,7 +1806,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // view for turns, full priority within arm's reach, and distance order for sound, assets
   // and far cards. Looking straight down (or a camera without a bearing) is radial.
   let viewEdge = 0, directional = false;
-  function rank(e, n, d) {
+  function rank(e, n, d, p) {
+    // Keep a ticket or counter attendant in the detailed set when a
+    // party walks between the visitor and the window.
+    if (p.wholeNear && p.outfitPin && d <= 6) return d - 6;
     if (!directional || d <= 6) return d;
     const dot = ((e - eye.x) * forward.x - (n + eye.z) * forward.z) / d;
     // Within the view, break close contests in favour of whoever the visitor
@@ -1948,19 +1953,19 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
      */
     setHeld(on) { heldDraw = !!on; sortAt = -Infinity; return heldDraw; },
     /** Whether person `id` (a carded person not built) is drawn by this layer now. */
-    draws(id) { const p = people.get(`d:${id}`); return !!p && p.v > 0; },
+    draws(id) { const p = people.get(`d:${id}`); return !!p && p.v > 0 && p.coarseWeight !== 0; },
     /**
      * T-3553: where this layer draws person `id` now ({ e, n, heading_deg }), or null when it
      * does not (not drawn, or on their way in at their door): a figure built for them stands here.
      */
     placeOf(id) {
       const p = people.get(`d:${id}`);
-      return p && p.v > 0 && !p.going && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
+      return p && p.v > 0 && p.coarseWeight !== 0 && !p.going && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
     },
     /** T-4109: everyone drawn now within `r` m of (e, n), where they are drawn, for the harness. */
     near(e, n, r = 30) {
       const out = [];
-      for (const p of people.values()) if (p.v > 0 && !p.gone && Math.abs(p.e - e) < r && Math.abs(p.n - n) < r) out.push({ key: p.key, e: p.e, n: p.n, walk: p.walk ?? 0, fade: p.loopFade ?? 1 });
+      for (const p of people.values()) if (p.v > 0 && p.coarseWeight !== 0 && !p.gone && Math.abs(p.e - e) < r && Math.abs(p.n - n) < r) out.push({ key: p.key, e: p.e, n: p.n, walk: p.walk ?? 0, fade: p.loopFade ?? 1 });
       return out;
     },
     /** T-3816: the nearest `n` drawn now (where, how far, the weights), for the harness. */
@@ -2054,13 +2059,23 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const w = p.walker, a = w.actor;
             const dw = a && !a.disposed ? Math.hypot(a.e - eye.x, a.n + eye.z) : Infinity;
             const len = p.route ? p.cum[p.cum.length - 1] : 0;
+            // A fair promenade doubles back on open pavement. Keep the same
+            // actor through the turn instead of reverting to a coarse body
+            // for the last three metres and then building a new actor.
+            const shuttle = p.wholeNear && p.returnPath && !p.ending && !p.nextRoute;
+            if (shuttle && a && !a.disposed && walkers.arrived(w) && !w.pause && dw <= WALKER_BACK_M
+                && a.walkPath(p.returnPath.map(([e, n]) => ({ e, n })), { speed: p.pace })) {
+              [p.route, p.returnPath] = [p.returnPath, p.route];
+              w.route = p.route;
+              p.s = 0;
+            }
             const left = a && p.route && !walkers.arrived(w) ? len - walkers.progress(w) : 0;
             // T-4185: one standing is given back as they leave their place (walked in, out, or on).
             const moved = w.standing && (p.route || p.lead || p.to || p.going || p.gone || p.fading
               || Math.hypot(p.e - w.at.e, p.n - w.at.n) > 0.5);
             if (w.standing ? (moved || w.gone || !a || a.disposed || dw > WALKER_BACK_M || !showWalkers)
-              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers)) giveBack(p, previousClock);
-            else if (walkers.shown(w)) { p.d = dw; p.viewRank = rank(a.e, a.n, dw); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
+              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || (!shuttle && left < WALKER_END_M) || !showWalkers)) giveBack(p, previousClock);
+            else if (walkers.shown(w)) { p.d = dw; p.viewRank = rank(a.e, a.n, dw, p); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
             else waiting = true;
           }
           if (p.built) {
@@ -2079,7 +2094,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0);
           }
           const d = Math.hypot(p.e - eye.x, p.n + eye.z);
-          p.d = d; p.viewRank = rank(p.e, p.n, d);
+          p.d = d; p.viewRank = rank(p.e, p.n, d, p);
           // T-3553: one a jaunt holds out of the scene (humans.keeps), inside the near edge.
           // T-3816: one of a crowd source's (nobody's whole figure) is drawn only past the near edge.
           // T-3553: one already drawn walking in at their door is not taken out of sight for it.
@@ -2148,7 +2163,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.fixedY != null || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
             if (p.route) {
-              if (p.pivot > 0 || p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
+              if (p.pivot > 0 || p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > (p.wholeNear && p.returnPath ? 0.1 : WALKER_END_M + 4))) continue;
             } else {
               if (p.built || p.going || p.fading || p.lead || p.to || !(p.v >= 1)) continue;
               if (!Number.isFinite(y)) y = heightAt(p.e, p.n);
@@ -2251,7 +2266,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // placeRoute needs the unshifted position if the next stride is refused.
           if (p.spacing) { p.e = p.spacing.e; p.n = p.spacing.n; }
           placeWalker(p, clock); asideOfTeams(p, step);
-          if (p.route && p.d < WALKER_BACK_M && p.yPath == null && p.tv > 0 && p.loopFade > 0 && !p.gone) {
+          if (p.route && p.d < WALKER_BACK_M && (!p.wholeNear || p.coarseWeight > 0) && p.yPath == null && p.tv > 0 && p.loopFade > 0 && !p.gone) {
             const a = p.spacing ??= spacingBody(p);
             a.e = p.e; a.n = p.n; a.heading = p.heading; a.state = p.walk ? 'walking' : 'standing';
             spacing.push(a);
@@ -2273,6 +2288,19 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         } else if (half && p.card !== p.t) p.crossLag = step;
         p.wm = p.v * (1 - p.t); p.wf = p.v * p.t;
         if (p.route) { p.wm *= p.loopFade ?? 1; p.wf *= p.loopFade ?? 1; }
+        // T-4562: the fair can put hundreds of people inside the rig
+        // budget's reach. Thin only the shared meshes and cards. Keep the
+        // logical route and visibility alive so a free slot can still take
+        // this walker. Use the actual position after this step, not the
+        // last sort's distance. Stagger the fade by party to avoid a ring.
+        if (p.wholeNear && p.wm + p.wf > 0) {
+          const dy = visitor?.flying ? eye.y - (p.y ?? heightAt(p.e, p.n) ?? eye.y) : 0;
+          const distance = Math.sqrt((p.e - eye.x) ** 2 + (p.n + eye.z) ** 2 + dy ** 2);
+          const near = (tier === 'full' ? 14 : tier === 'balanced' ? 16 : 18) + 9 * p.phase;
+          p.coarseWeight = Math.min(1, Math.max(0, (distance - near) / 3));
+          p.wm *= p.coarseWeight;
+          p.wf *= p.coarseWeight;
+        }
         if (p.wm <= 0 && p.wf <= 0) continue;
         let b = p.body ?? bodyFor(p.assetId), dressId = p.assetId;
         if (b.status !== 'ready') {

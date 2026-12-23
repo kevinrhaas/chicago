@@ -3,6 +3,7 @@
 // with the Tribune's 300 ft frontage and eight open-ended 240 ft wings.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
+import { roofedRange } from './hotel-roof-1893.js';
 
 export function worldsInn(site,ground,material,light) {
   const {e,n,w,d,id}=site;
@@ -23,11 +24,10 @@ export function worldsInn(site,ground,material,light) {
     if(i) pts.push(xy(x,front),xy(x,d));
     pts.push(xy(x+wing,d));
     if(i<7) pts.push(xy(x+wing,front));
-    box(mid,(roof-.66)/2,z,wing,roof+.66,d-front,tile);
-    box(mid,roof+.07,z,wing,.14,d-front,slate);
-    box(mid,.11,z,wing+.02,.61,d-front,stone);
-    box(mid,4,z,wing+.09,.15,d-front,cream);
-    box(mid,roof-.12,z,wing+.16,.22,d-front,cream);
+    roofedRange(g,mid,z,wing,d-front,-.66,[
+      [-.195,tile],[.415,stone,.02],[3.925,tile],[4.075,cream,.09],
+      [roof-.23,tile],[roof-.01,cream,.16],[roof,tile],[roof+.14,slate],
+    ]);
     for(const side of [-1,1]) {
       const outside=(side<0?i===0:i===7);
       for(let j=0;j<23;j++) for(let k=0;k<2;k++) {
@@ -56,8 +56,7 @@ export function worldsInn(site,ground,material,light) {
   // Two tiers of dark openings, a projecting centre and taller corner
   // accents are visible in the oblique illustration. The trim is inferred.
   const wall=1.43;
-  box(w/2,(roof-.66)/2,(front+wall)/2,w,roof+.66,front-wall,tile);
-  box(w/2,roof+.075,(front+wall)/2,w,.15,front-wall,slate);
+  roofedRange(g,w/2,(front+wall)/2,w,front-wall,-.66,[[roof,tile],[roof+.15,slate]]);
   for(const [y,h,r,c] of [[.12,.61,.24,stone],[4,.25,.26,cream],[7.46,.28,.41,cream],[7.76,.16,.59,terracotta]])
     box(w/2,y,wall,w,h,r,c);
   const pane=(x,y,z,b,h,c)=>g.quad([x-b/2,y,z],[x-b/2,y+h,z],[x+b/2,y+h,z],[x+b/2,y,z],c);
@@ -80,9 +79,9 @@ export function worldsInn(site,ground,material,light) {
   }
   for(const x of [2.1,w/2,w-2.1]) {
     const centre=x===w/2, width=centre?9.2:4.05, h=centre?9.5:8.58;
-    box(x,(h-.66)/2,2.23,width,h+.66,3.46,terracotta);
-    box(x,h,2.23,width+.11,.26,3.95,cream);
-    box(x,4,2.23,width,.26,3.86,cream);
+    roofedRange(g,x,2.23,width,3.46,-.66,[
+      [3.87,terracotta],[4.13,cream,0,.4],[h-.13,terracotta],[h+.13,cream,.11,.49],
+    ]);
     for(const s of [-1,1]) {
       box(x+s*(width/2-.29),h/2,.34,.4,h,.4,cream);
       if(centre) {
