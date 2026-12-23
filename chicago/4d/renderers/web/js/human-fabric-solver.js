@@ -78,12 +78,22 @@ function project(links, p, target, mass, invH2, first) {
 // Ignore immediate neighbours in the flat cloth. At a contact preserve
 // the ordering in the animated pose and share the push by inverse mass.
 function foldContacts(rest, radius, mass, thickness) {
-  const order = Array.from(mass.keys()), pairs = [];
+  const order = Uint32Array.from(mass.keys()), pairs = [];
   let reach = thickness;
   for (const r of radius) reach = Math.max(reach, 2 * r + thickness);
   function collect(target) {
     pairs.length = 0;
-    order.sort((a, b) => target[3 * a + 1] - target[3 * b + 1]);
+    // Neighbouring frames are almost sorted. Restore the order in place
+    // without a comparison callback or a temporary array on every frame.
+    for (let i = 1; i < order.length; i++) {
+      const id = order[i], y = target[3 * id + 1];
+      let j = i;
+      while (j > 0 && target[3 * order[j - 1] + 1] > y) {
+        order[j] = order[j - 1];
+        j--;
+      }
+      order[j] = id;
+    }
     for (let i = 0; i < order.length; i++) {
       const u = order[i], a = 3 * u;
       for (let j = i + 1; j < order.length; j++) {

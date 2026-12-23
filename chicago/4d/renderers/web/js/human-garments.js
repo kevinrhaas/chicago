@@ -81,7 +81,8 @@ function* sample(s, cut, cells, nodes) {
     let p = cells.get(key);
     if (!p) {
       p = { index: nodes.length, point: new THREE.Vector3(), inverse: new THREE.Matrix3(),
-        normal: new THREE.Vector3(), near: new Set(), dist: Infinity, free: 0 };
+        normal: new THREE.Vector3(), near: new Set(), dist: Infinity, free: 0,
+        under: null, offset: 0, allowance: .003, clearance: .003, channels: new Float64Array(8) };
       cells.set(key, p);
       nodes.push(p);
     }
@@ -166,20 +167,31 @@ function* interpolate(s, xyz, nodes, h) {
 // the original skin. Attached skins cancel their own world transform.
 function pose(p, origin, target) {
   const { mesh, vertex: i } = p, sk = mesh.skeleton;
-  const { skinWeight, skinIndex, position } = p.surface.source.attributes;
+  const { skinWeight, skinIndex } = p.surface.g.attributes;
+  const row = p.channels;
+  // Most rows never change. Refresh the bell's rows only while blending
+  // to or from a lap, including the switch back to the original skin.
+  if (p.weights !== skinWeight || p.version !== skinWeight.version) {
+    p.weights = skinWeight;
+    p.version = skinWeight.version;
+    for (let j = 0; j < 4; j++) {
+      row[j] = skinWeight.getComponent(i, j);
+      row[j + 4] = skinIndex.getComponent(i, j);
+    }
+  }
   const e = skin.elements;
   e.fill(0);
   for (let j = 0; j < 4; j++) {
-    const w = skinWeight.getComponent(i, j);
+    const w = row[j];
     if (!w) continue;
-    const k = skinIndex.getComponent(i, j);
+    const k = row[j + 4];
     bone.multiplyMatrices(sk.bones[k].matrixWorld, sk.boneInverses[k]);
     for (let l = 0; l < 16; l++) e[l] += w * bone.elements[l];
   }
   skin.multiply(mesh.bindMatrix);
   if (mesh.bindMode !== THREE.AttachedBindMode) skin.premultiply(mesh.bindMatrixInverse).premultiply(mesh.matrixWorld);
   e[15] = 1;
-  v.fromBufferAttribute(position, i).applyMatrix4(skin).sub(origin).toArray(target, 3 * p.index);
+  v.fromArray(p.surface.base.position, i * 3).applyMatrix4(skin).sub(origin).toArray(target, 3 * p.index);
   p.inverse.setFromMatrix4(skin).invert();
 }
 
@@ -189,7 +201,8 @@ function pose(p, origin, target) {
 function contact(p, target, origin) {
   v.fromArray(target, 3 * p.index);
   let nearest = Infinity;
-  for (const [start, end, radius] of p.axes) {
+  for (let i = 0; i < p.axes.length; i++) {
+    const { start, end, radius } = p.axes[i];
     a.setFromMatrixPosition(start.matrixWorld).sub(origin);
     b.setFromMatrixPosition(end.matrixWorld).sub(origin).sub(a);
     a.sub(v);
@@ -205,7 +218,7 @@ function contact(p, target, origin) {
 
 function joints(mesh) {
   const byName = new Map(mesh.skeleton.bones.map(o => [o.name, o]));
-  const axis = (i, j, radius) => [byName.get(i), byName.get(j), radius];
+  const axis = (i, j, radius) => ({ start: byName.get(i), end: byName.get(j), radius });
   const limb = side => [
     axis('thigh_' + side, 'calf_' + side, .085), axis('calf_' + side, 'foot_' + side, .061),
   ];
@@ -215,7 +228,7 @@ function joints(mesh) {
   const left = limb('l'), right = limb('r');
   const axes = { left, right, both: [...left, ...right], sleeveL: arm('l'), sleeveR: arm('r'),
     chest: [axis('pelvis', 'neck_01', .115)] };
-  for (const key in axes) axes[key] = axes[key].filter(pair => pair[0] && pair[1]);
+  for (const key in axes) axes[key] = axes[key].filter(pair => pair.start && pair.end);
   return axes;
 }
 
@@ -239,6 +252,16 @@ function* sheet(cut, meshes, inner) {
       : cut.kind === 'trousers' ? (x > 0 ? axes.left : axes.right) : axes.both;
     p.allowance = y < 0 && cut.kind !== 'trousers' ? cut.travel : .003;
     limits[p.index] = cut.travel * p.free;
+    // Freeze the graph into packed rows. The gradient of each edge in
+    // the standing pattern is constant, even through a seated pose.
+    p.neighbours = Uint32Array.from(p.near);
+    p.slope = new Float64Array(3 * p.neighbours.length);
+    for (let k = 0; k < p.neighbours.length; k++) {
+      a.subVectors(nodes[p.neighbours[k]].point, p.point);
+      const length = a.lengthSq();
+      if (length > .0001) a.multiplyScalar(1 / length).toArray(p.slope, k * 3);
+    }
+    p.near = null;
     // Match layers in the standing frame. Keep the apron outside the skirt
     // even as the latter moves, without welding their edges together.
     let nearest = cut.spacing ** 2;
@@ -259,7 +282,8 @@ function* sheet(cut, meshes, inner) {
   let solver, ground;
 
   function collide(pos, fraction) {
-    for (const p of nodes) {
+    for (let h = 0; h < nodes.length; h++) {
+      const p = nodes[h];
       if (!p.free) continue;
       const j = p.index * 3, n = p.normal;
       const x = previous[j] + fraction * (target[j] - previous[j]);
@@ -290,7 +314,8 @@ function* sheet(cut, meshes, inner) {
   function step(dt, origin, floor, fade) {
     ground = floor;
     previous.set(target);
-    for (const p of nodes) {
+    for (let h = 0; h < nodes.length; h++) {
+      const p = nodes[h];
       pose(p, origin, target);
       if (p.free) contact(p, target, origin);
     }
@@ -303,25 +328,34 @@ function* sheet(cut, meshes, inner) {
         limits, edges, bends, material: cut.material, thickness: cut.spacing * .16 });
       solver.reset(target);
     } else solver.step(dt, target, collide);
-    for (const p of nodes) {
+    for (let h = 0; h < nodes.length; h++) {
+      const p = nodes[h];
       const j = p.index * 3;
       v.fromArray(solver.positions, j).sub(a.fromArray(target, j)).multiplyScalar(fade).toArray(world, j);
       // A tightly folded elbow can make a weighted inverse nearly singular.
-      v.applyMatrix3(p.inverse).clampLength(0, limits[p.index] * 1.6).toArray(local, j);
+      v.applyMatrix3(p.inverse);
+      const cap = limits[p.index] * 1.6, d2 = v.lengthSq();
+      if (d2 > cap * cap) v.multiplyScalar(cap / Math.sqrt(d2));
+      v.toArray(local, j);
     }
     // Turn the normals with the changing slopes of the coarse surface.
     // Retain the fine shading across split vertices and embroidered edges.
-    for (const p of nodes) {
+    for (let h = 0; h < nodes.length; h++) {
+      const p = nodes[h];
       const i = p.index * 3;
-      v.setScalar(0);
-      for (const k of p.near) {
-        a.subVectors(nodes[k].point, p.point);
-        b.fromArray(local, 3 * k);
-        b.x -= local[i]; b.y -= local[i + 1]; b.z -= local[i + 2];
-        const length = a.lengthSq();
-        if (length > .0001) v.addScaledVector(a.cross(b), 1 / length);
+      const { neighbours, slope } = p;
+      let x = 0, y = 0, z = 0;
+      for (let j = 0; j < neighbours.length; j++) {
+        const k = neighbours[j] * 3, r = j * 3;
+        const dx = local[k] - local[i], dy = local[k + 1] - local[i + 1], dz = local[k + 2] - local[i + 2];
+        x += slope[r + 1] * dz - slope[r + 2] * dy;
+        y += slope[r + 2] * dx - slope[r] * dz;
+        z += slope[r] * dy - slope[r + 1] * dx;
       }
-      v.multiplyScalar(1.5 / (p.near.size || 1)).clampLength(0, .35).toArray(turn, i);
+      let weight = 1.5 / (neighbours.length || 1);
+      const d2 = x * x + y * y + z * z;
+      if (d2 * weight * weight > .35 ** 2) weight = .35 / Math.sqrt(d2);
+      turn[i] = x * weight; turn[i + 1] = y * weight; turn[i + 2] = z * weight;
     }
     for (const s of surfaces) deform(s, local, turn);
   }
@@ -331,6 +365,11 @@ function* sheet(cut, meshes, inner) {
 function deform(s, local, turn) {
   const { links, blend, base, g } = s;
   const { position, normal } = g.attributes;
+  // Both private attributes are dense Float32 triples, even when the
+  // shared source uses packed integers. Write them directly in this hot
+  // loop to avoid boxing coordinates for each vertex on mixed streets.
+  const xyz = position.array, normals = normal?.array;
+  const p = base.position, n = base.normal;
   for (let i = 0, k = 0; i < position.count; i++, k += 4) {
     if (!blend[k]) continue;
     let x = 0, y = 0, z = 0, u = 0, w = 0, q = 0;
@@ -340,10 +379,18 @@ function deform(s, local, turn) {
       u += f * turn[l]; w += f * turn[l + 1]; q += f * turn[l + 2];
     }
     const m = 3 * i;
-    position.setXYZ(i, base.position[m] + x, base.position[m + 1] + y, base.position[m + 2] + z);
-    if (normal) {
-      v.fromArray(base.normal, m);
-      v.add(a.set(u, w, q).cross(v)).normalize().toArray(normal.array, m);
+    xyz[m] = p[m] + x;
+    xyz[m + 1] = p[m + 1] + y;
+    xyz[m + 2] = p[m + 2] + z;
+    if (normals) {
+      // First order rotation of the original normal by the surface slope.
+      const nx = n[m] + (w * n[m + 2] - q * n[m + 1]);
+      const ny = n[m + 1] + (q * n[m] - u * n[m + 2]);
+      const nz = n[m + 2] + (u * n[m + 1] - w * n[m]);
+      const f = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+      normals[m] = nx * f;
+      normals[m + 1] = ny * f;
+      normals[m + 2] = nz * f;
     }
   }
   position.needsUpdate = true;
