@@ -51,10 +51,15 @@ const reading = () => page.evaluate(() => {
 });
 const shot = async (name) => { const file = path.join(out, `${tag}-${name}.jpg`); await page.screenshot({ path: file, type: 'jpeg', quality: 86 }); console.log('  wrote', file); };
 try {
-  await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=${year}`, { waitUntil: 'domcontentloaded' });
+  const entry = process.env.SMOKE_ROOT ? `/${year}/` : `/renderers/web/index.html?year=${year}`;
+  await page.goto(`http://127.0.0.1:${server.address().port}${entry}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 1800000, polling: 1000 });
   await page.waitForFunction(() => window.__chicago4d?.welcome?.state === 'welcome', null, { timeout: 120000, polling: 500 }).catch(() => {});
-  await page.evaluate(() => window.__chicago4d.welcome.enter('spawn'));
+  await page.evaluate(() => {
+    window.__chicago4d.welcome.enter('spawn');
+    document.exitPointerLock?.();
+    document.getElementById('control-help-gotit')?.click();
+  });
   for (let i = 0; i < 6; i++) { await frames(3); await settle(300); }
   let r = await reading(); console.log('  chip:', JSON.stringify(r));
   if (!/^\d{4}·\d\d\.\d\d\d{1,2}:\d\d[AP]M/.test(r.chip ?? '')) fail.push(`the chip reads year · date time: ${r.chip}`);
@@ -67,6 +72,30 @@ try {
   if (!r.fits) fail.push('the panel fits the screen');
   if (!r.docked) fail.push(`the window is docked at the bottom right: ${JSON.stringify(r.navBox)}`);
   await shot('2-open');
+  const picker = page.locator('#time-nav .tn-view-day input');
+  if (year === '1893' && (await picker.isVisible() || !await page.locator('#time-nav .tn-fair-date').isVisible()))
+    fail.push('the fair keeps its own calendar');
+  if (year === '1871') {
+    // T-4561. A visitor can go to a game without opening Settings or changing the hour.
+    if (await page.locator('html[data-researcher-mode]').count()) fail.push('expected Expert mode off');
+    await page.evaluate(() => window.__chicago4d.walker.teleport({ local_e: 1190, local_n: -320, yaw_deg: 180, pitch_deg: 0 }));
+    await page.click('#time-nav .tn-name[data-name="afternoon"]');
+    await picker.fill('1871-09-29');
+    await page.waitForFunction(() => {
+      const game = window.__chicago4d.ballGame?.snapshot().plan;
+      return game?.id === 'ball:1871-09-29' && game.visitors === 'Boston Red Stockings';
+    }, null, { timeout: 60000 });
+    r = await reading();
+    if (!r.chip.includes('09.29') || r.sun !== '16:00' || await page.inputValue('#s-view-day') !== '1871-09-29'
+        || await page.inputValue('#s-season') !== 'fall') fail.push('the clock and Settings should agree on game day at 4 PM');
+    await shot('2b-game');
+    await picker.fill('1871-09-30');
+    await page.waitForFunction(() => !window.__chicago4d.ballGame.snapshot().plan, null, { timeout: 60000 });
+    await picker.fill('1872-01-01');
+    await page.locator('#time-nav .tn-player .tn-play').focus();
+    if (await picker.inputValue() !== '1871-09-30' || await page.inputValue('#s-view-day') !== '1871-09-30')
+      fail.push('a date outside the scene year should leave the last valid day in place');
+  }
   // QA_SKIP_TOWN: straight on to the jaunt and the fire (a slow software renderer).
   if (!process.env.QA_SKIP_TOWN) {
     // Run at a minute a second.
@@ -115,6 +144,7 @@ try {
       const jp = await page.evaluate(() => { const b = document.getElementById('jaunt-panel').getBoundingClientRect(); return { right: innerWidth - b.right, bottom: innerHeight - b.bottom }; });
       if (!(jp.right < 30 && jp.bottom < 40)) fail.push(`a jaunt's panel stands at the bottom right: ${JSON.stringify(jp)}`);
     }
+    if (await picker.isVisible()) fail.push('jaunt date is controlled by the stop');
     await shot('6-jaunt');
     await page.click('#time-nav .tn-read');
     await settle(400);
@@ -134,6 +164,7 @@ try {
     const bar = await page.evaluate(() => document.querySelector('.fire-clock-time')?.textContent);
     r = await reading(); console.log('  +¼h:', bar, JSON.stringify(r.chip));
     if (!/9:2\d|9:3\d/.test(bar ?? '')) fail.push(`+¼h in the navigator moves the fire bar's clock too: ${bar}`);
+    if (await picker.isVisible()) fail.push('fire date is controlled by the fire clock');
     await shot('7-fire');
     // The roam check: After the fire asks before it goes.
     await page.click('#time-nav .tn-roam[data-roam="after"]');
