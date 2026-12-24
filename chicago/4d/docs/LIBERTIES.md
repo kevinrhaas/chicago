@@ -46207,6 +46207,7 @@ The farm-box master's `photographic_acceptance` is set true on its record of mat
 **Ticket:** T-3553.
 **Review:** `renderers/web/js/human-drape.js`, `renderers/web/js/human-fair.js`, `renderers/web/js/human-trim.js`, `tools/test_human_drape.mjs`.
 **Recorded:** 2026-11-26 (T-3553).
+**Revised:** 2026-12-24 (T-4309). Leather and silk have their own surfaces in the cloths' one program (`renderers/web/js/fabric.js` `HIDES`, `SILK`): a hide's grain, the creases where a shoe bends and round the ankle, a shine read from the roughness the body's export gave its leather, scuffs where there is least of it, a deerskin's and a buff belt's matt nap, and a silk's brighter highlight. Every number of them is an authoring choice; no surviving boot, legging or dress of these people is claimed. A garment is drawn as deerskin or as silk only where the person's own dress record says so in words (`wornCloths`: "smoked deerskin leggings", "a suit of smoked deer-skin, hunting shirt and trousers", "a black silk dress"); the words themselves are the dress records' own reconstructions, under their own entries.
 
 ### L-board-climb-3560 — The visitor seen climbing up onto a carriage's box or into a wagon, and down again
 
