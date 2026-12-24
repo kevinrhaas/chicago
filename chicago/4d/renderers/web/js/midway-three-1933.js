@@ -9,6 +9,8 @@
 import * as THREE from 'three';
 import { meshKit } from './island-south-1933.js';
 import { rideBatch, rideCycle } from './midway-service-1933.js';
+import { facadeFrame as frame } from './exhibition-facades-1933.js';
+import { signWriter } from './exhibition-signs-1933.js';
 
 const tau=Math.PI*2;
 const ivory='#f1e4c4', panel='#d9c59b', dark='#3d3833', boards='#7c6450', steel='#7e8f95';
@@ -27,9 +29,16 @@ function service(update) {
 
 // The Hey Dey: the outer dashed oval is the skirt; the framed ring inside it
 // on the map is the platform the cars run on, round a pale centre.
+// T-4593: from the drive it read as a blank wall round a box. The skirt is now
+// a panelled ride fence with a rail over it (the make of the fence round Lindy
+// Loop in the elevated Midway photograph), opened toward the drive by steps
+// under a name board in the guide's spelling; the centre is a low island with
+// an eight-sided operator's kiosk under a striped roof; the cars are round
+// tubs with high backs. No picture shows this ride from the ground, so all of
+// it is reconstructed (L-1933-heydey-front-4593).
 export function drawHeydey(record,datum,bottom,api) {
   const {light}=api, k=meshKit(datum,api);
-  const outer=record.parts[0].pts, N=outer.length;
+  const outer=record.parts[0].pts;
   const c=mean(outer);
   // Axes from the plan: the long axis runs through the farthest point.
   let far=outer[0], fd=0;
@@ -38,40 +47,114 @@ export function drawHeydey(record,datum,bottom,api) {
   const b=Math.max(...outer.map(p=>Math.abs((p[0]-c[0])*v[0]+(p[1]-c[1])*v[1])));
   const at=(f,phi)=>[c[0]+a*f*Math.cos(phi)*u[0]+b*f*Math.sin(phi)*v[0], c[1]+a*f*Math.cos(phi)*u[1]+b*f*Math.sin(phi)*v[1]];
   const M=light?28:48, step=tau/M, ground=bottom-datum;
-  const skirt=1.35, deck=.95, inner=.77;
-  // The skirt: pale panels between darker posts, a capping rail.
+  const skirt=1.35, deck=.95, inner=.77, rail=2.02, isle=1.12;
+  const red='#8f2f27', cap='#f3e8cc';
+  // The way in faces the drive: the oval's easternmost stretch.
+  const east=Math.atan2(b*v[0],a*u[0]);
+  const G=((Math.round(east/step-(light?.5:1))%M)+M)%M, wide=light?1:2;
+  const open=i=>((i-G+M)%M)<wide;
+  const g0=G*step, g1=(G+wide)*step;
+  const P=(f,phi,h)=>[...at(f,phi),h];
   for (let i=0;i<M;i++) {
-    const p=at(1,i*step), q=at(1,(i+1)*step);
-    k.quad([...p,ground],[...q,ground],[...q,skirt],[...p,skirt],i%2?ivory:panel);
-    k.quad([...at(.985,(i+1)*step),ground],[...at(.985,i*step),ground],[...at(.985,i*step),skirt],[...at(.985,(i+1)*step),skirt],dark);
-    k.quad([...p,skirt],[...q,skirt],[...at(.97,(i+1)*step),skirt],[...at(.97,i*step),skirt],'#b9a47a');
-    if (!(i%3)) k.post(at(1.008,i*step),.07,ground,skirt+.18,'#8f2f27',4);
+    const t0=i*step, t1=t0+step;
     // The platform between the skirt and the centre, dark boards.
-    k.quad([...at(.97,i*step),deck],[...at(.97,(i+1)*step),deck],[...at(inner,(i+1)*step),deck],[...at(inner,i*step),deck],i%2?boards:'#6b5544');
+    const edge=open(i)?.9:.97;
+    k.quad(P(edge,t0,deck),P(edge,t1,deck),P(inner,t1,deck),P(inner,t0,deck),i%2?boards:'#6b5544');
+    if (open(i)) continue;
+    // The skirt: pale panels in a frame, a base board and a capping rail.
+    k.quad(P(1,t0,ground),P(1,t1,ground),P(1,t1,skirt),P(1,t0,skirt),i%2?ivory:panel);
+    k.quad(P(.985,t1,ground),P(.985,t0,ground),P(.985,t0,skirt),P(.985,t1,skirt),dark);
+    k.quad(P(1.015,t0,skirt),P(1.015,t1,skirt),P(.97,t1,skirt),P(.97,t0,skirt),cap);
+    k.quad(P(1.015,t0,skirt-.08),P(1.015,t1,skirt-.08),P(1.015,t1,skirt),P(1.015,t0,skirt),cap);
+    k.quad(P(1.008,t0,ground),P(1.008,t1,ground),P(1.008,t1,.17),P(1.008,t0,.17),red);
+    const l=t0+step*.13, r=t1-step*.13;
+    k.quad(P(1.004,l,.33),P(1.004,r,.33),P(1.004,r,1.1),P(1.004,l,1.1),i%2?'#e2d2a9':'#ead9b3');
+    if (!light) {
+      // A red bead round each panel.
+      const e=step*.012;
+      k.quad(P(1.006,l,.33),P(1.006,r,.33),P(1.006,r,.36),P(1.006,l,.36),red);
+      k.quad(P(1.006,l,1.07),P(1.006,r,1.07),P(1.006,r,1.1),P(1.006,l,1.1),red);
+      k.quad(P(1.006,l,.33),P(1.006,l+e,.33),P(1.006,l+e,1.1),P(1.006,l,1.1),red);
+      k.quad(P(1.006,r-e,.33),P(1.006,r,.33),P(1.006,r,1.1),P(1.006,r-e,1.1),red);
+    }
+    // A post at each joint and a hand rail over the skirt.
+    k.post(at(1.003,t0),.045,ground,rail+.06,red,4);
+    k.two(P(1.003,t0,rail-.07),P(1.003,t1,rail-.07),P(1.003,t1,rail),P(1.003,t0,rail),cap);
+    if (!light) k.two(P(1.003,t0,1.66),P(1.003,t1,1.66),P(1.003,t1,1.7),P(1.003,t0,1.7),cap);
   }
-  // The pale centre: a low drum with a rail and the operator's booth.
+  // Five steps rise inside the oval from the walk to the platform, between
+  // two cheeks; two tall posts carry the name board over them.
+  const steps=5, run=.1/steps;
+  for (let s=0;s<steps;s++) {
+    const f0=1-run*s, f1=f0-run, h=deck*(s+1)/steps, h0=deck*s/steps;
+    k.quad(P(f0,g0,h0),P(f0,g1,h0),P(f0,g1,h),P(f0,g0,h),s%2?'#cfc0a0':'#dccdaa');
+    k.quad(P(f0,g0,h),P(f0,g1,h),P(f1,g1,h),P(f1,g0,h),boards);
+  }
+  for (const g of [g0,g1]) {
+    k.two(P(1,g,ground),P(.9,g,ground),P(.9,g,skirt),P(1,g,skirt),ivory);
+    k.post(at(1.003,g),.1,ground,3.95,red,light?6:8);
+    k.post(at(1.003,g),.15,3.95,4.07,cap,light?6:8);
+  }
+  {
+    const A=at(1.003,g0), B=at(1.003,g1);
+    const front=frame(datum,api)(A,B), back=frame(datum,api)(B,A), w=front.w;
+    front.ledge(.1,w-.1,3.02,3.78,ivory,.045,red);
+    back.ledge(.1,w-.1,3.02,3.78,ivory,.045,red);
+    front.ledge(.06,w-.06,2.96,3.02,red,.06);
+    front.ledge(.06,w-.06,3.78,3.84,red,.06);
+    const size=Math.min(.44,(w-.5)/7.32), word=signWriter(datum,api);
+    let x=w/2-7.32*size/2;
+    for (const part of ['HEY','DEY']) {
+      word({xy:(t,d)=>front.xy(t,.045+d)},part,x,3.4-size/2,size,'#8a2f2a',{depth:.02,radius:.085});
+      x+=4*1.07*size;
+    }
+  }
+  // The pale centre: a low island, boarded over, with a red kerb.
   for (let i=0;i<M;i++) {
-    const p=at(inner,i*step), q=at(inner,(i+1)*step);
-    k.quad([...q,ground],[...p,ground],[...p,1.7],[...q,1.7],'#e9dcbc');
+    const t0=i*step, t1=t0+step;
+    k.quad(P(inner,t1,ground),P(inner,t0,ground),P(inner,t0,isle),P(inner,t1,isle),'#e9dcbc');
+    if (!light) k.quad(P(inner+.003,t1,isle-.14),P(inner+.003,t0,isle-.14),P(inner+.003,t0,isle),P(inner+.003,t1,isle),red);
   }
-  k.cap(Array.from({length:M},(_,i)=>at(inner,i*step)),1.7,'#cfc3a3');
-  const booth=[at(.16,0),at(.16,Math.PI/2),at(.16,Math.PI),at(.16,3*Math.PI/2)];
-  k.box(booth,1.7,3.9,ivory,'#8f2f27');
+  k.cap(Array.from({length:M},(_,i)=>at(inner,i*step)),isle,'#cdbf9c');
+  // The operator's kiosk: eight sides, a dado, a band of glass and a striped
+  // roof drawn out to a point, as fair kiosks of the time were roofed.
+  const sides=8, body=k.circle(c,1.5,sides,Math.PI/sides), eave=k.circle(c,2.05,sides,Math.PI/sides);
+  k.ring(body,isle,2.05,red);
+  k.ring(body,2.05,2.9,'#2f3d44');
+  k.ring(body,2.9,3.16,ivory);
+  if (!light) k.ring(k.circle(c,1.52,sides,Math.PI/sides),1.98,2.07,cap);
+  for (const q of body) k.post(q,.06,isle,3.16,cap,4);
+  k.cap(eave,3.16,'#d8caa6',true);
+  k.ring(eave,3.16,3.28,red);
+  const roofed=k.ccw(eave);
+  roofed.forEach((q,i)=>{
+    const r=roofed[(i+1)%sides];
+    k.tri([...q,3.28],[...r,3.28],[...c,4.5],i%2?'#b2402c':'#e9dfc6');
+  });
+  k.post(c,.05,4.45,4.95,cap,4);
+  k.post(c,.12,4.95,5.15,'#d8b36a',light?6:8);
   // Two tall poles with pennants on the centre, at the end toward Bozo (the card's poles).
   for (const s of [-1,1]) {
     const foot=at(.55,Math.PI+s*.3);
-    k.post(foot,.09,1.7,9.6,steel,light?4:6);
+    k.post(foot,.09,isle,9.6,steel,light?6:8);
     api.flags?.fly(foot,datum+9.5,1.7,.9,s<0?'#f3e6c8':'#b43a2c',{sheet:0});
   }
-  // The cars: a ring of open tubs running round the oval platform.
+  // The cars: a ring of round tubs with high backs running round the oval
+  // platform, a seat across each.
   const count=light?14:20;
   const mat=material();
-  const liveries=[wine,blue].map(body=>rideBatch(record.id,mat,light,count/2,({box})=>{
-    box(-.78,.78,0,.42,-.52,.52,body,0x3a2a24);
-    box(-.78,-.56,.42,.98,-.52,.52,body,0xd8b36a);
-    box(.56,.78,.42,.74,-.52,.52,body,0xd8b36a);
-    for (const z of [-.5,.5]) box(-.56,.56,.42,.66,z-.04,z+.04,body,0xd8b36a);
-    if (!light) box(-.5,.2,.42,.55,-.44,.44,0x5a3a2c);
+  const liveries=[wine,blue].map(body=>rideBatch(record.id,mat,light,count/2,({tri,quad,box})=>{
+    const n=light?12:16, rim=0xd8b36a;
+    const top=t=>.6+.38*Math.max(0,-Math.cos(t))**1.5+.1*Math.max(0,Math.cos(t))**2;
+    const p=(t,y)=>[.8*Math.cos(t),y,.54*Math.sin(t)];
+    for (let i=0;i<n;i++) {
+      const t0=i*tau/n, t1=(i+1)*tau/n, h0=top(t0), h1=top(t1);
+      quad(p(t0,.04),p(t1,.04),p(t1,h1-.07),p(t0,h0-.07),body);
+      quad(p(t0,h0-.07),p(t1,h1-.07),p(t1,h1),p(t0,h0),rim);
+      tri([0,.14,0],p(t0,.14),p(t1,.14),0x3a2a24);
+    }
+    box(-.56,-.2,.14,.46,-.4,.4,0x5a3a2c,0x6b4534);
+    box(-.5,.5,0,.05,-.36,.36,0x2a2420);
   }));
   const mid=(.97+inner)/2, y0=datum+deck+.04, m=new THREE.Matrix4();
   let time=0;
