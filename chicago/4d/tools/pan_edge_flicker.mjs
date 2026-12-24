@@ -322,7 +322,7 @@ async function main() {
   const keep = args.includes('--keep-frames') ? opt('--out', path.join(ROOT, '.pan-edge-flicker')) : null;
   const gpu = args.includes('--gpu');
   const { chromium } = require('playwright');
-  const browser = await chromium.launch({ headless: !args.includes('--headed'),
+  const browser = await chromium.launch({ headless: !args.includes('--headed'), executablePath: process.env.PW_EXECUTABLE || undefined,
     args: gpu ? ['--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const server = await serve();
   const port = server.address().port;
