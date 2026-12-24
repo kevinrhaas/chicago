@@ -10666,5 +10666,15 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4308 (People H22, the Mac check of 2026-12-24): the near soldiers' crossbelts torn at the
+# shoulder at Full. The live coat (human-garments.js) under a strap laid on the skeleton
+# (human-layover.js riders) is held to its skinned place, easing free over 3 cm, on the real 1812
+# private dressed by dress()'s own passes, idle and a turning walk at lod0 and lod1 and as Joseph
+# Bowen (CPU, about 15 s). Before, the coat's back stood 3.2-4.2 mm out under the crossing, through
+# belts laid 1.5 mm over it. Not a visual review. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Live coats stay under the straps worn over them: no coat point under the 1812 private's crossbelts moves more than the belts' 1.5 mm gap from its skinned place, idle and a turning walk, lod0 and lod1, and as Joseph Bowen, while the coat clear of them still moves (T-4308)" \
+  node tools/test_human_garment_riders.mjs
+
 check_summary
 exit $CHECK_FAILED
