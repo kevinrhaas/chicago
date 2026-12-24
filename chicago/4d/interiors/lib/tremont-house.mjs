@@ -2,7 +2,7 @@
 // confirms the remodelling, not the positions of rooms. Only the two public
 // storeys are planned here. Leave the untraced service ranges unplanned.
 import { segmentOnEdge } from './geometry.mjs';
-import { guestFloor, guestLampTags } from './hotel-guest-floor.mjs';
+import { guestFloor, guestLampTags, setOutGuestChambers } from './hotel-guest-floor.mjs';
 
 const WORKS = 'chicago_tribune_1861_01_22_tremont_house';
 const PHOTO = 'loc_stereo_1s47905_tremont_house';
@@ -161,5 +161,6 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
     walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],
   };
+  setOutGuestChambers(plan);   // T-4089: each guest chamber set out by its number
   return { id, front: 'W', wall_m: WALL_M, plan };
 }

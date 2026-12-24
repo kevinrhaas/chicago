@@ -2085,6 +2085,29 @@ unlit, and a taller bed headboard"):
 
 See L-1871-hotel-guest-floors-4089.
 
+Chambers that differ (Kevin, 2026-12-24: "keep at it"; stream `hotelguest`). Until now every chamber
+took the same six pieces wherever the furnisher's longest wall put them. `setOutGuestChambers(plan)`
+(`hotel-guest-floor.mjs`, called by the three hotel builders) now sets each chamber out by rule from
+its room number and writes the furniture into the plan's `seats` and what lies and stands on it
+(coverlet, bedside rug, pitcher and basin, towel, looking glass, candlestick, prints) into its
+`fittings`; the chamber's `use` names the `audience` dressing family, whose rooms bring their own
+dressing, so `dress.mjs` lays nothing over it.
+- **The bedstead** stands one of five ways, in corridor order, so neighbours never match: head to a
+  side wall by the window, head to a side wall mid-room, head to the far wall (between two windows
+  where the pier takes it, else a single bedstead in the corner), head to the corridor wall beside
+  the door, or two single bedsteads with a table between. A way that does not fit falls back to the
+  next. A chamber under 3.2 m wide takes its bed along a side wall.
+- **The rest** is drawn from a hash of the building and room id: where the washstand stands, a
+  wardrobe or a bureau (both in a chamber over 34 m²), a trunk at the bed's foot or by a wall, a small
+  table in a window's light or against a wall with its chair drawn up, a rocker turned to the window.
+- **Kept clear:** 1.15 m inside every door, the folded leaf's span (`leafSpan`, one rule with
+  `hotel-guest-decor.mjs`), the drapes' fall, and the glass from anything taller than its sill. A
+  piece is placed only if a 0.66 m way still leads from the door to the front of every piece.
+- **Drapes and paper** go by the number too (`guestScheme`): six drape colours and four paper
+  grounds (`HOTEL_PATTERN.paper`, `paper_sage`, `paper_rose`, `paper_grey`, the house's print
+  multiplied onto another ground, three more 128 px layers a hotel).
+A single bedstead is the kit's bedstead drawn 1.0 m wide. See L-1871-hotelguest-interiors.
+
 ## Crosby's art gallery, studios and offices in 1871 (T-4087)
 
 | Floor | Rooms | What stands in them |

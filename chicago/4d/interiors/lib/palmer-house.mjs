@@ -1,6 +1,6 @@
 // T-4088. The first Palmer House at State and Quincy. See docs/RESEARCH/palmer_house_1871.md.
 import { segmentOnEdge } from './geometry.mjs';
-import { guestLampTags } from './hotel-guest-floor.mjs';
+import { guestLampTags, setOutGuestChambers } from './hotel-guest-floor.mjs';
 
 const PRESS = 'new_orleans_republican_1870_10_19_palmer_house';
 const PHOTO = 'greene_1871_palmer_house_no142';
@@ -161,5 +161,6 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: round(hotel.storeys.reduce((a, b) => a + b)) },
     walk_cell_m: 0.1, levels, rooms, portals, stairs, slots: [], lamps, fittings: [], seats: [],
   };
+  setOutGuestChambers(plan);   // T-4089: each guest chamber set out by its number
   return { id, front: 'E', wall_m: WALL_M, plan };
 }

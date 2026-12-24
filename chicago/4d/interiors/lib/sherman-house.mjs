@@ -3,7 +3,7 @@
 // The opening report counts the approaches and sizes the dining rooms. Sheahan
 // places the hall and the office. Partition lines and the entrance bays are ours.
 import { segmentOnEdge } from './geometry.mjs';
-import { guestFloor, guestLampTags } from './hotel-guest-floor.mjs';
+import { guestFloor, guestLampTags, setOutGuestChambers } from './hotel-guest-floor.mjs';
 
 const TRIBUNE = 'chicago_tribune_1861_07_08_sherman_house';
 const SHEAHAN = 'sheahan_1866_06_sherman_house';
@@ -175,5 +175,6 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     footprint: { width_m: W, depth_m: D, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
     walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],
   };
+  setOutGuestChambers(plan);   // T-4089: each guest chamber set out by its number
   return { id, front: 'E', wall_m: WALL_M, plan };
 }
