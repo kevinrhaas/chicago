@@ -21,7 +21,6 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
 const OUT=new URL('../renderers/web/js/fair-crowd-1933.js',import.meta.url);
 const check=process.argv.includes('--check');
 const {createContext}=await import('../renderers/web/js/context.js');
-const {midwayStringPoles1933}=await import('../renderers/web/js/show-fronts-1933.js');
 // Read the hand-surveyed outings without the extra circuits this tool writes.
 const {fairStrollers1933}=await import('../renderers/web/js/fair-strollers-1933.js');
 // T-4435: and the bridge, playground and camp people (fair-circuits-1933.js).
@@ -102,7 +101,6 @@ for(const {name,pts} of city.fairTransit.map.lines){
 }
 index([[2360,-3277]],15,'miniature railroad');
 // T-4575: the Midway's string-light poles (show-fronts-1933.js), as a wall is.
-for(const [k,pair] of midwayStringPoles1933.entries())for(const [e,n] of pair)index([[e,n]],1.9,'string pole '+k);
 for(const p of scene.anchors.concat(scene.spawn))index([[p.local_e,p.local_n]],3.4,p.id??'arrival');
 for(const r of [...fairUshers1933,...fairVendors1933])index([[r.e,r.n]],2.7,r.id);
 for(const p of [...fairStrollers1933({saturday:false}),...fairExtras1933({saturday:false})]){

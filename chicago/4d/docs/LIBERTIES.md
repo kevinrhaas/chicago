@@ -52635,3 +52635,174 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-1933-fair-finishes-4571 — Fair glass, the Seminole screens and the railways' kit
+
+**Decision:** Amends L-1933-fair-finishes-4451 and the glass item of L-1933-night-light-4444. (1) **Glass by day** holds a reflection of the sky: pale toward the horizon, bluer overhead, the ground's tone where a pane looks down, stronger at a flat angle of view, and present in shade. The Pabst Casino's windows and the shop windows at Time-Fortune's two ends, lit as glass at night and drawn as painted board by day, take the glass finish. (2) **Glass at night** no longer switches each 1.25 m square of the plan brighter, dimmer or dark. The glow of the rooms follows each wall's own length and height: it eases from bay to bay, gathers under the ceiling of each 3.6 m storey and round lamps 2.6 m apart, and takes a little of each pane's tint; an unlit pane is dark, not moonlit blue. (3) **The Seminole Village's front screens** are drawn as narrow fronds, about 150 mm wide, running down the screen, and its painted banners as scenic paint, in place of one board along the whole front. (4) **The railways' own kit and the south approach.** The Illinois Central electric cars and platforms, the elevated's viaducts, stations, gates and cars and the Cermak motor coach are drawn as painted steel, with timber for the paints their builders name as wood (decks, seats, sashes) and matte rubber for the coach's tyres; its turnaround is concrete. The south approach bridge is board-formed concrete with cut stone where its builder paints limestone. All of these had fallen to the painted-wallboard default, with its sheet joints. (5) The grain of every fair surface is laid out from each face's own flat frame, not from its shading normal; this changes no material.
+**Evidence:** None specific to these surfaces. The round-7 audit's own views (fair glass "black voids by day"; the Electrical Building's lit glass "a patchwork of big random blocks"; the Seminole palisade "like one giant plank"). The Billboard, 3 June 1933, p. 61, already cited for the village, names its grass huts; the Official Guide, pp. 28-29, already cited in NIGHT.md, gives the fair's lighting practice and no account of any window. The rail and bridge modules' own paint names say steel, enamel, maple, oak, concrete and limestone.
+**What is reconstructed:** The colours and strength of the sky in the glass; the storey height, lamp spacing, warmth and strength of the lit rooms; that no pane is dark; the width and direction of the screens' fronds; which rail paints are timber; the concrete and stone of the south approach.
+**How to resolve:** Day and night photographs of the Electrical Building's and the Pabst Casino's glazing; a close view of the Seminole Village front; close views of the elevated's 1933 stations and of the 31st Street approach.
+**Ticket:** T-4571.
+**Recorded:** 2026-12-24.
+
+### L-1933-ground-surfaces-4571 — Cement joints, asphalt hairlines and the Illinois Central's ballast
+
+**Decision:** Amends L-1933-ground-surfaces-4451. (1) The long cracks that wandered across every cement and asphalt surface are removed. **Cement** (the fair's courts, terraces, promenades and Midway, the city's walks and aprons, the Grant Park walks) shows tooled joints every 2 m one way and 4 m the other, the module of the walks' existing relief map, with each flag a slightly different tone; cut-in repair patches no longer appear in cement. **Asphalt** keeps repairs and, in some stretches only, short straight hairlines of block cracking about 3.4 m apart. (2) **The Illinois Central bed** between the cinder fills is crushed stone, 25 to 60 mm, drawn stone by stone from one seeded roll, darker with oil between the rails and rusty beside them, with each tie its own tone, a tie plate under each rail and a split end here and there. It replaces a short repeating pattern.
+**Evidence:** None for the joints, hairlines or stone. The round-7 audit's own views ("map contour" lines on every plaza; the ballast "an obvious repeating hex tile"). That a new cement walk of 1933 was laid in jointed flags and that a main line's ties were bedded in crushed stone is general practice of the period, not cited from a source. The track's gauge, tie size and spacing are the rail_yards record's own.
+**What is reconstructed:** The joint module and its registration to the map's axes rather than to each walk; the flags' change of tone; where asphalt has cracked; the ballast's stone size, colour, oil and rust; the tie plates and split ends.
+**How to resolve:** Close 1933 photographs of the fair's paving and of the Illinois Central's track between 12th and 31st Streets.
+**Ticket:** T-4571.
+**Recorded:** 2026-12-24.
+
+### L-1933-car-fidelity-4572 — The 1933 cars drawn with round wheels, open windows and a modelled interior
+
+**Decision:** Amends L-1933-rounded-vehicles-4447 (the parked sedan, the Chrysler test sedans' wheels, the moving sedans, coupes, stake trucks, streetcars and the double-deck coach). The owner found the cars "still pretty blocky" (2026-12-20), and the round-7 audit found them still faceted up close: 16-sided wheels (10 on a phone), cube tail lamps, flat black windows, a flat disc for a spare and flat body backs. (1) The parked car (the fair lots, the 1729 Prairie lot, the Nash carrier, the motor showrooms) is a two-door coach in the same envelope and paints. Its wheels are turned in 24 steps (14 on Light; they were 16 and 10): a domed nickel hub cap, a painted spoked centre, a rim, and a tyre with a rounded wall and shoulder. Its door and quarter windows are drawn wound down, so the cabin is seen through: a front and a rear bench in brown mohair, a headlining, door panels, a dash and a steering wheel on its column. The windscreen and an oval back light in a raised bead are dark glass. It carries a spare with its tyre on the tail, round red tail lamps in nickel drums, and a tail panel bowed in plan. Full detail adds window reveals, a windscreen frame, door cut lines and handles, eleven hood louvres a side, a fabric roof insert and a floor. No trunk is drawn. (2) The Chrysler test sedans' turning wheels take the same turned form. (3) The moving sedans and coupes get the same wheels, a bowed tail panel, a small back light, round tail lamps, a spare with its tyre and a radiator shell with a rounded head; the stake truck a rounded radiator shell, standing kegs in its load, a rear axle with its differential and a round tail lamp; the double-deck coach a rounded radiator shell and a round tail lamp; the streetcar rounder wheels and headlamp. Their glass is shaded from a dark sill to a paler head and stays opaque. Far off, every vehicle keeps its plain box form.
+**Evidence:** None specific to the shapes, as L-1933-rounded-vehicles-4447. That low two-door closed cars with wire or steel-spoke wheels, a rear-mounted spare and mohair upholstery were common in 1932–33 (Ford, Chevrolet and Plymouth each built one) is general knowledge of the period, not a cited source. No photograph of a car in these lots or on these streets was measured.
+**What is reconstructed:** Every wheel section, spoke count and lamp; the two-door body and where its doors are cut; that the windows are down; the whole interior and its colours; the louvres' number; the spare's place; the absence of a trunk; the trucks' load and axle. The envelopes, wheel positions and paints are those of the liberties amended.
+**How to resolve:** Dated 1933 photographs of the fair's parking fields and of South Side street traffic, close enough to read body styles, wheels and the cars' tails.
+**Ticket:** T-4572.
+**Recorded:** 2026-12-24.
+
+### L-1933-coach-detail-4572 — The Illinois Central's standing coaches given raised roofs, trucks and underfloor gear
+
+**Decision:** Amends L-1933-yard-cuts-4436 and L-1933-central-station-platforms-4424 (the standing coaches' form). Every standing coach keeps its place, length and colours, and is drawn with a raised (clerestory) roof rounded down at each end, on two four-wheel trucks with round wheels, a bolster and equalizer bars. The cars beside the Central Station platforms also get windows set back between piers under a header, end steps, journal boxes, and two tanks and battery boxes under the floor. On Light the farthest yard cars take a simpler roof.
+**Evidence:** koss_century_progress_panorama_1933 (as RAIL-PHOTOS.md reads it: long rows of raised-roof coaches with a line of vents on each roof). Nothing in it gives a roof section, a truck or what hung under a floor.
+**What is reconstructed:** The roof's section and its rounded ends; the trucks, their wheelbase and wheel size; the window reveals, steps, tanks and battery boxes and where they hang. They follow the general form of steel passenger coaches of the 1910s–20s, not a measured car.
+**How to resolve:** A builder's diagram or a side-on photograph of an Illinois Central steam-line coach or suburban trailer of the kind stored here in 1933.
+**Ticket:** T-4572.
+**Recorded:** 2026-12-24.
+
+### L-1933-round-forms-4572 — Round things drawn round: the Travel and Transport drum, the Victory Monument, the children's whirl and small fittings
+
+**Decision:** Amends L-1933-tt-ends-4420 (the drum's wall), L-1933-victory-monument-4437 (the bronze's colour and the step counts), L-1933-enchanted-play-4435 (the whirl) and L-1933-motor-showrooms-4446 (the turntable dais). (1) Travel and Transport: the drum's traced footprint has 36 corners, a regular figure of radius about 49.07 m. The wall above the storefront, the bands over it and the roof are drawn on the circle through those corners, in 108 steps (72 on Light); the storefront base keeps the traced corners; the footprint, radius and height (38.1 m) are unchanged. (2) Victory Monument: the drum and base are turned in 48 steps (32 on Light) and the paving in 48; the four panels are statuary-brown bronze in a raised bronze frame, where they were a blue-grey that read as glass. The relief figures are still NOT modelled. (3) Enchanted Island's whirl has a deck of 28 steps (20 on Light) and its push bars on Light too. (4) The showroom dais is turned in 32 steps (20 on Light); the Streets of Paris portholes, the Adler esplanade lamp globes, the concession wagons' wheel rims and the stalls' palm trunks are drawn in more steps.
+**Evidence:** For (1), the traced footprint only; that the wall was round and not 36-sided is read from the regularity of the trace, and no cited page was measured for it. For (2), as L-1933-victory-monument-4437 (commons_victory_monument_2007 for the dark bronze; nrhp_victory_sculpture_1986 for four bronze relief plaques); a search for a photograph of the panels that the project may build from found none (SOUTH-LANDMARKS.md, "Left for later"). For (3) and (4), none beyond the liberties amended.
+**What is reconstructed:** That the drum's wall is a true circle; the bronze's exact brown and the frame's width and projection; every step count. The absence of the relief figures is an omission, not a claim.
+**How to resolve:** For the drum, a measured plan or a photograph looking along the wall. For the monument, a dated, rights-cleared photograph of each panel taken square on.
+**Ticket:** T-4572.
+**Recorded:** 2026-12-24.
+
+### L-1933-south-ground-4573 — The ground of the South Side's blocks, vacant lots and fuller frontages
+
+**Decision:** Amends L-1933-south-fabric. (1) Every block laid out by the lot model, and the ground 8 m round each survey volume standing off the street grid, is drawn as trodden earth with cinder patches and weeds from the public walk back to the alley, in place of the terrain's lawn. In the Prairie Avenue study this covers only the business side: everything west of Indiana Avenue and the lots on its east side, 38 m deep. (2) Lots are built at 86 percent where the 1926 survey inks nothing (was 72) and 97 percent where it inks the front (was 95). (3) The blocks east to the Illinois Central and the wide blocks round Cottage Grove at 35th Street are laid out too; a block wider than 150 m is cut into block-wide strips with a cinder lane between. (4) Where a row of houses or a wide shop meets a kept survey volume, each lot is tried alone. (5) A lot the draw leaves vacant is drawn as one: weeds, on about a third a board fence along the walk, on about a fifth a billboard on posts. The unbuilt frontage of State, Cottage Grove, 31st and 35th Streets outside the laid-out blocks is drawn the same way, 15 m deep. Where survey volumes stand within about 70 m of one another off the street grid (the lofts and works east of Cottage Grove above 35th Street), the ground between them is the same earth, in place of lawn. (6) Each house has a concrete front walk from its steps to the public walk; garages stand on three alley lots in four (was 58 percent), with a brick ash pit beside about one in three; kept fronts on Indiana Avenue are paved to the building line like the other business streets.
+**Evidence:** The 29 November 1938 aerial (`ilhap_cook_1938_bwq_8_55`) shows the blocks built up lot by lot with about one lot in seven vacant and the alleys lined with small yard buildings; it is not registered to the model. The 1926 survey (`usgs_jackson_park_quadrangle_1929`) inks no building on the frontages drawn as vacant. No source read here describes the ground cover of a back yard or of a vacant lot.
+**What is reconstructed:** The ground's colour, its weeds and cinders; which lots are vacant and what stands on each (fence, billboard, their sizes and colours; no advertiser is named or lettered); the lanes through the wide blocks, which stand in for streets the survey trace does not carry; the front walks' width (1.0 to 1.2 m); the ash pits; the share of garages.
+**How to resolve:** A registered Sanborn sheet of the 1920s or 1930s for a block, or a rectified 1938 aerial; a street photograph of a named block for its vacant lots and billboards.
+**Ticket:** T-4573.
+**Recorded:** 2026-12-24.
+
+### L-1933-south-roofs-4573 — Tar and gravel roofs, parapets, chimneys and water tanks
+
+**Decision:** Amends L-1933-south-fabric and the South Side wall treatment (SOUTH-WALLS.md). A flat roof is drawn as tar and felt with laps every 3 ft, or (one roof in three) as paler gravel, with a lighter coping round its edge and a low parapet standing on it (0.4 to 0.75 m on houses, 0.75 to 1.25 m on shops and lofts). Each house, flat and shop has one brick chimney toward the back; four lofts in ten have a boiler stack; shops and lofts more than 9 m across have a stair or skylight head; half the lofts 15 m high or more carry a wooden water tank on a steel stand. The alley garages take a board grain or a brick grain.
+**Evidence:** None particular to any building. The 1938 aerial shows flat dark roofs on the flats and shops; the Black Metropolis nomination (`nrhp_black_metropolis_thematic_1986`) and the Motor Row report (`chicago_landmarks_motor_row_district`) describe masonry store, flat and showroom buildings of 1885 to 1931, the kind that carried these.
+**What is reconstructed:** Every parapet height, chimney, stack, stair head and tank, their sizes and places on the roof, and which roofs are gravel.
+**How to resolve:** A rectified 1938 aerial or an oblique air photograph of the district for the roofs block by block.
+**Ticket:** T-4573.
+**Recorded:** 2026-12-24.
+
+### L-1933-south-night-4573 — Lit windows, shop fronts and street lamps on the South Side
+
+**Decision:** New. From dusk (the same fade the fair's lamps use) a seeded share of the windows of the South Side's houses, flats, shops and lofts is lit from within: 46 percent of flat windows and 70 percent of shop fronts in the evening, 24 and 42 percent after 22:30, 12 and 20 after 23:30, 6 and 10 after midnight. Electric street lamps stand on State, Michigan, Indiana, South Park, Cottage Grove, 31st, 35th and Cermak: a steel pole with an upswept bracket and a pendant globe 7.3 m up, every 44 m on alternate sides, each with a glow and a pool of light on the street, and lighting the people who pass.
+**Evidence:** None for these streets. No record of the lamp type, height or spacing on the South Side in 1933 was found in this pass (the Chicago Public Library's street light photographs show the 1890s and 1948 onward, nothing between). The streets are the 1926 survey's.
+**What is reconstructed:** The lamp's form, height, colour, spacing and every position; which streets have them; which windows are lit, how warm, how far each blind is drawn, the dark shapes of goods in a lit shop window, and the shares by hour.
+**How to resolve:** A dated street photograph of State, 35th or Cottage Grove showing a lamp; the city's Bureau of Electricity reports for 1930 to 1933; a night photograph of 35th or 47th Street.
+**Ticket:** T-4573.
+**Recorded:** 2026-12-24.
+
+### L-1933-city-people-4573 — More people on the South Side's streets
+
+**Decision:** Amends L-1933-city-people. About 5,000 people are placed (was 2,400), weighted to the shop streets (3.2), the through streets (2.1) and, by 1.45, the blocks east of South Park Avenue that lead to the fair's gates; a quarter of the shop-street door places and 36 percent of house fronts are taken (were 15 and 26 percent).
+**Evidence:** The 1930 census totals already cited (Douglas 50,285; Near South Side 10,416) bound the numbers; nothing counts people on a street.
+**What is reconstructed:** Every person's place, number, path and hour out, as before.
+**How to resolve:** Street photographs of the district in summer 1933.
+**Ticket:** T-4573.
+**Recorded:** 2026-12-24.
+
+### L-1933-north-pylons-4574 — The North Entrance pylons as slabs across the plaza
+
+**Decision:** Amends the North Entrance estimates of entrances-1933.js (four ribbed towers 17.3 m high on the booth roofs). The towers are removed. Four slab pylons are drawn instead, each 7.2 m wide, 1.0 m thick and 15.2 m to the cap on a pier 3.9 m high, with ten seamed sheets in four tiers on each broad face, three stepped courses and a wide thin cap, a stout dark tube on the pier end, a thin tube on five brackets beyond each end and a pole before each face. They stand along the plaza walls of the restaurant, the two comfort rooms and the last ticket booth: two red ones either side of the way to the North Bridge, two blue ones either side of the way to the Avenue of Flags. The low cover is carried on from the first booth to the restaurant on pipe columns.
+**Evidence:** Elmhurst History Museum print M79.11.32 (`elmhurst_century_progress_prints_1933`) shows one pylon: its slab form, seams, tiers, tubes, pole, courses, cap, pier and the cover meeting it, with a sign to the Planetarium and water behind. The Official View Book, PDF page 10 (`century_of_progress_1933_official_view_book`), an artist's view, draws three pylons on the far side of the plaza from the ticket range, red, red and blue. The Official Guide p. 195 names blue and red pylons. The April Sanborn plan marks none.
+**What is reconstructed:** The number of pylons (four), which walls they stand on and which end of each wall, every dimension (read by eye off the print against a cover taken as 3.5 m high), the red of the photographed face (the print is monochrome), the dark steel of the tubes, the second pole on the back face, and the cover's extension and its columns' spacing.
+**How to resolve:** A camera solve on the Elmhurst print against the plan's ring; a second photograph of the plaza from the ticket range; any drawing of the entrance by its architects.
+**Ticket:** T-4574.
+**Recorded:** 2026-12-24.
+
+### L-1933-chrysler-gallery-4574 — The rotunda gallery's depth and guard, and a whiter Chrysler
+
+**Decision:** Amends the Chrysler Motors estimates of chrysler-motors-1933.js. The band at the head of the round showroom's lower glass becomes a gallery 0.95 m deep (was 0.85 m) with a two-rail guard 1.05 m high, and the walls' paint moves from cream to a whiter tone.
+**Evidence:** The Elmhurst History Museum prints of the building from the north and from across the test track (`elmhurst_century_progress_prints_1933`) show people standing on the band behind a thin rail, and white walls. The Official Guide gives the building as white and yellow.
+**What is reconstructed:** The gallery's depth, the guard's height, rails and posts, and the exact white.
+**How to resolve:** A camera solve on the print along the pool, which would also fix the curved slotted walls beside the tall blades that the model still draws flat.
+**Ticket:** T-4574.
+**Recorded:** 2026-12-24.
+
+### L-1933-central-station-walls-4574 — Central Station's brick, stone dressings and arched heads
+
+**Decision:** Amends the Central Station estimates of surroundings-1933.js (flat-coloured walls and plain dark panes). The brick faces take a running-bond tile made in code (bricks 8 by 2¼ in, joints in shade); the office block takes three stone courses, a stone sill and head to each window, and a half-round of glass in a stone ring over each tall window of its upper floor; the low range's ground-floor windows take the same round heads.
+**Evidence:** HABS IL-1106 photographs 1 to 3 (`habs_il_1106_illinois_central_station`) show coursed brick over a stone base, stone courses, dressed openings and round arches in stone rings on the office block and the low range.
+**What is reconstructed:** The brick's size and tones, the heights of the stone courses, the number of arched bays and the floors they fall on (the photographs show a taller arcade, lower on the south rear), and every dimension of the sills, heads and rings.
+**How to resolve:** A camera solve on HABS photograph 1 and on Detroit Publishing LC-D4-13260.
+**Ticket:** T-4574.
+**Recorded:** 2026-12-24.
+
+### L-1933-drive-strollers-4575 — Visitors walking the edges of Leif Eriksen Drive
+
+**Decision:** Amends L-1933-saturday-crowd-zones-4435 ("On the Midway, where the bus and rickshaw lanes leave no room for a loop"). Ninety short there-and-back walks follow both edges of Leif Eriksen Drive from the Hall of Science to the south end of the Midway (north -3180 to -5710), 3.95 to 6.05 m from the drive's centre line, each 18 to 42 m long, closer together on the Midway (gaps of 3 to 9 m) than elsewhere (10 to 32 m). The fair's official cars and trucks keep to lanes 2.4 m either side of the centre, so walkers and vehicles do not share ground. Four more zones of walking circuits are added on the walks (the Hall of Science court, the Midway street before the shows, the North Entrance plaza, the Electrical Group court): 496 circuits against 428.
+**Evidence:** As L-1933-saturday-crowd: billboard_fair_attendance_july_1933 (the week's gate); lohr_fair_management_sky_ride (p. 184, the share of a day's attendance on the grounds at once). The drive itself is sanborn_1933_century_progress. No source found says how visitors used the drive.
+**What is reconstructed:** That visitors walked on the drive at all, the strips they keep to, and every walk's place, length, party and pace.
+**How to resolve:** A dated photograph of the Midway street or of Leif Eriksen Drive in use on a July day.
+**Ticket:** T-4575.
+**Recorded:** 2026-12-24.
+
+### L-1933-standing-knots-4575 — Parties standing and talking on the walks, the drive's edges and the lawns
+
+**Decision:** Amends L-1933-saturday-crowd. 194 knots of two to four people (503 in all) stand facing one another, 0.62 to 0.72 m from their common centre: before the Midway shows (on the walk and on the drive's edges) and on the Midway's north lawns, in the Hall of Science and Electrical Group courts, at the North Entrance plaza, on the Avenue of Flags, in the court inside the 23rd Street gate, by General Motors and Chrysler, at the Field Museum's north portico and on the lawns north, east and west of the museum. Lawn knots stand on open grass clear of the planting, as the Enchanted Island's and the Scout camp's people already do (L-1933-enchanted-play-4435, L-1933-scout-camp-4423); the fourth member of a lawn knot is a child.
+**Evidence:** As L-1933-saturday-crowd. No source found places a standing party anywhere on the grounds.
+**What is reconstructed:** Every knot: its place, size, members and how they stand.
+**How to resolve:** Dated crowd photographs of these courts and of the museum's lawns.
+**Ticket:** T-4575.
+**Recorded:** 2026-12-24.
+
+### L-1933-gate-queues-4575 — Ticket queues and waiting parties at the 23rd Street entrance, and a quicker stream
+
+**Decision:** Amends L-1933-gate-arrivals-4442 ("One person sets out on each lane every 33 seconds, and one leaves every 17 seconds: 65 people"). Arrivals now use four turnstile lanes, one person setting out on each every 20 seconds, and one leaver every 10 seconds: 132 people at the gate. A file of seven stands at the west ticket booth's window and a file of five at the east booth's, each facing the one ahead, and four parties of two to four wait in the forecourt: 24 standing people on the shared people layer.
+**Evidence:** century_of_progress_1933_official_guide (p. 142, as L-1933-gate-arrivals-4442). The booths are the model's own (L-1933-23rd-gate-4436). No count, queue or photograph of this entrance in use was found.
+**What is reconstructed:** The queues, their length and which window they stand at; the waiting parties; the rate of the stream.
+**How to resolve:** A gate count for the 23rd Street entrance, or a photograph of it in use.
+**Ticket:** T-4575.
+**Recorded:** 2026-12-24.
+
+### L-1933-fence-frames-4575 — The west fence's panels framed, and the gate's ticket booths dressed
+
+**Decision:** Amends L-1933-fair-fence-and-inner-drive-4399. Within 160 m of a gate (everywhere on Full detail for the rails), each 3 m fence panel carries a dark top rail and bottom rail, and on Full detail a slim upright stiffener at its middle in the colour of the next panel, so the panels read as framed steel sheets and not as flat alternating slabs. The two ticket booths in the 23rd Street forecourt (L-1933-23rd-gate-4436) gain a plinth, a slate band under the eaves, a hood over the window, a seller's door at the back and a pane in each side.
+**Evidence:** sanborn_1933_century_progress (STEEL FENCE); koss_century_progress_panorama_1933 and kaufmann_fabry_century_progress_panorama_1933 (a long low wall of alternating light and dark panels). None shows the panels' framing.
+**What is reconstructed:** The rails, the stiffener, their sizes and colours; every detail of the booths.
+**How to resolve:** As L-1933-fair-fence-and-inner-drive-4399: a dimensioned fence detail or a close photograph of the boundary.
+**Ticket:** T-4575.
+**Recorded:** 2026-12-24.
+
+### L-1933-greyhound-fleet-4575 — Fourteen Greyhound trailer coaches in service
+
+**Decision:** Amends L-1933-fair-transit ("Eight buses stand for the larger fleet"). Fourteen coaches run the two circuits: ten on the mainland and four on Northerly Island. The six added coaches start at existing stops (Exhibits, Midway, Travel, Motors, the Midway's back lane and Enchanted Island) and follow the same lanes, stops, dwell and yielding rules as the eight.
+**Evidence:** century_of_progress_1933_official_guide (the Greyhound service and its photograph, as BUS-SERVICE.md and GREYHOUND.md). How many coaches were in service on July 1 is not recorded there.
+**What is reconstructed:** The number on the road and where each starts.
+**How to resolve:** Greyhound's or the fair's operating record for the intramural service.
+**Ticket:** T-4575.
+**Recorded:** 2026-12-24.
+
+### L-1933-midway-wash-4575 — A warm wash on the Midway street after dark
+
+**Decision:** Amends L-1933-midway-night-4444 ("No new lamps, bulb rows or signs are added"). That still holds: no lamps, strings or poles are added. After dark the paving within 16 m of Leif Eriksen Drive's centre, from the Seminole village to the three shows, takes a warm wash, strongest down the middle, so the street before the lit fronts is not black.
+**Evidence:** The Midway street photograph (MIDWAY.md; the R H D Co. card, Newberry 417212, reproduces the same exposure) shows white globe lamps on standards before the show fronts and open sky over the drive, with no strings or poles across it. century_of_progress_1933_official_guide, pp. 28-29, describes the fair's lighting in general. No photograph of the Midway at night was found (NIGHT.md).
+**What is reconstructed:** That the fronts and their lamps lit the street this far and this strongly; the wash's colour, reach and strength.
+**How to resolve:** A night photograph of the 1933 Midway, or the fair's electrical plans for the amusement area.
+**Ticket:** T-4575.
+**Recorded:** 2026-12-24.
+
+### L-1933-lagoon-gondolas-4575 — Five hired gondolas rowed round the lagoons
+
+**Decision:** Amends L-1933-lagoon-launches-4436 and L-1933-fair-transit (the lagoon boats). Five more gondolas are out on the water, three in the South Lagoon and two in the north, each with its gondolier (L-1933-boat-crew-4420), rowed at about 1 m/s round a closed loop in the open middle of its lagoon, between the launches' two lines. They do not call at a landing and cannot be boarded. They share the Water Gate gondola's hull and oar.
+**Evidence:** century_of_progress_1933_official_guide, p. 195 (gondola hire at $2 a person an hour, 50 cents for 15 minutes) and pp. 53 and 216 (a landing for motorboats and gondolas at the Electrical Building). The guide does not say how many gondolas there were or where they were rowed. No speedboats or other craft are added: none found in the sources read.
+**What is reconstructed:** The number of gondolas, their loops, pace and spacing, and that hired boats kept to the middle of the lagoons.
+**How to resolve:** A photograph of the lagoons with gondolas under way, or the concession's record.
+**Ticket:** T-4575.
+**Recorded:** 2026-12-24.

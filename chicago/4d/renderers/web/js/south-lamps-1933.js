@@ -5,7 +5,7 @@
 //
 // No source for the lamp type on these streets in 1933 was found in this pass, so the
 // fixture, its height, the spacing and every position are reconstructed
-// (liberty L-1933-south-night-T-4573; docs/RESEARCH/worlds-fairs/1933/SOUTH-FABRIC.md).
+// (liberty L-1933-south-night-4573; docs/RESEARCH/worlds-fairs/1933/SOUTH-FABRIC.md).
 // One instanced draw per band of the city for the posts and globes, one for all the light.
 import * as T from 'three';
 
@@ -19,7 +19,7 @@ const BAND_M = 1400;
 
 export const record = {
   id: 'south_lamps_1933', label: 'South Side street lamps', confidence: 'reconstructed',
-  liberty: 'L-1933-south-night-T-4573', source_ids: ['usgs_jackson_park_quadrangle_1929'],
+  liberty: 'L-1933-south-night-4573', source_ids: ['usgs_jackson_park_quadrangle_1929'],
   note: 'Electric street lamps on the main streets, lit from dusk. The streets are the survey’s; the lamp type, height, spacing and every position are reconstructed. No record of these streets’ lamps in 1933 was found.',
 };
 

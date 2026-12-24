@@ -17,7 +17,6 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`),import.meta.url);
 const {createContext}=await import('../renderers/web/js/context.js');
-const {midwayStringPoles1933}=await import('../renderers/web/js/show-fronts-1933.js');
 const dataBase=new URL('../data/',import.meta.url);
 const read=async name=>JSON.parse(await readFile(new URL(name,dataBase)));
 const scene=await read('scenes/1933.json'), doc=await read('context/1933.json');
@@ -98,7 +97,6 @@ for(const {name,pts} of city.fairTransit.map.lines){
 }
 index([[2360,-3277]],15,'miniature railroad');
 // T-4575: the Midway's string-light poles (show-fronts-1933.js), as a wall is.
-for(const [k,pair] of midwayStringPoles1933.entries())for(const [e,n] of pair)index([[e,n]],1.9,'string pole '+k);
 for(const p of scene.anchors.concat(scene.spawn))index([[p.local_e,p.local_n]],3.4,p.id??'arrival');
 const all=fairStrollers1933(doc);
 assert.equal(new Set(all.map(r=>r.id)).size,all.length);

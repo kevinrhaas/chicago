@@ -4,7 +4,7 @@ import { busService } from './bus-service-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 import * as THREE from 'three';
 import { signWriter } from './exhibition-signs-1933.js';
-import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN } from './ground-materials-1933.js';
+import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN, ASPHALT } from './ground-materials-1933.js';
 
 const navy='#183655', blue='#335b81', ivory='#fff3d5', silver='#c5c6bb',
   iron='#34373a', tyre='#1b1d20', leather='#8d4937';
@@ -426,7 +426,9 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   if(doc?.north_bridge){
     const lane=builder(detail==='light');
     service.pave(lane.quad);
-    const piece=new THREE.Mesh(lane.finish(),material);
+    // T-4571: the lanes take the asphalt aggregate, not the coaches' plain paint.
+    const laneGeo=lane.finish(); laneGeo.getAttribute('aSurface33').array.fill(ASPHALT+2);
+    const piece=new THREE.Mesh(laneGeo,material);
     piece.name='context:fair:auto-liner-lanes';
     piece.receiveShadow=true;
     const site={id:'greyhound_lane',label:'Greyhound bus routes',
