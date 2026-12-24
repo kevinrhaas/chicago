@@ -10061,6 +10061,8 @@ step "Authored landmark plans agree with their builders (T-4086)" \
   node tools/build_landmark_interiors_1871.mjs --check
 step "Crosby’s entry, tiers and raised stage work inside the landmark shell (T-4086)" \
   node --test tools/test_interiors_landmark.mjs
+step "The Glessner House's rooms agree with their builder, stand in the house and are walked into (T-4583)" \
+  node --test tools/test_interiors_glessner.mjs
 
 # T-4055, T-4057: an interior plan is checked against its own geometry and against the
 # outside the town already draws (storey bands and bay kinds, ported and cross-checked

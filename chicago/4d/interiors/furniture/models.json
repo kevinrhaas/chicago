@@ -14616,6 +14616,101 @@
     "media": "media/f4c364c59a7a79d450e0b3f55bd5accc3116ddc827953339552dec38841262a5.glb",
     "bytes": 295880
    }
+  },
+  "office_desk_gglessner_partners_desk_d1904": {
+   "family": "carcase",
+   "size": [
+    1.48,
+    0.78,
+    0.96
+   ],
+   "params": {
+    "plinth": 0.05,
+    "rows": 3,
+    "cols": 2,
+    "top_t": 0.03,
+    "overhang": 0.03
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "pattern_books",
+   "note": "T-4583: a partners' desk, drawers both sides (procedural fallback: one case, the knee holes not cut)",
+   "glb": {
+    "file": "1904/glessner_partners_desk_d1904.glb",
+    "source": "reconstructed:ai-drawn reference partners_desk",
+    "credit": "AI-drawn reference picture of a quartersawn oak partners' desk by A. H. Davenport, after Glessner's description of the library desk (The Story of a House, 1923) (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Partners' desk",
+    "size": [
+     1.479,
+     0.78,
+     0.962
+    ],
+    "media": "media/f5825f43f810df00be3f07799c204452e2d3192c62111dc3224e61f120289a11.glb",
+    "bytes": 299796
+   }
+  },
+  "leather_chair_gglessner_wing_chair_d1904": {
+   "family": "chair",
+   "size": [
+    0.68,
+    1.1,
+    0.77
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather",
+     "colour": [
+      0.16,
+      0.26,
+      0.17
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "note": "T-4583: an oak wing chair in green leather (procedural fallback: a club chair)",
+   "glb": {
+    "file": "1904/glessner_wing_chair_d1904.glb",
+    "source": "reconstructed:ai-drawn reference wing_chair",
+    "credit": "AI-drawn reference picture of an oak wing chair in dark green leather by A. H. Davenport, after the description of the chair at Glessner House (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Wing chair",
+    "size": [
+     0.68,
+     1.097,
+     0.77
+    ],
+    "media": "media/804cd157425ec7c48becafa7c62a463164faaa695927d5c2654f6beea6202b3e.glb",
+    "bytes": 351604
+   }
   }
  },
  "authored_kinds": {
@@ -14627,7 +14722,9 @@
   "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
-  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed)."
+  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed).",
+  "partners_desk": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's partners' desk (Glessner 1923), drawn after descriptions.",
+  "wing_chair": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's wing chair, drawn after descriptions."
  },
  "kinds": {
   "almanac": [
@@ -19621,6 +19718,24 @@
      1904
     ],
     "model": "washboard"
+   }
+  ],
+  "partners_desk": [
+   {
+    "years": [
+     1887,
+     1904
+    ],
+    "model": "office_desk_gglessner_partners_desk_d1904"
+   }
+  ],
+  "wing_chair": [
+   {
+    "years": [
+     1887,
+     1904
+    ],
+    "model": "leather_chair_gglessner_wing_chair_d1904"
    }
   ]
  },
