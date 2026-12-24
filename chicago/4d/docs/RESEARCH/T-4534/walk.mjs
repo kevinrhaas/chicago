@@ -28,6 +28,10 @@
  * counted; a frame with a connected run of such blocks over `--area` share of the
  * frame is written out as a finding with both pictures.
  *
+ * The clock is not rewound for the second still drawing, so a surface animated by
+ * the clock alone (the river's ripples, seen from the bridge in Full) shows as a
+ * change too. Those frames are told apart by their place in the picture.
+ *
  * Writes frames/*.jpg, clips (ffmpeg, when present), trace.json and findings/.
  * Reads the published mirror; changes no data.
  */
@@ -53,7 +57,7 @@ const ROUTE_ID = 'state-madison-to-state-bridge-west-footway';
 
 function args() {
   const o = { out: '/tmp/t4534', passes: ['light', 'full', 'switch'], root: path.resolve(ROOT, '../../site/4d'),
-    area: 0.002, seed: '3654', limit: Infinity, jpeg: 0.82, legs: ['out', 'back'] };
+    area: 0.002, seed: '3654', limit: Infinity, jpeg: 0.82, legs: ['out', 'back'], buildSlice: null };
   const a = process.argv.slice(2);
   for (let i = 0; i < a.length; i++) {
     const k = a[i], v = a[++i];
@@ -64,6 +68,7 @@ function args() {
     else if (k === '--seed') o.seed = v;
     else if (k === '--limit') o.limit = +v;
     else if (k === '--legs') o.legs = v.split(',');
+    else if (k === '--build-slice') o.buildSlice = +v;
     else throw Error('Unknown option ' + k);
   }
   return o;
@@ -312,7 +317,13 @@ async function session(browser, server, opts, kind) {
   page.setDefaultTimeout(600_000);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.addInitScript(() => { localStorage.setItem('chicago4d.help.seen', '1'); });
+  // --build-slice: the carded figures are built a few ms each animation frame (humans.js BUILD_SLICE_MS);
+  // a software renderer draws a frame every few seconds here, so without a larger slice none of them
+  // ever gets a body (T-4107 sets CHICAGO_BUILD_SLICE_MS for the memory walk for the same reason).
+  await page.addInitScript(slice => {
+    localStorage.setItem('chicago4d.help.seen', '1');
+    if (slice) globalThis.CHICAGO_BUILD_SLICE_MS = slice;
+  }, opts.buildSlice);
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${server.address().port}/1871/?seed=${opts.seed}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 900_000, polling: 500 });
