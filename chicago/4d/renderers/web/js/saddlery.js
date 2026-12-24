@@ -222,6 +222,23 @@ function skinnedPoints(root, materialName, boneNames, steps = 4) {
   return out;
 }
 
+// T-4307: a rein let go is laid through this many points between its way to the hand and its way over the neck.
+const LET_N = 24;
+const clamp01 = x => (x > 0 ? (x < 1 ? x : 1) : 0);
+/** `pts` again as `n` points evenly along its length (new vectors). */
+export function resampled(pts, n) {
+  const at = [0];
+  for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const total = at[at.length - 1], out = [];
+  for (let k = 0, j = 1; k < n; k++) {
+    const d = total * k / (n - 1);
+    while (j < pts.length - 1 && at[j] < d) j++;
+    const span = at[j] - at[j - 1];
+    out.push(pts[j - 1].clone().lerp(pts[j], span > 1e-9 ? Math.min(1, Math.max(0, (d - at[j - 1]) / span)) : 1));
+  }
+  return out;
+}
+
 /**
  * Fit `spec` (one year's tack) to a horse `root` (a near clone at its rest pose, before any clip
  * runs). Returns { group, seat, stirrupBar(side), bit(side), update(rider), dispose() } where
@@ -427,7 +444,9 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
     hanging: side => barAt[side]().add(new THREE.Vector3(side * .015, -S.leather_m, 0)),
     /**
      * Redraw leathers and reins. `rider` = { feet: { 1, -1 }, hands: { 1, -1 } } in the root
-     * frame (the near side is +1, the horse's left), or null for an empty saddle.
+     * frame (the near side is +1, the horse's left), or null for an empty saddle. With `grips`
+     * (rider-pose.js rootFrame) each rein runs into its fist; with `drop` (0..1, T-4307) a rein
+     * let go lies that far from the hand toward its place over the neck.
      */
     update(rider = null) {
       root.updateMatrixWorld(true);
@@ -445,23 +464,30 @@ export function fitTack(root, spec, { body = 'Material_HorseMain4k00.png' } = {}
       }
       for (const r of lines.rein) {
         const from = bitAt[r.side]();
-        if (!rider && nen) {
+        // T-4307: a rider letting go: the rein that far (`drop`) from the hand to the neck.
+        const drop = rider ? clamp01(rider.drop ?? 0) : 1;
+        let onNeck = null;
+        if (nen && drop > 0) {
           // Nobody up: the reins lie over the neck from the bit back to the withers, on the crest.
-          const way = [from];
+          onNeck = [from];
           for (let i = 1; i <= 12; i++) {
             const t = 1 - i / 12;
-            way.push(clear(neckAt(t * (neckLen - .1) + .05, r.side * 38), .016));
+            onNeck.push(clear(neckAt(t * (neckLen - .1) + .05, r.side * 38), .016));
           }
-          tubeThrough(way, .0055, r.mesh.geometry, 4);
-          continue;
+          if (drop >= 1) { tubeThrough(onNeck, .0055, r.mesh.geometry, 4); continue; }
         }
         // T-4307: a closed hand's rein runs from the bit to where it comes out over the index
         // finger, then into the fist to the socket in the palm (rider-pose.js rootFrame `grips`).
         const held = rider?.grips?.[r.side];
         const to = held?.[0] ?? rider?.hands?.[r.side] ?? neckRest().add(new THREE.Vector3(r.side * .05, 0, 0));
-        const way = catenary(from, to, rider ? .015 : .05, 14, scratch);
+        let way = catenary(from, to, rider ? .015 : .05, 14, scratch);
         for (let i = 1; i < way.length - 1; i++) clear(way[i], .012);
         if (held) for (let i = 1; i < held.length; i++) way.push(held[i]);
+        if (onNeck) {
+          // Both ways taken alike by their length from the bit, and laid between point by point.
+          const a = resampled(way, LET_N), b = resampled(onNeck, LET_N);
+          way = a.map((p, i) => (i ? clear(p.lerp(b[i], drop), .012) : p));
+        }
         tubeThrough(way, .0055, r.mesh.geometry, 4);
       }
     },
