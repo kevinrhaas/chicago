@@ -6,7 +6,8 @@ import { chryslerTrack } from './chrysler-track-1933.js';
  * blades carry the names. The shorter transverse blades rise to 116 feet.
  * See CHRYSLER-VIEWS.md for the June 20 stereograph and estimated returns.
  * All geometry stays in the district batch and uses its existing atlas. */
-const porcelain = '#f7ebcd', ivory = '#fff6e0', warm = '#deccaf';
+// T-4574: the prints show a bright white building; the guide gives white and yellow.
+const porcelain = '#fbf5e6', ivory = '#fff6e0', warm = '#deccaf';
 const aluminum = '#bfc6ba', roof = '#8b9289', shadow = '#314552';
 const bronze = '#443b36', enamel = '#253439', blue = '#638699';
 
@@ -248,7 +249,22 @@ export function drawChrysler(record, datum, bottom, api) {
       vertex(a,at(low),shadow); vertex(b,at(low),shadow); vertex(q,at(low),shadow);
       vertex(a,at(low),shadow); vertex(q,at(low),shadow); vertex(p,at(low),shadow);
     }
-    ribbon(3.35,3.62,.85,ivory);
+    // T-4574. The Elmhurst prints (CHRYSLER-VIEWS.md) show the band at the
+    // head of the lower glass as a gallery people stand on, with a thin
+    // two-rail guard at its edge. Its depth and the rail are read by eye.
+    ribbon(3.35,3.62,.95,ivory);
+    {
+      const p=radial(center,a,.9), q=radial(center,b,.9);
+      const rail=(lo,hi,tint,u=p,v=q)=>{ strip(u,v,at(lo),at(hi),tint); strip(v,u,at(lo),at(hi),tint); };
+      rail(4.6,4.67,ivory);
+      if (!light) rail(4.12,4.17,aluminum);
+      const posts=light ? 1 : 3;
+      for (let j=0;j<posts;j++) {
+        const t=j/posts, u=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+        const w=.045/Math.hypot(q[0]-p[0],q[1]-p[1]);
+        rail(3.62,4.6,ivory,u,[u[0]+(q[0]-p[0])*w,u[1]+(q[1]-p[1])*w]);
+      }
+    }
     ribbon(h-.31,h,.42,ivory);
   }
 

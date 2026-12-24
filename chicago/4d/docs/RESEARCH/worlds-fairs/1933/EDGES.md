@@ -72,6 +72,10 @@ The 1893 scene is left as it is; its position answers an 1893 question with an 1
 - **23rd Street viaduct.** A 14 m deck over the Illinois Central from a stair at the end of East 23rd Street, coming down by a ramp in the open ground between the two parking fields. Built on the same rules. The west end is a stair, not a ramp, because the street's end holds the Cermak transfer bus's turning loop (`cermak-transfer-1933.js`), and a ramp from there would have to run through it.
 - **Grant Park.** Buckingham Fountain on the skirt north of the terrain, its pool, three tiers and four sea-horse groups; the groves either side of it, rows along Michigan Avenue and the park drives, and scattered trees on the lawns north of Roosevelt Road, all instanced.
 
+### Central Station's walls (T-4574)
+
+The round-7 audit found the head house "flat red boxes with slit windows". HABS IL-1106 photographs 1 to 3 (`habs_il_1106_illinois_central_station`) show brick in regular courses above a stone base, stone courses round the office block, a stone sill and head to each window, and round arches in stone rings over the tall windows of the upper floors and along the low range. The model now lays a running-bond brick tile (made in code, 8 by 2¼ inch bricks) on the brick faces, adds three stone courses to the office block, a sill and a head to its windows, and a half-round of glass in a stone ring over each tall window and over the low range's ground-floor windows. The count of arched bays, the floors they fall on and the brick's size and tone are not measured: the photographs show a taller arcade lower on the south rear than the model has on the park front. A camera solve on HABS photograph 1 would fix the floors and bays.
+
 ## Limits
 
 - The terminal's own tracks, platforms and umbrella canopies were not built in this round; T-4424 builds them (below).

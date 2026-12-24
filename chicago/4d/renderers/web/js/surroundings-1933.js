@@ -180,6 +180,44 @@ function concreteMap(m) {
   cement.then(map=>{ if(!map) return; m.map=map; m.color.setScalar(1.3); m.needsUpdate=true; });
 }
 
+// T-4574: Central Station's brick. A small tile of running bond, made here
+// (no file): four bricks by twelve courses, each brick its own tone, the
+// joints in shade. It multiplies the vertex colour, so only faces in a brick
+// colour are laid out on it; every other face reads one white texel.
+let bond=null;
+function brickMap() {
+  if(bond) return bond;
+  const S=256,d=new Uint8Array(S*S*4),bw=S/4,ch=S/12;
+  for(let y=0;y<S;y++) for(let x=0;x<S;x++) {
+    const course=Math.floor(y/ch),xs=(x+(course%2)*bw/2)%S,col=Math.floor(xs/bw);
+    const joint=y-course*ch<2.2||xs-col*bw<2.6;
+    const first=course===0&&col===0;
+    const tone=first?255:joint?132:196+Math.floor(52*hash(course*7.3+col*1.7,col*3.1+course))+Math.floor(7*hash(x*.37,y*.91));
+    const k=(y*S+x)*4;
+    d[k]=d[k+1]=d[k+2]=Math.min(255,tone); d[k+3]=255;
+  }
+  bond=new THREE.DataTexture(d,S,S);
+  bond.colorSpace=THREE.SRGBColorSpace;
+  bond.wrapS=bond.wrapT=THREE.RepeatWrapping;
+  bond.minFilter=THREE.LinearMipmapLinearFilter; bond.magFilter=THREE.LinearFilter;
+  bond.generateMipmaps=true; bond.anisotropy=4; bond.needsUpdate=true;
+  return bond;
+}
+/** Lay the brick tile on the faces coloured as brick: 8 in by 2 1/4 in bricks, 3/8 in joints. */
+function brickUv(g,bricks) {
+  const p=g.attributes.position.array,n=g.attributes.normal.array,c=g.attributes.color.array;
+  const uv=new Float32Array(p.length/3*2),W=4*.213,H=12*.067,t=new THREE.Color();
+  const keys=bricks.map(hex=>{ t.setHex(hex); return [t.r,t.g,t.b]; });
+  for(let i=0;i<p.length/3;i++) {
+    const is=keys.some(([r,gr,b])=>Math.abs(c[i*3]-r)+Math.abs(c[i*3+1]-gr)+Math.abs(c[i*3+2]-b)<2e-3);
+    const ax=Math.abs(n[i*3]),ay=Math.abs(n[i*3+1]),az=Math.abs(n[i*3+2]);
+    if(!is||ay>.5) { uv[i*2]=.125; uv[i*2+1]=1/24; continue; }
+    uv[i*2]=(ax>=az?p[i*3+2]:p[i*3])/W; uv[i*2+1]=p[i*3+1]/H;
+  }
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  return g;
+}
+
 // --- Central Station -------------------------------------------------------
 function station(ground,confidence,light) {
   const S=STATION,K=kit(),footprints=[];
@@ -239,6 +277,25 @@ function station(ground,confidence,light) {
     }
     void top;
   }
+  // T-4574. The HABS photographs (IL-1106, 1 to 3) show stone courses round
+  // the office block, a stone sill and head to each window, and round
+  // arches in rings of stone over the tall windows of the upper floors and
+  // of the low range. A half-round of glass in a stone ring heads each one.
+  const head=(face,u,at,r,z,ring=.38)=>{
+    const o=face==='n'||face==='e'?.07:-.07,steps=light?5:10;
+    const pt=(t,q)=>face==='n'?[u-Math.cos(t)*q,z+Math.sin(t)*q,-(at+o)]:face==='s'?[u+Math.cos(t)*q,z+Math.sin(t)*q,-(at+o)]:
+      face==='e'?[at+o,z+Math.sin(t)*q,-(u+Math.cos(t)*q)]:[at+o,z+Math.sin(t)*q,-(u-Math.cos(t)*q)];
+    for(let i=0;i<steps;i++) {
+      const a=Math.PI*i/steps,b=Math.PI*(i+1)/steps;
+      K.tri(pt(a,r),pt(b,r),pt(0,0),glass);
+      K.quad(pt(a,r+ring),pt(b,r+ring),pt(b,r),pt(a,r),stone);
+    }
+  };
+  const dressed=(face,u0,u1,z0,z1,at,lintel=true)=>{
+    K.pane(face,u0-.15,u1+.15,z0-.22,z0,at,stone);
+    if(!light&&lintel) K.pane(face,u0-.1,u1+.1,z1,z1+.2,at,stone);
+  };
+  for(const z of [4.2,16.4,24.2]) K.box(W-.14,OE+.14,Sth-.14,N+.14,g+z,g+z+.45,stone);
   // Windows. The office block: nine floors, three bays on the park front,
   // round-headed pairs in the sixth and seventh floors; the long west side
   // in eleven bays. The wing: an arcade of tall ground-floor windows.
@@ -249,24 +306,32 @@ function station(ground,confidence,light) {
     if(k===6) continue;
     for(const u of [W+2.6,W+8.2,W+13.8]) {
       for(const s of [-1,1]) K.pane('n',u+s*.4-(s<0?1.3:0),u+s*.4+(s>0?1.3:0),g+z,g+z+h,N,glass);
+      dressed('n',u-1.7,u+1.7,g+z,g+z+h,N,!tall);
+      if(tall) head('n',u,N,1.7,g+z+h);
     }
     for(let b=0;b<11;b++) {
       const v=Sth+3+b*(N-Sth-6)/10;
       K.pane('w',v-.8,v+.8,g+z,g+z+h,W,glass);
+      dressed('w',v-.8,v+.8,g+z,g+z+h,W,!tall);
+      if(tall) head('w',v,W,.8,g+z+h,.3);
       if(!light) K.pane('e',v-.8,v+.8,g+z,g+z+h,OE,glass);
     }
   }
   void rows;
   for(let b=0;b<6;b++) {
     const u=TE+2.6+b*(E-TE-5.2)/5;
-    K.pane('n',u-1.2,u+1.2,g+4.2,g+8.6,N,glass);
+    K.pane('n',u-1.2,u+1.2,g+4.2,g+7.6,N,glass);
+    head('n',u,N,1.2,g+7.6,.32);
     K.pane('n',u-1,u+1,g+9.9,g+12.1,N,glass);
     K.pane('n',u-1,u+1,g+13.2,g+15,N,glass);
+    for(const z of [9.9,13.2]) dressed('n',u-1,u+1,g+z,g+z+(z<10?2.2:1.8),N);
   }
   for(let b=0;b<9;b++) {
     const v=Sth+3+b*(N-Sth-6)/8;
-    K.pane('e',v-1.3,v+1.3,g+4.2,g+9.4,E,glass);
+    K.pane('e',v-1.3,v+1.3,g+4.2,g+8.2,E,glass);
+    head('e',v,E,1.3,g+8.2,.32);
     K.pane('e',v-1.1,v+1.1,g+10.6,g+14.6,E,glass);
+    dressed('e',v-1.1,v+1.1,g+10.6,g+14.6,E);
   }
   for(let k=0;k<12;k++) {
     const z=g+7.5+k*3.8;
@@ -278,7 +343,8 @@ function station(ground,confidence,light) {
   footprints.push({id:'central_station_1933:offices',pts:[[W,Sth],[OE,Sth],[OE,N],[W,N]],top:g+S.ridge});
   footprints.push({id:'central_station_1933:tower',pts:[[TW,TN],[TE,TN],[TE,N+1],[TW,N+1]],top:g+S.tower});
   footprints.push({id:'central_station_1933:wing',pts:[[TE,Sth],[E,Sth],[E,N],[TE,N]],top:g+S.wingRidge});
-  const mesh=new THREE.Mesh(K.geometry(),material(confidence,{roughness:.82}));
+  const mesh=new THREE.Mesh(brickUv(K.geometry(),[brick,brickB]),material(confidence,{roughness:.86,
+    map:typeof document==='undefined'?null:brickMap()}));
   mesh.name='context:fair:surroundings:central-station';
   mesh.castShadow=mesh.receiveShadow=true;
   const record={id:'central_station_1933',label:'Central Station · Illinois Central Railroad',confidence:'reconstructed',
