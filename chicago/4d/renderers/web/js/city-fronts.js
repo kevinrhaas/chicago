@@ -161,17 +161,22 @@ function insidePts(e, n, pts) {
 class Buffer {
   constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; this.i = []; }
   get vertices() { return this.p.length / 3; }
-  /** A quad (or triangle) wound to face `normal`; uvs follow the points. */
-  poly(points, uvs, normal, color) {
+  /**
+   * A quad (or triangle) wound to face `normal`; uvs follow the points. `round`: a normal for each
+   * point, where the face is one facet of a curve (an arch's hood, a rolled awning) and is to be
+   * lit as the curve; the face is still wound by `normal`.
+   */
+  poly(points, uvs, normal, color, round = null) {
     const [a, b, c] = points;
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    if (nx * normal[0] + ny * normal[1] + nz * normal[2] < 0) { points = [...points].reverse(); uvs = [...uvs].reverse(); }
+    if (nx * normal[0] + ny * normal[1] + nz * normal[2] < 0) { points = [...points].reverse(); uvs = [...uvs].reverse(); if (round) round = [...round].reverse(); }
     const base = this.vertices;
     for (let k = 0; k < points.length; k++) {
+      const n = round ? round[k] : normal;
       this.p.push(points[k][0], points[k][1], points[k][2]);
-      this.n.push(normal[0], normal[1], normal[2]);
+      this.n.push(n[0], n[1], n[2]);
       this.uv.push(uvs[k][0], uvs[k][1]);
       this.c.push(color[0], color[1], color[2]);
     }
@@ -795,11 +800,15 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         // T-3843: the light tier draws an arch in fewer segments (a segmental head in two), and a
         // front away from its stop in fewer still; full and balanced keep six.
         const K = !lite ? 6 : o.rise < o.half * .8 ? 2 : thin ? 3 : 4;
-        const phi = Math.asin(Math.min(1, o.half / R)), arc = [], hood = [];
+        // The 1871 smooth sweep, second round (the owner, 2026-12-20: "anything that's supposed to be
+        // rounded and is faceted blocky"): the hood's back and its underside are lit as the arc they
+        // follow (`out`: the arc's own normal at each joint), not as K flat pieces. No triangle more.
+        const phi = Math.asin(Math.min(1, o.half / R)), arc = [], hood = [], out = [];
         for (let k = 0; k <= K; k++) {
           const f = -phi + 2 * phi * k / K;
           arc.push([o.cx + R * Math.sin(f), yc + R * Math.cos(f)]);
           hood.push([o.cx + (R + .2) * Math.sin(f), yc + (R + .2) * Math.cos(f)]);
+          out.push([RIGHT[0] * Math.sin(f), Math.cos(f), RIGHT[2] * Math.sin(f)]);
         }
         for (let k = 0; k < K; k++) {
           const corner = k < K / 2 ? [o.cx - o.half, o.crown] : [o.cx + o.half, o.crown];
@@ -812,11 +821,12 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           const da = (qt[0][0] + qt[1][0]) / 2 - o.cx, dy = (qt[0][1] + qt[1][1]) / 2 - yc, dl = Math.hypot(da, dy) || 1;
           const radial = [RIGHT[0] * da / dl, dy / dl, RIGHT[2] * da / dl];
           buf('parts').poly([P(qt[0][0], qt[0][1], O), P(qt[1][0], qt[1][1], O), P(qt[1][0], qt[1][1], O + .12), P(qt[0][0], qt[0][1], O + .12)],
-            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], radial, trimColor);
+            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], radial, trimColor, [out[k], out[k + 1], out[k + 1], out[k]]);
           // T-3947-fronts: the hood's underside along the arch, seen from the walk below.
           const qi = [arc[k], arc[k + 1]];
+          const under = [neg(out[k + 1]), neg(out[k])];
           buf('parts').poly([P(qi[1][0], qi[1][1], O), P(qi[0][0], qi[0][1], O), P(qi[0][0], qi[0][1], O + .12), P(qi[1][0], qi[1][1], O + .12)],
-            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], neg(radial), trimColor.map(v => v * .82));
+            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], neg(radial), trimColor.map(v => v * .82), [under[0], under[1], under[1], under[0]]);
         }
         if (style === 'round') box('trim', o.cx - .1, o.cx + .1, o.crown - .06, o.crown + .3, O, O + .16, trimColor, 'ftlr');
       }
@@ -1111,11 +1121,16 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
             const striped = ((tone >>> 4) & 3) === 0, col = AWNING_TINT[(tone >>> 5) % AWNING_TINT.length].map(v => v * .92);
             const uv = cellUv('awning', striped ? 0 : .5, striped ? .5 : 1), b = buf('parts'), q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
             const y0 = f.top - .24, y1 = f.top - .02, o0 = oIn - .02, o1 = oIn + .2;
-            b.poly([P(a0, y0, o1), P(a1, y0, o1), P(a1, y1, o1 - .04), P(a0, y1, o1 - .04)], q, OUT, col);
-            b.poly([P(a0, y1, o1 - .04), P(a1, y1, o1 - .04), P(a1, y1, o0), P(a0, y1, o0)], q, UP, col.map(v => v * 1.04));
+            // The 1871 smooth sweep, second round: the roll is lit as a roll. Each corner's normal
+            // points out from the roller's axis, so its three flat faces shade as one round. No
+            // triangle more, so the phones' tier has it too.
+            const turn = (y, o) => { const dy = y - (y0 + y1) / 2, dOut = o - (o0 + o1) / 2, l = Math.hypot(dy, dOut) || 1; return [OUT[0] * dOut / l, dy / l, OUT[2] * dOut / l]; };
+            const lowOut = turn(y0, o1), highOut = turn(y1, o1 - .04), highIn = turn(y1, o0), lowIn = turn(y0, o0);
+            b.poly([P(a0, y0, o1), P(a1, y0, o1), P(a1, y1, o1 - .04), P(a0, y1, o1 - .04)], q, OUT, col, [lowOut, lowOut, highOut, highOut]);
+            b.poly([P(a0, y1, o1 - .04), P(a1, y1, o1 - .04), P(a1, y1, o0), P(a0, y1, o0)], q, UP, col.map(v => v * 1.04), [highOut, highOut, highIn, highIn]);
             // (its underside and folded arms not on the light tier, which keeps to its triangles)
             if (!lite) {
-              b.poly([P(a0, y0, o0), P(a1, y0, o0), P(a1, y0, o1), P(a0, y0, o1)], q, [0, -1, 0], col.map(v => v * .7));
+              b.poly([P(a0, y0, o0), P(a1, y0, o0), P(a1, y0, o1), P(a0, y0, o1)], q, [0, -1, 0], col.map(v => v * .7), [lowIn, lowIn, lowOut, lowOut]);
               for (const a of [a0 + .06, a1 - .06]) box('iron', a - .02, a + .02, y0 - .9, y0, O, O + .05, [.2, .2, .2], 'f');
             }
             census.rolled++;

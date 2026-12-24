@@ -123,28 +123,47 @@ function inside(parts, skip, x, y, z) {
 
 /** A thin piece on a face: `a` along it from its centre line, `y` its foot, w x h its size.
  *  `shape` is 'box', or an arch's head over its springing line: 'arch' (round, `h` its rise)
- *  or 'parch' (pointed); landmarks.js draws an arch as the curve's two faces. */
+ *  or 'parch' (pointed). An arch's record ends with the way out of its wall along its thin axis
+ *  (+1 or -1): landmarks.js draws the curve's outward face alone, in ARCH_FINE's chords. */
 function piece(out, f, a, y, w, h, off, mat, shape = 'box') {
   if (w <= 0.01 || h <= 0.01) return;
   const n = f.plane + f.sign * off;
   const r = (v) => Math.round(v * 1000) / 1000;
-  if (f.axis === 'x') out.push([shape, r(n), r(f.c + a), r(y), T, r(h), r(w), mat]);
-  else out.push([shape, r(f.c + a), r(n), r(y), r(w), r(h), T, mat]);
+  const rec = f.axis === 'x' ? [shape, r(n), r(f.c + a), r(y), T, r(h), r(w), mat] : [shape, r(f.c + a), r(n), r(y), r(w), r(h), T, mat];
+  if (shape !== 'box') rec.push(f.sign);
+  out.push(rec);
 }
 
+/**
+ * The chords of an arch head: `round` across the whole half circle, `pointed` up each of the two
+ * arcs. ARCH_PLAIN is the outline both of a head's faces were drawn in (a round head on five
+ * chords, 36 degrees a chord). The owner, 2026-12-20: "anything that's supposed to be rounded and
+ * is faceted blocky, please improve the fidelity of it": a head's back face lies against its wall,
+ * a few centimetres off it and never seen, so landmarks.js draws the outward face alone and the
+ * triangles the back took go to the curve. ARCH_FINE is that outline: a round head's one face on
+ * nine chords is the eight triangles its two faces on five were; a pointed head's on five chords a
+ * side is nine where its two on three were ten. No triangle more at any tier.
+ */
+export const ARCH_PLAIN = Object.freeze({ round: 5, pointed: 3 });
+export const ARCH_FINE = Object.freeze({ round: 9, pointed: 5 });
+
 /** An arch head's outline across its width (s, -w/2..w/2) and up its rise (t, 0..h), as a convex
- *  polygon from one springing point over the crown to the other: a round head on five chords, a
- *  pointed one as two arcs struck from the opposite springing points. */
-export function archOutline(shape, w, h) {
+ *  polygon from one springing point over the crown to the other: a round head on `chords.round`
+ *  chords, a pointed one as two arcs struck from the opposite springing points, `chords.pointed`
+ *  chords each. */
+export function archOutline(shape, w, h, chords = ARCH_PLAIN) {
   const half = w / 2; const pts = [];
   if (shape === 'parch') {
     // each side an arc of radius w about the opposite springing point, scaled to the rise
-    for (const k of [0, 1, 2]) { const t = (Math.PI / 3) * (k / 3); pts.push([half - w * (1 - Math.cos(t)), (Math.sin(t) / Math.sin(Math.PI / 3)) * h]); }
+    const n = chords.pointed;
+    const at = (k) => { const t = (Math.PI / 3) * (k / n); return [w * (1 - Math.cos(t)), (Math.sin(t) / Math.sin(Math.PI / 3)) * h]; };
+    for (let k = 0; k < n; k++) { const [x, y] = at(k); pts.push([half - x, y]); }
     pts.push([0, h]);
-    for (const k of [2, 1, 0]) { const t = (Math.PI / 3) * (k / 3); pts.push([-half + w * (1 - Math.cos(t)), (Math.sin(t) / Math.sin(Math.PI / 3)) * h]); }
+    for (let k = n - 1; k >= 0; k--) { const [x, y] = at(k); pts.push([-half + x, y]); }
     return pts;
   }
-  for (let k = 0; k <= 5; k++) { const t = (Math.PI * k) / 5; pts.push([half * Math.cos(t), h * Math.sin(t)]); }
+  const n = chords.round;
+  for (let k = 0; k <= n; k++) { const t = (Math.PI * k) / n; pts.push([half * Math.cos(t), h * Math.sin(t)]); }
   return pts;
 }
 

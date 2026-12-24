@@ -34,6 +34,7 @@ import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, p
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { bridgeHouses, collectHouseFrames } from './bridge-houses-1871.js';
+import { roundPivotPiers, PIER_SIDES } from './bridge-piers-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
 import { loadFakeRooms } from './fake-rooms-1871.js';
@@ -802,6 +803,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const PLANK_FLOOR=new Map();
   let walkMaterial=null;
   out.census.infrastructureSourceMeshes=0;
+  const pivots=doc.scene==='1871' ? (doc.bridges ?? []).map(b=>b.center).filter(c=>Array.isArray(c) && c.length>=2) : [];
+  out.census.pivotPiers=0; out.census.pivotPierTriangles=0;
   out.census.infrastructureTriangles=0;
   for (const asset of streets) {
     remember(asset.scene);
@@ -840,9 +843,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     });
     for (const batch of batches.values()) {
       const decal=[...batch.layers].some((l)=>STREET_DECAL_ORDER[l]!=null);
-      const geometry=mergeGeometries(batch.parts,false);
+      let geometry=mergeGeometries(batch.parts,false);
       for (const part of batch.parts) part.dispose();
       if (!geometry) throw Error('1871 infrastructure: incompatible portable geometry attributes');
+      // the swing bridges' round stone pivot piers, turned round and shaded as a curve (bridge-piers-1871.js)
+      if (pivots.length && batch.layers.has('bridge_piers') && batch.material.name==='1871_stone') {
+        const round=roundPivotPiers(geometry,pivots,PIER_SIDES[detail] ?? PIER_SIDES.full);
+        if (round) { geometry.dispose(); geometry=round.geometry; out.census.pivotPiers+=round.piers; out.census.pivotPierTriangles+=round.triangles; }
+      }
       geometry.computeBoundingBox(); geometry.computeBoundingSphere(); geometries.add(geometry);
       // Kevin, 2026-12-06, on the State Street bridge: "some pixely surfaces show ... they flash and
       // flicker". Each bridge's edge stringers (city_1871_emit.py draw_bridge) lie with their tops

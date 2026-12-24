@@ -7925,6 +7925,33 @@ step "every dressed landmark mesh carries its confidence grade at every tier (T-
 selftest "the dress-confidence check fires on the e485fe1656 pole and insulators and a wrong grade (T-4018)" \
   node tools/test_landmark_dress_confidence.mjs --self-test
 
+# The owner, 2026-12-20: "anything that's supposed to be rounded and is faceted blocky, please
+# improve the fidelity of it" (the 1871 smooth sweep, second round). Four round things of the
+# generic 1871 town, each fixed in the renderer with no baked file changed: the swing bridges'
+# stone pivot piers (sixteen flat walls in the city's file; turned to forty and shaded round at
+# load, bridge-piers-1871.js), the landmarks' cylinders (stacks, tanks, gas holders: sides by
+# radius and walls lit as curves, landmarks.js) and their openings' arch heads (the outward face
+# alone, on nine chords for the two faces' five, landmark-openings.js), the lake front's piles (a
+# finer pile in the cells nearest the eye, railway-decks.js) and the fronts' arch hoods and rolled
+# awnings (lit as curves at no triangle more, city-fronts.js). Light (phones) draws no triangle
+# more in any of them.
+step "1871's 22 pivot piers are turned round at load: whole drums only, rest piers untouched, Light's triangles unmoved" \
+  node tools/test_bridge_piers_1871.mjs
+selftest "the pivot-pier check fires on drums left as baked, a drum missed and walls not lit round" \
+  node tools/test_bridge_piers_1871.mjs --self-test
+step "1871's landmark cylinders follow radius and are lit round, its arch heads are one fine outward face; Light and 1904 draw no triangle more" \
+  node tools/test_landmark_round_walls.mjs
+selftest "the round-wall check fires on a build with its turns wiped" \
+  node tools/test_landmark_round_walls.mjs --self-test
+step "the lake front's piles wear the finer pile only in the two nearest cells within reach, never on Light" \
+  node tools/test_pile_close_level_1871.mjs
+selftest "the pile close level's cap binds and a cell left fine is put back on Light" \
+  node tools/test_pile_close_level_1871.mjs --self-test
+step "the 1871 fronts' arch hoods and rolled awnings are lit as curves" \
+  node tools/test_fronts_round_shading_1871.mjs
+selftest "the fronts' round-shading check fires on flat-lit hoods and rolls" \
+  node tools/test_fronts_round_shading_1871.mjs --self-test
+
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
 # and the slab dropped off the curb. The test slices the shipped helpers out of

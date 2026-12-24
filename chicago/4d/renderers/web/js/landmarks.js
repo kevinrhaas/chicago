@@ -29,6 +29,7 @@ import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
 import { openingParts, archOutline } from './landmark-openings.js';
+import { ARCH_FINE } from './landmark-openings.js';   // the arch heads' one outward face, in finer chords
 import { churchLights, OPENING_PALETTE, WALL_MATS } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { HEAP, HEAP_PHOTO_BASE, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
@@ -38,6 +39,74 @@ import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
+/**
+ * Kevin, 2026-12-20: "anything that's supposed to be rounded and is faceted blocky, please improve
+ * the fidelity of it". A cylinder part is a stack, a water tank, a gas holder, a round house or a
+ * barrel, and every one was turned in CYL_SEGMENTS sides whatever its size: a gas holder thirty
+ * metres across in twelve flat walls of eight metres. Its sides now follow its radius ([up to this
+ * radius in metres, sides], so a stack's facet and a holder's are both a few centimetres out of
+ * round), and its walls are shaded as a curve (ROUND_TURN below). `light` (phones) keeps its
+ * eight sides on the 169 stacks and gains the shading; its 36 tanks go to twelve and its 13 great
+ * drums (gas holders, round houses) to sixteen, 744 triangles over the whole city, which the arch
+ * heads' saving on that tier (7,116: landmark-openings.js ARCH_FINE) pays nine times over. The
+ * yards' small goods keep their sides.
+ * 1871 only, as he asked: 1904's twenty-two cylinders are drawn as they were.
+ */
+const CYL_SIDES = {
+  full: [[0.5, 12], [1.6, 16], [5, 24], [Infinity, 48]],
+  balanced: [[0.5, 10], [1.6, 12], [5, 20], [Infinity, 32]],
+  light: [[1.6, 8], [5, 12], [Infinity, 16]],
+};
+/** The sides a cylinder part of radius `r` metres is turned in at `detail`. */
+export function cylinderSides(detail, r) {
+  for (const [upTo, sides] of CYL_SIDES[detail] ?? CYL_SIDES.full) if (r <= upTo) return sides;
+  return CYL_SEGMENTS[detail] ?? 12;
+}
+/**
+ * ROUND_TURN. A round wall's corners keep their face's own normal in `normal`, because the
+ * photographed surfaces are laid in each face's plane by it (photo-surfaces-1871.js photoPlane) and
+ * a normal that turned round the drum would smear them. What turns is the light: each such corner
+ * carries the compass turn of the wall's true normal in the padding byte of its compact normal
+ * (Int8 x 4, compact-streams.js; 0 = not a round wall, a step is 1.4 degrees), read through a
+ * second name for the same buffer, so it costs no byte on the page or the GPU.
+ */
+const ROUND_TURN = 'aRoundTurn';
+/**
+ * The padding byte for a wall normal pointing (nx, nz) in the world's plan: never 0, and never the
+ * full +-127, which is what a geometry without the buffer reads (an unbound attribute's w is 1), so
+ * such a geometry is lit as before.
+ */
+export function roundTurnByte(nx, nz) {
+  const b = Math.max(-126, Math.min(126, Math.round((Math.atan2(nz, nx) / Math.PI) * 127)));
+  return b === 0 ? (nz < 0 ? -1 : 1) : b;
+}
+/** The landmark material lights a round wall by its turn; every other corner as before. */
+function patchRoundTurn(material) {
+  const prior = material.onBeforeCompile;
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey') ? String(material.customProgramCacheKey()) : '';
+  material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = `attribute vec4 ${ROUND_TURN};\n` + shader.vertexShader.replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
+  if (${ROUND_TURN}.w != 0.0 && abs(${ROUND_TURN}.w) < 0.996) {
+    float chiTurn = ${ROUND_TURN}.w * 3.14159265;
+    transformedNormal = normalMatrix * vec3(cos(chiTurn), 0.0, sin(chiTurn));
+  }`);
+  };
+  material.customProgramCacheKey = () => `${priorKey}|round-turn-1`;
+  material.needsUpdate = true;
+}
+/** `normals`: the cell's compact normal attribute; `turn`: a byte a corner (0 = flat). Names the buffer for the shader. */
+function setRoundTurn(geometry, normals, turn) {
+  if (normals.itemSize === 4 && normals.array instanceof Int8Array) {
+    for (let k = 0; k < turn.length; k++) normals.array[4 * k + 3] = turn[k];
+    geometry.setAttribute(ROUND_TURN, normals);
+    return;
+  }
+  // a normal the compact form refused (never met): the turn in a buffer of its own
+  const own = new Int8Array(turn.length * 4);
+  for (let k = 0; k < turn.length; k++) own[4 * k + 3] = turn[k];
+  geometry.setAttribute(ROUND_TURN, new THREE.BufferAttribute(own, 4, true));
+}
 
 function hexRGB(hex) {
   const n = parseInt(String(hex).replace('#', ''), 16);
@@ -107,7 +176,9 @@ function faces(shape, w, h, d, segs, under = false) {
     for (let k = 0; k < segs; k++) {
       const a0 = (k / segs) * Math.PI * 2; const a1 = ((k + 1) / segs) * Math.PI * 2; const am = (a0 + a1) / 2;
       const p0 = [Math.cos(a0) * x, Math.sin(a0) * z]; const p1 = [Math.cos(a1) * x, Math.sin(a1) * z];
-      out.push({ n: [Math.cos(am), 0, Math.sin(am)], p: [[p0[0], 0, p0[1]], [p1[0], 0, p1[1]], [p1[0], h, p1[1]], [p0[0], h, p0[1]]] });
+      // each corner's own normal out of the wall (an ellipse's, where w and d differ): the light's (ROUND_TURN)
+      const n0 = [Math.cos(a0) * z, 0, Math.sin(a0) * x]; const n1 = [Math.cos(a1) * z, 0, Math.sin(a1) * x];
+      out.push({ n: [Math.cos(am), 0, Math.sin(am)], p: [[p0[0], 0, p0[1]], [p1[0], 0, p1[1]], [p1[0], h, p1[1]], [p0[0], h, p0[1]]], rn: [n0, n1, n1, n0] });
       lid.push([p0[0], h, p0[1]]);
     }
     out.push({ n: [0, 1, 0], p: lid });
@@ -120,10 +191,17 @@ function faces(shape, w, h, d, segs, under = false) {
  * Kevin 2026-12-06: an opening's thin piece (landmark-openings.js) is drawn by its two broad
  * faces alone, four triangles: its lid and its ends are a few centimetres, never seen.
  */
-function thinFaces(w, h, d, shape = 'box') {
+function thinFaces(w, h, d, shape = 'box', way = 0) {
   const x = w / 2, z = d / 2;
   if (shape === 'arch' || shape === 'parch') {
-    // an arch's head (landmark-openings.js): its curve's two faces, fanned from a springing point
+    // an arch's head (landmark-openings.js), fanned from a springing point. Where its record says
+    // the way out of its wall (`way`, +1 or -1 along its thin axis), the outward face alone, in
+    // ARCH_FINE's chords: the back face lies against the wall, and its triangles go to the curve
+    if (way === 1 || way === -1) {
+      const fine = archOutline(shape, Math.max(w, d), h, ARCH_FINE);
+      return [w <= d ? { n: [way, 0, 0], p: fine.map(([s, t]) => [way * x, t, s]) } : { n: [0, 0, way], p: fine.map(([s, t]) => [s, t, way * z]) }];
+    }
+    // an arch with no way out given: its curve's two faces, as before
     const out = archOutline(shape, Math.max(w, d), h);
     if (w <= d) return [-1, 1].map((sg) => ({ n: [sg, 0, 0], p: out.map(([s, t]) => [sg * x, t, s]) }));
     return [-1, 1].map((sg) => ({ n: [0, 0, sg], p: out.map(([s, t]) => [s, t, sg * z]) }));
@@ -1335,9 +1413,10 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     kept.push(L);
   }
   const pos = []; const nor = []; const col = []; const idx = []; const ranges = []; const lay = [];
-  const main = { pos, nor, col, idx, lay };
+  const rnd = [];                     // each corner's ROUND_TURN byte (0: not a round wall)
+  const main = { pos, nor, col, idx, lay, rnd };
   // Kevin 2026-12-06: the walls' openings, laid apart from the masses (OPENING_CELL_M cells)
-  const oArr = { pos: [], nor: [], col: [], idx: [], lay: [] }; const oRanges = [];
+  const oArr = { pos: [], nor: [], col: [], idx: [], lay: [], rnd: [] }; const oRanges = [];
   const dressMeshes = []; const dressCensus = [];
   for (const L of kept) {
     const t = (L.bearing * Math.PI) / 180;
@@ -1359,7 +1438,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     }
     // `shade` darkens the part's colour; `layerOf(face)` gives a face its own surface (T-4136)
     const emit = (A, p, thin, { shade = 1, layerOf = null } = {}) => {
-      const [shape, dx, dz, y0, w, h, d, mat] = p;
+      const [shape, dx, dz, y0, w, h, d, mat, way] = p;
       const c = colourOf(mat, jitter);
       const cr = Math.min(255, Math.round(c.r * 255 * shade)); const cg = Math.min(255, Math.round(c.g * 255 * shade)); const cb = Math.min(255, Math.round(c.b * 255 * shade));
       const photoOf = massPhotoLayer(mat);
@@ -1370,8 +1449,12 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         && Math.abs(q[1] - dx) < 0.05 && Math.abs(q[2] - dz) < 0.05 && Math.abs(q[3] + q[5] - y0) < 0.05
         && q[4] >= w - 0.05 && q[6] >= d - 0.05) : null;
       const wc = gableWall ? colourOf(gableWall[7], jitter) : null;
-      const { pos: P, nor: N, col: C, idx: I, lay: Y } = A;
-      for (const f of (thin ? thinFaces(w, h, d, shape) : faces(shape, w, h, d, segs, shape === 'box' && y0 > 0.25))) {
+      const { pos: P, nor: N, col: C, idx: I, lay: Y, rnd: R } = A;
+      // the 1871 smooth sweep (the owner's ask was that year's): its cylinders by their radius and
+      // lit as curves, its arch heads one outward face in finer chords. Another year's are as they were.
+      const swept = doc.scene === '1871';
+      const sides = shape === 'cylinder' && swept ? cylinderSides(detail, Math.max(w, d) / 2) : segs;
+      for (const f of (thin ? thinFaces(w, h, d, shape, swept ? way : 0) : faces(shape, w, h, d, sides, shape === 'box' && y0 > 0.25))) {
         const end = wc && f.p.length === 3;
         const fr = end ? Math.min(255, Math.round(wc.r * 255)) : cr; const fg = end ? Math.min(255, Math.round(wc.g * 255)) : cg;
         const photo = layerOf ? layerOf(f) : photoOf;   // T-4136: a face may carry its own surface
@@ -1379,12 +1462,15 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         const v0 = P.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
         const wn = [f.n[0] * v[0] + f.n[2] * u[0], f.n[1], -(f.n[0] * v[1] + f.n[2] * u[1])];
-        for (const [px, py, pz] of f.p) {
+        for (let k = 0; k < f.p.length; k++) {
+          const [px, py, pz] = f.p[k];
           const lx = px + dx; const lz = pz + dz;
           P.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
           N.push(wn[0], wn[1], wn[2]);
           C.push(fr, fg, fb);
           Y.push(fp);
+          const rn = swept ? f.rn?.[k] : null;   // a round wall's corner: its own normal's turn, in the world's plan
+          R.push(rn ? roundTurnByte(rn[0] * v[0] + rn[2] * u[0], -(rn[0] * v[1] + rn[2] * u[1])) : 0);
         }
         // a fan, wound counter-clockwise as seen from outside (the frame change mirrors it)
         for (let k = 1; k < f.p.length - 1; k++) {
@@ -1681,6 +1767,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   // T-3994: wear over the photographed surface, so a painted shed, a water tank or a watchman's
   // box is not one clean colour (blotched grime, rain streaks, faded paint, rust on the iron)
   weather(material, 'structure');
+  patchRoundTurn(material);   // the stacks', tanks' and gas holders' walls lit as curves (ROUND_TURN)
   confidence?.patch(material);
   // T-4001 (the owner's phone, 2026-12-04): the landmarks were one mesh for the whole city, so
   // every spire and elevator was drawn in every view, behind the eye too (109,000 triangles of a
@@ -1699,12 +1786,13 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const verts = list.reduce((n, r) => n + r.vCount, 0);
     const tris = list.reduce((n, r) => n + r.count, 0);
     const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Int8Array(verts);
+    const ct = new Int8Array(verts);
     const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
     const cellRanges = [];
     let v = 0; let t = 0;
     for (const r of list) {
       for (let k = 0; k < r.vCount * 3; k++) { cp[v * 3 + k] = pos[r.vFirst * 3 + k]; cn[v * 3 + k] = nor[r.vFirst * 3 + k]; cc[v * 3 + k] = col[r.vFirst * 3 + k]; }
-      for (let k = 0; k < r.vCount; k++) cl[v + k] = lay[r.vFirst + k];
+      for (let k = 0; k < r.vCount; k++) { cl[v + k] = lay[r.vFirst + k]; ct[v + k] = rnd[r.vFirst + k]; }
       for (let k = 0; k < r.count * 3; k++) ci[t * 3 + k] = idx[r.first * 3 + k] - r.vFirst + v;
       cellRanges.push({ first: t, count: r.count, row: r.row });
       v += r.vCount; t += r.count;
@@ -1712,6 +1800,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
     geometry.setAttribute('normal', compactNormals(cn)); // Int8 x 4, as the far tiles' (compact-streams.js)
+    setRoundTurn(geometry, geometry.attributes.normal, ct);   // the round walls' light, in the normals' padding byte
     geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
     geometry.setAttribute('_confidence', onesAttribute(verts));
     geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
@@ -1743,12 +1832,13 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const verts = list.reduce((n, r) => n + r.vCount, 0);
     const tris = list.reduce((n, r) => n + r.count, 0);
     const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Int8Array(verts);
+    const ct = new Int8Array(verts);
     const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
     const cellRanges = [];
     let v = 0; let t = 0;
     for (const r of list) {
       for (let k = 0; k < r.vCount * 3; k++) { cp[v * 3 + k] = oArr.pos[r.vFirst * 3 + k]; cn[v * 3 + k] = oArr.nor[r.vFirst * 3 + k]; cc[v * 3 + k] = oArr.col[r.vFirst * 3 + k]; }
-      for (let k = 0; k < r.vCount; k++) cl[v + k] = oArr.lay[r.vFirst + k];
+      for (let k = 0; k < r.vCount; k++) { cl[v + k] = oArr.lay[r.vFirst + k]; ct[v + k] = oArr.rnd[r.vFirst + k]; }
       for (let k = 0; k < r.count * 3; k++) ci[t * 3 + k] = oArr.idx[r.first * 3 + k] - r.vFirst + v;
       cellRanges.push({ first: t, count: r.count, row: r.row });
       v += r.vCount; t += r.count;
@@ -1756,6 +1846,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
     geometry.setAttribute('normal', compactNormals(cn)); // Int8 x 4, as the far tiles' (compact-streams.js)
+    setRoundTurn(geometry, geometry.attributes.normal, ct);   // the same material reads it: none of an opening's corners turn
     geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
     geometry.setAttribute('_confidence', onesAttribute(verts));
     geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
@@ -1769,10 +1860,10 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     group.add(mesh); openingMeshes.push(mesh); geometries.push(geometry);
     openingTris += tris;
   }
-  oArr.pos = oArr.nor = oArr.col = oArr.idx = oArr.lay = null;
+  oArr.pos = oArr.nor = oArr.col = oArr.idx = oArr.lay = oArr.rnd = null;
   // T-4163: and the masses' working arrays, plain JS numbers too (about 31 MB of an 1871 desktop's
   // script heap): the closures below share this scope, so without this they outlived the build.
-  pos.length = 0; nor.length = 0; col.length = 0; idx.length = 0; lay.length = 0;
+  pos.length = 0; nor.length = 0; col.length = 0; idx.length = 0; lay.length = 0; rnd.length = 0;
   out.census.openingCells = openingMeshes.length;
   out.census.openingTriangles = openingTris;
   out.pickAt = (ndc, camera) => {
