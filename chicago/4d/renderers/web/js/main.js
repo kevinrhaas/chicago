@@ -160,6 +160,7 @@ import * as groupPace from './group-pace.js';
 import { streetKnots } from './street-knots.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
+import { createTourApproach } from './tour-approach.js'; // T-4293: the tour's route and speaker, for the people's build queue
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { createTeamBodies } from './team-bodies.js';
@@ -9917,6 +9918,8 @@ async function boot() {
         return true;
       };
       jauntRuntime = runtime.createJaunts({ scene: YEAR, load: jauntPreview.load, travel,
+        // T-4293 (People H07): the leg's route and the stop's speaker, read by the people's build queue.
+        meet: createTourApproach({ approach: () => api.humans?.approach ?? null }),
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         resolve: resolveJaunt, place: placeJauntStop,
         // T-3432: the start is flown to (travel.glide, at most 8 s), from where the eye was;

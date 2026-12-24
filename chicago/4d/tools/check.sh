@@ -10621,6 +10621,35 @@ step "Animated clothes follow turns and stops, change to a seated lap and releas
 
 step "Grandstand audiences keep their seats on approach, enter by party, watch, turn, eat and leave on the show clock (T-4568)" \
   node tools/test_stand_audience.mjs
+# T-4307 (People H21, round 2): the hands on tools, baskets and the hoe at 60 Hz on the real humans.js
+# figure (two 1904 bodies, ten kinds of work, CPU skin, about 30 s): every hand the work puts on a
+# handle finds it, and letting the work go the hands come off as its weight eases (they jumped
+# 6-60 cm in one frame). The rein grip's palm-contact numbers are printed for the power grip, not
+# yet gated (--strict). Added at the end to keep earlier steps in their --part k/N slots.
+step "Hands on tools and baskets: every hand the work puts on a handle finds it, and letting the work go the hands come off as the work eases, no jump in a frame, on the hoe, rake, broom, axe, pestle, ladle, shovel, hammer, rug beater and basket (T-4307)" \
+  node tools/test_tool_grip.mjs
+
+# T-4293 (People H07, round 6): a jaunt tells the people's build queue its leg's route and the
+# next stop's speaker (tour-approach.js). Added at the end to keep earlier steps in their --part
+# k/N slots. The real jaunts.js controller, then a modelled 30 Hz ride round a corner (about 25 s).
+step "A jaunt feeds the people's build queue its leg's route and next speaker: the speaker is drawn at the nearest level before their words start, no less detail on the leg, Light prepares nothing (T-4293)" \
+  node tools/test_tour_approach.mjs --quick
+
+# T-4323 (People H38): on the 1871 fire night the burning district's glow is one chunk and one
+# uniform pair (figure-glow.js) taken by the crowd and by every street figure alike, so a walker
+# keeps their brightness where crowd-walkers.js hands them to a whole figure and back (Node, about
+# 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "A fire-night walker coming in to 2 m and out again keeps the same light at both crowd hand-overs: whole figures and the crowd take one glow from one uniform, the crowd's shaders unchanged (T-4323)" \
+  node tools/test_figure_glow_h38.mjs
+
+# T-4317 (People H32), T-3553 P6: a basket set down shows in no tier of the crowd. The 1904 errand
+# body's market basket and cloth are carried pieces that keep their own points in the shared body;
+# the ten maids who set it down leave it out of the middle body (dressSlots flag 2) and hold no
+# empty fist as whole figures, and a carrier's basket stays in her hand, above the ground, the same
+# on both sides of ten crossings each way of both boundaries (about 6 s). Not a visual review; the
+# far card still shows it. Added at the end to keep earlier steps in their --part k/N slots.
+step "A set-down basket shows in no crowd tier: the maids who set it down leave it out of the middle body and hold no empty fist, and a carrier's basket stays in her hand and above the ground on both sides of ten crossings each way (T-4317)" \
+  node tools/test_crowd_basket.mjs
 
 check_summary
 exit $CHECK_FAILED
