@@ -457,6 +457,7 @@ const LINE_FROM_SKIRT = Object.freeze({ l: { head: [-0.72, 0.22, 0.3], at: [-0.1
  * side it went round 40 to 50 degrees in the frame, a hand's reach from the fist.
  */
 export const LINE_SWING = 0.85;
+const TASK_D1 = new THREE.Vector3();
 const TASK_LC = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
 // T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
 // their dresses"): what is in the hands is kept outside the hanging cloth (human-skirt.js `depth`)
@@ -1504,7 +1505,10 @@ export class HumanActor {
       const tool = T.tool?.r ?? T.tool?.l;
       const tp = s.topPush, tk = tp?.m > 0 ? tp.m * e : 0;
       out.line = { ...keys.line, at: keys.line.at.map((v, i) => from.at[i] + (v - from.at[i]) * e + (i === 0 ? tp?.x ?? 0 : i === 2 ? tp?.z ?? 0 : 0) * tk), tool, spec: LONG_TOOLS[tool], frame: lineFrame,
-        headAt: this.spotPoint(x, y, z, s.headAt ??= new THREE.Vector3()) };
+        headAt: this.spotPoint(x, y, z, s.headAt ??= new THREE.Vector3()),
+        // T-4317 (H32): and how the handle will lie at the work, taken up in full (placeTaskThings).
+        lie: { head: [keys.line.head[0] + (lp?.m > 0 ? lp.x * lp.m : 0), keys.line.head[1], keys.line.head[2] + (lp?.m > 0 ? lp.z * lp.m : 0)],
+          at: [keys.line.at[0] + (tp?.m > 0 ? tp.x * tp.m : 0), keys.line.at[1], keys.line.at[2] + (tp?.m > 0 ? tp.z * tp.m : 0)] } };
       // T-4317 (H32): the hands go to the work with the tool, as it is brought there (placeTaskThings).
       out.w = Math.min(1, at / LINE_SWING);
     } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at });
@@ -1591,10 +1595,11 @@ export class HumanActor {
   }
 
   /** T-3553: where a right-hand hold's fist (`at`, metres from the right shoulder in the figure's frame) is in the world. */
-  holdPoint(at) {
+  holdPoint(at, side = 'r') {
     const b = this.body?.scene;
     if (!b) return null;
-    const sh = (this.upperArmR?.scene === b ? this.upperArmR : (this.upperArmR = { scene: b, bone: b.getObjectByName('upperarm_r') })).bone;
+    const key = side === 'l' ? 'upperArmL' : 'upperArmR';
+    const sh = (this[key]?.scene === b ? this[key] : (this[key] = { scene: b, bone: b.getObjectByName(`upperarm_${side === 'l' ? 'l' : 'r'}`) })).bone;
     if (!sh) return null;
     sh.updateWorldMatrix(true, false);
     const k = this.scaleK ?? 1, o = this.spotPoint(0, 0, 0, CLOTH_V);
@@ -1814,14 +1819,18 @@ export class HumanActor {
               // lies are all but opposite: there it is tipped forward over the top, its head up
               // before her and down to the ground, never through her. (Both ends were eased straight
               // across before: the handle went round in a frame or two in the middle of the way.)
-              const d0 = carried.y, d1 = worked.y, opp = Math.max(0, -d0.dot(d1));
+              // Toward the lie the work will give it, not the line to the upper fist as it is now:
+              // that fist is still on its way, and the line to it swung 50 degrees under the tool.
+              const lie = hands.line?.lie, t1 = lie ? this.holdPoint(lie.at, line.top) : null;
+              const d1 = t1 ? TASK_D1.copy(t1).sub(this.spotPoint(lie.head[0], lie.head[1], lie.head[2], CLOTH_V)).normalize().lerp(worked.y, e ** 6).normalize() : worked.y;
+              const d0 = carried.y, opp = Math.max(0, -d0.dot(d1));
               const o = this.spotPoint(0, 0, 0, CLOTH_V);
               const via = TASK_V3.set(0, -1, 0).sub(this.spotPoint(0, 0, 1, CLOTH_AX).sub(o).setY(0).normalize());
               const chord = CLOTH_P.copy(d1).sub(d0);
               if (chord.lengthSq() > 1e-6) via.addScaledVector(chord, -via.dot(chord) / chord.lengthSq());
               const d = TASK_V.copy(d0).lerp(d1, e).addScaledVector(via.normalize(), opp * Math.sin(Math.PI * e)).normalize();
               // The fist slides along the handle from where it carries it to where it works it.
-              const sc = (hold?.slide ?? 0.6) * k, sw = Math.max(0.25 * k, Math.min(1.6 * k, TASK_V2.copy(f.pos).sub(worked.origin).dot(d1)));
+              const sc = (hold?.slide ?? 0.6) * k, sw = Math.max(0.25 * k, Math.min(1.6 * k, TASK_V2.copy(f.pos).sub(worked.origin).dot(worked.y)));
               // Onto the work's own line only as it arrives (the hands are still coming to it till then).
               const head = TASK_V2.copy(f.pos).addScaledVector(d, -(sc + (sw - sc) * e)).lerp(worked.origin, e ** 12);
               placeLine(g, lineFrame(null, head, CLOTH_P.copy(head).addScaledVector(d, k), k, TASK_LT));
