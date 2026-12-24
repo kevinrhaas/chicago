@@ -653,10 +653,23 @@ export function drawMaya(record,datum,bottom,api) {
   const t=terrace.pts, rise=terrace.height_m, landing=datum+rise;
   const stone='#d9bd98', lightStone='#efd8b3', earth='#996e50', recess='#493832';
   const base=[t[0],...t.slice(3)];
-  around(base,(a,b)=>{
+  around(base,(a,b,side)=>{
     strip(a,b,bottom,landing,terrace.wall);
-    const {w,ledge}=frame(a,b);
+    const {w,ledge,panel,xy}=frame(a,b);
     ledge(0,w,rise-.34,rise-.1,lightStone,.19,earth);
+    // T-4594. The plate shows a band of upright colonnettes under the
+    // terrace's coping and a three-bar rail on its edge.
+    ledge(0,w,rise-1.52,rise-1.4,lightStone,.12,earth);
+    panel(0,w,rise-1.4,rise-.34,earth,.02);
+    if (!light) for (let x=.12;x<w-.2;x+=.42) panel(x,x+.21,rise-1.4,rise-.34,lightStone,.09);
+    if (side===0) return;
+    const inner=frame(xy(0,-.16),xy(w,-.16));
+    for (const h of [.42,.68,.94]) {
+      strip(inner.xy(0),inner.xy(w),landing+h,landing+h+.055,ivory);
+      strip(inner.xy(w),inner.xy(0),landing+h,landing+h+.055,ivory);
+    }
+    const posts=Math.max(1,Math.round(w/(light ? 3.6 : 2.4)));
+    for (let k=0;k<=posts;k++) inner.ledge(Math.min(w-.07,k*w/posts),Math.min(w-.07,k*w/posts)+.07,rise,rise+1,ivory,.07);
   });
   slab(base,landing,stone);
   // The terrace is a landing, with the upper hall closed on all sides.
@@ -698,42 +711,104 @@ export function drawMaya(record,datum,bottom,api) {
     }
   }
 
-  const top=hall.height_m;
+  // T-4594. The guide's plate on p. 62 shows, above the doors, a broad
+  // moulding, a frieze of trellis panels and framed niches, a toothed cornice
+  // under a band that leans out, and dark carved panels that climb over the
+  // roofline: tall ones over alternate doors, low crests over the others and
+  // a stack at each corner. They are drawn as relief (panels, bars and hooked
+  // blocks); no mask, glyph or figure is modelled. The back and ends, which
+  // no picture shows, carry the mouldings and corner stacks only.
+  const top=hall.height_m, lintel=rise+2.6, band=lintel+.75, eave=top-1.38, frieze=eave-.4;
+  const at=dy=>datum+dy, dark='#3d2f2a';
+  // A hooked block standing out of a carved panel.
+  function hook({xy},x,y,out,reach=.3,half=.16,tall=.55) {
+    const tl=xy(x-half,out), tr=xy(x+half,out), bl=xy(x-half,out+reach), br=xy(x+half,out+reach);
+    strip(bl,br,at(y),at(y+tall),lightStone,tr,tl);
+    vertex(tl,at(y),earth); vertex(bl,at(y),earth); vertex(tl,at(y+tall),earth);
+    vertex(br,at(y),earth); vertex(tr,at(y),earth); vertex(tr,at(y+tall),earth);
+    strip(tl,tr,at(y),at(y),recess,br,bl);
+  }
+  // One course of a carved panel: a light band, a hooked block on the axis
+  // and a grid of small square bosses either side. It stands for the depth
+  // of the carving and is not a likeness of any mask.
+  function tier(face,x,y,wide,high,out) {
+    const {panel}=face;
+    panel(x-wide*.46,x+wide*.46,y+high-.1,y+high,stone,out+.04);
+    const r=Math.min(.11,wide*.035), rows=light ? 1 : 2;
+    for (const side of [-1,1]) for (let c=0;c<2;c++) for (let k=0;k<rows;k++) {
+      const u=x+side*wide*(.2+.17*c), v=y+high*(rows===1 ? .42 : .22+.36*k);
+      panel(u-r,u+r,v,v+2*r,earth,out+.06);
+    }
+    hook(face,x,y+high*.16,out,Math.min(.32,wide*.11),Math.min(.15,wide*.05),high*.5);
+  }
+  // A trellis panel: open diamonds cut dark into a light field (coarser on Light).
+  function trellis({xy,panel,ledge},l,r,lo,hi) {
+    ledge(l-.1,r+.1,lo-.1,hi+.1,lightStone,.1,earth);
+    panel(l,r,lo,hi,lightStone,.105);
+    const pitch=light ? .52 : .34, gap=light ? .2 : .13, put=(x,y)=>vertex(xy(x,.115),at(y),dark);
+    for (let row=0;lo+gap+row*pitch/2<hi-gap+.01;row++) {
+      const y=lo+gap+row*pitch/2;
+      for (let x=l+gap+(row%2)*pitch/2;x<r-gap+.01;x+=pitch) {
+        put(x-gap,y); put(x,y-gap); put(x+gap,y);
+        put(x-gap,y); put(x+gap,y); put(x,y+gap);
+      }
+    }
+  }
   around(hall.pts,(a,b,index)=>{
-    const {w,panel,ledge}=frame(a,b);
+    const face=frame(a,b), {w,xy,panel,ledge}=face;
     strip(a,b,landing,datum+top,hall.wall);
-    const lintel=rise+2.6;
-    ledge(0,w,lintel,lintel+.24,lightStone,.35,earth);
-    ledge(0,w,top-1.58,top-1.34,lightStone,.31,earth);
+    // The moulding over the doors, in three members on Full.
+    if (light) ledge(0,w,lintel,band,lightStone,.34,earth);
+    else {
+      ledge(0,w,lintel,lintel+.22,lightStone,.2,earth);
+      ledge(0,w,lintel+.22,lintel+.53,lightStone,.38,earth);
+      ledge(0,w,lintel+.53,band,lightStone,.2,earth);
+    }
+    // The cornice: a course of teeth, a fillet, and the band that leans out.
+    ledge(0,w,frieze,frieze+.13,lightStone,.16,earth);
+    if (!light) for (let x=.2;x<w-.3;x+=.62) ledge(x,x+.22,frieze+.13,frieze+.29,stone,.2,earth);
+    ledge(0,w,frieze+.29,eave,lightStone,.26,earth);
+    strip(xy(-.1,.1),xy(w+.1,.1),at(eave),at(top),earth,xy(w+.42,.42),xy(-.42,.42));
+    slab([xy(-.42,.42),xy(w+.42,.42),xy(w,0),xy(0,0)],at(top),hall.roof);
+    // A carved stack on each corner, capped above the roofline.
+    for (const [l,r] of [[0,1.25],[w-1.25,w]]) {
+      ledge(l,r,band,top+.75,dark,.46,earth);
+      ledge(l-.08,r+.08,top+.75,top+1.05,lightStone,.58,stone);
+      for (let k=0;k<(light ? 2 : 4);k++) {
+        const high=(top+.6-band)/(light ? 2 : 4);
+        tier(face,(l+r)/2,band+.1+k*high,1.25,Math.min(high,1.5),.46);
+      }
+    }
     if (index!==1) return;
     const bay=w/7;
     for (let j=0;j<7;j++) {
       const x=(j+.5)*bay;
       panel(x-1,x+1,rise,lintel,recess,.04);
       ledge(x-1.21,x+1.21,lintel-.16,lintel,stone,.38,earth);
-      ledge(x-1.14,x+1.14,lintel+.26,top-.16,earth,.42,recess);
-      ledge(x-.91,x+.91,top-.16,top+.83,earth,.22,recess);
-      for (let k=0;k<4;k++) {
-        const y=lintel+.45+1.23*k;
-        panel(x-1,x+1,y,y+1.06,recess,.45);
-        ledge(x-.24,x+.24,y+.19,y+.87,stone,.73,earth);
-        for (const side of [-1,1]) {
-          const c=x+side*.62;
-          panel(c-.22,c+.22,y+.56,y+.81,lightStone,.51);
-          if (!light) {
-            panel(c-.16,c+.16,y+.16,y+.32,stone,.51);
-            panel(c-.07,c+.07,y+.28,y+.58,stone,.51);
-          }
-        }
+      if (j%2) {
+        // A tall carved panel in a light frame, and its crest.
+        ledge(x-2.2,x+2.2,band,top+2.2,dark,.5,earth);
+        for (const c of [x-2.05,x+2.05]) ledge(c-.15,c+.15,band,top+2.2,lightStone,.58,stone);
+        ledge(x-2.3,x+2.3,top+2.2,top+2.5,lightStone,.64,stone);
+        const high=(top+2.1-band-.1)/5;
+        for (let k=0;k<5;k++) tier(face,x,band+.1+k*high,3.4,high,.5);
+        ledge(x-1.45,x+1.45,top+2.5,top+4.5,dark,.42,earth);
+        ledge(x-1.55,x+1.55,top+4.5,top+4.72,lightStone,.52,stone);
+        tier(face,x,top+2.7,2.4,1.7,.42);
+        continue;
       }
-      if (j===6) continue;
-      const mid=x+bay/2;
-      for (const c of [mid-1.18,mid+1.18]) {
-        panel(c-.49,c+.49,lintel+.46,lintel+1.51,recess,.06);
-        panel(c-.49,c+.49,lintel+1.81,lintel+2.8,earth,.06);
+      // A framed niche in the frieze and a low crest over the roofline.
+      ledge(x-1.15,x+1.15,band+.25,band+2.45,lightStone,.22,stone);
+      panel(x-.32,x+.32,band+.42,band+1.55,recess,.23);
+      ledge(x-1.3,x+1.3,band+2.45,band+2.75,stone,.34,earth);
+      ledge(x-1.15,x+1.15,top-.05,top+2.3,dark,.48,earth);
+      ledge(x-1.25,x+1.25,top+2.3,top+2.5,lightStone,.58,stone);
+      tier(face,x,top+.35,1.9,1.6,.48);
+      for (const side of [-1,1]) {
+        const c=x+side*1.95;
+        if (c<1.9 || c>w-1.9) continue;
+        for (const lo of [band+.32,band+1.85]) trellis(face,c-.55,c+.55,lo,lo+1.2);
       }
-      ledge(mid-.66,mid+.66,top-1.33,top+.28,earth,.21,recess);
-      panel(mid-.34,mid+.34,top-.96,top-.29,lightStone,.25);
     }
   });
   slab(hall.pts,datum+top,hall.roof);
