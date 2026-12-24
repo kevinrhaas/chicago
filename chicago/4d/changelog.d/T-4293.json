@@ -1,8 +1,0 @@
-{
-  "title": "Jaunt hosts are fully drawn before they speak",
-  "kind": "improvement",
-  "items": [
-    "On a jaunt, the next stop's speaker is prepared in full detail several seconds before you arrive.",
-    "People along the leg are readied by the route the jaunt takes, round its corners, not a straight line."
-  ]
-}

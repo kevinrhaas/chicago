@@ -109,6 +109,8 @@ export const PACE_RATE_S = 1.6;
 export const PASS_MAX_M = TEAM_MAX_M;
 export const PATIENCE_S = 2;
 const STEERS = [0, 12, -12, 24, -24, 36, -36, 54, -54, 72, -72, 90, -90];
+/** T-4320: held by their walk, how far round (degrees) one must face before stepping aside. */
+const ACROSS_DEG = 75;
 const PACES = [1, 0.75, 0.5, 0.25, 0];
 /** T-4320: how far along their walk one looks for a door they are to go in by (m). */
 const DOOR_AHEAD_M = [0.5, 1, 1.5, 2, 2.5];
@@ -479,8 +481,10 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       m.de = p.e; m.dn = p.n;
       // Facing: a walker's body turns toward where it is drawn going (its walk and this frame's step
       // aside), as far as STEER_MAX_DEG, at STEER_RATE_DEG_S. Standing, back to its own heading.
+      // T-4320: one who looked ahead faces the way picked, held by their walk too (they turn
+      // where they stand before stepping aside: anticipate), so the turn is made before they go.
       let want = 0;
-      if (m.active && !a.waitingFor) want = m.th;
+      if (m.active) want = m.th;
       else if (walking(a) && !fixed(a) && Number.isFinite(a.heading) && dt > 0) {
         const h = a.heading * D2R, fe = Math.sin(h), fn = Math.cos(h);
         const de = a.spaceE - m.se, dn = a.spaceN - m.sn;
@@ -598,9 +602,15 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       let best = null, straight = 0;
       for (const th of onSill ? [0] : STEERS) for (const s of PACES) {
         const dir = h + th * D2R, vce = Math.sin(dir) * v0 * s, vcn = Math.cos(dir) * v0 * s;
-        // Their step aside after a second of it: within MAX_M, and back toward their way is better.
+        // Their step aside after a second of it: back toward their way is better.
         const lat1 = a.spaceE * re + a.spaceN * rn + Math.sin(th * D2R) * v0 * s;
-        if (Math.abs(lat1) > Math.max(PASS_MAX_M, Math.abs(aim ?? 0) + 0.3) && Math.abs(lat1) > Math.abs(lat0)) continue;
+        // And within PASS_MAX_M (or just past the end of a standing team) after half a second: the
+        // way is picked again every frame and turned back from as they near the edge. Held to it
+        // after a whole second, one walking round a carriage was slowed to a creep short of its
+        // end, waited there, and gave up the way round for one along its side and into it (T-4320,
+        // crossings #32 and #38).
+        const latH = lat0 + Math.sin(th * D2R) * v0 * s * 0.5;
+        if (Math.abs(latH) > Math.max(PASS_MAX_M, Math.abs(aim ?? 0) + 0.3) && Math.abs(latH) > Math.abs(lat0)) continue;
         // Held back a while, they press on: standing still costs more the longer it has gone on.
         let cost = 1.2 * Math.abs(th) / STEER_MAX_DEG + (1.2 + 2.5 * Math.min(1, m.held / PATIENCE_S)) * (1 - s)
           + (th < 0 ? 0.3 * Math.abs(th) / STEER_MAX_DEG : 0)
@@ -639,9 +649,15 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const goingBy = others.some((o) => Math.hypot(o.ve, o.vn) > 0.3 && Math.hypot(o.e - pa.e, o.n - pa.n) < 3);
       m.held = m.s < 0.3 && !goingBy ? m.held + dt : Math.max(0, m.held - dt);
       if (a.yields) { a.paceK = m.s * Math.cos(m.th * D2R); a.strideK = m.s; }
-      // Held by their walk (a step into a team's way refused: humans.js keepOff), they wait where they are.
-      const side = a.waitingFor ? 0 : Math.sin(m.th * D2R) * v0 * m.s * dt;
-      if (Math.abs(side) > 1e-5) push.set(a, { e: re * side, n: rn * side, cap: PASS_MAX_M });
+      // Held by their walk (a step into a team's way refused: humans.js keepOff), they wait where they
+      // are, turning to the way picked (settle); a way well across their own (ACROSS_DEG) they step
+      // along once they face it: alongside a wagon going by, toward its tail. Their walk is held, so
+      // that step is all of their going; stepped while still facing their way, it was a slide sideways.
+      const across = Math.abs(a.steer ?? 0) >= ACROSS_DEG && Math.sign(a.steer) === Math.sign(m.th);
+      const side = a.waitingFor && !across ? 0 : Math.sin(m.th * D2R) * v0 * m.s * dt;
+      // As far as the way picked may take them (past PASS_MAX_M round a long standing team): capped
+      // short of it, their body faced a way they were not going.
+      if (Math.abs(side) > 1e-5) push.set(a, { e: re * side, n: rn * side, cap: Math.max(PASS_MAX_M, Math.abs(aim ?? 0) + 0.3) });
     }
     if (push.size) apply(push, dt, false, Infinity);
   }
