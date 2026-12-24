@@ -1,0 +1,11 @@
+{
+ "note": "T-4577 stream 4 reference pictures; deleted before the merge.",
+ "prompts": {
+  "file": "inputs/1871/ai/works/prompts.json",
+  "model": "fal-ai/flux/dev",
+  "seed": 1
+ },
+ "jobs": [],
+ "dest": "inputs/1871/ai/works/drawn",
+ "max_usd": 0.5
+}
