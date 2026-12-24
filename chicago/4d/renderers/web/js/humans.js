@@ -87,6 +87,7 @@ import { clothHuman } from './fabric.js';
 import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
+import { glowFigure } from './figure-glow.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
@@ -2507,7 +2508,9 @@ export class HumanActor {
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night
     // (figure-light.js), chained last over every hook above; nothing by day.
     if (this.roomLight) this.roomLight.lightFigure(scene, looked);
-    else lightFigure(scene);
+    // T-4323: and, out of doors, the burning district's glow the crowd takes (figure-glow.js), so a
+    // walker handed between the crowd and a whole figure keeps their brightness; black unless the fire burns.
+    else { lightFigure(scene); glowFigure(scene); }
     const extras = [];
     for (const g of armed?.meshes ?? []) g.traverse((o) => { if (o.isMesh) extras.push(o); });
     const clips = new Map();

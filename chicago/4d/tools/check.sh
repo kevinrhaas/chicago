@@ -10622,5 +10622,12 @@ step "Animated clothes follow turns and stops, change to a seated lap and releas
 step "Grandstand audiences keep their seats on approach, enter by party, watch, turn, eat and leave on the show clock (T-4568)" \
   node tools/test_stand_audience.mjs
 
+# T-4323 (People H38): on the 1871 fire night the burning district's glow is one chunk and one
+# uniform pair (figure-glow.js) taken by the crowd and by every street figure alike, so a walker
+# keeps their brightness where crowd-walkers.js hands them to a whole figure and back (Node, about
+# 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "A fire-night walker coming in to 2 m and out again keeps the same light at both crowd hand-overs: whole figures and the crowd take one glow from one uniform, the crowd's shaders unchanged (T-4323)" \
+  node tools/test_figure_glow_h38.mjs
+
 check_summary
 exit $CHECK_FAILED
