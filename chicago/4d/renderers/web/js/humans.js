@@ -322,6 +322,10 @@ export const TURN_LEAD_LOOK_M = 1.5;
 export const PATH_REVERSE_DEG = 150, CORNER_LEAD_M = 0.7, CORNER_LEAD_MAX_DEG = 40, CORNER_CHORD_M = 0.6;
 /** T-4314: the speed a corner turning `deg` degrees is walked round at, as a share of the pace. */
 export const CORNER_SPEED = (deg) => Math.cos(Math.min(90, Math.abs(deg) * 90 / PATH_REVERSE_DEG) * Math.PI / 180);
+/** T-4314: and for a corner as it is walked: one too sharp to round (over ROUND_MAX_DEG) is
+ *  stood at and turned on the spot, where it was swung through at a third of the pace with the
+ *  travel turned in one frame. */
+const cornerSpeed = (deg) => (Math.abs(deg) > ROUND_MAX_DEG ? 0 : CORNER_SPEED(deg));
 /** T-4314: the walking speed a braking profile changes from a walk's to a run's rate at (m/s). */
 const BRAKE_WALK_M_S = 1.4;
 
@@ -332,6 +336,90 @@ export function brakeSpeed(d, vEnd = 0) {
   if (w2 <= BRAKE_WALK_M_S * BRAKE_WALK_M_S) return Math.sqrt(w2);
   const dw = Math.max(0, (BRAKE_WALK_M_S * BRAKE_WALK_M_S - vEnd * vEnd) / (2 * WALK_BRAKE_M_S2));
   return Math.sqrt(Math.max(vEnd * vEnd, BRAKE_WALK_M_S * BRAKE_WALK_M_S) + 2 * RUN_STOP_M_S2 * Math.max(0, d0 - dw));
+}
+
+/** T-4314: a walk does not turn its travel in one frame. A corner of a walked way that turns
+ *  between ROUND_MIN_DEG and ROUND_MAX_DEG is walked round on an arc: tangent to both legs,
+ *  leaving each no further than ROUND_TANGENT_M (and ROUND_LEG_SHARE of the leg) from the corner,
+ *  and passing no more than ROUND_CUT_M inside it (a way is laid clear of walls by more than
+ *  that), laid as points no more than ROUND_STEP_DEG of turn apart. A corner with a height of
+ *  its own (a tread, a sill) is left as laid; a sharper turn is led into, stood at and turned
+ *  on the spot (an arc that tight is a pivot), as a reversal is a stop, a planted turn and a
+ *  start. On the arc the body faces the way ROUND_LOOK_M on, so it turns with its travel and
+ *  a little ahead of it. Reconstructed: people round a corner over two or three steps on a
+ *  radius of about half a metre and up; no capture of our own. */
+export const ROUND_MIN_DEG = 12, ROUND_MAX_DEG = 105, ROUND_TANGENT_M = 0.6, ROUND_LEG_SHARE = 0.45, ROUND_CUT_M = 0.2, ROUND_STEP_DEG = 12;
+export const ROUND_LOOK_M = 0.2;
+/** T-4314: a turn has momentum too. A drawn figure's turning rate rises and falls at no more
+ *  than TURN_ACCEL_DEG_S2 (up to PATH_TURN_DEG_S, and down so as to come to rest on its
+ *  heading), where it stepped to the full rate and stopped dead from it. Reconstructed. */
+export const TURN_ACCEL_DEG_S2 = 900;
+/** T-4314: hailed mid-walk (pausePath), the head turns to the caller at once and the body once
+ *  it has slowed to this, so nobody walks on sideways while they pull up. Reconstructed. */
+export const PAUSE_TURN_M_S = 0.5;
+
+/**
+ * T-4314: the points of a walked way with its corners rounded (see ROUND_MIN_DEG). Each point
+ * laid on an arc carries `round`: { turn, left }, the corner's whole turn and what is left of it
+ * there (signed degrees, + to the right). The first and last points are kept.
+ */
+export function roundCorners(pts) {
+  if (pts.length < 3) return pts;
+  const out = [pts[0]];
+  const R = Math.PI / 180;
+  let from = pts[0];          // where the leg into the next corner starts (a corner, or an arc's end)
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    const c = pts[i], b = pts[i + 1];
+    const ux = c.e - from.e, uy = c.n - from.n, vx = b.e - c.e, vy = b.n - c.n;
+    const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+    let done = false;
+    if (c.y == null && lu > 1e-6 && lv > 1e-6) {
+      // The turn, + to the right (clockwise seen from above, as bearings run).
+      const turn = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * -1 / R;
+      const mag = Math.abs(turn);
+      if (mag >= ROUND_MIN_DEG && mag <= ROUND_MAX_DEG) {
+        // The leg in is what the arc before it left of it (`from`), and may be taken nearly whole;
+        // the leg out is shared with the next corner's arc, so this one takes under half of it.
+        const t = Math.min(ROUND_TANGENT_M, ROUND_CUT_M / Math.tan(mag * R / 4), lu * 2 * ROUND_LEG_SHARE, lv * ROUND_LEG_SHARE);
+        if (t >= 0.08) {
+          const r = t / Math.tan(mag * R / 2);
+          const ax = ux / lu, ay = uy / lu;                 // the way in
+          const sx = c.e - ax * t, sy = c.n - ay * t;       // where the arc leaves the leg in
+          // The arc's centre: r to the side the way turns to (right of the way in is (ay, -ax)).
+          const side = Math.sign(turn);
+          const ox = sx + ay * side * r, oy = sy - ax * side * r;
+          const n = Math.max(2, Math.ceil(mag / ROUND_STEP_DEG));
+          const a0 = Math.atan2(sy - oy, sx - ox);
+          for (let k = 0; k <= n; k += 1) {
+            const a = a0 - side * (mag * R) * (k / n);      // clockwise for a turn to the right
+            out.push({ e: ox + Math.cos(a) * r, n: oy + Math.sin(a) * r, y: null, round: { turn, left: turn * (1 - k / n) } });
+          }
+          from = out[out.length - 1];
+          done = true;
+        }
+      }
+    }
+    if (!done) { out.push(c); from = c; }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/**
+ * T-4314: the bearing from (e, n) on path `p` to the point ROUND_LOOK_M on along it, where that
+ * stretch touches an arc (roundCorners), else null: the way a body rounding a corner faces.
+ */
+export function roundBearing(p, e, n) {
+  const pts = p.pts, last = pts.length - 1;
+  let on = !!pts[p.leg]?.round, left = ROUND_LOOK_M, x = e, y = n;
+  for (let i = p.leg; i < last && left > 0; i += 1) {
+    const q = pts[i + 1], l = Math.hypot(q.e - x, q.n - y);
+    if (l > left) { x += (q.e - x) * left / l; y += (q.n - y) * left / l; break; }
+    left -= l; x = q.e; y = q.n;
+    if (q.round) on = true;
+  }
+  if (!on || Math.hypot(x - e, y - n) < 1e-4) return null;
+  return (Math.atan2(x - e, y - n) * 180 / Math.PI + 360) % 360;
 }
 
 /**
@@ -358,11 +446,18 @@ export function pathAhead(p, e, n, horizon) {
   let k = Math.min(p.leg + 1, last), near = null;
   let d = Math.hypot(pts[k].e - e, pts[k].n - n);
   for (; k < last && d <= horizon; k += 1) {
-    const c = pts[k], before = at(k, c, CORNER_CHORD_M, -1), after = at(k, c, CORNER_CHORD_M, 1);
-    if (Math.hypot(c.e - before.e, c.n - before.n) > 1e-4 && Math.hypot(after.e - c.e, after.n - c.n) > 1e-4) {
-      const deg = ((bearing(c, after) - bearing(before, c) + 540) % 360) - 180;
-      corners.push({ d, deg });
-      if (!near && Math.abs(deg) > 15) near = { d, deg };
+    const c = pts[k];
+    if (c.round) {
+      // A point of a rounded corner: slowed for as the whole corner, led by what is left of it.
+      corners.push({ d, deg: c.round.turn });
+      if (!near && Math.abs(c.round.left) > 1) near = { d, deg: c.round.left, round: true };
+    } else {
+      const before = at(k, c, CORNER_CHORD_M, -1), after = at(k, c, CORNER_CHORD_M, 1);
+      if (Math.hypot(c.e - before.e, c.n - before.n) > 1e-4 && Math.hypot(after.e - c.e, after.n - c.n) > 1e-4) {
+        const deg = ((bearing(c, after) - bearing(before, c) + 540) % 360) - 180;
+        corners.push({ d, deg });
+        if (!near && Math.abs(deg) > 15) near = { d, deg };
+      }
     }
     d += Math.hypot(pts[k + 1].e - c.e, pts[k + 1].n - c.n);
   }
@@ -991,6 +1086,27 @@ function standaloneExpressionPool(tier) {
 function turnLimit(actor, dt) {
   const most = PATH_TURN_DEG_S * dt;
   return actor.root?.visible && actor.inRange ? Math.min(most, TURN_FRAME_MAX_DEG) : most;
+}
+/**
+ * T-4314: this frame's turn (signed degrees) of a figure `diff` degrees off the heading it
+ * wants. Drawn, its turning rate (`actor.turnV`, degrees a second, + to the right) gathers and
+ * runs down at TURN_ACCEL_DEG_S2: it eases into a turn, and out of it onto its heading, and a
+ * turn under way the other way is run down before it comes back. Unseen, as turnLimit.
+ */
+function turnStep(actor, diff, dt) {
+  const mag = Math.abs(diff), lim = turnLimit(actor, dt);
+  if (!(actor.root?.visible && actor.inRange) || !(dt > 0)) { actor.turnV = 0; return Math.sign(diff) * Math.min(mag, lim); }
+  // A rate left from a turn that ended a while ago is not this turn's.
+  const now = actor.clock ?? 0;
+  if (actor.turnAt == null || now - actor.turnAt > 0.25) actor.turnV = 0;
+  actor.turnAt = now;
+  const dir = Math.sign(diff) || 1;
+  let v = (actor.turnV ?? 0) * dir;                        // toward the heading wanted
+  v = Math.min(v + TURN_ACCEL_DEG_S2 * dt, PATH_TURN_DEG_S, Math.sqrt(2 * TURN_ACCEL_DEG_S2 * mag));
+  let step = Math.max(-lim, Math.min(lim, v * dt));
+  if (step >= mag) { step = mag; v = 0; }
+  actor.turnV = v * dir;
+  return step * dir;
 }
 
 /** The visitor's own whiskers (Kevin, 2026-12-07, the character creator's Moustache): grown as
@@ -2868,7 +2984,7 @@ export class HumanActor {
       const want = (Math.atan2(pts[1].e - pts[0].e, pts[1].n - pts[0].n) * 180) / Math.PI;
       const diff = ((want - this.heading + 540) % 360) - 180;
       if (Math.abs(diff) > 60) {
-        const vc = v0 * CORNER_SPEED(diff);
+        const vc = v0 * cornerSpeed(diff);
         let left = Math.min(REDIRECT_RUN_ON_M, (v0 * v0 - vc * vc) / (2 * WALK_BRAKE_M_S2));
         const run = [];
         let x = this.e, y = this.n;
@@ -2883,7 +2999,7 @@ export class HumanActor {
         if (run.length) pts.splice(1, 0, ...run);
       }
     }
-    pts = smoothPathPoints(pts);
+    pts = roundCorners(smoothPathPoints(pts));
     // T-4314: the speed it sets off at: the one it is going, or, a figure made already walking (a
     // crowd walker made whole mid-stride), its pace.
     const v = this.pathV != null ? Math.max(0, this.pathV)
@@ -2916,6 +3032,27 @@ export class HumanActor {
     return this.indoors;
   }
 
+  /**
+   * T-4314: a walk under way, hailed. It is not stopped dead: it brakes along its way, turns to
+   * face `heading` (compass degrees) and stands, its way and how far along it kept for
+   * resumePath(). False with no walk under way (turnTo is for someone standing).
+   */
+  pausePath(heading) {
+    const p = this.path;
+    if (!p || p.arrived || !Number.isFinite(heading)) return false;
+    p.pauseHeading = heading; p.pauseStand = true;
+    return true;
+  }
+
+  /** T-4314: on along the way a pausePath() held, from where it stood. */
+  resumePath() {
+    const p = this.path;
+    if (!p || !p.pauseStand) return false;
+    p.pauseHeading = null; p.pauseStand = false;
+    if (!p.arrived && this.state === 'standing') this.setState('walking');
+    return true;
+  }
+
   /** T-3442: stop a path where the figure is, standing. */
   stopPath() {
     if (!this.path) return false;
@@ -2932,7 +3069,7 @@ export class HumanActor {
     if (this.posture?.task && this.taskState?.w > 0.02 && !p.arrived) return;
     const turnToward = (want) => {
       const diff = ((want - this.heading + 540) % 360) - 180;
-      const turn = Math.sign(diff) * Math.min(Math.abs(diff), turnLimit(this, dt));
+      const turn = turnStep(this, diff, dt);
       this.heading = (this.heading + turn + 360) % 360;
       return Math.abs(diff - turn);
     };
@@ -2961,9 +3098,12 @@ export class HumanActor {
     // turn rate both to face the point of interest and to rejoin the walk.
     // T-4314: it is not stopped dead: it runs on along its way while it brakes.
     if (p.pauseHeading != null) {
-      turnToward(p.pauseHeading);
+      // (Hailed, pausePath: the head goes first, the body turns once it has all but pulled up,
+      // and it stands when it has stopped.)
+      if (!p.pauseStand || p.v < PAUSE_TURN_M_S) turnToward(p.pauseHeading);
       this.turnLead = ((p.pauseHeading - this.heading + 540) % 360) - 180;
       p.v = Math.max(0, p.v - TURN_BRAKE_M_S2 * dt);
+      if (p.pauseStand && p.v <= 0 && this.state === 'walking') this.setState('standing');
       if (p.v > 0 && p.leg < p.pts.length - 1) {
         const { end } = pathAhead(p, this.e, this.n, 1);
         p.v = Math.min(p.v, brakeSpeed(end));
@@ -2994,9 +3134,10 @@ export class HumanActor {
     // T-4314: the way ahead, as far as it takes to brake from the speed it is going.
     const ahead = pathAhead(p, this.e, this.n, Math.max(CORNER_LEAD_M, brakeSpeed(0) + (p.v * p.v) / (2 * WALK_BRAKE_M_S2) + 1));
     // Turned into a corner over the step before it (half the turn, at most CORNER_LEAD_MAX_DEG).
-    let want = pathBearing(p, this.e, this.n);
+    // (Round an arc, the way a little ahead along it: the body turns with its travel.)
     const near = ahead.near;
-    if (near && near.d < CORNER_LEAD_M) {
+    let want = roundBearing(p, this.e, this.n) ?? pathBearing(p, this.e, this.n);
+    if (near && !near.round && near.d < CORNER_LEAD_M) {
       const u = 1 - near.d / CORNER_LEAD_M;
       want += Math.sign(near.deg) * Math.min(Math.abs(near.deg) / 2, CORNER_LEAD_MAX_DEG) * u * u * (3 - 2 * u);
     }
@@ -3012,7 +3153,7 @@ export class HumanActor {
     // slowed to turn first (at no more than TURN_BRAKE_M_S2).
     const stop = brakeSpeed(ahead.end);
     let cap = Math.min(pace, stop);
-    for (const c of ahead.corners) cap = Math.min(cap, brakeSpeed(c.d, pace * CORNER_SPEED(c.deg)));
+    for (const c of ahead.corners) cap = Math.min(cap, brakeSpeed(c.d, pace * cornerSpeed(c.deg)));
     const facing = pace * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     const target = Math.min(cap, facing);
     if (target > p.v) {
@@ -3078,7 +3219,7 @@ export class HumanActor {
       const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
       const want = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
       const diff = ((want - this.heading + 540) % 360) - 180;
-      const turn = Math.sign(diff) * Math.min(Math.abs(diff), turnLimit(this, dt));
+      const turn = turnStep(this, diff, dt);
       this.heading = (this.heading + turn + 360) % 360;
       left *= Math.max(0, Math.cos(Math.min(90, Math.abs(diff - turn) * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     }
@@ -3255,6 +3396,8 @@ export class HumanActor {
         l.basket = !!this.actions?.basket;
         l.busy = !!(this.taskState?.kind || (this.actions?.carrying && !l.basket) || this.actions?.held || this.posture?.w || this.posture?.frame?.w);
         l.lead = this.path ? this.turnLead ?? 0 : 0;
+        // T-4314: how fast it is turning (turnStep), for the lean into a corner.
+        l.turnRate = this.turnAt != null && this.clock - this.turnAt < 0.1 ? this.turnV ?? 0 : 0;
         this.life.apply(clipDt, l); l.viewer = null; l.posture = null;
       }
       // T-4315 (People H30): a stander's feet on the ground under each (a bank, a kerb), over the life
