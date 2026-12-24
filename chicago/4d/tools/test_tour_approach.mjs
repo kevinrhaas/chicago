@@ -27,6 +27,10 @@
  *
  * THE CLOCK IS A MODEL, NOT A DEVICE'S (see test_people_approach.mjs): build steps cost a fixed
  * time per level and sources come ready a fixed number of frames after the store starts them.
+ * T-4325 (H40): a step that yields a number costs that share of its level's time. H40 cut the
+ * build's longest steps (the height measure, the hair's room, the skin, the eye fit) into slices
+ * that yield human-build-steps.js SLICE (0): the same work, so the model charges each piece once,
+ * at the step that finishes it, not once per slice (which made a near build 2.4 times as long).
  * No renderer: no shader warmup, texture upload, GPU memory or speech audio.
  */
 import assert from 'node:assert/strict';
@@ -253,7 +257,11 @@ async function ride({ tier = 'full', speed, feed }) {
   const proto = H.HumanActor.prototype, original = proto.buildSteps;
   proto.buildSteps = function* (gltf, lod, variation) {
     const it = original.call(this, gltf, lod, variation);
-    for (;;) { clock += BUILD_STEP_MS[lod] ?? 1; const r = it.next(); if (r.done) return r.value; yield; }
+    for (;;) {
+      const r = it.next();
+      clock += (BUILD_STEP_MS[lod] ?? 1) * (!r.done && typeof r.value === 'number' ? r.value : 1);
+      if (r.done) return r.value; yield;
+    }
   };
   performance.now = () => clock;
   const host = layer.actors.find((a) => a.id === 'tour_host_b');

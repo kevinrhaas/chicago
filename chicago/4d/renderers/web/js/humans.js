@@ -57,6 +57,7 @@ import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { boxSteps } from './human-height.js';
+import { SLICE } from './human-build-steps.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
@@ -64,6 +65,7 @@ import { dressFinery, fitPrints } from './human-finery.js';
 import { fitRidingHabit } from './human-habit.js';
 import { dressHat } from './human-hats.js';
 import { dressSpectacles } from './human-spectacles.js';
+import { laceEdgeMode, stabiliseLace } from './human-thin-edge.js';
 import { fitWaist } from './human-waist.js';
 import { engraveSilver } from './human-silver.js';
 import { easeSeats } from './human-seat.js';
@@ -2344,7 +2346,12 @@ export class HumanActor {
     // T-4317: a basket set down (their dress hides it, dressCloth) is not held: no empty fist.
     if (carry && !carriedShown(next.scene)) carry = null;
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
-    carry ??= garrisonCarry(next.garrison);
+    const kit = garrisonCarry(next.garrison);
+    carry ??= kit;
+    // T-4316 (H31): the musket is the soldier's own load (the trunk balances it, the walk carries it);
+    // grounded at the order, the ground takes most of it.
+    const arms = next.garrison?.arms;
+    this.life?.wear?.(kit && carry === kit ? { kind: 'musket', mode: arms === 'shoulder' ? 'shoulder' : 'hand', hold: kit, kg: arms === 'order' ? 1.5 : undefined } : null);
     if (this.joints) this.joints.bind(next.scene);
     else this.joints = createHumanJoints({ scene: next.scene });
     if (this.actions) this.actions.bind(next.scene);
@@ -2496,7 +2503,8 @@ export class HumanActor {
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
     // T-4325: the skin's dressing in a step of its own (`skin`), apart from the colours and cloth above.
-    yield;
+    // A slice of the step it was cut from (human-build-steps.js): the skin's step finishes it.
+    yield SLICE;
     this.buildPhase = 'skin';
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
@@ -2553,6 +2561,8 @@ export class HumanActor {
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
     clothHuman(scene);
+    // T-4324 (People H39): `?laceedge=filtered` filters the lace trims' net and flowers (human-thin-edge.js); off by default.
+    if (laceEdgeMode() === 'filtered') stabiliseLace(scene);
     foldRelief(scene);
     if (year >= 1920 && dress?.finery) fitPrints(scene);
     // T-4455: a hat band of its own on a twin of the shared material (fabric.js hatBand) goes with the figure.
@@ -2577,7 +2587,8 @@ export class HumanActor {
     // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
     // exist so every piece receives the same compensated inverse binds.
     // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
-    yield;
+    // A slice of the step it was cut from (human-build-steps.js): the fit's step finishes it.
+    yield SLICE;
     this.buildPhase = 'fit';
     fitEyePivots(scene);
     fitBlinkTargets(scene);
@@ -3191,6 +3202,8 @@ export class HumanActor {
       if (gait) {
         const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null; g.posed = !!(this.posture?.frame?.w > 0);
         g.ground = this.footGround();
+        // T-4316 (H31): what the person carries (the life layer's: its share of their mass), for the walk.
+        g.load = this.life?.bound ? this.life.load : null;
         // T-4314: the ground walked, as a world vector (the layer's frame may be turned).
         g.way = enuDelta(this.root.parent, walkE, walkN, g.way ?? new THREE.Vector3());
         gait.apply(clipDt, g); this.carried = null; g.carried = null;
@@ -3228,7 +3241,6 @@ export class HumanActor {
         this.actions.apply(clipDt, h); h.viewer = null; h.plant = null; h.task = null; h.cloth = null;
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
-      if (this.taskState?.kind) this.placeTaskThings(clipDt);
       if (T) t = T.lap('skeleton', t);
       // Last, the skirt over wherever the legs went.
       if (this.skirt?.bound) {
@@ -3236,6 +3248,12 @@ export class HumanActor {
         this.skirt.apply(clipDt, k); k.gait = null;
         if (T) t = T.lap('cloth', t);
       }
+      // T-4329 (H44): the tools into the hands after the skirt, so the guard that keeps a tool out
+      // of the cloth (keepToolOut, keepThingOut) reads this frame's skirt, not the last one's: laid
+      // before it, an axe at a frock coat's side went 1-5 cm into the skirts for a frame or two each
+      // stride (tools/qa_people_motion_cpu.mjs). The skirt reads only the legs and the root, never
+      // the tools or the hands.
+      if (this.taskState?.kind) this.placeTaskThings(clipDt);
       // T-4306: a wrist keeps only its share of a turn about the forearm; the hand stays put.
       if (this.joints?.bound) this.joints.apply();
       // T-3553: and nothing any layer did leaves a bone that is not a number (a limb drawn nowhere).

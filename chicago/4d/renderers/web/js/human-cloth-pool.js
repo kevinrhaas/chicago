@@ -102,7 +102,7 @@ export function createClothPool({ tier = 'full', workerUrl = new URL('./human-cl
         const c = (data) => resolve(data);
         c.worker = w;
         calls.set(id, c);
-        try { w.postMessage({ id, bytes, base, sceneId, map, crowdRun: bake?.run }, [bytes]); } catch (err) { calls.delete(id); resolve({ id, ok: false, error: String(err) }); }
+        try { w.postMessage({ id, bytes, base, sceneId, map, crowdRun: bake?.run, crowdSeat: bake?.seat === true }, [bytes]); } catch (err) { calls.delete(id); resolve({ id, ok: false, error: String(err) }); }
       });
       if (all.has(w)) { idle.push(w); w.idleTimer = setTimeout(() => retire(w), IDLE_S * 1000); }
       if (reply.ok) {

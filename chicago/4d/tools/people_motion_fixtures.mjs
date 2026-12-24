@@ -8,10 +8,19 @@
 // shoeProbe (tools/human_walk_contacts.mjs, T-4290), so a slip is injected into the shoe
 // and has to be found through the same touchdown / loaded / toe-off separation the real
 // walks use. GAIT's walking events are the ones T-4290's test uses (human-gait.js GAIT).
+//
+// p1 carries a stick in the right hand (`frame.carry`: the fist, the stick's two ends and the
+// right thigh as a capsule, all moved by the same swing as the pose's upperarm_r and thigh_r),
+// so the contact class's two prop kinds have a clean case and a defect each: the stick through
+// the thigh (`prop`) and the stick out of the hand (`grip`).
 import { shoeProbe } from './human_walk_contacts.mjs';
 
 export const EVENTS = Object.freeze({ footFlat: 0.13, heelOff: 0.4, stance: 0.617 });
 const OVERLAP_M = 0.34;            // qa_people_motion_t3553.mjs: two figures nearer than this overlap
+// p1's carried stick: the shoulder, arm and stick along the swinging arm, beside a thigh capsule.
+export const CARRY = Object.freeze({ id: 'p1', thing: 'stick', shoulder: [0, 1.4, -0.22], arm: 0.62, stick: 0.45,
+  hip: [0, 0.92, -0.1], thigh: 0.45, thighR: 0.07 });
+export const STICK = `${CARRY.id}/${CARRY.thing}`;
 const BONES = Object.freeze({
   // bone: [axis, amplitude deg, phase offset (cycles), mean deg]
   hips: ['y', 5, 0, 0], thigh_l: ['x', 22, 0.25, 5], thigh_r: ['x', 22, 0.75, 5],
@@ -49,6 +58,7 @@ function raw({ seed = 1, hz = 30, seconds = 4 } = {}) {
   for (let i = 0; i < n; i++) {
     const t = i / hz;
     const rows = [], shoes = {};
+    let carry = null;
     for (const P of people) {
       const u = t * P.cadence + P.p0, phase = u % 1;
       const e = P.e0 + P.speed * t, nn = P.lane;
@@ -56,6 +66,7 @@ function raw({ seed = 1, hz = 30, seconds = 4 } = {}) {
       for (const [bone, [axis, amp, off, mean]] of Object.entries(BONES)) pose[bone] = axisQuat(axis, mean + amp * Math.sin(2 * Math.PI * (phase + off))).map(r6);
       rows.push({ id: P.id, on: true, w: 1, d: r6(Math.hypot(e, nn)), e: r6(e), n: r6(nn), tier: 'figure', look: `asset_${P.id}`,
         gait: { mode: 'walk', phase: r6(phase), weight: 1, run: 0 }, pose });
+      if (P.id === CARRY.id) carry = carryAt(e, nn, phase);
       shoes[P.id] = {};
       for (const side of ['l', 'r']) {
         const off = side === 'r' ? 0.5 : 0, uu = u + off, k = Math.floor(uu), c = uu - k;
@@ -70,18 +81,64 @@ function raw({ seed = 1, hz = 30, seconds = 4 } = {}) {
         shoes[P.id][side] = [x, y, z, x + 0.12, y, z, x + 0.24, y, z];
       }
     }
-    frames.push({ f: i, t: r6(t), page: t < 2 ? PAGES.a : PAGES.b, people: rows, shoes });
+    frames.push({ f: i, t: r6(t), page: t < 2 ? PAGES.a : PAGES.b, people: rows, shoes, carry });
   }
   return { hz, seed, frames };
 }
 
-/** Each pair of drawn people's signed gap (centre distance less the overlap distance). */
+/** The angle `bone` swings to at `phase` (BONES), degrees forward. */
+const swing = (bone, phase) => { const [, amp, off, mean] = BONES[bone]; return mean + amp * Math.sin(2 * Math.PI * (phase + off)); };
+/** p1's fist, stick and right thigh at (e, n) and `phase`, world [east, up, north-ish] metres. */
+function carryAt(e, n, phase) {
+  const a = (swing('upperarm_r', phase) * Math.PI) / 180, h = (swing('thigh_r', phase) * Math.PI) / 180;
+  const at = ([x, y, z]) => [e + x, y, n + z];
+  const sh = at(CARRY.shoulder), hip = at(CARRY.hip);
+  const dir = [Math.sin(a), -Math.cos(a), 0];
+  const hand = sh.map((v, k) => v + CARRY.arm * dir[k]);
+  return { id: CARRY.id, thing: CARRY.thing, hand: hand.map(r6), from: hand.map(r6), to: hand.map((v, k) => r6(v + CARRY.stick * dir[k])),
+    hip: hip.map(r6), knee: hip.map((v, k) => r6(v + CARRY.thigh * [Math.sin(h), -Math.cos(h), 0][k])), r: CARRY.thighR };
+}
+/** The distance from point p to the segment a-b. */
+function toSegment(p, a, b) {
+  const ab = [0, 1, 2].map((k) => b[k] - a[k]), ap = [0, 1, 2].map((k) => p[k] - a[k]);
+  const l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1;
+  const u = Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / l2));
+  return Math.hypot(...[0, 1, 2].map((k) => ap[k] - u * ab[k]));
+}
+
+/**
+ * Each pair of drawn people's signed gap (centre distance less the overlap distance), and the
+ * carried stick's two: its deepest point's gap to the thigh capsule (`prop`) and how far the fist
+ * is from it (`grip`, which the classifier holds to its tolerance).
+ */
 export function recontact(frame) {
   const on = frame.people.filter((r) => r.on);
   frame.contacts = [];
   for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
     frame.contacts.push({ a: on[i].id, b: on[j].id, kind: 'body', gap_m: r6(Math.hypot(on[i].e - on[j].e, on[i].n - on[j].n) - OVERLAP_M) });
   }
+  const c = frame.carry;
+  if (c && on.some((r) => r.id === c.id)) {
+    let gap = Infinity;
+    for (let k = 0; k <= 9; k++) {
+      const p = [0, 1, 2].map((j) => c.from[j] + ((c.to[j] - c.from[j]) * k) / 9);
+      gap = Math.min(gap, toSegment(p, c.hip, c.knee) - c.r);
+    }
+    const b = `${c.id}/${c.thing}`;
+    frame.contacts.push({ a: c.id, b, kind: 'prop', part: 'thigh_r', gap_m: r6(gap) }, { a: c.id, b, kind: 'grip', off_m: r6(toSegment(c.hand, c.from, c.to)) });
+  }
+}
+/** Move the carried stick (both ends) by [de, dy, dn] in frame `fr`, and measure again. */
+function shiftStick(fr, d) {
+  for (const end of ['from', 'to']) fr.carry[end] = fr.carry[end].map((v, k) => r6(v + d[k]));
+  recontact(fr);
+}
+/** Move the carrier's right thigh (hip and knee) in frame `fr` until its middle is the stick's: the leg through the stick it carries. */
+function thighOnStick(fr) {
+  const c = fr.carry, mid = (a, b, k) => (a[k] + b[k]) / 2;
+  const d = [0, 1, 2].map((k) => mid(c.from, c.to, k) - mid(c.hip, c.knee, k));
+  for (const end of ['hip', 'knee']) c[end] = c[end].map((v, k) => r6(v + d[k]));
+  recontact(fr);
 }
 
 /** Measure the shoes with H04's probe, as the real walks do, and drop the raw points. */
@@ -153,6 +210,24 @@ export const INJECT = Object.freeze({
     for (let i = i0; i < i0 + 6; i++) { const a = person(T.frames[i], 'p1'), b = person(T.frames[i], 'p2'); b.e = a.e; b.n = r6(a.n + 0.2); recontact(T.frames[i]); }
     return { trace: T, expect: { class: 'contact', severity: 'error', id: 'p1|p2', f: i0 + 2 } };
   },
+  // The carrier's thigh through the stick in the hand for six frames (the leg through the tool).
+  contactProp(opts) {
+    const T = cleanTrace(opts), i0 = T.hz + 5;
+    for (let i = i0; i < i0 + 6; i++) thighOnStick(T.frames[i]);
+    return { trace: T, expect: { class: 'contact', severity: 'error', id: `${CARRY.id}|${STICK}`, f: i0 + 2 } };
+  },
+  // The stick 3.5 cm out of the fist for six frames: daylight in the hand, but no jump.
+  contactGrip(opts) {
+    const T = cleanTrace(opts), i0 = T.hz + 13;
+    for (let i = i0; i < i0 + 6; i++) shiftStick(T.frames[i], [0.035, 0, 0]);
+    return { trace: T, expect: { class: 'contact', severity: 'error', id: `${CARRY.id}|${STICK}`, f: i0 + 2 } };
+  },
+  // The stick jumping 12 cm out of the hand for one frame and back: an error at once.
+  contactGripPop(opts) {
+    const T = cleanTrace(opts), i0 = T.hz * 2 + 3;
+    shiftStick(T.frames[i0], [0.12, 0, 0]);
+    return { trace: T, expect: { class: 'contact', severity: 'error', id: `${CARRY.id}|${STICK}`, f: i0 } };
+  },
   // A calf that snaps 40 degrees for one frame and comes back (past T-4379's 840 deg/s
   // walking limit at 30 Hz, and many times the calf's own steps either side).
   poseSpike(opts) {
@@ -202,6 +277,17 @@ export const INJECT = Object.freeze({
     const T = cleanTrace(opts), i0 = T.hz * 2;
     for (let i = i0; i < i0 + 2; i++) { const a = person(T.frames[i], 'p1'), b = person(T.frames[i], 'p2'); b.e = a.e; b.n = r6(a.n + 0.3); recontact(T.frames[i]); }
     return { trace: T, expect: { review: 'contact', id: 'p1|p2' } };
+  },
+  // The stick grazing the thigh for two frames, and slack in the fist (3 cm) for two: review.
+  propBrush(opts) {
+    const T = cleanTrace(opts), i0 = T.hz + 5;
+    for (let i = i0; i < i0 + 2; i++) thighOnStick(T.frames[i]);
+    return { trace: T, expect: { review: 'contact', id: `${CARRY.id}|${STICK}` } };
+  },
+  gripSlack(opts) {
+    const T = cleanTrace(opts), i0 = T.hz + 13;
+    for (let i = i0; i < i0 + 2; i++) shiftStick(T.frames[i], [0.03, 0, 0]);
+    return { trace: T, expect: { review: 'contact', id: `${CARRY.id}|${STICK}` } };
   },
   // An arm that jerks in one frame (16.5 degrees at 30 Hz): sudden, but within T-4379's
   // walking-joint speed, so a person looks at it rather than CI failing it.

@@ -190,11 +190,26 @@ export const PASSAGE_SWING_S = 1.2;
  * high; the place before the leaf where one going in waits for it, how far in they are when they
  * are indoors, and how far beyond the answering place the way starts. All ours (reconstructed).
  */
-export const DOORWAY = Object.freeze({ proud_m: 0.06, inset_m: 0.03, head_m: 2.05, before_m: 0.4, in_m: 0.6, foot_m: 0.8 });
+export const DOORWAY = Object.freeze({ proud_m: 0.06, inset_m: 0.03, head_m: 2.05, before_m: 0.4, in_m: 0.6, foot_m: 0.8,
+  // A reconstructed entrance on a bare wall (bareEntrance): its dark this far proud of the
+  // footprint's edge (the 1812 and 1835 walls measured there stand 0.0 to 0.067 m out of it, a log's
+  // bulge the most), this wide where the row gives no width, and its head this far under the
+  // record's wall_height_m where that is lower than head_m allows.
+  bare_proud_m: 0.08, bare_width_m: 0.9, bare_head_under_m: 0.1 });
 /** T-4321: whether a doors-file row is a plain door whose leaf its model draws (not hung as a
  *  passage, its width read off the leaf, and no reconstructed entrance on a bare wall). */
 export function doorwayDrawn(row) {
   return !!row?.id && !row.passage && !row.reconstructed && Number.isFinite(row.width_m) && row.width_m > 0.4
+    && Number.isFinite(row.leaf?.local_e) && Number.isFinite(row.leaf?.local_n) && Number.isFinite(row.step?.local_e)
+    && Number.isFinite(row.step?.local_n) && Number.isFinite(row.outward_deg);
+}
+/**
+ * T-4321 (H36): whether a doors-file row is a reconstructed entrance on a bare wall (the model draws
+ * no leaf there: derive_doors_1812.py `edge_door`, derive_doors_scene.py `street_door`), not hung,
+ * and not on a bridge, a palisade or a tower, which have no wall to open a doorway in.
+ */
+export function bareEntrance(row) {
+  return !!row?.id && !!row.reconstructed && !row.passage && !row.plan && !/bridge|palisade|lighthouse/i.test(String(row.id))
     && Number.isFinite(row.leaf?.local_e) && Number.isFinite(row.leaf?.local_n) && Number.isFinite(row.step?.local_e)
     && Number.isFinite(row.step?.local_n) && Number.isFinite(row.outward_deg);
 }
@@ -1164,19 +1179,28 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
   // answering place, to before the leaf, through it and in (human-days.js walks it as any
   // passage's). Only a door whose leaf its model draws (a doors-file row with no `reconstructed`
   // entrance) is one; it has no Interact of its own (Ask for and Knock are the household's).
+  // Leftover of H36 (#3113): 1812's and 1835's reconstructed entrances on bare walls (bareEntrance)
+  // are doorways too where the caller says so (`bareDoors`): their dark opens over the bare wall.
   const doorways = [];
   const doorwayById = new Map();
   let doorwayMaterial = null;
-  function doorwayFrom(row) {
-    if (!doorwayDrawn(row)) return null;
-    if (doorwayById.has(row.id)) return doorwayById.get(row.id);
+  function doorwayFrom(row, { bare = false } = {}) {
+    const known = row?.id ? doorwayById.get(row.id) ?? null : null;
+    const onWall = !doorwayDrawn(row) && bareEntrance(row) && (bare || !!known?.bare);
+    if (!onWall && !doorwayDrawn(row)) return null;
+    if (known) return known;
     const L = { e: row.leaf.local_e, n: row.leaf.local_n };
     const rad = (row.outward_deg * Math.PI) / 180;
     const o = { e: Math.sin(rad), n: Math.cos(rad) };
     const side = { e: -o.n, n: o.e };
     const at = (d, s = 0) => ({ e: L.e + o.e * d + side.e * s, n: L.n + o.n * d + side.n * s });
     const stepOut = Math.max(DOORWAY.before_m + 0.2, (row.step.local_e - L.e) * o.e + (row.step.local_n - L.n) * o.n);
-    const half = Math.max(0.3, row.width_m / 2 - DOORWAY.inset_m);
+    const width = onWall ? (Number.isFinite(row.width_m) && row.width_m > 0.4 ? row.width_m : DOORWAY.bare_width_m) : row.width_m;
+    const half = Math.max(0.3, width / 2 - DOORWAY.inset_m);
+    const structureId = row.structure ?? String(row.id).split(':')[0];
+    const wallH = onWall ? Number(val(registry?.get?.(structureId)?.sidecar, 'wall_height_m')) : NaN;
+    const head = onWall && wallH > 1.6 ? Math.min(DOORWAY.head_m, wallH - DOORWAY.bare_head_under_m) : DOORWAY.head_m;
+    const proud = onWall ? DOORWAY.bare_proud_m : DOORWAY.proud_m;
     const holders = new Set();
     let mesh = null, sill = null;
     const sillY = () => {
@@ -1184,8 +1208,8 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
       return sill;
     };
     const way = {
-      id: row.id, structureId: row.structure ?? String(row.id).split(':')[0], name: 'Door', kind: 'passage', doorway: true, swing: 0, holders,
-      plan: { jambs: [-half, half], doorway: true },
+      id: row.id, structureId, name: 'Door', kind: 'passage', doorway: true, bare: onWall, swing: 0, holders,
+      plan: { jambs: [-half, half], doorway: true, ...(onWall ? { bare: true } : {}) },
       get state() { return this.swing <= 0 ? 'closed' : this.swing >= 1 ? 'open' : holders.size ? 'opening' : 'closing'; },
       isOpen() { return this.swing >= 0.9; },
       hold(key) { holders.add(key); return this; },
@@ -1206,7 +1230,7 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
         if (!mesh && t > 0.01) {
           doorwayMaterial ??= new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
           doorwayMaterial.name = 'house-door-doorway';
-          const W = 2 * half, H = DOORWAY.head_m;
+          const W = 2 * half, H = head;
           const pos = [0, 0, 0, W, 0, 0, W, H, 0, 0, 0, 0, W, H, 0, 0, H, 0];
           const col = [];
           for (let i = 1; i < pos.length; i += 3) { const g = 0.012 + 0.012 * (1 - pos[i] / H); col.push(g, g * 0.86, g * 0.72); }
@@ -1217,7 +1241,7 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
           mesh = new THREE.Mesh(geo, doorwayMaterial);
           mesh.name = `house-door-doorway:${row.id}`;
           mesh.userData.structure_id = way.structureId;
-          const hinge = at(DOORWAY.proud_m, -half);
+          const hinge = at(proud, -half);
           mesh.position.set(hinge.e, sillY(), -hinge.n);
           // Its +z out of the wall: (sin θ, cos θ) = (o.e, -o.n) in three's x, z.
           mesh.rotation.y = Math.atan2(o.e, -o.n);
@@ -1266,12 +1290,19 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
     passage: (id) => passages.find((x) => x.id === id) ?? null,
     /** T-4321 (H36): the doorways of plain doors whose leaf the model draws (doorwayDrawn), each a
      *  passage as `passages` are; `plainDoors(files)` makes those of the doors files given, and
-     *  `doorway(row)` that of one row (or null where its model draws no leaf, or it is hung). */
+     *  `doorway(row)` that of one row (or null where its model draws no leaf and `bareDoors` did
+     *  not take it, or it is hung). */
     doorways,
     doorway: (row) => doorwayFrom(row),
     plainDoors(files) {
       for (const file of [files].flat()) for (const s of file?.structures ?? []) for (const d of s.doors ?? []) doorwayFrom({ ...d, structure: s.structure });
       return doorways.length;
+    },
+    /** T-4321 (H36 leftover): and the doorways of the reconstructed entrances on bare walls of the
+     *  doors files given (bareEntrance; 1812's and 1835's), which `doorway(row)` then finds too. */
+    bareDoors(files) {
+      for (const file of [files].flat()) for (const s of file?.structures ?? []) for (const d of s.doors ?? []) doorwayFrom({ ...d, structure: s.structure }, { bare: true });
+      return doorways.filter((x) => x.bare).length;
     },
     /** T-4440: hide (or show again) a door's dark vestibule while the house's own rooms stand behind
      *  it (interior-entry.js, a 1904 Prairie Avenue house held to walk into). True if one was found. */

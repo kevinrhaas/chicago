@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { boneRest, restMatrix } from './human-skin.js';
 import { headFrame, metricSurface } from './human-hair.js';
+import { rimEdgeMode, filteredRimMaterial, wireRadiusAttribute } from './human-thin-edge.js';
 
 /** Who wears spectacles, by the id their actor carries, and what is known of them. */
 export const PEOPLE_SPECTACLES = Object.freeze({
@@ -66,6 +67,7 @@ function tube(points, r, sides, out) {
       const n = a.clone().multiplyScalar(c).addScaledVector(b, sn);
       out.position.push(p.x + n.x * r, p.y + n.y * r, p.z + n.z * r);
       out.normal.push(n.x, n.y, n.z);
+      out.radius?.push(r);
     }
   }
   for (let i = 0; i < points.length - 1; i++) {
@@ -129,7 +131,8 @@ export function fitSpectacles(skin, root, spec) {
   const down = f.y.clone().negate().applyAxisAngle(f.x, -TILT), across = f.x.clone();
   const fwd = new THREE.Vector3().crossVectors(across, down.clone().negate()).normalize();
   if (fwd.dot(f.z) < 0) fwd.negate();
-  const wireOut = { position: [], normal: [], index: [] }, lensOut = { position: [], normal: [], index: [] };
+  // T-4324: the wire's radius at each vertex is kept only for ?rimedge=filtered (human-thin-edge.js).
+  const wireOut = { position: [], normal: [], index: [], ...(rimEdgeMode() === 'filtered' ? { radius: [] } : {}) }, lensOut = { position: [], normal: [], index: [] };
   const centres = [];
   for (const eye of [eyeL, eyeR]) {
     const side = Math.sign(eye.clone().sub(f.o).dot(f.x)) || 1;
@@ -220,8 +223,13 @@ export function dressSpectacles(root, { lod = 0, person = null, spec: given = nu
   if (!fit) return null;
   const R = restMatrix(skin, root), bind = skin.bindMatrix.clone().multiply(R.clone().invert());
   const m = materialsFor(spec), meshes = [];
+  // T-4324 (People H39): `?rimedge=filtered` draws a wire under a pixel across a pixel wide, at the
+  // opacity that keeps its coverage (human-thin-edge.js); off by default.
+  const rimEdge = rimEdgeMode() === 'filtered';
   for (const [part, material, name] of [[fit.wire, m.wire, 'spectacles_wire'], [fit.lens, m.lens, 'spectacles_lens']]) {
-    const mesh = new THREE.SkinnedMesh(geometryOf(part, headIndex), material);
+    const geometry = geometryOf(part, headIndex), wire = rimEdge && name === 'spectacles_wire';
+    if (wire) geometry.setAttribute('chiWireR', wireRadiusAttribute(part.radius));
+    const mesh = new THREE.SkinnedMesh(geometry, wire ? filteredRimMaterial(material) : material);
     mesh.name = name;
     mesh.frustumCulled = false;
     mesh.castShadow = name === 'spectacles_wire';
