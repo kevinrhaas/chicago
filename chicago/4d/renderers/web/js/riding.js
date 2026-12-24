@@ -40,6 +40,7 @@ import { loadHorseRecipe, applyHorseAppearance } from './horse-appearance.js';
 import { attachHorseLods, createHorseGait, loadGaitClip } from './horse-rig.js';
 import { fitTack } from './saddlery.js';
 import { createRiderPose, saddleTargets } from './rider-pose.js';
+import { letGo, REIN_LET_GO } from './rein-grip.js';
 import { drapeRider, pressZone } from './rider-drape.js';
 import { garmentKind } from './human-skirt.js';
 import { routeFor } from './transport-loop.js';
@@ -623,7 +624,11 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         .addScaledVector(targets.forward, -.24 * h.salute);
     }
     r.reins = reducedMotion?.() ? 1 : Math.min(1, (r.reins ?? 0) + dt / REIN_PICKUP_S);
-    r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins, transfer });
+    // T-4307: asked to get down (unseat), the hands first open and the reins go onto the neck
+    // (rein-grip.js letGo); not asked again, they take them up again.
+    r.letGo = clamp((r.letGo ?? 0) + (r.letting ? 1 : -1) * dt / REIN_LET_GO.s, 0, 1); r.letting = false;
+    const lg = letGo(r.letGo);
+    r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins * lg.hold, transfer, drop: lg.drop, lift: lg.lift });
     b.tack.update(t.rootFrame(b.root, r.pose, transfer));
     // The saddle envelope is applied in the shader after cloth and skinning.
     if (!reducedMotion?.()) r.actor.moveGarments?.(dt, h === riding ? 0 : h.clothDistance ?? Infinity, true);
@@ -1018,10 +1023,16 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
           poseRider(h);
           return true;
         },
-        /** Down: the figure stood back in `parent` as it was, the horse's irons left hanging. */
-        unseat(parent = null) {
+        /**
+         * Down: the figure stood back in `parent` as it was, the horse's irons left hanging. T-4307:
+         * first the rider lets the reins go onto the neck (REIN_LET_GO.s, the horse moved as usual
+         * meanwhile): until then this returns false and the figure stays up; asked every frame, it
+         * gets down once they are let go. `now` gets down at once (reduced motion, a disposal).
+         */
+        unseat(parent = null, { now = false } = {}) {
           const r = b.rider;
           if (!r) return;
+          if (!now && !reducedMotion?.() && r.reins > 0 && (r.letGo ?? 0) < 1) { r.letting = true; return false; }
           b.rider = null;
           r.actor.mounted = false;
           r.pose.release(); r.drape?.dispose();
@@ -1032,7 +1043,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         },
         dispose() {
           if (gone) return;
-          handle.unseat(null);
+          handle.unseat(null, { now: true });
           gone = true; staged.delete(h); release(b); h.built = null;
         },
       };

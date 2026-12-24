@@ -1,4 +1,18 @@
 export const CHANGELOG = [ // newest first
+  { v: 4128, ts: '2026-12-24T06:19:07.127Z', date: 'Dec 24, 2026, 12:19 AM CT', title: 'Riders and workers let go without a jump', kind: 'fix',
+    items: [
+      'A rider getting down opens their hands and lets the reins slide onto the horse\'s neck first.',
+      'Someone putting down a hoe, broom, axe or other tool eases their hands off it instead of snapping to their side.',
+    ] },
+  { v: 4127, ts: '2026-12-24T06:19:07.127Z', date: 'Dec 24, 2026, 12:19 AM CT', title: 'Jaunt hosts are fully drawn before they speak', kind: 'improvement',
+    items: [
+      'On a jaunt, the next stop\'s speaker is prepared in full detail several seconds before you arrive.',
+      'People along the leg are readied by the route the jaunt takes, round its corners, not a straight line.',
+    ] },
+  { v: 4126, ts: '2026-12-24T04:15:00.549Z', date: 'Dec 23, 2026, 10:15 PM CT', title: 'Coachmen stay with their carriages during household outings', kind: 'fix',
+    items: [
+      'While Henry Windish drives the Pullman carriage in 1904, another resident can take a turn outside the house.',
+    ] },
   { v: 4125, ts: '2026-12-23T22:26:53.540Z', date: 'Dec 23, 2026, 4:26 PM CT', title: 'Watch the grandstands fill', kind: 'improvement',
     items: [
       'See spectators from across the Wild West arena, Lake Park ball grounds, Florida Show and Wings of a Century.',
