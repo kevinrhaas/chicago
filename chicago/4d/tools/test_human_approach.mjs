@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import {
   createApproach, createApproachPlanner, APPROACH_BEHIND_M, APPROACH_HOST_M, APPROACH_HOST_PREPARE_M, APPROACH_NEAR_M, APPROACH_HORIZON_S,
+  APPROACH_SPEECH_LEAD_S,
 } from '../renderers/web/js/human-approach.js';
 
 const DT = 1 / 60;
@@ -60,6 +61,26 @@ function walked(speed, s = 1, from = 0) {
   assert.ok(b.rank < a.rank, 'and ranks it sooner');
   routed.sample(DT, 200, 200);
   assert.equal(routed.route, null, 'a camera that leaves its route forgets it');
+}
+
+{ // T-4293 round 6: a tour's speaker. Off a route there is no telling when their words start;
+  // on the leg that ends by them, the route still ahead at the camera's pace; at the stop, now.
+  const speakerAt = { x: 20, z: -40 };
+  const off = walked(5, 1);
+  off.setHosts(['h9'], { speaker: 's1' });
+  assert.ok(off.hosts.has('s1') && off.hosts.has('h9'), 'the speaker is a host');
+  assert.equal(off.speechIn(speakerAt.x, speakerAt.z), Infinity, 'off a route, unknown');
+  const on = walked(5, 1);
+  on.setRoute([{ x: 0, z: on.position.z }, { x: 0, z: -40 }, { x: 18, z: -40 }]);
+  on.setHosts([], { speaker: 's1' });
+  close(on.speechIn(speakerAt.x, speakerAt.z), on.routeLeft / on.speed, 1e-9, 'the route left at the pace');
+  close(on.routeLeft, Math.abs(-40 - on.position.z) + 18, 0.05, 'the route left is measured along it');
+  assert.equal(on.speechIn(speakerAt.x + 60, speakerAt.z), Infinity, 'a route ending far from them says nothing of their words');
+  on.setHosts([], { speaker: 's1', now: true });
+  assert.equal(on.speechIn(speakerAt.x, speakerAt.z), 0, 'arrived: now');
+  on.setHosts([], { speaker: null, now: true });
+  assert.equal(on.speakingNow, false, 'no speaker, nobody speaks');
+  assert.equal(on.speechIn(speakerAt.x, speakerAt.z), Infinity);
 }
 
 // ---- The planner: asks levels prepared ahead of a figure about to be met, a few at a time.
@@ -121,4 +142,32 @@ function frames(planner, figures, n, { speed = 2.6, tier = 'full', yaw = 0, from
   frames(off, fig5, 60);
   assert.equal(fig5[0].asked.length, 0, 'switched off, nothing prepared ahead');
 }
-console.log('human approach (T-4293): velocity, teleport, view, route, host; planner limit, order, turn away, tiers, busy queue, standing, host, off: PASS');
+{ // T-4293 round 6: the speaker about to speak is first, prepared at the nearest level however far
+  // off, and waits for neither a quiet queue nor a free place; Light still prepares nothing.
+  const leg = (planner) => {
+    planner.approach.setRoute([{ x: 0, z: 0 }, { x: 0, z: -80 }]);
+    planner.approach.setHosts(['far', 'spk'], { speaker: 'spk' });
+  };
+  // At 12 m/s for 1 s: 68 m of route left, 5.7 s, within the lead; at 1 m/s, 79 m and over a minute.
+  const busyNow = createApproachPlanner({ choose, max: 1, busy: () => true });
+  leg(busyNow);
+  const spk = figure('spk', 2, -82, 3), crowd = [1, 2].map((i) => figure(`c${i}`, 2, -12 - i, 1));
+  frames(busyNow, [spk, ...crowd], 60, { speed: 12 });
+  assert.equal(spk.approach.speech, true, 'within the lead of their words');
+  assert.equal(spk.approach.rank, 0, 'first in the order');
+  assert.deepEqual(spk.asked, [0], 'the nearest level, at 60 m and more, on a busy queue past the limit');
+  assert.ok(crowd.every((f) => !f.asked.length), 'everyone else still waits for a quiet queue');
+  const slow = createApproachPlanner({ choose });
+  leg(slow);
+  const spk2 = figure('spk', 2, -82, 3);
+  frames(slow, [spk2], 60, { speed: 1 });
+  assert.equal(spk2.approach.speech, false, `beyond ${APPROACH_SPEECH_LEAD_S} s of their words, a host like any other`);
+  assert.equal(spk2.asked.length, 0, 'and a host far off waits');
+  const light = createApproachPlanner({ choose, tiers: ['full', 'balanced'] });
+  leg(light);
+  const spk3 = figure('spk', 2, -82, 3);
+  frames(light, [spk3], 60, { speed: 12, tier: 'light' });
+  assert.equal(spk3.approach.rank, 0, 'Light ranks the speaker first');
+  assert.equal(spk3.asked.length, 0, 'but prepares nothing ahead');
+}
+console.log('human approach (T-4293): velocity, teleport, view, route, host, speaker; planner limit, order, turn away, tiers, busy queue, standing, host, off, speaker: PASS');

@@ -56,11 +56,12 @@ export const DIVERGENCE_P95_M = 0.02;
 export const VISIBLE_M = 0.01, SUSTAINED_S = 0.1;
 export const SETTLE_M = 0.01, SETTLE_S = 1.5, REST_EXACT_M = 0.001, TAIL_S = 3;
 export const RECOVERY_SLACK_MS = 3.5;
-// Known and reported, not gated (as tools/test_human_skirt.mjs's KNOWN): the Potawatomi man's
-// breechcloth is a narrow flap front and back between the legs; a thigh raised onto a step or a
-// bench passes over its edge at the knee, 4 to 5 cm, which the bell's eight panels round the body
-// cannot follow. It stays open on T-4310 (and is measured and printed every run).
-export const KNOWN = Object.freeze({ potawatomi_man_1812: Object.freeze([/breechcloth/]) });
+// Known and reported, not gated (as tools/test_human_skirt.mjs's KNOWN): none now. The Potawatomi
+// man's breechcloth (a narrow flap front and back between the legs, under a blanket) was: a thigh
+// raised onto a step or a bench came 4 to 5 cm through it at the knee for up to half a second. Since
+// T-4310's second round (human-skirt.js reads the flap's own rest surface along its edges, takes the
+// waist bone's turn into its solve and its opening speed) it is gated like every other garment.
+export const KNOWN = Object.freeze({});
 const known = (asset, mesh) => (KNOWN[asset] ?? []).some((re) => re.test(mesh.name));
 
 const root = new URL('../', import.meta.url);
