@@ -32,6 +32,13 @@
  * `hold` (0..1) closes the hand and turns the wrist together, so a pickup and a release are
  * a blend, not a snap; at 0 every bone is exactly as rider-pose.js left it.
  *
+ * Letting go (T-4307 round 2; the 21 December progress note: "release on getting down (still
+ * dropped at once)"): before a rider gets down the hands open on the reins and the reins slide
+ * out of them onto the horse's neck (`letGo`, REIN_LET_GO), so neither the fingers nor the
+ * leather jump. `drop` (0..1) is how far a rein has gone from the hand toward the neck
+ * (saddlery.js lays it between the two ways); while a rein is on its way the hand's socket and
+ * path stay defined (in the hand's own frame, so the rein leaves an open palm, not the fist).
+ *
  * Numbers: the power grip of Napier (1956) as human-actions.js uses it (finger limits 80/105/75
  * degrees); wrist ranges after the AAOS normal values (flexion 70-80, extension 60-70, radial
  * deviation 20, ulnar 30). The hold itself (thumbs on top, the line elbow-hand-bit) is the usual
@@ -65,6 +72,29 @@ export const REIN_GRIP = Object.freeze({
   wrist: Object.freeze({ flex: 70 * DEG, ext: 60 * DEG, radial: 20 * DEG, ulnar: 30 * DEG, twist: 30 * DEG }),
   fore: 0.75, foreMax: 85 * DEG,
 });
+
+/**
+ * T-4307: the let-go before getting down. Over `s` seconds the hands open (the first `open` of
+ * it, from fully closed to the clip's own hand); once they are all but open each rein comes off
+ * its hand (`lift`, from `lift[0]` of it to `lift[1]`): first up off the palm (`off[0]` metres
+ * along its normal, clear of the relaxed fingers), then on toward the bit to `off[1]` metres
+ * past the open hand's fingertips, as the horse's head draws a loose rein out of an open hand,
+ * over the fingers, never through them; and from `slide[0]` it goes on to the neck, which lies
+ * below and outside the hand, in front of the fingers. So the leather never runs out through a
+ * closed fist or across the open fingers. Chosen by eye against a rider dropping the reins on
+ * the neck before dismounting; liberty L-human-actions-3415.
+ */
+export const REIN_LET_GO = Object.freeze({ s: 0.9, open: 0.45, lift: Object.freeze([0.33, 0.6]), slide: Object.freeze([0.58, 1]), off: Object.freeze([0.03, 0.015]) });
+const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const span = (k, [a, b]) => ease((k - a) / (b - a));
+/**
+ * How far through the let-go (`u`, 0..1): the hands' `hold` left (1 closed .. 0 open), the
+ * reins' `lift` off the palms (0..1) and their `drop` (0 in hand .. 1 on the neck).
+ */
+export function letGo(u) {
+  const L = REIN_LET_GO, k = Math.min(1, Math.max(0, Number.isFinite(u) ? u : 0));
+  return { hold: 1 - ease(k / L.open), lift: span(k, L.lift), drop: span(k, L.slide) };
+}
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _m = new THREE.Matrix4(), _n = new THREE.Matrix4();
@@ -269,11 +299,15 @@ export function createReinGrip(bones, meshes) {
     const thumbMiss = thumbTip().distanceTo(thumbAim);
     restore();
     // Rest relationships for the wrist: the relaxed hand in its forearm.
-    hands[s] = { ax, skin, socket, channelOut, exit, thumbAim, fingers, thumb, thumbMiss,
+    // T-4307: past the open hand's fingertips (and the thumb's), toward the bit (hand frame,
+    // along): where a rein let go leaves the hand, as the horse's head draws it out.
+    const front = Math.max(...[...FINGERS, 'thumb'].map(f => tipOf(`${f}_02_${s}`, `${f}_03_${s}`).dot(ax.along) + skin.half[f])) + R + REIN_LET_GO.off[1];
+    hands[s] = { ax, skin, socket, channelOut, exit, thumbAim, fingers, thumb, thumbMiss, front,
       hand0: hand.quaternion.clone(), fore0: bones[`lowerarm_${s}`].quaternion.clone() };
   }
   const id = new THREE.Quaternion();
   const solved = { l: null, r: null };
+  let lifted = 0;
 
   return {
     hands,
@@ -284,13 +318,17 @@ export function createReinGrip(bones, meshes) {
      * forearm turned, the wrist's bend from its relaxed pose, and how far (radians) the asked
      * hold was cut by the wrist's range.
      */
-    apply({ forward, up, hold = 1, transfer = 0 }) {
+    apply({ forward, up, hold = 1, transfer = 0, drop = 0, lift = 0 }) {
       const left = new THREE.Vector3().crossVectors(up, forward).normalize();
       const out = {};
+      // T-4307: a rein on its way out of the hand (lifted off the palm, or not yet on the neck)
+      // keeps the hand's socket and path.
+      const leaving = (lift > 0 || drop > 0) && drop < 1;
+      lifted = leaving ? THREE.MathUtils.clamp(lift, 0, 1) : 0;
       for (const s of ['l', 'r']) {
         const w = THREE.MathUtils.clamp(s === 'r' ? hold * (1 - transfer) : hold, 0, 1);
         const H = hands[s], hand = bones[`hand_${s}`], fore = bones[`lowerarm_${s}`];
-        if (w <= 0) { out[s] = { fore: 0, wrist: { flex: 0, dev: 0, twist: 0 }, short: 0 }; solved[s] = null; continue; }
+        if (w <= 0) { out[s] = { fore: 0, wrist: { flex: 0, dev: 0, twist: 0 }, short: 0 }; solved[s] = leaving && !(s === 'r' && transfer >= 1) ? 0 : null; continue; }
         const medial = left.clone().multiplyScalar(s === 'l' ? -1 : 1);
         const index = up.clone().multiplyScalar(Math.cos(REIN_GRIP.tilt)).addScaledVector(forward, Math.sin(REIN_GRIP.tilt)).normalize();
         const along = forward.clone().addScaledVector(up, -REIN_GRIP.down).addScaledVector(medial, REIN_GRIP.inward);
@@ -348,11 +386,17 @@ export function createReinGrip(bones, meshes) {
     socket(s, target = new THREE.Vector3()) {
       return solved[s] == null ? null : bones[`hand_${s}`].localToWorld(target.copy(hands[s].socket));
     },
-    /** The rein's way out of hand `s` toward the bit, world: [over the index, out of the channel, the socket]. */
+    /**
+     * The rein's way out of hand `s` toward the bit, world: [over the index, out of the channel,
+     * the socket]; let go (T-4307), that far off the hand (REIN_LET_GO.off).
+     */
     path(s) {
       if (solved[s] == null) return null;
+      // Up off the palm over the first half of the lift, then on toward the bit, past the fingertips.
       const H = hands[s], hand = bones[`hand_${s}`];
-      return [H.exit, H.channelOut, H.socket].map(p => hand.localToWorld(p.clone()));
+      const out = REIN_LET_GO.off[0] * Math.min(1, 2 * lifted), k = Math.max(0, 2 * lifted - 1);
+      return [H.exit, H.channelOut, H.socket].map(p => hand.localToWorld(p.clone().addScaledVector(H.ax.palm, out)
+        .addScaledVector(H.ax.along, k * Math.max(0, H.front - p.dot(H.ax.along)))));
     },
     /** The world palm normal, thumb (radial) and knuckle directions of hand `s` as now posed. */
     frame(s) {
