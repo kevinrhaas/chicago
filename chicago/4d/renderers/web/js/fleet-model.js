@@ -204,7 +204,8 @@ function deckGrid(p, ln, color, list, inset = 0.12) {
 function rail(p, ln, hgt, list, { inner = true } = {}) {
   const rows = list.length - 1, tt = onList(list);
   for (const side of [1, -1]) {
-    const at = (t, up, inward = 0) => [ln.x(t), ln.sheer(t) + up, side * Math.max(0, ln.half(t) - inward)];
+    // (inward of the planking at the ends too, or the inside would show through on the centreline)
+    const at = (t, up, inward = 0) => [clamp(ln.x(t), ln.x(1) + inward, ln.x(0) - inward), ln.sheer(t) + up, side * Math.max(0, ln.half(t) - inward)];
     p.grid(rows, 1, (ti, sj) => at(tt(ti), sj * hgt), { kind: SURF.hullPlank, color: C.topsides, surf: (q) => [q[0], q[1] + 9], flip: side < 0 });
     if (inner) p.grid(rows, 1, (ti, sj) => at(tt(ti), sj * hgt, 0.07), { kind: SURF.paint, color: C.bulwarkIn, surf: (q) => [q[0], q[1]], flip: side > 0 });
     p.grid(rows, 1, (ti, sj) => at(tt(ti), hgt + 0.02, lerp(-0.03, 0.12, sj)), { kind: SURF.spar, color: C.spar, surf: (q) => [q[0], q[2] * 3] });
@@ -893,6 +894,15 @@ export function buildFleetTemplate(key, { coarse = false } = {}) {
   const geometry = mergeGeometries(p.geos, false);
   for (const g of p.geos) g.dispose();
   p.geos = [];
+  if (r.ln.round) {
+    // Port and starboard meet on the centreline of a round stern: one normal there, so no crease.
+    const q = geometry.getAttribute('position'), n = geometry.getAttribute('normal'), xs = r.ln.x(1) + 1e-3;
+    for (let i = 0; i < q.count; i++) {
+      if (q.getX(i) > xs || Math.abs(q.getZ(i)) > 1e-4 || Math.abs(n.getX(i)) < 0.2) continue;
+      const l = Math.hypot(n.getX(i), n.getY(i));
+      n.setXYZ(i, n.getX(i) / l, n.getY(i) / l, 0);
+    }
+  }
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1));
   geometry.computeBoundingSphere();
   let lines = null;
