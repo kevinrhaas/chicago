@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1727,
+  "count": 1736,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97145,6 +97145,84 @@
       ]
     },
     {
+      "id": "L-1871-glass-interiors",
+      "title": "How glass, mirrors, brass and painted iron answer the eye indoors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In the 1871 interiors, shade glass, looking glasses, polished brass and copper, glazed crockery and marble, and painted iron by a finish of their own instead of as tinted cloth or plaster, and set two glass goblets beside the dishes on each hotel dining table."
+        },
+        {
+          "label": "What is attested",
+          "text": "Nothing about any one object's finish. The pieces themselves (the bank's counter \"of iron and marble\", the hotels' dining rooms, a barber's looking glass and bottles) stand on the entries that placed them."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every number of the response: each finish's roughness, how bright a window may show in it, the size and strength of its highlight, a silvered plate's reflectance, how much of the room is seen through a goblet and how far the line of sight bends in it. The highlight's direction is an estimate from the room's light, not a lamp's image, and a mirror shows a soft picture of its own room's walls and windows, not the furniture or the people in it. The goblets, their size (15 cm), form (a trumpet foot, six sides) and number are the common pressed-glass kind of the period; no account of the Sherman, Tremont or Palmer House's table glass was read. The bank counter's screen stays iron bars with brass wicket frames, unglazed, as “Inside the First National Bank and Field, Leiter & Co.” drew it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An interior photograph or a trade catalogue for any of these pieces would fix its finish; a hotel's inventory or bill of fare engraving its table setting."
+        },
+        {
+          "label": "Review",
+          "text": "Stand by a Sherman House dining table and step sideways: the goblets' highlight and what shows through them should move, and the dishes keep a soft shine. In the Palmer House barber shop, walk past the looking glass by the door and the one over the washstand. Look along the First National Bank's counter screen at its brass wickets."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1871-bank-vault-store-goods-4091",
+      "title": "The bank's great safe and offices, and Field, Leiter & Co.'s goods",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Finish the First National Bank's vault and officers' rooms and Field, Leiter & Co.'s two sales floors as the photographic review of 22 December 2026 asked: the great safe with its doors, hinges and lock, account books open on the desks, and the store's cloth, counters and columns told apart at walking distance."
+        },
+        {
+          "label": "What is attested",
+          "text": "The Chicago Tribune of August 18, 1868 gives the bank's cash vault six by nine feet holding a safe of twelve tons. The Tribune of October 13, 1868 gives the store's walnut counters and low shelving, the first floor's silks, cloaks, shawls, curtain goods, suits, poplins, linens, ribbons and laces, gloves and hosiery, and the second floor's staple cotton goods, dress goods, silks and muslins."
+        },
+        {
+          "label": "What is inferred",
+          "text": "A safe of twelve tons is drawn about 1.5 m wide, 2.1 m high and 1.15 m deep, the size such a weight of iron asks."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The safe's form and finish (a japanned iron body near black on a plinth under a cornice, two doors each on two great hinges, a gilt line round their panels, steel handles, a brass combination dial, a keyhole escutcheon and a maker's plate); the vault's iron lining; the vault's own door stood open square to the banking room's wall, with its bolts and wheel; the account books open on the president's, the cashier's and the bookkeepers' desks, their red and blue rules and entries, the closed ledgers and inkstands; the cashier's clerk's standing desk; how the goods lie (flat bolts stacked with their folded edges out, folded piles, muslins on rolls, a length unrolled over a counter or table), which goods stand where, and all their colours; the columns' dark bronze green and gilt bands; the walnut's shade; the second floor's tables in walnut."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An interior view of either building, a description of the bank's safe or vault door by its maker or the press, or an account of how Field, Leiter & Co. shelved and showed their goods."
+        },
+        {
+          "label": "Review",
+          "text": "Stand in the bank's vault doorway and look at the safe; look into the president's and cashier's rooms from their doors. In Field, Leiter & Co., walk the first floor's north aisle along the shelving and climb to the second floor's tables."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4091"
+      ]
+    },
+    {
       "id": "L-1871-hotel-guest-floors-4089",
       "title": "A guest floor in the Sherman House and the Tremont House",
       "section": "per_subject",
@@ -97180,6 +97258,48 @@
         {
           "label": "Recorded",
           "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4089"
+      ]
+    },
+    {
+      "id": "L-1871-hotelguest-interiors",
+      "title": "Guest chambers set out one by one",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Set out every guest chamber of the Palmer, Sherman and Tremont houses by rule from its room number, so that no two neighbouring chambers repeat an arrangement: where the bedstead stands (its head to a side wall, to the pier beside or between the windows, or to the corridor wall beside the door), a double bedstead, a single one or two singles, a wardrobe or a bureau or both, a trunk, a small table and chair, a rocker, the colour of the drapes and the ground of the wall paper."
+        },
+        {
+          "label": "What is attested",
+          "text": "Nothing about any one chamber. The sources give the houses' public rooms and count their guest rooms; no inventory, plan or picture of a guest chamber in any of the three is on record here. The windows the furniture stands clear of come from the stereographs and prints the exteriors are drawn from."
+        },
+        {
+          "label": "What is inferred",
+          "text": "A single bedstead stands where a pier or the wall beside the door is too short for a double one, and the narrowest chamber of the Tremont House takes its bed along its side wall, because the measured window bays leave no other place for it."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every piece and its place in every chamber; which chambers have one bed and which two; the trunks, which stand for guests' luggage; the small work tables, candlesticks, looking glasses, pitchers and basins, towels, coverlets, bedside rugs and framed prints; six drape colours (crimson, green, blue, gold, plum, tobacco) and four paper grounds (the house's ivory, sage, rose and grey under the house's own print), chosen by room number. The furniture is the period kit's, as before; the earlier citation of the household guides for the kinds of piece is not carried to these chambers, whose pieces now state no source."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A hotel inventory, an auction or insurance schedule, a guest's description or a photograph of a chamber in any of the three houses before the fire."
+        },
+        {
+          "label": "Review",
+          "text": "On each guest floor, walk the corridor and look into three or four chambers in a row: the bed should stand differently in each, and the drapes and paper should change from door to door."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
         }
       ],
       "work_refs": [
@@ -97368,6 +97488,48 @@
       ]
     },
     {
+      "id": "L-1871-hotel-public-rooms-fittings",
+      "title": "What the hotels' offices, shops and tables hold",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Eight of the three hotels' public rooms are laid out by hand so that each shows its use: the Palmer's office, news stand, railroad piece of work office and barber shop; the Tremont's oyster saloon, Emerson's shop and the Dearborn Street office; the Sherman's dining room."
+        },
+        {
+          "label": "What is attested",
+          "text": "Only the rooms' names and, for two, their sizes. The New Orleans Republican of October 19, 1870 puts the Palmer's office, railroad piece of work office, news stand and barber shop on the street floor. The Chicago Tribune of January 22, 1861 names the Tremont's proposed rooms. The Tribune of July 8, 1861 gives the Sherman dining room as 40 by 108 feet. The Tremont's record gives Edward Emerson, hats and caps, at 85 Lake from the 1871 directory."
+        },
+        {
+          "label": "What is inferred",
+          "text": "That each room was fitted for its trade as such rooms commonly were in a first-class American hotel of about 1870."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every fitting and its place. The Palmer office's walnut counter and its marble top, the register, call bell, key rack, safe, guests' table and waiting trunks. The news stand's piles of papers, the papers hung over sticks, the weeklies and the shelves of books. The piece of work office's wicket, piece of work case, dating stamp and framed time-tables, which carry no road's name. The barber's four chairs with head and foot rests before their glasses (painted plates, not mirrors), the marble shelves of bottles and mugs, the towels and strops, the rack of customers' mugs and the striped pole at his door. The oyster saloon's marble counter, tins of oysters on ice, barrels in the shell, back bars and laid tables. The white cloths, castors, plates, napkins, knives, forks and goblets on the Tremont oyster tables and the Sherman dining tables, and the Sherman's sideboards with their urns and covered dishes. Emerson's shelves of silk hats, soft hats, caps, straw hats and band-boxes. The Dearborn Street office's desks, press, safe and cases, whose tenant is unknown. No inventory, bill of fare or picture of any of these rooms was found; colors, counts and arrangements are our choices."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a dated interior view, an inventory or an auction notice for any of these rooms, or a hotel guide that describes its office and dining service."
+        },
+        {
+          "label": "Review",
+          "text": "At the Palmer, turn left inside the State Street door for the office, then walk through the exchange to the news stand, the piece of work office and the barber. At the Tremont, climb to the exchange and enter the oyster saloon. At the Sherman, walk the long hall to the dining room."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4088"
+      ]
+    },
+    {
       "id": "L-1871-hotel-public-rooms-4088",
       "title": "Guests at the Palmer, Sherman and Tremont houses",
       "section": "per_subject",
@@ -97447,6 +97609,48 @@
         {
           "label": "Recorded",
           "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4086"
+      ]
+    },
+    {
+      "id": "L-1871-crosbys-auditorium-match-4086",
+      "title": "Crosby’s auditorium matched to Leslie’s engraving, with the 1871 refit kept apart",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The October 1871 house keeps the 1866 engraving’s architecture and takes the refit’s finishes. The Tribune of July 16, 1871 hands the building to the decorators after the summer season; its September 29 report says work ran from mid-July and that the new house differed from the old “in all except architectural lines”. Upton (1903) places the first lighting on Sunday, October 8."
+        },
+        {
+          "label": "What is attested (1866, Leslie’s engraving)",
+          "text": "the balcony and family circles stop short of the stack of boxes, the upper shorter than the lower, with tall round-headed panels and cartouches on the wall between; curtains looped back in each box. **(1866, Sheahan):** gallery fronts of open wire-work painted white and gold, cushioned. **(1871, the Tribune of September 29):** the parquette’s crimson plush chairs, the dress circle’s scarlet plush seats and the circles’ matching sofas; a low balustrade of black walnut with white posts round the orchestra."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the wire-work kept its white and gold in 1871 (no change is reported); its cushion is crimson plush like the refit’s seats, not 1866’s blue silk; the box curtains are crimson like the boxes’ rep; the upper circle’s crimson rep is drawn as the scarlet of the sofas below."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "where the circles end (7 m and 5 m from the house’s middle, the lower circle still to the boxes), the panels’ size and ornament, the curtains’ cut, the balustrade’s height, line, post spacing and centre gap, and the dyes. The chairs keep the kit’s model, so their frames show wood where the Tribune reports gold leaf."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dimensioned seating plan or section of the house, a photograph of the refitted auditorium, or a second engraving from another side."
+        },
+        {
+          "label": "Review",
+          "text": "From the parquet’s east side look across to the west stack of boxes, stage to the right, as the engraving does; then look at the orchestra rail from the centre aisle."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
         }
       ],
       "work_refs": [
@@ -105526,6 +105730,170 @@
       ],
       "work_refs": [
         "T-4568"
+      ]
+    },
+    {
+      "id": "L-1871-surfaces-interiors",
+      "title": "Wood grain, floor boards and cloth in the 1871 rooms",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the furniture's wood with its grain along each leg, rail, stile, spindle and board, lay every floor and wall board as its own board, and let a cloth swing out as it falls over an edge."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for any particular piece. The wood and boards are the library's two scans (Poly Haven Wood Floor Worn and Dark Wood, interiors/materials/the library data), each two metres square as scanned; the pine scan was measured here at thirteen boards to its two metres. No source describes the grain of a named chair, the boards of a named floor or the fall of a named cloth."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which way the grain runs on each member (along its length; upright on a case's side; round a hoop or a round top's edge), which board of the scan each member and each floor board is cut from (dealt by position, so no two neighbours match), the glued-up boards of a wide top or seat, the folds and lower corners of a table cover or coverlet, the strip joints of the hotels' parquet (drawn tight), and the hotels' carpet, paper and panel repeats redrawn finer to the same designs. Knots, figure and wear are the scans' own and mark no real board."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a surviving documented piece, floor or textile from one of these rooms, or a dated interior photograph sharp enough to read its boards."
+        },
+        {
+          "label": "Review",
+          "text": "On a phone, stand by a table in the Sherman House dining room and look down at a chair; then look along the floor of Crosby's art gallery hall and the O'Leary barn."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4529"
+      ]
+    },
+    {
+      "id": "L-1871-churches-interiors",
+      "title": "Pew ends, pulpits, altars and the half-round lecture room in the two 1871 churches",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the pews of the Second Presbyterian Church and St. Michael's shaped ends, draw their pulpits, communion table, altars and retables with mouldings, and draw the Second Presbyterian's lecture room to a half-round outline. Follow-up to “Inside the Second Presbyterian Church and St. Michael's”; the pew count and the aisles are unchanged."
+        },
+        {
+          "label": "What is attested",
+          "text": "Andreas (vol. 1, pp. 305-306) gives the Second Presbyterian Church a session room on the first floor and a semicircular lecture room on the second, galleries along the sides and the choir and organ gallery facing the pulpit. Andreas (vol. 2, p. 405) and the National Register nomination for the Old Town Triangle (item 8) give St. Michael's as “Inside the Second Presbyterian Church and St. Michael's” records. No source describes a pew, a pulpit, a table or an altar of either church in 1871, and no interior picture of either is known."
+        },
+        {
+          "label": "What is inferred",
+          "text": "Nothing new."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The pews' ends (a scrolled arm with a pointed raised panel in the Second Presbyterian, a shouldered arm with a round-headed panel and a kneeling board in St. Michael's), their capped backs and book ledges, of the type and read off no picture. The Second Presbyterian's platform front, newels, pulpit desk, walnut screen with its buttresses, pinnacles and pointed head, and its communion table. The organ gallery's front in five bays so that no column stands in the middle aisle (it stood in four, a column in the aisle). The lecture room as a half-round of twelve straight sides, 7.98 m in radius, against the church's east wall and reaching the building's east end; its radius, its place over the session room, its benches in four arcs round a desk at the middle of the straight wall, and the two lobbies in the corners it leaves, each entered from a side gallery, are all reconstructed: Andreas gives only the word semicircular, and the building's outside is drawn square. St. Michael's high altar (plinth, arcaded front, two gradines, gabled tabernacle with a plain cross), its retables with round-arched empty niches, buttresses and pinnacles, the side altars' fronts, and its pulpit, moved from the middle of the west pews (its stem stood through a pew) to the nave's head on the west side of the sanctuary arch, with a stair from the west aisle; the sacristies' doors from the aisles, moved from behind the side altars to the ends of the wall aisles. No figure or statue is drawn; the crosses are plain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph, plan or interior view of either church before the fire, a pew or fitting that survives from either, or a fuller description of the lecture room."
+        },
+        {
+          "label": "Review",
+          "text": "Enter the Second Presbyterian and look up the middle aisle at the pew ends, the communion table and the pulpit; climb to a side gallery and go through its lobby into the lecture room. In St. Michael's walk up the nave to the pulpit on the west side of the sanctuary arch (on the right from the nave) and the high altar beyond the rail."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4092"
+      ]
+    },
+    {
+      "id": "L-1871-works-equipment-4093b",
+      "title": "The Water Works engines, the elevator's measures and the O'Leary barn made to stand and to be walked round",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the working equipment of the Water Works engine room, the Galena elevator and the O'Leary barn as built things a visitor walks round, not through: the engines' joints bolted, the elevator's timbers upright with iron at their joints, the measures at the size Trollope gives, and the barn's stalls facing its aisle."
+        },
+        {
+          "label": "What is attested",
+          "text": "Trollope (North America, vol. 1, ch. XI) gives the measure of forty bushels into which the grain is run and weighed before the porter's eye, and the divided wooden trunk of the leg. Andreas (vol. 2, pp. 69-70) gives the engine room's size and the gallery round it from which the engines were watched; Andreas (vol. 2, pp. 707-708) gives the barn of sixteen by twenty feet, its cows, calf and horse and the litter on its floor."
+        },
+        {
+          "label": "What is inferred",
+          "text": "Forty bushels are 1.41 cubic metres, so the measure is drawn as a box 1.25 m square and 0.72 m deep on a hopper bottom 0.5 m deep (about 41 bushels); before, it held about three times that."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every bolt, nut, flange, base plate, plummer block, stuffing box, valve chest and crosshead on the beam engines; the flywheels' size (1.7 m radius at the Quintard engine's scale) and the beams' length, both held inside the room's back wall; the boarded floor round each engine's bed, black with oil, which keeps a visitor off the machinery; the gallery's nosing 0.3 m past the arcade wall on cast-iron consoles bolted to the wall; the elevator's iron post shoes, bolster straps and bolts, the legs' corner irons and boot doors, the measures' frames of ten-inch posts with their sills, girts, knee braces, iron straps and knife-edge bearers, the beam's iron pillar and counterpoise, and the worn and dusty boards round each post, leg, measure and garner; the barn's stall sizes (a cow's 1.1 by 1.5 m, the horse's 1.4 by 1.9 m), the aisle between them, the ladder and hatch in the north-east corner, the hay by the north door and the straw on the floor; the McLaughlins' bed with its head to the bedroom's back wall."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A drawing or description of the Quintard or Pittsburgh engine, a section of a Chicago elevator's cupola of the 1860s showing its hopper scales, or an account of the O'Leary barn's stalls."
+        },
+        {
+          "label": "Review",
+          "text": "Enter the Water Works, stand in the central aisle and try to walk into an engine; climb to the gallery and look at its edge. In the Galena elevator look at a leg on the working floor and a measure on the scale floor. Walk the barn's aisle from the south door to the north door."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4093"
+      ]
+    },
+    {
+      "id": "L-1871-civic-fittings-4090b",
+      "title": "The Circuit Court's bench, bar and jury box, and the exchange's dais and quotation boards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Fit the Court House's Circuit Court room as a court and the Chamber of Commerce's hall as an exchange, so a visitor can tell them apart without a label. The court has a judge's bench on a raised dais at the north end, a clerk's enclosure under it, a witness stand, a jury box against the east wall, and a bar with a gate across the room before the spectators' benches. The judges' chamber is moved behind the bench, and the County Superintendent's room takes its old place to the south. The exchange has the president's dais at the north end, two quotation blackboards under the gallery and dark iron treads on its four stairways."
+        },
+        {
+          "label": "What is attested",
+          "text": "The Chicago Tribune of February 24, 1870 describes the Recorder's Court fitted in the same building with \"the raised platform for the Judge, enclosure for the Clerk, jurors, attorneys, witnesses, etc.\" and seats for eighty-four spectators. Andreas (vol. 2, p. 358) puts the president's desk \"in the center of a dais at the north end\" of the Board of Trade's hall and the secretary proclaiming the markets from its gallery. He also gives the stairways as iron. On p. 343 he names the Board's bulletin board in 1862-63."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The Circuit Court room, described in 1853 without furniture, had the same fittings as the Recorder's Court. The Board kept a board for its markets in its 1865 hall."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The forms, sizes and positions of the dais, bench, its panelled back and cornice, the enclosures, the witness stand, the jury box and its raised back row, and the bar and its balusters. Also the walnut and green baize, the judges' chamber's place, the dais's size, the boards' number, place, size and frame, and the chalk ruling. The chalked figures are marks and give no prices. The iron treads' colour is our choice, and the handrails stay the kit's wood."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A print, photograph or description of the Circuit Court room or of the Board of Trade's hall between 1865 and 1871, or a plan of either."
+        },
+        {
+          "label": "Review",
+          "text": "In the Circuit Court, stand behind the spectators' benches and look north to the bench over the bar. In the exchange hall, look north from the floor to the dais, then south to the boards under the gallery."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4090"
       ]
     },
     {

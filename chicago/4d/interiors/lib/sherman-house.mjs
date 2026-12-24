@@ -3,7 +3,8 @@
 // The opening report counts the approaches and sizes the dining rooms. Sheahan
 // places the hall and the office. Partition lines and the entrance bays are ours.
 import { segmentOnEdge } from './geometry.mjs';
-import { guestFloor, guestLampTags } from './hotel-guest-floor.mjs';
+import { guestFloor, guestLampTags, setOutGuestChambers } from './hotel-guest-floor.mjs';
+import { authoring } from './hotel-public-decor.mjs';
 
 const TRIBUNE = 'chicago_tribune_1861_07_08_sherman_house';
 const SHEAHAN = 'sheahan_1866_06_sherman_house';
@@ -22,6 +23,7 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   // T-4089: the two public floors and one guest floor above them
   const levels = storeys.slice(0, 3).map((height_m, index) => ({ index, floor_m: r3(storeys.slice(0, index).reduce((a, b) => a + b, 0)), height_m }));
   const rooms = [], portals = [], stairs = [], lamps = [];
+  const { seats, fixtures, seat, raised, fix } = authoring(levels);
   const room = (rid, level, kind, x0, z0, x1, z1) => {
     const height_m = r3(storeys[level] - 0.3);
     rooms.push({ id: rid, level, kind, polygon: rect(x0, z0, x1, z1), ceiling: { form: library.kinds[kind].ceiling.form, height_m }, ...rec });
@@ -94,6 +96,31 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('north_corridor', 1, 'hotel_lobby', -8, B, -5, T);
   room('south_corridor', 1, 'hotel_lobby', 5, B, 8, T);
   room('dining_room', 1, 'hotel_dining', -A, T, A, R);
+  {
+    // The great dining room laid for dinner: three rows of tables, each under its cloth with a
+    // castor, plates, napkins and goblets, and the service along the wall between the two
+    // passages: sideboards with the plate in piles, the urn and the covered dishes. The Tribune
+    // gives the room's size; its tables and service are reconstructed.
+    const H = 0.75;
+    let n = 0;
+    for (const z of [T + 3.1, T + 6.4, T + 9.7]) for (let i = 0; i < 8; i++) {
+      const x = r3(-A + 2.3 + i * (2 * A - 4.6) / 7), id = 'dining_table_' + n++;
+      seat(id, 'dining_room', 1, 'dining_table', [x, z], 90, [1.8, 1.1], H, ['table']);
+      fix('dining_room', 'table_setting', [x, r3(z)], 90, { y: H, k: n });
+      raised(id + '_dishes', 'dining_room', 1, 'crockery', [r3(x - 0.42), z], 90, H + 0.012, [0.4, 0.22], 0.16, ['goods']);
+      for (const [j, dx] of [-0.6, 0, 0.6].entries()) for (const s of [-1, 1]) {
+        seat(`${id}_chair_${j}${s > 0 ? 'b' : 'a'}`, 'dining_room', 1, 'chair', [r3(x + dx), r3(z + s * 0.82)], s > 0 ? 270 : 90, [0.45, 0.45], 0.9, ['chair']);
+      }
+    }
+    for (const [k, x] of [-3.3, 0, 3.3].entries()) {
+      seat('dining_sideboard_' + k, 'dining_room', 1, 'sideboard', [x, r3(T + 0.3)], 90, [1.6, 0.55], 1, ['sideboard']);
+      fix('dining_room', 'service_ware', [x, r3(T + 0.3)], 90, { y: 1, k });
+    }
+    for (const [k, x] of [-A + 1.2, A - 1.2].entries()) {
+      seat('dining_end_sideboard_' + k, 'dining_room', 1, 'sideboard', [r3(x), r3(R - 0.3)], 270, [1.6, 0.55], 1, ['sideboard']);
+      fix('dining_room', 'service_ware', [r3(x), r3(R - 0.3)], 270, { y: 1, k: k + 1 });
+    }
+  }
   room('ladies_ordinary', 1, 'hotel_dining', -A - ft(25), B, -A, B + ft(60));
   room('breakfast_room', 1, 'hotel_dining', A, T, A + ft(26), R);
 
@@ -173,7 +200,8 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     note: 'Three flights rise from Clark and Randolph to the reception floor. The July 1861 Tribune describes the dining rooms and parlors. Sheahan in 1866 places the long hall and the office. Entrance bays, partitions, finishes and fittings are estimates. One guest floor is drawn over the reception floor, reached by a flight from the grand hall; the shop and service ranges, the other guest floors and the projecting observation balcony are omitted.',
     grade: 'reconstructed', sources: [TRIBUNE, SHEAHAN, CARBUTT, ANDREAS],
     footprint: { width_m: W, depth_m: D, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
-    walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],
+    walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats, fixtures,
   };
+  setOutGuestChambers(plan);   // T-4089: each guest chamber set out by its number
   return { id, front: 'E', wall_m: WALL_M, plan };
 }
