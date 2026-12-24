@@ -10621,6 +10621,13 @@ step "Animated clothes follow turns and stops, change to a seated lap and releas
 
 step "Grandstand audiences keep their seats on approach, enter by party, watch, turn, eat and leave on the show clock (T-4568)" \
   node tools/test_stand_audience.mjs
+# T-4307 (People H21, round 2): the hands on tools, baskets and the hoe at 60 Hz on the real humans.js
+# figure (two 1904 bodies, ten kinds of work, CPU skin, about 30 s): every hand the work puts on a
+# handle finds it, and letting the work go the hands come off as its weight eases (they jumped
+# 6-60 cm in one frame). The rein grip's palm-contact numbers are printed for the power grip, not
+# yet gated (--strict). Added at the end to keep earlier steps in their --part k/N slots.
+step "Hands on tools and baskets: every hand the work puts on a handle finds it, and letting the work go the hands come off as the work eases, no jump in a frame, on the hoe, rake, broom, axe, pestle, ladle, shovel, hammer, rug beater and basket (T-4307)" \
+  node tools/test_tool_grip.mjs
 
 # T-4293 (People H07, round 6): a jaunt tells the people's build queue its leg's route and the
 # next stop's speaker (tour-approach.js). Added at the end to keep earlier steps in their --part

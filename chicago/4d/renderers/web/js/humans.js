@@ -1453,7 +1453,10 @@ export class HumanActor {
     if (!s?.kind || this.indoors) return this.heldHands();
     const T = TASKS[s.kind];
     const out = { w: 0 };
-    const at = this.task && s.pose ? s.w : 0;
+    // T-4307 (H21): the work let go (task null), the hands come off it as the body does (s.w eases
+    // out): read at 0 at once, both fists jumped to the carry or the hanging hand in one frame (a
+    // finger joint 60 to 90 degrees a frame, tools/test_tool_grip.mjs).
+    const at = s.pose ? s.w : 0;
     const keys = at > 0 ? s.pose?.hands : null;
     if (keys?.line) {
       // Taken up from the carry: the head brought from beside the foot to where the work puts it and
