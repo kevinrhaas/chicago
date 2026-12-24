@@ -805,7 +805,11 @@ async function places1933(ground) {
     firestone_1933: { part: 0, stand: [1972.0, -3700.0], look: [1991.3, -3696.3] },
     federal_building: { part: 3, stand: [2320.0, -2745.0], look: [2366.0, -2742.0] },
     house_of_tomorrow: { part: 0, stand: [2342.0, -4850.0], look: [2365.0, -4851.0] },
-    time_fortune_1933: { part: 0, stand: [1993.0, -3211.0], look: [2011.0, -3209.0] } };
+    time_fortune_1933: { part: 0, stand: [1993.0, -3211.0], look: [2011.0, -3209.0] },
+    // T-4575 (round-7 audit item 24). The search set the visitor east of the lot, 10 m from the
+    // blank back of the outdoor sets. Stand north-west of the Sound Stage instead, by the fountain
+    // lawn, where the drum's lettering, its canopy and the long block's roof letters are in view.
+    hollywood_1933: { part: 0, stand: [2386.0, -3590.0], look: [2413.49, -3597.99] } };
   for (const site of entries) {
     if (fixed[site.id]) {
       const { part, stand, look } = fixed[site.id], poly = shape(site.parts[part]);

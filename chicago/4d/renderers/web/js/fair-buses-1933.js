@@ -404,7 +404,11 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   for(const [id,route,side] of [
     ['terminal','SOUTH GATE',1],['loop','SOUTH GATE'],['bridge','ISLAND',-1],
     ['adler','ISLAND'],['venetian','NORTH GATE',-1],['stadium','SOUTH GATE'],
-    ['transfer','SOUTH GATE',-1],['south','NORTH GATE',1]
+    ['transfer','SOUTH GATE',-1],['south','NORTH GATE',1],
+    // T-4575 (round-7 audit: "no Greyhound trailer buses"): six more of the guide's 60
+    // coaches, starting at stops between the first eight (BUS-SERVICE.md).
+    ['exhibits','SOUTH GATE'],['midway','SOUTH GATE'],['travel','SOUTH GATE'],
+    ['motors','NORTH GATE'],['midway_back','NORTH GATE'],['enchanted','ISLAND']
   ]) {
     const {e,n,heading:b}=service.stops.find(stop=>stop.key===id).pose;
     place(id,'Greyhound auto-liner · '+route,fleet,e,n,b,'coach',[],[[0,0,15.1,2.68,2.68]]);

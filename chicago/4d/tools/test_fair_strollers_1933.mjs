@@ -8,7 +8,7 @@ import {loadHeightfield} from './measure_anchors.mjs';
 import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
 import {fairVendors1933} from '../renderers/web/js/fair-vendors-1933.js';
 import {fairStrollers1933} from '../renderers/web/js/fair-strollers-1933.js';
-import {fairExtras1933} from '../renderers/web/js/fair-circuits-1933.js';
+import {fairExtras1933,rowDistance1933,DRIVE_1933} from '../renderers/web/js/fair-circuits-1933.js';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next){
@@ -17,6 +17,7 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`),import.meta.url);
 const {createContext}=await import('../renderers/web/js/context.js');
+const {midwayStringPoles1933}=await import('../renderers/web/js/show-fronts-1933.js');
 const dataBase=new URL('../data/',import.meta.url);
 const read=async name=>JSON.parse(await readFile(new URL(name,dataBase)));
 const scene=await read('scenes/1933.json'), doc=await read('context/1933.json');
@@ -96,6 +97,8 @@ for(const {name,pts} of city.fairTransit.map.lines){
   for(let i=1;i<pts.length;i++)index([pts[i-1],pts[i]],r,name);
 }
 index([[2360,-3277]],15,'miniature railroad');
+// T-4575: the Midway's string-light poles (show-fronts-1933.js), as a wall is.
+for(const [k,pair] of midwayStringPoles1933.entries())for(const [e,n] of pair)index([[e,n]],1.9,'string pole '+k);
 for(const p of scene.anchors.concat(scene.spawn))index([[p.local_e,p.local_n]],3.4,p.id??'arrival');
 const all=fairStrollers1933(doc);
 assert.equal(new Set(all.map(r=>r.id)).size,all.length);
@@ -123,7 +126,10 @@ for(const [path,group] of circuits){
   }
 }
 for(const r of [...fairUshers1933,...fairVendors1933])index([[r.e,r.n]],2.7,r.id);
-let count=0,metres=0;
+let count=0,metres=0,onDrive=0;
+const drive=doc.batches.find(b=>b.id==='leif_eriksen');
+assert.equal(drive.lift_m,DRIVE_1933.lift);
+assert.ok(DRIVE_1933.axis+.9<=drive.width_m/2&&DRIVE_1933.axis-.9>=3.9);
 for(const p of all){
   if(p.stop)continue;
   // A shared circuit has a single swept envelope. The motion test checks
@@ -136,8 +142,17 @@ for(const p of all){
     const tile=bucket(Math.floor(e/12),Math.floor(n/12));
     const at=p.site+' '+p.id+' at '+e.toFixed(2)+', '+n.toFixed(2);
     assert.ok(!terrain.isWater(e,n),at);
-    assert.ok(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-.082)<.01,at);
-    assert.ok(tile.paving.some(tri=>inside(e,n,tri)),at);
+    if(p.drive){
+      // T-4575: on Leif Eriksen Drive's asphalt, in its outer strip: outside the
+      // service vehicles' lanes (2.4 m from the centreline, 1 m half-width) and on the road.
+      assert.ok(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-drive.lift_m)<.01,at);
+      const off=rowDistance1933(drive.rows,e,n);
+      assert.ok(off>=3.9&&off<=drive.width_m/2+.06,at+' off the drive strip ('+off.toFixed(2)+' m)');
+      onDrive++;
+    }else{
+      assert.ok(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-.082)<.01,at);
+      assert.ok(tile.paving.some(tri=>inside(e,n,tri)),at);
+    }
     for(const {pts,r,id} of tile.avoid){
       if(id===p.id)continue;
       const margin=p.action==='sweep'?0:1.2;
@@ -156,7 +171,25 @@ for(const p of all){
     for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,p.id);
   }else index(path,p.action==='sweep'?3.15:1.95,p.id);
 }
-console.log(all.length,'people,',children.length,'accompanied children,',Math.round(metres),'m,',count,'positions checked');
+// T-4575: knots stand in twos to fours, each within 1.6 m of the rest and facing the middle.
+const knots=new Map();
+for(const p of [...all,...fairExtras1933()].filter(p=>p.knot!=null)){
+  if(!knots.has(p.knot))knots.set(p.knot,[]);
+  knots.get(p.knot).push(p);
+}
+assert.ok(knots.size>=120,'knots '+knots.size);
+for(const [k,g] of knots){
+  assert.ok(g.length>=2&&g.length<=4,'knot '+k);
+  const ce=g.reduce((s,p)=>s+p.e,0)/g.length, cn=g.reduce((s,p)=>s+p.n,0)/g.length;
+  for(const p of g){
+    assert.ok(Math.hypot(p.e-ce,p.n-cn)<.8,p.id);
+    const to=(Math.atan2(ce-p.e,cn-p.n)*180/Math.PI+360)%360;
+    assert.ok(Math.abs((p.yaw-to+540)%360-180)<2,p.id+' faces away');
+    for(const q of g)if(q!==p)assert.ok(Math.hypot(p.e-q.e,p.n-q.n)>.8,p.id+' on '+q.id);
+  }
+}
+assert.ok(onDrive>2000,'drive positions '+onDrive);
+console.log(all.length,'people,',children.length,'accompanied children,',Math.round(metres),'m,',count,'positions checked,',onDrive,'on the drive,',knots.size,'knots');
 // Check every waiting visitor against the walkable ground, overhead
 // shelter, columns and railings. Keep the entire boarding area clear.
 const T=await import('three');

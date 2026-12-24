@@ -8,7 +8,7 @@ import {fairStrollers1933} from './fair-strollers-1933.js';
 import {fairExtras1933} from './fair-circuits-1933.js'; // T-4435: bridges, play pieces, scouts
 import {fairUshers1933} from './fair-ushers-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
-import {gateArrivals1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate
+import {gateArrivals1933,gateQueues1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate; T-4575: its ticket queues
 
 const radians=Math.PI/180;
 const retainDistance=195;
@@ -250,7 +250,7 @@ export function visitorDress1933(id,sex,child=false){
   return {asset_id,...(dress?{dress_of:'pa1904_'+dress}:{}),look1933};
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933()]){
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933(),...gateQueues1933()]){
   const people=records.map(r=>{
     const seed=hash(r.id);
     const look1933=studyLook(r,seed);

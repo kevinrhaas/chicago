@@ -40,7 +40,7 @@ for(const tier of ['full','light']){
     }
     // Reflection input agrees with the actual boat. Cast from above
     // to distinguish the enclosed canopy from the low open launch.
-    const moving=record.id.startsWith('lagoon_launch_');
+    const moving=record.id.startsWith('lagoon_launch_')||record.id.startsWith('lagoon_gondola_');   // T-4575
     const gate=record.id==='lagoon_gate';
     const shuttle=record.id.startsWith('lagoon_shuttle_');
     assert.equal(hulls.length,gate||shuttle||moving ? 1 : 0);
@@ -64,8 +64,11 @@ for(const tier of ['full','light']){
     }
   }
   // T-4436: the third excursion launch (one draw) adds 572 triangles on light, 925 on full.
-  assert.ok(triangles<=(tier==='light'?21500:35000),tier+' lagoon detail budget');
-  const accessible=pieces.filter(p=>!/^lagoon_(launch|shuttle)_/.test(p.record.id));
+  console.log(tier,'lagoon triangles',triangles);
+  // T-4575: five hired gondolas on the water share one hull and one oar geometry; the pin
+  // moves from 21500 / 35000 to cover their triangles.
+  assert.ok(triangles<=(tier==='light'?26000:39500),tier+' lagoon detail budget');
+  const accessible=pieces.filter(p=>!/^lagoon_(launch|shuttle|gondola)_/.test(p.record.id));
   assert.equal(accessible.length,7);
   for(const {mesh,record} of accessible){
     const ship=record.id==='lagoon_byrd_1933';

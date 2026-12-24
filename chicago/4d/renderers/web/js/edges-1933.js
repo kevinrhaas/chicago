@@ -259,6 +259,7 @@ export async function edges1933(ground,confidence,detail) {
   // --- The steel fence: alternating light and dark panels on steel posts,
   // as both 1933 panoramas show it along General Exhibits and Firestone.
   const fence=kit(),F=EDGES.fence,gaps=new Set(EDGES.fence_gaps);
+  const gateNear=(e,n)=>(EDGES.gates??[]).some(g=>Math.hypot(e-g.a[0],n-g.a[1])<160);
   for(let i=0;i+1<F.length;i++) {
     if(gaps.has(i)) continue;
     const [e0,n0]=F[i],[e1,n1]=F[i+1],l=Math.hypot(e1-e0,n1-n0);
@@ -267,7 +268,13 @@ export async function edges1933(ground,confidence,detail) {
     const panel=i%2?0x46525c:0xd9d0bb;
     fence.block(l/2,0,.12+(h1-h0)/2,l-.12,.07,2.25,panel);
     fence.block(0,0,0,.11,.11,2.55,0x2f3335);
-    if(!light) fence.block(l/2,0,2.37+(h1-h0)/2,l,.05,.06,0x2f3335);
+    // T-4575 (round-7 audit: "a fence of flat alternating panels"): each sheet is framed, a
+    // top and a bottom rail proud of it and a stiffener up its middle, so the wall takes
+    // light as steel on a frame does. Light keeps the rails near the 23rd Street entrance.
+    const framed=!light||gateNear(e0,n0);
+    if(framed) fence.block(l/2,0,2.37+(h1-h0)/2,l,.05,.06,0x2f3335);
+    if(framed) fence.block(l/2,0,.1+(h1-h0)/2,l-.11,.11,.08,0x2f3335);
+    if(!light) fence.block(l/2,0,.18+(h1-h0)/2,.05,.12,2.19,i%2?0x3d4850:0xcbc2ad);
     const ox=-(n1-n0)/l*.15,oy=(e1-e0)/l*.15;
     // The 23rd Street steel walk passes above the fence. Keep the panels
     // solid at grade while letting walkers cross on a deck above the posts.
@@ -338,6 +345,14 @@ export async function edges1933(ground,confidence,detail) {
       furniture.block(0,0,2.5,2.9,2.5,.22,0x3e4a52);
       furniture.block(0,1.01,1.0,1.6,.04,.9,0x27313a);
       furniture.block(0,1.06,.95,1.7,.12,.06,0x8a6b3f);
+      // T-4575 (round-7 audit: the entrance read as bare boxes): a plinth, a slate band under
+      // the eaves, a hood over the window, a seller's door at the back and a pane in each side.
+      furniture.block(0,0,0,2.52,2.12,.16,0x8f877a);
+      furniture.block(0,0,2.26,2.46,2.06,.24,0x46525c);
+      furniture.block(0,1.3,2.02,2.0,.62,.07,0x3e4a52);
+      furniture.block(0,-1.01,.16,.82,.04,1.9,0x46525c);
+      furniture.block(.3,-1.04,1.1,.05,.04,.05,0x8a6b3f);
+      for(const sx of [-1,1]) furniture.block(sx*1.21,.15,1.05,.04,1.0,.8,0x27313a);
       footprints.push({id:'gate_23rd_booth_'+label,pts:[[x-1.4,y-1.4],[x+1.4,y-1.4],[x+1.4,y+1.4],[x-1.4,y+1.4]],top:ground(x,y)+2.7});
     }
     // Keep the southern lamp clear of the steel walk's deck and truss.

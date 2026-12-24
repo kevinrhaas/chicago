@@ -19,7 +19,8 @@ for(const light of [false,true]) {
   function facade(id,draw) {
     const record=buildings.find(b=>b.id===id);
     const points=[];
-    draw(record,0,-1,{light,strip(){},slab(){},walkEdges(){},
+    draw(record,0,-1,{light,strip(){},slab(){},walkEdges(){},ground(){return 0;},   // T-4575: the light strings stand on the ground
+     
       vertex([x,y],z,tint){points.push([x,y,z,tint]);}});
     return function check(part,label,tint,depth,z0,z1,left,right,fromCenter=false) {
       const {pts}=record.parts[part];

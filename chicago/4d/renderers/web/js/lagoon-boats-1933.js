@@ -548,6 +548,26 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       0,0,0,moving,[cruising]);
     boats.push(vessel(id,name,mesh,cruising));
   }
+  // T-4575 (round-7 audit: "the lagoon is nearly empty"): five of the hired gondolas (guide
+  // p. 195: $2 a person an hour) out on the water, three in the South Lagoon and two in the
+  // north, each on a closed round between the launches' lines (launch-service-1933.js
+  // gondolaRounds). How many gondolas the fair had is not recorded; the number and the
+  // rounds are illustrative (L-1933-lagoon-gondolas-4575).
+  const first=boats.find(b=>b.car.word==='gondola');
+  if(first){
+    const skiff=gondola(0), rowed=geometry();
+    for(const [i,key] of ['south','south','south','north','north'].entries()){
+      const id='lagoon_gondola_'+i, name='Hired gondola';
+      const mesh=place(id,name,
+        'Gondola hire cost $2 per person per hour, with a 50-cent minimum for 15 minutes. This boat is out on a round of the lagoon. The number of gondolas and their rounds are illustrative.',
+        0,0,0,rowed,[skiff]);
+      const boat={round:key,...vessel(id,name,mesh,skiff,true)};
+      boat.oar=new T.Mesh(first.oar.geometry,material);
+      boat.oar.position.copy(first.oar.position);
+      mesh.add(boat.oar);
+      boats.push(boat);
+    }
+  }
   unit.dispose(); pipe.dispose();
   confidence?.patch(material);
   const fairService=launchService(boats);
