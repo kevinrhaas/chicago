@@ -29,7 +29,8 @@ for (const s of sites) for (const m of kit)
 assert.ok(kit.length>2900,'the blocks are filled to the 1938 aerial\'s one lot in seven vacant: '+kit.length);
 assert.ok(fabric.yards.length>200 && fabric.vacant.length>300,'yard ground and drawn vacant lots');
 for (const rings of fabric.yards) for (const r of rings) assert.ok(r.length>=6 && r.length%2===0 && r.every(Number.isFinite));
-for (const p of fabric.porches) assert.ok((p.length===7 || p.length===6) && [0,1,2,3].includes(p[4]) && p[5]>=1 && p[5]<=3,'porch row '+p);
+// T-4596: a row house's stoop also says where its lot's middle is (8 columns); 4 and 5 are kept houses' stoops.
+for (const p of fabric.porches) assert.ok((p.length===7 || p.length===6 || (p.length===8 && p[4]===0)) && [0,1,2,3,4,5].includes(p[4]) && p[5]>=1 && p[5]<=3,'porch row '+p);
 for (const s of fabric.sheds) assert.ok(s.length===5 && s[4]>=0 && s[4]<=3,'shed row '+s);
 for (const f of fabric.fences) assert.ok(f.length===4,'fence row '+f);
 const inside=(m,e,n)=>{const t=m.bearing_deg*Math.PI/180,de=e-m.e,dn=n-m.n;
@@ -59,10 +60,12 @@ for (const detail of ['full','light']) {
     tris+=(mesh.geometry.index?.count ?? pos.count)/3*(mesh.isInstancedMesh?mesh.count:1);
     if (mesh.isInstancedMesh) assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
   }
-  if (detail==='light') assert.ok(!pieces.some(p=>/porch|fences|weeds/.test(p.mesh.name)));
+  // T-4596: Light draws fences, weeds, plats and (inside the sheds' and brickwork's batches) porches too.
+  if (detail==='light') assert.ok(!pieces.some(p=>/porch/.test(p.mesh.name)) && ['fences','weeds'].every(part=>pieces.some(p=>p.mesh.name.includes(part))));
+  for (const part of ['plats','posters']) assert.ok(pieces.some(p=>p.mesh.name.includes(part)),detail+' has '+part);
   // Light still shows the round's work: the ground, the roofs' furniture, the hoardings and the lamps.
   for (const part of ['yards','parapets','brickwork','water-tanks','hoardings','south-lamps:posts'])
     assert.ok(pieces.some(p=>p.mesh.name.includes(part)),detail+' has '+part);
-  assert.ok(tris<(detail==='light'?140000:620000),detail+' triangle ceiling: '+tris);
+  assert.ok(tris<(detail==='light'?310000:660000),detail+' triangle ceiling: '+tris);
   console.log(detail,pieces.length,'draws',Math.round(tris),'triangles',kit.length,'lot buildings',fabric.alleys.length,'alleys');
 }

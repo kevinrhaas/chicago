@@ -23,6 +23,8 @@
  */
 import { createFairPeople1933 } from './fair-people-1933.js';
 import { SHOPPING, THROUGH } from './city-traffic-1933.js';
+// T-4596: where a residential street has a grass plat by the kerb, the walk is behind it.
+import { plattedAt, PLAT_SHIFT_M } from './south-fabric-1933.js';
 
 /** North of 26th Street is the Near South Side (area 33); south of it, Douglas (area 35). */
 export const N_26TH = -4565;
@@ -116,7 +118,8 @@ export function createCityPeople1933(hour, traffic, { total = 5000 } = {}) {
         const path = [];
         for (let s = b.s0; s <= b.s1 + 0.01; s += 6) {
           const q = at(b.pts, b.cum, s);
-          const e = q.e + off * q.v, n = q.n - off * q.u;
+          let e = q.e + off * q.v, n = q.n - off * q.u;
+          if (plattedAt(e, n)) { e += side * PLAT_SHIFT_M * q.v; n -= side * PLAT_SHIFT_M * q.u; }
           if (!clearWalk(e, n)) { if (path.length >= 5) break; path.length = 0; continue; }
           path.push([+e.toFixed(2), +n.toFixed(2)]);
         }

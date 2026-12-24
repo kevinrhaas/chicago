@@ -2,14 +2,46 @@
 // tools/south_fabric_1933.py lays out the lots. Every piece here is a
 // reconstruction bounded by the 1938 aerial and the surviving houses.
 // Instanced unit boxes, split into bands of the city so the frustum can
-// drop what is behind the visitor. Light keeps roofs, sheds and alleys only.
+// drop what is behind the visitor. T-4596: Light keeps every kind of piece in a cheaper
+// form (a porch is its deck, floors and two posts; a post is one board).
 import * as T from 'three';
 import { applySurface1933, GRAVEL, CONCRETE, BOARDS, CLAY } from './ground-materials-1933.js';
 import { southLamps } from './south-lamps-1933.js';
 
 // [depth, deck height, storey height] of a stoop, a flat's porch, a frame house's porch and a
 // rear porch (tools/south_fabric_1933.py PORCH_KINDS).
-const PORCH_KINDS = [[1.6, 1.3, 0], [2.5, 1.1, 3.2], [2.5, .7, 3.2], [2.6, .9, 3.0]];
+// T-4596: 4 and 5 are the stoops of a kept masonry house and a kept frame one.
+const PORCH_KINDS = [[1.6, 1.3, 0], [2.5, 1.1, 3.2], [2.5, .7, 3.2], [2.6, .9, 3.0], [1.6, 1.1, 0], [1.3, .7, 0]];
+const LOT_M = 7.62;
+// T-4596. The sidewalk space of a residential street (tools/south_fabric_1933.py SPACE,
+// PLAT, PARK): 14 ft from the kerb to the lot line, a grass plat next to the kerb and a
+// 6 ft walk one foot short of the lot line. A row of doc.south_fabric.parkway runs along
+// the far edge of the model's kerbside walk, which the plat covers.
+const KERB_WALK_M = 1.9, PLAT_M = 4.27 - .30 - 1.83, PLAT_WALK_M = 1.83, LINK_M = 1.83;
+
+// Where the public walk stands behind a grass plat: city-people-1933.js asks, so that
+// nobody walks on the grass. Empty until the fabric is built (and in headless checks).
+const platRuns = new Map(), PLAT_CELL_M = 120;
+function platRun(run) {
+  const [ea, na, ue, un, L] = run, eb = ea + ue * L, nb = na + un * L;
+  for (let x = Math.floor((Math.min(ea, eb) - 6) / PLAT_CELL_M); x <= Math.floor((Math.max(ea, eb) + 6) / PLAT_CELL_M); x++) {
+    for (let y = Math.floor((Math.min(na, nb) - 6) / PLAT_CELL_M); y <= Math.floor((Math.max(na, nb) + 6) / PLAT_CELL_M); y++) {
+      const key = x + ',' + y;
+      if (!platRuns.has(key)) platRuns.set(key, []);
+      platRuns.get(key).push(run);
+    }
+  }
+}
+/** True where (e, n) lies in the sidewalk space of a frontage with a grass plat. */
+export function plattedAt(e, n) {
+  for (const [ea, na, ue, un, L, fe, fn] of platRuns.get(Math.floor(e / PLAT_CELL_M) + ',' + Math.floor(n / PLAT_CELL_M)) ?? []) {
+    const de = e - ea, dn = n - na, along = de * ue + dn * un, out = de * fe + dn * fn;
+    if (along > LINK_M + .6 && along < L - LINK_M - .6 && out < KERB_WALK_M + .2 && out > -(PLAT_M - KERB_WALK_M + PLAT_WALK_M)) return true;
+  }
+  return false;
+}
+/** How far from the kerbside walk's middle to the middle of the walk behind the plat. */
+export const PLAT_SHIFT_M = PLAT_M + PLAT_WALK_M / 2 - KERB_WALK_M / 2;
 const ROOFS = ['#55595d', '#45484c', '#6b5a4a', '#5d4f45', '#4b4540'];
 const BAND_M = 700;
 const up = new T.Vector3(0, 1, 0);
@@ -75,6 +107,43 @@ function gableEnds() {
     [-.5, 0, .5, .5, 0, .5, 0, 1, .5, .5, 0, -.5, -.5, 0, -.5, 0, 1, -.5], 3));
   g.computeVertexNormals();
   return g;
+}
+
+// T-4596. A flight of steps up to a landing, in one unit box: the landing is the back
+// three tenths (z .2 to .5, against the wall), the flight the slope before it. Eight
+// triangles; stepFlight() below draws the treads and risers on the slope.
+const LANDING = .3, STEP_RISE_M = .19, STEP_RUN = 1.42;   // 27 cm of tread to 19 of riser
+function stoop() {
+  const p = [], z = .5 - LANDING;
+  const quad = (a, b, c, d) => p.push(...a, ...b, ...c, ...a, ...c, ...d);
+  quad([-.5, 1, .5], [.5, 1, .5], [.5, 1, z], [-.5, 1, z]);
+  quad([-.5, 1, z], [.5, 1, z], [.5, 0, -.5], [-.5, 0, -.5]);
+  quad([.5, 0, -.5], [.5, 1, z], [.5, 1, .5], [.5, 0, .5]);
+  quad([-.5, 0, .5], [-.5, 1, .5], [-.5, 1, z], [-.5, 0, -.5]);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function stepFlight(material) {
+  const prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '|south-steps-1';
+  material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    prior.call(this, shader, renderer);
+    shader.vertexShader = 'varying vec2 vStep;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vStep = vec2(position.y * length(instanceMatrix[1].xyz), step(.1, -normal.z));`);
+    shader.fragmentShader = 'varying vec2 vStep;\n' + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    {
+      // Each ${STEP_RISE_M} m of the slope is a riser in shade under a tread in the light.
+      float stepAt = fract(vStep.x / ${STEP_RISE_M}), stepPx = fwidth(vStep.x / ${STEP_RISE_M});
+      float riser = 1. - smoothstep(.42 - stepPx, .42 + stepPx, stepAt);
+      float nose = smoothstep(.9 - stepPx, .9 + stepPx, stepAt);
+      diffuseColor.rgb *= mix(1., mix(1.06 + .1 * nose, .5, riser), vStep.y * (1. - smoothstep(.35, .9, stepPx)));
+    }`);
+  };
+  material.needsUpdate = true;
+  return material;
 }
 
 function withConfidence(geo) {
@@ -158,9 +227,13 @@ function sheets(list, ground, lift) {
 
 // Trodden earth with cinder patches and weeds, over the surface's own grain
 // (ground-materials-1933.js gives vS33P, the world metres, and s33Noise).
-function yardGround(material) {
+// T-4596: `lawn` is the same ground the other way round, for the grass plats and front
+// lawns: turf, worn through to the earth in patches.
+function yardGround(material, lawn = false) {
   const prior = material.onBeforeCompile, key = material.customProgramCacheKey();
-  material.customProgramCacheKey = () => key + '|south-yard-1';
+  material.customProgramCacheKey = () => key + (lawn ? '|south-lawn-1' : '|south-yard-1');
+  const cover = lawn ? 'smoothstep(.2, .36,' : 'smoothstep(.4, .58,';
+  const turf = lawn ? 'mix(vec3(.1, .17, .05), vec3(.2, .225, .085),' : 'mix(vec3(.075, .115, .04), vec3(.17, .165, .07),';
   material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
     prior.call(this, shader, renderer);
     shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
@@ -169,14 +242,14 @@ function yardGround(material) {
       float yardC = s33Noise(vS33P * 2.3 + 5.1), clod = s33Noise(vS33P * 7.3 + 1.7) - .5;
       float yardPx = max(fwidth(vS33P.x), fwidth(vS33P.y));
       float nearby = 1. - smoothstep(.008, .05, yardPx);
-      float weeds = smoothstep(.4, .58, .58 * yardA + .42 * yardB + .2 * (yardC - .5) + .22 * clod * nearby);
+      float weeds = ${cover} .58 * yardA + .42 * yardB + .2 * (yardC - .5) + .22 * clod * nearby);
       float cinder = smoothstep(.55, .75, s33Noise(vS33P * .12 + 23.));
       float grit = s33Hash(floor(vS33P * 43.)) - .5;
       vec3 earth = diffuseColor.rgb * mix(vec3(1.), vec3(.56, .56, .6), cinder * (1. - weeds));
       earth *= 1. + .2 * clod + nearby * .3 * grit;
       // Blades and seed heads close up, so a weed patch is not a green stain.
       float blades = s33Noise(vS33P * vec2(37., 29.) + 3.) * s33Noise(vS33P * vec2(11., 13.) + 9.);
-      vec3 green = mix(vec3(.075, .115, .04), vec3(.17, .165, .07), s33Noise(vS33P * .7 + 31.)) * (.7 + .6 * yardC);
+      vec3 green = ${turf} s33Noise(vS33P * .7 + 31.)) * (.7 + .6 * yardC);
       green *= mix(1., .55 + 1.9 * blades, nearby) * mix(1., 2. * s33Tex.r, .6);
       diffuseColor.rgb = mix(earth, green, weeds * .9);
     }
@@ -203,6 +276,63 @@ function tufts(material) {
       reach *= 1. - .55 * pow(abs(vWeed.x - .5) * 2., 2.);
       if (vWeed.y > reach * (1. - pow(across, 1.6))) discard;
       diffuseColor.rgb *= (.5 + .75 * vWeed.y / reach) * (.82 + .36 * fract(cell * .618));
+    }`);
+  };
+  material.needsUpdate = true;
+  return material;
+}
+
+// T-4596. The sheet on a billboard: old paper, not a flat colour. No advertiser is drawn (no
+// dated design is on file), so each board is a stale poster seen in its fields of faded
+// colour, pasted in sheets, streaked by rain, torn back in places to the poster before it
+// and to the boards, or covered with blank paper between bills. Seeded from the board's place.
+function posterPaper(material) {
+  const prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '|south-poster-1';
+  material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    prior.call(this, shader, renderer);
+    shader.vertexShader = 'varying vec4 vPoster;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vPoster = vec4((position.x + .5) * length(instanceMatrix[0].xyz), position.y * length(instanceMatrix[1].xyz),
+        fract((instanceMatrix[3].x * .731 + instanceMatrix[3].z * .377) * .13), length(instanceMatrix[0].xyz));`);
+    shader.fragmentShader = `varying vec4 vPoster;
+      float pstHash(vec2 p) { vec3 q = fract(p.xyx * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float pstNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(pstHash(i), pstHash(i + vec2(1., 0.)), f.x), mix(pstHash(i + vec2(0., 1.)), pstHash(i + 1.), f.x), f.y); }
+      ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    {
+      vec2 p = vPoster.xy;
+      float seed = vPoster.z, wide = vPoster.w, px = max(fwidth(p.x), fwidth(p.y));
+      float near = 1. - smoothstep(.02, .12, px);
+      vec3 ink = diffuseColor.rgb;
+      // The paper, yellowed; the bill's two fields of colour, bleached by the sun.
+      vec3 paper = vec3(.8, .765, .66) * (.93 + .1 * pstNoise(p * 3. + seed * 50.));
+      float split = .9 + 1.1 * pstHash(vec2(seed, 3.));
+      float field = smoothstep(-.03, .03, p.y - split + .28 * sin(p.x * (.5 + seed) + seed * 40.));
+      float disc = 1. - smoothstep(.0, .05, length((p - vec2(wide * (.25 + .5 * pstHash(vec2(seed, 5.))), 1.55)) * vec2(.8, 1.)) - .78);
+      vec3 second = mix(ink.gbr, vec3(.75, .7, .55), .45);
+      vec3 bill = mix(mix(ink, paper, .28), mix(second, paper, .4), field);
+      bill = mix(bill, mix(paper, vec3(.16, .14, .12), step(.6, pstHash(vec2(seed, 7.)))), disc * .85);
+      bill = mix(bill, paper, .22 + .2 * pstNoise(p * .8 + seed * 9.));
+      // Blank paper over the whole board on about one in three.
+      float blank = step(pstHash(vec2(seed, 11.)), .34);
+      bill = mix(bill, paper * (.95 + .08 * pstHash(floor(p / vec2(1.02, 1.35)) + seed)), blank);
+      // A white margin, the sheets' laps and the rain's streaks.
+      float margin = 1. - smoothstep(.0, .03, min(min(p.x, wide - p.x), min(p.y, 2.7 - p.y)) - .16);
+      bill = mix(bill, paper * 1.06, margin * (1. - blank));
+      vec2 lap = abs(fract(p / vec2(1.02, 1.35)) - .5) * vec2(1.02, 1.35);
+      bill *= 1. - near * .16 * (1. - smoothstep(.0, .02, min(lap.x, lap.y)));
+      bill *= .86 + .2 * pstNoise(vec2(p.x * 7. + seed * 31., p.y * .35));
+      // Torn back to the bill before, and through to the boards.
+      float tear = pstNoise(p * vec2(.85, 1.2) + seed * 23.) + .3 * pstNoise(p * 5.3 + seed * 7.) - .2 * p.y / 2.7;
+      vec3 older = mix(paper, ink.brg, .3) * (.8 + .25 * pstNoise(p * 2.1 + 5.));
+      float board = fract(p.x / .19);
+      vec3 boards = vec3(.3, .275, .24) * (.8 + .3 * pstHash(vec2(floor(p.x / .19), seed))) * (1. - near * .3 * step(.93, board));
+      bill = mix(bill, older, smoothstep(.72, .76, tear));
+      bill = mix(bill, boards, smoothstep(.88, .91, tear));
+      // A curled, shadowed edge where the paper is torn.
+      bill *= 1. - near * .25 * (smoothstep(.69, .72, tear) - smoothstep(.72, .75, tear));
+      // The sheet's own front looks away from the walk: that side is the board's back.
+      diffuseColor.rgb = gl_FrontFacing ? boards * .8 : bill;
     }`);
   };
   material.needsUpdate = true;
@@ -269,11 +399,13 @@ function ribbon(rows, width, ground, lift, piece = 10) {
 function polygons(list, ground, lift) {
   const p = [], conf = [];
   for (let pts of list) {
+    // T-4596: a polygon may carry its own lift (pts.lift), so two layers share a mesh.
+    const up = pts.lift ?? lift;
     // T-4437: wound counter-clockwise from above, so the face (and its normal) is up. Half the
     // aprons were wound the other way and, seen from above, drew dark brown like bare earth.
     const twice = pts.reduce((a, [e, n], i) => { const [x, y] = pts[(i + 1) % pts.length]; return a + e * y - x * n; }, 0);
     if (twice < 0) pts = pts.slice().reverse();
-    const v = pts.map(([e, n]) => [e, ground(e, n) + lift, -n]);
+    const v = pts.map(([e, n]) => [e, ground(e, n) + up, -n]);
     for (let i = 1; i + 1 < v.length; i++) { p.push(...v[0], ...v[i], ...v[i + 1]); conf.push(1, 1, 1); }
   }
   const g = new T.BufferGeometry();
@@ -356,57 +488,6 @@ export function southFabric(doc, ground, confidence, detail) {
     ends.add(m.e, m.n, y, m.bearing_deg, m.w, m.rise_m, m.d, m.color);
   }
 
-  // Front porches, stoops and the stacked timber porches at the back.
-  const parts = new Batch('porches', unitBox(), solid);
-  const posts = new Batch('porch-posts', cross(), timber);
-  const rails = new Batch('porch-rails', panel(), timber);
-  const frontWalks = [];
-  if (!light) {
-    for (const [e, n, face, w, kind, levels, run] of fabric.porches) {
-      const [depth, deck, roofH] = PORCH_KINDS[kind];
-      const g = ground(e, n);
-      if (run > .25) {
-        // T-4573: the front walk, from the steps out to the public walk.
-        const t = face * Math.PI / 180, f = [Math.sin(t), Math.cos(t)], s = [f[1], -f[0]];
-        const a = depth / 2 - .1, b = depth / 2 + run + .12, half = roofH ? .6 : .5;
-        frontWalks.push([[e + f[0] * a - s[0] * half, n + f[1] * a - s[1] * half], [e + f[0] * a + s[0] * half, n + f[1] * a + s[1] * half],
-          [e + f[0] * b + s[0] * half, n + f[1] * b + s[1] * half], [e + f[0] * b - s[0] * half, n + f[1] * b - s[1] * half]]);
-      }
-      const shade = hash(e, n, 2);
-      const paint = shade < .45 ? '#d8d2c2' : shade < .7 ? '#8a7a64' : shade < .85 ? '#5f6a5a' : '#6d4a3a';
-      const floor = '#7b6a55';
-      const t = face * Math.PI / 180, fwd = [Math.sin(t), Math.cos(t)], side = [fwd[1], -fwd[0]];
-      if (!roofH) {
-        // A masonry stoop to the first floor.
-        parts.add(e, n, g, face, w, deck, depth, '#9a9180');
-        continue;
-      }
-      parts.add(e, n, g, face, w, deck, depth, '#8f8676');
-      // T-4437: every floor of a porch stands on four corner posts running from the deck to
-      // the roof (they had two, on Full only, and the stacked floors read as floating slabs),
-      // with a rail round its open sides on Full; Balanced keeps the posts.
-      const reach = levels * roofH;
-      for (const [f, s] of [[1, -1], [1, 1], [-1, -1], [-1, 1]]) {
-        const pe = e + fwd[0] * f * (depth / 2 - .15) + side[0] * s * (w / 2 - .12);
-        const pn = n + fwd[1] * f * (depth / 2 - .15) + side[1] * s * (w / 2 - .12);
-        posts.add(pe, pn, g + deck, face, .17, reach - .03, .17, paint);
-      }
-      for (let level = 0; level < levels; level++) {
-        const base = g + deck + level * roofH;
-        const top = base + roofH - .25;
-        parts.add(e, n, top, face, w + .3, .22, depth + .25, level === levels - 1 ? '#5d5650' : floor);
-        // On Full, the rail between the front posts and along both open sides.
-        if (detail !== 'full') continue;
-        const re = e + fwd[0] * (depth / 2 - .15), rn = n + fwd[1] * (depth / 2 - .15);
-        rails.add(re, rn, base + .1, face, w - .3, .82, 1, paint);
-        for (const s of [-1, 1]) {
-          const se = e + side[0] * s * (w / 2 - .12), sn = n + side[1] * s * (w / 2 - .12);
-          rails.add(se, sn, base + .1, face + 90, depth - .3, .82, 1, paint);
-        }
-      }
-    }
-  }
-
   // Garages and sheds on the alley. T-4573: the frame ones take the fences' boards, the
   // brick ones (with the chimneys and ash pits below) a fired-clay grain; they were bare.
   const boarded = applySurface1933(mat({ color: 0xffffff }),
@@ -416,6 +497,87 @@ export function southFabric(doc, ground, confidence, detail) {
   const sheds = new Batch('sheds', unitBox(), boarded);
   const bricks = new Batch('brickwork', unitBox(), brickwork, light ? 2 * BAND_M : BAND_M);
   const shedRoofs = new Batch('shed-roofs', gableRoof(), roofing);
+  // Board fences between the back yards and along the alleys. T-4596: Light draws them
+  // too, and its porch posts as single boards among them.
+  const fences = new Batch('fences', panel(), timber, light ? 2 * BAND_M : BAND_M);
+
+  // Front porches, stoops and the stacked timber porches at the back. T-4596: on Light
+  // too (it had none): a porch is its deck, its floors and two front posts, drawn with
+  // the sheds' boards and the brickwork, so the phone's streets have fronts and no new batch.
+  const steps = new Batch('steps', stoop(), stepFlight(applySurface1933(mat({ color: 0xffffff }),
+    { project: 'object', layer: CONCRETE, light, strength: .7, relief: .5, rough: .7 })), 2 * BAND_M);
+  // A flight `rise` high whose landing ends `back` metres behind (e, n) along the facing,
+  // no longer than `room` on the ground.
+  const flight = (e, n, g, face, fwd, back, w, rise, room, tone) => {
+    const deep = Math.min(rise * STEP_RUN / (1 - LANDING), room);
+    const c = deep / 2 - back;
+    steps.add(e + fwd[0] * c, n + fwd[1] * c, g, face, w, rise, deep, tone);
+  };
+  const parts = new Batch('porches', unitBox(), solid);
+  const posts = new Batch('porch-posts', cross(), timber);
+  const rails = new Batch('porch-rails', panel(), timber);
+  const frontWalks = [], lawns = [];
+  for (const [e, n, face, w, kind, levels, run, aside] of fabric.porches) {
+    const [depth, deck, roofH] = PORCH_KINDS[kind];
+    // Light leaves out the back porches, which stand on the alley side of the houses.
+    if (light && kind === 3) continue;
+    const g = ground(e, n);
+    const t = face * Math.PI / 180, fwd = [Math.sin(t), Math.cos(t)], side = [fwd[1], -fwd[0]];
+    if (run > .25) {
+      // T-4573: the front walk, from the steps out to the public walk.
+      const a = depth / 2 - .1, b = depth / 2 + run + .12, half = roofH ? .6 : .5;
+      frontWalks.push([[e + fwd[0] * a - side[0] * half, n + fwd[1] * a - side[1] * half], [e + fwd[0] * a + side[0] * half, n + fwd[1] * a + side[1] * half],
+        [e + fwd[0] * b + side[0] * half, n + fwd[1] * b + side[1] * half], [e + fwd[0] * b - side[0] * half, n + fwd[1] * b - side[1] * half]]);
+    }
+    if (run !== undefined && (kind === 1 || kind === 2 || aside !== undefined)) {
+      // T-4596: the lot's front lawn, from the house wall out to the public walk.
+      const ce = e + side[0] * (aside ?? 0), cn = n + side[1] * (aside ?? 0), a = -depth / 2 + .05, b = depth / 2 + run + .05, half = LOT_M / 2;
+      const lawn = [[ce + fwd[0] * a - side[0] * half, cn + fwd[1] * a - side[1] * half], [ce + fwd[0] * a + side[0] * half, cn + fwd[1] * a + side[1] * half],
+        [ce + fwd[0] * b + side[0] * half, cn + fwd[1] * b + side[1] * half], [ce + fwd[0] * b - side[0] * half, cn + fwd[1] * b - side[1] * half]];
+      lawn.lift = .02;
+      lawns.push(lawn);
+    }
+    const shade = hash(e, n, 2);
+    const paint = shade < .45 ? '#d8d2c2' : shade < .7 ? '#8a7a64' : shade < .85 ? '#5f6a5a' : '#6d4a3a';
+    const floor = '#7b6a55';
+    if (!roofH) {
+      // A stoop to the first floor: T-4596, a landing at the door and a flight of steps
+      // down to the front walk (it was a block), of stone or, at a frame house, boards.
+      flight(e, n, g - .02, face, fwd, depth / 2, w, deck + .02, depth + Math.max(0, (run ?? 0) - .3), kind === 5 ? '#8f8676' : '#a39a88');
+      continue;
+    }
+    (light ? sheds : parts).add(e, n, g, face, w, deck, depth, '#8f8676');
+    // ...and the steps up to a porch's deck, their landing inside it.
+    if (kind !== 3) {
+      const tall = deck - .03, room = Math.max(.5, (run ?? 0) + .1), slope = Math.min(tall * STEP_RUN, room);
+      flight(e, n, g - .02, face, fwd, slope * LANDING / (1 - LANDING) - depth / 2, 1.3, tall + .02, slope / (1 - LANDING), '#8f8676');
+    }
+    // T-4437: every floor of a porch stands on four corner posts running from the deck to
+    // the roof (they had two, on Full only, and the stacked floors read as floating slabs),
+    // with a rail round its open sides on Full; Balanced keeps the posts.
+    const reach = levels * roofH;
+    for (const [f, sd] of [[1, -1], [1, 1], [-1, -1], [-1, 1]]) {
+      if (light && f < 0) continue;
+      const pe = e + fwd[0] * f * (depth / 2 - .15) + side[0] * sd * (w / 2 - .12);
+      const pn = n + fwd[1] * f * (depth / 2 - .15) + side[1] * sd * (w / 2 - .12);
+      if (light) fences.add(pe, pn, g + deck, face, .2, reach - .03, 1, paint);
+      else posts.add(pe, pn, g + deck, face, .17, reach - .03, .17, paint);
+    }
+    for (let level = 0; level < levels; level++) {
+      const base = g + deck + level * roofH;
+      const top = base + roofH - .25;
+      (light ? sheds : parts).add(e, n, top, face, w + .3, .22, depth + .25, level === levels - 1 ? '#5d5650' : floor);
+      // On Full, the rail between the front posts and along both open sides.
+      if (detail !== 'full') continue;
+      const re = e + fwd[0] * (depth / 2 - .15), rn = n + fwd[1] * (depth / 2 - .15);
+      rails.add(re, rn, base + .1, face, w - .3, .82, 1, paint);
+      for (const sd of [-1, 1]) {
+        const se = e + side[0] * sd * (w / 2 - .12), sn = n + side[1] * sd * (w / 2 - .12);
+        rails.add(se, sn, base + .1, face + 90, depth - .3, .82, 1, paint);
+      }
+    }
+  }
+
   for (const [e, n, face, w, flags] of fabric.sheds) {
     const d = 6, hgt = 2.7, brick = flags & 1, gable = flags & 2;
     const g = ground(e, n) - .03;
@@ -466,6 +628,8 @@ export function southFabric(doc, ground, confidence, detail) {
   // walk, on some a billboard on posts. Light keeps the fences and billboards.
   const weeds = new Batch('weeds', cross(), tufts(mat({ color: 0xffffff, side: T.DoubleSide })), 1e6);
   const hoardings = new Batch('hoardings', panel(), timber, 1e6);
+  // T-4596: the sheet on a billboard is old paper, not a flat colour (posterPaper).
+  const posters = new Batch('posters', panel(), posterPaper(mat({ color: 0xffffff, side: T.DoubleSide })), 1e6);
   const POSTER = ['#d8cfae', '#a34f3c', '#41707a', '#c8a44a', '#e6e0cf', '#5d7a4c'];
   for (const [e, n, face] of fabric.vacant ?? []) {
     const g = ground(e, n) - .03, t = face * Math.PI / 180, f = [Math.sin(t), Math.cos(t)], s = [f[1], -f[0]];
@@ -477,34 +641,55 @@ export function southFabric(doc, ground, confidence, detail) {
       // The poster in a dark frame, on two posts, set a little back from the walk.
       const be = e - f[0] * 1.2, bn = n - f[1] * 1.2;
       hoardings.add(be, bn, g + 1.25, face, 6.4, 3.0, 1, '#2f3b33');
-      hoardings.add(be + f[0] * .05, bn + f[1] * .05, g + 1.4, face, 6.1, 2.7, 1, POSTER[Math.floor(hash(e, n, 16) * POSTER.length)]);
+      posters.add(be + f[0] * .05, bn + f[1] * .05, g + 1.4, face, 6.1, 2.7, 1, POSTER[Math.floor(hash(e, n, 16) * POSTER.length)]);
       for (const side of [-2.6, 2.6]) {
         hoardings.add(be - f[0] * .06 + s[0] * side, bn - f[1] * .06 + s[1] * side, g, face, .16, 1.3, 1, '#4a4238');
       }
     }
-    for (let k = 0; k < (light ? 0 : 5); k++) {
+    for (let k = 0; k < (light ? 3 : 5); k++) {
       const a = (hash(e, n, 20 + k) - .5) * 6.4, b = 1.5 + hash(e, n, 30 + k) * 10.5, tall = .45 + .75 * hash(e, n, 40 + k);
       weeds.add(e + s[0] * a - f[0] * b, n + s[1] * a - f[1] * b, g, hash(e, n, 50 + k) * 180, .9 + tall, tall, .9 + tall,
         ['#5c6b33', '#77793f', '#8a8148', '#4f6030'][Math.floor(hash(e, n, 60 + k) * 4)]);
     }
   }
 
-  // Board fences between the back yards and along the alleys.
-  const fences = new Batch('fences', panel(), timber);
-  if (!light) {
-    for (const [e0, n0, e1, n1, hgt = 1.6] of fabric.fences) {
-      const L = Math.hypot(e1 - e0, n1 - n0);
-      if (L < .5) continue;
-      const e = (e0 + e1) / 2, n = (n0 + n1) / 2;
-      const bearing = Math.atan2(e1 - e0, n1 - n0) * 180 / Math.PI;
-      const tone = ['#7a7062', '#8c8270', '#6b6356', '#9a8f7c'][Math.floor(hash(e, n, 4) * 4)];
-      fences.add(e, n, Math.min(ground(e0, n0), ground(e1, n1)) - .05, bearing + 90, L, hgt, 1, tone);
-    }
+  for (const [e0, n0, e1, n1, hgt = 1.6] of fabric.fences) {
+    const L = Math.hypot(e1 - e0, n1 - n0);
+    if (L < .5) continue;
+    const e = (e0 + e1) / 2, n = (n0 + n1) / 2;
+    const bearing = Math.atan2(e1 - e0, n1 - n0) * 180 / Math.PI;
+    const tone = ['#7a7062', '#8c8270', '#6b6356', '#9a8f7c'][Math.floor(hash(e, n, 4) * 4)];
+    fences.add(e, n, Math.min(ground(e0, n0), ground(e1, n1)) - .05, bearing + 90, L, hgt, 1, tone);
   }
 
-  const meshes = [...roofs.meshes(), ...ends.meshes(), ...parts.meshes(), ...posts.meshes(),
+  // T-4596. The residential streets' sidewalk space: a grass plat by the kerb (over the
+  // model's kerbside walk), the public walk behind it, and a strip of the old walk left
+  // at each end of a run to join the two. The front lawns share the plats' mesh.
+  const plats = [], platWalks = [];
+  platRuns.clear();
+  for (const [ea, na, eb, nb, face] of fabric.parkway ?? []) {
+    const L = Math.hypot(eb - ea, nb - na);
+    if (!(L > 1)) continue;
+    const ue = (eb - ea) / L, un = (nb - na) / L, t = face * Math.PI / 180, fe = Math.sin(t), fn = Math.cos(t);
+    platRun([ea, na, ue, un, L, fe, fn]);
+    const strip = (s0, s1, o0, o1, into, lift) => {
+      const k = Math.max(1, Math.ceil((s1 - s0) / 24));
+      for (let i = 0; i < k; i++) {
+        const a = s0 + (s1 - s0) * i / k, b = s0 + (s1 - s0) * (i + 1) / k;
+        const quad = [[ea + ue * a + fe * o0, na + un * a + fn * o0], [ea + ue * b + fe * o0, na + un * b + fn * o0],
+          [ea + ue * b + fe * o1, na + un * b + fn * o1], [ea + ue * a + fe * o1, na + un * a + fn * o1]];
+        if (lift !== undefined) quad.lift = lift;
+        into.push(quad);
+      }
+    };
+    const inner = -(PLAT_M - KERB_WALK_M);
+    if (L > 2 * LINK_M + 2) strip(LINK_M, L - LINK_M, KERB_WALK_M - .17, inner, plats, .047);
+    strip(0, L, inner, inner - PLAT_WALK_M, platWalks);
+  }
+
+  const meshes = [...roofs.meshes(), ...ends.meshes(), ...parts.meshes(), ...steps.meshes(), ...posts.meshes(),
     ...rails.meshes(), ...sheds.meshes(), ...bricks.meshes(), ...parapets.meshes(), ...tanks.meshes(),
-    ...shedRoofs.meshes(), ...fences.meshes(), ...weeds.meshes(), ...hoardings.meshes()];
+    ...shedRoofs.meshes(), ...fences.meshes(), ...weeds.meshes(), ...hoardings.meshes(), ...posters.meshes()];
 
   // T-4573. The blocks' own ground, under everything else here.
   if (fabric.yards?.length) {
@@ -513,6 +698,16 @@ export function southFabric(doc, ground, confidence, detail) {
     mesh.name = 'context:fair:south-fabric:yards';
     mesh.receiveShadow = true;
     yardGround(applySurface1933(mesh.material, { layer: GRAVEL, light, strength: .7, relief: .6, rough: .8, broad: .2 }));
+    meshes.push(mesh);
+  }
+
+  // T-4596. The grass plats and the front lawns: worn turf, over the walk and the yard sheet.
+  if (plats.length + lawns.length) {
+    const mesh = new T.Mesh(polygons([...lawns, ...plats], ground, .02),
+      mat({ color: '#5f6b3a', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    mesh.name = 'context:fair:south-fabric:plats';
+    mesh.receiveShadow = true;
+    yardGround(applySurface1933(mesh.material, { layer: GRAVEL, light, strength: .5, relief: .5, rough: .85, broad: .2 }), true);
     meshes.push(mesh);
   }
 
@@ -528,7 +723,7 @@ export function southFabric(doc, ground, confidence, detail) {
     meshes.push(mesh);
   }
   if (fabric.aprons.length) {
-    const mesh = new T.Mesh(polygons([...fabric.aprons, ...frontWalks], ground, .03),
+    const mesh = new T.Mesh(polygons([...fabric.aprons, ...frontWalks, ...platWalks], ground, .03),
       mat({ color: '#b7afa0', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     mesh.name = 'context:fair:south-fabric:shop-paving';
     mesh.receiveShadow = true;

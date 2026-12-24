@@ -36,6 +36,15 @@ ALLEY = 4.88          # 16 ft
 WALK = 10.5 / 2 + 1.9  # carriageway half-width plus the public walk
 FRONT = WALK + .45    # shop fronts stand just behind the walk
 STOREY = 3.25
+# T-4596. The sidewalk space of a residential street. The 1905 municipal code
+# (chicago_revised_municipal_code_1905) gives 14 ft from the kerb to the lot line on a
+# 66-foot street (sec. 2072), lays the walk one foot from the lot line (sec. 2062) and
+# leaves the rest for a grass plat (sec. 2077). The walk's 6 ft is one of the widths the
+# code lists; that these streets were built to the default is the reconstruction.
+SPACE = 4.27                      # 14 ft, kerb to lot line
+PLAT = SPACE - .30 - 1.83         # the grass plat, from the kerb
+PARK = SPACE - 1.9                # the lot line, back from the model's kerbside walk
+PARK_WALK = PARK - .30            # the far edge of the walk, back from that edge
 PALETTE = {
     "brick": ["#9c5b47", "#874c3c", "#a8674b", "#c4ad86", "#7d4436"],
     "stone": ["#b8ae95", "#8c7462", "#a09a8a"],
@@ -259,7 +268,7 @@ def build(context, masses, protected, ink, project, rail_edge):
 
     added = []
     fabric = {"alleys": [], "porches": [], "sheds": [], "fences": [], "aprons": fabric_aprons,
-              "vacant": [], "yards": [], "counts": {}}
+              "vacant": [], "yards": [], "parkway": [], "counts": {}}
     for lane in lanes:
         piece = lane.difference(blocked.intersection(lane.buffer(30)).buffer(ALLEY/2 + .3)) \
             if hard.intersects(lane.buffer(ALLEY/2)) else lane
@@ -290,7 +299,7 @@ def build(context, masses, protected, ink, project, rail_edge):
         grid.setdefault(k, []).append(poly)
         added.append(m)
 
-    def mass(fr, u, v, w_u, d_v, height, color, style, along_u, **extra):
+    def mass(fr, u, v, w_u, d_v, height, color, style, along_u, flip=False, **extra):
         """A box centred at (u, v); w_u along u, d_v along v."""
         e, n = fr.p(u, v)
         # d runs along the lot frontage for rows and shops (along_u), else across.
@@ -298,6 +307,11 @@ def build(context, masses, protected, ink, project, rail_edge):
             w, d, bearing = d_v, w_u, fr.bearing(True)
         else:
             w, d, bearing = w_u, d_v, fr.bearing(False)
+        # T-4596: every kit is turned so that its front is the same face of its box (FRONT
+        # below): a half turn leaves the plan as it was. The box's +x is -v of the block
+        # for along_u and +u otherwise, and its -z is +v otherwise.
+        if flip:
+            bearing = round((bearing + 180) % 360, 2)
         poly = Polygon(corners(e, n, w, d, bearing))
         if not free(poly):
             return None
@@ -358,7 +372,7 @@ def build(context, masses, protected, ink, project, rail_edge):
                     if ue is not None and h(v, fr.o[1], 7) < .9:
                         hgt = shop_height(fr.o, v, kind)
                         m = mass(fr, ue - sign*(.45 + band/2), v + span/2, band, span - .25,
-                                 hgt, shop_color(fr.o, v), 2, False, frontage=name)
+                                 hgt, shop_color(fr.o, v), 2, False, flip=sign < 0, frontage=name)
                         if m:
                             stats["shops"] += 1
                             fabric["aprons"].append(apron(fr, ue + sign*.3, v, v + span, sign, "u"))
@@ -372,6 +386,7 @@ def build(context, masses, protected, ink, project, rail_edge):
             u = -L/2 + end_band[-1] + (.3 if end_band[-1] else 0)
             stop = L/2 - end_band[1] - (.3 if end_band[1] else 0)
             run, lined_lots = [], set()
+            park, cells = {}, []      # T-4596: the lots whose walk stands behind a grass plat
             while u + LOT <= stop + .01:
                 lot_u = u + LOT/2
                 corner = (u - (-L/2) < LOT*1.5 and not end_band[-1]) or (stop - u < LOT*2.5 and not end_band[1])
@@ -387,13 +402,13 @@ def build(context, masses, protected, ink, project, rail_edge):
                         dep = min(depth - 3, 18 + 6*h(lot_u, 5))
                         hgt = shop_height(fr.o, lot_u, kind or "shops")
                         m = mass(fr, u + span/2, ve - vs*(.45 + dep/2), span - .25, dep, hgt,
-                                 shop_color(fr.o, lot_u), 2, True, frontage=name)
+                                 shop_color(fr.o, lot_u), 2, True, flip=vs > 0, frontage=name)
                         if not m and k > 1:
                             # T-4573: one lot's shop where the wider one meets a survey volume.
                             ve1 = fr.edge(zuv, "v", vs, u, u + LOT)
                             if ve1 is not None:
                                 m = mass(fr, u + LOT/2, ve1 - vs*(.45 + dep/2), LOT - .25, dep, hgt,
-                                         shop_color(fr.o, lot_u), 2, True, frontage=name)
+                                         shop_color(fr.o, lot_u), 2, True, flip=vs > 0, frontage=name)
                                 if m:
                                     span, ve = LOT, ve1
                         if m:
@@ -404,6 +419,15 @@ def build(context, masses, protected, ink, project, rail_edge):
                 if not residential_ok:
                     u += LOT
                     continue
+                # T-4596: the grass plat and the walk behind it, wherever nothing kept
+                # stands in the sidewalk space.
+                lot_edge = fr.edge(zuv, "v", vs, u, u + LOT)
+                lot_edge = vs*W/2 if lot_edge is None else lot_edge
+                if free(Polygon([fr.p(u + .05, lot_edge - vs*.4), fr.p(u + LOT - .05, lot_edge - vs*.4),
+                                 fr.p(u + LOT - .05, lot_edge - vs*(PARK + .15)), fr.p(u + .05, lot_edge - vs*(PARK + .15))])):
+                    park[round(u, 2)] = PARK
+                    cells.append((u, lot_edge))
+                pk = park.get(round(u, 2), 0.)
                 front = Polygon([fr.p(u, vs*W/2), fr.p(u+LOT, vs*W/2),
                                  fr.p(u+LOT, vs*(W/2-22)), fr.p(u, vs*(W/2-22))])
                 evidence = inked(front)
@@ -412,12 +436,10 @@ def build(context, masses, protected, ink, project, rail_edge):
                 elif h(lot_u, vs, 11) > (.97 if evidence > .08 else VACANT_DRAW):
                     stats["vacant"] += 1
                     # T-4573: a vacant lot is drawn as one (weeds, a board fence, a billboard).
-                    lot_edge = fr.edge(zuv, "v", vs, u, u + LOT)
-                    lot_edge = vs*W/2 if lot_edge is None else lot_edge
-                    lot = Polygon([fr.p(u + .4, lot_edge - vs*.3), fr.p(u + LOT - .4, lot_edge - vs*.3),
-                                   fr.p(u + LOT - .4, lot_edge - vs*14), fr.p(u + .4, lot_edge - vs*14)])
+                    lot = Polygon([fr.p(u + .4, lot_edge - vs*(.3 + pk)), fr.p(u + LOT - .4, lot_edge - vs*(.3 + pk)),
+                                   fr.p(u + LOT - .4, lot_edge - vs*(14 + pk)), fr.p(u + .4, lot_edge - vs*(14 + pk))])
                     if free(lot):
-                        ve_, vn_ = fr.p(lot_u, lot_edge - vs*.6)
+                        ve_, vn_ = fr.p(lot_u, lot_edge - vs*(.6 + pk))
                         face_ = fr.bearing(False) if vs > 0 else (fr.bearing(False) + 180) % 360
                         fabric["vacant"].append([round(ve_, 1), round(vn_, 1), round(face_, 1)])
                     u += LOT
@@ -436,15 +458,17 @@ def build(context, masses, protected, ink, project, rail_edge):
                 j = i + 1
                 while j < len(run) and abs(run[j] - run[j-1] - LOT) < .01 and j - i < 6:
                     j += 1
+                pk = park.get(round(u, 2), 0.)
                 if r < .3 and j - i >= 3:
                     k = 3 + int(h(u, 9) * (min(6, j - i) - 2))
-                    if house(fr, fabric, mass, run[i], k, vs, reach(run[i], k), depth, "row"):
+                    same = all(park.get(round(q, 2), 0.) == pk for q in run[i:i + k])
+                    if same and house(fr, fabric, mass, run[i], k, vs, reach(run[i], k), depth, "row", pk):
                         stats["built"] += k
                         i += k
                         continue
                     # T-4573: where the row meets a survey volume, each lot is tried alone.
                 typ = "frame" if r > .86 and round(u, 2) not in lined_lots else "flat"
-                if house(fr, fabric, mass, u, 1, vs, reach(u, 1), depth, typ):
+                if house(fr, fabric, mass, u, 1, vs, reach(u, 1), depth, typ, pk):
                     stats["built"] += 1
                 i += 1
             # Parkway elms on the residential frontages south of 23rd Street.
@@ -453,8 +477,27 @@ def build(context, masses, protected, ink, project, rail_edge):
                 t = -L/2 + end_band[-1] + (.3 if end_band[-1] else 0) + 2*LOT
                 while t < L/2 - end_band[1] - 9:
                     if h(t, vs, fr.o[1], 13) < .62:
-                        trees.append((fr.p(t, reach(t, .1) - vs*1.05), 9 + 6*h(t, vs, 17)))
+                        # T-4596: in the grass plat where there is one (between the lots
+                        # either side), else behind the walk as before. The second point is
+                        # the one checked against reserved ground.
+                        behind = fr.p(t, reach(t, .1) - vs*1.05)
+                        plat = sum(1 for q, _ in cells if abs(q - t) < .01 or abs(q + LOT - t) < .01) == 2
+                        at = fr.p(t, reach(t, .1) + vs*(1.9 - PLAT/2)) if plat else behind
+                        trees.append((at, 9 + 6*h(t, vs, 17), behind))
                     t += 2*LOT
+            # T-4596: runs of lots with a grass plat: [e0, n0, e1, n1, facing] along the
+            # model's kerbside walk edge, the street on the facing side.
+            face_ = fr.bearing(False) if vs > 0 else (fr.bearing(False) + 180) % 360
+            k0 = 0
+            while k0 < len(cells):
+                k1 = k0
+                # A skewed street's edge creeps a few centimetres a lot: one straight run.
+                while k1 + 1 < len(cells) and abs(cells[k1 + 1][0] - cells[k1][0] - LOT) < .01 \
+                        and abs(cells[k1 + 1][1] - cells[k1][1]) < .15:
+                    k1 += 1
+                (ea, na), (eb, nb) = fr.p(cells[k0][0], cells[k0][1]), fr.p(cells[k1][0] + LOT, cells[k1][1])
+                fabric["parkway"].append([round(ea, 2), round(na, 2), round(eb, 2), round(nb, 2), round(face_, 1)])
+                k0 = k1 + 1
     seen, fences = set(), []
     for f in fabric["fences"]:
         key = tuple(round(x) for x in f[:4])
@@ -463,6 +506,77 @@ def build(context, masses, protected, ink, project, rail_edge):
         seen.add(key)
         fences.append(f)
     fabric["fences"] = fences
+    # T-4596. Each kept house, row and store is turned (by quarter turns, its plan unchanged)
+    # so that its front is the face the wall shader draws a front on: +x for a row or a
+    # store, -z for a house. A house or row then gets a stoop at each front door and a walk
+    # out to the public one; where there is no room for the stoop the front is turned away,
+    # so the door on the street stays at the ground.
+    names = [(r[5] or "").lower() for r in rows]
+    plats = [Polygon([(ea, na), (eb, nb), (eb - sin(radians(f))*PARK, nb - cos(radians(f))*PARK),
+                      (ea - sin(radians(f))*PARK, na - cos(radians(f))*PARK)]) for ea, na, eb, nb, f in fabric["parkway"]]
+    plat_tree = STRtree(plats) if plats else None
+    turned = stooped = 0
+    for i, m in enumerate(kept):
+        if m["style"] not in (0, 1, 2):
+            continue
+        plan, c = kept_plans[i], kept_plans[i].centroid
+        near = list(tree.query(plan, predicate="dwithin", distance=WALK + 16))
+        if m["style"] == 2:
+            near = [j for j in near if any(k in names[j] for k in SHOP_STREETS)] or near
+        j = min(near, key=lambda j: lines[j].distance(plan)) if near else tree.nearest(c)
+        q = lines[j].interpolate(lines[j].project(c))
+        dist = c.distance(q)
+        if dist < .5:
+            continue
+        de, dn = (q.x - c.x)/dist, (q.y - c.y)/dist
+        best = (-2, 0)
+        for turn in (0, 90, 180, 270):
+            b = radians(m["bearing_deg"] + turn)
+            fe, fn = (cos(b), -sin(b)) if m["style"] else (sin(b), cos(b))
+            if fe*de + fn*dn > best[0] + 1e-6:
+                best = (fe*de + fn*dn, turn)
+
+        def turn_by(turn):
+            if turn in (90, 270):
+                m["w"], m["d"] = m["d"], m["w"]
+            m["bearing_deg"] = round((m["bearing_deg"] + turn) % 360, 2)
+        if best[1]:
+            turn_by(best[1])
+            turned += 1
+        if m["style"] == 2 or not raised(m):
+            continue
+        b = radians(m["bearing_deg"])
+        um, vm = (sin(b), cos(b)), (cos(b), -sin(b))
+        if m["style"] == 1:
+            kind, out = 0, vm
+            spots = [(m["w"]/2 + .8, z) for z in doors(m["d"], max(1, int(m["d"]/7.6 + .5)))]
+        else:
+            kind, out = (5 if m["color"] in FRAME else 4), um
+            spots = [(doors(m["w"], 1)[0], -(m["d"]/2 + PORCH_KINDS[kind][0]/2))]
+        deep, found = PORCH_KINDS[kind][0], []
+        for x, z in spots:
+            e, n = m["e"] + x*vm[0] - z*um[0], m["n"] + x*vm[1] - z*um[1]
+            face = degrees(atan2(out[0], out[1])) % 360
+            step = Polygon(corners(e + out[0]*.1, n + out[1]*.1, 1.8, deep, face))
+            if hard.intersects(step) or any(k != i for k in kept_tree.query(step, predicate="intersects")) \
+                    or any(step.intersects(g) for g in placed_near(step)):
+                found = None
+                break
+            front = Point(e + out[0]*deep/2, n + out[1]*deep/2)
+            k = tree.nearest(front)
+            gap = lines[k].distance(front) - WALK
+            foot = lines[k].interpolate(lines[k].project(front))
+            if gap > 1.2 and plat_tree is not None:
+                t = (gap - 1.0)/(gap + WALK)
+                inside = Point(front.x + (foot.x - front.x)*t, front.y + (foot.y - front.y)*t)
+                if len(plat_tree.query(inside, predicate="within")):
+                    gap -= PARK_WALK
+            found.append([round(e, 1), round(n, 1), round(face, 1), 1.8, kind, 1, round(max(0., min(gap, 6.)), 1)])
+        if found is None:
+            turn_by(180)
+            continue
+        fabric["porches"].extend(found)
+        stooped += len(found)
     # T-4573. Unbuilt frontage on the shop streets outside the blocks laid out above (the
     # east side of Cottage Grove above 35th, the west side of State): the survey inks nothing
     # there, so it is drawn as vacant lots, not built and not left as lawn.
@@ -503,6 +617,7 @@ def build(context, masses, protected, ink, project, rail_edge):
     fabric["aprons"].extend(courts)
     stats.update(forecourts=len(courts), alleys=len(fabric["alleys"]), porches=len(fabric["porches"]),
                  yards=len(fabric["yards"]), vacant_drawn=len(fabric["vacant"]), lanes=len(lanes),
+                 parkway=len(fabric["parkway"]), turned=turned, kept_stoops=stooped,
                  sheds=len(fabric["sheds"]), fences=len(fences), added=len(added), snapped=snapped,
                  replaced=len(refill))
     fabric["counts"] = stats
@@ -707,15 +822,38 @@ def apron(fr, a, v, b, sign, axis):
 
 
 # [depth, deck height, storey height] of a stoop, a flat's porch, a frame house's porch and a
-# rear porch (south-fabric-1933.js keeps the same table).
-PORCH_KINDS = [[1.6, 1.3, 0], [2.5, 1.1, 3.2], [2.5, .7, 3.2], [2.6, .9, 3.0]]
+# rear porch (south-fabric-1933.js keeps the same table). T-4596: 4 and 5 are the stoops of a
+# kept masonry house and a kept frame one, to the sills south-walls-1933.js draws their doors at.
+PORCH_KINDS = [[1.6, 1.3, 0], [2.5, 1.1, 3.2], [2.5, .7, 3.2], [2.6, .9, 3.0], [1.6, 1.1, 0], [1.3, .7, 0]]
+FRAME = set(PALETTE["frame"])
 
 
-def house(fr, fabric, mass, u, k, vs, edge, depth, typ):
-    """One kit on k lots. vs is +1 for the +v frontage; edge is the lot line."""
+def doors(length, lots):
+    """T-4596. Where south-walls-1933.js draws the door of each lot along a front `length`
+    long, from the front's middle and along the face's own axis (the box's +z on its x
+    faces, +x on its z faces): the last bay of each lot."""
+    pitch = length / lots
+    bays = max(1, int((pitch - .40) / 2.34 + .5))
+    return [-length/2 + pitch*(j + .5) + (.5*bays - .5)*pitch/bays for j in range(lots)]
+
+
+def raised(m):
+    """Whether the front door of a kept house or row is drawn at its stoop's height: the
+    same sums as the wall shader's (the storey must leave a door 1.9 m high)."""
+    H = m["height_m"]
+    floors = max(1, int((H - .65) / 3.25 + .5))
+    base, cap = min(.78, .1*H), min(1.6, max(.45, .045*H))
+    sill = 1.3 if m["style"] == 1 else .7 if m["color"] in FRAME else 1.1
+    return (H - cap - base)/floors - .32 - (sill - base) >= 1.9
+
+
+def house(fr, fabric, mass, u, k, vs, edge, depth, typ, park=0.):
+    """One kit on k lots. vs is +1 for the +v frontage; edge is the kerbside walk's
+    far edge; park (T-4596) is how far the lot line stands behind it, past the grass
+    plat and the walk."""
     lot_u = u + k*LOT/2
     r = h(lot_u, vs, 41)
-    set_back = 3.0 + 2.5*h(lot_u, vs, 43)
+    set_back = 3.0 + 2.5*h(lot_u, vs, 43) + park
     if typ == "row":
         dep = 14 + 5*r
         storeys = 2 + (h(lot_u, 47) > .55)
@@ -737,7 +875,7 @@ def house(fr, fabric, mass, u, k, vs, edge, depth, typ):
         family = "stone" if h(lot_u, 53) < .34 else "brick"
         width = 6.6 + .5*h(lot_u, 59)
         style = 0
-    dep = min(dep, depth - 9)
+    dep = min(dep, depth - 9 - park)
     if dep < 8:
         return False
     pool = PALETTE[family]
@@ -751,9 +889,9 @@ def house(fr, fabric, mass, u, k, vs, edge, depth, typ):
     v_front = edge - vs*set_back
     v_mid = v_front - vs*dep/2
     if typ == "row":
-        m = mass(fr, lot_u, v_mid, width, dep, hgt, color, style, True, **roof)
+        m = mass(fr, lot_u, v_mid, width, dep, hgt, color, style, True, flip=vs > 0, **roof)
     else:
-        m = mass(fr, lot_u, v_mid, width, dep, hgt, color, style, False, **roof)
+        m = mass(fr, lot_u, v_mid, width, dep, hgt, color, style, False, flip=vs < 0, **roof)
     if not m:
         return False
     face = fr.bearing(False) if vs > 0 else (fr.bearing(False) + 180) % 360
@@ -762,7 +900,9 @@ def house(fr, fabric, mass, u, k, vs, edge, depth, typ):
         cu = u + LOT*(i + .5)
         pw = (min(width, LOT) - .8) if typ != "row" else LOT - 1.2
         if typ == "row":
-            porch = [cu, v_front + vs*.8, 1.8, 1.6, 1.3, 0, 1]
+            # T-4596: the stoop stands at the lot's own door (it stood at the lot's middle,
+            # before a window). The row's box runs -a of the block for vs > 0, else +a.
+            porch = [lot_u + vs*doors(m["d"], k)[i if vs > 0 else k - 1 - i], v_front + vs*.8, 1.8, 1.6, 1.3, 0, 1]
         else:
             levels = storeys if typ == "flat" and h(cu, 73) < .55 else 1
             porch = [cu, v_front + vs*1.25, min(pw, 5.4), 2.5, 1.1 if typ == "flat" else .7,
@@ -772,8 +912,14 @@ def house(fr, fabric, mass, u, k, vs, edge, depth, typ):
         # walk]; the kind (PORCH_KINDS: its depth, deck and storey) replaces three columns.
         kind = 0 if typ == "row" else 1 if typ == "flat" else 2
         assert [porch[3], porch[4], porch[5]] == PORCH_KINDS[kind]
-        fabric["porches"].append([round(e, 1), round(n, 1), round(face, 1), round(porch[2], 1), kind, porch[6],
-                                  round(max(0., set_back - (porch[1] - v_front)*vs - porch[3]/2), 1)])
+        # T-4596: with a grass plat the front walk stops at the walk behind it.
+        row = [round(e, 1), round(n, 1), round(face, 1), round(porch[2], 1), kind, porch[6],
+               round(max(0., set_back - (PARK_WALK if park else 0.) - (porch[1] - v_front)*vs - porch[3]/2), 1)]
+        if typ == "row":
+            # ...and how far the lot's middle lies along the stoop's own side axis (the
+            # renderer's: east of a north-facing stoop). The front lawn is the lot's.
+            row.append(round((cu - porch[0])*vs, 1))
+        fabric["porches"].append(row)
         v_back = v_front - vs*dep
         if typ != "row" and storeys >= 2:
             e, n = fr.p(cu, v_back - vs*1.3)

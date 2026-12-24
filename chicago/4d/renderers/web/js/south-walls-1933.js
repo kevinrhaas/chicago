@@ -42,7 +42,10 @@ export function finishCode(color) {
 // this wall, even on rotated Sanborn outlines. The fourth component runs
 // down the projecting cornice in Full. Light has a flush parapet.
 // T-4573: vSouthRoof carries the roof's own metres (x, z) and half its size.
-export const varying = 'varying vec4 vSouthEye;\nvarying vec4 vSouthRoof;\n';
+// T-4596: vSouthFront is 1 on the front of the box: its +x face for a row or a store, its
+// -z face for a house (tools/south_fabric_1933.py turns every box that way). A shop front
+// is drawn there only, and a house's or row's door there stands at its stoop's height.
+export const varying = 'varying vec4 vSouthEye;\nvarying vec4 vSouthRoof;\nvarying float vSouthFront;\n';
 export const eye = `
   vec3 eyeVector = cameraPosition - (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz;
   vec3 axisX = instanceMatrix[0].xyz / fsc.x;
@@ -50,6 +53,7 @@ export const eye = `
   vSouthEye = vec4(dot(eyeVector, xFace ? axisZ : axisX), eyeVector.y,
                    abs(dot(eyeVector, xFace ? axisX : axisZ)), aCorn.w);
   vSouthRoof = vec4(position.x * fsc.x, position.z * fsc.z, .5 * fsc.x, .5 * fsc.z);
+  vSouthFront = xFace ? step(.5, normal.x) : step(.5, -normal.z);
 `;
 
 export const declarations = varying + `
@@ -177,12 +181,19 @@ if (vWall == 0.) {
     wall *= 1.-.28*fBox(abs(u)-.5*pitch,.064,aa.x);
     wall = mix(wall,trim*.75,fBox(y-base,.049,aa.y));
 
-    bool display=shop && lower;
-    bool door=lower && !shop && (loft || (terrace ? vWall>0. : vWall<0.))
-              && i==(loft ? floor(.5*bays) : (variant>.5 ? 0. : bays-1.));
+    bool front=vSouthFront>.5;
+    bool display=shop && lower && vWall>0. && front;
+    // The door is the last bay of each lot (the generator's doors() puts the stoop there);
+    // a store has its own in the front and a plain one at the back.
+    bool door=lower && (loft || (shop ? vWall>0. && !front : terrace ? vWall>0. : vWall<0.))
+              && i==(loft ? floor(.5*bays) : bays-1.);
+    // At the front, up the stoop: 1.3 m for a row, 1.1 m for a flat, 0.7 m for a frame
+    // house, where the storey leaves a door's height (the generator's raised()).
+    float sillY=terrace ? 1.3 : finish>1.5 ? .7 : 1.1;
+    bool raised=door && !loft && !shop && front && (first-.32)-(sillY-base)>=1.9;
     // One shop front per lot. Paired sash in flats and larger industrial
     // lights share the reveal model. Front doors have a glazed overlight.
-    float foot=door || display ? .085-base : min(.69,st*.235);
+    float foot=raised ? sillY-base : door || display ? .085-base : min(.69,st*.235);
     float head=st-(display ? .37 : .32);
     vec2 ext=vec2(display ? .5*pitch-.36 : door ? .657 : min(.38*spacing,loft ? 1.21 : .57),
                   .5*(head-foot));
