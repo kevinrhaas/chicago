@@ -88,13 +88,13 @@ const CELL_M = 1.0;
  *  millimetres over it so the three cannot fight for the same depth. */
 const LIFT_M = { base: 0.022, bed: 0.028, path: 0.034 };
 
-/** T-3527: the most distinct day windows one scene's dated grounds may carry. */
 /** T-4579: the held interiors' boxes a yard surface leaves out (holdCut, below). */
 export const HOLD_MAX = 16;
 /** T-4585: how far past a held building's walls its yard ground is left out too. The ground just
  *  outside the wall's foot, pulled forward by the yard's polygon offset, drew over the rooms'
  *  skirting as a pale line (the 1812 stables); the wall hides that ground from the street. */
 export const HOLD_GROW_M = 0.5;
+/** T-3527: the most distinct day windows one scene's dated grounds may carry. */
 export const DATED_MAX = 8;
 
 /** How wide the trampled-grass fringe reaches in from a working yard's fence,
