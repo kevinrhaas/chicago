@@ -50,6 +50,13 @@ export const GAUGE_HALF = 0.7175;
  *  cost what they did; trains-1871.js asks for it. A car in full is drawn only near the eye (trains-1871.js MID_M),
  *  so the 36 triangles a wheel are spent only there. */
 export const BRAKE_WHEEL_SIDES = 16;
+/** The 1871 smooth sweep, round 3 (2026-12-24): how round a body is built, the builders' `round`. Unset (1893's cars) is the
+ *  shape as it was. ROUND.car: the 1871 car at every tier, its roofs drawn as the arcs they are, a tender's tank turned at its
+ *  back corners and its coping flared, the cordwood's ends round, all paid for by faces nobody can see. ROUND.near: the same in
+ *  more chords, every turned part in more sides (`turned`), the cordwood packed: only close to the eye (trains-1871.js FINE_CAR_M). */
+export const ROUND = Object.freeze({ car: 1, near: 2 });
+/** The sides a turned part of radius `r` takes close to the eye; four sides are a square thing, kept. */
+const turned = (seg, r) => (seg === 4 ? 4 : Math.max(seg, r > 0.5 ? 40 : r > 0.3 ? 32 : r > 0.15 ? 24 : r > 0.05 ? 16 : 10));
 export const CRANK_R = 0.305;             // half the 24-inch stroke
 
 /** The engine's layout in its frame (z forward from the middle of its 9.9 m over the drawbar and pilot). */
@@ -89,8 +96,9 @@ export const ROOFS = Object.freeze(['clerestory', 'arched']);
 
 // ---- the builder ---------------------------------------------------------------------------
 
-/** Solids pushed in the car's frame (x across, y up from the rail head, z forward), each with its finish. */
-export function builder() {
+/** Solids pushed in the car's frame (x across, y up from the rail head, z forward), each with its finish;
+ *  `near`: turned parts in the sides they take close to the eye. */
+export function builder(near = false) {
   const parts = [], axles = [];
   const paint = (g, f) => {
     if (g.index) g = g.toNonIndexed();
@@ -117,8 +125,43 @@ export function builder() {
     },
     /** Both sides' copies of a box (x0..x1, mirrored). */
     pair(x0, y0, z0, x1, y1, z1, f) { api.box(x0, y0, z0, x1, y1, z1, f); api.box(-x1, y0, z0, -x0, y1, z1, f); },
+    /** A smooth sheet over a grid of points, rows then columns, lit as the curve it is; the side a row and a column turn
+     *  counter-clockwise from (row x column) faces out. */
+    sheet(rows, f) {
+      const g = new THREE.BufferGeometry(), c = rows[0].length, idx = [];
+      g.setAttribute('position', new THREE.Float32BufferAttribute(rows.flat(2), 3));
+      for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < c - 1; j++) { const a = i * c + j, b = a + c; idx.push(a, b, b + 1, a, b + 1, a + 1); }
+      g.setIndex(idx); g.computeVertexNormals();
+      paint(g, f);
+    },
+    /** A flat face over an outline (convex enough to fan from its first corner), counter-clockwise from the side that shows. */
+    fan(pts, f) {
+      const g = new THREE.BufferGeometry(), v = [];
+      for (let i = 1; i < pts.length - 1; i++) v.push(...pts[0], ...pts[i], ...pts[i + 1]);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
+      paint(g, f);
+    },
+    /** A round end on each side at x and -x, centred at (y, z): a log's cut end. */
+    ends(x, y, z, r, seg, f) {
+      for (const s of [-1, 1]) api.fan(Array.from({ length: seg }, (_, i) => [s * x, y + r * Math.cos(i * 2 * Math.PI / seg), z + s * r * Math.sin(i * 2 * Math.PI / seg)]), f);
+    },
+    /** A box's four walls, its top and foot left out (they lie under the roof and on the sills). */
+    walls(x0, y0, z0, x1, y1, z1, f) {
+      for (const s of [-1, 1]) { const z = s > 0 ? z1 : z0, a = s > 0 ? x0 : x1, b = s > 0 ? x1 : x0; api.face([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], f); }
+      api.skin(x1, y0, z0, y1, z1, f);
+    },
+    /** pair() laid on a body's side: its inner face, which nobody sees, left out. */
+    trim(x0, y0, z0, x1, y1, z1, f) {
+      for (const s of [-1, 1]) {
+        const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).toNonIndexed();
+        for (const k of ['position', 'normal']) { const a = g.getAttribute(k).array, cut = s > 0 ? 18 : 0; g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from([...a.slice(0, cut), ...a.slice(cut + 18)]), 3)); }
+        g.translate(s * (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        paint(g, f);
+      }
+    },
     /** A cylinder (or frustum rA at a .. rB at b) along `axis`, centred at (u, v) across it. */
     cyl(axis, u, v, a, b, rA, rB, f, seg = 12, open = false) {
+      if (near) seg = turned(seg === 4 ? 5 : seg, Math.max(rA, rB));
       const g = new THREE.CylinderGeometry(rB, rA, Math.max(1e-3, Math.abs(b - a)), seg, 1, open);
       if (axis === 'z') { g.rotateX(Math.PI / 2); g.translate(u, v, (a + b) / 2); }
       else if (axis === 'x') { g.rotateZ(-Math.PI / 2); g.translate((a + b) / 2, u, v); }
@@ -127,6 +170,7 @@ export function builder() {
     },
     /** A turned solid about `axis` through (u, v): profile [[r, h], ...] with h along the axis from h0. */
     lathe(axis, u, v, h0, profile, f, seg = 16) {
+      if (near) seg = turned(seg, Math.max(...profile.map((p) => p[0])));
       const g = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(Math.max(r, 1e-4), h)), seg);
       if (axis === 'z') { g.rotateX(Math.PI / 2); g.translate(u, v, h0); }
       else if (axis === 'x') { g.rotateZ(-Math.PI / 2); g.translate(h0, u, v); }
@@ -135,6 +179,7 @@ export function builder() {
     },
     /** A bar of section w×h (or round, r = w/2, when h is 0) from point p to point q. */
     bar(p, q, w, h, f, sides = 6) {
+      if (near) sides = turned(sides + 1, w / 2);
       tmpA.set(...p); tmpB.set(...q);
       const L = tmpA.distanceTo(tmpB);
       if (L < 1e-4) return;
@@ -211,10 +256,10 @@ export function builder() {
 
 /** Gilt pinstripe round a rectangle on a side face at x (the face looking out along sign(x)), y0..y1 × z0..z1. */
 function stripe(B, x, y0, y1, z0, z1, w = 0.018, f = P.gilt) {
-  const s = Math.sign(x) || 1, x0 = x, x1 = x + s * 0.004;
-  const lo = Math.min(x0, x1), hi = Math.max(x0, x1);
-  B.box(lo, y0, z0, hi, y0 + w, z1, f); B.box(lo, y1 - w, z0, hi, y1, z1, f);
-  B.box(lo, y0, z0, hi, y1, z0 + w, f); B.box(lo, y0, z1 - w, hi, y1, z1, f);
+  // only its face: it stands 4 mm off the panel, and its edges, which nobody sees, cost five times what it does
+  const s = Math.sign(x) || 1, X = x + s * 0.004;
+  const one = (a, b, c, d) => B.face([X, a, s > 0 ? d : c], [X, a, s > 0 ? c : d], [X, b, s > 0 ? c : d], [X, b, s > 0 ? d : c], f);
+  one(y0, y0 + w, z0, z1); one(y1 - w, y1, z0, z1); one(y0, y1, z0, z0 + w); one(y0, y1, z1 - w, z1);
 }
 
 /**
@@ -293,8 +338,8 @@ function drawhead(B, s, ze, y = 0.98, link = true) {
  * point (+4.9). The driving wheels, rods and crossheads are drawn on their own (driverGeometry,
  * sideRodGeometry, mainRodGeometry, crossheadGeometry) where locoMotion puts them.
  */
-export function locoGeometry({ fuel = 'wood', stack = stackOfFuel(fuel) } = {}) {
-  const B = builder();
+export function locoGeometry({ fuel = 'wood', stack = stackOfFuel(fuel), round = 0 } = {}) {
+  const B = builder(round === ROUND.near);
   const { zR, zF, zT, truckHalf, yB, rB } = LOCO, L2 = LOCO.length / 2;
   const zSmokeF = 3.45, zSmokeB = 1.95, zFireF = -1.95, zCabF = LOCO.cab[1], zCabB = LOCO.cab[0], yF = LOCO.floorY;
   const rS = 0.64, rW = 0.66;                                    // the smokebox's and the wagon top's radii
@@ -512,15 +557,12 @@ export function locoGeometry({ fuel = 'wood', stack = stackOfFuel(fuel) } = {}) 
       B.box(Math.min(s * 0.86, s * 0.9), yBt, zf, Math.max(s * 0.86, s * 0.9), yWin1, zf + 0.03, P.woodVarnish);
     }
     // the roof: an arch of boards over the cab, overhanging before and well behind, its eaves trimmed
-    const zr0 = zb - 0.92, zr1 = zf + 0.16, xr = 1.42, n = 8;
-    for (let k = 0; k < n; k++) {
-      const a0 = -1 + (2 * k) / n, a1 = -1 + (2 * (k + 1)) / n;
-      const y0 = yE + 0.24 * (1 - a0 * a0), y1 = yE + 0.24 * (1 - a1 * a1);
-      const p = (a, y, z) => [a * xr, y, z];
-      B.quad(p(a0, y0 + 0.05, zr0), p(a1, y1 + 0.05, zr0), p(a1, y1 + 0.05, zr1), p(a0, y0 + 0.05, zr1), P.roof);
-      B.quad(p(a0, y0, zr0), p(a1, y1, zr0), p(a1, y1, zr1), p(a0, y0, zr1), P.woodVarnish);   // its underside, varnished boards
-      for (const z of [zr0, zr1]) B.quad(p(a0, y0, z), p(a1, y1, z), p(a1, y1 + 0.05, z), p(a0, y0 + 0.05, z), P.dark);
-    }
+    const zr0 = zb - 0.92, zr1 = zf + 0.16, xr = 1.42, n = round === ROUND.near ? 20 : 12;
+    const arc = (dy, z) => Array.from({ length: n + 1 }, (_, k) => { const a = -1 + (2 * k) / n; return [a * xr, yE + 0.24 * (1 - a * a) + dy, z]; });
+    const across = (a, b) => a.map((p, k) => [p, b[k]]);
+    B.sheet(across(arc(0.05, zr1), arc(0.05, zr0)), P.roof);
+    B.sheet(across(arc(0, zr0), arc(0, zr1)), P.woodVarnish);                          // its underside, varnished boards
+    B.sheet(across(arc(0, zr1), arc(0.05, zr1)), P.dark); B.sheet(across(arc(0.05, zr0), arc(0, zr0)), P.dark);
     for (const s of [-1, 1]) B.quad([s * xr, yE, zr0], [s * xr, yE + 0.05, zr0], [s * xr, yE + 0.05, zr1], [s * xr, yE, zr1], P.dark);
     B.box(-0.3, yE + 0.27, zb + 0.2, 0.3, yE + 0.36, zf - 0.3, P.roof);              // the ventilator
     for (const s of [-1, 1]) B.bar([s * xo, yE, zb], [s * 1.35, yE + 0.02, zr0 + 0.05], 0.03, 0.03, P.iron);   // the roof's brackets behind
@@ -640,8 +682,8 @@ export function locoMotion(roll, out = { sides: [{}, {}] }) {
 
 /** The tender for `fuel`, z ±3.4 (its front, +z, to the engine): the frame, the horseshoe tank with its flared coping
  *  and rivets, the coal or cordwood in the space between its legs, the water hatch, the tool boxes and the brake. */
-export function tenderGeometry({ fuel = 'wood', brakeSides = 12 } = {}) {
-  const B = builder();
+export function tenderGeometry({ fuel = 'wood', brakeSides = 12, round = 0 } = {}) {
+  const B = builder(round === ROUND.near), near = round === ROUND.near;
   const zb = -3.3, zf = 3.1, zLeg = 1.0, xo = 1.3, y0 = 1.22, y1 = 2.36;
   // the frame: wooden sills, end beams, drawheads
   B.box(-1.28, 0.88, -3.38, 1.28, y0, 3.38, P.dark);
@@ -651,25 +693,40 @@ export function tenderGeometry({ fuel = 'wood', brakeSides = 12 } = {}) {
   B.box(-0.7, 1.2, 3.1, 0.7, 1.26, 3.45, P.deck);
   truck(B, 1.75, 0.68); truck(B, -1.75, 0.68);
   // the tank: its sides the whole length, its back, and the legs' inner walls round the fuel space
+  const rc = round ? 0.2 : 0, zs0 = round ? zLeg : zb;
+  if (round) {
+    // the tank's shell in one sheet, turned round its two back corners (0.2 m), and the coping flared out from it all round
+    const n = near ? 8 : 4, path = [[xo, zLeg, 1, 0]];
+    for (const s of [1, -1]) for (let k = 0; k <= n; k++) {
+      const a = (s > 0 ? k : n - k) / n * Math.PI / 2, c = Math.cos(a), d = Math.sin(a);
+      path.push([s * (xo - rc + rc * c), zb + rc - rc * d, s * c, -d]);
+    }
+    path.push([-xo, zLeg, -1, 0]);
+    B.sheet(path.map(([x, z]) => [[x, y0, z], [x, y1, z]]), P.livery);
+    B.fan(path.map(([x, z]) => [x, y1 - 0.01, z]), P.dark);
+    path[0][1] = path[path.length - 1][1] = zf;
+    const m = near ? 5 : 2, flare = path.map(([x, z, nx, nz]) => Array.from({ length: m + 1 }, (_, j) => { const v = j / m; return [x + nx * 0.15 * v * v, y1 + 0.18 * v, z + nz * 0.05 * v * v]; }));
+    B.sheet(flare, P.livery); B.sheet(flare.map((q) => q.slice().reverse()), P.livery);
+  }
   for (const s of [-1, 1]) {
-    B.box(Math.min(s * (xo - 0.04), s * xo), y0, zb, Math.max(s * (xo - 0.04), s * xo), y1, zf, P.livery);
+    B.box(Math.min(s * (xo - 0.04), s * xo), y0, zs0, Math.max(s * (xo - 0.04), s * xo), y1, zf, P.livery);
     B.box(Math.min(s * 0.62, s * 0.66), y0 + 0.3, zLeg, Math.max(s * 0.62, s * 0.66), y1, zf, P.livery);
-    stripe(B, s * (xo + 0.001), y0 + 0.1, y1 - 0.12, zb + 0.15, zf - 0.15, 0.02);           // the gilt panel
-    stripe(B, s * (xo + 0.001), y0 + 0.17, y1 - 0.19, zb + 0.22, zf - 0.22, 0.008);
+    stripe(B, s * (xo + 0.001), y0 + 0.1, y1 - 0.12, zb + 0.15 + rc / 2, zf - 0.15, 0.02);           // the gilt panel
+    stripe(B, s * (xo + 0.001), y0 + 0.17, y1 - 0.19, zb + 0.22 + rc / 2, zf - 0.22, 0.008);
     // the coping, flared out along the top
-    B.quad([s * xo, y1, zb], [s * (xo + 0.15), y1 + 0.18, zb - 0.05], [s * (xo + 0.15), y1 + 0.18, zf + 0.02], [s * xo, y1, zf], P.livery);
+    if (!round) B.quad([s * xo, y1, zb], [s * (xo + 0.15), y1 + 0.18, zb - 0.05], [s * (xo + 0.15), y1 + 0.18, zf + 0.02], [s * xo, y1, zf], P.livery);
     // rivets: along the bottom and top seams and down the vertical seams
     const pts = [];
-    for (let z = zb + 0.08; z < zf - 0.04; z += 0.15) { pts.push([s * xo, y0 + 0.04, z], [s * xo, y1 - 0.04, z]); }
+    for (let z = zb + 0.08 + rc; z < zf - 0.04; z += 0.15) { pts.push([s * xo, y0 + 0.04, z], [s * xo, y1 - 0.04, z]); }
     for (const zs of [-2.3, -1.15, 0, 1.15, 2.3]) for (let y = y0 + 0.16; y < y1 - 0.1; y += 0.15) pts.push([s * xo, y, zs]);
     B.rivets(pts, [s, 0, 0], P.livery);
   }
-  B.box(-xo, y0, zb, xo, y1, zb + 0.04, P.livery);                                         // the back
-  B.quad([-xo, y1, zb], [xo, y1, zb], [xo + 0.15, y1 + 0.18, zb - 0.05], [-xo - 0.15, y1 + 0.18, zb - 0.05], P.livery);
-  { const pts = []; for (let x = -xo + 0.1; x < xo - 0.05; x += 0.15) pts.push([x, y0 + 0.04, zb], [x, y1 - 0.04, zb]); B.rivets(pts, [0, 0, -1], P.livery); }
+  if (!round) B.box(-xo, y0, zb, xo, y1, zb + 0.04, P.livery);                             // the back
+  if (!round) B.quad([-xo, y1, zb], [xo, y1, zb], [xo + 0.15, y1 + 0.18, zb - 0.05], [-xo - 0.15, y1 + 0.18, zb - 0.05], P.livery);
+  { const pts = []; for (let x = -xo + 0.1 + rc; x < xo - 0.05 - rc; x += 0.15) pts.push([x, y0 + 0.04, zb], [x, y1 - 0.04, zb]); B.rivets(pts, [0, 0, -1], P.livery); }
   // the tank's top behind the fuel, laid between the walls: laid over them, its edges lay in their tops' plane and
   // the two flickered along the rims under a chase view (Kevin 2026-12-11)
-  B.box(-xo + 0.04, y1 - 0.02, zb + 0.04, xo - 0.04, y1, zLeg - 0.04, P.dark);
+  if (!round) B.box(-xo + 0.04, y1 - 0.02, zb + 0.04, xo - 0.04, y1, zLeg - 0.04, P.dark);
   B.box(-0.66, y0 + 0.3, zLeg - 0.04, 0.66, y1, zLeg, P.livery);                          // the fuel space's back wall
   B.box(-0.62, y0 + 0.25, zLeg, 0.62, y0 + 0.3, zf, P.iron);                              // its floor
   B.box(-xo, y0, zf - 0.04, -0.62, y1, zf, P.livery); B.box(0.62, y0, zf - 0.04, xo, y1, zf, P.livery);   // the legs' front ends
@@ -682,7 +739,7 @@ export function tenderGeometry({ fuel = 'wood', brakeSides = 12 } = {}) {
   for (const s of [-1, 1]) B.box(Math.min(s * 0.7, s * 1.25), y1, 2.4, Math.max(s * 0.7, s * 1.25), y1 + 0.3, 3.05, P.liveryShade);
   B.cyl('y', 1.0, 3.2, 1.26, 2.6, 0.025, 0.025, P.iron, 5);
   B.lathe('y', 1.0, 3.2, 2.6, [[0.02, 0], [0.24, 0.02], [0.24, 0.05], [0.02, 0.06]], P.iron, brakeSides);
-  for (const s of [-1, 1]) for (const z of [-3.3, 3.25]) B.bar([s * 1.35, 1.25, z], [s * 1.35, 2.2, z], 0.025, 0, P.steel, 4);
+  for (const s of [-1, 1]) for (const z of [-3.3, 3.25]) B.bar([s * 1.35, 1.25, round && z < 0 ? -3.05 : z], [s * 1.35, 2.2, round && z < 0 ? -3.05 : z], 0.025, 0, P.steel, 4);
   // the fuel
   if (fuel === 'coal') {
     // a heap of lumps: a jittered grid over the fuel space, mounded to the middle, heaped over the legs' tops
@@ -704,6 +761,7 @@ export function tenderGeometry({ fuel = 'wood', brakeSides = 12 } = {}) {
       const z = zLeg + 0.2 + k * 0.22, y = y1 + 0.12 + row * 0.2 + (k % 2) * 0.03;
       if (z > zf - 0.15) continue;
       const half = 1.12 - row * 0.18;
+      if (round) { const q = near ? 12 : 8; B.cyl('x', y, z, -half, half, 0.1, 0.1, P.cord, q, true); B.ends(half, y, z, 0.1, q, P.logEnd); continue; }
       B.cyl('x', y, z, -half, half, 0.1, 0.1, P.cord, 6);
       B.pair(half, y - 0.09, z - 0.09, half + 0.015, y + 0.09, z + 0.09, P.logEnd);
     }
@@ -728,74 +786,123 @@ function underframe(B, zb, y = 1.02) {
   B.pair(0.35, y - 0.22, -zb * 0.6, 0.45, y, zb * 0.6, P.dark);                           // the centre sills
 }
 
+/** An outline's points at `z`; its strip from z0 back to z1, lit as the curve; an end closed under it down to `y`, facing sz. */
+const at = (pts, z) => pts.map(([x, y]) => [x, y, z]);
+const strip = (B, pts, z1, z0, f) => B.sheet(pts.map(([x, y]) => [[x, y, z1], [x, y, z0]]), f);
+const lunette = (B, pts, z, y, sz, f) => {
+  const o = [[(pts[0][0] + pts[pts.length - 1][0]) / 2, y], [pts[pts.length - 1][0], y], ...pts.slice().reverse(), [pts[0][0], y]];
+  B.fan(at(sz > 0 ? o : [o[0], ...o.slice(1).reverse()], z), f);
+};
+/** The shallow arc from (-half, y) over (0, y + rise), in n chords. */
+const arcOf = (half, y, rise, n) => {
+  const R = (half * half + rise * rise) / (2 * rise), a = Math.asin(half / R);
+  return Array.from({ length: n + 1 }, (_, i) => { const t = -a + (2 * a * i) / n; return [R * Math.sin(t), y + rise - R + R * Math.cos(t)]; });
+};
+
 /**
  * T-4157: a car's arched roof, one curve from eave to eave without a clerestory (the older and
- * plainer cars), seen from both sides: its rise over the eaves `rise`, from z0 to z1, its ends closed.
+ * plainer cars): its rise over the eaves `rise`, its ends rounded down over the platforms from zb to zp.
  */
-function archRoof(B, half, y0, rise, z0, z1, f, seg = 10) {
-  const R = (half * half + rise * rise) / (2 * rise), yc = y0 + rise - R, a = Math.asin(half / R);
-  const at = (i) => { const t = -a + (2 * a * i) / seg; return [R * Math.sin(t), yc + R * Math.cos(t)]; };
-  for (let i = 0; i < seg; i++) {
-    const [xa, ya] = at(i), [xb, yb] = at(i + 1);
-    B.quad([xa, ya, z0], [xb, yb, z0 + 0], [xb, yb, z1], [xa, ya, z1], f);
+function archRoof(B, half, y0, rise, zb, zp, f, seg = 12, m = 3) {
+  const lo = (k) => arcOf(half, y0, rise * Math.sqrt(1 - 0.6 * (k / m) ** 2), seg);
+  strip(B, lo(0), zb, -zb, f);
+  for (const s of [-1, 1]) {
+    const cols = Array.from({ length: m + 1 }, (_, k) => at(lo(k), s * (zb + (zp - zb) * k / m)));
+    if (s > 0) cols.reverse();
+    B.sheet(cols[0].map((_, i) => cols.map((c) => c[i])), f);
+    lunette(B, lo(m), s * zp, y0, s, f);
   }
-  for (const z of [z0, z1]) for (let i = 0; i < seg; i++) {
-    const [xa, ya] = at(i), [xb, yb] = at(i + 1);
-    B.quad([xa, ya, z], [xb, yb, z], [xb, y0, z], [xa, y0, z], f);
+}
+
+/**
+ * The raised roof as the car shops framed it: the lower deck's boards bent from the eaves up to the clerestory's
+ * foot, the clerestory's own roof a low arc, and (`hood`) its ends brought down in a curve onto the platforms' ends.
+ * `n` chords to a half arc, `m` along a hood. Every height lies inside the flat decks this was drawn with before.
+ */
+function raisedRoof(B, { ye, zp, zb, xi, yi, yt, xt, crown, hood, n, m }) {
+  const X = 1.58, half = Array.from({ length: n + 1 }, (_, k) => [X - (X - xi) * k / n, ye + 0.05 + (yi - ye - 0.05) * Math.sin(k / n * Math.PI / 2)]);
+  const right = half.slice().reverse(), left = half.map(([x, y]) => [-x, y]);
+  for (const h of [left, right]) strip(B, h, zp, -zp, P.roof);
+  for (const s of [-1, 1]) lunette(B, [...left, ...right], s * zp, ye, s, P.roof);
+  B.skin(X, ye, -zp, ye + 0.05, zp, P.roof);
+  B.face([-X, ye, -zp], [X, ye, -zp], [X, ye, zp], [-X, ye, zp], P.roof);               // the soffit
+  const top = arcOf(xt, yt + 0.03, crown - yt - 0.03, 2 * n), w = hood ? P.livery : P.roof;
+  strip(B, top, zb, -zb, P.roof);
+  B.skin(xt, yt, -zb, yt + 0.03, zb, P.roof);
+  B.skin(xi, yi, -zb, yt, zb, w);
+  for (const s of [-1, 1]) B.face([s * (s > 0 ? xi : xt), yt, -zb], [s * (s > 0 ? xt : xi), yt, -zb], [s * (s > 0 ? xt : xi), yt, zb], [s * (s > 0 ? xi : xt), yt, zb], P.roof);
+  for (const s of [-1, 1]) {
+    if (!hood) { lunette(B, top, s * zb, yi, s, P.roof); continue; }
+    // the deck's height under the hood's edge, and the hood coming down to it: level where it leaves the roof and where it lands
+    const f = (X - xt) / (X - xi), yd = ye + 0.05 + (yi - ye - 0.05) * Math.sin(f * Math.PI / 2), foot = arcOf(xt, yd, 0.05, 2 * n);
+    const cols = Array.from({ length: m + 1 }, (_, k) => { const u = k / m, q = 0.5 + 0.5 * Math.cos(Math.PI * u ** 1.4); return top.map(([x, y], i) => [x, foot[i][1] + (y - foot[i][1]) * q, s * (zb + (zp - zb) * u)]); });
+    const o = s > 0 ? cols.slice().reverse() : cols;
+    B.sheet(top.map((_, i) => o.map((c) => c[i])), P.roof);
+    for (const t of [0, 2 * n]) {                                                          // its cheeks, closed down to the deck
+      const up = cols.map((c) => [c[t], [c[t][0], yd - 0.04, c[t][2]]]);
+      B.sheet(s * (t ? 1 : -1) > 0 ? up : up.reverse(), P.roof);
+      const e = t ? 1 : -1, near = s * xt, far = s * xi, z = s * zb;                       // and back to the clerestory's side
+      if (e * s > 0) B.face([near, yd - 0.04, z], [far, yd - 0.04, z], [far, yt + 0.03, z], [near, yt + 0.03, z], P.roof);
+      else B.face([-far, yd - 0.04, z], [-near, yd - 0.04, z], [-near, yt + 0.03, z], [-far, yt + 0.03, z], P.roof);
+    }
+    lunette(B, foot, s * zp, yd - 0.02, s, P.roof);
   }
 }
 
 /** A wooden coach (or a baggage car), its roof a clerestory or (T-4157) `arched`, z ±length/2 over its platforms. */
-export function coachGeometry({ length = 16.4, baggage = false, roof = 'clerestory', brakeSides = 10 } = {}) {
-  const B = builder();
+export function coachGeometry({ length = 16.4, baggage = false, roof = 'clerestory', brakeSides = 10, round = 0 } = {}) {
+  const near = round === ROUND.near, B = builder(near), pair = round ? B.trim : B.pair;
   const zb = length / 2 - 0.75, zp = length / 2 - 0.05, ys = 1.02, yw = 1.28, ye = 3.36;
   B.box(-1.45, ys, -zb, 1.45, yw, zb, P.dark);                                              // the sills
   underframe(B, zb, ys);
-  B.box(-1.45, yw, -zb, 1.45, ye, zb, P.sheath);                                           // the body, sheathed in boards
+  if (round) B.walls(-1.45, yw, -zb, 1.45, ye, zb, P.sheath);                              // the body, sheathed in boards
+  else B.box(-1.45, yw, -zb, 1.45, ye, zb, P.sheath);
   // the panelled side below the windows (battens), the belt rail, the window posts and sashes
   if (!baggage) {
     const rows = Math.round((2 * zb - 1.2) / 1.15), step = (2 * zb - 1.2) / rows;
     for (let i = 0; i < rows; i++) {
       const z = -zb + 0.6 + step * (i + 0.5);
       B.skin(1.456, 2.12, z - 0.3, 2.92, z + 0.3, P.glass);
-      B.pair(1.452, 2.92, z - 0.33, 1.49, 2.97, z + 0.33, P.woodVarnish);            // the sash's head
-      B.pair(1.452, 2.08, z - 0.33, 1.5, 2.12, z + 0.33, P.woodVarnish);             // its sill
+      pair(1.452, 2.92, z - 0.33, 1.49, 2.97, z + 0.33, P.woodVarnish);            // the sash's head
+      pair(1.452, 2.08, z - 0.33, 1.5, 2.12, z + 0.33, P.woodVarnish);             // its sill
       B.skin(1.462, 2.52, z - 0.3, 2.54, z + 0.3, P.woodVarnish);                     // the meeting rail
       B.skin(1.46, 1.4, z - 0.36, 1.9, z - 0.34, P.liveryShade);                       // the battens below
     }
-    B.pair(1.455, 2.0, -zb, 1.475, 2.06, zb, P.gilt);                                      // the belt rail, gilt
-    B.pair(1.455, 1.36, -zb, 1.47, 1.4, zb, P.liveryShade);
-    B.pair(1.455, 3.04, -zb, 1.47, 3.32, zb, P.liveryShade);                              // the letter board
+    pair(1.455, 2.0, -zb, 1.475, 2.06, zb, P.gilt);                                      // the belt rail, gilt
+    pair(1.455, 1.36, -zb, 1.47, 1.4, zb, P.liveryShade);
+    pair(1.455, 3.04, -zb, 1.47, 3.32, zb, P.liveryShade);                              // the letter board
   } else {
     for (const z of [-2.2, 2.2]) {
-      B.pair(1.452, 1.4, z - 0.85, 1.48, 3.1, z + 0.85, P.liveryShade);                   // the sliding doors
-      B.pair(1.48, 1.4, z - 0.88, 1.5, 3.12, z - 0.82, P.dark);
-      B.pair(1.48, 1.4, z + 0.82, 1.5, 3.12, z + 0.88, P.dark);
-      B.pair(1.48, 3.12, z - 1.0, 1.51, 3.17, z + 1.0, P.iron);                            // the door's track
+      pair(1.452, 1.4, z - 0.85, 1.48, 3.1, z + 0.85, P.liveryShade);                   // the sliding doors
+      pair(1.48, 1.4, z - 0.88, 1.5, 3.12, z - 0.82, P.dark);
+      pair(1.48, 1.4, z + 0.82, 1.5, 3.12, z + 0.88, P.dark);
+      pair(1.48, 3.12, z - 1.0, 1.51, 3.17, z + 1.0, P.iron);                            // the door's track
     }
-    for (const z of [-zb + 1.2, zb - 1.2]) B.pair(1.452, 2.4, z - 0.25, 1.47, 2.85, z + 0.25, P.glass);
-    B.pair(1.455, 3.04, -zb, 1.47, 3.32, zb, P.liveryShade);
+    for (const z of [-zb + 1.2, zb - 1.2]) pair(1.452, 2.4, z - 0.25, 1.47, 2.85, z + 0.25, P.glass);
+    pair(1.455, 3.04, -zb, 1.47, 3.32, zb, P.liveryShade);
   }
   // the roof: the lower deck over the platforms, the clerestory with its deck lights, its roof, the bonnets
-  B.box(-1.58, ye, -zp, 1.58, ye + (roof === 'arched' ? 0.06 : 0.16), zp, P.roof);
-  B.pair(1.5, ye - 0.04, -zp, 1.6, ye, zp, P.woodVarnish);                                 // the eaves' moulding
+  if (!round || roof === 'arched') B.box(-1.58, ye, -zp, 1.58, ye + (roof === 'arched' ? 0.06 : 0.16), zp, P.roof);
+  pair(1.5, ye - 0.04, -zp, 1.6, ye, zp, P.woodVarnish);                                 // the eaves' moulding
   if (roof === 'arched') {
     // T-4157: one arch over the whole car, its ends rounded down over the platforms, the stove's pipe through it
-    archRoof(B, 1.58, ye + 0.06, baggage ? 0.4 : 0.52, -zp, zp, P.roof);
+    archRoof(B, 1.58, ye + 0.06, baggage ? 0.4 : 0.52, zb, zp, P.roof, near ? 28 : baggage ? 10 : 12, near ? 6 : 3);
     if (!baggage) {
       for (const s of [-1, 1]) B.pair(0.5, ye + 0.3, s * zb - 0.4, 0.7, ye + 0.42, s * zb + 0.4, P.liveryShade);   // the ventilators
       B.cyl('y', 0.4, zb - 0.9, ye + 0.45, 4.3, 0.07, 0.07, P.black, 8);
       B.cyl('y', 0.4, zb - 0.9, 4.3, 4.38, 0.12, 0.1, P.black, 8);
     }
   } else if (!baggage) {
-    B.box(-0.78, ye + 0.16, -zb + 0.2, 0.78, 3.96, zb - 0.2, P.livery);
+    if (round) raisedRoof(B, { ye, zp, zb: zb - 0.2, xi: 0.78, yi: ye + 0.2, yt: 3.96, xt: 0.9, crown: 4.08, hood: true, n: near ? 8 : 3, m: near ? 8 : 3 });
+    else B.box(-0.78, ye + 0.16, -zb + 0.2, 0.78, 3.96, zb - 0.2, P.livery);
     const nl = Math.round((2 * zb - 1.0) / 0.9);
     for (let i = 0; i < nl; i++) { const z = -zb + 0.5 + (i + 0.5) * (2 * zb - 1.0) / nl; B.skin(0.79, 3.62, z - 0.3, 3.86, z + 0.3, P.glass); }
-    B.box(-0.9, 3.96, -zb, 0.9, 4.08, zb, P.roof);
-    for (const s of [-1, 1]) B.quad([-0.9, 3.96, s * zb], [0.9, 3.96, s * zb], [0.9, 3.56, s * (zp - 0.05)], [-0.9, 3.56, s * (zp - 0.05)], P.roof);
-    B.cyl('y', 0.4, zb - 0.9, 4.08, 4.42, 0.07, 0.07, P.black, 8);                         // the stove's pipe
+    if (!round) B.box(-0.9, 3.96, -zb, 0.9, 4.08, zb, P.roof);
+    if (!round) for (const s of [-1, 1]) B.quad([-0.9, 3.96, s * zb], [0.9, 3.96, s * zb], [0.9, 3.56, s * (zp - 0.05)], [-0.9, 3.56, s * (zp - 0.05)], P.roof);
+    B.cyl('y', 0.4, zb - 0.9, 4.06, 4.42, 0.07, 0.07, P.black, 8, !!round);                 // the stove's pipe
     B.cyl('y', 0.4, zb - 0.9, 4.42, 4.5, 0.12, 0.1, P.black, 8);
-  } else {
+  } else if (round) raisedRoof(B, { ye, zp, zb, xi: 1.19, yi: ye + 0.17, yt: ye + 0.2, xt: 1.2, crown: ye + 0.32, hood: false, n: near ? 8 : 3 });
+  else {
     B.box(-1.2, ye + 0.16, -zb, 1.2, ye + 0.3, zb, P.roof);
   }
   // ends, doors, platforms, railings, steps, lamps, brake staffs, drawheads
@@ -803,7 +910,8 @@ export function coachGeometry({ length = 16.4, baggage = false, roof = 'cleresto
     const ze = s * zb, zo = s * zp, zlo = Math.min(ze, zo), zhi = Math.max(ze, zo);
     B.box(-0.42, yw, ze - 0.03, 0.42, 3.15, ze + 0.03, P.dark);
     if (!baggage) B.pair(0.75, 2.2, ze - 0.03, 1.15, 2.95, ze + 0.03, P.glass);
-    B.box(-0.3, 2.3, ze - 0.035 * s, 0.3, 2.85, ze + 0.035 * s, P.glass);                // the door's light
+    if (round) { const z = ze + 0.035 * s; B.face([-0.3 * s, 2.3, z], [0.3 * s, 2.3, z], [0.3 * s, 2.85, z], [-0.3 * s, 2.85, z], P.glass); }
+    else B.box(-0.3, 2.3, ze - 0.035 * s, 0.3, 2.85, ze + 0.035 * s, P.glass);                // the door's light
     B.box(-1.35, ys + 0.06, zlo, 1.35, ys + 0.18, zhi, P.deck);
     for (const t of [-1, 1]) {
       B.bar([t * 1.3, ys + 0.18, zo - s * 0.02], [t * 1.3, 2.2, zo - s * 0.02], 0.035, 0, P.iron, 5);   // the corner stanchions
@@ -828,23 +936,28 @@ export function coachGeometry({ length = 16.4, baggage = false, roof = 'cleresto
 
 /** A box car, z ±4.8: board sides with their posts and braces, a sliding door each side, the roof's running board
  *  on its saddles, the brake wheel, the end ladders and grab irons, the truss rods under. */
-export function boxGeometry({ brakeSides = 10 } = {}) {
-  const B = builder();
+export function boxGeometry({ brakeSides = 10, round = 0 } = {}) {
+  const near = round === ROUND.near, B = builder(near), pair = round ? B.trim : B.pair;
   B.box(-1.35, 1.0, -4.65, 1.35, 1.2, 4.65, P.dark);
   underframe(B, 4.6, 1.0);
   B.box(-1.35, 1.2, -4.6, 1.35, 3.38, 4.6, P.sheath);
   for (let z = -4.5; z < 4.55; z += 0.16) B.skin(1.352, 1.22, z - 0.007, 3.36, z + 0.007, P.liveryShade);   // the boards' seams
-  for (let k = -3; k <= 3; k++) if (k !== 0) B.pair(1.352, 1.22, k * 1.3 - 0.05, 1.38, 3.35, k * 1.3 + 0.05, P.liveryShade);   // the posts
+  for (let k = -3; k <= 3; k++) if (k !== 0) pair(1.352, 1.22, k * 1.3 - 0.05, 1.38, 3.35, k * 1.3 + 0.05, P.liveryShade);   // the posts
   for (const s of [-1, 1]) {                                                                // the braces, diagonals between the posts
-    B.pair(1.355, 1.25, s * 1.4, 1.375, 1.29, s * 3.8, P.liveryShade);
+    pair(1.355, 1.25, s * 1.4, 1.375, 1.29, s * 3.8, P.liveryShade);
     B.bar([1.365, 1.3, s * 1.35], [1.365, 3.3, s * 2.55], 0.02, 0.08, P.liveryShade);
     B.bar([-1.365, 1.3, s * 1.35], [-1.365, 3.3, s * 2.55], 0.02, 0.08, P.liveryShade);
   }
-  B.pair(1.36, 1.3, -0.8, 1.4, 3.15, 0.8, P.liveryShade);                                  // the door
-  B.pair(1.4, 1.3, -0.04, 1.41, 3.15, 0.04, P.dark);                                       // its batten
-  B.pair(1.4, 3.15, -1.0, 1.45, 3.22, 1.0, P.iron);                                        // its track
-  B.pair(1.4, 1.25, -1.0, 1.43, 1.3, 1.0, P.iron);
-  B.box(-1.45, 3.38, -4.75, 1.45, 3.48, 4.75, P.roof);
+  pair(1.36, 1.3, -0.8, 1.4, 3.15, 0.8, P.liveryShade);                                  // the door
+  pair(1.4, 1.3, -0.04, 1.41, 3.15, 0.04, P.dark);                                       // its batten
+  pair(1.4, 3.15, -1.0, 1.45, 3.22, 1.0, P.iron);                                        // its track
+  pair(1.4, 1.25, -1.0, 1.43, 1.3, 1.0, P.iron);
+  if (round) {                                                                            // the roof's boards, laid over a low arc
+    const arc = arcOf(1.45, 3.42, 0.065, near ? 16 : 6);
+    strip(B, arc, 4.75, -4.75, P.roof); B.skin(1.45, 3.36, -4.75, 3.42, 4.75, P.roof);
+    B.face([-1.45, 3.36, -4.75], [1.45, 3.36, -4.75], [1.45, 3.36, 4.75], [-1.45, 3.36, 4.75], P.roof);
+    for (const s of [-1, 1]) lunette(B, arc, s * 4.75, 3.36, s, P.roof);
+  } else B.box(-1.45, 3.38, -4.75, 1.45, 3.48, 4.75, P.roof);
   for (let z = -4.4; z < 4.5; z += 0.9) B.box(-0.3, 3.48, z - 0.04, 0.3, 3.52, z + 0.04, P.wood);   // the saddles
   B.box(-0.25, 3.52, -4.75, 0.25, 3.56, 4.75, P.deck);                                     // the running board
   B.cyl('y', 0, 4.55, 3.0, 3.75, 0.02, 0.02, P.iron, 4);
@@ -859,8 +972,8 @@ export function boxGeometry({ brakeSides = 10 } = {}) {
 }
 
 /** A platform car, bare, or loaded with sawn lumber or cordwood between its stakes. */
-export function flatGeometry(load = null) {
-  const B = builder();
+export function flatGeometry(load = null, { round = 0 } = {}) {
+  const near = round === ROUND.near, B = builder(near);
   B.box(-1.35, 1.0, -4.75, 1.35, 1.18, 4.75, P.deck);
   for (let z = -4.6; z < 4.7; z += 0.3) B.box(-1.34, 1.18, z - 0.004, 1.34, 1.183, z + 0.004, P.dark);   // the deck's plank seams
   B.pair(1.3, 0.95, -4.75, 1.38, 1.2, 4.75, P.livery);                                        // the side sills, painted
@@ -887,7 +1000,14 @@ export function flatGeometry(load = null) {
     for (const z of [-2.8, 0, 2.8]) B.box(-1.25, 2.55, z - 0.04, 1.25, 2.6, z + 0.04, P.lumberEdge);   // the binders
   } else if (load === 'cordwood') {
     B.box(-1.2, 1.18, -4.5, 1.2, 2.42, 4.5, P.cord);
-    for (let k = 0; k < 4; k++) for (let j = 0; j < 9; j++) {
+    if (round) {
+      // the sticks' cut ends, round, rick on rick; close to the eye as closely as they were piled
+      const nr = near ? 6 : 4, nc = near ? 41 : 18, dy = 1.2 / nr, dz = 8.86 / (nc - 0.5);
+      for (let k = 0; k < nr; k++) for (let j = 0; j < nc; j++) {
+        const h = Math.abs(Math.sin(k * 12.99 + j * 78.23) * 43758.5) % 1, r = (near ? 0.088 : 0.1) + 0.016 * h;
+        B.ends(1.202 + 0.03 * h, 1.2 + dy * (k + 0.5), -4.42 + dz * (j + (k % 2) / 2), r, near ? 8 : 6, h > 0.7 ? P.lumberDark : P.logEnd);
+      }
+    } else for (let k = 0; k < 4; k++) for (let j = 0; j < 9; j++) {
       const z = -4.1 + j * 1.02, y = 1.35 + k * 0.3;
       B.pair(1.2, y - 0.11, z - 0.11, 1.22, y + 0.11, z + 0.11, P.logEnd);
     }
@@ -927,7 +1047,7 @@ export function coachMidGeometry({ length = 16.4, baggage = false, roof = 'clere
   } else for (const z of [-2.2, 2.2]) B.skinMid(1.456, 1.4, z - 0.85, 3.1, z + 0.85, P.liveryShade);
   B.skinMid(1.457, 3.04, -zb, 3.32, zb, P.liveryShade);
   B.box(-1.58, ye, -zp, 1.58, ye + (roof === 'arched' ? 0.06 : 0.16), zp, P.roof);
-  if (roof === 'arched') archRoof(B, 1.58, ye + 0.06, baggage ? 0.4 : 0.52, -zp, zp, P.roof, 4);
+  if (roof === 'arched') archRoof(B, 1.58, ye + 0.06, baggage ? 0.4 : 0.52, zb, zp, P.roof, 5, 1);
   else if (!baggage) {
     B.box(-0.78, ye + 0.16, -zb + 0.2, 0.78, 3.96, zb - 0.2, P.livery);
     B.box(-0.9, 3.96, -zb, 0.9, 4.08, zb, P.roof);
