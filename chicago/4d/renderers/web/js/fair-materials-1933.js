@@ -420,6 +420,8 @@ const neonNumbers=pigments([0x253439]);
 const letter=pigments([0xfff1cb]),board=pigments([0xe7d5b2]);
 const gmNeon=pigments([0x43494a,0x292628]);
 const ripleySign=pigments([0xfff2d6]);
+// T-4593: ODDITORIUM, under the row of ten hooded fittings in the street photograph.
+const odditorium=pigments([0xfff3d7]);
 const posters=pigments([0xfff9ea]);
 const slots=pigments([0xfff3c9]), flutes=pigments([0x6c5b76,0x584b66]);
 const electricJet=pigments([0xcbebeb,0x87b6be,0x365762,0x679597]);
@@ -489,6 +491,7 @@ function lighting(id,paint,layer,up,low,lit,edge) {
   if(id==='midway_show_fronts'||id==='carters_mystery_show'){
     if(lampGlass.has(paint))return 7;
     if(id==='midway_show_fronts' && low>10.9 && ripleySign.has(paint))return 11;
+    if(id==='midway_show_fronts' && odditorium.has(paint))return 4;
     if(id==='carters_mystery_show' && posters.has(paint))return 4;
   }
   if(id==='general_motors' && low>=14.46-.01 && gmNeon.has(paint))return 11;

@@ -57,7 +57,7 @@ for(const light of [false,true]) {
     shows(1,name,'#252329',.267,4.78,6,left,right);
   }
   for(const x of [1.99,7.91]) shows(1,'ALIVE','#252329',.267,3.8,4.86,x,x+2.11);
-  shows(2,'ODDITORIUM','#fff2d6',.244,3.61,4.6,9.798-5.006*.48,9.798+5.006*.48);
+  shows(2,'ODDITORIUM','#fff3d7',.244,3.61,4.6,9.798-5.006*.48,9.798+5.006*.48);
   shows(2,'BELIEVE IT','#fff2d6',.826,11,12.3,10.053-4.447*.48,10.053+4.447*.48);
   const carter=facade('carters_mystery_show',drawCarter);
   carter(0,'CARTER','#201f24',.083,6.3,7.22,-5.255,-1.905,true);
