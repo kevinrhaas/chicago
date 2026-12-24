@@ -57,7 +57,7 @@ globalThis.self ??= globalThis;
 // COLLAR_MODULE=<path> runs the same measurements against another copy (the old code: an empty
 // module that moves nothing must fail them).
 const modURL = process.env.COLLAR_MODULE ? new URL(process.env.COLLAR_MODULE, `file://${process.cwd()}/`) : new URL('renderers/web/js/human-collar.js', here);
-const { dressCollars, LAYERS, FAIR, FAIR_NECK, FAIR_MAX_M, MAX_M, SETTLE_MAX_M = 0, HUG = { maxIn: 0, rise: 0 }, FRILL = { lift: 0 } } = await import(modURL);
+const { dressCollars, LAYERS, FAIR, FAIR_NECK, FAIR_MAX_M, MAX_M, SETTLE_MAX_M = 0, HUG = { maxIn: 0, rise: 0 }, FRILL = { lift: 0 }, HANG = /^$/, JAW_COLLARS = /^$/, JAW = { max_m: 0 } } = await import(modURL);
 
 function geometryOnly(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -298,11 +298,11 @@ for (const asset of ASSETS) for (const lod of [0, 1, 2, 3]) {
   const meshes = (g) => { const out = []; g.scene.traverse((o) => { if (o.isSkinnedMesh) out.push(o); }); return out; };
   const mb = meshes(before), ma = meshes(after);
   const names = ma.map((m) => piece(m, asset));
-  const listed = (n) => FAIR.test(n) || FAIR_NECK.test(n) || LAYERS.some((L) => L.over.test(n) || L.under.test(n));
+  const listed = (n) => FAIR.test(n) || FAIR_NECK.test(n) || JAW_COLLARS.test(n) || LAYERS.some((L) => L.over.test(n) || L.under.test(n));
   const layerPairs = [];
   for (const L of LAYERS) for (let i = 0; i < ma.length; i++) for (let j = 0; j < ma.length; j++) if (i !== j && L.over.test(names[i]) && L.under.test(names[j])) layerPairs.push([i, j]);
   const fairs = names.map((n, i) => (FAIR.test(n) ? i : -1)).filter((i) => i >= 0);
-  if (!layerPairs.length && !fairs.length) {
+  if (!layerPairs.length && !fairs.length && !names.some((n) => JAW_COLLARS.test(n))) {
     // a body with none of them is left exactly as drawn
     if (lod === 0) {
       const p0 = ma.map((m) => m.geometry.attributes.position.array.slice());
@@ -321,7 +321,8 @@ for (const asset of ASSETS) for (const lod of [0, 1, 2, 3]) {
     const m = ma[k], s = snap[k], g = m.geometry;
     // a piece listed to follow the garment beneath it is reweighted as that garment (weights
     // still summing to one); every other piece keeps its weights
-    const follows = LAYERS.some((L) => L.follow && L.over.test(names[k]) && names.some((n) => L.under.test(n)));
+    // (and a hanging tie's weight is taken off the arm, human-collar.js hangFromNeck, round 6)
+    const follows = HANG.test(names[k]) || LAYERS.some((L) => L.follow && L.over.test(names[k]) && names.some((n) => L.under.test(n)));
     if (s.sw && !follows) assert.deepEqual(g.attributes.skinWeight.array, s.sw, `${asset} LOD${lod} ${m.name}: skin weights kept`);
     if (s.si && !follows) assert.deepEqual(g.attributes.skinIndex.array, s.si, `${asset} LOD${lod} ${m.name}: skin indices kept`);
     if (follows) for (let i = 0; i < g.attributes.skinWeight.count; i++) { let t = 0; for (let c = 0; c < 4; c++) t += g.attributes.skinWeight.getComponent(i, c); assert(Math.abs(t - 1) < 0.01, `${asset} LOD${lod} ${m.name}: weights of ${i} sum to ${t}`); }
@@ -334,6 +335,13 @@ for (const asset of ASSETS) for (const lod of [0, 1, 2, 3]) {
     if (!listed(names[k])) assert.equal(most, 0, `${asset} LOD${lod} ${m.name}: not listed, moved ${(most * 1000).toFixed(1)} mm`);
     const extra = (LAYERS.some((L) => L.cover && L.over.test(names[k])) ? COVER_MAX_M : 0) + (LAYERS.some((L) => L.hug && L.over.test(names[k])) ? HUG_MAX_M : 0) + (names[k] === 'apron_strap_frills' ? FRILL.lift : 0);
     const bound = Math.max(FAIR_MAX_M + Math.max(MAX_M, ...LAYERS.map((L) => L.max ?? 0)), SETTLE_MAX_M) + extra + 0.002;
+    // round 7 (T-4308): a standing collar drawn under the jaw moves only down, at most JAW.max_m
+    if (JAW_COLLARS.test(names[k])) {
+      let up = 0;
+      for (let i = 0; i < pa.count; i++) { va.fromBufferAttribute(pa, i).applyMatrix4(m.bindMatrix); vb.fromBufferAttribute(s.pos, i).applyMatrix4(m.bindMatrix); up = Math.max(up, va.y - vb.y - (FAIR_MAX_M + 1e-4)); }
+      assert(up <= 0, `${asset} LOD${lod} ${m.name}: drawn under the jaw, rose ${(up * 1000).toFixed(1)} mm past its fairing`);
+      assert((report ?? []).some((r) => r.jaw === names[k] && r.mesh === m.name), `${asset} LOD${lod} ${m.name}: drawn under the jaw (clearJaw reported)`);
+    }
     assert(most <= bound, `${asset} LOD${lod} ${m.name}: moved ${(most * 1000).toFixed(1)} mm (bound ${(bound * 1000).toFixed(0)})`);
   }
   // the cut edges

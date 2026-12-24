@@ -53,6 +53,7 @@ import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forge
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
+import { releaseSkinLight } from './skin-light.js';
 import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
@@ -88,7 +89,7 @@ import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { CARRIED_PIECE } from './crowd-body.js';
-import { clothHuman } from './fabric.js';
+import { clothHuman, wearCloths } from './fabric.js';
 import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
@@ -2560,6 +2561,8 @@ export class HumanActor {
     // varied person's hat); a driver's later call is idempotent.
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
+    // T-4309: a garment their record calls deerskin or silk is drawn as that, not as its body's cloth.
+    wearCloths(scene, dress?.worn);
     clothHuman(scene);
     // T-4324 (People H39): `?laceedge=filtered` filters the lace trims' net and flowers (human-thin-edge.js); off by default.
     if (laceEdgeMode() === 'filtered') stabiliseLace(scene);
@@ -3730,6 +3733,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       for (const token of [...withheld.values()]) token.release();
       for (const id of [...actors.keys()]) layer.remove(id);
       group.removeFromParent();
+      releaseSkinLight();   // T-3553: the skin's shared table and pores leave the GPU with the layer
     },
   };
   return layer;
