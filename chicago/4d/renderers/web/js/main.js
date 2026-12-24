@@ -10715,9 +10715,11 @@ async function boot() {
     attend: (id) => api.days?.attend?.(id) ?? null,
     face: (id) => {
       const a = api.humans?.get?.(id);
-      if (!a || a.indoors || (a.path && !a.path.arrived)) return;
+      if (!a || a.indoors || (a.path && !a.path.arrived && !a.path.pauseStand)) return;
       const to = (Math.atan2(walker.state.e - a.e, walker.state.n - a.n) * 180 / Math.PI + 360) % 360;
-      if (Math.abs((((to - (a.heading ?? 0)) % 360) + 540) % 360 - 180) > 40) a.turnTo?.(to);
+      // (Held mid-walk, T-4314: the pause is faced round, the walk kept.)
+      const from = a.path?.pauseStand ? a.path.pauseHeading : a.heading ?? 0;
+      if (Math.abs((((to - from) % 360) + 540) % 360 - 180) > 40) { if (!a.pausePath?.(to)) a.turnTo?.(to); }
     },
   });
   api.attention = attention;
