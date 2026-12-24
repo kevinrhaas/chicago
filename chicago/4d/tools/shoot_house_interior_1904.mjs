@@ -1,5 +1,6 @@
 // T-4440: a 1904 Prairie Avenue house walked into, from the published tree. Usage after tools/publish.sh:
 // node tools/shoot_house_interior_1904.mjs OUT [mobile|desktop] [house id] [views]
+// (T-4583: or the Glessner House, glessner_house, by its hung front door.)
 // Views: street_shut (the front door shut, from the walk below its stoop), street_open (open, the hall
 // behind it), then one per room kind of the principal floor (parlor, library, dining_room, hall, ...)
 // or a room id; "rooms" for every room of the principal floor. `QUERY=interiors=0` takes the
@@ -67,9 +68,10 @@ try {
     document.exitPointerLock?.();
     for (let el = a.renderer.domElement; el && el !== document.body; el = el.parentElement)
       for (const sib of el.parentElement.children) if (sib !== el) sib.style.setProperty('visibility', 'hidden', 'important');
-    const p = a.houseDoors.passage(id + ':front');
+    // T-4583: a passage's way, or a hung door's (the Glessner House's Prairie Avenue door) walk up to it
+    const p = a.houseDoors.passage(id + ':front') ?? a.houseDoors.get?.(id + ':front');
     if (!p) throw Error('no front door for ' + id);
-    const way = p.way();
+    const way = p.way ? p.way() : Object.assign(p.path({ inside: 0 }), { leaf: { e: p.at[0], n: p.at[1] } });
     window.__shoot = { id, way, door: p.id };
     return { rows: ie?.landmarks?.length ?? 0, held: !!ie, way: way.length, problems: a.problems.filter((q) => /interior/i.test(q)) };
   }, house);
@@ -187,6 +189,19 @@ try {
       return out;
     }, want);
     for (const [name, v] of Object.entries(views)) await shoot(name, v);
+  }
+  // T-4583: VIEWS='[{"name", "at": [x, z], "to": [x, z], "floor": m over the base, "pitch"}]' in the plan's frame
+  if (process.env.VIEWS) {
+    const spec = JSON.parse(process.env.VIEWS);
+    const views = await page.evaluate(async (spec) => {
+      const a = window.__chicago4d, ie = a.interiorEntry, entry = ie.entries.get(window.__shoot.id);
+      const D = await import(new URL('../interiors/lib/door.mjs', location.href));
+      const light = entry.light;
+      for (let k = 0; k < 4000 && light && (!light.draw.lit || light.job); ++k) ie.update(1 / 60);
+      return spec.map((v) => { const [e, n] = D.toWorld(entry.frame, ...v.at), [te, tn] = D.toWorld(entry.frame, ...v.to);
+        return [v.name, { e, n, y: entry.frame.y + v.floor, te, tn, pitch: v.pitch ?? -4 }]; });
+    }, spec);
+    for (const [name, v] of views) await shoot(name, v);
   }
   console.log('pageerrors', errors.length);
   assert.deepEqual(errors, []);

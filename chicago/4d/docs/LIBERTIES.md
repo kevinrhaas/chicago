@@ -52671,3 +52671,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated carpet, paper and textile samples from Chicago or Midwestern houses of each year, for example in museum collections or trade catalogues, and replace the figure or colours of the matching pattern.
 **Ticket:** T-4581.
 **Recorded:** 2026-12-24.
+
+### L-1904-glessner-rooms-4583 — The Glessner House's principal floor and what stands in it
+
+**Decision:** Open the Glessner House's principal floor in 1904: the library, entrance, stair hall, hall and bow, parlour, dining room and bay, the corridor along 18th Street and the upper hall at the head of the main stair. Furnish them with what Glessner's own account says each room held.
+**Evidence:** The room outlines, doors and windows follow the HABS measured first-floor plan (IL-1015, sheet 2) and the window and door positions already recorded on the structure. What the rooms held follows The Story of a House (1923) as the HABS data pages transcribe it: the library's partners' desk and fireplace, the hall and parlour fireplaces on one chimney, the Davenport dining furniture, the silver chest.
+**What is reconstructed:** Each room stands 1.25 ft inside the outer walls (the true walls are about 2.9 ft thick), so the rooms are a little larger than they were. Ceiling heights, the entrance steps, the courtyard door drawn as a glazed opening, every furniture position, the chairs, sofas, tables and bookcases other than the ones Glessner names, the lamps and the room finishes are reconstructed. The wing chair and the partners' desk are 3D pieces made from AI drawings after written descriptions, not from the house's photographs; their sizes are the drawings'. The kitchen wing, the south wing, the courtyard and the bedrooms stay shut.
+**How to resolve:** Check the furniture positions and the wall thickness against the HABS drawings and photographs, and the pieces against the house's own collection descriptions.
+**Ticket:** T-4583.
+**Recorded:** 2026-12-24.

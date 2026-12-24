@@ -196,7 +196,7 @@ import { createFlags } from './flags.js';
 import { createWeatherView, isWeatherSetting } from './weather-view.js';
 import { applyCloudExpert, CLOUD_SETTING_KEYS } from './cloud-settings.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
-import { createHouseDoors, registerDoorPlans } from './house-doors.js';
+import { createHouseDoors, registerDoorPlans, doorAsPassage as houseDoorAsPassage } from './house-doors.js';
 import { floorDecks, stairSurface } from './house-floors.js';
 import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
@@ -3335,7 +3335,8 @@ async function boot() {
           else problems.push(`interiors: ${shell.id}: its house is not drawn upright, so its rooms are not placed`);
         }
       } catch (error) { problems.push(`interiors: 1904 houses: ${error.message}`); }
-      else try {
+      // T-4583: the authored landmarks of either year (1904: the Glessner House, interiors/landmarks/1904.json)
+      try {
         const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
         const [res, { landmarkRecord }] = await Promise.all([
           fetch(new URL(`${YEAR}.json`, lmBase), { cache: 'no-cache' }),
@@ -3353,7 +3354,10 @@ async function boot() {
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !houses1904,
         // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
-        passages: () => api.houseDoors?.passages ?? null, vestibule: (id, shown) => api.houseDoors?.setVestibule?.(id, shown),
+        // T-4583: and in 1904 its hung doors (the Glessner House's Prairie Avenue door), bound as passages are
+        passages: () => (!api.houseDoors ? null : houses1904
+          ? [...api.houseDoors.passages, ...(api.houseDoors.doors ?? []).map(houseDoorAsPassage).filter(Boolean)] : api.houseDoors.passages),
+        vestibule: (id, shown) => api.houseDoors?.setVestibule?.(id, shown),
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
         drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
