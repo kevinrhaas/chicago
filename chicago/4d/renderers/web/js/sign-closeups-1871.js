@@ -340,7 +340,15 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
       const keep = new Set(want.map(x => x.range));
       for (const e of [...entries.values()]) if (!keep.has(e.range)) release(e, now);
       let paints = 0;
+      // T-4534: a board turned back to while it dissolves out dissolves back in, from where it had got to
+      const going = new Map([...leaving].filter(o => o.state === 'leaving').map(o => [o.range, o]));
       for (const x of want) {
+        const back = !entries.has(x.range) && going.get(x.range);
+        if (back) {
+          leaving.delete(back); entries.set(x.range, back);
+          back.state = 'up'; back.fadeDir = 1; back.fadeAt = now; back.dist = x.dist;
+          continue;
+        }
         const e = entries.get(x.range);
         // a board already lettered keeps its density unless the screen now wants two steps more than it
         // asked for then (a long board held to the pool's width would otherwise be lettered every tick)
@@ -350,11 +358,15 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
         if (f * x.base < x.base * GAIN) continue;
         const w = Math.round(x.range.sign.texW * f), h = Math.round(x.range.sign.texH * f);
         let rect = shelves.take(w + PAD * 2, h + PAD * 2);
-        // no room: let go of the farthest boards in the pool until there is
-        while (!rect) {
+        // no room: let go of the farthest boards in the pool until there is. T-4534: one drawn sharp
+        // dissolves out over its atlas copy first (on Full's State Street the farthest board in the pool
+        // can be a few metres off and in view), so this board waits for its place, and while any board
+        // is dissolving out (its place about to come free) no other is let go for it.
+        while (!rect && !leaving.size) {
           const far = [...entries.values()].filter(o => o !== e).sort((a, b) => b.dist - a.dist)[0];
           if (!far || far.dist <= x.dist) break;
-          release(far);
+          release(far, now);
+          if (far.state !== 'gone') break;
           rect = shelves.take(w + PAD * 2, h + PAD * 2);
         }
         if (!rect) continue;

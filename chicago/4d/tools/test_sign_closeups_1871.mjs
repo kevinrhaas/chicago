@@ -133,7 +133,16 @@ assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 't
 assert.ok(overlay.visible, 'under the sharp copy, still drawn (T-4534)');
 frame();
 assert.ok(overlay.visible && fadeOf() > 0 && fadeOf() < 1, 'which dissolves out over it');
+// turned back to part way out, it dissolves back in from there, not lettered again
+const n2 = uploads.length, partWay = fadeOf();
+look(2.2); frame();
+assert.equal(uploads.length, n2, 'turned back to, it is not lettered again');
+frame();
+assert.ok(fadeOf() > partWay - 0.5, 'it dissolves back in from where it had got to');
 for (let i = 0; i < Math.ceil(FADE_MS / 200) + 1; i++) frame();
+assert.equal(fadeOf(), 1, 'whole again');
+look(60); frame();
+for (let i = 0; i < Math.ceil(FADE_MS / 200) + 2; i++) frame();
 assert.equal(overlay.visible, false, 'and the sharp copy gone');
 assert.equal(cu.census.boards, 0);
 

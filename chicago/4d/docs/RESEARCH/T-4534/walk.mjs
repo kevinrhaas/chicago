@@ -140,7 +140,10 @@ function install(route) {
     const t = a.townTransport;
     return {
       crowd: { tier: c.tier, mid: c.mid, far: c.far, bodies: c.bodies, walkersNow: c.walkersNow, waiting: c.waiting, standIns: c.standIns, detailStep: c.detailStep },
-      humans: a.humans?.actors ? { actors: a.humans.actors.length, pending: a.humans.actors.filter(x => x.pending).length } : null,
+      // a carded figure still waiting for any body is not drawn at all; one changing level keeps its old body
+      humans: a.humans?.actors ? { actors: a.humans.actors.length, pending: a.humans.actors.filter(x => x.pending).length,
+        bodiless: a.humans.actors.filter(x => !x.body && !x.disposed).length,
+        bodilessNear: a.humans.actors.filter(x => !x.body && !x.disposed && x.distance < 40).map(x => [x.instance?.id ?? x.id ?? null, +(x.distance ?? -1).toFixed(1)]) } : null,
       transport: t?.pending ? { pending: t.pending() } : null,
       textures: r.info.memory.textures, geometries: r.info.memory.geometries,
       triangles: r.info.render.triangles,
