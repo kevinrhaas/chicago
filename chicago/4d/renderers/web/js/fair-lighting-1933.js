@@ -302,15 +302,15 @@ const apronLight=/* glsl */`
     vec2 p=cameraPosition.xz-(vec4(vViewPosition,0.)*viewMatrix).xz;
     vec3 warm=vec3(1.,.81,.55);
     vec3 bounce=vec3(0.);
-    if(p.y>4448.&&p.y<4700.){
+    if(p.y>4425.&&p.y<4712.){
       // T-4575: the Midway's strings of clear lamps over Leif Eriksen Drive
       // (show-fronts-1933.js) light the drive and both walks below them:
       // strongest under the strings, falling off 16 m either side.
       vec2 a=vec2(2213.39,4451.94), b=vec2(2219.5,4466.11), c=vec2(2256.24,4558.99),
            d=vec2(2285.48,4639.61), e=vec2(2312.07,4727.19);
       float off=min(min(fairSeg(p,a,b),fairSeg(p,b,c)),min(fairSeg(p,c,d),fairSeg(p,d,e)));
-      float ends=smoothstep(4448.,4462.,p.y)*(1.-smoothstep(4684.,4700.,p.y));
-      bounce=warm*ends*(.34*(1.-smoothstep(5.,16.,off))+.12*(1.-smoothstep(0.,7.5,off)));
+      float ends=smoothstep(4425.,4468.,p.y)*(1.-smoothstep(4672.,4712.,p.y));
+      bounce=warm*ends*(.27*(1.-smoothstep(5.,16.,off))+.1*(1.-smoothstep(0.,7.5,off)));
     }else if(p.y>3775.){
       float r=length(p-vec2(2044.28,3811.91));
       bounce=warm*.23*(1.-smoothstep(2.,8.,abs(r-25.5)));
