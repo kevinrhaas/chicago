@@ -2,7 +2,7 @@
  "glessner_john_j_1904": {
   "lod0": {
    "folds": {
-    "shirt_standing_collar": 42
+    "shirt_standing_collar": 43
    }
   },
   "lod1": {
@@ -18,17 +18,9 @@
   }
  },
  "reynolds_mary_1904_maid": {
-  "lod0": {
-   "folds": {
-    "apron_strap_frills": 83
-   }
-  },
   "lod1": {
    "through": {
     "apron_bib over maid_bodice": 0.0607
-   },
-   "folds": {
-    "apron_strap_frills": 57
    }
   },
   "lod2": {

@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4143, ts: '2026-12-24T21:34:08.240Z', date: 'Dec 24, 2026, 3:34 PM CT', title: 'The Columbian Fountain\'s sea horses and figures look carved', kind: 'change',
+    items: [
+      'Limbs, bodies and heads on MacMonnies\' fountain are round now, not six-sided sticks.',
+      'The sea horses\' manes stream back in flat locks instead of spikes.',
+      'The figures show a fine carved finish without stone courses; the basin keeps its stonework.',
+    ] },
   { v: 4142, ts: '2026-12-24T19:23:22.521Z', date: 'Dec 24, 2026, 1:23 PM CT', title: '1871 gasoliers, bracket lamps and lanterns drawn as real fittings', kind: 'feature',
     items: [
       'Gas-lit 1871 parlours, sitting rooms and dining rooms hang a four-globe brass gasolier.',
