@@ -2232,6 +2232,12 @@ the room's inside (`light.mjs probeLayout`).
 
 See L-1871-fire-places-interiors-4093.
 
+The follow-up of 2026-12-24 (L-1871-works-equipment-4093b): each engine, each leg's boot, each post
+under the bins, each measure and each garner stands on a worn or oiled patch of floor seated in the
+plan (`grease_stain`, `floor_wear`, `stand_wear`), which holds it off the walk, so a visitor goes round
+the machinery; the flywheels and beams are sized to stay inside the engine room
+(`works-decor.mjs engineMeasures`); the measures hold forty bushels; the barn's stalls face its aisle.
+
 ## The Court House and the Chamber of Commerce in 1871 (T-4090)
 
 | Building | Entrance | Rooms | Flights | Route |
