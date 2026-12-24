@@ -481,7 +481,9 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
     ok(tier === 'full' ? lay.frames.join() === [WALK_FRAMES, 0, 1, 2, 3, 4, 5, 6, 7].join() : lay.frames.join() === [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2].join(),
       `${tier} bakes ${lay.frames.join(', ')}`);
     const expected = [];
-    for (const frame of lay.frames) {
+    // T-4319 (round 6): and Full's seated picture after them, from the body's seated frame; this test
+    // body has no legs to sit (no contract skeleton), so its seated picture is its idle.
+    for (const frame of lay.seat ? [...lay.frames, WALK_FRAMES] : lay.frames) {
       for (let k = 0; k < 8; k++) {
         const col = expected.length / 2;
         for (const mask of [0, 1]) {

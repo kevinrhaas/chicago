@@ -22,6 +22,11 @@
  * down into the seat to the hip (FAR_HIP_M), so that past a lawn's width what shows over the
  * bench or the table is a body sitting at it. The crowd draws them in its own caps and costs
  * (crowd.js CAPS, MID, FAR): no figure, draw or texture of this module's own.
+ *
+ * T-4319 (H34): on Full the crowd's bodies and cards carry a seated pose (crowd-body.js seatPose, the
+ * whole figure's `bench`), so each row also gives the seat's reference (`seat`): past the ring the same
+ * person sits on the seat, the hip where their whole figure's was at the hand-over. The phones' details
+ * keep the standing body set down to the hip (`y`).
  */
 import { visitorDress1933 } from './fair-people-1933.js';
 import { lidoDeck, lidoPlaces } from './lido-1933.js';
@@ -187,7 +192,10 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
       const child = dress.asset_id?.startsWith('child_');
       const y = seatHeight(s) + HIP_OVER_SEAT + 0.12 - (child ? FAR_HIP_M.child : FAR_HIP_M.adult);
       f = { row: { person: `sit1933:${s.key}`, asset_id: dress.asset_id, ...(dress.dress_of ? { dress_of: dress.dress_of } : {}),
-        look1933: dress.look1933, far: true, at: { e: s.e, n: s.n, heading_deg: s.heading }, y } };
+        look1933: dress.look1933, far: true, at: { e: s.e, n: s.n, heading_deg: s.heading }, y,
+        // T-4319 (H34): where their whole figure would stand (make's standY), so a crowd body with a
+        // seated frame sits on the seat as the whole figure does; `y` where it has none.
+        seat: seatHeight(s) + HIP_OVER_SEAT } };
       farOf.set(s.key, f);
     }
     return f.row;

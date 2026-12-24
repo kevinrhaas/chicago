@@ -1,8 +1,0 @@
-{
-  "title": "Walkers round carriages and wait for wagons more naturally",
-  "kind": "fix",
-  "items": [
-    "Someone walking round a standing carriage now keeps going past its end instead of stopping short and slipping into it.",
-    "Held up by a passing wagon, people turn first and then step along, rather than sliding sideways."
-  ]
-}

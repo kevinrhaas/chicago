@@ -1,4 +1,35 @@
 export const CHANGELOG = [ // newest first
+  { v: 4139, ts: '2026-12-24T11:30:09.641Z', date: 'Dec 24, 2026, 5:30 AM CT', title: 'A load and a slope change how people walk', kind: 'improvement',
+    items: [
+      'Someone carrying a bucket or bundle takes shorter, quicker steps, walks slower, and swings the free arm less, held out against the weight.',
+      'Walking uphill, people slow, shorten their steps and lean forward; downhill they lean back a little.',
+      'Each walker sets their feet a little wider or narrower than the next; soldiers carry the musket\'s weight.',
+    ] },
+  { v: 4138, ts: '2026-12-24T09:49:42.141Z', date: 'Dec 24, 2026, 3:49 AM CT', title: 'Tools carried beside a coat stay out of its skirts', kind: 'fix',
+    items: [
+      'An axe or hoe carried at a man\'s side no longer sinks into his frock coat\'s skirts with each stride.',
+    ] },
+  { v: 4137, ts: '2026-12-24T08:54:34.927Z', date: 'Dec 24, 2026, 2:54 AM CT', title: 'People go in and out through a doorway everywhere', kind: 'fix',
+    items: [
+      'At 1812 and 1835 buildings with no drawn door, a dark doorway now opens in the wall as someone passes.',
+      'Distant townspeople walk in and out through their door instead of fading away on the doorstep.',
+    ] },
+  { v: 4136, ts: '2026-12-24T08:54:34.927Z', date: 'Dec 24, 2026, 2:54 AM CT', title: 'Distant people on benches and seats now sit', kind: 'fix',
+    items: [
+      'On Full detail, faraway visitors on the 1933 fair\'s benches, chairs and tables sit on the seat instead of standing sunk into it.',
+      'People seated past their full figure\'s range keep the same sitting pose, so nothing jumps when you approach.',
+      'Phones and Balanced detail keep their memory: seated people there are set into the seat to the hip.',
+    ] },
+  { v: 4135, ts: '2026-12-24T08:08:50.254Z', date: 'Dec 24, 2026, 2:08 AM CT', title: 'Fewer hitches while people load on busy streets', kind: 'improvement',
+    items: [
+      'Measuring a new figure\'s height and fitting its hair now happen in short steps between frames.',
+      'Nobody looks or moves any differently.',
+    ] },
+  { v: 4134, ts: '2026-12-24T08:08:50.254Z', date: 'Dec 24, 2026, 2:08 AM CT', title: 'Walkers round carriages and wait for wagons more naturally', kind: 'fix',
+    items: [
+      'Someone walking round a standing carriage now keeps going past its end instead of stopping short and slipping into it.',
+      'Held up by a passing wagon, people turn first and then step along, rather than sliding sideways.',
+    ] },
   { v: 4133, ts: '2026-12-24T07:21:32.955Z', date: 'Dec 24, 2026, 1:21 AM CT', title: 'Feet stay on stoop steps, banks and moving decks', kind: 'fix',
     items: [
       'A walker\'s toe no longer sinks into a stair tread as the foot lands.',

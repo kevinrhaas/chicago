@@ -218,6 +218,48 @@ export function childGait(age, height) {
   return { speed: stride * cadence / 2, stride };
 }
 
+/**
+ * T-4316 (People H31): a person's own timing, and what they carry and the slope underfoot,
+ * change the walk. All bounded; the shapes are reported in the papers named, the sizes
+ * reconstructed (liberty L-human-gait-3472) except where a figure is given.
+ *   - WEIGHT: a load (`share`, its mass over the body's) shortens the stride at the same pace,
+ *     so the cadence rises (Martin & Nelson 1986, Ergonomics 29:1191: stride length down and
+ *     stride rate up as the load grows, a few per cent at 36 kg); a person chooses a little
+ *     slower pace under it, more with the weight in one hand (`hand`); the base widens.
+ *   - SLOPE (`grade`, rise over run along the way): steps shorten up and down a slope and
+ *     the pace falls uphill and on a steep descent (Kawamura, Tokuhiro & Takechi 1991, J Biomech
+ *     24:1077, on 3-9 deg slopes).
+ *   - STEP WIDTH: people walk on bases of their own (between-person spread about a quarter of
+ *     the mean, Owings & Grabiner 2004), drawn once from the id (`width`).
+ * Not here (T-4316, measured): a step of each person's own for their height. gaitProfile's draw
+ * moves an adult's cadence under 1 %, where healthy adults spread over several steps a minute, so
+ * people of one sex and age who set off on one beat can stay in step. A drawn +/- 3-5 % step takes
+ * most of them out of step (tools/test_human_bearing.mjs reports the pairs), but moving where feet
+ * fall uncovers two faults that the gated fixtures pass on dev only at their pinned phase: a heel
+ * held 16 mm over an 1871 plank edge on the way down (tools/test_human_ground_trace.mjs) and the
+ * pelvis jumping up to 11 mm when a run stops in flight (tools/test_human_gait.mjs).
+ */
+export const CARRIED = Object.freeze({
+  stridePerShare: 0.08, speedPerShare: 0.15, handSpeed: 1.5, widthPerShare: 0.3, maxShare: 0.4, ease_s: 0.6,
+  slope: Object.freeze({ stridePerGrade: 0.5, upSpeedPerGrade: 0.8, downFree: 0.05, downSpeedPerGrade: 0.5, maxGrade: 0.3, minStride: 0.85, minSpeed: 0.75, ease_s: 0.5,
+    // The slope read off the ground walked (not the root's rise, which a stair smooths into a
+    // ramp): its height every `read_m` of the way, over the last `span_m`; ground that rises more
+    // than `riser` (rise over run) between two reads is a stair or a kerb, level for the step.
+    read_m: 0.1, span_m: 1.0, minReads: 5, riser: 0.5 }),
+  width: Object.freeze([0.8, 1.2]),
+});
+/** How the walk changes for a load (`share` of body mass, `mode` as human-life.js MODE) and a `grade`. */
+export function carriedWalk({ share = 0, mode = null, grade = 0 } = {}, out = {}) {
+  const C = CARRIED, S = C.slope;
+  const m = clamp(Number.isFinite(share) ? share : 0, 0, C.maxShare);
+  const g = clamp(Number.isFinite(grade) ? grade : 0, -S.maxGrade, S.maxGrade);
+  const slopeSpeed = g > 0 ? 1 - S.upSpeedPerGrade * g : 1 - S.downSpeedPerGrade * Math.max(0, -g - S.downFree);
+  out.stride = (1 - C.stridePerShare * m) * Math.max(S.minStride, 1 - S.stridePerGrade * Math.abs(g));
+  out.speed = (1 - C.speedPerShare * m * (mode === 'hand' ? C.handSpeed : 1)) * Math.max(S.minSpeed, slopeSpeed);
+  out.width = 1 + C.widthPerShare * m;
+  return out;
+}
+
 /** A periodic Catmull-Rom through a 21-point table at cycle fraction `c`. */
 export function curveAt(table, c) {
   const x = mod1(c) * 20, i = Math.floor(x), t = x - i;
@@ -309,6 +351,18 @@ function seedOf(id) {
   for (const ch of `gait:${id}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return ((h >>> 0) % 10007) / 10007;
 }
+// T-4316 (H31): a person's own stream for the base (a hash of its own, so no other draw moves): a
+// 32-bit key from the id, and a value in [-1, 1] from it.
+function keyOf(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+function unitHash(key, k) {
+  let x = Math.imul((k | 0) ^ key, 0x9e3779b1);
+  x ^= x >>> 15; x = Math.imul(x, 0x85ebca77); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae3d); x ^= x >>> 16;
+  return (x >>> 0) / 2147483647.5 - 1;
+}
 
 /**
  * The walk of one figure. `profile` is gaitProfile's input ({ sex, age, height, skirt });
@@ -319,6 +373,38 @@ function seedOf(id) {
 export function createHumanGait({ id = 'human', scene = null, profile = {} } = {}) {
   const seed = seedOf(id);
   let P = gaitProfile({ ...profile, seed });
+  // T-4316 (H31): this person's own base (CARRIED.width), what they carry and the slope under them
+  // now (eased), and the walk's factors for those.
+  const W = CARRIED.width, own = { width: W[0] + (W[1] - W[0]) * (unitHash(keyOf(`gait-width:${id}`), 0) + 1) / 2 };
+  const carriedNow = { share: 0, mode: null, grade: 0 };
+  const carriedK = carriedWalk(carriedNow);
+  function carryNow(load, grade, dt) {
+    const share = load && Number.isFinite(load.share) ? clamp(load.share, 0, CARRIED.maxShare) : 0;
+    carriedNow.share += (share - carriedNow.share) * (1 - Math.exp(-dt / CARRIED.ease_s));
+    if (share > 0) carriedNow.mode = load.mode ?? null; else if (carriedNow.share < 1e-3) carriedNow.mode = null;
+    const S = CARRIED.slope;
+    if (grade != null) carriedNow.grade += (clamp(grade, -S.maxGrade, S.maxGrade) - carriedNow.grade) * (1 - Math.exp(-dt / S.ease_s));
+    else if (mode !== 'walk') carriedNow.grade *= Math.exp(-dt / S.ease_s);
+    carriedWalk(carriedNow, carriedK);
+  }
+  // T-4316 (H31): the ground's height along the way walked (CARRIED.slope.read_m apart), for the
+  // slope: `s` the distance walked at each read, `h` the ground there (`fn`, read only when one is
+  // due). Undefined between reads, null while too short, 0 over a stair or a kerb.
+  const slopeReads = { s: [], h: [], walked: 0 };
+  function slopeRead(ds, fn, x, z) {
+    const S = CARRIED.slope, R = slopeReads;
+    R.walked += ds;
+    if (R.s.length && R.walked - R.s[R.s.length - 1] < S.read_m) return undefined;
+    const h = fn(x, z);
+    if (!Number.isFinite(h)) { R.s.length = 0; R.h.length = 0; return null; }
+    R.s.push(R.walked); R.h.push(h);
+    while (R.s.length > 2 && R.walked - R.s[1] >= S.span_m) { R.s.shift(); R.h.shift(); }
+    const n = R.s.length;
+    if (n < S.minReads) return null;
+    for (let k = 1; k < n; k++) if (Math.abs(R.h[k] - R.h[k - 1]) > S.riser * Math.max(S.read_m, R.s[k] - R.s[k - 1])) return 0; // a stair, not a slope
+    return (R.h[n - 1] - R.h[0]) / Math.max(1e-6, R.s[n - 1] - R.s[0]);
+  }
+  function slopeReset() { slopeReads.s.length = 0; slopeReads.h.length = 0; slopeReads.walked = 0; }
   let bones = {}, bound = false, body = null, held = {};
   const rest = {};                 // the bind pose in the body's own frame: { p, q } per bone
   const leg = { l: {}, r: {} };
@@ -522,7 +608,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       for (let k = 0; k < 21; k++) o[k] = w[k] + (q[k] - w[k]) * r;
     }
     const sw = walkStride(P, Math.min(v, 2.4)), sr = runStride(P, v);
-    strideNow = Math.max(0.2, sw + (sr - sw) * r);
+    // T-4316 (H31): shorter under a load and on a slope.
+    strideNow = Math.max(0.2, (sw + (sr - sw) * r) * carriedK.stride);
   }
   // T-4315 (H30): `heelG`/`ballG` are the world points under a planted heel and ball, at the
   // ground's height there (NaN when no ground was read); `landSp` the support the swing lands on.
@@ -763,7 +850,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const runK = clamp(strideNow / Math.max(0.5, runAt(RUN.strideOverHeight, vNow) * P.height), 0.8, 1.2);
     const ahead = v2.dot(fwd) * (walkK + (runK - walkK) * run);
     v1.set(0, 0, 0)
-      .addScaledVector(right, -L.side * (P.stepWidth * (1 + (RUN.stepWidth - 1) * run) / unit) / 2)
+      .addScaledVector(right, -L.side * (P.stepWidth * own.width * carriedK.width * (1 + (RUN.stepWidth - 1) * run) / unit) / 2)
       .addScaledVector(fwd, ahead);
     v1.y = L.shape.sole + L.ankleUp - rest.pelvis.p.y;
     // T-4315 (H30): set down on the ground where it lands (`sp`: read by swingPose this frame).
@@ -1285,7 +1372,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     resumeAt(value) { if (mode === 'idle' && Number.isFinite(value)) resume = mod1(value); },
     /** How much of the pose the gait writes now, 0..1. */
     get weight() { return weight; },
-    get speed() { return P.speed; },
+    /** The person's comfortable pace now (m/s): their own, slower under a load and on a slope (T-4316). */
+    get speed() { return P.speed * carriedK.speed; },
     get stride() { return P.stride; },
     /** T-3553: the stride taken now (m): longer the faster, a run's longest. */
     get strideNow() { return strideNow; },
@@ -1293,7 +1381,12 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     get speedNow() { return vNow; },
     /** T-3553: its share of a run now, 0 walking to 1 running (eased over about a step). */
     get run() { return run; },
-    get cadence() { return P.cadence; },
+    /** Steps a second at `speed` (T-4316: a load or a slope shortens the step, CARRIED). */
+    get cadence() { const v = P.speed * carriedK.speed; return (2 * v) / (walkStride(P, v) * carriedK.stride); },
+    /** T-4316: what is carried ({ share, mode }) and the slope along the way (`grade`), eased; the base's factor. */
+    get load() { return carriedNow; },
+    get grade() { return carriedNow.grade; },
+    get stepWidth() { return P.stepWidth * own.width * carriedK.width; },
     get profile() { return P; },
     get mode() { return mode; },
     /** T-4317: still on the move: walking, or a closing step (a foot in the air) not yet set down. */
@@ -1314,7 +1407,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
      * a hull's deck under way (fleet-helm.js). What the gait keeps in the world (the planted feet,
      * where the body was) goes with that ground, so being carried is neither a push nor a walk.
      */
-    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null, ground = null, way = null, posed = false } = {}) {
+    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null, ground = null, way = null, posed = false, load = null } = {}) {
       if (!bound) return;
       // T-4315 (H30): `ground` (world x, z -> world y): each foot is set on the ground under it.
       groundFn = typeof ground === 'function' ? ground : null;
@@ -1424,6 +1517,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
           cornerW * Math.exp(-dtRaw / LANDING.cornerS));
       }
       const shoved = hasLast && !posed && !(moved > 1e-4) && v3.copy(nudge).sub(lastAt).setY(0).lengthSq() > 1e-8;
+      const rise = hasLast ? nudge.y - lastAt.y : 0; // T-4316: for the slope (below)
       lastAt.copy(nudge); hasLast = true;
       const walking = state === 'walking';
       let fresh = false;
@@ -1437,6 +1531,16 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         run = vNow > RUN.toRun ? 1 : 0;
       } else if (dtRaw > 0) vNow += (Math.min(dsNow / dtRaw, 12) - vNow) * (1 - Math.exp(-dtRaw / 0.15));
       if (!walking) vNow *= Math.exp(-dt / 0.2);
+      // T-4316 (H31): what is carried (human-life.js `load`: its share of the body's mass) and the
+      // slope along the way (a step up a kerb or a stair is not one). With the ground to read, its
+      // height along the way walked (slopeRead: the root's own rise smooths a stoop's treads into
+      // a ramp, and a few per cent off the step there moves where a swinging heel meets a nosing);
+      // without, the rise over the ground walked.
+      let grade = null;
+      if (!walking || dsNow <= 1e-3) { if (!walking) slopeReset(); }
+      else if (groundFn) { const g = slopeRead(dsNow, groundFn, nudge.x, nudge.z); grade = g === undefined ? carriedNow.grade : g; }
+      else if (Math.abs(rise) <= 0.6 * dsNow) grade = rise / dsNow;
+      carryNow(load, grade, dt);
       const runTo = walking && (vNow > RUN.toRun || (run > 0.5 && vNow > RUN.toWalk)) ? 1 : 0;
       run += clamp(runTo - run, -dt / RUN.blendS, dt / RUN.blendS);
       if (walking && mode !== 'walk') {
@@ -1699,7 +1803,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     snapshot() {
       return { mode, phase: +phase.toFixed(4), weight: +weight.toFixed(3), speed: +P.speed.toFixed(3), stride: +P.stride.toFixed(3),
         speed_now: +vNow.toFixed(3), run: +run.toFixed(3), stride_now: +strideNow.toFixed(3),
-        cadence_steps_min: +(P.cadence * 60).toFixed(1), bob_m: +(now.bob * unit).toFixed(4),
+        cadence_steps_min: +(api.cadence * 60).toFixed(1), load_share: +carriedNow.share.toFixed(3), grade: +carriedNow.grade.toFixed(3),
+        step_width_m: +api.stepWidth.toFixed(4), bob_m: +(now.bob * unit).toFixed(4),
         yaw_deg: +(now.yaw / DEG).toFixed(2), roll_deg: +(now.roll / DEG).toFixed(2), stance: { l: feet.l.stance, r: feet.r.stance } };
     },
   };
