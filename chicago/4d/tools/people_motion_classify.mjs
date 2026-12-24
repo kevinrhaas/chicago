@@ -13,7 +13,14 @@
 //                 swinging shoe may move there before support begins (PEOPLE-REALISM.md).
 //   contact       a body through a body or a prop (a signed gap below zero) for
 //                 CONTACT_FRAMES frames running; a shorter brush, or a pair marked
-//                 `allowed` (seated together, a held hand), is review.
+//                 `allowed` (seated together, a held hand), is review. Three kinds:
+//                 `body` (two people), `prop` (a carried thing through its carrier's
+//                 body or clothing: the gap is the thing's deepest point, signed) and
+//                 `grip` (a carried thing leaving the hand that holds it: `off_m` is how
+//                 far the fist's grip point lies from the thing, and the gap is
+//                 GRIP_TOL_M less that). A grip off by more than GRIP_POP_M past the
+//                 tolerance is an error in a single frame: the thing has visibly jumped
+//                 out of the hand, however soon it comes back.
 //   pose          a bone that snaps: one frame's rotation step far above its neighbours'
 //                 (a step that holds), or a frame far off the path between its neighbours,
 //                 judged against the steps just outside them (a spike that returns). An
@@ -34,7 +41,7 @@
 //
 // Trace format (what tools/qa_people_motion_cpu.mjs, tools/people_motion_fixtures.mjs and
 // the browser recorder in tools/qa_people_motion_t3553.mjs write):
-//   { hz, source, frames: [ { f, t, cut?, page?, contacts?: [{ a, b, gap_m, kind, allowed? }],
+//   { hz, source, frames: [ { f, t, cut?, page?, contacts?: [{ a, b, gap_m | off_m, kind, part?, allowed? }],
 //       people: [ { id, on, d?, w?, e?, n?, tier?, look?, gait?: { mode, phase, weight },
 //                   feet?: { l: { interval, travel_m, min_m }, r: {…} },
 //                   pose?: { <bone>: [x, y, z, w] } } ] } ] }
@@ -52,6 +59,9 @@ export const TH = Object.freeze({
   SLIP_ROLL_M: 0.012,          // test_human_gait.mjs: the ball < 12 mm as the heel rises (impact, push-off)
   SLIP_BAND_REVIEW_M: 0.010,   // human_walk_contacts.mjs REVIEW: band travel over 10 mm is looked at
   CONTACT_FRAMES: 3,           // qa_people_motion_t3553.mjs: an overlap is 3 frames running
+  GRIP_TOL_M: 0.02,            // proposed: the fist's grip point within 2 cm of the held thing (a
+                               // finger's thickness): more is daylight between the hand and the handle
+  GRIP_POP_M: 0.03,            // proposed: 3 cm past that in one frame is the thing jumping out of the hand
   POSE_FLOOR_DEG: 5,           // proposed: no bone step under 5 deg a frame is shown at all
   POSE_ERROR_DEG_S: 840,       // test_human_gait.mjs T-4379: a walking knee steps < 7 deg at 120 Hz
                                // (840 deg/s; 14 deg running, so twice this at a full run)
@@ -151,33 +161,38 @@ export function classifyTrace(trace, opts = {}) {
   // ── contact: a signed gap below zero, pair by pair ───────────────────────────────────
   const runs = new Map();
   const closeRun = (key, r) => {
-    if (r.n < th.CONTACT_FRAMES && !r.allowed) {
+    if (r.n < th.CONTACT_FRAMES && !r.allowed && !r.flagged) {
       const pair = key.slice(key.indexOf(':') + 1), [ia, ib] = pair.split('|');
       add('contact', 'review', r.deep, pair, `${r.kind} gap below zero for ${r.n} frame${r.n > 1 ? 's' : ''}`,
-        { kind: r.kind, frames_in: r.n, gap_mm: round(r.gap * 1000, 1) },
+        { kind: r.kind, frames_in: r.n, gap_mm: round(r.gap * 1000, 1), ...(r.part ? { part: r.part } : {}) },
         (k) => ({ a: brief(rows.get(ia)?.[k]), b: brief(rows.get(ib)?.[k]), gap_m: gapOf(k, key) }));
     }
   };
+  // A grip's gap is the tolerance less how far the thing is from the fist; the others are signed.
+  const gapIn = (c) => (c.kind === 'grip' ? th.GRIP_TOL_M - c.off_m : c.gap_m);
   const gapOf = (k, key) => {
     const c = (frames[k].contacts ?? []).find((x) => pairKey(x) === key);
-    return c ? round(c.gap_m) : null;
+    return c ? round(gapIn(c)) : null;
   };
   const pairKey = (c) => `${c.kind ?? 'body'}:${c.a < c.b ? `${c.a}|${c.b}` : `${c.b}|${c.a}`}`;
   for (let i = 0; i < frames.length; i++) {
     const open = new Set();
     for (const c of frames[i].contacts ?? []) {
-      if (!(c.gap_m < 0)) continue;
+      const gap = gapIn(c);
+      if (!(gap < 0)) continue;
       const key = pairKey(c);
       open.add(key);
       let r = runs.get(key);
-      if (!r) runs.set(key, (r = { n: 0, gap: 0, deep: i, kind: c.kind ?? 'body', allowed: !!c.allowed, flagged: false }));
+      if (!r) runs.set(key, (r = { n: 0, gap: 0, deep: i, kind: c.kind ?? 'body', part: c.part ?? null, allowed: !!c.allowed, flagged: false }));
       r.n++;
-      if (c.gap_m < r.gap) { r.gap = c.gap_m; r.deep = i; }
-      if (r.n === th.CONTACT_FRAMES && !r.flagged) {
+      if (gap < r.gap) { r.gap = gap; r.deep = i; r.part = c.part ?? r.part; }
+      const pop = r.kind === 'grip' && gap < -th.GRIP_POP_M;
+      if ((r.n === th.CONTACT_FRAMES || pop) && !r.flagged) {
         r.flagged = true;
         const pair = key.slice(key.indexOf(':') + 1), [ia, ib] = pair.split('|');
-        add('contact', r.allowed ? 'review' : 'error', i, pair, `${r.kind} gap below zero for ${th.CONTACT_FRAMES} frames`,
-          { kind: r.kind, allowed: r.allowed, gap_mm: round(r.gap * 1000, 1) },
+        add('contact', r.allowed ? 'review' : 'error', i, pair,
+          pop && r.n < th.CONTACT_FRAMES ? `grip: the held thing ${((th.GRIP_TOL_M - gap) * 100).toFixed(1)} cm out of the hand` : `${r.kind} gap below zero for ${th.CONTACT_FRAMES} frames`,
+          { kind: r.kind, allowed: r.allowed, gap_mm: round(r.gap * 1000, 1), ...(r.part ? { part: r.part } : {}) },
           (k) => ({ a: brief(rows.get(ia)?.[k]), b: brief(rows.get(ib)?.[k]), gap_m: gapOf(k, key) }));
       }
     }
