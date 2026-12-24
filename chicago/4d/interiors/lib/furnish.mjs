@@ -569,6 +569,7 @@ function edgeOf(r, e) {
  * along its walls, a hearth fire at its hearth, a standing lamp on a table, desk, counter or
  * chest. Each lamp keeps its id, kind, tags and height.
  */
+export const LAMP_SPAN_M = 0.6;
 export function spreadLamps(plan, slots, ctx) {
   const out = [];
   const byRoom = new Map();
@@ -594,13 +595,20 @@ export function spreadLamps(plan, slots, ctx) {
     const surfaces = mine.filter((s) => s.tags.includes(SURFACE) && s.blocks);
     // standing lamps share the room's surfaces, spread along each
     const on = new Map();
-    groups.stand.forEach((l, i) => { if (surfaces.length) { const s = surfaces[i % surfaces.length]; (on.get(s) ?? on.set(s, []).get(s)).push(l); } else wallLamps.push(l); });
+    // T-4586: a surface holds a lamp to every LAMP_SPAN_M of its length (one at least); the rest go to the walls,
+    // as a room with no surface sends them all (four lamps stood in a row on one attic chest)
+    const room = (s) => Math.max(1, Math.floor(s.footprint[0] / LAMP_SPAN_M));
+    groups.stand.forEach((l, i) => {
+      const s = surfaces.length ? surfaces.slice(i % surfaces.length).concat(surfaces.slice(0, i % surfaces.length)).find((q) => (on.get(q)?.length ?? 0) < room(q)) : null;
+      if (s) (on.get(s) ?? on.set(s, []).get(s)).push(l); else wallLamps.push(l);
+    });
     for (const [s, ls2] of on) {
       const a = s.facing_deg * Math.PI / 180, u = [Math.sin(a), -Math.cos(a)], m = ls2.length;
       ls2.forEach((l, k) => {
         const t = ((k + 0.5) / m - 0.5) * s.footprint[0] * 0.8;
         placed.set(l, [s.at[0] + u[0] * t, s.at[1] + u[1] * t]);
         l._y = s.floor_m + s.height_m;
+        l._on = s.id;   // T-4586: the surface it stands on
       });
     }
     const hearths = mine.filter((s) => s.tags.some((t) => HEARTH_TAGS.has(t)));
@@ -629,9 +637,9 @@ export function spreadLamps(plan, slots, ctx) {
     }
     for (const l of ls) {
       const p = placed.get(l);
-      const y = l._y !== undefined ? l._y : l.at[1];
-      delete l._y;
-      out.push(p ? { ...l, at: [r3(p[0]), r3(y), r3(p[1])] } : { ...l });
+      const y = l._y !== undefined ? l._y : l.at[1], on = l._on;
+      delete l._y; delete l._on;
+      out.push(p ? { ...l, at: [r3(p[0]), r3(y), r3(p[1])], ...(on ? { on } : {}) } : { ...l });
     }
   }
   return out;

@@ -1051,6 +1051,46 @@ test('the drawn lamps stand where their lamps burn, their glass burning with the
   fix.dispose();
 });
 
+// T-4586: the page's plan carries the lamps where the furniture set them, so a table lamp burns and is
+// drawn on its table (it was spread again without the furniture, and hung beside a wall).
+test('a table lamp stands on its table, and no chest carries a row of them (door.mjs, furnish.mjs, T-4586)', async () => {
+  const LD = await import('../interiors/lib/lamp-draw.mjs');
+  const { LAMP_SPAN_M } = await import('../interiors/lib/furnish.mjs');
+  const kits = { period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'), models: read('interiors/furniture/models.json') };
+  const house = buildings.find((b) => b.id === 'context1871_core_0000_000_s_03');
+  const res = D.prepareEntry({ building: house, template: kit.templates.find((t) => t.id === house.kit), library, kits });
+  assert.ok(res.ok && res.plan.furnished, 'the plan the page lights is the furnished one');
+  const placed = L.lampsOf(res.plan, lamps), byId = new Map(res.plan.lamps.map((l) => [l.id, l]));
+  assert.equal(placed.length, res.plan.lamps.filter((l) => lamps.lamps[l.kind]).length);
+  for (const l of placed) assert.deepEqual(l.at, byId.get(l.id).at, `${l.id}: lit where the plan sets it`);
+  const stand = placed.filter((l) => lamps.lamps[l.kind].mount === 'stand'), on = stand.filter((l) => l.on);
+  assert.ok(on.length >= 5 && on.length >= stand.length / 2, `most table lamps find a table (${on.length} of ${stand.length})`);
+  const rooms = new Map(res.plan.rooms.map((r) => [r.id, r])), perSurface = new Map();
+  for (const l of on) {
+    perSurface.set(l.on, (perSurface.get(l.on) ?? 0) + 1);
+    const floor = L.floorY(res.plan, rooms.get(l.room)), foot = l.at[1] - LD.STAND_FLAME_M;
+    assert.ok(foot > floor + 0.3 && foot < floor + 1.4, `${l.id}: its foot on a table top (${(foot - floor).toFixed(2)} m up)`);
+    // drawn: its column down to the table, and no bracket out of a wall
+    const rods = LD.fittingOf(res.plan, rooms.get(l.room), l, 'stand');
+    assert.equal(rods.length, 2);
+    assert.ok(Math.abs(Math.min(...rods.map((r) => r.a[1])) - foot) < 1e-9, `${l.id}: its foot at the table top`);
+  }
+  assert.ok(Math.max(...perSurface.values()) <= Math.ceil(2.4 / LAMP_SPAN_M), 'a lamp to every span of a surface, never a row');
+  for (const l of stand.filter((q) => !q.on)) {
+    const w = LD.nearestWall(rooms.get(l.room), l.at[0], l.at[2]);
+    assert.ok(w && w.d <= LD.ROD.arm_max, `${l.id}: with no table left, by a wall`);
+    assert.equal(LD.fittingOf(res.plan, rooms.get(l.room), l, 'stand').length, 3, `${l.id}: on a bracket out of it`);
+  }
+  // a standing body: its foot on the table under the flame; it serves no lamp set by a wall
+  const body = { model: 'm', hang: 'stand', anchor: [0, 0.6, 0], glass_alpha: 0.5, glass_r: 0.05 };
+  const models = { lamp_bodies: { oil_lamp: [body, { model: 'w', hang: 'wall', anchor: [0, 0.7, 0.2] }] }, models: { m: { glb: { size: [0.2, 0.5, 0.2] } }, w: { glb: { size: [0.1, 0.4, 0.2] } } } };
+  const l0 = on.find((l) => l.kind === 'oil_lamp'), r0 = rooms.get(l0.room);
+  assert.equal(LD.lampBodyOf(models, l0, r0, 1871), body);
+  const at = LD.bodyPlace(res.plan, r0, l0, body, [0.2, 0.5, 0.2]);
+  assert.ok(Math.abs(at.at[1] - (l0.at[1] - LD.STAND_FLAME_M)) < 1e-9 && at.at[0] === l0.at[0] && at.at[2] === l0.at[2] && !at.stem.length);
+  assert.equal(LD.lampBodyOf(models, { ...l0, on: undefined }, r0, 1871).model, 'w', 'a table lamp with no table takes the wall body');
+});
+
 // T-4490. Exercise all the coefficients, including mixed terms which should
 // disappear on axis normals. The general shader-equivalent lookup is the oracle.
 test('every reflection face matches the full grid lookup and every atlas band has both guards', () => {

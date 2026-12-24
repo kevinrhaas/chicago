@@ -246,7 +246,7 @@ export function lampsOf(plan, kit) {
     const basis = inYears ? basisId : 'reconstructed';
     const at = lampPoint(plan, r, l, k.mount);
     out.push({ id: l.id, room: l.room, kind: l.kind, fuel: k.fuel, at, candela: cd, kelvin: K, rgb: kelvinRGB(K),
-      grade: kit.grade ?? 'reconstructed', basis, sources: [...(kit.bases[basis]?.sources ?? [])], tags: [...(l.tags ?? [])] });
+      grade: kit.grade ?? 'reconstructed', basis, sources: [...(kit.bases[basis]?.sources ?? [])], tags: [...(l.tags ?? [])], ...(l.on ? { on: l.on } : {}) });
   }
   return out;
 }

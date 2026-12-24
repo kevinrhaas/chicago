@@ -16,6 +16,8 @@
 export const GLOBE_M = { stand: 0.06, wall: 0.065, hung: 0.085 };
 /** A fitting's rods (m): their radius, a stand's column under its chimney, a bracket's drop to its arm. */
 export const ROD = { r: 0.012, column: 0.24, foot_r: 0.06, foot_h: 0.02, drop: 0.14, arm_max: 0.45, canopy_r: 0.05 };
+/** A standing lamp's flame over its foot (m): the column under its chimney and the chimney's seat (fittingOf). */
+export const STAND_FLAME_M = GLOBE_M.stand * 0.8 + ROD.column;
 /** A globe's shading toward its rim: its edge at `edge` of its face, by cos^k of the view. */
 export const GLOBE_SHADE = { edge: 0.4, k: 0.6 };
 /** The shade's turned profile, [radius, height] in units of its belly radius about the flame. */
@@ -131,11 +133,15 @@ export function nearestWall(room, x, z) {
 // hook in that wall (`hang: 'hook'`, a lantern by its bail); the flame
 // (`anchor`, fractions of glb.size: x and z from its middle, y from its foot) where the bake burns it.
 
+// T-4586: a body that stands (`hang: 'stand'`, its foot on the surface the furniture set its lamp on, `lamp.on`)
+// serves only a lamp on a surface; the same kind set by a wall for want of one takes the kind's next body
+// (a table lamp with no table is a bracket lamp on the wall).
 /** A lamp's drawn body (a models.json lamp_bodies entry) in this room and year, or null. */
 export function lampBodyOf(models, lamp, room, year) {
   for (const b of models?.lamp_bodies?.[lamp.kind] ?? []) {
     if (b.years && !(year >= b.years[0] && year <= b.years[1])) continue;
     if (b.rooms && !b.rooms.includes(room?.kind)) continue;
+    if ((b.hang === 'stand') !== !!lamp.on) continue;   // T-4586
     if (!models.models?.[b.model]?.glb) continue;
     return b;
   }
@@ -165,6 +171,12 @@ export function bodyPlace(plan, room, lamp, body, size) {
     // its back on the wall, its axis through the lamp's own place along the wall
     const at = [best.w[0] - back * nx - ax * nz, y - ay, best.w[1] - back * nz + ax * nx];
     return { yaw, at, top: at[1] + size[1], stem: [] };
+  }
+  if (body.hang === 'stand') {
+    // T-4586: its foot on the surface under its flame (STAND_FLAME_M under it, door.mjs), turned by its place
+    // so a row of them does not stand alike
+    const foot = y - STAND_FLAME_M, yaw = (Math.round((x * 7.3 + z * 3.1) * 4) % 4) * Math.PI / 2;
+    return { yaw, at: [x, foot, z], top: foot + size[1], stem: [] };
   }
   if (body.hang === 'hook') {
     // hung by its bail from a hook driven into the wall nearest it, its front to the room
@@ -263,8 +275,14 @@ export function fittingOf(plan, room, lamp, mount, arms = null) {
   }
   // a stand lamp: its column under the chimney and its foot
   const base = y - g * 0.8 - ROD.column;
-  return [{ a: [x, base, z], b: [x, y - g * 0.8, z], r: ROD.r * 1.6 },
+  const rods = [{ a: [x, base, z], b: [x, y - g * 0.8, z], r: ROD.r * 1.6 },
     { a: [x, base, z], b: [x, base + ROD.foot_h, z], r: ROD.foot_r }];
+  // T-4586: a lamp with no surface to stand on (lamp.on) is set by a wall: it stands on a bracket out of it
+  if (!lamp.on) {
+    const best = nearestWall(room, x, z);
+    if (best && best.d > 0.02 && best.d <= ROD.arm_max) rods.push({ a: [best.w[0], base - ROD.r, best.w[1]], b: [x, base - ROD.r, z], r: ROD.r });
+  }
+  return rods;
 }
 
 /**
