@@ -455,11 +455,17 @@ def face_frame(box, face):
 #: the walk (the 1871 smoothing sweep, round 2). Eight over a half circle, and four over a
 #: segmental head or each side of a pointed one, was every head's count: a shop front's or a
 #: portal's arch read as a polygon from the walk. (span from, chords) rows, the last that fits;
-#: the phone's twin keeps the old counts, as does a head that shows narrower than the first row.
+#: a head that shows narrower than the first row keeps the old counts.
 HEAD_CHORDS = {
-    "round": ((1.5, 12), (2.5, 16), (4.0, 24)),
+    "round": ((1.5, 12), (2.5, 16), (4.0, 24), (8.0, 32)),
     "segment": ((1.5, 6),),
     "pointed": ((1.5, 6), (2.5, 8)),
+}
+#: The phone's twin (round 3): the same rows but for its segmental and its lesser pointed heads.
+HEAD_CHORDS_LIGHT = {
+    "round": ((1.5, 12), (2.5, 16), (4.0, 24)),
+    "segment": (),
+    "pointed": ((2.5, 8),),
 }
 #: Where that visitor stands: off the front (m), eye above the ground (m). A head up a wall is
 #: farther from the eye, and its span counts for less: w x STAND_M / its distance.
@@ -468,11 +474,9 @@ STAND_M, EYE_M = 6.0, 1.6
 
 def _chords(kind, w, n, z=0.0):
     """The chord count of a `kind` head spanning `w` and springing at height `z`; `n` where no
-    row of HEAD_CHORDS fits."""
-    if _LIGHT:
-        return n
+    row of its twin's table fits."""
     shown = w * STAND_M / math.hypot(STAND_M, max(0.0, z - EYE_M))
-    for span, k in HEAD_CHORDS[kind]:
+    for span, k in (HEAD_CHORDS_LIGHT if _LIGHT else HEAD_CHORDS)[kind]:
         if shown >= span - 1e-9:
             n = k
     return n
@@ -616,6 +620,32 @@ def wall(m: Mesh, fr: Frame, s0, s1, z0, z1, openings, mat, conf, course=None, r
                 z += step
 
 
+#: How far past its opening's edges the dark panel behind a window may reach (m), inside the
+#: wall that hides it: the panel hangs 0.4 m behind the glass, and cut to the opening's own
+#: outline it left a crescent of sky round every arched head seen from the walk.
+PANEL_REACH_M = 0.35
+
+
+def _dark_panel(m, fr, o, ring, depth, conf):
+    """The dark behind a window's glass. In a solid wall it is a plain rectangle, two triangles
+    however round the head: what shows the head's curve is the wall in front of it (the 1871
+    smoothing sweep, round 3). `panel` says so: how far the wall that hides it runs, [s0, s1]
+    and its top, or None to keep to the opening's own width and height (a tower's narrow face,
+    a storey with an archway through it). A hollow block's wall, whose back is seen, and a
+    trim's lights pass none and keep the opening's outline."""
+    d = -depth - o.get("back", 0.4)
+    if "panel" not in o:
+        m.face("backing", [fr.p(q[0], q[1], d) for q in ring], conf, fr.out)
+        return
+    a, b = o["s"] - o["w"] / 2, o["s"] + o["w"] / 2
+    z0, z1 = o["zs"], o["zs"] + o["h"]
+    if o["panel"]:
+        lo, hi, top = o["panel"]
+        a, b = min(a, max(lo, a - PANEL_REACH_M)), max(b, min(hi, b + PANEL_REACH_M))
+        z1 = max(z1, min(top, z1 + PANEL_REACH_M))
+    m.quad("backing", fr.p(a, z0, d), fr.p(b, z0, d), fr.p(b, z1, d), fr.p(a, z1, d), conf, fr.out)
+
+
 def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
     """Reveal, glazing, sash, sill and head of one cut opening."""
     a, b = o["s"] - o["w"] / 2, o["s"] + o["w"] / 2
@@ -677,7 +707,7 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
             m.quad("sash", fr.p(a, leaf_top - 0.08, -depth + 0.02), fr.p(b, leaf_top - 0.08, -depth + 0.02),
                    fr.p(b, leaf_top, -depth + 0.02), fr.p(a, leaf_top, -depth + 0.02), conf, fr.out)
     else:
-        m.face("backing", [fr.p(q[0], q[1], -depth - o.get("back", 0.4)) for q in ring], conf, fr.out)
+        _dark_panel(m, fr, o, ring, depth, conf)
         m.face("glass", back, conf, fr.out)
         if o.get("mullion"):
             half = o["mullion"] / 2
@@ -925,7 +955,10 @@ def block_faces(m: Mesh, block, conf):
             inner = block.get("inner")
             if inner and fk in inner.get("faces", ()):
                 inner_wall(m, fr, L, span, za, zb, ops, inner, conf, trim)
+            through = any(o["kind"].startswith("open_") for o in ops)   # an archway shows what is behind
             for o in ops:
+                if not inner:   # the wall that hides the dark behind its windows (`_dark_panel`)
+                    o["panel"] = None if through else (span[0] + 0.05, span[1] - 0.05, zs[-1] - 0.05)
                 opening_fill(m, fr, o, conf, trim)
                 if o["kind"] == "store":   # the iron colonettes either side of a shop front
                     for e in (o["s"] - o["w"] / 2, o["s"] + o["w"] / 2):
@@ -1411,6 +1444,8 @@ def _tower(m: Mesh, t, conf, base):
                     if op.get("pane_grid"):
                         o.update(pane_grid=op["pane_grid"], s=side_len / 2 + (k - (n - 1) / 2) * op["spacing"])
                     o["zs"] = z + op.get("sill", (h - o["h"]) / 2)
+                    if not st.get("inner"):   # a plain dark panel behind it, no wider than it
+                        o["panel"] = None
                     ops.append(o)
             face_op.append(op)
             face_ops.append(ops)
@@ -1489,7 +1524,13 @@ def _tower(m: Mesh, t, conf, base):
     ch = cap.get("h", w * 0.6)
     mat = cap.get("covering", "tin_dark")
     kind = cap["kind"]
-    seg = max(16, sides) if kind in ("dome", "bell", "lantern_dome") and plan != "square" else sides
+    domed = kind in ("dome", "bell", "lantern_dome")
+    seg = max(16, sides) if domed and plan != "square" else sides
+    # a broad dome (the Court House's, the round house's): thirty-two sides and ten rings, its
+    # eave and its crown both turned finer (the sweep, round 3)
+    broad = domed and plan != "square" and w >= 6.0 and not _LIGHT
+    if broad:
+        seg = max(32, seg)
     if kind == "pyramid":
         apex = (cx, cy, z + ch)
         for i in range(sides):
@@ -1500,7 +1541,7 @@ def _tower(m: Mesh, t, conf, base):
         ztop = z + ch
     elif kind in ("dome", "bell", "lantern_dome"):
         prof = []
-        rings = 7
+        rings = 10 if broad else 7
         for k in range(rings + 1):
             t_ = k / rings
             if kind == "bell" and cap.get("flared_eaves"):
@@ -1662,9 +1703,9 @@ def porch(m, blocks, p, conf, towers=()):
     z0 = p.get("z0", 0.0)
     n = p.get("columns", 4)
     cr = p.get("column_r", 0.25)
-    # a column's shaft: sixteen-sided and shaded round, eight-sided on the phone's twin (the 1871
+    # a column's shaft: sixteen-sided and shaded round, fewer on the phone's twin (the 1871
     # smoothing sweep; it stood eight-sided and flat, a prism at the door a visitor walks to)
-    cs = 8 if _LIGHT else 16
+    cs = 12 if _LIGHT else 16   # (twelve on the phone's twin since the sweep's round 3)
     for i in range(n):
         s = s0 + 0.1 + cr + (s1 - s0 - 0.2 - 2 * cr) * i / max(1, n - 1)
         ring = [fr.p(s + cr * math.cos(2 * math.pi * k / cs), z0, dep - 0.1 - cr + cr * math.sin(2 * math.pi * k / cs))[:2]
@@ -1787,12 +1828,62 @@ def timber(m, t, conf):
         fr.fbox(m, mat, 0.0, L, z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
 
 
-def slab(m, s, conf):
+def slab(m, s, conf, skip=()):
     """A plank plane through four corners [[x, y, z] x 4], `t` thick below them: a stand's
     sloping roof, a gallery's floor."""
     top = [tuple(p) for p in s["pts"]]
     th = s.get("t", 0.08)
-    m.box(s.get("material", "shingle"), [(p[0], p[1], p[2] - th) for p in top] + top, conf)
+    m.box(s.get("material", "shingle"), [(p[0], p[1], p[2] - th) for p in top] + top, conf, skip)
+
+
+def _slab_sides(s):
+    """A slab's four edge faces, each as the set of its corners (to the millimetre)."""
+    th = s.get("t", 0.08)
+    top = [tuple(p) for p in s["pts"]]
+    low = [(p[0], p[1], p[2] - th) for p in top]
+    return [frozenset(tuple(round(v, 3) for v in q) for q in (top[i], top[(i + 1) % 4], low[i], low[(i + 1) % 4]))
+            for i in range(4)]
+
+
+def slabs(m, specs, conf_of):
+    """A record's slabs. Where two meet edge to edge the faces between them are inside the roof:
+    they are left out (they glinted through its crown as a dashed line of light), and a run of
+    slabs that bend gently one into the next (a train shed's arched roof) is shaded as the one
+    curve it is, its map unbroken over it (the 1871 smoothing sweep, round 3)."""
+    count = {}
+    sides = [_slab_sides(s) for s in specs]
+    for four in sides:
+        for f in four:
+            count[f] = count.get(f, 0) + 1
+    up = []
+    for s in specs:
+        n = _unit(_cross(_sub(s["pts"][1], s["pts"][0]), _sub(s["pts"][3], s["pts"][0])))
+        up.append(n if n[2] >= 0 else _mul(n, -1))
+    run = [0.0]   # the length of roof before each slab, along its run
+    for k in range(1, len(specs)):
+        joined = sides[k][0] == sides[k - 1][2]
+        run.append(run[-1] + math.dist(specs[k - 1]["pts"][0], specs[k - 1]["pts"][3]) if joined else 0.0)
+
+    def bent(k, j, mine, theirs):
+        """Slab k's normal at the edge it shares with slab j: between the two, if they do."""
+        if 0 <= j < len(specs) and sides[k][mine] == sides[j][theirs] and 0.8 < _dot(up[k], up[j]) < 0.99999:
+            return _unit(_add(up[k], up[j]))
+        return None
+    for k, s in enumerate(specs):
+        skip = tuple(i for i in range(4) if count[sides[k][i]] > 1)
+        lo, hi = bent(k, k - 1, 0, 2), bent(k, k + 1, 2, 0)
+        if not lo and not hi:
+            slab(m, s, conf_of(s), skip)
+            continue
+        top = [tuple(p) for p in s["pts"]]
+        th, mat, conf = s.get("t", 0.08), s.get("material", "shingle"), conf_of(s)
+        low = [(p[0], p[1], p[2] - th) for p in top]
+        slab(m, s, conf, skip + ("top", "bottom"))
+        nrm = [lo or up[k], lo or up[k], hi or up[k], hi or up[k]]
+        wide, far = math.dist(top[0], top[1]), run[k] + math.dist(top[0], top[3])
+        uvm = [(0.0, run[k]), (wide, run[k]), (wide, far), (0.0, far)]
+        m.face(mat, top, conf, up[k], nrm, uvm)
+        m.face(mat, low, conf, _mul(up[k], -1), [_mul(q, -1) for q in nrm], uvm)
 
 
 def _runs(L, gaps, half):
@@ -2829,6 +2920,33 @@ def build(params: LandmarkParams, light: bool = False) -> Mesh:
         _FINISH = {}
 
 
+def grave_mound(m, b, conf):
+    """A grave's mound in the sod: its block's length, breadth and height, heaped round over its
+    long axis and shaded soft. It was drawn as its block's four upright walls under a hipped
+    roof, a little house in the grass (the 1871 smoothing sweep, round 3)."""
+    x0, y0, x1, y1 = b["box"]
+    e, z0 = b["roof"].get("eave", 0.3), b.get("z0", 0.0)
+    h = storey_z(b)[-1] - z0 + b["roof"]["h"]
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + e, (y1 - y0) / 2 + e
+    n = 8 if _LIGHT else 12
+    shape = ((1.0, 0.0), (0.62, 0.92)) if _LIGHT else ((1.0, 0.0), (0.8, 0.5), (0.46, 0.94))
+
+    def ring(k, t):   # a rounded oblong: a circle's corner drawn out toward the box's
+        out = []
+        for i in range(n):
+            c, s = (math.cos(math.tau * (i + 0.5) / n), math.sin(math.tau * (i + 0.5) / n))
+            x, y = (math.copysign(abs(v) ** 0.7, v) for v in (c, s))
+            up = 0.8 + 1.6 * t   # how far its face leans back there
+            out.append(((cx + rx * k * x, cy + ry * k * y, z0 + h * t), _unit((c / rx, s / ry, up / min(rx, ry)))))
+        return out
+    rings = [ring(*q) for q in shape]
+    for lo, hi in zip(rings, rings[1:]):
+        for i in range(n):
+            q = [lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]]
+            m.face("sod", [p for p, _ in q], conf, _add(q[0][1], q[1][1]), [v for _, v in q])
+    m.face("sod", [p for p, _ in rings[-1]], conf, (0, 0, 1), [v for _, v in rings[-1]])
+
+
 def _build(params: LandmarkParams) -> Mesh:
     params.validate()
     c = params.composition
@@ -2839,6 +2957,9 @@ def _build(params: LandmarkParams) -> Mesh:
         conf = CONF.get(b.get("confidence"), base_conf)
         if b.get("marker"):   # T-4147: a grave marker, not a building's mass
             marker(m, b, conf)
+            continue
+        if b.get("wall") == "sod" and (b.get("roof") or {}).get("kind") == "hip":
+            grave_mound(m, b, conf)
             continue
         zt = block_faces(m, b, conf)
         faces = b.get("faces") or {}
@@ -2884,8 +3005,7 @@ def _build(params: LandmarkParams) -> Mesh:
             flag(m, f, base_conf, c.get("sheet"))
     for t in c.get("timbers") or []:
         timber(m, t, CONF.get(t.get("confidence"), base_conf))
-    for s in c.get("slabs") or []:
-        slab(m, s, CONF.get(s.get("confidence"), base_conf))
+    slabs(m, c.get("slabs") or [], lambda s: CONF.get(s.get("confidence"), base_conf))
     for t in c.get("tiers") or []:
         tiers(m, t, CONF.get(t.get("confidence"), base_conf))
     for b in c.get("benches") or []:
