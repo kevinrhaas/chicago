@@ -76,15 +76,17 @@ function builder(light) {
       [x+k*l/2,y+u*w/2,z+v*h/2])),c);
   }
   // T-4447: each top corner is a quarter round (four steps, two on Light), not a bevel.
+  // T-4589: three steps on Light. Two turned 45 degrees a step, past the 32 the smoothing
+  // joins, so a phone showed two flat chamfers along every roof edge.
   function body(c,rows,edge) {
-    const n=light?2:4,arc=a0=>Array.from({length:n+1},(_,i)=>a0+Math.PI/2*i/n);
+    const n=light?3:4,arc=a0=>Array.from({length:n+1},(_,i)=>a0+Math.PI/2*i/n);
     hull(rows.map(([x,w,z,h,r])=>[
       ...arc(Math.PI/2).map(a=>[-w+r+r*Math.cos(a),h-r+r*Math.sin(a)]),
       [-w,z],[w,z],
       ...arc(0).map(a=>[w-r+r*Math.cos(a),h-r+r*Math.sin(a)])].map(([u,v])=>[x,u,v])),c,edge);
   }
   function disc(x,y,z,r,d,c,front=false) {
-    const steps=light?8:10;
+    const steps=12;   // T-4589: 8 and 10 sides turned 45 and 36 degrees a side and showed their flats
     const ring=offset=>Array.from({length:steps},(_,i)=>{
       const t=i*2*Math.PI/steps, u=r*Math.sin(t), v=r*Math.cos(t);
       return front ? [x+offset,y-u,z+v] : [x+u,y+offset,z+v];
@@ -96,7 +98,7 @@ function builder(light) {
   function wheel(x,k,r) {
     const profile=[[.993,1,tyre],[1.243,1,tyre],[1.26,.58,silver],[1.287,.35,navy]];
     if(!light) profile.push([1.308,.23,silver]);
-    const n=light?10:16;
+    const n=light?12:16;   // T-4589: 12 on Light; a 10-sided wheel showed as a decagon on a phone
     const rings=profile.map(([y,d])=>Array.from({length:n},(_,i)=>{
       const a=k*i*2*Math.PI/n;
       return [x+r*d*Math.sin(a),k*y,r*(1+d*Math.cos(a))];
