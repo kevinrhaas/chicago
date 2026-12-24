@@ -190,6 +190,15 @@ export const ARM_SWING = Object.freeze({
   inward: 0.25, skirt: { scale: 0.5, inward: -0.2 },
 });
 /**
+ * T-4316 (People H31): the swing under a load (the gait layer's `load`, its share of the body's
+ * mass). A body carrying weight stiffens and swings the arms less (`swingPerShare`, no less than
+ * `minSwing` of the walk's); a weight in one hand is balanced by carrying the free arm out from the
+ * side (`outPerShare`, at most `maxOut`, as a share of the arm's length to the side). The directions
+ * are commonly reported for one-handed carrying; the sizes are reconstructed (liberty
+ * L-human-gait-3472). The carrying arm is held as before (T-3481).
+ */
+export const CARRY_ARM = Object.freeze({ swingPerShare: 1.0, minSwing: 0.7, outPerShare: 1.2, maxOut: 0.2 });
+/**
  * T-3553: the arms of a runner (the gait layer's `run` share, human-gait.js). A runner carries
  * the elbows bent near a right angle and swings the arms from the shoulder, further the faster,
  * each with the opposite leg as on the walk: furthest back as its own foot lands, furthest
@@ -1513,6 +1522,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         // How far this walker swings against the measured mean, by speed (the swing grows
         // about in proportion to it) and age, and half that in a skirt.
         const k = clamp((rom / UPPER_ROM) * (speed / at) * (1 - A.older * clamp(fin(P.old), 0, 1)), 0.2, 1.6) * (skirt ? A.skirt.scale : 1);
+        // T-4316: less under a load, and the free arm out against a weight in the other hand (CARRY_ARM).
+        const share = clamp(fin(gait.load?.share), 0, 0.4), kLoad = Math.max(CARRY_ARM.minSwing, 1 - CARRY_ARM.swingPerShare * share);
+        const outFree = hold && gait.load?.mode === 'hand' ? Math.min(CARRY_ARM.maxOut, CARRY_ARM.outPerShare * share) : 0;
         // Open the upper arm and forearm slightly over the bell so the
         // base of the thumb clears it as the palm passes the hip.
         const clearance = free && !skirt ? 1 - rr : 0;
@@ -1520,7 +1532,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         const inK = skirt ? A.skirt.inward : A.inward;
         for (const s of SIDES) {
           if (s === hold?.side) { gaitArm[s] = 0; continue; } // T-3481: the carrying arm is held, not swung
-          const sx = s === 'l' ? 1 : -1, ks = k * own.range * own[s];
+          const sx = s === 'l' ? 1 : -1, ks = k * kLoad * own.range * own[s];
           const shoulderW = (c) => (UPPER_MEAN + own.mean + (cycleAt(A.upper, c) - UPPER_MEAN) * ks) * DEG;
           const elbowW = (c) => Math.max(6, ELBOW_MEAN - A.elbowOffset_deg + own.elbow + (cycleAt(A.elbow, c) - ELBOW_MEAN) * ks) * DEG;
           // A run's swing: back as this side's foot lands (c = 0), forward as the other's does.
@@ -1534,7 +1546,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           // The upper arm: down, swung about the figure's right, a little out from the side
           // (in a skirt, out over the bell), and in toward the front of the thigh as it comes forward.
           upDir.copy(fig.up).multiplyScalar(-Math.cos(th)).addScaledVector(fig.fwd, Math.sin(th))
-            .addScaledVector(fig.left, sx * (abd - (inK + (RUN_ARM.inward - inK) * rr) * Math.max(0, th))).normalize();
+            .addScaledVector(fig.left, sx * (abd + outFree - (inK + (RUN_ARM.inward - inK) * rr) * Math.max(0, th))).normalize();
           // The elbow bends about the figure's right, square to the upper arm.
           bend.copy(fig.left).negate().addScaledVector(upDir, upDir.dot(fig.left)).normalize();
           foreDir.copy(upDir).applyAxisAngle(bend, elbow).addScaledVector(fig.left, sx * carry).normalize();

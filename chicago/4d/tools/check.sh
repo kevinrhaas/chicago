@@ -10524,7 +10524,10 @@ step "Under changing GPU load the governor and the crowd shed at once, settle on
 # and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
 # pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
 # same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
-step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+# Round 2: a load shortens the step (cadence up at a set pace), slows the pace and widens the base,
+# the free arm swings less and is held out; a slope is read from the way and shortens the step and
+# leans the trunk; each person's own base; the garrison's musket is a load.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still and changes the step, pace and free arm, a slope changes the walk, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
   node tools/test_human_bearing.mjs
 # T-4324 (People H39): the strand-card edge switch (?hairedge=filtered) leaves today's hair as it
 # is, touches only the multisampled canvas, and the deterministic flicker model (not a GPU reading,

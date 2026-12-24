@@ -162,7 +162,7 @@
     ]
    },
    "gaps": [
-    "human-gait.js has no load model: a carrier walks as an unloaded person at the same speed; carrying is arm-only (human-actions.js, T-3481). Needs a loaded-walk reference before any comparison can say more."
+    "human-gait.js has only a reconstructed load model (T-4316: a load shortens the step, slows the chosen pace and widens the base by its share of body mass; the free arm swings less); no loaded walk is measured here. Needs a loaded-walk reference before any comparison can say more."
    ]
   },
   {
