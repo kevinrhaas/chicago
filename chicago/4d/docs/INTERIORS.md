@@ -1064,6 +1064,25 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   shadow of the furniture, a partition of an L-shaped room or the buildings across the street.
   The page draws the patches with the rooms' own light (T-4072, `interiors/lib/lit.mjs`), and
   the probe grid takes their flux into its rooms' bounce: one daylight path, not two.
+- **Sun shafts** (Kevin 2026-12-24, "keep at it with the interiors"; every critic since T-4075
+  called the rooms' daylight flat). `daylight.mjs sunShafts` sweeps each sunlit window's glass
+  (the rectangle its panes span) along the sun until each corner reaches its room's floor or
+  leaves by a wall, capped at `SHAFT.max_m` (24 m). Where the sun leaves the room by a wide
+  opening (a plan portal `open`, or a gallery's `void` over its `SHAFT.rail_m` front), the band
+  of the glass that clears it carries on to the next room's floor or outline, so a gallery
+  window's light crosses the church. It answers one buffer a level: each prism's four sides,
+  with `along` (0 at the glass, 1 where the light lands), `across` (0 and 1 on a side's long
+  edges) and `gain` (the upright sides of a row of windows are dimmed by the root of the row's
+  count, so a row seen along its length does not stack to white). `lit.mjs stageShaft` draws
+  them as faint additive air in the key light's hue, not tone mapped (`SHAFT_OUT`: the eye's
+  exposure opens by stops in a dim room, and air scaled by it burned out), less the glass's and
+  a hotel's blinds' share and scaled by the hour's `sunK`. A side fades in from the glass, out
+  where the light lands, to nothing at its long edges and edge on, and thins at the eye and far
+  off, so a beam reads soft and never as a box. The shafts are built with the hour's patches a
+  window a slice (`projectingShafts`), committed with them, shown on the levels in view and
+  counted with the sun's draws (one a level). They add no light to the rooms: the patches and
+  the grid already carry all the sun that comes in. They take no shadow of furniture, of a
+  column or of an L-shaped room's partition, and they hop one opening only.
 - **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
   (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`
   lists at each anchor the windows of the rooms it stands in and looks into, and refuses a

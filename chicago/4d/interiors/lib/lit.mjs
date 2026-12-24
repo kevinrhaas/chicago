@@ -191,11 +191,42 @@ export function patchShader(shader, uniforms, { sun = false, room = false } = {}
   return shader;
 }
 
+/** The sun shafts' brightness: what the air of a shaft's side adds to the picture at its brightest,
+ * a linear value before the display's encoding (0.02 is about 0.15 of white on the screen). The
+ * shafts are not tone mapped: the eye's exposure inside opens by stops for a dim room, and air
+ * scaled by it burned out; at 0.05 a row of windows seen along their shafts stacked to white. */
+export const SHAFT_OUT = 0.02;
+
+/** The sun shafts' material: additive, unlit, both sides, its colour the air's own (stageShaft).
+ * A side fades in from the glass and out where the light lands, to nothing at its two long edges
+ * and where it is seen edge on, so a shaft reads as soft air and never as a box; it thins at the
+ * eye (no veil over the room from inside a shaft) and far off (a long row's shafts do not pile up). */
+export function shaftMaterial(THREE) {
+  const m = new THREE.MeshBasicMaterial({ color: 0x000000, name: 'interior_sun_shaft', transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'attribute vec3 ipShaft;\nvarying vec3 vIPShaft;\nvarying vec3 vIPN;\nvarying vec3 vIPEye;\nvoid main() {')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n\tvIPShaft = ipShaft;\n\tvIPN = normalize( normalMatrix * normal );\n\tvIPEye = -mvPosition.xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'varying vec3 vIPShaft;\nvarying vec3 vIPN;\nvarying vec3 vIPEye;\nvoid main() {')
+      .replace('#include <opaque_fragment>', `float ipFace = abs( dot( normalize( vIPN ), normalize( vIPEye ) ) );
+\tfloat ipEnds = smoothstep( 0.0, 0.1, vIPShaft.x ) * ( 1.0 - smoothstep( 0.55, 1.0, vIPShaft.x ) );
+\tfloat ipSide = sin( 3.14159265 * clamp( vIPShaft.y, 0.0, 1.0 ) );
+\tfloat ipFar = length( vIPEye );
+\tfloat ipReach = smoothstep( 0.6, 3.0, ipFar ) * mix( 1.0, 0.4, smoothstep( 8.0, 24.0, ipFar ) );
+\toutgoingLight *= ipFace * ipEnds * ipSide * vIPShaft.z * ipReach;
+\t#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'interior-sun-shaft-5';
+  return m;
+}
+
 /**
  * A building's light on the page.
  *   THREE, group (the building's group: its local frame is the plan's), batches (batched.mjs's)
  * Answers { apply(value, layout), setSun(buffers, keyPlan, keyRgb) (or stageSun() a buffer at a
- * time, then commitSun()), showSun(visible), uniforms, lit, bytes, dispose() }.
+ * time, then commitSun(); stageShaft() the sun's shafts with them), showSun(visible), uniforms, lit, bytes, dispose() }.
  * apply() takes light.mjs relighting()'s value: the first call puts the patched materials on the
  * batches; later ones only re-upload the two textures.
  */
@@ -209,6 +240,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   };
   const own = new Map();          // batch -> { street (its material before), lit }
   const sunMeshes = [], staged = [];
+  let shaftMat = null;
   let grid = null, refl = null, lit = false, sunShown = true, sunLevels = null;
 
   let hotel, cellBytes = 0;
@@ -385,6 +417,39 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       staged.push(mesh);
       return mesh;
     },
+    /**
+     * One level of the hour's sun shafts (daylight.mjs sunShafts), built hidden with the patches and
+     * shown with them: faint air lit by the key light (keyRgb, square to it) through the glass,
+     * added over the room, fading in from the glass and out where it lands, and thinning where a
+     * side is seen edge on, so the prism reads as a soft beam rather than a box.
+     */
+    stageShaft(g, keyRgb, sunK = 1) {
+      if (!lit || !g?.index?.length) return null;
+      shaftMat ??= shaftMaterial(THREE);
+      const geo = new THREE.BufferGeometry(), n = g.position.length / 3, both = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { both[i * 3] = g.along[i]; both[i * 3 + 1] = g.across[i]; both[i * 3 + 2] = g.gain?.[i] ?? 1; }
+      geo.setAttribute('position', new THREE.BufferAttribute(g.position, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
+      geo.setAttribute('ipShaft', new THREE.BufferAttribute(both, 3));
+      geo.setIndex(new THREE.BufferAttribute(g.index, 1));
+      const m = shaftMat.clone();
+      m.onBeforeCompile = shaftMat.onBeforeCompile;
+      m.customProgramCacheKey = shaftMat.customProgramCacheKey;
+      // the key light's hue at the shafts' own brightness, less what the glass and a hotel's blinds keep
+      const top = Math.max(keyRgb[0], keyRgb[1], keyRgb[2], 1e-6);
+      const k = SHAFT_OUT * Math.max(0, Math.min(1, sunK)) * glassT * (1 - (hotel?.scatter ?? 0)) / top;
+      m.color.setRGB(keyRgb[0] * k, keyRgb[1] * k, keyRgb[2] * k);
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.name = `interior_shaft:${g.level}`;
+      mesh.userData.interiorSun = { cls: 'shaft', level: g.level };
+      mesh.renderOrder = 10;
+      mesh.castShadow = false; mesh.receiveShadow = false;
+      mesh.frustumCulled = false;
+      mesh.visible = false;
+      group.add(mesh);
+      staged.push(mesh);
+      return mesh;
+    },
     /** The staged patches take the place of the last hour's, all at once. Answers how many. */
     commitSun() {
       for (const m of sunMeshes) { group.remove(m); m.geometry.dispose(); m.material.dispose(); }
@@ -409,6 +474,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       sunMeshes.length = 0; staged.length = 0;
       for (const [b, o] of own) { if (b.material === o.lit) b.material = o.street; o.lit.dispose(); }
       own.clear();
+      shaftMat?.dispose(); shaftMat = null;
       grid?.dispose(); refl?.dispose(); grid = refl = null;
       cellBytes = 0; lit = false;
     },

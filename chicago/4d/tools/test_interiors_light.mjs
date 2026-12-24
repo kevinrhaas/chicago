@@ -947,6 +947,92 @@ test("the grid's sun is daylight.mjs's patches, the panes' own light, and the pa
   assert.ok(pct(shares, 0.5) >= 0.9, `the patches carry a median ${pct(shares, 0.5).toFixed(3)} of the panes' sun`);
 });
 
+test("the sun's shafts run from a sunlit window's glass to a floor or a wall, inside the rooms, a draw a level", () => {
+  // daylight.mjs sunShafts: the air the sun crosses on its way in. One buffer a level, four sides a
+  // prism and at most three prisms a window (the band that clears a wide opening, and the glass
+  // under and over it), `along` 0 on the glass and 1 where the light lands, `across` 0 and 1 on a
+  // side's long edges; nothing under the floor of the room it is in, nothing outside every room (a
+  // shaft past a wall would show through it), and no shaft at all for a sun under the horizon or
+  // behind the wall. The sliced walk gives the same.
+  let shafts = 0, hours = 0;
+  for (const p of [slice, ...SAMPLE]) {
+    if (!p.mesh.daylight) continue;
+    assert.deepEqual(DL.sunShafts(p.mesh.daylight, [0, 0.2, 1], p.plan), [], `${p.b.id}: no shaft from a sun under the horizon`);
+    const boxes = p.plan.rooms.map((r) => {
+      const xs = r.polygon.map((q) => q[0]), zs = r.polygon.map((q) => q[1]);
+      return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), p.plan.levels.find((l) => l.index === r.level)?.floor_m ?? 0];
+    });
+    for (const hh of HOURS) {
+      const { day } = streetAt(hh);
+      if (!(day.sunK > 0)) continue;
+      const keyPlan = L.toPlanDir(p.frame, day.keyDir), dir = keyPlan.map((v) => -v);
+      const out = DL.sunShafts(p.mesh.daylight, dir, p.plan);
+      const work = DL.projectingShafts(p.mesh.daylight, dir, p.plan);
+      let step; do step = work.next(); while (!step.done);
+      assert.deepEqual(step.value, out, `${p.b.id} ${hh}: the sliced walk gives the same shafts`);
+      assert.equal(new Set(out.map((g) => g.level)).size, out.length, `${p.b.id} ${hh}: one buffer a level`);
+      const lit = new Set(p.mesh.daylight.panes.filter((q) => dir[0] * q.n[0] + dir[2] * q.n[1] > 1e-4).map((q) => `${q.room}|${q.window}`));
+      const quads = out.reduce((a, g) => a + g.position.length / 12, 0);
+      assert.ok(quads <= 12 * lit.size, `${p.b.id} ${hh}: at most three prisms a sunlit window (${quads} sides of ${12 * lit.size})`);
+      hours++;
+      for (const g of out) {
+        assert.equal(g.index.length, g.position.length / 12 * 6);
+        assert.equal(g.along.length, g.position.length / 3);
+        assert.equal(g.across.length, g.position.length / 3);
+        assert.ok(g.gain.length === g.position.length / 3 && g.gain.every((v) => v > 0 && v <= 1));
+        for (let i = 0; i < g.position.length; i += 3) {
+          const [x, y, z] = [g.position[i], g.position[i + 1], g.position[i + 2]];
+          assert.ok([0, 1].includes(g.along[i / 3]) && [0, 1].includes(g.across[i / 3]));
+          assert.ok(boxes.some(([x0, x1, z0, z1, f]) => x >= x0 - 0.02 && x <= x1 + 0.02 && z >= z0 - 0.02 && z <= z1 + 0.02 && y >= f - 1e-3),
+            `${p.b.id} ${hh}: a shaft's corner (${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}) is in no room`);
+        }
+        // each side's sweep is no longer than the cap
+        for (let q = 0; q < g.position.length / 12; q++) {
+          const a = [...g.position.subarray(q * 12, q * 12 + 3)], A = [...g.position.subarray(q * 12 + 9, q * 12 + 12)];
+          assert.ok(Math.hypot(A[0] - a[0], A[1] - a[1], A[2] - a[2]) <= DL.SHAFT.max_m + 1e-3);
+        }
+        shafts += g.position.length / 12 / 4;
+      }
+    }
+  }
+  assert.ok(shafts > 0, 'the sample has sunlit windows with shafts');
+  console.log(`# sun shafts: ${shafts} prism-hours over ${hours} building-hours`);
+});
+
+test("a gallery window's sun clears the gallery front and crosses the church (daylight.mjs sunShafts, a `void` opening)", () => {
+  // A church's gallery opens to the nave by a `void` portal over its panelled front. The band of a
+  // gallery window whose light clears that front (SHAFT.rail_m) is carried on to the nave's floor
+  // or far side; the glass under it lights the gallery's own floor as before. A low sun square to
+  // the wall: most of the window clears the front, and the shaft ends on the nave's far outline.
+  const plan = { building: 'second_presbyterian_church_1871', year: 1871, footprint: { width_m: 16, depth_m: 10 },
+    levels: [{ index: 0, floor_m: 0, height_m: 4 }, { index: 1, floor_m: 4, height_m: 6 }],
+    rooms: [
+      { id: 'church', kind: 'church_nave', level: 0, spans_levels: 1, ceiling: { form: 'flat', height_m: 10 }, polygon: [[-4, -5], [8, -5], [8, 5], [-4, 5]] },
+      { id: 'under', kind: 'church_nave', level: 0, ceiling: { form: 'flat', height_m: 3.8 }, polygon: [[-8, -5], [-4, -5], [-4, 5], [-8, 5]] },
+      { id: 'gallery', kind: 'church_gallery', level: 1, ceiling: { form: 'flat', height_m: 6 }, polygon: [[-8, -5], [-4, -5], [-4, 5], [-8, 5]] },
+    ],
+    portals: [
+      { id: 'w', kind: 'window', rooms: ['gallery', 'outside'], edge: [[-8, 1], [-8, -1]], sill_m: 0.5, head_m: 5, state: 'fixed' },
+      { id: 'o', kind: 'open', rooms: ['under', 'church'], edge: [[-4, -4.8], [-4, 4.8]], sill_m: 0, head_m: 3.7, state: 'open' },
+      { id: 'v', kind: 'void', rooms: ['gallery', 'church'], edge: [[-4, -5], [-4, 5]], sill_m: 0, head_m: 5.95, state: 'fixed' },
+    ],
+  };
+  const mesh = assembleInterior({ plan, finishes, cells: true });
+  const pane = mesh.daylight.panes.find((q) => q.room === 'gallery');
+  assert.ok(pane && pane.n[0] > 0.99, 'the gallery window looks into the room along +x');
+  const low = DL.sunShafts(mesh.daylight, [1, -Math.tan(15 * Math.PI / 180), 0], plan);
+  assert.equal(low.length, 1); assert.equal(low[0].level, 1, 'the shaft is the gallery level\'s draw');
+  const xs = [], ys = [];
+  for (let i = 0; i < low[0].position.length; i += 3) { xs.push(low[0].position[i]); ys.push(low[0].position[i + 1]); }
+  assert.ok(Math.max(...xs) > 7.9 && Math.max(...xs) <= 8.001, `the low sun's shaft reaches the nave's far side (${Math.max(...xs).toFixed(2)})`);
+  assert.ok(Math.min(...ys) < 4 && Math.min(...ys) >= -1e-3, `and falls below the gallery floor inside the nave (${Math.min(...ys).toFixed(2)})`);
+  assert.equal(low[0].position.length / 12, 8, 'two prisms: the glass under the front\'s top, and the band that clears it');
+  // a high sun: the whole window lands on the gallery's own floor, one prism, nothing in the nave
+  const high = DL.sunShafts(mesh.daylight, [1, -Math.tan(65 * Math.PI / 180), 0], plan);
+  assert.equal(high[0].position.length / 12, 4);
+  for (let i = 0; i < high[0].position.length; i += 3) assert.ok(high[0].position[i] <= -4 + 1e-3 && high[0].position[i + 1] >= 4 - 1e-3);
+});
+
 test('the lamps are seen where they burn: a globe on its fitting, burning with its room (lamp-draw.mjs, T-4075)', async () => {
   const LD = await import('../interiors/lib/lamp-draw.mjs');
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });

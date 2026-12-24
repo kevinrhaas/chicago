@@ -889,6 +889,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       yield;
       for (const g of DL.patchBuffers(patches.filter((p) => p.level === level))) { yield; L.draw.stageSun(g, keyPlan, d.key); }
     }
+    // the air the sun crosses on its way in, a level at a time, shown with the patches
+    if (DL?.projectingShafts && d.sunK > 0 && daylight && L.draw.stageShaft) {
+      const shafts = yield* DL.projectingShafts(daylight, keyPlan.map(v => -v), x.res.plan);
+      for (const g of shafts) { yield; L.draw.stageShaft(g, d.key, d.sunK); }
+    }
     yield;
     L.draw.commitSun();
     return value;
