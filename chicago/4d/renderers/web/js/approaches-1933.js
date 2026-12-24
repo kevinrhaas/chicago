@@ -41,8 +41,8 @@ function horizon(material) {
   };
 }
 
-// T-4436, T-4447: a parked sedan of the early 1930s, for the fair lots, the 1729 Prairie lot,
-// the Nash carrier, the motor showrooms and the Chrysler test cars. The envelope is the one
+// T-4436, T-4447, T-4572: a parked car of the early 1930s, for the fair lots, the 1729 Prairie
+// lot, the Nash carrier, the motor showrooms and the Chrysler test cars. The envelope is the one
 // these callers were laid out to (4.45 m bumper to bumper, 1.83 m across the fenders, wheel
 // faces 0.92 m out, axles 1.43 m either side of the middle, 1.89 m to the roof), and so are
 // the paint's parts: the body, hood and roof take `paint`; the fenders, running boards and
@@ -52,25 +52,37 @@ function horizon(material) {
 // sections that bulge at the waist and turn in at the belt, its tail rounded in plan; the
 // cabin leans in to a crowned roof with rolled edges that rounds down at the back; the hood is
 // crowned and runs into a nickel radiator shell with a rounded top and a slight V; each fender
-// is a crowned, skirted arc swept down to the running board; the wheels are tyres with a
-// painted disc and a domed hub cap; the headlamps are bullets and the bumpers bow. The
-// proportions follow the low closed sedans of 1932-33 in general, not any one make.
+// is a crowned, skirted arc swept down to the running board; the headlamps are bullets and the
+// bumpers bow. The proportions follow the low closed cars of 1932-33 in general, not any one
+// make.
+// T-4572 (the round-7 audit: wheels of 10 and 16 sides, cube tail lamps, windows as flat
+// black panels, a flat disc for a spare, a flat back): the car is a two-door coach, the
+// commonest closed body of those years. Its side windows are down, as on the Chrysler test
+// car, so the cabin is seen into and through: posts with a reveal, a dark lining, two benches
+// and the steering wheel on the left; the windscreen and the back light keep their glass. The
+// wheels are turned through a tyre's section (a leaning wall, a rounded shoulder, the tread)
+// with a painted spoked centre and a domed hub cap, 14 sides on Light and 24 on Full, which the
+// callers' 32-degree smoothing shades round; the spare is a wheel with its tyre on the tail;
+// the tail lamps are round drums with red lenses; the back panel bows; and Full adds the door
+// cuts and handles, the hood louvres, the dash and the lamps' stalks.
 // `tri` is optional: callers without it get triangles drawn as quads. `open` ({cabin:[y0,y1]})
 // leaves the cabin open for a car a visitor rides in (chrysler-track-1933.js): no glass or body
-// over the seats between y0 and y1, and no road wheels (that car turns its own).
+// over the seats between y0 and y1, no lining or seats, and no road wheels (that car turns its
+// own).
 export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint) {
   const black=0x1d1d1c,tyre=0x232322,nickel=0xbdb8ad,glass=0x3a4b55,grille=0x2f302d,
-    wheelTint=0x6b665c,lens=0xe6e2d2,tailRed=0x8e2b22;
+    wheelTint=0x6b665c,lens=0xe6e2d2,tailRed=0x8e2b22,lining=0x151515,mohair=0x5c4a3a,dash=0x4a3426;
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
   const mean=pts=>pts.reduce((m,p)=>[m[0]+p[0]/pts.length,m[1]+p[1]/pts.length,m[2]+p[2]/pts.length],[0,0,0]);
-  // One face in car-local metres, turned to face away from `inside`. The local frame is
-  // right-handed until `s` mirrors it, so the winding is decided from the geometry.
-  const face=(pts,inside,tint)=>{
+  // One face in car-local metres, turned to face away from `inside` (toward it with `inward`).
+  // The local frame is right-handed until `s` mirrors it, so the winding is decided from the
+  // geometry.
+  const face=(pts,inside,tint,inward=false)=>{
     const L=pts.map(([a,b,c])=>[a,s*b,c]),I=[inside[0],s*inside[1],inside[2]];
     const u=sub(L[1],L[0]),v=sub(L[2],L[0]);
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
     const c=mean(L);
-    const out=n[0]*(c[0]-I[0])+n[1]*(c[1]-I[1])+n[2]*(c[2]-I[2])>=0;
+    const out=(n[0]*(c[0]-I[0])+n[1]*(c[1]-I[1])+n[2]*(c[2]-I[2])>=0)!==inward;
     const W=(out?L:[...L].reverse()).map(([a,b,c])=>pos(x+a,y+b,c));
     if(W.length===4) quad(...W,tint);
     else if(tri) tri(...W,tint);
@@ -91,12 +103,24 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
   const fan=(pts,inside,tint,c=mean(pts))=>{
     for(let i=0;i<pts.length;i++) face([c,pts[i],pts[(i+1)%pts.length]],inside,tint);
   };
-  const NS=light?1:3,NT=light?2:3,NC=light?2:4;
+  // A round rod from a to b, `n` sides, its ends left open.
+  const rod=(a,b,r,n,tint)=>{
+    const d=sub(b,a),l=Math.hypot(...d),w=d.map(v=>v/l),e=Math.abs(w[2])>.9?[1,0,0]:[0,0,1];
+    let u=[w[1]*e[2]-w[2]*e[1],w[2]*e[0]-w[0]*e[2],w[0]*e[1]-w[1]*e[0]];
+    const ul=Math.hypot(...u); u=u.map(v=>v/ul);
+    const v=[w[1]*u[2]-w[2]*u[1],w[2]*u[0]-w[0]*u[2],w[0]*u[1]-w[1]*u[0]];
+    const ring=c=>Array.from({length:n},(_,i)=>{ const t=2*Math.PI*i/n,p=Math.cos(t)*r,q=Math.sin(t)*r;
+      return [c[0]+u[0]*p+v[0]*q,c[1]+u[1]*p+v[1]*q,c[2]+u[2]*p+v[2]*q]; });
+    loft([ring(a),ring(b)],()=>tint,{inside:()=>mean([a,b])});
+  };
+  const NS=light?1:3,NT=light?2:3,NC=light?1:4;
   // A section across the body at `yy`: bottom z0 and top z1; half widths at the bottom, the
   // waist and the top of the side (the side bulges through them); corner radii rb and rt; the
   // top crowned by `crown`; `vee` pushes the middle forward. Always the same count of points.
-  function section(yy,{hb,hw,ht,z0,z1,rb=.06,rt=.06,crown=0,vee=0}) {
-    const pts=[],side=t=>hb+(ht-hb)*t+(hw-(hb+ht)/2)*4*t*(1-t);
+  const sideOf=({hb,hw,ht})=>t=>hb+(ht-hb)*t+(hw-(hb+ht)/2)*4*t*(1-t);
+  function section(yy,o) {
+    const {hb,ht,z0,z1,rb=.06,rt=.06,crown=0,vee=0}=o;
+    const pts=[],side=sideOf(o);
     const P=(px,pz)=>pts.push([px,yy+vee*Math.max(0,1-Math.abs(px)/ht),pz]);
     const arc=(cx,cz,r,a0,a1,n,from=0,to=n)=>{ for(let i=from;i<=to;i++){ const a=a0+(a1-a0)*i/n; P(cx+r*Math.cos(a),cz+r*Math.sin(a)); } };
     arc(-hb+rb,z0+rb,rb,-Math.PI/2,-Math.PI,1);
@@ -111,15 +135,15 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
   // The cabin over the belt: from the left belt up the glass, over the rolled edge and the
   // crowned roof, down to the right belt. `sx`, `sz` shrink it toward the belt (the rounded
   // back); `rake` leans it back with height (the windscreen).
-  const BELT=1.17;
+  const BELT=1.17,GW=.665,GT=1.6,BW=.735;
   function cabin(yy,{sx=1,sz=1,rake=0}={}) {
-    const pts=[],rr=.22,gw=.665,gt=1.6;
+    const pts=[],rr=.22;
     const P=(px,pz)=>pts.push([px*sx,yy-rake*(pz-BELT),BELT+(pz-BELT)*sz]);
-    P(-.735,BELT); P(-gw,gt);
-    for(let i=1;i<=NT;i++) { const a=Math.PI-Math.PI/2*i/NT; P(-gw+rr+rr*Math.cos(a),gt+rr*Math.sin(a)); }
-    for(let j=1;j<NC;j++) { const u=-1+2*j/NC; P(u*(gw-rr),gt+rr+.06*(1-u*u)); }
-    for(let i=0;i<NT;i++) { const a=Math.PI/2-Math.PI/2*i/NT; P(gw-rr+rr*Math.cos(a),gt+rr*Math.sin(a)); }
-    P(gw,gt); P(.735,BELT);
+    P(-BW,BELT); P(-GW,GT);
+    for(let i=1;i<=NT;i++) { const a=Math.PI-Math.PI/2*i/NT; P(-GW+rr+rr*Math.cos(a),GT+rr*Math.sin(a)); }
+    for(let j=1;j<NC;j++) { const u=-1+2*j/NC; P(u*(GW-rr),GT+rr+.06*(1-u*u)); }
+    for(let i=0;i<NT;i++) { const a=Math.PI/2-Math.PI/2*i/NT; P(GW-rr+rr*Math.cos(a),GT+rr*Math.sin(a)); }
+    P(GW,GT); P(BW,BELT);
     return pts;
   }
 
@@ -131,7 +155,8 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
     const q=1-Math.sin(phi);
     return [yr+R*(1-Math.cos(phi)),{hb:B.hb-R*q,hw:B.hw-R*q,ht:B.ht-R*q,z0:B.z0+.06*q,z1:B.z1,rt:.06+.1*q}];
   };
-  const tail=(light?[0,Math.PI/3,Math.PI/2]:[0,Math.PI/8,Math.PI/4,3*Math.PI/8,Math.PI/2]).map(tailAt);
+  // Three chords to the corner on Light, so that each turns under the smoothing's 32 degrees.
+  const tail=(light?[0,Math.PI/6,Math.PI/3,Math.PI/2]:[0,Math.PI/8,Math.PI/4,3*Math.PI/8,Math.PI/2]).map(tailAt);
   const nose=[
     ...(light?[]:[[cf+.15,{hb:.64,hw:.68,ht:.66,z0:.56,z1:1.165,rt:.12}]]),
     [cf+.37,{hb:.56,hw:.58,ht:.55,z0:.6,z1:1.15,rt:.17,crown:.02}],
@@ -150,54 +175,176 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
     const front=[[cf,B],...nose];
     loft(front.map(([yy,o])=>section(yy,o)),r=>paintOr(r,1+shellFrom,paint));
   } else {
-    const all=[...tail,[cf-.1,B],...nose];
-    loft(all.map(([yy,o])=>section(yy,o)),r=>paintOr(r,tail.length+1+shellFrom,paint));
+    // No lid under the cabin (it is seen into), and on Light no floor pan: the frame is there.
+    const all=[...tail,[cf-.1,B],...nose],rings=all.map(([yy,o])=>section(yy,o)),n=rings[0].length;
+    const lid=(r,i)=>r===tail.length-1&&i>NS+NT&&i<=NS+NT+NC;
+    loft(rings,(r,i)=>lid(r,i)||light&&i===n-1?null:paintOr(r,tail.length+1+shellFrom,paint));
   }
   {
-    // The tail's end panel, and the grille in its shell: a nickel lip, then the grille
-    // recessed behind it, with bars on Full.
-    const end=section(...tail[0]);
-    fan(end,[0,yr+.4,.86],paint);
+    // The tail's end panel bows out to its middle; and the grille in its shell: a nickel lip,
+    // then the grille recessed behind it, with bars on Full.
+    const end=section(...tail[0]),ec=mean(end),back=[0,yr+.4,.86];
+    const bow=(k,dy)=>end.map(([a,b,c])=>[ec[0]+(a-ec[0])*k,b-dy,ec[2]+(c-ec[2])*k]);
+    const caps=light?[end]:[end,bow(.8,.022),bow(.5,.04)];
+    loft(caps,()=>paint,{inside:()=>back});
+    fan(caps.at(-1),back,paint,[ec[0],ec[1]-(light?.045:.05),ec[2]]);
     const [fy,fo]=nose.at(-1),rim=section(fy,fo),c=mean(rim);
     const inner=rim.map(([a,b,cc])=>[c[0]+(a-c[0])*.84,b-.012,c[2]+(cc-c[2])*.86]);
-    loft([rim,inner],()=>nickel,{inside:()=>[0,fy-.4,c[2]]});
-    fan(inner,[0,fy-.4,c[2]],grille,[c[0],c[1]-.03,c[2]]);
+    if(!light) loft([rim,inner],()=>nickel,{inside:()=>[0,fy-.4,c[2]]});
+    fan(light?rim:inner,[0,fy-.4,c[2]],grille,[c[0],c[1]-.03,c[2]]);
     if(!light) for(let i=-3;i<=3;i++) {
       const bx=i*.075,yb=fy+.03*Math.max(0,1-Math.abs(bx)/.38)-.018;
       face([[bx-.007,yb,.6],[bx+.007,yb,.6],[bx+.007,yb,1.08-.12*(bx/.3)**2],[bx-.007,yb,1.08-.12*(bx/.3)**2]],[bx,yb-.3,.8],nickel);
     }
     if(!light) block(x,y+2.04*s,1.2,.05,.05,.06,nickel);
   }
+  if(!light) {
+    // Full: the hood's louvres, a rank of dark slits along each side between the cowl and
+    // the shell, laid on the lofted side; the door's cuts and its handle.
+    const st=nose.filter(([yy])=>yy<2);
+    const sideAt=(yy,t)=>{
+      let i=0; while(i+2<st.length&&yy>st[i+1][0]) i++;
+      const [ya,a]=st[i],[yb,b]=st[i+1],f=(yy-ya)/(yb-ya),mix=(p,q)=>p+(q-p)*f;
+      const za=a.z0+.06+(a.z1-(a.rt??.06)-a.z0-.06)*t,zb=b.z0+.06+(b.z1-(b.rt??.06)-b.z0-.06)*t;
+      return [mix(sideOf(a)(t),sideOf(b)(t))+.008,mix(za,zb)];
+    };
+    for(const k of [-1,1]) {
+      for(let i=0;i<11;i++) {
+        const yy=1.02+i*.075,[x0,z0]=sideAt(yy,.34),[x1,z1]=sideAt(yy,.78);
+        face([[k*x0,yy-.012,z0],[k*x0,yy+.012,z0],[k*x1,yy+.012,z1],[k*x1,yy-.012,z1]],[0,yy,.9],black);
+      }
+      const side=sideOf(B),at=j=>[k*(side(j/NS)+.004),B.z0+.06+(B.z1-.12-B.z0)*j/NS];
+      for(const yy of [.43,-.42]) for(let j=0;j<NS;j++) {
+        const [xa,za]=at(j),[xb,zb]=at(j+1);
+        face([[xa,yy-.006,za],[xa,yy+.006,za],[xb,yy+.006,zb],[xb,yy-.006,zb]],[0,yy,.9],black);
+      }
+      const [xs,zs]=at(0);
+      face([[xs,-.42,zs],[xs,.43,zs],[xs,.43,zs+.012],[xs,-.42,zs+.012]],[0,0,.9],black);
+      const hx=k*(side(.8)+.03),hz=1.0;
+      rod([k*side(.8),-.345,hz],[hx,-.345,hz],.012,5,nickel);
+      rod([hx,-.39,hz],[hx,-.27,hz],.011,6,nickel);
+    }
+  }
 
-  // --- The cabin: posts and glass, the roof rounded down at the back, the windscreen raked.
+  // --- The cabin: posts and open windows, the roof rounded down at the back, the windscreen
+  // raked. The back rounds over in plan and in profile through `round` stations; the front
+  // edge of the roof turns down to the windscreen.
   {
-    // The back of the cabin rounds over in plan and in profile through `round` stations; the
-    // front edge of the roof turns down to the windscreen.
     const round=(y0,post)=>(light?[0,Math.PI/2]:[0,Math.PI/6,Math.PI/3,Math.PI/2]).map((phi,i,all)=>{
       const q=1-Math.sin(phi);
       return [y0+.22*(1-Math.cos(phi)),{sx:1-.075*q,sz:1-.26*q},i<all.length-1?1:post];
     });
+    // The side between the last rounding station and the windscreen post is one long band,
+    // open at the sides (post flag 0); the posts and the lining stand in it below.
+    const yq=-1.7,ya=.44;
     const st=open
       ? [...round(cr-.08,0),[cf-.08,{},1],[cf,{rake:.12,sx:.985,sz:.965}]]
       : light
-        ? [...round(-1.92,0),[.46,{},1],[cf,{rake:.12,sx:.985,sz:.965}]]
-        : [...round(-1.92,1),[-1.45,{},0],[-.47,{},1],[-.37,{},0],[.44,{},1],[cf-.05,{rake:.04},1],[cf,{rake:.12,sx:.985,sz:.965}]];
+        ? [...round(-1.92,0),[ya,{},1],[cf,{rake:.12,sx:.985,sz:.965}]]
+        : [...round(-1.92,0),[ya,{},1],[cf-.05,{rake:.04},1],[cf,{rake:.12,sx:.985,sz:.965}]];
     const rings=st.map(([yy,o])=>cabin(yy,o)),last=rings[0].length-2;
-    // Band r's sides are paint where a post stands (st[r][2]), glass between (open: none).
-    loft(rings,(r,i)=>i>0&&i<last?paint:st[r][2]?paint:open?null:glass,{closed:false,inside:r=>[0,(st[r][0]+st[r+1][0])/2,1.2]});
+    // Band r's sides are paint where a post stands (st[r][2]) and open between; over the long
+    // band the crown of the roof is its black fabric insert.
+    const long=st.findIndex(e=>!e[2]),insert=open?null:tyre;
+    loft(rings,(r,i)=>i>0&&i<last?(r===long&&insert!=null&&i>NT&&i<last-NT?insert:paint):st[r][2]?paint:null,
+      {closed:false,inside:r=>[0,(st[r][0]+st[r+1][0])/2,1.2]});
     const back=rings[0],front=rings.at(-1),yb=st[0][0],yf=cf;
     // The header over the windscreen and over the back light.
     fan(front.slice(1,-1),[0,yf-.4,1.5],paint);
     fan(back.slice(1,-1),[0,yb+.4,1.5],paint);
     if(!open) {
-      face([front[0],front.at(-1),front.at(-2),front[1]],[0,yf-.4,1.4],glass);
+      // The windscreen in its frame, and the back panel with the back light: a small rounded
+      // oblong of glass in a raised bead.
+      const [f0,f1,f2,f3]=[front[0],front.at(-1),front.at(-2),front[1]],fc=mean([f0,f1,f2,f3]),ahead=[0,yf-.4,1.4];
+      if(light) face([f0,f1,f2,f3],ahead,glass);
+      else {
+        const O=[f0,f1,f2,f3],I=O.map(p=>[fc[0]+(p[0]-fc[0])*.93,p[1]-.012,fc[2]+(p[2]-fc[2])*.86]);
+        loft([O,I],()=>paint,{inside:()=>ahead});
+        face(I,ahead,glass);
+      }
       face([back[0],back.at(-1),back.at(-2),back[1]],[0,yb+.4,1.4],paint);
-      // The back light, a small rounded oblong.
-      const n=light?4:8,lite=Array.from({length:n},(_,i)=>{
+      const n=light?6:12,oval=(k,dy)=>Array.from({length:n},(_,i)=>{
         const a=2*Math.PI*(i+.5)/n,cx=Math.cos(a),cz=Math.sin(a);
-        return [.3*Math.sign(cx)*Math.abs(cx)**.4,yb-.006,1.43+.09*Math.sign(cz)*Math.abs(cz)**.4];
+        return [.29*k*Math.sign(cx)*Math.abs(cx)**.45,yb-dy,1.335+.085*k*Math.sign(cz)*Math.abs(cz)**.45];
       });
-      fan(lite,[0,yb+.4,1.43],glass);
+      if(!light) loft([oval(1.15,0),oval(1.07,.014),oval(1,.004)],()=>paint,{inside:()=>[0,yb+.4,1.335]});
+      fan(oval(1,light?.006:.004),[0,yb+.4,1.335],glass);
+
+      // The sides: the quarter and door posts outside, and their lining a reveal's depth
+      // inside; on Full the reveal itself round each opening.
+      const t=light?.012:.03,posts=[[yq,-1.5],[-.47,-.37]],windows=[[-1.5,-.47],[-.37,ya]];
+      const sideQuad=(k,a,b,d=0)=>[[k*(BW-d),a,BELT],[k*(BW-d),b,BELT],[k*(GW-d),b,GT],[k*(GW-d),a,GT]];
+      for(const k of [-1,1]) {
+        for(const [a,b] of posts) {
+          face(sideQuad(k,a,b),[0,(a+b)/2,1.4],paint);
+          face(sideQuad(k,a,b,t),[0,(a+b)/2,1.4],lining,true);
+        }
+        // The windscreen post's lining.
+        for(let r=long+1;r+1<rings.length;r++) {
+          const [p,q]=k<0?[0,1]:[last+1,last],inn=v=>[v[0]-k*t,v[1],v[2]];
+          face([rings[r][p],rings[r+1][p],rings[r+1][q],rings[r][q]].map(inn),[0,st[r][0],1.4],lining,true);
+        }
+        if(!light) for(const [a,b] of windows) {
+          const O=sideQuad(k,a,b),I=sideQuad(k,a,b,t),c=mean(O);
+          for(let i=0;i<4;i++) face([O[i],O[(i+1)%4],I[(i+1)%4],I[i]],c,paint,true);
+        }
+      }
+      // The lining: the headlining, the back of the cabin (open at the back light on Full),
+      // the door panels, the dash and the floor (on Light the frame's top is the floor).
+      const mid=[0,-.6,1.2],zf=.6,bw=BW-t,gw=GW-t,yd=cf-.1;
+      face([[-gw,yq,GT],[gw,yq,GT],[gw,cf-.05,GT],[-gw,cf-.05,GT]],mid,lining,true);
+      face([[-bw,yq,zf],[bw,yq,zf],[bw,yq,BELT],[-bw,yq,BELT]],mid,lining,true);
+      if(light) face([[-bw,yq,BELT],[bw,yq,BELT],[gw,yq,GT],[-gw,yq,GT]],mid,lining,true);
+      else {
+        const zl=1.25,zh=1.42,hw=.29,xAt=z=>bw+(gw-bw)*(z-BELT)/(GT-BELT);
+        face([[-bw,yq,BELT],[bw,yq,BELT],[xAt(zl),yq,zl],[-xAt(zl),yq,zl]],mid,lining,true);
+        face([[-xAt(zh),yq,zh],[xAt(zh),yq,zh],[gw,yq,GT],[-gw,yq,GT]],mid,lining,true);
+        for(const k of [-1,1]) face([[k*hw,yq,zl],[k*xAt(zl),yq,zl],[k*xAt(zh),yq,zh],[k*hw,yq,zh]],mid,lining,true);
+      }
+      for(const k of [-1,1]) face([[k*bw,yq,zf],[k*bw,yd,zf],[k*bw,yd,BELT],[k*bw,yq,BELT]],mid,lining,true);
+      face([[-bw,yd,zf],[bw,yd,zf],[bw,yd,BELT],[-bw,yd,BELT]],mid,light?lining:dash,true);
+      if(!light) face([[-bw,yq,zf],[bw,yq,zf],[bw,yd,zf],[-bw,yd,zf]],mid,lining,true);
+      // Two benches. Light: the backs only, which is what shows over the belt.
+      const bench=(y0,y1,zt,cushion)=>{
+        const w=.63,c=[0,(y0+y1)/2,1];
+        if(light) {
+          face([[-w,y1,zf],[w,y1,zf],[w,y1,zt],[-w,y1,zt]],c,mohair);
+          face([[-w,y0,zt],[w,y0,zt],[w,y1,zt],[-w,y1,zt]],c,mohair);
+          if(y0>yq+.1) face([[-w,y0,zf],[w,y0,zf],[w,y0,zt],[-w,y0,zt]],c,mohair);
+          return;
+        }
+        // The back, its top rolled; then the cushion ahead of it.
+        const prof=[[y0,zf],[y0,zt-.05],[y0+.035,zt],[y1-.035,zt],[y1,zt-.05],[y1,.84]];
+        loft([prof.map(([py,pz])=>[-w,py,pz]),prof.map(([py,pz])=>[w,py,pz])],()=>mohair,{closed:false,inside:()=>c});
+        for(const k of [-1,1]) fan(prof.map(([py,pz])=>[k*w,py,pz]),c,mohair);
+        const cz=.84,cy=y1+cushion;
+        face([[-w,y1,cz],[w,y1,cz],[w,cy,cz-.02],[-w,cy,cz-.02]],[0,y1,zf],mohair);
+        face([[-w,cy,cz-.02],[w,cy,cz-.02],[w,cy,zf],[-w,cy,zf]],[0,y1,zf],mohair);
+      };
+      bench(-.44,-.32,1.3,.42);
+      bench(-1.67,-1.55,1.3,.46);
+      // The steering wheel on the car's left, its plane leaning back to the driver.
+      {
+        const H=[-.36*s,.2,1.22],nrm=[0,-.866,.5],e2=[0,.5,.866],Rw=.2;
+        const at=(a,r,o=0)=>[H[0]+r*Math.cos(a),H[1]+r*Math.sin(a)*e2[1]+o*nrm[1],H[2]+r*Math.sin(a)*e2[2]+o*nrm[2]];
+        const m=light?8:14,toDash=[H[0],H[1]+.3,H[2]-.2];
+        if(light) {
+          // A leaning band for the rim, seen as a ring from behind and as an arc from the side.
+          loft([[Rw,0],[Rw-.034,.022]].map(([r,o])=>Array.from({length:m},(_,i)=>at(2*Math.PI*i/m,r,o))),()=>lining,{inside:()=>toDash});
+        } else {
+          const tube=[[Rw+.016,0],[Rw,.016],[Rw-.016,0],[Rw,-.016]];
+          for(let i=0;i<m;i++) for(let j=0;j<4;j++) {
+            const a=2*Math.PI*i/m,b=2*Math.PI*(i+1)/m,[r0,o0]=tube[j],[r1,o1]=tube[(j+1)%4];
+            face([at(a,r0,o0),at(b,r0,o0),at(b,r1,o1),at(a,r1,o1)],at((a+b)/2,Rw),lining);
+          }
+        }
+        for(const a of light?[0,Math.PI,-Math.PI/2]:[Math.PI/6,5*Math.PI/6,-Math.PI/2]) {
+          const da=.09,p=[at(a-da*4,.03,.01),at(a+da*4,.03,.01),at(a+da,Rw-.01,.006),at(a-da,Rw-.01,.006)];
+          face(p,toDash,lining);
+          if(!light) face(p,toDash,lining,true);
+        }
+        if(!light) rod(H,[H[0],yd,H[2]-(yd-H[1])*.5/.866],.02,5,lining);
+      }
     } else {
       // The back light's frame; the glass and the windscreen are the caller's.
       for(const k of [-1,1]) {
@@ -233,30 +380,40 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
     });
     loft(rings,()=>black,{closed:!light,inside:light?(r=>{const [p0,p1]=[path[r],path[r+1]];return [k*.78,(p0[0]+p1[0])/2-(p0[0]+p1[0]-2*cy)*.5,(p0[1]+p1[1])/2-.4];}):null});
   };
-  // A wheel turned about its axle: the hub cap, the painted disc, the tyre's wall and tread.
-  // `cx` is the outer face; `dir` is +1 for the right-hand wheels (outer face at +x).
+  // A wheel turned about its axle: the domed hub cap, the painted centre with every other
+  // sector darker (the spokes), the rim's lip on Full, and the tyre's section: a leaning wall,
+  // the shoulder and the tread, each band turning less than the smoothing's 32 degrees from
+  // the last. `cx` is the outer face; `dir` is +1 for the right-hand wheels (outer face at
+  // +x). The spare lies on the tail, its face to the rear, with the far shoulder as well.
   const wheel=(cx,cy,cz,dir,r,spare=false)=>{
-    const n=light?10:16,w=.17;
+    const n=light?14:24,spoke=light?0x57534b:0x35322d;
     const at=(rad,a,o)=>spare?[cx+rad*Math.cos(a),cy+dir*o,cz+rad*Math.sin(a)]:[cx+dir*o,cy+rad*Math.cos(a),cz+rad*Math.sin(a)];
-    const prof=light?[[0,.035,nickel],[.5*r,.012,wheelTint],[r,0,tyre],[r,-w,tyre]]
-      :[[0,.05,nickel],[.28*r,.03,nickel],[.66*r,.006,wheelTint],[.95*r,0,tyre],[r,-.035,tyre],[r,-w+.02,tyre]];
+    // [radius, offset out from the wheel's face, the tint of the band that ends here]
+    const prof=light
+      ? [...(spare?[[0,.03,wheelTint]]:[[0,.055,nickel],[.3*r,.03,nickel]]),[.62*r,.02,wheelTint],[.85*r,-.014,tyre],[.975*r,-.075,tyre],
+        ...(spare?[]:[[r,-.1625,tyre]])]
+      : [[0,.06,nickel],[.3*r,.032,nickel],[.6*r,.012,wheelTint],[.66*r,.03,wheelTint],[.82*r,.0196,tyre],[.93*r,-.0108,tyre],[.99*r,-.0559,tyre],
+        ...(spare?[[r,-.085,tyre],[.99*r,-.114,tyre],[.93*r,-.159,tyre]]:[[r,-.17,tyre]])];
     const rings=prof.slice(1).map(([rad,o])=>Array.from({length:n},(_,i)=>at(rad,2*Math.PI*i/n,o)));
-    const axle=at(0,0,-w/2);
+    const axle=at(0,0,-.08);
     fan(rings[0],axle,prof[0][2],at(0,0,prof[0][1]));
-    loft(rings,r=>prof[r+2][2],{inside:()=>axle});
+    loft(rings,(b,i)=>prof[b+2][2]===wheelTint&&prof[b+1][2]===nickel&&i%2?spoke:prof[b+2][2],{inside:()=>axle});
   };
   for(const k of [-1,1]) {
-    block(x+k*.8,y-.08*s,.42,.3,1.62,.05,black);
+    if(light) {
+      face([[k*.65,-.89,.47],[k*.95,-.89,.47],[k*.95,.73,.47],[k*.65,.73,.47]],[k*.8,0,0],black);
+      face([[k*.95,-.89,.42],[k*.95,.73,.42],[k*.95,.73,.47],[k*.95,-.89,.47]],[0,0,.45],black);
+    } else block(x+k*.8,y-.08*s,.42,.3,1.62,.05,black);
     for(const end of [-1,1]) {
       fender(k,1.43*end,end>0);
       if(!open) wheel(k*.92,1.43*end,.414,k,.367);
     }
   }
-  if(!light) wheel(0,-2.17,.78,-1,.36,true);
+  wheel(0,-2.17,.78,-1,.36,true);
 
-  // --- Brightwork: bullet headlamps on stalks, tail lamps, bowed bumpers.
+  // --- Brightwork: bullet headlamps on stalks, round tail lamps, bowed bumpers.
   for(const k of [-1,1]) {
-    const lx=k*.58,ly=1.95,lz=1.0,n=light?6:10;
+    const lx=k*.58,ly=1.95,lz=1.0,n=light?8:14;
     const prof=light?[[-.1,0],[0,.115],[.06,.115]]:[[-.13,0],[-.1,.06],[-.04,.105],[.04,.12],[.07,.115]];
     const rings=prof.slice(1).map(([dy,rad])=>Array.from({length:n},(_,i)=>{
       const a=2*Math.PI*i/n; return [lx+rad*Math.cos(a),ly+dy,lz+rad*Math.sin(a)];
@@ -264,19 +421,26 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
     fan(rings[0],[lx,ly,lz],nickel,[lx,ly+prof[0][0],lz]);
     loft(rings,()=>nickel,{inside:()=>[lx,ly,lz]});
     fan(rings.at(-1),[lx,ly,lz],lens,[lx,ly+prof.at(-1)[0]+.015,lz]);
+    // The tail lamp: a nickel drum standing off the body's corner, its lens red.
+    const tx=k*.6,ty=-2,tz=.8,m=light?8:12,tr=.052;
+    const ring=(rad,yy)=>Array.from({length:m},(_,i)=>{ const a=2*Math.PI*i/m; return [tx+rad*Math.cos(a),yy,tz+rad*Math.sin(a)]; });
+    const shell=light?[ring(tr,ty),ring(tr,ty-.05)]:[ring(tr*.55,ty+.012),ring(tr,ty-.008),ring(tr,ty-.045),ring(tr*.86,ty-.055)];
+    loft(shell,()=>nickel,{inside:()=>[tx,ty-.02,tz]});
+    fan(shell.at(-1),[tx,ty,tz],tailRed,[tx,ty-(light?.058:.066),tz]);
     if(light) continue;
+    fan(shell[0],[tx,ty-.03,tz],nickel);
     block(x+lx,y+ly*s,.6,.04,.04,.3,nickel);
-    block(x+k*.6,y-2.03*s,.78,.08,.05,.08,tailRed);
+    rod([tx,ty+.012,tz],[tx-k*.03,ty+.075,tz],.014,5,nickel);
   }
   for(const end of [-1,1]) {
-    const m=light?3:8,ring=light?[[.03,.055],[-.03,.055],[-.03,-.055],[.03,-.055]]
+    const m=light?3:8,ring=light?[[-.03,.055],[.03,.055],[.03,-.055]]
       :Array.from({length:6},(_,i)=>[.03*Math.cos(Math.PI*i/3),.055*Math.sin(Math.PI*i/3)]);
     const path=Array.from({length:m+1},(_,i)=>{
       const bx=-.88+1.76*i/m,t=Math.abs(bx)/.88;
       return [bx,end*(2.205+.025*(1-t*t)-.05*Math.max(0,(t-.8)/.2)**2),.42];
     });
-    const rings=path.map(([px,py,pz])=>ring.map(([dy,dz])=>[px,py+dy,pz+dz]));
-    loft(rings,()=>nickel);
+    const rings=path.map(([px,py,pz])=>ring.map(([dy,dz])=>[px,py+end*dy,pz+dz]));
+    loft(rings,()=>nickel,light?{closed:false,inside:()=>[0,end*1.9,.3]}:{});
     if(light) continue;
     fan(rings[0],[path[1][0],path[1][1],.42],nickel);
     fan(rings.at(-1),[path.at(-2)[0],path.at(-2)[1],.42],nickel);
@@ -328,6 +492,67 @@ export function approaches(rail,ground,confidence,detail) {
   }
   function solid(x,y,w,d,h) {
     footprints.push({id:id+':'+(++serial),pts:plan(x,y,w,d),top:pos(x,y,h)[1]});
+  }
+  // T-4572: a face of three or four points in the frame's metres, turned away from `inside`.
+  function face(pts,inside,tint) {
+    const [a,b,d]=pts,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const out=n[0]*(a[0]-inside[0])+n[1]*(a[1]-inside[1])+n[2]*(a[2]-inside[2])>=0;
+    const W=(out?pts:[...pts].reverse()).map(q=>pos(...q));
+    if(W.length===4) return quad(...W,tint);
+    color.setHex(tint);
+    for(const v of W) { p.push(...v); c.push(color.r,color.g,color.b); }
+  }
+  // T-4572: a steel coach's clerestory roof, lofted: the lower deck curving up from the eave,
+  // the raised deck with its dark deck-light band and arched top, the raised deck running
+  // down into the hood at each end and the hood rounding down over the vestibule. `level` 2
+  // is a car at the station platforms on Full, 0 a far yard car on Light, 1 the rest.
+  function coachRoof(x,z,level) {
+    const nL=level>1?3:2,nC=level>1?3:1,E=1.575,cw=.93,zl=.36,zt=.83,z0=z+3.54;
+    const sec=(sx,f,g)=>{
+      const half=k=>{
+        const out=[],zw=zl+.24*f,top=zl+(zt-zl)*f;
+        for(let i=0;i<=nL;i++) { const t=i/nL*Math.PI/2; out.push([k*(cw+.04+(E-cw-.04)*Math.cos(t)),zl*Math.sin(t)]); }
+        for(let i=0;i<nC;i++) { const t=i/nC*Math.PI/2; out.push([k*cw*Math.cos(t),zw+(top-zw)*Math.sin(t)]); }
+        return out;
+      };
+      return [...half(-1),[0,zl+(zt-zl)*f],...half(1).reverse()].map(([yy,zz])=>[x+sx,yy*(1-.05*(1-g)),z0+zz*g]);
+    };
+    const half=level>1?[[9.7,1,1],[10.3,.6,1],[10.7,0,1],[11.2,0,.8],[11.485,0,.2]]
+      :level?[[9.9,1,1],[10.7,0,1],[11.485,0,.3]]:[[10.3,1,1],[11.485,0,.3]];
+    const st=[...half.map(([sx,f,g])=>[-sx,f,g]).reverse(),...half],rings=st.map(e=>sec(...e)),m=rings[0].length-1;
+    const inside=[x,0,z0-.2];
+    for(let r=0;r+1<rings.length;r++) for(let i=0;i<m;i++) {
+      const j=Math.min(i,m-1-i),tint=j<nL?0x726e65:j===nL?0x3d403c:0x858074;
+      face([rings[r][i],rings[r+1][i],rings[r+1][i+1],rings[r][i+1]],inside,tint);
+    }
+    for(const ring of [rings[0],rings.at(-1)]) for(let i=0;i<m;i++) face([[ring[0][0],0,z0],ring[i],ring[i+1]],inside,0x726e65);
+  }
+  // T-4572: a four-wheel truck: the bolster between the wheels, an equalizer bar each side
+  // and four round wheels (10 sides on Light, 14 on Full) where a box stood.
+  function coachTruck(tx,z,rich) {
+    block(tx,0,z+.2,2.1,1.25,.62,soot);
+    const n=light?10:14;
+    for(const k of [-1,1]) {
+      if(light) face([[tx-1.7,k*1.02,z+.36],[tx+1.7,k*1.02,z+.36],[tx+1.7,k*1.02,z+.62],[tx-1.7,k*1.02,z+.62]],[tx,0,z+.5],steel);
+      else block(tx,k*1.02,z+.36,3.4,.09,.26,steel);
+      for(const dx of [-1.22,1.22]) {
+        const cx=tx+dx,cy=k*.93,cz=z+.46,ring=Array.from({length:n},(_,i)=>{ const a=2*Math.PI*i/n; return [cx+.46*Math.cos(a),cy,cz+.46*Math.sin(a)]; });
+        for(let i=0;i<n;i++) face([[cx,cy+k*.03,cz],ring[i],ring[(i+1)%n]],[cx,0,cz],0x2b2826);
+        if(rich&&!light) block(cx,k*1.06,z+.36,.3,.1,.3,soot);   // the journal box
+      }
+    }
+  }
+  // A round tank slung under the floor, along the car.
+  function coachTank(cx,cy,cz,r,len) {
+    const n=light?8:12,ring=sx=>Array.from({length:n},(_,i)=>{ const a=2*Math.PI*i/n; return [cx+sx,cy+r*Math.cos(a),cz+r*Math.sin(a)]; });
+    const a=ring(-len/2),b=ring(len/2),mid=[cx,cy,cz];
+    for(let i=0;i<n;i++) {
+      const j=(i+1)%n;
+      face([a[i],b[i],b[j],a[j]],mid,soot);
+      face([[cx-len/2-.05,cy,cz],a[i],a[j]],mid,soot);
+      face([[cx+len/2+.05,cy,cz],b[i],b[j]],mid,soot);
+    }
   }
   function finish(label,note,sources,sky=false) {
     const geometry=new THREE.BufferGeometry();
@@ -484,8 +709,7 @@ export function approaches(rail,ground,confidence,detail) {
         block(x,0,z+.91,22.78,3.08,2.63,paint);
         block(x,0,z+.34,light?17:9,1.8,.6,soot);
         if(!light) for(const k of [-1,1]) block(x+k*7.58,0,z,3.9,2.1,.7,soot);
-        block(x,0,z+3.54,22.97,3.15,.34,0x726e65,.96);
-        block(x,0,z+3.88,21.72,1.85,.32,0x545752,.98);
+        coachRoof(x,z,light?0:1);
         for(const k of [-1,1]) {
           const y=1.545*k,[a,b]=k>0?[x+10.2,x-10.2]:[x-10.2,x+10.2];
           quad(pos(a,y,z+1.99),pos(b,y,z+1.99),pos(b,y,z+3.02),pos(a,y,z+3.02),0x2a3236);
@@ -493,13 +717,26 @@ export function approaches(rail,ground,confidence,detail) {
         }
         continue;
       }
+      // T-4572: the cars at Central Station's platforms, which a visitor walks beside, are
+      // `rich`: tanks and battery boxes under the floor, steps under the vestibule doors and,
+      // on Full, the sash set back between raised piers.
+      const rich=group>=(rail.station?.first_group??Infinity);
       block(x,0,z+.91,22.78,3.08,2.63,tint);
       block(x,0,z+.77,22.92,3.11,.2,steel);
-      block(x,0,z+.34,9,1.7,.52,soot);
+      if(rich) {
+        block(x,0,z+.36,8.2,.5,.43,soot);
+        for(const k of [-1,1]) {
+          block(x-k*1.9,k*1.08,z+.36,1.7,.5,.42,soot);
+          coachTank(x+k*1.7,k*1.05,z+.58,.2,2.1);
+          for(const end of [-1,1]) {
+            block(x+end*10.55,k*1.36,z+.52,.8,.34,.06,steel);
+            if(!light) block(x+end*10.55,k*1.5,z+.27,.8,.3,.06,steel);
+          }
+        }
+      } else block(x,0,z+.34,9,1.7,.52,soot);
       block(x,0,z+.62,23.4,.44,.25,steel);
       for(const s of [-1,1]) {
-        block(x+s*7.58,0,z,3.9,1.8,.83,soot);
-        block(x+s*7.58,0,z+.29,4.1,2.26,.34,steel);
+        coachTruck(x+s*7.58,z,rich);
         block(x+s*10.52,0,z+1,1.06,3.115,2.36,0x343a32);
         block(x+s*11.4,0,z+1,.082,.91,2.22,steel);
         block(x+s*11.45,0,z+2.16,.06,.58,.84,glass);
@@ -508,18 +745,28 @@ export function approaches(rail,ground,confidence,detail) {
           block(t,1.567*s,z+2.05,.62,.046,.91,glass);
           block(t+.48,1.582*s,z+1.2,.04,.059,1.42,cream);
         }
+        const deep=rich&&!light;
         for(let j=0;j<15;j++) {
           const t=x+s*((j-7)*1.34);
-          const y=1.559*s;
+          const y=(deep?1.545:1.559)*s;
           quad(pos(t+.526*s,y,z+1.99),pos(t-.526*s,y,z+1.99),
             pos(t-.526*s,y,z+3.02),pos(t+.526*s,y,z+3.02),j%5===i%4?0x655e50:glass);
         }
+        if(deep) {
+          // The piers between the sash and the header over it stand 3 cm proud of the glass.
+          for(let j=0;j<=15;j++) {
+            const t=x+(j-7.5)*1.34,a=t-.144,b=t+.144,y0=1.541*s,y1=1.575*s,lo=z+1.95,hi=z+3.06,mid=[t,0,z+2.5];
+            face([[a,y1,lo],[b,y1,lo],[b,y1,hi],[a,y1,hi]],mid,tint);
+            face([[a,y0,lo],[a,y1,lo],[a,y1,hi],[a,y0,hi]],mid,tint);
+            face([[b,y0,lo],[b,y1,lo],[b,y1,hi],[b,y0,hi]],mid,tint);
+          }
+          face([[x-10.2,1.575*s,z+3.02],[x+10.2,1.575*s,z+3.02],[x+10.2,1.575*s,z+3.1],[x-10.2,1.575*s,z+3.1]],[x,0,z+3],tint);
+          face([[x-10.2,1.541*s,z+3.02],[x+10.2,1.541*s,z+3.02],[x+10.2,1.575*s,z+3.02],[x-10.2,1.575*s,z+3.02]],[x,1.56*s,z+3.2],tint);
+        }
         block(x,1.554*s,z+1.89,22.6,.04,.058,0xb0945b);
       }
-      block(x,0,z+3.54,22.97,3.15,.34,0x726e65,.96);
-      block(x,0,z+3.88,21.72,1.85,.32,0x545752,.98);
-      block(x,0,z+4.2,21.57,1.94,.17,0x858074,.97);
-      if(!light)for(let j=-5;j<=5;j++)block(x+j*1.78,0,z+4.37,.46,.49,.06,steel);
+      coachRoof(x,z,rich&&!light?2:1);
+      if(!light)for(let j=-5;j<=5;j++)block(x+j*1.78,0,z+4.35,.46,.49,.08,steel);
     }
   }
   finish('Illinois Central passenger yard','The left edge of the 1933 panorama shows parallel cuts of passenger cars with raised roofs and repeated roof vents. These cuts stand on reconstructed sidings and at Central Station’s platforms. Their car counts, lengths, paint and precise locations are estimates.',rail.source_ids);

@@ -392,10 +392,12 @@ function playPieces(datum,api) {
   const pipe='#4f5a5c', paint='#2f6f9f', wood='#a8774a', red2='#c0402e', yellow='#e3b23c';
   // The whirl: a low round deck on a post with four push bars.
   {
-    const {e,n,r}=P.whirl, y=at(e,n), deck=ring(e,n,r,light?8:12);
+    // T-4572: the deck is turned in 20 sides on Light and 28 on Full (it was an octagon on a
+    // phone and twelve-sided otherwise), and Light draws the push bars too.
+    const {e,n,r}=P.whirl, y=at(e,n), deck=ring(e,n,r,light?20:28);
     block(deck,y+.28,y+.36,red2,'#d9a25a',api);
-    block(ring(e,n,.12,6),y,y+.95,pipe,pipe,api);
-    if (!light) for (let k=0;k<4;k++) {
+    block(ring(e,n,.12,light?8:10),y,y+.95,pipe,pipe,api);
+    for (let k=0;k<4;k++) {
       const f=turn(e,n,45+90*k);
       box(f,.15,r-.08,-.025,.025,y+.86,y+.91,pipe);
       box(f,r-.13,r-.08,-.025,.025,y+.36,y+.91,pipe);
@@ -444,7 +446,7 @@ function playPieces(datum,api) {
     for (const s of [-1,1]) box(f,s*length/2,s*(length/2-.1),-width/2,width/2,y+bed,y+height,red2,'#9c2f22');
     for (const x of [-length/2+.95,length/2-.95]) for (const s of [-1,1]) {
       const c=f(x,s*(width/2+.06)), rim=[];
-      const count=light?8:14;
+      const count=light?12:18;   // T-4572: was 8 and 14
       for (let k=0;k<count;k++) {
         const t=k*2*Math.PI/count, u=Math.cos(t)*wheel, w=Math.sin(t)*wheel;
         rim.push(f(x+u,s*(width/2+.06)).map((v,i)=>v),y+wheel+w);

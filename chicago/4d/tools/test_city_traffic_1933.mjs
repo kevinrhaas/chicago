@@ -81,6 +81,17 @@ assert.deepEqual([...bad.values()], [], 'no streetcar, motor coach, car or truck
 assert.ok(traffic.blocks.length >= 20 && traffic.blocks.every((b) => b.fouls.size > 0), `streetcar blocks at the corners, crossings and crossovers (${traffic.blocks.length})`);
 const jammed = movers.filter((v) => v.stuck > 60).map((v) => `${v.id} at ${v.e.toFixed(0)}, ${v.n.toFixed(0)}`);
 assert.ok(worst.stuck <= 130, `no vehicle held over 130 s: ${worst.where} held ${worst.stuck?.toFixed(0)} s`);
+// T-4572: the vehicles' budget. The near models were made rounder (wheels of 24 and 14 sides,
+// spares, lamps, rounded radiator shells); the far and distant forms must stay as they were.
+{
+  const { vehicleModel1933 } = await import('../renderers/web/js/city-traffic-1933.js');
+  const count = (kind, detail) => vehicleModel1933(kind, detail).getAttribute('position').count / 3;
+  const ceiling = { sedan: [3700, 1600, 96, 36], coupe: [3700, 1600, 96, 36], truck: [4400, 1700, 96, 24], bus: [4400, 1650, 144, 96], streetcar: [2000, 1450, 72, 72] };
+  for (const [kind, limits] of Object.entries(ceiling)) ['full', 'light', 'far', 'distant'].forEach((detail, i) => {
+    const n = count(kind, detail);
+    assert.ok(n > 0 && n <= limits[i], `${kind} ${detail}: ${n} triangles, at most ${limits[i]}`);
+  });
+}
 city.dispose?.();
 console.log(`test_city_traffic_1933: ${buses.length} motor coaches on Michigan and South Park, ${census.turning} cars turning at corners, `
   + `${movers.length} moving, ${traffic.blocks.length} streetcar blocks; ${MINUTES} min: nothing overlaps (${streetcar.size} streetcar overlaps); `

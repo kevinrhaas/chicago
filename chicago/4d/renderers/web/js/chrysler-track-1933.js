@@ -199,22 +199,31 @@ function sedanGlass() {
     for(const v of [pos(-w,y,1.22),pos(w,y,1.22),pos(w,y,1.73),pos(w,y,1.73),pos(-w,y,1.73),pos(-w,y,1.22)]){p.push(...v);c.push(color.r,color.g,color.b);}
   return geometry(p,c);
 }
+// T-4572: a road wheel turned about its axle (along x), both faces: a hub cap, the wire-spoked
+// centre in alternate bands (they make the turning plain), and the tyre's section, a leaning
+// wall, the shoulder and the crowned tread; 14 sides on Light and 24 on Full (were 10 and 16).
 function wheel(light) {
-  const p=[],c=[],color=new THREE.Color(), n=light?10:16, r=.37, w=.19;
-  const put=(tint,...vs)=>{color.set(tint);for(const v of vs){p.push(...v);c.push(color.r,color.g,color.b);}};
-  for(let i=0;i<n;i++){
-    const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
-    const at=(x,k,rr)=>[x,rr*Math.sin(k),rr*Math.cos(k)];
-    put(0x282625,at(-w/2,a,r),at(w/2,a,r),at(w/2,b,r),at(-w/2,a,r),at(w/2,b,r),at(-w/2,b,r));
-    // Wire-spoked faces: alternate bands make the turning plain.
-    const face=i%2?0x8c8576:0x3a3733;
-    for(const x of [-w/2,w/2]){
-      const out=x>0;
-      const tri=[[x,0,0],at(x,a,r*.62),at(x,b,r*.62)];
-      put(face,...(out?[tri[0],tri[2],tri[1]]:tri));
-      const ring=[at(x,a,r*.62),at(x,a,r),at(x,b,r),at(x,b,r*.62)];
-      const [q0,q1,q2,q3]=out?[ring[0],ring[3],ring[2],ring[1]]:ring;
-      put(0x282625,q0,q1,q2,q0,q2,q3);
+  const p=[],c=[],color=new THREE.Color(), n=light?14:24, r=.37, o=.095, tyre=0x282625;
+  const put=(tint,vs)=>{
+    // Turn each face away from the axle.
+    const [a,b,d]=vs,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+    const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
+    const m=vs.reduce((q,t)=>[q[0]+t[0]/vs.length,q[1]+t[1]/vs.length,q[2]+t[2]/vs.length],[0,0,0]);
+    const out=nx*m[0]*.7+ny*m[1]+nz*m[2]>=0,w=out?vs:[...vs].reverse();
+    color.set(tint);
+    for(const t of w.length===4?[w[0],w[1],w[2],w[0],w[2],w[3]]:w){p.push(...t);c.push(color.r,color.g,color.b);}
+  };
+  // [radius, offset from the wheel's middle, tint of the band that ends here]
+  const prof=light?[[.62*r,o-.004],[.85*r,o-.03,tyre],[.975*r,o-.08,tyre],[r,0,tyre]]
+    :[[.26*r,o+.014],[.62*r,o-.004],[.68*r,o+.012,0x8c8576],[.84*r,o-.004,tyre],[.94*r,o-.03,tyre],[.99*r,o-.068,tyre],[r,0,tyre]];
+  const at=(x,k,rr)=>[x,rr*Math.sin(k),rr*Math.cos(k)];
+  for(const side of [-1,1]) for(let i=0;i<n;i++){
+    const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n,spoke=i%2?0x8c8576:0x3a3733;
+    const [r0,o0]=prof[0];
+    put(light?spoke:0x8c8576,[[side*(o0+.03),0,0],at(side*o0,a,r0),at(side*o0,b,r0)]);
+    for(let k=1;k<prof.length;k++){
+      const [ra,oa]=prof[k-1],[rb,ob,tint]=prof[k];
+      put(tint??spoke,[at(side*oa,a,ra),at(side*oa,b,ra),at(side*ob,b,rb),at(side*ob,a,rb)]);
     }
   }
   return geometry(p,c);
