@@ -989,6 +989,68 @@ test('the lamps are seen where they burn: a globe on its fitting, burning with i
   fix.dispose();
 });
 
+// T-4569: the drawn lamps (models.json lamp_bodies): a gasolier over the parlour table, a bracket lamp's
+// back on its wall, a lantern on its hook; their glass at the radiance the globes had, their rods gone.
+test('the drawn lamps stand where their lamps burn, their glass burning with them (lamp-draw.mjs, T-4569)', async () => {
+  const LD = await import('../interiors/lib/lamp-draw.mjs');
+  const models = read('interiors/furniture/models.json');
+  const room = { id: 'parlour', kind: 'parlor', level: 0, polygon: [[0, 0], [5, 0], [5, 4], [0, 4]], ceiling: { height_m: 3 } };
+  const lamp = (id, kind, at) => ({ id, room: 'parlour', kind, at, tags: [] });
+  const plan = { year: 1871, furnished: true, rooms: [room], levels: [{ floor_m: 0, height_m: 3.3 }], portals: [],   // furnished: its lamps stay where set
+    lamps: [lamp('pend', 'gas_pendant', [2.5, 2.4, 2]), lamp('brk', 'oil_lamp_bracket', [0.12, 1.8, 2]), lamp('lan', 'lantern', [2.5, 1.8, 3.88]),
+      lamp('desk', 'oil_lamp', [1, 0.8, 1])] };
+  assert.deepEqual(LD.lampBodyModels(plan, models).sort(), ['bracket_lamp_drawn', 'gasolier_drawn', 'lantern_drawn']);
+  assert.deepEqual(LD.lampBodyModels({ ...plan, year: 1904 }, models), [], 'an 1871 body never hangs in 1904');
+  assert.deepEqual(LD.lampBodyModels({ ...plan, rooms: [{ ...room, kind: 'office' }] }, models).sort(), ['bracket_lamp_drawn', 'lantern_drawn'],
+    'the gasolier only over a house\'s parlour, sitting and dining tables');
+  // every body in the kit: its GLB's region marks its glass, its flame inside its box
+  for (const [kind, bs] of Object.entries(models.lamp_bodies)) if (kind !== 'note') for (const b of bs) {
+    assert.ok(lamps.lamps[kind], `${kind}: a lamp kind`);
+    assert.ok(models.models[b.model]?.glb?.size, `${b.model}: a generated piece with its size`);
+    assert.ok(b.anchor[1] > 0 && b.anchor[1] < 1 && Math.abs(b.anchor[0]) < 0.5 && Math.abs(b.anchor[2]) < 0.5, `${b.model}: its flame inside it`);
+    assert.ok(['ceiling', 'wall', 'hook'].includes(b.hang) && b.glass_r > 0.02 && b.glass_r < 0.2, `${b.model}: hang and glass`);
+  }
+  const bake = L.createLightBake({ plan, panes: [], kit: lamps, finishes });
+  while (!bake.done) bake.step();
+  const shown = [];
+  const bodies = { models, of: (id) => { shown.push(id); return { geometry: new THREE.BoxGeometry(1, 1, 1), material: new THREE.MeshStandardMaterial({ name: id }) }; } };
+  const metal = new THREE.MeshStandardMaterial({ name: 'interior_cast_iron' });
+  const fix = LD.lampFixturesOf(THREE, bake.lamps, plan, lamps, metal, 0, bodies);
+  assert.deepEqual(fix.bodies, { gasolier_drawn: 1, bracket_lamp_drawn: 1, lantern_drawn: 1 });
+  assert.equal(fix.meshes.length, 5, 'the desk lamp\'s globe, the rods (its column, the stems), a draw a body');
+  assert.equal(fix.show(new Set()), 0);
+  assert.equal(fix.show(null), 5);
+  // the gasolier: its globes at the lamp, its stem up to the ceiling
+  const g = models.models.gasolier_drawn.glb.size, gb = models.lamp_bodies.gas_pendant[0];
+  const pend = LD.bodyPlace(plan, room, plan.lamps[0], gb, g);
+  assert.ok(Math.abs(pend.at[1] + gb.anchor[1] * g[1] - 2.4) < 1e-9, 'its globes at the flame');
+  assert.ok(pend.stem.length && Math.abs(Math.max(...pend.stem.map((r) => r.b[1])) - 3) < 1e-9, 'its stem reaches the ceiling');
+  // the bracket lamp: back on its wall (x = 0), facing the room (+x)
+  const bs = models.models.bracket_lamp_drawn.glb.size, bb = models.lamp_bodies.oil_lamp_bracket[0];
+  const brk = LD.bodyPlace(plan, room, plan.lamps[1], bb, bs);
+  assert.ok(Math.abs(brk.yaw - Math.PI / 2) < 1e-9, 'its front to the room');
+  assert.ok(Math.abs(brk.at[0] + bb.back * bs[2]) < 1e-9 && Math.abs(brk.at[2] - 2) < 1e-9, 'its back on the wall, at the lamp along it');
+  assert.equal(LD.bodyPlace(plan, room, lamp('far', 'oil_lamp_bracket', [2.5, 1.8, 2]), bb, bs), null, 'a bracket lamp out of its wall\'s reach keeps its rods');
+  // the lantern: on a hook in the wall at z = 4
+  const lan = LD.bodyPlace(plan, room, plan.lamps[2], models.lamp_bodies.lantern[0], models.models.lantern_drawn.glb.size);
+  assert.ok(Math.abs(lan.yaw - Math.PI) < 1e-9 && lan.stem.some((r) => Math.abs(r.a[2] - 4) < 1e-9), 'hung from a hook in its wall');
+  // its glass burns as the globe did, the gasolier's light shared by its four globes
+  const night = streetAt('21:00').day, scale = L.asDaylight(night).lampScale;
+  const v = bake.compose(night);
+  fix.glow(v, scale);
+  const lp = bake.lamps.find((l) => l.id === 'pend');
+  assert.ok(v.lit[0], 'the parlour\'s lamps burn by night');
+  const want = lp.candela * lp.rgb[1] * scale / (gb.globes * Math.PI * gb.glass_r ** 2);
+  assert.ok(Math.abs(fix.glowOf('pend')[1] - want) <= 1e-6 * want, 'the gasolier\'s glass at its share of the candela over each globe');
+  // the glass patch: the instance colour tints only the glass, never the metal
+  const shader = { vertexShader: 'void main() {\n#include <begin_vertex>\n}', fragmentShader: 'void main() {\n#include <color_fragment>\n#include <opaque_fragment>\n}' };
+  const bodyMesh = fix.meshes.find((m) => m.name.endsWith(':gasolier_drawn'));
+  bodyMesh.material.onBeforeCompile(shader);
+  assert.ok(!shader.fragmentShader.includes('#include <color_fragment>') && shader.fragmentShader.includes('ipGlass') && shader.vertexShader.includes('vIPLampLocal'));
+  assert.equal(bodyMesh.material.interiorSurface.patch, bodyMesh.material.onBeforeCompile, 'the lit copy keeps the glass');
+  fix.dispose();
+});
+
 // T-4490. Exercise all the coefficients, including mixed terms which should
 // disappear on axis normals. The general shader-equivalent lookup is the oracle.
 test('every reflection face matches the full grid lookup and every atlas band has both guards', () => {

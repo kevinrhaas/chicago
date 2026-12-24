@@ -390,7 +390,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, ...payload });
       // the generated pieces its rooms hold, fetched before it is installed (they fall back to the
       // procedural models on their own: this never fails the building)
-      if (res?.ok && FD && generated && res.furniture?.models?.length) await modelKitOf().preload(res.furniture.models);
+      // and its drawn lamps (T-4569: lamp-draw.mjs lampBodyModels; without them the lamps keep their rods)
+      const lampBodies = res?.ok && FD && generated && libs.lampDraw?.lampBodyModels ? libs.lampDraw.lampBodyModels(res.plan, libs.kits.models) : [];
+      if (res?.ok && FD && generated && (res.furniture?.models?.length || lampBodies.length)) await modelKitOf().preload([...(res.furniture?.models ?? []), ...lampBodies]);
       return res;
     });
     pending = { id: r.id, promise };
@@ -840,7 +842,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (libs.lampDraw && bake.lamps.length) {
       try {
         const metal = plan.rooms.some(r => r.kind?.startsWith('hotel_')) ? 'brass' : 'cast_iron';
-        entry.lampFix = libs.lampDraw.lampFixturesOf(THREE, bake.lamps, plan, libs.lamps, materialFor(metal), ROOM_ORDER);
+        const bodies = FD && generated && modelKit ? { models: libs.kits.models, of: (id) => modelKit.generatedOf(id) } : null;
+        entry.lampFix = libs.lampDraw.lampFixturesOf(THREE, bake.lamps, plan, libs.lamps, materialFor(metal), ROOM_ORDER, bodies);
         for (const m of entry.lampFix.meshes) entry.group.add(m);
         if (entry.graph) entry.lampFix.show(new Set());
       } catch (error) { problems.push(`interiors: lamps drawn: ${error.message}`); entry.lampFix = null; }

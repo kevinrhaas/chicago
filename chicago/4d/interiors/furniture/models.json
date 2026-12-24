@@ -14711,6 +14711,99 @@
     "media": "media/804cd157425ec7c48becafa7c62a463164faaa695927d5c2654f6beea6202b3e.glb",
     "bytes": 351604
    }
+  },
+  "gasolier_drawn": {
+   "family": "vessel",
+   "size": [
+    0.532,
+    0.7,
+    0.532
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/gasolier_drawn.glb",
+    "source": "reconstructed:ai-drawn reference gasolier",
+    "credit": "AI-drawn reference picture of an 1870s three- or four-arm brass gas chandelier with frosted globes (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.532,
+     0.7,
+     0.532
+    ],
+    "media": "media/cfb5678e273e486469cd1492c9d2706ab082b21595de32eb2c32a5e0ff233b67.glb",
+    "bytes": 776280
+   }
+  },
+  "bracket_lamp_drawn": {
+   "family": "vessel",
+   "size": [
+    0.116,
+    0.45,
+    0.169
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/bracket_lamp_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bracket_lamp",
+    "credit": "AI-drawn reference picture of an 1870s kerosene wall bracket lamp with a glass font and chimney (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.116,
+     0.45,
+     0.169
+    ],
+    "media": "media/bf72afc49c507125c83cb91b617d43e7e4c1f7f80d9e0eb537264284ae065b16.glb",
+    "bytes": 636792
+   }
+  },
+  "lantern_drawn": {
+   "family": "vessel",
+   "size": [
+    0.158,
+    0.35,
+    0.126
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/lantern_drawn.glb",
+    "source": "reconstructed:ai-drawn reference lantern",
+    "credit": "AI-drawn reference picture of an 1870s tin and glass kerosene lantern with a wire guard and bail (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.158,
+     0.35,
+     0.126
+    ],
+    "media": "media/04e521c10ba8d26267a99a9ea027f88a1e92ce87ccb31da761a2a65e5441c8f5.glb",
+    "bytes": 579012
+   }
   }
  },
  "authored_kinds": {
@@ -19742,5 +19835,67 @@
  "hosting": {
   "public_base": "https://pub-f67d07c4cd6144e9b478b7f268f5495d.r2.dev/",
   "note": "The generated pieces (glb) are fetched from here as glb.media (content-addressed); tools/stamp_furniture_media.py, chicago-4d-furniture-host.yml."
+ },
+ "lamp_bodies": {
+  "note": "T-4569: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims.",
+  "gas_pendant": [
+   {
+    "model": "gasolier_drawn",
+    "years": [
+     1850,
+     1895
+    ],
+    "rooms": [
+     "parlor",
+     "sitting_room",
+     "dining_room"
+    ],
+    "hang": "ceiling",
+    "anchor": [
+     0,
+     0.305,
+     0
+    ],
+    "globes": 4,
+    "glass_alpha": 1.0,
+    "glass_r": 0.116
+   }
+  ],
+  "oil_lamp_bracket": [
+   {
+    "model": "bracket_lamp_drawn",
+    "years": [
+     1860,
+     1900
+    ],
+    "hang": "wall",
+    "anchor": [
+     0,
+     0.69,
+     0.166
+    ],
+    "back": -0.5,
+    "glass_alpha": 0.5,
+    "glass_r": 0.05,
+    "glow_falloff_m": 0.08
+   }
+  ],
+  "lantern": [
+   {
+    "model": "lantern_drawn",
+    "years": [
+     1850,
+     1900
+    ],
+    "hang": "hook",
+    "anchor": [
+     0,
+     0.35,
+     0
+    ],
+    "glass_alpha": 0.5,
+    "glass_r": 0.055
+   }
+  ]
  }
 }
