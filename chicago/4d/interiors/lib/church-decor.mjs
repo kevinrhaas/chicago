@@ -147,7 +147,10 @@ function column(D, x, z, y, spring) {
   for (let i = 0; i < n; i++) {
     const t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n, tm = (t0 + t1) / 2;
     const P = (t, r, h) => [x + r * Math.cos(t), h, z + r * Math.sin(t)];
-    D.face('lime_plaster', GILT, [P(t0, 0.5, spring - 0.45), P(t1, 0.5, spring - 0.45), P(t1, 0.66, spring - 0.12), P(t0, 0.66, spring - 0.12)], [Math.cos(tm), -0.4, Math.sin(tm)]);
+    // the bell's own normal at each corner (out and down by its flare), so the capital shades round
+    const bell = (t) => { const l = Math.hypot(0.33, 0.16); return [0.33 * Math.cos(t) / l, -0.16 / l, 0.33 * Math.sin(t) / l]; };
+    D.face('lime_plaster', GILT, [P(t0, 0.5, spring - 0.45), P(t1, 0.5, spring - 0.45), P(t1, 0.66, spring - 0.12), P(t0, 0.66, spring - 0.12)], [Math.cos(tm), -0.4, Math.sin(tm)],
+      [bell(t0), bell(t1), bell(t1), bell(t0)]);
   }
   D.box('lime_plaster', STONE, x - 0.68, spring - 0.12, z - 0.68, x + 0.68, spring, z + 0.68, true);
 }

@@ -98,8 +98,10 @@ function ceilingRoses(B, plan, r, cls, y0, regions, stairs) {
         const uv = [point(a, lo), point(a, hi), point(b, hi), point(b, lo)];
         const pts = uv.map(([u, v], k) => [u, y0 + top - (k < 2 ? da : db), v]);
         const slope = (da - db) / ((b - a) * Math.cos((hi - lo) / 2)), n = Math.hypot(1, slope);
+        // each corner takes the turned moulding's own normal at its angle, so the rose shades round
+        const turned = (t) => { const s = (da - db) / (b - a), l = Math.hypot(1, s); return [s * Math.cos(t) / l, -1 / l, s * Math.sin(t) / l]; };
         B.poly(cls, r.level, pts, uv, [slope * Math.cos(mid) / n, -1 / n, slope * Math.sin(mid) / n],
-          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1]);
+          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1], 0, [turned(lo), turned(hi), turned(hi), turned(lo)]);
       }
     }
   }
@@ -306,17 +308,22 @@ class Builder {
     if (!p) this.parts.set(key, (p = { cls, level, cell, pos: [], nor: [], uv: [], idx: [], tag: [] }));
     return p;
   }
-  /** A convex polygon of 3D points facing `normal`, drawn as a fan. */
-  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0) {
+  /**
+   * A convex polygon of 3D points facing `normal`, drawn as a fan. `normals` (one a point, unit)
+   * shades a facet of a round thing as the curve it stands for (a column's shaft, an engine's
+   * cylinder: the 1871 smooth sweep, 2026-12-24); the winding is still taken from `normal`.
+   */
+  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0, normals = null) {
     // drop a corner within 10 µm of the line of its neighbours: a float32 sliver's winding is noise
     pts = pts.slice(); uvs = uvs.slice();
+    if (normals) normals = normals.slice();
     for (let i = 0; pts.length >= 3 && i < pts.length;) {
       const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
       const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], el = Math.hypot(ex, ey, ez);
       const wx = b[0] - a[0], wy = b[1] - a[1], wz = b[2] - a[2];
       const off = el < 1e-9 ? Math.hypot(wx, wy, wz)
         : Math.hypot(wy * ez - wz * ey, wz * ex - wx * ez, wx * ey - wy * ex) / el;
-      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); i = 0; } else i++;
+      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); normals?.splice(i, 1); i = 0; } else i++;
     }
     if (pts.length < 3) return;
     // wind it so its face looks along `normal` (three draws counter-clockwise as the front)
@@ -326,7 +333,7 @@ class Builder {
       gx += (a[1] - b[1]) * (a[2] + b[2]); gy += (a[2] - b[2]) * (a[0] + b[0]); gz += (a[0] - b[0]) * (a[1] + b[1]);
     }
     if (Math.hypot(gx, gy, gz) / 2 < AREA_EPS) return;
-    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); }
+    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); normals?.reverse(); }
     const p = this.part(cls, level);
     const base = p.pos.length / 3;
     // T-4086: reserve colour bytes only for classes with tinted faces. A tint is
@@ -334,7 +341,8 @@ class Builder {
     if (tint || pattern) (p.tints ??= []).push({ base, n: pts.length, tint, pattern });
     for (let i = 0; i < pts.length; i++) {
       p.pos.push(pts[i][0], pts[i][1], pts[i][2]);
-      p.nor.push(normal[0], normal[1], normal[2]);
+      const n = normals ? normals[i] : normal;
+      p.nor.push(n[0], n[1], n[2]);
       p.uv.push(uvs[i][0], uvs[i][1]);
     }
     for (let i = 1; i < pts.length - 1; i++) {

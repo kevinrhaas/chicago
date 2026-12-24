@@ -23,12 +23,13 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l
 
 /** Shapes drawn into one room's batches: planar facets with metre UVs. */
 export function painter(B, room, tags) {
-  const face = (cls, tint, pts, n = null) => {
+  /** `round` (a unit normal a point) shades the facet as the curve it is a side of. */
+  const face = (cls, tint, pts, n = null, round = null) => {
     const [a, b, c] = pts;
     const u = unit(sub(b, a)), normal = unit(cross(u, sub(c, a))), v = unit(cross(normal, u));
     const uv = pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
     const nn = n ? (dot(normal, n) < 0 ? normal.map((t) => -t) : normal) : normal;
-    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint);
+    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint, 0, round);
   };
   /** An axis-aligned box; `bottom` draws its underside too. */
   const box = (cls, tint, x0, y0, z0, x1, y1, z1, bottom = false) => {
@@ -40,17 +41,22 @@ export function painter(B, room, tags) {
     face(cls, tint, [P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0)], [-1, 0, 0]);
     face(cls, tint, [P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0)], [1, 0, 0]);
   };
-  /** A cylinder along x, y or z; `c` is its centre across the axis, a0..a1 along it. */
+  /**
+   * A cylinder along x, y or z; `c` is its centre across the axis, a0..a1 along it. Its sides
+   * shade round (each corner takes the shaft's own normal there: the 1871 smooth sweep,
+   * 2026-12-24); its caps stay flat, so the rim keeps its edge.
+   */
   const cyl = (cls, tint, axis, c, r, a0, a1, n = 14, caps = true) => {
     const at = (t, a, rr = r) => {
       const p = c[0] + rr * Math.cos(t), q = c[1] + rr * Math.sin(t);
       return axis === 'y' ? [p, a, q] : axis === 'x' ? [a, p, q] : [p, q, a];
     };
+    const out = (t) => { const p = Math.cos(t), q = Math.sin(t); return axis === 'y' ? [p, 0, q] : axis === 'x' ? [0, p, q] : [p, q, 0]; };
     const ax = axis === 'y' ? [0, 1, 0] : axis === 'x' ? [1, 0, 0] : [0, 0, 1];
     for (let i = 0; i < n; i++) {
       const t0 = TAU * i / n, t1 = TAU * (i + 1) / n, tm = (t0 + t1) / 2;
       const mid = at(tm, (a0 + a1) / 2), axisPt = axis === 'y' ? [c[0], (a0 + a1) / 2, c[1]] : axis === 'x' ? [(a0 + a1) / 2, c[0], c[1]] : [c[0], c[1], (a0 + a1) / 2];
-      face(cls, tint, [at(t0, a0), at(t1, a0), at(t1, a1), at(t0, a1)], sub(mid, axisPt));
+      face(cls, tint, [at(t0, a0), at(t1, a0), at(t1, a1), at(t0, a1)], sub(mid, axisPt), [out(t0), out(t1), out(t1), out(t0)]);
       if (caps) {
         const e0 = axis === 'y' ? [c[0], a1, c[1]] : axis === 'x' ? [a1, c[0], c[1]] : [c[0], c[1], a1];
         const e1 = axis === 'y' ? [c[0], a0, c[1]] : axis === 'x' ? [a0, c[0], c[1]] : [c[0], c[1], a0];

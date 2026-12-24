@@ -55,6 +55,21 @@ export const CONTACT = { grow_m: 0.12, lift_m: 0.012, strength: 0.55 };   // wea
 
 // --- the builder ---------------------------------------------------------------------------
 
+/** Two steps of a turned profile that meet within this angle shade as one curve (lathe); past it the edge is kept. */
+export const CREASE_DEG = 40;
+const CREASE_COS = Math.cos(CREASE_DEG * Math.PI / 180);
+/**
+ * The sides a turned part of radius r (m) is drawn in: at least `seg` (what its family asked for),
+ * and enough that its outline's corners stand no more than SAG_M off the true circle, in even
+ * counts up to SIDES_MAX (the 1871 smooth sweep, 2026-12-24: a round table's top in 12 and a
+ * barrel in 8 kept a polygon's outline however they were shaded). A cup or a stovepipe keeps its 8.
+ */
+export const SAG_M = 0.006, SIDES_MAX = 24;
+export function turned(r, seg = 8) {
+  if (!(r > SAG_M)) return seg;
+  return Math.max(seg, Math.min(SIDES_MAX, 2 * Math.ceil(Math.PI / Math.acos(1 - SAG_M / r) / 2)));
+}
+
 /**
  * Collects a model's parts by role. Positions in metres, normals unit, uv in metres (the
  * assembler's convention, so a bound texture tiles as it does on the walls), Uint16 indices.
@@ -74,23 +89,23 @@ class Builder {
     this.m = was;
   }
   as(role, fn) { const was = this.role; this.role = role; fn(); this.role = was; }
-  /** A quad a, b, c, d (counterclockwise seen from its front), with uvs. */
-  quad(a, b, c, d, uv) {
+  /** A quad a, b, c, d (counterclockwise seen from its front), with uvs; `nrm` gives each corner its own (already placed) normal, for a turned face. */
+  quad(a, b, c, d, uv, nrm = null) {
     const p = this.part(this.role), m = this.m;
     const A = tp(m, a), Bq = tp(m, b), Cq = tp(m, c);
-    const n = norm(cross(sub(Bq, A), sub(Cq, A)));
+    const n = nrm ? null : norm(cross(sub(Bq, A), sub(Cq, A)));
     const o = p.pos.length / 3;
     for (const [k, q] of [a, b, c, d].entries()) {
-      p.pos.push(...tp(m, q)); p.nor.push(...n); p.uv.push(uv[k][0], uv[k][1]);
+      p.pos.push(...tp(m, q)); p.nor.push(...(nrm ? nrm[k] : n)); p.uv.push(uv[k][0], uv[k][1]);
     }
     p.idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
-  tri(a, b, c, uv) {
+  tri(a, b, c, uv, nrm = null) {
     const p = this.part(this.role), m = this.m;
     const A = tp(m, a), Bq = tp(m, b), Cq = tp(m, c);
-    const n = norm(cross(sub(Bq, A), sub(Cq, A)));
+    const n = nrm ? null : norm(cross(sub(Bq, A), sub(Cq, A)));
     const o = p.pos.length / 3;
-    for (const [k, q] of [A, Bq, Cq].entries()) { p.pos.push(...q); p.nor.push(...n); p.uv.push(uv[k][0], uv[k][1]); }
+    for (const [k, q] of [A, Bq, Cq].entries()) { p.pos.push(...q); p.nor.push(...(nrm ? nrm[k] : n)); p.uv.push(uv[k][0], uv[k][1]); }
     p.idx.push(o, o + 1, o + 2);
   }
   /** An axis-aligned box, x0..x1, y0..y1, z0..z1; `skip` names faces not drawn ('-y' under a piece on the floor). */
@@ -108,19 +123,45 @@ class Builder {
   cbox(cx, cy, cz, sx, sy, sz, skip = '') { this.box(cx - sx / 2, cy - sy / 2, cz - sz / 2, cx + sx / 2, cy + sy / 2, cz + sz / 2, skip); }
   /**
    * A turned solid about the y axis through (cx, cz): profile [[r, y], ...] from the foot up,
-   * `seg` sides, a band of flat-shaded quads a profile step (a radius of 0 closes it).
+   * `seg` sides, a band of quads a profile step (a radius of 0 closes it).
+   *
+   * Its normals turn with it (the 1871 smooth sweep, 2026-12-24: until then every band was
+   * flat-shaded quads, so a stove, a barrel, a table leg and a kettle read as prisms at any count
+   * of sides). A corner takes the turned surface's own normal at its angle, so the piece shades
+   * round about its axis; along the profile, two steps that meet within CREASE_DEG share one
+   * normal where they meet, so a barrel's belly is one curve while a rim, a hoop's edge and a
+   * moulding keep theirs. No vertex or triangle is added: the bands keep their own corners.
    */
   lathe(cx, cz, profile, seg = 8, a0 = 0) {
-    for (let k = 0; k + 1 < profile.length; k++) {
+    const m = this.m, steps = profile.length - 1;
+    // each step's normal in the profile's own plane [out along the radius, up], null where it has no face
+    const own = [];
+    for (let k = 0; k < steps; k++) {
+      const [r0, y0] = profile[k], [r1, y1] = profile[k + 1], l = Math.hypot(r1 - r0, y1 - y0);
+      own.push((r0 < 1e-5 && r1 < 1e-5) || l < 1e-9 ? null : [(y1 - y0) / l, -(r1 - r0) / l]);
+    }
+    // step k's normal at its foot (end 0) or its head (end 1): shared with the step it meets there within the crease
+    const meet = (k, end) => {
+      const n = own[k], o = own[end ? k + 1 : k - 1] ?? null;
+      if (!o || n[0] * o[0] + n[1] * o[1] < CREASE_COS) return n;
+      const l = Math.hypot(n[0] + o[0], n[1] + o[1]);
+      return [(n[0] + o[0]) / l, (n[1] + o[1]) / l];
+    };
+    // that normal at angle t, placed: the cross of the surface's two tangents as the transform leaves them
+    const lin = (v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+    const placed = ([nr, ny], t) => norm(cross(lin([Math.cos(t), 0, -Math.sin(t)]), lin([-ny * Math.sin(t), nr, -ny * Math.cos(t)])));
+    for (let k = 0; k < steps; k++) {
       const [r0, y0] = profile[k], [r1, y1] = profile[k + 1];
-      if (r0 < 1e-5 && r1 < 1e-5) continue;
+      if (!own[k]) continue;
+      const n0 = meet(k, 0), n1 = meet(k, 1);
       for (let i = 0; i < seg; i++) {
         const a = a0 + (i / seg) * 2 * Math.PI, b = a0 + ((i + 1) / seg) * 2 * Math.PI;
         const P = (r, y, t) => [cx + r * Math.sin(t), y, cz + r * Math.cos(t)];
         const s0 = (i / seg) * 2 * Math.PI * Math.max(r0, r1), s1 = ((i + 1) / seg) * 2 * Math.PI * Math.max(r0, r1);
-        if (r1 < 1e-5) this.tri(P(r0, y0, a), P(r0, y0, b), P(0, y1, a), [[s0, y0], [s1, y0], [s0, y1]]);
-        else if (r0 < 1e-5) this.tri(P(0, y0, a), P(r1, y1, b), P(r1, y1, a), [[s0, y0], [s1, y1], [s0, y1]]);
-        else this.quad(P(r0, y0, a), P(r0, y0, b), P(r1, y1, b), P(r1, y1, a), [[s0, y0], [s1, y0], [s1, y1], [s0, y1]]);
+        // a point on the axis has no angle of its own: it takes the middle of its side's
+        if (r1 < 1e-5) this.tri(P(r0, y0, a), P(r0, y0, b), P(0, y1, a), [[s0, y0], [s1, y0], [s0, y1]], [placed(n0, a), placed(n0, b), placed(n1, (a + b) / 2)]);
+        else if (r0 < 1e-5) this.tri(P(0, y0, a), P(r1, y1, b), P(r1, y1, a), [[s0, y0], [s1, y1], [s0, y1]], [placed(n0, (a + b) / 2), placed(n1, b), placed(n1, a)]);
+        else this.quad(P(r0, y0, a), P(r0, y0, b), P(r1, y1, b), P(r1, y1, a), [[s0, y0], [s1, y0], [s1, y1], [s0, y1]], [placed(n0, a), placed(n0, b), placed(n1, b), placed(n1, a)]);
       }
     }
   }
@@ -358,7 +399,7 @@ export const FAMILIES = {
     const topT = p.top_t ?? 0.035, ov = p.overhang ?? 0.05, legT = p.leg_t ?? 0.06, apron = p.apron ?? 0.1;
     const legs = p.legs ?? 'square';
     B.as('top', () => {
-      if (p.round) B.cyl(0, 0, h - topT, h, Math.min(w, d) / 2, Math.min(w, d) / 2, 12);
+      if (p.round) B.cyl(0, 0, h - topT, h, Math.min(w, d) / 2, Math.min(w, d) / 2, turned(Math.min(w, d) / 2, 12));
       else B.box(-w / 2, h - topT, -d / 2, w / 2, h, d / 2);
     });
     B.as('frame', () => {
@@ -468,7 +509,7 @@ export const FAMILIES = {
         B.box(-sw / 2 + 0.05, y, sd / 2 - 0.065, sw / 2 - 0.05, y + 0.02, sd / 2 - 0.035);
         for (const sx of [-1, 1]) B.box(sx * (sw / 2 - 0.05) - 0.01, y, -sd / 2 + 0.05, sx * (sw / 2 - 0.05) + 0.01, y + 0.02, sd / 2 - 0.05);
       }
-      if (style === 'bentwood') B.lathe(0, 0, [[sw * 0.42, 0.2], [sw * 0.42, 0.215]], 10);
+      if (style === 'bentwood') B.lathe(0, 0, [[sw * 0.42, 0.2], [sw * 0.42, 0.215]], turned(sw * 0.48, 10));
       if (rocker) for (const sx of [-1, 1]) B.bar([sx * (sw / 2 - 0.05), 0.02, -d / 2 - 0.05], [sx * (sw / 2 - 0.05), 0.02, d / 2 + 0.05], 0.03);
     });
     B.as(seatRole, () => {
@@ -478,7 +519,7 @@ export const FAMILIES = {
         for (const sx of [-1, 1]) B.box(sx > 0 ? sw / 2 - 0.12 : -sw / 2, seatH, -sd / 2 + 0.18, sx > 0 ? sw / 2 : -sw / 2 + 0.12, seatH + 0.2, sd / 2);
         return;
       }
-      if (style === 'bentwood') B.cyl(0, 0, seatH - 0.03, seatH, sw * 0.48, sw * 0.48, 10);
+      if (style === 'bentwood') B.cyl(0, 0, seatH - 0.03, seatH, sw * 0.48, sw * 0.48, turned(sw * 0.48, 10));
       else if (style === 'windsor' || style === 'windsor_low' || style === 'rocker') B.box(-sw / 2, seatH - 0.04, -sd / 2, sw / 2, seatH, sd / 2);
       else B.box(-sw / 2, seatH - 0.035, -sd / 2, sw / 2, seatH + (p.upholstered ? 0.04 : 0), sd / 2);
     });
@@ -552,10 +593,10 @@ export const FAMILIES = {
   /** A stool: a round or square seat on splayed legs with a rung. */
   stool(B, [w, h, d], p) {
     const r = Math.min(w, d) / 2;
-    B.as('seat', () => B.cyl(0, 0, h - 0.04, h, r, r, 8));
+    B.as('seat', () => B.cyl(0, 0, h - 0.04, h, r, r, turned(r, 8)));
     B.as('frame', () => {
       for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; B.rod([Math.sin(a) * r * 1.1, 0, Math.cos(a) * r * 1.1], [Math.sin(a) * r * 0.6, h - 0.04, Math.cos(a) * r * 0.6], 0.016, 5); }
-      B.lathe(0, 0, [[r * 0.95, h * 0.35], [r * 0.95, h * 0.37]], 8);
+      B.lathe(0, 0, [[r * 0.95, h * 0.35], [r * 0.95, h * 0.37]], turned(r, 8));
     });
   },
 
@@ -640,7 +681,7 @@ export const FAMILIES = {
         const r = Math.min(w, d) / 2 * 0.85, base = style === 'furnace_round' ? 0 : legH;
         if (base) for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; B.rod([Math.sin(a) * r * 0.8, 0, Math.cos(a) * r * 0.8], [Math.sin(a) * r * 0.7, base, Math.cos(a) * r * 0.7], 0.02, 4); }
         const top = style === 'furnace_round' ? h * 0.8 : h * 0.86;
-        B.lathe(0, 0, [[0, base], [r, base], [r, base + 0.06], [r * 0.9, base + 0.08], [r * (style === 'parlour' ? 0.78 : 0.9), top * 0.75], [r, top * 0.8], [r * 0.95, top], [r * 0.5, top + 0.05], [0, top + 0.06]], 10);
+        B.lathe(0, 0, [[0, base], [r, base], [r, base + 0.06], [r * 0.9, base + 0.08], [r * (style === 'parlour' ? 0.78 : 0.9), top * 0.75], [r, top * 0.8], [r * 0.95, top], [r * 0.5, top + 0.05], [0, top + 0.06]], turned(r, 10));
         if (style === 'parlour') B.lathe(0, 0, [[r * 0.35, top + 0.05], [r * 0.45, h - 0.07], [r * 0.2, h], [0, h]], 8);
         if (style === 'furnace_round') for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; B.rod([Math.sin(a) * r * 0.5, top, Math.cos(a) * r * 0.5], [Math.sin(a) * r * 1.4, h, Math.cos(a) * r * 1.4], 0.09, 6); }
         B.box(-0.1, base + 0.12, r * 0.85, 0.1, base + 0.3, r + 0.02, '-y');   // the fire door
@@ -692,7 +733,7 @@ export const FAMILIES = {
     }
     if (style === 'copper') {
       B.as('masonry', () => B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, '-y'));
-      B.as('metal', () => B.lathe(0, 0, [[Math.min(w, d) * 0.38, h + 0.005], [Math.min(w, d) * 0.36, h - 0.3], [0, h - 0.3]], 10));
+      B.as('metal', () => B.lathe(0, 0, [[Math.min(w, d) * 0.38, h + 0.005], [Math.min(w, d) * 0.36, h - 0.3], [0, h - 0.3]], turned(Math.min(w, d) * 0.38, 10)));
       B.as('iron', () => B.box(-0.12, 0.12, d / 2, 0.12, 0.32, d / 2 + 0.015, '-y'));
       return;
     }
@@ -721,9 +762,13 @@ export const FAMILIES = {
 
   /** A turned vessel: a barrel, keg, tub, pail, jar, pitcher, kettle, spittoon, scuttle, pot, basin, candlestick, bottles, cup, basket, umbrella stand, globe. */
   vessel(B, [w, h, d], p) {
-    const r = Math.min(w, d) / 2, prof = PROFILES[p.profile ?? 'jar'], n = p.n ?? 1, seg = p.seg ?? 8;
+    const r = Math.min(w, d) / 2, prof = PROFILES[p.profile ?? 'jar'], n = p.n ?? 1;
     const at = n === 1 ? [[0, 0]] : Array.from({ length: n }, (_, k) => [-w / 2 + (k + 0.5) * w / n, 0]);
     const rr = n === 1 ? r : Math.min(w / n, d) / 2;
+    // the body and its hoops in the same count, so a hoop lies on its staves; 12 at most: a store's
+    // stock room holds fourteen barrels, and Crosby's block is within 1,500 triangles of the
+    // 150,000 a view indoors may draw (test_interiors_landmark.mjs)
+    const seg = Math.max(p.seg ?? 8, Math.min(12, turned(rr, p.seg ?? 8)));
     for (const [cx, cz] of at) {
       B.as('body', () => B.lathe(cx, cz, prof.map(([a, b]) => [a * rr, b * h]), seg));
       if (p.hoops) B.as('band', () => { for (const y of p.hoops) { const rh = rr * radiusAt(prof, y) + 0.006; B.lathe(cx, cz, [[rh, y * h - 0.018], [rh, y * h + 0.018]], seg); } });
@@ -837,7 +882,7 @@ export const FAMILIES = {
     const style = p.style ?? 'carriage';
     // a wheel: its rim, its hub and six spokes, turned so that its axle runs across the piece
     const wheel = (x, z, r, t = 0.05) => B.at([x, r, z], () => {
-      B.lathe(0, 0, [[r, -t / 2], [r, t / 2], [r * 0.85, t / 2], [r * 0.85, -t / 2], [r, -t / 2]], 12);
+      B.lathe(0, 0, [[r, -t / 2], [r, t / 2], [r * 0.85, t / 2], [r * 0.85, -t / 2], [r, -t / 2]], Math.min(16, turned(r, 12)));   // four wheels: 16 keeps a carriage under the phone's 1,000 a model
       B.lathe(0, 0, [[0.06, -0.08], [0.06, 0.08], [0, 0.08]], 6);
       for (let k = 0; k < 6; k++) B.bar([0, 0, 0], [Math.sin(k * Math.PI / 3) * r * 0.85, 0, Math.cos(k * Math.PI / 3) * r * 0.85], 0.02);
     }, 0, 0, Math.PI / 2);
@@ -916,7 +961,7 @@ export const FAMILIES = {
     const across = (fn) => (t) => B.at(t, fn, 0, 0, Math.PI / 2);   // a turned part whose axis runs along x
     if (style === 'anvil') {
       const bh = h * 0.55, r = Math.min(w, d) * 0.45;
-      B.as('block', () => B.cyl(0, 0, 0, bh, r, r * 0.92, 8));
+      B.as('block', () => B.cyl(0, 0, 0, bh, r, r * 0.92, turned(r, 8)));
       B.as('iron', () => {
         B.box(-w * 0.16, bh, -d * 0.28, w * 0.16, h * 0.8, d * 0.28);       // the waist
         B.box(-w * 0.3, h * 0.8, -d * 0.4, w * 0.3, h, d * 0.4);             // the face
@@ -931,8 +976,8 @@ export const FAMILIES = {
         B.box(-w * 0.42, sh * 0.12, d / 2, w * 0.42, sh * 0.95, d / 2 + 0.03, '-y');   // the front
         for (const sx of [-1, 1]) B.box(sx * w * 0.2 - 0.18, sh * 0.2, d / 2 + 0.03, sx * w * 0.2 + 0.18, sh * 0.45, d / 2 + 0.05, '-y');   // the fire doors
         const cr = Math.min(d * 0.34, h - sh - 0.02);
-        across(() => B.lathe(0, 0, [[cr, -w * 0.45], [cr, w * 0.45]], 10))([0, sh, 0]);   // the shell's crown over the setting
-        B.cyl(0, -d / 2 + 0.25, sh, h, 0.16, 0.16, 8);   // the stack's foot
+        across(() => B.lathe(0, 0, [[cr, -w * 0.45], [cr, w * 0.45]], turned(cr, 10)))([0, sh, 0]);   // the shell's crown over the setting
+        B.cyl(0, -d / 2 + 0.25, sh, h, 0.16, 0.16, turned(0.16, 8));   // the stack's foot
       });
       return;
     }
@@ -940,11 +985,11 @@ export const FAMILIES = {
       const bed = 0.35, r = Math.min((h - 0.04) / 2, w * 0.28), y = bed + 0.22;
       B.as('iron', () => {
         B.box(-w / 2, 0, -d * 0.2, w / 2 - r * 0.6, bed, d * 0.2, '-y');   // the bed
-        across(() => B.lathe(0, 0, [[0.22, -0.3], [0.22, 0.3]], 10))([-w / 2 + 0.35, y, 0]);   // the cylinder
+        across(() => B.lathe(0, 0, [[0.22, -0.3], [0.22, 0.3]], turned(0.22, 10)))([-w / 2 + 0.35, y, 0]);   // the cylinder
         B.bar([-w / 2 + 0.65, y, 0], [w / 2 - r - 0.1, y, 0], 0.06);   // the rod and its guides
         // the flywheel, its axle out from the wall, and the shaft through it
         B.at([w / 2 - r, r + 0.02, 0], () => {
-          B.lathe(0, 0, [[r, -0.06], [r, 0.06], [r * 0.85, 0.06], [r * 0.85, -0.06], [r, -0.06]], 14);
+          B.lathe(0, 0, [[r, -0.06], [r, 0.06], [r * 0.85, 0.06], [r * 0.85, -0.06], [r, -0.06]], turned(r, 14));
           for (let k = 0; k < 6; k++) B.bar([0, 0, 0], [Math.sin(k * Math.PI / 3) * r * 0.85, 0, Math.cos(k * Math.PI / 3) * r * 0.85], 0.04);
         }, 0, Math.PI / 2);
         B.rod([w / 2 - r, r + 0.02, -d / 2], [w / 2 - r, r + 0.02, d / 2], 0.05, 6);
@@ -959,7 +1004,7 @@ export const FAMILIES = {
         B.box(-w / 2 + 0.05, bed, -d * 0.2, -w / 2 + 0.4, bed + 0.3, d * 0.2);   // the headstock
         B.box(w / 2 - 0.35, bed, -d * 0.15, w / 2 - 0.1, bed + 0.25, d * 0.15);  // the tailstock
         B.box(-0.12, bed, -d * 0.22, 0.12, bed + 0.12, d * 0.22);                // the carriage
-        across(() => B.lathe(0, 0, [[0.16, -0.12], [0.16, -0.04], [0.12, -0.04], [0.12, 0.04], [0.08, 0.04], [0.08, 0.12], [0, 0.12]], 10))([-w / 2 + 0.22, bed + 0.42, 0]);   // the cone pulley
+        across(() => B.lathe(0, 0, [[0.16, -0.12], [0.16, -0.04], [0.12, -0.04], [0.12, 0.04], [0.08, 0.04], [0.08, 0.12], [0, 0.12]], turned(0.16, 10)))([-w / 2 + 0.22, bed + 0.42, 0]);   // the cone pulley
       });
       B.as('belt', () => B.box(-w / 2 + 0.2, bed + 0.5, -0.05, -w / 2 + 0.212, h, 0.05));   // the belt up to the shafting
       return;
@@ -973,7 +1018,7 @@ export const FAMILIES = {
           B.box(x - 0.03, 0, -d / 2, x + 0.03, h, -d / 2 + 0.05);   // a hanger's plate on the wall
           B.bar([x, y, -d / 2 + 0.05], [x, y, z], 0.05);              // and its arm out to the bearing
         }
-        for (let k = 0; k < n; k++) across(() => B.cyl(0, 0, -0.06, 0.06, 0.18, 0.18, 10, true))([-w / 2 + (k + 0.5) * w / n, y, z]);   // the pulleys
+        for (let k = 0; k < n; k++) across(() => B.cyl(0, 0, -0.06, 0.06, 0.18, 0.18, turned(0.18, 10), true))([-w / 2 + (k + 0.5) * w / n, y, z]);   // the pulleys
       });
       return;
     }
@@ -987,7 +1032,7 @@ export const FAMILIES = {
     });
     B.as('iron', () => {
       across(() => B.lathe(0, 0, [[0.03, -w * 0.45], [0.03, w * 0.45]], 6))([0, ya, 0]);
-      across(() => B.cyl(0, 0, -0.03, 0.03, h * 0.3, h * 0.3, 12, true))([w * 0.3, ya, 0]);
+      across(() => B.cyl(0, 0, -0.03, 0.03, h * 0.3, h * 0.3, turned(h * 0.3, 12), true))([w * 0.3, ya, 0]);
       B.bar([w * 0.47, ya, 0], [w * 0.47, ya + 0.3, 0.05], 0.03);
     });
     B.as('rope', () => across(() => B.cyl(0, 0, -w * 0.25, w * 0.25, 0.12, 0.12, 8, true))([-w * 0.05, ya, 0]));
@@ -1117,7 +1162,7 @@ export const FAMILIES = {
   /** A clock: a wall case with its dial and pendulum box, or a shelf clock's case. */
   clock(B, [w, h, d], p) {
     B.as('body', () => { B.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, p.shelf ? '-y' : '-z'); if (p.shelf) B.box(-w / 2 - 0.01, 0, -d / 2 - 0.01, w / 2 + 0.01, 0.02, d / 2 + 0.01, '-y'); });
-    B.at([0, h * 0.62, d / 2], () => B.as('face', () => B.lathe(0, 0, [[Math.min(w, h) * 0.34, 0], [Math.min(w, h) * 0.34, 0.004], [0, 0.004]], 10)), 0, Math.PI / 2);
+    B.at([0, h * 0.62, d / 2], () => B.as('face', () => B.lathe(0, 0, [[Math.min(w, h) * 0.34, 0], [Math.min(w, h) * 0.34, 0.004], [0, 0.004]], turned(Math.min(w, h) * 0.34, 10))), 0, Math.PI / 2);
   },
   /** A curtain's panel (folds), a holland shade (a flat sheet and its roller), a hanging cloth (a blanket, a coat, a towel on a rail). */
   curtain(B, [w, h, d], p) {
