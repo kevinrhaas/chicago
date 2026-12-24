@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 4143, ts: '2026-12-24T21:34:08.240Z', date: 'Dec 24, 2026, 3:34 PM CT', title: 'The Columbian Fountain\'s sea horses and figures look carved', kind: 'change',
+    items: [
+      'Limbs, bodies and heads on MacMonnies\' fountain are round now, not six-sided sticks.',
+      'The sea horses\' manes stream back in flat locks instead of spikes.',
+      'The figures show a fine carved finish without stone courses; the basin keeps its stonework.',
+    ] },
+  { v: 4142, ts: '2026-12-24T19:23:22.521Z', date: 'Dec 24, 2026, 1:23 PM CT', title: '1871 gasoliers, bracket lamps and lanterns drawn as real fittings', kind: 'feature',
+    items: [
+      'Gas-lit 1871 parlours, sitting rooms and dining rooms hang a four-globe brass gasolier.',
+      'Kerosene bracket lamps sit on their walls, and lofts, stables and cellars hang a tin lantern.',
+    ] },
+  { v: 4141, ts: '2026-12-24T18:42:32.493Z', date: 'Dec 24, 2026, 12:42 PM CT', title: 'A new trailer and shows on the home page', kind: 'feature',
+    items: [
+      'The trailer catches the White Stockings mid-game and Buffalo Bill\'s Wild West.',
+      'After dark: fireworks over the Court of Honor, the Ferris Wheel lit, the 1933 fair at dusk.',
+      'The home page gains a Shows and spectacle section with five new films.',
+    ] },
   { v: 4140, ts: '2026-12-24T14:49:51.564Z', date: 'Dec 24, 2026, 8:49 AM CT', title: 'Feet no longer slide into place when people turn corners', kind: 'fix',
     items: [
       'A walker rounding a corner now sets each heel down where it lands, instead of skimming it sideways as the body turns.',

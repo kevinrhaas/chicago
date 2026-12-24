@@ -185,7 +185,9 @@ test('every generated piece has its GLB, its source and credit, and a procedural
     assert.match(m.glb.source, /^(aic|met|si|reconstructed):/, `${id}: its source`);
     assert.ok(m.glb.credit?.length > 10, `${id}: its credit`);
     assert.ok(built.get(id)?.triangles > 0, `${id}: its procedural fallback`);
-    assert.ok(Object.values(mk.kinds).some((es) => es.some((e) => e.model === id)), `${id}: no kind draws it`);
+    // a lamp's drawn body (T-4569) is drawn by the lamp kind lamp_bodies names it for
+    assert.ok(Object.values(mk.kinds).some((es) => es.some((e) => e.model === id))
+      || Object.entries(mk.lamp_bodies ?? {}).some(([k, bs]) => k !== 'note' && bs.some((b) => b.model === id)), `${id}: no kind draws it`);
   }
 });
 

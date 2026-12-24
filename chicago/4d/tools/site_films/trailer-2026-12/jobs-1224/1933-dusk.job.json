@@ -1,0 +1,54 @@
+{
+ "id": "1933-dusk",
+ "year": 1933,
+ "seconds": 8,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.1,
+ "what": "A Century of Progress at dusk: glide north up the lagoon toward the two lit Sky Ride towers and their cable span, floodlit halls on both shores, the Loop skyline beyond.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:2420,local_n:-2905,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('20:35',{date:'1933-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 2215,
+   "n": -3640,
+   "alt": 78,
+   "look": [
+    2150,
+    -2905,
+    84
+   ]
+  },
+  {
+   "e": 2207,
+   "n": -3560,
+   "alt": 68,
+   "look": [
+    2148,
+    -2905,
+    89
+   ]
+  },
+  {
+   "e": 2199,
+   "n": -3480,
+   "alt": 58,
+   "look": [
+    2145,
+    -2905,
+    94
+   ]
+  },
+  {
+   "e": 2190,
+   "n": -3400,
+   "alt": 48,
+   "look": [
+    2141,
+    -2905,
+    99
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
+}
