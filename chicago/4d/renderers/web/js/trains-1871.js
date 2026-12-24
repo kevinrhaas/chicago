@@ -59,7 +59,7 @@ import { tripWordsEs } from './train-words-es.js'; // T-4170: the trains named i
 import { prepareStaticTemplate } from './upload-release.js';
 import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
   flatGeometry, locoFarGeometry, farBoxGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry,
-  locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS } from './train-stock-1871.js';
+  locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS, BRAKE_WHEEL_SIDES } from './train-stock-1871.js';
 
 /** How near the eye a car is drawn in full (else as its far box), its wheels turn, it smokes and is lettered. */
 export const NEAR_M = Object.freeze({ full: 340, balanced: 250, light: 160 });
@@ -87,7 +87,8 @@ const WHITE = C('#ffffff');
 
 // ---- geometry: the stock, built in train-stock-1871.js (T-4121) ------------------------------
 export { DRIVER_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry, flatGeometry,
-  locoFarGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, coachMidGeometry, boxMidGeometry, flatMidGeometry };
+  locoFarGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, coachMidGeometry, boxMidGeometry, flatMidGeometry,
+  BRAKE_WHEEL_SIDES };
 /** Which fuel a road's engines burn (the spec's `fuel`, a road's own or its parent's): the Illinois Central's and the Burlington's coal, the rest wood (L-1871-locomotive-4121). */
 export const fuelOfRoad = (road, roads = []) => road?.fuel ?? roads.find(r => r.id === road?.road)?.fuel ?? 'wood';
 /**
@@ -293,18 +294,19 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const stacksUsed = [...new Set(stackOf.values())], arched = [...roofOf.values()].includes('arched');
 
   // the meshes: each kind near (the engine and tender once per fuel), the far boxes, the far engines, the drivers, the motion
+  const brakeSides = BRAKE_WHEEL_SIDES;   // the 1871 smooth sweep, round 2: the hand brakes' wheels read round up close
   const kinds = { ...Object.fromEntries(stacksUsed.map(st => [`loco_${st}`, locoGeometry({ stack: st })])),
-    tender_coal: tenderGeometry({ fuel: 'coal' }), tender_wood: tenderGeometry({ fuel: 'wood' }),
-    coach: coachGeometry({ length: stock.coach.length_m }),
-    baggage: coachGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxGeometry(), flat: flatGeometry(),
+    tender_coal: tenderGeometry({ fuel: 'coal', brakeSides }), tender_wood: tenderGeometry({ fuel: 'wood', brakeSides }),
+    coach: coachGeometry({ length: stock.coach.length_m, brakeSides }),
+    baggage: coachGeometry({ length: stock.baggage.length_m, baggage: true, brakeSides }), box: boxGeometry({ brakeSides }), flat: flatGeometry(),
     flat_lumber: flatGeometry('lumber'), flat_cordwood: flatGeometry('cordwood') };
   const midKinds = { coach: coachMidGeometry({ length: stock.coach.length_m }),
     baggage: coachMidGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxMidGeometry(), flat: flatMidGeometry(),
     flat_lumber: flatMidGeometry('lumber'), flat_cordwood: flatMidGeometry('cordwood') };
   if (arched) {
     // T-4157: the arched-roof cars, for the roads that ran them
-    kinds.coach_arched = coachGeometry({ length: stock.coach.length_m, roof: 'arched' });
-    kinds.baggage_arched = coachGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
+    kinds.coach_arched = coachGeometry({ length: stock.coach.length_m, roof: 'arched', brakeSides });
+    kinds.baggage_arched = coachGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched', brakeSides });
     midKinds.coach_arched = coachMidGeometry({ length: stock.coach.length_m, roof: 'arched' });
     midKinds.baggage_arched = coachMidGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
   }

@@ -43,6 +43,13 @@ export const DRIVER_R = 0.762;            // 60-inch drivers
 export const TRUCK_R = 0.356;             // the engine truck's 28-inch wheels
 export const WHEEL_R = 0.42;              // the cars' and tender's 33-inch wheels
 export const GAUGE_HALF = 0.7175;
+/** The 1871 smooth sweep, round 2 (2026-12-24): a hand brake's wheel (0.40 to 0.48 m across, at the head of its staff
+ *  over a coach's platform, a box car's roof and the tender's deck) turned in this many sides reads round from the
+ *  platform beside it; in ten (twelve on the tender) it was a plain decagon against the sky. The builders below take
+ *  it as `brakeSides` and keep their old count unless told, so 1893's cars (fair-rail-1893.js, ic-terminal-run-1893.js)
+ *  cost what they did; trains-1871.js asks for it. A car in full is drawn only near the eye (trains-1871.js MID_M),
+ *  so the 36 triangles a wheel are spent only there. */
+export const BRAKE_WHEEL_SIDES = 16;
 export const CRANK_R = 0.305;             // half the 24-inch stroke
 
 /** The engine's layout in its frame (z forward from the middle of its 9.9 m over the drawbar and pilot). */
@@ -633,7 +640,7 @@ export function locoMotion(roll, out = { sides: [{}, {}] }) {
 
 /** The tender for `fuel`, z ±3.4 (its front, +z, to the engine): the frame, the horseshoe tank with its flared coping
  *  and rivets, the coal or cordwood in the space between its legs, the water hatch, the tool boxes and the brake. */
-export function tenderGeometry({ fuel = 'wood' } = {}) {
+export function tenderGeometry({ fuel = 'wood', brakeSides = 12 } = {}) {
   const B = builder();
   const zb = -3.3, zf = 3.1, zLeg = 1.0, xo = 1.3, y0 = 1.22, y1 = 2.36;
   // the frame: wooden sills, end beams, drawheads
@@ -674,7 +681,7 @@ export function tenderGeometry({ fuel = 'wood' } = {}) {
   // the tool boxes on the legs' fronts, the brake staff and its wheel, the grab irons
   for (const s of [-1, 1]) B.box(Math.min(s * 0.7, s * 1.25), y1, 2.4, Math.max(s * 0.7, s * 1.25), y1 + 0.3, 3.05, P.liveryShade);
   B.cyl('y', 1.0, 3.2, 1.26, 2.6, 0.025, 0.025, P.iron, 5);
-  B.lathe('y', 1.0, 3.2, 2.6, [[0.02, 0], [0.24, 0.02], [0.24, 0.05], [0.02, 0.06]], P.iron, 12);
+  B.lathe('y', 1.0, 3.2, 2.6, [[0.02, 0], [0.24, 0.02], [0.24, 0.05], [0.02, 0.06]], P.iron, brakeSides);
   for (const s of [-1, 1]) for (const z of [-3.3, 3.25]) B.bar([s * 1.35, 1.25, z], [s * 1.35, 2.2, z], 0.025, 0, P.steel, 4);
   // the fuel
   if (fuel === 'coal') {
@@ -739,7 +746,7 @@ function archRoof(B, half, y0, rise, z0, z1, f, seg = 10) {
 }
 
 /** A wooden coach (or a baggage car), its roof a clerestory or (T-4157) `arched`, z ±length/2 over its platforms. */
-export function coachGeometry({ length = 16.4, baggage = false, roof = 'clerestory' } = {}) {
+export function coachGeometry({ length = 16.4, baggage = false, roof = 'clerestory', brakeSides = 10 } = {}) {
   const B = builder();
   const zb = length / 2 - 0.75, zp = length / 2 - 0.05, ys = 1.02, yw = 1.28, ye = 3.36;
   B.box(-1.45, ys, -zb, 1.45, yw, zb, P.dark);                                              // the sills
@@ -810,7 +817,7 @@ export function coachGeometry({ length = 16.4, baggage = false, roof = 'cleresto
       B.bar([t * 1.48, 0.48, zo - s * 0.05], [t * 1.48, ys + 0.1, zo - s * 0.05], 0.03, 0.03, P.iron);
     }
     B.cyl('y', 0.9, zo - s * 0.15, ys + 0.18, 2.55, 0.022, 0.022, P.iron, 5);              // the brake staff and its wheel
-    B.lathe('y', 0.9, zo - s * 0.15, 2.55, [[0.02, 0], [0.2, 0.01], [0.2, 0.04], [0.02, 0.05]], P.iron, 10);
+    B.lathe('y', 0.9, zo - s * 0.15, 2.55, [[0.02, 0], [0.2, 0.01], [0.2, 0.04], [0.02, 0.05]], P.iron, brakeSides);
     B.box(-1.0, 2.6, ze + s * 0.03, -0.8, 2.85, ze + s * 0.12, P.dark);                     // the lamp bracket's lamp
     drawhead(B, s, zo, 0.98, s < 0);
   }
@@ -821,7 +828,7 @@ export function coachGeometry({ length = 16.4, baggage = false, roof = 'cleresto
 
 /** A box car, z ±4.8: board sides with their posts and braces, a sliding door each side, the roof's running board
  *  on its saddles, the brake wheel, the end ladders and grab irons, the truss rods under. */
-export function boxGeometry() {
+export function boxGeometry({ brakeSides = 10 } = {}) {
   const B = builder();
   B.box(-1.35, 1.0, -4.65, 1.35, 1.2, 4.65, P.dark);
   underframe(B, 4.6, 1.0);
@@ -841,7 +848,7 @@ export function boxGeometry() {
   for (let z = -4.4; z < 4.5; z += 0.9) B.box(-0.3, 3.48, z - 0.04, 0.3, 3.52, z + 0.04, P.wood);   // the saddles
   B.box(-0.25, 3.52, -4.75, 0.25, 3.56, 4.75, P.deck);                                     // the running board
   B.cyl('y', 0, 4.55, 3.0, 3.75, 0.02, 0.02, P.iron, 4);
-  B.lathe('y', 0, 4.55, 3.75, [[0.02, 0], [0.22, 0.01], [0.22, 0.04], [0.02, 0.05]], P.iron, 10);
+  B.lathe('y', 0, 4.55, 3.75, [[0.02, 0], [0.22, 0.01], [0.22, 0.04], [0.02, 0.05]], P.iron, brakeSides);
   for (const s of [-1, 1]) {
     for (let y = 1.5; y < 3.3; y += 0.38) B.bar([0.95, y, s * 4.61], [1.25, y, s * 4.61], 0.025, 0, P.iron, 4);   // the end ladder's rungs
     for (const t of [-1, 1]) B.bar([t * 1.36, 1.6, s * 4.4], [t * 1.36, 1.6, s * 3.9], 0.025, 0, P.iron, 4);     // grab irons
