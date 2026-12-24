@@ -4,6 +4,14 @@
 // across at the centre. Andreas (1885, vol. 2) gives the exchange hall's frescoes and its gallery
 // across the south end. Mouldings, tints and the panels' layout are reconstruction; see
 // L-1871-court-chamber-interiors-4090 in docs/LIBERTIES.md. Coordinates are civic-1871.mjs's.
+//
+// The court's fittings: the Tribune (24 February 1870) gives the Recorder's Court in the same
+// building "the raised platform for the Judge, enclosure for the Clerk, jurors, attorneys,
+// witnesses, etc."; the Circuit Court is fitted the same way. The exchange's quotation boards:
+// Andreas (vol. 2, p. 343) names the Board of Trade's bulletin board, and (p. 358) the secretary
+// proclaiming the markets from the hall's gallery. Their forms, sizes, panelling, walnut, slate
+// and chalk are reconstructed (L-1871-civic-fittings-4090b).
+import { painter } from './works-decor.mjs';
 
 const TAU = 2 * Math.PI;
 const FT = 0.3048;
@@ -13,6 +21,33 @@ export const COURT_DOME = { springs_m: 20 * FT + 0.2, crown_m: 35 * FT, radius_m
 const STUCCO = [250, 240, 222], SHADOW = [168, 156, 140], CREAM = [236, 214, 176];
 const IRON = [58, 52, 46], BRONZE = [120, 84, 40], SKY = [205, 222, 238];
 const OCHRE = [214, 160, 92], UMBER = [112, 70, 40], TERRA = [176, 92, 58], WHEAT = [232, 196, 120], SAGE = [120, 138, 108];
+const WALNUT = [92, 60, 40], WALNUT_LIGHT = [132, 92, 62], BAIZE = [52, 84, 58], SLATE = [38, 42, 40], CHALK = [214, 212, 198];
+
+/** The president's dais at the middle of the exchange hall's north end (Andreas), with its step. */
+export function exchangeDais([x0, z0, x1]) {
+  const cx = (x0 + x1) / 2;
+  return { x0: cx - 4.0, x1: cx + 4.0, z0, z1: z0 + 3.6, h: 0.6, step: { x0: cx - 1.6, x1: cx + 1.6, z1: z0 + 4.0, h: 0.3 } };
+}
+
+/**
+ * Where the Circuit Court's fittings stand in a court room of bounds [x0, z0, x1, z1]: the dais
+ * and bench at the north end (z1), the step up at its west end (x1 side, toward the judges'
+ * door), the clerk's enclosure below it, the witness stand west of that, the jury box against
+ * the east wall (x0) by the north jury room's door, and the bar across the room with its gate.
+ * civic-1871.mjs holds each footprint with a blocker; drawCivicDecor draws them.
+ */
+export function courtFittings([x0, z0, x1, z1]) {
+  const cx = (x0 + x1) / 2;
+  return {
+    dais: { x0: cx - 2.775, x1: cx + 2.775, z0: z1 - 2.47, z1, h: 0.45 },
+    step: { x0: cx + 2.775, x1: cx + 3.175, z0: z1 - 1.15, z1: z1 - 0.1, h: 0.22 },
+    bench: { x0: cx - 2.2, x1: cx + 2.2, z0: z1 - 2.3, z1: z1 - 1.5, top: 1.55 },
+    clerk: { x0: cx - 1.5, x1: cx + 1.5, z0: z1 - 3.9, z1: z1 - 2.47, h: 1.05 },
+    witness: { x0: x1 - 2.75, x1: x1 - 1.55, z0: z1 - 4.45, z1: z1 - 3.25, h: 0.3 },
+    jury: { x0, x1: x0 + 2.07, z0: z1 - 5.15, z1, rear: x0 + 0.97, step: 0.25 },
+    bar: { z: z0 + 6.77, gate: [cx - 0.65, cx + 0.65] },
+  };
+}
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -33,8 +68,131 @@ export function drawCivicDecor(B, plan, room, tags) {
     const uv = pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
     B.poly(cls, room.level, pts, uv, smooth ? unit(n) : dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tag, tint);
   };
-  if (room.kind === 'court_room') courtDome(face, room, y, tags);
-  else exchangeHall(face, plan, room, y, tags);
+  if (room.kind === 'court_room') {
+    courtDome(face, room, y, tags);
+    courtFurniture(painter(B, room, tags), room, y);
+  } else {
+    exchangeHall(face, plan, room, y, tags);
+    const D = painter(B, room, tags);
+    exchangeBoards(D, plan, room, y);
+    presidentsDais(D, room, y);
+  }
+}
+
+/** A run of sunk panels on a face: `along` x or z, `at` the face's plane, `s` toward the viewer. */
+function panels(D, along, at, s, a0, a1, h0, h1, n, tint = WALNUT_LIGHT) {
+  const w = (a1 - a0) / n;
+  for (let i = 0; i < n; i++) {
+    const p0 = a0 + i * w + 0.07, p1 = a0 + (i + 1) * w - 0.07;
+    if (along === 'x') D.box('grained_wood', tint, p0, h0 + 0.07, Math.min(at, at + s * 0.02), p1, h1 - 0.07, Math.max(at, at + s * 0.02));
+    else D.box('grained_wood', tint, Math.min(at, at + s * 0.02), h0 + 0.07, p0, Math.max(at, at + s * 0.02), h1 - 0.07, p1);
+  }
+}
+
+/** A balustered rail between (a, z) and (b, z) along x, or along z at x when `alongZ`. */
+function rail(D, a, b, c, y, h, alongZ = false, step = 0.2) {
+  const B = (u0, y0, u1, y1, d) => (alongZ ? D.box('grained_wood', WALNUT, c - d, y0, u0, c + d, y1, u1) : D.box('grained_wood', WALNUT, u0, y0, c - d, u1, y1, c + d));
+  B(a, y, b, y + 0.1, 0.13);                 // the plinth
+  B(a, y + h - 0.07, b, y + h, 0.08);        // the rail
+  for (let u = a + step / 2; u < b - 0.05; u += step) D.cyl('grained_wood', WALNUT_LIGHT, 'y', alongZ ? [c, u] : [u, c], 0.028, y + 0.1, y + h - 0.07, 6, false);
+  for (const u of [a, b]) B(u - 0.06, y, u + 0.06, y + h + 0.08, 0.06);   // the posts
+}
+
+/** The Circuit Court's dais and bench, the clerk's and witness's enclosures, the jury box and the bar. */
+function courtFurniture(D, room, y) {
+  const [x0, z0, x1, z1] = bounds(room.polygon);
+  const K = courtFittings([x0, z0, x1, z1]);
+  const { dais, step, bench, clerk, witness, jury, bar } = K;
+  const yd = y + dais.h;
+  // the dais, its front panelled, a moulded nosing, and its step at the west end
+  D.box('grained_wood', WALNUT, dais.x0, y, dais.z0, dais.x1, yd, dais.z1);
+  panels(D, 'x', dais.z0, -1, dais.x0, dais.x1, y, yd, 6);
+  D.box('grained_wood', WALNUT_LIGHT, dais.x0 - 0.03, yd - 0.04, dais.z0 - 0.04, dais.x1 + 0.03, yd, dais.z1);
+  D.box('grained_wood', WALNUT, step.x0, y, step.z0, step.x1, y + step.h, step.z1);
+  // the bench: a high panelled front on the dais, its ends, a desk top over green baize
+  const bt = y + bench.top;
+  D.box('grained_wood', WALNUT, bench.x0, yd, bench.z0, bench.x1, bt - 0.06, bench.z0 + 0.08);
+  panels(D, 'x', bench.z0, -1, bench.x0, bench.x1, yd, bt - 0.1, 5);
+  for (const x of [bench.x0, bench.x1 - 0.08]) D.box('grained_wood', WALNUT, x, yd, bench.z0, x + 0.08, bt - 0.06, bench.z1);
+  D.box('grained_wood', WALNUT, bench.x0 - 0.06, bt - 0.06, bench.z0 - 0.08, bench.x1 + 0.06, bt, bench.z1);
+  D.box('lime_plaster', BAIZE, bench.x0 + 0.1, bt, bench.z0 + 0.1, bench.x1 - 0.1, bt + 0.006, bench.z1 - 0.06);
+  D.box('grained_wood', WALNUT, bench.x0 + 0.08, yd + 0.72, bench.z0 + 0.08, bench.x1 - 0.08, yd + 0.76, bench.z1);   // the knee shelf
+  // the panelled back against the north wall, with a cornice over it
+  const bx0 = dais.x0 + 0.6, bx1 = dais.x1 - 0.6, wz = z1 - 0.06, top = yd + 3.4;
+  D.box('grained_wood', WALNUT, bx0, yd, wz, bx1, top, z1);
+  panels(D, 'x', wz, -1, bx0, bx1, yd + 0.9, top - 0.3, 3);
+  D.box('grained_wood', WALNUT_LIGHT, bx0 - 0.12, top, wz - 0.22, bx1 + 0.12, top + 0.12, z1);
+  D.box('grained_wood', WALNUT, bx0 - 0.18, top + 0.12, wz - 0.3, bx1 + 0.18, top + 0.24, z1);
+  // the clerk's enclosure: a panelled front and sides up to the dais
+  D.box('grained_wood', WALNUT, clerk.x0, y, clerk.z0, clerk.x1, y + clerk.h, clerk.z0 + 0.06);
+  panels(D, 'x', clerk.z0, -1, clerk.x0, clerk.x1, y, y + clerk.h, 3);
+  D.box('grained_wood', WALNUT_LIGHT, clerk.x0 - 0.04, y + clerk.h, clerk.z0 - 0.05, clerk.x1 + 0.04, y + clerk.h + 0.04, clerk.z0 + 0.1);
+  for (const x of [clerk.x0, clerk.x1 - 0.06]) D.box('grained_wood', WALNUT, x, y, clerk.z0, x + 0.06, y + clerk.h, clerk.z1);
+  // the witness stand: a low platform and a rail round three sides, open to the bench
+  const yw = y + witness.h;
+  D.box('grained_wood', WALNUT, witness.x0, y, witness.z0, witness.x1, yw, witness.z1);
+  rail(D, witness.x0, witness.x1, witness.z0 + 0.05, yw, 0.9, false, 0.18);
+  rail(D, witness.z0, witness.z1, witness.x0 + 0.05, yw, 0.9, true, 0.18);
+  rail(D, witness.z0, witness.z1, witness.x1 - 0.05, yw, 0.9, true, 0.18);
+  // the jury box: the back row's step, a panelled front with its rail and the return to the wall
+  D.box('grained_wood', WALNUT, jury.x0, y, jury.z0, jury.rear, y + jury.step, jury.z1);
+  const jx = jury.x1 - 0.06;
+  D.box('grained_wood', WALNUT, jx, y, jury.z0, jury.x1, y + 0.95, jury.z1);
+  panels(D, 'z', jury.x1, 1, jury.z0, jury.z1, y, y + 0.95, 6);
+  D.box('grained_wood', WALNUT_LIGHT, jx - 0.05, y + 0.95, jury.z0 - 0.04, jury.x1 + 0.05, y + 0.99, jury.z1);
+  D.box('grained_wood', WALNUT, jury.x0, y, jury.z0, jury.x1, y + 0.95, jury.z0 + 0.06);
+  panels(D, 'x', jury.z0, -1, jury.x0, jury.x1, y, y + 0.95, 2);
+  D.box('grained_wood', WALNUT_LIGHT, jury.x0, y + 0.95, jury.z0 - 0.05, jury.x1 + 0.05, y + 0.99, jury.z0 + 0.1);
+  // the bar across the room, its gate standing open in the middle
+  rail(D, x0, bar.gate[0], bar.z, y, 0.95);
+  rail(D, bar.gate[1], x1, bar.z, y, 0.95);
+}
+
+/** The dais: a panelled walnut platform against the north wall, a moulded nosing and its step. */
+function presidentsDais(D, room, y) {
+  const d = exchangeDais(bounds(room.polygon)), yd = y + d.h;
+  D.box('grained_wood', WALNUT, d.x0, y, d.z0, d.x1, yd, d.z1);
+  panels(D, 'x', d.z1, 1, d.x0, d.x1, y, yd, 8);
+  for (const x of [d.x0, d.x1]) panels(D, 'z', x, x < 0 ? -1 : 1, d.z0 + 0.3, d.z1, y, yd, 3);
+  D.box('grained_wood', WALNUT_LIGHT, d.x0 - 0.04, yd - 0.05, d.z0, d.x1 + 0.04, yd, d.z1 + 0.05);
+  D.box('grained_wood', WALNUT, d.step.x0, y, d.z1, d.step.x1, y + d.step.h, d.step.z1);
+}
+
+/**
+ * The quotation boards: two framed blackboards on the south wall under the gallery, either side
+ * of the archway, each with a painted head board, ruled columns and rows of chalked figures, and
+ * a chalk ledge. The figures are marks, not legible numbers.
+ */
+function exchangeBoards(D, plan, room, y) {
+  const [, , , z1] = bounds(room.polygon);
+  const wz = z1 - 0.05;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const [a, b] of [[3.8, 12.6], [-8.8, -3.8]]) {
+    const y0 = y + 1.25, y1 = y + 4.3, head = y1 + 0.5;
+    D.box('grained_wood', WALNUT, a - 0.1, y0 - 0.1, wz - 0.05, b + 0.1, head + 0.1, z1);              // the frame
+    D.box('lime_plaster', SLATE, a, y0, wz - 0.07, b, y1, wz - 0.05);                               // the slate
+    D.box('lime_plaster', OCHRE, a, y1 + 0.06, wz - 0.07, b, head, wz - 0.05);                       // the head board
+    D.box('lime_plaster', UMBER, a + 0.15, y1 + 0.18, wz - 0.075, b - 0.15, head - 0.12, wz - 0.07);
+    D.box('grained_wood', WALNUT, a - 0.1, y0 - 0.12, wz - 0.16, b + 0.1, y0 - 0.06, wz - 0.05);      // the chalk ledge
+    const cols = Math.max(2, Math.round((b - a) / 1.45)), cw = (b - a) / cols, rows = 9, rh = (y1 - y0 - 0.3) / rows;
+    const ink = (u0, v0, u1, v1) => D.box('lime_plaster', CHALK, u0, v0, wz - 0.075, u1, v1, wz - 0.07);
+    for (let i = 1; i < cols; i++) ink(a + i * cw - 0.008, y0 + 0.05, a + i * cw + 0.008, y1 - 0.05);
+    ink(a + 0.05, y1 - 0.3, b - 0.05, y1 - 0.284);
+    for (let j = 0; j < rows; j++) {
+      const v = y1 - 0.3 - (j + 0.5) * rh;
+      for (let i = 0; i < cols; i++) {
+        if (rnd() < 0.18) continue;            // a column not yet chalked in that row
+        let u = a + i * cw + 0.14;
+        const k = 2 + Math.floor(rnd() * 3);
+        for (let m = 0; m < k && u < a + (i + 1) * cw - 0.2; m++) {
+          const w = 0.05 + rnd() * 0.09;
+          ink(u, v - 0.06, u + w, v + 0.06);
+          u += w + 0.04;
+        }
+      }
+    }
+  }
 }
 
 function courtDome(face, room, y, tags) {

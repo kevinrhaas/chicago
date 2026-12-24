@@ -530,19 +530,19 @@
    "polygon": [
     [
      -8.5,
-     -14.92
+     10.67
     ],
     [
      -2.13,
-     -14.92
+     10.67
     ],
     [
      -2.13,
-     -10.67
+     14.92
     ],
     [
      -8.5,
-     -10.67
+     14.92
     ]
    ],
    "ceiling": {
@@ -562,19 +562,19 @@
    "polygon": [
     [
      -8.5,
-     10.67
+     -14.92
     ],
     [
      -2.13,
-     10.67
+     -14.92
     ],
     [
      -2.13,
-     14.92
+     -10.67
     ],
     [
      -8.5,
-     14.92
+     -10.67
     ]
    ],
    "ceiling": {
@@ -1446,11 +1446,11 @@
    "edge": [
     [
      -2.13,
-     -13.6
+     12.4
     ],
     [
      -2.13,
-     -12.4
+     13.6
     ]
    ],
    "sill_m": 0,
@@ -1468,12 +1468,12 @@
    ],
    "edge": [
     [
-     -7.4,
-     -10.67
+     -4.6,
+     10.67
     ],
     [
-     -6.2,
-     -10.67
+     -3.4,
+     10.67
     ]
    ],
    "sill_m": 0,
@@ -1538,11 +1538,11 @@
    "edge": [
     [
      -2.13,
-     12.4
+     -13.6
     ],
     [
      -2.13,
-     13.6
+     -12.4
     ]
    ],
    "sill_m": 0,
@@ -1556,16 +1556,16 @@
    "kind": "doorway",
    "rooms": [
     "superintendent",
-    "jury_north"
+    "jury_south"
    ],
    "edge": [
     [
      -8.5,
-     12.4
+     -13.6
     ],
     [
      -8.5,
-     13.6
+     -12.4
     ]
    ],
    "sill_m": 0,
@@ -3518,7 +3518,7 @@
    "at": [
     -5.315,
     12.6,
-    -12.795
+    12.795
    ],
    "tags": [
     "gas"
@@ -3566,7 +3566,7 @@
    "at": [
     -5.315,
     12.6,
-    12.795
+    -12.795
    ],
    "tags": [
     "gas"
@@ -4107,30 +4107,30 @@
  "fittings": [],
  "seats": [
   {
-   "id": "bench",
+   "id": "bench_dais",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "master_desk",
+   "piece": "stair_rail",
    "anchor": "centre",
    "at": [
-    -8.525,
-    9.2
+    -8.325,
+    9.435
    ],
    "floor_m": 8.4,
-   "facing_deg": 270,
+   "facing_deg": 90,
    "footprint": [
-    3.6,
-    0.95
+    5.95,
+    2.47
    ],
-   "height_m": 1.15,
+   "height_m": 0.02,
    "blocks": true,
    "tags": [
-    "desk",
-    "bench"
+    "bench",
+    "dais"
    ],
    "grade": "reconstructed",
    "sources": [
-    "chicago_tribune_1853_01_25_court_house"
+    "chicago_tribune_1870_02_24_court_house_wings"
    ],
    "basis": "reconstructed"
   },
@@ -4142,21 +4142,51 @@
    "anchor": "centre",
    "at": [
     -8.525,
-    10
+    9.72
    ],
-   "floor_m": 8.4,
+   "floor_m": 8.85,
    "facing_deg": 270,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1.2,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "clerk_enclosure",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -8.525,
+    7.485
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    3,
+    1.43
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "enclosure",
+    "clerk"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4167,21 +4197,51 @@
    "anchor": "centre",
    "at": [
     -8.525,
-    7.4
+    7.635
    ],
    "floor_m": 8.4,
    "facing_deg": 270,
    "footprint": [
     2.2,
-    0.8
+    0.7
    ],
    "height_m": 0.95,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "desk"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "witness_stand",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -4.28,
+    6.82
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    1.2,
+    1.2
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "enclosure",
+    "witness"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4191,22 +4251,52 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -11.725,
-    8.2
+    -4.28,
+    6.97
    ],
-   "floor_m": 8.4,
-   "facing_deg": 0,
+   "floor_m": 8.7,
+   "facing_deg": 180,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_box",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -13.885,
+    8.095
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    2.07,
+    5.15
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "enclosure",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4216,8 +4306,8 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -14.22,
-    0.8
+    -13.45,
+    6.02
    ],
    "floor_m": 8.4,
    "facing_deg": 0,
@@ -4226,13 +4316,15 @@
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4242,8 +4334,8 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -14.22,
-    1.65
+    -13.45,
+    6.87
    ],
    "floor_m": 8.4,
    "facing_deg": 0,
@@ -4252,13 +4344,15 @@
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4268,8 +4362,8 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -14.22,
-    2.5
+    -13.45,
+    7.72
    ],
    "floor_m": 8.4,
    "facing_deg": 0,
@@ -4278,13 +4372,15 @@
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4294,8 +4390,8 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -14.22,
-    3.35
+    -13.45,
+    8.57
    ],
    "floor_m": 8.4,
    "facing_deg": 0,
@@ -4304,13 +4400,15 @@
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4320,8 +4418,8 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -14.22,
-    4.2
+    -13.45,
+    9.42
    ],
    "floor_m": 8.4,
    "facing_deg": 0,
@@ -4330,13 +4428,15 @@
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4346,8 +4446,8 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -14.22,
-    5.05
+    -13.45,
+    10.27
    ],
    "floor_m": 8.4,
    "facing_deg": 0,
@@ -4356,13 +4456,15 @@
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4372,23 +4474,25 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -13.37,
-    0.8
+    -14.435,
+    6.02
    ],
-   "floor_m": 8.4,
+   "floor_m": 8.65,
    "facing_deg": 0,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4398,23 +4502,25 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -13.37,
-    1.65
+    -14.435,
+    6.87
    ],
-   "floor_m": 8.4,
+   "floor_m": 8.65,
    "facing_deg": 0,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4424,23 +4530,25 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -13.37,
-    2.5
+    -14.435,
+    7.72
    ],
-   "floor_m": 8.4,
+   "floor_m": 8.65,
    "facing_deg": 0,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4450,23 +4558,25 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -13.37,
-    3.35
+    -14.435,
+    8.57
    ],
-   "floor_m": 8.4,
+   "floor_m": 8.65,
    "facing_deg": 0,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4476,23 +4586,25 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -13.37,
-    4.2
+    -14.435,
+    9.42
    ],
-   "floor_m": 8.4,
+   "floor_m": 8.65,
    "facing_deg": 0,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4502,23 +4614,81 @@
    "piece": "office_chair",
    "anchor": "centre",
    "at": [
-    -13.37,
-    5.05
+    -14.435,
+    10.27
    ],
-   "floor_m": 8.4,
+   "floor_m": 8.65,
    "facing_deg": 0,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair",
     "jury"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bar_rail_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -12.047,
+    -3.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    5.745,
+    0.28
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "bar",
+    "rail"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bar_rail_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -5.002,
+    -3.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    5.745,
+    0.28
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "bar",
+    "rail"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
@@ -4675,7 +4845,7 @@
    "id": "spectators_0_0",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -11.87,
@@ -4694,14 +4864,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_0_1",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -5.43,
@@ -4720,14 +4892,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_1_0",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -11.87,
@@ -4746,14 +4920,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_1_1",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -5.43,
@@ -4772,14 +4948,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_2_0",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -11.87,
@@ -4798,14 +4976,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_2_1",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -5.43,
@@ -4824,14 +5004,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_3_0",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -11.87,
@@ -4850,14 +5032,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_3_1",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -5.43,
@@ -4876,14 +5060,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_4_0",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -11.87,
@@ -4902,14 +5088,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_4_1",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -5.43,
@@ -4928,14 +5116,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_5_0",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -11.87,
@@ -4954,14 +5144,16 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {
    "id": "spectators_5_1",
    "room": "circuit_court",
    "group": "authored",
-   "piece": "pew",
+   "piece": "walnut_pew",
    "anchor": "centre",
    "at": [
     -5.43,
@@ -4980,7 +5172,9 @@
     "seating"
    ],
    "grade": "reconstructed",
-   "sources": [],
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
    "basis": "reconstructed"
   },
   {

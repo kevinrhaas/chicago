@@ -52635,3 +52635,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-1871-civic-fittings-4090b — The Circuit Court's bench, bar and jury box, and the exchange's dais and quotation boards
+
+**Decision:** Fit the Court House's Circuit Court room as a court and the Chamber of Commerce's hall as an exchange, so a visitor can tell them apart without a label. The court has a judge's bench on a raised dais at the north end, a clerk's enclosure under it, a witness stand, a jury box against the east wall, and a bar with a gate across the room before the spectators' benches. The judges' chamber is moved behind the bench, and the County Superintendent's room takes its old place to the south. The exchange has the president's dais at the north end, two quotation blackboards under the gallery and dark iron treads on its four stairways.
+**What is attested:** The Chicago Tribune of February 24, 1870 describes the Recorder's Court fitted in the same building with "the raised platform for the Judge, enclosure for the Clerk, jurors, attorneys, witnesses, etc." and seats for eighty-four spectators. Andreas (vol. 2, p. 358) puts the president's desk "in the center of a dais at the north end" of the Board of Trade's hall and the secretary proclaiming the markets from its gallery. He also gives the stairways as iron. On p. 343 he names the Board's bulletin board in 1862-63.
+**What is inferred:** The Circuit Court room, described in 1853 without furniture, had the same fittings as the Recorder's Court. The Board kept a board for its markets in its 1865 hall.
+**What is reconstructed:** The forms, sizes and positions of the dais, bench, its panelled back and cornice, the enclosures, the witness stand, the jury box and its raised back row, and the bar and its balusters. Also the walnut and green baize, the judges' chamber's place, the dais's size, the boards' number, place, size and frame, and the chalk ruling. The chalked figures are marks and give no prices. The iron treads' colour is our choice, and the handrails stay the kit's wood.
+**How to resolve:** A print, photograph or description of the Circuit Court room or of the Board of Trade's hall between 1865 and 1871, or a plan of either.
+**Ticket:** T-4090 (follow-up).
+**Review:** In the Circuit Court, stand behind the spectators' benches and look north to the bench over the bar. In the exchange hall, look north from the floor to the dais, then south to the boards under the gallery.
+**Recorded:** 2026-12-24.
