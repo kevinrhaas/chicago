@@ -95,6 +95,8 @@ export function createRiderPose(scene, root) {
     get grip() { return grip ?? null; },
     /** What the last pose's rein grip did per hand (rein-grip.js apply), or null. */
     gripState: null,
+    /** T-4307: how far the last pose's reins had gone from the hands to the neck (0..1). */
+    reinDrop: 0,
     /** The figure's forward, up and left (+x of a horse's near side) in its root's local frame. */
     axes: { forward: fwdLocal, up: upLocal, left: leftLocal },
     /**
@@ -109,8 +111,11 @@ export function createRiderPose(scene, root) {
      * out, up]; without it both legs mirror `knee` and `thighRoll` astride. `reins` (T-4307, 0..1):
      * how far the hands are closed on the reins and turned to the rider's hold after the arms
      * reach (rein-grip.js); 0, the default, leaves the hands as the arms' reach left them.
+     * `lift`, `drop` (T-4307, 0..1): how far the reins have come up off the palms and gone from
+     * the hands to the neck as the rider lets them go (rein-grip.js letGo); the tack lays each
+     * rein that far (rootFrame `drop`).
      */
-    apply({ seat, feet, hands, forward, up, lean = .08, look = 0, sway = 0, nod = 0, knee = { forward: .6, out: 1.2 }, thighRoll = 0, legs = null, reins = 0, transfer = 0 }) {
+    apply({ seat, feet, hands, forward, up, lean = .08, look = 0, sway = 0, nod = 0, knee = { forward: .6, out: 1.2 }, thighRoll = 0, legs = null, reins = 0, transfer = 0, drop = 0, lift = 0 }) {
       for (const [b, q] of base) b.quaternion.copy(q);
       root.position.copy(basePos);
       root.updateMatrixWorld(true);
@@ -171,11 +176,12 @@ export function createRiderPose(scene, root) {
         short[`arm_${s}`] = reach(bones[`upperarm_${s}`], bones[`lowerarm_${s}`], bones[`hand_${s}`], hands[s], elbow);
       }
       // T-4307: the hands on the reins (the wrists stay where the arms put them).
-      pose.gripState = grip ? grip.apply({ forward, up, hold: reins, transfer }) : null;
+      pose.gripState = grip ? grip.apply({ forward, up, hold: reins, transfer, drop, lift }) : null;
+      pose.reinDrop = grip ? drop : 0;
       return short;
     },
     /** Back to the figure's own standing pose. */
-    release() { for (const [b, q] of base) b.quaternion.copy(q); root.position.copy(basePos); root.updateMatrixWorld(true); pose.gripState = null; },
+    release() { for (const [b, q] of base) b.quaternion.copy(q); root.position.copy(basePos); root.updateMatrixWorld(true); pose.gripState = null; pose.reinDrop = 0; },
   };
   return pose;
 }
@@ -220,8 +226,9 @@ export function saddleTargets(tack, fit, { lean = fit.lean_walk_rad ?? .08, rise
       // The tack follows the entire path through the palm when a grip is bound.
       if (transfer && l && r) r.forEach((p, i) => p.lerp(l[i], transfer));
       else if (transfer) right.lerp(left, transfer);
+      // T-4307: letting go, the reins on their way from the hands to the neck (saddlery.js).
       return { feet: { 1: iron(1), [-1]: iron(-1) }, hands: { 1: left, [-1]: right },
-        grips: { 1: l, [-1]: transfer === 1 ? l : r } };
+        grips: { 1: l, [-1]: transfer === 1 ? l : r }, drop: pose.reinDrop ?? 0 };
     },
   };
 }

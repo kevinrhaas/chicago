@@ -83,10 +83,12 @@ import { fitFrockCoat } from './human-frockcoat.js';
 import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
+import { CARRIED_PIECE } from './crowd-body.js';
 import { clothHuman } from './fabric.js';
 import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
+import { glowFigure } from './figure-glow.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
@@ -979,6 +981,17 @@ function turnLimit(actor, dt) {
  * not the town's few broad cards. Everyone else's style as it was. */
 const fineFacial = (style, record) => (style && record?.visitor ? { ...style, fine_facial: true } : style);
 
+/** T-4317: whether a figure shows the thing its dress carries in the hand (crowd-body.js CARRIED_PIECE). */
+function carriedShown(scene) {
+  let any = false, shown = false;
+  scene?.traverse((o) => {
+    if (!o.isMesh || !CARRIED_PIECE.test((Array.isArray(o.material) ? o.material[0] : o.material)?.name ?? '')) return;
+    any = true;
+    if (o.visible !== false) shown = true;
+  });
+  return !any || shown;
+}
+
 export class HumanActor {
   constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, garmentPool = null, expressionPool = null }) {
     this.instance = instance;
@@ -1453,7 +1466,10 @@ export class HumanActor {
     if (!s?.kind || this.indoors) return this.heldHands();
     const T = TASKS[s.kind];
     const out = { w: 0 };
-    const at = this.task && s.pose ? s.w : 0;
+    // T-4307 (H21): the work let go (task null), the hands come off it as the body does (s.w eases
+    // out): read at 0 at once, both fists jumped to the carry or the hanging hand in one frame (a
+    // finger joint 60 to 90 degrees a frame, tools/test_tool_grip.mjs).
+    const at = s.pose ? s.w : 0;
     const keys = at > 0 ? s.pose?.hands : null;
     if (keys?.line) {
       // Taken up from the carry: the head brought from beside the foot to where the work puts it and
@@ -2027,6 +2043,21 @@ export class HumanActor {
     return (this.footQuery ??= (x, z) => { const h = this.heightAt(x, -z); return Number.isFinite(h) ? h + this.footBias : NaN; });
   }
 
+  /**
+   * T-4315 (People H30): a hand's deck as the ground under his feet: the plane through where he
+   * stands, square to her deck (`this.deck`, the matrix her hull is drawn with, handed on by
+   * fleet-helm.js), so a stander's feet lie on her deck however she heels. Null off a deck.
+   */
+  deckGround() {
+    const m = this.deck;
+    if (!m?.isMatrix4 || this.standY == null) return null;
+    const el = m.elements, ux = el[4], uy = el[5], uz = el[6];
+    if (!(uy > 0.5 * Math.hypot(ux, uy, uz))) return null;
+    const g = (this.deckQuery ??= { x: 0, y: 0, z: 0, a: 0, b: 0, at: null });
+    g.x = this.e; g.y = this.standY; g.z = -this.n; g.a = -ux / uy; g.b = -uz / uy;
+    return (g.at ??= (x, z) => g.y + g.a * (x - g.x) + g.b * (z - g.z));
+  }
+
   /** stepGround's last foot, kept in one object per figure (place() runs every frame). */
   keepStep(e, n, y, off = false) {
     const s = this.stepGroundAt || (this.stepGroundAt = { e: 0, n: 0, y: 0, off: false });
@@ -2193,7 +2224,8 @@ export class HumanActor {
     const stale = () => this.disposed || generation !== this.appearanceGeneration;
     const unwanted = () => stale() || (this.wanted !== lod && (!this.prefetchKeep || !this.inRange || this.parked.has(lod) || this.lod === lod));
     const assetId = this.instance.appearance.asset_id;
-    const rank = () => (unwanted() ? Infinity : this.wanted === lod ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
+    // T-4293: a tour's speaker about to speak (human-approach.js `speech`) waits behind nobody.
+    const rank = () => (unwanted() ? Infinity : this.wanted === lod || this.approach?.speech ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
     this.counters.prefetched = (this.counters.prefetched ?? 0) + 1;
     const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
       if (unwanted()) { this.counters.prefetchCancelled = (this.counters.prefetchCancelled ?? 0) + 1; this.assets.release(assetId, lod); return null; }
@@ -2297,6 +2329,8 @@ export class HumanActor {
     // T-3481: a dress that carries something by the hand (a basket) names the hold there too.
     let carry = null;
     if (wardrobe.includes('"carry"')) { try { carry = JSON.parse(wardrobe).carry ?? null; } catch { carry = null; } }
+    // T-4317: a basket set down (their dress hides it, dressCloth) is not held: no empty fist.
+    if (carry && !carriedShown(next.scene)) carry = null;
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
     const kit = garrisonCarry(next.garrison);
     carry ??= kit;
@@ -2512,7 +2546,9 @@ export class HumanActor {
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night
     // (figure-light.js), chained last over every hook above; nothing by day.
     if (this.roomLight) this.roomLight.lightFigure(scene, looked);
-    else lightFigure(scene);
+    // T-4323: and, out of doors, the burning district's glow the crowd takes (figure-glow.js), so a
+    // walker handed between the crowd and a whole figure keeps their brightness; black unless the fire burns.
+    else { lightFigure(scene); glowFigure(scene); }
     const extras = [];
     for (const g of armed?.meshes ?? []) g.traverse((o) => { if (o.isMesh) extras.push(o); });
     const clips = new Map();
@@ -3044,7 +3080,13 @@ export class HumanActor {
     let current = this.inRange ? this.lod : -1;
     if (ownBands) this.fullLod = chooseHumanLod(this.distance, this.tier, this.fullLod ?? current, this.instance.lod);
     else if (this.fullLod != null) { current = this.inRange && this.fullLod >= 0 ? this.fullLod : -1; this.fullLod = null; }
-    const lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    let lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    // T-4293: a tour's speaker about to speak (human-approach.js `speech`) is drawn at the nearest
+    // level once it is prepared for them, not built again at each coarser band on the way in.
+    if (lod > 0 && this.approach?.speech) {
+      const nearest = (HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full)[0];
+      if (nearest < lod && (this.lod === nearest || this.parked.get(nearest)?.prefetched)) lod = nearest;
+    }
     if (ownBands && lod >= 0 && lod !== this.fullLod) (this.ultraLods ??= new Set()).add(lod);
     else this.ultraLods?.delete(lod);
     this.inRange = lod >= 0;
@@ -3122,6 +3164,8 @@ export class HumanActor {
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
+      // (T-4315: and before it, the stander's feet the gait set on the ground over the life layer.)
+      if (this.gait?.bound && !b.oneShot) this.gait.unstand?.();
       if (this.life?.bound && !b.oneShot) this.life.unwind?.();
       this.joints?.unwind();
       b.mixer.update(clipDt);
@@ -3148,6 +3192,10 @@ export class HumanActor {
         l.lead = this.path ? this.turnLead ?? 0 : 0;
         this.life.apply(clipDt, l); l.viewer = null; l.posture = null;
       }
+      // T-4315 (People H30): a stander's feet on the ground under each (a bank, a kerb), over the life
+      // layer; where the way's height is not the ground query's, on his deck's plane if he stands on
+      // one (fleet-helm.js: the river bed's slope under her is not her deck's), else not at all.
+      if (gait) gait.stand?.(clipDt, this.footBias ? this.deckGround() : P.gait.ground);
       if (T) t = T.lap('skeleton', t);
       if (!this.expressionPool) this.emotion.setPool(standaloneExpressionPool(this.tier));
       const stillFace = this.posture && POSTURES[this.posture.kind]?.still;

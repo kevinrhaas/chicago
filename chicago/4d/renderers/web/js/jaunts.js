@@ -447,7 +447,12 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
   // the page while its stand and its first leg built the route grid (19 million cells in 1812,
   // a window in 1871). `prepare(destination)` gets the first stop's ground ready off the frame
   // (route.js warmLater); start() waits for it, alongside the opening's voice. Optional.
-  prepare = null }) {
+  prepare = null,
+  // T-4293 (People H07): the people's build queue reads the tour (tour-approach.js):
+  // `meet.route(points)` each leg's route as travel planned it (null off a leg),
+  // `meet.hosts(stop, { arrived, ahead })` who speaks next and who stands ahead, and
+  // `meet.release()` when the outing is over. Optional, like the hosts.
+  meet = null }) {
   const sessionKey = scene === '1835' ? SESSION_KEY : `${SESSION_KEY}.${scene}`;
   let state = emptyState(), serial = 0, request, detailRequest, destroyed = false, previousMode;
   let storage = suppliedStorage;
@@ -556,6 +561,25 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
     } catch { /* the outing goes on without them */ }
     state = { ...state, hostWaiting: arrived && waiting };
   };
+  // T-4293: what the people's build queue was last told ('' never; null released).
+  let meetKey = null;
+  const releaseMeet = () => {
+    if (!meet || meetKey === null) return;
+    meetKey = null;
+    try { meet.release(); } catch { /* the people are built by distance; the outing goes on */ }
+  };
+  const syncMeet = () => {
+    if (!meet) return;
+    if (!state.jaunt || ['menu', 'outcome'].includes(state.phase)) { releaseMeet(); return; }
+    if (state.phase === 'closing') return; // the last stop's hosts stay as they were
+    const stop = currentStop(state), arrived = state.phase === 'atStop' || (state.phase === 'detail' && state.detailPhase === 'atStop');
+    const ahead = hostsAhead(state);
+    const key = `${state.session}:${state.leg}:${state.phase}:${stop?.id ?? ''}:${arrived ? 'here' : 'coming'}:${ahead.map(x => x.id).join(',')}`;
+    if (meetKey === key) return;
+    meetKey = key;
+    // A leg's route comes with its ride (travel's onRoute, below); any other phase has none.
+    try { meet.route(null); meet.hosts(stop ?? null, { arrived, ahead }); } catch { /* the outing goes on */ }
+  };
   // T-3553: the stop whose stage is up, and whether it is playing.
   let stageKey = null;
   const releaseStage = () => {
@@ -594,6 +618,7 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
     syncCrowd();
     syncHosts();
     syncStage();
+    syncMeet();
     render(state);
     if (state.phase === 'atStop' && (old.phase !== 'atStop' || old.stopIndex !== state.stopIndex || old.session !== state.session))
       applyHour(currentStop(state));
@@ -609,6 +634,7 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
         onStop: tags => dispatch({ type: 'STOPPED', ...tags }),
         onRoute: route => {
           if (state.session !== token.session || state.leg !== token.leg || state.phase !== 'travelling') return;
+          try { meet?.route(route?.points ?? null); } catch { /* the people are built by distance */ }
           dispatch({ type: 'CONTEXT', ...token, context: contextForRoute(state, route) });
         } }))
         dispatch({ type: 'FAILED', ...token, message: 'This stop could not be reached. Try again, go back, or end the jaunt.' });
@@ -633,7 +659,7 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
   }
   async function start(id, { mode, chosen } = {}) {
     const generation = ++serial; request?.abort(); request = new AbortController();
-    state = emptyState(); clearSaved(); cancel(); dismissDetail(); restore(); restoreLight(); restoreCrowd(); releaseHosts(); releaseStage(); render(state);
+    state = emptyState(); clearSaved(); cancel(); dismissDetail(); restore(); restoreLight(); restoreCrowd(); releaseHosts(); releaseStage(); releaseMeet(); render(state);
     try {
       const jaunt = await load(id, { signal: request.signal });
       if (destroyed || generation !== serial) return false;
@@ -666,7 +692,7 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
       const land = () => dispatch({ type: 'ARRIVE', ...token });
       if (state.mode !== 'instantly' && flight?.begin?.({ token, label: jaunt.places?.[jaunt.stops[0].destination.id] ?? target.label,
         seconds, onArrive: land, onStop: land })) {
-        state = { ...state, estimate: estimate(state) }; syncCrowd(); syncHosts(); syncStage(); render(state); applyHour(currentStop(state)); persist();
+        state = { ...state, estimate: estimate(state) }; syncCrowd(); syncHosts(); syncStage(); syncMeet(); render(state); applyHour(currentStop(state)); persist();
       } else land();
       countField('jauntStarted'); // T-2660
       return true;
@@ -695,7 +721,7 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
       render(state); return false;
     }
   }
-  const explore = () => { ++serial; request?.abort(); const from = state; state = emptyState(); clearSaved(); cancel(); dismissDetail(); restore(); leaveLight(from); restoreCrowd(); releaseHosts(); releaseStage(); render(state); };
+  const explore = () => { ++serial; request?.abort(); const from = state; state = emptyState(); clearSaved(); cancel(); dismissDetail(); restore(); leaveLight(from); restoreCrowd(); releaseHosts(); releaseStage(); releaseMeet(); render(state); };
   return { start, get state() { return state; }, next: () => dispatch({ type: 'NEXT', closing: !!closing }), prev: () => dispatch({ type: 'PREV' }),
     finish: () => dispatch({ type: 'FINISH' }), skip: () => dispatch({ type: 'SKIP' }),
     choose: id => dispatch({ type: 'CHOOSE', id }), retry: () => dispatch({ type: 'RETRY' }),

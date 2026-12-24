@@ -45,12 +45,20 @@ export const APPROACH_STILL_M_S = 0.25;
 export const APPROACH_HOST_M = 30;
 /** Within this distance a selected host is prepared at the nearest level, approaching or not. */
 export const APPROACH_HOST_PREPARE_M = 40;
+/**
+ * T-4293 (round 6): seconds before a tour's speaker starts speaking (their stop's voice starts on
+ * arrival, jaunt-panel.js / narration.js) that they are ranked first and prepared at the nearest
+ * level, however far off: at a ride's pace 40 m is under three seconds, too late for a cold
+ * level. Twice the cold first-ready the Mac's Prairie lap measured (1.3 s), with the stop's own
+ * HOST_WAIT_MAX_S (3 s) of slack behind it.
+ */
+export const APPROACH_SPEECH_LEAD_S = 6;
 
 const finite = (x) => typeof x === 'number' && Number.isFinite(x);
 
 export function createApproach({ horizon = APPROACH_HORIZON_S, smooth = APPROACH_SMOOTH_S } = {}) {
   let x = NaN, z = NaN, vx = 0, vz = 0, fx = 0, fz = -1, cosHalf = Math.cos((60 * Math.PI) / 180);
-  let route = null, routeAt = 0;
+  let route = null, routeAt = 0, speaker = null, speakingNow = false;
   const hosts = new Set();
   const state = {
     horizon,
@@ -60,6 +68,20 @@ export function createApproach({ horizon = APPROACH_HORIZON_S, smooth = APPROACH
     get forward() { return { x: fx, z: fz }; },
     get route() { return route; },
     get hosts() { return hosts; },
+    /** T-4293: the host whose words come next (a tour stop's voice), or null; and whether now. */
+    get speaker() { return speaker; },
+    get speakingNow() { return speakingNow; },
+    /** The last point of the route the camera is on, or null. */
+    get routeEnd() { return route ? route[route.length - 1] : null; },
+    /** Metres of the route still ahead of the camera (null off a route). */
+    get routeLeft() {
+      if (!route || !finite(x)) return null;
+      let i = Math.floor(routeAt), f = routeAt - i, left = 0, px = x, pz = z;
+      if (i < route.length - 1) { const a = route[i], b = route[i + 1]; px = a.x + (b.x - a.x) * f; pz = a.z + (b.z - a.z) * f; }
+      left += Math.hypot(px - x, pz - z);
+      for (; i < route.length - 1; i++) { const b = route[i + 1]; left += Math.hypot(b.x - px, b.z - pz); px = b.x; pz = b.z; }
+      return left;
+    },
 
     /**
      * One frame: the camera's ground position, its facing (x, z; need not be unit) and, when the
@@ -90,8 +112,30 @@ export function createApproach({ horizon = APPROACH_HORIZON_S, smooth = APPROACH
       routeAt = 0;
       this.advanceRoute();
     },
-    /** The selected host(s): ids ranked ahead of everyone (a jaunt's host is too, by its flag). */
-    setHosts(ids) { hosts.clear(); for (const id of ids ?? []) if (id) hosts.add(id); },
+    /**
+     * The selected host(s): ids ranked ahead of everyone (a jaunt's host is too, by its flag).
+     * T-4293: `speaker`, one of them whose words come next (a tour stop's voice, read for its
+     * first host), and `now`, true once those words may start (the camera is at the stop).
+     */
+    setHosts(ids, { speaker: who = null, now = false } = {}) {
+      hosts.clear(); for (const id of ids ?? []) if (id) hosts.add(id);
+      speaker = typeof who === 'string' && who ? who : null;
+      if (speaker) hosts.add(speaker);
+      speakingNow = !!speaker && !!now;
+    },
+    /**
+     * T-4293: seconds until the speaker's words start, for a speaker standing at (px, pz): 0 once
+     * the camera is at the stop; else the camera's time to the end of its route at its own pace,
+     * when that route ends by them (the tour's leg to their stop). Infinity when unknown: off a
+     * route there is no telling when the camera gets there (a straight line would say too soon).
+     */
+    speechIn(px, pz) {
+      if (!speaker) return Infinity;
+      if (speakingNow) return 0;
+      const s = Math.hypot(vx, vz), end = route ? route[route.length - 1] : null;
+      if (!(s >= APPROACH_STILL_M_S) || !end || Math.hypot(end.x - px, end.z - pz) >= APPROACH_HOST_PREPARE_M) return Infinity;
+      return (this.routeLeft ?? Infinity) / s;
+    },
 
     /** Where on the route the camera is: the nearest segment from where it was last. */
     advanceRoute() {
@@ -205,22 +249,30 @@ export function createApproachPlanner({ choose, tiers = ['full', 'balanced'], ma
     actor(a) {
       if (!a.inRange || a.indoors || a.disposed || !a.root?.position) { a.approach = null; a.prefetchKeep = false; return; }
       const host = !!a.jauntHost || approach.hosts.has(a.id) || (!!a.personId && approach.hosts.has(a.personId));
-      const r = a.approach = approach.read(a.root.position.x, a.root.position.z, { host, distance: a.distance }, a.approach ?? {});
+      const px = a.root.position.x, pz = a.root.position.z;
+      const r = a.approach = approach.read(px, pz, { host, distance: a.distance }, a.approach ?? {});
       r.host = host;
+      // T-4293: the tour's speaker, about to speak: first in the order, and prepared at the
+      // nearest level whatever their distance, so they are themselves when their words start.
+      const who = approach.speaker;
+      r.speech = !!who && (a.id === who || a.personId === who) && approach.speechIn(px, pz) <= APPROACH_SPEECH_LEAD_S;
+      if (r.speech) r.rank = 0;
       // Turned away from (or gone out of range), a level asked for ahead is let go.
       a.prefetchKeep = r.inView || host;
       if (a.prefetching?.size) preparing++;
-      const hostNear = host && r.now < APPROACH_HOST_PREPARE_M;
+      const hostNear = (host && r.now < APPROACH_HOST_PREPARE_M) || r.speech;
       if (!prepare || !a.prefetchKeep || !(r.closing || hostNear) || typeof a.prefetch !== 'function') return;
       const target = a.wanted >= 0 ? a.wanted : a.lod;
       const want = choose(hostNear ? 0 : r.closest, a.tier, -1, a.instance?.lod);
       if (want >= 0 && target >= 0 && want < target && !a.parked?.has(want) && !a.prefetching?.has(want)) { r.want = want; ahead.push(a); }
     },
     flush() {
-      if (ahead.length && preparing < max && !busy()) {
+      if (ahead.length) {
+        const quiet = !busy();
         ahead.sort((x, y) => x.approach.rank - y.approach.rank);
         for (const a of ahead) {
-          if (preparing >= max) break;
+          // T-4293: the speaker about to speak does not wait for a quiet queue or a free place.
+          if (!a.approach.speech && (!quiet || preparing >= max)) continue;
           if (a.prefetch(a.approach.want)) preparing++;
         }
       }

@@ -35,6 +35,16 @@ export const STRIDE_M = 1.45;
 export const RUN_FRAMES = 8;
 export const RUN_M_S = 3.4;
 
+/**
+ * T-4317 (T-3553 P6, "a set-down basket still shows in the crowd"): a thing carried in the hand,
+ * not worn on the body (the 1904 market basket and the cloth over it). A dress may set it down
+ * (`hide`); the whole figure then draws none of it (human-looks.js dressCloth) and holds nothing
+ * (humans.js), so the shared body must be able to leave it out too. It keeps its own points in the
+ * merge (nothing is folded into it, it is folded into nothing), so leaving it out leaves no hole in
+ * the skirt beside it or the hand round its handle, and its slot says `carried`.
+ */
+export const CARRIED_PIECE = /^accessory__\w*basket/;
+
 const DRAW_ORDER = [/garment_outer/, /headwear/, /garment_upper/, /^accessory/, /garment_lower/, /footwear/, /^hair/, /^skin/];
 const layerLift = (entry) => (DRAW_ORDER.length - entry.priority) * LAYER_LIFT_M;
 const priorityOf = (name) => { const i = DRAW_ORDER.findIndex((re) => re.test(name ?? '')); return i < 0 ? 4 : i; };
@@ -46,7 +56,7 @@ function pieces(root) {
     if (!o.isMesh || !o.geometry?.attributes?.position || o.visible === false) return;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!m || m.visible === false || /eyes__|_eyes_/.test(`${m.name} ${o.name}`)) return;
-    meshes.push({ mesh: o, material: m, priority: priorityOf(m.name), region: regionOf(m.name) });
+    meshes.push({ mesh: o, material: m, priority: priorityOf(m.name), region: regionOf(m.name), carried: CARRIED_PIECE.test(m.name ?? '') });
   });
   meshes.sort((a, b) => a.priority - b.priority);
   return meshes;
@@ -104,7 +114,7 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   const headCell = cell === CLUSTER_M.full ? 0.012 : cell === CLUSTER_M.balanced ? 0.022 : 0;
   const head = headCell ? root.getObjectByName('head') : null;
   const neckY = head?.isBone ? head.getWorldPosition(v).y - 0.055 : Infinity;
-  const bodyCells = new Map(), headCells = new Map();
+  const bodyCells = new Map(), headCells = new Map(), carriedCells = new Map(), carriedHead = new Map();
   const reps = [];          // [{ entry, index }]
   const repPos = [];        // x, y, z of each kept point
   const repOf = meshes.map(({ mesh }) => new Int32Array(mesh.geometry.attributes.position.count).fill(-1));
@@ -126,17 +136,20 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
       const cx = Math.floor(v.x / size), cy = Math.floor(v.y / size), cz = Math.floor(v.z / size);
       const merge = fine ? headCell * 0.6 : MERGE_M;
       let best = -1, bestD = merge * merge;
-      if (entry.priority > meshes[0].priority) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      if (entry.priority > meshes[0].priority && !entry.carried) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
         const r = cells.get(cellKey(cx + dx, cy + dy, cz + dz));
-        if (r === undefined || reps[r].entry.priority >= entry.priority) continue;
+        if (r === undefined || reps[r].entry.priority >= entry.priority || reps[r].entry.carried) continue;
         const ex = repPos[r * 3] - v.x, ey = repPos[r * 3 + 1] - v.y, ez = repPos[r * 3 + 2] - v.z;
         const dd = ex * ex + ey * ey + ez * ez;
         if (dd < bestD) { bestD = dd; best = r; }
       }
       if (best < 0) {
+        // A carried piece clusters on a grid of its own (and the rest on theirs): a cell shared
+        // with the skirt or the hand would weld the two.
+        const own = entry.carried ? (fine ? carriedHead : carriedCells) : cells;
         const key = cellKey(cx, cy, cz);
-        best = cells.get(key) ?? -1;
-        if (best < 0) { best = reps.length; reps.push({ entry, index: i }); repPos.push(v.x, v.y, v.z); cells.set(key, best); }
+        best = own.get(key) ?? -1;
+        if (best < 0) { best = reps.length; reps.push({ entry, index: i }); repPos.push(v.x, v.y, v.z); own.set(key, best); }
       }
       const outer = reps[best].entry;
       if (outer.material !== entry.material && outer.region === 0) {
@@ -317,7 +330,7 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
     if (entry.region !== 0) return;
     const name = entry.material.name ?? '';
     let k = slotIndex.get(name);
-    if (k == null) { slotIndex.set(name, k = slots.length); slots.push({ material: name, points: 0, meshes: new Set(), base: null }); }
+    if (k == null) { slotIndex.set(name, k = slots.length); slots.push({ material: name, points: 0, meshes: new Set(), base: null, carried: entry.carried }); }
     slots[k].points++;
   });
   for (const { mesh, material, region: rg } of meshes) if (rg === 0 && slotIndex.has(material.name ?? '')) slots[slotIndex.get(material.name ?? '')].meshes.add(mesh.name ?? '');
@@ -344,7 +357,7 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
     const counts = under.get(sl.material);
     let best = null, most = 0;
     for (const [key, n] of counts ?? []) if (n > most) { most = n; best = key; }
-    return { material: sl.material, meshes: [...sl.meshes], base: sl.base ?? [1, 1, 1], under: best };
+    return { material: sl.material, meshes: [...sl.meshes], base: sl.base ?? [1, 1, 1], under: best, ...(sl.carried ? { carried: true } : {}) };
   });
   yield;
   const geometry = new THREE.BufferGeometry();
