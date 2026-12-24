@@ -1,0 +1,17 @@
+{
+ "max_usd": 0.3,
+ "request": 11,
+ "note": "1871 AI-drawn references for three more lamps (T-4586): a table kerosene lamp, a gas wall bracket and a hanging library lamp.",
+ "dest": "inputs/1871/ai/drawn_lamps",
+ "prompts": {
+  "file": "inputs/1871/ai/prompts.json",
+  "model": "fal-ai/flux/dev",
+  "seed": 11,
+  "only": [
+   "table_lamp",
+   "gas_bracket",
+   "library_lamp"
+  ]
+ },
+ "jobs": []
+}
