@@ -27,11 +27,16 @@
  * (human-skirt.js) hangs from the new hem. A reconstructed length (liberty L-1933-fair-people-dress).
  */
 import * as THREE from 'three';
-import { cutGeometry } from './human-cut.js';
+import { cutGeometry, compactGeometry } from './human-cut.js';
 import { frameOf } from './human-frockcoat.js';
 import { sceneYear } from './human-regulars.js';
 import { SACK } from './human-menswear.js';
-import { shape1893 } from './human-shape-1893.js';
+import { drapeFolds } from './human-ease.js';
+import { fitBodices } from './human-bodice-fit.js';
+import { fitTrouserPanels } from './human-trouser-panels.js';
+import { shape1893, shapePeriod } from './human-shape-1893.js';
+
+export { compactGeometry };
 
 /** From `from`, a skirt's hem `calf` of the way from the knee joint down to the ankle; a girl's
  * frock `kneeUp` above the knee joint; an apron `apronUp` above the skirt it covers (metres per
@@ -45,36 +50,6 @@ const PLUMES = /(^|_)lady_hat_plumes$/;
 export const PLUMES_ONLY = Object.freeze([1893]);
 const ADULT_LEG_M = 0.85;
 const pieceOf = (o) => String(o.name ?? '').replace(/_lod\d*$/, '');
-
-/**
- * Drop the points no triangle uses any more (the cloth cut away). They must go: the crowd's
- * middle bodies cluster every point of a mesh, and a coat's cut-off tails left in its arrays
- * would still claim the trousers under them (crowd-body.js), drawing the old length in the
- * coat's cloth.
- */
-export function compactGeometry(geometry) {
-  const idx = geometry.index, n = geometry.attributes.position.count;
-  if (!idx) return 0;
-  const map = new Int32Array(n).fill(-1);
-  let m = 0;
-  for (let t = 0; t < idx.count; t++) { const i = idx.getX(t); if (map[i] < 0) map[i] = m++; }
-  if (m === n) return 0;
-  const from = new Int32Array(m);
-  for (let i = 0; i < n; i++) if (map[i] >= 0) from[map[i]] = i;
-  const shrink = (attr) => {
-    const size = attr.itemSize, Arr = attr.isInterleavedBufferAttribute ? attr.data.array.constructor : attr.array.constructor;
-    const out = new THREE.BufferAttribute(new Arr(m * size), size, attr.normalized);
-    for (let j = 0; j < m; j++) for (let d = 0; d < size; d++) out.setComponent(j, d, attr.getComponent(from[j], d));
-    out.name = attr.name;
-    return out;
-  };
-  for (const [name, attr] of Object.entries(geometry.attributes)) geometry.setAttribute(name, shrink(attr));
-  for (const [name, list] of Object.entries(geometry.morphAttributes)) geometry.morphAttributes[name] = list.map(shrink);
-  const Idx = m > 65535 ? Uint32Array : Uint16Array, next = new Idx(idx.count);
-  for (let t = 0; t < idx.count; t++) next[t] = map[idx.getX(t)];
-  geometry.setIndex(new THREE.BufferAttribute(next, 1));
-  return n - m;
-}
 
 /** The hem's height above the hips (negative: below them), in the body frame, for a piece. */
 export function hemHeight(fr, piece) {
@@ -90,6 +65,12 @@ export function hemHeight(fr, piece) {
  */
 export function hemSkirts(root, { sceneId = null } = {}) {
   const year = sceneYear(sceneId);
+  if (root?.traverse && year) {
+    drapeFolds(root, year);
+    fitBodices(root);
+    fitTrouserPanels(root);
+    shapePeriod(root, { sceneId });
+  }
   // T-4415: at the 1893 fair the 1904 picture hat's ostrich plumes are put away too (a woman of
   // 1893 wears a small hat of her own, human-wear-1893.js); her skirt keeps its length.
   const plumesOnly = PLUMES_ONLY.includes(year);

@@ -196,7 +196,9 @@ export const GROUNDS = Object.freeze({ off_m: [3, 7], spots: 3, at_s: [8, 16] })
  *  of them; they wait at it at most open_wait_s; it shuts once they are shut_past_m beyond it;
  *  a follower starts up follow_s after the last one; one waits for a way in use at most busy_s;
  *  a passage taking longer than stuck_s is let go. */
-export const PASSAGE = Object.freeze({ open_ahead_m: 2.2, open_wait_s: 5, shut_past_m: 1.3, follow_s: 3, busy_s: 25, stuck_s: 60, body_wait_s: 12 });
+export const PASSAGE = Object.freeze({ open_ahead_m: 2.2, open_wait_s: 5, shut_past_m: 1.3, follow_s: 3, busy_s: 25, stuck_s: 60, body_wait_s: 12,
+  // T-4321 (H36): one waiting for a busy way stands this far beside its foot, and this far back.
+  aside_m: 1.1, aside_back_m: 0.5 });
 /** T-3505: a break indoors: a door this near; a beat of every_s, the break for_s, in p of beats. */
 export const BREAK = Object.freeze({ reach_m: 45, every_s: [150, 330], for_s: [28, 75], p: 0.55 });
 /**
@@ -205,6 +207,10 @@ export const BREAK = Object.freeze({ reach_m: 45, every_s: [150, 330], for_s: [2
  * (followed_s); their own day's walk is taken when it is at least own_min_m long.
  */
 export const OUTING = Object.freeze({ for_s: 420, followed_s: 45, own_min_m: 40 });
+/** T-3573: the pace (m/s) two of a household on a walk together go at (a child's). */
+export const TOGETHER_M_S = 0.65;
+/** T-4322 (H37): how far along the leg the second of two walking together comes beside the first. */
+const BESIDE_M = 1.6;
 /**
  * T-3553 (the owner, 2026-11-16: "make sure there are people present and doing interactive works
  * and daily activities and relevant actions and in scene of jaunt all eras"): at a jaunt stop
@@ -856,7 +862,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
   standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity,
-  away = null, walkViews = null } = {}) {
+  away = null, walkViews = null, groupTalk = null, groupPace = null, streetKnots = null } = {}) {
   // T-4149 (the owner's 1871 walk, 2026-12-11: "during the Great Fire people idle and walk calmly"):
   // `away(person)` true takes that person's everyday day away (AWAY_DAY: not out, not drawn) while
   // it holds. main.js says so in the Great Fire roam for whoever's home or work the fire has reached
@@ -904,6 +910,52 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   /** Lazy household residents, materialized for a nearby outing or a door call. */
   expandInside(inside);
   const insideOnly = (inside?.people ?? []).filter((x) => x?.person && x.home);
+  /**
+   * T-4322 (H37): in a templated town (inside.routines: 1835's, 1871's), everyone out on a talk at
+   * their door that names no knot, with others out on one near them, stands with them in a knot
+   * (street-knots.js, handed in by main.js as `streetKnots`), worked out for the whole town once
+   * for each date and minute of the scene's clock, the same wherever the visitor stands:
+   * person -> { knot, ids, centre, spot, stay_s }, or null (a pair chat or a job, as before).
+   */
+  let streetPlan = { at: null, map: new Map() };
+  const streetWindows = new Map();
+  function streetKnotOf(person) {
+    if (typeof streetKnots !== 'function' || !inside?.routines) return null;
+    const today = date(), now = hour();
+    if (!Number.isFinite(now)) return null;
+    const at = `${today}|${Math.round(now * 60)}`;
+    if (streetPlan.at !== at) {
+      const h = ((now % 24) + 24) % 24, rows = [];
+      if (streetWindows.date !== today) { streetWindows.clear(); streetWindows.date = today; }
+      for (const entry of insideOnly) {
+        if (!entry.routine || entry.care_only || !entry.asset_id || !entry.points || !onDate(today, entry.presence) || away?.(String(entry.person))) continue;
+        // Only a routine with a talk out of doors at this hour (shifted by the entry's own) is read further.
+        let wins = streetWindows.get(entry.routine);
+        if (!wins) {
+          const v = (inside.routines[entry.routine] ?? []).find((x) => onDate(today, x.dates));
+          wins = (v?.spans ?? []).filter((x) => !x.indoors && x.activity === 'talk' && !x.knot);
+          streetWindows.set(entry.routine, wins);
+        }
+        if (!wins.length) continue;
+        const shift = Number(entry.shift) || 0, t = (x) => (x <= 0 || x >= 24 ? x : Math.round((x + shift) * 100) / 100);
+        if (!wins.some((x) => inSpan(h, { from: t(x.from), to: t(x.to) }))) continue;
+        const span = templateSpanAt(inside.routines[entry.routine], entry, today, now);
+        if (!span || span.indoors || span.away || !span.at || span.activity !== 'talk' || span.knot) continue;
+        rows.push({ person: entry.person, e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 });
+      }
+      let map = new Map();
+      try { map = streetKnots(rows, { ring: ringAbout, clear: (a, b) => clear(a, b) && !standClear?.(b) }); }
+      catch (err) { problems.push(`human-days: street knots: ${err?.message ?? err}`); }
+      streetPlan = { at, map };
+    }
+    return streetPlan.map.get(String(person)) ?? null;
+  }
+  /** A talk span of `person` played as their street knot's (its place in the ring), or null. */
+  const streetSpan = (person, span) => {
+    if (!span || span.indoors || span.away || !span.at || span.activity !== 'talk' || span.knot) return null;
+    const k = streetKnotOf(person);
+    return k ? { ...span, knot: k.knot, street: k, at: { ...span.at, local_e: k.spot.e, local_n: k.spot.n, heading_deg: k.spot.heading_deg } } : null;
+  };
   const householdCare = (inside?.care ?? []).filter(x => x?.person && x.home && x.care_only);
   /**
    * T-3556: the building an inside-only person is in now: their place of business (`work`) while
@@ -945,11 +997,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   const byStructure = new Map();
   for (const s of doors?.structures ?? []) byStructure.set(s.structure, s);
 
+  // T-4299: at the eyes themselves where the body can say (human-life.js eyePoint; a girl's are not
+  // at 1.6 m), and kept on them as they move (attend's `of`).
   const headOf = (actor) => {
-    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); v.y += HEAD_M; return v; }
+    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); if (actor.life?.eyePoint?.(v)) return v; v.y += HEAD_M; return v; }
     return null;
   };
-  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds); };
+  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds, at.life); };
   const talk = (actor, on) => actor.actions?.setTalk?.(on);
   // T-3744: a visitor in the air (Fly, a film's camera) has no feet in the town, but their eye
   // still sees it: within NEAR_M of the eye, people walk and turn rather than jump into place.
@@ -1058,7 +1112,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   // ── T-3524: passages ──────────────────────────────────────────────────────────────
   /** The passage a door is (house-doors.js), or null for a door that is only stood at. */
   const passageOf = (door) => {
-    const pass = door?.id ? passages?.passage?.(door.id) ?? null : null;
+    // T-4321 (H36): a plain door whose leaf its model draws is a doorway that opens (house-doors.js).
+    const pass = door?.id ? passages?.passage?.(door.id) ?? passages?.doorway?.(door) ?? null : null;
     // A passage whose way is not laid (its fixtures not built) is only stood at.
     return pass && pass.way()?.length >= 2 ? pass : null;
   };
@@ -1069,6 +1124,19 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   function waitFor(p, until, then, seconds) {
     if (until()) { then(); return; }
     waits.push({ p, token: p.token, until, then, deadline: clock + seconds });
+  }
+  /**
+   * T-4321 (People H36: "no figure ... walks through a closed door"): as waitFor, but one the
+   * visitor can see goes on waiting past `seconds` while `until` is false; their wait running out
+   * lets them through a shut door, or onto a busy stair, only where nobody is near to see it
+   * (`unseen`, if given, is what they do then instead of `then`).
+   */
+  function waitSeen(p, until, then, seconds, unseen = then) {
+    waitFor(p, until, () => {
+      if (until()) then();
+      else if (near(p.actor.e, p.actor.n)) waitSeen(p, until, then, seconds, unseen);
+      else unseen();
+    }, seconds);
   }
   function stepWaits() {
     if (!waits.length) return;
@@ -1125,23 +1193,44 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const w = wayOf(p, pass);
     const k = w.door;
     go(p, w[0], bearing(w[1].e - w[0].e, w[1].n - w[0].n), () => {
-      waitFor(p, () => wayFree(pass, 'in'), () => {
+      const up = () => {
         onWay(p, pass, 'in');
         const t = ++p.token;
         const done = () => { offWay(p); inside(); };
         const atDoor = () => {
           if (p.token !== t) return;
           pass.hold(p);
-          waitFor(p, () => pass.isOpen(), () => {
+          // T-4321: in sight, never on through a shut door; unseen, in at once.
+          waitSeen(p, () => pass.isOpen(), () => {
             const t2 = ++p.token;
             if (!a.walkPath(w.slice(k), { onArrive: () => { if (p.token === t2) done(); } })) done();
-          }, PASSAGE.open_wait_s);
+          }, PASSAGE.open_wait_s, () => { a.path = null; done(); });
         };
-        if (!a.walkPath?.(w.slice(0, k + 1), { onArrive: atDoor })) { done(); return; }
+        // From where they waited (aside, below), back to the foot and up.
+        const from = dist(a, w[0]) > 0.05 ? [{ e: a.e, n: a.n, y: null }] : [];
+        if (!a.walkPath?.([...from, ...w.slice(0, k + 1)], { onArrive: atDoor })) { done(); return; }
         // The door starts to open as they come up to it.
         waitFor(p, () => dist(a, w[k]) < PASSAGE.open_ahead_m, () => pass.hold(p), PASSAGE.stuck_s);
-      }, PASSAGE.busy_s);
+      };
+      if (wayFree(pass, 'in')) { up(); return; }
+      // T-4321 (H36, blocked entrances): someone is coming down the way. They wait for them aside
+      // of its foot, not on it: the one coming out walks off the way's foot, and walked into them.
+      const aside = asideOf(w);
+      const t0 = ++p.token;
+      const wait = () => { if (p.token === t0) waitSeen(p, () => wayFree(pass, 'in'), up, PASSAGE.busy_s); };
+      if (!aside || !a.walkPath?.([{ e: a.e, n: a.n }, aside], { onArrive: wait })) wait();
     });
+  }
+  /** T-4321: where one waits for a busy way: beside its foot and a little back, on clear ground. */
+  function asideOf(w) {
+    const L = Math.hypot(w[0].e - w[1].e, w[0].n - w[1].n);
+    if (!(L > 1e-6)) return null;
+    const d = { e: (w[0].e - w[1].e) / L, n: (w[0].n - w[1].n) / L };
+    for (const k of [1, -1]) {
+      const q = { e: w[0].e + d.e * PASSAGE.aside_back_m + d.n * k * PASSAGE.aside_m, n: w[0].n + d.n * PASSAGE.aside_back_m - d.e * k * PASSAGE.aside_m };
+      if (clear(w[0], q)) return q;
+    }
+    return null;
   }
   /**
    * T-3553 (owner, 2026-11-23: people "do not walk down or up steps sometimes to get into or out
@@ -1169,7 +1258,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     }
     const w = wayOf(p, pass);
     const back = [...w].reverse();
-    waitFor(p, () => wayFree(pass, 'out'), () => {
+    waitSeen(p, () => wayFree(pass, 'out'), () => {
       onWay(p, pass, 'out');
       a.path = null;
       a.e = back[0].e; a.n = back[0].n; a.standY = back[0].y;
@@ -1181,7 +1270,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       waitFor(p, () => drawn(a), () => {
         pass.hold(p);
         ++p.token;
-        waitFor(p, () => pass.isOpen(), () => {
+        // T-4321: in sight, they wait behind a door that will not open rather than come through it.
+        waitSeen(p, () => pass.isOpen(), () => {
           const t2 = ++p.token;
           const done = () => { offWay(p); out(back.at(-1)); };
           if (!a.walkPath?.(back, { onArrive: () => { if (p.token === t2) done(); } })) { done(); return; }
@@ -1255,6 +1345,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   }
   /** An inside-only person's figure, built at the door they were asked for at. */
   function summon(entry, door) {
+    // An offer made before a coach claimed its driver may still be pending.
+    if (humans.transferred?.(entry.person)) return null;
     if (entry.care_only) return null; // infants never acquire an independent walking actor
     // T-3553: one the crowd draws out of doors now is built where it draws them, already out,
     // never at their door while the street one is taken away (one person, drawn once).
@@ -1478,7 +1570,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       youth: /(^|_)teen(_|$)/.test(asset), toddler: /toddler/.test(asset), group: p.entry?.home ?? null };
     p.taskWho = who;
     if (act === 'stand') return idleTask(span.doing, who);
-    return act === 'work' || act === 'walk' ? taskFor(span.doing, who) : null;
+    // T-4317 (H32): a work span that names only a place is at that place's ordinary work (workTask).
+    if (act === 'work') return (tasks?.workTask ?? taskFor)(span.doing, who);
+    return act === 'walk' ? taskFor(span.doing, who) : null;
   }
 
   const between = (p, [lo, hi]) => lo + (hi - lo) * p.rand();
@@ -1574,7 +1668,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   /** Move a person to `span` (the hour has turned, or they were let go from a call). */
   function enter(p, written) {
     const asked = written;   // what the hour gave (the loop compares it), whatever is played
-    if ((p.actor.instance?.scene === '1904' || p.entry) && (written.activity === 'talk' || (p.entry?.supervised && !written.indoors && !written.away)) && !p.social) {
+    // T-4322 (H37): a talk at the door with neighbours out at theirs is played in their knot.
+    if (p.entry && !p.social) written = streetSpan(p.entry.person, written) ?? written;
+    if ((p.actor.instance?.scene === '1904' || p.entry) && !written.street && (written.activity === 'talk' || (p.entry?.supervised && !written.indoors && !written.away)) && !p.social) {
       const r = startSocial(p, written);
       if (r.ok) return;
       // No available companion: return to household duties rather than wait alone; except
@@ -1674,7 +1770,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const entry = insideOnly.filter(x => x.person !== keyOf(p) && x.home === where && (!adult || !CHILD_RE.test(x.asset_id ?? ''))
         && (!supervised || p.entry.caregivers?.includes(x.person))
         && (!x.supervised || x.caregivers?.includes(keyOf(p)))
-        && allows(x.person, { e: p.actor.e, n: p.actor.n })
+        && !humans.transferred?.(x.person) && allows(x.person, { e: p.actor.e, n: p.actor.n })
         && (!p.entry?.door || x.door === p.entry.door) && onDate(date(), x.presence)
         && !spanAt(dayOn(x, date(), x.person), hour())?.away
         && !spawned.some(m => m.entry === x))
@@ -1747,7 +1843,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       go(m, targets[i], bearing(targets[i].e - m.actor.e, targets[i].n - m.actor.n), () => {
         if (m.social !== s) return;
         if (++s.arrived === s.members.length) { s.moving = false; s.leg = !s.leg; s.nextMove = clock + 3; }
-      }, { speed: .65, direct: true });
+      }, { speed: TOGETHER_M_S, direct: true });
     }
   }
 
@@ -1767,8 +1863,22 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const w = s.walk;
     if (w.k >= route.length - 1) w.dir = -1; else if (w.k <= 0) w.dir = 1;
     const next = w.k + w.dir, to = route[next];
+    // T-4322 (H37): with `groupPace`, the second walks beside the first, square to each leg, on the
+    // side they stood when they set off (the side kept as a fixed offset had them in single file
+    // on a leg along it); and the two keep one pace (paceTogether).
+    let side = s.side;
+    if (groupPace) {
+      const de = to.e - route[w.k].e, dn = to.n - route[w.k].n, L = Math.hypot(de, dn);
+      if (L > 0.05) {
+        if (!s.beside) {
+          const [a, b] = s.members.map((m) => m.actor);
+          s.beside = { sign: de * (b.n - a.n) - dn * (b.e - a.e) >= 0 ? 1 : -1, m: Math.min(1.1, Math.max(0.7, dist(a, b))) };
+        }
+        side = { e: (-dn / L) * s.beside.sign * s.beside.m, n: (de / L) * s.beside.sign * s.beside.m };
+      }
+    }
     const targets = s.members.map((m, i) => {
-      const off = i ? { e: to.e + s.side.e, n: to.n + s.side.n } : to;
+      const off = i ? { e: to.e + side.e, n: to.n + side.n } : to;
       return i && !clear(to, off) ? to : off;
     });
     const heading = bearing(to.e - route[w.k].e, to.n - route[w.k].n);
@@ -1781,8 +1891,28 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           w.k = next; s.moving = false;
           s.nextMove = clock + (next === 0 || next === route.length - 1 ? between(m, WALK.pause_s) : 0.2);
         }
-      }, { speed: .65 });
+      }, { speed: TOGETHER_M_S });
+      if (groupPace && i && side !== s.side) stepBeside(m.actor, route[w.k], to, side, targets[i]);
     }
+  }
+
+  /** T-4322 (H37): the second of two walking together, off to one side of the leg's line, steps
+   *  out to their place beside the first in the first stride or two of the leg (BESIDE_M), not by
+   *  drifting across over the whole leg (walking close behind or into the first meanwhile). Only
+   *  on a straight way (two points) whose step aside is clear. */
+  function stepBeside(a, from, to, side, target) {
+    const path = a.path;
+    if (!path || path.arrived || path.leg !== 0 || (path.t ?? 0) > 0.01 || path.pts.length !== 2) return;
+    const de = to.e - from.e, dn = to.n - from.n, L = Math.hypot(de, dn);
+    if (L < 3 * BESIDE_M) return;
+    const u = { e: de / L, n: dn / L }, p0 = path.pts[0];
+    const along = (p0.e - from.e) * u.e + (p0.n - from.n) * u.n;
+    const lineE = from.e + side.e, lineN = from.n + side.n;
+    const off = Math.abs((p0.e - lineE) * -u.n + (p0.n - lineN) * u.e);
+    if (off < 0.3 || along + BESIDE_M > L - BESIDE_M) return;
+    const mid = { e: lineE + u.e * (along + BESIDE_M), n: lineN + u.n * (along + BESIDE_M) };
+    if (!clear(p0, mid) || !clear(mid, target)) return;
+    path.pts.splice(1, 0, { e: mid.e, n: mid.n, y: null });
   }
 
   /** T-3554: the two of a chat turned to face each other (a turn under way is left to finish;
@@ -1836,6 +1966,27 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (s.outing) { stepOuting(s); if (!s.moving) chatFacing(s); continue; }
       chatFacing(s);
     }
+  }
+  /**
+   * T-4322 (H37): two walking a leg together (stepOuting, stepWalkTogether) keep one pace
+   * (group-pace.js, handed in by main.js as `groupPace`): each one's speed set from how far all of
+   * them have still to go, so that one slowed for someone coming slows the other, one behind comes
+   * level and nobody sets off before the other's way is found. Without it, each at their own.
+   */
+  function paceTogether(s, dt) {
+    if (!groupPace || !s.moving) { s.paceWait = 0; return; }
+    const rows = s.members.map((m) => {
+      const path = m.actor.path;
+      // One whose way is still being found has not set off; one with no way left is there.
+      const going = !m.pendingHostMove;
+      return { left: path && !path.arrived ? groupPace.pathLeft(path) : 0, k: m.actor.paceK ?? 1, going };
+    });
+    s.paceWait = rows.some((r) => !r.going) ? (s.paceWait ?? 0) + dt : 0;
+    const speeds = groupPace.groupSpeeds(rows, s.pace ?? TOGETHER_M_S, s.paceWait);
+    s.members.forEach((m, i) => {
+      const path = m.actor.path;
+      if (path && !path.arrived) path.speed = groupPace.pathSpeedFor(speeds[i], m.actor.paceK ?? 1);
+    });
   }
   /** The building of today's day whose door is nearest the span's place, within BREAK.reach_m. */
   function homeOf(p, span) {
@@ -1946,7 +2097,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!groups.has(s.knot)) groups.set(s.knot, []);
       groups.get(s.knot).push(p);
     }
-    for (const [id, g] of talks) if (!groups.has(id)) { if (g.speaker) talk(g.speaker.actor, false); talks.delete(id); }
+    if (streetKnots) streetLeave(groups);
+    for (const [id, g] of talks) if (!groups.has(id)) {
+      if (g.speaker) talk(g.speaker.actor, false);
+      for (const sid of g.talk?.talking() ?? []) { const m = g.by.get(sid); if (m) talk(m.actor, false); }
+      talks.delete(id);
+    }
+    if (groupTalk) { stepGroupTalks(dt, groups); return; }
     for (const [id, here] of groups) {
       if (!talks.has(id)) talks.set(id, { rand: seededRandom(`talk:${id}`), speaker: null, t: 0.5 });
       const g = talks.get(id);
@@ -1966,6 +2123,64 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         look(m.actor, next.actor, span + 0.4);
         if (g.rand() < TALK.nod_p) m.actor.life?.nod?.();
       }
+    }
+  }
+  /** T-4322 (H37): a street knot (streetKnotOf) thins and breaks up: each of its people goes back
+   *  in after their own stay (stay_s, from when they came to it), and one left alone in it, with
+   *  none of the others there or on their way, after alone_s. */
+  function streetLeave(groups) {
+    const mates = new Map();
+    for (const p of people) {
+      const s = p.play;
+      if (!s?.street || p.social || p.called || p.hosted || p.actor.indoors || (p.mode !== 'out' && p.mode !== 'going_out')) continue;
+      mates.set(s.knot, (mates.get(s.knot) ?? 0) + 1);
+    }
+    for (const [id, here] of groups) {
+      for (const p of [...here]) {
+        const s = p.play;
+        if (!s?.street || s.knot !== id) continue;
+        if (p.streetAt?.knot !== id) p.streetAt = { knot: id, t: clock, alone: null, left: false };
+        const st = p.streetAt;
+        if (st.left) continue;
+        const alone = (mates.get(id) ?? 0) < 2;
+        if (!alone) st.alone = null; else st.alone ??= clock;
+        if (clock - st.t < s.street.stay_s && !(alone && clock - st.alone >= s.street.alone_s)) continue;
+        st.left = true;
+        here.splice(here.indexOf(p), 1);
+        mates.set(id, (mates.get(id) ?? 1) - 1);
+        talk(p.actor, false);
+        restAfterTalk(p);
+      }
+      if (!here.length) groups.delete(id);
+    }
+  }
+  /** T-4322 (H37): a talk played by group-talk.js (main.js passes its createGroupTalk as
+   *  `groupTalk`): an addressee for each turn, pauses and the odd cut-in between turns, listeners
+   *  turning each in their own time and glancing away, nods one at a time, a large company split
+   *  into conversations of two to four neighbours. Without it, the talk above. */
+  function stepGroupTalks(dt, groups) {
+    for (const [id, here] of groups) {
+      if (!talks.has(id)) talks.set(id, { talk: groupTalk(`talk:${id}`), set: '', order: [], by: new Map(), speaker: null });
+      const g = talks.get(id);
+      const set = here.map((m) => String(m.id)).sort().join('|');
+      if (set !== g.set) {
+        // Ring order (the bearing of each from the company's middle), so that a conversation is
+        // of neighbours. Taken when the company changes, not every frame.
+        const ce = here.reduce((s, m) => s + m.actor.e, 0) / here.length, cn = here.reduce((s, m) => s + m.actor.n, 0) / here.length;
+        const ring = here.map((m) => ({ m, b: Math.atan2(m.actor.e - ce, m.actor.n - cn) })).sort((x, y) => x.b - y.b || String(x.m.id).localeCompare(String(y.m.id)));
+        for (const sid of g.talk.talking()) if (!here.some((m) => String(m.id) === sid)) { const gone = g.by.get(sid); if (gone) talk(gone.actor, false); }
+        g.set = set; g.order = ring.map((r) => String(r.m.id)); g.by = new Map(here.map((m) => [String(m.id), m]));
+      }
+      g.talk.update(dt, g.order, (kind, who, a, b) => {
+        const m = g.by.get(who);
+        if (!m) return;
+        if (kind === 'talk') talk(m.actor, a);
+        else if (kind === 'nod') m.actor.life?.nod?.();
+        else if (kind === 'look') {
+          const at = a === null ? null : g.by.get(a);
+          if (at) look(m.actor, at.actor, b); else if (a === null) m.actor.life?.attend?.(null);
+        }
+      });
     }
   }
 
@@ -2180,7 +2395,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!span || span.indoors || span.away || !span.at || (last?.date === date() && last.span === span)) return false;
       // T-3553: one the crowd draws out here already is the crowd's: it builds them where it
       // draws them as the visitor comes up (`materialize`), never a second of them from the door.
-      if (drawnAt?.(entry.person)) return false;
+      // T-3553: a coachman on his box is absent from the crowd but still
+      // belongs to the coach. Leave this outing slot for another resident.
+      if (humans.transferred?.(entry.person) || drawnAt?.(entry.person)) return false;
       return dist(pt(span.at), v) < 45 && (!about || about.open || dist(pt(span.at), about) <= about.r);
     });
     // Stable per-person staggering, rotating among everyone eligible this hour.
@@ -2433,7 +2650,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     /**
      * T-3553: the door `person` goes in and comes out by ({ e, n } of its step and of its leaf,
      * and the bearing out of it), the one of their own house (or place of business) nearest
-     * `near` ({ e, n }); null for one with no door known. The crowd walks them to it.
+     * `near` ({ e, n }); null for one with no door known. The crowd walks them to it, and through
+     * it where `opens` (its passage or doorway, or null) is one (T-4321).
      */
     doorFor(person, near = null) {
       const entry = insideOnly.find((x) => x.person === person);
@@ -2448,7 +2666,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       }
       if (!best) return null;
       const leaf = best.d.leaf ? pt(best.d.leaf) : best.step;
-      return { id: best.d.id ?? null, step: best.step, leaf, outward_deg: Number.isFinite(best.d.outward_deg) ? best.d.outward_deg : null };
+      // T-4321 (H36): and the passage or doorway it is (passageOf), which the crowd walks through.
+      return { id: best.d.id ?? null, step: best.step, leaf, outward_deg: Number.isFinite(best.d.outward_deg) ? best.d.outward_deg : null,
+        opens: passageOf(best.d) };
     },
     /**
      * T-3555: the town's carded people who are out of doors now and not built (no figure of
@@ -2490,6 +2710,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           span = { ...span, at: { ...way[k], heading_deg: bearing(way[k + 1].local_e - way[k].local_e, way[k + 1].local_n - way[k].local_n) },
             to_point: way[k + 1], via: [] };
         }
+        // T-4322 (H37): out talking at the door with neighbours: at their place in the knot's ring.
+        if (span.activity === 'talk' && !span.knot) span = streetSpan(entry.person, span) ?? span;
         const at = { e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 };
         const d = Math.hypot(at.e - v.e, at.n - v.n);
         if (d > within || !allows(entry.person, at)) continue;
@@ -2696,6 +2918,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       dt = Math.min(dt, 0.25);
       clock += dt;
       stepSocials();
+      if (groupPace) for (const s of socials) paceTogether(s, dt);
       syncTasks();
       const h = hour();
       const today = date();
@@ -2986,6 +3209,8 @@ const KIND_FALLBACK = Object.freeze({
   carry: ['Carry goods', '⚒'], scrub: ['Scrub', '⌂'], wash: ['Do the washing', '⌂'], sweep: ['Sweep', '⌂'],
   water: ['Fetch water', '◒'], wood: ['Carry wood', '⚒'], inspect: ['Look things over', '↗'], smoke: ['Take a breather', '◌'],
   sew: ['Mend and repair', '⚒'], cook: ['Prepare food', '♨'],
+  // T-4317 (H32)
+  hay: ['Rake the hay', '⚒'], quench: ['Cool the iron', '⚒'],
 });
 
 /** Short action names, with the full reconstructed description in the detail. `kind`: the work the

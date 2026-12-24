@@ -13,8 +13,10 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 }`)}`, import.meta.url);
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
+const { bearingToYaw } = await import('../renderers/web/js/terrain.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const dataBase = new URL('../data/', import.meta.url);
+const { features } = JSON.parse(await readFile(new URL('traces/fairgrounds/1893/honor-walks.json',dataBase)));
 const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
 const field = await loadHeightfield(scene.terrain_epoch);
 const dry = (e, n) => field.contains(e, n) && field.sample(e, n) > field.meta.water_surface_m;
@@ -178,9 +180,41 @@ for (const detail of ['full','light']) {
         }
       }
     }
-    // Both side rails must stop a pedestrian while still on the deck.
-    for (const side of [-1,1]) {
-      place(mid,yaw-side*90);
+    // T-4494. Walk from the Agriculture bank round the rail, across to
+    // La Rábida and back to the other side of the west approach. Turning
+    // onto the incline used to catch the rail or step off the high side.
+    const inlet = id==='south_inlet_bridge';
+    if (inlet) {
+      const west = features.find(f=>f.name==='Implements and South Pond').line;
+      const east = features.find(f=>f.name==='La Rábida inlet bank').line;
+      const gaps = west.map(([e,n])=>Math.hypot(e-a[0],n-a[1]));
+      const turn = gaps.indexOf(Math.min(...gaps));
+      assert.ok(turn>0 && turn+1<west.length && gaps[turn]<1, id+' west turn');
+      assert.deepEqual(east.at(-1),b,id+' east turn');
+      const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));
+      for (const [e,n] of [...west.slice(turn-1,turn+2),a,...east]) {
+        const ray = new THREE.Raycaster(new THREE.Vector3(e,4,-n),down);
+        const hit = ray.intersectObjects(paving,false)[0];
+        assert.ok(dry(e,n) && hit && Math.abs(hit.point.y-walker.surfaceAt(e,n))<.15,
+          id+' missing bank paving at '+[e,n]);
+      }
+      const [local_e,local_n] = west[turn-1];
+      walker.teleport({local_e,local_n});
+      const out = [west[turn],a,...[...east].reverse()];
+      for (const [e,n] of [...out,...out.slice(0,-1).reverse(),west[turn+1]]) {
+        const gap = ()=>Math.hypot(e-foot.e,n-foot.n);
+        while (gap()>.13) {
+          const last = gap(), h = foot.groundY;
+          foot.yaw = bearingToYaw(Math.atan2(e-foot.e,n-foot.n)*180/Math.PI);
+          walker.update(.04,move);
+          assert.ok(last-gap()>.01 && Math.abs(foot.groundY-h)<.15 && !foot.flying,
+            id+' bank turn blocked at '+[foot.e,foot.n]);
+        }
+      }
+    }
+    // Try both rails at the crest and just inside each inlet ramp toe.
+    for (const x of inlet ? [1,mid,length-1] : [mid]) for (const side of [-1,1]) {
+      place(x,yaw-side*90);
       for (let i=0; i<85; i++) walker.update(.05,move);
       const clearance=width/2-side*across();
       assert.ok(clearance>.2 && clearance<1.3, id+' side rail '+side+' missed');

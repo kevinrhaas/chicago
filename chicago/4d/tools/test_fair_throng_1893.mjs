@@ -88,6 +88,9 @@ const ra = a.outdoors(STANDS.basin, 600, 1560), rb = b.outdoors(STANDS.basin, 60
 ok(JSON.stringify(ra.slice(0, 200)) === JSON.stringify(rb.slice(0, 200)), 'the same crowd for the same day and hour');
 const step = a.outdoors({ e: STANDS.basin.e + 8, n: STANDS.basin.n + 3 }, 600, 1560);
 const byId = new Map(step.map((o) => [o.person, o]));
+ok(ra.every(o => o.wholeNear), 'the fair protects the foreground for every party and guard');
+ok(ra.filter(o => o.path && byId.has(o.person)).every(o => o.path === byId.get(o.person).path
+  && o.returnPath === byId.get(o.person).returnPath), 'rereading the crowd preserves both legs including companions');
 const kept = ra.filter((o) => o.d < 15);
 ok(kept.length > 5 && kept.every((o) => byId.has(o.person) && JSON.stringify(byId.get(o.person).path ?? byId.get(o.person).at) === JSON.stringify(o.path ?? o.at)),
   `everyone within 15 m is still listed, at the same place, 9 m on (${kept.length})`);

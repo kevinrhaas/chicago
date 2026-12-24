@@ -4,6 +4,8 @@
  * Distance changes only the GLB tier, keeping every district and roof silhouette.
  */
 import * as THREE from 'three';
+import { surfaceIndex } from './surface-index-1871.js';
+import { CityPlacement, mapFootprints } from './city-footprints-1871.js';
 import { onesAttribute } from './shared-ones.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -27,7 +29,7 @@ export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
 import { neighbourhoodFronts } from './neighbourhood-fronts-1871.js';
-import { buildFrontsAsync, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { buildFrontsAsync, houseBlindOverrides, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
@@ -142,47 +144,7 @@ export function splitByCell(geometry,cellM,minTriangles=3000) {
  * Walk offsets and heights are generator data, never reconstructed in the viewer.
  * A lookup examines only the local cell; it never scans the city's street list. */
 export function createContextFloorIndex(surfaces = [], cellM = 64) {
-  if (!Number.isFinite(cellM) || cellM <= 0) throw Error('1871 context: invalid floor index cell size');
-  const cells=new Map();
-  for (const surface of surfaces) {
-    const {a,b,width_m:width,y}=surface;
-    // T-3869: a ribbon may slope, from y at a to y1 at b (the State Street viaduct's ramps).
-    const y1=surface.y1 ?? y;
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length!==2 || b.length!==2
-      || ![...a,...b,width,y,y1].every(Number.isFinite) || width<=0) throw Error('1871 context: invalid floor ribbon');
-    const de=b[0]-a[0], dn=b[1]-a[1], length=Math.hypot(de,dn);
-    if (length<=0) throw Error('1871 context: floor ribbon has no length');
-    const ue=de/length, un=dn/length, half=width/2;
-    // T-3944: a ribbon high enough to walk under (the viaduct's deck over the track) says so,
-    // and a walker below it is not lifted onto it
-    const row={a,ue,un,length,half,y,dy:(y1-y)/length,under:surface.clear_below_m>0};
-    const e0=Math.min(a[0],b[0])-Math.abs(un)*half, e1=Math.max(a[0],b[0])+Math.abs(un)*half;
-    const n0=Math.min(a[1],b[1])-Math.abs(ue)*half, n1=Math.max(a[1],b[1])+Math.abs(ue)*half;
-    for (let i=Math.floor(e0/cellM);i<=Math.floor(e1/cellM);i++) {
-      for (let j=Math.floor(n0/cellM);j<=Math.floor(n1/cellM);j++) {
-        const key=`${i},${j}`;
-        if (!cells.has(key)) cells.set(key,[]);
-        cells.get(key).push(row);
-      }
-    }
-  }
-  return {
-    heightAt(e,n,fromY) {
-      let y=null;
-      const below=Number.isFinite(fromY);
-      for (const r of cells.get(`${Math.floor(e/cellM)},${Math.floor(n/cellM)}`) ?? []) {
-        const de=e-r.a[0],dn=n-r.a[1];
-        const along=de*r.ue+dn*r.un, across=-de*r.un+dn*r.ue;
-        if (along < -1e-8 || along > r.length+1e-8 || Math.abs(across)>r.half+1e-8) continue;
-        const h=r.y+r.dy*along;
-        if (below && r.under && h-fromY>1.2) continue;
-        if (y===null || h>y) y=h;
-      }
-      return y;
-    },
-    clear() { cells.clear(); },
-    get cells() { return cells.size; },
-  };
+  return surfaceIndex(surfaces, cellM);
 }
 
 /** A generated instance's card, distinct from a compiled structure sidecar.
@@ -228,12 +190,48 @@ export function occupancyOf(occ, id) {
     const street = occ.doc.street_names?.[st] ?? st;
     const address = x ? `${street}, ${q ? q + '. ' : ''}cor. ${occ.doc.street_names?.[x] ?? x}`
       : `${n1 === n2 ? n1 : `${n1} and ${n2}`} ${street}`;
+    // T-4196: a reviewed line of the alphabetical list carries its printed text, page image and place.
+    const alpha = placement === 'alphabetical' ? occ.doc.alphabetical?.[String(i)] ?? null : null;
     return { name, trade: occ.tradeKeys[t] ? occ.doc.trades[occ.tradeKeys[t]][0] : null,
-      heading: occ.doc.headings?.[h] ?? '', address, page, line, placement };
+      heading: occ.doc.headings?.[h] ?? '', address, page, line, placement, alpha };
   };
   return { trade: occ.doc.trades[tk]?.[0] ?? tk, tradeClass: occ.doc.trades[tk]?.[1] ?? null, kind,
     listings: (main ?? []).map(listing), upstairs: (up ?? []).map(listing), workers,
     placements: occ.doc.placements ?? {} };
+}
+
+/**
+ * T-4193: the named rooms Edwards' 1871 directory prints in this building: a college kept upstairs,
+ * a dispensary, a library, baths, a bank's or a telegraph company's office (occupancy.json `rooms`,
+ * tools/build_1871_occupancy.py ROOMS). An empty list when it has none.
+ */
+export function roomsOf(occ, id) {
+  return occ?.roomsById?.get(id) ?? [];
+}
+
+const ROOM_GRADE = { attested: 0, inferred: 1, reconstructed: 2 };
+/** The liberties a building's named rooms rest on (round 3's list, and round 4's offices and hotels). */
+export function roomLiberties(rooms) {
+  return [...new Set((rooms ?? []).map(x => x.liberty ?? 'L-1871-rooms-4193'))];
+}
+/** The card rows for a building's named rooms: the printed lines (attested), the building (inferred).
+ * T-4192 round 4: a hotel the directory names as the whole building (`whole`) takes its own `hotel`
+ * rows; the other rooms stay under "rooms and offices". */
+export function roomsAttrs(rooms) {
+  if (!rooms?.length) return {};
+  const rows = (list, key) => {
+    if (!list.length) return {};
+    const worst = list.map(x => x.grade).sort((a, b) => (ROOM_GRADE[b] ?? 2) - (ROOM_GRADE[a] ?? 2))[0];
+    return {
+      [key]: { value: list.map(x => `${x.name} — ${x.what} (${x.address})`).join('; '), confidence: 'attested',
+        sources: [OCC_SOURCE],
+        note: `Listed in ${list.map(x => `Edwards' 1871 directory, ${x.heading}, p. ${x.page} (OCR line ${x.line}), which prints "${x.printed}" (read on the page image, ${x.image})`).join('; ')}. The directory prints the address, not the floor.` },
+      [`${key}_place`]: { value: `${[...new Set(list.map(x => x.address))].join('; ')} — this building`,
+        confidence: worst ?? 'inferred', sources: [...new Set(list.flatMap(x => x.place_sources ?? [OCC_SOURCE]))],
+        note: `${[...new Set(list.map(x => x.place_note))].join(' ')} The listing is attested; which generated building it was is not (${roomLiberties(list).join(', ')}).` },
+    };
+  };
+  return { ...rows(rooms.filter(x => x.whole), 'hotel'), ...rows(rooms.filter(x => !x.whole), 'rooms_and_offices') };
 }
 
 const OCC_SOURCE = 'edwards_chicago_directory_1871';
@@ -256,14 +254,22 @@ function occupancyAttrs(o, r) {
   if (o.kind === 'L') {
     const first = o.listings[0] ?? o.upstairs[0];
     const said = (l) => `${l.name}${l.trade ? ' — ' + l.trade.toLowerCase() : ''} (${l.address})`;
-    const cite = (l) => `Edwards' 1871 classified directory, under "${l.heading}", p. ${l.page} (OCR line ${l.line}); pre-1909 address`;
+    const cite = (l) => l.alpha
+      ? `Edwards' 1871 alphabetical directory, p. ${l.page} (OCR line ${l.line}), which prints "${l.alpha.printed}" (read on the page image, ${l.alpha.image}); pre-1909 address`
+      : `Edwards' 1871 classified directory, under "${l.heading}", p. ${l.page} (OCR line ${l.line}); pre-1909 address`;
     if (o.listings.length) {
       attrs.occupant = { value: o.listings.map(said).join('; '), confidence: 'attested', sources: [OCC_SOURCE],
-        note: `Listed in ${o.listings.map(cite).join('; ')}. The name is as the OCR reads it.` };
-      attrs.occupant_place = { value: `${first.address} — this building, by the street's numbers`,
-        confidence: PLACE_GRADE[first.placement] ?? 'reconstructed', sources: [OCC_SOURCE],
-        note: `${o.placements[first.placement] ?? ''}. The listing is attested; which generated building on the block it was is not (L-1871-occupancy-4007).` };
+        note: `Listed in ${o.listings.map(cite).join('; ')}.${first.alpha ? '' : ' The name is as the OCR reads it.'}` };
+      attrs.occupant_place = first.alpha
+        ? { value: `${first.alpha.place} — this building`, confidence: 'reconstructed',
+          sources: [OCC_SOURCE, ...(first.alpha.place_sources ?? [])],
+          note: `${first.alpha.place_note} The listing is attested; which generated building on the block it was is not (L-1871-vice-4196).` }
+        : { value: `${first.address} — this building, by the street's numbers`,
+          confidence: PLACE_GRADE[first.placement] ?? 'reconstructed', sources: [OCC_SOURCE],
+          note: `${o.placements[first.placement] ?? ''}. The listing is attested; which generated building on the block it was is not (L-1871-occupancy-4007).` };
     }
+    // T-4196: what a later source says of the same house, cited and graded, never shown as 1871.
+    if (first?.alpha?.later) attrs.in_later_years = { ...first.alpha.later };
     if (o.upstairs.length) {
       attrs.upstairs_offices = { value: o.upstairs.map(said).join('; '), confidence: 'attested', sources: [OCC_SOURCE],
         note: `Offices listed with a room number at this address: ${o.upstairs.map(cite).join('; ')}. Put upstairs in the nearest business block on the block face (inferred).` };
@@ -467,7 +473,7 @@ function residentsAttrs(people) {
   };
 }
 
-export function cityContextCard(r, doc, definition, sign = null, selectedKind = null, occ = null, res = null) {
+export function cityContextCard(r, doc, definition, sign = null, selectedKind = null, occ = null, res = null, rooms = null) {
   // Navigator caches its selected record by ID. A wall advertisement or upstairs
   // tenant on the same facade must not reuse the street-level dossier.
   const role=selectedKind==='upper' && sign?.upper ? ':upper'
@@ -562,17 +568,27 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   }
   // T-4007: the building's occupancy. A front the directory signs letter with a firm keeps its
   // firm alone (T-3803); a front with only a sign's generic trade takes a listing, never an estimate.
-  const occAttrs=(!sign?.firm && occ && !(sign?.trade && occ.kind!=='L')) ? occupancyAttrs(occ,r) : {};
+  // T-4192 round 4: a hotel the directory names as the whole building takes no estimated trade.
+  const wholeRoom=rooms?.find(x=>x.whole) ?? null;
+  const occAttrs=(!sign?.firm && occ && !(sign?.trade && occ.kind!=='L') && !(wholeRoom && occ.kind!=='L')) ? occupancyAttrs(occ,r) : {};
   const libs00=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
-  const libs0=Object.keys(occAttrs).length ? [...libs00,'L-1871-occupancy-4007'] : libs00;
+  const libs0=Object.keys(occAttrs).length ? [...libs00,'L-1871-occupancy-4007',
+    ...(occAttrs.occupant && occ.listings.some(l=>l.alpha) ? ['L-1871-vice-4196'] : [])] : libs00;
   // T-4014: the house's people, by the directory.
   const resAttrs=res ? residentsAttrs(res) : {};
   const libs1=Object.keys(resAttrs).length ? [...libs0,'L-1871-residents-4014'] : libs0;
-  const libs2=r.wall ? [...libs1,'L-1871-street-walls','L-1871-side-walls-3843'] : libs1;
-  const libs=Object.keys(sbAttrs).length ? [...libs2,'L-1871-sanborn-drawn-4183'] : libs2;
+  // T-4193: the named rooms the directory prints in it.
+  const roomAttrs=roomsAttrs(rooms);
+  const libs2=rooms?.length ? [...libs1,...roomLiberties(rooms)] : libs1;
+  const libs3=r.wall ? [...libs2,'L-1871-street-walls','L-1871-side-walls-3843'] : libs2;
+  const libs=Object.keys(sbAttrs).length ? [...libs3,'L-1871-sanborn-drawn-4183'] : libs3;
+  // T-4196: an alphabetical line's other sources, so the card names them by their titles.
+  const occCitations=occAttrs.occupant ? occ.listings.flatMap(l=>l.alpha?.citations ?? []) : [];
   const occTitle=occAttrs.occupant ? (occ.listings[0]?.name ?? null) : occAttrs.upstairs_offices ? occ.upstairs[0]?.name
     : occAttrs.use ? `${occ.trade} — estimated` : null;
-  const businessTitle=sign?.firm ? sign.firm.name : sign?.trade || occTitle || null;
+  // a building whose only name is a room's takes it before a sign's generic trade or an estimate
+  const listedTitle=occAttrs.occupant || occAttrs.upstairs_offices ? occTitle : null;
+  const businessTitle=sign?.firm ? sign.firm.name : wholeRoom?.name || listedTitle || (rooms?.length ? rooms[0].name : null) || sign?.trade || occTitle || null;
   const name=selectedKind==='wall' && sign?.advertiser ? `${sign.advertiser.name} — wall advertisement`
     : selectedKind==='upper' && sign?.upper ? `${sign.upper.name} — upstairs business`
     : selectedKind && selectedKind!=='landmark' && businessTitle ? businessTitle
@@ -580,8 +596,8 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   return {id,libertyIds:libs,sidecar:{name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
-    attributes:{...wallAttrs,...sbAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
-    citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
+    attributes:{...wallAttrs,...sbAttrs,...firmAttrs,...occAttrs,...roomAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
+    citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations,...occCitations,...(rooms ?? []).flatMap(x=>x.citations ?? [])],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
 /**
@@ -779,12 +795,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
   });
   remember(kit.scene);
-  let floors=createContextFloorIndex(doc.walk_surfaces ?? []);
-  out.floorHeight=(e,n,fromY)=>floors.heightAt(e,n,fromY);
   // T-4075: the held interiors' ground floors, cut out of the buildings' stone bases
   out.holdCut=(cuts)=>setHoldCut(cuts);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
-  out.census.floorCells=floors.cells;
   const infrastructureMeshes=[], houseFrames=[];
   const PLANK_FLOOR=new Map();
   let walkMaterial=null;
@@ -869,11 +882,6 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // and the raised walks' kerb boards and crossing steps, from the floors.
   const surfacing=dressStreetSurfaces(infrastructureMeshes,{walkSurfaces:doc.walk_surfaces ?? [],
     heights:doc.surface_heights_m ?? {},detail,confidence,rings:rings?.rings ? rings : null,streets:doc.streets ?? []});
-  // T-3807: the raised stretches of walk round the stops, and their steps, are floors too.
-  if (surfacing.floors?.length) {
-    floors.clear(); floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...surfacing.floors]);
-    out.census.floorCells=floors.cells;
-  }
   for (const texture of surfacing.textures) textures.add(texture);
   for (const material of surfacing.materials) materials.add(material);
   for (const mesh of surfacing.meshes) {
@@ -928,10 +936,6 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         geometries.add(mesh.geometry); infrastructureMeshes.push(mesh); group.add(mesh);
         out.census.infrastructureTriangles+=mesh.userData.triangles;
       }
-      if (viaductBuilt.floors.length) {
-        floors.clear(); floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...viaductBuilt.floors]);
-        out.census.floorCells=floors.cells;
-      }
       out.viaductHeight=viaductBuilt.heightAt;
       // T-3944: the posts of the bents a walker can pass under are solid
       for (const p of viaductBuilt.posts ?? []) {
@@ -942,6 +946,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       out.census.viaducts=viaductBuilt.census;
     } catch (error) { problems.push(`1871 viaducts: ${error.message}`); viaductBuilt=null; }
   }
+  // Build once, after raised walks, steps and the viaduct have supplied their floors.
+  const floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...(viaductBuilt?.floors ?? [])]);
+  out.floorHeight=floors.heightAt;
+  out.census.floorCells=floors.cells;
   // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view
   // drew every street of the city (some 315,000 triangles on the light tier at each stop),
   // whatever lay behind the camera. Each large one is cut into squares of two context tiles
@@ -1074,12 +1082,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // (`sheet_storeys`) is met by that reading exactly, and by no other building.
     const sheet=value(row,'sheet_storeys',null);
     const t=(kitT.variants ?? []).find(v=>Object.entries(v.when ?? {}).every(([k,x])=>k==='sheet_storeys' ? sheet===x : sized[k]<x)) ?? kitT;
-    const bearing=+value(row,'bearing_deg',0), radians=-bearing*Math.PI/180;
+    const bearing=+value(row,'bearing_deg',0);
     if (![e,n,w,d,h,bearing].every(Number.isFinite) || Math.min(w,d,h)<=0) throw Error('1871 context: invalid placement dimensions');
     const base=+value(row,'base_m',terrain.surfaceHeight(e,n));
-    const r={row,t,e,n,w,d,h,base,bearing,cos:Math.cos(radians),sin:Math.sin(radians),radius:Math.hypot(w,d)/2,
-      id:value(row,'id',`${e},${n}`), district:enumValue('district',value(row,'district','city')), wall:Array.isArray(row)?null:row.wall ?? null};
-    r.pts=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,z])=>[e+r.cos*x+r.sin*z,n+r.sin*x-r.cos*z]);
+    const r=new CityPlacement(row,t,e,n,w,d,h,base,bearing,
+      value(row,'id',`${e},${n}`),enumValue('district',value(row,'district','city')));
     if (droppedByStructure(r)) { out.census.dropped++; continue; }
     const key=`${Math.floor(e/tileM)},${Math.floor(n/tileM)}`;
     if (!tiles.has(key)) tiles.set(key,{e:(Math.floor(e/tileM)+.5)*tileM,n:(Math.floor(n/tileM)+.5)*tileM,sets:new Map(),pairs:[]});
@@ -1128,11 +1135,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     return list;
   };
   // T-3896: every house's outline, for the minimap and the Map app.
-  out.mapFootprints = () => {
-    const list=[];
-    for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const r of rows) if (!r.isTree && r.pts) list.push(r.pts);
-    return list;
-  };
+  out.mapFootprints = options => mapFootprints(tiles, options?.compact, out.census.buildings);
   // T-4075: a placed row's own field, packed (columns) or not, for the interiors' planner
   out.rowValue = (row,key,fallback=null) => {
     if (row == null) return fallback;
@@ -1537,7 +1540,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.businessDirectory=directory;
         directoryFrames=[...frames,...far];
         matchFronts(directory,directoryFrames);
-        out.census.blockNames=matchBlocks(blockNames?.blocks ?? [],frames);
+        out.census.blockNames=matchBlocks(blockNames?.blocks ?? [],frames,blockNames?.faces ?? []);
         const planned=planSigns(directory,frames,detail,{matched:true});
         try {
           const farPlanned=planFasciae(far);
@@ -1563,7 +1566,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
     }
     await pause();
-    fronts=await buildFrontsAsync({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt,rooms},breathe);
+    const frontKit = {...definition.fronts, blindOverrides:houseBlindOverrides(rows, value)};
+    fronts=await buildFrontsAsync({rows,rings,fronts:frontKit,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt,rooms},breathe);
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     // T-4120: the boards nearest the eye lettered again at the screen's own density (sign-closeups-1871.js)
     if (signs && (typeof location==='undefined' || new URLSearchParams(location.search).get('signCloseups')!=='0')) {
@@ -1592,7 +1596,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     directoryFrames=[];
     out.census.detail={...fronts.census,showM:fronts.showM};
     if (doc.scene==='1871') {
-      neighbourhood=neighbourhoodFronts({group,collisions,collisionCellM,rings,detail,value,fronts:definition.fronts,materials:frontMaterials,rooms});
+      neighbourhood=neighbourhoodFronts({group,collisions,collisionCellM,rings,detail,value,fronts:frontKit,materials:frontMaterials,rooms});
       out.census.neighbourhood=neighbourhood.census;
     }
   }
@@ -1737,6 +1741,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       residents.doc=people;
       out.census.residents={houses:people.houses.length,people:people.people.length};
     }
+    // T-4193: the named rooms, by building.
+    occupancy.roomsById=new Map();
+    for (const room of d.rooms?.placed ?? []) {
+      if (!occupancy.roomsById.has(room.building)) occupancy.roomsById.set(room.building,[]);
+      occupancy.roomsById.get(room.building).push(room);
+    }
     occupancy.doc=d;
     out.census.occupancy={fillers:d.fillers.length,listed:d.stats?.fillers_listed ?? 0};
     return d;
@@ -1755,6 +1765,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     return JSON.stringify(record.sidecar.attributes)!==before;
   };
   out.occupancyOf=id=>occupancy.doc ? occupancyOf(occupancy,id) : null;
+  out.roomsOf=id=>occupancy.doc ? roomsOf(occupancy,id) : [];
   // T-4083: the sign plan a front letters (its firm and trade), for the business placer inside.
   out.signOf=id=>fronts?.signPlans?.get(id) ?? farSigns?.plans?.get(id) ?? null;
   out.residentsOf=id=>residents.doc ? residentsOf(residents,id) : null;
@@ -1780,15 +1791,19 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // T-4007: the occupancy loads on the first pick (never at boot: phones are tight on memory);
       // a card drawn before it lands is filled in place when it does (occupancyFor).
       const occ=occupancy.doc ? occupancyOf(occupancy,r.id) : null;
-      const record=cityContextCard(r,doc,definition,plan,signHit?.kind,occ,residents.doc ? residentsOf(residents,r.id) : null);
+      const record=cityContextCard(r,doc,definition,plan,signHit?.kind,occ,residents.doc ? residentsOf(residents,r.id) : null,
+        occupancy.doc ? roomsOf(occupancy,r.id) : null);
       if (!occupancy.doc) {
         void out.loadOccupancy();
-        Object.defineProperty(record,'__occupancyRedo',{value:()=>cityContextCard(r,doc,definition,plan,signHit?.kind,occupancyOf(occupancy,r.id),residentsOf(residents,r.id)),configurable:true});
+        Object.defineProperty(record,'__occupancyRedo',{value:()=>cityContextCard(r,doc,definition,plan,signHit?.kind,occupancyOf(occupancy,r.id),residentsOf(residents,r.id),roomsOf(occupancy,r.id)),configurable:true});
       }
       return {id:record.id,record,point:hit.point.clone(),distance:hit.distance,signKind:signHit?.kind ?? null};
     }
     return null;
   };
+  // The yard map and detailed fronts have finished with their construction
+  // outlines. All public users of a row will share its next outline.
+  if (detail==='light') for (const r of lotFootprints) r.releaseBuildOutline();
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;

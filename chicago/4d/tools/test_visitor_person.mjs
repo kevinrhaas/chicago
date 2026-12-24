@@ -76,6 +76,17 @@ for (const y of catalog.years) {
   }
 }
 
+// T-4543. The old worker stays first. New fair options survive normalization.
+for (const [sex, outfit, asset] of [
+  ['male', 'fair_shirt', 'billings_august_1904_stable_helper'],
+  ['female', 'promenade', 'nelson_christine_1904_errand'],
+]) {
+  const choice = P.patchedChoice(P.normalChoice({ sex }, catalog), { outfit }, '1933', catalog);
+  const cut = P.yearChoice(choice, '1933', catalog).outfit;
+  ok(cut.id === outfit && cut.asset === asset, '1933 visitor can choose ' + outfit);
+  if (outfit === 'promenade') ok(cut.dress.hide.includes('market_basket') && cut.dress.hide.includes('basket_cloth'), 'the basket is optional');
+}
+
 // --- a choice
 const d = P.normalChoice(null, catalog);
 ok(d.sex === 'male' && d.complexion === catalog.defaults.complexion && d.face === 'auto' && d.v === P.CHOICE_VERSION, 'nothing stored: the default person');

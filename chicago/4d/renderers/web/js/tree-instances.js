@@ -157,13 +157,14 @@ export function liveCrowns() {
 
 export class TreeInstances {
   constructor({ level = 'full', shadowM = null, variants = null, name = 'timber', levels = null, cull = false,
-    fadeS = null, castFar = false, cullPerM = null, footprints = [], groundAt = null, waterAt = null, confidence = null } = {}) {
+    fadeS = null, castFar = false, trackTreeShadows = null, cullPerM = null, footprints = [], groundAt = null, waterAt = null, confidence = null } = {}) {
     this.name = name;
     this.footprints = footprints;
     this.groundAt = groundAt;
     this.waterAt = waterAt;
     this.confidence = confidence;
     this.castFar = castFar;
+    this.trackTreeShadows = trackTreeShadows;
     this.level = LEVELS[level] ? level : 'full';
     this.fadeS = fadeS ?? (this.level === 'full' ? 0.22 : 0);
     // T-4014: a caller that does not otherwise cull may still name its own small-stem reach.
@@ -340,11 +341,19 @@ export class TreeInstances {
     // given a fade (1 whole; 0..1 coming in; -1..0 going out, see patchFade).
     // T-3751: a bare stem (`setBare`, a tree the 1871 fire has been through) keeps its wood and
     // never shows its leaves.
+    const closePairs = this.level === 'full' && this.trackTreeShadows?.(batches.shade);
     const show = (p, set, on) => {
+      if (!on && closePairs) closePairs.delete(p);
       batches[set].wood.setVisibleAt(p.wood, on);
       batches[set].leaves.setVisibleAt(p.leaves, on && !p.s?.bare);
     };
     const shape = (p, set, v, l) => {
+      if (closePairs) {
+        if (l === 'close' || l === 'near') {
+          p.visibleLevel = l;
+          closePairs.add(p);
+        } else closePairs.delete(p);
+      }
       batches[set].wood.setGeometryIdAt(p.wood, v.ids[set][l].wood);
       batches[set].leaves.setGeometryIdAt(p.leaves, v.ids[set][l].leaves);
     };

@@ -194,7 +194,11 @@ def build():
     cols = L["listings"]
     n = len(cols["h"])
     placement = [row[occ["listing_columns"].index("placement")] for row in occ["listings"]]
-    assert len(placement) == n, "occupancy.json and occupancy_listings.json disagree"
+    # T-4196: the occupancy's listings are the classified extraction's, in order, then a few reviewed
+    # lines of the alphabetical list (placement "alphabetical"), which are no classified listing.
+    assert len(placement) >= n and all(p == "alphabetical" for p in placement[n:]), \
+        "occupancy.json and occupancy_listings.json disagree"
+    placement = placement[:n]
     trade_codes = list(occ["trades"].keys())
     trades = list(occ["trades"].values())
     street_names = occ["street_names"]
@@ -263,6 +267,8 @@ def build():
         if rec["kind"] != "L" or rec["id"] not in district:
             continue
         for i in rec["listings"]:
+            if i >= n:  # T-4196: a reviewed line of the alphabetical list, not the classified list
+                continue
             x = listing(i)
             if x["kind"] not in SHOP_KINDS or x["up"]:
                 continue

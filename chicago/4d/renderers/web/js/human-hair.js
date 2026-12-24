@@ -30,8 +30,12 @@ import { restMatrix, boneRest, STRAND_GLSL, chainPatch, HAIR, headFrame, lidEdge
 
 export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
-import { HairDynamics } from './human-hair-dynamics.js';
+import { HairDynamics, HAIR_QUALITY } from './human-hair-dynamics.js';
+import { hairRoomSteps } from './human-hair-room.js';
+import { SLICE } from './human-build-steps.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
+import { strandEdgeMode, applyFilteredStrandEdge } from './human-strand-edge.js';
+import { FACIAL_BIND, weightsAt, deltaAt, skinLookup, facialBox, clearOfSkin, jawShare } from './human-facial-bind.js';
 
 /** How much hair a near level grows. */
 export const CARDS = Object.freeze({
@@ -176,7 +180,7 @@ function sampler(surface, keep, rand, withUV = false) {
         const n = new THREE.Vector3().fromArray(N,3*i).multiplyScalar(bary.x)
           .addScaledVector(new THREE.Vector3().fromArray(N,3*j),bary.y)
           .addScaledVector(new THREE.Vector3().fromArray(N,3*k),bary.z).normalize();
-        best = { p:q.clone(), n, uv:uvAt(i,j,k,bary.x,bary.y,bary.z), vertex:bary.x>=bary.y&&bary.x>=bary.z?i:bary.y>=bary.z?j:k };
+        best = { p:q.clone(), n, uv:uvAt(i,j,k,bary.x,bary.y,bary.z), vertex:bary.x>=bary.y&&bary.x>=bary.z?i:bary.y>=bary.z?j:k, tri:[i,j,k], bary:[bary.x,bary.y,bary.z] };
         distance = d;
       }
       return best;
@@ -192,7 +196,7 @@ function sampler(surface, keep, rand, withUV = false) {
       const w = 1 - u - v;
       const p = new THREE.Vector3(P[3 * i] * w + P[3 * j] * u + P[3 * k] * v, P[3 * i + 1] * w + P[3 * j + 1] * u + P[3 * k + 1] * v, P[3 * i + 2] * w + P[3 * j + 2] * u + P[3 * k + 2] * v);
       const n = new THREE.Vector3(N[3 * i] * w + N[3 * j] * u + N[3 * k] * v, N[3 * i + 1] * w + N[3 * j + 1] * u + N[3 * k + 1] * v, N[3 * i + 2] * w + N[3 * j + 2] * u + N[3 * k + 2] * v).normalize();
-      return { p, n, uv:uvAt(i,j,k,w,u,v), vertex: w >= u && w >= v ? i : u >= v ? j : k };
+      return { p, n, uv:uvAt(i,j,k,w,u,v), vertex: w >= u && w >= v ? i : u >= v ? j : k, tri: [i, j, k], bary: [w, u, v] };
     },
   };
 }
@@ -538,10 +542,11 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
   // Beards, moustaches and whiskers, from the face's own skin.
   if (skin && style.facial?.length && !level.tail_only) {
     yield;
-    const face = metricSurface(skin, root), nearFace = grid(face.P, .01);
+    const face = metricSurface(skin, root), nearFace = grid(face.P, .01), skinNear = skinLookup(face, { near: facialBox(f, style.facial.map(name => name === 'photo_facial' ? style.photo_facial : FACIAL_HAIR[name])) });
     yield;
     const names = hair.skeleton.bones.map(b => b.name), skinBones = skin.skeleton.bones;
     const toBones = i => Math.max(0, names.indexOf(skinBones[i]?.name));
+    const jaw = names.indexOf('jaw');
     out.facialFrom = out.position.length / 3;
     out.facialIndexFrom = out.index.length;
     out.faceR = face.R;
@@ -620,7 +625,10 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       // millimetres tall otherwise takes only the few skin triangles whose centres fall in it,
       // and its hairs bunch over those triangles in clumps with bare skin between.
       let region = sampler(face, piece.exact ? (c, n, tri) => keep(c, n, tri, .9) : keep, rand,!!piece.contains);
-      const accepts = s => s&&keep(s.p,s.n)&&(!piece.contains||piece.contains(s.uv));
+      // T-4302: a moustache grows from the upper lip. Skin the jaw carries (the lower lip and
+      // below) takes no root of one, so in speech the whole moustache stays with the upper lip.
+      const upper = /^moustache/.test(name) ? s => !s.tri || jawShare(skin, s, toBones, jaw) <= FACIAL_BIND.moustache_jaw_max : null;
+      const accepts = s => s&&keep(s.p,s.n)&&(!piece.contains||piece.contains(s.uv))&&(!upper||upper(s));
       if (piece.exact && region.area > 0) {
         const loose = region, trials = 600;
         let hit = 0;
@@ -682,9 +690,11 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
         layCard(out, {
           start: s.p, n0: s.n, length: len * taper * (.3 + .7 * (balanced ? pairEdge : edge)) * (balanced ? pairLength*(.97+.06*rand()) : 1 - (piece.spread ?? .3) / 2 + (piece.spread ?? .3) * rand()), segments: Math.max(2, level.segments - 2), width: width * (.8 + .4 * rand()),
           lift: { root: piece.lift_mm.root / 1000, tip: piece.lift_mm.tip / 1000 * loft }, dir: () => way.clone(),
-          surface: face, nearest: nearFace, project:piece.contains?region.project:null, reach: .02, rand, curl: piece.curl ?? .12, weights: weightsOf(skin, s.vertex, toBones), seed: rand(), layer: grey + rand(),
+          surface: face, nearest: nearFace, project:piece.contains?region.project:null, reach: .02, rand, curl: piece.curl ?? .12, weights: weightsAt(skin, s.tri, s.bary, toBones) ?? weightsOf(skin, s.vertex, toBones), seed: rand(), layer: grey + rand(),
         });
-        out.cards.push({ first, last: out.position.length / 3, vertex: s.vertex, root: s.p });
+        // T-4302: no part of the card left inside the skin beside it (a lip's underside, a fold).
+        clearOfSkin(out, first, out.position.length / 3, skinNear);
+        out.cards.push({ first, last: out.position.length / 3, vertex: s.vertex, root: s.p, tri: s.tri, bary: s.bary });
         grown.facial[name] = (grown.facial[name] ?? 0) + 1;
         if ((c & 127) === 127) yield;
       }
@@ -729,7 +739,8 @@ function facialMorphs(out, skin, f, R) {
   for (const [name, ti] of Object.entries(dict)) {
     const attr = targets[ti];
     if (!attr) continue;
-    const delta = c => d.fromBufferAttribute(attr, c.vertex).applyMatrix3(R3);
+    // T-4302: a facial root moves with the skin at its own point (its triangle's), a lash with its rim vertex.
+    const delta = c => deltaAt(attr, c, d).applyMatrix3(R3);
     let most = 0;
     for (const c of out.cards) if (c.lash) most = Math.max(most, Math.abs(delta(c).dot(f.y)));
     const D = new Float32Array(count * 3);
@@ -847,6 +858,8 @@ function strandMaterial(colour, personKey, dynamic = false, rootShade = .5) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${STRAND_NORMAL}${G.HAIR_NORMAL}`)
       .replace(G.PHYSICAL, `${G.PHYSICAL}${G.HAIR_LIGHT}`);
   });
+  // T-4324 (H39): `?hairedge=filtered` keeps this coverage unsharpened on the multisampled canvas.
+  if (strandEdgeMode() === 'filtered') applyFilteredStrandEdge(m);
   m.userData.chiCards = uniforms.chiCards;
   m.userData.chiHairMotion = uniforms.chiHairMotion ?? null;
   return m;
@@ -1281,10 +1294,12 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   if (!entry) {
     const grown = yield* growHairSteps({ hair, skin: skin?.skeleton ? skin : null, root, style, lod, seed: person ?? 'anon' });
     if (!grown || !grown.index.length) return null;
+    // T-4325 (H40): the cards' geometry and their room by the ears and collar in steps of their own.
+    yield SLICE;
     // The face's cards are their own mesh (T-3493) where they move with the face's morphs or
     // take a colour of their own: the scalp's cards then carry no morph data.
     const N = grown.position.length / 3, split = grown.facialFrom >= 0 && !!(grown.morph || style.brow_colour || style.photo_facial);
-    const part = (from, to, i0, i1, morph) => {
+    const part = function* (from, to, i0, i1, morph) {
       if (i1 <= i0) return null;
       const g = new THREE.BufferGeometry(), at = (a, k) => a.slice(from * k, to * k);
       g.setAttribute('position', new THREE.Float32BufferAttribute(at(grown.position, 3), 3));
@@ -1294,6 +1309,9 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       if (lod <= 1) {
         const free = new Float32Array(to - from);
         free.fill(1, 0, Math.max(0, Math.min(to, grown.facialFrom < 0 ? to : grown.facialFrom) - from));
+        // T-4303 (H17): no further than the room each card has by the ears, collar or a worn hat.
+        yield* hairRoomSteps(root, { position: grown.position, normal: grown.normal, card: grown.card, free, from, to,
+          reach: Math.max(...Object.values(HAIR_QUALITY).map(q => q.motion_m)) * (HAIR_CUTS[style.cut]?.hang ? 1 : .25) });
         g.setAttribute('chiHairFree', new THREE.Float32BufferAttribute(free, 1));
       }
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(at(grown.skinIndex, 4), 4));
@@ -1305,8 +1323,9 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       }
       return g;
     };
-    const geometry = split ? part(0, grown.facialFrom, 0, grown.facialIndexFrom, null) : part(0, N, 0, grown.index.length, null);
-    const face = split ? part(grown.facialFrom, N, grown.facialIndexFrom, grown.index.length, grown.morph) : null;
+    const geometry = split ? yield* part(0, grown.facialFrom, 0, grown.facialIndexFrom, null) : yield* part(0, N, 0, grown.index.length, null);
+    if (split) yield SLICE;
+    const face = split ? yield* part(grown.facialFrom, N, grown.facialIndexFrom, grown.index.length, grown.morph) : null;
     entry = { geometry, face, grown: grown.grown, frame: grown.frame, R: grown.scalp.R };
     // A bald crown's undercoat (T-3440): the cap's own triangles where the fringe grows, in the
     // hair's colour, so the fringe reads as one band of hair rather than flakes over skin.
@@ -1388,6 +1407,10 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     tied: !HAIR_CUTS[style.cut]?.hang,
     phase: seeded(person ?? 'anon')() * Math.PI * 2,
     setVisible: on => { if (mesh) mesh.visible = on; if (face) face.visible = on; },
+    // T-4303 (H17): a budget change blends the cards' density (chiCards.y) and ranks the layer by
+    // its projected size, the cards' own radius over its distance.
+    setDensity: d => { material.userData.chiCards.value.y = d; if (faceMaterial) faceMaterial.userData.chiCards.value.y = d; },
+    radius: (watch.geometry.boundingSphere ?? (watch.geometry.computeBoundingSphere(), watch.geometry.boundingSphere)).radius,
   }) : null;
   // A newly built layer enters the next frame's shared admission pass before
   // it can draw. Standalone one-person review scenes have no crowd budget.

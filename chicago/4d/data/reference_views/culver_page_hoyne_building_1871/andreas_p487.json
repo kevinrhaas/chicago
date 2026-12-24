@@ -1,0 +1,28 @@
+{
+ "structure_id": "culver_page_hoyne_building_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_culver_page_hoyne_building_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4192/andreas_1885_v2_p487_culver_page_hoyne.jpg",
+ "image_px": [
+  1107,
+  924
+ ],
+ "principal_px": [
+  553.5,
+  596.15
+ ],
+ "focal_px": 540.7,
+ "eye": [
+  -11.7499,
+  42.111,
+  10.0
+ ],
+ "yaw_deg": 167.96553,
+ "sky": "overcast",
+ "solve": "T-4474. Andreas, History of Chicago vol. 2 (1885), p. 487. Drawn perspective, retrospective publication and reconstructed scale. From a lithograph. Fit both ends of the 10 m Monroe front at grade and cornice (18.8 m), the far end of the 26 m return at cornice and the centre of the shop fascia (4.6 m). Lower side wall obscured. The original crop puts the building left of centre. Least squares with a level camera and principal point on the crop's centre column. Across 6 points RMS 9.8 px, maximum 13.8 px. Overcast key from the brighter face as a tonal approximation. Cast shadows give no reliable solar angle.",
+ "sun_uvy": [
+  0,
+  1,
+  1
+ ]
+}

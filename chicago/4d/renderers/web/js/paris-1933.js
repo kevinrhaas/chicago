@@ -414,54 +414,107 @@ export function drawParis(record,datum,bottom,api) {
     for(const y of [1.47,1.542])panel(m-.58,m+.58,y,y+.022,wine,.118);
   }
 
-  // Grouped round tables just outside the café windows. Leave the
-  // center of each Sanborn dance floor and both ends of each row clear.
-  function terrace(face,x) {
-    const {xy}=face;
+  // The night café photograph in PARIS.md shows octagonal parasols,
+  // narrow stripes around both the crown and skirt, and a scalloped
+  // valance. The colours and the arrangement of the glasses are inferred.
+  function terrace(face,x,setting) {
+    const {xy}=face, iron='#313938', outset=2.05;
     const ring=(offset,out,r,n=8)=>Array.from({length:n},(_,i)=>{
       const a=2*Math.PI*i/n;
       return xy(x+offset+r*Math.cos(a),out-r*Math.sin(a));
     });
-    const iron='#303433', outset=2.05;
-    {
-      const ironPost=ring(0,outset,.023,5);
-      band(ironPost,.76,2.44,iron);
-      const edge=ring(0,outset,.87,12), stripe=ring(0,outset,.72,12), crown=ring(0,outset,.48,12);
-      const apex=ring(0,outset,.035,12);
-      const cover=(a,b,y,t,tint)=>{
-        band(a,y,t,tint,b);
-        band(a.slice().reverse(),y,t,shadow,b.slice().reverse());
-      };
-      cover(edge,edge,2.01,2.13,paint[1]);
-      cover(edge,stripe,2.13,2.23,chalk);
-      cover(stripe,crown,2.23,2.36,paint[1]);
-      cover(crown,apex,2.36,2.45,chalk);
-      if(!light)for(let j=0;j<12;j++) {
-        const p=edge[j],q=edge[(j+1)%12],m=p.map((v,k)=>(v+q[k])*.5);
-        for(const [a,y] of [[p,2.01],[m,1.954],[q,2.01]])vertex(a,at(y),paint[1]);
-      }
-      slab(ironPost,at(2.45),iron);
+    const post=ring(0,outset,.023);
+    band(post,.76,2.455,iron);
+    slab(post,at(2.455),brass);
+    const edge=ring(0,outset,.87);
+    let rim=edge, y=2.13;
+    function stripe(r,h,color) {
+      const top=ring(0,outset,r);
+      band(rim,y,h,color,top);
+      rim=top;
+      y=h;
     }
-    const top=ring(0,outset,.39,light ? 8:14);
-    slab(top,at(.76),chalk);
-    band(top,.69,.76,iron);
-    band(ring(0,outset,.21,6),0,.18,iron,ring(0,outset,.05,6));
-    band(ring(0,outset,.05,6),.18,.69,iron);
-    if (light) return;
+    // The cap, crown band and outer band follow one continuous canvas.
+    if (!light) stripe(.846,2.157,navy);
+    stripe(.795,2.214,paint[1]);
+    if (!light) stripe(.772,2.23,navy);
+    stripe(.702,2.277,chalk);
+    if (!light) stripe(.676,2.293,navy);
+    stripe(.596,2.342,paint[1]);
+    if (!light) stripe(.574,2.352,chalk);
+    stripe(.215,2.427,paint[1]);
+    if (!light) stripe(.161,2.438,navy);
+    stripe(.098,2.443,chalk);
+    stripe(.023,2.452,paint[1]);
+    // Underside follows the two changes in slope. Keep the hems
+    // double-sided so they also read from a seated visitor's height.
+    const inner=ring(0,outset,.596).reverse();
+    band(edge.slice().reverse(),2.13,2.336,shadow,inner);
+    band(inner,2.336,2.447,shadow,rim.slice().reverse());
+    const hem=light ? [2.058,1.971,2.058] :
+      [2.058,1.978,1.987,1.966,1.984,1.966,1.987,1.978,2.058];
+    edge.forEach((p,i)=>{
+      const q=edge[(i+1)%8];
+      let a=p;
+      for(let j=1;j<hem.length;j++) {
+        const b=p.map((v,k)=>v+(q[k]-v)*j/(hem.length-1));
+        const hemPanel=[[a,hem[j-1]],[b,hem[j]],[b,2.13],[a,hem[j-1]],[b,2.13],[a,2.13]];
+        for(const [pt,h] of hemPanel) vertex(pt,at(h),paint[1]);
+        for(const [pt,h] of hemPanel.reverse()) vertex(pt,at(h),shadow);
+        a=b;
+      }
+    });
+
+    const top=ring(0,outset,.39,light ? 8:16);
+    slab(top,at(.76),'#6d4b34');
+    band(top,.704,.76,iron);
+    if(!light) band(top,.696,.704,brass);
+    if(!light) band(ring(0,outset,.05,16),.696,.696,shadow,top);
+    const foot=ring(0,outset,.21);
+    band(foot,0,.05,iron);
+    band(foot,.05,.16,iron,ring(0,outset,.05));
+    band(ring(0,outset,.05),.16,.704,iron);
+    // The print includes both a single bottle and groups of bottles
+    // beside the glasses. Keep them off the parasol pole and the rim.
     bottle(face,x+.115,outset+.043,.76,'#23453c');
+    if(setting===1) {
+      bottle(face,x-.089,outset+.124,.76,'#6c3824');
+      bottle(face,x+.021,outset+.158,.76,'#23453c');
+    }
     for (const side of [-1,1]) {
-      const cup=ring(side*.207,outset-.079,.035,6);
-      band(cup,.76,.865,'#86adbc');
-      slab(cup,at(.865),glass);
+      const z=outset+(setting===2 && side<0 ? .087:-.079);
+      const glassRing=r=>ring(side*.207,z,r,light ? 5:8);
+      const lip=glassRing(.036);
+      band(glassRing(.028),.76,.879,'#86adbc',lip);
+      if(!light) {
+        band(lip,.879,.884,'#d5ded0');
+        band(lip.slice().reverse(),.858,.884,glass);
+      }
+      slab(lip,at(light ? .879:.858),glass);
+
+      // Folding iron chairs have crossed legs and a narrow curved
+      // backrest. The rear legs hinge at the seat's leading edge.
       const seat=ring(side*.58,outset,.203);
       slab(seat,at(.451),paint[3]);
-      band(seat,.396,.451,iron);
-      for (const q of [-1,1]) for (const r of [-1,1]) {
-        const leg=ring(side*.58+q*.135,outset+r*.122,.024,4);
-        band(leg,0,side===q ? .85:.4,iron);
+      band(seat,.408,.451,iron);
+      for (const q of [-1,1]) {
+        const rail=(r,h)=>ring(side*r,outset+q*h,.016,4);
+        band(rail(.74,.102),0,.411,iron,rail(.443,.102));
+        band(rail(.42,.132),0,.411,iron,rail(.716,.132));
+        band(rail(.716,.132),.411,.789,iron,rail(.748,.156));
       }
-      const back=frame(xy(x+side*.69,outset-.155),xy(x+side*.69,outset+.155));
-      back.ledge(0,.31,.721,.844,paint[3],.056);
+      // Three segments wrap behind the sitter. Both sides of the
+      // chair are visible from the opposite café rows.
+      const back=[-.175,-.089,.089,.175].map(u=>xy(x+side*(.79-1.4*u*u),outset+u));
+      for(let j=1;j<back.length;j++) {
+        const a=back[j-1],b=back[j];
+        strip(a,b,at(.727),at(.826),paint[3]);
+        strip(b,a,at(.727),at(.826),paint[3]);
+        if(!light) {
+          strip(a,b,at(.826),at(.841),iron);
+          strip(b,a,at(.826),at(.841),iron);
+        }
+      }
     }
   }
 
@@ -524,7 +577,7 @@ export function drawParis(record,datum,bottom,api) {
       for (let k=0;k<count;k++) {
         const gable=!roof && (i+2*j+k)%3===0 && i!==2;
         shop(face,k*w/count,(k+1)*w/count,eave,i+2*j+k,k===1 ? label:null,gable,!!label);
-        if (label && k!==1) terrace(face,(k+.5)*w/count);
+        if (label && k!==1) terrace(face,(k+.5)*w/count,(i+j+k)%3);
       }
     });
   }

@@ -1,0 +1,94 @@
+{
+ "_doc": "T-4474. Sign lettering read from the linked Andreas engraving.",
+ "structure_id": "union_national_bank_building_1871",
+ "px_per_m": 64,
+ "sheet_px": [
+  1024,
+  512
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-downtown-4192",
+ "note": "Readings and uncertainties accompany each board. Fonts, dimensions and colours reconstructed.",
+ "boards": {
+  "life": {
+   "kind": "composed",
+   "w_m": 1.23,
+   "h_m": 0.9,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "LIFE",
+     "x_m": 0.615,
+     "y_m": 0.45,
+     "cap_m": 0.612,
+     "cap_ratio": 0.86,
+     "max_w_m": 1.1684999999999999,
+     "track_m": 0.153
+    }
+   ]
+  },
+  "crown": {
+   "kind": "composed",
+   "w_m": 3.6,
+   "h_m": 0.96,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "YUNKERS",
+     "x_m": 1.8,
+     "y_m": 0.48,
+     "cap_m": 0.653,
+     "cap_ratio": 0.86,
+     "max_w_m": 3.42,
+     "track_m": 0.163
+    }
+   ]
+  },
+  "printers": {
+   "kind": "composed",
+   "w_m": 12.67,
+   "h_m": 0.58,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "P. L. HANSCOM & CO.   FINE JOB PRINTERS",
+     "x_m": 6.335,
+     "y_m": 0.29,
+     "cap_m": 0.394,
+     "cap_ratio": 0.86,
+     "max_w_m": 12.0365,
+     "track_m": 0.099
+    }
+   ]
+  },
+  "printers_low": {
+   "kind": "composed",
+   "w_m": 8.91,
+   "h_m": 0.52,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "FINE JOB PRINTING",
+     "x_m": 4.455,
+     "y_m": 0.26,
+     "cap_m": 0.354,
+     "cap_ratio": 0.86,
+     "max_w_m": 8.4645,
+     "track_m": 0.088
+    }
+   ]
+  }
+ }
+}

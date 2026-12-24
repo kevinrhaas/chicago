@@ -11,29 +11,32 @@
   "note": "A skating park's hall, listed among the public halls (Edwards 1871); the schema's nearest function is a meeting hall."
  },
  "built": {
-  "value": 1866,
+  "value": 1863,
   "confidence": "inferred",
   "sources": [
-   "andreas_1885_v2"
+   "chicago_tribune_1862_11_11_washington_skating_park",
+   "chicago_tribune_1863_10_23_washington_skating_park_house"
   ],
-  "note": "A skating tournament at Washington Park in January 1866 (Andreas vol. 2, pp. 614-615); the hall's year is not given."
+  "note": "The park was organised in November 1862 (Chicago Tribune, 11 November 1862) and its house held a public meeting on 22 October 1863 (Chicago Tribune, 23 October 1863); the hall's own year is not given."
  },
- "research_note": "WASHINGTON SKATING PARK HALL, built by T-4194 for the 1871 scene: 'W. Randolph se. cor. Sheldon' (Edwards 1871, public halls). Andreas's sporting chronology has a skating tournament at Washington Park in January 1866 and curling at the Washington Skating Park on 17 January 1867 (vol. 2, pp. 614-615). No picture of the hall was found, so it is built as a frame hall; the skating ground itself, wherever it lay, is not drawn.",
+ "research_note": "WASHINGTON SKATING PARK HALL, built by T-4194 for the 1871 scene: 'W. Randolph se. cor. Sheldon' (Edwards 1871, public halls). The park's ground was the block 'bounded by Washington, Sheldon, Randolph, and Ada streets, some 488 feet square, covering nearly five acres', to be enclosed, piped and ditched (Chicago Tribune, 11 November 1862). Andreas's sporting chronology has a skating tournament at Washington Park in January 1866 and curling at the Washington Skating Park on 17 January 1867 (vol. 2, pp. 614-615). No picture of the hall was found, so it is built as a frame hall. The ice is not drawn: the Tribune's skating notices name the park from 1863 to February 1867 and never in the winters from 1867-68 to 1870-71, so it is not known that the ground was still a skating park in 1871 (data/exclusions.json).",
  "phases": [
   {
    "id": "hall_by_1871",
    "documented_range": {
-    "from": "1866-01-01",
+    "from": "1863-01-01",
     "to": "1871-10-09",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871",
-     "andreas_1885_v2"
+     "chicago_tribune_1862_11_11_washington_skating_park",
+     "chicago_tribune_1863_10_23_washington_skating_park_house",
+     "chicago_tribune_1863_1867_washington_skating_park_notices"
     ],
-    "note": "Listed in 1871; Washington Park's skating is in Andreas's sporting chronology from January 1866 (vol. 2, pp. 614-615)."
+    "note": "The park was got up in November 1862 (Chicago Tribune, 11 November 1862) and advertised from January 1863 (the Tribune's notices); West Side citizens met at the 'Washington Skating Park House' on 22 October 1863 (Chicago Tribune, 23 October 1863); the hall is listed in 1871 (Edwards)."
    },
    "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed.",
-   "history": "In the skating craze of the later 1860s the West Side had its own skating park, with a hall at the corner of Randolph and Sheldon Streets for skaters to warm themselves, and for tournaments and curling matches.",
+   "history": "In 1862 West Side men raised a thousand dollars for a skating park on the block between Randolph, Sheldon, Washington and Ada Streets. Its hall at Randolph and Sheldon held meetings and suppers, and the ice had skates for hire, bands by moonlight and masquerades. No notice of the park's ice after the winter of 1867 has been found.",
    "position": {
     "utm_e": 445055.8,
     "utm_n": 4637085.0,

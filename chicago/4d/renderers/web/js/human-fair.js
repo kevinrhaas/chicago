@@ -26,6 +26,7 @@
  * (liberty L-drape-3553).
  */
 import * as THREE from 'three';
+import { frameOf } from './human-frockcoat.js';
 import { kit, layerRank, LEFT_OFF, MIN_M, LAMBDA, MU } from './human-drape.js';
 
 const { weldMeshes, pointGrid, triangleGrid, graphNormals, bodyFieldSteps, writeBack, kindOf, loopsOf, openingOf, distanceFrom, smoothCeiling } = kit;
@@ -138,6 +139,33 @@ function* clearBody(W, B) {
 const smoothstep = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 const LOOK = /^(garment_(upper|lower|outer)|accessory|footwear)__/;
 
+// T-4545. The shirtwaist's belt spans two garments. The shirt pulls the
+// bottom edge up and out (over 4 cm clear in front). Let the upper edge
+// follow the blouse, but fit the lower one to the actual skirt beneath it.
+// Use the unshifted rim for the cast so a tilt won't twist the strip.
+function seatBelt(W, before, skirt) {
+  const f = frameOf(skirt.skeleton);
+  if (!f) return;
+  const S = weldMeshes([skirt]), cast = triangleGrid(S.P, S.tris, .03);
+  const p = new THREE.Vector3(), radial = new THREE.Vector3();
+  let top = -Infinity;
+  for (let i = 0; i < S.P.length; i += 3) top = Math.max(top, p.fromArray(S.P, i).sub(f.O).dot(f.U));
+  const y = top - .014 * f.scale;
+  for (let i = 0; i < before.length; i += 3) {
+    p.fromArray(before, i).sub(f.O);
+    const h = p.dot(f.U);
+    if (h > top + .015 * f.scale) continue;
+    radial.copy(p).addScaledVector(f.U, -h).normalize();
+    const reach = .05 * f.scale;
+    p.add(f.O).addScaledVector(f.U, y - h).addScaledVector(radial, reach);
+    const d = cast(p.x, p.y, p.z, -radial.x, -radial.y, -radial.z, 2 * reach);
+    if (!Number.isFinite(d)) continue;
+    // Retain a little of the original difference between lining and face.
+    const gap = .007 * f.scale + .10 * (d - reach);
+    p.addScaledVector(radial, gap - d).toArray(W.P, i);
+  }
+}
+
 /** One Laplacian pass over a welded graph (`edges`: open edges only, along their line). */
 function relax(W, w, { edges = false, outwardOnly = null, keep = null, scale = null } = {}) {
   const { P, G, nb, edgeNb } = W, Q = new Float64Array(P.length);
@@ -164,7 +192,10 @@ export function* fairOuterSteps(root) {
   root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.attributes?.position) skinned.push(o); });
   const body = skinned.find((m) => m.material?.name === 'skin'), report = { faired: [], carried: [], trimmed: [] };
   if (!body) return report;
-  const worn = skinned.filter((m) => m !== body && LOOK.test(m.material?.name ?? ''));
+  // The 1871 basque is already cut to the bustle. Fitting it back to the
+  // torso here would pull the rear hem through its supporting overskirt.
+  const worn = skinned.filter((m) => m !== body && LOOK.test(m.material?.name ?? '')
+    && !(m.geometry.userData.periodCut === 1871 && /_lady_jacket_basque_lod\d+$/.test(m.name)));
   const groups = [];
   for (const m of worn) {
     const f = FAIRED.find((k) => k.piece.test(m.name)); if (!f || kindOf(m)) continue;
@@ -335,6 +366,10 @@ export function* fairOuterSteps(root) {
         const part = Wr.parts[0], idx = r.m.geometry.index.array, kept = [];
         for (let t = 0; t < idx.length; t += 3) if (!(free(part.group[idx[t]]) && free(part.group[idx[t + 1]]) && free(part.group[idx[t + 2]]))) kept.push(idx[t], idx[t + 1], idx[t + 2]);
         if (kept.length < idx.length) { r.m.geometry.setIndex(new THREE.BufferAttribute(new (idx.constructor)(kept), 1)); report.trimmed.push({ mesh: r.m.name, triangles: (idx.length - kept.length) / 3 }); }
+      }
+      if (/_errand_belt_lod\d+$/.test(r.m.name)) {
+        const skirt = worn.find(m => m.name === r.m.name.replace('_errand_belt_lod', '_walking_skirt_lod'));
+        if (skirt) seatBelt(Wr, oldR, skirt);
       }
       // Normals as drawn: the piece moved as a strip, and its own normals were drawn from finer
       // cloth than its points (recomputing them shows every small wobble of the points).

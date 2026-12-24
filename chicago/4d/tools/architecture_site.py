@@ -8,10 +8,10 @@ The page is renderers/web/architecture/ (copied into the mirror at walk/architec
 with the rest of the renderer). This script writes what it reads, all of it DERIVED from
 committed records and nothing typed by hand:
 
-  data.json       the sixteen kits (data/components/prairie_1904/k*.json): their rule,
+  data.json.gz    the sixteen kits (data/components/prairie_1904/k*.json): their rule,
                   every collection of variants, parts, fabrics, recipes or layers with its
                   measured values, confidence and note; and every structure record that
-                  names a kit's part, with the 1904 (or its own year's) sidecar's name,
+                  names a kit's part or has an interior plan, with its sidecar's name,
                   grade and published model.
   specimens/      each kit's specimen GLB (docs/RESEARCH/k*-kit/*.glb), the generator's own
                   sample of every variant, copied unchanged.
@@ -31,6 +31,7 @@ record's archetype, and K14 by a record naming `k14_condition`.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import re
 import shutil
@@ -201,15 +202,15 @@ def kit_ids(kits):
     return prefixed, bare
 
 
-def sidecar_for(sid):
-    for y in YEARS:
+def sidecar_for(sid, year):
+    for y in ([year] if year else YEARS):
         p = ROOT / 'data/sidecars' / y / f'{sid}.json'
         if p.is_file():
             return y, json.loads(p.read_text())
     return None, None
 
 
-def houses_of(kits):
+def houses_of(kits, plans):
     prefixed, bare = kit_ids(kits)
     prefix_owner = {i: c for c, s in prefixed.items() for i in s}
     houses = []
@@ -228,18 +229,24 @@ def houses_of(kits):
                 for c, ids in bare.items():
                     if s in ids and any(LIBRARY_KEY[c].search(k) for k in path):
                         used[c].add(s)
-        if not used:
+        plan = plans.get(rec['id'])
+        if not used and not plan:
             continue
-        year, side = sidecar_for(rec['id'])
+        year, side = sidecar_for(rec['id'], str(plan['year']) if plan else None)
         if not side or not side.get('asset'):
             continue                       # a record no scene draws is not shown as a model
         asset = side['asset']
         if not (ROOT / 'assets/web' / Path(asset).name).is_file():
             continue
         grade = side.get('grade') or {}
+        name = side.get('called') or side.get('name') or rec.get('name') or rec['id']
+        # Anonymous cottages repeat the same sequence numbers on different blocks.
+        block = (side.get('reconstruction') or {}).get('block_id')
+        if block:
+            name += ' · ' + block.removeprefix('blk_').replace('_', ' ').title()
         houses.append({
             'id': rec['id'], 'year': year,
-            'name': side.get('called') or side.get('name') or rec.get('name') or rec['id'],
+            'name': name,
             'aka': side.get('aka') or [],
             'archetype': rec.get('archetype'),
             'asset': asset,
@@ -253,9 +260,30 @@ def houses_of(kits):
 
 
 def build(out: Path):
+    # Also support a focused rebuild of this page in an existing site mirror.
+    # Architecture is excluded from the offline year packs.
+    out.mkdir(parents=True, exist_ok=True)
+    for asset in (ROOT / 'renderers/web/architecture').iterdir():
+        if asset.is_file() and (out / asset.name).resolve() != asset.resolve():
+            shutil.copyfile(asset, out / asset.name)
     kits = {c: json.loads(p.read_text()) for c, p in kit_files().items()}
     files = kit_files()
-    houses = houses_of(kits)
+    with gzip.open(out / 'rooms.json.gz') as f:
+        plans = json.load(f)
+    houses = houses_of(kits, plans)
+    # Fair buildings use map traces, not standalone published GLBs. Prairie
+    # studies explicitly refer back to the original 1904 exterior.
+    required = set()
+    for key, plan in plans.items():
+        if 'record' in plan:
+            if not (ROOT / 'data' / plan['record']).is_file():
+                raise ValueError(f'Missing study record for {key}')
+            if 'exterior' not in plan:
+                continue
+        required.add(plan.get('exterior', key))
+    missing = required - {h['id'] for h in houses}
+    if missing:
+        raise ValueError(f'Interior plans without published exterior models: {sorted(missing)}')
     (out / 'specimens').mkdir(parents=True, exist_ok=True)
     (out / 'studies').mkdir(parents=True, exist_ok=True)
     rows = []
@@ -272,8 +300,8 @@ def build(out: Path):
         study = study_of(code, kit)
         study_rel = None
         if study:
-            study_rel = f'studies/{code.lower()}.jpg'
-            write_study(study, out / study_rel)
+            target = write_study(study, out / 'studies' / code.lower())
+            study_rel = target.relative_to(out).as_posix()
         users = [h['id'] for h in houses if code in h['kits']]
         part_users = defaultdict(list)
         for h in houses:
@@ -312,21 +340,26 @@ def build(out: Path):
         'kits': rows,
         'houses': houses,
     }
-    (out / 'data.json').write_text(json.dumps(data, separators=(',', ':'), ensure_ascii=False) + '\n')
+    raw = json.dumps(data, separators=(',', ':'), ensure_ascii=False) + '\n'
+    (out / 'data.json.gz').write_bytes(gzip.compress(raw.encode(), mtime=0))
+    (out / 'data.json').unlink(missing_ok=True)  # previous uncompressed mirror
     return data
 
 
-def write_study(src: Path, dst: Path):
+def write_study(src: Path, dst: Path) -> Path:
     try:
-        from PIL import Image
-    except ImportError:                    # no Pillow: ship the committed picture as it is
-        shutil.copyfile(src, dst)
-        return
+        from PIL import Image, features
+    except ImportError:
+        features = None
+    if not features or not features.check('webp'):
+        return shutil.copyfile(src, dst.with_suffix('.jpg'))
     with Image.open(src) as im:
         im = im.convert('RGB')
         if im.width > 1600:
             im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
-        im.save(dst, 'JPEG', quality=82, optimize=True, progressive=True)
+        target = dst.with_suffix('.webp')
+        im.save(target, 'WEBP', quality=82)
+        return target
 
 
 def commit():
@@ -357,8 +390,8 @@ def check():
         for h in data['houses']:
             if not (ROOT / 'assets/web' / Path(h['asset']).name).is_file():
                 problems.append(f"{h['id']}: model {h['asset']} not in assets/web")
-        if len(data['houses']) < 50:
-            problems.append(f"only {len(data['houses'])} houses read as kit-built; expected the Prairie Avenue programme")
+        if sum(bool(h['kits']) for h in data['houses']) < 50:
+            problems.append("fewer than 50 houses read as kit-built; expected the Prairie Avenue programme")
         size = sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
         print(f"architecture site: {len(data['kits'])} kits, {len(data['houses'])} houses, "
               f"{sum(1 for k in data['kits'] if k['specimen'])} specimens, {size / 1048576:.2f} MiB")

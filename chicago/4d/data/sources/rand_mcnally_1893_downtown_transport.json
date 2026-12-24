@@ -7,7 +7,7 @@
   "describes_date": "1892–1893",
   "repository": "University of Illinois at Chicago Library, Lawrence J. Gutter Collection of Chicagoana, via Internet Archive",
   "url": "https://archive.org/details/randmcnallycosbi00lawr",
-  "locator": "Printed pages 44–45 on South cables, 107 on bridge lights and 158–159 on the mouth of the Chicago River. River plate on PDF page 171.",
+  "locator": "Printed pages 44–45 on South cables, 107 on bridge lights, 158–159 on the mouth of the Chicago River, and 238 and 306 on the Cottage Grove cable to the fair. River plate on PDF page 171.",
   "tier": 1,
   "rights_status": "public_domain",
   "rights_note": "Published in Chicago in 1893. Original geometric readings only. No scan reproduced.",
@@ -17,7 +17,8 @@
   "what_it_supplies": [
     "Both South Side cable circuits in street order",
     "Pivotal crossings, towing tugs and river market access",
-    "Illinois Central tracks on the lake shore"
+    "Illinois Central tracks on the lake shore",
+    "The Cottage Grove cable south past the Midway Plaisance to the fair"
   ],
   "what_it_does_not_supply": [
     "Engineering drawings or surveyed swing spans",

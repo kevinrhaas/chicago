@@ -132,8 +132,8 @@
            {
             "kind": "round",
             "w": 1.4,
-            "h": 5.6,
-            "sill": 1.0,
+            "h": 5.8,
+            "sill": 0.45,
             "hood": "arch"
            }
           ],
@@ -158,10 +158,10 @@
             "storeys": [
              2
             ],
-            "kind": "oculus",
-            "w": 3.0,
-            "h": 3.0,
-            "sill": 3.2
+            "kind": "round",
+            "w": 1.65,
+            "h": 8.0,
+            "sill": 0.45
            }
           ]
          },
@@ -206,7 +206,7 @@
          "andreas_1885_v2",
          "andreas_1885_v2_st_michaels_plates"
         ],
-        "note": "The nave over the aisles, its gable on Linden Street with the great round window and the main door under it, round-arched clerestory lights along its sides, as the engraving of the ruins shows it (Andreas vol. 2, p. 405). Its height is read off the engraving against the church's 80-foot width."
+        "note": "The nave over the aisles, its gable on Linden Street with the great round window and the main door under it, round-arched clerestory lights along its sides, as the engraving of the ruins shows it (Andreas vol. 2, p. 405). Its height is read off the engraving against the church's 80-foot width. The tall middle light rises above its companions below the round opening."
        },
        {
         "name": "the west aisle",
@@ -214,7 +214,7 @@
          0,
          0,
          6.5,
-         61.0
+         59.8
         ],
         "storeys": [
          1.0,
@@ -236,34 +236,20 @@
          "ridge": "y"
         },
         "faces": {
-         "N": {
-          "bays": {
-           "at": [
-            3.25
-           ]
-          },
-          "storeys": [
-           null,
-           {
-            "kind": "door_round",
-            "w": 1.9,
-            "h": 4.0,
-            "sill": 0.0,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.1,
-            "h": 1.6,
-            "sill": 0.3,
-            "hood": "arch"
-           }
-          ]
-         },
+         "N": "none",
          "W": {
           "bays": {
-           "n": 9,
-           "margin": 4.0
+           "at": [
+            2.8,
+            9.425,
+            16.05,
+            22.675,
+            29.3,
+            35.925,
+            42.55,
+            49.175,
+            55.8
+           ]
           },
           "storeys": [
            null,
@@ -285,7 +271,7 @@
          "andreas_1885_v2",
          "andreas_1885_v2_st_michaels_plates"
         ],
-        "note": "The aisle on Hurlbut Street, its own small gable on the front and a row of tall round-arched windows between buttresses, as the engraving shows them."
+        "note": "The aisle on Hurlbut Street, its own small gable on the front and a row of tall round-arched windows between buttresses, as the engraving shows them. The aisle stops behind the taller front screen so its roof and windows do not cross the front openings."
        },
        {
         "name": "the west aisle's front",
@@ -332,9 +318,9 @@
            },
            {
             "kind": "round",
-            "w": 1.5,
-            "h": 5.0,
-            "sill": 0.8,
+            "w": 1.75,
+            "h": 5.35,
+            "sill": 0.35,
             "hood": "arch"
            }
           ]
@@ -1033,9 +1019,55 @@
         "material": "stone_trim",
         "confidence": "reconstructed",
         "note": "T-4092: five steps of 0.2 m, so the flight reaches the door's sill on the 1.0 m plinth, where the church's floor stands; the engraving of the ruins does not show the steps' number."
+       },
+       {
+        "block": 2,
+        "face": "N",
+        "s0": 2.05,
+        "s1": 4.45,
+        "n": 5,
+        "rise": 0.2,
+        "tread": 0.32,
+        "material": "stone_trim",
+        "confidence": "reconstructed",
+        "note": "The side door shares the nave door's 1 m plinth. Its steps are reconstructed to meet the sill."
        }
       ],
-      "note": "Read off the engraving of the ruins in Andreas (vol. 2, p. 405) and his 200 by 80 feet."
+      "note": "Read off the engraving of the ruins in Andreas (vol. 2, p. 405) and his 200 by 80 feet.",
+      "gable_lights": [
+       {
+        "block": 0,
+        "face": "N",
+        "centre": [
+         5.7,
+         20.15
+        ],
+        "kind": "circle",
+        "w": 2.25,
+        "h": 2.25,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_st_michaels_plates"
+        ],
+        "note": "The circular opening above the nave windows survives in Andreas vol. 2, p. 405. Its diameter is scaled from the engraving. The pre-fire glass and moulded rim are reconstructed."
+       },
+       {
+        "block": 2,
+        "face": "N",
+        "centre": [
+         3.25,
+         16.64
+        ],
+        "kind": "circle",
+        "w": 1.78,
+        "h": 1.78,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_st_michaels_plates"
+        ],
+        "note": "The circular opening above the west aisle windows survives in Andreas vol. 2, p. 405. Its diameter is scaled from the engraving. The pre-fire glass and moulded rim are reconstructed."
+       }
+      ]
      },
      "confidence": "inferred",
      "sources": [

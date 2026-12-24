@@ -45,6 +45,23 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   assert.ok(full.decks.length>=2,name+': a platform to board from');
   assert.equal(full.ride.service.stops.length,1);
   for(const m of full.ride.meshes)assert.ok(m.geometry.getAttribute('_confidence'),name+': confidence attribute');
+  // A solid rim has a top band all the way around and clears the
+  // vertical wicker. Crossed ribbons used to fight the wall in the car.
+  if(name==='balloon') for(const {ride} of [full,light]){
+    const g=ride.meshes.find(m=>m.name==='context:fair:captive-balloon').geometry;
+    const pos=g.getAttribute('position'), normal=g.getAttribute('normal');
+    let tops=0, wall=0;
+    for(let i=0;i<pos.count;i+=3){
+      const ys=[pos.getY(i),pos.getY(i+1),pos.getY(i+2)];
+      if(Math.min(...ys)===0 && Math.max(...ys)>0) wall=Math.max(wall,...ys);
+      if(ys.every(y=>Math.abs(y-1.15)<1e-5)){
+        assert.ok(normal.getY(i)>.999,'every rim panel faces the rider above');
+        tops++;
+      }
+    }
+    assert.ok(Math.abs(wall-1.05)<1e-5,'wicker stops flush with the underside');
+    assert.equal(tops,ride===full.ride?40:24,'two top triangles per basket side');
+  }
   rides[name].ride=full.ride.service;
 }
 

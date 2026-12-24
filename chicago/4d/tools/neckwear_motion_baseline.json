@@ -1,0 +1,66 @@
+{
+ "glessner_john_j_1904": {
+  "lod0": {
+   "folds": {
+    "shirt_standing_collar": 43
+   }
+  },
+  "lod1": {
+   "through": {
+    "four_in_hand_tie over frock_coat_skirts": 0.0802,
+    "four_in_hand_tie over sack_skirts": 0.0802
+   }
+  },
+  "lod2": {
+   "lift": {
+    "frock_coat_lapels": 0.3077
+   }
+  }
+ },
+ "reynolds_mary_1904_maid": {
+  "lod1": {
+   "through": {
+    "apron_bib over maid_bodice": 0.0607
+   }
+  },
+  "lod2": {
+   "lift": {
+    "apron_bib": 0.2727
+   }
+  }
+ },
+ "ryan_kate_1904_cook": {
+  "lod2": {
+   "through": {
+    "cook_apron_bib over cook_bodice": 0.0691
+   }
+  }
+ },
+ "private_first_infantry_1812": {
+  "lod0": {
+   "through": {
+    "coat_body over coat_cuffs_red": 0.0541
+   },
+   "folds": {
+    "crossbelts": 79
+   }
+  },
+  "lod1": {
+   "folds": {
+    "crossbelts": 47
+   }
+  },
+  "lod2": {
+   "through": {
+    "coat_collar_red over coat_body": 0.0815
+   }
+  }
+ },
+ "peck_philip_1835": {
+  "lod2": {
+   "through": {
+    "tailcoat_lapels over tailcoat_body": 0.06
+   }
+  }
+ }
+}

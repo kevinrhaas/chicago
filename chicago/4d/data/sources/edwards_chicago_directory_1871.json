@@ -7,7 +7,7 @@
   "describes_date": "1871",
   "repository": "Internet Archive, digitized citydirectory",
   "url": "https://archive.org/details/edwardsannualdir141871chic",
-  "locator": "Printed pages 34, 43, 53, 161, 1016 and 1031, plus other inspected pages identified in chicago/pre_fire_v1/data/field_notebook_1871.json. Preserved page images in chicago/pre_fire_v1/media/research/. T-3805: City and County Record, 'Fire Alarm and Police Telegraph', printed pp. 34-35 (the fire-alarm stations by number and corner, djvu.txt lines 2348-2700), and the classified business directory's 'Barbers' and 'Cigars and Tobacco (Retail)' (djvu.txt from lines 260830 and 264086), read from the Internet Archive OCR text; transcribed in chicago/4d/data/research/street_furniture_1871.json.",
+  "locator": "Printed pages 34, 43, 53, 161, 1016 and 1031, plus other inspected pages identified in chicago/pre_fire_v1/data/field_notebook_1871.json. Preserved page images in chicago/pre_fire_v1/media/research/. T-3805: City and County Record, 'Fire Alarm and Police Telegraph', printed pp. 34-35 (the fire-alarm stations by number and corner, djvu.txt lines 2348-2700), and the classified business directory's 'Barbers' and 'Cigars and Tobacco (Retail)' (djvu.txt from lines 260830 and 264086), read from the Internet Archive OCR text; transcribed in chicago/4d/data/research/street_furniture_1871.json. T-4192 round 4: the classified 'Newspapers and Publications', printed pp. 1053-1054 (Internet Archive leaves n1050-n1051, djvu.txt lines 277333-277644), and 'Hotels', printed pp. 1030-1031 (leaves n1027-n1028, djvu.txt lines 272051-272281), each line read on the page image; listed in tools/build_1871_occupancy.py ROOMS.",
   "tier": 1,
   "rights_status": "public_domain",
   "rights_note": "Original United States publication dated 1871, public domain by age. The existing notebook records Internet Archive metadata NOT_IN_COPYRIGHT and University of Illinois Urbana-Champaign provenance.",
@@ -17,10 +17,12 @@
   "what_it_supplies": [
     "Occupations, business categories, institution names and historical addresses for further location research.",
     "Evidence for varied commercial, residential and industrial uses.",
-    "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+    "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805).",
+    "The newspaper and publication offices and the hotels of 1871 by name and printed address (classified pp. 1030-1031 and 1053-1054; T-4192 round 4)."
   ],
   "what_it_does_not_supply": [
-    "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+    "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing.",
+    "Which building on its block face, or which floor, a listed office or hotel occupied."
   ],
   "note": "Used for district character and future property research. Generic context buildings are not assigned invented directory occupants. The directory is not an exhaustive resident census."
 }

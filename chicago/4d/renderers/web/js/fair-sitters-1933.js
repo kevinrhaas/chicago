@@ -22,8 +22,14 @@
  * down into the seat to the hip (FAR_HIP_M), so that past a lawn's width what shows over the
  * bench or the table is a body sitting at it. The crowd draws them in its own caps and costs
  * (crowd.js CAPS, MID, FAR): no figure, draw or texture of this module's own.
+ *
+ * T-4319 (H34): on Full the crowd's bodies and cards carry a seated pose (crowd-body.js seatPose, the
+ * whole figure's `bench`), so each row also gives the seat's reference (`seat`): past the ring the same
+ * person sits on the seat, the hip where their whole figure's was at the hand-over. The phones' details
+ * keep the standing body set down to the hip (`y`).
  */
 import { visitorDress1933 } from './fair-people-1933.js';
+import { lidoDeck, lidoPlaces } from './lido-1933.js';
 import { pergolaSeats } from './cactus-pergola-1933.js';
 
 export const SIT_NEAR_M = Object.freeze({ full: 70, balanced: 55, light: 40 });
@@ -51,18 +57,30 @@ function hash(id) {
  * Seats in the furniture's own frame (fair-furnishings.js): a picnic table's fixed seats at
  * z ±0.86 h, their top at 0.595 h; a park bench's slats at 0.534 h; a folding chair's at 0.575 h.
  */
-export function seatsOf(rows = [], records = []) {
+export function seatsOf(rows = [], records = [], tier = 'full') {
+  const terraces = rows.filter(row => row[0] === 'lido_floor');
   const out = [];
-  const put = (key, e0, n0, yaw, x, z, seat, turn = 0) => {
+  const put = (key, e0, n0, yaw, x, z, seat, turn = 0, setting = null) => {
     const a = yaw * DEG, c = Math.cos(a), s = Math.sin(a);
-    out.push({ key, e: e0 + x * c - z * s, n: n0 - x * s - z * c, seat, heading: (yaw + turn + 360) % 360, at: [e0, n0] });
+    out.push({ key, e: e0 + x * c - z * s, n: n0 - x * s - z * c, seat, heading: (yaw + turn + 360) % 360, at: [e0, n0], ...setting });
   };
-  for (const [kind, e, n, h, yaw] of rows) {
+  for (const [kind, e, n, h, yaw, , width, depth] of rows) {
     const id = `${kind}:${e.toFixed(2)}:${n.toFixed(2)}`;
     if (kind === 'table') {
       for (const x of [-0.42, 0.42]) {
         put(`${id}:${x}:a`, e, n, yaw, x, 0.86 * h + 0.04, 0.595 * h);
         put(`${id}:${x}:b`, e, n, yaw, x, -0.86 * h - 0.04, 0.595 * h, 180);
+      }
+    } else if (kind === 'lido') {
+      // Each table belongs to a single slab, including the four chairs
+      // nearest the edge. Keep one deck reference for the whole party.
+      const deck = lidoDeck(terraces, e, n);
+      if (!deck) continue;
+      const places = lidoPlaces(e, n, tier);
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        put(`${id}:${i}`, e, n, yaw, .345 * width * Math.sin(a), .345 * depth * Math.cos(a),
+          .195 * h, -90 * i, { deck, occupied: places.includes(i) });
       }
     } else if (kind === 'bench') {
       for (const x of [-0.45, 0.45]) put(`${id}:${x}`, e, n, yaw, x, 0.03, 0.534 * h);
@@ -82,7 +100,7 @@ export function seatsOf(rows = [], records = []) {
 /** About half the table seats, two in five bench places and a third of the chairs are taken. */
 const SHARE = { table: 55, bench: 40, chair: 33, pergola: 50 };
 export function taken(seats) {
-  return seats.filter((s) => hash(s.key) % 100 < (SHARE[s.key.split(':')[0]] ?? 40));
+  return seats.filter((s) => s.occupied ?? (hash(s.key) % 100 < (SHARE[s.key.split(':')[0]] ?? 40)));
 }
 
 /** Who sits there: a man or a woman, now and then a child at a picnic table. */
@@ -97,12 +115,18 @@ export function sitterOf(seat) {
  *   records (the pergola's fair_districts record, if any) · ground (e, n) → height · group · problems
  */
 export function createFairSitters({ humans, tier = 'full', rows = [], records = [], ground, group, problems = [], changed = null }) {
-  const seats = taken(seatsOf(rows, records));
+  const seats = taken(seatsOf(rows, records, tier));
   const near = SIT_NEAR_M[tier] ?? SIT_NEAR_M.full, cap = SIT_CAP[tier] ?? SIT_CAP.full;
   const held = new Map();   // seat key → actor
   const census = { seats: seats.length, built: 0, shown: 0, refused: 0, error: null };
   const refused = new Set();   // a seat whose figure could not be made stays empty
   let lastE = Infinity, lastN = Infinity;
+  function seatHeight(s) {
+    // main.js passes figureGround, which already includes the terrace.
+    // Only furniture set into grass has the 12 mm grounding offset.
+    const base = s.deck ? ground?.(s.deck[1], s.deck[2]) : ground?.(...s.at);
+    return (Number.isFinite(base) ? base - (s.deck ? 0 : .012) : 0) + s.seat;
+  }
   function make(s) {
     const dress = sitterOf(s);
     const instance = { id: `sitter:${s.key}`, contract_version: 1, display: 'shown', scene: '1933', review_required: false,
@@ -112,9 +136,8 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
       interaction: { opens: 'none', selectable: false, radius_m: 0 },
       provenance: { grade: 'reconstructed', basis: 'An anonymous visitor resting on a fair seat: which seats were taken, and by whom, is reconstructed.', liberty: LIBERTY } };
     const actor = humans.createActor(instance, { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
-    const base = ground?.(s.at[0], s.at[1]);
     actor.e = s.e; actor.n = s.n; actor.heading = s.heading;
-    actor.standY = (Number.isFinite(base) ? base - 0.012 : 0) + s.seat + HIP_OVER_SEAT;
+    actor.standY = seatHeight(s) + HIP_OVER_SEAT;
     actor.setState?.('standing');
     actor.setPosture?.('bench', { seconds: 0 });
     actor.animateM = near;
@@ -139,7 +162,11 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
     // Nearest first, but someone already seated counts as KEEP_M nearer, so a short walk does
     // not unseat and rebuild people over a metre or two.
     const rank = (w) => w.d - (held.has(w.s.key) ? KEEP_M : 0);
-    wanted.sort((a, b) => rank(a) - rank(b));
+    // A distant standing body lowered to a seat shows through the open
+    // sides of a terrace chair. Reserve the full sitting poses at the tables
+    // while the camera is close, even if a lawn bench was visible first.
+    const terrace = wanted.some(w => w.s.deck && w.d < 14);
+    wanted.sort((a, b) => (terrace && Number(!!b.s.deck) - Number(!!a.s.deck)) || rank(a) - rank(b));
     const keep = wanted.slice(0, cap);
     const keys = new Set(keep.map((w) => w.s.key));
     const before = held.size;
@@ -161,11 +188,14 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
   function farRow(s) {
     let f = farOf.get(s.key);
     if (!f) {
-      const dress = sitterOf(s), base = ground?.(s.at[0], s.at[1]);
+      const dress = sitterOf(s);
       const child = dress.asset_id?.startsWith('child_');
-      const y = (Number.isFinite(base) ? base - 0.012 : 0) + s.seat + HIP_OVER_SEAT + 0.12 - (child ? FAR_HIP_M.child : FAR_HIP_M.adult);
+      const y = seatHeight(s) + HIP_OVER_SEAT + 0.12 - (child ? FAR_HIP_M.child : FAR_HIP_M.adult);
       f = { row: { person: `sit1933:${s.key}`, asset_id: dress.asset_id, ...(dress.dress_of ? { dress_of: dress.dress_of } : {}),
-        look1933: dress.look1933, far: true, at: { e: s.e, n: s.n, heading_deg: s.heading }, y } };
+        look1933: dress.look1933, far: true, at: { e: s.e, n: s.n, heading_deg: s.heading }, y,
+        // T-4319 (H34): where their whole figure would stand (make's standY), so a crowd body with a
+        // seated frame sits on the seat as the whole figure does; `y` where it has none.
+        seat: seatHeight(s) + HIP_OVER_SEAT } };
       farOf.set(s.key, f);
     }
     return f.row;

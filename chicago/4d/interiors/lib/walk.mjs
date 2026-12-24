@@ -109,9 +109,14 @@ export function bakeWalk(plan, opts = {}) {
     let nx = -(b[1] - a[1]) / len, nz = (b[0] - a[0]) / len;
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     if (insidePoly(mid[0] + nx * 0.05, mid[1] + nz * 0.05, r.polygon)) { nx = -nx; nz = -nz; }
-    const strip = [a, b, [b[0] + nx * THRESHOLD_M, b[1] + nz * THRESHOLD_M], [a[0] + nx * THRESHOLD_M, a[1] + nz * THRESHOLD_M]];
+    // An authored landing can be shorter than the default strip. Extending
+    // the floor over the next tread would make two risers into a single step.
+    const depth = p.threshold_m ?? THRESHOLD_M;
+    if (!(Number.isFinite(depth) && depth > 0 && depth <= THRESHOLD_M))
+      throw Error(`Invalid street door threshold at ${p.id}`);
+    const strip = [a, b, [b[0] + nx * depth, b[1] + nz * depth], [a[0] + nx * depth, a[1] + nz * depth]];
     doors.push({ portal: p.id, room: r.id, key: layerKey(r), floor_m: floorOf(plan, parts, r), strip,
-      out: [mid[0] + nx * THRESHOLD_M / 2, mid[1] + nz * THRESHOLD_M / 2], in: [mid[0] - nx * 0.4, mid[1] - nz * 0.4], normal: [nx, nz] });
+      out: [mid[0] + nx * depth / 2, mid[1] + nz * depth / 2], in: [mid[0] - nx * 0.4, mid[1] - nz * 0.4], normal: [nx, nz] });
   }
   if (!doors.length) notes.push('no street door: the building has no way in');
 

@@ -373,22 +373,24 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
   /** The listing rows for one person (and their companion), crowd.js's shape. */
   function rows(p, d, minute) {
     if (p.path === undefined) p.path = p.post ? null : stretchOf(p);
-    const base = { far: true, minute, d };
+    const base = { far: true, wholeNear: true, minute, d };
     const out = [];
     const row = (key, asset, dress, extra) => ({ ...base, person: key, asset_id: asset, role: p.role,
       ...(dress ? { dress_of: `pa1904_${dress}` } : {}), ...(p.wear ? { wear: p.wear } : {}), ...extra });
     if (p.path) {
+      // Keep both legs stable across reads, including for a companion. The
+      // renderer uses their identity to distinguish a turn from a new walk.
       const [[a, b], [c, e]] = p.path;
-      const walk = { activity: 'walk', kind: 'stroll', path: p.path, returnPath: [p.path[1], p.path[0]], pace: p.pace, phase: p.phase,
+      const walk = { activity: 'walk', kind: 'stroll', path: p.path, returnPath: p.reverse ??= [p.path[1], p.path[0]], pace: p.pace, phase: p.phase,
         at: { e: a, n: b, heading_deg: Math.atan2(c - a, e - b) * 180 / Math.PI } };
       out.push(row(p.id, p.asset, p.dress, walk));
       if (p.companion) {
         // Side by side, a little to the right, on a stretch of its own that keeps to the paving.
         const L = Math.hypot(c - a, e - b) || 1, re = (e - b) / L * 0.72, rn = -(c - a) / L * 0.72;
-        const side = [[a + re, b + rn], [c + re, e + rn]];
+        const side = p.side ??= [[a + re, b + rn], [c + re, e + rn]];
         const clear = (() => { for (let k = 0, K = Math.ceil(L / STEP_M); k <= K; k++) { const s = Math.min(1, k / K), x = side[0][0] + (side[1][0] - side[0][0]) * s, y = side[0][1] + (side[1][1] - side[0][1]) * s;
           if (!insideFair(x, y) || !paving.at(x, y) || solids.blocks(x, y)) return false; } return true; })();
-        if (clear) out.push(row(`${p.id}-with`, p.companion[0], p.companion[1], { ...walk, path: side, returnPath: [side[1], side[0]],
+        if (clear) out.push(row(`${p.id}-with`, p.companion[0], p.companion[1], { ...walk, path: side, returnPath: p.sideReverse ??= [side[1], side[0]],
           at: { ...walk.at, e: side[0][0], n: side[0][1] } }));
       }
     } else {

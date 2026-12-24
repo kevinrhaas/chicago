@@ -40,6 +40,7 @@ import { loadHorseRecipe, applyHorseAppearance } from './horse-appearance.js';
 import { attachHorseLods, createHorseGait, loadGaitClip } from './horse-rig.js';
 import { fitTack } from './saddlery.js';
 import { createRiderPose, saddleTargets } from './rider-pose.js';
+import { letGo, REIN_LET_GO } from './rein-grip.js';
 import { drapeRider, pressZone } from './rider-drape.js';
 import { garmentKind } from './human-skirt.js';
 import { routeFor } from './transport-loop.js';
@@ -355,6 +356,9 @@ export const LOOK_MAX_RAD = .75, RISE_M = .035;
 export const riderRand = seed => { let x = (seed >>> 0) || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const hashOf = str => { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
+/** T-4307: how long a seated rider's hands take to close on the reins (seconds). */
+export const REIN_PICKUP_S = 0.35;
+
 export function leanAt(fit, level) {
   const at = [fit.lean_walk_rad, fit.lean_trot_rad, fit.lean_canter_rad ?? fit.lean_trot_rad, fit.lean_gallop_rad ?? fit.lean_canter_rad ?? fit.lean_trot_rad];
   const i = clamp(Math.floor(level), 0, 2), f = clamp(level - i, 0, 1);
@@ -612,8 +616,23 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     const L = reducedMotion?.() ? null : riderLife(h.life, { level, moving: g.moving ?? 1, phase: g.phase ?? 0, dt, now, rand: h.lifeRand });
     const f = r.fit ?? fit;
     const t = saddleTargets(b.tack, f, { lean: leanAt(f, level) + (L?.lean ?? 0), rise: L?.rise ?? 0, give: L?.give ?? 0 });
-    r.pose.apply({ ...t.world(b.root), look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f) });
-    b.tack.update(t.rootFrame(b.root, r.pose));
+    const targets = t.world(b.root);
+    // Carry both reins in the left hand before the salute reaches full height.
+    const transfer = Math.min(1, (h.salute ?? 0) * 5);
+    if (h.salute) {
+      targets.hands.r.addScaledVector(targets.up, .66 * h.salute)
+        .addScaledVector(targets.forward, -.24 * h.salute);
+    }
+    r.reins = reducedMotion?.() ? 1 : Math.min(1, (r.reins ?? 0) + dt / REIN_PICKUP_S);
+    // T-4307: asked to get down (unseat), the hands first open and the reins go onto the neck
+    // (rein-grip.js letGo); not asked again, they take them up again.
+    r.letGo = clamp((r.letGo ?? 0) + (r.letting ? 1 : -1) * dt / REIN_LET_GO.s, 0, 1); r.letting = false;
+    const lg = letGo(r.letGo);
+    r.pose.apply({ ...targets, look: L?.look ?? 0, sway: L?.sway ?? 0, nod: L?.nod ?? 0, ...bodyPose(f), reins: r.reins * lg.hold, transfer, drop: lg.drop, lift: lg.lift });
+    b.tack.update(t.rootFrame(b.root, r.pose, transfer));
+    // The saddle envelope is applied in the shader after cloth and skinning.
+    if (!reducedMotion?.()) r.actor.moveGarments?.(dt, h === riding ? 0 : h.clothDistance ?? Infinity, true);
+    else r.actor.releaseGarments?.();
     if (r.drape) { r.actor.root.updateMatrixWorld(true); r.drape.update(); }
   }
 
@@ -845,6 +864,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         onRound(r);
         b.gait.advance(Math.hypot(step, lateral), Math.max(r.speed, Math.abs(lateral) / Math.max(dt, 1e-3)), dt);
         place(r, dt);
+        r.clothDistance = at ? Math.hypot(at.e - r.pose.e, at.n - r.pose.n) : Infinity;
         poseRider(r);
         if (cameraPosition) seen(b, b.root.getWorldPosition(new THREE.Vector3()).distanceTo(cameraPosition));
       }
@@ -967,16 +987,20 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       const handle = {
         root: b.root,
         get seated() { return !!b.rider; },
+        observe(eye) {
+          if (!gone && eye) seen(b, b.root.getWorldPosition(new THREE.Vector3()).distanceTo(eye));
+        },
         set visible(v) { b.root.visible = !!v; },
         /** Stand the horse at (e, n) facing `bearing`, going at `speed` (its gait from that). */
-        move({ e, n, bearing, speed = 0, eye = null }, dt = 0) {
+        move({ e, n, bearing, speed = 0, eye = null, salute = 0 }, dt = 0) {
           if (gone) return;
+          h.salute = clamp(salute, 0, 1);
           const step = placed ? Math.hypot(e - h.pose.e, n - h.pose.n) : 0;
           h.pose.e = e; h.pose.n = n; h.pose.bearing = bearing; h.speed = speed; placed = h.placed = true;
           b.gait.advance(step, speed, dt);
           place(h, dt);
           poseRider(h);
-          if (eye) seen(b, b.root.getWorldPosition(new THREE.Vector3()).distanceTo(eye));
+          handle.observe(eye);
         },
         /** Up into the saddle: the stage's own figure, at its level (loaded if it is not yet). */
         async seat(actor, { asset = null, lod = coarse ? 2 : config.rider.lod } = {}) {
@@ -993,16 +1017,22 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
           const meshes = []; actor.body.scene.traverse(n => { if (n.isSkinnedMesh) meshes.push(n); });
           const drape = drapeRider({ meshes, kindOf: m => garmentKind(m, asset ?? actor.instance?.appearance?.asset_id).kind, tack: b.tack,
             seatHalfDeg: b.tack.spec.saddle.seat_half_angle_deg, press: pressZone(b.tack.spec.saddle) });
-          b.rider = { actor, pose, drape, borrowed: true };
+          b.rider = { actor, pose, drape, borrowed: true, fit: fitFor(fit, asset ?? actor.instance?.appearance?.asset_id) };
           // T-4109: in the saddle, the spacing pass never moves them (human-spacing.js fixed).
           actor.mounted = true;
           poseRider(h);
           return true;
         },
-        /** Down: the figure stood back in `parent` as it was, the horse's irons left hanging. */
-        unseat(parent = null) {
+        /**
+         * Down: the figure stood back in `parent` as it was, the horse's irons left hanging. T-4307:
+         * first the rider lets the reins go onto the neck (REIN_LET_GO.s, the horse moved as usual
+         * meanwhile): until then this returns false and the figure stays up; asked every frame, it
+         * gets down once they are let go. `now` gets down at once (reduced motion, a disposal).
+         */
+        unseat(parent = null, { now = false } = {}) {
           const r = b.rider;
           if (!r) return;
+          if (!now && !reducedMotion?.() && r.reins > 0 && (r.letGo ?? 0) < 1) { r.letting = true; return false; }
           b.rider = null;
           r.actor.mounted = false;
           r.pose.release(); r.drape?.dispose();
@@ -1013,7 +1043,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
         },
         dispose() {
           if (gone) return;
-          handle.unseat(null);
+          handle.unseat(null, { now: true });
           gone = true; staged.delete(h); release(b); h.built = null;
         },
       };

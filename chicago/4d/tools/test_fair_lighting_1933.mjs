@@ -28,7 +28,7 @@ const required={
   federal_building:[1,2,9,10], bozo_1933:[7], lindy_loop_1933:[7], dance_ship_1933:[],
   midway_show_fronts:[1,7,11], carters_mystery_show:[4,7],
   oriental_village_1933:[2], flying_turns_entrance:[2], pabst_casino_1933:[2,9],
-  general_motors:[9,10,11], havoline_thermometer:[6,10,11], hall_of_religion:[10],
+  general_motors:[4,9,10,11], havoline_thermometer:[6,10,11], hall_of_religion:[10],
 };
 const sites=doc.fair_districts.flatMap(d=>d.buildings).filter(b=>b.id in required);
 const relight=el=>publishDaylight({grade:gradeAt(el),elevationDeg:el});
@@ -72,7 +72,7 @@ for(const tier of ['light','full']){
       const byte=attr.getX(i);
       assert.equal(byte,attr.getX(i+1));
       assert.equal(byte,attr.getX(i+2));
-      assert.ok((byte&15)<10);
+      assert.ok((byte&15)<16); // T-4451: sixteen finishes
       if(!seen.has(id))seen.set(id,new Set());
       seen.get(id).add(byte>>4);
       if(id==='federal_building'){
@@ -108,7 +108,16 @@ for(const tier of ['light','full']){
     assert.equal(shader.uniforms.uFountain,fountainPhase);
     assert.match(shader.fragmentShader,/totalEmissiveRadiance/);
   }
-  for(const {piece,pick} of pack.pieces)inspect(piece,i=>pick(i).id);
+  for(const {piece,pick} of pack.pieces){
+    // T-4446: the showroom panes are one clear mesh, unlit and unfinished.
+    if(piece.name==='context:fair:showroom-glass'){
+      assert.ok(piece.material.transparent&&!piece.material.depthWrite&&!piece.geometry.getAttribute('aFairFinish'));
+      assert.equal(pick(0).id,'general_motors');
+      continue;
+    }
+    inspect(piece,i=>pick(i).id);
+  }
+  assert.equal(pack.pieces.filter(p=>p.piece.name==='context:fair:showroom-glass').length,1);
   assert.equal(pylons.length,3);
   for(const tower of pylons)assert.deepEqual(tower.faces,new Set(['gold','white']));
   assert.deepEqual(court,new Set(['stairs','water','jets','canopy']));

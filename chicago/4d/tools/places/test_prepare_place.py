@@ -202,6 +202,16 @@ def smoke(root):
     bench_material, = (material for material in model["materials"] if material["name"] == "Bench wood")
     assert "KHR_materials_unlit" not in bench_material.get("extensions", {})
 
+    period_plan = write_json(root / "period-plan.json", {
+        **choices, "placements": [{**pieces[1], "catalogId": "period-bench"}],
+    })
+    period_room = run("cedar-room-period", "--recipe", prepared_recipe, "--plan", period_plan)
+    bench = next(item for item in read_json(period_room / "place.json")["objects"]
+                 if item.get("catalogId") == "period-bench")
+    low, high = bench["bounds"]["min"], bench["bounds"]["max"]
+    assert abs(low[2]) < .001 and abs(high[2] - .422) < .001
+    assert abs(high[0] - low[0] - .263) < .002 and abs(high[1] - low[1] - .849) < .002
+
     bad_catalog = read_json(library)
     bad_catalog["pieces"][0]["sha256"] = "0" * 64
     corrupt = write_json(library.with_name("wrong-catalog.json"), bad_catalog)

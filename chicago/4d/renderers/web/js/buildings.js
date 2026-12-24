@@ -68,6 +68,7 @@ import { buildingBodyBounds } from './building-body-bounds.js';
 import { drawsLeaves as leavesHungElsewhere, standsOpen, paradeLaidAsGround, paradeGroundOwner } from './fort-gates.js';
 import { takeDoorLeaf, doorLeafMaterial } from './house-doors.js';
 import { cheapenGlass, DEFAULT_GLASS, writePaneAttributes } from './glass.js';
+import { prairieLighting } from './prairie-light.js';
 import { patchNightWindows } from './night-lights.js';
 import { layerPick } from './gpu-pick.js';
 import { shortIndexRuns } from './short-index.js';
@@ -363,6 +364,7 @@ function perVertexScalars(material) {
   const priorKey = programKeyOf(material);
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior(shader, renderer);
+    prairieLighting(shader, material);
     shader.uniforms.chiToneScale = { value: material.userData.chiToneScale ?? 255 };
     shader.vertexShader = SCALARS_GLSL.declare('uniform float chiToneScale;\n'
       + 'varying float vChiRough;\nvarying float vChiTone;\n'
@@ -1172,7 +1174,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       });
     }
     try {
-      const built = await buildUnderpinnings(entries);
+      const built = await buildUnderpinnings(entries, { lowSpec });
       problems.push(...built.problems);
       underpinnings.census = built.census;
       if (built.mesh) {

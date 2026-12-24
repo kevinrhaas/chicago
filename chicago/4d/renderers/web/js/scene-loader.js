@@ -48,6 +48,22 @@ export function resolveBases(loc = window.location) {
   };
 }
 
+// T-4524. Match the actual scene, the requested year and the entry route.
+// New scenes, custom data roots and the production domain stay excluded.
+const CAMERA_SCENES = new Set(['1812', '1835', '1871', '1893', '1893_downtown', '1904', '1933']);
+export function allowsWalkCamera(scene, { hostname, pathname, search }) {
+  const params = new URLSearchParams(search);
+  const id = String(scene?.id);
+  if (!CAMERA_SCENES.has(id) || params.has('data') || params.has('assets')) return false;
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  const preview = /^\/4d\/dev\/(?:(walk|\d{4})\/)?(?:index\.html)?$/.exec(pathname);
+  if (!(preview && (local || hostname === 'dev.chicago.polecat.live'))
+      && !(local && /\/renderers\/web\/(?:index\.html)?$/.test(pathname))) return false;
+  const door = preview?.[1] === 'walk' ? null : preview?.[1];
+  if (door && door !== id && !(door === '1893' && id === '1893_downtown')) return false;
+  return id === (params.get('year') || door || '1835');
+}
+
 /** T-1730: only this explicitly selected comparison build has a detail derivative.
  * It remains the same record, version, placement and confidence at every setting. */
 export function hasInspectionLod(record) {

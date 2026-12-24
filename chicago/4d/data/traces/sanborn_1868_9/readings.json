@@ -2798,7 +2798,9 @@
     {
       "id": "s9_b083",
       "sheet": 9,
-      "structures_1871": [],
+      "structures_1871": [
+        "bee_hive_bank_1871"
+      ],
       "polygon_local_en_m": [
         [
           444.23,
@@ -12979,7 +12981,9 @@
     {
       "id": "s14_b061",
       "sheet": 14,
-      "structures_1871": [],
+      "structures_1871": [
+        "christian_brothers_academy_1871"
+      ],
       "polygon_local_en_m": [
         [
           662.49,

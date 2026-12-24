@@ -19,13 +19,14 @@
  * writes on #hud-instrument (no element of its own: the slots are what take the room).
  */
 import { t } from './strings/index.js';
-import './strings/ring.js';
+import { cameraName, nextCameraMode } from './strings/ring.js';
 import { BUG_ICON } from './bug-report.js';
 
 const svg = (d, w = 15) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const SPEAKER = '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>';
 /** The keys the ring makes for itself, by id: an icon and what a press does (`act` in mountRing). */
 const MADE = {
+  camera: { icon: svg('<path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/>') },
   sound: { icon: svg(`${SPEAKER}<path class="ring-on" d="M15.5 9c1.4 1.6 1.4 4.4 0 6m2.6-8.5c2.8 3 2.8 8 0 11"/><path class="ring-off" d="M16 9.5l5 5m0-5l-5 5"/>`), toggle: true },
   music: { icon: svg('<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path class="ring-off" d="M4 4l16 16"/>'), toggle: true },
   jaunts: { icon: svg('<path d="M4 19c3-1 4-5 8-5s5 3 8 2"/><circle cx="6" cy="7" r="2"/><path d="M14 5h6v5"/><path d="M20 5l-6 6"/>'), app: 'jaunts' },
@@ -51,6 +52,7 @@ export const RING_KEYS = Object.freeze([
   { id: 'streets', el: 'street-toggle', on: true, when: 'expert' },
   { id: 'sound', made: true, on: true },
   { id: 'expert', made: true, on: true },
+  { id: 'camera', made: true, on: true },
   { id: 'window', el: 'btn-window', on: true, when: 'touch' },
   { id: 'recenter', el: 'btn-window-recenter', on: true, when: 'window' },
   { id: 'vr', el: 'btn-vr', on: true, when: 'headset' },
@@ -79,7 +81,7 @@ export const dimmable = (id) => DIMMABLE.has(BY_ID.get(id)?.when);
  * the list does not name (one added since it was stored) takes its default place and state.
  * `bugKey` is Report a bug's own switch and wins over the list for that key.
  */
-export function ringList(stored, { bugKey } = {}) {
+export function ringList(stored, { bugKey, cameraAvailable = false } = {}) {
   const seen = new Set();
   const out = [];
   for (const raw of Array.isArray(stored) ? stored : []) {
@@ -99,7 +101,9 @@ export function ringList(stored, { bugKey } = {}) {
     out.splice(at, 0, { id: k.id, on: k.on, dim: false });
   });
   if (bugKey !== undefined) out.find((x) => x.id === 'bug').on = bugKey !== false;
-  return out;
+  // The loaded scene and site decide availability. A saved order from a
+  // different visit cannot install the shortcut or its settings row.
+  return cameraAvailable ? out : out.filter(x => x.id !== 'camera');
 }
 
 /** The stored form of a list from ringList. */
@@ -153,18 +157,19 @@ export function plan(n, { face, key, gap, from = 200, to = 352, fits = () => tru
 /**
  * Mount the ring on #hud-instrument. `act(id)` runs a made key's press (main.js knows the
  * sound and the Navigator); `stored` is `settings.ring`; `bugKey` is Report a bug's switch.
- * Returns `{ apply(stored, bugKey), layout(), paint({ sound, music }), list, keys }`.
+ * Returns `{ apply(stored, bugKey), layout(), paint({ sound, music, expert, camera }), list, keys }`.
  */
-export function mountRing({ doc = globalThis.document, stored = null, bugKey = true, act = () => {} } = {}) {
+export function mountRing({ doc = globalThis.document, stored = null, bugKey = true, cameraAvailable = false, act = () => {} } = {}) {
   const inst = doc?.getElementById?.('hud-instrument');
   const face = doc?.getElementById?.('overview-map');
   const pill = doc?.getElementById?.('compass');
   const shelf = inst?.querySelector?.('.instrument-keys');
   if (!inst || !face || !shelf) return null;
   const win = doc.defaultView ?? globalThis;
-  let list = ringList(stored, { bugKey });
+  let list = ringList(stored, { bugKey, cameraAvailable });
   const made = new Map();
   for (const [id, m] of Object.entries(MADE)) {
+    if (id === 'camera' && !cameraAvailable) continue;
     const b = doc.createElement('button');
     b.type = 'button';
     b.id = `ring-${id}`;
@@ -174,12 +179,28 @@ export function mountRing({ doc = globalThis.document, stored = null, bugKey = t
     const label = t(`ring.key.${id}`);
     b.title = label;
     b.setAttribute('aria-label', label);
+    if (id === 'camera') b.setAttribute('aria-keyshortcuts', 'J');
     if (m.toggle) b.setAttribute('aria-pressed', 'false');
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
-    b.addEventListener('click', (e) => { e.stopPropagation(); act(id, m.app ?? null); });
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // Return the movement keys and sticks to the walk after a tap or
+      // controller press. Tab users keep focus for the next Enter.
+      if (id === 'camera' && (e.detail || doc.documentElement.dataset.input === 'gamepad')) b.blur();
+      act(id, m.app ?? null);
+    });
     shelf.append(b);
     made.set(id, b);
   }
+  function paintCamera(mode) {
+    const key = made.get('camera');
+    if (!key || key.dataset.cameraMode === mode) return;
+    const label = t('ring.camera.label', { current: cameraName(mode), next: cameraName(nextCameraMode(mode)) });
+    key.dataset.cameraMode = mode;
+    key.title = label;
+    key.setAttribute('aria-label', label);
+  }
+  paintCamera('first');
   const elOf = (id) => made.get(id) ?? doc.getElementById(BY_ID.get(id)?.el ?? '');
 
   /** Whether a key takes a slot now: in the ring, made, and not hidden by its own module. */
@@ -294,11 +315,12 @@ export function mountRing({ doc = globalThis.document, stored = null, bugKey = t
 
   return {
     /** A new arrangement from Settings › Display › Map ring. */
-    apply(next, bug = bugKey) { bugKey = bug; list = ringList(next, { bugKey }); layout(); return list; },
+    apply(next, bug = bugKey) { bugKey = bug; list = ringList(next, { bugKey, cameraAvailable }); layout(); return list; },
     layout,
     /** Light the Sound and Music keys while each plays (main.js § paintSoundToggle), and the
      *  Expert key while Expert mode is on (T-4118; main.js passes `expert` alone on a change). */
-    paint({ sound, music, expert } = {}) {
+    paint({ sound, music, expert, camera } = {}) {
+      if (camera !== undefined) paintCamera(camera);
       const set = (el, on, word) => {
         if (!el) return;
         // The Expert key says which way it stands: "Expert mode: on" or "…: off" (T-4118).

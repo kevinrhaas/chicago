@@ -175,7 +175,7 @@ void main() {
 const COMPOSITE_FRAGMENT = /* glsl */ `${COMMON}
 uniform sampler2D tFrame;
 uniform sampler2D tAO;
-uniform float uAO, uSSR, uMaxDist, uTime, uShow, uRipple, uJit;
+uniform float uGlass, uAO, uSSR, uMaxDist, uTime, uShow, uRipple, uJit;
 uniform mat4 uProj, uViewInv;
 out vec4 outColor;
 #define STEPS ${ULTRA.ssrSteps}
@@ -200,6 +200,40 @@ void main() {
     vec3 A = 2.0404 * alb - 0.3324, B = -4.7951 * alb + 0.6417, C = 2.7552 * alb + 0.6903;
     vec3 aoc = max(vec3(ao), ((ao * A + B) * ao + C) * ao);
     lin *= mix(vec3(1.0), aoc, uAO);
+  }
+  // T-4507. Tagged opaque panes write 0.5. Reflect only
+  // geometry actually visible in the frame. Misses, borders and distant
+  // panes keep their existing sky reflection, blinds and night lighting.
+  if (uGlass > 0.0 && abs(src.a - 0.5) < 0.003) {
+    vec3 P = viewAtPx(p);
+    if (-P.z < 45.0) {
+      vec3 N = normalAtPx(p, P);
+      vec3 I = normalize(P);
+      vec3 R = reflect(I, N);
+      float fresnel = 0.045 + 0.955 * pow(1.0 - clamp(dot(-I, N), 0.0, 1.0), 5.0);
+      float t = 0.12;
+      for (int i = 0; i < 36; ++i) {
+        float stride = 0.055 + 0.14 * t;
+        t += stride;
+        vec3 Q = P + R * t;
+        if (Q.z > -0.1) break;
+        vec2 q = toUv(Q);
+        vec2 edge = min(q, 1.0 - q);
+        float margin = min(edge.x, edge.y);
+        if (margin < 0.0) break;
+        float gap = viewAt(q).z - Q.z;
+        if (gap <= 0.0) continue;
+        // Stop at silhouettes and other panes instead of leaking colour
+        // from a surface beyond the first intersection.
+        if (gap > min(0.5, stride + 0.05)) break;
+        vec4 hit = texture(tFrame, q);
+        if (hit.a > 0.95) {
+          float fade = smoothstep(0.0, 0.07, margin) * (1.0 - smoothstep(25.0, 45.0, -P.z));
+          lin = mix(lin, toLinear(hit.rgb), min(0.38, fresnel) * fade * uGlass);
+        }
+        break;
+      }
+    }
   }
   // The water marked itself: alpha 0.25 times its weight (terrain.js; the river less).
   if (uSSR > 0.0 && src.a < 0.3 && texelFetch(tDepth, p, 0).r < 1.0) {
@@ -270,7 +304,7 @@ void main() {
  * Make the Ultra passes for `renderer`. Nothing is allocated until the first `begin`, and
  * `release` lets every target go (Ultra switched off, or the detail stepped down).
  */
-export function createUltra(renderer, { multisample = true } = {}) {
+export function createUltra(renderer, { multisample = true, prairieLight = false } = {}) {
   const draw = renderer.render.bind(renderer);
   const size = new THREE.Vector2();
   const geometry = new THREE.BufferGeometry();
@@ -300,6 +334,7 @@ export function createUltra(renderer, { multisample = true } = {}) {
   const blur = pass('ultra-ao-blur', BLUR_FRAGMENT, { uHalf: half, uDir: blurDir, tAO: blurAO });
   const composite = pass('ultra-composite', COMPOSITE_FRAGMENT, {
     tFrame: { value: null }, tAO: { value: null },
+    uGlass: { value: prairieLight ? 1 : 0 },
     uAO: { value: ULTRA.aoStrength }, uSSR: { value: ULTRA.ssrStrength }, uMaxDist: { value: ULTRA.ssrMaxM },
     uTime: { value: 0 }, uShow: { value: 0 }, uRipple: { value: 1 }, uJit: { value: 1 }, uProj: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() },
   });
@@ -403,8 +438,9 @@ export function createUltra(renderer, { multisample = true } = {}) {
     end,
     release,
     /** Harness: each effect's strength (0 turns it off), to show one at a time. */
-    set({ ao: a, ssr, show, intensity, radius, bias, ripple, jit } = {}) {
+    set({ ao: a, ssr, glass, show, intensity, radius, bias, ripple, jit } = {}) {
       const u = ao.material.uniforms;
+      if (Number.isFinite(glass) && prairieLight) composite.material.uniforms.uGlass.value = THREE.MathUtils.clamp(glass, 0, 1);
       if (Number.isFinite(ripple)) composite.material.uniforms.uRipple.value = ripple;
       if (Number.isFinite(jit)) composite.material.uniforms.uJit.value = jit;
       if (Number.isFinite(intensity)) u.uIntensity.value = intensity;

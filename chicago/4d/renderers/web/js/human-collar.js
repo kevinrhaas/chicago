@@ -49,7 +49,8 @@ const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 *
  * The layers: each `over` piece is worn over each `under` piece of the same body (names
  * matched whole). Options: `gap`, `poke`, `max` (metres) override GAP_M, POKE_M, MAX_M for the
  * tuck; `follow` reweights the over piece as the under one; `settle` stands a collar on the
- * coat's neckline; `cover` draws a collar down over the dress's stand (coverStand); `hug` closes
+ * coat's neckline; `tuck: false` only reweights (the `under` piece is sewn over it, and is not
+ * tucked); `cover` draws a collar down over the dress's stand (coverStand); `hug` closes
  * a child's collar at the front and draws it in to the neck (hugNeck); `near` dresses the
  * nearest level only; `byEye` is tucked but judged by eye, not measured, by
  * tools/test_human_collar.mjs.
@@ -76,6 +77,22 @@ export const LAYERS = Object.freeze([
   // (round 4: the 1904 children's collars closed at the front and drawn in to the neck, `hug`)
   Object.freeze({ over: /^child_collar$/, under: /^(child_jacket|frock_bodice)$/, hug: true }),
   Object.freeze({ over: /^(shirt_collar|pinafore_bib)$/, under: /^(child_jacket|frock_bodice|skeleton_jacket)$/ }),
+  // People H22 (T-4308): the 1904 cook's check apron bib is pinned to her bodice and sewn to the
+  // apron's waistband, but was skinned to neither, so on a turn or a deep breath the waistband
+  // came out through the foot of the bib (more than half of where they overlap) and its sides
+  // stood off the bodice. It takes the bodice's weights where it lies on the bodice and, last,
+  // the waistband's and the apron's where it is sewn to them (tools/test_human_neckwear_motion.mjs).
+  Object.freeze({ over: /^cook_apron_bib$/, under: /^cook_bodice$/, follow: true }),
+  // (the waistband is sewn OVER the bib's foot, so nothing is tucked here, `tuck: false`: the bib
+  // only takes their weights)
+  Object.freeze({ over: /^cook_apron_bib$/, under: /^(apron_waistband|cook_apron_skirt)$/, follow: true, tuck: false }),
+  // People H22 round 6. Peck's shirt collar points stand on his silk stock and take the stock's
+  // weights (on a turn the stock rose through them). Patrick's red neckerchief is knotted round
+  // his shirt's neck and takes the shirt's (on a turn the shirt came out through it at the far
+  // level). Each only takes weights (`tuck: false`): nothing moves. (Peck's rolled waistcoat
+  // collar is sewn to the waistcoat once that is bound to the coat: human-drape.js SEWN_ON.)
+  Object.freeze({ over: /^shirt_collar_points$/, under: /^black_silk_stock$/, follow: true, tuck: false }),
+  Object.freeze({ over: /^neckerchief_red$/, under: /^shirt_full_sleeves$/, follow: true, tuck: false }),
 ]);
 
 /** Clearance kept between the under cloth and the cloth over it, metres. */
@@ -574,6 +591,157 @@ export function followWeights(over, under) {
     moved++;
   }
   si.needsUpdate = true; sw.needsUpdate = true;
+  return { moved, max_m: 0 };
+}
+
+/** People H22 (T-4308, round 6): a four-in-hand hangs from the knot at the throat and lies on
+ * the shirt front and the waistcoat, at the middle of the chest. The export skinned its upper
+ * part a little to the upper arm too (up to a few hundredths), so a raised or reaching arm drew
+ * the tie in by up to 7 mm while the lapel facing behind it (laid on the coat, human-trim.js)
+ * stayed: half of where they overlap came out through the tie on a reach. The tie takes no
+ * weight from the arm below the shoulder (HANG_ARM); what it had there goes to its other bones. */
+export const HANG = /^four_in_hand_tie$/;
+export const HANG_ARM = /^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/;
+/** Take the arm's weights off a hanging piece (HANG), its other weights scaled up to the whole.
+ * Returns { moved: points reweighted } or null. */
+export function hangFromNeck(mesh) {
+  const si = mesh?.geometry?.attributes?.skinIndex, sw = mesh?.geometry?.attributes?.skinWeight, bones = mesh?.skeleton?.bones;
+  if (!si || !sw || !bones) return null;
+  const arm = bones.map((b) => HANG_ARM.test(b?.name ?? ''));
+  let moved = 0;
+  for (let i = 0; i < si.count; i++) {
+    let off = 0, keep = 0;
+    for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w <= 0) continue; if (arm[si.getComponent(i, k)]) off += w; else keep += w; }
+    if (!(off > 0) || !(keep > 0)) continue;
+    const top = [];
+    for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (w > 0 && !arm[b]) top.push([b, w / keep]); }
+    for (let k = 0; k < 4; k++) { si.setComponent(i, k, top[k]?.[0] ?? 0); sw.setComponent(i, k, top[k]?.[1] ?? 0); }
+    moved++;
+  }
+  if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
+  return { moved, max_m: 0 };
+}
+
+/** People H22 (T-4308, 2026-12-24): a standing collar clears the jaw. John Glessner's high
+ * shirt collar was cut taller than the underside of his jaw at the sides and front, so at bind
+ * (and so on the walk and at rest) the jaw ran into the collar and the line where the two met
+ * was the saw of the jaw's and the collar's triangles crossing: a torn white edge under the chin
+ * at 1.5 m. Here every column of the collar (by angle round the neck) whose top runs into the
+ * skin above it is drawn down, between its own lower edge and the underside of the jaw less
+ * JAW.gap, so its top edge follows the jaw's line and the jaw lies over it, as a chin over a
+ * collar does. Only height is changed; a column keeps at least 1 - JAW.most of its height and
+ * its top moves about JAW.max_m at most (a column eased with a taller neighbour a little more:
+ * 21 mm on John at LOD0). Only John wears this collar (tools/test_human_collar.mjs). The front of the collar, within
+ * JAW.frontDeg of the throat (easing in over JAW.easeDeg), is left as cut: it stands under the
+ * chin round the tie's knot, and drawn down it bared the knot and crumpled the collar's ends. */
+export const JAW = Object.freeze({ gap: 0.003, look: 0.05, most: 0.45, max_m: 0.02, frontDeg: 30, easeDeg: 20 });
+/** The collars drawn under the jaw (round 7). */
+export const JAW_COLLARS = /^(shirt_standing_collar)$/;
+/** Nearest hit along d within L, signed: [t, n·d] (the face's own winding), or null. */
+function castSigned(g, o, d, L) {
+  let best = null;
+  for (const [t] of cast(g, o, d, L)) if (t > 1e-6 && (!best || t < best[0])) best = [t];
+  if (!best) return null;
+  // the sign of the nearest face, found again (cast gives |cos| only)
+  const seen = new Set();
+  for (let s = 0; s <= Math.ceil(L / (CELL * 0.5)); s++) {
+    const tt = (L * s) / Math.ceil(L / (CELL * 0.5));
+    const l = g.map.get(g.key(Math.floor((o[0] + d[0] * tt) / CELL), Math.floor((o[1] + d[1] * tt) / CELL), Math.floor((o[2] + d[2] * tt) / CELL)));
+    if (!l) continue;
+    for (const tri of l) {
+      if (seen.has(tri)) continue; seen.add(tri);
+      const r = rayTri(g.P, g.T, tri, o, d);
+      if (!r || Math.abs(r[0] - best[0]) > 1e-7) continue;
+      const P = g.P, T = g.T, a = T[tri * 3] * 3, b = T[tri * 3 + 1] * 3, c = T[tri * 3 + 2] * 3;
+      const e1 = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], e2 = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+      const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      return [best[0], n[0] * d[0] + n[1] * d[1] + n[2] * d[2]];
+    }
+  }
+  return null;
+}
+/** Draw a standing collar down under the jaw (JAW). Returns { moved, max_m, columns } or null. */
+export function clearJaw(collar, skin) {
+  if (!collar?.isSkinnedMesh || !skin?.isSkinnedMesh) return null;
+  const neck = neckOf(collar);
+  if (!neck) return null;
+  const W = weld(collar), share = edgeShare(W);
+  if (!share) return null;
+  const S = triGrid([skin]), P = W.P, ax = neckAxis(W, neck.at) ?? { x: neck.at.x, z: neck.at.z };
+  // the underside of the jaw over each point: going down from a point inside the head, the
+  // first face is left (its face turned down the way the ray goes); going up from a point under
+  // it, the first face is met (turned against the ray)
+  const jaw = new Float64Array(W.G).fill(NaN);
+  for (let g = 0; g < W.G; g++) {
+    const o = [P[g * 3], P[g * 3 + 1], P[g * 3 + 2]];
+    const down = castSigned(S, o, [0, -1, 0], JAW.look);
+    if (down && down[1] > 0) { jaw[g] = o[1] - down[0]; continue; }
+    const up = castSigned(S, o, [0, 1, 0], JAW.look);
+    if (up && up[1] < 0) jaw[g] = o[1] + up[0];
+  }
+  // per column: its lower edge, its top, and the lowest jaw over any of its points
+  const lo = new Float64Array(BINS).fill(NaN), hi = new Float64Array(BINS).fill(NaN), cap = new Float64Array(BINS).fill(Infinity);
+  for (let g = 0; g < W.G; g++) {
+    const b = Math.floor(binAt(angleOf(P[g * 3], P[g * 3 + 2], ax))) % BINS, y = P[g * 3 + 1];
+    if (share[g] >= 0.999) lo[b] = Number.isNaN(lo[b]) ? y : Math.min(lo[b], y);
+    if (share[g] <= 0.001) hi[b] = Number.isNaN(hi[b]) ? y : Math.max(hi[b], y);
+    if (Number.isFinite(jaw[g])) cap[b] = Math.min(cap[b], jaw[g] - JAW.gap);
+  }
+  fillBins(lo); fillBins(hi);
+  if (lo.some((x) => !Number.isFinite(x)) || hi.some((x) => !Number.isFinite(x))) return null;
+  // how much of its height each column keeps: the jaw's line, eased round the neck (a column
+  // next to a shortened one is eased down a little too, so the top edge has no step)
+  const keep = new Float64Array(BINS).fill(1);
+  for (let b = 0; b < BINS; b++) {
+    const h = hi[b] - lo[b];
+    if (!(h > 0.005) || !(cap[b] < hi[b])) continue;
+    keep[b] = Math.max(1 - JAW.most, Math.max((cap[b] - lo[b]) / h, 1 - JAW.max_m / h));
+  }
+  const eased = new Float64Array(BINS);
+  for (let b = 0; b < BINS; b++) { let m = 1; for (let k = -2; k <= 2; k++) m = Math.min(m, keep[(b + k + BINS) % BINS]); eased[b] = m; }
+  const k2 = smoothBins(eased, 1.2);
+  for (let b = 0; b < BINS; b++) k2[b] = Math.min(k2[b], keep[b]);
+  // the front, round the knot, as cut
+  for (let b = 0; b < BINS; b++) {
+    const deg = Math.abs(((b + 0.5) / BINS) * 360 - 180), f = smooth((deg - JAW.frontDeg) / JAW.easeDeg);
+    k2[b] = 1 - (1 - k2[b]) * f;
+  }
+  const loS = smoothBins(lo, 1);
+  const shift = new Float64Array(W.G * 3);
+  let moved = 0, far = 0, columns = 0;
+  for (let b = 0; b < BINS; b++) if (k2[b] < 0.999) columns++;
+  if (!columns) return { moved: 0, max_m: 0, columns: 0 };
+  for (let g = 0; g < W.G; g++) {
+    const fb = binAt(angleOf(P[g * 3], P[g * 3 + 2], ax)), k = atBin(k2, fb);
+    if (k >= 0.999) continue;
+    const base = Math.min(atBin(loS, fb), P[g * 3 + 1]), y = P[g * 3 + 1], ny = base + (y - base) * k;
+    if (y - ny < 1e-5) continue;
+    shift[g * 3 + 1] = ny - y; moved++; far = Math.max(far, y - ny);
+  }
+  if (moved) apply(collar, W, shift);
+  return { moved, max_m: far, columns };
+}
+
+/** …and it is held by the neck, not the head. The export weighted the collar's top a little to
+ * the head, so on a wide look (the head turning 30 degrees on the neck) its top edge twisted
+ * against its foot. A starched collar stands on the neckband and the head turns inside it: the
+ * head's weight goes to the neck (new creases on a turn 45 -> 43 with the collar drawn down). */
+export function offHead(mesh) {
+  const si = mesh?.geometry?.attributes?.skinIndex, sw = mesh?.geometry?.attributes?.skinWeight, bones = mesh?.skeleton?.bones;
+  if (!si || !sw || !bones) return null;
+  const head = bones.findIndex((b) => b?.name === 'head'), neck = bones.findIndex((b) => b?.name === 'neck_01');
+  if (head < 0 || neck < 0) return null;
+  let moved = 0;
+  for (let i = 0; i < si.count; i++) {
+    let hk = -1, nk = -1;
+    for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (b === head && w > 0) hk = k; else if (b === neck && w > 0) nk = k; }
+    if (hk < 0) continue;
+    const w = sw.getComponent(i, hk);
+    if (nk >= 0) { sw.setComponent(i, nk, sw.getComponent(i, nk) + w); sw.setComponent(i, hk, 0); si.setComponent(i, hk, 0); }
+    else si.setComponent(i, hk, neck);
+    moved++;
+  }
+  if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
   return { moved, max_m: 0 };
 }
 
@@ -1100,6 +1268,18 @@ export function dressCollars(root) {
         if (q) report.push({ mesh: f.name, lift: 'apron_strap_frills', ...q });
       }
     }
+    // A standing collar is drawn under the jaw (round 7), before anything is tucked under it.
+    if (skin) for (const m of at) if (JAW_COLLARS.test(pieceName(m, id))) {
+      const q = clearJaw(m, skin);
+      if (q) report.push({ mesh: m.name, jaw: pieceName(m, id), ...q });
+      const h = offHead(m);
+      if (h?.moved) report.push({ mesh: m.name, offHead: pieceName(m, id), ...h });
+    }
+    // A tie hangs from the neck, not the arm (round 6).
+    for (const m of at) if (HANG.test(pieceName(m, id))) {
+      const q = hangFromNeck(m);
+      if (q?.moved) report.push({ mesh: m.name, hang: pieceName(m, id), ...q });
+    }
     // A collar is settled on its coat, and cloth that follows the garment beneath it is
     // reweighted, before anything is tucked under anything.
     for (const [L, u, cov] of pairs) for (const c of cov) {
@@ -1115,6 +1295,7 @@ export function dressCollars(root) {
     // Then in the order listed: what lies outermost first, so what goes under it goes under
     // where it now lies (the crossbelts, then the collar under them, then the coat under both).
     for (const [L, u, cov] of pairs) {
+      if (L.tuck === false) continue;
       const r = tuckUnder(u, cov, skin, { poke: L.poke ?? POKE_M, max: L.max ?? MAX_M, gap: L.gap ?? GAP_M });
       if (r) report.push({ mesh: u.name, under: pieceName(u, id), over: cov.map((c) => pieceName(c, id)), ...r });
     }

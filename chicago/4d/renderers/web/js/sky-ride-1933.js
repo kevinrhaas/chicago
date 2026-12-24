@@ -1,4 +1,5 @@
 import { applyFairFinish } from './fair-materials-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 import { skyPassengers } from './sky-passengers-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { skyService, fleet, panels, track, tail, trackHeight, cableDrop, lowerFloor, upperFloor } from './sky-service-1933.js';
@@ -746,13 +747,16 @@ export function createCustom(building, ground, confidence, detail) {
   }
   // Each car has its own number and a small local bounding sphere.
   // The static mesh is never rewritten as the cars move.
-  function finish(name,material,instances=0) {
+  // T-4447: the coachwork's rolled ends and the round wheels shade smooth;
+  // creases over 32 degrees (every box and beam) stay sharp.
+  function finish(name,material,instances=0,smoothTo=Infinity) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
       new Float32Array(positions.length / 3).fill(1), 1));
     geometry.computeVertexNormals();
+    smoothRuns(geometry,[[0,Math.min(smoothTo,positions.length/3),32]]);
     applyFairFinish(geometry, material, building.id);
     const mesh = instances ? new THREE.InstancedMesh(geometry,material,instances) : new THREE.Mesh(geometry, material);
     mesh.name = 'context:fair:sky-ride-1933'+name;
@@ -771,7 +775,7 @@ export function createCustom(building, ground, confidence, detail) {
       color.setHex(tint);
       point(x,y,z);
     });
-    const car=finish(':rocket:'+(i+1),shell);
+    const car=finish(':rocket:'+(i+1),shell,0,firstSeat);
     // Give clothes the matte fibre grain without adding another draw or
     // inheriting the polished, emissive coach finish at night.
     const finishLayer=car.geometry.attributes.aFairFinish;

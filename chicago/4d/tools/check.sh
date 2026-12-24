@@ -627,6 +627,8 @@ step "1871 house fronts follow the walker beyond the fixed tour stops (T-4380)" 
   node tools/test_neighbourhood_fronts_1871.mjs
 step "1871 house entrances and window treatments from period views (T-4380)" \
   node tools/test_photo_homes_1871.mjs
+step "1871 consecutive houses keep their openings and yard gates clear of picket posts (T-4480)" \
+  node tools/test_residential_runs_1871.mjs
 step "1871 open wharves and timber cribs follow both banks (T-4388)" \
   node tools/test_photo_quays_1871.mjs
 step "1871 moorings, freight and crane positions face the same river as the docks (T-4388)" \
@@ -643,6 +645,14 @@ step "1871 rear sheds and cottages meet their pitched roofs (T-4388)" \
   node tools/test_photo_sheds_1871.mjs
 step "1871 bridge tenders have doors and sash at their actual huts (T-4388)" \
   node tools/test_photo_bridge_houses_1871.mjs
+step "1871 tug clears the Rush swing, mapped gangways meet the quays and stacked freight has support (T-4479)" \
+  node tools/test_rush_passage_1871.mjs
+step "1871 Great Central station portals, yard sightlines and main track clearance (T-4478)" \
+  python3 docs/RESEARCH/great-central-1871/measure.py
+step "1871 assessment limits, seven alarm corners and listed hydrants (T-4484, T-4509)" \
+  python3 docs/RESEARCH/paving-hardware-1871-4484/check.py
+step "1871 kerb heights, post support and wagon wheel contact (T-4484, T-4509)" \
+  node docs/RESEARCH/paving-hardware-1871-4484/contact.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -904,6 +914,8 @@ step "1871's trains are what lay_trains_1871.py writes from their spec onto the 
   python3 tools/lay_trains_1871.py --check
 step "1871's trains: ways past the edge, the timetable read, the stock, none appearing in view, solid to the walker (T-3945)" \
   node tools/test_trains_1871.mjs
+step "1871 locomotive smoke follows the town wind and stays in place on pause at Full and Light (T-4486)" \
+  node docs/RESEARCH/T-4486/plume.mjs --check
 step "Any 1871 train can be boarded, ridden and driven: a yard coach boarded and left, a made-up train leaves with the visitor inside its coach, the cab's throttle taken, kept to an 1871 engine's pace and brought up short of the line's end, handed back, a moving train waved down, the visitor put down off the track (T-3945)" \
   node tools/test_train_ride_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
@@ -945,12 +957,16 @@ step "A seated driver breathes, looks round and holds his reins, bounded and det
   node tools/test_driver_life.mjs
 step "People on foot breathe, shift weight with feet planted, look at a close visitor and blink irregularly, bounded and deterministic (T-3402)" \
   node tools/test_human_life.mjs
+step "Natural breathing and shoulder motion respect posture, handholds and the idle clip (T-4560)" \
+  node tools/test_human_breath.mjs
 step "People on foot rest their hands in, change stance, touch the hat brim to a close visitor and swing their arms against their feet, deterministic (T-3419)" \
   node tools/test_human_actions.mjs
 step "The adults jaunts' fighting: a tomahawk, a knife, a pistol and a musket held in the hand, the blow, the thrust, the aim and one shot, and the hands to the body when struck, on the real figures; a figure handed no fight motions is unchanged (T-3553)" \
   node tools/test_human_fight.mjs
 step "People at work do it: every kind of work (weeding, hoeing, splitting, pounding corn, sewing, carrying...) has a finite looping pose and its tools, nearly every outdoor work span of every year names one, a lone stander at a lodge door is given the hour's work and a sentry or a council is not (T-3553)" \
   node tools/test_human_tasks.mjs
+step "Work interrupted mid-action ten times (a talk, a call away, indoors, out to the crowd, another level, other work) on the real figures: no instant reset, no slide or foot left up at the work, no shuffle at every stroke, the tool in the hand, no basket or armful doubled or lost, and nothing of the work left drawn once it is over (T-4317)" \
+  node tools/test_human_task_interrupts.mjs
 step "The 1812 garrison is at its duties: knots that talk, break up and come back together, sentries walking their posts, a rank before its sergeant, nobody standing loose on the parade, deterministic (T-3490)" \
   node tools/test_human_duties.mjs
 step "The 1812 garrison's instance records are what place.py writes (T-3462, T-3490)" \
@@ -979,12 +995,20 @@ step "Walking out and back on Full keeps the last displayed stride within five p
   node tools/test_crowd_crossings.mjs
 step "Shared walks and runs take turns with other builds, cancel cleanly and reproduce the same meshes (T-4325)" \
   node tools/test_crowd_build_pacing.mjs
+step "Far cards walk on the middle body's own frame through a whole cycle with no half-cycle repeat, turn through a reversal one way, are drawn on where they got to on a skipped frame, keep a carried bundle across the hand-over, and the phone details keep their atlas bytes (T-4319)" \
+  node tools/test_crowd_cards.mjs
+step "Seated far people sit on their seats: on Full the shared bodies' seated frame and the cards' seated picture are the whole figure's own bench pose, placed at its seat at the hand-over, the body behind the knees above the seat; the phone details keep their bytes and set a standing body into the seat to the hip (T-4319)" \
+  node tools/test_crowd_seated.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
   node tools/test_fire_crowd.mjs
 step "1871's Sunday street crowd: at four on the Sunday every block face of State, Clark, Randolph, Lake and Dearborn by the owner's cameras carries several people on every detail, each on the walk on their right on a one-way stretch in and out at the building line (nobody pops), and no stretch lies in a railway's clearance (T-4141)" \
   node tools/test_town_crowd_1871.mjs
+step "1871 map paths and roadway heights agree across the compact street indexes (T-4525)" \
+  node tools/test_1871_context_memory.mjs
+step "1871 cold geometry restores exact bits and stays packed through a resident estimate (T-4525)" \
+  node tools/test_cold_geometry_1871.mjs
 step "1871's ball grounds on game days: the White Stockings' sixteen home dates before the fire, sourced; the grounds fill through the afternoon, the stands first and the outfield ropes only for the biggest crowds, 29 September fullest, everyone in by a gate, facing the field, standing on the stands' rows; nobody on another day, outside the hours or while the fire has the city (T-4172)" \
   node tools/test_ball_crowd_1871.mjs
 step "1871's ball game on game days: both nines in their club's 1871 wear (spring and summer for the White Stockings), unnamed, out from the gate to their benches, underhand pitches from the box, swings, throws and catches whose ball reaches a player, an umpire, spectators cheering the hits, innings looping to the same places, on game days in the players' hours only (T-4175)" \
@@ -1019,6 +1043,8 @@ step "Nobody stands in anybody else's place: a talk in a ring, people standing t
   node tools/test_human_spacing.mjs
 step "Nobody walks through a horse: walkers wait for a team going by at walk, trot and gallop, people standing in its road step out of it (the other way where a wall is), walkers go round one standing, and no push puts anyone into a team (T-4109)" \
   node tools/test_team_bodies.mjs
+step "People see each other, the visitor and the horse teams coming and turn or slow before they meet: 100 seeded crossings at the garrison door (1812, 1835), a busy 1871 street and Prairie Avenue (1904) against the real spacing pass, with overlaps, stand-offs and sideways skating held at or under the ceiling left open (T-4320)" \
+  node tools/test_people_anticipation.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \
@@ -1069,6 +1095,10 @@ step "People on foot walk heel to toe at a real pace and stride, the stance foot
   node tools/test_human_gait.mjs
 step "Human shoe travel separates planted load from touchdown, push-off and swing, preserving every quarter-speed review interval (T-4290)" \
   node tools/test_human_walk_contacts.mjs
+step "The motion classifier catches one injected shoe slip, body contact, pose snap, page churn, look swap and timing fault each at its frame, keeps art review apart, and three clean repeats agree (T-4329)" \
+  node tools/test_people_motion_regression.mjs
+step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion error class above people_motion_baseline.json and repeat identically (T-4329)" \
+  node tools/qa_people_motion_cpu.mjs --check
 step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -1103,6 +1133,14 @@ step "Clothes are worked as cloth in background workers on a computer, the same 
   node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
+step "Neck cloth and collars cover both shoulders as the figure walks (T-4543)" \
+  node tools/test_1812_shoulder_cloth.mjs
+step "Period sleeves, bustle and riding habits have distinct cuts (T-4543)" \
+  node tools/test_human_period_shapes.mjs
+step "Shortened hems keep the legs visible and aprons clear (T-4543)" \
+  node tools/test_wardrobe_hem.mjs
+step "Working waistcoats cover both shoulders through the walk at every detail level (T-4542)" \
+  node tools/test_waistcoat_shoulders.mjs
 step "Each man of the 1812 garrison has his own complexion, hair, eyes and height from the period's registers, drawn on clones, on his card with a stand-in portrait (T-3491)" \
   node tools/test_human_looks.mjs
 step "1904 people use actual drawn pedestrian tops only beneath enabled terrain-cut masks, preserving decks, positive yards and other epochs (T-2795)" \
@@ -1132,14 +1170,25 @@ step "Where a person's hair stands out of their skin the near levels draw it fin
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
+step "A host's lips follow the timed sounds of a reviewed line: closures median under 50 ms and p95 under 90 ms on synthetic lines, seek, interrupt, language and silence, else the voice's level as before (T-4301)" \
+  node tools/test_human_visemes.mjs
 step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
   node tools/test_human_expression.mjs
+step "Six speaking, blinking heads reach neutral, greeting, smile, concentration and surprise with independent lips and one-sided brows; exact neutral, attached clear teeth, still lid margins, four-head Full fallback (T-4300)" \
+  node tools/test_human_face_articulation.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
 step "Scalp undercoats follow their strand palette without changing skin, hairlines or source assets (T-3905)" \
   node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
   node tools/test_human_hair_dynamics.mjs
+step "A moustache stays rooted on the upper lip through speech and jaw opening, and facial hair stays clear of the lips and cheeks (T-4302)" \
+  node tools/test_human_facial_hair_speech.mjs
+step "Hairlines and sideburns around a full turn: no scalp gaps, steady card density, whiskers covered, the cap's open edge share held (T-4302)" \
+  node tools/test_human_hair_rotation.mjs
+
+step "Near hair blends in and out of the groom's budget by its size on screen, never swapping density in a frame, and its sway on real heads stays clear of ears, collars and hats, roots fixed, tied hair within 2 mm, through a pause (T-4303)" \
+  node tools/test_human_hair_transfer.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
   python3 tools/human_wardrobe.py --check
 step "The shared body-and-face kit reproduces from its pinned MakeHuman targets, and each drawn person's age from their record (T-3412)" \
@@ -1174,6 +1223,10 @@ step "Personal portraits and owner-chosen Stirling references stay with their ex
   node tools/test_historical_photo_faces.mjs
 step "Each photo-face library's runtime.json is the part of its review.json the walk reads, and gives every drawn person the same face (T-3775)" \
   node tools/photo_face_runtime.mjs --check
+step "Neighbours within 15 m never share a whole appearance where another compatible face exists; streets.json is current, and likeness, age and identity hold across loads, distances and outfits (T-4304)" \
+  node tools/test_street_faces.mjs
+step "streets.json is what tools/street_faces.mjs writes now, and no era has an avoidable identical face, look and outfit within 15 m (T-4304)" \
+  node tools/street_faces.mjs --check
 step "The You tab's face library pictures are the photo library's own source previews, one sheet in its order (T-3553)" \
   python3 tools/photo_face_thumbs.py --check
 step "Each driver's wardrobe binds to the real driver by bone name, skins where it was draped, and its spring tails lag and settle, LOD0 and LOD3 (T-3398, T-3409)" \
@@ -5328,6 +5381,10 @@ step "Eight Midway concessions keep their gates and distinctive fronts in both d
   node tools/test_midway_fronts_1893.mjs
 step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
   node tools/test_midway_rides_1893.mjs
+step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
+  node tools/test_round_normals_1893.mjs
+step "Grand Basin sculpture keeps its measured forms, and Columbian Fountain figures are turned round (T-4570)" \
+  node tools/test_basin_sculpture_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -5459,7 +5516,9 @@ step "1871 boards say whole, sensible words: headings read the right way round, 
 # every listed building's listing keeps its page, line and placement.
 step "1871 occupancy reproduces from its directory extraction and keeps its listings (T-4007)" \
   python3 -I tools/build_1871_occupancy.py --check
-selftest "1871 occupancy check refuses an invented source, an estimate passed off as a listing and a lost line (T-4007)" \
+# T-4193: and its named rooms (ROOMS) — each a line read on the page image, on a building of the city graded
+# no better than inferred, every reviewed line placed or set down as not placed with its reason.
+selftest "1871 occupancy check refuses an invented source, an estimate passed off as a listing, a lost line, and an unread, dropped or over-graded room (T-4007, T-4193)" \
   python3 -I tools/build_1871_occupancy.py --self-test
 step "1871 cards carry their occupancy: a listing attested with page and line, an estimate reconstructed, firm-lettered fronts unchanged (T-4007)" \
   node tools/test_1871_occupancy_card.mjs
@@ -10294,7 +10353,7 @@ step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
 # every later step two slots, and part 3 then ran past the 900 s cap three times).
 step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, each band's own programme from its own stand (on other days one from its own books), and the fireworks' reports late by distance (T-4416, T-4428, T-4431)" \
   node --test tools/test_fair_audio_1893.mjs
-step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, on the evenings the fair kept open (T-4416, T-4428)" \
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, the Wooded Island's posts, the battleship Illinois's two lights and lanterns, and the halls' own lamps through their glass, on the evenings the fair kept open (T-4416, T-4428, T-4441)" \
   node tools/test_fair_illumination_1893.mjs
 step "1893 fireworks: on the named nights and twice a week from July, from a platform in the lake off Manufactures, each burst on a report in the recording heard with it, its set pieces (the fire portrait, the arms, the flag, the wheel, jerbs and fire buoys) lit in their spans, none drawn with motion reduced (T-4428, T-4431)" \
   node tools/test_fireworks_1893.mjs
@@ -10320,6 +10379,294 @@ step "1893 north walk: dry from Stony Island to North Inlet, every Intramural st
 # house's own front door. Added at the end to keep earlier steps in their --part k/N slots.
 step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
   node --test tools/test_interiors_1904_entry.mjs
+
+# T-4326: the people's level costs and GPU uploads. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Every coarser human level draws no more than the finer one, or carries its measured exception (T-4326)" \
+  node tools/human_lod_cost_report.mjs --check
+step "The human level-cost report reads a GLB's draws, skinning and pictures, and refuses an unexcused coarser level (T-4326)" \
+  node tools/test_human_lod_cost_report.mjs
+step "People's GPU uploads level off within 5% over a ten-lap walk, no picture is held twice, and duplicate uploads are counted (T-4326)" \
+  node tools/test_human_upload_ledger.mjs
+# T-4325: a busy street's people, timed pass by pass; at the end to keep the --part k/N slots.
+step "A busy street of 40 people poses and builds the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, no build turn passes its 3 ms budget once its steps are learnt, and a body's height measured in slices is exact (T-4325)" \
+  node tools/test_human_stalls.mjs
+# T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Nearby face pages: four held through twenty swaps with no repeat upload on a capable computer, one page on a limited device, eviction, failure and context restore (T-4292)" \
+  node tools/test_photo_face_pages.mjs
+step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
+  python3 tools/lay_island_lamps_1893.py --check
+# T-4293 (People H07): the build queue predicts who the camera is about to meet. Added at the end
+# to keep earlier steps in their --part k/N slots. The walk is a modelled 30 Hz clock (about 30 s).
+step "The camera's track ranks figures nearest-visible first, sooner for one about to be met, a host first; levels are prepared ahead a few at a time, never on Light or a busy queue, and let go when the camera turns away (T-4293)" \
+  node tools/test_human_approach.mjs
+step "A scripted walk past a street of people: no stand-in inside 10 m and 99% requested detail inside 20 m on the warm lap, levels prepared ahead drawn, stale builds let go on a look back, Light prepares nothing (T-4293)" \
+  node tools/test_people_approach.mjs --quick
+
+# T-4312 (People H27): the reference motion library's manifest, its comparison of the procedural
+# gait with the embedded clips and the published gait tables, and the harness's own tests. Added
+# at the end to keep earlier steps in their --part k/N slots.
+step "The reference motion library names six profiles, re-reads every embedded clip it claims, keeps rights honest and lets no clip be approved without cleared rights, a shared-rig fit, contacts within one 60 Hz frame and a closed loop (T-4312)" \
+  python3 tools/motion_library.py --check
+selftest "…and a missing profile, a marker outside its clip, unknown rights, an unfitted or unmeasured approval, a wrong export and a stale baseline are refused (T-4312)" \
+  python3 tools/motion_library.py --self-test
+step "The procedural gait and the embedded clips re-measure as committed: contacts, loop continuity and knee curves for six profiles at 60 Hz (T-4312)" \
+  node tools/motion_reference_compare.mjs --check
+step "The motion comparison harness pairs markers to the frame, catches an open loop and a wrap jump, and measures a reference clip dropped in on its own body (T-4312)" \
+  node tools/test_motion_reference_compare.mjs
+
+step "1893 west fork of the Midway keeps both walks and the two Vienna Café stairs clear (T-4464)" \
+  node tools/test_west_fork_1893.mjs
+step "Lowney’s 1893 shop retains an open columned walk and a recessed glazing line (T-4465)" \
+  node tools/test_lowney_1893.mjs
+step "1893 Choral Hall has four flights and sixteen reachable doors (T-4466)" \
+  node tools/test_choral_hall_1893.mjs
+step "1893 Merchant Tailors keeps the public bridge approach and both stairways clear (T-4467)" \
+  node tools/test_merchant_tailors_1893.mjs
+step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \
+  node tools/test_pond_entrances_1893.mjs
+
+# T-4305 (people audit H19): every upgraded face before rollout, in every era and catalogue. Reuses
+# photo_people.py's year audit (T-3861) and photo-town-preview.js's visitor protections (T-3931..3933).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Every upgraded face resolves to permitted sources and a label, no adult face reaches a child, no personal or visitor face is replaced, nothing inferred is graded verified, and unattested ages and rights confirmations stay declared open (T-4305)" \
+  node tools/audit_likeness_provenance.mjs --check
+step "The likeness provenance audit refuses an adult face on a child, a lost override, an overclaimed grade, an uncleared or unlabelled source and a silently dropped uncertainty (T-4305)" \
+  node tools/test_audit_likeness_provenance.mjs
+
+# T-4291 (People H05): a strong computer's people on the existing Ultra; switching back restores
+# Full, Balanced and Light exactly. Added at the end to keep earlier steps in their --part k/N slots.
+step "People on Ultra: only a strong computer drawing Ultra takes the people's own budget, never a phone or touch device; switching back restores every tier and Full's figure at 28.55 m (T-4291)" \
+  node tools/test_people_ultra_budget.mjs
+
+# T-4455: building a figure leaves its shared GLTF as it was (bytes, transforms, binds, morph
+# weights); the busy street's same-parse runs are in test_human_stalls.mjs above. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Building any number of figures from one parsed GLTF leaves its geometry, transforms, binds and morph weights as readied; the same person is the same figure whoever came first (T-4455)" \
+  node tools/test_human_source_untouched.mjs
+
+step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
+  node tools/test_fair_routes_1893.mjs --audit
+
+# T-4313 (People H28): landing and release by step on real bodies (CPU, about 30 s): no sole
+# skimming in before its plant or dragged at toe-off, stance drift and p95 penetration within the
+# acceptance, the cadence and the step lengths kept; and the metric's own cases. Added at the end
+# to keep earlier steps in their --part k/N slots. Round a 90 degree corner too since H28's second
+# part: the swing's spot and heading held in the world as the body turns.
+step "Straight and 90 degree corner walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
+  node tools/qa_human_landing.mjs --check
+step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
+  node tools/test_human_landing_metrics.mjs
+
+# T-4323 (People H38): every person takes the sun's shade where they stand, at every distance they
+# are drawn: a built figure's every piece (hair, hat, spectacles too) and the crowd's bodies, cards
+# and loads; casting unchanged, a hat's only with its body. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "A person walked from 2 m to 300 m takes the sun's shade at every step, built figure or crowd, hat and hair with the face; casting is unchanged and no hat casts without its body (T-4323)" \
+  node tools/test_figure_shade_h38.mjs
+
+# T-4321 (People H36): entrances and exits at plain, opening and blocked doors, cycle by cycle on a
+# modelled 30 Hz clock (about 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "Forty-four entries and exits at plain, swinging, mouthed, busy and stuck doors and for jaunt castmates: nobody in sight vanishes, appears, walks through a shut leaf, meets another on the way, is drawn twice or comes out after the door opened (T-4321)" \
+  node tools/test_people_door_cycles.mjs
+
+# T-4322 (People H37): a talk's turns as conversation (group-talk.js, wired by main.js into
+# human-days.js and human-duties.js): addressees, pauses, cut-ins by the one spoken to, glances
+# away, nods one at a time, large companies split into conversations of two to four, and the
+# town's talks not starting together. Node only, about 3 s. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Talks have an addressee each turn, pauses and cut-ins only by the one spoken to, no stare over 4.5 s, nods one at a time, conversations of two to four, and the town's talks starting at their own moments (T-4322)" \
+  node tools/test_group_talk.mjs
+
+# T-4310 (People H25): hanging cloth with weight on real bodies (CPU), one step a role so the pool
+# spreads them (about 20 s each): a start-stop, a turn, stairs up and down on each lead leg, a
+# bench and raised arms, four repeats each at 30, 60 and 120 Hz: hem p95 divergence under 2 cm
+# across rates, no sustained penetration, back on the drape after a stop, no pop. The acceptance's
+# 20 repeats a role is the tool without --repeats (about 11 minutes, in the PR). Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Hanging cloth with weight: Frances Glessner's skirt through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 glessner_frances_m_1904
+step "Hanging cloth with weight: the maid's skirt and apron through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 reynolds_mary_1904_maid
+step "Hanging cloth with weight: the cook's skirt and apron through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 williamson_mattie_1904_cook_study
+step "Hanging cloth with weight: the coachman's livery coat through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 nelson_charles_1904_coachman
+step "Hanging cloth with weight: John Glessner's frock coat through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 glessner_john_j_1904
+step "Hanging cloth with weight: the 1812 private's coat tails through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 private_first_infantry_1812
+step "Hanging cloth with weight: the Potawatomi man's shirt and blanket through starts, turns, stairs, a bench and raised arms at 30, 60 and 120 Hz, within 2 cm across rates, no leg through it, back on the drape, no pop (T-4310)" \
+  node tools/qa_human_cloth_weight.mjs --check --repeats 4 potawatomi_man_1812
+
+# T-4318 (People H33): the same person on both sides of every hand-over (CPU, about 10 s). A crowd
+# walker's whole figure is dealt the dress, complexion, hair colour and stature its shared body and
+# card are drawn in, across every 1871 townsperson and 1904 Prairie dress a walker can wear; and on
+# real figures twenty crossings each way of the near and far boundaries change no colour. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "A crowd walker keeps their clothes, skin, hair and stature as whole figure, middle body and card, twenty crossings each way of both boundaries with the eye reversing (T-4318)" \
+  node tools/test_crowd_handoff_looks.mjs
+
+# T-4308 (People H22): collars, cuffs, neckwear and apron bibs through a turn, a deep breath and
+# three reaches, on John, Mary, Patrick, Kate the cook, the 1812 private and Peck, at the levels
+# seen at 1.5, 3 and 10 m on every tier (CPU, about 2.5 min); stripe direction from fabric.js's own
+# mapping. Added at the end to keep earlier steps in their --part k/N slots.
+step "Collars, cuffs, neckwear and apron bibs on six roles hold through a turn, a deep breath and a reach at 1.5, 3 and 10 m on every tier: nothing comes through, lifts off or creases sharp past its bound or its record; a tie's figures never striped, stripes lengthwise on the trunk (T-4308)" \
+  node tools/test_human_neckwear_motion.mjs
+# T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
+# bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Each foot on its own ground: a planted shoe's gap and penetration at most 10 mm (p95) on real treads, slopes and plank edges both ways, no root jump over 40 mm a frame, crowd walkers read the walk ahead, and the 1812 runner stands on the ground (T-4315)" \
+  node tools/test_human_ground_trace.mjs
+# T-4327 (People H42): the frame governor and the crowd's extra detail share one detail stager.
+# Shedding is never held; a raise waits while the other's change settles and backs off after
+# failing; a failed 60 fps probe doubles the wait to the next. Synthetic frame times in Node, under
+# a second. Added at the end to keep earlier steps in their --part k/N slots.
+step "Under changing GPU load the governor and the crowd shed at once, settle on a boundary machine instead of see-sawing, stage their raises, stay neutral at idle and under Fixed, keep the tier's population and pose the speaker every frame (T-4327)" \
+  node tools/test_detail_stager.mjs
+# T-4316 (People H31): each person's own bearing (counter-rotation, head steadiness, breath by age
+# and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
+# pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
+# same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
+# Round 2: a load shortens the step (cadence up at a set pace), slows the pace and widens the base,
+# the free arm swings less and is held out; a slope is read from the way and shortens the step and
+# leans the trunk; each person's own base; the garrison's musket is a load.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still and changes the step, pace and free arm, a slope changes the walk, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+  node tools/test_human_bearing.mjs
+# T-4324 (People H39): the strand-card edge switch (?hairedge=filtered) leaves today's hair as it
+# is, touches only the multisampled canvas, and the deterministic flicker model (not a GPU reading,
+# about 30 s) cuts resolved strands' tracked edge flicker by 30 % at 1440p and 4K without blur or
+# thickening. Added at the end to keep earlier steps in their --part k/N slots.
+step "Hair cards: today's edge is untouched by default; ?hairedge=filtered changes only the multisampled canvas with one shared program and no frame history, and the model cuts resolved strands' tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening (T-4324)" \
+  node tools/test_human_strand_edge.mjs
+# T-4307 (People H21): every rider's hands closed on the reins at 60 Hz from pickup through
+# release, on the real bodies at lod1 and lod2 (CPU skin, about 20 s): p95 palm-to-rein error
+# under 10 mm, no inverted palm, open rein hand, missed handoff, knuckle through the rein or
+# fingertip through the palm; finger bends and the wrist within range. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "Riders' hands close on the reins: rein in the palm (p95 under 10 mm), palms in and thumbs up, every finger on the rein, nothing through the rein or the palm, from pickup at 60 Hz to release, on every riding body at both riding levels (T-4307)" \
+  node tools/test_rein_grip.mjs
+# T-4306 (People H20): wrists, shoulders and weight-bearing joints on all 35 bodies at four levels
+# (CPU, about 15 s): every skin keeps 56 joints and binds its clips; human-joints.js gives the forearm
+# its share of a hand's turn without moving a hand, lifts every turned wrist and the worse of wrist
+# and elbow, and pulls out no spike; the collapses it leaves are printed. Added at the end to keep
+# earlier steps in their --part k/N slots.
+step "A palm turned 100 degrees down or up shares the turn with the forearm: every hand kept to 0.01 mm, every turned wrist and the forearm's worse joint lifted, no new spike, 56 joints and every clip bound on 35 bodies at four levels (T-4306)" \
+  node tools/test_human_joints.mjs
+# T-4314 (People H29): starts, stops and pivots carry momentum, replayed on the real locomotion
+# (humans.js followPath, human-gait.js, human-life.js) at 30, 60 and 120 Hz. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
+  node tools/qa_people_momentum.mjs --check
+# T-4309 (People H24): wool, cotton, silk, felt and leather under one identical moving light,
+# drawn with fabric.js's own numbers through three r185's lighting in node (its plain-cloth GLSL
+# must be the statements the port evaluates; about 60 s): every pair of the five apart by 2 L* at
+# equal mid and dark albedo, a black silk facing told from its wool coat, brass drawn as metal, and
+# a slow pan's aliasing under 0.5 L* from 0.5 to 20 mm a pixel. Not a human review. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Wool, cotton, silk, felt and leather under one moving light: every pair apart by 2 L* at equal mid and dark albedo, a black silk lapel told from its wool coat, brass drawn as metal, and a slow pan's aliasing under 0.5 L* RMS from 0.5 to 20 mm a pixel (T-4309)" \
+  node tools/test_fabric_swatches.mjs
+
+# T-4299 (People H13): eyes, lids, head and shoulders together among other people, on the real
+# bodies' fitted eyes through human-life.js and group-talk.js (CPU, 10-25 s): a two-person
+# dialogue, a visitor passing three waiting at a kerb and a talking group of four, 30 s each at 60
+# and 30 Hz. Added at the end to keep earlier steps in their --part k/N slots.
+step "Eyelines among people: a dialogue, a passing visitor and a talking group of four (a girl among them) hold each other's eyes within 3 degrees, with no eye faster than a saccade, no dart away and back, no head going back and forth, no two blinks in step, and bystanders looking at a passing visitor under 40 % of the time on average and seldom all at once, at 60 and 30 Hz (T-4299)" \
+  node tools/test_human_gaze_scenes.mjs
+
+# T-4328 (People H43): each person's clothes take the weather by cloth, work and time out of doors
+# (garment-weather.js), replayed in Node (about 40 s): a worker and a passerby dry, in the rain and
+# recovering, the same at 30, 60 and 120 Hz, no frame-to-frame pop on the state or the drawn colour,
+# no damp indoors without cause, cloths told apart wet, 400 people's stains not repeated. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "People's clothes take the weather by cloth and work: a worker and a passerby dry, wet and drying the same at 30, 60 and 120 Hz with no frame-to-frame pop, no damp indoors without cause, seven cloths told apart wet, mud outlasting the damp and 400 people's stains not repeated (T-4328)" \
+  node tools/test_garment_weather_h43.mjs
+
+# T-4298 (People H12): the eyes seated in their lids, on every shipped head at four levels (CPU,
+# no WebGL, about 7 min): shut lids show no eye from nine views at 1 m and 3 m (LOD1 at 8 and
+# 12 m), the shut gap and margin contact, iris/globe clipping and poke-through ratchets across
+# nine gaze targets, lash, spectacles and hat clearance. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Eyes seated in their lids: shut lids show no eye from nine views at 1 m and 3 m, the shut margins meet outside the globe, iris and globe clipping held across nine gaze targets, no lash in a globe, spectacles and hats clear, on every shipped head at four levels (T-4298)" \
+  node tools/test_human_eye_seat.mjs
+
+# T-4295 (People H09): every fitted head's eyes, nose, mouth and chin measured against its documented
+# views as a share of head width, reprojected from the shipped kit (CPU, about 10 s); the study
+# data/humans/studies/head_fit_views_h09.json names the views each head lacks. Then the blink,
+# smile, laugh and jaw-open extremes on every shipped body and fitted face (CPU skin, about 2 min).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Fitted heads reproduce their front fits and documented profiles from the shipped kit, and the head-shape study (features as a share of head width, missing views) is current (T-4295)" \
+  node tools/head_fit_views.mjs --check
+step "Faces blink, smile, laugh and open the jaw with no seam over 0.1 mm, both sides moving alike and both lids shutting alike, on every shipped body and fitted face (T-4295)" \
+  node tools/test_head_expression_seams.mjs
+
+# T-4311 (People H26): riders measured on the body, not the target (CPU skin, about 55 s): every
+# riding body at both riding levels through the sit and a stride of each pace keeps its hips
+# within 15 mm of where they sit on the drawn seat leather (how deep they sit is only guarded:
+# see the test's header) and each foot's ball on its tread; a
+# woman riding aside, drawn from five sides, shows none of her legs through the habit, and the
+# habit before T-4311 is still caught at lod2 (52 px). Added at the end to keep earlier steps in
+# their --part k/N slots.
+step "Riders measured on the body: hips move no more than 15 mm against the drawn seat leather and each foot stays on its tread from sit through walk, trot, canter and gallop at both riding levels, and no leg shows through a side-saddle habit from five sides (T-4311)" \
+  node tools/test_seated_fit.mjs
+
+# T-4322 (People H37): people walking together keep one pace side by side (group-pace.js), and in
+# 1835 and 1871 people out talking at their doors stand in knots of three to six (street-knots.js),
+# in Node with real HumanActor figures and the real towns (about 10 s): an outing of two before and
+# after, knots in the 1835 and 1871 towns with no place in a building, a knot built from the crowd
+# talking one speaker a conversation and going in one by one. Not a visual review. Added at the end
+# to keep earlier steps in their --part k/N slots.
+step "Groups respond to one another: two walking together stay side by side at one pace past passers-by (single file 96 s before), and 1835's and 1871's people out at their doors stand in knots of three to six that talk one speaker a conversation and break up one by one, no place in a building (T-4322)" \
+  node tools/test_group_pace_knots.mjs
+
+step "Fabric holds its seams, bends, settles and responds consistently across frame rates (T-4544)" \
+  node tools/test_human_fabric_solver.mjs
+step "All six wardrobes attach cloth to the right seams, with matching borders (T-4544)" \
+  node tools/test_garment_cuts.mjs
+step "Animated clothes follow turns and stops, change to a seated lap and release private geometry (T-4544)" \
+  node tools/test_human_garments.mjs
+
+step "Grandstand audiences keep their seats on approach, enter by party, watch, turn, eat and leave on the show clock (T-4568)" \
+  node tools/test_stand_audience.mjs
+# T-4307 (People H21, round 2): the hands on tools, baskets and the hoe at 60 Hz on the real humans.js
+# figure (two 1904 bodies, ten kinds of work, CPU skin, about 30 s): every hand the work puts on a
+# handle finds it, and letting the work go the hands come off as its weight eases (they jumped
+# 6-60 cm in one frame). The rein grip's palm-contact numbers are printed for the power grip, not
+# yet gated (--strict). Added at the end to keep earlier steps in their --part k/N slots.
+step "Hands on tools and baskets: every hand the work puts on a handle finds it, and letting the work go the hands come off as the work eases, no jump in a frame, on the hoe, rake, broom, axe, pestle, ladle, shovel, hammer, rug beater and basket (T-4307)" \
+  node tools/test_tool_grip.mjs
+
+# T-4293 (People H07, round 6): a jaunt tells the people's build queue its leg's route and the
+# next stop's speaker (tour-approach.js). Added at the end to keep earlier steps in their --part
+# k/N slots. The real jaunts.js controller, then a modelled 30 Hz ride round a corner (about 25 s).
+step "A jaunt feeds the people's build queue its leg's route and next speaker: the speaker is drawn at the nearest level before their words start, no less detail on the leg, Light prepares nothing (T-4293)" \
+  node tools/test_tour_approach.mjs --quick
+
+# T-4323 (People H38): on the 1871 fire night the burning district's glow is one chunk and one
+# uniform pair (figure-glow.js) taken by the crowd and by every street figure alike, so a walker
+# keeps their brightness where crowd-walkers.js hands them to a whole figure and back (Node, about
+# 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "A fire-night walker coming in to 2 m and out again keeps the same light at both crowd hand-overs: whole figures and the crowd take one glow from one uniform, the crowd's shaders unchanged (T-4323)" \
+  node tools/test_figure_glow_h38.mjs
+
+# T-4317 (People H32), T-3553 P6: a basket set down shows in no tier of the crowd. The 1904 errand
+# body's market basket and cloth are carried pieces that keep their own points in the shared body;
+# the ten maids who set it down leave it out of the middle body (dressSlots flag 2) and hold no
+# empty fist as whole figures, and a carrier's basket stays in her hand, above the ground, the same
+# on both sides of ten crossings each way of both boundaries (about 6 s). Not a visual review; the
+# far card still shows it. Added at the end to keep earlier steps in their --part k/N slots.
+step "A set-down basket shows in no crowd tier: the maids who set it down leave it out of the middle body and hold no empty fist, and a carrier's basket stays in her hand and above the ground on both sides of ten crossings each way (T-4317)" \
+  node tools/test_crowd_basket.mjs
+
+# T-4324 (People H39, round 2): the spectacle-rim and lace edge switches (?rimedge=filtered,
+# ?laceedge=filtered) leave today's spectacles and lace as they are, change only the multisampled
+# canvas's sub-pixel wires and lace-trimmed garments, and the deterministic model (not a GPU reading,
+# about 25 s) cuts their changed cases' tracked edge flicker by 30 % at 1440p and 4K without blur or
+# thickening; fingers are measured and left alone. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
+  node tools/test_human_thin_edge.mjs
 
 check_summary
 exit $CHECK_FAILED

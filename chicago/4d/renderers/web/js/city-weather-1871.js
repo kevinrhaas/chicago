@@ -723,6 +723,17 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.06, cwGlass);')
       // T-4180: contact darkening on the light the sky gives, and the street in the glass
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>${LIGHT_BODY}`);
+    // T-4537. Only the detail fronts distinguish panes from their frames
+    // explicitly. Keep the coarser atlas's estimated glass on its old path.
+    // The parts program and the number of sun maps are already keyed.
+    if (parts && shader.numDirLightShadows === 2 && !material.transparent && !material.transmission) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        #include <opaque_fragment>
+        #if defined(OPAQUE) && defined(USE_MAP) && !defined(CHICAGO_GHOST_PASS)
+          if (cwGlass > 0.5) gl_FragColor.a = 0.5;
+        #endif
+      `);
+    }
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
   material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180:${kind}|${FAKE_ROOMS_PATCH}`;

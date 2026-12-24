@@ -186,14 +186,14 @@
       "id": "covered-way",
       "destination": {
         "kind": "anchor",
-        "id": "first_fort_covered_way"
+        "id": "first_fort_sally_port"
       },
       "date": "1812-08-13",
       "hour": "dusk",
       "hour_evidence": [
         "destroyed"
       ],
-      "text": "13 August, evening, above the fort's north-east corner. Throughout the day the factory store has been emptied: out went 'blankets, broadcloths, calicoes, paints'. Now, after dark, begins the work Heald hopes nobody outside the pickets will notice. 'The same evening the ammunition and liquor were carried, part into the sally-port, and thrown into a well which had been dug there to supply the garrison with water in case of emergency'. The muskets 'were broken up and thrown into the well'. The remaining liquor goes 'as secretly as possible through the northern gate, the heads of the barrels knocked in, and the contents poured into the river.' Your responsibility is to carry whatever you are handed, and to stay completely silent.",
+      "text": "13 August, evening, at the fort's north-east corner, by the sally port. Throughout the day the factory store has been emptied: out went 'blankets, broadcloths, calicoes, paints'. Now, after dark, begins the work Heald hopes nobody outside the pickets will notice. 'The same evening the ammunition and liquor were carried, part into the sally-port, and thrown into a well which had been dug there to supply the garrison with water in case of emergency'. The muskets 'were broken up and thrown into the well'. The remaining liquor goes 'as secretly as possible through the northern gate, the heads of the barrels knocked in, and the contents poured into the river.' Your responsibility is to carry whatever you are handed, and to stay completely silent.",
       "narrative": "Where the barrels travel down to the river.",
       "read_s": 38,
       "action_s": 5,

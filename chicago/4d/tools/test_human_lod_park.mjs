@@ -8,6 +8,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
+import { createApproachPlanner } from '../renderers/web/js/human-approach.js';
+// T-4323: the sun's shade on a figure (no imports of its own).
+import { figureTakesShade, shadeFigure } from '../renderers/web/js/figure-shade.js';
 import { createHumanExpression, createExpressionPool, expressionTestScope } from './human_expression_test_scope.mjs';
 const THREE = await import(process.env.C4D_THREE_MODULE
   ? pathToFileURL(process.env.C4D_THREE_MODULE).href
@@ -33,9 +36,14 @@ const stubSkirt = () => null;
 // T-3523: a soldier's musket hand (human-garrison.js); these figures carry nothing.
 const stubGarrisonCarry = () => null;
 // T-3553: the 18+ jaunts' fight motions (human-fight.js) handed to the hands; these figures fight nothing.
-const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool',
-  `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
-  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool);
+// T-4455: teardown lets go of moved eyes shared between figures; the stand-in bodies have none.
+const stubReleaseSeatedEyes = () => {};
+// T-4306: the wrist-share layer (human-joints.js); these stand-in bodies have no arms.
+const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
+const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
+  `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
+  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
+  figureTakesShade, shadeFigure, stubJoints);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];
@@ -173,8 +181,11 @@ class LayerActor {
   update() { updates++; }
   dispose() { this.emotion.dispose(); this.hairBudget?.unregister(this); this.root.removeFromParent(); }
 }
+// T-4293: the layer reads the camera's track (human-approach.js) and may prepare levels ahead.
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye);
+  'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight',
+  `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye,
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {});
 const layer = createLayer({ assets: {} });
 const standing = layer.add({ id: 'hi_a', person_id: 'p_a', interaction: { selectable: true } }, { person: { id: 'p_a' } });
 standing.root.position.set(0, 0, -5);
@@ -271,4 +282,100 @@ layer.update(.05, camera); assert.equal(updates, 2);
   a.dispose(); b.dispose();
   assert.deepEqual(gone.slice().sort(), [0, 3], 'both levels are let go on dispose');
 }
-console.log('PASS: distance levels are parked and reused, let go outside the tier, after PARK_S, out of range and on dispose; built in turn, nearest first; People hidden hides, stops and unpicks every figure and driver; the pieces of a figure share their skeletons, and a build is taken in steps across frames (T-3639)');
+// T-4293 (H07): the order is the figure's rank (nearest VISIBLE first, sooner for one the camera is
+// about to meet), a build nobody wants is let go before its first step, a stale build under way
+// gives up its turn, and a level prepared ahead is parked for the camera's arrival or taken over.
+{
+  const order = [];
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+  class RankActor extends TestActor { build(gltf, lod) { order.push(this.id); return super.build(gltf, lod); } }
+  const make = (id, distance, rank) => {
+    const a = new RankActor({ instance: { ...instance, id, person_id: id }, assets }); a.distance = distance;
+    if (rank != null) a.approach = { rank }; return a;
+  };
+  // Behind the camera at 5 m (rank 45), in view at 15 m (15), about to be met at 25 m (9).
+  const behind = make('behind', 5, 45), ahead = make('ahead', 15, 15), meeting = make('meeting', 25, 9), plain = make('plain', 20);
+  buildTurnStats(true);
+  const jobs = [behind.setLod(2), ahead.setLod(2), meeting.setLod(2), plain.setLod(2)];
+  const gone = make('gone', 1, 1), goneJob = gone.setLod(2);
+  await Promise.resolve(); await Promise.resolve();
+  gone.wanted = 3;
+  await Promise.all([...jobs, goneJob]);
+  assert.deepEqual(order, ['meeting', 'ahead', 'plain', 'behind'], 'built by rank: the one about to be met, then the visible, then the one behind; no rank is its distance');
+  assert.equal(gone.body, null);
+  assert.ok(buildTurnStats().cancelled >= 1, 'a build no longer wanted is let go before its first step, and counted');
+
+  // A level prepared ahead is built, parked, and drawn by the band's crossing with no new build.
+  const builtBefore = built;
+  const p = make('prepared', 14, 14);
+  await p.setLod(1);
+  p.inRange = true; p.prefetchKeep = true;
+  const pre = p.prefetch(0);
+  assert.ok(pre, 'a nearer level is prepared ahead');
+  assert.equal(p.prefetch(0), pre, 'asked twice, it is prepared once');
+  await pre;
+  assert.equal(p.parked.get(0)?.prefetched, true, 'parked, marked as prepared ahead');
+  assert.equal(p.body.lod, 1, 'the level drawn is unchanged until the camera arrives');
+  await p.setLod(0);
+  assert.equal(p.body.lod, 0); assert.equal(p.counters.prefetchUsed, 1, 'the crossing draws the prepared level');
+  assert.equal(built - builtBefore, 2, 'levels 1 and 0, each built once');
+
+  // One still under way when the band is crossed is taken over, not built again.
+  const q = make('taken', 14, 14);
+  await q.setLod(1);
+  q.inRange = true; q.prefetchKeep = true;
+  const builtQ = built;
+  q.prefetch(0);
+  const swap = q.setLod(0);
+  await swap;
+  assert.equal(q.body.lod, 0); assert.equal(q.counters.prefetchTaken, 1, 'the crossing takes over the level under way');
+  assert.equal(built - builtQ, 1, 'built once');
+
+  // Turned away from before its turn: let go, never built, its parse released.
+  const r = make('turned', 14, 14);
+  await r.setLod(1);
+  r.inRange = true; r.prefetchKeep = true;
+  const builtR = built, releasedR = released.length;
+  const job = r.prefetch(0);
+  r.prefetchKeep = false;
+  assert.equal(await job, null, 'a level prepared for a camera that turned away is let go');
+  assert.equal(built - builtR, 0, 'and never built');
+  assert.equal(released.length - releasedR, 1, 'its parse is released');
+  assert.equal(r.parked.has(0), false);
+
+  // Light prepares nothing beyond its own levels.
+  const l = make('light', 14, 14);
+  l.tier = 'light';
+  assert.equal(l.prefetch(0), null, 'a level the tier does not draw is never prepared');
+  for (const a of [behind, ahead, meeting, plain, gone, p, q, r, l]) a.dispose();
+  await tick();
+}
+
+// T-4293: a build under way that goes stale gives up its turn to the next in the order.
+{
+  const log = [];
+  const busy = (ms) => { const t = performance.now(); while (performance.now() - t < ms); };
+  class StepActor extends HumanActor {
+    *buildSteps(gltf, lod) {
+      for (let i = 0; i < 4; i++) { busy(4); log.push({ id: this.id, i }); if (i < 3) yield; }
+      return TestActor.prototype.build.call(this, gltf, lod);
+    }
+  }
+  const make = (id, distance) => { const a = new StepActor({ instance: { ...instance, id, person_id: id }, assets }); a.distance = distance; return a; };
+  buildTurnStats(true);
+  const far = make('stale_steps', 1);   // nearer than the fresh one: only being stale sends it back
+  const first = far.setLod(3);
+  while (!log.length) await new Promise((r) => setTimeout(r, 1));
+  far.wanted = 2;               // gone stale under way (its figure is now wanted at another level)
+  const near = make('fresh_steps', 2);
+  const second = near.setLod(3);
+  await Promise.all([first, second]);
+  const firstFresh = log.findIndex((x) => x.id === 'fresh_steps');
+  const staleAfter = log.slice(firstFresh).filter((x) => x.id === 'stale_steps').length;
+  assert.ok(firstFresh > 0 && firstFresh < 4 && staleAfter > 0, `the stale build gave up its turn (${log.map((x) => x.id[0] + x.i).join(' ')})`);
+  assert.ok(buildTurnStats().preempted >= 1, 'counted');
+  assert.equal(far.body, null, 'the stale level is not drawn');
+  assert.equal(near.body?.lod, 3);
+  for (const a of [far, near]) a.dispose();
+}
+console.log('PASS: distance levels are parked and reused, let go outside the tier, after PARK_S, out of range and on dispose; built in turn, nearest first; People hidden hides, stops and unpicks every figure and driver; the pieces of a figure share their skeletons, and a build is taken in steps across frames (T-3639); built by rank, stale builds let go or preempted, levels prepared ahead parked, taken over or let go (T-4293)');

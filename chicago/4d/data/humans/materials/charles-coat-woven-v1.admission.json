@@ -52,7 +52,7 @@
     "tools/human_export.sh": "520bc004711e0125d7a2b231cc6fdb6be061aad4895a36f67b164b3e2a99a68e"
   },
   "runtime_sha256": {
-    "renderers/web/js/fabric.js": "d072fefd063b0f69a8bce156d2ec4a6c8f4179bfe88706f4ba3dbb921ffe3c27",
+    "renderers/web/js/fabric.js": "63ea9907c945214e0064ceeae718a3797657736bf43fd8c9a53c24dfd1db2768",
     "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
@@ -77,6 +77,21 @@
       "ticket": "T-4175",
       "date": "2026-12-19",
       "basis": "human-looks.js letterCloth can draw a club's monogram inside a shield's outline (Cleveland's); it is still laid only on a material a dress names in `letters`, and Charles's coat names none, so its cloth draws as before."
+    },
+    {
+      "ticket": "T-4455",
+      "date": "2026-12-20",
+      "basis": "fabric.js hatBand measures a hat's band under the figure's own root and gives a figure whose hat is another figure's moved copy a twin of the material with its own band; it acts only on felt or plush hat materials, and Charles's coat is neither, so its cloth draws as before."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-22",
+      "basis": "fabric.js gave cotton drill a lower sheen (cotton_twill .16 to .04), faded the heather's two fine octaves by their screen rate before they alias, and drew brass, gilt and white-metal button materials as metal (metalFor); Charles's coat is wool, not cotton, its portable map zeroes the heather on it, and its buttons are the livery's horn-coloured ones, which metalFor does not take, so its cloth draws as before. His cotton-class breeches take the lower sheen."
+    },
+    {
+      "ticket": "T-4309",
+      "date": "2026-12-24",
+      "basis": "fabric.js draws leather, deerskin and silk as themselves (HIDES, SILK, the chiHide, chiHideBox and chiLustre uniforms, wearCloths); on a wool every hide term is zero, the lustre is zero and the third roughness clamp sits inside the first's range, so Charles's coat draws as before. His top boots take the leather's grain and creases and his silk hat the plush's lustre. tools/test_fabric.mjs and test_fabric_swatches.mjs hold the wool path to the one program."
     }
   ]
 }

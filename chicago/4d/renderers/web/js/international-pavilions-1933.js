@@ -4,6 +4,7 @@
  * the traced part, so the entrance and bands stay on the intended street. */
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { drawFairFingerpost } from './fair-directions-1933.js';
 
 const ivory='#fff8e8', silver='#c6c6bf', slate='#444b53', dark='#222633';
 const blue='#1f4257', shade='#161c25', glass='#567188', sky='#839cae';
@@ -379,6 +380,15 @@ function italy(ctx) {
 
   const face=frame(wing.pts[6],wing.pts[7]);
   flankFlags(ctx,face,wing);
+  // Kaufmann & Fabry 51222, https://chicagology.com/centuryprogress/1933fair32/
+  // Sweden at left establishes west. The three arrows are legible, but
+  // the date and position along the east flag line are uncertain. Site
+  // the post between a flag and a lamp, clear of the pavilion approach.
+  const post=[1982.54,-2789.46];
+  drawFairFingerpost(api.ground(...post),api,post,[
+    {bearing:270,boards:[{label:'CZECHO',below:'SLOVAKIA'},{label:'SKY RIDE'}]},
+    {bearing:90,boards:[{label:'ITALIAN',below:'PAVILION'}]},
+  ]);
   const m=face.w/2;
   const xy=(x,d)=>face.xy(m+x,d);
   // The hall side steps down at the head of the airfoil and the

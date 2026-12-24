@@ -226,9 +226,7 @@
    "id": "church_of_the_messiah_1871",
    "name": "Church of the Messiah (Unitarian)",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "s",
     "ns": "Wabash",
@@ -250,7 +248,7 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "The directory names the corner, not which of its four; the north-east is this project's choice, the south-west being the First Baptist Church's."
+   "note": "Withdrawn from 1871 by T-4193 round 4 (2026-12-19): the church is built as its own structure, data/structures/church_of_the_messiah_wabash_1871.json, to John Carbutt's two stereographs of it, on Wabash Avenue north of Hubbard Court; this massing had been placed on Cass Street at Michigan Street in the North Division (the plan's Hubbard Street read for Hubbard Court) and is kept as the record of the first reading."
   },
   {
    "id": "plymouth_congregational_1871",
@@ -47442,6 +47440,673 @@
    "note": "Bonfield Street ran from Archer Avenue north to Hickory Street (Edwards' street guide), two short blocks; the railroad crossing it names is not drawn on the 1870 plan, so the chapel is set on the street's east side a little under halfway north from Archer, this project's choice.",
    "ticket": "T-4193",
    "liberty": "L-1871-institutions-4193"
+  },
+  {
+   "id": "ogdens_grove_fence_clybourn_1871",
+   "name": "Ogden's Grove's fence, Clybourn Avenue side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194",
+   "at": {
+    "local": [
+     -1173.65,
+     2936.2
+    ],
+    "bearing": 134.29,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the Clybourn Avenue side of Ogden's Grove",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -0.0,
+        -80.89
+       ],
+       [
+        -0.0,
+        -68.59
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     },
+     {
+      "line": [
+       [
+        -0.0,
+        -52.09
+       ],
+       [
+        -0.0,
+        -46.09
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     },
+     {
+      "line": [
+       [
+        -0.0,
+        -43.09
+       ],
+       [
+        -0.0,
+        80.89
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "ogdens_grove_fence_sheffield_1871",
+   "name": "Ogden's Grove's fence, Sheffield Avenue side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194",
+   "at": {
+    "local": [
+     -1232.75,
+     2997.0
+    ],
+    "bearing": 359.1,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the Sheffield Avenue side of Ogden's Grove",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -0.0,
+        -1.6
+       ],
+       [
+        0.0,
+        1.6
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "ogdens_grove_fence_willow_1871",
+   "name": "Ogden's Grove's fence, Willow Street side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194",
+   "at": {
+    "local": [
+     -1189.65,
+     3000.95
+    ],
+    "bearing": 89.0,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the Willow Street side of Ogden's Grove",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        0.0,
+        -41.56
+       ],
+       [
+        -0.0,
+        41.56
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "ogdens_grove_fence_bissell_corner_1871",
+   "name": "Ogden's Grove's fence, Bissell Street side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194",
+   "at": {
+    "local": [
+     -1144.22,
+     2998.07
+    ],
+    "bearing": 147.91,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the Bissell Street side of Ogden's Grove",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -0.0,
+        -2.68
+       ],
+       [
+        0.0,
+        2.68
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "ogdens_grove_fence_bissell_bend_1871",
+   "name": "Ogden's Grove's fence, Bissell Street side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194",
+   "at": {
+    "local": [
+     -1140.41,
+     2992.97
+    ],
+    "bearing": 139.76,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the Bissell Street side of Ogden's Grove",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        0.0,
+        -3.11
+       ],
+       [
+        0.0,
+        3.11
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "ogdens_grove_fence_bissell_1871",
+   "name": "Ogden's Grove's fence, Bissell Street side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194",
+   "at": {
+    "local": [
+     -1104.46,
+     2957.9
+    ],
+    "bearing": 133.94,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the Bissell Street side of Ogden's Grove",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -0.0,
+        -46.53
+       ],
+       [
+        -0.0,
+        46.53
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
+  },
+  {
+   "id": "ogdens_grove_fence_southeast_1871",
+   "name": "Ogden's Grove's fence, south-east side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194",
+   "at": {
+    "local": [
+     -1092.2,
+     2901.55
+    ],
+    "bearing": 224.31,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the south-east side of Ogden's Grove",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -0.0,
+        -30.47
+       ],
+       [
+        -0.0,
+        30.47
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194)."
   }
  ],
  "ground_ticket": "T-3871",
@@ -47645,6 +48310,12 @@
    "jitter": 0.04,
    "layer": 2,
    "what": "a dry dock's basin, flooded: still water between timber walls"
+  },
+  "gravel_walk": {
+   "hex": "#8a806e",
+   "jitter": 0.1,
+   "layer": 1,
+   "what": "a cemetery's graveled walk between its lots"
   }
  },
  "grounds": [
@@ -53075,27 +53746,31 @@
    "ticket": "T-3949",
    "liberty": "L-1871-court-house-square-walks",
    "where": "inside Court House Square's fence, between the Court House and Randolph and Washington Streets",
-   "surface": "flagged stone walks through the lawns: one from each street gate straight to the flight of steps before the north and south porticoes, and one along each front from wing to wing",
-   "says": "The square's walks as its pictures show them: Lovejoy & Foster's stereograph has a paved way inside the Randolph Street gate to the north steps, and Andreas's engraving a broad walk from the Washington Street gate across the lawn to the south steps, with people on a walk along the front.",
+   "surface": "Flagged walks along the wings, from the central street gates to the steps and through the northeast corner.",
+   "says": "The stereographs show pale paving and paired lamps near Clark and Randolph. The engraving shows people on paths across the south lawn.",
    "grade": "documented",
    "position_grade": "reconstructed",
    "surface_grade": "inferred",
-   "placed_by": "the square's own frame (the structure court_house_square_1871): each gate walk on its gate in the fence, ending at its flight (the structure cook_county_court_house_1871's steps); the front walks along the wings' fronts",
+   "placed_by": "In the square’s frame the northeast walk joins the Clark street walk to the path along the north wing. The mid-block walks line up with the two flights of steps.",
    "sources": [
     {
      "id": "loc_stereo_1s12325_court_house",
-     "locator": "from Clark and Randolph: the north gate between its two lamps, a pale paved way inside it up to the north steps, the lawn behind the fence either side"
+     "locator": "The iron fence recedes either way from a lamped entrance, with paving inside it and the north steps beyond."
     },
     {
      "id": "andreas_1885_v2_court_house_plate",
-     "locator": "vol. 2, p. 65, 'The Court-House before the fire': the Washington Street gate between two lamps, a broad walk from it across the lawn to the south flight, people walking along the front"
+     "locator": "Vol. 2, p. 65. Two lamps at the turn from Washington to Clark, with people on walks across the lawn."
     },
     {
      "id": "palmatary_1857_chicago_view",
      "locator": "the square drawn round the 1853 house before the wings: walks through the lawn to the doors, trees in clumps, the fence round it"
+    },
+    {
+     "id": "loc_stereo_1s12371_sherman_house",
+     "locator": "At lower left, two lamps on the turn in the railing near Clark and Randolph and a pale walk approaching the corner."
     }
    ],
-   "note": "The pictures show the gates, the walks to the steps and the lawn; the walks' widths, the front walks' ends and their stone are reconstructed. T-4140: the lawn inside the four walks (street-surfaces-1871.js YARD_KEEP) is marked as the square's watered grass, which draws nothing and keeps greener through the drought.",
+   "note": "T-4476. The corner walk, its exact course, the four existing walks, their widths and the choice of stone are reconstructed. T-4140 keeps the watered lawn greener through drought.",
    "polys": [
     {
      "kind": "park_grass",
@@ -53199,6 +53874,27 @@
       [
        477.74,
        -303.57
+      ]
+     ]
+    },
+    {
+     "kind": "flag_walk",
+     "pts": [
+      [
+       524.84,
+       -303.3
+      ],
+      [
+       529.96,
+       -303.26
+      ],
+      [
+       568.43,
+       -271.96
+      ],
+      [
+       568.4,
+       -267.87
       ]
      ]
     }
@@ -61181,6 +61877,249 @@
    "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
    "ticket": "T-4194",
    "liberty": "L-1871-markets-parks-4194"
+  },
+  {
+   "id": "catholic_cemetery_walks_1871",
+   "name": "The Catholic Cemetery's graveled walks",
+   "years": [
+    "1871"
+   ],
+   "kind": "gravel_walk",
+   "polys": [
+    {
+     "kind": "gravel_walk",
+     "pts": [
+      [
+       693.1,
+       2462.3
+      ],
+      [
+       694.93,
+       2462.3
+      ],
+      [
+       694.93,
+       2525.7
+      ],
+      [
+       693.1,
+       2525.7
+      ]
+     ]
+    },
+    {
+     "kind": "gravel_walk",
+     "pts": [
+      [
+       701.03,
+       2462.3
+      ],
+      [
+       702.86,
+       2462.3
+      ],
+      [
+       702.86,
+       2525.7
+      ],
+      [
+       701.03,
+       2525.7
+      ]
+     ]
+    },
+    {
+     "kind": "gravel_walk",
+     "pts": [
+      [
+       708.96,
+       2462.3
+      ],
+      [
+       712.01,
+       2462.3
+      ],
+      [
+       712.01,
+       2525.7
+      ],
+      [
+       708.96,
+       2525.7
+      ]
+     ]
+    },
+    {
+     "kind": "gravel_walk",
+     "pts": [
+      [
+       718.11,
+       2462.3
+      ],
+      [
+       719.94,
+       2462.3
+      ],
+      [
+       719.94,
+       2525.7
+      ],
+      [
+       718.11,
+       2525.7
+      ]
+     ]
+    }
+   ],
+   "where": "between the columns of family lots in the patch of graves by the Dearborn Street front",
+   "surface": "gravel, raked between the lots' grass",
+   "says": "The graveled walks between the family lots of the old Catholic Cemetery: six-foot alleys between the columns of twenty-foot lots, and a ten-foot thoroughfare.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "inferred",
+   "placed_by": "between the patch's columns of lots (catholic_cemetery_1871): the alleys six feet wide as in the plat's south half, the middle one ten feet as its main thoroughfares are",
+   "sources": [
+    {
+     "id": "pinkerton_1878_criminal_reminiscences",
+     "locator": "p. 84: a small foot-stone 'fell from the elevation of the graded mound with a sharp crash upon the graveled walk below' (of 1857)"
+    },
+    {
+     "id": "northwestern_hidden_truths_catholic_cemetery",
+     "locator": "cath_cem_main.html: the 1845 plat's twenty-foot square lots, the north-south alleys between them five and six feet wide, and its ten-foot main thoroughfares (text only)"
+    }
+   ],
+   "note": "Pinkerton names the graveled walk (of 1857); Bannos's reading of the 1845 plat gives the alleys' and thoroughfares' widths. Where the plat's walks ran south of Burton Place is not known: these follow the patch's own lots, and which one is the thoroughfare is this project's (L-1871-catholic-cemetery-finish-4194).",
+   "ticket": "T-4194",
+   "liberty": "L-1871-catholic-cemetery-finish-4194"
+  },
+  {
+   "id": "ogdens_grove_ground_1871",
+   "name": "Ogden's Grove",
+   "years": [
+    "1871"
+   ],
+   "kind": "park_grass",
+   "polys": [
+    {
+     "kind": "park_grass",
+     "pts": [
+      [
+       -1232.7,
+       2993.8
+      ],
+      [
+       -1232.8,
+       3000.2
+      ],
+      [
+       -1225.9,
+       3000.8
+      ],
+      [
+       -1146.5,
+       3001.7
+      ],
+      [
+       -1142.8,
+       2995.8
+      ],
+      [
+       -1138.4,
+       2990.6
+      ],
+      [
+       -1069.8,
+       2924.5
+      ],
+      [
+       -1114.6,
+       2878.6
+      ]
+     ]
+    },
+    {
+     "kind": "park_path",
+     "pts": [
+      [
+       -1206.8,
+       2967.8
+      ],
+      [
+       -1194.8,
+       2980.0
+      ],
+      [
+       -1193.2,
+       2978.4
+      ],
+      [
+       -1205.2,
+       2966.2
+      ]
+     ]
+    },
+    {
+     "kind": "park_path",
+     "pts": [
+      [
+       -1195.6,
+       2979.2
+      ],
+      [
+       -1185.1,
+       2990.1
+      ],
+      [
+       -1183.5,
+       2988.5
+      ],
+      [
+       -1194.0,
+       2977.6
+      ]
+     ]
+    }
+   ],
+   "where": "on the north-east side of Clybourn Avenue at Willow Street, the corner the directories and notices name, between the walks of Clybourn Avenue, Sheffield Avenue, Willow Street and Bissell Street, cut off 165 m down Clybourn Avenue",
+   "surface": "grass under the trees, a path trodden in from the gate on Clybourn Avenue",
+   "says": "Ogden's Grove, a German picnic and beer grove on Clybourn Avenue at Willow Street, kept by Peter Rinderer, with a hall and saloon on the avenue. Societies marched out to it for summer festivals. On the night of the fire its wet timber slowed the flames at the north edge, and the grove was not burned.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "on the north-east side of Clybourn Avenue at Willow Street, the corner the directories and notices name, between the walks of Clybourn Avenue, Sheffield Avenue, Willow Street and Bissell Street, cut off 165 m down Clybourn Avenue",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194"
   }
  ]
 }

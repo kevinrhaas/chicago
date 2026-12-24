@@ -4,6 +4,7 @@ import { flagPanels } from './roof-cloth-1893.js';
 import { drawMidwayBooth, midwayGate } from './midway-booths-1893.js';
 import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
 import { drawPalm1893 } from './palm-1893.js';
+import { islandFurniture, drawIslandFurniture } from './island-furniture-1893.js';
 import { rushes, willows } from './island-planting-1893.js';
 import * as THREE from 'three';
 import {fairLight,fairLampGlow,stepFountain} from './fair-lighting-1933.js';
@@ -11,6 +12,7 @@ import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
 import { blossom } from './blossom.js';
 import { adlerBasin, adlerLamp, terrazzoWater } from './esplanade-1933.js';
 import { fairPlantSeason } from './fair-plant-season.js';
+import { lidoDeck, lidoPlaces } from './lido-1933.js';
 
 const shoreline = new Set(['willow','rush']);
 const plants = new Set([...shoreline,'flowerbed','urn','planter','hedge','shrub','palm','cypress','conifer']);
@@ -31,6 +33,8 @@ const steel = '#313938', canvas = '#faedcf', walnut = '#75513a', leaf = '#547437
 const treeKinds = new Set(['elm','deciduous','poplar']);
 const wide = new Set(['flowerbed','hedge','pool','balustrade','rope','lido','lido_floor','lido_wall']);
 const booths = new Set(['kiosk','awning']);
+const lidoTop = .309; // Fraction of the height of the parasol.
+const snackBand = '#a4422e';
 const banners = new Set(['flag','us_flag','avenue_flag','banner']);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 // T-4403 lawn furniture (lawns-details.json): Lohr's giant umbrellas, the
@@ -41,10 +45,25 @@ const lawnSpan = {umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h
 
 // Unit models, scaled uniformly by the surveyed height and facing local -Z.
 // Lohr, Fair Management p. 94: a pipe ring hung from a centre column and
-// guyed, under a gay canvas top wide enough for eight benches. p. 248: round
+// guyed, under a gay canvas top wide enough for eight benches. p. 249: round
 // drinking fountains with fifteen fixtures each. Proportions are estimates.
-function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
+function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
   const white='#ece6d6', timber='#8a6a48', grey='#bdb6a5', green='#3f5a43';
+  // Turn a continuous shell up from its foot, then back inside the lip.
+  // Starting half a face round keeps the fittings centered on the flats.
+  function profile(sides,foot) {
+    const circle=(y,r)=>ring(0,y,0,r,r,sides,PI/sides);
+    let prev=circle(0,foot);
+    return (y,r,color,cap)=>{
+      const next=circle(y,r);
+      for (let i=0;i<sides;i++) {
+        const j=(i+1)%sides;
+        quad(prev[i],next[i],next[j],prev[j],color);
+      }
+      if (cap) for (let i=1;i<sides-1;i++) tri(next[0],next[i+1],next[i],cap);
+      prev=next;
+    };
+  }
   if (kind==='umbrella') {
     pole(0,0,0,.97,.021,white,.75,light?5:8);
     const gores=light?10:16, rim=ring(0,.6,0,.92,.92,gores,0);
@@ -71,33 +90,144 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
     box(0,.7,.25,.58,.26,.04,accent,1,0,.025);
     if (!light) for (const y of [.12,.3]) box(0,y,-.22,.54,.025,.025,steel);
   } else if (kind==='table') {
-    // Picnic table, 1.8 x 0.72 m top at 0.76 m, fixed seats both sides.
-    box(0,.95,0,2.37,.05,.95,timber);
-    for (const z of [-.86,.86]) box(0,.55,z,2.37,.045,.36,timber);
-    for (const x of [-.9,.9]) {
-      for (const z of [-1,1]) box(x,0,.3*z,.07,.96,.07,'#6d5238',1,0,.45*z);
-      box(x,.48,0,.07,.06,2.05,'#6d5238');
+    // Five planks on two trestles. Keep the .76 m top, seat centers and
+    // seat height used by the shared sitting pose at both levels of detail.
+    const frame='#704d35', honey='#a77e51';
+    if (light) box(0,.95,0,2.37,.05,.95,timber);
+    else for (let i=0;i<5;i++) {
+      box(0,.95,(i-2)*.191,2.37,.05,.186,[timber,'#95704a',honey,'#90643e','#9d7450'][i]);
+    }
+    for (const side of [-1,1]) {
+      if (light) box(0,.55,side*.86,2.37,.045,.36,timber);
+      else {
+        box(0,.55,side*.768,2.37,.045,.176,honey);
+        box(0,.55,side*.952,2.37,.045,.176,'#94714b');
+      }
+      // Spread the feet outward. Both the seat rail and top cleat
+      // bear directly against the leg pair, with a knee brace inboard.
+      const x=side*.9;
+      for (const z of [-1,1]) box(x,0,.82*z,.08,.95,.104,frame,1,0,-.537*z);
+      box(side*.82,.45,0,.08,.10,2.03,walnut);
+      box(side*.82,.866,0,.08,.084,.92,walnut);
+      if (!light) {
+        box(side*.8,.533,0,.12,.417,.074,frame,1,-side*.55);
+        for (const z of [-1,1]) {
+          for (const y of [.5,.906]) {
+            // Iron carriage bolts through the leg and adjacent crosspiece.
+            const center=z*(.82-.537*y/.95);
+            const cap=[.955*side,y,center];
+            const rim=Array.from({length:6},(_,i)=>
+              [.94*side,y+.022*Math.cos(i*PI/3),center+.022*side*Math.sin(i*PI/3)]);
+            for (let i=0;i<6;i++) tri(cap,rim[i],rim[(i+1)%6],steel);
+          }
+        }
+      }
+    }
+    if (lunch) {
+      // Paper parcels and flared cups face the two sitters. Keep the
+      // shared folded lunch sack clear of hands in the center of the top.
+      if (lunch===1) {
+        box(0,1,0,.22,.26,.158,'#bb8d57');
+        box(0,1.26,0,.22,.062,.158,'#d6aa6e',.56,.02,0);
+        box(.02,1.322,0,.15,.032,.09,'#b78b53');
+      }
+      for (const side of [-1,1]) {
+        const x=.55*side, z=-lunch*side*.236;
+        box(x,1,z,.245,.067,.175,canvas,.89);
+        if (!light) {
+          box(x,1.067,z,.046,.005,.158,white);
+          box(x,1.072,z,.039,.003,.154,'#c6ab81');
+        }
+        const cup=x+(lunch===1 ? .245 : -.23)*side;
+        taper(cup,z,1,.137,.04,.04,1.36,white,light?5:9);
+        if (!light) pole(cup,z,1.137,.008,.058,canvas,1,9);
+        pole(cup,z,light?1.137:1.145,.002,.047,'#643b28',1,light?5:9);
+      }
     }
   } else if (kind==='drinking') {
-    const n=light?8:16;
-    pole(0,0,0,.08,.9,grey,.98,n);
-    pole(0,0,.08,.62,.62,white,.82,n);
-    pole(0,0,.7,.12,.6,white,1.5,n);
-    pole(0,0,.82,.02,.88,grey,.5,n);
-    // Fifteen bubblers round the rim.
-    if (!light) for (let i=0;i<15;i++) {
-      const t=i*2*PI/15;
-      box(.82*Math.cos(t),.82,.82*Math.sin(t),.05,.09,.05,brass);
+    // Lohr gives the form and number of fixtures. The cast concrete
+    // apron, falling bowl, slotted drain and metal fittings are inferred.
+    const count=15, sides=light?count:count*3, course=profile(sides,.9);
+    const nickel='#bfc8c5', satin='#81969e', trim='#bf9952';
+    course(.038,.9,grey);
+    course(.061,.87,white);
+    course(.061,.62,grey);
+    if (!light) course(.118,.62,'#827d71');
+    course(.15,.56,grey);
+    course(.53,.50,white);
+    if (!light) course(.56,.50,'#637d7b');
+    course(.708,.865,grey);
+    if (!light) course(.736,.892,white);
+    course(.782,.892,'#466765');
+    course(.792,.898,trim);
+    course(.825,.898,white);
+    course(.846,.877,lightStone);
+    course(.846,.734,white);
+    course(.747,.618,'#ccccc1');
+    course(.672,.175,'#d9dad0');
+    course(.672,.15,satin);
+    course(.663,.144,steel,'#222a2a');
+    if (!light) {
+      // Narrow radial bars above the inset drain, joined by a center boss.
+      const outer=ring(0,.671,0,.152,.152,40,0), inner=ring(0,.671,0,.044,.044,40,0);
+      for (let i=0;i<40;i+=2) quad(outer[i],inner[i],inner[i+1],outer[i+1],nickel);
+      pole(0,0,.663,.012,.046,satin,1,12);
+    }
+    for (let i=0;i<count;i++) {
+      const t=i*TAU/count, c=Math.cos(t), s=Math.sin(t);
+      // Run the spout inward over the bowl, with a thumb button on
+      // the visitor's side and two raised cheeks guarding the mouth.
+      const n=light?4:7;
+      if (!light) pole(.80*c,.80*s,.846,.018,.052,trim,.81,8);
+      taper(.80*c,.80*s,.846,.079,.032,.032,.75,satin,n,-.03*c,-.03*s,false);
+      taper(.77*c,.77*s,.925,.038,.024,.024,1.35,nickel,n,-.043*c,-.043*s);
+      if (!light) {
+        pole(.727*c,.727*s,.963,.003,.013,steel,1,6);
+        pole(.838*c,.838*s,.846,.035,.019,nickel,.9,6);
+        pole(.838*c,.838*s,.881,.011,.023,trim,.85,6);
+        for (const side of [-.025,.025]) {
+          taper(.764*c-side*s,.764*s+side*c,.931,.06,.011,.011,.8,
+            nickel,5,-.042*c,-.042*s);
+        }
+      }
     }
   } else if (kind==='can') {
-    pole(0,0,0,.92,.34,green,1.06,light?6:10);
-    pole(0,0,.92,.08,.37,'#2f4231',.94,light?6:10);
+    // Bartley (June 1933) describes waste cans around the grounds. The
+    // green pressed-steel pail, reinforcing beads and handles are inferred.
+    // Turn a continuous profile up the body and back down inside the rim.
+    const sides=light?10:20;
+    const shade='#2a4235', edge='#58725a', inside='#17221e';
+    const course=profile(sides,.345);
+    course(.065,.345,steel);
+    course(.075,.329,edge);
+    for (const h of [.18,.58]) {
+      const r=.329+.028*h;
+      course(h,r,green);
+      course(h+.016,r+.013,shade);
+      if (!light) course(h+.033,r+.013,green);
+      course(h+.048,r+.001,edge);
+    }
+    if (!light) {
+      // Folded lifting handles, set on opposite flats of the shell.
+      for (const side of [-1,1]) {
+        for (const z of [-.096,.096]) box(side*.371,.746,z,.108,.028,.026,steel);
+        box(side*.416,.744,0,.026,.032,.218,'#4c5657');
+      }
+    }
+    course(.854,.353,green);
+    if (!light) course(.868,.376,shade);
+    course(.913,.376,green);
+    course(.983,.244,edge);
+    if (!light) course(1,.236,steel);
+    course(1,.210,'#81969e');
+    course(.928,.209,steel);
+    course(.34,.306,inside,'#101714');
   }
 }
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate}) {
+function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -186,6 +316,35 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     adlerLamp({pole,taper,light});
   } else if (esplanade && kind==='pool') {
     adlerBasin({box,quad,light});
+  } else if (historic && kind==='lantern') {
+    // T-4498. Single-light post in Anthropology photograph 2160.
+    // Keep the opal bowl on fair-lighting-1893's existing .865 glow.
+    // Adjoining rings share their outlines and need no internal caps.
+    const turning=(profile,paint=iron)=>{
+      for(let i=1;i<profile.length;i++) {
+        const [y,r]=profile[i-1], [end,top]=profile[i];
+        taper(0,0,y,end-y,r,r,top/r,paint,light?5:7,0,0,false);
+      }
+    };
+    turning(light ?
+      [[0,.052],[.065,.034],[.202,.026],[.217,.016],[.771,.012],[.801,.027],[.827,.014]] :
+      [[0,.052],[.023,.052],[.082,.033],[.106,.027],[.192,.023],[.2,.033],[.217,.016],
+        [.716,.012],[.73,.02],[.772,.012],[.799,.03],[.827,.014]]);
+    turning([[.827,.014],[.845,.027],[.868,.029],[.884,.018]],'#f5f1e1');
+    // Forked supports and a flared hood above the arc mechanism.
+    for(const s of [-1,1]) {
+      taper(.024*s,0,.8,.146,.005,.006,1,iron,4,.012*s,0,false);
+    }
+    turning(light ?
+      [[.88,.023],[.933,.023],[.96,.046],[1,0]] :
+      [[.88,.022],[.932,.024],[.942,.038],[.962,.046],[.971,.043],[.989,.009],[1,0]]);
+    if (!light) {
+      for(let j=0;j<6;j++) {
+        const t=j*PI/3;
+        pole(.037*Math.cos(t),.037*Math.sin(t),.968,.015,.006,iron,0,4);
+      }
+      turning([[.943,.04],[.95,.043]],'#8b7753');
+    }
   } else if (['globe','cluster','lantern','standard','speaker'].includes(kind)) {
     const modern=kind==='standard'||kind==='speaker';
     const stem=modern?.012:.015;
@@ -316,6 +475,8 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
         }
       }
     }
+  } else if (island) {
+    drawIslandFurniture(kind,light,{box,taper,quad});
   } else if (kind==='bench') {
     for(const x of [-.76,.76]) {
       box(x,0,0,.09,.48,.48,steel);
@@ -374,8 +535,8 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     const frame='#593a2b', cane='#be8553', ochre='#f8bb30', black='#201e23';
     pole(0,0,0,.04,.102,frame,.34);
     pole(0,0,.04,.248,.023,frame);
-    pole(0,0,.288,.021,.202,cane,1,light?10:18);
-    pole(0,0,.309,.674,.01,frame);
+    pole(0,0,.288,lidoTop-.288,.202,cane,1,light?10:18);
+    pole(0,0,lidoTop,.674,.01,frame);
     pole(0,0,.976,.024,.022,brass,.7);
     for (const s of [-1,1]) {
       for (const axis of [0,1]) {
@@ -415,6 +576,36 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
         quad(c,b,f,g,tint);
         quad(d,c,g,h,'#dfb252');
         a=e;b=f;c=g;d=h;
+      }
+    }
+  } else if (kind==='lido_refreshment') {
+    // The guide attests the seating. Drinks brought to the parasols are
+    // estimated. Dimensions in metres from the tabletop, guest at +Z.
+    const snack=tint===snackBand, paper='#fff3d9', n=light?6:10;
+    const x=snack ? .103 : .046, z=snack ? .193 : .225;
+    // A flared waxed paper cup with a printed band and turned lip.
+    const wall=(a,b,r,s,color)=>taper(x,z,a,b-a,r,r,s/r,color,n,0,0,false);
+    wall(0,.047,.027,.032,paper);
+    wall(.047,.068,.032,.034,accent);
+    wall(.068,.098,.034,.037,paper);
+    if (!light) {
+      wall(.098,.102,.037,.039,paper);
+      wall(.102,.102,.039,.035,paper);
+      wall(.102,.091,.035,.034,'#efdabb');
+      taper(x,z,.091,.083,.003,.003,1,paper,5,.009,.023);
+    }
+    const level=light ? .098 : .091;
+    pole(x,z,level-.001,.001,light ? .037 : .034,'#dfa53c',1,n);
+    // A few visitors have a wrapped sandwich resting on a folded napkin.
+    if (snack) {
+      box(-.038,0,.235,.158,.003,.128,paper);
+      box(-.04,.003,.23,.136,.046,.102,'#dcc093',.89);
+      if (!light) {
+        box(-.04,.049,.23,.12,.003,.029,'#f5dfb6');
+        for (const side of [-1,1]) {
+          const edge=.23+side*.052;
+          tri([-.108,.003,edge],[.028,.003,edge],[-.04,.042,edge-side*.004],'#ecd1a6');
+        }
       }
     }
   } else if (kind==='parasol') {
@@ -592,7 +783,7 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       shoot(d*Math.cos(i*2.4),root,d*Math.sin(i*2.4),.129+(i%5)*.018,i);
     }
   } else if (lawnKinds.has(kind)) {
-    lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring});
+    lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch});
   } else throw new Error('Unknown fair furnishing: '+kind);
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
@@ -607,7 +798,7 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
 
 // Ground contact is confined to the immediate foot of each object. This
 // soft ambient shade stays put as the sun moves. No ground or routing changes.
-function contactMarks(rows, ground, seats) {
+function contactMarks(rows, ground, seats, feet) {
   const geo=new THREE.PlaneGeometry(1,1).rotateX(-PI/2);
   const bytes=new Uint8Array(32*32*4);
   for(let i=0;i<1024;i++) {
@@ -621,7 +812,7 @@ function contactMarks(rows, ground, seats) {
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   mat.addEventListener('dispose',()=>map.dispose());
   // Horizontal shadow cards would protrude from the sloping banks.
-  const mesh=new THREE.InstancedMesh(geo,mat,rows.length);
+  const mesh=new THREE.InstancedMesh(geo,mat,rows.length+feet.length);
   mesh.count=0;
   mesh.name='context:fair:contact';
   const m=new THREE.Matrix4();
@@ -637,6 +828,11 @@ function contactMarks(rows, ground, seats) {
     m.setPosition(e,seats.has(i)?seats.get(i)+.004:ground(e,n)+.101,-n);
     mesh.setMatrixAt(mesh.count++,m);
   });
+  // The verge fixtures stand directly on the turf, below the paved walk.
+  for (const [e,n,y,span] of feet) {
+    m.makeScale(span,1,span).setPosition(e,y+.009,-n);
+    mesh.setMatrixAt(mesh.count++,m);
+  }
   mesh.computeBoundingSphere();
   return mesh;
 }
@@ -688,7 +884,9 @@ function readingPool(confidence) {
 
 // The camera can cross a district instantly during a Jaunt. Update the visible
 // instance lists on the next frame, never rebuild geometry on a teleport.
-export function furnishFair(rows, ground, confidence, detail, year, flags, plantings, tagFairCloth=null) {
+export function furnishFair(rows, ground, confidence, detail, year, flags, plantings, tagFairCloth=null, feet=[], lunches=[]) {
+  // T-4502. The sign selects which opposite seats have their lunch out.
+  const picnicLunch = new Map(lunches.map(([e,n,side])=>[e+','+n,side]));
   const historic=year==='1893';
   const flying=year==='1933' && flags;
   const gardens=plantings ? [
@@ -742,17 +940,25 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       (kind==='pool'||kind==='standard');
     const avenue=year==='1933'&&kind==='standard'&&e>1956&&e<1984&&n<-2340&&n>-2850;
     const gate=historic && kind==='kiosk' ? midwayGate(e,n) : null;
-    const key=avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'');
-    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, gate, instances:[] });
+    const island=historic && islandFurniture(kind,e,n);
+    const lunch=year==='1933' && kind==='table' ? picnicLunch.get(e+','+n) : null;
+    const key=island?'island:'+kind:avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'')+(lunch?':lunch'+lunch:'');
+    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, gate, island, lunch, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
-      const deck=terraces.find(([,x,z,,yaw,,w,d])=>{
-        const a=yaw*PI/180, c=Math.cos(a), s=Math.sin(a);
-        return Math.abs((e-x)*c-(n-z)*s)<w/2 && Math.abs((e-x)*s+(n-z)*c)<d/2;
-      });
+      const deck=lidoDeck(terraces,e,n);
       floor=ground(deck[1],deck[2])+deck[3];
       seats.set(i,floor);
+      // One instance per guest, sharing the chair angle and the terrace
+      // height. Only the original furniture contributes walking boundaries.
+      for (const chair of lidoPlaces(e,n,detail)) {
+        const band=(Math.round(e*10)+Math.round(n*10)+chair)%2 ? snackBand : '#246b68';
+        const key='lido_refreshment:'+band;
+        if (!groups.has(key)) groups.set(key,{kind:'lido_refreshment',tint:band,instances:[]});
+        const xform=mat.makeRotationY(chair*PI/2-angle).setPosition(e,floor+lidoTop*h,-n).clone();
+        groups.get(key).instances.push({e,n,xform,reach:light?28:46});
+      }
     }
     const range=flying && banners.has(kind) ? flags.street(kind,e,n,h,angle,floor,tint??'#b14830') : null;
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
@@ -779,17 +985,20 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       if (kind==='lido_floor') decks.push({id:'furnishing:'+i,pts,y:floor+h,kind:'terrace'});
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
-    else if (kind==='drinking'||kind==='table') {
-      // Solid to the visitor: the fountain's drum and the table with its seats.
-      const [hw,hd]=kind==='drinking'?[.9,.9]:[1.22,1.08];
-      const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+    else if (kind==='drinking'||kind==='table'||kind==='can') {
+      // Solid to the visitor: the fountain's drum, the table with its seats and the waste can.
+      const [hw,hd]=kind==='can'?[.38,.38]:kind==='drinking'?[.9,.9]:[1.22,1.08];
+      // Round the walking boundary too, so visitors can approach every tap.
+      const outline=kind==='drinking' ? Array.from({length:15},(_,j)=>
+        [Math.cos(j*TAU/15),Math.sin(j*TAU/15)]) : [[-1,-1],[1,-1],[1,1],[-1,1]];
+      const pts=outline.map(([a,b])=>{
         const v=new THREE.Vector3(a*hw,0,b*hd).applyMatrix4(xform);
         return [v.x,-v.z];
       });
       footprints.push({id:'furnishing:'+i,pts,top:y+h});
     }
   }
-  for(const {kind,tint,aspect,esplanade,avenue,gate,instances} of groups.values()) {
+  for(const {kind,tint,aspect,esplanade,avenue,gate,island,lunch,instances} of groups.values()) {
     const fronds=kind==='palm'||shoreline.has(kind);
     if (historic && (planted1893.has(kind)||fronds)) {
       const threshold=kind==='palm'?(light?32:55):kind==='flowerbed'?(light?13:18):(light?19:26);
@@ -814,11 +1023,11 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       }
       continue;
     }
-    // Keep the same pots and seasonal shader at both distances. Use the
-    // compact planting beyond the bed's far edge plus walking distance.
-    const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
+    // Keep the same pots and seasonal shader at both distances. Switch
+    // planting and the 1933 furnishings to compact geometry beyond walking range.
+    const split = !light && ['flowerbed', 'urn', 'planter', 'can', 'drinking', 'table'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate});
+      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island, lunch});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
@@ -830,7 +1039,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
       mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
       mesh.receiveShadow = true;
-      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'table' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);
       for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
       mesh.computeBoundingSphere();
@@ -865,7 +1074,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       mesh.instanceMatrix.needsUpdate=true;
     }
   }
-  const meshes=[...pieces.map(p=>p.mesh),...gardens.flatMap(g=>g.meshes),contactMarks(rows,ground,seats)];
+  const meshes=[...pieces.map(p=>p.mesh),...gardens.flatMap(g=>g.meshes),contactMarks(rows,ground,seats,feet)];
   const glow=year==='1933' && fairLampGlow(rows,ground,detail,confidence);
   if(glow)meshes.push(glow);
   return {meshes,stems,footprints,decks,update};

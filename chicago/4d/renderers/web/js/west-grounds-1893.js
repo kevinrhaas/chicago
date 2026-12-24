@@ -127,8 +127,8 @@ function campus(g,walk,length,width,levels,bays,cobb,light) {
 
 // Horse-shoe plan opens to the north. Each pair gives the inner and
 // outer ends of a radial bent, shared by adjoining bays of timber seating.
-const STAND={radius:82,depth:17,steps:18,rise:6.32,first:.55};
-function bents() {
+export const STAND={radius:82,depth:17,steps:18,rise:6.32,first:.55};
+export function wildWestBents() {
   const out=[], {radius}=STAND;
   const bent=(x,z,dx,dz)=>out.push({x,z,dx,dz});
   for(let i=10;i>0;i--) bent(-radius,-9*i,-1,0);
@@ -144,7 +144,7 @@ function bents() {
  *  arena. { x, y, z, yaw } in that frame, yaw turning the sitter's +z to face the arena's middle. */
 export const WILD_WEST_ORIGIN=Object.freeze({e:4049,n:-11683});
 export function wildWestSeats() {
-  const list=bents(), out=[], {depth,steps,rise,first}=STAND;
+  const list=wildWestBents(), out=[], {depth,steps,rise,first}=STAND;
   for(let i=1;i<list.length;i++) {
     const a=list[i-1], b=list[i];
     for(let j=1;j<steps;j++) {
@@ -163,7 +163,7 @@ export function wildWestSeats() {
 }
 function grounds(g,earth,light,block) {
   const edge=[], {radius,depth}=STAND;
-  for(const {x,z,dx,dz} of bents()) edge.push((r,y)=>[x+r*dx,y,z+r*dz]);
+  for(const {x,z,dx,dz} of wildWestBents()) edge.push((r,y)=>[x+r*dx,y,z+r*dz]);
   const beam=(p,q,r=.14)=>g.rod(p,q,r,r,wood,4,false);
   for(const [i,a] of edge.entries()) {
     for(const r of [0,depth])beam(a(r,-.23),a(r,r?11:8.5),.21);
@@ -180,8 +180,10 @@ function grounds(g,earth,light,block) {
       beam(a(depth,.17),b(depth,8.64));
       beam(a(depth,8.64),b(depth,.17));
     }
-    beam(a(0,1.1),b(0,1.1),.084);
-    const steps=light?9:18;
+    // Leave the first 1.45 m of each bay open for the stair.
+    const p=b(0,1.1), q=a(0,1.1);
+    beam(q,p.map((v,k)=>v+(q[k]-v)*1.45/Math.hypot(q[0]-p[0],q[2]-p[2])),.084);
+    const steps=STAND.steps;
     for(let j=0;j<steps;j++) {
       const r=j*depth/steps, next=(j+1)*depth/steps;
       const y=.55+6.32*j/steps;
@@ -361,7 +363,7 @@ export function addWestGrounds(pieces,footprints,ground,material,light) {
   const g=sculpture(), {e,n}=WILD_WEST_ORIGIN, y=ground(e,n);
   const owner={id:'wild_west_1893',label:'Buffalo Bill’s Wild West · grandstand and camp',
     source_ids:['tribune_wild_west_1893','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',
-    note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. A promotional map places the arena between 62nd and 63rd Streets. Dimensions, roofing and tent arrangement are estimates.'};
+    note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. A promotional map places the arena between 62nd and 63rd Streets. The staging, hours, dimensions, roofing and tent arrangement are estimates.'};
   let i=0;
   const earth=sculpture();
   grounds(g,earth,light,(points,h)=>footprints.push({id:owner.id+':'+(++i),

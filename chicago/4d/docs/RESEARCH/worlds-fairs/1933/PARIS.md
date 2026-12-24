@@ -21,9 +21,15 @@ The entrance photograph shows a second row of portholes near the railing. The ca
 
 At the right of the night café photograph, bottles stand in a row behind the counter. Farther left, the striped canvas wraps the ends of the awnings. The same photograph shows a wall lamp, a paneled barrier and glasses and bottles on small round tables. The interior street view supplies the divided upper windows and dark shop interiors. The four court frontages use 15 bays within the traced lengths. The model makes the space behind each counter 0.64 m deep to hold a shelf and display. Each door sits 0.285 m back to fit its threshold and handle. These depths, colors, fixture designs and individual settings are reconstructed. The photographs establish the types of furnishings, with their precise distribution on July 1 unknown. The model leaves the courts open where the barrier's course cannot be established.
 
+![Two folding chairs and a table laid with bottles and glasses in the Streets of Paris](visitor-views/paris-cafe.jpg)
+
+In the app, looking into the court at 4:30 p.m. Camera E 2174.97, N −3852.62, height 1.69 m, aimed at E 2173.42, N −3855.57, height 1.25 m, with a 52° vertical field of view.
+
 ## Comparing views
 
-Local positions are in metres and angles in degrees, with eye height 1.65 m. Both detail settings share the original building footprints and selection. Full adds finer lettering, upper deck rails, shutters, chairs, lamps, counter bottles and table settings.
+Local positions are in metres and angles in degrees, with eye height 1.65 m. Both detail settings share the original building footprints and selection. Both show 11 round tables, 22 folding chairs, 22 glasses and 17 bottles. Full adds finer lettering, upper deck rails, shutters, lamps, counter bottles, metal trim and glass rims.
+
+The [night café photograph](https://chicagology.com/wp-content/themes/revolution-20/century/streetsparisnight.jpg) shows bands running around the parasols, a scalloped edge, folding chair frames and clusters of bottles on the tables. The model uses eight panels per canopy. Three tables carry groups of three bottles and the others carry one each. The counts, colors, labels and exact arrangement are estimates. No brand or drink is assigned to the bottles.
 
 | View | East | North | Yaw | Pitch | Vertical field of view |
 | --- | ---: | ---: | ---: | ---: | ---: |

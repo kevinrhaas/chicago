@@ -26,7 +26,8 @@
  *            small shade of the cloth, so a street is not one man repeated.
  *   far      beyond MID's far edge to FAR[tier]: a card, a quad turned to the eye, its picture
  *            from one atlas baked here from the same shared bodies (CARD_YAWS headings x
- *            idle and two strides), so the card and the middle body are the same picture.
+ *            idle and two strides; on Full idle, the walk's eight frames and 1871's run, T-4319),
+ *            so the card and the middle body are the same picture, on the same footfall.
  *            And every built figure past its drawing range (humans.js hides it at DRAW_M) is a
  *            card too, so a figure walking away never vanishes.
  *
@@ -48,12 +49,15 @@
  * colours (liberty L-crowd-3555), never a colour the dress does not have.
  */
 import * as THREE from 'three';
-import { crowdBodySteps, restoreCrowdBody, buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S } from './crowd-body.js';
+import { crowdBodySteps, restoreCrowdBody, buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S, SEAT_HIP_M } from './crowd-body.js';
+import { POSTURES } from './human-life.js';
 import { enuToWorld } from './terrain.js';
 import { COMPLEXION_TINT, dressInSeason } from './human-looks.js';
 import { wornDress } from './human-wear.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 import { figureLightShader } from './figure-light-shader.js';
+import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
+import { shadeCrowdMesh } from './figure-shade.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
 export { buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S };
@@ -78,12 +82,16 @@ export const CAPS = Object.freeze({
 const EXTRA_MID = 32, EXTRA_RIGS = 2, NEAR_STEP_M = 2, MID_STEP_M = 8;
 const FULL_STEPS = 2, ULTRA_STEPS = 4;
 const MAX_MID = CAPS.full.mid + ULTRA_STEPS * EXTRA_MID;
-export function crowdHeadroom() {
+// T-4327 (H42): with a detail stager (detail-stager.js), every step is written to it, and a step
+// up waits while the frame governor's change settles or after a step up that failed (a backoff
+// that doubles); a step down is never held. Without one, as before.
+export function crowdHeadroom(stager = null) {
   let level = 0, good = 0, seconds = 0, frames = 0, tight = 0, spare = 0;
   const clear = () => { seconds = frames = tight = spare = 0; };
+  const told = (from, why) => { if (stager && level !== from) stager.shifted('crowd', from, level, why); };
   return {
     get level() { return level; },
-    reset() { level = good = 0; clear(); },
+    reset() { const was = level; level = good = 0; clear(); told(was, 'reset'); },
     observe(dt, triangles, calls, budget, native, ultra) {
       if (!(dt > 0) || dt > 2) { clear(); good = 0; return; }
       const limit = ultra ? ULTRA_STEPS : FULL_STEPS;
@@ -95,9 +103,11 @@ export function crowdHeadroom() {
       // A single stutter or an occasional expensive shadow pass is harmless.
       const ms = seconds * 1000 / frames;
       if (level > limit || tight * 4 >= frames || ms > (ultra ? 40 : 33)) {
+        const was = level;
         level = Math.max(0, level - 1); good = 0;
+        told(was, 'adaptive');
       } else if (level < limit && spare >= frames * 0.9 && ms < (ultra ? 30 : 24)) {
-        if (++good >= 2) { level++; good = 0; }
+        if (++good >= 2 && (!stager || stager.mayRaise('crowd'))) { level++; good = 0; told(level - 1, 'adaptive'); }
       } else good = 0;
       clear();
     },
@@ -133,6 +143,141 @@ export const CARD_CELL = Object.freeze({ full: Object.freeze([32, 64]), balanced
 /** Headings a card is baked from, and the poses: idle, then two strides of the walk. */
 export const CARD_YAWS = 8;
 export const CARD_POSES = 3;
+/**
+ * T-4319 (H34, the people audit's 16 December review: "crowd.js still bakes idle and two walking
+ * poses for cards", so a far walker strobed at the half-cycle and slid frozen between). A card's
+ * poses by detail: `walk` phases read from the shared walk at even shares of its cycle (Full: the
+ * eight the middle body interpolates, PR #2974), and `run` phases where the crowd runs (1871's).
+ * Light and Balanced, the phones' details (device-profile.js), keep the two strides they had and
+ * the atlas bytes they had; a phone or a weak computer on the memory diet keeps them at any detail
+ * (`compact`). Every detail now blends between neighbouring poses and headings as it draws (the
+ * card shader), so even two strides dissolve into each other instead of snapping.
+ */
+export const CARD_WALK = Object.freeze({ full: 8, balanced: 2, light: 2 });
+/** Full bakes no run phases (owner, 2026-12-20): 1871's run added 5.4 MiB on desktops already over
+ *  their memory line, so a far runner reads the walk's eight phases at a quicker rate instead. */
+export const CARD_RUN = Object.freeze({ full: 0, balanced: 0, light: 0 });
+/**
+ * T-4319 (H34, round 6): a seated person's pose (crowd-body.js SEAT_POSTURE, a whole figure on a bench)
+ * as one more picture a dress, Full only (as the walk's eight): the phones' details and the memory diet
+ * keep the atlas bytes they had and draw a seated person as before, a standing body set into the seat to
+ * the hip. The seated picture is baked SEAT_CARD_DROP_M lower in its cell (the legs hang below the seat's
+ * reference the body is placed at), and its card stood that much lower, so the feet before the seat show.
+ */
+export const CARD_SEAT = Object.freeze({ full: 1, balanced: 0, light: 0 });
+export const SEAT_CARD_DROP_M = 0.55;
+/** T-4319: seconds a card takes to settle from its stride into standing, and back. */
+export const CARD_STOP_S = 0.3;
+/** T-4319: a row's pictures are baked at most this many at a frame: a walking row whole, as before
+ *  (Full's nine poses and, since round 6, its seated picture: ten), and a baked run in a second frame,
+ *  so no one frame bakes a whole wide row. */
+export const CARD_BAKE_CELLS = 80;
+/** T-4319: a turn within this of half a turn keeps the way it was turning (no flip back and forth). */
+export const REVERSE_DEG = 12;
+
+/**
+ * T-4319: the card atlas's layout for a detail. `frames` is the shared body's frame each pose is
+ * baked at (idle first, then the walk's, then the run's); `cols` the cells in a row.
+ */
+export function cardLayout(tier = 'full', { run = false, compact = false, maxTexture = Infinity } = {}) {
+  const cell = CARD_CELL[tier] ?? CARD_CELL.full;
+  let walk = compact ? 2 : (CARD_WALK[tier] ?? 2), runs = run && !compact ? (CARD_RUN[tier] ?? 0) : 0;
+  let seats = compact ? 0 : (CARD_SEAT[tier] ?? 0);
+  if ((1 + walk + runs + seats) * CARD_YAWS * cell[0] > maxTexture) { walk = 2; runs = 0; seats = 0; }
+  // Two strides are read where they always were (frames 1 and 5), so the phones' pictures are unchanged.
+  const origin = walk === 2 ? 1 : 0;
+  const frames = [WALK_FRAMES];
+  for (let k = 0; k < walk; k++) frames.push((origin + (k * WALK_FRAMES) / walk) % WALK_FRAMES);
+  for (let k = 0; k < runs; k++) frames.push(WALK_FRAMES + 1 + (k * RUN_FRAMES) / runs);
+  // T-4319: the seated picture, after the rest (`seat` its pose; 0: none). Its body frame is each
+  // body's own (crowd-body.js seatFrame), so it is not among `frames`.
+  const seat = seats ? frames.length : 0, poses = frames.length + (seat ? 1 : 0);
+  return Object.freeze({ tier, walk, run: runs, origin, frames: Object.freeze(frames), seat, poses, cols: poses * CARD_YAWS, cell });
+}
+
+/** T-4319: the bytes of a layout's two atlases (the picture and its half-size slot mask), with their mips. */
+export function cardAtlasBytes(layout, rows) {
+  const [w, h] = layout.cell;
+  return Math.round((layout.cols * w * rows * h * 4 + layout.cols * (w >> 1) * rows * (h >> 1) * 4) * 4 / 3);
+}
+
+/**
+ * T-4319: where a card is among its poses. The span (`start`, `count`) is the walk's or the run's;
+ * `u` is the place along it in poses (its fraction the blend to the next), read from the very frame
+ * the middle body draws (`frame`, fa + ft), so the card and the body are on the same footfall at
+ * their hand-over; `rate` is poses a second, which the shader spends on frames the cards are not
+ * written (HALF_RATE_FROM).
+ */
+export function cardPose(layout, { walking = false, running = false, seated = false, frame = 0, cycle = 0, cyclesPerS = 0 } = {}) {
+  const wrap = (x, n) => ((x % n) + n) % n;
+  // T-4319: seated, the seated picture alone (where the layout has one).
+  if (seated && layout.seat) return { start: layout.seat, count: 1, u: 0, rate: 0 };
+  if (running && layout.run) return { start: 1 + layout.walk, count: layout.run, u: wrap(cycle, 1) * layout.run, rate: cyclesPerS * layout.run };
+  if (running) return { start: 1, count: layout.walk, u: wrap(cycle, 1) * layout.walk, rate: cyclesPerS * layout.walk };
+  if (!walking) return { start: 1, count: layout.walk, u: 0, rate: 0 };
+  const u = (wrap(frame - layout.origin, WALK_FRAMES) * layout.walk) / WALK_FRAMES;
+  return { start: 1, count: layout.walk, u, rate: cyclesPerS * layout.walk };
+}
+
+/**
+ * T-4319 (H34): where a person sits, if they do: the height of the seat's reference a body sat up on a
+ * seat is placed at (crowd-body.js: its hip joint SEAT_HIP_M over it), or null. A source's seated row
+ * gives it (`seat`, its whole figure's standY); a built figure in a held sitting posture (human-life.js
+ * POSTURES) sits where its whole figure does: on its seat (`planted: 'seat'`, the ground or its standY,
+ * `ground`) or, sat with its feet planted (`bench_feet`), its hip where the posture holds it (the
+ * figure's own hip and drop, `life`), so the far body's hip is the whole figure's at the hand-over.
+ */
+export function seatedAt(p, ground) {
+  if (Number.isFinite(p.seatY)) return p.seatY;
+  const a = p.actor ?? p.handing, q = a?.posture;
+  if (!q || q.motion || q.frame || !(q.w >= 0.5)) return null;
+  const def = POSTURES[q.kind];
+  if (!def || def.root || !def.planted || def.planted === 'knees') return null;
+  if (def.planted === 'seat') return Number.isFinite(ground) ? ground : null;
+  if (q.kind !== 'bench_feet' || !Number.isFinite(ground)) return null;
+  const hip = a.life?.dims?.hipY, sink = a.life?.sink;
+  return ground + (Number.isFinite(hip) && sink > 0 ? hip - sink : 0.52) - SEAT_HIP_M;
+}
+
+/**
+ * T-4319: the two poses a card shows and the share of the second (as the card shader resolves
+ * them, `age` seconds after they were written). `still` (0..1) is how far it has settled into
+ * standing: then the nearest stride and the idle.
+ */
+export function cardPoses(pose, still = 0, age = 0) {
+  const n = Math.max(1, pose.count), u = pose.u + pose.rate * age;
+  const wrap = (x) => ((x % n) + n) % n;
+  if (still > 0) return { a: pose.start + wrap(Math.floor(u + 0.5)), b: 0, t: still };
+  const f = Math.floor(u);
+  return { a: pose.start + wrap(f), b: pose.start + wrap(f + 1), t: u - f };
+}
+
+/**
+ * T-4319: a card's heading is crisp facing its baked views and dissolves to the next only within
+ * CARD_YAW_BAND of half way between them (a share of a heading's step either side), so a card seen
+ * from a steady angle is one picture, and one turning or passed is never a 45° snap.
+ */
+export const CARD_YAW_BAND = 0.2;
+/** T-4319: the two headings a card blends between for an eye at (lx, lz) in its own frame, as the
+ *  shader: `t` the place between them, `share` the second's share of pixels. */
+export function cardYaws(lx, lz, yaws = CARD_YAWS) {
+  const k = Math.atan2(lx, lz) / ((Math.PI * 2) / yaws), k0 = Math.floor(k), t = k - k0;
+  const x = Math.max(0, Math.min(1, (t - 0.5 + CARD_YAW_BAND) / (2 * CARD_YAW_BAND)));
+  return { a: ((k0 % yaws) + yaws) % yaws, b: (((k0 + 1) % yaws) + yaws) % yaws, t, share: x * x * (3 - 2 * x) };
+}
+
+/**
+ * T-4319: a turn from `hd` toward `want` (degrees, any range), at most `most` this frame. A turn
+ * of about half a circle keeps the way it was already turning (`dir`, -1, 0 or 1), so a way that
+ * reverses, with its heading jittering either side of the opposite, never swings the figure one
+ * way and back again (the heading flip at the 180° wrap).
+ */
+export function turnToward(hd, want, most, dir = 0) {
+  let d = ((((want - hd) % 360) + 540) % 360) - 180;
+  if (dir && Math.abs(d) > 180 - REVERSE_DEG && Math.sign(d) !== dir) d += dir * 360;
+  const s = Math.max(-most, Math.min(most, d));
+  return { hd: (((hd + s) % 360) + 360) % 360, dir: Math.abs(d) <= most ? 0 : Math.sign(d) };
+}
 export const RUN_FROM_M_S = 2.4;
 /** T-3816: a walker on a one-way loop (a path walked and begun again) dissolves out and in over this, at each end (s). */
 export const LOOP_FADE_S = 1.2;
@@ -219,6 +364,52 @@ export const LOADS = Object.freeze({
   armful: Object.freeze({ size: Object.freeze([0.46, 0.26, 0.3]), at: Object.freeze([0, 0.54, 0.28]), colours: Object.freeze([[0.46, 0.36, 0.26], [0.4, 0.32, 0.24]]) }),
 });
 export const LOAD_FAR_M = 260;
+/** Within this (m), at Full and Balanced, a load is drawn by its kind's finer piece (loadGeometry 'fine'). */
+export const LOAD_NEAR_M = 40;
+/** A keg's bellied staves, `w` across the belly, `h` high, foot at the origin. The near one has its
+ *  two heads (the far one is open, as it always was: its top is not seen from 40 m and more). */
+function kegGeometry(w, h, fine) {
+  const staves = new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), fine ? 16 : 8);
+  if (!fine) return staves;
+  // 16 sides each, so the heads' rims meet the staves' corners exactly (a quarter turn is 4 sides).
+  const head = (y, up) => new THREE.CircleGeometry(0.16 * w / 0.4, 16).rotateX(up ? -Math.PI / 2 : Math.PI / 2).translate(0, y, 0);
+  const parts = [staves, head(0, false), head(h, true)].map((g) => (g.index ? g.toNonIndexed() : g));
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) {
+    const all = new Float32Array(parts.reduce((n, g) => n + g.getAttribute(name).array.length, 0));
+    let o = 0;
+    for (const g of parts) { all.set(g.getAttribute(name).array, o); o += g.getAttribute(name).array.length; }
+    out.setAttribute(name, new THREE.BufferAttribute(all, 3));
+  }
+  return out;
+}
+/**
+ * One load's shape (LOADS[kind].size), its foot at the origin: `detail` 'coarse' the far crowd's
+ * (and Light's), 'fine' the near one's. The 1871 smooth sweep (2026-12-20, the owner: "anything
+ * that's supposed to be rounded and is faceted blocky"): the same shapes, with more sides where a
+ * close eye sees the outline: the rolled bed 7 -> 16, the keg 8 -> 16 (and its heads, which the
+ * eye looks down onto near), the sack's round 6 -> 12 (its
+ * ends 2 -> 4 rings), the bundle's ball divided three times, not once (its bounds unchanged: the
+ * whole figure's ball, stage-props.js, is the same), the trunk's lid 8 -> 16. Normals smooth.
+ */
+export function loadGeometry(kind, detail = 'coarse') {
+  const spec = LOADS[kind];
+  if (!spec) return null;
+  const fine = detail === 'fine';
+  const [w, h, d] = spec.size;
+  // T-3553 (the owner, 2026-12-05: "a plain white square floating behind his head"): a bundle is
+  // a tied cloth, round, not a box; a box stays the trunk's.
+  return kind === 'bed'
+    ? new THREE.CylinderGeometry(h / 2, h / 2, w, fine ? 16 : 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
+    // a keg is a barrel stood up, bellied (never a box: the owner's "cube cargo", 2026-12-06)
+    : kind === 'keg' ? kegGeometry(w, h, fine)
+    // a sack: a stuffed cloth, round-ended, lying along the shoulder
+    : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, fine ? 4 : 2, fine ? 12 : 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
+    // The close bundle's calico ball, measured from the shoulder (stage-props.js GOODS.bundle).
+    : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, fine ? 3 : 1).scale(w, h, d).translate(0, 0.12, -0.16)
+      : kind === 'trunk' ? trunkGeometry(w, h, d, fine ? 16 : 8)
+        : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+}
 /** How often the people out of doors are read again (s), and how far the eye may move first. */
 export const READ_S = 2.5;
 export const READ_MOVE_M = 25;
@@ -230,6 +421,24 @@ export const SORT_MOVE_M = 4;
 /** How far a person may go before their ground is read again (m): a middle body, a card. */
 export const GROUND_MID_M = 0.6;
 export const GROUND_CARD_M = 3;
+/** T-4315 (People H30): a rise read ahead smaller than this is level ground (m), as humans.js STEP_FLAT_M. */
+export const GROUND_AHEAD_FLAT_M = 0.03;
+/**
+ * T-4315 (People H30; T-3553 P4, PR 2670's leftover: "a walker at a plank walk's edge can sink its
+ * feet into the edge for a frame or two before rising"). The ground a walker read every `span`
+ * metres stands on: here, or where the walk is going `span` on, if that is higher. Read only
+ * here, the eased height (KERB_RISE) began to rise only once the walker was past the edge; read
+ * ahead too, it is up by the edge, as humans.js stepGround takes a kerb, and never below it.
+ * (fromE, fromN) is where the last reading was: the walk's direction since.
+ */
+export function groundReadAhead(heightAt, e, n, fromE, fromN, span) {
+  const h = heightAt(e, n);
+  if (!Number.isFinite(h) || !Number.isFinite(fromE) || !Number.isFinite(fromN)) return h;
+  const de = e - fromE, dn = n - fromN, m = Math.hypot(de, dn);
+  if (!(m > 1e-3)) return h;
+  const ahead = heightAt(e + (de / m) * span, n + (dn / m) * span);
+  return Number.isFinite(ahead) && ahead - h > GROUND_AHEAD_FLAT_M ? ahead : h;
+}
 /**
  * T-3553 (the owner, 2026-11-29, the flowers jaunt at 1801 Prairie: people "disappearing and
  * reappearing ... pixely apparitions and sometimes people just appear. if they are from the
@@ -243,6 +452,18 @@ export const GROUND_CARD_M = 3;
  * with their door more than DOOR_WALK_M off, they come and go there by the far fade, as before.
  */
 export const CUT_M = 40;
+/**
+ * T-4321 (People H36: "no figure disappears while unobscured ... walks through a closed door"):
+ * where their door opens (`days.doorFor(...).opens`: a plain door's or a bare wall's doorway, or a
+ * hung leaf on level ground, house-doors.js; doorWayOf), one going in walks through it and is gone behind it, and one coming out
+ * is drawn behind it and walks out once it stands open: never dissolved on the doorstep. The door
+ * is held from DOOR_OPEN_AHEAD_M before the stop in front of it (going in) and let go
+ * DOOR_SHUT_PAST_M past its leaf (coming out), as human-days.js PASSAGE has a figure's.
+ */
+export const DOOR_OPEN_AHEAD_M = 2.2;
+export const DOOR_SHUT_PAST_M = 1.3;
+/** T-4321: a hung door's way is walked through by this layer only where it is this level (m). */
+export const DOOR_LEVEL_M = 0.15;
 /** T-3553: a change of the hour of more than this between reads is a cut too (h): a clock set, not one running. */
 export const CUT_H = 0.25;
 export const EDGE_M = 30;
@@ -439,7 +660,9 @@ const rgbOk = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFini
  * the body's (flag 0). A piece not worn today
  * (`hide`) is drawn as what it covers (the layer folded under it most: another garment, or skin
  * by their complexion, or their hair), or, for a hat put by for one of their own (`hat`), that
- * hat's colour. Pure: tools/test_crowd.mjs reads it.
+ * hat's colour. T-4317: a thing carried in the hand and set down today (a `carried` slot hidden:
+ * the market basket) covers nothing, so it is not drawn at all (flag 2: the middle body leaves
+ * its points out, as the whole figure hides its mesh). Pure: tools/test_crowd.mjs reads it.
  * @returns {Float32Array|null} CROWD_SLOTS x [r, g, b, flag], linear; null where nothing is theirs
  */
 export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKIN, hair = DEFAULT_HAIR } = {}) {
@@ -476,8 +699,14 @@ export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKI
     if (j == null) return null;
     return resolve(j, depth + 1) ?? slots[j].base;
   };
-  slots.forEach((_, i) => {
+  slots.forEach((sl, i) => {
     if (i >= CROWD_SLOTS) return;
+    if (sl.carried && hidden && sl.meshes.length > 0 && sl.meshes.every((m) => hidden.test(m))) {
+      const b = sl.base ?? [0, 0, 0];
+      out.set([b[0], b[1], b[2], 2], i * 4);
+      any = true;
+      return;
+    }
     const rgb = resolve(i, 0);
     if (!rgb) return;
     out.set([rgb[0], rgb[1], rgb[2], 1], i * 4);
@@ -492,11 +721,13 @@ function vatVertex(shader, body, { instanced = true } = {}) {
   shader.uniforms.uVatW = { value: body.vat.image.width };
   shader.uniforms.uReps = { value: body.reps };
   shader.uniforms.uFrame = shader.uniforms.uFrame ?? { value: WALK_FRAMES };
+  // T-4319: the body's seated frame (after the run), held as the idle is; none: never reached.
+  shader.uniforms.uSeatF = { value: body.seatFrame >= 0 ? body.seatFrame : 1e4 };
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>
-uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame;
+uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame; uniform float uSeatF;
 attribute float aRegion; attribute float aLift;
-${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress;'
+${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone;'
     : 'attribute vec4 aMask; varying vec4 vCrowdMask;'}
 varying float vCrowdFade;
 vec3 crowdVat(float f) {
@@ -507,7 +738,7 @@ vec3 crowdVat(float f) {
       // iA: the walk's frame, the instance's row (its own dress), the blend to the next frame,
       // the fade. The next frame is the one after, round the walk; the idle (WALK_FRAMES) holds;
       // a run's (T-3816, after the idle) is the one after round the run.
-      ? `float crowdNext = iA.x < ${WALK_FRAMES - 0.5} ? mod(iA.x + 1.0, ${WALK_FRAMES}.0)
+      ? `float crowdNext = iA.x > uSeatF - 0.5 ? iA.x : iA.x < ${WALK_FRAMES - 0.5} ? mod(iA.x + 1.0, ${WALK_FRAMES}.0)
   : (iA.x < ${WALK_FRAMES + 0.5} ? iA.x : ${WALK_FRAMES + 1}.0 + mod(iA.x - ${WALK_FRAMES}.0, ${RUN_FRAMES}.0));
 vec3 transformed = mix(crowdVat(iA.x), crowdVat(crowdNext), iA.z) + normal * aLift;
 // Keep each shoe together. Blend the knee into the original pose below the hip.
@@ -518,7 +749,8 @@ vCrowdFade = iA.w;`
     .replace('#include <color_vertex>', `#include <color_vertex>
 float crowdRegion = mod(aRegion, 4.0), crowdSlot = floor(aRegion / 4.0 + 0.01) - 1.0;
 ${instanced ? `vColor.rgb = crowdRegion > 1.5 ? iHair : (crowdRegion > 0.5 ? vColor.rgb * iSkin.rgb : vColor.rgb * iSkin.w);
-if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; }`
+vCrowdGone = 0.0;
+if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0; }`
     : 'if (crowdRegion > 1.5) vColor.rgb = vec3(' + DEFAULT_HAIR.map((x) => x.toFixed(4)).join(', ') + ');'}`);
 }
 
@@ -528,24 +760,16 @@ if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5)
  * and what they carry take that light on their own colours (an emitted share of the diffuse
  * colour, `uCrowdGlow`), so they read as a lit crowd against the dark streets. Black (nothing
  * added) whenever the fire is out. Shared by every crowd material and the distant teams' cards.
+ * The 2026-12-05 playtest at the Court House found the people "flat" in the firelight, so it
+ * has a way (`CROWD_GLOW_DIR`): the side turned to the fire takes more of it, the far side less.
+ *
+ * T-4323 (People H38): the uniforms and the chunk live in figure-glow.js, which humans.js adds
+ * to every street figure too, so a walker handed to a whole figure (crowd-walkers.js) keeps the
+ * same glow. Re-exported here as before.
  */
-export const CROWD_GLOW = { value: new THREE.Color(0, 0, 0) };
-/**
- * Which way the fire lies (world, level, unit; zero: no way, the light even all round). The
- * 2026-12-05 playtest at the Court House found the people "flat" in the firelight: an even
- * emitted share has no lit side. With a way, the side turned to the fire takes more of it and
- * the far side less (a wrap, never black), the same few instructions in the same programs.
- */
-export const CROWD_GLOW_DIR = { value: new THREE.Vector3(0, 0, 0) };
+export { CROWD_GLOW, CROWD_GLOW_DIR };
 function glowFragment(shader) {
-  shader.uniforms.uCrowdGlow = CROWD_GLOW;
-  shader.uniforms.uCrowdGlowDir = CROWD_GLOW_DIR;
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform vec3 uCrowdGlow;\nuniform vec3 uCrowdGlowDir;')
-    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-{ float chiWrap = 1.0;
-  if (dot(uCrowdGlowDir, uCrowdGlowDir) > 0.25) chiWrap = 0.35 + 1.05 * max(dot(normal, normalize((viewMatrix * vec4(uCrowdGlowDir, 0.0)).xyz)), 0.0);
-  totalEmissiveRadiance += diffuseColor.rgb * uCrowdGlow * chiWrap; }`);
+  fireGlowShader(shader);
   // T-4030: and the lamps', the lit windows' and the burning buildings' own light where each
   // person stands, from the side it comes from (figure-light.js; nothing by day).
   figureLightShader(shader);
@@ -553,10 +777,11 @@ function glowFragment(shader) {
 
 function crowdFragment(shader, mode) {
   // mode 'mid': keep where the dither is below the fade; 'card': where it is at or above 1 - fade.
+  // T-4317: the middle body leaves out a piece set down today (vCrowdGone, dressSlots flag 2).
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nvarying float vCrowdFade;\n${DITHER_GLSL}`)
+    .replace('#include <common>', `#include <common>\nvarying float vCrowdFade;${mode === 'card' ? '' : '\nvarying float vCrowdGone;'}\n${DITHER_GLSL}`)
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;' : 'if (crowdDither(gl_FragCoord.xy) >= vCrowdFade) discard;'}`);
+${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;' : 'if (vCrowdGone > 0.5 || crowdDither(gl_FragCoord.xy) >= vCrowdFade) discard;'}`);
 }
 
 /**
@@ -565,7 +790,7 @@ ${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discar
  * crown, `d` long, its foot at the origin. Vertex colours are shares of the instance's colour.
  * One geometry for every trunk carried, the same one draw.
  */
-function trunkGeometry(w, h, d) {
+function trunkGeometry(w, h, d, lidSides = 8) {
   const bodyH = h * 0.72, lidH = h - bodyH, r = w / 2;
   const coloured = (g, k) => {
     const n = g.getAttribute('position').count, c = new Float32Array(n * 3).fill(k);
@@ -574,7 +799,7 @@ function trunkGeometry(w, h, d) {
   };
   const parts = [
     coloured(new THREE.BoxGeometry(w, bodyH, d).translate(0, bodyH / 2, 0), 1),
-    coloured(new THREE.CylinderGeometry(r, r, d, 8, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, lidH / r, 1).translate(0, bodyH, 0), 1.08),
+    coloured(new THREE.CylinderGeometry(r, r, d, lidSides, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, lidH / r, 1).translate(0, bodyH, 0), 1.08),
     ...[-0.3, 0.3].map((z) => coloured(new THREE.BoxGeometry(w + 0.02, bodyH + 0.01, 0.05).translate(0, (bodyH + 0.01) / 2, z * d), 0.42)),
   ];
   const out = new THREE.BufferGeometry();
@@ -594,7 +819,7 @@ function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   m.name = 'crowd_mid';
   m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); glowFragment(shader); };
-  m.customProgramCacheKey = () => 'crowd-mid-v4|figure-light-v1';
+  m.customProgramCacheKey = () => 'crowd-mid-v5|figure-light-v1';
   return m;
 }
 
@@ -621,16 +846,38 @@ function bakeMaterial(body) {
  * `yaws` baked headings the eye sees it from. Instanced by `iPos` (x, y, z, yaw) and `iCell`
  * (scale, first cell, fade, shade). Shared with the distant teams (traffic-cards.js).
  */
-export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null } = {}) {
+export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null, poses = false } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: atlas, alphaTest: 0.45, side: THREE.DoubleSide });
   m.name = 'crowd_card';
+  // T-4319: seconds since the cards were last written (a half-rate frame draws them where they got to).
+  const uAge = { value: 0 };
+  m.userData.uAge = uAge;
+  // T-4319 (`poses`): instanced also by `iPose` (place along the span in poses, the span's first pose
+  // and its count, the settle into standing) and `iMove` (east and north metres a second in the
+  // world's x and z, poses a second). Each pixel takes one of the two nearest headings and one of
+  // the two poses by its share, so a card dissolves between neighbours instead of snapping.
+  const Y = `${yaws}.0`;
+  const posed = poses ? `
+  float yk = atan(lx, lz) / (6.2831853 / ${Y});
+  float y0 = floor(yk);
+  float k0 = mod(y0 + ${Y}, ${Y}), k1 = mod(y0 + 1.0 + ${Y}, ${Y});
+  float pu = iPose.x + iMove.z * uAge, pn = max(iPose.z, 1.0), pa, pb, tp;
+  if (iPose.w > 0.0) { pa = iPose.y + mod(floor(pu + 0.5), pn); pb = 0.0; tp = iPose.w; }
+  else { float pf = floor(pu); pa = iPose.y + mod(pf, pn); pb = iPose.y + mod(pf + 1.0, pn); tp = pu - pf; }
+  vec4 cells = iCell.y + vec4(pa * ${Y} + k0, pa * ${Y} + k1, pb * ${Y} + k0, pb * ${Y} + k1);
+  vCrowdCells = cells; vCrowdT = vec2(tp, smoothstep(${(0.5 - CARD_YAW_BAND).toFixed(3)}, ${(0.5 + CARD_YAW_BAND).toFixed(3)}, yk - y0)); vCrowdLocal = uv;
+  float cell = cells.x;` : `
+  float k = mod(floor(atan(lx, lz) / (6.2831853 / ${Y}) + 0.5) + ${Y}, ${Y});
+  float cell = iCell.y + k;`;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uGrid = { value: new THREE.Vector2(cols, rows) };
     if (mask) shader.uniforms.uMask = { value: mask };
+    if (poses) shader.uniforms.uAge = uAge;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 uniform vec2 uGrid;
 attribute vec4 iPos; attribute vec4 iCell;
+${poses ? 'attribute vec4 iPose; attribute vec4 iMove; uniform float uAge; flat varying vec4 vCrowdCells; flat varying vec2 vCrowdT; varying vec2 vCrowdLocal;' : ''}
 ${mask ? 'attribute vec3 iC0; attribute vec3 iC1; attribute vec3 iC2; attribute vec3 iC3; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}
 varying float vCrowdFade; varying float vCrowdShade;
 vec2 crowdToCam() { vec3 t = cameraPosition - iPos.xyz; return normalize(t.xz + vec2(1e-4, 0.0)); }`)
@@ -638,10 +885,8 @@ vec2 crowdToCam() { vec3 t = cameraPosition - iPos.xyz; return normalize(t.xz + 
 {
   vec2 tc = crowdToCam();
   float cy = cos(iPos.w), sy = sin(iPos.w);
-  float lx = tc.x * cy - tc.y * sy, lz = tc.x * sy + tc.y * cy;
-  float k = mod(floor(atan(lx, lz) / (6.2831853 / ${yaws}.0) + 0.5) + ${yaws}.0, ${yaws}.0);
-  float cell = iCell.y + k;
-  vec2 cr = vec2(mod(cell, uGrid.x), floor(cell / uGrid.x));
+  float lx = tc.x * cy - tc.y * sy, lz = tc.x * sy + tc.y * cy;${posed}
+  vec2 cr = vec2(mod(cell, uGrid.x), floor((cell + 0.5) / uGrid.x));
   vMapUv = (cr + uv) / uGrid;
   vCrowdFade = iCell.z; vCrowdShade = iCell.w;
   ${mask ? 'vC0 = iC0; vC1 = iC1; vC2 = iC2; vC3 = iC3;' : ''}
@@ -651,17 +896,31 @@ vec2 crowdToCam() { vec3 t = cameraPosition - iPos.xyz; return normalize(t.xz + 
       .replace('#include <project_vertex>', `
 vec2 tq = crowdToCam();
 vec3 right = vec3(tq.y, 0.0, -tq.x);
-vec3 crowdWorld = iPos.xyz + right * position.x * iCell.x + vec3(0.0, position.y * iCell.x, 0.0);
+vec3 crowdWorld = iPos.xyz${poses ? ' + vec3(iMove.x, 0.0, iMove.y) * uAge' : ''} + right * position.x * iCell.x + vec3(0.0, position.y * iCell.x, 0.0);
 vec4 mvPosition = viewMatrix * vec4(crowdWorld, 1.0);
 gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(crowdWorld, 1.0);');
+    // T-4319: the cell each pixel reads, chosen by a noise unlike the fades' ordered dither (so a
+    // card fading in does not also pick its pose by the same pattern), read with the derivatives
+    // of the quad's own picture coordinates (a cell chosen per pixel must not pick the mip).
+    const pick = poses ? `
+float crowdPb = crowdIgn(gl_FragCoord.xy) < vCrowdT.x ? 1.0 : 0.0;
+float crowdYb = crowdIgn(gl_FragCoord.yx + vec2(17.0, 43.0)) < vCrowdT.y ? 1.0 : 0.0;
+float crowdCell = floor(mix(mix(vCrowdCells.x, vCrowdCells.y, crowdYb), mix(vCrowdCells.z, vCrowdCells.w, crowdYb), crowdPb) + 0.5);
+float crowdRow = floor((crowdCell + 0.5) / uGrid.x);
+vec2 crowdUv = (vec2(crowdCell - crowdRow * uGrid.x, crowdRow) + vCrowdLocal) / uGrid;
+vec2 crowdDx = dFdx(vCrowdLocal) / uGrid, crowdDy = dFdy(vCrowdLocal) / uGrid;
+diffuseColor *= textureGrad(map, crowdUv, crowdDx, crowdDy);` : '#include <map_fragment>';
+    const maskRead = poses ? 'textureGrad(uMask, crowdUv, crowdDx, crowdDy)' : 'texture2D(uMask, vMapUv)';
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying float vCrowdFade; varying float vCrowdShade;\n${DITHER_GLSL}
-${mask ? 'uniform vec2 uGrid; uniform sampler2D uMask; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}`)
+${poses || mask ? 'uniform vec2 uGrid;' : ''}
+${poses ? 'flat varying vec4 vCrowdCells; flat varying vec2 vCrowdT; varying vec2 vCrowdLocal;\nfloat crowdIgn(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }' : ''}
+${mask ? 'uniform sampler2D uMask; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}`)
       // T-3553: a person's own colours over the dress's picture, slot by slot (a delta from the
       // body's colour, by the mask's weight, so the picture's edges and mips stay its own).
-      .replace('#include <map_fragment>', mask ? `#include <map_fragment>
-{ vec4 mk = texture2D(uMask, vMapUv); diffuseColor.rgb = max(diffuseColor.rgb + mk.r * vC0 + mk.g * vC1 + mk.b * vC2 + mk.a * vC3, vec3(0.0)); }` : '#include <map_fragment>')
+      .replace('#include <map_fragment>', mask ? `${pick}
+{ vec4 mk = ${maskRead}; diffuseColor.rgb = max(diffuseColor.rgb + mk.r * vC0 + mk.g * vC1 + mk.b * vC2 + mk.a * vC3, vec3(0.0)); }` : pick)
       // Under eight pixels high, mip filtering averages even the torso with
       // transparent space. Ease the cutout threshold for those tiny silhouettes.
       .replace('#include <alphatest_fragment>', `${mask ? `
@@ -671,7 +930,7 @@ if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;
 diffuseColor.rgb *= vCrowdShade;`);
     glowFragment(shader);
   };
-  m.customProgramCacheKey = () => `crowd-card-v3-${yaws}${mask ? '-dress' : ''}|figure-light-v1`;
+  m.customProgramCacheKey = () => `crowd-card-v3-${yaws}${mask ? '-dress' : ''}${poses ? '-posed' : ''}|figure-light-v1`;
   return m;
 }
 
@@ -721,7 +980,7 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  * and the far tier stays empty, the middle drawn all the same.
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
-  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null } = {}) {
+  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null, compact = false, stager = null } = {}) {
   warmMeasurement(renderer);
   const group = new THREE.Group();
   group.name = 'crowd';
@@ -732,13 +991,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   const walkerGroup = new THREE.Group();
   walkerGroup.name = 'crowd-walkers';
   group.add(walkerGroup);
-  const headroom = crowdHeadroom();
+  const headroom = crowdHeadroom(stager);
   const walkers = typeof humans?.createActor === 'function'
     ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, extra: () => EXTRA_RIGS * headroom.level, groundAt: heightAt, problems, engaged }) : null;
   // Carry a step aside through either change of detail without changing route progress.
   function spacingBody(p, source = null) {
     return { id: `walker:${p.key}`, root: walkerGroup, crowdShown: true, e: p.e, n: p.n,
-      spaceE: source?.spaceE ?? 0, spaceN: source?.spaceN ?? 0 };
+      spaceE: source?.spaceE ?? 0, spaceN: source?.spaceN ?? 0,
+      // T-4320: slowed and turned by those it looks ahead at (human-spacing.js anticipate).
+      yields: true, paceK: 1, strideK: 1, steer: 0 };
   }
   /** T-3553: give walker `p`'s figure back: drawn here again at once, from where it got to. */
   function giveBack(p, walkedUntil = clock) {
@@ -816,16 +1077,23 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     return false;
   }
 
-  // ── the atlas: one row per dress, CARD_YAWS x CARD_POSES pictures a row ─────────────────
+  // ── the atlas: one row per dress, CARD_YAWS x the layout's poses pictures a row ──────────
+  // T-4319: the poses a row holds are the detail's (cardLayout): Full's walk in eight phases and
+  // 1871's run, the phones' details the three pictures they always had.
   let atlas = null, maskAtlas = null, cardMesh = null, cardAttrs = null, atlasCell = null, atlasRows = 0;
-  const cardCols = CARD_YAWS * CARD_POSES;
+  let layout = null, cardCols = 0, nSeated = 0;
+  const layoutFor = (t) => cardLayout(t, { run, compact, maxTexture: renderer?.capabilities?.maxTextureSize ?? Infinity });
+  // T-4319: the shared bodies carry a seated frame where the cards carry a seated picture (Full, off the
+  // memory diet); elsewhere a seated person is a standing body set into the seat to the hip, as before.
+  const seatOn = tier === 'full' && !compact;
   function ensureAtlas() {
     const want = CARD_CELL[tier] ?? CARD_CELL.full;
     const need = Math.max(1, rows.size);
-    if (atlas && atlasCell[0] === want[0] && atlasRows >= need) return true;
+    const lay = layoutFor(tier);
+    if (atlas && atlasCell[0] === want[0] && atlasRows >= need && layout?.cols === lay.cols) return true;
     if (!renderer) return false;
     disposeAtlas();
-    atlasCell = want; atlasRows = need;
+    atlasCell = want; atlasRows = need; layout = lay; cardCols = lay.cols;
     atlas = new THREE.WebGLRenderTarget(cardCols * want[0], need * want[1], {
       type: THREE.UnsignedByteType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
     });
@@ -844,21 +1112,24 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     geometry.setAttribute('position', quad.attributes.position);
     geometry.setAttribute('normal', quad.attributes.normal);
     geometry.setAttribute('uv', quad.attributes.uv);
-    cardAttrs = { pos: new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), cell: new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), cap,
+    const attr = () => new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    cardAttrs = { pos: attr(), cell: attr(), pose: attr(), move: attr(), cap,
       dress: [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3)) };
-    cardAttrs.pos.setUsage(THREE.DynamicDrawUsage); cardAttrs.cell.setUsage(THREE.DynamicDrawUsage);
+    for (const a of [cardAttrs.pos, cardAttrs.cell, cardAttrs.pose, cardAttrs.move]) a.setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('iPos', cardAttrs.pos);
     geometry.setAttribute('iCell', cardAttrs.cell);
+    geometry.setAttribute('iPose', cardAttrs.pose);
+    geometry.setAttribute('iMove', cardAttrs.move);
     cardAttrs.dress.forEach((a, k) => { a.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute(`iC${k}`, a); });
     geometry.instanceCount = 0;
-    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture }));
+    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture, poses: true }));
     cardMesh.name = 'crowd_cards';
     cardMesh.frustumCulled = false;
     // Never picked: a far figure or team is a picture, not a thing to aim at or walk into.
     cardMesh.raycast = () => {};
-    cardMesh.castShadow = false; cardMesh.receiveShadow = false;
+    shadeCrowdMesh(cardMesh, 'card');  // T-4323: takes the sun's shade, casts none
     group.add(cardMesh);
-    for (const b of bodies.values()) b.baked = false;
+    for (const b of bodies.values()) { b.baked = false; b.bakeAt = 0; }
     return true;
   }
   function disposeAtlas() {
@@ -889,11 +1160,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     return bakeKept;
   }
 
-  /** Bake one dress's pictures into its atlas row: unlit, its own colours. */
-  function bake(id, body) {
+  /**
+   * Bake one dress's pictures into its atlas row: unlit, its own colours. T-4319: a row of Full's
+   * many poses is baked CARD_BAKE_CELLS pictures a frame (`b.bakeAt`, where it got to), and is
+   * drawn only once whole: returns true then, false before.
+   */
+  function bake(id, body, b = null) {
     if (!ensureAtlas()) return false;
     const row = rows.get(id);
     if (row == null || row >= atlasRows) return false;
+    const total = layout.poses * CARD_YAWS, from = b?.bakeAt ?? 0, to = b ? Math.min(total, from + CARD_BAKE_CELLS) : total;
     const material = bakeMaterialFor(body);
     const mesh = new THREE.Mesh(body.geometry, material);
     mesh.frustumCulled = false;
@@ -904,7 +1180,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
     const prevAuto = renderer.autoClear;
     const [cw, ch] = atlasCell;
-    const strides = [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2];
+    // A run pose on a body made with no run (a dress that only walks) is never drawn: its walk's.
+    const frames = layout.frames.map((f) => (f > WALK_FRAMES && !(body.runFrames > 0) ? layout.frames[1] : f));
+    // T-4319: the seated picture, from the body's own seated frame (the idle where it has none),
+    // baked SEAT_CARD_DROP_M lower in its cell.
+    if (layout.seat) frames[layout.seat] = body.seatFrame >= 0 ? body.seatFrame : WALK_FRAMES;
     // Three allocates the mip chain on the first bind, then regenerates the
     // entire target after every render. Keep the allocation and finish each
     // chain on its last cell, before the row can be used by a card.
@@ -918,19 +1198,20 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     try {
       renderer.setClearColor(0x000000, 0);
       renderer.autoClear = true;
-      for (let p = 0; p < CARD_POSES; p++) {
-        material.userData.uFrame.value = strides[p];
-        for (let k = 0; k < CARD_YAWS; k++) {
-          const a = (k * Math.PI * 2) / CARD_YAWS;
-          cam.position.set(Math.sin(a) * 6, 1, Math.cos(a) * 6);
-          cam.lookAt(0, 1, 0);
+      for (let c = from; c < to; c++) {
+        const p = Math.floor(c / CARD_YAWS), k = c % CARD_YAWS;
+        material.userData.uFrame.value = frames[p];
+        {
+          const a = (k * Math.PI * 2) / CARD_YAWS, lower = p === layout.seat && p > 0 ? SEAT_CARD_DROP_M : 0;
+          cam.position.set(Math.sin(a) * 6, 1 - lower, Math.cos(a) * 6);
+          cam.lookAt(0, 1 - lower, 0);
           cam.updateMatrixWorld();
           const x = (p * CARD_YAWS + k) * cw, y = row * ch;
           atlas.viewport.set(x, y, cw, ch);
           atlas.scissor.set(x, y, cw, ch);
           atlas.scissorTest = true;
           material.userData.uMaskPass.value = 0;
-          const last = p === CARD_POSES - 1 && k === CARD_YAWS - 1;
+          const last = c === total - 1;
           drawCell(atlas, last);
           if (maskAtlas) {
             const mw = cw >> 1, mh = ch >> 1, mx = (p * CARD_YAWS + k) * mw, my = row * mh;
@@ -944,7 +1225,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       }
     } catch (err) {
       problems.push(`crowd: ${id} could not be baked (${err?.message ?? err})`);
-      return false; // A partial row must not be drawn. Retry on a later frame.
+      if (b) b.bakeAt = 0;
+      return false; // A partial row must not be drawn. Retry on a later frame, from its start.
     } finally {
       material.userData.uMaskPass.value = 0;
       bakeUniforms.uVat.value = null;
@@ -957,6 +1239,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       renderer.setClearColor(prevClear, prevAlpha);
       renderer.autoClear = prevAuto;
     }
+    if (b) b.bakeAt = to >= total ? 0 : to;
+    if (to < total) return false;
     stats.baked++;
     return true;
   }
@@ -971,7 +1255,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (!store) { b.status = 'failed'; return b; }
     // T-4359. A cloth worker already has the source, the rig and the fitted
     // garments. Ask it for the shared body on the same pass, only on Full.
-    const bake = tier === 'full' ? { run: !!run } : null;
+    const bake = tier === 'full' ? { run: !!run, seat: seatOn } : null;
     store.acquire(id, 3, () => rankOf(id), bake).then(async (gltf) => {
       if (disposed || bodies.get(id) !== b) return;
       const textures = new Set();
@@ -982,7 +1266,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (disposed || bodies.get(id) !== b) return;
       const k0 = performance.now();
       try {
-        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run };
+        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run, seat: seatOn };
         const live = () => !disposed && bodies.get(id) === b;
         let activeMs = 0, longest = 0;
         function* build() {
@@ -1101,7 +1385,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     mesh.frustumCulled = false;
     // Never picked: a far figure or team is a picture, not a thing to aim at or walk into.
     mesh.raycast = () => {};
-    mesh.castShadow = false; mesh.receiveShadow = false;
+    shadeCrowdMesh(mesh, 'mid');  // T-4323: takes the sun's shade, casts none
     b.mesh = mesh;
   }
 
@@ -1130,11 +1414,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (slots) {
       card = new Float32Array(CARD_SLOTS * 3);
       body.slots.slice(0, CARD_SLOTS).forEach((sl, k) => {
-        if (slots[k * 4 + 3] > 0.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
+        if (slots[k * 4 + 3] > 0.5 && slots[k * 4 + 3] < 1.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
       });
     }
+    // T-4318: the complexion and hair colour tinted here, for the whole figure (crowd-walkers.js).
+    const drawn = looks?.complexion?.drawn || looks?.hair?.drawn ? { ...(looks.complexion?.drawn ? { complexion: { drawn: looks.complexion.drawn } } : {}),
+      ...(looks.hair?.drawn ? { hair: { drawn: looks.hair.drawn } } : {}) } : null;
     // Someone in their own dress wears it as the figure does: no shade over it.
-    return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, season, body,
+    return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, season, body, drawn,
       shade: slots ? 1 : 0.92 + hash01(`c:${key}`) * 0.26 * 0.3 };
   }
 
@@ -1184,6 +1471,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.wear = o.wear ?? null;
         // T-4404: a source's anonymous person may carry their own looks (complexion, hair).
         p.ownLooks = o.looks ?? null;
+        p.wholeNear = !!walkers && o.wholeNear;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
@@ -1241,12 +1529,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.ownLooks = o.looks ?? null;   // T-4404, as above
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
+        p.wholeNear = !!walkers && o.wholeNear;
         p.farOnly = o.far === true;
         // T-4175: a source's standing people may jump up at a moment of its own (`bounce(key)`, metres
         // over where they stand: the ball grounds' crowd at a home hit), drawn here only.
         p.bounce = typeof o.bounce === 'function' ? o.bounce : null;
         // T-4425: a source's person at a height of its own (one seated, fair-sitters-1933.js).
         p.fixedY = Number.isFinite(o.y) ? o.y : null;
+        // T-4319 (H34): and the seat's reference they sit at (their whole figure's standY), so a body
+        // with a seated frame sits on it (seatedAt); `y` stays theirs where it has none.
+        p.seatY = Number.isFinite(o.seat) ? o.seat : null;
         p.task = o.task ?? null;
         p.outfitPin = o.outfitPin;
         p.load = LOADS[o.load] ? o.load : null;
@@ -1255,16 +1547,19 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-3553: listed again while dissolving out (held, then let back): back in where they are.
         if (p.fading) { p.fading = false; p.gone = false; }
         if (p.going) {
-          // T-3553: on their way in, their hour has them out again: back out from where they are.
+          // T-3553: on their way in, their hour has them out again: back out from where they are
+          // (T-4321: back through their doorway if they are at it or past it).
+          const through = !cut && backOut(p);
           p.going = null; p.gone = false;
-          if (!cut) setLead(p, [{ e: p.e, n: p.n }]);
+          if (!cut && !through) setLead(p, [{ e: p.e, n: p.n }]);
         }
         // A new place (the hour moved them): there at once if far off or at a cut; else they
         // walk there from where they are (T-3553).
         if (!p.from || p.from.e !== from.e || p.from.n !== from.n) {
           const was = p.from ? { e: p.e, n: p.n } : null;
           p.from = from; p.e = from.e; p.n = from.n; p.heading = heading; p.rest = heading; p.y = null; p.len = null; p.leadCum = null;
-          if (was && !cut && p.v > 0 && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
+          // (T-4321: one coming back out through their doorway keeps that way, and walks on from it.)
+          if (was && !cut && p.v > 0 && !p.leadDoor && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
         }
         if (fresh) arrive(p, o, v, reach, cut);
         const to = o.activity === 'walk' && o.to ? { e: o.to.e + de, n: o.to.n + dn } : null;
@@ -1335,6 +1630,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
 
   /** T-3553: walk `p` along `points` (then on to `p.from`) from now, at a walker's pace. */
   function setLead(p, points) {
+    p.leadDoor = null;
     p.lead = points.filter((q) => q && Number.isFinite(q.e) && Number.isFinite(q.n));
     p.leadT0 = clock; p.leadCum = null;
     if (!p.lead.length) p.lead = null;
@@ -1354,27 +1650,111 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (cut || Math.hypot(p.from.e - v.e, p.from.n - v.n) >= far - EDGE_M) return;
     const door = days?.doorFor?.(o.person, p.from) ?? null;
     if (!door || Math.hypot(door.step.e - p.from.e, door.step.n - p.from.n) > DOOR_WALK_M) return;
+    p.door = door;
+    // T-4321: drawn whole behind a doorway that opens, out once it stands open.
+    const way = doorWayOf(door);
+    if (way) {
+      const back = [...way.pts].reverse();
+      p.e = back[0].e; p.n = back[0].n; p.snap = true;
+      setLead(p, back);
+      p.leadDoor = { opens: way.opens, stop: 0, leafAt: back.length - 1 - way.leafAt, held: false, seen: clock, out: true };
+      return;
+    }
     p.e = door.leaf.e; p.n = door.leaf.n;
     setLead(p, [door.leaf, door.step]);
-    p.door = door;
+  }
+  /**
+   * T-4321: a door's way to walk through ({ pass, pts, stop, leafAt }: outside to in, the stop
+   * before its leaf and the leaf's own point), where `door.opens` is a doorway (a plain door's or a
+   * bare wall's) or a hung door on level ground (1812's: its sill within DOOR_LEVEL_M of the ground
+   * this layer stands people on); null for any other (a hung door up its steps keeps the old way).
+   */
+  function doorWayOf(door) {
+    const pass = door?.opens;
+    if (!pass || typeof pass.way !== 'function' || typeof pass.hold !== 'function' || typeof pass.isOpen !== 'function') return null;
+    const w = pass.way();
+    if (!w || w.length < 3 || !Number.isInteger(w.door) || w.door + 1 >= w.length) return null;
+    const pts = w.map((q) => ({ e: q.e, n: q.n }));
+    if (!pts.every((q) => Number.isFinite(q.e) && Number.isFinite(q.n))) return null;
+    if (!pass.doorway && !w.every((q) => !Number.isFinite(q.y) || Math.abs(q.y - (heightAt(q.e, q.n) ?? q.y)) <= DOOR_LEVEL_M)) return null;
+    return { opens: pass, pts, stop: w.door, leafAt: w.door + 1 };
+  }
+  /** T-4321: who holds which doorway: person -> pass (let go by `sweepDoors`). */
+  const doorHolds = new Map();
+  /**
+   * T-4321: one frame of one on a doorway's way, walking `points` from `t0` (their door `d`): it is
+   * held as they come within DOOR_OPEN_AHEAD_M of the stop, they stand at the stop till it is open
+   * (the t0 to walk from is returned), and coming out it is let go DOOR_SHUT_PAST_M past the leaf.
+   */
+  function atDoorway(p, points, t0, cumKey, d) {
+    const cum = cumOf(p, points, cumKey);
+    const stop = cum[Math.min(d.stop, cum.length - 1)], s = (clock - t0) * PACE_M_S;
+    d.seen = clock;
+    if (d.done) return t0;
+    if (!d.held && s >= stop - DOOR_OPEN_AHEAD_M) { d.opens.hold(p); d.held = true; doorHolds.set(p, d.opens); }
+    if (s > stop && !d.opens.isOpen()) return clock - stop / PACE_M_S;
+    if (d.out && s > cum[Math.min(d.leafAt, cum.length - 1)] + DOOR_SHUT_PAST_M) { d.done = true; letDoor(p); }
+    return t0;
+  }
+  function letDoor(p) {
+    const pass = doorHolds.get(p);
+    if (pass) { pass.release(p); doorHolds.delete(p); }
+  }
+  /** T-4321: each frame, a door held by one no longer on its way (gone, listed again elsewhere, let
+   *  go, or not placed for a second) is let go, so no doorway stands open with nobody in it. */
+  function sweepDoors() {
+    for (const [p, pass] of doorHolds) {
+      const d = p.going?.door ?? p.leadDoor;
+      if (people.get(`d:${p.key}`) !== p || !d || d.opens !== pass || d.done || clock - d.seen > 1) {
+        pass.release(p); doorHolds.delete(p);
+        if (d && d.opens === pass) d.held = false;
+      }
+    }
+  }
+  /**
+   * T-4321: one on their way in through a doorway whose hour takes them out again: back out the way
+   * they came, through it (held till open) if they are at or past the stop before it.
+   */
+  function backOut(p) {
+    const g = p.going, d = g?.door;
+    if (!d) return false;
+    const cum = cumOf(p, g.points, 'goingCum');
+    const s = Math.min((clock - g.t0) * PACE_M_S, cum[cum.length - 1]);
+    if (s < cum[d.stop]) return false;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] <= s) i++;
+    const back = [{ e: p.e, n: p.n }, ...g.points.slice(d.stop, i).reverse()];
+    const leafAt = d.leafAt < i ? back.length - 1 - (d.leafAt - d.stop) : 0;
+    setLead(p, back);
+    p.leadDoor = { opens: d.opens, stop: 0, leafAt, held: false, seen: clock, out: true };
+    return true;
   }
   /** T-3553: one no longer listed walks to their door and in, if it is near and in sight: true if so. */
   function leave(p, v, far) {
     if (!(p.v > 0) || Math.hypot(p.e - v.e, p.n - v.n) >= far - EDGE_M) return false;
     const door = p.door ?? days?.doorFor?.(p.key, { e: p.e, n: p.n }) ?? null;
     if (!door || Math.hypot(door.step.e - p.e, door.step.n - p.n) > DOOR_WALK_M) return false;
-    p.door = door; p.lead = null; p.gone = false;
-    p.going = { points: [{ e: p.e, n: p.n }, door.step, door.leaf], t0: clock }; p.goingCum = null;
+    p.door = door; p.lead = null; p.leadDoor = null; p.gone = false;
+    // T-4321: through a doorway that opens and in behind it, not dissolved on its doorstep.
+    const way = doorWayOf(door);
+    p.going = way ? { points: [{ e: p.e, n: p.n }, ...way.pts], t0: clock, door: { opens: way.opens, stop: 1 + way.stop, leafAt: 1 + way.leafAt, held: false, seen: clock } }
+      : { points: [{ e: p.e, n: p.n }, door.step, door.leaf], t0: clock };
+    p.goingCum = null;
     return true;
   }
-  /** T-3553: where along `points` one walking from `t0` at PACE_M_S is: false once at the end. */
-  function along(p, points, t0, cumKey) {
+  /** T-3553: the distance walked to each of `points`, kept on `p[cumKey]`. */
+  function cumOf(p, points, cumKey) {
     let cum = p[cumKey];
     if (!cum) {
       cum = [0];
       for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + Math.hypot(points[i].e - points[i - 1].e, points[i].n - points[i - 1].n));
       p[cumKey] = cum;
     }
+    return cum;
+  }
+  /** T-3553: where along `points` one walking from `t0` at PACE_M_S is: false once at the end. */
+  function along(p, points, t0, cumKey) {
+    const cum = cumOf(p, points, cumKey);
     const s = (clock - t0) * PACE_M_S, len = cum[cum.length - 1];
     if (s >= len) { const q = points[points.length - 1]; p.e = q.e; p.n = q.n; return false; }
     let i = 1;
@@ -1397,12 +1777,17 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (p.route) { placeRoute(p, t); return; }
     // T-3553: on the way in at their door; then gone in its doorway (`gone`: dissolved out there).
     if (p.going) {
-      if (!along(p, p.going.points, p.going.t0, 'goingCum')) { p.walk = 0; p.gone = true; }
+      const g = p.going;
+      if (g.door) g.t0 = atDoorway(p, g.points, g.t0, 'goingCum', g.door);
+      if (!along(p, g.points, g.t0, 'goingCum')) { p.walk = 0; p.gone = true; if (g.door) { g.door.done = true; letDoor(p); } }
       return;
     }
     // T-3553: on the way to their place (out of their door, or on from where they were).
     if (p.lead && p.from) {
-      if (along(p, [...p.lead, p.from], p.leadT0, 'leadCum')) return;
+      const pts = [...p.lead, p.from];
+      if (p.leadDoor) p.leadT0 = atDoorway(p, pts, p.leadT0, 'leadCum', p.leadDoor);
+      if (along(p, pts, p.leadT0, 'leadCum')) return;
+      if (p.leadDoor) { p.leadDoor.done = true; letDoor(p); p.leadDoor = null; }
       p.lead = null; p.leadCum = null;
       // Their walk to and fro takes up from its start here, not from where the clock had it.
       if (p.to) {
@@ -1501,7 +1886,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // The feet keep stepping through a half turn. Hold the root at the
     // endpoint until the same angular limits as the drawn body allow it away.
     if (p.pivot > 0) p.pivot = Math.max(0, p.pivot - Math.min(TURN_DEG_S * step, TURN_FRAME_DEG));
-    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace;
+    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace * (p.spacing?.paceK ?? 1);
     if (p.s >= len) {
       if (p.ending) { p.s = len; p.gone = true; }
       else if (p.returnPath && !p.nextRoute) {
@@ -1538,36 +1923,28 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
-  // T-3816: the loads, one instanced piece a kind, made when first wanted.
-  const loads = new Map();          // kind -> { mesh, count }
-  function loadMesh(kind) {
-    let l = loads.get(kind);
+  // T-3816: the loads, one instanced piece a kind, made when first wanted. The 1871 smooth sweep:
+  // a kind carried within LOAD_NEAR_M at Full or Balanced is drawn by a second, finer piece (its own
+  // draw, `crowd_load_<kind>_near`), so the few near enough to show their facets are round and the
+  // many far off cost what they did.
+  const loads = new Map();          // kind (or kind:near) -> { mesh, count }
+  function loadMesh(kind, near = false) {
+    const key = near ? `${kind}:near` : kind;
+    let l = loads.get(key);
     if (l) return l;
-    const spec = LOADS[kind], cap = (CAPS[tier] ?? CAPS.full).mid + Math.round((CAPS[tier] ?? CAPS.full).far / 3);
-    const [w, h, d] = spec.size;
-    // T-3553 (the owner, 2026-12-05: "a plain white square floating behind his head"): a bundle is
-    // a tied cloth, round, not a box; a box stays the trunk's.
-    const geometry = kind === 'bed'
-      ? new THREE.CylinderGeometry(h / 2, h / 2, w, 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
-      // a keg is a barrel stood up, bellied (never a box: the owner's "cube cargo", 2026-12-06)
-      : kind === 'keg' ? new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), 8)
-      // a sack: a stuffed cloth, round-ended, lying along the shoulder
-      : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, 2, 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
-      // The close bundle's calico ball, measured from the shoulder (stage-props.js GOODS.bundle).
-      : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, 0.12, -0.16)
-        : kind === 'trunk' ? trunkGeometry(w, h, d)
-          : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+    const spec = LOADS[kind], caps = CAPS[tier] ?? CAPS.full, cap = near ? caps.mid : caps.mid + Math.round(caps.far / 3);
+    const geometry = loadGeometry(kind, near ? 'fine' : 'coarse');
     const material = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: kind === 'trunk' });
     material.name = `crowd_load_${kind}`;
     material.onBeforeCompile = glowFragment;
     material.customProgramCacheKey = () => 'crowd-load-v1|figure-light-v1';
     const mesh = new THREE.InstancedMesh(geometry, material, cap);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-    mesh.count = 0; mesh.name = `crowd_load_${kind}`; mesh.frustumCulled = false;
-    mesh.raycast = () => {}; mesh.castShadow = false; mesh.receiveShadow = false;
+    mesh.count = 0; mesh.name = near ? `crowd_load_${kind}_near` : `crowd_load_${kind}`; mesh.frustumCulled = false;
+    mesh.raycast = () => {}; shadeCrowdMesh(mesh, 'load');  // T-4323: takes the sun's shade, casts none
     group.add(mesh);
     l = { mesh, cap, spec };
-    loads.set(kind, l);
+    loads.set(key, l);
     return l;
   }
   const loadQ = new THREE.Quaternion(), loadP = new THREE.Vector3(), loadS = new THREE.Vector3(1, 1, 1), loadC = new THREE.Color();
@@ -1585,7 +1962,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // view for turns, full priority within arm's reach, and distance order for sound, assets
   // and far cards. Looking straight down (or a camera without a bearing) is radial.
   let viewEdge = 0, directional = false;
-  function rank(e, n, d) {
+  function rank(e, n, d, p) {
+    // Keep a ticket or counter attendant in the detailed set when a
+    // party walks between the visitor and the window.
+    if (p.wholeNear && p.outfitPin && d <= 6) return d - 6;
     if (!directional || d <= 6) return d;
     const dot = ((e - eye.x) * forward.x - (n + eye.z) * forward.z) / d;
     // Within the view, break close contests in favour of whoever the visitor
@@ -1631,7 +2011,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // the layer has drawn: no reading, no loading or baking, no new mesh, no write. A paused
   // scene is still (the smoke's restore captures wait for one); the town resumes with it.
   let wrote = false;
-  let frameNo = 0, lastFar = 0, drawNo = 0;
+  let frameNo = 0, lastFar = 0, drawNo = 0, cardNo = 0;
   // T-4178, HARNESS ONLY (setHeld): a held frame still reads and draws the people a visitor
   // standing here would see, settled where the held clock puts them (no fade, no hand-over to
   // whole figures, no time passing), so a critic's frozen frame is not an empty street.
@@ -1687,11 +2067,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     setShown(on) { shown = on !== false; group.visible = shown; return shown; },
     /** T-3816: the fire's light on the crowd (0..1 of the burning district's glow; 0 when out). */
     setGlow(k = 0, toward = null) {
-      const g = Math.max(0, Math.min(1, Number(k) || 0)); CROWD_GLOW.value.setRGB(1.1 * g, 0.55 * g, 0.22 * g);
       // `toward` ({ x, z }, world): the way the fire lies from the eye, or null (the light even).
-      const L = toward ? Math.hypot(toward.x, toward.z) : 0;
-      if (L > 1) CROWD_GLOW_DIR.value.set(toward.x / L, 0, toward.z / L); else CROWD_GLOW_DIR.value.set(0, 0, 0);
-      return g;
+      // T-4323: the one glow every street figure takes too (figure-glow.js).
+      return setFireGlow(k, toward);
     },
     setTier(next) {
       if (!CAPS[next] || next === tier) return false;
@@ -1729,26 +2107,26 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
      */
     setHeld(on) { heldDraw = !!on; sortAt = -Infinity; return heldDraw; },
     /** Whether person `id` (a carded person not built) is drawn by this layer now. */
-    draws(id) { const p = people.get(`d:${id}`); return !!p && p.v > 0; },
+    draws(id) { const p = people.get(`d:${id}`); return !!p && p.v > 0 && p.coarseWeight !== 0; },
     /**
      * T-3553: where this layer draws person `id` now ({ e, n, heading_deg }), or null when it
      * does not (not drawn, or on their way in at their door): a figure built for them stands here.
      */
     placeOf(id) {
       const p = people.get(`d:${id}`);
-      return p && p.v > 0 && !p.going && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
+      return p && p.v > 0 && p.coarseWeight !== 0 && !p.going && !p.leadDoor && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
     },
     /** T-4109: everyone drawn now within `r` m of (e, n), where they are drawn, for the harness. */
     near(e, n, r = 30) {
       const out = [];
-      for (const p of people.values()) if (p.v > 0 && !p.gone && Math.abs(p.e - e) < r && Math.abs(p.n - n) < r) out.push({ key: p.key, e: p.e, n: p.n, walk: p.walk ?? 0, fade: p.loopFade ?? 1 });
+      for (const p of people.values()) if (p.v > 0 && p.coarseWeight !== 0 && !p.gone && Math.abs(p.e - e) < r && Math.abs(p.n - n) < r) out.push({ key: p.key, e: p.e, n: p.n, walk: p.walk ?? 0, fade: p.loopFade ?? 1 });
       return out;
     },
     /** T-3816: the nearest `n` drawn now (where, how far, the weights), for the harness. */
     sample(n = 5) {
       return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), yd: p.yd == null ? null : +p.yd.toFixed(2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null,
-        built: !!p.built, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
+        built: !!p.built, seat: p.seatNow ?? null, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
     },
     /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
      *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */
@@ -1776,13 +2154,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (maskAtlas) bytes += Math.round(maskAtlas.width * maskAtlas.height * 4 * 4 / 3);
       return { ...stats, detailStep: headroom.level, walkersNow: walkers?.count ?? 0, midTriangles: tris, bytes, bodiesReady: [...bodies.values()].filter((b) => b.status === 'ready').length,
         problemsLast: problems.filter((x) => /^crowd/.test(x)).slice(-2), bodyStates: [...bodies.values()].reduce((o, b) => { o[b.status] = (o[b.status] ?? 0) + 1; return o; }, {}),
-        atlas: atlas ? [atlas.width, atlas.height] : null, tier };
+        atlas: atlas ? [atlas.width, atlas.height] : null, cardPoses: layout ? { walk: layout.walk, run: layout.run, seat: layout.seat, poses: layout.poses } : null, seated: nSeated, tier };
     },
     update(dt, camera, visitor = null) {
       if (disposed) return;
       const t0 = performance.now();
       const previousClock = clock;
       clock += Math.max(0, dt || 0);
+      if (doorHolds.size) sweepDoors();
       const showPeople = shown && humans?.shown !== false;
       group.visible = showPeople;
       // T-3553: the walkers' figures go with the crowd: given back while it is not drawn.
@@ -1835,13 +2214,23 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const w = p.walker, a = w.actor;
             const dw = a && !a.disposed ? Math.hypot(a.e - eye.x, a.n + eye.z) : Infinity;
             const len = p.route ? p.cum[p.cum.length - 1] : 0;
+            // A fair promenade doubles back on open pavement. Keep the same
+            // actor through the turn instead of reverting to a coarse body
+            // for the last three metres and then building a new actor.
+            const shuttle = p.wholeNear && p.returnPath && !p.ending && !p.nextRoute;
+            if (shuttle && a && !a.disposed && walkers.arrived(w) && !w.pause && dw <= WALKER_BACK_M
+                && a.walkPath(p.returnPath.map(([e, n]) => ({ e, n })), { speed: p.pace })) {
+              [p.route, p.returnPath] = [p.returnPath, p.route];
+              w.route = p.route;
+              p.s = 0;
+            }
             const left = a && p.route && !walkers.arrived(w) ? len - walkers.progress(w) : 0;
             // T-4185: one standing is given back as they leave their place (walked in, out, or on).
             const moved = w.standing && (p.route || p.lead || p.to || p.going || p.gone || p.fading
               || Math.hypot(p.e - w.at.e, p.n - w.at.n) > 0.5);
             if (w.standing ? (moved || w.gone || !a || a.disposed || dw > WALKER_BACK_M || !showWalkers)
-              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers)) giveBack(p, previousClock);
-            else if (walkers.shown(w)) { p.d = dw; p.viewRank = rank(a.e, a.n, dw); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
+              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || (!shuttle && left < WALKER_END_M) || !showWalkers)) giveBack(p, previousClock);
+            else if (walkers.shown(w)) { p.d = dw; p.viewRank = rank(a.e, a.n, dw, p); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
             else waiting = true;
           }
           if (p.built) {
@@ -1860,7 +2249,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0);
           }
           const d = Math.hypot(p.e - eye.x, p.n + eye.z);
-          p.d = d; p.viewRank = rank(p.e, p.n, d);
+          p.d = d; p.viewRank = rank(p.e, p.n, d, p);
           // T-3553: one a jaunt holds out of the scene (humans.keeps), inside the near edge.
           // T-3816: one of a crowd source's (nobody's whole figure) is drawn only past the near edge.
           // T-3553: one already drawn walking in at their door is not taken out of sight for it.
@@ -1929,7 +2318,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.fixedY != null || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
             if (p.route) {
-              if (p.pivot > 0 || p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
+              if (p.pivot > 0 || p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > (p.wholeNear && p.returnPath ? 0.1 : WALKER_END_M + 4))) continue;
             } else {
               if (p.built || p.going || p.fading || p.lead || p.to || !(p.v >= 1)) continue;
               if (!Number.isFinite(y)) y = heightAt(p.e, p.n);
@@ -1938,7 +2327,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (visitor?.flying && !(Number.isFinite(y) && Math.hypot(p.d, eye.y - y) < FLY_HAND_M)) continue;
             if (walkers.count >= walkers.cap && !releaseWorst(p)) break;
             asked++;
-            const w = p.route ? walkers.take(p, p.look?.scale ?? stature(p.lookKey ?? p.key)) : walkers.stand(p, y);
+            const w = p.route ? walkers.take(p, p.look?.scale ?? stature(p.lookKey ?? p.key)) : walkers.stand(p, y, p.look?.scale ?? stature(p.lookKey ?? p.key));
             if (w) {
               if (p.spacing) { w.actor.spaceE = p.spacing.spaceE; w.actor.spaceN = p.spacing.spaceN; p.spacing = null; }
               p.walker = w;
@@ -1990,6 +2379,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (cull) frustum.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
         camera.coordinateSystem, camera.reversedDepth);
       let nMid = 0, nFar = half ? lastFar : 0;
+      nSeated = 0;
       const haveAtlas = ensureAtlas();
       let baked = 0, bakeMs = 0, groundMs = 0, waiting = 0;
       const waitingWhy = { bodies: 0, cards: 0, atlas: 0 };
@@ -2003,13 +2393,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
           if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
-          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.steer = a.steer ?? 0; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
         } else if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
           // T-3553: seen here, so whatever moves the figure moves it as someone seen (human-spacing.js).
           a.crowdShown = p.v > 0;
-          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0; p.ae = 0; p.an = 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.steer = a.steer ?? 0; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0; p.ae = 0; p.an = 0;
         } else if (p.handing) {
           // Handed over: drawn here until their figure stands; then the figure is theirs and
           // this layer lets them go (no fade: the same person, in place).
@@ -2026,17 +2416,19 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
             if (Number.isFinite(a.e) && Number.isFinite(a.n)) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); } p.ae = 0; p.an = 0;
             if (Number.isFinite(a.heading)) p.heading = a.heading;
+            p.steer = a.steer ?? 0;
           }
         } else {
           // placeRoute needs the unshifted position if the next stride is refused.
           if (p.spacing) { p.e = p.spacing.e; p.n = p.spacing.n; }
           placeWalker(p, clock); asideOfTeams(p, step);
-          if (p.route && p.d < WALKER_BACK_M && p.yPath == null && p.tv > 0 && p.loopFade > 0 && !p.gone) {
+          if (p.route && p.d < WALKER_BACK_M && (!p.wholeNear || p.coarseWeight > 0) && p.yPath == null && p.tv > 0 && p.loopFade > 0 && !p.gone) {
             const a = p.spacing ??= spacingBody(p);
             a.e = p.e; a.n = p.n; a.heading = p.heading; a.state = p.walk ? 'walking' : 'standing';
             spacing.push(a);
             p.e += a.spaceE; p.n += a.spaceN;
           } else p.spacing = null;
+          p.steer = p.spacing?.steer ?? 0;
         }
         // The fades, in time: in or out over FADE_S, the middle to the card over CROSS_S.
         // T-4178: a held frame drawn for a harness (setHeld) has them where they are going.
@@ -2052,6 +2444,19 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         } else if (half && p.card !== p.t) p.crossLag = step;
         p.wm = p.v * (1 - p.t); p.wf = p.v * p.t;
         if (p.route) { p.wm *= p.loopFade ?? 1; p.wf *= p.loopFade ?? 1; }
+        // T-4562: the fair can put hundreds of people inside the rig
+        // budget's reach. Thin only the shared meshes and cards. Keep the
+        // logical route and visibility alive so a free slot can still take
+        // this walker. Use the actual position after this step, not the
+        // last sort's distance. Stagger the fade by party to avoid a ring.
+        if (p.wholeNear && p.wm + p.wf > 0) {
+          const dy = visitor?.flying ? eye.y - (p.y ?? heightAt(p.e, p.n) ?? eye.y) : 0;
+          const distance = Math.sqrt((p.e - eye.x) ** 2 + (p.n + eye.z) ** 2 + dy ** 2);
+          const near = (tier === 'full' ? 14 : tier === 'balanced' ? 16 : 18) + 9 * p.phase;
+          p.coarseWeight = Math.min(1, Math.max(0, (distance - near) / 3));
+          p.wm *= p.coarseWeight;
+          p.wf *= p.coarseWeight;
+        }
         if (p.wm <= 0 && p.wf <= 0) continue;
         let b = p.body ?? bodyFor(p.assetId), dressId = p.assetId;
         if (b.status !== 'ready') {
@@ -2068,10 +2473,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           [dressId, b] = stand;
           standIns++;
         } else p.body = b;
-        // At most one dress's pictures baked a frame (24 small draws).
+        // At most one dress's pictures baked a frame (CARD_BAKE_CELLS pictures, and their masks).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
           const k0 = performance.now();
-          b.baked = bake(dressId, b.body); baked++;
+          b.baked = bake(dressId, b.body, b); baked++;
           bakeMs += performance.now() - k0;
         }
         // Logical visibility also drives routes and hand-offs. If loading took longer
@@ -2100,18 +2505,30 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else if (p.route && p.yPath != null) p.y = p.yPath;
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
-          const h = heightAt(p.e, p.n);
+          const span = p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M;
+          const h = p.walk && p.y != null ? groundReadAhead(heightAt, p.e, p.n, p.ye, p.yn, span) : heightAt(p.e, p.n);
           p.tread = upperTread(p, h, heightAt);
           groundMs += performance.now() - g0;
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;
         }
+        // T-4319 (H34): one sitting (seatedAt) sits on their seat: with the body's seated frame, placed at
+        // the seat's reference, as their whole figure is; with none (the phones' details), a standing
+        // body set into the seat to the hip (a source's own `y` where it gives one), never one standing
+        // on the seat at full height.
+        // (`p.y` stays the ground or standY it was read as: the height drawn is `p.yd`, set below.)
+        const sitAt = seatedAt(p, p.y);
+        const seatFrame = sitAt != null && b.body.seatFrame >= 0 ? b.body.seatFrame : -1;
+        const sitY = sitAt == null ? null : seatFrame >= 0 ? sitAt
+          : Number.isFinite(p.fixedY) ? p.fixedY : sitAt + (SEAT_HIP_M - (b.body.hipY ?? 0.93)) * (p.look?.scale ?? 1);
+        if (sitAt != null) { p.tread = null; nSeated++; }
+        p.seatNow = sitAt == null ? null : seatFrame >= 0 ? 'seat' : 'sunk';
         // T-3553 (the owner, 2026-12-04: people "pop up or down 0.5 m at the edge of a raised plank
         // walk"): drawn, a walker's height follows the ground at a step's pace, KERB_RISE a metre
         // walked, as humans.js stepGround does; on a way's own heights (standY), new, after a gap
         // or moved further than a walk at once, it is where the ground is.
         {
           const moved = p.yd == null ? Infinity : Math.hypot(p.e - p.yde, p.n - p.ydn);
-          if (Number.isFinite(standY) || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
+          if (Number.isFinite(standY) || sitAt != null || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
           else { const most = Math.max(moved * KERB_RISE, KERB_CREEP_M), d = p.y - p.yd; p.yd += Math.abs(d) <= most ? d : Math.sign(d) * most; }
           if (p.tread) {
             if (!p.walk || p.wm <= 0 || Number.isFinite(standY) || p.yPath != null || drawNo - p.ydAt > 3 || moved >= KERB_SNAP_M) p.tread = null;
@@ -2121,12 +2538,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             }
           }
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
+          if (sitY != null) p.yd = sitY;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
           p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
-        const want = p.heading ?? 0;
-        if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
-        else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
+        const want = (p.heading ?? 0) + (p.steer ?? 0);
+        if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) { p.hd = ((want % 360) + 360) % 360; p.turn = 0; }
+        else ({ hd: p.hd, dir: p.turn } = turnToward(p.hd, want, Math.min(TURN_DEG_S * step, TURN_FRAME_DEG), p.turn ?? 0));
         p.hdAt = drawNo;
         const yaw = Math.PI - (p.hd * Math.PI) / 180;
         // The pose texture has a fixed travel per walk cycle. Scaling the body
@@ -2135,14 +2553,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const pace = p.pace ?? PACE_M_S;
         const running = pace >= RUN_FROM_M_S && b.body.runFrames > 0;
         const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : b.body.walkStride * p.look.scale;
-        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (step + (p.lag ?? 0))) / stride : 0)) % 1;
+        p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (p.spacing?.strideK ?? 1) * (step + (p.lag ?? 0))) / stride : 0)) % 1;
         p.lag = 0;
         // Keep the incoming clip on this footfall while its model streams in.
         if (p.walker && !p.walker.standing) p.walker.actor.phase = p.cycle;
         // The bundle follows the same pose across the mesh-to-card fade.
         const shoulder = p.load === 'bundle' ? b.body.shoulderFrames : null;
         let fa = WALK_FRAMES, ft = 0;
-        if (p.walk && (p.wm > 0 || shoulder)) {
+        // T-4319: the card reads the same frame as the middle body, so both are worked out for either.
+        if (seatFrame >= 0) fa = seatFrame;
+        else if (p.walk) {
           if (running) { const f = p.cycle * RUN_FRAMES; fa = WALK_FRAMES + 1 + (Math.floor(f) % RUN_FRAMES); ft = f - Math.floor(f); }
           else {
             // Keep the actual heel-strike phase on the person. Only the
@@ -2178,8 +2598,26 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
           if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
-          const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
-          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
+          // T-4319: the seated picture hangs SEAT_CARD_DROP_M below the seat's reference; with no seated
+          // picture (a GPU too narrow for the row), the standing one set into the seat to the hip.
+          if (seatFrame >= 0) cardAttrs.pos.setY(i, p.yd - (layout.seat ? SEAT_CARD_DROP_M : (b.body.hipY ?? 0.93) - SEAT_HIP_M) * p.look.scale);
+          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols, Math.min(1, wf), p.look.shade);
+          // T-4319: the pose along the walk (or run) the middle body is on, with its rate, and the
+          // settle into standing eased over CARD_STOP_S; the way they are going, metres a second,
+          // for the frames the cards are not written. A gap, or a jump, starts them afresh.
+          const since = clock - (p.cwAt ?? -Infinity), fresh = !(since > 0 && since < 0.5) || cardNo - (p.cwNo ?? -9) > 3;
+          const moved = fresh ? Infinity : Math.hypot(p.e - p.cwE, p.n - p.cwN);
+          const settle = p.walk || (seatFrame >= 0 && layout.seat) ? 0 : 1;
+          p.cs = fresh || p.cs == null ? settle : settle > p.cs ? Math.min(settle, p.cs + since / CARD_STOP_S) : Math.max(settle, p.cs - since / CARD_STOP_S);
+          const pose = cardPose(layout, { walking: !!p.walk, running, seated: seatFrame >= 0, frame: fa + ft, cycle: p.cycle, cyclesPerS: p.walk ? pace / stride : 0 });
+          cardAttrs.pose.setXYZW(i, pose.u, pose.start, pose.count, p.cs);
+          if (moved < 3) cardAttrs.move.setXYZW(i, (p.e - p.cwE) / since, -(p.n - p.cwN) / since, p.cs > 0 ? 0 : pose.rate, 0);
+          else if (p.route && p.walk && !(p.pivot > 0)) {
+            // New to the cards: a walker on their way goes on along it at their pace.
+            const h = (p.heading * Math.PI) / 180;
+            cardAttrs.move.setXYZW(i, pace * Math.sin(h), -pace * Math.cos(h), p.cs > 0 ? 0 : pose.rate, 0);
+          } else cardAttrs.move.setXYZW(i, 0, 0, p.cs > 0 ? 0 : pose.rate, 0);
+          p.cwAt = clock; p.cwNo = cardNo; p.cwE = p.e; p.cwN = p.n;
           const dc = p.look.card;
           for (let k = 0; k < CARD_SLOTS; k++) {
             if (dc) cardAttrs.dress[k].setXYZ(i, dc[k * 3], dc[k * 3 + 1], dc[k * 3 + 2]);
@@ -2188,7 +2626,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         // T-3816: what they carry, on them; drawn while they are more there than not.
         if (!half && p.load && p.d < LOAD_FAR_M && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
-          const l = loadMesh(p.load);
+          const l = loadMesh(p.load, tier !== 'light' && p.d < LOAD_NEAR_M);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
             loadQ.setFromAxisAngle(up, yaw);
@@ -2228,12 +2666,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         tris += b.body.triangles * b.mesh.count;
       }
       lastFar = nFar;
+      // T-4319: a half-rate frame draws the cards where they got to, and on through their poses.
+      if (cardMesh) cardMesh.material.userData.uAge.value = half ? Math.min(0.1, cardMesh.material.userData.uAge.value + step) : 0;
+      if (!half) cardNo++;
       if (cardMesh && !half) {
         const shown = nFar > 0 && cardsReady();
         if (nFar > 0 && !shown) { waiting++; waitingWhy.atlas++; }
         cardMesh.geometry.instanceCount = shown ? nFar : 0;
         cardMesh.visible = shown;
-        for (const a of [cardAttrs.pos, cardAttrs.cell, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
+        for (const a of [cardAttrs.pos, cardAttrs.cell, cardAttrs.pose, cardAttrs.move, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
       }
       stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy; stats.standIns = standIns;
       // The frame's own cost; a dress's one-off bake is kept apart (`bakeMs`, the last one).
@@ -2244,6 +2685,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     },
     dispose() {
       disposed = true;
+      for (const [p, pass] of doorHolds) pass.release(p);
+      doorHolds.clear();
       for (const p of people.values()) if (p.walker) giveBack(p);
       walkers?.clear();
       for (const id of held) store?.release(id, 3);

@@ -15,6 +15,7 @@
  * the horse's trunk bone, so the rider rises and falls with the horse's back).
  */
 import * as THREE from 'three';
+import { createReinGrip } from './rein-grip.js';
 
 const NEED = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r',
   'foot_l', 'foot_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r'];
@@ -76,8 +77,26 @@ export function createRiderPose(scene, root) {
   const leftLocal = new THREE.Vector3().crossVectors(upLocal, fwdLocal).normalize();
   const legLength = wp(bones.thigh_l).distanceTo(wp(bones.calf_l)) + wp(bones.calf_l).distanceTo(wp(bones.foot_l));
   const pelvisHeight = local(wp(bones.pelvis).sub(root.getWorldPosition(new THREE.Vector3()))).y;
-  return {
+  // T-4307 (People H21): the hands closed on the reins (rein-grip.js), bound in the standing
+  // pose (restored, before any reach) the first time a pose asks for `reins`; null for a rig
+  // without the contract hand. It reads only the hands' own frames, so the bind is the same
+  // whatever the arms do.
+  let grip;
+  const gripOf = () => {
+    if (grip === undefined) {
+      const meshes = []; scene.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+      grip = createReinGrip(bones, meshes);
+    }
+    return grip;
+  };
+  const pose = {
     bones, legLength, pelvisHeight,
+    /** The bound rein grip (rein-grip.js), once a pose has asked for `reins`; else null. */
+    get grip() { return grip ?? null; },
+    /** What the last pose's rein grip did per hand (rein-grip.js apply), or null. */
+    gripState: null,
+    /** T-4307: how far the last pose's reins had gone from the hands to the neck (0..1). */
+    reinDrop: 0,
     /** The figure's forward, up and left (+x of a horse's near side) in its root's local frame. */
     axes: { forward: fwdLocal, up: upLocal, left: leftLocal },
     /**
@@ -89,12 +108,18 @@ export function createRiderPose(scene, root) {
      * -0.1 unless said; board-climb.js lifts them for a seat and a step). `legs` (T-3644, a side
      * saddle) = { l, r }, each leg's own knee pole { forward, out, up } in the horse's axes (out
      * toward the near side, whichever leg), its thigh `roll` and its toe's way `toe` = [forward,
-     * out, up]; without it both legs mirror `knee` and `thighRoll` astride.
+     * out, up]; without it both legs mirror `knee` and `thighRoll` astride. `reins` (T-4307, 0..1):
+     * how far the hands are closed on the reins and turned to the rider's hold after the arms
+     * reach (rein-grip.js); 0, the default, leaves the hands as the arms' reach left them.
+     * `lift`, `drop` (T-4307, 0..1): how far the reins have come up off the palms and gone from
+     * the hands to the neck as the rider lets them go (rein-grip.js letGo); the tack lays each
+     * rein that far (rootFrame `drop`).
      */
-    apply({ seat, feet, hands, forward, up, lean = .08, look = 0, sway = 0, nod = 0, knee = { forward: .6, out: 1.2 }, thighRoll = 0, legs = null }) {
+    apply({ seat, feet, hands, forward, up, lean = .08, look = 0, sway = 0, nod = 0, knee = { forward: .6, out: 1.2 }, thighRoll = 0, legs = null, reins = 0, transfer = 0, drop = 0, lift = 0 }) {
       for (const [b, q] of base) b.quaternion.copy(q);
       root.position.copy(basePos);
       root.updateMatrixWorld(true);
+      if (reins > 0) gripOf();
       // The seat: move the root so the pelvis is on it.
       const off = seat.clone().sub(wp(bones.pelvis));
       const parentInv = root.parent ? root.parent.matrixWorld.clone().invert() : new THREE.Matrix4();
@@ -150,11 +175,15 @@ export function createRiderPose(scene, root) {
         const elbow = forward.clone().multiplyScalar(-1).addScaledVector(up, -.6).addScaledVector(side, sign * .35);
         short[`arm_${s}`] = reach(bones[`upperarm_${s}`], bones[`lowerarm_${s}`], bones[`hand_${s}`], hands[s], elbow);
       }
+      // T-4307: the hands on the reins (the wrists stay where the arms put them).
+      pose.gripState = grip ? grip.apply({ forward, up, hold: reins, transfer, drop, lift }) : null;
+      pose.reinDrop = grip ? drop : 0;
       return short;
     },
     /** Back to the figure's own standing pose. */
-    release() { for (const [b, q] of base) b.quaternion.copy(q); root.position.copy(basePos); root.updateMatrixWorld(true); },
+    release() { for (const [b, q] of base) b.quaternion.copy(q); root.position.copy(basePos); root.updateMatrixWorld(true); pose.gripState = null; pose.reinDrop = 0; },
   };
+  return pose;
 }
 
 /**
@@ -185,10 +214,21 @@ export function saddleTargets(tack, fit, { lean = fit.lean_walk_rad ?? .08, rise
       return { seat: W(root, up), feet: { l: W(root, ankle(1)), r: W(root, right) }, hands: { l: W(root, hand(1)), r: W(root, hand(-1)) },
         forward: new THREE.Vector3(0, 0, 1).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q), lean };
     },
-    rootFrame(root, pose) {
+    rootFrame(root, pose, transfer = 0) {
       const grip = s => pose.bones[`middle_01_${s}`] ?? pose.bones[`hand_${s}`];
       const local = b => root.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
-      return { feet: { 1: iron(1), [-1]: iron(-1) }, hands: { 1: local(grip('l')), [-1]: local(grip('r')) } };
+      // T-4307: a hand closed on its rein holds it at its socket, the rein's way out of the fist
+      // beside the index finger and under the thumb (rein-grip.js path; saddlery.js `grips`).
+      const way = s => pose.grip?.path(s)?.map(p => root.worldToLocal(p)) ?? null;
+      const l = way('l'), r = way('r');
+      const left = l?.[2] ?? local(grip('l'));
+      const right = r?.[2] ?? local(grip('r'));
+      // The tack follows the entire path through the palm when a grip is bound.
+      if (transfer && l && r) r.forEach((p, i) => p.lerp(l[i], transfer));
+      else if (transfer) right.lerp(left, transfer);
+      // T-4307: letting go, the reins on their way from the hands to the neck (saddlery.js).
+      return { feet: { 1: iron(1), [-1]: iron(-1) }, hands: { 1: left, [-1]: right },
+        grips: { 1: l, [-1]: transfer === 1 ? l : r }, drop: pose.reinDrop ?? 0 };
     },
   };
 }

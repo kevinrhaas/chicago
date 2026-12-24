@@ -237,6 +237,10 @@ export const WEARS = Object.freeze({
       hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
       colours: Object.freeze({ garment_outer__frock_coat_black: GUARD_BLUE, garment_upper__shirt_linen_1904: LINEN,
         garment_lower__trousers_grey_1904: GUARD_BLUE, footwear__black_boots: BOOT }),
+      // The braid placement is reconstructed. Keep the attendant's coat plain.
+      finery: { garment_outer__frock_coat_black: { trims: [
+        { kind: 'braid', from: 'cuff', at_m: 0.045, width_m: 0.022, rgb: [0.033, 0.054, 0.105], rows: 2 },
+      ] } },
       hat: Object.freeze({ kind: 'cap', rgb: GUARD_BLUE, crown_m: 0.06, brim_m: 0.045, puff: 0.02 }),
     }),
     looks: Object.freeze([]),
@@ -408,6 +412,9 @@ export function mergeDress(under, over) {
  * null for none) or else its body's (figureWear), in the colouring the record or the figure names
  * (`look`) or else the one its key picks. A figure that keeps its own hat (`appearance.wear_hat
  * === false`: a coachman in livery) wears the wear's cloth without its hat.
+ * T-4318 (People H33): `appearance.dress_key`, where given, is the key the dress is dealt by. A
+ * crowd walker made a whole figure (crowd-walkers.js) is dealt by the crowd's own key for them, so
+ * the figure wears the very suit, neckerchief and shades the shared body and card drew.
  */
 export function wornDress(recorded, actor = null) {
   const a = actor?.instance?.appearance ?? {};
@@ -426,7 +433,7 @@ export function wornDress(recorded, actor = null) {
   const chosen = modern || fair ? !!a.look || named : !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
   // A 1933 figure is dealt by their own id (many share one 1904 body's record), in the fair's
   // clothing study where their source carries it (fair-wardrobe-1933.js studyLook).
-  const key = (modern || fair ? actor?.personId ?? a.dress_of : a.dress_of ?? actor?.personId) ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
+  const key = a.dress_key ?? (modern || fair ? actor?.personId ?? a.dress_of : a.dress_of ?? actor?.personId) ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
   const study = modern ? a.look1933 ?? null : null;
   let dress = tailorDress(mergeDress(worn, recorded), { key, asset, year, chosen, study });
   if (modern && !a.look) dress = dress1933(dress, { key, asset, year, study });

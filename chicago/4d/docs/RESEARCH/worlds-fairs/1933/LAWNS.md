@@ -10,8 +10,8 @@ The owner, walking the 1933 fair: "so many open areas". The fair's own accounts 
 | Giant umbrellas | [Lohr, *Fair Management*, p. 94](https://archive.org/details/fairmanagement00lohrrich/page/94/mode/1up): umbrellas with gay coloured covers, a pipe ring hung from a centre column and guyed, large enough for eight benches. | 21 umbrellas, 4.6 m high and about 8.5 m across, each over a ring of up to eight benches. |
 | Picnic grounds | Guide [p. 145](https://archive.org/details/officialguideboo00centu/page/n156/mode/1up) and [p. 136](https://archive.org/details/officialguideboo00centu/page/n147/mode/1up): a large area south and east of the U.S. Government Building, on the lake front, with free conveniences beside the Boy Scouts' camp. | 37 picnic tables in loose clusters on the lakeside lawn east of the Court of States, with three umbrellas, two fountains, cans and a row of stands by the walk. The Boy Scouts' camp is not built. |
 | Food and drink stands | Guide p. 136: "innumerable sandwich shops, hot dog stands, and specialty concessions"; p. 185: Century Griddles, 47 sandwich shops. [Lohr, pp. 165-166](https://archive.org/details/fairmanagement00lohrrich/page/166/mode/1up) counts about 400 stands (hot dogs, Coca-Cola, Orange Crush, root beer, ice cream, popcorn, candy, souvenirs), "usually in grouped shopping centers". | 32 more stands, in rows of three or four fronting a walk, with a can at each end. The model now has about 125. Operators are not assigned. |
-| Drinking fountains | [Lohr, p. 248](https://archive.org/details/fairmanagement00lohrrich/page/248/mode/1up): 30 circular fountains with fifteen fixtures each. | 7 round fountains with fifteen bubblers, near the stands and picnic grounds. |
-| Waste cans | [Lohr, p. 263](https://archive.org/details/fairmanagement00lohrrich/page/263/mode/1up) lists waste paper containers among the furniture sold off; Bartley's June instructions ask visitors to use the cans. | 27 green cans by the stands and tables. |
+| Drinking fountains | [Lohr, p. 249](https://archive.org/details/fairmanagement00lohrrich/page/249/mode/1up): 30 circular fountains with fifteen fixtures each. | 30 round fountains with fifteen bubblers each. The sites and the July 1 count are estimates. |
+| Waste cans | [Lohr, p. 263](https://archive.org/details/fairmanagement00lohrrich/page/263/mode/1up) lists waste paper containers among the furniture sold off; Bartley's June instructions ask visitors to use the cans. | 27 green cans by the stands and tables in this first group. Later lawn groups raised the number to 33. See [the walk survey](WAYFINDING.md) for the current count. |
 
 ## Where, and where not
 
@@ -38,3 +38,17 @@ T-4445 furnishes the Midway's north end, which the round-5 audit found bare. The
 - The guide's fold-out map was not read for concession sites; it would replace most of the placements above.
 
 The register is `data/traces/fairgrounds/1933/lawns-details.json`, compiled by `tools/fair_planting.py` through `tools/build_fair_context_1933.py`.
+
+## Drinking water on the way to the halls
+
+[Lenox Lohr, *Fair Management*, printed p. 249](https://archive.org/details/fairmanagement00lohrrich/page/249/mode/1up) describes “a total of 30 drinking fountains which were circular structures with fifteen individual fixtures each.” That passage follows the plates after page 248. Lohr gives the installed total in his discussion of water demand. He gives no plan or installation dates.
+
+[E. Ross Bartley, June 1933, printed p. 8](https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=9) wrote that “Nearly every large building contains drinking fountains.” He does not say what kind. The reconstruction uses a single allowance of thirty for July 1. It retains the nine lawn sites and places the other twenty-one by approaches to major buildings on both sides of the lagoon and in the transport district. These stand in for access to drinking water while the interiors remain closed. Neither source establishes a specific outdoor site.
+
+The new sites follow level verges with room on every side, away from doorways, street traffic and the center of the walks. The model estimates a diameter of 1.71 m and spouts about 90 cm above the ground. The concrete base, colored trim, push buttons, metal guards, sloping bowl and slotted drain are interpretations. No water runs from the taps. The proposed advertising fountains described on [page 100](https://archive.org/details/fairmanagement00lohrrich/page/100/mode/1up) were turned down.
+
+The site register is in `data/traces/fairgrounds/1933/lawns-details.json`. Run `node tools/test_fair_drinking_1933.mjs` to count the spouts and check the bowl, ground contact and walking boundary in both detail modes.
+
+![The reconstructed fifteen-spout fountain in the app, with the Sky Ride and Avenue of Flags beyond](visitor-views/drinking-fountain.jpg)
+
+In-app view near Food and Agriculture, facing the mainland. The camera is at E 2403.56, N −2480.02, 1.65 m above grade, looking toward E 2400.04, N −2481.80 with a 36° vertical field of view.

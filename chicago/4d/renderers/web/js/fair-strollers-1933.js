@@ -202,6 +202,16 @@ const posts = [
   ["North Bridge island coach approach","idle","m",2049.73,-2279.54,206],
   ["Midway show fronts","idle","m",2225.15,-4501.37,277],
   ["Midway show fronts","idle","f",2228.82,-4510.41,275],
+  // Twenty-third Street Plaza. Keep the diagonal doorway and the drive clear.
+  ["Infant Incubators","idle","f",2149.5,-3808,138],
+  ["Infant Incubators","idle","m",2148.5,-3809.5,97],
+  ["Infant Incubators","guide","m",2148.5,-3810.5,309],
+  ["Infant Incubators","idle","f",2147,-3811.5,118],
+  ["Infant Incubators","idle","m",2146,-3811.5,111],
+  ["Infant Incubators","idle","f",2145.5,-3812.5,69],
+  ["Infant Incubators","idle","m",2143.5,-3806,107],
+  ["Infant Incubators","idle","f",2144,-3807,76],
+  ["Infant Incubators","idle","f",2145,-3806.5,257],
 ];
 
 // Waiting along the outside of a platform or on the wings of a landing.

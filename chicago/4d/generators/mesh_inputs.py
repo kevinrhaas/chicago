@@ -93,6 +93,7 @@ PURE_PYTHON = {"k01_frontage": "k01_emit.py", "k13_conservatories": "k13_emit.py
 #: beside the archetype: K03 brick's bond, heads and string course move vertices too.
 #: T-2302: and K05 builds its roof, from the kit's own parts (k05_roofs.json, hashed below).
 PURE_PYTHON_HELPERS = {
+                       "landmark_1871": ("landmark_classical.py",),
                        # T-3583: the figures are people rigs posed by this module
                        "monument": ("monument_figures.py",),
                        # T-3342: the camp's dimensions are constants in its params module

@@ -621,7 +621,7 @@ try {
         for (const viewport of [{ width: 630, height: 412 }, { width: 760, height: 1024 }]) {
           await page.setViewportSize(viewport);
           await page.locator('#year-badge').click();
-          await page.getByRole('tab', { name: 'Home', exact: true }).click();
+          await page.locator('#nav-home').waitFor({ state: 'visible' });
           const navigator = page.locator('#navigator');
           await navigator.evaluate(async (panel) => {
             // Flush the open detent's styles before waiting for its width transition.
@@ -810,7 +810,7 @@ try {
 
       const askToLeave = async () => {
         await page.locator('#year-badge').click();
-        await page.getByRole('tab', { name: 'Home', exact: true }).click();
+        await page.locator('#nav-home').waitFor({ state: 'visible' });
         await page.getByRole('link', { name: 'All places', exact: true }).click();
         await page.getByRole('dialog', { name: 'Leave this place?' }).waitFor();
       };

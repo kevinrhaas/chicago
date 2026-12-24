@@ -251,7 +251,44 @@ def ground_trees():
     pk_trees, pk_cards = park_trees_1871()
     trees += pk_trees
     cards.update(pk_cards)
+    ev_trees, ev_cards = cemetery_evergreens_1871()
+    trees += ev_trees
+    cards.update(ev_cards)
+    oaks, grove = city_cemetery_oaks_1871()
+    trees += oaks
+    cards.update(grove)
     return trees, cards
+
+
+def city_cemetery_oaks_1871():
+    """T-4477. The small oaks among the surviving graves (Colbert and Chamberlin, pp. 265–266).
+    Irregular clumps in just the area checked around the tomb, leaving the grave patch, dead-house,
+    Couch enclosure and the open approach to the name clear. All positions are reconstructed.
+    """
+    gid = "city_cemetery_oaks"
+    # Local metres. Within city_cemetery_remnants, north and east of the modelled grave patch.
+    # The two large context trees in this area are at 587,2876 and 590,3021.
+    clumps = [(521, 2808), (556, 2826), (518, 2857), (474, 2878), (497, 2896),
+              (549, 2881), (605, 2845), (535, 2916), (566, 2926), (531, 2940),
+              (570, 2960), (490, 2947), (602, 2931), (516, 2986), (609, 2988)]
+    trees = []
+    for i, (e, n) in enumerate(clumps):
+        for j in range(3 + i % 3):
+            key = f"{gid}.{i:02}.{j}"
+            a = 2 * math.pi * (phase(f"turn{i}") + j / (3 + i % 3))
+            r = 2.8 + 5.0 * phase("radius" + key)
+            trees.append({"id": key, "ground": gid, "e": r2(e + r * math.cos(a)), "n": r2(n + r * math.sin(a)),
+                          "y_m": 3.2, "kind": "young", "form": "small_oak", "variant": int(phase("var" + key) * 12) % 12,
+                          "yaw_deg": r2(phase("yaw" + key) * 360), "scale": r2(0.76 + 0.49 * phase("sc" + key))})
+    card = {"name": "A small oak in the old City Cemetery", "structure": "old_city_cemetery_1871",
+            "note": "Colbert and Chamberlin (1871, pp. 265–266) describe mounds and headstones among thick grass and "
+                    "small oaks here on 9 October. The clumps near the remaining graves and the Couch tomb, their "
+                    "numbers and sizes are reconstructed for the day before the fire.",
+            "sources": ["colbert_chamberlin_1871_great_conflagration", "mitchell_1870_chicago_map"],
+            "tier": "inferred", "position_tier": "reconstructed", "liberty": "L-1871-city-cemetery-oaks-4477",
+            "trees": len(trees), "species": "Oak (Quercus)", "species_tier": "attested",
+            "species_note": "The account names small oaks. The white oak used for their shape is a reconstruction."}
+    return trees, {gid: card}
 
 
 # T-3985 (owner, 2026-12-04: "dearborn park? are we missing any other parks in the city? be sure to
@@ -282,6 +319,29 @@ def park_trees_1871():
     return trees, cards
 
 
+# T-4194 (the Catholic Cemetery's finish): the arborvitae in the old Catholic Cemetery's family lots, each
+# spot laid by the cemetery's own build (docs/RESEARCH/markets-parks-1871-4194/build.py) in a grave's room
+# its lot left empty, drawn as the front yards' American arborvitae (`form` arborvitae, street-trees.js).
+CATH_EVERGREENS_1871 = ROOT / "data" / "context" / "1871" / "catholic_cemetery_evergreens_1871.json"
+
+
+def cemetery_evergreens_1871():
+    if not CATH_EVERGREENS_1871.exists():
+        return [], {}
+    doc = json.loads(CATH_EVERGREENS_1871.read_text())
+    gid = "catholic_cemetery_evergreens"
+    trees = []
+    for i, (e, n, sc) in enumerate(doc["trees"]):
+        key = f"{gid}#{i}"
+        trees.append({"id": f"{gid}.{i:03}", "ground": gid, "e": r2(e), "n": r2(n), "y_m": 3.2,
+                      "kind": "mature", "form": "arborvitae", "variant": int(phase("var" + key) * 12) % 12,
+                      "yaw_deg": r2(phase("yaw" + key) * 360), "scale": r2(sc)})
+    card = {"name": doc["name"], "note": doc["tree_note"], "structure": doc["structure"], "sources": doc["sources"],
+            "tier": "inferred", "position_tier": "reconstructed", "liberty": doc["liberty"], "trees": len(trees),
+            "species": doc["species"], "species_tier": "inferred", "species_note": doc["species_note"]}
+    return trees, ({gid: card} if trees else {})
+
+
 # The owner, 2026-12-01, on the lawn before the Court House: "make it have paths and the other features
 # from the images". Lovejoy & Foster's stereograph from Clark and Randolph shows tall trees inside the
 # Randolph Street fence, a pair either side of the north gate before the portico and more before the east
@@ -296,8 +356,8 @@ COURT_HOUSE_SQUARE = {
     "trees": (
         # the Randolph Street lawn, a file inside the fence (the stereograph's side)
         (7.5, 106.4, "mature"), (18.5, 106.8, "mature"), (29.5, 106.2, "mature"), (49.0, 106.5, "mature"),
-        (59.5, 106.0, "mature"), (70.5, 106.6, "mature"), (81.5, 106.2, "young"),
-        (5.5, 94.0, "mature"), (86.0, 93.5, "mature"), (22.0, 92.5, "young"), (62.0, 91.8, "young"),
+        (59.5, 106.0, "mature"), (70.5, 106.6, "young"), (81.5, 106.2, "young"),
+        (5.5, 94.0, "mature"), (85.0, 101.0, "young"), (22.0, 92.5, "young"), (62.0, 91.8, "young"),
         # the Washington Street lawn: the engraving's two large trees at the west end, a file east of the
         # open ground before the south steps
         (5.5, 6.5, "mature"), (14.5, 4.6, "mature"), (6.5, 18.5, "mature"), (26.0, 4.8, "young"),
@@ -356,6 +416,15 @@ def court_house_square_trees(g=None):
                     "kind": kind, "variant": int(phase("var" + key) * 12) % 12,
                     "yaw_deg": r2(phase("yaw" + key) * 360),
                     "scale": r2((0.6 if young else 1.1) + phase("sc" + key) * 0.3)})
+        if g["id"] == "court_house_square":
+            # Lovejoy & Foster, LOC 1s12325. Two narrow trees flank the corner,
+            # with open sky above the front wing to their right (T-4476).
+            if i in (6, 8):
+                out[-1].update(form="high_head", scale=0.60)
+            elif i == 4:
+                out[-1]["scale"] = 0.80
+            elif i == 5:
+                out[-1]["scale"] = 0.26
     card = {"name": g["name"], "note": g["note"], "structure": g["structure"], "sources": g["sources"], "tier": g["tier"],
             "position_tier": g["position_tier"], "liberty": g["liberty"], "trees": len(out)}
     return out, card
@@ -518,6 +587,24 @@ def inside(p, poly) -> bool:
 
 def r2(v: float) -> float:
     return round(v, 2)
+
+
+def outer_tree_seed(w):
+    """Keep the T-3885 planting on walks renumbered by T-4484's pavement cuts.
+
+    One new break in West Chicago Avenue and one fewer in West Division Street
+    advance the intervening segment numbers by one. The same walk endpoints
+    (within 1 mm) keep their earlier draw. Geometry and clearance use current IDs.
+    """
+    if w.run == "wside_chicago_avenue" and w.id.startswith("wside_chicago_avenue__9394_walk_"):
+        return w.id.replace("__9394_", "__9393_") + "_2"
+    if w.run == "wside_division_street":
+        number, suffix = w.id.split("__")[1].split("_walk_")
+        if number == "9419" and suffix.endswith("_1"):
+            return w.id[:-2]
+        if 9395 <= int(number) <= 9419:
+            return f"{w.run}__{int(number)-1}_walk_{suffix}"
+    return w.id
 
 
 class Walk:
@@ -737,6 +824,25 @@ def telegraph_routes(rec) -> list:
         grade = "attested" if pics else ("inferred" if boxes else "reconstructed")
         out.append({"street": name, "grade": grade, "pictures": pics, "fire_alarm_boxes": boxes})
     return out
+
+
+# T-4476. Clark, NBY 1382 (newberry_clark_c1869_water_works), shows a few
+# young or pollarded trees with clear stems and narrow heads before the works.
+# In the 1200 px print their silhouettes rise about 105-120 px. At the two
+# reconstructed Chicago Avenue planting places (depths 80 and 72 m in the
+# mirrored fit, focal length 2836 px), that suggests about 3 m, or 0.15 of
+# the parkway elm's 20 m middle height. The correspondence, heights and
+# October foliage are liberties. Keep the two walk slots, not serial ids
+# that change when another street is replanted. A separate head form also
+# keeps these small trees out of the citywide elm template's height range.
+WATER_WORKS_SLOTS = {"chicago_avenue_0051__2961_walk_-1#0", "chicago_avenue_0051__2961_walk_-1#1"}
+
+
+def water_works_saplings(trees):
+    """Change only the habit and size of the two existing trees before the works."""
+    for tree in trees:
+        if tree["id"] in WATER_WORKS_SLOTS:
+            tree.update(kind="young", form="high_head", scale=0.15)
 
 
 def build() -> dict:
@@ -1061,7 +1167,7 @@ def build() -> dict:
             and house_district(mid) is not None
     outer_walks = [Walk(s) for s in ctx["walk_surfaces"] if s["kind"] == "walk"]
     outer_walks = [w for w in outer_walks if w.L > 2 and not core_planted(w)]
-    outer_walks.sort(key=lambda w: w.id)
+    outer_walks.sort(key=outer_tree_seed)
     oways = house_ways(ctx, outer_walks, landmarks)
 
     def outer_blocked(w, t, p, want=1.0, hk=1.0):
@@ -1083,12 +1189,13 @@ def build() -> dict:
         gap, young_share = OUTER_GAP_SHARE[district], OUTER_YOUNG_SHARE.get(district, OUTER_YOUNG_DEFAULT)
         # A face planted by its own householders: some full, some thin (OUTER_FACE_SPREAD), mostly
         # of one kind with others among them (outer_species).
-        gap = min(0.92, max(0.05, gap + (phase("wg" + w.id) - 0.5) * OUTER_FACE_SPREAD))
-        face_kind = outer_species("sp" + w.id, district)
-        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + w.id)
+        seed = outer_tree_seed(w)
+        gap = min(0.92, max(0.05, gap + (phase("wg" + seed) - 0.5) * OUTER_FACE_SPREAD))
+        face_kind = outer_species("sp" + seed, district)
+        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + seed)
         k = 0
         while t < w.L - TREE_END_CLEAR_M:
-            key = f"{w.id}#{k}"
+            key = f"{seed}#{k}"
             if phase("gap" + key) >= gap:
                 tt = min(max(t + (phase("jit" + key) - 0.5) * OUTER_JITTER_M, TREE_END_CLEAR_M), w.L - TREE_END_CLEAR_M)
                 p = w.at(tt, TREE_KERB_INSET_M)
@@ -1125,6 +1232,7 @@ def build() -> dict:
     outer = [tr for tr in outer if not on_track(tbins, tr["e"], tr["n"])]
     yard = [tr for tr in yard if not on_track(tbins, tr["e"], tr["n"])]
     LAST.update(trees_on_track=railed - len(trees) - len(outer) - len(yard))
+    water_works_saplings(trees)
     bad = check_trees(trees, walks, ways, ccell, solid) + check_trees(outer, outer_walks, oways, ccell, solid) \
         + check_yard_trees(yard, ctx) + check_tree_walls(trees, wcell) \
         + check_tree_walls(outer, wcell, lambda t: SPECIES_H[t["species"]])
@@ -1866,7 +1974,27 @@ def find_junction(jidx, streets, division):
 QUAD = {"NE": (1, 1), "NW": (-1, 1), "SE": (1, -1), "SW": (-1, -1)}
 
 
-def corner_walks(walks_by_cell, J, quad, names, street_half):
+def unique_junction(jidx, streets):
+    """One junction on the whole plan, with both names and their prefixes intact."""
+    matches = jidx.get(frozenset(streets), ())
+    return matches[0] if len(matches) == 1 else None
+
+
+def alarm_junction(jidx, jidx_all, st):
+    # T-4509. The historic plank-road reading for 272 needs one exact pair, even
+    # if the core alone has one candidate. Do not fall through to a short name.
+    if st.get("unique_junction"):
+        j = unique_junction(jidx_all, st["streets"])
+        return j if j and DIVISION_OK[st["division"]](*j[:2]) else None
+    j = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
+    # T-4484. These six directory junctions lie outside the rectangular division
+    # cutoffs. Require one citywide match on both full plan names instead.
+    if not j and st["box"] in (49, 51, 156, 173, 182, 327):
+        return unique_junction(jidx_all, st["streets"])
+    return j
+
+
+def corner_walks(walks_by_cell, J, quad, names, street_half, tip_slack=0.0):
     """The walks whose ends stop at junction J in quadrant `quad`, with the end's t (0 or L)."""
     sx, sy = QUAD[quad]
     out = []
@@ -1880,10 +2008,42 @@ def corner_walks(walks_by_cell, J, quad, names, street_half):
                 reach = street_half.get(w.run, 10) + CORNER_REACH_M + 8
                 for tip, t_end in ((w.a, 0.0), (w.b, w.L)):
                     d = math.hypot(tip[0] - J[0], tip[1] - J[1])
-                    if d < reach and (tip[0] - J[0]) * sx > 0 and (tip[1] - J[1]) * sy > 0:
+                    if d < reach and (tip[0] - J[0]) * sx > -tip_slack and (tip[1] - J[1]) * sy > -tip_slack:
                         out.append((d, w, t_end, names.get(w.run)))
     out.sort(key=lambda x: x[0])
     return out
+
+
+def in_quadrant(junction, quad, point, radius):
+    """The finished post, including its radius, must lie on the stated side of both axes."""
+    sx, sy = QUAD[quad]
+    return (point[0] - junction[0]) * sx >= radius and (point[1] - junction[1]) * sy >= radius
+
+
+def listed_t_corner(cells, jidx, h, names, street_half, clear):
+    """T-4509. A continuous kerb opposite a terminating street is split at its axis.
+    The walk tip can lie slightly across that axis. Check the actual post instead.
+    Use only when the usual pass misses a listed hydrant or gives the wrong corner.
+    """
+    junction = unique_junction(jidx, h["streets"])
+    if not junction or not DIVISION_OK[h["division"]](*junction[:2]):
+        return None
+    radius = DRESS_R["fire_hydrant"]
+    # At the five junctions the tips miss by 0.028–0.233 m. The allowance applies
+    # only to the tip. Keep the entire post on the stated side of both axes.
+    for _, w, end, street in corner_walks(cells, junction, h["corner"], names, street_half, tip_slack=0.25):
+        tip = w.a if end == 0.0 else w.b
+        if street not in h["streets"] or min(abs(tip[i] - junction[i]) for i in (0, 1)) > 0.25:
+            continue
+        t = 2.3 if end == 0.0 else w.L - 2.3
+        if not END_KERB_M <= t <= w.L - END_KERB_M:
+            continue
+        point = tuple(r2(v) for v in w.at(t, 0.4))
+        if not in_quadrant(junction, h["corner"], point, radius):
+            continue
+        if clear(point, radius):
+            return w, t, point
+    return None
 
 
 def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, all_walks=None):
@@ -1948,11 +2108,13 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
             return "the 1871 plan does not draw " + " or ".join(gone)
         return f"the 1871 plan draws {streets[0]} and {streets[1]} but not their corner"
 
-    def at_corner(J, quad, prefer, inset, t_from, r, kind, cells=None):
+    def at_corner(J, quad, prefer, inset, t_from, r, kind, cells=None, named_only=False):
         """A kerb spot on a walk ending at J's `quad` corner, `t_from` back from the corner, clear."""
         cands = corner_walks(cells or walks_by_cell, J, quad, names, street_half)
         cands.sort(key=lambda c: (short_name(c[3]) != short_name(prefer), c[0]))
         for _, w, t_end, _name in cands:
+            if named_only and _name not in J[2:]:
+                continue
             for step in range(8):
                 dt = t_from + 0.7 * step
                 t = dt if t_end == 0.0 else w.L - dt
@@ -1997,7 +2159,7 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
         if not st.get("streets"):
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the station is a building, not a corner"})
             continue
-        J = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
+        J = alarm_junction(jidx, jidx_all, st)
         if not J:
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": no_corner_why(st["streets"])})
             continue
@@ -2006,7 +2168,7 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
         got = None
         for qi in range(4):
             got = at_corner(J, quads[(q0 + qi) % 4], st["streets"][0], 0.42, 3.4, DRESS_R["fire_alarm_box"], "fire_alarm_box",
-                            cells_all)
+                            cells_all, named_only=st.get("unique_junction", False))
             if got:
                 break
         if not got:
@@ -2030,12 +2192,18 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, al
             unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": no_corner_why(h["streets"])})
             continue
         got = at_corner(J, h["corner"], h["streets"][0], 0.4, 2.3, DRESS_R["fire_hydrant"], "fire_hydrant", cells_all)
+        # Sort newly recovered posts after existing ones for stable short IDs.
+        # At Lake and Market even the preferred tip is on the requested side,
+        # but the walk leads away from it. Check the rounded position we publish.
+        group = "listed" if got else "t_corner"
+        if not got or not in_quadrant(J, h["corner"], tuple(r2(v) for v in got[2]), DRESS_R["fire_hydrant"]):
+            got = listed_t_corner(cells_all, jidx_all, h, names, street_half, clear)
         if not got:
             unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": "no clear kerb at the corner"})
             continue
         w, t, p = got
         listed_at.append(p)
-        add({"id": f"hydrant.listed.{k:03}", "kind": "fire_hydrant", "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
+        add({"id": f"hydrant.{group}.{k:03}", "kind": "fire_hydrant", "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
              "heading_deg": r2(w.heading), "face": w.id, "place": "corner",
              "where": f"at the {h['corner']} corner of {J[2]} and {J[3]}", "grade": "inferred",
              "sources": [hy["source_id"]], "liberty": DRESS_LIBERTY,
@@ -2307,7 +2475,7 @@ def dress_kinds() -> dict:
             "form_note": "Andreas (vol. 2, pp. 92-94): the signal boxes were 'cottage-shaped, of heavy cast-iron, and fastened to the side of a house, or post', and 'at first all the boxes were provided with signs stating where the keys could be found'; Chicago's system (Gamewell's, built by Kinnard & Co.) opened on 2 June 1865 with 106 boxes. No picture of a Chicago box of 1871 has been read: its size, its red paint and its post are ours.",
             "model_m": {"post_h_m": 1.95, "post_w_m": 0.13, "box_w_m": 0.3, "box_h_m": 0.42, "box_d_m": 0.2, "box_at_m": 1.2},
             "what": "A fire-alarm telegraph box", "ticket": DRESS_TICKET,
-            "rule_note": f"Edwards' 1871 directory lists the fire-alarm stations by number and corner ({rec})",
+            "rule_note": f"Edwards' 1871 directory lists the stations by number and location ({rec}). On p. 35 it announces moves and 30 more boxes for August. Which locations changed by October 8 is unknown",
         },
         "fire_hydrant": {
             "name": "fire hydrant",
@@ -2521,7 +2689,7 @@ def self_test() -> int:
     """Prove the furniture check refuses what it must: a case in a shop's doorway, a hydrant in the
     walk's through-path, a barrel on a board crossing, a crate on a walk too narrow to pass it, and
     two posts in one spot."""
-    build()
+    doc, _ = build()
     L = LAST
     good = check_dress(L["dress"], L["ctx"], L["dress_walks"], L["fronts"], L["landmarks"], L["posts"])
     fails = 0
@@ -2554,7 +2722,60 @@ def self_test() -> int:
     print(f"   a lamp on the North Water Street track: {'refused' if hit else 'FAIL — not refused for it'}")
     fails += 0 if hit else 1
     print("SELF-TEST PASS: the furniture check refuses all six" if not fails else f"SELF-TEST FAIL ({fails})")
-    return (1 if fails else 0) | tree_self_test()
+    return (1 if fails else 0) | tree_self_test() | listed_corner_self_test(doc, L["ctx"])
+
+
+def listed_corner_self_test(doc, ctx):
+    """T-4509. Exercise both sides of the centreline, the clear callback and the real register."""
+    failures = []
+
+    def expect(value, label):
+        if not value:
+            failures.append(label)
+
+    # A split in the continuous west walk at a T. Only the northern segment
+    # leads into NW, even though the other segment ends in NW.
+    names = {"a": "A", "b": "Elsewhere"}
+    h = {"streets": ["A", "B"], "corner": "NW", "division": "north"}
+    j = [0, 100, "A", "B"]
+    index = {frozenset(h["streets"]): [j]}
+
+    def try_walk(start, stop, run="a", lookup=index, clear=lambda p, r: True):
+        w = Walk({"id": run + "__1_walk_1", "a": [-8, start], "b": [-8, stop], "width_m": 3.5, "y": 3.38})
+        cells = defaultdict(list)
+        cells[(-1, 2)].append(w)
+        return listed_t_corner(cells, lookup, h, names, {}, clear)
+
+    expect(try_walk(99.77, 140), "slightly south tip leading north")
+    expect(not try_walk(60, 100.1), "north tip leading south")
+    expect(not try_walk(99.6, 140), "tip too far from the junction axis")
+    expect(not try_walk(99.8, 103), "walk ends too soon")
+    expect(not try_walk(99.8, 140, run="b"), "unrelated walk")
+    expect(not try_walk(99.8, 140, lookup={}), "missing junction")
+    expect(not try_walk(99.8, 140, lookup={frozenset(h["streets"]): [j, j]}), "ambiguous junction")
+    expect(not try_walk(99.8, 140, clear=lambda p, r: False), "blocked kerb")
+    rail = {(-1, 2): [((-7, 100), (-7, 110))]}
+    expect(not try_walk(99.8, 140, clear=lambda p, r: not on_track(rail, *p, TRACK_ITEM_CLEAR_M + r)), "railway")
+
+    rec = json.loads(RECORDS.read_text())
+    all_j = junction_index(ctx, None)
+    core = junction_index(ctx, ctx["street_names"]["core_polygon"])
+    st = next(r for r in rec["fire_alarm"]["stations"] if r["box"] == 272)
+    pair = frozenset(st["streets"])
+    single = {pair: all_j[pair]}
+    expect(alarm_junction(core, all_j, st) == [-2338.6, -566.2, "Southwestern Avenue", "West Madison Street"], "box 272")
+    expect(not alarm_junction(single, {}, st), "box 272 absent")
+    expect(not alarm_junction(single, {pair: single[pair] * 2}, st), "box 272 ambiguous")
+    items = {it["id"]: it for it in doc["items"]}
+    expect("firebox.272" in items, "box 272 missing from the scene")
+    for name, h in zip(("0049", "0071", "0072", "0073", "0074", "0075"),
+                       (rec["hydrants"]["listed"][i] for i in (6, 16, 24, 26, 34, 35))):
+        post = items.get("hydrant." + name)
+        j = unique_junction(all_j, h["streets"])
+        expect(post and h["text"] in post["note"] and j and
+               in_quadrant(j, h["corner"], (post["e"], post["n"]), DRESS_R["fire_hydrant"]), h["text"])
+    print("SELF-TEST FAIL: " + ", ".join(failures) if failures else "SELF-TEST PASS: T junctions and box 272")
+    return int(bool(failures))
 
 
 def tree_self_test() -> int:
@@ -2564,6 +2785,12 @@ def tree_self_test() -> int:
     L = LAST
     args = (L["walks"], L["ways"], L["ccell"], L["solid"])
     fails = 0
+    saplings = [(t["e"], t["n"], t["kind"], t.get("form"), t["scale"])
+                for t in L["trees"] if t["id"] in WATER_WORKS_SLOTS]
+    if sorted(saplings) != [(1073.37, 1110.77, "young", "high_head", 0.15),
+                            (1082.94, 1110.89, "young", "high_head", 0.15)]:
+        print("FAIL the two young Chicago Avenue trees before the Water Works:", saplings)
+        fails += 1
     good = check_trees(L["trees"], *args)
     if good:
         print("FAIL the committed planting is not clean:", good[:3])

@@ -66,8 +66,9 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
 // group, landmark and bridge has a Place even before Photos is opened.
 {
   const ctx = json('data/context/1933.json');
+  const {visits} = json('data/traces/fairgrounds/1933/wayfinding.json');
   const sites = [ctx.fair_landmark, ctx.north_bridge, ...ctx.lagoon_bridges,
-    ...ctx.fair_districts.flatMap(d => d.buildings), ...ctx.reused_structures];
+    ...ctx.fair_districts.flatMap(d => d.buildings), ...ctx.reused_structures, ...visits];
   const fair = json('data/goto/1933.json');
   let flooded = null;
   const terrain = { surfaceHeight: () => 3, isWater: (e, n) => !!flooded && Math.hypot(e - flooded.e, n - flooded.n) < 1.8 };
@@ -88,6 +89,32 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
     const yaw = Math.atan2(e - t.e, n - t.n) * 180 / Math.PI;
     assert(Math.hypot(e - t.e, n - t.n) > 1.2 && Math.abs((t.yaw_deg - yaw + 540) % 360 - 180) < 1 && Number.isFinite(t.pitch_deg),
       site.id + ' faces its site from a distance');
+  }
+  // Service searches must find the actual mapped sites, with a period label
+  // on each result even when a modern word was typed.
+  const find = query => d.search(query, {kind:'structure'}).map(p => p.id).sort();
+  const toilets = ['north_entrance_comfort_rooms','foods_agriculture_toilet','carlsons_amenities',
+    'midway_washrooms','planning_toilets','pageant_toilets_north','pageant_toilets_south',
+    'rail_display_toilets','south_gate_services'].sort();
+  for (const query of ['restroom','bathrooms','washrooms','toilet','comfort station'])
+    assert.deepEqual(find(query), toilets, query);
+  assert.deepEqual(find('picnic'), ['picnic_grounds_1933']);
+  assert.equal(find('drinking water').length, 5);
+  const eating = find('eating areas');
+  assert(eating.includes('picnic_grounds_1933'));
+  for (const id of ['sears_roebuck','czechoslovak_pavilion','japanese_pavilion','hall_of_science_1933',
+      'oriental_village_1933','midway_miniature_village','dance_ship_1933','foods_agriculture',
+      'electrical_court','enchanted_island','horticultural_1933','hollywood_beach_1933']) assert(eating.includes(id),id);
+  for (const [phrase,id] of [['Toy Town Tavern','enchanted_island'],['Crown Grill','hall_of_science_1933'],
+      ['Schlitz Oasis','electrical_court'],['Café de la Paix','streets_paris'],['Lido parasols','time_fortune_terraces_1933']])
+    assert(find(phrase).includes(id),phrase);
+  assert(!eating.includes('time_fortune_terraces_1933'),'seating alone does not establish a restaurant');
+  assert(find('lunch').includes('edwards_rancho'));
+  assert(find('café').includes('streets_paris'));
+  assert(find('restaurants').includes('blue_ribbon_restaurant'));
+  for (const {id,at,kind} of visits) {
+    assert.deepEqual(d.byId('place',id).of,at.map(x=>Math.round(x*100)/100),'centimetre target '+id);
+    assert(ctx.fair_furnishings.some(([k,e,n]) => k === kind && e === at[0] && n === at[1]),id);
   }
   for (const house of ctx.reused_structures) {
     const address = house.label.split(' — ')[0];

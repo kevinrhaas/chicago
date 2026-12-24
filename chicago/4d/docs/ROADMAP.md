@@ -1,3 +1,147 @@
+## Furnishing a Place
+
+The Places library starts with twelve floor-standing pieces from Interiors alongside the five original models. Check new additions against the gallery thumbnail, floor contact and walking clearance before expanding the selection. See [Furnish a Place](../README.md#furnish-a-place).
+
+## Ultra lighting across the years (T-4532, T-4536, T-4537, T-4538)
+
+Compare the busiest Fort Dearborn and fairground walks on other desktop GPUs. Watch the farther tree transitions and window reflections at grazing angles. Future scenes need their own comparison before joining the list in `prairie-light.js`. Repeat the matched routes with `node tools/ultra_walk.mjs <local-walk-url> <output-directory>` in visible Chrome.
+
+## Furniture at the Chicago world’s fairs
+
+Compare the 1893 and 1933 room studies with dated floor plans, interior photographs and inventories. Verify doorways and circulation before using a study for the walk.
+
+## Hydrants and fire alarms in 1871
+
+[T-4509](RESEARCH/street-corners-1871-4509/README.md) · Find plan evidence for Meridian and Union, La Salle and Locust, and Rush and Whiting. Check the 121 plotted stations against a fire telegraph register revised after August.
+
+## Court House Square and the Water Works in 1871
+
+[T-4476](RESEARCH/grounds-1871/README.md) · Check the wings and lamp spacing against a measured 1870–71 plan. Compare October tree cover to the narrow trees on the early views before treating either site as a match.
+
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The evidence leaves the Court House roof returns and the relation between Harper’s two elevator views uncertain. Retain the individual fits until better evidence emerges.
+
+## Seven 1871 buildings in eight pictures
+
+[T-4474](RESEARCH/leads-1871/README.md) · Look for a pre-move east view of Clarke House and an earlier view of the Lind Block to check the reconstructed lettering. Fourteen sites in the original inventory lack an individual camera.
+
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Repeat the ten stops on phone hardware and trace the memory increase at E1187 N−36. Keep T-4009 open. Recheck the six silhouettes after changing the models.
+
+## Walking the street circuit · 8 October 1871 (T-4486)
+
+The [motion checks](RESEARCH/T-4486/README.md) leave a continuous walk over a change in grade open. No active wagon route in the sampled timetable crosses the State Street bridge. The nearest wagon to DeKoven runs along Jefferson. Inspect those transitions, crowd loading, moving shadows and distant texture detail on a handset.
+
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+Find a closer street control for the [Centre Place row](RESEARCH/sanborn-yards-1871/stable-walls.md)
+and resolve the State footprints before replacing any reconstructed yard.
+The five unobstructed Clark cells lack use labels. Check the adjoining
+stairs and walls, then measure visibility and phone cost for any proposed
+addition.
+
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+Check the Monroe block corners on sheet 9, the South Water quays on 3
+and the slip banks and rail curve on 24 against closer controls. Test the
+[seven source corrections](RESEARCH/sanborn-1871/README.md#why-seven-traces-should-be-withdrawn)
+with a full refit before changing the atlas. No rejected tracing establishes
+that a lot stood vacant.
+
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) leaves South Water and Taylor open where the period limits do not meet on the plan. An amended alarm register after the proposed August changes could establish which boxes moved before the fire.
+
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) needs an 1871 yard plan to locate the photographed hut, switches, planking, coal stage and tank together. A passenger-house elevation would test its tower, doors, sign and carriage way.
+
+## The Wild West at Sixty-second Street (20 December 2026)
+
+For T-4489, compare the order of the riding acts against a dated programme if one emerges. Check the evening performance on a handset.
+
+## Where people stand as the fire reaches the Sands (T-4487, 20 December 2026)
+
+The [fire sections](RESEARCH/fire-sections-1871.md) follow the model's
+time controls. Dr Foster's house remains an illustrative material response.
+No source yet follows individuals all the way from home to refuge or fixes
+the precise height of loose stone at each burned building.
+
+## The four unresolved 1871 crossings (T-4485, 20 December 2026)
+
+Seek a dated road opening for Erie and Twenty-second, a southwest bridge plat
+that distinguishes the fork, slough and canal, and a record of a second
+North Halsted span. The [approach checks](RESEARCH/crossings-1871/README.md)
+measure the reconstructed terrain and cannot locate historical abutments.
+
+## Lake Street signs and addresses (T-4481, 20 December 2026)
+
+Sanborn places 124 Lake on the second numbered front east of Clark.
+The generated pair still faces Clark. Refitting the corner and neighboring
+fronts together requires better evidence for their entrances. The [Lake
+Street study](RESEARCH/streets-1871/LAKE.md) separates the lot sequence from
+the unsolved tenant doors and records the upper-sill uncertainty on Light.
+
+## Residential gates and blinds · 8 October 1871 (T-4480)
+
+Locate the trees beside the Seminary and check porch and chimney positions in the [four residential runs](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md) against additional dated photographs.
+
+## Rush Street to the lake · 8 October 1871 (T-4479)
+
+Compare gangway angles and cargo positions on the [Rush Street passage](RESEARCH/streets-1871/PASSAGE.md) against dated wharf measurements. Check the swing in traffic at another hour.
+
+## The Couch tomb and the two north cemeteries in 1871
+
+[T-4477](RESEARCH/cemeteries-1871-4477/README.md) · A planting survey or a photograph dated before the fire could locate clearings around the Couch tomb. Verify the extent of clearance before placing more markers or paths.
+
+## Grace, Haven and Centenary from the street in 1871
+
+[T-4475](RESEARCH/T-4475/README.md) · Look for measured entrance sections and photographs close to October 1871 to test the depth of the porches, the gable profile and the tracery.
+
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns.
+
+## St. Paul’s Universalist Church on Wabash Avenue in 1871
+
+[T-4471](RESEARCH/T-4471/README.md) · A surveyed elevation would test the cornice profile and the relative heights of the pinnacles.
+
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · A measured section or a calibrated street photograph could test the height of the belfry.
+
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · A dated view from State Street would test the projection of the crest and the depth of the side windows.
+
+## Interior lighting on phones (20 December 2026)
+
+For T-4490, compare entering a five-storey commercial building at
+16:00 and 21:00 on a phone. Measure the texture upload separately
+from the CPU time in the lighting benchmark.
+
+## Paris cafés and Time-Fortune terraces (T-4506, 22 December 2026)
+
+Look for dated lagoon views that resolve the number and occupancy of the terrace tables. Check the Paris café awning colors against color evidence. For the dining rooms inside exhibition buildings, establish the individual entrances before moving the arrival points from their host buildings.
+
+## Meals and comfort stations at the 1933 fair (T-4502, 21 December 2026)
+
+Seek interior plans for the comfort stations inside exhibition halls and photographs of their entrances. Check the outdoor sign placements and the picnic furniture against ground photographs as they become available. See [visitor services](RESEARCH/worlds-fairs/1933/WAYFINDING.md#finding-lunch-water-and-comfort-stations).
+
+## Drinking fountains at the 1933 fair (T-4500, 21 December 2026)
+
+Look for exhibition plumbing plans or a photograph of a circular fountain before moving units into the halls. Bartley describes indoor service, but the relationship between those installations and Lohr’s thirty circular units remains open. See [the evidence](RESEARCH/worlds-fairs/1933/LAWNS.md).
+
+## Preparing people before the camera arrives (T-4293, 20 December 2026)
+
+Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
+records queue depth, cancellations and levels prepared ahead. Record first visible detail,
+speech onset, the timeout path and CPU work on the same clock (H36, H40, H45). Feed tour legs
+to `humans.approach.setRoute` and the stop's host to `setHosts`. Measure the memory that levels
+prepared ahead hold on Full and Balanced before considering them for any phone tier.
+
 ## Passenger views at the 1933 fair (T-4382, 16 December 2026)
 
 Check the separation of the Sky Ride floors against a measured section

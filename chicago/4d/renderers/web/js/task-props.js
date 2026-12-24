@@ -100,14 +100,37 @@ function parts() {
   mat.brickwall.name = 'task_brickwall';
   mat.twine = new THREE.MeshStandardMaterial({ color: 0x3f3a30, roughness: 0.9 }); mat.twine.name = 'task_twine';
   mat.turned = new THREE.MeshStandardMaterial({ color: 0xa88a5f, roughness: 0.55 }); mat.turned.name = 'task_turned';
-  shared = { mat, box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10),
-    cyl6: new THREE.CylinderGeometry(0.5, 0.5, 1, 6), ball: new THREE.IcosahedronGeometry(0.5, 1),
-    cone: new THREE.CylinderGeometry(0.3, 0.5, 1, 10), tube: new THREE.CylinderGeometry(0.5, 0.42, 1, 12, 1, true) };
+  const set = (t) => {
+    const n = ROUND_SIDES[t];
+    return { mat, box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, n.cyl),
+      cyl6: new THREE.CylinderGeometry(0.5, 0.5, 1, n.cyl6), ball: new THREE.IcosahedronGeometry(0.5, n.ball),
+      cone: new THREE.CylinderGeometry(0.3, 0.5, 1, n.cyl), tube: new THREE.CylinderGeometry(0.5, 0.42, 1, n.tube, 1, true), lump: null };
+  };
+  shared = { mat, fine: set('fine'), light: set('light') };
+  shared.fine.lump = shared.light.lump = shared.light.ball;
   return shared;
 }
-/** One part: `geo` box|cyl|cyl6|ball|cone|tube scaled to (w, h, d), centred at (x, y, z), turned (rx, ry, rz). */
+/**
+ * The 1871 smooth sweep (2026-12-20, the owner: "anything that's supposed to be rounded and is
+ * faceted blocky"): a pail, a keg, a chopping block or a kettle two metres off read as a ten- or
+ * twelve-sided prism, a handle as a hexagonal stick and a sack as a polyhedron. Full and Balanced
+ * draw their round parts with these sides (`cyl6`, the thin handles and sticks, with 8; `ball`
+ * divided three times, its bounds the once-divided ball's; a ball under BALL_SMALL_M across, a
+ * marble, a ladle's bowl, a rag in the fist, keeps the coarse one, and a `lump`, a heap of coal or
+ * sand or rubble, a hearth's stones, a wet rag, is the coarse ball at every tier: it is not round
+ * in life); Light (a phone's) keeps the counts they had, so a phone draws nothing more. Smooth
+ * normals throughout; the same shapes and sizes at every tier.
+ */
+const ROUND_SIDES = Object.freeze({
+  fine: Object.freeze({ cyl: 20, cyl6: 8, tube: 24, ball: 3 }),
+  light: Object.freeze({ cyl: 10, cyl6: 6, tube: 12, ball: 1 }),
+});
+const BALL_SMALL_M = 0.1;
+let buildLight = false;   // set while a thing is made for the Light tier (createTaskThing, createPile)
+const lightly = (light, make) => { buildLight = !!light; try { return make(); } finally { buildLight = false; } };
+/** One part: `geo` box|cyl|cyl6|ball|lump|cone|tube scaled to (w, h, d), centred at (x, y, z), turned (rx, ry, rz). */
 function P(g, geo, mat, [w, h, d], [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
-  const p = parts(), m = new THREE.Mesh(p[geo], p.mat[mat]);
+  const all = parts(), p = buildLight || (geo === 'ball' && Math.max(w, h, d) < BALL_SMALL_M) ? all.light : all.fine, m = new THREE.Mesh(p[geo], p.mat[mat]);
   m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
   m.castShadow = true; m.receiveShadow = true;
   g.add(m);
@@ -214,6 +237,14 @@ export const TOOLS = Object.freeze({
     P(g, 'box', 'gun', [0.045, 0.5, 0.09], [0, -1.05, 0]);
     P(g, 'cyl6', 'gun', [0.035, 0.8, 0.035], [0, -0.45, 0]);
     P(g, 'cyl6', 'iron', [0.022, 1.05, 0.022], [0, -0.42, 0.012]);
+  },
+  // T-4317 (H32): a smith's tongs, held by its reins in the fist (the reins up +Y to the rivet),
+  // the jaws beyond it closed on a short bar still dull red from the fire.
+  tongs(g) {
+    for (const x of [-0.008, 0.008]) P(g, 'cyl6', 'iron', [0.012, 0.44, 0.012], [x, 0.13, 0]);
+    P(g, 'cyl', 'dark', [0.03, 0.02, 0.03], [0, 0.35, 0], [0, 0, Math.PI / 2]);
+    for (const x of [-0.012, 0.012]) P(g, 'box', 'dark', [0.012, 0.1, 0.02], [x, 0.4, 0]);
+    P(g, 'box', 'ember', [0.028, 0.028, 0.16], [0, 0.45, 0.03]);
   },
   // A cleaning rod, worked down the barrel.
   rod(g) { P(g, 'cyl6', 'iron', [0.008, 0.85, 0.008], [0, 0.36, 0]); },
@@ -416,7 +447,7 @@ export const HAUL = Object.freeze({
  * A pile of `kind` (HAUL), standing on its own origin, its front toward +Z: `set(n)` shows `n` of
  * them, `slot(i)` is the middle of the i-th (0 the lowest), in the pile's frame.
  */
-export function createPile(kind) {
+export function createPile(kind, { light = false } = {}) {
   const spec = HAUL[kind];
   if (!spec || kind === 'pail') return null;
   const g = new THREE.Group();
@@ -435,7 +466,7 @@ export function createPile(kind) {
   };
   const make = (i) => {
     const m = new THREE.Group();
-    TOOLS[kind](m);
+    lightly(light, () => TOOLS[kind](m));
     m.position.set(...slot(i));
     // A pile laid crosswise, as wood is stacked; boxes squared, a little out of true.
     m.rotation.y = kind === 'armful' ? (i % 2 ? Math.PI / 2 : 0) + 0.08 * Math.sin(i * 2.3) : 0.05 * Math.sin(i * 1.7);
@@ -470,19 +501,27 @@ export const GROUND = Object.freeze({
   mortar(g) { P(g, 'cyl', 'bark', [0.42, 0.55, 0.42], [0, 0.275, 0]); P(g, 'cyl', 'dark', [0.26, 0.012, 0.26], [0, 0.552, 0]); },
   // A kettle on three stones over the embers.
   kettle(g) {
-    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; P(g, 'ball', 'stone', [0.14, 0.1, 0.14], [Math.sin(a) * 0.17, 0.05, Math.cos(a) * 0.17]); }
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; P(g, 'lump', 'stone', [0.14, 0.1, 0.14], [Math.sin(a) * 0.17, 0.05, Math.cos(a) * 0.17]); }
     P(g, 'cyl', 'ember', [0.3, 0.02, 0.3], [0, 0.01, 0]);
     P(g, 'cyl', 'iron', [0.34, 0.2, 0.34], [0, 0.2, 0]);
     P(g, 'cyl', 'dark', [0.3, 0.01, 0.3], [0, 0.302, 0]);
   },
   // A wooden bucket.
   bucket(g) { P(g, 'tube', 'pail', [0.27, 0.26, 0.27], [0, 0.13, 0]); P(g, 'cyl', 'water', [0.24, 0.01, 0.24], [0, 0.22, 0]); P(g, 'cyl', 'pail', [0.24, 0.02, 0.24], [0, 0.01, 0]); },
+  // T-4317 (H32): a smith's slack trough, a plank box of water before the shop door, long across
+  // the worker (+X), its near side toward him (+Z).
+  trough(g) {
+    for (const z of [-0.17, 0.17]) P(g, 'box', 'plank', [0.9, 0.5, 0.04], [0, 0.25, z]);
+    for (const x of [-0.43, 0.43]) P(g, 'box', 'plank', [0.04, 0.5, 0.3], [x, 0.25, 0]);
+    P(g, 'box', 'plank', [0.86, 0.04, 0.3], [0, 0.04, 0]);
+    P(g, 'box', 'water', [0.84, 0.01, 0.3], [0, 0.44, 0]);
+  },
   // A wash tub with linen in the water.
   tub(g) {
     P(g, 'tube', 'pail', [0.66, 0.3, 0.66], [0, 0.15, 0]);
     P(g, 'cyl', 'pail', [0.6, 0.02, 0.6], [0, 0.01, 0]);
     P(g, 'cyl', 'water', [0.62, 0.01, 0.62], [0, 0.25, 0]);
-    P(g, 'ball', 'rag', [0.3, 0.06, 0.22], [0.05, 0.26, -0.05]);
+    P(g, 'lump', 'rag', [0.3, 0.06, 0.22], [0.05, 0.26, -0.05]);
   },
   // A deer hide pegged out on the ground.
   hide(g) {
@@ -540,23 +579,23 @@ export const GROUND = Object.freeze({
   },
   // A heap of soft coal (or earth) on the ground before the shovel.
   heap(g) {
-    P(g, 'ball', 'coal', [1.2, 0.5, 0.9], [0, 0.12, 0.05]);
-    P(g, 'ball', 'coal', [0.8, 0.4, 0.7], [0.2, 0.2, -0.1]);
+    P(g, 'lump', 'coal', [1.2, 0.5, 0.9], [0, 0.12, 0.05]);
+    P(g, 'lump', 'coal', [0.8, 0.4, 0.7], [0.2, 0.2, -0.1]);
   },
   // T-4023: the builders' sand for the mortar, and the grain spilled at an elevator's car doors.
   sand_heap(g) {
-    P(g, 'ball', 'sand', [1.3, 0.45, 1.0], [0, 0.1, 0.05]);
-    P(g, 'ball', 'sand', [0.8, 0.36, 0.7], [0.25, 0.17, -0.1]);
+    P(g, 'lump', 'sand', [1.3, 0.45, 1.0], [0, 0.1, 0.05]);
+    P(g, 'lump', 'sand', [0.8, 0.36, 0.7], [0.25, 0.17, -0.1]);
   },
   // T-4171: a ruin's heap after the Great Fire: broken brick in its ashes, a few whole bricks on it.
   rubble_heap(g) {
-    P(g, 'ball', 'coal', [1.3, 0.42, 1.0], [0, 0.08, 0.05]);
-    P(g, 'ball', 'brick', [0.9, 0.36, 0.75], [0.2, 0.14, -0.1]);
-    P(g, 'ball', 'mortar', [0.5, 0.2, 0.42], [-0.35, 0.1, 0.25]);
+    P(g, 'lump', 'coal', [1.3, 0.42, 1.0], [0, 0.08, 0.05]);
+    P(g, 'lump', 'brick', [0.9, 0.36, 0.75], [0.2, 0.14, -0.1]);
+    P(g, 'lump', 'mortar', [0.5, 0.2, 0.42], [-0.35, 0.1, 0.25]);
     for (const [x, z, a] of [[0.1, 0.32, 0.4], [-0.2, -0.2, 1.2], [0.42, 0.1, -0.5]]) P(g, 'box', 'brick', [0.2, 0.06, 0.1], [x, 0.3, z], [0.25, a, 0.1]);
   },
   grain_heap(g) {
-    P(g, 'ball', 'grain', [1.1, 0.3, 0.9], [0, 0.06, 0.05]);
+    P(g, 'lump', 'grain', [1.1, 0.3, 0.9], [0, 0.06, 0.05]);
   },
   // A rug hung over a trestle in the yard to be beaten.
   rug_rack(g) {
@@ -572,12 +611,12 @@ export const GROUND = Object.freeze({
 });
 
 /** A tool or ground thing of `kind`, ready to be placed, or null for a kind there is none of. */
-export function createTaskThing(kind, { ground = false } = {}) {
+export function createTaskThing(kind, { ground = false, light = false } = {}) {
   const make = (ground ? GROUND : TOOLS)[kind];
   if (!make) return null;
   const g = new THREE.Group();
   g.name = `task-${ground ? 'ground' : 'tool'}:${kind}`;
-  make(g);
+  lightly(light, () => make(g));
   g.userData.fightWeapon = 'task';
   return g;
 }

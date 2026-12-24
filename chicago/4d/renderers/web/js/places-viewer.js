@@ -184,13 +184,25 @@ async function sha256Hex(buffer) {
 }
 
 async function loadFurnitureModel(loader, piece, catalogURL) {
-  const response = await fetch(new URL(piece.model, catalogURL));
+  const response = await fetch(piece.mediaUrl ?? new URL(piece.model, catalogURL));
   if (!response.ok) throw new Error('Furniture model could not be opened: ' + piece.id);
   const model = await response.arrayBuffer();
   if (model.byteLength !== piece.bytes || await sha256Hex(model) !== piece.sha256) {
     throw new Error('Furniture model does not match its catalog entry: ' + piece.id);
   }
-  return (await loader.parseAsync(model, new URL('.', catalogURL).href)).scene;
+  const scene = (await loader.parseAsync(model, new URL('.', catalogURL).href)).scene;
+  if (piece.turn !== undefined) {
+    // The shared period kit uses its own axes and units. Center the actual
+    // footprint on the grab point and put the lowest point on the floor.
+    scene.rotation.y = piece.turn * Math.PI / 180;
+    const box = new THREE.Box3().setFromObject(scene, true);
+    const scale = piece.height / (box.max.y - box.min.y);
+    scene.scale.setScalar(scale);
+    box.getCenter(scene.position);
+    scene.position.y = box.min.y;
+    scene.position.multiplyScalar(-scale);
+  }
+  return scene;
 }
 
 async function loadPlaceModel(loader, file, placeURL, repositoryBase, integrity, onProgress) {

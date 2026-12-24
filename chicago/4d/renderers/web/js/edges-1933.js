@@ -4,8 +4,10 @@
  * from tools/edges_1933.py (edges-1933-data.js); the evidence and its limits
  * are in docs/RESEARCH/worlds-fairs/1933/EDGES.md. */
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import {parkedCar} from './approaches-1933.js';
 import {EDGES} from './edges-1933-data.js';
+import {applySurface1933,surfaceCodes,CAR_TRIM,ASPHALT,CONCRETE,GRAVEL,ENAMEL} from './ground-materials-1933.js';
 
 const sanborn='sanborn_1933_century_progress', guide='century_of_progress_1933_official_guide',
   koss='koss_century_progress_panorama_1933', kaufmann='kaufmann_fabry_century_progress_panorama_1933';
@@ -63,6 +65,7 @@ function kit() {
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
       g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
       g.computeVertexNormals();
+      smoothRuns(g,[[0,p.length/3,32]]); // T-4447: cars and round parts shade smooth
       p.length=c.length=0;
       return g;
     },
@@ -151,7 +154,7 @@ function carGeometry(level) {
   const g=k.geometry(),col=g.attributes.color.array,paint=new Float32Array(col.length/3);
   for(let i=0;i<paint.length;i++) paint[i]=col[i*3]>.999&&col[i*3+1]>.999&&col[i*3+2]>.999?1:0;
   g.setAttribute('paint',new THREE.Float32BufferAttribute(paint,1));
-  return g;
+  return surfaceCodes(g,CAR_TRIM); // T-4451: enamel, rubber, nickel and glass
 }
 
 /** The instance colour paints only the vertices marked `paint`. */
@@ -177,6 +180,7 @@ export async function edges1933(ground,confidence,detail) {
   const textures=[];
   for(const lot of EDGES.lots) {
     const mesh=surface(lot.id,drape(lot.outline,ground,.06),5,0x9a958a,confidence,2);
+    applySurface1933(mesh.material,{layer:GRAVEL,light,wear:true,strength:.9,crack:0,oil:.18,seam:0,broad:.2});
     pieces.push({mesh,record:lotRecord});
     textures.push(texture(mesh,'pbr/roadway/macadam_limestone',0xc9c3b6));
   }
@@ -193,6 +197,7 @@ export async function edges1933(ground,confidence,detail) {
   const driveRecord=record('fair_inner_drive_1933','Inner Drive',
     'The April 1933 plan draws an Inner Drive just outside the fair fence from Soldier Field to about 27th Street, with the parking entrances opening off it. Only official vehicles entered the grounds. Its single carriageway, width and paving are estimates.',[sanborn,guide]);
   const drive=surface('inner-drive',road,4,0x5f5c58,confidence,3);
+  applySurface1933(drive.material,{layer:ASPHALT,light,wear:true,relief:1.1});
   pieces.push({mesh:drive,record:driveRecord});
   textures.push(texture(drive,'pbr/roadway/sheet_asphalt',0xb3ada4));
 
@@ -203,7 +208,8 @@ export async function edges1933(ground,confidence,detail) {
   const geos=Object.fromEntries(levels.map(l=>[l,carGeometry(l)]));
   // T-4436: varnished paint and nickel take a highlight; the reaches are pulled in because
   // the near models now carry round wheels and arched fenders (README: triangles per tier).
-  const mats=Object.fromEntries(levels.map(l=>[l,material(confidence,{roughness:l==='far'?.6:.38,metalness:.18},paintByInstance)]));
+  const mats=Object.fromEntries(levels.map(l=>[l,applySurface1933(material(confidence,{roughness:l==='far'?.6:.38,metalness:.18},paintByInstance),
+    {project:'object',codes:true,layer:ENAMEL,light:light||l==='far',rough:1})]));
   const reach=light?{mid:0,far:40}:{full:0,mid:45,far:110};
   const matrix=new THREE.Matrix4(),tint=new THREE.Color();
   const X=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3();
@@ -263,9 +269,13 @@ export async function edges1933(ground,confidence,detail) {
     fence.block(0,0,0,.11,.11,2.55,0x2f3335);
     if(!light) fence.block(l/2,0,2.37+(h1-h0)/2,l,.05,.06,0x2f3335);
     const ox=-(n1-n0)/l*.15,oy=(e1-e0)/l*.15;
-    footprints.push({id:'fair_fence_1933:'+i,pts:[[e0-ox,n0-oy],[e1-ox,n1-oy],[e1+ox,n1+oy],[e0+ox,n0+oy]],top:Math.max(h0,h1)+2.4});
+    // The 23rd Street steel walk passes above the fence. Keep the panels
+    // solid at grade while letting walkers cross on a deck above the posts.
+    footprints.push({id:'fair_fence_1933:'+i,pts:[[e0-ox,n0-oy],[e1-ox,n1-oy],[e1+ox,n1+oy],[e0+ox,n0+oy]],
+      top:Math.max(h0,h1)+2.55,clearAbove:true});
   }
-  const fenceMesh=new THREE.Mesh(fence.geometry(),material(confidence,{roughness:.85}));
+  const fenceMesh=new THREE.Mesh(fence.geometry(),applySurface1933(material(confidence,{roughness:.85}),
+    {project:'object',layer:ENAMEL,light,rough:.3,strength:.8}));
   fenceMesh.name='context:fair:edges:fence';
   fenceMesh.castShadow=fenceMesh.receiveShadow=true;
   pieces.push({mesh:fenceMesh,record:record('fair_fence_1933','The fair fence',
@@ -314,6 +324,7 @@ export async function edges1933(ground,confidence,detail) {
     const off=(i,d)=>side(i,d/half);
     const court=[...run.map(i=>off(i,half+.6)),...run.slice().reverse().map(i=>off(i,half+30))];
     const courtMesh=surface('gate-23rd-forecourt',drape(court,ground,.05),5,0x9e998e,confidence,2);
+    applySurface1933(courtMesh.material,{layer:GRAVEL,light,wear:true,strength:.85,crack:0,oil:.12,seam:0});
     pieces.push({mesh:courtMesh,record:record('gate_23rd_forecourt_1933','23rd Street entrance forecourt',
       'Where the 23rd Street viaduct came down beside the Inner Drive, opposite the gate. The surface, extent, booths and lamps are reconstructed.',[sanborn,guide])});
     textures.push(texture(courtMesh,'pbr/roadway/macadam_limestone',0xd4cfc4));
@@ -329,7 +340,8 @@ export async function edges1933(ground,confidence,detail) {
       furniture.block(0,1.06,.95,1.7,.12,.06,0x8a6b3f);
       footprints.push({id:'gate_23rd_booth_'+label,pts:[[x-1.4,y-1.4],[x+1.4,y-1.4],[x+1.4,y+1.4],[x-1.4,y+1.4]],top:ground(x,y)+2.7});
     }
-    for(const s of [-30,0,30]) lampSpots.push(P(s,near+1.2));
+    // Keep the southern lamp clear of the steel walk's deck and truss.
+    for(const s of [-27,0,27]) lampSpots.push(P(s,near+1.2));
   }
 
   // --- The 18th Street footbridge: a lattice span on open cross-braced
@@ -441,6 +453,7 @@ export async function edges1933(ground,confidence,detail) {
   slabGeo.computeVertexNormals();
   const slabMat=new THREE.MeshStandardMaterial({color:deckTint,roughness:.92});
   confidence?.patch(slabMat);
+  applySurface1933(slabMat,{layer:CONCRETE,light,strength:.85});
   const slabMesh=new THREE.Mesh(slabGeo,slabMat);
   slabMesh.name='context:fair:edges:18th-bridge-deck';
   slabMesh.castShadow=slabMesh.receiveShadow=true;

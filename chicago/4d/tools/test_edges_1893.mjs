@@ -25,6 +25,8 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`)}`,import.meta.url);
+const {PerspectiveCamera,Raycaster}=await import('three');
+const {createWalker,WALK}=await import('../renderers/web/js/walker.js');
 const {createContext}=await import('../renderers/web/js/context.js');
 const {EDGES_1893:E}=await import('../renderers/web/js/edges-1893-data.js');
 const dataBase=new URL('../data/',import.meta.url);
@@ -34,6 +36,7 @@ const field=await loadHeightfield(scene.terrain_epoch);
 const wet=(e,n)=>!(field.contains(e,n)&&field.sample(e,n)>field.meta.water_surface_m);
 const terrain={surfaceHeight:field.sample,walkHeight:field.sample,isWater:wet};
 const verbose=process.argv.includes('--verbose');
+const midwayWalks=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-walks.json',dataBase)));
 
 // --- Geometry helpers.
 const inside=(e,n,pts)=>{
@@ -101,7 +104,7 @@ for(const [run,pts] of Object.entries(E.runs)) {
       if(fenceLines.some(f=>lineDist(e,n,f)<.3)) continue;
       if(E.gates.some(g=>g.run===run&&Math.hypot(e-g.at[0],n-g.at[1])<=g.span/2+.8)) continue;
       if(E.yard_gates.some(y=>segDist(e,n,...y.a,...y.b)<.5)) continue;
-      if(E.openings.some(y=>segDist(e,n,...y.a,...y.b)<.5)) continue;   // a public street carried over the grounds
+      if(E.openings.some(y=>segDist(e,n,...y.a,...y.b)<.5)) continue;   // viaduct ramps or railway approaches
       if(wet(e,n)||wet(e+1,n)||wet(e-1,n)||wet(e,n+1)||wet(e,n-1)) continue;
       if(inBuilding(e,n,1.0)) continue;
       if(lineDist(e,n,ic)<ICHALF+1) continue;
@@ -177,6 +180,69 @@ for(const detail of ['full','light']) {
     let reached=false;
     for(let d=0;d<=g.walk_m+2;d+=.5) if(paved(e-oe*d,n-on*d)) { reached=true; break; }
     assert.ok(reached,`${g.id}: no paving or path inside`);
+  }
+
+  // Lane dividers are drawn in the gate mesh rather than indexed as
+  // buildings. Check the actual ironwork as well as the end walls.
+  const ray=new Raycaster();
+  for(const g of E.gates) {
+    const {mesh}=edges.pieces.find(p=>p.record.id===g.id);
+    const [e,n]=g.at,[oe,on]=g.o;
+    let x=-(g.turnstiles*.8+g.exits*1.1)/2;
+    ray.ray.direction.set(-oe,0,on).normalize();
+    ray.far=3.6;
+    for(let i=0;i<g.turnstiles+g.exits;i++) {
+      const width=i<g.turnstiles ? .8 : 1.1;
+      for(const side of [-WALK.radius,0,WALK.radius]) for(const z of [.15,.85,1.05,1.65]) {
+        const offset=x+width/2+side;
+        ray.ray.origin.set(e+oe*1.8+on*offset,field.sample(e,n)+z,-n-on*1.8+oe*offset);
+        assert.equal(ray.intersectObject(mesh,false).length,0,g.id+' obstructed lane '+(i+1));
+      }
+      x+=width;
+    }
+  }
+
+  // Follow the mapped street approaches to the Midway and back without
+  // teleporting through the fence. Keep both neighbouring panels solid.
+  const walker=createWalker({camera:new PerspectiveCamera(),terrain,decks:city.decks,spawn:scene.spawn});
+  walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+  const state=walker.state;
+  assert.equal(E.openings.filter(o=>o.kind==='subway').length,2);
+  assert.equal(E.openings.filter(o=>o.kind==='east_passage').length,2);
+  for(const [run,name] of [
+    ['mw_n','West subway entrance approach from 59th Street'],
+    ['mw_s','West subway entrance approach from 60th Street'],
+    ['mw_n','North entrance passage'],
+    ['mw_s','South entrance passage at Irish Industries']
+  ]) {
+    const walk=midwayWalks.features.find(f=>f.name===name);
+    // The north passage is a court. Use the district test's walk past its kiosks.
+    const line=walk.line??[[4086.5,-11005],[4086.5,-11064]];
+    const {a,b,kind}=E.openings.find(o=>o.run===run&&o.what===name);
+    const span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    assert.ok(Math.abs(span-(walk.width_m??4))<.02,name+' spans only the walk');
+    const e=(a[0]+b[0])/2,n=(a[1]+b[1])/2;
+    assert.ok(paved(e,n),name+' on paving');
+    if(walk.line) assert.ok(lineDist(e,n,line)<.02,name+' centred on paving');
+    else assert.ok(inside(e,n,walk.polygon)&&lineDist(e,n,line)<.5,name+' within court lane');
+    for(const [x,y] of [a,b]) assert.ok([...near(x,y)].some(f=>f.id.startsWith(kind+'_post_1893:')&&inside(x,y,f.pts)),name+' solid posts');
+    for(const side of [-1,1]) {
+      const t=side*(span/2+1)/span;
+      const x=e+t*(b[0]-a[0]),y=n+t*(b[1]-a[1]);
+      assert.ok(blocker(x,y)?.id.startsWith('fair_fence_1893:'),name+' adjoining fence');
+    }
+    walker.teleport({local_e:line[0][0],local_n:line[0][1]});
+    for(const [x,y] of [...line.slice(1),...line.slice(0,-1).reverse()]) {
+      const distance=()=>Math.hypot(x-state.e,y-state.n);
+      walker.teleport({yaw_deg:Math.atan2(x-state.e,y-state.n)*180/Math.PI});
+      while(distance()>.16) {
+        const before=distance(),grade=state.groundY;
+        walker.update(.05,move);
+        assert.ok(before-distance()>.02&&!state.flying&&!wet(state.e,state.n)&&Math.abs(grade-state.groundY)<=.35,
+          detail+' '+name+' blocked near '+[state.e,state.n]);
+      }
+    }
   }
 
   // 5. Stands clear of everything else.

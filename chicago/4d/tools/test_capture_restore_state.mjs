@@ -69,27 +69,43 @@ async function fencePair({peak = 8, count = 5, residual = 0, fail = false} = {})
   const group = {visible: true}, frames = [];
   api.enclosures = {group};
   api.setAnimationHold = value => { api.held = value; };
-  api.capture = async grid => {
+  // Mirror the renderer's single pending readback. A model completing just
+  // after the first draw must not land between these three measurements.
+  let pending = null, arrived = false;
+  api.capture = grid => {
     assert.equal(grid, 96);
+    assert.equal(pending, null, 'draw each requested frame before asking for another');
+    return new Promise((resolve, reject) => {
+      const request = pending = {resolve, reject};
+      // Without an explicit step, capture is answered by the next frame.
+      queueMicrotask(() => { if (pending === request) api.step(); });
+    });
+  };
+  api.step = () => {
     assert.ok(api.held && !people.group.visible);
+    if (!frames.length) queueMicrotask(() => { arrived = true; });
+    const {resolve, reject} = pending;
+    pending = null;
     frames.push(group.visible);
-    if (!group.visible && fail) throw Error('hidden capture failed');
+    if (!group.visible && fail) return reject(Error('hidden capture failed'));
     const cells = Array(100).fill(0);
     if (!group.visible) cells.fill(peak, 0, count);
     else if (frames.length === 3) cells[0] = residual;
-    return {cells};
+    if (arrived) cells[0] += 4;
+    resolve({cells});
   };
   let passed;
   context.check = (_, ok) => { passed = ok; };
   try {
     await context.checkFenceVisibility(page, 'fence');
     assert.deepEqual(frames, [true, false, true]);
+    assert.ok(arrived, 'the queued arrival still ran');
     return passed;
   } finally {
     assert.ok(group.visible && !api.held && people.group.visible && people.update === live);
   }
 }
-assert.equal(await fencePair(), true);
+assert.equal(await fencePair(), true, 'a late load cannot change the bracket after the first draw');
 assert.equal(await fencePair({peak: 0}), false, 'missing fence');
 assert.equal(await fencePair({count: 3}), false, 'insufficient mean contrast');
 assert.equal(await fencePair({peak: 5, count: 10}), false, 'insufficient peak contrast');

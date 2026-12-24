@@ -2673,6 +2673,7 @@ function addTree(buf, spec, x, groundY, z, rnd, scale = 1) {
  * @param {boolean} [o.lowSpec]     true on touch/mobile: fewer stems, coarser band
  */
 export async function createTrees({
+  trackTreeShadows = null,
   initialDate = null,
   dataBase, terrain, footprints = [], growthBlocked = () => false,
   confidence = null, problems = [], lowSpec = false, detail = 'full',
@@ -3278,7 +3279,7 @@ export async function createTrees({
   // waterline margin: fewer of the same trees in the same places, never a
   // different wood. `lowSpec` is the device guess; an explicit choice outranks it.
   const level = lowSpec && detail === 'full' ? 'light' : detail;
-  const grown = new TreeInstances({ level, cull: true, footprints, confidence,
+  const grown = new TreeInstances({ level, cull: true, footprints, confidence, trackTreeShadows,
     waterAt: (e,n) => terrain.isWater?.(e,n),
     groundAt: (e,n) => terrain.surfaceHeight(e,n) });
   /**

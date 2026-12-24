@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import { THREE, createHumanExpression, expressionTestScope } from './human_expression_test_scope.mjs';
+import { createApproachPlanner } from '../renderers/web/js/human-approach.js';
 
 // Match native source blocks in both LF and CRLF checkouts.
 const readSource = async (name) => (await readFile(new URL(`../renderers/web/js/${name}`, import.meta.url), 'utf8'))
@@ -91,15 +92,37 @@ function body() { const values = []; return {values,scene:new THREE.Group(),face
 function actor() {
   const a = {disposed:false,recheck:0,inRange:true,tier:'full',lod:0,wanted:0,instance:{lod:{}},root:new THREE.Group(),
     counters:{updates:0,animated:0,faced:0},body:body(),visualIdleBody:null,state:'standing',clipName:'idle_natural_v1',
-    blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},applyCosts(){},teardown(){},
+    blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},blinkFace(){},applyCosts(){},teardown(){},
     // T-3439: parked levels, pruned when the figure leaves range.
     parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); },
     // T-3553: work at a task (human-tasks.js) eases its posture in on the bounded dt.
-    stepTask(){},dropTaskThings(){}};
+    stepTask(){},dropTaskThings(){},
+    // T-4317: a figure not drawn puts its tools out of sight with it.
+    stowTaskThings(){}};
   a.emotion = createHumanExpression({ id: 'clock-fixture', scene: a.root, pool: standaloneExpressionPool('full') });
   a.distanceForTest = 2;
   a.step = (dt, visualDt) => actorUpdate.call(a,dt,{distanceTo() { return a.distanceForTest; }},visualDt);
   return a;
+}
+// T-4560. Reuse the actor options across a change of clip and a released
+// grip. Neither a held prop nor an authored idle should leave a stale flag.
+{
+  const person = actor(), seen = [];
+  person.life = { bound: true, apply(_, opts) { seen.push([opts.naturalStanding, opts.busy, opts.basket]); } };
+  person.actions = { carrying: 'r' };
+  person.step(.05, .05);
+  person.actions.basket = true;
+  person.step(.05, .05);
+  person.actions.basket = false;
+  person.actions.carrying = null;
+  person.step(.05, .05);
+  person.clipName = 'idle';
+  person.taskState = { kind: 'haul' };
+  person.placeTaskThings = () => {};
+  person.step(.05, .05);
+  person.taskState = null;
+  person.step(.05, .05);
+  assert.deepEqual(seen, [[true, true, false], [true, false, true], [true, false, false], [false, true, false], [false, false, false]]);
 }
 const a = actor(); a.step(.05,50); assert.equal(a.body.values.at(-1),0,'New body starts without unseen animation');
 a.step(.05,1.8); assert.equal(a.body.values.at(-1),1.8); assert.equal(a.walks.at(-1),.05); assert(Math.abs(a.blinkClock-.1)<1e-12,'Face and routes keep bounded dt');
@@ -141,7 +164,9 @@ const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disp
 const layerOf = (shown, kept = () => true, one = {}) => {
   const actors = new Map([['one',{inRange:true,instance:{},root:{visible:true},update(...args){forwarded.push(args);},...one}]]);
   const hairBudget = {actors,update(...args){hairFrames.push(args);}};
-  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set());
+  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep','timing','eyeAt','meet',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set(),null,null,
+    // T-4293: the camera's track and the levels prepared ahead (human-approach.js); these stand-ins prepare nothing.
+    createApproachPlanner({ choose: () => -1 }));
   fn.one = actors.get('one');
   return fn;
 };

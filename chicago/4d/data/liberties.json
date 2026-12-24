@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1670,
+  "count": 1727,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -236,6 +236,14 @@
     {
       "id": "chicago_water_tower_1871",
       "name": "The Water Tower (W. W. Boyington, 1869), Chicago Avenue at Pine Street"
+    },
+    {
+      "id": "christian_brothers_academy_1871",
+      "name": "Academy of the Christian Brothers, Van Buren Street"
+    },
+    {
+      "id": "church_of_the_messiah_wabash_1871",
+      "name": "Church of the Messiah (Unitarian), Wabash Avenue at Hubbard Court"
     },
     {
       "id": "city_bridewell_1871",
@@ -890,6 +898,10 @@
       "name": "Hayes School, Leavitt Street"
     },
     {
+      "id": "haymarket_hay_scales_1871",
+      "name": "The city weigher's hay scales, Haymarket"
+    },
+    {
       "id": "heacock_house_monroe",
       "name": "Russel E. Heacock's House, Monroe Street"
     },
@@ -940,6 +952,10 @@
     {
       "id": "holy_family_girls_school_1871",
       "name": "Holy Family School for Girls, West Taylor Street"
+    },
+    {
+      "id": "holy_name_academy_1871",
+      "name": "Academy of the Holy Name (Sisters of Charity), Huron Street"
     },
     {
       "id": "holy_name_cathedral_1871",
@@ -2362,6 +2378,10 @@
       "name": "Ogden School, Chestnut Street"
     },
     {
+      "id": "ogdens_grove_hall_1871",
+      "name": "Ogden's Grove Hall and saloon, Clybourn Avenue"
+    },
+    {
       "id": "old_bank_building",
       "name": "The Old Bank Building"
     },
@@ -2484,6 +2504,10 @@
     {
       "id": "potawatomi_trading_lodges_1812",
       "name": "The Potawatomi lodges by the river, 1812"
+    },
+    {
+      "id": "prairie_avenue_seminary_1871",
+      "name": "Prairie Avenue Seminary, Prairie Avenue"
     },
     {
       "id": "protection_hook_ladder_1871",
@@ -19455,14 +19479,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 175
+        "count": 176
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 175 structures (173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 176 structures (175 until later work's Academy of the Holy Name in the 1871 scene, 2026-12-19, on the North Side ground Alexander Wolcott entered in 1830; 173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -19490,6 +19514,7 @@
         }
       ],
       "work_refs": [
+        "T-4193",
         "T-4166",
         "T-3955",
         "T-4005",
@@ -80422,7 +80447,7 @@
         },
         {
           "label": "Liberties within it",
-          "text": "the side saddle is a reconstructed period pattern (a flat seat, a fixed head on the near side, one stirrup on the near side, on the year's own cloth and girth, in the year's leather), not a particular surviving saddle. The leaping head, the pommel over the left thigh, was only coming into use in the 1830s and is left out of 1835, whose saddle has the fixed head alone; the 1904 saddle has both, and in 1904 her left leg hangs a little lower and her right foot a little further forward so the leaping head comes down over her left thigh clear of it (`fit.side.bodies`, the same test). Her seat (the right thigh round the fixed head, the knee lifted to it and the lower leg down the near shoulder, the left foot in the iron on a shorter leather) is placed by `fit.side`, measured so that her body stays out of the horse at every pace and the fixed head clear of her leg (the riding test). She rides in the dress she chose. A riding habit is among her dresses in 1835 and 1904 (the visitor person data riding habit): the year's own woman's body (the plain dress of 1835, the shirtwaist and walking skirt of 1904) in one dark cloth, dark green in 1835 and navy in 1904, its apron, straw hat and basket set aside, and a black hat drawn by the walkthrough's human hats code (a tall round hat in 1835, a low hard hat in 1904). The colours and the hats are the general dress of a lady riding in those years, chosen, not read from any record of a Chicago habit; the habit's bodice is the dress's own cut, not a habit's tailoring. On the side saddle her skirt is laid over a sheet drawn over her legs and falling to below her foot on the near side and over the saddle on the off side (the walkthrough's rider drape code HABIT), the shape a habit's long skirt took; how it lay is drawn from that general shape, not from a record. The owner, 2026-11-19: *\"you can see her leg through the riding habit\"*: the sheet now stands 8 cm off her legs (it was 3.5) and the skirt is on it from just under her hips, so the skirt's flat panels no longer cut across her knees; the habit is a little fuller over the knees than before. Where it falls over the saddle on the off side it lies over the saddle cloth and flaps, not on the coat under them, where it came through the cloth in dark patches. The saddle is changed when she mounts (the horse stood still for it)."
+          "text": "the side saddle is a reconstructed period pattern (a flat seat, a fixed head on the near side, one stirrup on the near side, on the year's own cloth and girth, in the year's leather), not a particular surviving saddle. The leaping head, the pommel over the left thigh, was only coming into use in the 1830s and is left out of 1835, whose saddle has the fixed head alone; the 1904 saddle has both, and in 1904 her left leg hangs a little lower and her right foot a little further forward so the leaping head comes down over her left thigh clear of it (`fit.side.bodies`, the same test). Her seat (the right thigh round the fixed head, the knee lifted to it and the lower leg down the near shoulder, the left foot in the iron on a shorter leather) is placed by `fit.side`, measured so that her body stays out of the horse at every pace and the fixed head clear of her leg (the riding test). She rides in the dress she chose. A riding habit is among her dresses in 1835 and 1904 (the visitor person data riding habit): the year's own woman's body (the plain dress of 1835, the shirtwaist and walking skirt of 1904) in one dark cloth, dark green in 1835 and navy in 1904, its apron, straw hat and basket set aside, and a black hat drawn by the walkthrough's human hats code (a tall round hat in 1835, a low hard hat in 1904). The colours and the hats are the general dress of a lady riding in those years, chosen, not read from any record of a Chicago habit; the rider now has a shaped jacket with reconstructed lapels over that base (“How clothes hang across the six years”). On the side saddle her skirt is laid over a sheet drawn over her legs and falling to below her foot on the near side and over the saddle on the off side (the walkthrough's rider drape code HABIT), the shape a habit's long skirt took; how it lay is drawn from that general shape, not from a record. The owner, 2026-11-19: *\"you can see her leg through the riding habit\"*: the sheet now stands 8 cm off her legs (it was 3.5) and the skirt is on it from just under her hips, so the skirt's flat panels no longer cut across her knees; the habit is a little fuller over the knees than before. Where it falls over the saddle on the off side it lies over the saddle cloth and flaps, not on the coat under them, where it came through the cloth in dark patches. The saddle is changed when she mounts (the horse stood still for it)."
         },
         {
           "label": "Re-opens on",
@@ -80672,7 +80697,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-26",
-      "revised": null,
+      "revised": "2026-12-24",
       "fields": [
         {
           "label": "Decision",
@@ -80689,6 +80714,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-26 (T-3553)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-24 (T-4309). Leather and silk have their own surfaces in the cloths' one program (`renderers/web/js/fabric.js` `HIDES`, `SILK`): a hide's grain, the creases where a shoe bends and round the ankle, a shine read from the roughness the body's export gave its leather, scuffs where there is least of it, a deerskin's and a buff belt's matt nap, and a silk's brighter highlight. Every number of them is an authoring choice; no surviving boot, legging or dress of these people is claimed. A garment is drawn as deerskin or as silk only where the person's own dress record says so in words (`wornCloths`: \"smoked deerskin leggings\", \"a suit of smoked deer-skin, hunting shirt and trousers\", \"a black silk dress\"); the words themselves are the dress records' own reconstructions, under their own entries."
         }
       ],
       "work_refs": [
@@ -94389,7 +94418,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "the number, depth and rise of the rows, the boards and their colours, the rail, the fence, the sand; the tank's size, place, curb and water; how many alligators, their size, build and colour (lofted bodies on a jointed spine: trunk and legs, head, lower jaw, four tail pieces), where they lie and how they move. No wrestler is drawn in the tank and nothing of the Seminole village is drawn: no source here shows either, and the project draws no person it cannot dress from a source."
+          "text": "the number, depth and rise of the rows, the boards and their colours, the rail, the fence, the sand; the tank's size, place, curb and water; how many alligators, their size, build and colour (lofted bodies on a jointed spine: trunk and legs, head, lower jaw, four tail pieces), where they lie and how they move. The owner requested the performance on 2026-12-20. One anonymous adult uses the shared shirt-sleeved worker in light work clothes and dark trousers. The clothing, crouch, hand positions, tail movement and 24-second sequence are inferred. The guide establishes the activity. It supplies no individual identity, exact gestures or schedule. The same water, animals and tiered seating now serve the village and the show frontage."
         },
         {
           "label": "How to resolve",
@@ -94405,6 +94434,7 @@
         }
       ],
       "work_refs": [
+        "T-4462",
         "T-4411"
       ]
     },
@@ -97030,7 +97060,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions. At the exhibition homes, room displays suggest what a visitor could see through the windows. The furnishings, their arrangement, the blinds, terrace rails, reflectance, colors, frames and hardware are reconstructed. Border lengths, shrub species and spacing are estimates from the planting visible on guide page 72. The identification of the Sloane house and Cypress Lodge remains tentative. The café assignments, bay divisions, service equipment, glazing, trim, door setbacks and liner reception are estimates. The village arcade uses inferred counters and textiles. The Edwards identification in the photograph is provisional. Beam ends, awnings, food, crockery, game layouts, prizes, piece of work windows and sign supports interpret views that do not establish exact dimensions or stock on July 1. The height of the Flying Turns sign follows the street photo. The higher view disagrees. Ride fixtures, piece of work stock, colors and recesses are estimates. The Sky Ride uses a similar queue on both banks. The entrance photograph does not settle the date, station or exact dimensions. Adler’s case, fluting and drum recesses use estimated dimensions. The upper sign and a possible lower stair are withheld pending date and grade evidence. The Travel and Transport lattice, repeated fan details, choice of wing and paint colors are estimates, as are the glazing and curved return at General Motors. The guide controls the south entrance where views differ. The States Building panel order, flag supports and terrace depth are inferred. Its arch backs stay closed. The glass tower setbacks, gold field, returns, joints, canopy and colors are estimates. The seat spacing, canopy colors, stage curb and scenery at Wings of a Century remain approximate. No July 1 performance or lighting is assumed. The date of the flower display is uncertain. Trellis spacing, the opposite pair, planting and colors are estimates. At Chrysler the intermediate step height, lettering around the north drum, door spacing and glazing colors remain inferred. The Federal Building entrance (the project's notes on federal views), General Exhibits sunshade and terrace rails (the project's notes on general exhibits views) and garden borders (the project's notes on garden views) follow the visible silhouettes. Groove counts, rail depths and clipping heights are estimates. The Electrical Court postcard does not distinguish the two seasons. The terrace stairs remain unresolved. The April insurance plan marks four ramps. The General Exhibits (the project's notes on general exhibits views) grades, direction and landing widths are estimates. The photographs leave the exact Hall of Religion garden (the project's notes on religion views) positions, the Adler mosaics (the project's notes on adler) and the Federal Building’s hidden pylon faces uncertain. No July 1 ramp schedule or precise switching time for the colored lights has been established."
+          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions. At the exhibition homes, room displays suggest what a visitor could see through the windows. The furnishings, their arrangement, the blinds, terrace rails, reflectance, colors, frames and hardware are reconstructed. Border lengths, shrub species and spacing are estimates from the planting visible on guide page 72. The identification of the Sloane house and Cypress Lodge remains tentative. The café assignments, bay divisions, service equipment, glazing, trim, door setbacks and liner reception are estimates. The village arcade uses inferred counters and textiles. The Edwards identification in the photograph is provisional. Beam ends, awnings, food, crockery, game layouts, prizes, piece of work windows and sign supports interpret views that do not establish exact dimensions or stock on July 1. The height of the Flying Turns sign follows the street photo. The higher view disagrees. Ride fixtures, piece of work stock, colors and recesses are estimates. The Sky Ride uses a similar queue on both banks. The entrance photograph does not settle the date, station or exact dimensions. Adler’s case, fluting and drum recesses use estimated dimensions. The upper sign and a possible lower stair are withheld pending date and grade evidence. The Travel and Transport lattice, repeated fan details, choice of wing and paint colors are estimates, as are the glazing and curved return at General Motors. The guide controls the south entrance where views differ. The States Building panel order, flag supports and terrace depth are inferred. Its arch backs stay closed. The glass tower setbacks, gold field, returns, joints, canopy and colors are estimates. The seat spacing, canopy colors, stage curb and scenery at Wings of a Century remain approximate. No July 1 performance or lighting is assumed. The date of the flower display is uncertain. Trellis spacing, the opposite pair, planting and colors are estimates. At Chrysler the intermediate step height, lettering around the north drum, door spacing and glazing colors remain inferred. The Federal Building entrance (the project's notes on federal views), General Exhibits sunshade and terrace rails (the project's notes on general exhibits views) and garden borders (the project's notes on garden views) follow the visible silhouettes. Groove counts, rail depths and clipping heights are estimates. The Electrical Court postcard does not distinguish the two seasons. The terrace stairs remain unresolved. The April insurance plan marks four ramps. The General Exhibits (the project's notes on general exhibits views) grades, direction and landing widths are estimates. The photographs leave the exact Hall of Religion garden (the project's notes on religion views) positions, the Adler mosaics (the project's notes on adler) and the Federal Building’s hidden pylon faces uncertain. No July 1 ramp schedule or precise switching time for the colored lights has been established. The Infant Incubators (the project's notes on incubators) occupy the corner indicated by Official Guide map 67 and pages 186 and 217. The Koss panorama and a close photograph bound the silhouette, clerestory and lettering. The split insurance sheets leave the diagonal entrance, footprint, height, ornaments, booths, paint shades and pennants approximate. The Paris funnels do not align precisely in this reconstruction. Nearby signposts and those at Sinclair, Miniature Village and the Avenue of Flags follow photographed examples. Their positions, colors and indistinct captions are estimates. The curb follows a smoothed line through the map joins."
         },
         {
           "label": "How to resolve",
@@ -99132,6 +99162,40 @@
       ]
     },
     {
+      "id": "L-1893-cottage-grove-cable-4414",
+      "title": "The Cottage Grove cable cars running down the fair scene's west edge, past the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the Wabash and Cottage Grove cable's two tracks down Cottage Grove Avenue the whole length the fair scene draws it, from 56th Street to 67th Street, with a slot between each pair of rails, and run four trains each way on the right-hand track: a green grip car and two open trailers, signed SEVENTY-THIRD ST. going south and MADISON ST. going north, running on past both ends of the drawn avenue. They call just short of each cross street that meets the avenue and at the Midway Plaisance's Cottage Grove entrance. Riders step down into the street and those waiting step up, as at the downtown corners; at the Midway a northbound car stands just south of the entrance's piece of work booths, and its riders walk past the car's front, up along the booths' street side and in through the first exit gate, while people come out the same way to ride. Board at any stop and ride with the gripman, or take the grip and hand it back."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-19 (\"Keep going\"), and the piece of work's acceptance (\"Cable cars on Cottage Grove and the other approach lines run where the 1893 scene draws them\"). Rand, McNally & Co.'s 1893 guide (Rand, McNally & Co.’s Bird’s-Eye Views and Guide to Chicago): pp. 44–45, the Wabash and Cottage Grove cable runs south on Cottage Grove Avenue from 22nd Street, with electric connections at 73rd Street; p. 238, \"the cable, which here runs on Cottage Grove Avenue at a high rate of speed, will carry you at once to the gates of Jackson Park\"; p. 306, the Cottage Grove lines \"reach both the main park and Midway Plaisance\". The avenue, the fence, the entrance and its booths are the scene's own (the 1893 context data, the walkthrough's edges 1893 data code); the cars are the downtown line's (the walkthrough's downtown transit 1893 code)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The track spacing and the slot; the number of trains, their speed, signs and trailers; which stops they make and where they stand; who rides, gets off and on; the walk in at the entrance. Beside the Midway the tracks lie 2.5 m west of the drawn street's middle, easing back over the next block each way, because the drawn fence stands 5.9 m from that middle with its piece of work booths in the street. People who get off at the cross streets wait in the street beside the track (no walks are drawn along the avenue). No car turns east at 55th Street for the park's north gates, outside the scene."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A Chicago City Railway track plan or photograph of Cottage Grove Avenue at the Midway in 1893, its timetable and car assignments, and a measured plan of the Cottage Grove entrance against the street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
+    },
+    {
       "id": "L-1871-downtown-4192",
       "title": "The Lind Block, Hooley's Opera House and five banks and office blocks of 1871 from Andreas's engravings, and the city record's named blocks and halls on their fronts",
       "section": "per_subject",
@@ -99396,12 +99460,114 @@
       ]
     },
     {
+      "id": "L-1871-academies-4193",
+      "title": "The Prairie Avenue Seminary, the Christian Brothers' academy and the Academy of the Holy Name, read on the directory's page images",
+      "section": "per_subject",
+      "subjects": [
+        "christian_brothers_academy_1871",
+        "holy_name_academy_1871",
+        "prairie_avenue_seminary_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "christian_brothers_academy_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "christian_brothers_academy_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "christian_brothers_academy_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_academy_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_academy_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_academy_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "prairie_avenue_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "prairie_avenue_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "prairie_avenue_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        }
+      ],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, on the 1871 missing-places audit (\"tell me if anything at all is missing\", then \"seminaries and nunneries\"); the two academies this work left because the directory's scanned text tore their numbers are read on its page images and built, and the Academy of the Holy Name, which Andreas puts in a building of its own, with them."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards' 1871 directory read on the page images: 'ACADEMY OF THE CHRISTIAN BROTHERS—99 East Van Buren', 'ACADEMY OF THE HOLY NAME—295 and 297 Huron', 'PRAIRIE AVENUE SEMINARY—821 Prairie av.' (p. 48), 'Christian Brothers College, Bro. Mathew, prin. 99 Van Buren' (p. 198); Prairie Avenue 'is numbered to correspond with State' (street guide, p. 60), '586 State, cor 12th' (p. 53) and G. S. Ingraham at '882 Prairie av.' (p. 461), the corner lot north-west of Eighteenth Street (old No. 882, the Tribune's permit of 8 August 1875). Andreas vol. 2: the academy at No. 99 Van Buren Street 1869-1871 (p. 115); the Prairie Avenue Seminary, Oscar Fullaber, Nos. 819 and 821 Prairie Avenue, 1870-1871, grown from Mrs. Alice Barker's school at No. 819 of 1868 (p. 116); the Academy of the Holy Name moved in 1861 into an old college building moved to Nos. 295-97 Huron Street and destroyed in the fire (p. 404). Andreas vol. 3, p. 416: the Catholic library association's first meeting 'in the Academy of the Christian Brothers, on Van Buren Street'. Colbert and Chamberlin, p. 293: 'Christian Brothers' College, $80,000' among the fire's losses."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all three forms (no picture of any was found): the Prairie Avenue Seminary as a brick house of two storeys and an attic, the Christian Brothers' academy as a four-storey brick school under a mansard, the Academy of the Holy Name as a two-storey frame house (Andreas says only 'an old college building' moved to the lot); every footprint's size. Their places along their streets: Nos. 819-821 Prairie Avenue read on a line between two numbers the directory prints (586 State at Twelfth Street, 882 Prairie at Eighteenth), about 22 m south of Sixteenth Street, the east side taken for the odd numbers; No. 99 Van Buren Street read from the corner numbers of the five downtown east-west streets the scene anchors (their median), at Fourth Avenue, on the north side at the corner west of Fourth Avenue; Nos. 295-97 Huron Street where the scene's numbering model puts them (its pooled rate, no anchor on Huron), on the north side. For the first two the scene's numbering model, which numbers Prairie Avenue and Van Buren Street at a pooled rate, would put them a block or more away, and is not followed."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered atlas or Sanborn-type plan of 1869-71 for Prairie Avenue at Sixteenth Street, Van Buren Street at Fourth Avenue and Huron Street west of State; any picture of the three buildings; for the numbering, a period street-numbering table for Van Buren and Huron Streets."
+        },
+        {
+          "label": "Covers",
+          "text": "`prairie_avenue_seminary_1871.school_1871.footprint`, `prairie_avenue_seminary_1871.school_1871.form.composition`, `prairie_avenue_seminary_1871.school_1871.position`, `christian_brothers_academy_1871.school_1871.footprint`, `christian_brothers_academy_1871.school_1871.form.composition`, `christian_brothers_academy_1871.school_1871.position`, `holy_name_academy_1871.school_1871.footprint`, `holy_name_academy_1871.school_1871.form.composition`, `holy_name_academy_1871.school_1871.position`."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on institutions 1871; at 16:00 on 8 October 1871 stand on Prairie Avenue south of Sixteenth Street, at Van Buren Street and Fourth Avenue, and on Huron Street west of State Street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4193)."
+        }
+      ],
+      "work_refs": [
+        "T-4193"
+      ]
+    },
+    {
       "id": "L-1871-markets-parks-4194",
       "title": "The West Market Hall and the Haymarket, the Couch tomb, the old Catholic Cemetery, Washington Skating Park Hall, and Doolittle's and Miller Brothers' ship yards",
       "section": "per_subject",
       "subjects": [
         "catholic_cemetery_1871",
         "couch_tomb_1871",
+        "haymarket_hay_scales_1871",
         "washington_skating_park_hall_1871",
         "west_market_hall_1871"
       ],
@@ -99432,6 +99598,12 @@
         },
         {
           "domain": "structure",
+          "structure": "haymarket_hay_scales_1871",
+          "phase": "hay_scales_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
           "structure": "washington_skating_park_hall_1871",
           "phase": "hall_by_1871",
           "aspect": "footprint"
@@ -99458,19 +99630,19 @@
         },
         {
           "label": "Not invented",
-          "text": "the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, the street widened for it from Desplaines to Halsted and made the city's hay market by an 1860 ordinance, farmers selling from their wagons in the street, the hall torn down about a year after the fire (City of Chicago, Fulton-Randolph Market District designation report, pp. 4, 8-9); its two storeys, gable to the east and bell tower (Palmatary's 1857 view, key 19); its upper hall's evening schools of 1856 and the Second Precinct Station at its west end (Andreas vol. 2). The Couch tomb's place, year, architect and weight (Chicago Park District; HMDB) and its form (today's photographs; the tomb is unchanged since 1858). The Catholic Cemetery \"On North side, bet. Schiller and North av.\" (Edwards 1871), lettered by Mitchell's 1870 map from Dearborn Street to the lake, faced by houses on Dearborn Street (Andreas's fire narrative). Washington Skating Park Hall at \"W. Randolph se. cor. Sheldon\" (Edwards 1871, public halls). E. M. Doolittle's dry dock at 64 West Charles Street, between Van Buren and Harrison on the South Branch, and Miller Bros.' ship yard on the North Branch at North Halsted (Edwards 1871)."
+          "text": "the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, the street widened for it from Desplaines to Halsted and made the city's hay market by an 1860 ordinance, farmers selling from their wagons in the street, the hall torn down about a year after the fire (City of Chicago, Fulton-Randolph Market District designation report, pp. 4, 8-9); its two storeys, gable to the east and bell tower (Palmatary's 1857 view, key 19); its upper hall's evening schools of 1856 and the Second Precinct Station at its west end (Andreas vol. 2). The Couch tomb's place, year, architect and weight (Chicago Park District; HMDB) and its form (today's photographs; the tomb is unchanged since 1858). The Catholic Cemetery \"On North side, bet. Schiller and North av.\" (Edwards 1871), lettered by Mitchell's 1870 map from Dearborn Street to the lake, faced by houses on Dearborn Street (Andreas's fire narrative); its 1845 plat's twenty-foot square lots with north-south alleys five and six feet wide between their columns, burials stopped in 1866, families moving their dead to Calvary from 1860, and the ground still a cemetery of some thirty acres in December 1872, its bodies taken up from 1873 (Bannos, Hidden Truths, reading the plat and the Tribune of 1872, 1873 and 1876); its graves marked with crosses 'in every manner of design, somber with black paint or bright with fanciful colors, or still white in chiseled marble', on monuments and modest graves, and with headstones and foot-stones on graded mounds (Pinkerton 1878, of 1857, pp. 74-85). Washington Skating Park Hall at \"W. Randolph se. cor. Sheldon\" (Edwards 1871, public halls). The city weigher's scales and building moved to West Randolph Street with the hay market by the Council's order of 24 August 1868, the scales 'located on the site of the present scales near Union street' (Proceedings 1868-69, pp. 182-183); the weigher furnished his own scales and office building, $660 the lot (his letter of 15 March 1870, Proceedings 1869-70); the market still on West Randolph Street in May 1871, 33,740 loads weighed in the year (Proceedings 1870-71, 15 May 1871); a load weighed on its wagon and the wagon again empty (the hay ordinance of 1872, Proceedings 1871-72). E. M. Doolittle's dry dock at 64 West Charles Street, between Van Buren and Harrison on the South Branch, and Miller Bros.' ship yard on the North Branch at North Halsted (Edwards 1871)."
         },
         {
           "label": "What is reconstructed",
-          "text": "the widened street's width, 36.6 m, read off the building lines that face each other across West Randolph Street today (OpenStreetMap, OpenStreetMap contributors. Building outlines along West Randolph Street…); the hall's size (the State Street hall's eighty feet long), its bays, round-arched stall openings, colours and its tower's size; how the Randolph Street horse cars passed the hall (here their two tracks part round it and close up beyond); the farmers' wagons, thirteen in two rows in the street west of Union Street, drawn empty, with no hay load or weigh scale. The Couch tomb's measurements and its iron railing's form (today's is a replica). The Catholic Cemetery's bounds against the shore and the Lake Hospital, its board fence, its path and its trees, and its graves: one patch by Dearborn Street, the rows, the gaps left by the removals to Calvary, every marker's kind, size and place, and no crosses (the marker kit has none). Washington Skating Park Hall's whole form, a two-storey frame hall, and its size; its skating ground is not drawn. Both ship yards' plans: the dry dock's size (64 by 14 m), its flooded basin shut at the quay, the shops and timber stacks; Miller Brothers' corner of the crossing (the north-west), its two launching ways and the vessel in frame on its stocks."
+          "text": "the widened street's width, 36.6 m, read off the building lines that face each other across West Randolph Street today (OpenStreetMap, OpenStreetMap contributors. Building outlines along West Randolph Street…); the hall's size (the State Street hall's eighty feet long), its bays, round-arched stall openings, colours and its tower's size; how the Randolph Street horse cars passed the hall (here their two tracks part round it and close up beyond); the farmers' wagons, thirteen in two rows in the street west of Union Street, each loaded with loose hay heaped above its box's sides: how full each load is, the heap's shape and lean and its colour (the 1812 haystacks' combed-hay sheet) are reconstructed, and so is that every wagon stands loaded at the scene's hour. The city weigher's hay scales: a planked wagon platform fourteen feet by eight and a one-room frame scale house beside it, their size, form and boards drawn at the common size of a wagon scale; their place, just west of Union Street on the north row's line, is read from 'near Union street', and that they still stood there on 8 October 1871 is inferred (the Council ordered a new hay market leased at Desplaines and Sebor streets in July 1871, and no meeting before the fire says it had moved). The Couch tomb's measurements and its iron railing's form (today's is a replica). The Catholic Cemetery's bounds against the shore and the Lake Hospital, its board fence, its path and its trees, and its graves: one patch by Dearborn Street (the whole ground was still graves in 1871), laid in the plat's twenty-foot lots and six-foot alleys though the patch lies south of Burton Place, on ground added after the 1845 plat; which lots stand emptied for Calvary (about one in six), how full each is and its graves' rows; every marker's kind, design, paint, size, lean and place, and the mix of them (about two graves in ten unmarked or their wooden marker gone, four in ten a painted wooden cross, half of those black, the rest headstones, pine head-boards as in the City Cemetery, white marble crosses on stepped bases with foot-stones, and in a few better-off lots a cross on a pedestal or an obelisk at the lot's head). Pinkerton's evergreens in the family lots and graveled walks are not drawn. Washington Skating Park Hall's whole form, a two-storey frame hall, and its size; its skating ground, the whole block south of the hall to Washington Street and east to Ada Street (Chicago Tribune, 11 November 1862), is not drawn, because no notice of the park after February 1867 was found (the exclusions record Washington Skating Park's ice ground (Randolph, Sheldon, Washington and Ada streets)). Both ship yards' plans: the dry dock's size (64 by 14 m), its flooded basin shut at the quay, the shops and timber stacks; Miller Brothers' corner of the crossing (the north-west), its two launching ways and the vessel in frame on its stocks."
         },
         {
           "label": "How to resolve",
-          "text": "a plat or a photograph of the Haymarket before 1872 would fix the street's width, the hall's size and the rails' way round it; a plan of the Catholic Cemetery or its removal records would place its graves; a view of the West Side skating park or of the two yards would replace their forms."
+          "text": "a plat or a photograph of the Haymarket before 1872 would fix the street's width, the hall's size and the rails' way round it, and show the wagons' loads and the scales; the date the hay market left West Randolph Street (a Council meeting of the summer of 1871, or a newspaper) would confirm or remove the scales; a plan of the Catholic Cemetery south of Burton Place, its removal records or a photograph of it before 1873 would place its graves and fix their markers; a view of the West Side skating park or of the two yards would replace their forms, and a notice, atlas or deed of 1868-71 showing the skating park still kept would let its ice be laid on its block."
         },
         {
           "label": "Covers",
-          "text": "`west_market_hall_1871.market_hall_1850_1871.footprint`, `couch_tomb_1871.tomb_1858_1871.footprint`, `catholic_cemetery_1871.graves_1871.footprint`, `catholic_cemetery_1871.graves_1871.form.composition`, `washington_skating_park_hall_1871.hall_by_1871.footprint`, `washington_skating_park_hall_1871.hall_by_1871.form.composition`, `catholic_cemetery_1871.built`."
+          "text": "`west_market_hall_1871.market_hall_1850_1871.footprint`, `haymarket_hay_scales_1871.hay_scales_1868_1871.footprint`, `couch_tomb_1871.tomb_1858_1871.footprint`, `catholic_cemetery_1871.graves_1871.footprint`, `catholic_cemetery_1871.graves_1871.form.composition`, `washington_skating_park_hall_1871.hall_by_1871.footprint`, `washington_skating_park_hall_1871.hall_by_1871.form.composition`, `catholic_cemetery_1871.built`."
         },
         {
           "label": "Review",
@@ -99478,7 +99650,7 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-18 (T-4194)."
+          "text": "2026-12-18 (T-4194); the Catholic Cemetery's lots and markers, the hay loads and the hay scales 2026-12-19 (T-4194)."
         }
       ],
       "work_refs": [
@@ -99898,7 +100070,7 @@
         },
         {
           "label": "Evidence",
-          "text": "The owner found the fair had \"so many open areas\". The guide and Lohr record these things across the grounds but give no plan of them. Only the Northerly Island picnic grounds have a stated place, \"a large area just south and east of the U.S. Government building... on the lake front\" (guide p. 145; p. 136). Lohr describes the umbrellas (p. 94: a pipe ring on a centre column, guyed, with gay covers and room for eight benches), about 400 stands \"usually in grouped shopping centers\" (pp. 165–166), 30 circular fountains (p. 248) and waste cans (p. 263). The guide speaks of \"thousands of gayly colored chairs and benches, scattered throughout the grounds\" (p. 145). Sources: A Century of Progress. Official Guide, Book of the Fair (printed pp. 136, 145, 185, 188); Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233. (pp. 94, 165–166, 248, 263); E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with… (p. 8); Kaufmann & Fabry. A Century of Progress, Chicago, 1933. See the notes on the lawns (the project's notes on lawns)."
+          "text": "The owner found the fair had \"so many open areas\". The guide and Lohr record these things across the grounds but give no plan of them. Only the Northerly Island picnic grounds have a stated place, \"a large area just south and east of the U.S. Government building... on the lake front\" (guide p. 145; p. 136). Lohr describes the umbrellas (p. 94: a pipe ring on a centre column, guyed, with gay covers and room for eight benches), about 400 stands \"usually in grouped shopping centers\" (pp. 165–166), 30 circular fountains (p. 248) and waste cans (p. 263). The guide speaks of \"thousands of gayly colored chairs and benches, scattered throughout the grounds\" (p. 145). Sources: A Century of Progress. Official Guide, Book of the Fair (printed pp. 136, 145, 185, 188); Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and… (pp. 94, 165–166, 248, 263); E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with… (p. 8); Kaufmann & Fabry. A Century of Progress, Chicago, 1933. See the notes on the lawns (the project's notes on lawns)."
         },
         {
           "label": "What is reconstructed",
@@ -99918,6 +100090,40 @@
       ]
     },
     {
+      "id": "L-1933-wayfinding",
+      "title": "Direction posts and waste cans on the fair walks",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Supplement the five modeled posts and 33 lawn cans with 92 directional posts and 277 waste cans along the main 1933 walks and approaches."
+        },
+        {
+          "label": "Evidence",
+          "text": "In his June 1933 instructions E. Ross Bartley describes waste cans throughout the grounds on page 8 and white signs along thoroughfares on page 9. Four photographed locations guide the forms. See the placement study (the project's notes on wayfinding). Sources include E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, A Century of Progress. Official Guide, Book of the Fair, Sanborn. A Century of Progress International Exposition, Chicago, April 1933 and Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Counts, exact positions, directions, wording, sign finishes and the form and color of the green cans are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Locate a dated maintenance inventory, sign schedule or close view of a specific junction."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4499"
+      ]
+    },
+    {
       "id": "L-1933-saturday-crowd",
       "title": "The July Saturday crowd on the walks",
       "section": "per_subject",
@@ -99932,7 +100138,7 @@
         },
         {
           "label": "Evidence",
-          "text": "The owner asked for the density of a July Saturday. The Billboard of July 8, 1933 gives 82,432 on June 27 as the \"lowest figure since June 12\", and its July 15 issue says the week to July 8 \"averaged considerably over 100,000 a day\". Lohr (p. 184) puts the most people on the grounds at one time on a normal day at about 60% of the day's attendance. So tens of thousands were on the grounds on the morning of Saturday, July 1. Source: Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233. (p. 184); The Billboard, July 8 and July 15, 1933. See the visitor notes (the project's notes on visitors)."
+          "text": "The owner asked for the density of a July Saturday. The Billboard of July 8, 1933 gives 82,432 on June 27 as the \"lowest figure since June 12\", and its July 15 issue says the week to July 8 \"averaged considerably over 100,000 a day\". Lohr (p. 184) puts the most people on the grounds at one time on a normal day at about 60% of the day's attendance. So tens of thousands were on the grounds on the morning of Saturday, July 1. Source: Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and… (p. 184); The Billboard, July 8 and July 15, 1933. See the visitor notes (the project's notes on visitors)."
         },
         {
           "label": "What is reconstructed",
@@ -100187,6 +100393,86 @@
       ],
       "work_refs": [
         "T-4413"
+      ]
+    },
+    {
+      "id": "L-1871-couch-lettering-4194",
+      "title": "The family's name on the Couch tomb's attic block",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "draw the word COUCH that today's photographs show on the tomb's attic block, which this work had left undrawn (\"its letters not drawn\"), as a lettered board on the attic's north front."
+        },
+        {
+          "label": "Evidence",
+          "text": "Paul R. Burley's photographs of 13 June 2020 on Wikimedia Commons (Couch Tomb, Lincoln Park, Chicago, Illinois: 2020-9474, the panel close; 2020-9468 and 2020-9470, the whole front), cross-checked with the photographs at HMDB 10664 and Northwestern's Hidden Truths: the one word COUCH, raised capitals without serifs (round C and O, plain stems) standing in a sunk panel with round ends, centred on the front of a plain attic block that has no cornice of its own."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that the name was cut in 1858: it is drawn as today's photographs show it, and no source read says when it was cut. The panel's size (1.76 by 0.36 m) and height on the block, read off the photographs against the tomb's own reconstructed size; the letter face, a geometric sans standing in for the carver's letters; the stone's colour, matched to the limestone the tomb is drawn in; the relief drawn as painted light and shadow on a flat board, not modelled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a record of the tomb's building (Van Osdel's papers, a contract or a notice of 1858) or a photograph from before 1900 would date the lettering; a measured drawing of the tomb would give the panel's size."
+        },
+        {
+          "label": "Review",
+          "text": "node the markets parks shots 1871 tool../../site <out> --stands couch-tomb-front; in the 1871 scene stand north of the tomb in the old City Cemetery and look south at its front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4194)."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
+      ]
+    },
+    {
+      "id": "L-1871-vice-4196",
+      "title": "C. V. Watson's boarding house at 441 South Clark Street, on a generated front across Clark Street from St. Peter's church",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work, the 1871 vice districts: a place is drawn only where a period or near-period source locates it, and only as a card on an existing front, with factual text. Edwards' 1871 directory prints 'Watson C. V. boardinghouse, 441 Clark' in its alphabetical list (p. 927, read on the page image; the classified 'Boarding Houses' does not carry it). the 1871 occupancy generator now takes a short reviewed list of such alphabetical lines (`ALPHABETICAL`), places each after the classified listings on the block face its sources name, and the card (the walkthrough's city context code) names it with its printed line and page image."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871 p. 927 (the listing); Stead, William T. If Christ Came to Chicago! A Plea for the Union of All Who… p. 444 ('Carrie V. Watson, 441 S. Clark St.', assessed 1893) and p. 239 (her house in Clark Street 'there before the fire', a Catholic church 'just across the way'); Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 400 (St. Peter's, German Catholic, at the south-west corner of Clark and Polk); Asbury, Herbert. Gem of the Prairie: An Informal History of the Chicago… p. 136 (No. 441 South Clark 'between Polk and Taylor')."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the 1871 directory's C. V. Watson is the Carrie V. Watson Stead names at the same number (the name and the number); that the house stood on the east side of Clark Street between Polk and Taylor, opposite St. Peter's (Stead's church across the way, the one Catholic church on that stretch, and Asbury's block). Clark Street's own numbers are anchored only as far as Monroe Street (No. 159); read on at the anchors' rate they would put No. 441 a block further south, just past Taylor Street, so the occupancy's other listings on this stretch may stand about a block south of their true doors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which building on the block face it was (the generated row nearest the point across from the church, context1871 core 0052 023 n r12); its form, storeys and size, which are the generated city's (a frame shop front; Stead's 'brown stone house' is of 1894, and no picture of it in 1871 is known); the head count. The card states the house's later use only as Stead states it, cited and graded, never as a fact of 1871. The Chicago Tribune of 22 January 1871 (a notice naming 'the house of Mrs. Carrie Watson, No. 441 South Clark st.') and of 24 March 1872 were not re-read for this change (the Library of Congress pages would not load) and are not used. The building takes no residence placed by the street's numbering (the 1871 residents generator): by that numbering this block face is about No. 385, and a card that printed both addresses would contradict itself; the residents the numbering would have put here stand next door."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered atlas of 1869-71 or the 1870 census enumerator's street numbers for Clark Street south of Harrison, which would fix where No. 441 stood on the block and anchor the street's numbers past Monroe."
+        },
+        {
+          "label": "Review",
+          "text": "python3 -I the 1871 occupancy generator --check, `--self-test`; node the 1871 occupancy card test; the research notes on vice 1871; in 1871, stand on Clark Street at Polk by St. Peter's and open the card of the front across the street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4196"
       ]
     },
     {
@@ -100646,7 +100932,7 @@
         },
         {
           "label": "Evidence",
-          "text": "Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233. (p. 95: \"Opposite the General Exhibits Group was the Cactus Pergola. A flat roof in the form of a segment of a circle was supported high in the air by slender, round columns. It sheltered concrete benches and a small fountain, made of rain spouting, and suggestive of a clump of cacti.\"); Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (the horseshoe, steel frame and wooden roof, 50 ft, between two low buildings on the drive)."
+          "text": "Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and… (p. 95: \"Opposite the General Exhibits Group was the Cactus Pergola. A flat roof in the form of a segment of a circle was supported high in the air by slender, round columns. It sheltered concrete benches and a small fountain, made of rain spouting, and suggestive of a clump of cacti.\"); Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (the horseshoe, steel frame and wooden roof, 50 ft, between two low buildings on the drive)."
         },
         {
           "label": "What is reconstructed",
@@ -100676,7 +100962,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Build the show on its mapped plot on the Midway: thatched screens on the drive with painted banners (FLORIDA, ALLIGATORS), a gateway over the piece of work booth naming SEMINOLE INDIAN VILLAGE and ALLIGATOR FARM, bleachers round three sides of a concrete-kerbed pool with alligators on its kerb and in the water, ten open, thatched chickees on raised floors behind, and twelve palms in tubs. No villager is shown."
+          "text": "Build the show on its mapped plot on the Midway: thatched screens on the drive with painted banners (FLORIDA, ALLIGATORS), a restored sightline to the Florida Show piece of work booth and a reconstructed name board on the inner face of the south screen, bleachers round three sides of a concrete-kerbed pool with alligators on its kerb and in the water, ten open, thatched chickees on raised floors behind, and twelve palms in tubs. No villager is shown."
         },
         {
           "label": "Evidence",
@@ -100684,7 +100970,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The huts follow the open, palmetto-thatched chickee of the Florida villages of the period; their number, sizes and places, the pool's size and place, the bleachers' rows, the front's screens, the banners' wording (drawn from the show's name and the map's label), the alligators' number and poses, the palms' number, places and tubs, and every colour are estimates. The Seminole people of the village are not staged. The Billboard attests them (\"the grass huts peopled by the brilliantly garbed Seminoles\"), but the shared people layer has no dress for them (the patchwork clothing of the Florida villages of the period), and drawing them in a fair visitor's clothes would misrepresent them; so the depiction stops at the structures until a dress study exists. The alligator wrestlers The Billboard names (Tex Farless, Phil Wofford, Harvey Parrish) and Capt. Jack Kelley's high dive are not staged either."
+          "text": "The huts follow the open, palmetto-thatched chickee of the Florida villages of the period; their number, sizes and places, the pool's size and place, the bleachers' rows, the front's screens, the banners' wording (drawn from the show's name and the map's label), the alligators' number and poses, the palms' number, places and tubs, and every colour are estimates. The Seminole people of the village are not staged. The Billboard attests them (\"the grass huts peopled by the brilliantly garbed Seminoles\"), but the shared people layer has no dress for them (the patchwork clothing of the Florida villages of the period), and drawing them in a fair visitor's clothes would misrepresent them; so the depiction stops at the structures until a dress study exists. One anonymous wrestler performs at the shared tank. The figure has no assigned likeness or identity among the men named by The Billboard, Tex Farless, Phil Wofford and Harvey Parrish. Capt. Jack Kelley’s separate high dive is not staged."
         },
         {
           "label": "How to resolve",
@@ -100696,6 +100982,7 @@
         }
       ],
       "work_refs": [
+        "T-4462",
         "T-4419"
       ]
     },
@@ -100706,19 +100993,19 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-12-18",
-      "revised": null,
+      "revised": "2026-12-22",
       "fields": [
         {
           "label": "Decision",
-          "text": "Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors."
+          "text": "Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors. The Time-Fortune terraces have up to fourteen visitors at seven tables."
         },
         {
           "label": "Evidence",
-          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); Chicago Sunday Tribune, 1933-06-04, Century of Progress section, p. 12 (the garden drawn full of seated guests). No source places any individual on any seat."
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); Chicago Sunday Tribune, 1933-06-04, Century of Progress section, p. 12 (the garden drawn full of seated guests). No source places any individual on any seat. The guide on page 104 describes seats under Lido parasols facing the lagoon."
         },
         {
           "label": "What is reconstructed",
-          "text": "Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (the walkthrough's human life code POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form."
+          "text": "Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (the walkthrough's human life code POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form. The terrace parties, cups and wrapped snacks are inferred. The model assumes visitors brought refreshments with them."
         },
         {
           "label": "How to resolve",
@@ -100727,10 +101014,15 @@
         {
           "label": "Recorded",
           "text": "2026-12-18."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-22."
         }
       ],
       "work_refs": [
-        "T-4419"
+        "T-4419",
+        "T-4506"
       ]
     },
     {
@@ -101006,6 +101298,297 @@
       ]
     },
     {
+      "id": "L-1871-block-names-4192-r3",
+      "title": "Nine more of the 1871 city record's halls and buildings placed, six lettered on drawn fronts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the 1871 leftovers' third round on this work, whose first pass left out the city record's entries off the shop faces and those its entry does not put on a corner or number. Each entry a source puts on a corner or a number is now in the block names data and lettered wherever a drawn front stands at that place, as “The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street” letters the others: the Masonic Temple (85 and 87 Dearborn), Blake's Building (180 and 182 Washington), Wheeler's Building (South Water, south-east corner of Clark, lettered on its Clark Street front), and, on faces drawn for the lettering alone where the directory's faces stop (east of Wabash; LaSalle north of Lake; Dearborn south of Monroe), McKee's Building (Randolph, north-east corner of Wabash), Bowen's Building (north side of Randolph between Michigan and Wabash), Scammon's Building (Randolph, north-west corner of Michigan), McCormick's Building (Lake, north-west corner of Michigan), the Shepard Building (Dearborn, south-east corner of Monroe, in the directory's body; the city record has it between Monroe and Adams) and the Tyler Block (east side of LaSalle between Lake and South Water). A front's card names its block."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871: the city record's \"Public halls, blocks and buildings\", pp. 54-55, read off the page images (Internet Archive leaves n45 and n46) where the scan garbles a letter or a number (Blake's numbers, \"180 and 182\", which the book heads \"BLAKE'S BUIDING\"); the alphabetical list's \"Masonic Temple, 85 and 87 Dearborn\" (p. 612, leaf n605) with the lodges' meetings \"at Masonic Temple, 85 Dearborn\" (p. 50), where the city record says only \"East side Dearborn, nr. Washington\"; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time has the Temple on Dearborn Street, burnt in 1871."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which drawn front carries each name: the corner front the entry names, the front at its number's share of the face, or a front about the middle of a face it is between the ends of; Wheeler's Building on the Clark Street front of its corner, South Water having no face here; the lettering faces' lines, drawn through the same fitted streets as the directory's faces; the lettering's form (“The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street”). Blake's Building, Scammon's Building and the Tyler Block stand in the data with no lettered front: no drawn front stands at Blake's number or at Scammon's corner (the corner lot is drawn open, its nearest fronts about 10 m back on both streets), and no drawn front faces LaSalle on the Tyler Block's side."
+        },
+        {
+          "label": "Not placed",
+          "text": "Light Guard Hall (\"State, cor. Randolph\": no source found says which corner; Andreas has only the earlier hall in Couch's building) and Walker's Block (the city record's \"cor. Couch place\" and the alphabetical list's \"cor. Court pl.\" disagree, and neither says which side of the alley); the rest of the list as the research notes on downtown 1871 notes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Rascher or Sanborn-type plan of 1869-71 for these blocks, a Tribune notice naming Light Guard Hall's corner, or a photograph of any of these fronts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4192"
+      ]
+    },
+    {
+      "id": "L-1871-rooms-4193",
+      "title": "Named rooms on the 1871 town's generated buildings: colleges, dispensaries, a library, baths, banks and telegraph offices",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put thirty institutions and offices Edwards' 1871 directory prints at an address on the card of a generated 1871 building, as a row \"rooms and offices\" beside whatever else the card says: Bryant and Stratton's business college (in the Larmon Block, Clark and Washington), Dyhrenfurth's school, ladies' seminary and commercial college (116-124 Randolph), the University of Chicago's law department (122 LaSalle), the College of Pharmacy (77 Dearborn), Bennett Medical College (180-182 Washington), the Brainard Free Dispensary (Jefferson and Randolph), the Chicago Library Association (50 LaSalle), four baths, eleven banks and trust companies and the banks' clearing house, and four telegraph companies' offices and a telegraph school. Each is placed by its printed number on the directory's numbering of the downtown faces (the directory fronts data), by its printed corner, or in the building of its named block; where no front looks onto the street at that number, in the building whose side stands on that stretch. Soldan & Ward's baths at 92 State are put in the St. James Hotel, which Andreas says took in Nos. 92-98 State. Fifteen more reviewed lines are not placed, each with its reason (no number, no side to the street's numbers, a structure with its own card, or sources that disagree)."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871: the City and County Record, p. 48 (Internet Archive leaf n39), and the classified 'Banks' and 'Baths' (pp. 980-982, leaves n975-n977) and 'Telegraph Companies' (p. 1102, leaf n1103), each line read on the page image; the block names data (the Larmon Block's corner, p. 54); Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, vol. 2, p. 508 (the St. James Hotel's numbers)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which generated building holds the room is inferred from the street numbering, never surveyed: the 1871 numbers are not a hundred to a block, and the face numbering spaces them evenly between its anchors, so a room may stand a front or two from its door. The building's form is the generated city's. The directory prints the address, not the floor, so the card does not say which storey; \"rooms\" and \"upstairs\" are not claimed except where the line prints a room number. Several numbers fall on one building where the generated fronts are wide."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plat or fire-insurance atlas of 1869-71 with street numbers on the downtown lots, or photographs showing the boards of these institutions, would set each room on its own building."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4193",
+        "T-4192"
+      ]
+    },
+    {
+      "id": "L-1871-churches-pictures-4193-r4",
+      "title": "The Church of the Messiah rebuilt from Carbutt's stereographs and moved to Wabash Avenue",
+      "section": "per_subject",
+      "subjects": [
+        "church_of_the_messiah_wabash_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "church_of_the_messiah_wabash_1871",
+          "phase": "church_1863_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, on the 1871 missing-places leftovers (the churches drawn as massing only, I6 and I8): rebuild each one a period picture shows. Of the plain massings, only the Church of the Messiah has a picture of the building as it stood in 1871; it is built to it, and moved to where its sources put it."
+        },
+        {
+          "label": "Evidence",
+          "text": "John Carbutt's stereographs '179.—Unitarian Church, Wabash Avenue' and '21. Church of the Messiah, Wabash av.' (J. Paul Getty Museum 84.XC.979.2761 and 84.XC.979.2690, about 1865-1875, public domain; John Carbutt, stereograph '179.—Unitarian Church, Wabash Avenue', albumen…, John Carbutt, stereograph number 21 of his Chicago views, 'Church of the…): the front in three parts, the nave's gable between two buttress-towers with octagons and spirelets, the aisles' raking parapets and corner pinnacles, the corbel tables, the rose, the three round-arched windows, the doorway in its moulded ring over its steps, the aisles' windows, the south side's ventilators. Andreas vol. 2, p. 439: the lot 'on Wabash Avenue, north of Hubbard Court' chosen in 1862, the church dedicated in 1863, and in 1871 'it stood on the very verge of the burned district, but was saved by the use of gunpowder'. Edwards 1871: 'Wabash av. corner Hubbard ct.'"
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the front's width, 18.26 m (the width of the earlier research massing), which sets the scale of every height read through the camera solved on the frontal view, and the camera's focal length (2100 px, a stereo lens of about five inches), which the picture cannot fix on its own; the length, 39.28 m, and the east end; the north side's windows, drawn after the front's; the roofs' slate and pitch behind the parapets; the stone's colour, pale in a sepia print; the tracery and mouldings, simplified. The place: the north-east corner of Wabash Avenue and Hubbard Court, the front 2.2 m behind the avenue's building line and the south wall 0.6 m behind the court's. The research massing earlier work placed for it stood on Cass Street at Michigan Street in the North Division, where the plan's Hubbard Street had been read for Hubbard Court; it is withdrawn from 1871."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a measured width or a lot number on Wabash Avenue would fix the scale and the place; a picture of the north side or the east end would replace their forms."
+        },
+        {
+          "label": "Covers",
+          "text": "`church_of_the_messiah_wabash_1871.church_1863_1871.footprint`."
+        },
+        {
+          "label": "Review",
+          "text": "the carbutt 179 match data; in 1871 stand on the west side of Wabash Avenue a little north of Hubbard Court and look north-east."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4193",
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-ogdens-grove-4194",
+      "title": "Ogden's Grove on Clybourn Avenue, its hall and saloon, fence and trees",
+      "section": "per_subject",
+      "subjects": [
+        "ogdens_grove_hall_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "ogdens_grove_hall_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "ogdens_grove_hall_1871",
+          "phase": "hall_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "ogdens_grove_hall_1871",
+          "phase": "hall_by_1871",
+          "aspect": "form.composition"
+        }
+      ],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay Ogden's Grove as a wooded park ground on the north-east side of Clybourn Avenue, from Willow Street and Sheffield Avenue 165 m south-east along the avenue and back to Bissell Street (about 0.9 ha), with 92 grove trees, a trodden path from a gate on the avenue, a board fence round it, and a tall one-storey frame hall with a lower saloon beside it on its Clybourn Avenue front, 14 m down from the grove's tip at Sheffield Avenue and Willow Street. It stands unburnt in the 1871 scene."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards's 1871 directory: \"Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.\" (Edwards’ Annual Directory of the City of Chicago, 1871). The same keeper at 415 Clybourn Avenue in 1888 (Wm. C. Hollister & Bro.'s Annual Guide to Picnic Grounds and Summer Resorts in…); \"Ogden's Grove on Willow street, on the north side\" in 1885 (August Spies et al., plaintiffs in error, vs. the People of the State of…); \"Clybourn u. Willow\", \"Ecke Willow und Clybourn Aves.\" in 1891-1903 (Abendpost (Chicago), notices of summer festivals at Ogden's Grove: 27 June…); \"Ogden's Grove on Clybourn avenue\", reached west along North Avenue, in 1875-76 (Chicago Tribune: advertisement of a festival 'At Ogden's Grove', 1 August 1875). The fire \"reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber\" (The Great Chicago Conflagration: its origin and progress, as given in the…; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The side of the corner (the north-east side of Clybourn Avenue, south-east of Willow Street), the grove's bounds and size, since no plat, map or description of its extent was found and Clybourn Avenue's house numbers are not anchored in this project; the number, kind and place of every tree; the board fence and its gate; the path. The hall's and saloon's size, form, colour and place on the front; no picture or description of them was found. That the grove stands whole: the fire accounts say the fire reached it and was slowed by its wet timber, while the 1871 fire outline this project draws runs east of Halsted Street, several blocks east, so the outline is kept and the grove is drawn unburnt. Wright's Grove (Clark Street and Diversey Avenue) is past the scene's north edge and is not drawn."
+        },
+        {
+          "label": "Covers",
+          "text": "`ogdens_grove_hall_1871.hall_by_1871.footprint`, `ogdens_grove_hall_1871.hall_by_1871.form.composition`, `ogdens_grove_hall_1871.built`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An atlas or insurance sheet of the 1870s or 1880s drawing the grove (a Rascher or Sanborn sheet of Clybourn Avenue), a view of the hall, or a period description of the grove's grounds would fix the bounds, the trees and the buildings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
+      ]
+    },
+    {
+      "id": "L-1871-conleys-patch-4196",
+      "title": "Conley's Patch drawn in frame, Monroe to Quincy Street, Market to Wells Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In the box from Market Street to Wells Street and from Monroe Street to Quincy Street, every building of the context city whose form the generator chose is drawn in frame: a brick or stone store row becomes two-storey frame stores, a brick house its frame counterpart, a brick works a shed, each eave scaled to the new form. Footprints, ids and rows are kept; a building whose 1868-9 Sanborn reading gives its storeys and construction keeps the sheet's form."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sheahan and Upton (1871, quoted by Andreas, vol. 2 pp. 719-720): the first South Side fire caught a tenement \"about midway between Adams, Monroe, Wells (Fifth Avenue) and Market streets, and surrounded by one and two story wooden houses\", then \"another group of low, wooden buildings, known as 'Conley's Patch,' densely covered with saloons, tumble-down hovels and sheds\" (Sheahan, James W., and George P. Upton; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time). Colbert and Chamberlin (1871): \"two or three blocks of pine rookeries known as 'Conley's Patch'\" (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration). The Tribune, quoted by Andreas: the area \"wholly covered with wooden structures\"; Andreas: \"the remaining portion of 'Conley's Patch,' south of Adams Street\"."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The south line at Quincy Street (the sources put part of the Patch south of Adams Street and give \"two or three blocks\", not its last street); that every generated building in the box is frame, though the sources allow a brick building among them; the two-storey frame store as the form of a store row (the sources say one and two storeys; the one-storey store form is kept for buildings the Sanborn sheet reads at one storey); the stores and houses kept where the sources speak of hovels and sheds, because the footprints are kept. The tenement of three storeys is not singled out. No brothel or other vice is drawn or named."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plat or insurance sheet of the blocks between Monroe and Van Buren streets west of Wells Street before the fire (the 1868-9 Sanborn sheets beyond sheet 14's Wells Street frontage, if any survive), or a view of the Patch, would place its frame and brick buildings one by one."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4196"
+      ]
+    },
+    {
+      "id": "L-1871-offices-4192-r4",
+      "title": "The 1871 newspaper offices and small hotels on the generated buildings' cards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put the newspaper and publication offices and the small hotels Edwards' 1871 directory prints at an address on the card of a generated 1871 building, extending the reviewed list of “Named rooms on the 1871 town's generated buildings: colleges, dispensaries, a library, baths, banks and telegraph offices” (the 1871 occupancy generator `ROOMS`). Forty-three offices are placed: seven daily papers other than the Tribune and the Times (the Evening Journal, Evening Mail, Evening Post, Republican, Union, Journal of Commerce and Die Freie Presse) and thirty-six weekly, monthly and other papers (the Western Rural, The Interior, the Workingman's Advocate, the Northwestern Christian Advocate, the Western Railway Guide and the rest), each by its printed number on the directory's numbered faces, on an anchored street's numbering on the printed side, or in its named block. Four hotels are placed, Hutchinson's European Hotel and the Schall's, New York and Washington Houses, as rooms of the building their address reaches: every building there already carries another listed business or a directory sign, so none is named as a whole building. A line is never put on a generated building the town does not stand: where the only building an address reaches gives way to a structure or skyline landmark drawn on its ground (the Union National Bank Building, Farwell Hall, the Bee Hive, the Brevoort House's corner under the Giles & Acton works), it is set down as not placed and names that structure (under structures); eleven of round 3's thirty rooms, which stood on such buildings, are set down so too, and its Traders' National Bank moves to the standing building nearest its number. Ninety-five new lines and thirteen re-read round-3 lines are set down as not placed, each with its reason (no number, a street with no side to its numbers or not drawn, a structure with its own card, already named on a card, too far past the last anchor). Re-read, none of round 3's fifteen unplaced rooms places. No hotel is lettered on a front: no photograph of any of them is read."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871: the classified 'Newspapers and Publications' (pp. 1053-1054, Internet Archive leaves n1050-n1051) and 'Hotels' (pp. 1030-1031, leaves n1027-n1028), each line read on the page image (the OCR misreads several numbers: 145 Madison as '1 15', 106 Madison as '100', 166 Washington as '106', 285 State as '985'); the block names data for the Shepard Building and Larmon Block."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which generated building holds each office or hotel is inferred from the street numbering, never surveyed, as in “Named rooms on the 1871 town's generated buildings: colleges, dispensaries, a library, baths, banks and telegraph offices”; where an anchored street's number lies past the book's last anchor on it (Clark Nos. 162-194, Dearborn No. 191, Randolph Nos. 207-244) it is read on at the anchors' rate, no more than fifty numbers, and may stand a front or two off. That the four hotels kept rooms above other businesses is not claimed; the directory prints the address, not the floor. Where two numbers or two addresses are printed (the Chicago Union at 231 Randolph and 106 Madison) the card is on the one the town's numbering reaches best. That a structure stands where a not-placed line's number falls is the town's numbering, not a claim that the office was in that structure."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plat or fire-insurance atlas of 1869-71 with street numbers on the lots, a newspaper's own masthead address with a description of its building, or a photograph of a hotel's front would set each on its own building and allow the hotel's name to be lettered."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4192",
+        "T-4193"
+      ]
+    },
+    {
+      "id": "L-1871-catholic-cemetery-finish-4194",
+      "title": "The old Catholic Cemetery's graveled walks, ten-foot thoroughfare and arborvitae",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's list of the 1871 places still missing (\"File all five groups\", 2026-12-14); the patch of graves left its walks as grass and drew no evergreens, both of which Pinkerton saw there."
+        },
+        {
+          "label": "Evidence",
+          "text": "Pinkerton, *Criminal Reminiscences and Detective Sketches* (1878, ch. III, of the summer of 1857): a foot-stone \"fell from the elevation of the graded mound with a sharp crash upon the graveled walk below\" (p. 84); he hid \"within a heavy clump of arbor vita ornamenting a family lot\" (p. 80) and ran past \"Mounds, headstones, clumps of evergreens\" (p. 85). Bannos, *Hidden Truths* (reading the cemetery's plat of 1845; text only, its rights unresolved): the alleys between the columns of twenty-foot lots run north and south, five and six feet wide, and the main thoroughfares are ten feet wide. The arborvitae is drawn as the project's grown American arborvitae (the walkthrough's tree model code thuja occidentalis, the front yards' plant). Sources: Allan Pinkerton, Criminal Reminiscences and Detective Sketches, Pamela Bannos. 'Hidden Truths: The Chicago City Cemetery and Lincoln Park'…."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the walks' plan: the patch's four alleys between its five columns of lots are graveled, the middle one ten feet wide as a thoroughfare, the others six; where the plat's walks and thoroughfares ran south of Burton Place is not known, so these follow the patch's own lots, and the two columns east of the thoroughfare stand 1.22 m further east than before. The gravel's colour. Which lots keep a clump of arborvitae (about three in ten of the lots of families with some means, in a grave's room the lot left empty), how many plants (one to three), their height (about 3.5 to 6 m, unclipped, a planting of the 1840s and 50s) and that they still stood in 1871. This replaces the sentence of “The West Market Hall and the Haymarket, the Couch tomb, the old Catholic Cemetery, Washington Skating Park Hall, and Doolittle's and Miller Brothers' ship yards” that says Pinkerton's evergreens and graveled walks are not drawn. Not drawn still: the vault at the north-west corner of the plat's central crossing of thoroughfares and the Gateway on Dearborn Street midway through the 1845 ground, which only Bannos's reading of the plat places (rights unresolved) and no source read describes; lot railings or curbs, which no source read describes here."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plan of the cemetery south of Burton Place, the plat itself with its rights cleared, or a photograph of the ground before 1873 would place the walks, the thoroughfares, the vault and the gateway and show the planting."
+        },
+        {
+          "label": "Review",
+          "text": "node the markets parks shots 1871 tool../../site <out> --stands catholic-graves,catholic-graves-low; at 16:00 on 8 October 1871 stand on North Dearborn Street south of North Avenue and look east over the graves."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4194)."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
+      ]
+    },
+    {
       "id": "L-1893-fair-day",
       "title": "The fair's day, its calendar, the express trains and the early Viking",
       "section": "per_subject",
@@ -101058,7 +101641,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "Every join's line and width, each stair path, and the bridge's timber form, height, width and rails; the plan gives the bridge's place and rough width only. Twelve gate approaches still stop at the fence until the streets outside are drawn."
+          "text": "Every join's line and width, each stair path, and the bridge's timber form, height, width and rails; the plan gives the bridge's place and rough width only. Twelve gate approaches still stop at the fence until the streets outside are drawn. Later work through later work follow the Union News plan where it agrees with the modeled ground. The Cornell junction, the dry side of the pond, the pier turns, the 4.2 m shift at the 62nd Street station, the South Inlet bank turns and the standing room at exhibit walls are estimates. The service spur ends at the boards. Moving the Casino chair stand clear of the pier steps assumes a level spot on the apron."
         },
         {
           "label": "How to resolve",
@@ -101071,6 +101654,8 @@
       ],
       "work_refs": [
         "T-4408",
+        "T-4491",
+        "T-4495",
         "T-4406"
       ]
     },
@@ -101187,15 +101772,15 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Close Jackson Park and the Midway Plaisance with a 2.75 m board fence set just inside the streets (56th, Stony Island Avenue, 59th, Cottage Grove Avenue, 60th and 67th), left open only at thirteen street gates, the Terminal yard's tracks and the Woodlawn Avenue viaduct. Each gate is a row of turnstile lanes and exit gates under a hipped roof, with square piece of work booths on the street side, in the Official Directory's numbers. Fill Stony Island Avenue's west side, the cross streets east of the Illinois Central and the ground behind them, from 56th to 67th, with about 620 stands, lunch shanties, small frame restaurants, lunch tents, side shows and billboards; put the Chattanooga panorama north of the 57th Street shops and an observation tower at 64th Street; stand 33 windmills on the open lawn on the west bank of South Pond. A gate step (the edges 1893 test) lists open grass within 150 m outside the fence that no source accounts for."
+          "text": "Close Jackson Park and the Midway Plaisance with a 2.75 m board fence set just inside the streets (56th, Stony Island Avenue, 59th, Cottage Grove Avenue, 60th and 67th), open at thirteen street gates, the two western subway approaches, the Terminal yard's tracks and the Woodlawn Avenue viaduct. Each gate is a row of turnstile lanes and exit gates under a hipped roof, with square piece of work booths on the street side, in the Official Directory's numbers. Fill Stony Island Avenue's west side, the cross streets east of the Illinois Central and the ground behind them, from 56th to 67th, with about 620 stands, lunch shanties, small frame restaurants, lunch tents, side shows and billboards; put the Chattanooga panorama north of the 57th Street shops and an observation tower at 64th Street; stand 33 windmills on the open lawn on the west bank of South Pond. A gate step (the edges 1893 test) lists open grass within 150 m outside the fence that no source accounts for."
         },
         {
           "label": "Evidence",
-          "text": "Official Directory pp. 170–171 (the entrance table); Report of the President, Appendix D p. 357 (the entrance corners), p. 145 (the park fenced in) and the fencing expense; a 1893 photograph of 60th Street before the opening (University of Chicago, via Morse) for the board fence; Newberry lantern slide NBY 8739 for the 60th Street booths and turnstile pavilions; Rand McNally's handbook for piece of work-released turnstiles and for the Windmill exhibit on the west bank of South Pond; Chicago Tribune, 20 November 1893, for the stands, shanties and side shows between the avenue and the Illinois Central; Morse's Stony Island history for the panorama and the 64th Street tower; Kevin, 2026-12-18 (\"the edges and approaches of the fair need work … it's just open grass which seems odd, same as around the midway\"; \"Again lots of open space here\")."
+          "text": "Official Directory pp. 170–171 (the entrance table); Report of the President, Appendix D p. 357 (the entrance corners), p. 145 (the park fenced in) and the fencing expense; a 1893 photograph of 60th Street before the opening (University of Chicago, via Morse) for the board fence; Newberry lantern slide NBY 8739 for the 60th Street booths and turnstile pavilions; Rand McNally's handbook for piece of work-released turnstiles and for the Windmill exhibit on the west bank of South Pond; Chicago Tribune, 20 November 1893, for the stands, shanties and side shows between the avenue and the Illinois Central; Morse's Stony Island history for the panorama and the 64th Street tower; Kevin, 2026-12-18 (\"the edges and approaches of the fair need work … it's just open grass which seems odd, same as around the midway\"; \"Again lots of open space here\"). **West subway approaches.** The Union News map labels two entrances west of the Illinois Central. The openings follow the 7 m walks at 59th and 60th streets. Their width, capped posts and braced returns are inferred. These are separate from the street gates counted in the Official Directory."
         },
         {
           "label": "What is reconstructed",
-          "text": "The fence's line, height, post spacing and boarding; each gate's exact place along the fence (the Cornell Avenue gate stands 30 m west of the avenue, clear of the Intramural trestle, and the Midway gates sit beside the nearest gap between concessions), its shed, booths, lettering and colours, and the gravel paths in from five of them. Every stand's kind, place, size, colour and sign, and their number; the Tribune describes them after the fair closed, not on any summer day. The panorama's exact place, roof and entrance, and the tower's height and frame. The windmills' number, places, makers' forms, heights, wheels and the steady southwest breeze that turns them. The Palmer Avenue gate is not drawn (no street of that name meets the fence), nor are the Terminal, elevated, Intramural and pier gates, which stood inside those structures. North of 56th Street lies outside the drawn terrain."
+          "text": "The fence's line, height, post spacing and boarding; each gate's exact place along the fence (the Cornell Avenue gate stands 30 m west of the avenue, clear of the Intramural trestle, and the Midway gates sit beside the nearest gap between concessions), its shed, booths, lettering and colours, and the gravel paths in from five of them. Every stand's kind, place, size, colour and sign, and their number; the Tribune describes them after the fair closed, not on any summer day. The panorama's exact place, roof and entrance, and the tower's height and frame. The windmills' number, places, makers' forms, heights, wheels and the steady southwest breeze that turns them. The Palmer Avenue gate is not drawn (no street of that name meets the fence), nor are the Terminal, elevated, Intramural and pier gates, which stood inside those structures. North of 56th Street lies outside the drawn terrain. For later work the two 4 m passages east of the tracks and the positions of the released turnstile arms against the dividers are inferred. The plan cannot fix the hardware, grades or widths. For later work windmills clear the railway and French Bakery stair by construction. Their individual positions on the lawn remain estimates."
         },
         {
           "label": "How to resolve",
@@ -101207,7 +101792,112 @@
         }
       ],
       "work_refs": [
+        "T-4463",
+        "T-4491",
+        "T-4493",
         "T-4408"
+      ]
+    },
+    {
+      "id": "L-1893-directions-4498",
+      "title": "Signs, service pails and the electric supply",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the July 1 grounds painted directions, the separate notices visible in period views, a shaded Algerian Bazaar counter, small pails near services, profiled iron lamps and three stretches of overhead wire."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn p. 17 documents directions throughout the fair. Jarvis, The Dream City and Official Views show the boards. Higinbotham p. 233 records nightly cleaning. Barrett pp. 30–33 and Anthropology photograph 2160 distinguish the tall supply poles from the lamps. See Fair directions (the project's notes on fair directions)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Exact July 1 placement, paint, dimensions, partly hidden letters, interpretation of two Midway views as one notice, all 57 route legends, the pail design and count, use of one lamp profile across the regular single lights, pole runs and sag. The nightly carts are documented. Individual stationary bins are conjectural."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated sign schedule, a cleaning equipment inventory and an electrical distribution plan would fix positions and identify the stock designs."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4498"
+      ]
+    },
+    {
+      "id": "L-1893-services-4503",
+      "title": "Meals, toilets and the Public Comfort station",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show a lunch window, checked parcels and waiting tables north of the Woman’s Building, an open popcorn bay beside a shuttered lemonade window near the Terminal and directions to food and toilet facilities."
+        },
+        {
+          "label": "Evidence",
+          "text": "Union News mark h and Higinbotham pp. 97–98 locate the triangular station. Handy pp. 183–184 describes tables for packed lunches. A Week at the Fair p. 177 mentions parcels. Official Views plate 38 shows the refreshment stand. Flinn pp. 17 and 19–24 describes directions, meals, toilet rooms and fees."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The station elevation, furniture, stock, staff, hand lettering and colors, the size and placement of the refreshment stand, all 22 service boards and the hours of service. A photographed window state stands in for July 1. Historical room directions do not imply that the model has accessible interiors."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated frontage view, a floor plan, concession receipts and a schedule of signs would establish the exact arrangements and opening days."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4503"
+      ]
+    },
+    {
+      "id": "L-1893-terminal-verge-4505",
+      "title": "The lawns at the popcorn stand",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-22",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the Terminal court up to the open window and around the stand. Set a low cord along each of the two facing lawn edges, a bench overlooking the promenade, three single-light standards and a horizontal-board box near the closest lamp."
+        },
+        {
+          "label": "Evidence",
+          "text": "Arnold and Higinbotham, Official Views, plate 38, lower right. The pale crosswalk runs between the near cord and the counter. A second patch of turf separates the stand from the restaurant. Plate 94 also shows low corded boundaries."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The projection onto the ground, court finish, post intervals, sag, colors, lamp height, box lid, bench supports and fastenings. The photograph does not identify the box’s contents or date this arrangement to July 1."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured concession plan and another dated view along the crosswalk could establish the court extents and the fixtures’ spacing and purpose."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": [
+        "T-4505"
       ]
     },
     {
@@ -101229,7 +101919,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "Every tree's place, height (8.5 to 16 m) and species, the canopy share, and the understory shrubs. No planting list or survey of the island's trees has been found."
+          "text": "Every tree's place, height (8.5 to 16 m) and species, the canopy share, and the understory shrubs. No planting list or survey of the island's trees has been found. For later work the Horticulture views and the Japanese garden in Official Views, including plate 55, guide the openings in the wood. The revised planting sets six trees along the west walk and three by the south wing. The exact places, construction and finish of the slatted seats and hanging chains and the planting beside the veranda are inferred."
         },
         {
           "label": "How to resolve",
@@ -101241,6 +101931,7 @@
         }
       ],
       "work_refs": [
+        "T-4496",
         "T-4429"
       ]
     },
@@ -102384,7 +103075,7 @@
         },
         {
           "label": "Evidence",
-          "text": "As before: The Billboard, July 8 and July 15, 1933; Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233. (p. 184). The entrances and the Midway were where the crowd came in and gathered."
+          "text": "As before: The Billboard, July 8 and July 15, 1933; Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and… (p. 184). The entrances and the Midway were where the crowd came in and gathered."
         },
         {
           "label": "What is reconstructed",
@@ -103458,6 +104149,1451 @@
       ],
       "work_refs": [
         "T-4439"
+      ]
+    },
+    {
+      "id": "L-1893-trains-heard-4441",
+      "title": "The fair's trains heard while they move",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let each train that runs at the fair be heard from itself while it moves: the Intramural's electric cars, the Alley L's and the Illinois Central's steam trains, the downtown and Cottage Grove cable cars, and the Moving Sidewalk on the pier, louder with speed and silent at a stand."
+        },
+        {
+          "label": "Evidence",
+          "text": "The trains are drawn and run (“The 1893 trains and the Moving Sidewalk running, with their riders and crews”). The recordings are modern field recordings (CC0, the licenses model \"1893 trains\"): a trolley ride, a steam train passing at speed, and a San Francisco cable car on its tracks; for the Moving Sidewalk (powered from the fair's generators, John Patrick Barrett. Electricity at the Columbian Exposition p. 94), a modern moving walkway's hum (jasonlee3071, CC0)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The sounds themselves, recorded on modern or preserved equipment, not on these lines; how loud each is and how far it carries; one steam recording for both steam lines; a modern airport walkway standing for the 1893 platform and its wheels."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A recording of a comparable period electric car, Forney engine or grip car would replace each."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4441"
+      ]
+    },
+    {
+      "id": "L-1893-island-lamps-4441",
+      "title": "The Wooded Island's lamp posts and coloured globes",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Stand 101 lamp posts along the Wooded Island's main paths, about 10 m apart, and the other 29 along its lesser paths, each a triangular base, a wooden column, a cap with three ornaments and an upright lamp under a coloured glass globe, lit with the rest of the grounds."
+        },
+        {
+          "label": "Evidence",
+          "text": "Barrett (John Patrick Barrett. Electricity at the Columbian Exposition, p. 8): 130 lamps of 25 candle-power by Siemens & Halske; 101 posts \"at an average distance of thirty feet apart in main paths\", each with a base eighteen inches high, a column about 5 ft 6 in, a circular cap with three ornaments, and a lamp under \"an ornamental colored glass globe\"."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which paths are the main paths and every post's place along them (the lay island lamps 1893 tool); the paint; the globes' five colours and their order; the other 29 lamps put on posts like the rest, shared out along the lesser paths by length (Barrett does not say how they were carried)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan of the island's lighting or a photograph of a post would fix the places and the colours."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4441"
+      ]
+    },
+    {
+      "id": "L-1893-battleship-illinois-4441",
+      "title": "The battleship Illinois's searchlights, signal lanterns and lamps",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Light the brick battleship Illinois that the walkthrough's naval 1893 code draws on the Naval Pier: her two searchlights, on the pilot-house's port wing and on the hammock berthing aft to starboard, sweep the horizon both ways every lit evening; her five double Ardois lanterns hang red over white down the port side of the military mast from the upper top, ten feet apart, and spell ILLINOIS, UNITED STATES NAVY and WELCOME over and over, one letter at a time; and a lamp glows at each of her side scuttles."
+        },
+        {
+          "label": "Evidence",
+          "text": "Barrett (John Patrick Barrett. Electricity at the Columbian Exposition, pp. 453-456): two 38,000-c.p. search-lights, \"one on the pilot-house, port side, and the other on top of the hammock berthing, superstructure aft, starboard side\", sweeping \"the horizon in both directions\" on \"every open evening\"; the Ardois lanterns \"by a double jack-stay on the port side of the military mast, extending downward from the upper fighting top at intervals of ten feet\", by which \"any ordinary message could be spelled out by the red and white lights\"; 350 16-c.p. incandescent lamps aboard. The Ardois code (red lamp 1, white lamp 2, read from the top down) and the Army and Navy alphabet: Signal Corps, Visual Signaling (War Department, Office of the Chief Signal Officer)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The arcs the operators swept and how fast; the three messages and their pace (none is recorded; the 1910 manual's code stands for the 1893 Navy's); the inside lamps shown only as a glow at the scuttles the ship draws, one each, not 350. The ship, her pier and the stands the lights sit on are earlier work's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An account of the searchlights' evening routine, of the messages the lanterns sent, or a plan of the ship's lighting would replace the arcs, the messages and the scuttle lamps."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4439",
+        "T-4441"
+      ]
+    },
+    {
+      "id": "L-1893-hall-lamps-4441",
+      "title": "The halls' lamps through their glass",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "After dark, let each hall's windows and glass roofs glow from its own lamps, brighter where Barrett gives the hall more light for its floor, and let every other building's windows glow faintly."
+        },
+        {
+          "label": "Evidence",
+          "text": "Barrett (John Patrick Barrett. Electricity at the Columbian Exposition, pp. 7-10, 36-39): each hall's evening arc lights and the square feet each one lit (Transportation 291 at 1,296; Agriculture 416 at 1,684; Manufactures 414 in the nave and 714 on the floors and galleries; Horticulture 186 at 951; Mines 174 at 1,964; Machinery 326 at 1,505; Electricity 700); the incandescent service lighting of the Woman's Building, the Fine Arts galleries, the Government Building and the Music Hall and Casino; the totals for the States, foreign governments and concessionaires."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The glow's colour and how bright it looks, scaled from those figures (1,300 sq ft a light as the measure); that every building's glass shows it; the glass roofs' glow. The lamps themselves are not drawn inside."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A night photograph of a hall's windows would set the brightness."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4441"
+      ]
+    },
+    {
+      "id": "L-1893-fire-portrait-shaded-4441",
+      "title": "The fire portrait shaded",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Shade the fire portrait of Washington with its lances: where Stuart's painting is light (the hair, the face, the cravat) shading lances burn on a grid about half a metre apart, fewer where it is darker and none where it is dark, in a dimmer amber than the outline's gold, never beside an outline lance, so the outline still reads."
+        },
+        {
+          "label": "Evidence",
+          "text": "The portrait was fired on 4 July 1893 (“The fireworks' set pieces”); it is traced from Gilbert Stuart's portrait (Metropolitan Museum of Art 07.160, public domain)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The shading, its grid, dither and threshold, and the amber of its lances; how the original piece was shaded is not described."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A description or print of the 1893 piece would replace the shading."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4441"
+      ]
+    },
+    {
+      "id": "L-1933-motor-showrooms-4446",
+      "title": "Rooms and cars behind the General Motors and Chrysler showroom glass",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The lagoon, northern entrance and southern fairgrounds” (the General Motors and Chrysler glazing and the stationary display cars) and “The fair's evening light: when it comes on, how strong, and what stays dark” (its item 5, the General Motors showroom glass at night). (1) The showroom glass of the eight General Motors bays (WINTON ENGINES to the blank bay beside the south doors), of Chrysler's round showroom, and of two windows over Chrysler's inner court is clear plate glass with a faint grey-green tint that reflects more of the sky at a glancing look; it is drawn as one transparent surface, and no longer as painted dark panes. (2) Behind each General Motors bay stands a room 7.2 m deep, its floor 0.5 m above the walk, its ceiling at the glass head (6.55 m), with pale walls, a dark skirting, a warm terrazzo-toned floor and rows of flush ceiling lights. Behind Chrysler's round showroom a single room runs round the drum, 9 m deep from the glass, floor 0.3 m up, ceiling 7.0 m, crossed by the pylon blades where the plan puts them. Each court window opens on a room 2.5 m deep. (3) The Cadillac–La Salle, Chevrolet, Oldsmobile and Buick bays each show two cars on low round daises, angled toward the window with their bonnets meeting near its middle, in the four paints the bays already carried (maroon, dark green, slate blue, red-brown). Chrysler's round showroom shows one car on a dais in each of the twelve bays between the four doors (eight on Light, every other bay), moved along the bay where a pylon blade crosses the room; each court window shows one car standing along it. The WINTON ENGINES, TRUCKS and FRIGIDAIRE bays and the blank bay are lit and empty. (4) The display bays under Chrysler's viewing terrace are 3.1 m deep (were 0.86 m), and a car stands along every bay but each third (on Light, one bay in three), in the four paints they already carried. The two court windows are the 0 and 12 bays of the drum (were 0 and 8), because the 8 bay's window room would run into a pylon blade. (5) Every car is the generic early-1930s sedan of “Parked cars as early-1930s sedans, in mixed paint”, not a model of any particular Cadillac, La Salle, Buick, Oldsmobile, Chevrolet, Plymouth, Dodge, De Soto or Chrysler. (6) At night the rooms, daises and cars are lit as rooms under their own lamps (fixture 4 of the project's notes on night) and the ceiling lights glow (fixture 11); the glass itself no longer carries earlier work's per-pane lamp pattern. The flat painted side-view cars these replace are removed."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair, printed pp. 51 (the General Motors front with BUICK and FRIGIDAIRE over the glass), 52 (Chrysler's round showroom and the cars under the viewing terrace), 223 (General Motors: a showroom of the current models); the alternate guide's p. 4 night advertisement (the lit storefronts WINTON ENGINES, TRUCKS, CADILLAC, LA SALLE). See the research notes on worlds fairs, the project's notes on motors views and the project's notes on chrysler views. No source gives the rooms' depth, floor, walls or lamps, which cars stood in which bay or how they were set out, their colours, or what stood behind the WINTON ENGINES, TRUCKS and FRIGIDAIRE glass."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Everything behind the glass: the rooms' depths, heights, finishes and lamps; the daises; the number, placing, angle, shape and paint of every car; the glass's tint and reflection; the deeper terrace bays; the move of the second court window to the 0/12 pair; the night light in the rooms."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1933 interior photograph of the General Motors showroom or of Chrysler's round showroom, a photograph through their glass from the drive or the gardens, or a General Motors or Chrysler exhibit plan naming the cars on show."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4444",
+        "T-4446"
+      ]
+    },
+    {
+      "id": "L-1933-rounded-vehicles-4447",
+      "title": "The 1933 cars, trucks, streetcars and buses drawn rounded",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “Parked cars as early-1930s sedans, in mixed paint” (the parked sedan's shape), “The Chrysler demonstration field: its band, HUMP and fence, three running sedans, and a car a visitor rides or drives” (the test sedans' body), “Cars and trucks on the South Side streets” (the moving sedans, coupes and stake trucks), “Surface Lines streetcars and their wires” (the streetcar's roof) and “Chicago Motor Coach double-deck buses on Michigan and South Park” (the double-deck coach's body). The owner (2026-12-20) found the cars \"still pretty blocky\", so every 1933 vehicle is drawn with rounded forms where it had boxes, in the same envelope and the same paints. (1) The parked sedan (the fair lots, the 1729 Prairie lot, the Nash carrier, the General Motors and Chrysler showrooms): the body is lofted through sections that bulge at the waist and turn in at the belt, with its tail rounded in plan; the cabin's glass leans in to a crowned roof with rolled edges, rounded down over the back, with a small rounded back light and a slightly raked windscreen; the hood is crowned, narrows from the cowl and runs into a nickel radiator shell with a rounded top and a slight V, its grille recessed behind a lip and barred on Full; each fender is a crowned arc with a skirt on its outer edge, swept in a curve down to the running board; the wheels have a domed nickel hub cap, a painted disc, a rounded tyre wall and tread (16 steps a turn, 10 on Light); the headlamps are bullet lamps on stalks; the bumpers bow forward and wrap back at the ends. Nothing in it is a box but the frame, the running boards and the small tail lamps. The proportions follow the low closed sedans of 1932–33 in general (Ford, Plymouth and Chevrolet built cars of this kind); it is no particular make. (2) The Chrysler test sedans take the same body, fenders, lamps and bumpers, with their cabins open over the seats as before; their own door panels, seats, dash and turning wheels are unchanged. (3) The moving sedans and coupes: rounder sections (five steps a corner, two on Light), crowned hood and roof, a cab rounded over at the back and a tail rounded in plan, crowned and skirted wings on smoothed profiles, wheels with hub caps, and bullet headlamps. The stake truck's hood and cab are crowned, its cab corners rounded in plan under a crowned black roof, and its wings and lamps follow the cars'. (4) The streetcar's arched roof is drawn in finer steps and hooded down over each vestibule, and the monitor's ends are bullnosed. (5) The double-deck coach's lower body, upper deck and roof are rounded at their corners in plan and section, with a crowned roof. (6) The Greyhound tractors' bodies have quarter-round top corners where they had a bevel, and the nose is rounded in plan; the trailers' roof rolls are drawn in finer steps. Far off, every vehicle keeps its plain box form."
+        },
+        {
+          "label": "Evidence",
+          "text": "None specific to the shapes. The sources of the liberties amended here still stand for what they give (the lots, the streets, the lines and the fleets); none shows a particular car's, truck's, streetcar's or coach's body closely enough to measure. The general form of American closed cars of 1932–33 (rounded radiator shells, skirted fenders, bullet lamps, bowed bumpers) is general knowledge of the period, not a cited source."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every curve, radius, crown and section; the shape of the grille, lamps, hub caps and bumpers; the rounding of the streetcar's and coach's roofs; the Greyhound tractor's rounded nose. The envelopes, wheel positions and paints are those of the liberties amended."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated 1933 photographs of the fair's parking fields, of South Side street traffic, of a Surface Lines car of the type on these lines, of a Chicago Motor Coach double-decker, and of a Greyhound auto-liner tractor from the front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4447"
+      ]
+    },
+    {
+      "id": "L-1933-fair-finishes-4451",
+      "title": "The materials the fair's buildings and furniture are drawn in",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends the finish estimates of the walkthrough's fair materials 1933 code (the eleven finishes: plaster, painted sheet, stone, wood, rock, roof, glass, metal, shingle, mural, granite). The owner (2026-12-20) found that things \"don't seem very real\" and that \"any solid surface would have a texture\", so five more finishes are drawn and given to the surfaces below. (1) **Painted board** (horizontal boards about 150 mm wide, grain faintly through the paint): the Midway's game and ride booths and stands (midway games, ride booths, Carlson's kiosk and washrooms, the Midway washrooms, the stands by the Belgium and Morocco plots and by the Streets of Paris, the Scenic Railway lot building), the Lincoln Drive, Electrical Group shoreline, Avenue of Flags and Garden of Comfort booths, the Firestone arcade, the South Gate stand, the Palwaukee and south road kiosks, the south guard room, the Sky Ride office, the fire station storehouse and the carpenter and electrical shop, the Domestic Animals barn, Edwards' Rancho, the Seminole grounds, the Fort pageant building, the pageant comfort stations, the seats of the folding lawn chairs and the counters of the furniture kiosks. (2) **Canvas** (cotton duck with sewn widths about 0.8 m): every awning, canopy or tent cloth drawn as a single sloping sheet on a sheet, plaster or board building, the Boy Scouts' tents, the lawn umbrellas, the parasols and the furniture kiosks' tops. (3) **Common brick** (US common brick, twenty courses to 1.33 m, light raked mortar): the Common Brick Manufacturers' house, its pale trim staying plaster. (4) **Board-formed concrete** (300 mm form boards, fine aggregate): Soldier Field (until now drawn in cut stone), the base course of every sheet or plaster building up to about 0.9 m, the steps and terraces of those buildings below 0.7 m, the drinking fountains and the urns. (5) **Porcelain enamel on steel** (glossy, panels 0.61 by 1.22 m): the Armco-Ferro Enamel house and the General Houses house (until now drawn as brushed metal). Also: the painted wallboard of the halls is drawn with its sheet joints (1.22 by 2.44 m sheets, a 5 mm reveal) and each sheet a little different in tone; the walls carry faint vertical rain streaks; the Seminole camp's cypress poles and palmetto thatch take a grain running along each pole and down each roof slope; the lawn tables and planters are drawn in wood; the bench ends and planter hoops in steel."
+        },
+        {
+          "label": "Evidence",
+          "text": "None specific to these surfaces. The two houses' own names, as their records give them (Common Brick Manufacturers' House, Armco-Ferro Enamel House), say what they were built of; that Soldier Field is a concrete stadium is general knowledge, not a cited source. That the Midway's stands were wood-framed and board-clad, the size of the halls' wallboard sheets and their joints, the canvas of the awnings and the form-board pattern are general building practice of the period, not cited from a source."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every finish's grain, joint pattern, board width, sheet size, brick size, form-board height and gloss; which small buildings are board rather than sheet; the concrete base course; the rain streaks. The paints are unchanged."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Close photographs of the Midway stands and booths, of a hall wall at grade, of the Common Brick and Armco-Ferro houses and of the fair's awnings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4451"
+      ]
+    },
+    {
+      "id": "L-1933-ground-surfaces-4451",
+      "title": "The grain of 1933's ground, streets and vehicles",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Every 1933 surface outside the fair's buildings carries a material texture generated in code (the walkthrough's ground materials 1933 code), with no image file. This covers the South Side carriageways, Leif Eriksen Drive, the Inner Drive, the Grant Park drives and walks, the cement sidewalks and shop aprons, and the fair's walks (court, terrace, promenade, path, brick edging). It also covers the granite-block strip between and beside the street-car rails, the crushed-stone parking fields and the 23rd Street forecourt, the cinder alleys and the railway's cinder bed, the South Side's roll roofing and the viaducts' concrete. Finally it covers the finish of the cars, trucks, street cars, motor coaches, Greyhound trailer trains, Chrysler test cars and Illinois Central coaches. Each layer's mean gain is one, so every surface keeps the colour it had at a distance."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for the grain. The surfaces keep the colours and kinds their builders already cite: the 1933 photographs of the fair walks and parking fields show broad, lightly mottled surfaces and close ranks of cars."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Each surface's kind where no source names it: asphalt on the city streets and drives, granite block in the track zone, crushed limestone on the parking fields, cement on the walks and aprons, brick in the fair walks' gutter border, cinders in the alleys, and mineral-surfaced roll roofing. Also everything about the grain: aggregate size and colour, block size (300 x 150 mm) and joints, broom marks and bug holes, cut-in repairs, cracks and drip stains, the gloss of the lacquer and enamel, the polish of the nickel, and the cloth of roof inserts and seats. It is a visual estimate of period materials, not a record of any street's actual condition in July 1933."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Close 1933 photographs of the South Side streets, the car tracks, the fair's walks and parking fields, or period paving records for the streets named."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4451"
+      ]
+    },
+    {
+      "id": "L-furniture-collection-4449",
+      "title": "Period furniture made 3D from museum photographs and AI-drawn references",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the period kit's furniture in the 1871 rooms and the 1904 Prairie Avenue houses, on computers, from 3D pieces made by TRELLIS.2 image-to-3D (the ai3d pilot tool): 30 from public-domain museum photographs of dated American pieces (Art Institute of Chicago, Metropolitan Museum, Smithsonian; each credited in interiors/furniture/the models data `glb.credit`) and 95 from AI-drawn reference pictures of the kind \"American, about 1870\" or \"about 1900\". Phones and the Light grade keep the procedural models."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-18 and 2026-12-19 (the collection; \"AI-drawn reference, marked reconstructed\"; the 1904 pass with the Prairie Avenue and Glessner house pieces) and 2026-12-20 (\"Merge to dev\"). A museum piece is evidence of a kind of object made in its period, not of any object in a Chicago room. The Glessner-inspired piano and bookcase follow glessnerhouse.org's collection descriptions; its photographs were not used."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every AI-drawn piece (`glb.source` \"reconstructed:ai-drawn reference …\", credit \"reconstructed, not evidence\"): its form, proportions and finish are the drawing's. For every piece, the 3D shape behind and beneath what the photograph or drawing shows, its size (fitted to the kit's footprint and height), its parts' colours where a region is recoloured, and which room holds it (the period kit's rules, unchanged)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a drawn piece with one made from a photograph of a dated piece of its kind, or a piece known to have stood in the building, when one is found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4449"
+      ]
+    },
+    {
+      "id": "L-1871-household-pieces-4453",
+      "title": "Some 1871 houses get a cradle, a high chair, a reed organ, a loveseat or a footstool",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place seven household pieces in the 1871 houses' rooms: in the parlour a loveseat (in 40% of parlours where it fits), a parlour reed organ (30%) and a footstool (60%, the sitting room too); a high chair in 25% of dining rooms; a cradle in 15% of chambers; a coffee mill on the kitchen table and a washboard in the wash room in every house. Each is drawn on computers from an AI-drawn reference piece of the 1870s."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-20 (the card \"Fill 1871's new kinds\"). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record says which house held which."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every share, which house and room draws each (seeded by building and room), the pieces' forms (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”) and their sizes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Draw the shares from the 1870 census households (an infant for a cradle or high chair) and from inventories or directories of reed organ sales, when read."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4453"
+      ]
+    },
+    {
+      "id": "L-1871-drawn-lamps-4569",
+      "title": "The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, three kinds of 1871 lamp are drawn as a piece of the period-furniture collection in place of the lighting code's rods and globe: a four-globe brass gasolier where a gas house hangs a pendant over its parlour, sitting-room or dining table; a kerosene bracket lamp with a glass font and chimney where a room burns a wall bracket oil lamp; a tin and glass lantern on a hook where a loft, stable, cellar store or works floor burns one. The lamp's light is unchanged: the bake keeps its place, its candela and its colour, and the piece's glass shows the glow the globe showed."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (\"Keep at it\", on the lamps left over). The lamp kinds, their fuel and light are the lamp kit's (interiors/light/the lamps data); no record says which fitting a house or a loft held."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The three pieces' forms (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”), their sizes (the gasolier 0.53 m across and 0.7 m tall, the bracket lamp 0.45 m, the lantern 0.35 m), the gasolier's four globes for one pendant's light, the wall each bracket lamp and lantern is put on (the one nearest its flame), the hook and the rod to the ceiling. A hotel's public rooms keep their branched gasoliers and every other lamp its drawn rods and shade."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Draw the fittings from dated trade catalogues of gas fixtures and kerosene lamps, or from photographs of Chicago interiors before the fire, when found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4453",
+        "T-4569"
+      ]
+    },
+    {
+      "id": "L-1893-photo-surfaces-4450",
+      "title": "Photographed surfaces on the 1893 pieces that were one flat colour",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Every 1893 piece still drawn in flat paint (the Intramural Railway, its stations and trains; the hotels, Woodlawn and Hyde Park houses and yards; the University halls; the island bridges; the Basin's statues and fountains; the lake pier, boats and landings; the Midway's smaller shows and the villages; rolling chairs, cable cars, edge stands, sheds and streets), and the roofs and painted walls of the Midway and state halls, wears one of the photographed surfaces already used for 1871 (brick, ashlar, clapboard, boards, shingle, slate, painted iron, dirt), laid at its real size in the face's plane with drawn courses, laps, joints and seams. Which surface a face wears comes from what the piece is (named in the walkthrough's fair photo 1893 code) and the face's own paint and slope: a red wall is brick, a pale frame wall clapboard, a roof shingle or slate, a pale hall roof painted tin, a deck boards. The paint itself is unchanged."
+        },
+        {
+          "label": "Evidence",
+          "text": "The record's own materials where the 1893 context data states them (the Grand Hotel \"buff brick\", Hotel Ingram \"brick\", the Epworth \"staff\"); otherwise none. The photographs are modern CC0 scans and evidence of nothing in 1893."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every choice of surface by kind and colour, the course and lap sizes (brick 3 in, clapboard 4.5 in to the weather, boards 7.5 in, ashlar 22 in by 43 in, shingle and slate courses, tin seams 20 in), the weathering and streaks, and the varnished sheen of the balloon envelope."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Give a piece its own material from a photograph or description of it (a named building's walls and roof), and name it in the walkthrough's fair photo 1893 code or give it a textured material of its own, which the sweep then leaves alone."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4450"
+      ]
+    },
+    {
+      "id": "L-1893-fair-plates",
+      "title": "Exhibition fronts in the summer photographs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Retain the mapped sites. Use the photographed openings and profiles with estimated depth and finishes. These views describe the fair season. They cannot establish the precise arrangement of every movable item on July 1 or July 8."
+        },
+        {
+          "label": "Evidence",
+          "text": "Arnold and Higinbotham, Official Views of the World's Columbian Exposition (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), with the sources in the five building studies. **Reconstructed details** - other work · West fork (the project's notes on west fork), plate 105. The gallery rises, rear of the café, hidden sign strokes, volcanic relief and paint are interpretations. The traced panorama is smaller than the guide describes. - other work · Lowney (the project's notes on lowney), plate 14. The column count continues the visible spacing. Unseen lettering, portable displays, glazing color and roof finish are inferred. - other work · Choral Hall (the project's notes on choral hall), plate 42. The recesses, stair rises, four lamp positions, corner ornament and colors follow estimated proportions. - other work · Merchant Tailors (the project's notes on merchant tailors), plate 58. The returns, parapet, private landing depth and west approach are uncertain. Walking to a closed door gives no access to the hall. - other work · Horticulture (the project's notes on horticulture views), plates 43 and 57. Pane spacing, truss sections and frame relief are inferred. An opaque reflective lining suggests the glasshouse interior."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare against measured sections, another view of the returns and dated color descriptions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4464",
+        "T-4465",
+        "T-4466",
+        "T-4467",
+        "T-4468"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4469",
+      "title": "Wright’s Stable at State and Kinzie",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, History of Chicago, vol. II, p. 740, an engraving published in 1885. The 14.50 m level comes from the camera fit."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The sign projection, brackets, crest decoration and finish are reconstructed. The proportions of the side windows are approximate."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated view from State Street would test the projection of the crest and the depth of the side windows."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4469"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4470",
+      "title": "North Presbyterian Church on Cass Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m."
+        },
+        {
+          "label": "Evidence",
+          "text": "Jevne and Almini, Chicago Illustrated, pp. 88–89. The text gives about 104 ft to the cornice and 194 ft to the tip. The lithograph suggests a shorter spire."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The precise bearing height follows the existing proportions. The published height governs the tip."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured section or a calibrated street photograph could test the height of the belfry."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4470"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4471",
+      "title": "St. Paul’s Universalist Church on Wabash Avenue",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m."
+        },
+        {
+          "label": "Evidence",
+          "text": "Jevne and Almini, Chicago Illustrated, p. 76 and the accompanying description. The model height is within 0.16 m of the stated 175 ft."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The bearing height and cornice profile are reconstructed. Fine carving at the base of the spire remains simplified."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A surveyed elevation would test the cornice profile and the relative heights of the pinnacles."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4471"
+      ]
+    },
+    {
+      "id": "L-1871-plates-4472",
+      "title": "First Congregational Church on Washington Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, History of Chicago, vol. II, p. 762, an engraving published in 1885. It shows the front and west wall before the fire."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The scale, stone colour, tracery detail, column spacing, depth of the rear cross-gable and unseen east wall are reconstructed."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated view toward the rear from Ann Street would test the gable depth. A measured plan could establish the spacing of the columns."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4472"
+      ]
+    },
+    {
+      "id": "L-1871-entrances-4475",
+      "title": "Entrances on Wabash Avenue and West Monroe Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Recess the pointed portal at Grace Episcopal and divide the rose into spokes. At Haven School, centre the entrance below paired windows, carry a hood on columns above the steps and give the pavilion curved shoulders with a longer return on its right. At Centenary Methodist, recess the three doorways and divide the great window into four lights."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas II, pp. 411 and 107, shows Grace and Haven in engravings published in 1885. Jevne & Almini’s 1867 Centenary plate and Sheahan’s description on pp. 168–170 of Chicago Illustrated give the triple entrance and the divided Gothic window. None gives measured details for 8 October 1871."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Grace’s shaft spacing, portal depth, spoke count and centre ring. Haven’s hood and column dimensions, shoulder curves, wheel tracery, right window position and the amount of setback. Centenary’s reveal depths, transom heights and pattern of small round openings."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare street photographs dated near the fire with measured plans or elevations showing the entrance sections and tracery."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4475"
+      ]
+    },
+    {
+      "id": "L-1871-city-cemetery-oaks-4477",
+      "title": "Small oaks in the old City Cemetery",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Restore the small oaks described among the surviving graves. Leave the number and positions of graves unchanged."
+        },
+        {
+          "label": "Evidence",
+          "text": "Colbert and Chamberlin, *Chicago and the Great Conflagration* (1871), pp. 139–140, 265–266 (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration). The cemetery was being improved in September. On 9 October the authors describe mounds and old headstones among “the thick undergrowth of grass and small oak trees.” Mitchell’s map (S. Augustus Mitchell, Jr. Chicago. 1870) supplies the parcel."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Sixty young trees in fifteen irregular groups north and east of the modelled graves, including on either side of the Couch tomb. The account names oaks. The white oak habit, sizes, spacing, count and placement in this part of the cemetery are our reconstruction. We keep the grave sample, the dead-house and the railings clear."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated planting survey, an October 1871 work plan recording the progress of clearance or a pre-fire view locating the tomb among the graves would constrain the planting."
+        },
+        {
+          "label": "Review",
+          "text": "Stand north of the Couch tomb at local E 557.4, N 2950 and face the name. Compare with the view south from above the graves in the research notes on cemeteries 1871."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20 (T-4477)."
+        }
+      ],
+      "work_refs": [
+        "T-4477"
+      ]
+    },
+    {
+      "id": "L-1871-river-landings-4479",
+      "title": "Quay landings and stacked cargo",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Seat the upper barrels on the row below and connect the gangways of vessels at assigned berths to the quay deck."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Rush Street photographs and the open span in Copelin and Melander no. 71 constrain the setting. See the passage check (the project's notes on passage)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The precise cargo placement and the points where a gangway meets a hull and a quay are inferred from the modeled surfaces. The approach can shift along the rail to find a sound landing."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Wharf measurements or photographs of the loaded vessels at their berths would locate the gangways and racks."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4479"
+      ]
+    },
+    {
+      "id": "L-1871-residential-runs-4480",
+      "title": "Blinds and picket gates",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Vary the existing blind treatments on adjacent frame houses and keep fence posts out of gate openings."
+        },
+        {
+          "label": "Evidence",
+          "text": "Newberry no. 95 shows paired blinds at upper windows. See the street measurements (the project's notes on residential runs)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which houses had plain, upper-only or fully shuttered fronts is reconstructed. The existing gates retain their jambs and widths."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A sequence of dated street photographs could identify the exact treatment at individual houses."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4480"
+      ]
+    },
+    {
+      "id": "L-1871-lake-shops-4481",
+      "title": "Lake Street signs east and west of Clark",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Restore the names and addresses of Alonzo Burgess, A. B. Van Cott and H. M. Wilmarth. Correct Pierce’s listing from 324 to 124."
+        },
+        {
+          "label": "Evidence",
+          "text": "Both exposures of Carbutt no. 70, Sanborn sheet 3 and the 1871 Edwards directory pages in the storefront comparison (the project's notes on lake)."
+        },
+        {
+          "label": "Correction to “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”",
+          "text": "Carbutt shows 124 and 118. The smaller watch advertisement has an uncertain last digit. The earlier reading of 120 in the photograph is withdrawn. Sanborn independently places 120 and 124 on this block."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The assignment to generated fronts, lettering and 3 cm clearance between large phone boards and awning heads."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated elevation with legible numbers and entrances would help locate each door."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4481"
+      ]
+    },
+    {
+      "id": "L-1871-fire-refuge-paths-4487",
+      "title": "Clearance from burning yards at refuges",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Check a standing place and the walk to its next position against dry ground, building clearances and excluded areas when laying the refuge."
+        },
+        {
+          "label": "Evidence",
+          "text": "The accounts for “The Great Fire roam's people going from the fire, the refugees on the Sands, the beach and Lincoln Park, and the broken fronts of the stone shells” establish the refuge grounds and hours. The four fire sections (the project's notes on fire sections 1871) compare those accounts with the scene."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The 3.7 m wall setback follows the size and placement of yard flames in the renderer. Each person's position and short walk remain reconstructions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated view or eyewitness account locating people relative to individual lots would narrow the range of plausible positions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4487"
+      ]
+    },
+    {
+      "id": "L-1893-wild-west-show-4489",
+      "title": "The mounted review and race",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Stage two groups of four riders passing the southern stand in review. The front four race, the trailing riders follow and the riders raise a hand to the stands."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 8 May Chicago Tribune describes the 7 May opening review, a race between four riders and a mounted parade around the enclosure (Chicago Tribune, May 8, 1893, Thousands See the Wild West)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Anonymous performers, horse colours, dress, gaits, start and finish, salute, track and sequence. A 72-second loop shares the estimates in “Buffalo Bill's audience”. The paper does not give the 1 July programme."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated programme or photograph could narrow the order of acts, dress and formations."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4489"
+      ]
+    },
+    {
+      "id": "L-1871-depot-yard-4478",
+      "title": "The small opening and two bends south of Great Central",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Cut the narrow arch through the stone screen and separate the two main lines south of the station."
+        },
+        {
+          "label": "Evidence",
+          "text": "Corlies’s 1863 stereograph shows the round-headed opening. The 1870 plan locates the railway beside the lagoon. See the yard comparison (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The opening’s exact size and depth, its use as an open passage, the bends and the parked-car clearance. The second inspection camera is a fit constrained by the reconstructed yard."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A section of the screen and a measured Illinois Central yard plan could fix these details."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4478"
+      ]
+    },
+    {
+      "id": "L-1871-west-paving-and-alarms-4484",
+      "title": "Assessed paving and six directory alarms",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use three assessment limits for wood paving and place the six uniquely matched alarm junctions outside the division estimates."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Board of Public Works report, pp. 25–27 and 37, and Edwards’s 1871 directory, pp. 34–35 and street guide. See the register (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Completion by October, the allocation of remaining wood blocks, the side of each junction, the offset, the box form and the survival of these placements after the proposed August changes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Contractor returns and a revised fire telegraph register would test completion and corner assignments."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4484"
+      ]
+    },
+    {
+      "id": "L-1871-plume-4486",
+      "title": "Wind on a locomotive's smoke",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the existing reconstructed drift speed along the weather model’s downwind heading, with the same heading as the flags and trees."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 8 October weather setting supplies a southwest wind. The motion comparison (the project's notes on readme) measures the stationary engine and the response to a change in heading."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The 1.253 m/s apparent drift, puff lifetime, exhaust rise and breakup. The 12 m/s ground weather setting does not measure the motion of a particular plume."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A timed observation of period exhaust in known wind would constrain the apparent drift and rise."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4486"
+      ]
+    },
+    {
+      "id": "L-1871-seven-fronts-4474",
+      "title": "Six commercial fronts and the Clarke House at its first site",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use the engraved frontages, entrance silhouettes and window groupings. Keep Clarke House at its pre-fire site with both porticoes."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, History of Chicago, vol. 2, pp. 487, 619, 620, 628, 637 and 753, reproduced with the six camera comparisons in the research notes on leads. The first-site west photograph is Historic American Buildings Survey photograph IL-135-1, 'Original Location…. Sheets 2 and 3 of Historic American Buildings Survey. The Widow Clarke House, Chicago, Cook… record the later building."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The Bee Hive has a 12.4 m frontage and a 24 m return, centred on number 81. Union’s corner is cut back 2.9 m on both sides, with a regular octagon inferred behind the visible facets. The stairs, shops, concealed roofs, bracket depths, lettering, finishes and colours are estimates. The reading of Yunkers on the crown and the smaller Whitney, Cutler and Morford signs is uncertain. The Lind print is later than the fire. The boards reconstruct the images and do not establish October tenancy. Clarke’s sash, door surround, cap profiles and cupola follow the later survey where the first photograph is indistinct. The east portico is inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare contemporary street photographs with the engravings and look for a first-site view of Clarke’s east front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4474"
+      ]
+    },
+    {
+      "id": "L-1871-pictures-4473",
+      "title": "October fronts and rooflines in 26 views",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Keep the known footprints and use the closest dated view for the visible openings and the outline. Set the Tremont entrance at the ninth Dearborn bay from Lake with the upper gallery spanning three bays. Keep the Court House dial orientation from the stereograph. View Elevator A from its engine end."
+        },
+        {
+          "label": "Evidence",
+          "text": "The sources, plates and the dated cameras are linked in the reference views data. See the research notes on city pictures for the conflicts between views. Carbutt’s right stereo image confirms the Booksellers’ Row grouping and the north eagle. The Tribune of 18 August 1868 describes four Corinthian columns at First National."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Projecting hoods, lettering, carved detail, shutter positions and colours, casting profiles, clock bearings, cupola backs, obscured windows, roof returns and metalwork are inferred. The Tremont depth is estimated at ten feet. The eagles flanking the large one at Booksellers’ Row are less clear. The bank uses the stone kit in place of two marbles. The McVicker and Green Room fronts follow the earlier engraving through the 1871 remodelling. The St. Michael’s ruins establish the apertures but leave the earlier glass and roof uncertain. The two elevator fits disagree on a common viewpoint. Both retain their chart positions. The directors’ car, trains, people, moving flags and smoke belong to other layers."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for measured sections and street views of the backs, especially the theatre after remodelling and St. Michael’s before the fire. A closer photograph could establish the exact ship-side skylights and ornament at the rail stations."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4473"
+      ]
+    },
+    {
+      "id": "L-1871-water-works-walks-4476",
+      "title": "Water Works approaches and the Court House gate",
+      "section": "per_subject",
+      "subjects": [
+        "court_house_square_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Join the west gate path to the Water Tower’s west steps and bring the pumping station walk up to its pavilion. Open the corner of Court House Square at Clark and Randolph, with a lamp on each side of the new walk."
+        },
+        {
+          "label": "Evidence",
+          "text": "Carbutt’s Sherman House view and Lovejoy and Foster’s lanterns at the square. The Clark stereograph (Newberry 1382) and the Greene views, the existing gate centres and building footprints. See the two grounds and Court House Square (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Two Chicago Avenue planting places take the clear stems and small heads of approximately three-metre trees inferred from Clark. Their identity, correspondence to specific trees, October foliage and species are uncertain. The positions and heights of the four eastern Randolph trees are estimates based on the silhouette in Lovejoy and Foster’s view. The centre lines between the gates and the actual doorways are inferred. The Chicago Avenue print may be reversed. The diagonal walk, gate width and exact lamp positions are inferred. The published Court House camera misses the entrance. Carbutt’s view supports the corner but cannot settle the exact dimensions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured site plan or an unreversed photograph of the approaches would locate the path edges."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4476"
+      ]
+    },
+    {
+      "id": "L-furniture-all-eras",
+      "title": "Furniture studies for the four remaining scene years",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Extend the Architecture library with TRELLIS.2 studies for 1812, 1835, 1893 and 1933. A detailed piece can replace a simple shape in its own scene year. Keep the 1871 and 1904 models and room plans intact."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Metropolitan Museum of Art supplies public-domain images of dated objects and dimensions. The museum links and measurements are in the inputs tool under each scene year. The other references are generated drawings, including the entire 1933 set."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The collection year is a curatorial choice. No inventory establishes placement or ownership. The drawings, unseen faces, finishes, approximate sizes of drawn pieces and simple fallback shapes are interpretations. A 1933 fallback borrows the last available shape for the same kind. These studies add no room plans."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a drawing with a dated photograph and measurements when available. Use building inventories to identify actual placements."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-1933-drinking-fountains",
+      "title": "Circular drinking fountains at the fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Extend “Seats, umbrellas, stands, fountains and cans on the open lawns” to thirty public drinking fountains. Keep nine on the lawns and represent twenty-one near the walks serving the exhibition halls."
+        },
+        {
+          "label": "Evidence",
+          "text": "In Fair Management, chapter 26, printed page 249, Lenox Lohr records thirty circular structures with fifteen fixtures apiece (Lenox R. Lohr. Fair Management, 1952, pp. 100, 108, 172–173, 232–233, 249 and…). This corrects the earlier page reference. In June 1933 E. Ross Bartley placed drinking fountains inside nearly every large building (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, page 8). See the lawn study (the project's notes on lawns)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Lohr's retrospective total is an estimate for July 1. Bartley did not specify the type of fixture. The outdoor sites represent service near buildings whose interiors remain closed. All locations, dimensions, colors, concrete aprons, bowls, grates, buttons and metal fittings are inferred."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Look for a 1933 plumbing schedule, installation ledger or photograph showing a complete fountain and its setting."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        }
+      ],
+      "work_refs": [
+        "T-4500"
+      ]
+    },
+    {
+      "id": "L-1933-visitor-services",
+      "title": "Finding the comfort stations and picnic grounds",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-21",
+      "revised": "2026-12-22",
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Add directions to the picnic lawn and six food stops, mark the approaches to eight comfort station sites and furnish twelve occupied picnic tables with lunches. Include the buildings identified as dining locations on pages 133–136 of the Official Guide."
+        },
+        {
+          "label": "Evidence",
+          "text": "The April Sanborn (Sanborn. A Century of Progress International Exposition, Chicago, April 1933) marks the toilet buildings. The guide (A Century of Progress. Official Guide, Book of the Fair, pages 133–136, 145 and 185) describes eating places and free facilities on the picnic grounds. Bartley's June advice (E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with…, pages 8–9) mentions indoor comfort stations and direction posts. See the survey (the project's notes on wayfinding). The Streets of Paris study (the project's notes on paris) compares the café tables with the night photograph."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The dark boards borrow their contrast and wording from an arrow in the Infant Incubators photograph. Their placement, the high windows and door widths at six stations, the door on the South Entrance service return, new arrows and modern search terms are interpretations. Picnic table construction, who brought a lunch and the packaging are estimates. No indoor fixtures, hours or prices are implied. The Paris canopy colors, framing, bottle labels and grouping of the table settings are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare with a dated sign inventory and close photographs of the picnic lawn and comfort station approaches."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-21."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": [
+        "T-4502",
+        "T-4506"
+      ]
+    },
+    {
+      "id": "L-1871-street-corners-4509",
+      "title": "Hydrants on split walks and alarm 272",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-22",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place five listed hydrants at T junctions, move the Lake and Market hydrant to the northeast corner and place station 272 at West Madison and Southwestern."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Board of Public Works report, pp. 80–81 and 84–85, Edwards’s 1871 directory, pp. 34–35, and Mitchell’s 1870 street map. See the seven sites (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The precise kerb offsets, the side of the crossing for 272, the post designs and whether the listed locations persisted through 8 October."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare with dated water service plans and a revised fire telegraph register."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": [
+        "T-4509"
+      ]
+    },
+    {
+      "id": "L-fair-era-interiors",
+      "title": "Furnished room studies for 1893 and 1933",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-22",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Offer selected rooms in the Architecture library for the two fairs and for Prairie Avenue during each fair. Keep them separate from the walk."
+        },
+        {
+          "label": "Evidence",
+          "text": "The fairground traces for Jackson Park and Burnham Park give the venue names and approximate exterior outlines. The 1893 downtown scene and its Prairie Avenue frontage review identify houses present in July. The 1933 structure history records changes of use, including the Architects Club in the Kimball house and the Esther Club in the Edson Keith house. Each study links to its site record. The model catalogue credits the reference for each piece."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The fair layouts divide the main traced footprints into display areas, including an illustrative soda counter at Walgreen and exhibit screens in the galleries. The House of Tomorrow uses its smaller upper trace for the sunroom. Prairie Avenue studies borrow selected room polygons from the 1904 reconstructions. The boundaries, functions, furniture groups, quantities, positions, floor surfaces, low cutaway walls and colors illustrate possible arrangements. No inventory, ownership or route through a building follows from these displays."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare each display with a dated interior photograph, floor plan or contents inventory for that address and year."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-cloth-fall-4543",
+      "title": "How clothes hang across the six years",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-22",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the shared bodies room inside their clothes. Keep the waist attached and let skirt and coat hems lag behind the hips through a turn. Vary the shoulder, sleeve, apron and skirt shapes by garment and year."
+        },
+        {
+          "label": "Evidence",
+          "text": "The early cuts use paintings and fashion plates, including Mount’s The Raffle (1837) for working clothes near 1835 and an [1830s riding habit](commons.wikimedia.org. Compare the 1871 rear fullness with the existing Met records Afternoon dress, silk, ca. 1872, French and Walking dress, 1870-75, American. The Metropolitan Museum of Art, Brooklyn…, and the later riding jacket with a [1900–1910 habit](commons.wikimedia.org. For the two fairs see the Columbian Guard (the project's notes on attendance) and 1933 visitors (the project's notes on visitors)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The early kerchief closure, collars, five buttons on the working waistcoat, sleeve gathers, bustle projection, guard braid, apron overlaps, prints, choice of shirtsleeves and omission of the basket are illustrative. The 1904 boys’ descriptions follow the model’s trouser length. No individual’s ownership of these clothes is inferred. Fold depth, trouser width and the spring response of the hanging panels are artistic estimates. The photographs guide silhouette and layering only."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare front, side and rear views against dated Chicago photographs and surviving garments. Check the layered pieces during a reach, a step and a seated pose."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": [
+        "T-4543"
+      ]
+    },
+    {
+      "id": "L-1904-prairie-light",
+      "title": "Reflections in the Prairie Avenue windows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-22",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In Ultra, draw a nearby sun shadow over the existing district shadow and let opaque panes reflect visible parts of the street."
+        },
+        {
+          "label": "Evidence",
+          "text": "The positions come from the 1904 reconstruction and the sun follows the scene clock. There is no dated record of these particular reflections."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Shadow edges depend on sampling and bias. The pane reflection estimates the surface normal from depth, fades at the screen border and cannot show objects behind the viewer. Transparent panes keep their existing treatment."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the distribution of light and shade against a photograph with a known camera position and hour. Keep individual reflections illustrative."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": [
+        "T-4507"
+      ]
+    },
+    {
+      "id": "L-ultra-street-light",
+      "title": "Nearby shadows and solid window reflections across the years",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-22",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In Ultra, use the Prairie Avenue lighting treatment in each playable scene. Keep one tree shape for nearby shadows while finer branches appear. Where a material distinguishes opaque panes, allow them to reflect the visible street."
+        },
+        {
+          "label": "Evidence",
+          "text": "The position and date of each scene determine the sun direction. The buildings and trees use the scene's existing geometry. No dated photograph establishes these particular reflections or patterns of shade."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "A shadow can differ from the outline of an individual leaf. A reflection depends on which surfaces the camera can see. Painted windows without a separate pane mask and transparent glass keep their existing appearance."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a view with a dated photograph from the same stand at a known hour. Treat the individual reflections and leaves as illustrative."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-22."
+        }
+      ],
+      "work_refs": [
+        "T-4532",
+        "T-4536",
+        "T-4537",
+        "T-4538"
+      ]
+    },
+    {
+      "id": "L-grandstand-audiences",
+      "title": "Watching four outdoor shows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-23",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Keep parties together on the modeled rows at Lake Park in 1871, the Wild West in 1893 and the Florida Show and Wings of a Century in 1933."
+        },
+        {
+          "label": "Evidence",
+          "text": "The ball games use the calendar and attendance shares in the ball games 1871 data. The Wild West follows “Buffalo Bill's audience”. For the Florida arena see “The Florida Show's stands, arena, tank and alligators”. The benches and treads give places to sit."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The visitors share clothing and poses with fair travelers. Their faces, numbers, conversations, food, cups, lanes, openings in the arena rail and routes to seats are illustrative. The 1933 houses fill from 9 and 10 in the morning respectively and empty by 9:45 and 10 at night. These hours suggest a day of shows. They are not a period timetable."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated views of the stands, gate counts, programs and concession records."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-23."
+        }
+      ],
+      "work_refs": [
+        "T-4568"
+      ]
+    },
+    {
+      "id": "L-skin-pass-3553",
+      "title": "Skin light and pores",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Light every person's skin through a pre-integrated diffusion table indexed by the surface's curvature, and give it a generated pore and furrow tile. The method follows Humanoit (azakhary/humanoit, MIT): its diffusion table and pore generator, rewritten here."
+        },
+        {
+          "label": "Evidence",
+          "text": "The table integrates the published six-Gaussian skin profile (d'Eon, Luebke and Enderton, 2007) around a ring of each curvature. No period record shows any person's pores or how light falls through their skin."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The pore tile is generated from a fixed seed, not measured from anyone's skin. The curvature comes from our people's meshes, which are coarser than a scan, so the response is spread three times wider than Humanoit's default to keep the warm band at a shadow's edge. Complexions keep their drawn tints."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare close-ups against period photographs of known sitters under known light."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-eye-lid-shade-4298",
+      "title": "The lids' shade on the eye",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Shade the top of every person's eye under the upper lid, a little under the lower lid, and toward the corners, in the head's frame, so the shade stays put while the eye looks about. Sky and sun light are shaded alike; the catchlight low on the cornea is kept."
+        },
+        {
+          "label": "Evidence",
+          "text": "Portrait photographs of any period show the upper lid and lashes darkening the white and the top of the iris. No record measures any person's lids."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The lids' lines are read off each face's own lid edges over its globe and arched to the corners by one rule for everyone. How dark the shade is, and the bright tear line drawn along the lower lid, are the same for everyone, not measured from anyone's eye."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare close-ups against period portraits under known light."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4298"
       ]
     },
     {

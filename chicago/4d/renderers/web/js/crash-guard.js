@@ -23,7 +23,9 @@
  *
  * THE CONTEXT. A lost context is `preventDefault`ed (so it may be restored)
  * and said on the card. The first loss in a session reloads once on restore,
- * at a lighter profile when the page has let go of arrays the restored context would need. Any
+ * at a lighter profile when the page has let go of arrays the restored context would need.
+ * During startup the driver may never send a restore event. After a grace period
+ * that interrupted load uses the same single restart. Any
  * later loss lowers the tier for the next boot and does NOT reload by itself:
  * the card offers a Reload the visitor taps. So a session reloads itself at
  * most once, and a device that keeps losing its context cannot loop.
@@ -40,6 +42,7 @@ export const TAB_KEY = 'c4d.crash.tab';
 export const LIVE_MS = 60_000;
 export const BEAT_MS = 2_000;
 export const BEAT_STALE_MS = 15_000;
+export const BOOT_RESTORE_MS = 15_000;
 /** Sharpness Low: the pixel-ratio cap a step-down sets (sharpness.js's first stop). */
 export const LOW_QUALITY = 1;
 
@@ -256,27 +259,40 @@ export function createCrashGuard({
 
   /**
    * Own the canvas's context events. `needsReload()` says whether the page has
-   * let go of what a restored context would need (upload-release.js), which is
-   * the only case a reload is for; otherwise three re-uploads on its own.
+   * let go of what a restored context would need (upload-release.js).
+   * When it can, three re-uploads on its own.
    */
   function watchContext(canvas, {
     needsReload = () => true, graphics = () => state.boot, onReload = () => {},
   } = {}) {
     if (!canvas) return;
     state.watching = true;
-    let reloadOnRestore = false;
+    let pending = false;
+    let timer;
+    function cancelRecovery() {
+      pending = false;
+      if (timer != null) win.clearTimeout(timer);
+      timer = null;
+    }
+    win?.addEventListener('pagehide', cancelRecovery);
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       state.contextLosses += 1;
       state.sessionLosses += 1;
       ss.set(LOSSES_KEY, state.sessionLosses);
       if (state.sessionLosses === 1 && state.reloads === 0) {
-        reloadOnRestore = true;
+        pending = true;
         show(NOTICE.contextReset);
+        // On 32-bit Chrome a GPU restart left 1835 on the arrival screen for
+        // over twelve minutes. Only arm this deadline before live(), and
+        // only on an actual loss, never on a slow load.
+        if (!liveTimer && !state.cleared && win?.setTimeout) {
+          timer = win.setTimeout(() => recover(false), BOOT_RESTORE_MS);
+        }
         return;
       }
       // Lost again: lower the next boot, and leave the reload to the visitor.
-      reloadOnRestore = false;
+      cancelRecovery();
       const from = state.lowered?.to ?? graphics();
       const to = stepDown(from, order);
       if (to.lowered) {
@@ -286,20 +302,28 @@ export function createCrashGuard({
         show(NOTICE.contextFloor, { reloadButton: true });
       }
     });
-    canvas.addEventListener('webglcontextrestored', () => {
-      if (!reloadOnRestore) return;
-      reloadOnRestore = false;
-      if (!needsReload()) { dismiss(); return; }
+    canvas.addEventListener('webglcontextrestored', () => recover(true));
+    function recover(restored) {
+      if (!pending) return;
+      cancelRecovery();
+      if (restored && !needsReload()) { dismiss(); return; }
       // Restart below the profile that lost its context, even on the first loss.
       const from = graphics();
       const to = stepDown(from, order);
       writeStepdown('context', { detail: from.detail, quality: from.quality }, to);
       clearMarker();
-      state.reloads += 1;
-      ss.set(RELOADS_KEY, state.reloads);
+      // A browser refusing session storage cannot remember a restart. Leave
+      // control with the visitor instead of risking an automatic reload loop.
+      ss.set(RELOADS_KEY, 1);
+      if (ss.get(RELOADS_KEY) !== 1) {
+        show(to.lowered ? NOTICE.contextLowered(DETAIL_NAMES[to.detail] ?? to.detail) : NOTICE.contextFloor,
+          { reloadButton: true });
+        return;
+      }
+      state.reloads = 1;
       onReload({ detail: to.detail, quality: to.quality });
       reload();
-    });
+    }
   }
 
   return { state, boot, resolveGraphics, live, chosen, watchContext, dismiss, show };

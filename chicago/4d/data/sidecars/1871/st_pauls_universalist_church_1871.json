@@ -343,7 +343,7 @@
               },
               {
                 "w": 5.9,
-                "h": 8.6,
+                "h": 9.0,
                 "openings": {
                   "kind": "pointed",
                   "w": 0.75,
@@ -362,7 +362,7 @@
             "sources": [
               "jevne_almini_1866_universalist_church_plate"
             ],
-            "note": "The central tower standing out of the front: the main door, the great canopied window over it, and the belfry of three lancets a side, its cornice 29.6 m up, as the plate draws it."
+            "note": "The central tower standing out of the front: the main door, the great canopied window over it, and the belfry of three lancets a side, the spire and four pinnacles seated on its cornice as the plate draws them. The belfry height is reconstructed at 9.0 m above the 20.3 m stage, with a 0.3 m cornice reaching the 29.6 m springing line (T-4471)."
           },
           {
             "name": "the spire",
@@ -1100,10 +1100,12 @@
       "what_it_supplies": [
         "Occupations, business categories, institution names and historical addresses for further location research.",
         "Evidence for varied commercial, residential and industrial uses.",
-        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805).",
+        "The newspaper and publication offices and the hotels of 1871 by name and printed address (classified pp. 1030-1031 and 1053-1054; T-4192 round 4)."
       ],
       "what_it_does_not_supply": [
-        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing.",
+        "Which building on its block face, or which floor, a listed office or hotel occupied."
       ]
     },
     {

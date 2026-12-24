@@ -95,6 +95,45 @@ ATTESTED_LOTS = [
     {"id": "harrison_state_corner", "at": (876.0, -1349.0), "frame": True},
     {"id": "harrison_frame_by_church", "at": (896.0, -1346.0), "frame": True},
 ]
+# Each kit's eave in metres, drawn at 0.91 to 1.09 of it.
+KIT_HEIGHTS = {"timber_cottage": 3.3, "timber_house": 6.3, "timber_hip": 5.8, "brick_cottage": 3.7, "brick_rowhouse": 7.3,
+               "brick_mansard": 7.6, "villa_hip": 7.4, "commercial_2": 7.5, "commercial_3": 11.2, "commercial_4": 14.7,
+               "commercial_5": 18.3, "commercial_6": 21.6, "warehouse": 12.1, "factory": 10.5, "industrial_shed": 4.6,
+               "stable": 4.4, "frame_shop": 7.0}
+# T-4196 (round 4): Conley's Patch. Sheahan and Upton (1871, quoted by Andreas vol. 2 pp. 719-720) put
+# the South Side's first fire in a tenement "about midway between Adams, Monroe, Wells (Fifth Avenue)
+# and Market streets, and surrounded by one and two story wooden houses", and next to it "another group
+# of low, wooden buildings, known as 'Conley's Patch'"; Colbert and Chamberlin (1871) call it "two or
+# three blocks of pine rookeries"; the Tribune (quoted by Andreas) "wholly covered with wooden
+# structures"; Andreas has "the remaining portion of 'Conley's Patch,' south of Adams Street". The
+# business district's draw had stood three- to six-storey brick and stone rows there. Inside the
+# box below, from Market Street to Wells Street and from Monroe Street to Quincy Street (its south
+# line past Adams is this project's, L-1871-conleys-patch-4196), every building whose form the
+# generator chose is drawn in frame: a store as the two-storey frame store, a house as its frame
+# counterpart, a works as a shed, its eave scaled to the new form. Footprints, ids and rows stand;
+# a building whose 1868-9 Sanborn reading gives its storeys and construction keeps the sheet's form.
+CONLEYS_PATCH = (76.0, 342.0, -891.0, -676.0)     # local e0, e1, n0, n1: Market to Wells, Quincy to Monroe
+PATCH_FRAME = dict(FRAME_OF, commercial_4="frame_shop", commercial_5="frame_shop", commercial_6="frame_shop")
+
+
+def frame_conleys_patch(buildings):
+    """T-4196: the generated buildings of Conley's Patch drawn in frame; returns how many changed."""
+    e0, e1, n0, n1 = CONLEYS_PATCH
+    turned = 0
+    for b in buildings:
+        if not (e0 <= b["e"] <= e1 and n0 <= b["n"] <= n1) or b.get("sheet_storeys") is not None:
+            continue
+        new = PATCH_FRAME.get(b["kit"])
+        if not new:
+            continue
+        b["eave_m"] = round(b["eave_m"] * KIT_HEIGHTS[new] / KIT_HEIGHTS[b["kit"]], 2)
+        b["kit"] = new
+        if b.get("facade"):
+            b["facade"] = "frame"
+        turned += 1
+    return turned
+
+
 HOUSE_KITS = ("timber_cottage","timber_house","timber_hip","brick_cottage","brick_rowhouse","brick_mansard","villa_hip")
 FRONT_BAYS = {"commercial_2": 3, "commercial_3": 3, "commercial_4": 4, "commercial_5": 5,
               "commercial_6": 6, "frame_shop": 3}
@@ -1631,7 +1670,8 @@ class City:
             hint={"N":"north","S":"south","W":"west"}.get(name[:1]) if name[1:2]=="." else None
             ends=[]
             for key in ("from","to"):
-                c=base(st[key])
+                # T-4484: keep the report wording when a park edge supplies the cross street.
+                c=base(st.get("plan_"+key, st[key]))
                 if "river" in c:
                     # the street's end at the river: its drawn point nearest the water
                     pts=[q for x in by_base.get(S,[]) for q in (x[2],x[3])]
@@ -2151,7 +2191,7 @@ class City:
             "west_residential":(.72,["timber_cottage","timber_cottage","timber_house","timber_hip","brick_cottage","commercial_2"]),
             "mixed_neighborhood":(.78,["timber_house","timber_cottage","brick_rowhouse","commercial_2","commercial_3","stable"]),
             "outer_settlement":(.19,["timber_cottage","timber_house","timber_hip","industrial_shed","stable"])}
-        heights={"timber_cottage":3.3,"timber_house":6.3,"timber_hip":5.8,"brick_cottage":3.7,"brick_rowhouse":7.3,"brick_mansard":7.6,"villa_hip":7.4,"commercial_2":7.5,"commercial_3":11.2,"commercial_4":14.7,"commercial_5":18.3,"commercial_6":21.6,"warehouse":12.1,"factory":10.5,"industrial_shed":4.6,"stable":4.4,"frame_shop":7.0}
+        heights=dict(KIT_HEIGHTS)
         # T-3686: the street a block face fronts, the generic grid's own
         # half-widths, and the walk edge, all read from the generated network
         # so attached rows follow whatever line the street takes.
@@ -3725,8 +3765,9 @@ def generate():
     drawn_report=None
     if sanborn is not None:
         buildings,trees,sanborn,drawn_report=sanborn
+    city.conleys_patch_framed=frame_conleys_patch(buildings)
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
-    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"lumber_yard_omissions":city.lumber_yard_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
+    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"lumber_yard_omissions":city.lumber_yard_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"conleys_patch_framed":city.conleys_patch_framed,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
     doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":city.easing_by_kept_id(),"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"

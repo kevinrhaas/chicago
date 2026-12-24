@@ -1,0 +1,25 @@
+{
+  "structure_id": "republic_life_building_1871",
+  "view": "andreas_p637",
+  "glb": "assets/gltf/republic_life_building_1871__office_building_1871.glb",
+  "glb_sha256": "a860c3722d156dfb74623a3dc03ad3e4bcfbd8e7afcb7671ba0681593a763e7f",
+  "camera_sha256": "b3b9a78aa8cffa48cc5776329a40d2a2960219cc8aeb46c2c538b8c59b81428e",
+  "photo_sha256": "f6885012f656a4f597adb9c2b6316050d2cba0db4bc3577050e90c1e5f8fa81a",
+  "side_by_side": "docs/RESEARCH/photo-match/republic_life_building_1871/andreas_p637-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Three round dormers on each side of a crowned centre fit inside the mansard. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "Four bays flank each side of the centre, with arched lights, vertical strips, four company boards and large consoles. (T-4474)",
+      "status": "fixed"
+    },
+    {
+      "what": "The crop cuts off the ground and most of the entrance. It cannot determine steps, sill heights above grade, colour or the back of the mansard.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

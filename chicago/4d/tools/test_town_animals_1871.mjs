@@ -262,6 +262,14 @@ for (let d = 0; d < 200; d += 1) {
   void near; last = [nm, fm];
 }
 assert.deepEqual(last, [0, 0]);
+// only the cells near the eye are expanded (all 17k at once held ~12 MB of a phone's heap); a cell
+// left far behind is dropped and comes back as the data lays it
+assert.equal(layer.stats.animals, animals.length);
+assert.ok(layer.stats.expanded > 0 && layer.stats.expanded < animals.length / 10, `expanded ${layer.stats.expanded} of ${animals.length}`);
+layer.update(.016, { position: new THREE.Vector3(herd[0].e + 3000, 6, -herd[0].n) });
+layer.update(.016, yard);
+assert.ok(layer.group.getObjectByName('town-animals-cow-near').count >= 6, 'the herd is back when the eye comes back');
+assert.ok(layer.stats.expanded < animals.length / 10);
 // light draws less
 layer.setDetail('light');
 layer.update(.016, yard);

@@ -32,15 +32,11 @@
 // by the sound's travel from the platform.
 import * as THREE from 'three';
 import { reducedMotion } from './motion.js';
+import { FIREWORK_NIGHTS } from './showtimes-1893.js';
 import { FIRE_PIECES } from './fireworks-pieces-1893.js';
 
 export const FIREWORKS_1893 = Object.freeze({
-  regular: Object.freeze({ from: '1893-07-01', to: '1893-10-30', weekdays: Object.freeze([2, 6]), start: '21:00', end: '22:00' }),
-  named: Object.freeze({
-    '1893-06-08': Object.freeze(['21:00', '21:30']),
-    '1893-07-04': Object.freeze(['20:55', '22:00']),
-    '1893-10-09': Object.freeze(['19:30', '20:30']),
-  }),
+  ...FIREWORK_NIGHTS,
   // In the lake off the Manufactures Building's east front (which crosses n -11,570 at about e 5,030),
   // some 270 m out from the shore (the lake begins about e 5,180 here).
   platform: Object.freeze({ e: 5450, n: -11570 }),
@@ -157,7 +153,8 @@ export function createFireworks1893({ ground = () => 0, detail = 'full', confide
   };
 
   // T-4431: the set pieces' lances, the buoys and the pier light: fixed points, lit by the show's clock.
-  const LANCE = [[1, .3, .2], [1, .95, .85], [.45, .55, 1], [1, .78, .38]];
+  // T-4441: 4 is the portrait's shading, a dimmer amber so the drawn lines stay the brightest
+  const LANCE = [[1, .3, .2], [1, .95, .85], [.45, .55, 1], [1, .78, .38], [.55, .38, .16]];
   const piece = { pos: [], col: [], size: [], of: [] };
   const groups = new Map();
   const add = (name, x, y, z, c, s) => {

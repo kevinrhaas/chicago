@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_042",
  "scene": "1871",
- "name": "The Lawlor household at rear 113 Michigan av.",
+ "name": "The Lawlor household at 113 Michigan av.",
  "head": "hh_1871_state_madison_042_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -19,7 +19,7 @@
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Lawlor at rear 113 Michigan av. (p. 539); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Lawlor at 113 Michigan av. (p. 539); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -37,13 +37,13 @@
   {
    "source_id": "edwards_chicago_directory_1871",
    "locator": "p. 539",
-   "claim": "The head of the household as the alphabetical directory prints them: Lawlor James, no calling printed, r. rear 113 Michigan av.. The rest of the household is reconstructed."
+   "claim": "The head of the household as the alphabetical directory prints them: Lawlor Thomas, no calling printed, r. 113 Michigan av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_042_1",
-   "name": "James Lawlor",
+   "name": "Thomas Lawlor",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,7 +75,7 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 539: printed 'Lawlor James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 539: printed 'Lawlor Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
@@ -85,7 +85,7 @@
     },
     {
      "label": "Lives at",
-     "value": "rear 113 Michigan av.",
+     "value": "113 Michigan av.",
      "grade": "attested"
     },
     {
@@ -113,7 +113,7 @@
     {
      "source_id": "edwards_chicago_directory_1871",
      "locator": "p. 539",
-     "claim": "Lawlor James, no calling printed, r. rear 113 Michigan av."
+     "claim": "Lawlor Thomas, no calling printed, r. 113 Michigan av."
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Lawlor living at rear 113 Michigan av. (p. 539). He was born about 1823 in Lower Canada and came to Chicago about 1850. The family's church is Notre Dame."
+     "Edwards' 1871 directory prints Thomas Lawlor living at 113 Michigan av. (p. 539). He was born about 1823 in Lower Canada and came to Chicago about 1850. The family's church is Notre Dame."
     ]
    }
   },
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Lower Canada and came to Chicago about 1850. She keeps house for her husband James and their family in the blocks about State and Madison streets. The family's church is Notre Dame."
+     "She was born about 1828 in Lower Canada and came to Chicago about 1850. She keeps house for her husband Thomas and their family in the blocks about State and Madison streets. The family's church is Notre Dame."
     ]
    }
   },

@@ -141,6 +141,17 @@ const FORMS = {
   // 15-20 m tall, boles about 0.3 m.
   high_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_high', form: 'parkway_head_high',
     spreadK: 0.40, dbh: [0.28, 0.35] }),
+  // T-4477: the 1871 account names small oaks. Use the native white oak's habit at sapling scale.
+  small_oak: (mode, date) => ({ ...outerSpec('quercus_alba', mode, date), arch: 'quercus_alba',
+    form: 'open', h: [3.0, 5.4], crownW: [2.3, 4.1], dbh: [0.07, 0.14] }),
+  // T-4194: `arborvitae`, the clumps in the old Catholic Cemetery's family lots (Pinkerton 1878, p. 80:
+  // "a heavy clump of arbor vita ornamenting a family lot"): the front yards' American arborvitae
+  // (front-yards.js YARD_PLANTS.arborvitae, tree-model.js ARCH.thuja_occidentalis), left unclipped and
+  // grown taller, a planting of the 1840s and 50s; evergreen, bronzed in winter as the yards' is.
+  arborvitae: (mode) => ({ speciesId: 'thuja_occidentalis', arch: 'thuja_occidentalis', common: 'American arborvitae',
+    form: 'cemetery_clump', conf: CONF.reconstructed, h: [3.8, 5.6], crownW: [1.7, 2.3], dbh: [0.09, 0.15],
+    dark: mode === 'winter' ? 0x3a3a1e : 0x1f361b, light: mode === 'winter' ? 0x78703c : 0x4f6c34, bark: 0x6b5444,
+    evergreen: true }),
 };
 const specFor = (t, mode, elm, date) => (FORMS[t.form] ? FORMS[t.form](mode, date) : elm);
 
@@ -371,7 +382,11 @@ function treeCard(t, doc) {
           position_note: `Its spot in the grounds is our reconstruction. ${ground.liberty ?? ''}`.trim(),
         },
         attributes: {
-          species: {
+          // T-4194: a ground whose account names its trees' kind says so (the Catholic Cemetery's arborvitae).
+          species: ground.species ? {
+            value: ground.species, confidence: ground.species_tier ?? 'inferred',
+            sources: ground.sources ?? [], note: ground.species_note ?? '',
+          } : {
             value: sp.common ?? 'tree', confidence: 'reconstructed',
             sources: [], note: 'The account does not say what kind the trees were; drawn as the street trees\' elm.',
           },
@@ -472,7 +487,7 @@ function treeCard(t, doc) {
  */
 export async function createStreetTrees({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full',
-  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [],
+  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [], trackTreeShadows = null,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertStreetTrees({ mode, detail });
@@ -517,7 +532,7 @@ export async function createStreetTrees({
   const fair = String(doc.scene ?? sceneId) === '1933' ? await import('./fair-trees-1933.js') : null;
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
   // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
-  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m) => streetHabit1871(s, m) : (s) => s;
+  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => streetHabit1871(s, m, d) : (s) => s;
   // T-4180 (visible): the habit read back by the critic's frames (tools/critic_looks.mjs), so a
   // run shows whether the build it shot draws these trees; null in every other year.
   stats.habit = String(doc.scene ?? sceneId) === '1871'
@@ -581,11 +596,11 @@ export async function createStreetTrees({
         const nextContext = [], nextPlaced = [];
         let candidate = null, nextCanopies = [];
         if (wantMode !== 'hidden') {
-          const spec = habit(elmSpec(wantMode, date), wantMode);
+          const spec = habit(elmSpec(wantMode, date), wantMode, wantDetail);
           const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
-          const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees', footprints, confidence,
+          const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees', footprints, confidence, trackTreeShadows,
             waterAt: (e,n) => terrain.isWater?.(e,n),
             // Fair furnishings already draw contact marks, including the raised cypress tubs.
             groundAt: fair ? null : (e,n) => terrain.surfaceHeight(e,n)+(levelAt?.(e,n)??0),
@@ -614,7 +629,7 @@ export async function createStreetTrees({
           const kinds = [];
           let slot0 = 0;
           for (const g of poolK ? outerKinds : []) {
-            const kSpec = habit(outerSpec(g.id, wantMode, date), wantMode);
+            const kSpec = habit(outerSpec(g.id, wantMode, date), wantMode, wantDetail);
             const k = Math.max(8, Math.round(poolK * g.rows.length / outer.length));
             for (let i = 0; i < k; i++) grown.add(kSpec, 1e5 + (slot0 + i) * 7, 0, 1e5, 1, { pool: true });
             kinds.push({ g, spec: kSpec, start: slot0, k });

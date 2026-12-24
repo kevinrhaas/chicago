@@ -1,0 +1,28 @@
+{
+ "structure_id": "exchange_bank_building_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_exchange_bank_building_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4192/andreas_1885_v2_p619_exchange_bank_building.jpg",
+ "image_px": [
+  1199,
+  990
+ ],
+ "principal_px": [
+  599.5,
+  686.61
+ ],
+ "focal_px": 2884.34,
+ "eye": [
+  100.4713,
+  79.4078,
+  4.4279
+ ],
+ "yaw_deg": 232.89847,
+ "sky": "overcast",
+ "solve": "T-4474. Andreas, History of Chicago vol. 2 (1885), p. 619. Drawn perspective, retrospective publication and reconstructed scale. Clark left, Lake right by inference. Fit grade and cornice at each visible corner, assuming 30 m on Clark, 17.5 m on Lake and 20.2 m high. Least squares with a level camera and principal point on the crop's centre column. Across 6 points RMS 16.6 px, maximum 28.7 px. Overcast key from the brighter face as a tonal approximation. Cast shadows give no reliable solar angle.",
+ "sun_uvy": [
+  1,
+  0.1,
+  1
+ ]
+}

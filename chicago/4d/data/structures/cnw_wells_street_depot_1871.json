@@ -234,14 +234,30 @@
             "w": 1.05,
             "h": 2.6,
             "sill": 0.9,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.8,
+              6.8,
+              8.2,
+              12.2
+             ]
+            }
            },
            {
             "kind": "round",
             "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "arch"
+            "h": 2.17,
+            "sill": 0.72,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.8,
+              6.8,
+              8.2,
+              12.2
+             ]
+            }
            }
           ],
           "override": [
@@ -256,17 +272,6 @@
             "w": 1.9,
             "h": 3.9,
             "sill": 0.05
-           },
-           {
-            "bays": [
-             1
-            ],
-            "storeys": [
-             1,
-             2
-            ],
-            "kind": "pair_round",
-            "w": 2.1
            }
           ],
           "pilasters": [
@@ -284,7 +289,7 @@
          },
          "W": {
           "bays": {
-           "n": 6,
+           "n": 5,
            "margin": 2.4
           },
           "storeys": [
@@ -305,8 +310,8 @@
            {
             "kind": "round",
             "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
+            "h": 2.17,
+            "sill": 0.72,
             "hood": "arch"
            }
           ]
@@ -373,7 +378,7 @@
           ]
          }
         },
-        "note": "Three storeys, six bays on its long side and three on the Wells Street end, with quoins, belts and a bracketed cornice, read off Carbutt's No. 193; its depth past the picture's edge is inferred from the window rhythm.",
+        "note": "The long wall visible in Carbutt No. 193 has five bays. The Wells Street elevation has paired arches above the door, each with a separate head. The spacing is inferred from the photograph. The unpictured back remains reconstructed.",
         "sources": [
          "nypl_carbutt_193_cnw_depot"
         ]
@@ -646,31 +651,37 @@
          -16.0
         ],
         "z0": 13.6,
-        "plan": "square",
+        "plan": "octagon",
         "wall": "clapboard",
         "stages": [
          {
-          "w": 3.8,
-          "h": 5.6,
+          "w": 3.62,
+          "h": 4.22,
+          "cornice_proj": 0.16
+         },
+         {
+          "w": 3.62,
+          "h": 3.63,
           "openings": {
-           "kind": "round",
-           "count": 2,
-           "w": 1.15,
-           "h": 3.4,
-           "sill": 1.2
+           "kind": "open_round",
+           "w": 1.23,
+           "h": 3.11,
+           "sill": 0.22,
+           "depth": 0.17
           },
-          "cornice_proj": 0.4
+          "cornice_proj": 0.48
          }
         ],
         "cap": {
          "kind": "flat",
-         "covering": "tin_dark"
+         "covering": "tin_dark",
+         "w_ratio": 1.2
         },
         "confidence": "inferred",
         "sources": [
          "nypl_carbutt_193_cnw_depot"
         ],
-        "note": "The belvedere's place and openings read off Carbutt's No. 193; its height is scaled from the head house's storeys."
+        "note": "Carbutt No. 193 shows the rounded cornice above open, slender supports. The eight-sided plan, height and unseen back are inferred from the silhouette and the scale of the head house."
        }
       ],
       "lettered": [
@@ -911,11 +922,11 @@
         "pedestal_h": 1.35,
         "post_r": 0.045,
         "lantern": 0.22,
-        "bar": 0.12,
         "sources": [
          "loc_stereo_1s47911_carbutt_cnw_elevator"
         ],
-        "note": "The lamp on its fluted pedestal in the foreground of Carbutt's No. 195."
+        "note": "Carbutt No. 195 shows the fluted base, tapered glass body, metal cap and small finial in front of the shed. Section, flute count and the four glazing bars are reconstructed.",
+        "tapered": true
        }
       ],
       "timbers": [

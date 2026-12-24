@@ -285,8 +285,8 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
   // --- The fence: a high board fence on posts, as the University of
   // Chicago's photograph of 60th Street shows it before the opening.
   const fenceRecord=record('fair_fence_1893','The fair fence',
-    'The Exposition fenced in Jackson Park and the Midway Plaisance and took its admissions at the gates; the President\'s Report lists the fencing, ticket booths and turnstiles together at $92,934. A photograph of 60th Street before the opening shows a high board fence of plain vertical boards. Its line just inside the streets, its height (2.75 m), post spacing and boarding are estimates.',
-    [report,fencePhoto,directory]);
+    'The Exposition fenced in Jackson Park and the Midway Plaisance and took its admissions at the gates; the President\'s Report lists the fencing, ticket booths and turnstiles together at $92,934. A photograph of 60th Street before the opening shows a high board fence of plain vertical boards. Its line just inside the streets, its height (2.75 m), post spacing and boarding are estimates. The Union News map marks a pair of entrances on each side of the Illinois Central. The width, posts and side rails of those passages are reconstructed from the walks and the fence.',
+    [report,fencePhoto,directory,'union_news_jackson_park_1893']);
   const boards=[],buv=[],posts=kit();
   for(const piece of EDGES.fence) {
     const P=piece.pts;
@@ -315,6 +315,31 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
         footprints.push({id:'fair_fence_1893:'+footprints.length,pts:[[p0[0]-ox,p0[1]-oy],[p1[0]-ox,p1[1]-oy],[p1[0]+ox,p1[1]+oy],[p0[0]+ox,p0[1]+oy]],
           top:Math.max(ground(...p0),ground(...p1))+FENCE_H});
       }
+    }
+  }
+  // A pair of capped posts at each railway approach. The braced
+  // rails return into the grounds, leaving the street and the walk clear.
+  for(const {kind,run,a,b} of EDGES.openings) {
+    if(kind!=='subway'&&kind!=='east_passage') continue;
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    const ux=dx/len,uy=dy/len,inner=run==='mw_n'?-1:1;
+    for(const [e,n] of [a,b]) {
+      const h=ground(e,n),wood=0x775238,paint=0xe2d6bb,iron=0x3d3b37;
+      posts.frame(e,n,h,ux,uy);
+      posts.block(0,0,-.1,.32,.32,3.1,paint);
+      posts.block(0,0,0,.38,.38,.32,wood);
+      posts.block(0,0,2.93,.43,.43,.12,wood);
+      posts.hip(0,0,3.05,.43,.43,.19,0x605649,.04);
+      posts.block(0,inner*1.55,-.06,.16,.16,1.32,wood);
+      for(const z of [.32,1.1]) posts.block(0,inner*.82,z,.11,1.34,.1,wood);
+      posts.bar([0,inner*.16,.42],[0,inner*1.47,1.1],.09,wood);
+      if(!light) {
+        for(const z of [.32,1.1,2.74]) posts.block(0,0,z,.34,.34,.06,iron);
+        posts.block(0,inner*1.55,1.26,.21,.21,.05,paint);
+      }
+      const point=(x,y)=>[e+ux*x-uy*inner*y,n+uy*x+ux*inner*y];
+      footprints.push({id:kind+'_post_1893:'+run+':'+(a[0]===e?'west':'east'),
+        pts:[point(-.19,-.19),point(.19,-.19),point(.19,1.63),point(-.19,1.63)],top:h+3.24});
     }
   }
   {
@@ -362,16 +387,21 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
       const exit=i>=gate.turnstiles;
       K.block(x,0,0,.08,D-.2,1.0,wood);              // lane rail
       if(!light||i%2===0) K.block(x,D/2-.12,0,.1,.1,eave,wood);  // roof post
-      const cx=x+w/2;
+      // Reconstructed open position. Mount the ticket slot and released
+      // arm on the divider, leaving the 80 cm lane clear in both tiers.
       if(!exit) {
-        K.block(cx,0,0,.16,.16,.95,0x3d3d3a);
-        if(!light) for(let k=0;k<3;k++) {
-          const t=k*2*Math.PI/3+.4;
-          K.bar([cx,0,.85],[cx+Math.cos(t)*.36,Math.sin(t)*.36,.85],.04,0x55534d);
+        const iron=0x3d3d3a, brass=0xa5844c;
+        K.block(x,0,0,.1,.16,1.16,iron);
+        K.block(x,-.35,1.03,.045,.7,.045,brass);
+        if(!light) {
+          K.block(x,0,1.16,.105,.17,.025,brass);
+          K.block(x,0,1.185,.018,.11,.003,0x1f2428);
+          K.block(x,-.69,1.02,.065,.04,.065,iron);
         }
       } else if(!light) {
-        K.bar([x+.05,-.2,.15],[x+.05+w*.55,-.2-w*.6,.15],.05,wood);
-        K.bar([x+.05,-.2,1.0],[x+.05+w*.55,-.2-w*.6,1.0],.05,wood);
+        // Exit leaf swung back against its own rail.
+        for(const z of [.15,1]) K.bar([x+.07,-.2,z],[x+.07,-1.2,z],.05,wood);
+        K.block(x+.07,-1.2,.12,.06,.06,.91,wood);
       }
       x+=w;
     });
@@ -395,7 +425,7 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
       sign(SS,'TICKETS',bx,by+1.27,2.3-.02,1.6,.22);
       footprints.push({id:gate.id+':booth:'+b,pts:box(bx,by,2.5,2.5),top:h+3.4});
     }
-    const note=`${gate.label}: ${gate.turnstiles} turnstile${gate.turnstiles>1?'s':''}, ${gate.booths} ticket booth${gate.booths>1?'s':''}, ${gate.windows} ticket window${gate.windows>1?'s':''} and ${gate.exits} exit gate${gate.exits>1?'s':''}, as the Official Directory tabulates the ${gate.group} entrances. The Report of the President places it. The turnstiles were released by a ticket dropped into a slot. The shed, booths and lettering follow a lantern slide of the 60th Street entrance; their sizes, colours and exact place along the fence are estimates.`;
+    const note=`${gate.label}: ${gate.turnstiles} turnstile${gate.turnstiles>1?'s':''}, ${gate.booths} ticket booth${gate.booths>1?'s':''}, ${gate.windows} ticket window${gate.windows>1?'s':''} and ${gate.exits} exit gate${gate.exits>1?'s':''}, as the Official Directory tabulates the ${gate.group} entrances. The Report of the President places it. The turnstiles were released by a ticket dropped into a slot. The open arms and exit leaves along the lane dividers are reconstructed. The shed, booths and lettering follow a lantern slide of the 60th Street entrance; their sizes, colours and exact place along the fence are estimates.`;
     add(K.geometry(),material(confidence,{roughness:.75}),'gate:'+gate.id,record(gate.id,gate.label,note,[directory,report,gatePhoto,rand]));
   }
   // The Terminal yard's tracks pass the south fence through a wide gate.

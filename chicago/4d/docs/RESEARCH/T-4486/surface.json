@@ -1,0 +1,496 @@
+{
+  "date": "1871-10-08",
+  "renderer": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "samples": 4,
+  "patch": [
+    32,
+    32
+  ],
+  "anisotropy": 16,
+  "results": [
+    {
+      "site": "state-madison",
+      "tier": "full",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        30,
+        112
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 8.076,
+        "max": 35.884
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 3,
+        "max": 4
+      }
+    },
+    {
+      "site": "haymarket",
+      "tier": "full",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        51,
+        124
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 14.733,
+        "max": 40.171
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 6,
+        "max": 11
+      }
+    },
+    {
+      "site": "dekoven",
+      "tier": "full",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_dirt"
+      ],
+      "range": [
+        142,
+        171
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 4.543,
+        "max": 15.333
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 4,
+        "max": 6
+      }
+    },
+    {
+      "site": "state-bridge",
+      "tier": "full",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_plank"
+      ],
+      "range": [
+        76,
+        113
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 9.009,
+        "max": 32.615
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 4,
+        "max": 10
+      },
+      "beamRGB": {
+        "samples": 12768,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    {
+      "site": "state-madison",
+      "tier": "full",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        1,
+        19
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 2.119,
+        "max": 8.904
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 1,
+        "max": 1
+      }
+    },
+    {
+      "site": "haymarket",
+      "tier": "full",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        3,
+        23
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 3.645,
+        "max": 8.426
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 1,
+        "max": 2
+      }
+    },
+    {
+      "site": "dekoven",
+      "tier": "full",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_dirt"
+      ],
+      "range": [
+        30,
+        44
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 2.306,
+        "max": 7.596
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 3,
+        "max": 4
+      }
+    },
+    {
+      "site": "state-bridge",
+      "tier": "full",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_plank"
+      ],
+      "range": [
+        9,
+        20
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 87360,
+        "p95": 2.61,
+        "max": 9.598
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 2,
+        "max": 3
+      },
+      "beamRGB": {
+        "samples": 12768,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    {
+      "site": "state-madison",
+      "tier": "light",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        43,
+        132
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 8.267,
+        "max": 37.78
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 2,
+        "max": 3
+      }
+    },
+    {
+      "site": "haymarket",
+      "tier": "light",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        49,
+        126
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 12.841,
+        "max": 29.894
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 9,
+        "max": 10
+      }
+    },
+    {
+      "site": "dekoven",
+      "tier": "light",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_dirt"
+      ],
+      "range": [
+        140,
+        176
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 5.562,
+        "max": 22.076
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 4,
+        "max": 5
+      }
+    },
+    {
+      "site": "state-bridge",
+      "tier": "light",
+      "hhmm": "12:00",
+      "materials": [
+        "1871_plank"
+      ],
+      "range": [
+        44,
+        110
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 1
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 12.15,
+        "max": 35.105
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 12,
+        "max": 14
+      },
+      "beamRGB": {
+        "samples": 12768,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    {
+      "site": "state-madison",
+      "tier": "light",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        2,
+        26
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 2.286,
+        "max": 12.33
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 1,
+        "max": 1
+      }
+    },
+    {
+      "site": "haymarket",
+      "tier": "light",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_woodblock"
+      ],
+      "range": [
+        3,
+        24
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 3.168,
+        "max": 8.33
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 1,
+        "max": 2
+      }
+    },
+    {
+      "site": "dekoven",
+      "tier": "light",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_dirt"
+      ],
+      "range": [
+        29,
+        47
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 2.816,
+        "max": 10.891
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 3,
+        "max": 4
+      }
+    },
+    {
+      "site": "state-bridge",
+      "tier": "light",
+      "hhmm": "17:45",
+      "materials": [
+        "1871_plank"
+      ],
+      "range": [
+        2,
+        19
+      ],
+      "flagAdvance": 19.2,
+      "windAlignment": 1,
+      "fixedRGB": {
+        "samples": 1568,
+        "p95": 0,
+        "max": 0
+      },
+      "movingGreen": {
+        "samples": 80640,
+        "p95": 3.102,
+        "max": 10.522
+      },
+      "trackedRGB": {
+        "samples": 48,
+        "p95": 3,
+        "max": 4
+      },
+      "beamRGB": {
+        "samples": 12768,
+        "p95": 0,
+        "max": 0
+      }
+    }
+  ]
+}

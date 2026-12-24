@@ -630,9 +630,18 @@ export function* cullHiddenSteps(root) {
     // T-3553: this body always wears its opaque gored skirt. Its close cut can
     // cross the knees in a deep kneel even though they are well above its hem.
     const skirtName = mesh.name.replace('_body_0_', '_gored_skirt_');
-    const wearsGoredSkirt = skin && /^glessner_frances_m_1904_body_0_lod\d+$/.test(mesh.name)
-      && skinned.some((m) => m.name === skirtName && m.material?.name === 'garment_lower__lady_skirt_black' && opaque(m));
-    if (!others.length && !wearsGoredSkirt) continue;
+    const goredSkirt = skin && /^glessner_frances_m_1904_body_0_lod\d+$/.test(mesh.name)
+      && skinned.find((m) => m.name === skirtName && m.material?.name === 'garment_lower__lady_skirt_black' && opaque(m));
+    if (!others.length && !goredSkirt) continue;
+    // Keep the old long-skirt knee protection, but never cut into a calf exposed by
+    // a raised hem. Read the actual sewn edge in the same bind metres as the skin.
+    let kneeCut = -0.72;
+    if (goredSkirt) {
+      const cloth = bind.get(goredSkirt);
+      let hem = Infinity;
+      for (const i of goredSkirt.geometry.index.array) hem = Math.min(hem, cloth[i * 3 + 1]);
+      kneeCut = Math.max(kneeCut, hem + 0.05);
+    }
     for (const c of others) if (!casts.has(c)) casts.set(c, castOf(c));
     const hit = (x, y, z, dx, dy, dz, reach) => { for (const c of others) if (Number.isFinite(casts.get(c)(x, y, z, dx, dy, dz, reach))) return true; return false; };
     yield;
@@ -642,7 +651,7 @@ export function* cullHiddenSteps(root) {
       if ((g & 511) === 511) yield;
       const x0 = W.P[g * 3], y0 = W.P[g * 3 + 1];
       // Bind metres: keep the ankles and the skin beside the skirt opening.
-      if (wearsGoredSkirt && y0 > -0.72 && y0 < -0.20 && Math.abs(x0) < 0.24) {
+      if (goredSkirt && y0 > kneeCut && y0 < -0.20 && Math.abs(x0) < 0.24) {
         covered[g] = 1;
         continue;
       }
@@ -733,6 +742,15 @@ export const BAND_M = 0.06, BIND_REACH_M = 0.03;
  * patches as the figure walked; bound at the near levels, the waistcoat's and shirt collar's
  * bands came through the coat's collar and the back of its shoulders instead). */
 export const BIND_ALL_LOD = 3;
+/** People H22 (T-4308, round 6): a piece sewn onto a garment of its own rank, and worn over it,
+ * takes that garment's weights once the garment is bound (where it lies within SEWN_M of it,
+ * fading back to its own by SEWN_FADE_M), and is not bound on its own. Peck's rolled waistcoat
+ * collar is sewn to the waistcoat's fronts; bound on its own (to the tailcoat over part of it),
+ * it went one way and the fronts under it another, and on a reach the fronts came out through
+ * the collar over nearly half of where they overlap (tools/test_human_neckwear_motion.mjs). The
+ * shirt under both then binds to what the collar now does. */
+export const SEWN_ON = Object.freeze([Object.freeze({ piece: /_waistcoat_rolled_collar_lod\d+$/, on: /_waistcoat_buff_lod\d+$/ })]);
+export const SEWN_M = 0.015, SEWN_FADE_M = 0.03, SEWN_SPREAD_M = 0.025;
 const bindsUnder = (m) => {
   const r = layerRank(m);
   if (!(r >= 1 && r < 4)) return false;
@@ -775,9 +793,60 @@ export function* bindLayersSteps(root) {
     return { I, Wt };
   };
   const info = new Map(skinned.map((m) => [m, { P: bindPositions(m), ...weightsOf(m) }]));
-  const order = skinned.filter((m) => bindsUnder(m)).sort((p, q) => layerRank(q) - layerRank(p));
+  // Sewn-on pieces (SEWN_ON) wait for the garment they are sewn to (same level, same body).
+  const sewnOn = new Map();
+  for (const m of skinned) {
+    const rule = SEWN_ON.find((r) => r.piece.test(m.name ?? '')); if (!rule) continue;
+    const lod = /_lod(\d+)$/.exec(m.name ?? '')?.[1];
+    const base = skinned.find((b) => b !== m && rule.on.test(b.name ?? '') && /_lod(\d+)$/.exec(b.name ?? '')?.[1] === lod && layerRank(b) === layerRank(m) && bindsUnder(b));
+    if (base) sewnOn.set(m, base);
+  }
+  const sew = (base) => {
+    for (const [m, b] of sewnOn) {
+      if (b !== base) continue;
+      const own = info.get(m), it = info.get(b), si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight;
+      const names = [...boneIds.keys()], local = new Map(m.skeleton.bones.map((x, i) => [x.name, i])), full = sw.normalized ? 255 : 1;
+      // the garment's weights read smoothly between its points (a nearest point's alone steps
+      // from point to point across the finer collar, and the steps fold sharp as the figure moves)
+      const cell = SEWN_SPREAD_M, grid = new Map(), key = (a, c, e) => `${a},${c},${e}`;
+      for (let j = 0; j < it.P.length / 3; j++) { const k = key(Math.floor(it.P[j * 3] / cell), Math.floor(it.P[j * 3 + 1] / cell), Math.floor(it.P[j * 3 + 2] / cell)); let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(j); }
+      let points = 0;
+      for (let i = 0; i < own.P.length / 3; i++) {
+        const x = own.P[i * 3], y = own.P[i * 3 + 1], z = own.P[i * 3 + 2], a0 = Math.floor(x / cell), b0 = Math.floor(y / cell), c0 = Math.floor(z / cell);
+        let d = Infinity; const found = [];
+        for (let p = -3; p <= 3; p++) for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) {
+          const l = grid.get(key(a0 + p, b0 + q, c0 + r)); if (!l) continue;
+          for (const j of l) { const e = Math.hypot(it.P[j * 3] - x, it.P[j * 3 + 1] - y, it.P[j * 3 + 2] - z); found.push([j, e]); if (e < d) d = e; }
+        }
+        if (!(d < SEWN_FADE_M)) continue;
+        const t = 1 - smoothstep((d - SEWN_M) / (SEWN_FADE_M - SEWN_M)), acc = new Map(), R = d + SEWN_SPREAD_M;
+        let tw = 0; const from = new Map();
+        for (const [j, e] of found) { if (e >= R) continue; const f = (1 - e / R) ** 2; tw += f; for (let k = 0; k < 4; k++) { const w = it.Wt[j * 4 + k] * f; if (w > 0) from.set(it.I[j * 4 + k], (from.get(it.I[j * 4 + k]) ?? 0) + w); } }
+        for (let k = 0; k < 4; k++) { const w = own.Wt[i * 4 + k] * (1 - t); if (w > 0) acc.set(own.I[i * 4 + k], (acc.get(own.I[i * 4 + k]) ?? 0) + w); }
+        for (const [bn, w] of from) acc.set(bn, (acc.get(bn) ?? 0) + (w / tw) * t);
+        const top = [...acc].filter(([bn]) => local.has(names[bn])).sort((p, q) => q[1] - p[1]).slice(0, 4), sum = top.reduce((a, [, w]) => a + w, 0) || 1;
+        let q = top.map(([bn, w]) => [bn, w / sum]);
+        if (full === 255) {
+          const ints = q.map(([, w]) => Math.floor(w * 255)); let rest = 255 - ints.reduce((a, c) => a + c, 0);
+          for (let k = 0; rest > 0; k = (k + 1) % ints.length, rest--) ints[k]++;
+          q = q.map(([bn], k) => [bn, ints[k] / 255]);
+        }
+        for (let k = 0; k < 4; k++) { const e = q[k]; si.setComponent(i, k, e ? local.get(names[e[0]]) : 0); sw.setComponent(i, k, e ? e[1] : 0); }
+        points++;
+      }
+      if (!points) continue;
+      si.needsUpdate = true; sw.needsUpdate = true;
+      info.set(m, { P: own.P, ...weightsOf(m) });
+      report.bound.push({ mesh: m.name, sewn: b.name, points });
+    }
+  };
+  const order = skinned.filter((m) => bindsUnder(m) && !sewnOn.has(m)).sort((p, q) => layerRank(q) - layerRank(p));
+  let last = null;
   for (const mesh of order) {
     yield;
+    // what was sewn to the garment bound last takes its weights before anything under it binds
+    if (last) sew(last);
+    last = mesh;
     const rank = layerRank(mesh), skin = mesh.material?.name === 'skin';
     const others = skinned.filter((c) => c !== mesh && canCover(c) && layerRank(c) > rank && c.geometry.index);
     if (!others.length) continue;
@@ -856,6 +925,7 @@ export function* bindLayersSteps(root) {
     info.set(mesh, { P: own.P, ...weightsOf(mesh) });
     report.bound.push({ mesh: mesh.name, points });
   }
+  if (last) sew(last);
   root.userData.chicagoBind = report;
   return report;
 }

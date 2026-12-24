@@ -175,16 +175,20 @@ for (const tier of ['full', 'balanced', 'light']) {
   const car = (e, n) => t >= 3 && t < 9 && Math.abs(e - 10) < 1.45 + 0.6;
   setHumanKeepOff(car);
   ok(actor.walkPath([{ e: 0, n: 0 }, { e: 20, n: 0 }]), 'he sets off across the line');
-  let inside = 0, waited = 0, maxE = 0;
+  let inside = 0, waited = 0, maxE = 0, stood = null;
   for (let i = 0; i < 60 * 25 && actor.path; i++) {
     const was = actor.e;
     actor.walk(1 / 60); t += 1 / 60;
     if (car(actor.e, actor.n)) inside++;
-    if (t > 3 && t < 9 && Math.abs(actor.e - was) < 1e-9) waited++;
+    if (t > 3 && t < 9 && Math.abs(actor.e - was) < 1e-9) { waited++; stood ??= t; }
     maxE = Math.max(maxE, actor.e);
   }
   ok(inside === 0, `never inside the car going by (${inside} frames)`);
-  ok(waited > 60 * 3, `he waits for it (${(waited / 60).toFixed(1)} s)`);
+  // T-4314: he sets off from a stand (humans.js WALK_ACCEL_M_S2), so he reaches the line a little
+  // later than at a dead start; what is checked is that he gets there while it goes by and then
+  // waits there, without a step, until it has gone.
+  ok(stood !== null && stood < 7 && waited >= (9 - stood) * 60 - 2,
+    `he waits for it (${(waited / 60).toFixed(1)} s, from ${stood?.toFixed(1)} s until it has gone at 9 s)`);
   ok(!actor.path && Math.abs(actor.e - 20) < 0.05, 'and walks on over once it has gone by');
   ok(KEEP_OFF_AHEAD_M > 0 && KEEP_OFF_AHEAD_M < 1.5, 'he looks a step ahead');
   // one already in its way walks on out of it, never held there
@@ -282,7 +286,22 @@ for (const tier of ['full', 'balanced', 'light']) {
     .filter((sc) => sc.archetype === 'landmark_1871');
   const porch = porchPosts(sidecars);
   const mcv = porch.filter((p) => p.e > 750 && p.e < 778 && p.n > -540 && p.n < -538);
-  ok(mcv.length === 9, `McVicker's Theatre's nine colonnade columns on Madison Street's walk (${mcv.length})`);
+  // T-4473. The Madison Street elevation in Andreas, vol. 2, p. 598
+  // has eight shafts. Check the whole row, including the plinths a walker
+  // can strike, against the revised frontage.
+  const theatre = sidecars.find((sc) => sc.id === 'mcvickers_theatre_1871');
+  const colonnade = theatre.attributes.composition.value.porches.find((p) => p.face === 'N');
+  ok(colonnade.columns === 8 && colonnade.capitals && colonnade.column_r === 0.19,
+    "McVicker's Theatre has eight iron columns on square plinths");
+  ok(mcv.length === colonnade.columns, `all McVicker's columns on Madison Street's walk (${mcv.length})`);
+  // Model endpoints in local E/N. The 22.82 m run spans seven equal gaps.
+  mcv.sort((a, b) => a.e - b.e);
+  for (const [i, post] of mcv.entries()) {
+    const e = 752.494 + 22.819 * i / 7;
+    const n = -539.037 + 0.239 * i / 7;
+    ok(Math.hypot(post.e - e, post.n - n) < 0.01 && Math.abs(post.r - 1.3 * colonnade.column_r) < 1e-6,
+      `Madison Street column ${i + 1} has its plinth at the theatre frontage`);
+  }
   const doc = JSON.parse(fs.readFileSync(new URL('../data/street_furniture/1871.json', import.meta.url), 'utf8'));
   const furniture = doc.items.map((it) => ({ ...doc.item_defaults, ...doc.kind_defaults[it.kind], ...it }));
   const posts = [...porch, ...furniturePosts(furniture)];

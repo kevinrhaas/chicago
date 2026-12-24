@@ -869,6 +869,11 @@ def stand_ins(tell: dict) -> dict:
         roles, sex, *rest = key.split('/')
         if roles == 'toddler':
             continue
+        # A youth (12-15, not a child) never stands in for a grown man's or woman's body: the
+        # stand-ins of 'm' and 'f' dress grown figures, and a twelve-year-old's record told
+        # from a woman in a shawl is the wrong person (and has too few questions to answer).
+        if 'youth' in roles.split(',') and 'c' not in rest:
+            continue
         classes.setdefault(sex + ('c' if 'c' in rest else ''), []).append(pid)
     def fnv(text: str) -> int:
         h = 0x811c9dc5

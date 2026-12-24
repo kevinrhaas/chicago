@@ -133,6 +133,7 @@
            "at": [
             8.4,
             25.3,
+            34.1,
             42.2
            ]
           },
@@ -171,6 +172,17 @@
             ],
             "w": 13.0,
             "h": 10.2
+           },
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "w": 1.6,
+            "h": 3.5,
+            "hood": "none"
            }
           ]
          },
@@ -178,7 +190,7 @@
          "E": "blank",
          "W": "blank"
         },
-        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width.",
+        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width. T-4478. The dark round-headed opening in the pier between the middle and east train arches is about 25 by 55 px in the 1400 px right-hand image, centred near x = 890 px. At the front's scale through the fitted camera this suggests 1.6 by 3.5 m, centred 34.1 m from the west end. A through opening is inferred from its dark reveal down to grade. The photograph cannot establish whether there was a door.",
         "inner": {
          "faces": [
           "S"

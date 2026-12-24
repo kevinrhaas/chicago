@@ -190,5 +190,13 @@ float photoLayerK = -1.0;
   return material;
 }
 
+/** The shared strip and its uniforms ({ uPhotoStrip, uPhotoOn }), for a patch of another
+ *  year's own (fair-photo-1893.js, T-4450) that lays the same photographs by its own rules. */
+export function photoStrip(assetBase) { return sharedStrip(assetBase).uniforms; }
+/** Layer sizes (m), strengths and reliefs, in strip order, for such a patch. */
+export const PHOTO_TILE_M = Object.freeze([...TILE_M]);
+export const PHOTO_STRENGTH = Object.freeze([...STRENGTH]);
+export const PHOTO_RELIEF = Object.freeze([...RELIEF]);
+
 /** The strip's load, for a caller that wants to wait for it (a screenshot tool). */
 export function photoSurfacesReady() { return shared?.promise ?? Promise.resolve(null); }

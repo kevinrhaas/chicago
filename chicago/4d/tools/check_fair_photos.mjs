@@ -71,7 +71,7 @@ for (const sceneId of ['1893','1933']) {
       const link=new URL(ref.url);
       assert.equal(link.protocol,'https:');
       assert.ok(['www.loc.gov','www.gutenberg.org','archive.org','collections.carli.illinois.edu',
-        'upload.wikimedia.org','chicagology.com','calisphere.org'].includes(link.hostname));
+        'upload.wikimedia.org','chicagology.com','calisphere.org','neonatology.net'].includes(link.hostname));
       if (link.hostname==='collections.carli.illinois.edu') {
         const year = /\/(416852|417028|417071|415152)$/.test(link.pathname) ? [1933,1933] :
           /\/(1131|1133)$/.test(link.pathname) ? [1932,1932] : [1933,1934];

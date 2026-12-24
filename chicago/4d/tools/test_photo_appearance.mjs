@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { validatePhotoTemplate } from '../renderers/web/js/photo-template.js';
+// T-4323: the sun's shade on a figure (no imports of its own).
+import { figureTakesShade, shadeFigure } from '../renderers/web/js/figure-shade.js';
 import { createHumanExpression, createExpressionPool } from './human_expression_test_scope.mjs';
 
 const root = new URL('../', import.meta.url), vendor = new URL('renderers/web/vendor/three-0.185.1/', root);
@@ -14,6 +16,7 @@ const hooks = registerHooks({ resolve: (s, context, next) => s === 'three' ? { u
   : s.startsWith('three/addons/') ? { url: new URL(`addons/${s.slice(13)}`, vendor).href, shortCircuit: true } : next(s, context) });
 const THREE = await import(new URL('three.module.js', vendor));
 const V = await import('../renderers/web/js/human-variation.js');
+const G = await import('../renderers/web/js/human-shared-geometry.js');
 const S = await import('../renderers/web/js/human-skin.js');
 const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vendor));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
@@ -249,9 +252,13 @@ const actorSource = slice('export function chooseHumanLod(', '\nconst verbOf') +
   + slice('const PROXY_GEOMETRY', '\n/**\n * THE ENGINE.');
 const stub = () => ({ bound: true, bind() { return true; }, apply() {}, nod() {}, takeNod() { return false; } });
 const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions',
-  'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool',
+  'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
+  'sourcesOf', 'noteVariedCopies',
   `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stub, stub, stub, () => null, (e, n, h, out) => out.set(e, h, -n), S.restingLid, () => null, null,
-  V.personVariation, V.applyVariationSteps, V.disposePrivateVariations, createHumanExpression, createExpressionPool);
+  V.personVariation, V.applyVariationSteps, V.disposePrivateVariations, createHumanExpression, createExpressionPool, S.releaseSeatedEyes,
+  figureTakesShade, shadeFigure,
+  () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} }),
+  G.sourcesOf, G.noteVariedCopies);
 const defer = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const instance = { id: 'private-lifetime-instance', person_id: 'original-visitor-identity', scene: '1904',

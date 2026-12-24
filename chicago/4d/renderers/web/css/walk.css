@@ -1579,6 +1579,10 @@ body.is-touch .crosshair { display: none; }
   display: grid; gap: 8px; justify-items: end; pointer-events: none;
 }
 .quick-column > [hidden] { display: none; }
+.quick-column > .ride-action {
+  max-width: min(16rem, 62vw); white-space: normal; pointer-events: auto;
+  line-height: 1.35; height: auto; padding: 9px 12px; color: var(--accent);
+}
 /* T-3319: the Interact key. With one thing to do it says what a press will do ("Open gate"),
    and keeps those words on a phone; the "Interact ·" lead and the R key hint are for a wider
    screen. T-2977: it keeps its place while hidden and fades, 200 ms in and 250 ms out. */
@@ -1984,6 +1988,8 @@ table.attrs td .val { font-variant-numeric: tabular-nums; }
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--ink-dim);
+  /* T-4193: a note can carry a page image's address; on a phone it wraps inside the card. */
+  overflow-wrap: anywhere;
 }
 /* An author `display` beats the UA rule for [hidden], so say it again here or
    every "why" note ships permanently expanded. */
@@ -3061,6 +3067,19 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
    so that should come back"): on a phone the DEV pill always shows in place of the
    full-width banner, which is the piece that covered the HUD's top row, and the arrival
    card prints its build stamp again. Production draws neither. */
+/* On a desktop the preview assembler's full-width strip covers the clock
+   and the top of the map ring. Leave room for both corners, including
+   when the banner is collapsed. These elements exist only on dev. */
+@media (min-width: 621px) {
+  #__dev {
+    left: min(41vw, 300px) !important;
+    right: min(30vw, 300px) !important;
+    margin-inline: auto;
+    max-width: fit-content;
+    border-radius: 0 0 8px 8px;
+  }
+  #__devpill { right: 50% !important; transform: translateX(50%); }
+}
 @media (max-width: 620px) {
   #__dev { display: none !important; }
   #__devpill { display: inline-block !important; }

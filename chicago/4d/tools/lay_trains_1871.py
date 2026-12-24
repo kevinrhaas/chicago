@@ -676,6 +676,14 @@ def standing_cars(spec, G, running, stock, line_roads=None, platforms=()):
         a = at_s(pts, c, mid_s - ln * 0.35); b = at_s(pts, c, mid_s + ln * 0.35)
         if not (clear_of_running(p) and clear_of_running(a) and clear_of_running(b)):
             return False
+        # Keep the main beyond a diverging switch clear even if today's timetable omits it.
+        # Reject the location without changing the draw for the next car or another yard.
+        turnout = st.get("turnout_clearance", {}).get(k)
+        if turnout:
+            through = G.t[turnout["through"]]["centreline_local_m"]
+            if any(dist_to_pl(at_s(pts, c, mid_s + offset), through) < turnout["spacing_m"]
+                   for offset in (-ln / 2, 0, ln / 2)):
+                return False
         yi = min(range(len(pts)), key=lambda i: math.dist(pts[i], p))
         cars.append({"kind": kind, "road": road, "e": round(p[0], 2), "n": round(p[1], 2),
                      "y": round(ys[yi], 3), "yaw_from": [round(a[0], 2), round(a[1], 2)], "yaw_to": [round(b[0], 2), round(b[1], 2)],

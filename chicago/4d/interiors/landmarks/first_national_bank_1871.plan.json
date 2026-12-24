@@ -5,7 +5,7 @@
  "kit": "landmark",
  "library": "rooms-1871",
  "label": "First National Bank",
- "note": "Entered up the flight of steps to the door in the cut-off corner of State and Washington Streets. The Tribune's description of 18 August 1868 gives the banking room on the whole first story, its marble floor, its iron and marble counter and the cash vault with its twelve-ton safe. The counter's line, the officers' rooms, the vault's place, the furniture and the colours are reconstructed; the basement offices and the upper floors are not entered. See L-1871-bank-field-leiter-interiors-4091.",
+ "note": "Entered up the flight of steps to the door in the cut-off corner of State and Washington Streets. The Tribune's description of 18 August 1868 gives the banking room on the whole first story, its marble floor, its iron and marble counter and the cash vault with its twelve-ton safe. The two rises inside the State Street reveal, the counter's line, the officers' rooms, the vault's place, the furniture and the colours are reconstructed; the basement offices and the upper floors are not entered. See L-1871-bank-field-leiter-interiors-4091.",
  "grade": "reconstructed",
  "sources": [
   "chicago_tribune_1868_08_18_first_national_bank",
@@ -60,11 +60,11 @@
    "polygon": [
     [
      1.4,
-     7.2
+     7.85
     ],
     [
      7.59,
-     7.2
+     7.85
     ],
     [
      7.59,
@@ -90,11 +90,11 @@
    "polygon": [
     [
      -1.6,
-     7.2
+     7.85
     ],
     [
      1.4,
-     7.2
+     7.85
     ],
     [
      1.4,
@@ -113,7 +113,7 @@
    "sources": [
     "chicago_tribune_1868_08_18_first_national_bank"
    ],
-   "note": "The cash vault of six by nine feet with its twelve-ton safe (Tribune, 1868), in a vault drawn ten by eighteen feet; its place is reconstructed."
+   "note": "The cash vault of six by nine feet with its twelve-ton safe (Tribune, 1868), in a vault drawn about ten by fourteen feet; its place is reconstructed."
   },
   {
    "id": "president",
@@ -123,11 +123,11 @@
    "polygon": [
     [
      -7.59,
-     7.2
+     7.85
     ],
     [
      -1.6,
-     7.2
+     7.85
     ],
     [
      -1.6,
@@ -161,11 +161,11 @@
     ],
     [
      7.59,
-     7.2
+     7.85
     ],
     [
      -7.59,
-     7.2
+     7.85
     ],
     [
      -7.59,
@@ -194,11 +194,11 @@
    "edge": [
     [
      -4.6,
-     7.2
+     7.85
     ],
     [
      -3.5,
-     7.2
+     7.85
     ]
    ],
    "sill_m": 0,
@@ -217,11 +217,11 @@
    "edge": [
     [
      -0.5,
-     7.2
+     7.85
     ],
     [
      0.5,
-     7.2
+     7.85
     ]
    ],
    "sill_m": 0,
@@ -240,11 +240,11 @@
    "edge": [
     [
      3.6,
-     7.2
+     7.85
     ],
     [
      4.7,
-     7.2
+     7.85
     ]
    ],
    "sill_m": 0,
@@ -281,28 +281,29 @@
   },
   {
    "id": "p5",
-   "kind": "window",
+   "kind": "street_door",
    "rooms": [
     "banking_room",
     "outside"
    ],
    "edge": [
     [
-     6.46,
+     7.225,
      -12.235
     ],
     [
-     4.96,
+     5.335,
      -12.235
     ]
    ],
-   "sill_m": 0.1,
-   "head_m": 3.7,
-   "state": "fixed",
+   "sill_m": 0,
+   "head_m": 4.03,
+   "state": "closed",
    "grade": "inferred",
    "sources": [
     "andreas_1885_v2_davis_landmark_plates"
-   ]
+   ],
+   "threshold_m": 0.16
   },
   {
    "id": "p6",
@@ -313,11 +314,11 @@
    ],
    "edge": [
     [
-     3.66,
+     3.785,
      -12.235
     ],
     [
-     2.16,
+     2.115,
      -12.235
     ]
    ],
@@ -338,11 +339,11 @@
    ],
    "edge": [
     [
-     1.16,
+     0.675,
      -12.235
     ],
     [
-     -0.34,
+     -0.995,
      -12.235
     ]
    ],
@@ -363,12 +364,12 @@
    ],
    "edge": [
     [
-     -7.59,
-     -4.705
+     -2.435,
+     -12.235
     ],
     [
-     -7.59,
-     -3.205
+     -4.105,
+     -12.235
     ]
    ],
    "sill_m": 0.1,
@@ -389,11 +390,11 @@
    "edge": [
     [
      -7.59,
-     -1.305
+     -8.53
     ],
     [
      -7.59,
-     0.195
+     -6.86
     ]
    ],
    "sill_m": 0.1,
@@ -414,11 +415,11 @@
    "edge": [
     [
      -7.59,
-     2.095
+     -4.93
     ],
     [
      -7.59,
-     3.595
+     -3.26
     ]
    ],
    "sill_m": 0.1,
@@ -439,11 +440,11 @@
    "edge": [
     [
      -7.59,
-     5.495
+     -1.33
     ],
     [
      -7.59,
-     6.995
+     0.34
     ]
    ],
    "sill_m": 0.1,
@@ -458,17 +459,17 @@
    "id": "p12",
    "kind": "window",
    "rooms": [
-    "president",
+    "banking_room",
     "outside"
    ],
    "edge": [
     [
      -7.59,
-     8.895
+     2.27
     ],
     [
      -7.59,
-     10.395
+     3.94
     ]
    ],
    "sill_m": 0.1,
@@ -488,12 +489,12 @@
    ],
    "edge": [
     [
-     -3.317,
-     -12.235
+     -7.59,
+     5.87
     ],
     [
-     -1.817,
-     -12.235
+     -7.59,
+     7.54
     ]
    ],
    "sill_m": 0.1,
@@ -502,24 +503,23 @@
    "grade": "inferred",
    "sources": [
     "andreas_1885_v2_davis_landmark_plates"
-   ],
-   "note": "the corner's face 7"
+   ]
   },
   {
    "id": "p14",
    "kind": "window",
    "rooms": [
-    "banking_room",
+    "president",
     "outside"
    ],
    "edge": [
     [
      -7.59,
-     -7.962
+     9.47
     ],
     [
      -7.59,
-     -6.462
+     11.14
     ]
    ],
    "sill_m": 0.1,
@@ -528,8 +528,7 @@
    "grade": "inferred",
    "sources": [
     "andreas_1885_v2_davis_landmark_plates"
-   ],
-   "note": "the corner's face 1"
+   ]
   }
  ],
  "stairs": [],
@@ -542,7 +541,7 @@
    "at": [
     -5.692,
     6.7,
-    -10.291
+    -10.226
    ],
    "tags": [
     "gas"
@@ -558,7 +557,7 @@
    "at": [
     -5.692,
     6.7,
-    -6.405
+    -6.209
    ],
    "tags": [
     "gas"
@@ -574,7 +573,7 @@
    "at": [
     -5.692,
     6.7,
-    -2.517
+    -2.192
    ],
    "tags": [
     "gas"
@@ -590,7 +589,7 @@
    "at": [
     -5.692,
     6.7,
-    1.369
+    1.825
    ],
    "tags": [
     "gas"
@@ -606,7 +605,7 @@
    "at": [
     -5.692,
     6.7,
-    5.256
+    5.842
    ],
    "tags": [
     "gas"
@@ -622,7 +621,7 @@
    "at": [
     -1.897,
     6.7,
-    -10.291
+    -10.226
    ],
    "tags": [
     "gas"
@@ -638,7 +637,7 @@
    "at": [
     -1.897,
     6.7,
-    -6.405
+    -6.209
    ],
    "tags": [
     "gas"
@@ -654,7 +653,7 @@
    "at": [
     -1.897,
     6.7,
-    -2.517
+    -2.192
    ],
    "tags": [
     "gas"
@@ -670,7 +669,7 @@
    "at": [
     -1.897,
     6.7,
-    1.369
+    1.825
    ],
    "tags": [
     "gas"
@@ -686,7 +685,7 @@
    "at": [
     -1.897,
     6.7,
-    5.256
+    5.842
    ],
    "tags": [
     "gas"
@@ -702,7 +701,7 @@
    "at": [
     1.898,
     6.7,
-    -10.291
+    -10.226
    ],
    "tags": [
     "gas"
@@ -718,7 +717,7 @@
    "at": [
     1.898,
     6.7,
-    -6.405
+    -6.209
    ],
    "tags": [
     "gas"
@@ -734,7 +733,7 @@
    "at": [
     1.898,
     6.7,
-    -2.517
+    -2.192
    ],
    "tags": [
     "gas"
@@ -750,7 +749,7 @@
    "at": [
     1.898,
     6.7,
-    1.369
+    1.825
    ],
    "tags": [
     "gas"
@@ -766,7 +765,7 @@
    "at": [
     1.898,
     6.7,
-    5.256
+    5.842
    ],
    "tags": [
     "gas"
@@ -782,7 +781,7 @@
    "at": [
     5.692,
     6.7,
-    -10.291
+    -10.226
    ],
    "tags": [
     "gas"
@@ -798,7 +797,7 @@
    "at": [
     5.692,
     6.7,
-    -6.405
+    -6.209
    ],
    "tags": [
     "gas"
@@ -814,7 +813,7 @@
    "at": [
     5.692,
     6.7,
-    -2.517
+    -2.192
    ],
    "tags": [
     "gas"
@@ -830,7 +829,7 @@
    "at": [
     5.692,
     6.7,
-    1.369
+    1.825
    ],
    "tags": [
     "gas"
@@ -846,7 +845,7 @@
    "at": [
     5.692,
     6.7,
-    5.256
+    5.842
    ],
    "tags": [
     "gas"
@@ -862,7 +861,7 @@
    "at": [
     -4.595,
     6.7,
-    9.718
+    10.043
    ],
    "tags": [
     "gas"
@@ -878,7 +877,7 @@
    "at": [
     -0.1,
     6.7,
-    8.459
+    10.043
    ],
    "tags": [
     "gas"
@@ -888,13 +887,13 @@
   },
   {
    "id": "gas_23",
-   "room": "vault",
-   "kind": "gas_bracket",
+   "room": "cashier",
+   "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    -0.1,
+    2.948,
     6.7,
-    10.976
+    10.043
    ],
    "tags": [
     "gas"
@@ -908,25 +907,9 @@
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    2.948,
-    6.7,
-    9.718
-   ],
-   "tags": [
-    "gas"
-   ],
-   "grade": "reconstructed",
-   "sources": []
-  },
-  {
-   "id": "gas_25",
-   "room": "cashier",
-   "kind": "gas_pendant",
-   "fixed": true,
-   "at": [
     6.043,
     6.7,
-    9.718
+    10.043
    ],
    "tags": [
     "gas"
@@ -1581,7 +1564,7 @@
    "anchor": "centre",
    "at": [
     -6,
-    6.95
+    7.6
    ],
    "floor_m": 2.6,
    "facing_deg": 270,
@@ -1733,7 +1716,7 @@
    "anchor": "centre",
    "at": [
     -1.35,
-    8.8
+    9.45
    ],
    "floor_m": 2.6,
    "facing_deg": 0,
@@ -1758,7 +1741,7 @@
    "anchor": "centre",
    "at": [
     1.15,
-    8.8
+    9.45
    ],
    "floor_m": 2.6,
    "facing_deg": 180,
@@ -1783,7 +1766,7 @@
    "anchor": "centre",
    "at": [
     -1.35,
-    10.6
+    11.25
    ],
    "floor_m": 2.6,
    "facing_deg": 0,
@@ -1808,7 +1791,7 @@
    "anchor": "centre",
    "at": [
     1.15,
-    10.6
+    11.25
    ],
    "floor_m": 2.6,
    "facing_deg": 180,
@@ -1833,7 +1816,7 @@
    "anchor": "centre",
    "at": [
     0,
-    9.6
+    10.25
    ],
    "floor_m": 2.6,
    "facing_deg": 90,
@@ -2208,7 +2191,7 @@
    "anchor": "centre",
    "at": [
     -1.4,
-    8.8
+    9.45
    ],
    "floor_m": 3.07,
    "facing_deg": 0,
@@ -2233,7 +2216,7 @@
    "anchor": "centre",
    "at": [
     1.2,
-    8.8
+    9.45
    ],
    "floor_m": 3.07,
    "facing_deg": 180,
@@ -2258,7 +2241,7 @@
    "anchor": "centre",
    "at": [
     -1.4,
-    8.8
+    9.45
    ],
    "floor_m": 3.52,
    "facing_deg": 0,
@@ -2283,7 +2266,7 @@
    "anchor": "centre",
    "at": [
     1.2,
-    8.8
+    9.45
    ],
    "floor_m": 3.52,
    "facing_deg": 180,
@@ -2308,7 +2291,7 @@
    "anchor": "centre",
    "at": [
     -1.4,
-    8.8
+    9.45
    ],
    "floor_m": 3.97,
    "facing_deg": 0,
@@ -2333,7 +2316,7 @@
    "anchor": "centre",
    "at": [
     1.2,
-    8.8
+    9.45
    ],
    "floor_m": 3.97,
    "facing_deg": 180,
@@ -2358,7 +2341,7 @@
    "anchor": "centre",
    "at": [
     -1.4,
-    10.6
+    11.25
    ],
    "floor_m": 3.07,
    "facing_deg": 0,
@@ -2383,7 +2366,7 @@
    "anchor": "centre",
    "at": [
     1.2,
-    10.6
+    11.25
    ],
    "floor_m": 3.07,
    "facing_deg": 180,
@@ -2408,7 +2391,7 @@
    "anchor": "centre",
    "at": [
     -1.4,
-    10.6
+    11.25
    ],
    "floor_m": 3.52,
    "facing_deg": 0,
@@ -2433,7 +2416,7 @@
    "anchor": "centre",
    "at": [
     1.2,
-    10.6
+    11.25
    ],
    "floor_m": 3.52,
    "facing_deg": 180,
@@ -2458,7 +2441,7 @@
    "anchor": "centre",
    "at": [
     -1.4,
-    10.6
+    11.25
    ],
    "floor_m": 3.97,
    "facing_deg": 0,
@@ -2483,7 +2466,7 @@
    "anchor": "centre",
    "at": [
     1.2,
-    10.6
+    11.25
    ],
    "floor_m": 3.97,
    "facing_deg": 180,
@@ -2873,6 +2856,305 @@
     [
      -7.715,
      -15.136
+    ]
+   ]
+  },
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 2.6,
+   "pts": [
+    [
+     5.15,
+     -12.395
+    ],
+    [
+     7.41,
+     -12.395
+    ],
+    [
+     7.41,
+     -12.235
+    ],
+    [
+     5.15,
+     -12.235
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.4,
+   "pts": [
+    [
+     5.15,
+     -12.555
+    ],
+    [
+     7.41,
+     -12.555
+    ],
+    [
+     7.41,
+     -12.395
+    ],
+    [
+     5.15,
+     -12.395
+    ]
+   ]
+  },
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 2.2,
+   "pts": [
+    [
+     7.41,
+     -12.555
+    ],
+    [
+     5.15,
+     -12.555
+    ],
+    [
+     5.15,
+     -12.785
+    ],
+    [
+     7.41,
+     -12.785
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2,
+   "pts": [
+    [
+     7.41,
+     -12.785
+    ],
+    [
+     5.15,
+     -12.785
+    ],
+    [
+     5.15,
+     -13.015
+    ],
+    [
+     7.41,
+     -13.015
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.8,
+   "pts": [
+    [
+     7.41,
+     -13.015
+    ],
+    [
+     5.15,
+     -13.015
+    ],
+    [
+     5.15,
+     -13.245
+    ],
+    [
+     7.41,
+     -13.245
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.6,
+   "pts": [
+    [
+     7.41,
+     -13.245
+    ],
+    [
+     5.15,
+     -13.245
+    ],
+    [
+     5.15,
+     -13.475
+    ],
+    [
+     7.41,
+     -13.475
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.4,
+   "pts": [
+    [
+     7.41,
+     -13.475
+    ],
+    [
+     5.15,
+     -13.475
+    ],
+    [
+     5.15,
+     -13.705
+    ],
+    [
+     7.41,
+     -13.705
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.2,
+   "pts": [
+    [
+     7.41,
+     -13.705
+    ],
+    [
+     5.15,
+     -13.705
+    ],
+    [
+     5.15,
+     -13.935
+    ],
+    [
+     7.41,
+     -13.935
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1,
+   "pts": [
+    [
+     7.41,
+     -13.935
+    ],
+    [
+     5.15,
+     -13.935
+    ],
+    [
+     5.15,
+     -14.165
+    ],
+    [
+     7.41,
+     -14.165
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.8,
+   "pts": [
+    [
+     7.41,
+     -14.165
+    ],
+    [
+     5.15,
+     -14.165
+    ],
+    [
+     5.15,
+     -14.395
+    ],
+    [
+     7.41,
+     -14.395
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.6,
+   "pts": [
+    [
+     7.41,
+     -14.395
+    ],
+    [
+     5.15,
+     -14.395
+    ],
+    [
+     5.15,
+     -14.625
+    ],
+    [
+     7.41,
+     -14.625
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.4,
+   "pts": [
+    [
+     7.41,
+     -14.625
+    ],
+    [
+     5.15,
+     -14.625
+    ],
+    [
+     5.15,
+     -14.855
+    ],
+    [
+     7.41,
+     -14.855
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.2,
+   "pts": [
+    [
+     7.41,
+     -14.855
+    ],
+    [
+     5.15,
+     -14.855
+    ],
+    [
+     5.15,
+     -15.085
+    ],
+    [
+     7.41,
+     -15.085
     ]
    ]
   }

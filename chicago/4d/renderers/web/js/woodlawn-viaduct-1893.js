@@ -61,7 +61,9 @@ export function addWoodlawnViaduct(out,ground,confidence,detail) {
     const deck={id:id+':road:'+j,pts:rect(x,u,-half,half),y:h,noFall:true,kind:'bridge'};
     // Only the centre can clear a walker. Closed retaining walls on the
     // ramps keep a ground-level visitor out of the embankments.
-    if (center) deck.allowUnder=true;
+    // The crowd follows the three east-west bays. Only the visitor can
+    // arrive on the upper road from its ramps and keep that level.
+    if (center) { deck.allowUnder=true; deck.figuresBelow=true; }
     else deck.heightAt=(e,n)=>level(along(e,n));
     out.decks.push(deck);
     out.streets.push({a:pt(x,0),b:pt(u,0),width_m:2*half,name:'Woodlawn Avenue'});

@@ -31,6 +31,7 @@ what was `left` standing and the `time` — and lands in `extras.fire.shell`.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import struct
@@ -137,6 +138,11 @@ MATERIALS = {
     "marble_stone": ("k02", "limestone_bedford", (0.88, 0.88, 0.86), 0.8, "walls", {}),
     "marble_old": ("k02", "limestone_lemont", (0.80, 0.81, 0.78), 0.88, "walls", {}),
     "incised": (None, None, (0.11, 0.11, 0.10), 0.95, "walls", {}),
+    # T-4194: the old Catholic Cemetery's wooden crosses, "somber with black paint or bright
+    # with fanciful colors" (Pinkerton 1878, p. 75): the paint a few years in the weather
+    "paint_black": (None, None, (0.035, 0.034, 0.032), 0.78, "trim", {}),
+    "paint_blue": (None, None, (0.13, 0.21, 0.33), 0.8, "trim", {}),
+    "paint_red": (None, None, (0.36, 0.10, 0.07), 0.8, "trim", {}),
     "grime": (None, None, (0.09, 0.085, 0.06), 0.97, "walls", {}),
     # T-4168 (the Court House "reads flat grey close up", PR 2710; "photo maps for the landmark
     # materials", PR 2615): photographed finishes, the same CC0 scans the context city's walls and
@@ -260,6 +266,44 @@ class Mesh:
         self.along = None
         #: flags that fly in the wind: drawn by the renderer's cloth (flags.js), not here
         self.flags = []
+        #: (x, y) of the vertical axis a round thing is drawn about while `round_about` holds it:
+        #: a face looking out from that axis takes smooth normals, bent to each corner's own
+        #: bearing, so a many-sided drum shades as a cylinder (the 1871 smoothing sweep)
+        self.radial = None
+
+    @contextlib.contextmanager
+    def round_about(self, x, y):
+        """Faces drawn inside this look out from the vertical axis through (x, y) and are
+        shaded round about it (see `radial`); the cap's and foot's level faces stay flat."""
+        prior, self.radial = self.radial, (x, y)
+        try:
+            yield
+        finally:
+            self.radial = prior
+
+    def _radial_normals(self, pts, n):
+        """Each corner's normal: the face's own, turned about the axis to that corner's bearing.
+        None (flat) for a face that does not look out from the axis: a level cap, a reveal."""
+        cx, cy = self.radial
+        h = math.hypot(n[0], n[1])
+        if h < 0.2:
+            return None
+        gx = _seqsum(p[0] for p in pts) / len(pts) - cx
+        gy = _seqsum(p[1] for p in pts) / len(pts) - cy
+        g = math.hypot(gx, gy)
+        if g < 1e-6 or (n[0] * gx + n[1] * gy) / (h * g) < 0.9:
+            return None
+        am = math.atan2(n[1], n[0])
+        out = []
+        for p in pts:
+            dx, dy = p[0] - cx, p[1] - cy
+            if math.hypot(dx, dy) < 1e-6:   # a cone's apex on the axis keeps its face's normal
+                out.append(n)
+                continue
+            d = (math.atan2(dy, dx) - am + math.pi) % (2 * math.pi) - math.pi
+            c, s = math.cos(d), math.sin(d)
+            out.append((n[0] * c - n[1] * s, n[0] * s + n[1] * c, n[2]))
+        return out
 
     def _prim(self, mat):
         mat = _FINISH.get(mat, mat)
@@ -267,8 +311,10 @@ class Mesh:
             self.prims[mat] = _Prim(_tile(mat))
         return self.prims[mat]
 
-    def face(self, mat, pts, conf, hint=None):
-        """A planar convex polygon. Wound to face `hint` when given, else as passed."""
+    def face(self, mat, pts, conf, hint=None, normals=None):
+        """A planar convex polygon. Wound to face `hint` when given, else as passed. `normals`,
+        one a corner, shades it smooth (a round thing's side); else it is flat, unless
+        `round_about` holds an axis it looks out from."""
         n = (0.0, 0.0, 0.0)
         for i, a in enumerate(pts):
             b = pts[(i + 1) % len(pts)]
@@ -280,6 +326,10 @@ class Mesh:
         if hint is not None and _dot(n, hint) < 0:
             pts = list(reversed(pts))
             n = _mul(n, -1)
+            if normals is not None:
+                normals = list(reversed(normals))
+        if normals is None and self.radial is not None:
+            normals = self._radial_normals(pts, n)
         pr = self._prim(mat)
         tu, tv = pr.tile
         if abs(n[2]) > 0.95:
@@ -289,17 +339,17 @@ class Mesh:
         b = _cross(n, t)
         grain_v = MATERIALS[mat][5].get("grain") == "v"
         base = len(pr.pos)
-        for p in pts:
+        for i, p in enumerate(pts):
             pr.pos.append(p)
-            pr.nrm.append(n)
+            pr.nrm.append(n if normals is None else normals[i])
             u, v = _dot(p, t) / tu, -_dot(p, b) / tv
             pr.uv.append((v, u) if grain_v else (u, v))
             pr.conf.append(conf)
         for i in range(1, len(pts) - 1):
             pr.idx += [base, base + i, base + i + 1]
 
-    def quad(self, mat, a, b, c, d, conf, hint=None):
-        self.face(mat, [a, b, c, d], conf, hint)
+    def quad(self, mat, a, b, c, d, conf, hint=None, normals=None):
+        self.face(mat, [a, b, c, d], conf, hint, normals)
 
     def face_uv(self, mat, pts, uvs, conf, hint):
         """A planar convex polygon with its own UVs (glTF's, v down from the image's top):
@@ -505,21 +555,37 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
     if kind.startswith("open_"):
         return   # T-3944: a train shed's track arch is open — no glass, sash, sill or head
     back = [fr.p(q[0], q[1], -depth) for q in ring]
-    if kind.startswith("door"):
+    if o.get("pane_grid"):
+        from archetypes import landmark_classical
+        landmark_classical.sash(m, fr, o, ring, zt, depth, conf, trim)
+    elif kind.startswith("door"):
+        leaf_top = zs + o["door_h"] if o.get("door_h") else zt
+        if o.get("door_h"):  # T-4473: Crosby's tall arch continues over the leaves
+            m.face("backing", [fr.p(x, y, -depth - 0.1) for x, y in ring], conf, fr.out)
+            fan = [(a, leaf_top), (b, leaf_top)] + list(reversed(arc))
+            m.face("glass", [fr.p(x, y, -depth) for x, y in fan], conf, fr.out)
+            back = [fr.p(x, y, -depth) for x, y in ((a, zs), (b, zs), (b, leaf_top), (a, leaf_top))]
         m.face("door", back, conf, fr.out)
         # the leaves' meeting stile and panels' rails, read as dark lines
         m.quad("iron", fr.p(cx - 0.03, zs, -depth + 0.01), fr.p(cx + 0.03, zs, -depth + 0.01),
-               fr.p(cx + 0.03, zt, -depth + 0.01), fr.p(cx - 0.03, zt, -depth + 0.01), conf, fr.out)
+               fr.p(cx + 0.03, leaf_top, -depth + 0.01), fr.p(cx - 0.03, leaf_top, -depth + 0.01), conf, fr.out)
         if zh - zs > 3.2:   # a fanlight over the leaves
-            m.quad("sash", fr.p(a, zt - 0.08, -depth + 0.02), fr.p(b, zt - 0.08, -depth + 0.02),
-                   fr.p(b, zt, -depth + 0.02), fr.p(a, zt, -depth + 0.02), conf, fr.out)
+            m.quad("sash", fr.p(a, leaf_top - 0.08, -depth + 0.02), fr.p(b, leaf_top - 0.08, -depth + 0.02),
+                   fr.p(b, leaf_top, -depth + 0.02), fr.p(a, leaf_top, -depth + 0.02), conf, fr.out)
     else:
         m.face("backing", [fr.p(q[0], q[1], -depth - o.get("back", 0.4)) for q in ring], conf, fr.out)
         m.face("glass", back, conf, fr.out)
+        if o.get("mullion"):
+            half = o["mullion"] / 2
+            fr.fbox(m, trim, cx - half, cx + half, zs, zh, -depth + 0.025, -0.04, conf)
         gd = -depth + 0.015
         bar = 0.05 if kind != "store" else 0.09
         bars = []
-        if _LIGHT and kind != "store":
+        if o.get("tracery"):
+            _window_tracery(m, fr, o, zt, depth, conf, trim)
+            if not _LIGHT:
+                bars.append(("h", zs + (zt - zs) * 0.46))
+        elif _LIGHT and kind != "store":
             pass   # T-4009: the light twin's glass is the glass alone, over its backing
         elif kind == "store":
             n = max(1, round((b - a) / 1.6))
@@ -545,6 +611,18 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
             m.quad("sash", fr.p(a, zs, gd), fr.p(b, zs, gd), fr.p(b, zs + f, gd), fr.p(a, zs + f, gd), conf, fr.out)
             m.quad("sash", fr.p(a, zs, gd), fr.p(a + f, zs, gd), fr.p(a + f, zt, gd), fr.p(a, zt, gd), conf, fr.out)
             m.quad("sash", fr.p(b - f, zs, gd), fr.p(b, zs, gd), fr.p(b, zt, gd), fr.p(b - f, zt, gd), conf, fr.out)
+    if o.get("shuttered"):
+        # Closed louvres in front of the sash, framed by two stiles and rails.
+        fr.fbox(m, "sash", a, b, zs, zh, -0.04, 0.015, conf)
+        for x in (a, b):
+            fr.fbox(m, "wood_trim", x - 0.045, x + 0.045, zs, zh, 0, 0.10, conf)
+        for z in (zs, zh):
+            fr.fbox(m, "wood_trim", a - 0.05, b + 0.05, z - 0.04, z + 0.04, 0, 0.11, conf)
+        count = max(1, round((zh - zs) / (0.13 if _LIGHT else 0.09)))
+        for i in range(count):
+            z = zs + (zh - zs) * (i + 0.5) / count
+            m.quad("wood_trim", fr.p(a, z - 0.03, 0.09), fr.p(b, z - 0.03, 0.09),
+                   fr.p(b, z + 0.03, 0.02), fr.p(a, z + 0.03, 0.02), conf, fr.out)
     # sill
     if kind not in ("store", "door_round", "door_flat", "door_pointed", "oculus"):
         fr.fbox(m, trim, a - 0.1, b + 0.1, zs - 0.12, zs, -0.02, 0.09, conf, skip=("bottom",) + _BACK())
@@ -555,7 +633,7 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
         fr.fbox(m, trim, a - 0.12, b + 0.12, zh + 0.05, zh + 0.30, -0.02, 0.06, conf, skip=("bottom",))
         fr.fbox(m, trim, a - 0.22, b + 0.22, zh + 0.30, zh + 0.44, -0.02, 0.17, conf)
     elif hood in ("arch", "segment") and len(arc) > 2:
-        wband = 0.16
+        wband = o.get("hood_w", 0.16)
         cxz = ((a + b) / 2, zt)
         for i in range(len(arc) - 1):
             p0, p1 = arc[i], arc[i + 1]
@@ -684,6 +762,13 @@ def block_faces(m: Mesh, block, conf):
         skip = {tuple(x) for x in (f.get("skip") or [])} if isinstance(f, dict) else set()
         over = (f.get("override") or []) if isinstance(f, dict) else []
         ground_open = []
+        # T-4473: one ground entrance through several storeys. Its bay is skipped
+        # in their ordinary rows. Cut each band but make the reveal only once.
+        portal = fd.get("portal")
+        if portal:
+            portal = dict(portal, zs=zs[0], reveal=mat)
+            ptop = zs[0] + portal["h"]
+            opening_fill(m, fr, portal, conf, trim)
         for k in range(len(zs) - 1):
             za, zb = zs[k], zs[k + 1]
             ops = []
@@ -702,11 +787,29 @@ def block_faces(m: Mesh, block, conf):
                 o.setdefault("w", 1.2)
                 o.setdefault("kind", "flat")
                 o["reveal"] = mat
-                ops.append(o)
+                # A dimensioned masonry pier splits a bay into independent cuts,
+                # reveals, sashes and hoods (Merchants' Insurance, T-4473).
+                if o["kind"] == "pair_round" and "pier" in o:
+                    pier = o["pier"]
+                    if not 0 < pier < o["w"]:
+                        raise ValueError("paired lights need a pier narrower than their bay")
+                    width = (o["w"] - pier) / 2
+                    for side in (-1, 1):
+                        ops.append(dict(o, kind="round", w=width, s=s + side * (width + pier) / 2))
+                else:
+                    ops.append(o)
             rustic = k < rustic_n
             if k == 0:
                 ground_open = [o for o in ops if o["kind"].startswith("open_") and o["zs"] <= za + 1e-6]
-            wall(m, fr, span[0], span[1], za, zb, ops, mat, conf,
+            cuts = ops
+            if portal and za < ptop:
+                if k == 0:
+                    ground_open.append(portal)
+                cut = dict(portal, zs=za, h=min(zb, ptop) - za)
+                if zb < ptop:
+                    cut["kind"] = "flat"
+                cuts = ops + [cut]
+            wall(m, fr, span[0], span[1], za, zb, cuts, mat, conf,
                  course=(0.5 if rustic else course), rustic=rustic)
             inner = block.get("inner")
             if inner and fk in inner.get("faces", ()):
@@ -747,7 +850,12 @@ def block_faces(m: Mesh, block, conf):
         e1 = span[1] + 0.06 if span[1] >= L else span[1]
         for k in fd.get("belts", block.get("belts", [])):
             z = zs[k]
-            fr.fbox(m, trim, e0, e1, z - 0.12, z + 0.12, -0.02, 0.07, conf)
+            runs = [(e0, e1)]
+            if portal and z < ptop:
+                s, r = portal["s"], portal["w"] / 2
+                runs = [(e0, s - r), (s + r, e1)]
+            for a, b in runs:
+                fr.fbox(m, trim, a, b, z - 0.12, z + 0.12, -0.02, 0.07, conf)
         if block.get("water_table"):
             # T-4157: broken where an open archway comes down to the ground (the track runs through)
             w0, w1 = -0.05 if span[0] <= 0.0 else span[0], L + 0.05 if span[1] >= L else span[1]
@@ -843,6 +951,34 @@ def battlement(m: Mesh, pts, z, spec, mat, conf):
                     z + base, z + base + h, -dep, proj, conf, skip=("bottom",))
 
 
+def _profile_normals(prof, seg, crease=0.6):
+    """For a round thing's outline `prof` [(r, z)] from its foot up, drawn `seg`-sided: each
+    segment's (out, up) normal at its lower and its upper ring. Smooth where two segments meet
+    at a shallow angle (a swell, a dome's curve); a hard edge where they meet at a sharp one
+    (a foot's step, a lip), cos of the angle under `crease`. The slope is the flats', not the
+    corners', so a four-sided dome's quads keep their own lean."""
+    ap = math.cos(math.pi / seg)
+    segn = []
+    for (ra, za), (rb, zb) in zip(prof, prof[1:]):
+        dr, dz = (rb - ra) * ap, zb - za
+        ln = math.hypot(dr, dz)
+        segn.append((dz / ln, -dr / ln) if ln > 1e-12 else (1.0, 0.0))   # a degenerate quad is never drawn
+
+    def blend(a, b):
+        if b is None or a[0] * b[0] + a[1] * b[1] < crease:
+            return a
+        x, y = a[0] + b[0], a[1] + b[1]
+        ln = math.hypot(x, y)
+        return (x / ln, y / ln)
+    return [(blend(sn, segn[k - 1] if k > 0 else None), blend(sn, segn[k + 1] if k + 1 < len(segn) else None))
+            for k, sn in enumerate(segn)]
+
+
+def _turn(nrz, a):
+    """An (out, up) profile normal turned to bearing `a` about the vertical."""
+    return (nrz[0] * math.cos(a), nrz[0] * math.sin(a), nrz[1])
+
+
 def urn(m: Mesh, at, h, conf, mat="stone_trim"):
     """A stone urn on a pier: a square foot, a swelling body and a knob (T-3688)."""
     x, y, z = at
@@ -851,14 +987,18 @@ def urn(m: Mesh, at, h, conf, mat="stone_trim"):
             (0.24, 0.78), (0.12, 0.86), (0.07, 0.92), (0.07, 1.0)]
     if _LIGHT:   # T-4009: the foot, the swell and the knob, six-sided
         prof = [(0.22, 0.0), (0.22, 0.12), (0.10, 0.28), (0.30, 0.6), (0.12, 0.86), (0.07, 1.0)]
-    for (ra, ta), (rb, tb) in zip(prof, prof[1:]):
+    # smooth round its swell, hard at the foot's step and the knob's lip (the 1871 smoothing sweep)
+    nrm = _profile_normals([(r * h / 1.1, t * h) for r, t in prof], sides)
+    for ((ra, ta), (rb, tb)), (na, nb) in zip(zip(prof, prof[1:]), nrm):
         ring_a = [(x + ra * h / 1.1 * math.cos(2 * math.pi * k / sides), y + ra * h / 1.1 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
         ring_b = [(x + rb * h / 1.1 * math.cos(2 * math.pi * k / sides), y + rb * h / 1.1 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
         for k in range(sides):
             j = (k + 1) % sides
             am = 2 * math.pi * (k + 0.5) / sides
+            ak, aj = 2 * math.pi * k / sides, 2 * math.pi * j / sides
             m.quad(mat, (*ring_a[k], z + ta * h), (*ring_a[j], z + ta * h), (*ring_b[j], z + tb * h), (*ring_b[k], z + tb * h),
-                   conf, (math.cos(am), math.sin(am), (ra - rb) * 2))
+                   conf, (math.cos(am), math.sin(am), (ra - rb) * 2),
+                   normals=[_turn(na, ak), _turn(na, aj), _turn(nb, aj), _turn(nb, ak)])
     top = [(x + 0.07 * h / 1.1 * math.cos(2 * math.pi * k / sides), y + 0.07 * h / 1.1 * math.sin(2 * math.pi * k / sides), z + h) for k in range(sides)]
     m.face(mat, top, conf, (0, 0, 1))
 
@@ -938,6 +1078,12 @@ def roof(m: Mesh, block, ztop, conf, sides):
             m.face(cov, [(x1 + e, a0, ztop - dz), (x1 + e, a1, ztop - dz), (xm, a1, ztop + h), (xm, a0, ztop + h)], conf, (1, 0, 1))
             m.face(wmat, [(x0, y0, ztop), (x1, y0, ztop), (xm, y0, ztop + h)], conf, (0, -1, 0))
             m.face(wmat, [(x0, y1, ztop), (x1, y1, ztop), (xm, y1, ztop + h)], conf, (0, 1, 0))
+        # T-4472: actual pitched dormers, sitting on the slope above the eaves.
+        for d in r.get("pitched_dormers") or []:
+            fr, _ = face_frame(block["box"], d["face"])
+            run = (y1 - y0 if along_x else x1 - x0) / 2
+            for s in d["at"]:
+                dormer(m, fr, s, ztop, 0.0, run, h, d, CONF.get(d.get("confidence"), conf), cov)
         return ztop + h
     # mansard: a curved or straight lower slope to a curb, then a low deck
     h = r["h"]
@@ -980,9 +1126,11 @@ def roof(m: Mesh, block, ztop, conf, sides):
         fr, L = face_frame(block["box"], dk)
         faces = block.get("faces") or {}
         fsp = faces.get(dk) if isinstance(faces.get(dk), dict) else {}
-        at = dsp.get("at") or bay_centres(fsp.get("bays"), L)
-        for s in at:
-            dormer(m, fr, s, ztop, i0, run, h, dsp, conf, cov)
+        # Field & Leiter has both round lights and pedimented dormers on one slope.
+        for group in dsp if isinstance(dsp, list) else [dsp]:
+            at = group.get("at") or bay_centres(fsp.get("bays"), L)
+            for s in at:
+                dormer(m, fr, s, ztop, i0, run, h, group, conf, cov)
     return zc
 
 
@@ -990,9 +1138,20 @@ def dormer(m, fr, s, ztop, i0, run, h, d, conf, cov):
     w, dh = d.get("w", 1.4), d.get("h", min(h * 0.75, 2.6))
     zb = ztop + d.get("z_off", 0.35)
     front = -(i0 + run * (zb - ztop) / h) - 0.05
+    front += d.get("projection", 0.0)  # stand clear of a curved slope
     back = front - max(0.9, run)
+    # T-4473. The Jackson Street triplets project beyond the curved mansard.
+    front += d.get("projection_m", 0.0)
     kind = d.get("kind", "arched")
     body = d.get("body", "stone_trim")
+    if d.get("barrel_hood"):
+        from archetypes import landmark_classical
+        landmark_classical.barrel_dormer(m, fr, s, ztop, i0, run, d, conf, cov)
+        return
+    if kind == "pointed":
+        # Carry the little ridge back into the parent slope, no farther.
+        front += 0.12
+        back = front - run * (dh + d["rise"]) / h - 0.18
     if kind == "oculus":
         # a round light in a moulded frame set in the slope's face
         r = w / 2
@@ -1013,18 +1172,30 @@ def dormer(m, fr, s, ztop, i0, run, h, d, conf, cov):
     fr.fbox(m, body, s - w / 2 - 0.15, s + w / 2 + 0.15, zb, zt, back, front, conf, skip=("bottom",))
     o = {"kind": "round" if kind == "arched" else "flat", "s": s, "w": w - 0.25, "zs": zb + 0.25,
          "h": dh - 0.55, "hood": "none", "depth": 0.12, "reveal": body}
-    # the light, laid on the dormer's face as glass in a frame (not cut through it)
-    a, b = o["s"] - o["w"] / 2, o["s"] + o["w"] / 2
-    arc = _arc(o, a, b, o["zs"] + o["h"] - _rise(o, o["w"]))
-    ring = [(a, o["zs"]), (b, o["zs"])] + list(reversed(arc))
-    m.face("glass", [fr.p(q[0], q[1], front + 0.01) for q in ring], conf, fr.out)
-    m.quad("sash", fr.p(s - 0.03, o["zs"], front + 0.015), fr.p(s + 0.03, o["zs"], front + 0.015),
-           fr.p(s + 0.03, o["zs"] + o["h"], front + 0.015), fr.p(s - 0.03, o["zs"] + o["h"], front + 0.015), conf, fr.out)
+    if kind == "pointed":
+        o.update(kind="pointed", h=dh + d["rise"] * 0.60 - 0.25, w=w - 0.45)
+    # The glass lies on the dormer's face. Field & Leiter's north pavilion
+    # has two arched lights separated by a stone mullion under one pediment.
+    paired = d.get("paired")
+    if paired:
+        o["w"] = w / 2 - 0.2
+    for centre in (s - w / 4, s + w / 4) if paired else (s,):
+        a, b = centre - o["w"] / 2, centre + o["w"] / 2
+        arc = _arc(o, a, b, o["zs"] + o["h"] - _rise(o, o["w"]))
+        ring = [(a, o["zs"]), (b, o["zs"])] + list(reversed(arc))
+        if kind == "pointed" or paired or d.get("backing"):
+            m.face("backing", [fr.p(*q, front + 0.005) for q in ring], conf, fr.out)
+        m.face("glass", [fr.p(*q, front + 0.01) for q in ring], conf, fr.out)
+    if not paired:
+        m.quad("sash", fr.p(s - 0.03, o["zs"], front + 0.015), fr.p(s + 0.03, o["zs"], front + 0.015),
+               fr.p(s + 0.03, o["zs"] + o["h"], front + 0.015), fr.p(s - 0.03, o["zs"] + o["h"], front + 0.015), conf, fr.out)
     # its head: a pediment, a segment or a round hood
     hk = d.get("head", "pediment")
     if hk == "pediment":
-        tri = [fr.p(s - w / 2 - 0.3, zt, front + 0.08), fr.p(s + w / 2 + 0.3, zt, front + 0.08),
-               fr.p(s, zt + (w + 0.6) * 0.28, front + 0.08)]
+        rake = front if kind == "pointed" else front + 0.08
+        rise = d["rise"] if kind == "pointed" else (w + 0.6) * 0.28
+        tri = [fr.p(s - w / 2 - 0.3, zt, rake), fr.p(s + w / 2 + 0.3, zt, rake),
+               fr.p(s, zt + rise, rake)]
         m.face(body, tri, conf, fr.out)
         tb = [(q[0] + fr.n[0] * (back - front - 0.08), q[1] + fr.n[1] * (back - front - 0.08), q[2]) for q in tri]
         m.quad(cov, tri[0], tri[2], tb[2], tb[0], conf, (-fr.t[0], -fr.t[1], 1))
@@ -1033,12 +1204,31 @@ def dormer(m, fr, s, ztop, i0, run, h, d, conf, cov):
         fr.fbox(m, body, s - w / 2 - 0.3, s + w / 2 + 0.3, zt, zt + 0.25, back, front + 0.1, conf)
 
 
+def round_sides(t):
+    """How many sides a round tower is drawn with. Twelve where a stage's faces carry
+    something counted per face (openings, a clock, a battlement, a balustrade), which more
+    sides would multiply; else enough that its outline reads round (the 1871 smoothing sweep):
+    sixteen for a stack, twenty-four for a stair or drum, thirty-two for a gasholder's tank."""
+    if any(st.get(k) for st in t["stages"] for k in ("openings", "clock", "battlement", "balustrade")):
+        return 12
+    w = max(st["w"] for st in t["stages"])
+    return 16 if w < 4.0 else 24 if w < 15.0 else 32
+
+
 def tower(m: Mesh, t, conf):
     """A stack of prisms (square, octagonal or round) with openings and a cap."""
+    plan = t.get("plan", "square")
+    if plan != "round":
+        return _tower(m, t, conf, {"square": 4, "octagon": 8}[plan])
+    # a round tower's walls, cornices and cap shade smooth about its axis (the 1871 sweep)
+    with m.round_about(*t["at"]):
+        _tower(m, t, conf, round_sides(t))
+
+
+def _tower(m: Mesh, t, conf, sides):
     cx, cy = t["at"]
     z = t.get("z0", 0.0)
     plan = t.get("plan", "square")
-    sides = {"square": 4, "octagon": 8, "round": 12}[plan]
     wallmat = WALL_MAT[t.get("wall", "limestone")]
     for st in t["stages"]:
         w, h = st["w"], st["h"]
@@ -1052,6 +1242,8 @@ def tower(m: Mesh, t, conf):
         op_list = st.get("openings")
         op_list = op_list if isinstance(op_list, list) else [op_list]
         for i in range(sides):
+            if i in t.get("omit_faces", ()):  # the adjoining range already carries this wall
+                continue
             a, b = ring[i], ring[(i + 1) % sides]
             tx, ty = (b[0] - a[0]) / side_len, (b[1] - a[1]) / side_len
             fr = Frame(a, (tx, ty), (ty, -tx))
@@ -1063,20 +1255,29 @@ def tower(m: Mesh, t, conf):
                     o = {"kind": op.get("kind", "round"), "w": op.get("w", side_len * 0.45),
                          "h": op.get("h", h * 0.6), "s": side_len * (k + 1) / (n + 1),
                          "hood": op.get("hood", "none"), "depth": op.get("depth", 0.25), "reveal": wallmat}
+                    if op.get("pane_grid"):
+                        o.update(pane_grid=op["pane_grid"], s=side_len / 2 + (k - (n - 1) / 2) * op["spacing"])
                     o["zs"] = z + op.get("sill", (h - o["h"]) / 2)
                     ops.append(o)
             wall(m, fr, 0.0, side_len, z, z + h, ops, wallmat, conf)
+            if st.get("inner"):
+                inset = st["inner"]["thick"] * math.tan(math.pi / sides)
+                inner_wall(m, fr, side_len, (inset, side_len - inset), z, z + h,
+                           ops, st["inner"], conf, "stone_trim")
             for o in ops:
                 if op.get("louvre"):
                     o2 = dict(o)
                     opening_fill(m, fr, dict(o2, kind=o2["kind"]), conf)
                 else:
                     opening_fill(m, fr, o, conf)
-            if st.get("clock"):
+            if st.get("clock") and i in st.get("clock_faces", range(sides)):
                 cz = z + h * st.get("clock_at", 0.55)
                 rr = st.get("clock_r", min(side_len, h) * 0.3)
                 circ = [fr.p(side_len / 2 + rr * math.cos(2 * math.pi * k / 16), cz + rr * math.sin(2 * math.pi * k / 16), 0.03)
                         for k in range(16)]
+                if st.get("clock_rim"):
+                    bezel = _circ(side_len / 2, cz, rr + st["clock_rim"], 0, math.tau, 16)[:-1]
+                    m.face("iron", [fr.p(*p, 0.02) for p in bezel], conf, fr.out)
                 m.face("clock", circ, conf, fr.out)
                 m.quad("iron", fr.p(side_len / 2 - 0.02, cz, 0.04), fr.p(side_len / 2 + 0.02, cz, 0.04),
                        fr.p(side_len / 2 + 0.02, cz + rr * 0.8, 0.04), fr.p(side_len / 2 - 0.02, cz + rr * 0.8, 0.04), conf, fr.out)
@@ -1105,7 +1306,7 @@ def tower(m: Mesh, t, conf):
     ch = cap.get("h", w * 0.6)
     mat = cap.get("covering", "tin_dark")
     kind = cap["kind"]
-    seg = 16 if kind in ("dome", "bell", "lantern_dome") and plan != "square" else sides
+    seg = max(16, sides) if kind in ("dome", "bell", "lantern_dome") and plan != "square" else sides
     if kind == "pyramid":
         apex = (cx, cy, z + ch)
         for i in range(sides):
@@ -1119,13 +1320,23 @@ def tower(m: Mesh, t, conf):
         rings = 7
         for k in range(rings + 1):
             t_ = k / rings
-            if kind == "bell":   # an ogee: swelling out then drawing in to a neck
+            if kind == "bell" and cap.get("flared_eaves"):
+                # A broad, shallow skirt rising to the belfry cap's narrow crown.
+                r = R * (0.1 + 0.9 * (1 - t_) ** 2)
+            elif kind == "bell":   # an ogee: swelling out then drawing in to a neck
                 r = R * (1.0 + 0.12 * math.sin(math.pi * t_) - 0.85 * t_ ** 1.6)
             else:
                 r = R * math.cos(t_ * math.pi / 2)
             prof.append((max(r, 0.02), z + ch * (math.sin(t_ * math.pi / 2) if kind != "bell" else t_)))
+        if cap.get("flared_eaves"):
+            eave = _circ(cx, cy, R, rot, rot + math.tau, seg)[:-1]
+            m.prism(mat, eave, z - 0.14, z, conf, top=False, bottom=True)
+        # smooth up its curve; round about it too, unless it is a square plan's four-sided
+        # (cloister) dome, whose hips stay sharp (the 1871 smoothing sweep)
+        nrm = _profile_normals(prof, seg, crease=0.0)
         for k in range(rings):
             (ra, za), (rb, zb) = prof[k], prof[k + 1]
+            na, nb = nrm[k]
             for i in range(seg):
                 a0 = rot + 2 * math.pi * i / seg
                 a1 = rot + 2 * math.pi * (i + 1) / seg
@@ -1134,9 +1345,12 @@ def tower(m: Mesh, t, conf):
                 pb1 = (cx + rb * math.cos(a1), cy + rb * math.sin(a1), zb)
                 pb0 = (cx + rb * math.cos(a0), cy + rb * math.sin(a0), zb)
                 am = (a0 + a1) / 2
-                m.quad(mat, pa0, pa1, pb1, pb0, conf, (math.cos(am), math.sin(am), (zb - za) / max(ch, 0.1)))
+                b0, b1 = (am, am) if plan == "square" else (a0, a1)
+                m.quad(mat, pa0, pa1, pb1, pb0, conf, (math.cos(am), math.sin(am), (zb - za) / max(ch, 0.1)),
+                       normals=[_turn(na, b0), _turn(na, b1), _turn(nb, b1), _turn(nb, b0)])
         ztop = prof[-1][1]
         if kind == "lantern_dome":
+            prior, m.radial = m.radial, None   # the lantern is an octagon: its faces stay flat
             lw = cap.get("lantern_w", w * 0.28)
             lh = cap.get("lantern_h", lw * 1.6)
             lr = [(cx + lw / 2 * math.cos(2 * math.pi * i / 8 + math.pi / 8), cy + lw / 2 * math.sin(2 * math.pi * i / 8 + math.pi / 8)) for i in range(8)]
@@ -1148,16 +1362,18 @@ def tower(m: Mesh, t, conf):
                 m.face(mat, [(*a, ztop + lh + 0.2), (*b, ztop + lh + 0.2), apex], conf,
                        ((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy, 0.4))
             ztop = apex[2]
+            m.radial = prior
     else:
         ring = [(cx + R * math.cos(rot + 2 * math.pi * i / sides), cy + R * math.sin(rot + 2 * math.pi * i / sides)) for i in range(sides)]
         m.face("tin_dark", [(*p, z + 0.05) for p in ring], conf, (0, 0, 1))
         ztop = z
     fh = t.get("finial", 0.0)
-    if fh:
-        fr_ = [(cx + 0.06 * math.cos(2 * math.pi * i / 6), cy + 0.06 * math.sin(2 * math.pi * i / 6)) for i in range(6)]
-        m.prism("iron", fr_, ztop - 0.1, ztop + fh, conf)
-        bl = [(cx + 0.2 * math.cos(2 * math.pi * i / 8), cy + 0.2 * math.sin(2 * math.pi * i / 8)) for i in range(8)]
-        m.prism("iron", bl, ztop + fh * 0.3, ztop + fh * 0.3 + 0.35, conf, bottom=True)
+    if fh:   # the iron rod and its ball, shaded round (the 1871 smoothing sweep)
+        with m.round_about(cx, cy):
+            fr_ = [(cx + 0.06 * math.cos(2 * math.pi * i / 6), cy + 0.06 * math.sin(2 * math.pi * i / 6)) for i in range(6)]
+            m.prism("iron", fr_, ztop - 0.1, ztop + fh, conf)
+            bl = [(cx + 0.2 * math.cos(2 * math.pi * i / 8), cy + 0.2 * math.sin(2 * math.pi * i / 8)) for i in range(8)]
+            m.prism("iron", bl, ztop + fh * 0.3, ztop + fh * 0.3 + 0.35, conf, bottom=True)
 
 
 def pediment(m, blocks, g, conf):
@@ -1250,24 +1466,61 @@ def railing(m: Mesh, fr: Frame, a, b, z, h, conf, kind="iron", d=0.0, along="s")
             bx(p0, p1, z + h * 0.18, z + h * 0.18 + 0.03, 0.02)
 
 
-def porch(m, blocks, p, conf):
-    b = blocks[p["block"]]
-    fr, L = face_frame(b["box"], p["face"])
+def porch(m, blocks, p, conf, towers=()):
+    if "tower" in p:  # a portico on the same diagonal as the entrance steps
+        fr, L = tower_face_frame(towers[p["tower"]], p["face"])
+    else:
+        fr, L = face_frame(blocks[p["block"]]["box"], p["face"])
     s0, s1, h, dep = p["s0"], p["s1"], p["h"], p["depth"]
     z0 = p.get("z0", 0.0)
     n = p.get("columns", 4)
     cr = p.get("column_r", 0.25)
+    # a column's shaft: sixteen-sided and shaded round, eight-sided on the phone's twin (the 1871
+    # smoothing sweep; it stood eight-sided and flat, a prism at the door a visitor walks to)
+    cs = 8 if _LIGHT else 16
     for i in range(n):
         s = s0 + 0.1 + cr + (s1 - s0 - 0.2 - 2 * cr) * i / max(1, n - 1)
-        ring = [fr.p(s + cr * math.cos(2 * math.pi * k / 8), z0, dep - 0.1 - cr + cr * math.sin(2 * math.pi * k / 8))[:2]
-                for k in range(8)]
-        m.prism(p.get("material", "stone_trim"), ring, z0, z0 + h, conf, top=False)
+        ring = [fr.p(s + cr * math.cos(2 * math.pi * k / cs), z0, dep - 0.1 - cr + cr * math.sin(2 * math.pi * k / cs))[:2]
+                for k in range(cs)]
+        with m.round_about(*fr.p(s, z0, dep - 0.1 - cr)[:2]):
+            m.prism(p.get("shaft", p.get("material", "stone_trim")), ring, z0, z0 + h, conf, top=False)
         if p.get("capitals"):   # a square plinth and a capital's abacus, a column's two ends
             dc = dep - 0.1 - cr
             for za, zb, k in ((z0, z0 + 0.45, 1.3), (z0 + h - 0.55, z0 + h, 1.4)):
                 fr.fbox(m, p.get("material", "stone_trim"), s - cr * k, s + cr * k, za, zb, dc - cr * k, dc + cr * k, conf)
+    if p.get("arcade_rise"):
+        # Carbutt no. 55. Each arch springs from adjacent capitals. The raised
+        # central hood stands proud of the deck, with a lower arc either side.
+        rise = p["arcade_rise"]
+        pitch = (s1 - s0 - 0.2 - 2 * cr) / (n - 1)
+        spring = z0 + h
+        mat = p.get("material", "stone_trim")
+        sides = 8 if _LIGHT else 16
+        for i in range(n - 1):
+            centre = s0 + 0.1 + cr + (i + 0.5) * pitch
+            high = 2 * i == n - 2
+            peak = rise * (1.56 if high else 0.72)
+            for j in range(sides):
+                ring = []
+                for k in (j, j + 1):
+                    angle = k * math.pi / sides
+                    for r in (pitch / 2 - cr, pitch / 2):
+                        ring.append((centre + r * math.cos(angle), spring + peak * (2 * r / pitch) * math.sin(angle)))
+                m.box(mat, [fr.p(*ring[k], d) for d in (dep - 2 * cr - 0.1, dep + (0.32 if high else 0.04))
+                            for k in (0, 1, 3, 2)], conf)
+                # A narrow lighter bead picks out the face of the casting.
+                d = dep + (0.35 if high else 0.07)
+                lip = [(0.7 * u + 0.3 * v, 0.7 * z + 0.3 * w)
+                       for (u, z), (v, w) in ((ring[1], ring[0]), (ring[3], ring[2]))]
+                m.quad("iron_stone", fr.p(*lip[0], d), fr.p(*ring[1], d),
+                       fr.p(*ring[3], d), fr.p(*lip[1], d), conf, fr.out)
+            if not high:
+                fr.fbox(m, mat, centre - pitch / 2, centre + pitch / 2,
+                        spring + peak - 0.08, spring + rise, dep - 2 * cr, dep, conf)
+        h += rise
     slab = p.get("slab", 0.8)
-    fr.fbox(m, p.get("material", "stone_trim"), s0, s1, z0 + h, z0 + h + slab, 0.0, dep, conf)
+    if slab:  # a porch under a separate arched hood needs no horizontal slab
+        fr.fbox(m, p.get("material", "stone_trim"), s0, s1, z0 + h, z0 + h + slab, 0.0, dep, conf)
     bal = p.get("balcony")
     if bal:
         # T-3688: an open railing round the porch's top (front and both ends), iron unless
@@ -1284,7 +1537,7 @@ def tower_face_frame(t, i):
     """The frame of face `i` of a tower's lowest stage, as tower() lays its walls (T-4091)."""
     cx, cy = t["at"]
     plan = t.get("plan", "square")
-    sides = {"square": 4, "octagon": 8, "round": 12}[plan]
+    sides = {"square": 4, "octagon": 8}[plan] if plan != "round" else round_sides(t)
     w = t["stages"][0]["w"]
     R = (w / 2) / math.cos(math.pi / sides)
     rot = math.pi / sides if plan != "square" else math.pi / 4
@@ -1434,21 +1687,25 @@ def barrel(m, b, conf):
     def ring(z, k):
         return [(x + r * k * math.cos(2 * math.pi * i / 12), y + r * k * math.sin(2 * math.pi * i / 12), z) for i in range(12)]
 
-    for (za, ka), (zb, kb) in zip(rings, rings[1:]):
+    # smooth round and up its belly (the 1871 smoothing sweep)
+    nrm = _profile_normals([(r * k, h * z) for z, k in rings], 12, crease=0.0)
+    for ((za, ka), (zb, kb)), (na, nb) in zip(zip(rings, rings[1:]), nrm):
         lo, hi = ring(h * za, ka), ring(h * zb, kb)
         for i in range(12):
             j = (i + 1) % 12
             mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
-            m.quad(mat, lo[i], lo[j], hi[j], hi[i], conf, mid)
+            ai, aj = 2 * math.pi * i / 12, 2 * math.pi * j / 12
+            m.quad(mat, lo[i], lo[j], hi[j], hi[i], conf, mid, normals=[_turn(na, ai), _turn(na, aj), _turn(nb, aj), _turn(nb, ai)])
     m.face(mat, ring(h - 0.03, 0.84), conf, (0, 0, 1))
-    for zf in (0.08, 0.3, 0.7, 0.92):
-        z = h * zf
-        k = 0.86 + 0.14 * (1.0 - abs(zf - 0.5) * 2.0) + 0.03
-        lo, hi = ring(z - 0.025, k), ring(z + 0.025, k)
-        for i in range(12):
-            j = (i + 1) % 12
-            mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
-            m.quad(b.get("hoops", "iron"), lo[i], lo[j], hi[j], hi[i], conf, mid)
+    with m.round_about(x, y):
+        for zf in (0.08, 0.3, 0.7, 0.92):
+            z = h * zf
+            k = 0.86 + 0.14 * (1.0 - abs(zf - 0.5) * 2.0) + 0.03
+            lo, hi = ring(z - 0.025, k), ring(z + 0.025, k)
+            for i in range(12):
+                j = (i + 1) % 12
+                mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
+                m.quad(b.get("hoops", "iron"), lo[i], lo[j], hi[j], hi[i], conf, mid)
 
 
 def crate(m, c, conf):
@@ -1490,6 +1747,35 @@ def lettered(m, p, conf, sheet):
     z0, z1 = p["z"]
     d = p.get("d", 0.0)
     u0, v0, u1, v1 = sheet_layout(sheet)["boards"][p["board"]]
+    if p.get("arched_line"):
+        # Green Room. Split the sheet in the white space between lines. Follow
+        # the crown with the proprietor's name only, keeping the shop name level.
+        rise = p["arched_line"]
+        n = 12 if _LIGHT else 24
+        # Proportions within the cell are taken from the two printed lines.
+        base = z1 - z0 - rise
+        for i in range(n):
+            pair = []
+            for q in (i / n, (i + 1) / n):
+                top = z1 - rise * math.sin(math.pi * (q - 0.5)) ** 2
+                pair.append((q * L, top, u0 + (u1 - u0) * q))
+            (a, za, ua), (b, zb, ub) = pair
+            cuts = [(z0, z0, v1), (z0 + 0.6 * base, z0 + 0.6 * base, v0 + 0.45 * (v1 - v0)),
+                    (za - 0.36 * base, zb - 0.36 * base, v0 + 0.36 * (v1 - v0)), (za, zb, v0)]
+            for (lo, ro, v), (hi, ri, w) in zip(cuts, cuts[1:]):
+                m.face_uv("lettered", [fr.p(a, lo, d), fr.p(b, ro, d), fr.p(b, ri, d), fr.p(a, hi, d)],
+                          [(ua, v), (ub, v), (ub, w), (ua, w)], conf, fr.out)
+            m.box(p["back"], [fr.p(s, z, dist) for dist in (d - 0.1, d - 0.02)
+                              for s, z in ((a, z0), (b, z0), (b, zb), (a, za))], conf)
+        return
+    if p.get("end_rise"):  # a board following a pediment's rake
+        rise = p["end_rise"]
+        ring = [(0.0, z0), (L, z0 + rise), (L, z1 + rise), (0.0, z1)]
+        m.face_uv("lettered", [fr.p(s, z, d) for s, z in ring],
+                  [(u0, v1), (u1, v1), (u1, v0), (u0, v0)], conf, fr.out)
+        if p.get("back"):
+            _solid(m, p["back"], _MFrame(*p["line"][0], fr.t, fr.n), ring, d - 0.10, d - 0.02, conf)
+        return
     if p.get("arch_rise"):
         # T-3944: a board whose head is a segmental arch rising `arch_rise` to z[1] at its
         # middle (a train shed's lettered arch face); the sheet's cell is laid flat across it
@@ -1676,22 +1962,67 @@ def face_box(m, blocks, f, conf):
                 skip=tuple(f.get("skip", ())))
 
 
+def _tapered_lamp(m, la, conf):
+    """T-4473. The fluted cast pedestal, narrowing panes and finial in Carbutt No. 195."""
+    x, y = la["at"]
+    z = la.get("z0", 0.0)
+    h, ph, q = z + la["h"], la["pedestal_h"], la["lantern"]
+    n = 8 if _LIGHT else 12
+
+    def ring(r, count=n, groove=0.0):
+        return [(x + (r - groove * (i % 2)) * math.cos(math.tau * i / count),
+                 y + (r - groove * (i % 2)) * math.sin(math.tau * i / count)) for i in range(count)]
+
+    # Flutes interrupt the highlights on the shaft. Keep the collars smooth.
+    m.prism("iron", ring(0.116, 2 * n, 0.016), z + 0.28, z + ph - 0.18, conf, top=False)
+    with m.round_about(x, y):
+        for r, lo, hi in ((0.165, 0, 0.08), (0.14, 0.08, 0.28), (0.15, 0.28, 0.34),
+                          (0.137, ph - 0.2, ph - 0.13), (0.108, ph - 0.13, ph),
+                          (la["post_r"], ph, h - z - 0.9)):
+            m.prism("iron", ring(r), z + lo, z + hi, conf)
+        for r, lo, hi in ((0.072, -1.03, -0.96), (0.091, -0.95, -0.92),
+                          (0.078, -0.92, -0.84), (0.096, -0.86, -0.82)):
+            m.prism("iron", ring(r), h + lo, h + hi, conf, bottom=True)
+
+    def square(w, a, cx=x, cy=y):
+        return [(cx - w, cy - w, a), (cx + w, cy - w, a), (cx + w, cy + w, a), (cx - w, cy + w, a)]
+
+    low = square(q * 0.38, h - 0.83)
+    high = square(q * 0.88, h - 0.46)
+    m.box("glass", low + high, conf, skip=("top", "bottom"))
+    for a, b in zip(low, high):
+        m.box("iron", square(0.013, a[2], *a[:2]) + square(0.013, b[2], *b[:2]), conf)
+    m.box("iron", square(q, h - 0.48) + square(q, h - 0.44), conf)
+    m.box("tin_dark", square(q, h - 0.44) + square(q * 0.27, h - 0.2), conf)
+    with m.round_about(x, y):
+        for r, lo, hi in ((0.07, -0.2, -0.13), (0.092, -0.13, -0.10),
+                          (0.018, -0.10, 0.01), (0.035, -0.02, 0.055)):
+            m.prism("iron", ring(r), h + lo, h + hi, conf, bottom=True)
+
+
 def lamp(m, la, conf):
     """A gas lamp on an iron post (the pairs at the Court House's and the Chamber's doors):
     a fluted base, the post, a cross-bar and a four-paned lantern under a sheet-iron cap."""
+    if la.get("tapered"):
+        return _tapered_lamp(m, la, conf)
     x, y = la["at"]
     z0, h = la.get("z0", 0.0), la.get("h", 3.4)
 
-    def ring(r, n=6):
+    # the base, pedestal and post: twelve-sided (eight on the phone's twin) and shaded round
+    # about the post, where they stood six- and eight-sided and flat (the 1871 smoothing sweep)
+    sides = 8 if _LIGHT else 12
+
+    def ring(r, n=sides):
         return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
     ph = la.get("pedestal_h")   # T-3944: a tall fluted pedestal (the North-Western's lamp, No. 195)
-    if ph:
-        m.prism("iron", ring(0.16, 8), z0, z0 + 0.25, conf)
-        m.prism("iron", ring(0.12, 8), z0 + 0.25, z0 + ph - 0.15, conf, top=False)
-        m.prism("iron", ring(0.09, 8), z0 + ph - 0.15, z0 + ph, conf)
-    else:
-        m.prism("iron", ring(0.13), z0, z0 + 0.6, conf)
-    m.prism("iron", ring(la.get("post_r", 0.055)), z0 + (ph or 0.6), z0 + h - 0.55, conf, top=False)
+    with m.round_about(x, y):
+        if ph:
+            m.prism("iron", ring(0.16), z0, z0 + 0.25, conf)
+            m.prism("iron", ring(0.12), z0 + 0.25, z0 + ph - 0.15, conf, top=False)
+            m.prism("iron", ring(0.09), z0 + ph - 0.15, z0 + ph, conf)
+        else:
+            m.prism("iron", ring(0.13), z0, z0 + 0.6, conf)
+        m.prism("iron", ring(la.get("post_r", 0.055)), z0 + (ph or 0.6), z0 + h - 0.55, conf, top=False)
     bar = la.get("bar", 0.28)
     m.prism("iron", [(x - bar, y - 0.025), (x + bar, y - 0.025), (x + bar, y + 0.025), (x - bar, y + 0.025)],
             z0 + h - 0.7, z0 + h - 0.65, conf, bottom=True)
@@ -1738,8 +2069,9 @@ def finial(m, f, conf):
     oct_ = lambda r: [(x + r * math.cos(2 * math.pi * k / 8 + math.pi / 8), y + r * math.sin(2 * math.pi * k / 8 + math.pi / 8)) for k in range(8)]
     m.prism(mat, oct_(w * 0.3), z + h * 0.3, z + h * 0.38, conf)
     m.prism(mat, oct_(w * 0.45), z + h * 0.38, z + h * 0.58, conf, bottom=True)
-    m.prism("iron", oct_(0.05), z + h * 0.58, z + h, conf)
-    m.prism("iron", oct_(0.13), z + h * 0.8, z + h * 0.88, conf, bottom=True)
+    with m.round_about(x, y):   # the iron spike and its ball shade round (the 1871 smoothing sweep)
+        m.prism("iron", oct_(0.05), z + h * 0.58, z + h, conf)
+        m.prism("iron", oct_(0.13), z + h * 0.8, z + h * 0.88, conf, bottom=True)
 
 
 def aedicule(m, g, conf):
@@ -1766,6 +2098,104 @@ def aedicule(m, g, conf):
     if g.get("finial"):
         p = fr.p(sm, zp + h - 0.1, (0.25 - th) / 2)
         finial(m, {"at": [p[0], p[1], p[2]], "h": g["finial"], "w": 0.5}, conf)
+
+
+def _tracery_band(m, fr, inner, outer, base, front, conf, trim="stone_trim"):
+    """A closed moulding on a face. Keep its outline on Light, omit the returns."""
+    for i in range(len(inner)):
+        a, b = inner[i - 1], inner[i]
+        c, d = outer[i], outer[i - 1]
+        m.quad(trim, fr.p(*a, front), fr.p(*b, front), fr.p(*c, front), fr.p(*d, front), conf, fr.out)
+        if not _LIGHT:
+            for p, q, r in ((a, b, d), (c, d, b)):
+                hint = _add(_mul((*fr.t, 0), p[0] - r[0]), (0, 0, p[1] - r[1]))
+                m.quad(trim, fr.p(*p, base), fr.p(*q, base), fr.p(*q, front), fr.p(*p, front), conf, hint)
+
+
+def _window_tracery(m, fr, o, spring, depth, conf, trim):
+    """T-4473. Arched lights sharing a reveal, with roundels over their heads."""
+    spec = o["tracery"]
+    s, w, z = o["s"], o["w"], o["zs"]
+    n = spec["lights"]
+    r = spec["radius"]
+    cz = spring + spec["above_spring"]
+    base = -depth + 0.025
+    pitch = w / n
+    band = 0.1 * pitch
+    # Stone jambs of adjacent lights meet to form one mullion.
+    for i in range(n):
+        cx = s + (i - (n - 1) / 2) * pitch
+        # Raise each arch to meet the nearest roundel. The middle of
+        # the three lights rises higher between its neighbours' two heads.
+        dx = min(abs(cx - s - offset) for offset in spec["roundels"])
+        top = cz - math.sqrt((r + pitch / 2) ** 2 - dx ** 2) + 0.025
+
+        def outline(rad, bottom):
+            return [(cx - rad, bottom), (cx + rad, bottom)] + _circ(cx, top, rad, 0, math.pi, 8)
+
+        _tracery_band(m, fr, outline(pitch / 2 - band, z + band),
+                      outline(pitch / 2, z), base, -0.04, conf, trim)
+    for offset in spec["roundels"]:
+        inner = _circ(s + offset, cz, r * 0.78, 0, math.tau, 16)[:-1]
+        outer = _circ(s + offset, cz, r, 0, math.tau, 16)[:-1]
+        _tracery_band(m, fr, inner, outer, base, -0.025, conf, trim)
+    if spec.get("medallion"):
+        radius = spec["medallion"]
+        ring = _circ(s, spring + w / 2 - radius - 0.05, radius, 0, math.tau, 16)[:-1]
+        m.face(trim, [fr.p(*p, -0.02) for p in ring], conf, fr.out)
+
+
+def gable_light(m, blocks, spec, conf):
+    """T-4472. A traceried light can cross the wall head into the gable. Like the
+    dormer glazing, set its backing against the stone and build the frame out."""
+    fr, _ = face_frame(blocks[spec["block"]]["box"], spec["face"])
+    s, z = spec["centre"]
+    w, h = spec["w"], spec["h"]
+    if spec["kind"] == "circle":
+        n = 16 if _LIGHT else 32
+        ring = _circ(s, z, w / 2, 0, math.tau, n)[:-1]
+        outer = _circ(s, z, w / 2 + 0.18, 0, math.tau, n)[:-1]
+        _tracery_band(m, fr, ring, outer, 0, 0.19, conf)
+        for mat, depth in (("backing", 0.02), ("glass", 0.04)):
+            m.face(mat, [fr.p(x, y, depth) for x, y in ring], conf, fr.out)
+        return
+    star = spec["kind"] == "star"
+    if star:
+        points = spec.get("points", 5)
+        ring = []
+        for i in range(2 * points):
+            r = 0.33 if i % 2 else 0.5
+            a = i * math.pi / points
+            ring.append((s + w * r * math.sin(a), z + h * r * math.cos(a)))
+    else:
+        # A pointed head above an apron tapering down to the centre.
+        a, b = s - w / 2, s + w / 2
+        ring = [(s, z - h / 2), (a, z - 0.30 * h)]
+        ring += _arc({"kind": "pointed"}, a, b, z + h / 2 - w * math.sqrt(3) / 2)
+        ring += [(b, z - 0.30 * h)]
+    outer = [(x + (x - s) * 0.40 / w, y + (y - z) * 0.40 / h) for x, y in ring]
+    _tracery_band(m, fr, ring, outer, 0, 0.24, conf)
+    # A star is concave, so triangulate from its centre.
+    for i, p in enumerate(ring):
+        for mat, depth in (("backing", 0.02), ("glass", 0.04)):
+            m.face(mat, [fr.p(s, z, depth), fr.p(*p, depth), fr.p(*ring[i - 1], depth)], conf, fr.out)
+    if star:
+        return
+
+    def circle(x, y, radius, band, depth):
+        n = 12 if _LIGHT else 24
+        inner = _circ(x, y, radius - band, 0, math.tau, n)[:-1]
+        outer = _circ(x, y, radius, 0, math.tau, n)[:-1]
+        _tracery_band(m, fr, inner, outer, 0.045, depth, conf)
+
+    # Three touching roundels, each divided by four interlocking circles.
+    r = 0.236 * w
+    for x, y in ((s - r, z - 0.7 * r), (s + r, z - 0.7 * r), (s, z + 1.03 * r)):
+        circle(x, y, r, 0.078 * r, 0.20)
+        for i in range(4):
+            angle = math.pi / 4 + i * math.pi / 2
+            circle(x + 0.45 * r * math.cos(angle), y + 0.45 * r * math.sin(angle),
+                   0.50 * r, 0.052 * r, 0.14 + 0.012 * (i % 2))
 
 
 def medallion(m, md, conf):
@@ -1799,7 +2229,12 @@ def medallion(m, md, conf):
 # (L-old-city-cemetery-markers-4147); Colbert and Chamberlin attest only "old headstones scattered
 # about" (pp. 265-266).
 
-MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb")
+MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb", "cross")
+#: T-4194: a cross's three forms: a painted wooden cross, a chiseled marble cross on its stepped
+#: base, and a cross on a lettered pedestal (Pinkerton's "great cenotaph or monument")
+CROSS_STYLES = ("wood", "stone", "monument")
+CROSS_PAINT = {"black": "paint_black", "white": "wood_white", "blue": "paint_blue", "red": "paint_red",
+               "bare": "boards"}
 MARKER_TOPS = ("round", "segmental", "shouldered", "pointed", "flat")
 MARKER_STONE = {"limestone_pale": "marble_stone", "marble": "marble_stone", "lockport_marble": "marble_stone",
                 "limestone": "marble_old", "lockport_weathered": "stone_weathered",
@@ -1903,6 +2338,69 @@ def _grime(m, fr, ring_w, t, h, conf):
            _sub(fr.p(0, t + 1, 0), fr.p(0, t, 0)))
 
 
+def _cross_rings(cw, ch, z0, z1, za, span, ends):
+    """A Latin cross in (s, z) as convex pieces: the upright from z0 to z1, the arm `ch` deep
+    centred at za and `span` across. `ends` "pointed" cuts the head and the arms' ends to a
+    point (a carpenter's cross), "plain" leaves them square."""
+    w = cw / 2
+    a = span / 2
+    if ends == "pointed":
+        tip = min(cw * 0.7, ch * 0.7)
+        up = [(-w, z0), (w, z0), (w, z1 - tip), (0.0, z1), (-w, z1 - tip)]
+        right = [(w, za - ch / 2), (a - tip, za - ch / 2), (a, za), (a - tip, za + ch / 2), (w, za + ch / 2)]
+    else:
+        up = [(-w, z0), (w, z0), (w, z1), (-w, z1)]
+        right = [(w, za - ch / 2), (a, za - ch / 2), (a, za + ch / 2), (w, za + ch / 2)]
+    left = [(-s, z) for s, z in reversed(right)]
+    return [up, right, left]
+
+
+def grave_cross(m: Mesh, fr, mk, wide, deep, h, stone, conf, seed):
+    """T-4194: a grave's cross (Pinkerton 1878, p. 75: "the cross, in every manner of design,
+    somber with black paint or bright with fanciful colors, or still white in chiseled marble").
+    `style` wood: a painted wooden cross, square battens set in the ground; stone: a marble Latin
+    cross on a stepped base lettered on its front; monument: a cross on a pedestal of stacked
+    bases and a lettered die. Its size, design, paint and lean are reconstructed."""
+    style = mk.get("style", "wood")
+    ends = mk.get("ends", "plain")
+    if style == "wood":
+        mat = CROSS_PAINT[mk.get("paint", "black")]
+        th = mk.get("thick", 0.055)
+        cw = min(0.085, wide * 0.18)
+        span = min(wide, h * 0.56)
+        for ring in _cross_rings(cw, cw * 0.9, -0.12, h, h - max(0.2, h * 0.27), span, ends):
+            _solid(m, mat, fr, ring, -th / 2, th / 2, conf)
+        return
+    if style == "stone":
+        z = -0.05
+        for wd, dp, hh, mat in ((wide, deep, 0.2, "stone_weathered"), (wide * 0.72, deep * 0.72, 0.16, stone)):
+            _hbox(m, mat, fr, -wd / 2, wd / 2, -dp / 2, dp / 2, z, z + hh, conf)
+            z += hh
+        _lettering(m, fr, deep * 0.36 + 0.003, wide * 0.3, z - 0.035, z - 0.15, conf, seed)
+        th = min(0.1, deep * 0.4)
+        cw = min(0.13, wide * 0.24)
+        tall = h - z
+        for ring in _cross_rings(cw, cw * 0.95, z, h, h - tall * 0.3, min(wide * 0.9, tall * 0.58), ends):
+            _solid(m, stone, fr, ring, -th / 2, th / 2, conf)
+        _grime(m, fr, wide / 2 + 0.001, deep / 2 + 0.002, 0.14, conf)
+        return
+    # monument: stacked bases, the die with its inscription, a cap course, the cross over all
+    base = min(wide, deep)
+    z = -0.05
+    for wd, hh, mat in ((base, 0.24, "stone_weathered"), (base * 0.8, 0.18, stone), (base * 0.6, 0.62, stone),
+                        (base * 0.7, 0.08, stone), (base * 0.44, 0.14, stone)):
+        _hbox(m, mat, fr, -wd / 2, wd / 2, -wd / 2, wd / 2, z, z + hh, conf)
+        if hh == 0.62:
+            _lettering(m, fr, wd / 2 + 0.003, wd / 2 - 0.05, z + hh - 0.08, z + 0.1, conf, seed)
+        z += hh
+    th = base * 0.2
+    cw = base * 0.22
+    tall = max(0.6, h - z)
+    for ring in _cross_rings(cw, cw, z, z + tall, z + tall * 0.7, tall * 0.58, ends):
+        _solid(m, stone, fr, ring, -th / 2, th / 2, conf)
+    _grime(m, fr, base / 2 + 0.002, base / 2 + 0.002, 0.12, conf)
+
+
 def marker(m: Mesh, b, conf):
     """One grave marker (T-4147), from its block's box and its `marker`."""
     mk = b["marker"]
@@ -1935,6 +2433,9 @@ def marker(m: Mesh, b, conf):
                            conf, _sub(fr.p(0, 1, 0), fr.p(0, 0, 0)))
         _grime(m, fr, wide / 2 + 0.001, th / 2 + 0.002, mk.get("grime", 0.1), conf)
         _grime(m, fr, wide / 2 + 0.001, -th / 2 - 0.002, mk.get("grime", 0.1), conf)
+        return
+    if kind == "cross":
+        grave_cross(m, fr, mk, wide, deep, h, stone, conf, seed)
         return
     if kind == "obelisk":
         # stacked bases, the die with its inscription, a cap course, the tapering shaft and its point
@@ -1992,12 +2493,100 @@ def marker(m: Mesh, b, conf):
     del lid
 
 
+def lantern_sign(m, spec, conf):
+    """The four-panel hanging lantern and its finial on Andreas vol. 2, p. 598."""
+    x, y, z = spec["at"]
+    w, h = spec["w"], spec["h"]
+
+    def rim(scale, height):
+        r = scale * w / 2
+        return [(x + a * r, y + b * r, z + height * h) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+    for a, b, bottom, top in ((0.24, 1, 0, 0.14), (1.07, 1.07, 0.14, 0.18),
+                              (1.07, 1.07, 0.64, 0.68), (1, 0.42, 0.68, 0.77)):
+        m.box("iron", rim(a, bottom) + rim(b, top), conf)
+    base = rim(1, 0.18)
+    for i, p in enumerate(base):
+        fr, length = line_frame(p[:2], base[(i + 1) % 4][:2])
+        fr.fbox(m, "iron", 0, length, z + h * 0.18, z + h * 0.64, -0.12, 0, conf)
+        fr.fbox(m, "wood_white", 0.07, length - 0.07, z + h * 0.2, z + h * 0.62, 0, 0.02, conf)
+        medallion(m, {"at": fr.p(length / 2, z, -0.09)[:2], "normal": fr.n, "z": z + h * 0.41,
+                      "r": w * 0.31, "material": "iron", "face_material": "wood_trim"}, conf)
+        # A double border stands in for the illegible round emblem.
+        medallion(m, {"at": fr.p(length / 2, z, -0.05)[:2], "normal": fr.n, "z": z + h * 0.41,
+                      "r": w * 0.16, "material": "wood_white", "face_material": "iron"}, conf)
+        for f in (0.25, 0.57):
+            fr.fbox(m, "iron", w * 0.24, w * 0.76, z + h * f - 0.032, z + h * f + 0.032, 0.02, 0.05, conf)
+    finial(m, {"at": [x, y, z + h * 0.77], "h": h * 0.23, "w": w * 0.42, "material": "iron"}, conf)
+
+
+def theatre_eagle(m, spec, conf):
+    """McVicker's cornice eagle. Sweep the paired wings out to the primary
+    feathers. The cast figure faces Madison Street, along local +y."""
+    x, y, z = spec["at"]
+    half, h = spec["span"] / 2, spec["h"]
+
+    def section(s, height, w, thickness):
+        return [(x + half * (s + a * w), y + h * b * thickness, z + h * height)
+                for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+    body = [(0, 0, 0.13, 0.13), (0, 0.23, 0.06, 0.09), (0, 0.44, 0.15, 0.16),
+            (0, 0.64, 0.095, 0.11), (-0.065, 0.85, 0.085, 0.1)]
+    for a, b in zip(body, body[1:]):
+        m.box("iron", section(*a) + section(*b), conf)
+    m.box("iron", section(-0.16, 0.72, 0.1, 0.04) + section(-0.09, 0.82, 0.04, 0.05), conf)
+    for sign in (-1, 1):
+        sections = [(0.08, 0.39, 0.6), (0.29, 0.48, 0.92), (0.48, 0.61, 1),
+                    (0.7, 0.66, 0.94), (0.87, 0.70, 0.86), (1, 0.75, 0.78)]
+        rings = [[(x + sign * half * s, y + d * h, z + t * h)
+                  for d, t in ((-0.07, lo), (0.07, lo), (0.07, hi), (-0.07, hi))]
+                 for s, lo, hi in sections]
+        for a, b in zip(rings, rings[1:]):
+            m.box("iron", a + b, conf)
+        for s, lo, _ in sections[1:-1]:
+            m.box("iron", section(sign * (s + 0.08), lo - 0.11, 0.012, 0.025)
+                  + section(sign * s, lo + 0.06, 0.088, 0.052), conf)
+
+
+def eagle(m, blocks, e, conf):
+    """An eagle on a cornice plinth. Only its wing and body outlines read in
+    the Booksellers' Row engraving (T-4473). Build them in relief on both twins."""
+    fr, _ = face_frame(blocks[e["block"]]["box"], e["face"])
+    s, z, w, h = e["s"], e["z"], e["w"], e["h"]
+    x, y, _ = fr.p(s, z, e.get("d", 0.0))
+    frame = _MFrame(x, y, fr.t, fr.n)
+    _hbox(m, "stone_trim", frame, -w * .21, w * .21, -.25, .25, z, z + .2 * h, conf)
+
+    def relief(outline, depth):
+        ring = [(u * w, z + v * h) for u, v in outline]
+        _solid(m, e.get("material", "iron"), frame, ring, -depth, depth, conf)
+
+    relief([(-.12, .2), (.12, .2), (.07, .54), (-.07, .54)], .08)  # tail
+    relief([(-.05, .34), (.05, .34), (.14, .65), (.06, .89), (-.08, .89), (-.14, .65)], .15)
+    relief([(-.19, .86), (-.05, .81), (.06, .85), (.04, 1), (-.07, 1)], .10)
+    for side in (-1, 1):
+        relief([(side * u, v) for u, v in ((.06, .68), (.5, .52), (.36, .80),
+                                           (.20, .91), (.06, .81))], .07)
+        for i in range(3):
+            a = .195 + .088 * i
+            relief([(side * a, .71), (side * (a + .14), .34 + .046 * i),
+                    (side * (a + .09), .66)], .055)
+
+
 def street_detail(m, c, blocks, base_conf):
     """Everything T-3949 adds, read from the record's composition."""
+    for sign in c.get("lantern_signs") or []:
+        lantern_sign(m, sign, CONF.get(sign.get("confidence"), base_conf))
+    for bird in c.get("theatre_eagles") or []:
+        theatre_eagle(m, bird, CONF.get(bird.get("confidence"), base_conf))
     for f in c.get("finials") or []:
         finial(m, f, CONF.get(f.get("confidence"), base_conf))
+    for e in c.get("eagles") or []:
+        eagle(m, blocks, e, CONF.get(e.get("confidence"), base_conf))
     for g in c.get("aedicules") or []:
         aedicule(m, g, CONF.get(g.get("confidence"), base_conf))
+    for light in c.get("gable_lights") or []:
+        gable_light(m, blocks, light, CONF.get(light.get("confidence"), base_conf))
     for md in c.get("medallions") or []:
         medallion(m, md, CONF.get(md.get("confidence"), base_conf))
     for b in c.get("balconies") or []:
@@ -2069,9 +2658,10 @@ def _build(params: LandmarkParams) -> Mesh:
         cor = b.get("cornice")
         if cor:
             prof = _profile(cor.get("kind", "bracketed"), cor.get("proj", 0.8))
-            sweep_box(m, cor.get("material", "stone_trim"), b["box"], sides, zt, prof, conf)
+            runs = cor.get("sides", sides)
+            sweep_box(m, cor.get("material", "stone_trim"), b["box"], runs, zt, prof, conf)
             if cor.get("brackets"):
-                brackets(m, cor.get("material", "stone_trim"), b["box"], sides, zt, cor.get("proj", 0.8), cor["brackets"], conf)
+                brackets(m, cor.get("material", "stone_trim"), b["box"], runs, zt, cor.get("proj", 0.8), cor["brackets"], conf)
             zt += 0.08
         roof(m, b, zt, conf, sides)
     for g in c.get("pediments") or []:
@@ -2079,7 +2669,7 @@ def _build(params: LandmarkParams) -> Mesh:
     for t in c.get("towers") or []:
         tower(m, t, CONF.get(t.get("confidence"), base_conf))
     for p in c.get("porches") or []:
-        porch(m, blocks, p, CONF.get(p.get("confidence"), base_conf))
+        porch(m, blocks, p, CONF.get(p.get("confidence"), base_conf), c.get("towers") or ())
     for p in c.get("steps") or []:
         steps(m, blocks, p, CONF.get(p.get("confidence"), base_conf), c.get("towers") or ())
     for r in c.get("railings") or []:   # T-3688: a free-standing railing along a block's face (a square's fence on its kerb)
@@ -2094,7 +2684,8 @@ def _build(params: LandmarkParams) -> Mesh:
     for f in c.get("flagpoles") or []:
         x, y, z = f["at"]
         ring = [(x + 0.07 * math.cos(2 * math.pi * k / 6), y + 0.07 * math.sin(2 * math.pi * k / 6)) for k in range(6)]
-        m.prism(f.get("material", "iron"), ring, z, z + f["h"], base_conf)
+        with m.round_about(x, y):   # a pole shades round (the 1871 smoothing sweep)
+            m.prism(f.get("material", "iron"), ring, z, z + f["h"], base_conf)
         if f.get("flag") and f.get("wave"):
             # a flag that flies in the wind is the renderer's cloth (flags.js), hung at the
             # pole's head from the GLB's extras, painted to `wave` (its pattern)
@@ -2120,6 +2711,9 @@ def _build(params: LandmarkParams) -> Mesh:
     for sc in c.get("arch_screens") or []:   # T-3944: a train shed's lettered arched front
         arch_screen(m, sc, CONF.get(sc.get("confidence"), base_conf), c.get("sheet"))
     street_detail(m, c, blocks, base_conf)   # T-3949
+    for detail in c.get("classical_trim", ()):
+        from archetypes import landmark_classical
+        landmark_classical.dress(m, c, detail, CONF.get(detail.get("confidence"), base_conf))
     return m
 
 

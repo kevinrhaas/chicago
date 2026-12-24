@@ -69,7 +69,7 @@ import { createTogether } from './class-together-view.js';
 import { fieldNotebook } from './field-notebook.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { syncReading, setLevelsSource, loadSceneLevels, readingTabs, forgetAge } from './reading-level.js';
-import { loadScene, resolveBases, hasInspectionLod, detailAssetUrl,
+import { loadScene, resolveBases, allowsWalkCamera, hasInspectionLod, detailAssetUrl,
   createLatestDetailSwitch, disposeLoadedAsset, bootPoolFromSearch } from './scene-loader.js';
 import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
@@ -85,7 +85,7 @@ import { toggleByGrade, restoreLooks, applyPreset } from './confidence-presets.j
 import { createConfidenceLegend } from './confidence-legend.js';
 import { createIntent, createBackendSwitch } from './controls/intent.js';
 import { createPointerLockBackend, isTyping } from './controls/pointerlock.js';
-import { createDesktopKeyCapture, createWalkRelease } from './controls/keyboard.js';
+import { createDesktopKeyCapture, createWalkRelease, ownsKeyboard } from './controls/keyboard.js';
 import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
@@ -143,18 +143,25 @@ import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
-import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
+import { mountHumans, useFightMotions, setHumanPixelScale, setHumanPeopleBudget, humanPeopleBudget } from './humans.js';
+import { photoFaceTextureStats } from './human-skin.js';
+import { loadSkinPores } from './skin-light.js';
+import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
-import { createFireRefuges } from './fire-refuges.js';
+import { createFireRefuges, clearOfRefugeWalls } from './fire-refuges.js';
 import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
 import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
+import { createGroupTalk } from './group-talk.js';
+import * as groupPace from './group-pace.js';
+import { streetKnots } from './street-knots.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
+import { createTourApproach } from './tour-approach.js'; // T-4293: the tour's route and speaker, for the people's build queue
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { createTeamBodies } from './team-bodies.js';
@@ -253,12 +260,14 @@ import { isoOf as fireMapIsoOf, minutesOf as fireMapMinutesOf } from './fire-map
 import { loadModernStreets } from './modern-streets.js';
 import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
+import { createDetailStager, poseEveryAt } from './detail-stager.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
+import { streetLightingFor, lightContext } from './prairie-light.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
-import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile } from './device-profile.js';
+import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile, resolvePeopleBudget } from './device-profile.js';
 import { createPlantPassage } from './plant-passage.js';
 import { advanceGust, syncGustUniform } from './wind-gust.js';
 import { createTodayView } from './today-view.js';
@@ -2099,8 +2108,18 @@ function fairHeard1893() {
     if (!last || dt > .05) launchTrack.set(l, { at, t: now, speed: speed < 20 ? speed : 0 });
     launches.push({ x: at.x, y: at.y, z: at.z, speed: launchTrack.get(l).speed });
   }
+  // T-4441: the fair's trains, each car where its body is and how fast it goes.
+  const trains = [];
+  for (const { kind, service } of ctx.fairTrains ?? []) {
+    try {
+      for (const c of service.cars?.() ?? []) {
+        const b = c.body ?? c;
+        if (Number.isFinite(b.e) && Number.isFinite(b.n)) trains.push({ kind, x: b.e, y: (b.y ?? c.y ?? 0) + 1.5, z: -b.n, speed: Math.abs(c.speed ?? 0) });
+      }
+    } catch { /* a service being rebuilt is heard on the next read */ }
+  }
   // T-4428: the fireworks show under way, its clock and where it is fired from (fireworks-1893.js).
-  return { doc: ctx.doc, people, near, launches, fireworks: ctx.fireworks?.state ?? null };
+  return { doc: ctx.doc, people, near, launches, trains, fireworks: ctx.fireworks?.state ?? null };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
@@ -2568,8 +2587,11 @@ async function boot() {
       // T-4174: and Ultra's light, when it is drawn.
       + (ultraWanted({ on: ultraOn, detail: detailLevel }) ? ` ${t('settings.graphics.now.ultra')}` : '');
   };
+  // T-4327 (H42): one clock for the governor's and the crowd's optional detail, so a raise by one
+  // waits while the other's change settles and a raise that fails backs off (detail-stager.js).
+  const detailStager = createDetailStager();
   const governor = createFrameGovernor({ tier: detailLevel, weak: bootPacing === 'fast',
-    enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state) });
+    enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state), stager: detailStager });
   // T-4038: a contrast-adaptive sharpen (sharpen.js) on a frame the governor draws below
   // the Sharpness above, so the stretch to the window costs less of the town's detail.
   const sharpen = createSharpen(renderer);
@@ -2578,7 +2600,34 @@ async function boot() {
   // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
   device.ultraEligible = ultraEligible({ coarse, headset, lowMem, weak: weakDesktop });
   let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
-  const ultra = createUltra(renderer, { multisample });
+  // T-4292: nearby photo-face pages (photo-face-pages.js). Four at once on a computer Ultra is
+  // offered to that is strong or has Ultra on; one on every other device, as before. No setting
+  // of its own: it follows the profile and Ultra, and turning Ultra off lets the extra pages go.
+  // T-4291 (People H05): the people's own budget, on the same Ultra (device-profile.js
+  // resolvePeopleBudget): Ultra drawn on a strong computer draws the people by PEOPLE_ULTRA;
+  // everywhere else, and on the way back, each tier's own people exactly. It is applied again
+  // wherever Ultra, the detail or a headset session changes, and carries T-4292's face pages.
+  let peopleBudget = null;
+  const applyPeopleBudget = () => {
+    peopleBudget = resolvePeopleBudget({ detail: detailLevel, ultraOn, ultraEligible: device.ultraEligible,
+      cls: device.cls, touch: !!device.touch, coarse, headset, xr: !!renderer.xr?.isPresenting });
+    setHumanPeopleBudget(peopleBudget);
+    setPhotoFaceCapacity({ capable: peopleBudget.portraits.capable });
+    return peopleBudget;
+  };
+  applyPeopleBudget();
+  renderer.xr?.addEventListener?.('sessionstart', applyPeopleBudget);
+  renderer.xr?.addEventListener?.('sessionend', applyPeopleBudget);
+  // A lost context keeps every page; its return re-uploads them from their kept images.
+  watchPhotoContext(renderer.domElement);
+  api.photoFaces = () => photoFaceTextureStats();
+  const lighting = streetLightingFor(YEAR, params, device.ultraEligible);
+  let streetMode = lighting;
+  const ultra = createUltra(renderer, { multisample, prairieLight: lighting === 'combined' });
+  function prepareCity(city) {
+    if (lighting !== 'original' && (YEAR === '1871' || fairScene || YEAR === '1933')) lightContext(city.group);
+    return city;
+  }
   const ultraShadow = (level) => ultraOn && level === 'full';
   function applySharpness(value) {
     if (value !== undefined) {
@@ -2802,6 +2851,9 @@ async function boot() {
   confidence.setGhostAsDither([...FURNITURE_LAYERS, GROWN_TIMBER_LAYER]);
   // T-2647: the looks the visitor last chose (X-RAY's ghosts), before anything is drawn coloured.
   restoreLooks(confidence, safeStorage());
+
+  // T-3553: the skin's pores (skin-light.js), half a megabyte, fetched once beside the ground.
+  void loadSkinPores(bases.assetBase);
 
   // The ground, the river, and the heightfield the walker stands on, all from
   // the scene's terrain epoch. Awaited: everything after this asks it how high
@@ -3156,7 +3208,7 @@ async function boot() {
     // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
     trackLaid: Boolean(layerBase('railway')),
   });
-  let contextCity = await buildCityContext(detailLevel, layerProblems('context'));
+  let contextCity = prepareCity(await buildCityContext(detailLevel, layerProblems('context')));
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
   if (YEAR === '1933') {
@@ -3305,6 +3357,12 @@ async function boot() {
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
         drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
+        // the period-furniture collection (2026-12-18): generated pieces from their GLBs on computers
+        // (not the light tier or a phone, which keep the procedural models); ?generated=0 turns them off.
+        // 2026-12-20: the GLBs are fetched from the media host (models.json hosting), not the site
+        generated: { hosted: true, base: new URL('../interiors/furniture/generated/', bases.dataBase).href,
+          on: () => !lowMem && detailLevel !== 'light' && new URLSearchParams(location.search).get('generated') !== '0',
+          load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } },
         fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces
@@ -3322,6 +3380,7 @@ async function boot() {
     problems: layerProblems('street_trees'), lowSpec: lowMem,
     mode: streetTreeMode(seasonPref.season, seasonPref.treesShown),
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
+    trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
   });
   scene3d.add(streetTrees.group);
@@ -3552,7 +3611,9 @@ async function boot() {
     gateFrame.invalidate();
     return { hhmm: r.hhmm, name: r.name, date: world.sunDate, transient: !!transient };
   }
-  if (timeState.own !== 'daytime') applyTime(timeState.own);
+  // A direct link to the performance borrows the afternoon hour without changing the visitor's preference.
+  if (requestedAnchor?.id === 'wild_west_show') applyTime('14:30', { transient: true });
+  else if (timeState.own !== 'daytime') applyTime(timeState.own);
   api.timeOfDay = {
     /** { hhmm, name, date, transient, own } — the hour in force and the visitor's own. */
     get current() {
@@ -4025,6 +4086,7 @@ async function boot() {
   // T-3319: the fort's gates, hung to swing, and the walls the walker meets in place of
   // the stockade's solid footprint. Every gate starts shut; the Interact key works them.
   const fortGates = createFortGates({ registry: loaded.registry, buildings, footprints, confidence, problems });
+  if (lighting !== 'original') lightContext(fortGates.group);
   scene3d.add(fortGates.group);
   for (const thing of fortGates.gates) interactions.add(thing);
   api.fortGates = fortGates;
@@ -4063,7 +4125,7 @@ async function boot() {
   const sunHourNow = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
   const vessels = await createVessels({
     dataBase: layerBase('vessels'), sceneId: YEAR, terrain, confidence, problems: layerProblems('vessels'),
-    detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
+    lowMem, detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
     // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
@@ -4204,6 +4266,12 @@ async function boot() {
   scene3d.add(houseDoors.group);
   // T-3554: the back doors the back yards hang swing with these, and people walk through them.
   houseDoors.adopt(api.backYards?.passages);
+  // T-4321 (People H36): a plain door whose leaf its model draws (1835's, most of 1812's) opens
+  // its dark doorway for whoever goes in or out, staged or by their day (house-doors.js doorways).
+  houseDoors.plainDoors([doorsFile1812, doorsFile1835, isPrairie1893 ? null : doorsFile1904]);
+  // T-4321 (H36 leftover): and 1812's and 1835's reconstructed entrances on bare walls (not 1904's,
+  // whose draft fronts stand inside the blocks their models build before them).
+  houseDoors.bareDoors([doorsFile1812, doorsFile1835]);
   // The owner, 2026-11-14: "Anywhere there are stairs I should be able to climb". Every 1904
   // house's stoop and porch tops, and the rails and cheeks beside them, as decks the walker
   // climbs a tread at a time (house-floors.js); the stoops 1835's house models build at their
@@ -4292,6 +4360,10 @@ async function boot() {
     const want = DETAIL[level] ?? DETAIL.full;
     // T-4174: Ultra draws Full's reach on a finer map (ultra.js ULTRA.shadowMapScale).
     const rig = world.setShadowRig(want.shadowReachM, ultraShadow(level) ? ULTRA.shadowMapScale : 1);
+    // Include the second light during boot compilation, before the first
+    // Ultra frame. Releasing it on a tier change also frees its attachments
+    // immediately, even if no more frames are drawn.
+    world.streetShadows(streetMode !== 'original' && ultraShadow(level) && !renderer.xr.isPresenting);
     const casts = want.furnitureCastsShadow !== false;
     shadowCasters.on = want.castersTowardView === true;
     // T-3249: where the tier says so, a structure piece casts from its clustered
@@ -4552,6 +4624,7 @@ async function boot() {
   });
   scene3d.add(flora.group);
   let trees = await createTrees({
+    trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     initialDate: seasonState.season === 'summer' ? seasonState.date : null,
     checkpoint: bootCheckpoint,
     onProgress: (done, total) => {
@@ -4731,6 +4804,7 @@ async function boot() {
             trackLaid: Boolean(layerBase('railway')),
           });
           if (contextProblems.length) throw new Error(contextProblems.join('; '));
+          prepareCity(next.contextCity);
           next.contextCity.group.visible = contextCity.group.visible;
         }
         next.flora = await createFlora({
@@ -4741,6 +4815,7 @@ async function boot() {
           confidence, problems: layerProblems('flora'), detail: level, renderer, placementRender,
         });
         next.trees = await createTrees({
+          trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
           initialDate: seasonState.season === 'summer' ? seasonState.date : null,
           checkpoint: switchCheckpoint,
           dataBase: layerBase('flora'), terrain, footprints: planting, sceneId: loaded.scene.id ?? YEAR,
@@ -4793,7 +4868,9 @@ async function boot() {
           for (const service of [previous.launches, ...(previous.gondolas ?? []), ...(previous.lakeCraft ?? [])]) interactions.remove(service.thing.id);
           api.wireLaunches?.(contextCity);
         }
+        if (contextCity.wildWestAudience && api.standAudience) contextCity.wildWestAudience.dedicated = true;
         contextCity.fairFigures?.attach(api.humans?.assets);
+        contextCity.wildWestShow?.attach({ humans: api.humans, dataBase: bases.dataBase, problems: layerProblems('context') });
         contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         contextCity.rollingChairs?.park(!!api.fairClosed);
@@ -4847,6 +4924,7 @@ async function boot() {
       railway.setDetail(level);
       refreshGlessnerOcclusion();
       api.humans?.setTier(level);
+      applyPeopleBudget();
       void api.personSettings?.photoTownTierChanged?.();
       void api.person?.preparePhotoTemplate?.(level);
       api.crowd?.setTier(level);
@@ -4884,6 +4962,7 @@ async function boot() {
     },
     commit(city) {
       api.tunnels1871?.cutStreets(city.group);
+      prepareCity(city);
       city.group.visible = contextCity.group.visible;
       if (fireState.engine?.iso) city.setSignsBurnt?.((e,n) => fireState.engine.treeBurnt(e,n));
       afterRoam.detailAt = null;
@@ -4945,6 +5024,7 @@ async function boot() {
     railway.setDetail(level);
     // The figures' LOD ladder follows the tier (T-1788; docs/HUMAN-ASSET-CONTRACT.md § 8).
     api.humans?.setTier(level);
+    applyPeopleBudget();
     void api.personSettings?.photoTownTierChanged?.();
     void api.person?.preparePhotoTemplate?.(level);
     api.crowd?.setTier(level);
@@ -4991,6 +5071,7 @@ async function boot() {
       flora = nextFlora;
 
       const nextTrees = await createTrees({
+        trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
         initialDate: seasonState.season === 'summer' ? seasonState.date : null,
         checkpoint: switchCheckpoint,
         dataBase: layerBase('flora'), terrain, footprints: planting, sceneId: loaded.scene.id ?? YEAR,
@@ -5190,7 +5271,9 @@ async function boot() {
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
     // A year may carry its mapped streets and footprints in its context layer.
     context: typeof contextCity?.streetRows === 'function'
-      ? { streets: contextCity.streetRows(), footprints: contextCity.mapFootprints?.() ?? [] } : null,
+      ? { streets: contextCity.streetRows(), footprints: contextCity.mapFootprints?.({
+          compact: lowMem && detailLevel === 'light' && String(YEAR) === '1871',
+        }) ?? [] } : null,
     // T-2626: the round instrument opens the Map app (its stub opens the whole field).
     onOpen: () => (navigatorUi ? navigatorUi.select('map', { focus: true }) : navigation.setFullVisible(true)),
     // T-4009: a memory-saving phone holds the whole-field map picture under 3 Mpx (1871's was 7.5).
@@ -5250,6 +5333,7 @@ async function boot() {
     try {
       const { createFleetDecks } = await import('./fleet-decks.js');
       api.fleetDecks = createFleetDecks({ vessels: api.vessels.fleet.vessels.map((v) => v.rec) }, {
+        decks: api.contextCity?.decks,
         isWater: (e, n) => terrain.isWater(e, n), ground: figureGround,
         blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
     } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }
@@ -5508,7 +5592,7 @@ async function boot() {
     };
     return runner;
   }
-  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour,
+  api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour, groupTalk: createGroupTalk,
     // Calls, requested activities, social breaks and jaunts temporarily release a duty.
     held: (actor) => api.days?.isOccupied(actor) ?? false });
   // T-3463..T-3467 (owner, 2026-11-08: "some inside and others active and doing what they
@@ -5679,6 +5763,10 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
+      // T-4322 (H37): a talk's turns, addressees, pauses, cut-ins, glances and nods; two walking
+      // together at one pace; and, in 1835's and 1871's town, neighbours out talking at their
+      // doors at one hour standing together in knots.
+      groupTalk: createGroupTalk, groupPace, streetKnots,
       walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
         isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
         engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
@@ -5730,7 +5818,7 @@ async function boot() {
     // T-3555 (owner, 2026-11-12: "a living town at a phone's cost"): the town's people beyond
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
-    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene,
+    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene, compact: lowMem, stager: detailStager,
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor),
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
@@ -5767,7 +5855,7 @@ async function boot() {
           if (!engine?.active || !Array.isArray(doc?.refuges) || !doc.refuges.length) return [];
           refuges ??= createFireRefuges({ refuges: doc.refuges, minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [],
             tier: () => api.crowd?.tier ?? detailLevel, isWater: (e, n) => terrain.isWater(e, n),
-            standable: (e, n) => !contextCity?.containsBuilding?.(e, n, 1.2),
+            standable: (e, n) => !contextCity?.footprintsNear || clearOfRefugeWalls(contextCity.footprintsNear, e, n),
             clear: (doc.goods ?? []).flatMap((g) => (g.local_heaps ?? []).map((h) => [h[0], h[1], 1.8])),
             after: () => api.postFire?.crowd ?? null });
           return refuges.outdoors(v, within, limit);
@@ -5823,7 +5911,7 @@ async function boot() {
         const ballCrowd = createBallCrowd({ doc: ballDoc, date: () => world.sunDate ?? null, hour: sunHour, people: inside?.people ?? [],
           tier: () => api.crowd?.tier ?? detailLevel, cheer: () => api.ballGame?.cheering?.() ?? null,
           off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; } });
-        api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit) });
+        api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit, !!api.standAudience) });
         api.ballCrowd = ballCrowd;
         // T-4175 (P6, Kevin 2026-12-18: "We should add the ball players"): and the two nines at
         // play on the field, an umpire and the cheering before the stand, staged on the people rigs
@@ -5904,7 +5992,7 @@ async function boot() {
       api.fairClosed = (await import('./fair-attendance-1893.js')).crowdAt(loaded.scene.target_date, 12).closed;
       contextCity.rollingChairs.park(api.fairClosed);
     }
-    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
+    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene, compact: lowMem, stager: detailStager,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
@@ -5932,6 +6020,13 @@ async function boot() {
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`boat crew: ${error.message}`); }
   }
+  if (daysScene === '1933' && api.humans?.createActor) {
+    const service = contextCity?.fairTransit?.services.find(candidate => candidate.showTime != null);
+    if (service) try {
+      const { createFloridaShow } = await import('./florida-handler-1933.js');
+      api.floridaShow = createFloridaShow({ humans: api.humans, service, tier: detailLevel });
+    } catch (error) { layerProblems('context').push(`Florida Show: ${error.message}`); }
+  }
   // T-4419: visitors resting on the 1933 lawns' tables, benches and chairs and the Cactus Pergola's benches.
   if (daysScene === '1933' && api.humans?.createActor && contextCity?.doc?.fair_furnishings?.length) {
     try {
@@ -5945,8 +6040,23 @@ async function boot() {
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
   }
+  // T-4568. Load once, before the first walk. Detail swaps replace the
+  // city and its fallbacks but preserve the seating plan and party clock.
+  if (api.humans && (api.ballCrowd || contextCity?.wildWestAudience || daysScene === '1933')) {
+    try {
+      const { createStandAudience } = await import('./stand-figures.js');
+      api.standAudience = await createStandAudience({ city: contextCity, ball: api.ballCrowd,
+        ground: (e, n) => terrain.surfaceHeight(e, n), scene: scene3d });
+      api.crowd?.refresh?.();
+    } catch (error) { layerProblems('humans').push(`Grandstands: ${error.message}`); }
+  }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
+  contextCity?.wildWestShow?.attach({ humans: api.humans, dataBase: bases.dataBase, problems: layerProblems('context') });
+  // At the direct arrival, let the riders dress and mount alongside the
+  // other preparations. They share the city's small per-frame build queue.
+  const arrivalShow = requestedAnchor?.id === 'wild_west_show' && contextCity?.wildWestShow;
+  if (arrivalShow) arrivalShow.update(0, world.sunTime, api.timeOfDay.current.date, arrivalShow.group.position, true);
   // T-4411, T-4412: the fair rides' crews (and 1933's riders) likewise.
   contextCity?.rideFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
@@ -6283,7 +6393,7 @@ async function boot() {
       // creator's stage): its full head of strands and whiskers. The Light tier keeps the lighter one.
       lod: () => ((api.humans?.tier ?? detailLevel) === 'light' ? 1 : 0) });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
-    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
+    api.personSettings = wirePersonSettings({ doc: document, person, year: String(CIVIL_YEAR ?? YEAR), portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
       photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
     person.onChange(() => { void api.riding?.reseat?.(); });
     // The teen playtest (2026-12-05): "the character creator, which kids would love, is buried in
@@ -6465,7 +6575,10 @@ async function boot() {
     exhibitRecord: id => contextCity?.exhibitRecord?.(id),
   });
   api.destinations = destinations;
+  const cameraAvailable = allowsWalkCamera(loaded.scene, location);
+  let cycleCamera = null;
   const hud = createHud({
+    cameraAvailable,
     // T-2661: Settings' "Show the controls" opens Guide's controls sheet in the Navigator.
     onShowGuide: () => navigatorUi?.select('guide'),
     destinations,
@@ -6537,6 +6650,7 @@ async function boot() {
         // T-4174: Ultra on or off, live: the frame's passes and the sun's finer map.
         ultraOn = resolveUltra(value === true, params.get('ultra'), device.ultraEligible);
         if (!ultraOn) ultra.release();
+        applyPeopleBudget();
         applyShadowTier(detailLevel);
         paintDrawing();
       } else if (key === 'detail') {
@@ -6728,8 +6842,9 @@ async function boot() {
   document.getElementById('row-season')?.removeAttribute('hidden');
   // T-2864: every year has its own day, so the choice says which one it is.
   const seasonDay = String(loaded.scene.target_date ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const viewingDate = document.getElementById('s-view-day');
   if (seasonDay) {
-    const picker = document.getElementById('s-view-day');
+    const picker = viewingDate;
     const select = document.getElementById('s-season');
     if (picker && select) {
       const row = document.getElementById('row-view-day');
@@ -7278,7 +7393,7 @@ async function boot() {
           intramural: seat?.word === 'Intramural train',
         };
       },
-      vehicleAt: (kind) => (kind === 'switching_engine'
+      vehicleAt: (kind) => kind === 'ferris_wheel' ? api.ferrisRide?.waypoint() : (kind === 'switching_engine'
         ? api.trains1871?.snapshot?.().shown?.find((x) => x.id === 'cnw_north_water')?.at ?? null : null),
       busy: () => gateOpen || travel.state.phase !== 'idle',
       othersOpen: (e) => !!(gateOpen || document.querySelector('dialog[open], .pic-viewer:not([hidden]), .trek-modal')
@@ -7363,6 +7478,7 @@ async function boot() {
    * the arrival screen, a card, Settings or a key it put focus on, it drives the page instead.
    */
   const gamepad = createGamepadBackend({
+    onCamera: cameraAvailable ? () => cycleCamera?.() : null,
     intent, backends,
     lookSpeed: () => hud.settings.lookSpeed,
     gateOpen: () => gateOpen,
@@ -9288,6 +9404,16 @@ async function boot() {
       },
     },
     year: { label: String(CIVIL_YEAR ?? YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
+    // Free roam and Settings share the same date change, including seasonal planting.
+    viewingDate: !fairScene && seasonDay && viewingDate ? {
+      min: viewingDate.min, max: viewingDate.max,
+      current: () => seasonState.date.slice(0, 10),
+      set(day) {
+        if (timeNavMode() !== 'town') return;
+        viewingDate.value = day;
+        viewingDate.dispatchEvent(new Event('change', { bubbles: true }));
+      },
+    } : null,
     // T-4398: the 1893 fair's day, any day it was open; going to another builds the fair for it.
     fairDay: fairScene ? {
       current: () => fairDay(), min: FAIR_1893.opens, max: FAIR_1893.closes,
@@ -9799,6 +9925,8 @@ async function boot() {
         return true;
       };
       jauntRuntime = runtime.createJaunts({ scene: YEAR, load: jauntPreview.load, travel,
+        // T-4293 (People H07): the leg's route and the stop's speaker, read by the people's build queue.
+        meet: createTourApproach({ approach: () => api.humans?.approach ?? null }),
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         resolve: resolveJaunt, place: placeJauntStop,
         // T-3432: the start is flown to (travel.glide, at most 8 s), from where the eye was;
@@ -9942,7 +10070,8 @@ async function boot() {
             api.jauntHosts ??= createJauntHosts({ humans: api.humans, days: api.days ?? null,
               router: { plan: (...args) => api.router?.plan(...args) ?? null },
               visitor: () => ({ e: walker.state.e, n: walker.state.n }),
-              eye: () => camera.getWorldPosition(new THREE.Vector3()) });
+              eye: () => camera.getWorldPosition(new THREE.Vector3()),
+              cue: () => api.narration?.cue?.() ?? null });   // T-4301: the clip sounding, for timed lips
             const standOf = (at) => {
               const target = at ? resolveJaunt(at.destination) : null;
               const stand = target ? travel.destinationOf(target, { mode: 'walk', card: false }) : null;
@@ -10813,7 +10942,7 @@ async function boot() {
     }
     return out;
   }
-  let ferrisActions = null;
+  let ferrisActions = null, paintIntramural = null;
   if (daysScene === '1893' && draws('context')) {
     const { createFerrisRide, mountFerris } = await import('./ferris-ride-1893.js');
     let city, controller;
@@ -10825,9 +10954,38 @@ async function boot() {
       return controller;
     };
     const ride = api.ferrisRide = createFerrisRide({wheel,walker,hour:sunHour,eyeHeight:()=>WALK.eyeHeight});
-    ferrisActions = mountFerris({ride,hud,column:document.getElementById('quick-column'),
-      canUse: () => viewIsOwn() && !navigation.fullOpen && !popup.openId,
-      menuOpen: () => nearbyMenu?.active});
+    const column = document.getElementById('quick-column');
+    const canUse = () => viewIsOwn() && !navigation.fullOpen && !popup.openId;
+    ferrisActions = mountFerris({ride,hud,column,canUse,menuOpen: () => nearbyMenu?.active});
+
+    // T-4565. The same Board action as Interact, visible even when a
+    // passenger or a station sign has the visitor's attention.
+    const board = document.createElement('button');
+    board.id = 'intramural-action';
+    board.type = 'button';
+    board.className = 'chip ride-action';
+    board.hidden = true;
+    board.setAttribute('aria-live','polite');
+    column?.prepend(board);
+    const trainOffer = () => {
+      const target = transitRide.target;
+      if (!target?.id?.startsWith('stop:1893:intramural:') || !canUse() || nearbyMenu?.active ||
+          transitRide.thing.running || !inReach(transitRide.thing)) return null;
+      const action = interactions.actionsOf(transitRide.thing).find(a => a.id === 'board');
+      return action && {id:target.id, action, label:action.label + (target.id.endsWith(':south') ? ' · Southbound' : ' · Northbound')};
+    };
+    let offered = null;
+    paintIntramural = () => {
+      const next = trainOffer();
+      if (next?.label !== offered?.label) board.textContent = next?.label ?? '';
+      board.hidden = !next;
+      offered = next;
+    };
+    board.addEventListener('click', () => {
+      const next = trainOffer();
+      if (next && next.id === offered?.id && next.label === offered.label) actionRow(transitRide.thing,next.action).run();
+      paintIntramural();
+    });
     window.addEventListener('keydown',event=>{
       if (event.key !== 'Escape' || !ride.active || event.defaultPrevented || nearbyMenu?.active
           || popup.openId || navigation.fullOpen || hud.panelOpen() || isTyping(event.target) || document.querySelector('dialog[open]') || !viewIsOwn()) return;
@@ -10842,7 +11000,8 @@ async function boot() {
     // Their own thing answers nothing here (it follows another drawing of them): talk to this one.
     if (!thing || !nearbyActions(thing).length) thing = talkThing(entry) ?? thing;
     const rows = [];
-    if ((entry.actor ?? thing?.actor)?.id === 'stander:fair1893-ferris-north') {
+    const post = (entry.actor ?? thing?.actor)?.id;
+    if (post === 'stander:fair1893-ferris-north' || post === 'stander:fair1893-ferris-south') {
       const offer = ferrisActions?.row();
       if (offer) rows.push(offer);
     }
@@ -10857,6 +11016,10 @@ async function boot() {
   const examinePlace = (place) => place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id);
   function placeRows(place) {
     const rows = [examineRow(() => examinePlace(place))];
+    if (place.id === 'ferris_wheel') {
+      const offer = ferrisActions?.row();
+      if (offer) rows.unshift(offer);
+    }
     for (const thing of place.things) if (interactions.get(thing.id) === thing) rows.push(...nearbyActions(thing));
     return rows;
   }
@@ -12182,9 +12345,10 @@ async function boot() {
     shown: hud.settings.bugKey !== false });
   // T-3939: the keys round the map, in the visitor's order (Settings › Display › Map ring). The ring
   // makes Sound, Music and the Navigator shortcuts; the keys other modules made keep their jobs.
-  api.ring = mountRing({ doc: document, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
+  api.ring = mountRing({ doc: document, cameraAvailable, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
     act: (id, app) => {
-      if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
+      if (id === 'camera') cycleCamera?.();
+      else if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
       else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
       // T-4118: Expert mode on or off, the same switch as Settings › Expert.
       else if (id === 'expert' && api.researcher) hud.say(t(api.researcher.toggle() ? 'ring.key.expert.on' : 'ring.key.expert.off'));
@@ -12472,6 +12636,74 @@ async function boot() {
   }
   document.getElementById('tour-start')?.addEventListener('click', () => { hud.setPanel(false); tour.start(); });
 
+  // T-4508. No query or stored setting can opt a visitor in. Check the
+  // actual loaded scene as well as the requested one before installing UI.
+  let camera1835 = null;
+  function cameraPaused() {
+    return gateOpen || tour.running || xrMode.presenting || windowMode.on || document.hidden
+      || !!popup.openId || hud.panelOpen() || navigation.fullOpen || nearbyMenu.active
+      || inspectingByHand() || api.timeNav?.isOpen || !!pendingPhoto;
+  }
+  if (cameraAvailable) {
+    const label = document.createElement('label');
+    label.className = 'field row';
+    const control = document.createElement('input');
+    control.type = 'checkbox';
+    control.id = 's-camera-1835';
+    control.autocomplete = 'off';
+    const caption = document.createElement('span');
+    caption.textContent = 'Camera modes';
+    label.append(caption, control);
+    document.getElementById('s-look-speed')?.closest('label')?.after(label);
+    let extraPresses = 0;
+    const onMode = camera => api.ring?.paint({ camera });
+    function disableCamera() {
+      extraPresses = 0;
+      onMode('first');
+      control.checked = false;
+      camera1835?.dispose();
+      camera1835 = null;
+    }
+    async function enableCamera(initialMode) {
+      control.checked = true;
+      control.disabled = true;
+      try {
+        const { createCamera1835 } = await import('./camera1835.js');
+        if (!control.checked || xrMode.presenting || windowMode.on) { disableCamera(); return; }
+        camera1835 = createCamera1835({
+          initialMode, onMode,
+          walker, camera, scene: scene3d, year: String(CIVIL_YEAR), person: () => api.person, humans: () => api.humans,
+          pick: () => hitUnderAim(null, { names: false, pad: false }),
+          selected: () => interactKey.selected, onDisable: disableCamera, motionReduced: reducedMotion,
+          obstacles: { terrain, footprints, decks, occluders: standOccluders,
+            bodies: (e, n, r, y0, y1) => api.humans?.bodiesNear?.(e, n, r, y0, y1) },
+        });
+        for (let i = 0; i < extraPresses; i++) camera1835.cycle();
+        extraPresses = 0;
+      } catch (error) {
+        disableCamera();
+        hud.say('Could not start the camera.');
+        console.warn('Walk camera', error);
+      } finally { control.disabled = false; }
+    }
+    control.addEventListener('change', () => control.checked ? enableCamera() : disableCamera());
+    // T-4539. The ordinary walk is already first person. Start one step
+    // beyond that view, even when Settings remembers a different preference.
+    cycleCamera = () => {
+      if (cameraPaused() || walker.state.flying || intent.flying) return;
+      if (camera1835) camera1835.cycle();
+      else if (control.disabled) extraPresses++;
+      else void enableCamera('shoulder');
+    };
+    window.addEventListener('keydown', e => {
+      // Once loaded, the controls own J along with the other camera keys.
+      if (camera1835 || e.code !== 'KeyJ' || e.defaultPrevented || e.repeat || e.isComposing ||
+          e.metaKey || e.ctrlKey || e.altKey || ownsKeyboard(e.target)) return;
+      cycleCamera();
+    });
+    window.addEventListener('pagehide', disableCamera);
+  }
+
   // ---- resize ----------------------------------------------------------- //
 
   function resize() {
@@ -12628,6 +12860,13 @@ async function boot() {
         api.ferrisRide.cancel({land:near && !intent.flying});
       } else intent.forward = intent.strafe = 0;
     }
+    // Let inspection and the reins finish with their native inputs first.
+    camera1835?.before({ dt: elapsed, intent, ride: rideViewNow(),
+      travelling: travel.state, following: follow.active,
+      // Jaunts guide the visitor. The onboarding tutorial tests the walker's
+      // own yaw, so give it the normal camera throughout its Look step.
+      touring: ['travelling', 'atStop'].includes(api.jaunts?.state?.phase),
+      paused: cameraPaused() });
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
     if (!gateOpen) for (let i = 0; i < walkSteps; i++) {
@@ -12705,6 +12944,7 @@ async function boot() {
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera, fairWindMps);
+    api.floridaShow?.update(visualDt, camera);
     api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
     api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
@@ -12714,7 +12954,12 @@ async function boot() {
     // T-4428: the fireworks over the lake, on the show nights (fireworks-1893.js).
     contextCity.fireworks?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date);
     // T-4431: Buffalo Bill's audience in its stands at show times (wild-west-audience-1893.js).
+    api.standAudience?.update(camera.position, visualDt, world.sunDate ?? api.timeOfDay?.current?.date, world.sunTime,
+      detailLevel, api.humans?.shown !== false && contextCity.group.visible && !confidence.hidden.reconstructed,
+      transportReducedMotion.matches);
     contextCity.wildWestAudience?.update(world.sunTime, api.timeOfDay?.current?.date);
+    contextCity.wildWestShow?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date,
+      camera.position, transportReducedMotion.matches);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
@@ -12763,6 +13008,9 @@ async function boot() {
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.
     if (teamRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
+    // The final seat pose has now been applied. Never feed the displaced
+    // view back to the walker, routing, follow or transport controllers.
+    camera1835?.after({ dt: elapsed, carried: visitorCarried, showPeople: shownLayers.people });
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);
@@ -12777,6 +13025,7 @@ async function boot() {
       interactPaintAt = 0;
       tickNearby();
       ferrisActions?.paint();
+      paintIntramural?.();
       if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
       // Kevin 2026-12-07: the picked person's name card is marked, unless the setting says not.
       api.nameCards?.setPicked?.(['card', 'both'].includes(hud.settings.pickMark ?? 'card') ? interactKey.selected?.actor ?? null : null);
@@ -12870,6 +13119,7 @@ async function boot() {
       keepSkinsCurrent(renderer);
       // T-4174: on Ultra the town is drawn into Ultra's own frame, then shaded onto the canvas.
       const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
+      world.streetShadows(streetMode !== 'original' && ultraFrame);
       try {
         confidence.render(renderer, scene3d, camera);
         if (!visualHeld && !force && detailLevel === 'full') {
@@ -12971,6 +13221,9 @@ async function boot() {
     await uploadSceneSliced(renderer, scene3d, camera, { pause: bootCheckpoint });
   }
   await yieldToPaint();
+  // Wait for that cast before drawing the linked view. On slow devices
+  // drawing the whole fair can leave very little time to prepare a rider.
+  if (arrivalShow) await arrivalShow.ready;
   // T-3728 (Bill's PC, 2026-11-22): from here on, whatever first appears later (a jaunt's stage,
   // the yards, rails and buildings of the place it flies to) is drawn from the frame its
   // program is ready, its link started off the frame, instead of the frame waiting on the link.
@@ -12985,6 +13238,11 @@ async function boot() {
     const primed = await api.programWarm.primeBoot({ pause: bootCheckpoint });
     performance.measure('boot-prime', 'boot-prime:start');
     if (primed.read) console.info(`[4D Chicago] read ${primed.read} programs before the first frame in ${primed.ms} ms`);
+  }
+  if (lowMem && detailLevel === 'light' && String(YEAR) === '1871' && contextCity?.group
+      && !uploadReleaseState().keptForHarness) {
+    const { packColdGeometry } = await import('./cold-geometry-1871.js');
+    api.coldGeometry = await packColdGeometry(contextCity.group, bootCheckpoint);
   }
   // Bill's PC, 2026-11-29: 1871's Great Fire brings two point lights (city-fire.js) the first
   // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside
@@ -13279,7 +13537,16 @@ async function boot() {
     setSharpen(on) { sharpenOn = !!on; return sharpenOn; },
     /** T-4174: Ultra (ultra.js) on or off for a harness, past the device's offer; `set` its strengths. */
     ultra,
-    setUltra(on) { ultraOn = !!on; if (!ultraOn) ultra.release(); applyShadowTier(detailLevel); paintDrawing(); gateFrame.invalidate(); return ultraOn; },
+    // T-4532. A held comparison changes neither the camera nor saved settings.
+    // A disabled scene cannot be enabled through the comparison harness.
+    setStreetLighting(mode) {
+      if (mode !== 'original' && mode !== lighting && !(mode === 'shadows' && lighting === 'combined')) return false;
+      streetMode = mode;
+      ultra.set({ glass: mode === 'combined' ? 1 : 0 });
+      gateFrame.invalidate();
+      return true;
+    },
+    setUltra(on) { ultraOn = !!on; if (!ultraOn) ultra.release(); applyPeopleBudget(); applyShadowTier(detailLevel); paintDrawing(); gateFrame.invalidate(); return ultraOn; },
     /** T-2106. Let `step()` spread the flora rebuild as the animation loop
      *  does — for `tools/measure_walk_frames.mjs`, which times that loop. */
     setFloraSpread(on) { stepFloraSpread = !!on; return stepFloraSpread; },
@@ -13358,7 +13625,36 @@ async function boot() {
     sharpenState: { get: () => ({ on: sharpenOn, ...sharpen.stats }), enumerable: true },
     /** T-4174: whether Ultra is chosen, whether it is drawn now, and its frame's size. */
     ultraState: { get: () => ({ on: ultraOn, eligible: device.ultraEligible, drawn: ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }),
-      shadowMap: world.shadowRig?.mapSize ?? null, ...ultra.stats }), enumerable: true },
+      streetMode, shadowMap: world.shadowRig?.mapSize ?? null, ...ultra.stats }), enumerable: true },
+    /** T-4291 (H05): the people's budget in force: which (`id`: ultra, full, balanced or light),
+     *  whether this device may take Ultra's, why not (`fallback`), the numbers the figures are
+     *  drawn by now (`drawn`), the face pages' capacity, and the groom's heads this frame. */
+    peopleBudget: { get: () => ({ id: peopleBudget?.id ?? detailLevel, ultra: !!peopleBudget?.ultra, eligible: !!peopleBudget?.eligible,
+      fallback: peopleBudget?.fallback ?? null, portraits: { ...(peopleBudget?.portraits ?? {}) },
+      drawn: humanPeopleBudget(detailLevel), hair: api.humans?.hairStats ?? null }), enumerable: true },
+    /** T-4327 (People H42): what is drawn under load, on one reading — the drawing buffer's real
+     *  size and the canvas it is stretched to (`upscaled` and its Settings `label` when fewer pixels
+     *  are drawn than shown), the governor's state, the crowd's extra step and the people in it,
+     *  how often the speaker in an open conversation and the people's distance bands are posed,
+     *  and every scale, pace and crowd transition with the stager's waits (detail-stager.js). */
+    motionGuard: { get: () => {
+      const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
+      const canvas = renderer.domElement;
+      const state = governor.state, ratio = renderer.getPixelRatio();
+      const budget = humanPeopleBudget(detailLevel);
+      const speakers = nearbyMenu?.active ? (api.humans?.actors ?? [])
+        .filter((a) => nearbyMenu.holds((page) => page.actor === a))
+        .map((a) => ({ id: a.id, distance: a.distance, poseEvery: poseEveryAt(a.distance, budget) })) : [];
+      const census = api.crowd?.census?.() ?? null;
+      return {
+        buffer: [buffer.x, buffer.y], css: [canvas.clientWidth, canvas.clientHeight], ratio, ceiling: sharpnessCap,
+        upscaled: ratio < sharpnessCap - 1e-9, label: governorLine?.textContent ?? null,
+        governor: state, crowdStep: census?.detailStep ?? 0,
+        population: census ? { mid: census.mid, far: census.far, outdoors: census.outdoors, built: census.built } : null,
+        poses: { speakers, bands: budget.strideM.map(([m, n]) => ({ from: m * budget.pixelScale, every: n })), until: budget.animateM },
+        transitions: detailStager.report(),
+      };
+    }, enumerable: true },
     /** The ride in progress — phase, destination, distance left — live. */
     travelState: { get: () => travel?.state ?? { phase: 'idle' }, enumerable: true },
     /**

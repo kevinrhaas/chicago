@@ -14,6 +14,7 @@
  * further than the facets read). Fit, not measurement (liberty L-drape-3553).
  */
 import * as THREE from 'three';
+import { cutGeometry, compactGeometry } from './human-cut.js';
 import { kit, LAMBDA, MU } from './human-drape.js';
 
 const { weldMeshes, bindPositions, graphNormals, loopsOf, triangleGrid, pointGrid, bodyFieldSteps, distanceFrom, writeBack } = kit;
@@ -522,8 +523,8 @@ function buildSeams(coat, body) {
   return { seams, points: Pa.length / 3 };
 }
 
-function buildFrontButtons(coat, lapels, silk, lod, brk0 = null) {
-  const C = FRONT_BUTTONS, S = surfaceOf(coat), Wl = weldMeshes([lapels]);
+function buildFrontButtons(coat, lapels, silk, lod, brk0 = null, C = FRONT_BUTTONS) {
+  const S = surfaceOf(coat), Wl = brk0 == null ? weldMeshes([lapels]) : null;
   // The lapels' break (their lowest point in front) to the waist seam (the coat body's bottom in front).
   let brk = brk0 ?? Infinity; if (brk0 == null) for (let g = 0; g < Wl.G; g++) if (Wl.P[g * 3 + 2] > 0.05 && Math.abs(Wl.P[g * 3]) < 0.04) brk = Math.min(brk, Wl.P[g * 3 + 1]);
   let low = Infinity; for (let g = 0; g < S.W.G; g++) if (S.W.P[g * 3 + 2] > 0.05 && Math.abs(S.W.P[g * 3]) < 0.04) low = Math.min(low, S.W.P[g * 3 + 1]);
@@ -532,7 +533,9 @@ function buildFrontButtons(coat, lapels, silk, lod, brk0 = null) {
   const top = brk - 0.012, bot = low + 0.025;
   for (let b = 0; b < C.count; b++) {
     const y = top - (top - bot) * (b / (C.count - 1));
-    const h = S.hit([0, y, 0], [0, 0, 1]); if (!h) continue;
+    // Offset the vest fastening onto the placket. The centre itself
+    // can be a gap between the two fronts on the fine level.
+    const h = S.hit([coat === silk ? 0.005 : 0, y, 0], [0, 0, 1]); if (!h) continue;
     const here = S.at(h); if (!here) continue;
     const n = unit(here.n[2] > 0 ? here.n : [0, 0, 1]), e1 = unit(cross([0, 1, 0], n)), e2 = cross(n, e1);
     const base = P.length / 3;
@@ -545,7 +548,8 @@ function buildFrontButtons(coat, lapels, silk, lod, brk0 = null) {
         P.push(h[0] + n[0] * up + e1[0] * ca + e2[0] * sa, h[1] + n[1] * up + e1[1] * ca + e2[1] * sa, h[2] + n[2] * up + e1[2] * ca + e2[2] * sa);
         const tilt = Math.sin(f * Math.PI / 2) * 0.9, dir = [Math.cos(a), Math.sin(a)];
         N.push(...unit([n[0] + tilt * (e1[0] * dir[0] + e2[0] * dir[1]), n[1] + tilt * (e1[1] * dir[0] + e2[1] * dir[1]), n[2] + tilt * (e1[2] * dir[0] + e2[2] * dir[1])]));
-        S.skin(here.v, SI, SW); UV.push(0.5, 0.5);
+        if (coat === silk) S.skinAt(h, SI, SW); else S.skin(here.v, SI, SW);
+        UV.push(0.5, 0.5);
       }
     }
     for (let k = 0; k < segs; k++) index.push(base, base + 1 + k, base + 1 + (k + 1) % segs);
@@ -558,8 +562,8 @@ function buildFrontButtons(coat, lapels, silk, lod, brk0 = null) {
   const Pa = Float64Array.from(P);
   let agree = 0; for (let t = 0; t < index.length; t += 3) { const i0 = index[t] * 3, i1 = index[t + 1] * 3, i2 = index[t + 2] * 3; const f = cross([Pa[i1] - Pa[i0], Pa[i1 + 1] - Pa[i0 + 1], Pa[i1 + 2] - Pa[i0 + 2]], [Pa[i2] - Pa[i0], Pa[i2 + 1] - Pa[i0 + 1], Pa[i2 + 2] - Pa[i0 + 2]]); agree += Math.sign(f[0] * N[i0] + f[1] * N[i0 + 1] + f[2] * N[i0 + 2]); }
   if (agree < 0) for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; }
-  appendGeometry(silk, { P: Pa, N: Float64Array.from(N), UV, SI, SW, index }, true);
-  return { buttons: C.count, points: Pa.length / 3 };
+  appendGeometry(silk, { P: Pa, N: Float64Array.from(N), UV, SI, SW, index }, coat !== silk);
+  return { buttons: Pa.length / (3 * (1 + rings * segs)), points: Pa.length / 3 };
 }
 
 /** Pressed pieces (lapels, revers) move as the coat under them moves: each of their points takes
@@ -1064,7 +1068,32 @@ const smooth01 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2
  * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
   width: 0.04, stand: 0.012, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.0045, 0.0035, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
-  span: [-135, 90] });
+  span: [-135, 90], even: 0.025 });
+/** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
+ * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
+function evenWeights(SI, SW, base, K, cols, step, sigma) {
+  if (!(sigma > 0) || !(step > 0)) return;
+  const half = Math.ceil((2.5 * sigma) / step), out = [];
+  for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
+    const acc = new Map();
+    let tw = 0;
+    for (let k = Math.max(0, c - half); k <= Math.min(K, c + half); k++) {
+      const f = Math.exp(-(((k - c) * step) ** 2) / (2 * sigma * sigma)), i = (base + k * cols + r) * 4;
+      tw += f;
+      for (let j = 0; j < 4; j++) { const w = SW[i + j]; if (w > 0) acc.set(SI[i + j], (acc.get(SI[i + j]) ?? 0) + w * f); }
+    }
+    const top = [...acc].sort((p, q) => q[1] - p[1]).slice(0, 4), sum = top.reduce((a, e) => a + e[1], 0) || tw || 1;
+    out.push(top.map(([b, w]) => [b, w / sum]));
+  }
+  // weights as the strip holds them: a byte scale (255) keeps whole steps summing to 255
+  const full = SW[base * 4] + SW[base * 4 + 1] + SW[base * 4 + 2] + SW[base * 4 + 3], bytes = full > 1.5;
+  for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
+    const q = out[c * cols + r], i = (base + c * cols + r) * 4;
+    let w = q.map((e) => e[1] * (bytes ? 255 : 1));
+    if (bytes) { w = w.map(Math.floor); let rest = 255 - w.reduce((a, x) => a + x, 0); for (let k = 0; rest > 0 && w.length; k = (k + 1) % w.length, rest--) w[k]++; }
+    for (let j = 0; j < 4; j++) { SI[i + j] = q[j]?.[0] ?? 0; SW[i + j] = w[j] ?? 0; }
+  }
+}
 
 const angleOf = (p, yc) => Math.atan2(p[2], p[1] - yc);
 
@@ -1132,6 +1161,13 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
         UV.push(u0 + (u1 - u0) * u, v0 + (v1 - v0) * vv);
       }
     }
+    // People H22 (T-4308, round 7): the bodice's weights evened along the strip too. Read point
+    // by point they step from the shoulder's to the arm's over a centimetre or two of the seam,
+    // and on a raised or reaching arm the strip folded sharp along those steps (83 new creases
+    // at the near level, tools/test_human_neckwear_motion.mjs); a frill is one gathered strip and
+    // bends round the shoulder as one, so each point takes its neighbours' weights along it
+    // (Gaussian, RUFFLE.even metres), its own row only.
+    evenWeights(SI, SW, base, K, cols, total / K, C.even);
     // The cloth under it evened along the strip (a drawn bodice is bumpy), then the folds laid on.
     for (let it = 0; it < 6; it++) { const T = F.map((f) => ({ ...f, foot: f.foot.slice(), nn: f.nn.slice() })); for (let c = 1; c < K; c++) for (let r = 0; r <= rows; r++) { const a = F[(c - 1) * cols + r], b = F[c * cols + r], e = F[(c + 1) * cols + r], t2 = T[c * cols + r]; for (let d = 0; d < 3; d++) { t2.foot[d] = 0.25 * a.foot[d] + 0.5 * b.foot[d] + 0.25 * e.foot[d]; t2.nn[d] = 0.25 * a.nn[d] + 0.5 * b.nn[d] + 0.25 * e.nn[d]; } } F.splice(0, F.length, ...T); }
     for (const { foot, nn, h } of F) { const m = unit(nn); P.push(foot[0] + m[0] * h, foot[1] + m[1] * h, foot[2] + m[2] * h); }
@@ -1295,6 +1331,143 @@ function fairNeck(coat) {
   return top.length;
 }
 
+// The old 1812 kerchief was fitted to the skin before the short gown was
+// eased. Recut it on the dressed bodice so the white cloth follows the
+// shoulders. The front and back points, and the boy's wide open collar,
+// follow tools/human_women_1812.py and tools/human_child_1812.py.
+// Reconstructed fit, using the existing garment, material and draw call.
+function cutShoulderCloth(piece, under, boy) {
+  const J = bindJoints(under), neck = J.neck_01;
+  if (!neck || !J.upperarm_l) return null;
+  const bones = under.skeleton.bones.map(b => piece.skeleton.bones.findIndex(q => q.name === b.name));
+  if (bones.some(i => i < 0)) return null;
+  const day = /_gown_bodice_lod/.test(under.name);
+  const width = Math.abs(J.upperarm_l[0]) * (boy ? 0.84 : 0.87);
+  const cloth = under.geometry.clone();
+  // Float positions keep the fold clear even on quantized levels. Cut in
+  // bind space, preserving the jacket's interpolated skin rows at the edge.
+  cloth.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(bindPositions(under)), 3));
+  const pos = cloth.attributes.position;
+  cutGeometry(cloth, i => {
+    const x = Math.abs(pos.getX(i)), z = pos.getZ(i) - neck[2], y = pos.getY(i) - neck[1];
+    if (boy) {
+      // The two points meet at the throat and open over the placket.
+      return Math.min(width - x, y + (z > 0 ? 0.113 : 0.125) - x * 0.21, Math.max(-z, x + 0.16 * y));
+    }
+    const drop = z > 0 ? (day ? 0.27 : 0.30) : (day ? 0.225 : 0.195);
+    return Math.min(width - x, y + drop - x * (z > 0 ? 1.1 : 0.81));
+  });
+  if (!cloth.index.count) { cloth.dispose(); return null; }
+  compactGeometry(cloth);
+  const si = cloth.attributes.skinIndex;
+  for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) si.setComponent(i, k, bones[si.getComponent(i, k)]);
+  // Lift along the welded surface normal, including across UV seams. Shallow
+  // ridges fan out from each folded point towards the shoulders.
+  const W = weldMeshes([{ geometry: cloth, bindMatrix: new THREE.Matrix4() }]);
+  const N = graphNormals(W.P, W.tris, W.G);
+  for (let g = 0; g < W.G; g++) {
+    const i = g * 3, x = W.P[i], h = neck[1] - W.P[i + 1];
+    const angle = Math.atan2(x, Math.max(0.04, 0.30 - h));
+    const fold = boy ? 0 : 0.002 * (1 - Math.cos(7 * angle));
+    for (let k = 0; k < 3; k++) W.P[i + k] += (0.007 + fold) * N[i + k];
+  }
+  const old = piece.geometry;
+  cloth.name = old.name;
+  cloth.userData = { ...old.userData };
+  piece.geometry = cloth;
+  W.parts[0].mesh = piece;
+  writeBack(W, graphNormals(W.P, W.tris, W.G));
+  old.dispose();
+  return { mesh: piece.name, on: under.name, points: si.count };
+}
+
+// Cloth hangs past the waistband. Ease it away from the trouser top
+// before placing the fastenings, with a little more room in the open
+// fronts and no change above the lower ribs.
+function easeVestHem(vest, open) {
+  const W = weldMeshes([vest]), spine = bindJoints(vest).spine_02;
+  if (!spine || !W.G) return;
+  let hem = Infinity;
+  for (let i = 1; i < W.P.length; i += 3) hem = Math.min(hem, W.P[i]);
+  for (let i = 0; i < W.P.length; i += 3) {
+    const x = W.P[i] - spine[0], z = W.P[i + 2] - spine[2], r = Math.hypot(x, z);
+    const fall = 1 - smooth01((W.P[i + 1] - hem) / 0.20);
+    if (!fall || r < 0.04) continue;
+    const ease = fall * (0.012 + (open ? 0.007 * Math.max(0, z / r) : 0));
+    W.P[i] += ease * x / r;
+    W.P[i + 2] += ease * z / r;
+  }
+  writeBack(W, graphNormals(W.P, W.tris, W.G));
+}
+
+// T-4542. Several work shirts show through the waistcoat at the top of the
+// chest. Some levels have no shoulder faces there at all. Cut a panel in
+// the waistcoat's own cloth over each shoulder, from chest to back. Like
+// the lapels, these are reconstructed proportions, not measured tailoring.
+// The 1850s blacksmith in LOC 2008680496 shows the uninterrupted shoulder,
+// the V of shirt at the throat and a full sleeve outside the armhole.
+const WORK_VEST = /^(settler_1812|mahoney_patrick_1835|bardwell_otis_1835|anonymous_working_driver_1904)_waistcoat_(brown|open|0)_lod([0-3])$/;
+export function fitWaistcoatShoulders(vest, shirt) {
+  const match = WORK_VEST.exec(vest.name);
+  if (!match || !shirt || vest.geometry.userData.shoulderPanels) return null;
+  const J = bindJoints(shirt);
+  if (!J.clavicle_l || !J.upperarm_l || !J.upperarm_r) return null;
+  const lod = Number(match[3]), open = match[2] === 'open';
+  // Patrick's full sleeve gathers tightly as he raises an arm. Span
+  // those gathers with wider faces and leave his neckerchief room to turn.
+  const rows = (open ? [16, 14, 12, 10] : [24, 20, 14, 10])[lod];
+  const cols = open ? 3 : [6, 5, 4, 3][lod];
+  const closed = match[2] === '0';
+  const S = surfaceOf(shirt), P = [], UV = [], SI = [], SW = [], index = [];
+  const bones = shirt.skeleton.bones.map(b => vest.skeleton.bones.findIndex(v => v.name === b.name));
+  for (const side of [-1, 1]) {
+    const arm = side > 0 ? J.upperarm_l : J.upperarm_r;
+    const span = Math.abs(arm[0]), y = arm[1] - (closed ? 0.225 : 0.142), z = arm[2] - 0.016;
+    const first = P.length / 3;
+    for (let r = 0; r <= rows; r++) {
+      // Fan the rays out from inside the rib cage to follow the linen
+      // right over the shoulder. Leave room around the collar at the crest.
+      const angle = Math.PI * r / rows, up = Math.sin(angle), front = Math.cos(angle);
+      // Shape the open fronts across the top of the braces. Keep
+      // their lower ends clear of the shirt between the braces.
+      const openFront = open && front > 0;
+      // Carry the closed V below the old rounded notch. A wider armhole
+      // facing bridges the gathered linen at the underarm.
+      const neck = front < 0 || closed ? 0 : openFront ? 0.106 : 0.026;
+      const curve = Math.sin(2 * angle) ** 2;
+      const inside = neck + (span * (open ? 0.54 : 0.46) - neck) * up - (openFront ? 0.041 : 0.012) * curve;
+      const outside = span * (0.78 + 0.08 * up - 0.045 * curve);
+      for (let c = 0; c <= cols; c++) {
+        const x = side * (inside + (outside - inside) * c / cols);
+        // A ray can fall into a seam at a simplified level. Sample
+        // alongside it without stepping onto a different sleeve.
+        const sample = dx => S.hit([x + dx, y + up * 0.38, z + front * 0.38], [0, -up, -front], 0.38);
+        const hit = sample(0) ?? sample(0.004) ?? sample(-0.004) ?? sample(0.012) ?? sample(-0.012);
+        if (!hit) return null;
+        // Turn the ends under the existing fronts and back. At the top
+        // keep the new cloth above both the shirt and any braces.
+        const lift = (closed ? 0.006 : 0.002) + (closed ? 0.007 : 0.011) * Math.min(1, up * 1.65)
+          - 0.005 * (c / cols) ** 4 * up ** 6;
+        P.push(x, hit[1] + up * lift, hit[2] + front * lift);
+        S.skinAt(hit, SI, SW);
+        UV.push(c / cols, r / rows);
+        if (!r || !c) continue;
+        const i = first + r * (cols + 1) + c, a = i - cols - 2, b = a + 1;
+        if (side > 0) index.push(a, b, i, a, i, i - 1);
+        else index.push(a, i, b, a, i - 1, i);
+      }
+    }
+  }
+  for (let i = 0; i < SI.length; i++) {
+    SI[i] = bones[SI[i]];
+    if (!(SI[i] >= 0)) return null;
+  }
+  const panels = { from: vest.geometry.attributes.position.count, rows, cols };
+  appendGeometry(vest, { P, N: graphNormals(P, index, P.length / 3), UV, SI, SW, index });
+  vest.geometry.userData.shoulderPanels = panels;
+  return panels;
+}
+
 /** A waistcoat's edges as exported saw in and out in teeth a face wide (the export left out the
  * faces it found under the coat, face by face), and where the coat stands open they show
  * ("the collar of the coats often have a jagged end", the owner, 2026-11-29). Every open edge
@@ -1380,6 +1553,25 @@ export function* refineTrimsSteps(root) {
   for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const k = fairNeck(coat); if (k) (report.necklines ??= []).push({ mesh: coat.name, points: k }); }
   // A waistcoat's open edges (neck, front, armholes) faired along their line, every level.
   for (const wc of skinned.filter((m) => WAISTCOAT_EDGES.test(m.name))) { yield; const k = fairEdges(wc, WAISTCOAT_EDGE_ITERS); if (k) (report.waistcoatEdges ??= []).push({ mesh: wc.name, points: k }); }
+  for (const vest of skinned) {
+    const match = WORK_VEST.exec(vest.name);
+    if (!match) continue;
+    yield;
+    const shirt = skinned.find(m => m.name === match[1] + '_shirt_full_sleeves_lod' + match[3] ||
+      m.name === match[1] + '_shirt_0_lod' + match[3]);
+    easeVestHem(vest, match[2] !== '0');
+    yield;
+    // Cloth-covered buttons on the two closed fronts, from the waist to
+    // just below the V. Count and spacing are reconstructed. Attach to
+    // the original vest before adding the overlapping shoulder panels.
+    const lod = Number(match[3]);
+    if (match[2] === '0' && lod < 2) {
+      const r = buildFrontButtons(vest, null, vest, lod, 0.37, { ...FRONT_BUTTONS, count: 5, radius: 0.009, dome: 0.006 });
+      if (r) (report.buttoned ??= []).push({ mesh: vest.name, ...r });
+    }
+    const panels = fitWaistcoatShoulders(vest, shirt);
+    if (panels) (report.shoulders ??= []).push({ mesh: vest.name, ...panels });
+  }
   // A livery coat's collar hooks faired out and its V filled with a shirt front, every level.
   if (body) for (const coat of skinned.filter((m) => LIVERY.coat.test(m.name))) {
     const lod = +((/_lod(\d+)$/.exec(coat.name) ?? [0, 0])[1]), stock = skinned.find((m) => LIVERY.stock.test(m.name) && (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod);
@@ -1423,6 +1615,17 @@ export function* refineTrimsSteps(root) {
       yield;
     }
     (report.pressed ??= []).push({ mesh: piece.name, points: weightsFrom(piece, on) });
+  }
+  for (const piece of skinned) {
+    const match = /^(lady_1812|woman_(?:working|country)_1812|child_boy_1812)_(neck_kerchief|shirt_collar)(_lod[0-3])$/.exec(piece.name);
+    if (!match) continue;
+    const boy = match[2] === 'shirt_collar';
+    const on = boy ? 'skeleton_jacket' : match[1] === 'lady_1812' ? 'gown_bodice' : 'short_gown_body';
+    const under = skinned.find(m => m.name === match[1] + '_' + on + match[3]);
+    if (!under) continue;
+    yield;
+    const cut = cutShoulderCloth(piece, under, boy);
+    if (cut) (report.shoulderCloth ??= []).push(cut);
   }
   root.userData.chicagoTrim = report;
   return report;

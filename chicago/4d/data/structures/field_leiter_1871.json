@@ -150,7 +150,8 @@
                         11.0,
                         14.1,
                         17.2
-                      ]
+                      ],
+                      "z_off": 1.48
                     }
                   }
                 },
@@ -745,9 +746,10 @@
                   "E": "blank"
                 },
                 "confidence": "attested",
-                "note": "Five storeys of white marble, the ground storey's plate glass between marble columns and the four over it each a row of round-arched windows between smooth pilasters, under a bracketed cornice with an open stone balustrade along its top and a low slated mansard lit by round dormers, as the Clark album's photograph shows it from across State Street. Heights from that photograph's camera: the ground storey 4.95 m, the cornice 20.7 m.",
+                "note": "Five storeys of white marble, the ground storey's plate glass between marble columns and the four over it each a row of round-arched windows between smooth pilasters, under a bracketed cornice with an open stone balustrade along its top and a low slated mansard lit by round dormers, as the Clark album's photograph shows it from across State Street. Heights from that photograph's camera: the ground storey 4.95 m, the cornice 20.7 m. The three State Street dormers stand clear of the balustrade in Clark's photograph and the Andreas engraving. Their exact rise is inferred.",
                 "sources": [
-                  "newberry_clark_prefire_field_leiter"
+                  "newberry_clark_prefire_field_leiter",
+                  "andreas_1885_v2_downtown_plates"
                 ]
               },
               {
@@ -788,24 +790,54 @@
                   "covering": "slate",
                   "cresting": true,
                   "dormers": {
-                    "S": {
-                      "kind": "arched",
-                      "w": 1.5,
-                      "h": 2.6,
-                      "at": [
-                        2.3,
-                        4.5
-                      ]
-                    },
-                    "W": {
-                      "kind": "arched",
-                      "w": 1.5,
-                      "h": 2.6,
-                      "at": [
-                        2.3,
-                        4.5
-                      ]
-                    }
+                    "S": [
+                      {
+                        "kind": "arched",
+                        "w": 1.24,
+                        "h": 3.1,
+                        "at": [
+                          2.46,
+                          4.34
+                        ],
+                        "z_off": 0.98,
+                        "projection": 0.26
+                      },
+                      {
+                        "kind": "oculus",
+                        "w": 0.78,
+                        "h": 1.2,
+                        "z_off": 1.53,
+                        "projection": 0.27,
+                        "at": [
+                          1.065,
+                          5.735
+                        ]
+                      }
+                    ],
+                    "W": [
+                      {
+                        "kind": "arched",
+                        "w": 1.24,
+                        "h": 3.1,
+                        "at": [
+                          2.46,
+                          4.34
+                        ],
+                        "z_off": 0.98,
+                        "projection": 0.26
+                      },
+                      {
+                        "kind": "oculus",
+                        "w": 0.78,
+                        "h": 1.2,
+                        "z_off": 1.53,
+                        "projection": 0.27,
+                        "at": [
+                          1.065,
+                          5.735
+                        ]
+                      }
+                    ]
                   }
                 },
                 "faces": {
@@ -965,9 +997,10 @@
                   }
                 },
                 "confidence": "attested",
-                "note": "The State and Washington corner breaks forward three bays each way and rises into the tall mansard with a pair of arched dormers on each face, as the photograph shows it.",
+                "note": "The State and Washington corner breaks forward three bays each way and rises into the tall mansard with a pair of arched dormers on each face, as the photograph shows it. Clark and Andreas show round lights flanking the pair on State Street. The matching treatment on Washington Street is reconstructed.",
                 "sources": [
-                  "newberry_clark_prefire_field_leiter"
+                  "newberry_clark_prefire_field_leiter",
+                  "andreas_1885_v2_downtown_plates"
                 ]
               },
               {
@@ -1008,15 +1041,31 @@
                   "covering": "slate",
                   "cresting": true,
                   "dormers": {
-                    "W": {
-                      "kind": "oculus",
-                      "w": 1.1,
-                      "h": 1.5,
-                      "at": [
-                        2.6,
-                        6.3
-                      ]
-                    }
+                    "W": [
+                      {
+                        "kind": "oculus",
+                        "w": 1.1,
+                        "h": 1.5,
+                        "at": [
+                          2.22,
+                          6.68
+                        ],
+                        "z_off": 1.34,
+                        "projection": 0.22
+                      },
+                      {
+                        "kind": "arched",
+                        "head": "pediment",
+                        "w": 2.26,
+                        "h": 2.98,
+                        "z_off": 0.97,
+                        "projection": 0.27,
+                        "paired": true,
+                        "at": [
+                          4.45
+                        ]
+                      }
+                    ]
                   }
                 },
                 "faces": {
@@ -1116,9 +1165,10 @@
                   }
                 },
                 "confidence": "attested",
-                "note": "The State Street front's north end breaks forward four bays and rises into its own mansard, with a round dormer either side of a pedimented centre, as the photograph shows it.",
+                "note": "The State Street front's north end breaks forward four bays and rises into its own mansard, with a round dormer either side of a pedimented centre, as the photograph shows it. The Andreas engraving confirms the central dormer and indicates a divided light. Its head and height are inferred.",
                 "sources": [
-                  "newberry_clark_prefire_field_leiter"
+                  "newberry_clark_prefire_field_leiter",
+                  "andreas_1885_v2_downtown_plates"
                 ]
               },
               {

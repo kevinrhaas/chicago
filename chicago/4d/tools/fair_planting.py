@@ -77,6 +77,10 @@ def compile_planting(year, context, water):
                 if any(other.intersection(foot).area>.05 for other in solids):
                     raise ValueError(f'Overlapping stands or rails at {key}')
                 solids.append(foot)
+            if 'lunch_diagonal' in item:
+                if kind != 'table' or item['lunch_diagonal'] not in (-1, 1):
+                    raise ValueError(f'Invalid picnic setting at {key}')
+                context.setdefault('picnic_lunches', []).append([e, n, item['lunch_diagonal']])
             result.append([kind,e,n,h,yaw,color,w,d])
     if any(not any(deck.contains(table) for deck in terraces) for table in tables):
         raise ValueError('A Lido setting is missing a supporting terrace')

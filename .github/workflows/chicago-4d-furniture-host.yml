@@ -1,0 +1,92 @@
+name: Chicago 4D — host the period-furniture collection
+
+# Owner, 2026-12-20 ("Merge to dev"): the period-furniture collection's GLBs
+# (chicago/4d/interiors/furniture/generated, about 65 MB) would not fit the site's size budget
+# (docs/SITE-BUDGET.md), so the published page fetches them from the media host the audio
+# already uses (tools/audio-hosting.json, the R2 bucket in data/narration/voices.json), each
+# as media/<sha256>.glb (models.json glb.media, written by tools/stamp_furniture_media.py).
+# This workflow puts any missing object there and then reads every one back from the public
+# address: full SHA-256, size, content type and CORS for the production and dev origins.
+# Objects are content-addressed and immutable, so a run is idempotent and never deletes.
+#
+# NEEDS the narration workflow's R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'chicago/4d/interiors/furniture/models.json'
+      - 'chicago/4d/interiors/furniture/generated/**'
+      - 'chicago/4d/tools/stamp_furniture_media.py'
+      - '.github/workflows/chicago-4d-furniture-host.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: chicago-4d-furniture-host
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAVE_R2: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ENDPOINT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The workflow-only PR to main precedes the owner promotion (#3030, #3204).
+          # Its checkout can predate the collection. Verify the actual dev collection
+          # on these release branches, with the same stamp and public readback checks.
+          ref: ${{ startsWith(github.ref, 'refs/heads/steward/promotion-workflows-') && 'refs/heads/dev' || github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/interiors/furniture/models.json
+            /chicago/4d/interiors/furniture/generated/
+            /chicago/4d/data/narration/voices.json
+            /chicago/4d/tools/audio-hosting.json
+            /chicago/4d/tools/stamp_furniture_media.py
+      - name: The names in models.json match the files
+        working-directory: chicago/4d
+        run: python3 tools/stamp_furniture_media.py --check
+      - name: Put the missing pieces on the media host
+        working-directory: chicago/4d
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          if [ "$HAVE_R2" != true ]; then echo "::error::Hosting needs R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT."; exit 1; fi
+          bucket=$(python3 -c "import json;print(json.load(open('data/narration/voices.json'))['bucket'])")
+          put=0; kept=0
+          while read -r file media; do
+            case "$file$media" in *..*) echo "::error::refused $file $media"; exit 1;; esac
+            if aws s3api head-object --bucket "$bucket" --key "$media" --endpoint-url "$R2_ENDPOINT" >/dev/null 2>&1; then
+              kept=$((kept+1)); continue
+            fi
+            aws s3 cp "interiors/furniture/generated/$file" "s3://$bucket/$media" --endpoint-url "$R2_ENDPOINT" \
+              --content-type model/gltf-binary --cache-control "public, max-age=31536000, immutable" --only-show-errors
+            echo "hosted $file as $media"; put=$((put+1))
+          done < <(python3 tools/stamp_furniture_media.py --list)
+          echo "### Furniture hosting: $put put, $kept already there" >> "$GITHUB_STEP_SUMMARY"
+      - name: Read every piece back from the public address
+        working-directory: chicago/4d
+        run: |
+          base=$(python3 -c "import json;print(json.load(open('interiors/furniture/models.json'))['hosting']['public_base'])")
+          bad=0; n=0
+          while read -r file media; do
+            n=$((n+1))
+            for origin in https://chicago.polecat.live https://dev.chicago.polecat.live; do
+              h=$(curl -sS -o "$RUNNER_TEMP/piece.glb" -D - -H "Origin: $origin" "$base$media" | tr -d '\r')
+              echo "$h" | grep -qi "^content-type: model/gltf-binary" || { echo "::error::$media: content type"; bad=1; }
+              echo "$h" | grep -qi "^access-control-allow-origin: \($origin\|\*\)" || { echo "::error::$media: no CORS for $origin"; bad=1; }
+            done
+            got=$(sha256sum "$RUNNER_TEMP/piece.glb" | cut -d' ' -f1)
+            [ "media/$got.glb" = "$media" ] || { echo "::error::$media: the hosted bytes are not the file's ($file)"; bad=1; }
+          done < <(python3 tools/stamp_furniture_media.py --list)
+          echo "### Furniture hosting: $n pieces read back" >> "$GITHUB_STEP_SUMMARY"
+          exit $bad

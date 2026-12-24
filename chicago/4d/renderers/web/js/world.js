@@ -19,6 +19,7 @@
  */
 
 import * as THREE from 'three';
+import { closeSun, CLOSE_TEXEL_M, stableTreeShadows } from './prairie-light.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import {
   cloudSkyUniforms, createSkyClouds, installCloudShade, SKY_UNIFORMS_GLSL, SKY_COMPOSITE_GLSL,
@@ -878,8 +879,9 @@ ${SKY_COMPOSITE_GLSL}
   // of the map. With the eye up (`setEyeAltitude`), a band of the same haze is laid over the sky
   // from the horizon up, and thickens with height, so the plain fades into it with no step; on
   // the ground the band is nothing and the sky is the shipped sky to the bit. The colour is the
-  // fog's own, as the renderer hands it to the fog (output space to the screen, working space
-  // into a target), so the two are one colour wherever they meet. The env bake and the horizon
+  // fog's own, as the renderer hands it to the fog (output space to the screen and to Ultra's
+  // XR-flagged frame, working space into any other target), so the two are one colour wherever
+  // they meet. The env bake and the horizon
   // sampler render other scenes and never see it.
   sky.material.uniforms.uHazeBand = { value: 0 };
   sky.material.uniforms.uHazeColor = { value: new THREE.Vector3() };
@@ -913,7 +915,17 @@ ${SKY_COMPOSITE_GLSL}
       const [tr, tg, tb] = coal.tint, l = 0.2126 * tr + 0.7152 * tg + 0.0722 * tb || 1;
       u.uVeilTint.value.set(tr / l, tg / l, tb / l);
     }
-    scene.fog.color.getRGB(hazeRGB, r.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : r.outputColorSpace);
+    // Kevin 2026-12-20 (1933 at 144 ft, a dark navy bar along the lake horizon): the colour must
+    // be in the space three encodes THIS draw into, by three's own rule (WebGLPrograms
+    // outputColorSpace, also program-warm.js): the screen's for the canvas AND for an XR-flagged
+    // target, working space for any other target. Ultra (ultra.js) draws the town into an
+    // XR-flagged sRGB frame, so "any target means linear" handed the sky linear haze inside an
+    // sRGB frame: (95,119,149) arrived as (29,47,77), solid under the horizon where the band is
+    // whole, and a navy stripe over it from higher up (the Dec 17 "blue lines across the skyline").
+    const target = r.getRenderTarget();
+    const space = target === null ? r.outputColorSpace
+      : target.isXRRenderTarget === true ? target.texture.colorSpace : THREE.ColorManagement.workingColorSpace;
+    scene.fog.color.getRGB(hazeRGB, space);
     u.uHazeColor.value.set(hazeRGB.r, hazeRGB.g, hazeRGB.b);
   };
   let hazeBand = 0;
@@ -1211,15 +1223,37 @@ ${SKY_COMPOSITE_GLSL}
   };
   snapBasis();
   const snapCentre = new THREE.Vector3();
-  function centreFor(position) {
+  function centreFor(position, texel = shadowRig.texelM) {
     snapCentre.set(position.x, 0, position.z);
     if (!shadowRig.snapped || shadowRig.carried) return snapCentre;
-    const texel = shadowRig.texelM;
     const e = snapCentre.dot(snapRight);
     const u = snapCentre.dot(snapUp);
     return snapCentre
       .addScaledVector(snapRight, Math.round(e / texel) * texel - e)
       .addScaledVector(snapUp, Math.round(u / texel) * texel - u);
+  }
+  // T-4507. Allocate only on an Ultra frame. Removing the light restores the
+  // original program keys and releases the depth and colour attachments.
+  let close = null;
+  function streetShadows(enabled) {
+    if (!enabled) {
+      if (close) {
+        scene.remove(close, close.target);
+        close.dispose();
+        close = null;
+      }
+      return;
+    }
+    if (!close) {
+      close = closeSun(shadowBiasFor(CLOSE_TEXEL_M));
+      leanShadowColour(close.shadow);
+      scene.add(close, close.target);
+      renderer.shadowMap.needsUpdate = true;
+    }
+    close.target.position.copy(centreFor(lastFollow, CLOSE_TEXEL_M));
+    close.target.updateMatrixWorld();
+    close.position.copy(close.target.position).addScaledVector(dir, 320);
+    close.updateMatrixWorld();
   }
   let brightness = 0;
   // The haze's own state: which of the ring's 36 bearings the fog is currently
@@ -1355,7 +1389,8 @@ ${SKY_COMPOSITE_GLSL}
   const aimForward = new THREE.Vector3();
 
   return {
-    sky, light,
+    sky, light, streetShadows,
+    trackTreeShadows: shade => stableTreeShadows(shade, () => close !== null),
     /** sky-clouds.js, or null. */
     get clouds() { return clouds; },
     /** Once a frame, before the draw: the clouds' re-projection and background march. */
@@ -1728,6 +1763,7 @@ ${SKY_COMPOSITE_GLSL}
     /** T-3331 — the Time of day's hour, on the date in force. */
     setSunTime(time) { return this.setSun({ time: time || '' }); },
     dispose() {
+      streetShadows(false);
       nightSky?.dispose();
       envRT.dispose();
       pmrem.dispose();

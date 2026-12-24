@@ -516,7 +516,7 @@
                 "stages": [
                   {
                     "w": 4.567,
-                    "h": 10.148,
+                    "h": 10.674,
                     "openings": {
                       "kind": "round",
                       "count": 2,
@@ -795,7 +795,7 @@
                 ]
               }
             ],
-            "note": "The church read off the plate 'North Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the north-west across Cass Street, through its solved camera (data/reference_views/north_presbyterian_church_1871/), and sized to the plate's letterpress (page 89): the tower and spire at the corner of Cass and Indiana Streets, the gabled front with its great round-headed window over the round-arched door between pinnacled buttresses, the stair turret with its pointed cap at the front's south corner, the nave with its tall windows along Indiana Street and the lower gabled block behind it, in red brick with stone trimmings. The plate's proportions are scaled by 1.18 to meet the letterpress's figures (front 85 ft; ridge 83 ft against its 80; tower 101 ft against 104; turret 95 ft against 100; side walls 45 ft against 43); the spire is carried to the letterpress's 194 ft overall, taller than the plate draws it; the nave is lengthened 5.6 m past the plate's short side so that nave and rear block hold the 90 ft audience room. Reconstructed: the south side, the back and the nave's window count, which the plate does not show. Not followed: the letterpress's 24 ft tower and 16 ft turret squares (the plate's are about 17 and 22 ft at this scale; the plate's front is kept).",
+            "note": "The church read off the plate 'North Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the north-west across Cass Street, through its solved camera (data/reference_views/north_presbyterian_church_1871/), and sized to the plate's letterpress (page 89): the tower and spire at the corner of Cass and Indiana Streets, the gabled front with its great round-headed window over the round-arched door between pinnacled buttresses, the stair turret with its pointed cap at the front's south corner, the nave with its tall windows along Indiana Street and the lower gabled block behind it, in red brick with stone trimmings. The plate's proportions are scaled by 1.18 to meet the letterpress's figures (front 85 ft; ridge 83 ft against its 80; tower to the cornice about 104 ft; turret 95 ft against 100; side walls 45 ft against 43); the spire is carried to the letterpress's 194 ft overall, taller than the plate draws it; the nave is lengthened 5.6 m past the plate's short side so that nave and rear block hold the 90 ft audience room. T-4470: The plate shows the octagonal spire resting on the belfry cornice. The reconstructed brick stage rises 10.674 m from 20.65 m, so its 0.30 m cornice meets the spire at 31.624 m. The louvres and the 59.13 m tip stay in place. Reconstructed: the south side, the back and the nave's window count, which the plate does not show. Not followed: the letterpress's 24 ft tower and 16 ft turret squares (the plate's are about 17 and 22 ft at this scale; the plate's front is kept).",
             "sources": [
               "jevne_almini_1866_north_presbyterian_plate",
               "andreas_1885_v2"

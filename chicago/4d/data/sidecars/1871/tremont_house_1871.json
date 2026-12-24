@@ -249,7 +249,7 @@
                 "override": [
                   {
                     "bays": [
-                      11
+                      8
                     ],
                     "storeys": [
                       0
@@ -273,17 +273,22 @@
           {
             "block": 0,
             "face": "W",
-            "s0": 28.9,
-            "s1": 34.9,
-            "h": 4.4,
-            "depth": 2.6,
+            "s0": 18.716,
+            "s1": 27.916,
+            "h": 6.16,
+            "depth": 3.04,
             "columns": 4,
             "balcony": true,
             "confidence": "inferred",
             "sources": [
               "loc_stereo_1s47905_tremont_house"
             ],
-            "note": "The columned porch over the Dearborn Street entrance, with a balcony on it, as the stereograph shows it."
+            "note": "Carbutt no. 55 shows the Dearborn Street porch spanning the shops and first row of hotel windows, with arches below its balcony and a higher centre. The balcony floor follows the third-floor line at 8.3 m. The dark finish, depth, spacing and curvature are reconstructed. Seven upper windows stand clear between Lake Street and the near side of the gallery in the stereo. The door and balcony occupy the same three-bay group, centred on bay nine from the corner.",
+            "slab": 0.4,
+            "arcade_rise": 1.74,
+            "material": "iron",
+            "column_r": 0.245,
+            "capitals": true
           }
         ],
         "towers": [
@@ -509,6 +514,20 @@
             "depth": 0.9,
             "confidence": "inferred",
             "note": "An iron balcony along the Lake Street front at the third floor, as the 1866 lithograph draws it. T-3949: built as a balcony, an iron floor on cast consoles with the railing round its front and ends, where it had been the railing alone."
+          },
+          {
+            "block": 0,
+            "face": "W",
+            "s0": 18.716,
+            "s1": 27.916,
+            "z": 4.6,
+            "h": 0.95,
+            "depth": 1.1,
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "Carbutt no. 55 shows a lower rail behind the columns just above the shop heads. Its return is visible near the Lake Street end of the porch. The depth is estimated."
           }
         ]
       },
@@ -575,10 +594,12 @@
       "what_it_supplies": [
         "Occupations, business categories, institution names and historical addresses for further location research.",
         "Evidence for varied commercial, residential and industrial uses.",
-        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805).",
+        "The newspaper and publication offices and the hotels of 1871 by name and printed address (classified pp. 1030-1031 and 1053-1054; T-4192 round 4)."
       ],
       "what_it_does_not_supply": [
-        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing.",
+        "Which building on its block face, or which floor, a listed office or hotel occupied."
       ]
     },
     {

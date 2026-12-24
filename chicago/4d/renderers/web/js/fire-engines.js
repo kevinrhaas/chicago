@@ -127,11 +127,13 @@ const tube = (pts, r, seg = 24, rad = 6) => new THREE.TubeGeometry(new THREE.Cat
 /** A spoked carriage wheel of radius `r`, its axle along x, centred on its node: [wood/paint, iron tyre]. */
 function wheelParts(r, spokes, lod) {
   const P = parts();
-  const seg = lod ? 14 : 28;
-  P.add('red', new THREE.TorusGeometry(r - 0.045, 0.032, 5, seg), [0, 0, 0], [0, Math.PI / 2, 0]);          // the felloe
-  P.add('iron', new THREE.TorusGeometry(r - 0.012, 0.016, 4, seg), [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, 2.2]); // the tyre, broad
-  P.add('red', cyl(0.075, 0.075, 0.2, 10), [0, 0, 0], [0, 0, Math.PI / 2]);                                   // the hub
-  P.add('brass', cyl(0.05, 0.05, 0.24, 10), [0, 0, 0], [0, 0, Math.PI / 2]);                                  // the hub cap's band
+  // The 1871 smooth sweep (2026-12-20): near (lod 0, Full and Balanced) the rim is round in 40 and the felloe's and
+  // tyre's sections in 6 (a four-sided tyre read as a ridge), the hub in 16; Light keeps its own (lod 1).
+  const seg = lod ? 14 : 40, sec = lod ? 0 : 6, hub = lod ? 10 : 16;
+  P.add('red', new THREE.TorusGeometry(r - 0.045, 0.032, sec || 5, seg), [0, 0, 0], [0, Math.PI / 2, 0]);          // the felloe
+  P.add('iron', new THREE.TorusGeometry(r - 0.012, 0.016, sec || 4, seg), [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, 2.2]); // the tyre, broad
+  P.add('red', cyl(0.075, 0.075, 0.2, hub), [0, 0, 0], [0, 0, Math.PI / 2]);                                   // the hub
+  P.add('brass', cyl(0.05, 0.05, 0.24, hub), [0, 0, 0], [0, 0, Math.PI / 2]);                                  // the hub cap's band
   for (let i = 0; i < spokes; i++) {
     const a = (i / spokes) * Math.PI * 2, L = r - 0.11, c = 0.07 + L / 2;
     P.add('red', box(0.03, L, 0.045), [0, Math.cos(a) * c, Math.sin(a) * c], [a, 0, 0]);
@@ -141,17 +143,18 @@ function wheelParts(r, spokes, lod) {
 
 /** The steamer's body on its frame (vehicle_body: the vehicle root's own frame). */
 function steamerBody(lod) {
-  const P = parts(), s = lod ? 12 : 22;
+  // the 1871 smooth sweep (2026-12-20): the boiler, its bands and dome turned in 32 near (22 before); s2 the pumps' and stack's
+  const P = parts(), s = lod ? 12 : 32, s2 = lod ? 14 : 20;
   const BZ = -1.0;
   // The boiler: firebox ring at the foot, the jacket, brass bands, the crown and the stack.
   P.add('iron', cyl(0.43, 0.45, 0.28, s), [0, 0.56, BZ]);
   P.add('nickel', cyl(0.4, 0.42, 1.24, s), [0, 1.3, BZ]);
   for (const y of [0.76, 1.12, 1.5, 1.88]) P.add('brass', cyl(0.412, 0.412, 0.045, s), [0, y, BZ]);
-  P.add('brass', new THREE.SphereGeometry(0.4, s, 8, 0, Math.PI * 2, 0, Math.PI / 2), [0, 1.91, BZ], [0, 0, 0], [1, 0.42, 1]);
-  P.add('iron', cyl(0.13, 0.14, 0.95, 14), [0, 2.55, BZ]);
-  P.add('nickel', cyl(0.23, 0.13, 0.2, 14), [0, 3.1, BZ]);                    // the flared top
-  P.add('brass', new THREE.TorusGeometry(0.225, 0.018, 5, 18), [0, 3.2, BZ], [Math.PI / 2, 0, 0]);
-  P.add('brass', new THREE.TorusGeometry(0.135, 0.016, 5, 16), [0, 2.1, BZ], [Math.PI / 2, 0, 0]);
+  P.add('brass', new THREE.SphereGeometry(0.4, s, lod ? 8 : 10, 0, Math.PI * 2, 0, Math.PI / 2), [0, 1.91, BZ], [0, 0, 0], [1, 0.42, 1]);
+  P.add('iron', cyl(0.13, 0.14, 0.95, s2), [0, 2.55, BZ]);
+  P.add('nickel', cyl(0.23, 0.13, 0.2, s2), [0, 3.1, BZ]);                    // the flared top
+  P.add('brass', new THREE.TorusGeometry(0.225, 0.018, 5, lod ? 18 : 28), [0, 3.2, BZ], [Math.PI / 2, 0, 0]);
+  P.add('brass', new THREE.TorusGeometry(0.135, 0.016, 5, lod ? 16 : 20), [0, 2.1, BZ], [Math.PI / 2, 0, 0]);
   // The firebox door at the stoker's step, glowing.
   P.add('iron', box(0.34, 0.28, 0.04), [0, 0.6, BZ - 0.44]);
   P.add('glow', box(0.24, 0.07, 0.02), [0, 0.6, BZ - 0.465]);
@@ -162,24 +165,24 @@ function steamerBody(lod) {
   P.add('nickel', cyl(0.03, 0.03, 0.8, 8), [0, 0.92, 0.25], [0, 0, Math.PI / 2]);
   // The pumps (two upright barrels), their steam cylinders over them and the crosshead.
   for (const x of [0.17, -0.17]) {
-    P.add('nickel', cyl(0.085, 0.085, 0.66, 14), [x, 1.12, -0.38]);
-    P.add('brass', cyl(0.095, 0.095, 0.05, 14), [x, 0.8, -0.38]);
-    P.add('iron', cyl(0.1, 0.1, 0.3, 14), [x, 1.62, -0.38]);
-    P.add('brass', cyl(0.105, 0.105, 0.04, 14), [x, 1.79, -0.38]);
+    P.add('nickel', cyl(0.085, 0.085, 0.66, s2), [x, 1.12, -0.38]);
+    P.add('brass', cyl(0.095, 0.095, 0.05, s2), [x, 0.8, -0.38]);
+    P.add('iron', cyl(0.1, 0.1, 0.3, s2), [x, 1.62, -0.38]);
+    P.add('brass', cyl(0.105, 0.105, 0.04, s2), [x, 1.79, -0.38]);
     P.add('nickel', cyl(0.018, 0.018, 0.3, 6), [x, 1.95, -0.38]);
   }
   P.add('iron', box(0.5, 0.05, 0.08), [0, 2.08, -0.38]);
   // The air chamber: the tall brass vessel before the pumps, with its ball and finial.
   P.add('brass', cyl(0.125, 0.13, 0.86, s), [0, 1.36, 0.08]);
-  P.add('brass', new THREE.SphereGeometry(0.125, s, 10), [0, 1.8, 0.08]);
+  P.add('brass', new THREE.SphereGeometry(0.125, lod ? 12 : 20, lod ? 10 : 12), [0, 1.8, 0.08]);
   P.add('brass', new THREE.SphereGeometry(0.035, 8, 6), [0, 1.96, 0.08]);
   P.add('nickel', cyl(0.14, 0.14, 0.04, s), [0, 0.95, 0.08]);
   // The discharge gates and the suction inlet, each side (brass).
   for (const x of [1, -1]) {
-    P.add('brass', cyl(0.05, 0.05, 0.16, 10), [x * 0.39, 0.86, -0.2], [0, 0, Math.PI / 2]);
-    P.add('brass', cyl(0.07, 0.07, 0.12, 12), [x * 0.38, 0.7, -0.52], [0, 0, Math.PI / 2]);
+    P.add('brass', cyl(0.05, 0.05, 0.16, lod ? 10 : 14), [x * 0.39, 0.86, -0.2], [0, 0, Math.PI / 2]);
+    P.add('brass', cyl(0.07, 0.07, 0.12, lod ? 12 : 16), [x * 0.38, 0.7, -0.52], [0, 0, Math.PI / 2]);
   }
-  P.add('nickel', cyl(0.06, 0.06, 0.7, 10), [0, 0.78, -0.45], [0, 0, Math.PI / 2]);
+  P.add('nickel', cyl(0.06, 0.06, 0.7, lod ? 10 : 14), [0, 0.78, -0.45], [0, 0, Math.PI / 2]);
   // The driver's box: the coal box under it, the cushion, the footboard and its dash.
   P.add('red', box(0.86, 0.26, 0.46), [0, 1.3, 1.16]);
   P.add('leather', box(0.84, 0.06, 0.42), [0, 1.46, 1.15]);
@@ -206,16 +209,17 @@ function steamerBody(lod) {
 
 /** The hose carriage's body: the reel between its flanges, the frame and the driver's seat. */
 function hoseCarriageBody(lod) {
-  const P = parts(), s = lod ? 12 : 22;
+  // the 1871 smooth sweep (2026-12-20): the hose drum and its turns round in 36 near (22 before), the flanges in 40
+  const P = parts(), s = lod ? 12 : 36;
   const RY = 1.12, RZ = -0.45;
   // The reel: the hose wound on its drum, two spoked flanges, the axle through.
   P.add('hose', cyl(0.42, 0.42, 0.82, s), [0, RY, RZ], [0, 0, Math.PI / 2]);
   for (let i = 0; i < 7; i++) P.add('hose', new THREE.TorusGeometry(0.42, 0.018, 4, s), [-0.36 + i * 0.12, RY, RZ], [0, Math.PI / 2, 0]);
   for (const x of [0.45, -0.45]) {
-    P.add('red', new THREE.TorusGeometry(0.6, 0.03, 5, lod ? 16 : 30), [x, RY, RZ], [0, Math.PI / 2, 0]);
-    P.add('nickel', new THREE.TorusGeometry(0.62, 0.012, 4, lod ? 16 : 30), [x, RY, RZ], [0, Math.PI / 2, 0]);
+    P.add('red', new THREE.TorusGeometry(0.6, 0.03, lod ? 5 : 6, lod ? 16 : 40), [x, RY, RZ], [0, Math.PI / 2, 0]);
+    P.add('nickel', new THREE.TorusGeometry(0.62, 0.012, lod ? 4 : 6, lod ? 16 : 40), [x, RY, RZ], [0, Math.PI / 2, 0]);
     for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; P.add('red', box(0.025, 0.52, 0.035), [x, RY + Math.cos(a) * 0.33, RZ + Math.sin(a) * 0.33], [a, 0, 0]); }
-    P.add('brass', cyl(0.07, 0.07, 0.08, 10), [x, RY, RZ], [0, 0, Math.PI / 2]);
+    P.add('brass', cyl(0.07, 0.07, 0.08, lod ? 10 : 16), [x, RY, RZ], [0, 0, Math.PI / 2]);
   }
   P.add('iron', cyl(0.03, 0.03, 1.05, 8), [0, RY, RZ], [0, 0, Math.PI / 2]);
   // The frame: side rails from the rear step forward and up to the seat, and the reel's standards.

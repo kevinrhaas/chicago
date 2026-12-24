@@ -42,6 +42,52 @@ const LOOK = /^(garment_(upper|lower|outer)|accessory|footwear)__/;
 const ARM = /^(upperarm|lowerarm|hand)_([lr])$/, TORSO = /^(spine|clavicle|neck|pelvis)/;
 const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
+// Ease a set-in sleeve in the same sampled pose used for its tuck.
+// In the T-pose the underarm is already smooth, but a lowered arm turns
+// the sudden change in skin weights into a sharp point. Relax that seam
+// in the pose, then take its displacement back through the bone blend.
+function easeSleeveSeam(W, moved, poses, si, sw, scale, THREE) {
+  const points = new Map();
+  const sample = g => {
+    if (points.has(g)) return points.get(g);
+    const i = W.members[g][0][1], M = new THREE.Matrix4();
+    M.elements.fill(0);
+    for (let q = 0; q < 4; q++) {
+      const w = sw.getComponent(i, q) / poses.length;
+      if (!w) continue;
+      const b = si.getComponent(i, q);
+      for (const pose of poses) for (let k = 0; k < 16; k++) M.elements[k] += pose[b][k] * w;
+    }
+    if (Math.abs(M.determinant()) < 1e-6) M.identity();
+    const p = new THREE.Vector3().fromArray(W.P, 3 * g).applyMatrix4(M);
+    const point = { p, old: p.clone(), next: p.clone(), back: M.invert() };
+    points.set(g, point);
+    return point;
+  };
+  const seam = moved.filter(g => W.nb[g].length);
+  for (let pass = 0; pass < 10; pass++) {
+    for (const g of seam) {
+      const { p, old, next } = sample(g);
+      next.set(0, 0, 0);
+      for (const h of W.nb[g]) next.add(sample(h).p);
+      next.multiplyScalar(1 / W.nb[g].length).lerp(p, .42)
+        .sub(old).clampLength(0, .018 * scale).add(old);
+    }
+    for (const g of seam) sample(g).p.copy(sample(g).next);
+  }
+  // Never take the relaxation inward through the shoulder. Keep the
+  // existing clearance, and preserve the tuck's morph back to bind.
+  const normals = kit.graphNormals(W.P, W.tris, W.G);
+  const normal = new THREE.Vector3(), before = new THREE.Vector3();
+  for (const g of seam) {
+    const { p, back } = sample(g);
+    normal.fromArray(normals, 3 * g);
+    before.fromArray(W.P, 3 * g);
+    p.applyMatrix4(back).sub(before);
+    p.addScaledVector(normal, -Math.min(0, p.dot(normal))).add(before).toArray(W.P, 3 * g);
+  }
+}
+
 /** Bone matrices (bone world × bone inverse) in each sampled pose, and each bone's mean place. */
 function posesOf(root, skeleton, clips, THREE) {
   const mats = [], joints = new Map(), v = new THREE.Vector3();
@@ -104,6 +150,9 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     if (mesh.skeleton.bones.some((b, i) => sk.bones[i] !== b)) continue;
     if (mesh.material?.name !== 'skin' && !sleeves.get(mesh) && !(layerRank(mesh) < outerSleeve)) continue;
     const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
+    // T-4545. A full sleeve set into a fitted bodice already rolls in
+    // at its seam. A coat-depth tuck pinches it through the chest.
+    const tuck = PIT.tuck * (mesh.geometry.userData.bodiceFit ? .26 : 1);
     const W = kit.weldMeshes([mesh]), G = W.G, moved = [];
     let max = 0;
     yield;
@@ -134,13 +183,14 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
         * (1 - smooth((far - PIT.reach * scale) / (0.04 * scale)))
         * smooth((inn + PIT.outer * scale) / (PIT.outer * scale));
       if (!(k > 1e-3)) continue;
-      const d = PIT.tuck * scale * k;
+      const d = tuck * scale * k;
       m3.set(M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]).invert();
       v.set(qx + n[0] * d - M[9], qy + n[1] * d - M[10], qz + n[2] * d - M[11]).applyMatrix3(m3);
       W.P[g * 3] = v.x; W.P[g * 3 + 1] = v.y; W.P[g * 3 + 2] = v.z;
       moved.push(g); max = Math.max(max, d);
     }
     if (!moved.length) continue;
+    if (mesh.geometry.userData.bodiceFit) easeSleeveSeam(W, moved, poses, si, sw, scale, THREE);
     // write the moved points back, with normals from the cloth round them
     const pos = mesh.geometry.attributes.position, nrm = mesh.geometry.attributes.normal;
     const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv);

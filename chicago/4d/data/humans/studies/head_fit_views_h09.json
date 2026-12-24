@@ -1,0 +1,3848 @@
+{
+ "format": "chicago4d_head_fit_views_v1",
+ "ticket": "T-4295",
+ "generated_by": "tools/head_fit_views.mjs",
+ "_doc": "Regenerate with node tools/head_fit_views.mjs; never edit by hand. Percentages are of each fitted head's own width (euryon to euryon, ears excluded). A reconstructed measurement of the fitted shape against the documented views, not a visual review.",
+ "limit_pct": 3,
+ "summary": {
+  "heads": 29,
+  "front": {
+   "documented": 29,
+   "within_3pct": 3
+  },
+  "left_profile": {
+   "documented": 2,
+   "within_3pct": 0
+  },
+  "right_profile": {
+   "documented": 2,
+   "within_3pct": 0
+  },
+  "both_profiles": 0,
+  "front_only": 25
+ },
+ "kit_symmetry": {
+  "face_rows": 4344,
+  "mirrored_rows": 4344,
+  "axes": {
+   "nose_length": 0,
+   "nose_width": 0,
+   "nose_depth": 0,
+   "nose_hump": 0,
+   "nose_curve": 0,
+   "nose_tip": 0,
+   "nose_tip_width": 0,
+   "nostrils": 0,
+   "nose_height": 0.1,
+   "mouth_width": 0,
+   "lip_upper": 0,
+   "lip_lower": 0,
+   "mouth_height": 0,
+   "chin_prominence": 0,
+   "chin_width": 0,
+   "chin_height": 0,
+   "jaw": 0,
+   "prognathism": 0,
+   "cheekbones": 0,
+   "cheek_volume": 0,
+   "cheek_inner": 0.14,
+   "brow_height": 0,
+   "brow_angle": 0,
+   "mouth_corners": 0,
+   "nose_septum": 0,
+   "nose_volume": 0,
+   "nostril_angle": 0,
+   "lid_fold": 0,
+   "lip_lower_height": 0,
+   "brow_ridge": 0,
+   "forehead_slope": 0,
+   "temples": 0,
+   "ear_size": 0,
+   "ear_flap": 0,
+   "ear_lobe": 0,
+   "jowls": 0
+  },
+  "worst_mm": 0.14
+ },
+ "limits": [
+  "Measured on the fitted shape the fitter defines (body rest, ageing, face_bias, build, held and fitted axes); the drawn face adds seeded draws on unfitted axes and traced deltas, not included.",
+  "Profile marks are MediaPipe points on a profile picture, unreliable at a full turn; the silhouette band misses are the firmer reading.",
+  "Front residuals mix the reader's or detector's mark error with the face's; the marks' own sigma is 2 to 8 px.",
+  "Missing-view uncertainty is a linearised posterior with the camera held; it covers the kit's axes only, not a real face outside them."
+ ],
+ "heads": [
+  {
+   "person": "glessner_frances_m",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": "glessner_frances_m_1904",
+   "head_width_m": 0.1349,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 1021.7,
+     "rms_px": 5.42,
+     "fit_rms_px": 5.42,
+     "rms_pct": 3.93,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_l",
+       "max_pct": 3.47,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 4.75,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 2.49,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 7.16,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 7.18
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_frances_m_1904",
+      "rms_px": 5.76,
+      "rms_pct": 4.18,
+      "features_max_pct": {
+       "eyes": 3.35,
+       "nose": 4.57,
+       "mouth": 2.34,
+       "chin": 7.26
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.41,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.98,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.08,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.58,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.41,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.98,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.08,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.58,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "glessner_john_j",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.149,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 14,
+     "px_per_m": 2204.4,
+     "rms_px": 8.9,
+     "fit_rms_px": 8.9,
+     "rms_pct": 2.71,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_r",
+       "max_pct": 3.22,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 3.82,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 5.56,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 3.22,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 2.45
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 10.03,
+      "rms_pct": 2.92,
+      "features_max_pct": {
+       "eyes": 3.1,
+       "nose": 3.82,
+       "mouth": 4.53,
+       "chin": 3.56
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.16,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.84,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 1.83,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 3.98,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.16,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.84,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 1.83,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 3.98,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "glessner_williamson_martha_l",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": "williamson_mattie_1904_cook_study",
+   "head_width_m": 0.1342,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 2073.1,
+     "rms_px": 9.64,
+     "fit_rms_px": 9.64,
+     "rms_pct": 3.47,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_l",
+       "max_pct": 4.91,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 3.88,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 0.53,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 4.5,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_l",
+       "max_pct": 6.14
+      }
+     },
+     "as_drawn": {
+      "body": "williamson_mattie_1904_cook_study",
+      "rms_px": 10.14,
+      "rms_pct": 3.65,
+      "features_max_pct": {
+       "eyes": 4.99,
+       "nose": 3.97,
+       "mouth": 0.51,
+       "chin": 4.44
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.38,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.13,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.02,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.86,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.38,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.13,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.02,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.86,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_buckingham_e",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2838.9,
+     "rms_px": 29.64,
+     "fit_rms_px": 29.65,
+     "rms_pct": 7.07,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_l",
+       "max_pct": 4.52,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 6.67,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 8.82,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 14.52,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_l",
+       "max_pct": 7.62
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 27.93,
+      "rms_pct": 6.35,
+      "features_max_pct": {
+       "eyes": 4.3,
+       "nose": 6.48,
+       "mouth": 8.15,
+       "chin": 13.33
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.43,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.24,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.48,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.43,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.24,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.48,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_clark_john_m",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2603.3,
+     "rms_px": 17.49,
+     "fit_rms_px": 17.48,
+     "rms_pct": 4.55,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_l",
+       "max_pct": 1.26,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 2.23,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 10.94,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 7.44,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_l",
+       "max_pct": 2.22
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 16.48,
+      "rms_pct": 4.07,
+      "features_max_pct": {
+       "eyes": 1.29,
+       "nose": 3.25,
+       "mouth": 9.37,
+       "chin": 6.1
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.53,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.28,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.67,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.53,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.28,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.67,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_field_marshall",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2746.7,
+     "rms_px": 18.68,
+     "fit_rms_px": 18.68,
+     "rms_pct": 4.6,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 1.29,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 1.75,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 5.82,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 4.01,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 1.05
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 13.49,
+      "rms_pct": 3.16,
+      "features_max_pct": {
+       "eyes": 1.13,
+       "nose": 2.44,
+       "mouth": 4.62,
+       "chin": 3.77
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.19,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 6.1,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.19,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 6.1,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_field_mrs_marshall_jr",
+   "grade": "inferred",
+   "stand_in": false,
+   "base_body": "glessner_frances_m_1904",
+   "head_width_m": 0.1341,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 14,
+     "px_per_m": 8405,
+     "rms_px": 47.3,
+     "fit_rms_px": 47.3,
+     "rms_pct": 4.2,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "pupil_r",
+       "max_pct": 3.72,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nose_tip",
+       "max_pct": 5.23,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 5.44,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 2.9,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 3,
+       "worst": "ear_lobe_l",
+       "max_pct": 10.39
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_frances_m_1904",
+      "rms_px": 47.33,
+      "rms_pct": 4.2,
+      "features_max_pct": {
+       "eyes": 3.72,
+       "nose": 5.22,
+       "mouth": 5.48,
+       "chin": 2.92
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.94,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.35,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.94,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.35,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_glessner_john_j_c1900_august_billings",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "billings_august_1904_stable_helper",
+   "head_width_m": 0.1363,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 1097.3,
+     "rms_px": 3.09,
+     "fit_rms_px": 3.09,
+     "rms_pct": 2.07,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_l",
+       "max_pct": 2.61,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 3.73,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 1.78,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 2.45,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_l",
+       "max_pct": 2.84
+      }
+     },
+     "as_drawn": {
+      "body": "billings_august_1904_stable_helper",
+      "rms_px": 3.07,
+      "rms_pct": 2.05,
+      "features_max_pct": {
+       "eyes": 2.58,
+       "nose": 3.74,
+       "mouth": 1.74,
+       "chin": 2.42
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.4,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.3,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.13,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.57,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.4,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.3,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.13,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.57,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_glessner_john_j_c1900_charles_nelson",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "nelson_charles_1904_coachman",
+   "head_width_m": 0.1357,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 1648.6,
+     "rms_px": 7.02,
+     "fit_rms_px": 7.02,
+     "rms_pct": 3.14,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_r",
+       "max_pct": 2.13,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 3.79,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 8.69,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 1.32,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_r",
+       "max_pct": 4.13
+      }
+     },
+     "as_drawn": {
+      "body": "nelson_charles_1904_coachman",
+      "rms_px": 7.03,
+      "rms_pct": 3.14,
+      "features_max_pct": {
+       "eyes": 2.09,
+       "nose": 3.8,
+       "mouth": 8.68,
+       "chin": 1.29
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.86,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.4,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.27,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.86,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.4,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.27,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_glessner_john_j_c1900_christine_nelson",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "nelson_christine_1904_errand",
+   "head_width_m": 0.1338,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 752,
+     "rms_px": 2.88,
+     "fit_rms_px": 2.88,
+     "rms_pct": 2.86,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_l",
+       "max_pct": 3.41,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 6.27,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 2.12,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 1.92,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_l",
+       "max_pct": 3.76
+      }
+     },
+     "as_drawn": {
+      "body": "nelson_christine_1904_errand",
+      "rms_px": 2.9,
+      "rms_pct": 2.88,
+      "features_max_pct": {
+       "eyes": 3.45,
+       "nose": 6.23,
+       "mouth": 2.16,
+       "chin": 1.92
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.95,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.15,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.17,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.95,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.15,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.17,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_glessner_john_j_c1900_kate_ryan",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "ryan_kate_1904_cook",
+   "head_width_m": 0.1337,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 15,
+     "px_per_m": 1083.1,
+     "rms_px": 3.49,
+     "fit_rms_px": 3.49,
+     "rms_pct": 2.41,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_l",
+       "max_pct": 4.34,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 3.25,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 0.96,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 3.07,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 4,
+       "worst": "ear_top_l",
+       "max_pct": 3.14
+      }
+     },
+     "as_drawn": {
+      "body": "ryan_kate_1904_cook",
+      "rms_px": 3.61,
+      "rms_pct": 2.5,
+      "features_max_pct": {
+       "eyes": 4.52,
+       "nose": 2.97,
+       "mouth": 0.93,
+       "chin": 2.91
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.4,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.27,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.07,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.26,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.4,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.27,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.07,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.26,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_glessner_john_j_c1900_mary_reynolds",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "reynolds_mary_1904_maid",
+   "head_width_m": 0.135,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 935.8,
+     "rms_px": 2.49,
+     "fit_rms_px": 2.49,
+     "rms_pct": 1.97,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_l",
+       "max_pct": 2.07,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 2.87,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 1.46,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 4.3,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_l",
+       "max_pct": 2.34
+      }
+     },
+     "as_drawn": {
+      "body": "reynolds_mary_1904_maid",
+      "rms_px": 2.52,
+      "rms_pct": 1.99,
+      "features_max_pct": {
+       "eyes": 2.11,
+       "nose": 2.88,
+       "mouth": 1.36,
+       "chin": 4.24
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.3,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.14,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.91,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.3,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.14,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.91,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_gorton_frank_s",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2828.4,
+     "rms_px": 20.16,
+     "fit_rms_px": 20.16,
+     "rms_pct": 4.82,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_l",
+       "max_pct": 1.53,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 2.26,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 8.03,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 2,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 2.44
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 13.3,
+      "rms_pct": 3.02,
+      "features_max_pct": {
+       "eyes": 1.22,
+       "nose": 2.02,
+       "mouth": 6.64,
+       "chin": 1.27
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.14,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.55,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.14,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.55,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_grey_mrs_w_l",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "glessner_frances_m_1904",
+   "head_width_m": 0.1338,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 450,
+     "px_per_m": 1417.3,
+     "rms_px": 3.57,
+     "fit_rms_px": 3.57,
+     "rms_pct": 1.88,
+     "features": {
+      "eyes": {
+       "landmarks": 10,
+       "worst": "pupil_l",
+       "max_pct": 3.69,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 7,
+       "worst": "mp_98",
+       "max_pct": 3.15,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 6,
+       "worst": "mp_17",
+       "max_pct": 3.71,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 3,
+       "worst": "mpo_152",
+       "max_pct": 4.57,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 3,
+       "worst": "ear_lobe_l",
+       "max_pct": 2.37
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_frances_m_1904",
+      "rms_px": 3.56,
+      "rms_pct": 1.88,
+      "features_max_pct": {
+       "eyes": 3.69,
+       "nose": 3.13,
+       "mouth": 3.57,
+       "chin": 5.2
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": true,
+     "view": "the top-right head, her left profile (facing the viewer's left)",
+     "px_per_m": 1629.7,
+     "outline_miss_mm": 1.38,
+     "fit_outline_miss_mm": 1.38,
+     "outline_pairs": 195,
+     "features": {
+      "eyes": {
+       "marks": [
+        "mp_263",
+        "mp_386",
+        "mp_374"
+       ],
+       "worst": "mp_374",
+       "max_pct": 3.65,
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "nose": {
+       "marks": [
+        "mp_4"
+       ],
+       "worst": "mp_4",
+       "max_pct": 4.01,
+       "outline": {
+        "pairs": 39,
+        "mean_pct": 0.62,
+        "max_pct": 1.97,
+        "within_3pct": true
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "mouth": {
+       "marks": [
+        "mp_13",
+        "mp_14"
+       ],
+       "worst": "mp_14",
+       "max_pct": 3.83,
+       "outline": {
+        "pairs": 58,
+        "mean_pct": 1.23,
+        "max_pct": 3.03,
+        "within_3pct": false
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "chin": {
+       "marks": [
+        "mp_152"
+       ],
+       "worst": "mp_152",
+       "max_pct": 6.46,
+       "outline": {
+        "pairs": 13,
+        "mean_pct": 0.33,
+        "max_pct": 0.82,
+        "within_3pct": true
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "mirrored_from": "left_profile",
+     "uncertainty": "The midline nose, mouth and chin are the same vertices seen from the other side, and the kit's axes are left-right symmetric (kit_symmetry); the person's own asymmetry on this side is unmeasured."
+    }
+   }
+  },
+  {
+   "person": "pa1904_grey_w_l",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "glessner_john_j_1904",
+   "head_width_m": 0.1357,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 429,
+     "px_per_m": 1427.9,
+     "rms_px": 4.4,
+     "fit_rms_px": 4.4,
+     "rms_pct": 2.27,
+     "features": {
+      "eyes": {
+       "landmarks": 10,
+       "worst": "pupil_r",
+       "max_pct": 2.29,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 7,
+       "worst": "mp_168",
+       "max_pct": 2.98,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 6,
+       "worst": "mp_17",
+       "max_pct": 2.64,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 4,
+       "worst": "menton",
+       "max_pct": 5.06,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_r",
+       "max_pct": 0.81
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 4.4,
+      "rms_pct": 2.27,
+      "features_max_pct": {
+       "eyes": 2.3,
+       "nose": 2.98,
+       "mouth": 2.63,
+       "chin": 5.09
+      },
+      "within_3pct": false
+     }
+    },
+    "right_profile": {
+     "documented": true,
+     "view": "the bottom-left head, his right side (facing the viewer's right), turned about 80 degrees",
+     "px_per_m": 1793.3,
+     "outline_miss_mm": 0.77,
+     "fit_outline_miss_mm": 0.77,
+     "outline_pairs": 79,
+     "features": {
+      "eyes": {
+       "marks": [
+        "mp_33",
+        "mp_159",
+        "mp_145"
+       ],
+       "worst": "mp_33",
+       "max_pct": 4.38,
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "nose": {
+       "marks": [
+        "mp_4"
+       ],
+       "worst": "mp_4",
+       "max_pct": 4.67,
+       "outline": {
+        "pairs": 39,
+        "mean_pct": 0.57,
+        "max_pct": 1.31,
+        "within_3pct": true
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "mouth": {
+       "documented": false,
+       "reason": "the record fits the side only down to the nose (a moustache or beard hides the lips and chin)"
+      },
+      "chin": {
+       "documented": false,
+       "reason": "the record fits the side only down to the nose (a moustache or beard hides the lips and chin)"
+      }
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "mirrored_from": "right_profile",
+     "uncertainty": "The midline nose, mouth and chin are the same vertices seen from the other side, and the kit's axes are left-right symmetric (kit_symmetry); the person's own asymmetry on this side is unmeasured."
+    }
+   }
+  },
+  {
+   "person": "pa1904_keith_elbridge_g",
+   "grade": "inferred",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 14,
+     "px_per_m": 2634.8,
+     "rms_px": 18.68,
+     "fit_rms_px": 18.69,
+     "rms_pct": 4.8,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_r",
+       "max_pct": 2.49,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nose_tip",
+       "max_pct": 5.39,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 8.85,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 3.85,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_r",
+       "max_pct": 6.09
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 14.49,
+      "rms_pct": 3.55,
+      "features_max_pct": {
+       "eyes": 3.07,
+       "nose": 5.99,
+       "mouth": 7.31,
+       "chin": 2.64
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.17,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.76,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.31,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.15,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.17,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.76,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.31,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.15,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_kimball_william_w",
+   "grade": "inferred",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 11,
+     "px_per_m": 2697,
+     "rms_px": 15.09,
+     "fit_rms_px": 15.09,
+     "rms_pct": 3.79,
+     "features": {
+      "eyes": {
+       "landmarks": 3,
+       "worst": "eye_outer_r",
+       "max_pct": 4.33,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 4.86,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 3.43,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 6.12,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_r",
+       "max_pct": 1.05
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 15.33,
+      "rms_pct": 3.74,
+      "features_max_pct": {
+       "eyes": 4.4,
+       "nose": 4.66,
+       "mouth": 4.37,
+       "chin": 5.55
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "sigma_pct": null,
+       "reason": "no landmark vertex in the fit"
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.51,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 1.95,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.66,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.51,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 1.95,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.66,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_lowden_frank_orren",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2443.2,
+     "rms_px": 13.93,
+     "fit_rms_px": 13.92,
+     "rms_pct": 3.86,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 1.23,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 1.1,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 3.49,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 5.3,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_l",
+       "max_pct": 3.21
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 10.55,
+      "rms_pct": 2.78,
+      "features_max_pct": {
+       "eyes": 1.24,
+       "nose": 2.02,
+       "mouth": 2.29,
+       "chin": 5.06
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.12,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.29,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.74,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.12,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.29,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.74,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_mckinlock_george_a",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1484,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2653.5,
+     "rms_px": 17.24,
+     "fit_rms_px": 17.24,
+     "rms_pct": 4.38,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 1.77,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 2.64,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 9.03,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 5.44,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 4.34
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 18.21,
+      "rms_pct": 4.41,
+      "features_max_pct": {
+       "eyes": 1.81,
+       "nose": 3.27,
+       "mouth": 9.55,
+       "chin": 5.61
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.12,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.25,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.56,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.12,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.25,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.56,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_meeker_mrs_arthur",
+   "grade": "inferred",
+   "stand_in": false,
+   "base_body": "glessner_frances_m_1904",
+   "head_width_m": 0.1338,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 8029.5,
+     "rms_px": 27.6,
+     "fit_rms_px": 27.61,
+     "rms_pct": 2.57,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_r",
+       "max_pct": 2.72,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 3.17,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 1.4,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 2.63,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 4.97
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_frances_m_1904",
+      "rms_px": 28.01,
+      "rms_pct": 2.61,
+      "features_max_pct": {
+       "eyes": 2.78,
+       "nose": 3.17,
+       "mouth": 1.44,
+       "chin": 2.66
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.94,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.1,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.23,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.39,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.94,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.1,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.23,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_otis_f_r",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1483,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2772.3,
+     "rms_px": 22.82,
+     "fit_rms_px": 22.82,
+     "rms_pct": 5.55,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 2.03,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 3.15,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 2.06,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 15.04,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_l",
+       "max_pct": 3.52
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 21.17,
+      "rms_pct": 4.92,
+      "features_max_pct": {
+       "eyes": 2.01,
+       "nose": 2.79,
+       "mouth": 0.99,
+       "chin": 13.86
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.07,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.81,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.52,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.07,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.81,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.52,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_pike_eugene_s",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 3010.2,
+     "rms_px": 28.18,
+     "fit_rms_px": 28.19,
+     "rms_pct": 6.33,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 3.47,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nose_tip",
+       "max_pct": 1.33,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 14.19,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 6.64,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 5.46
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 22.36,
+      "rms_pct": 4.77,
+      "features_max_pct": {
+       "eyes": 2.77,
+       "nose": 1.82,
+       "mouth": 12.38,
+       "chin": 5.21
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.98,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.24,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.45,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.98,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.24,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.45,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_pullman_mrs_george_m",
+   "grade": "inferred",
+   "stand_in": false,
+   "base_body": "glessner_frances_m_1904",
+   "head_width_m": 0.1334,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 13,
+     "px_per_m": 3791,
+     "rms_px": 15.23,
+     "fit_rms_px": 15.23,
+     "rms_pct": 3.01,
+     "features": {
+      "eyes": {
+       "landmarks": 6,
+       "worst": "eye_outer_l",
+       "max_pct": 3.17,
+       "within_3pct": false
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 4.74,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 2.56,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 3.46,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 4.97
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_frances_m_1904",
+      "rms_px": 15.66,
+      "rms_pct": 3.1,
+      "features_max_pct": {
+       "eyes": 3.14,
+       "nose": 5.06,
+       "mouth": 2.79,
+       "chin": 3.67
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l",
+        "eye_outer_l"
+       ],
+       "sigma_pct": 0.4,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.04,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.15,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.61,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r",
+        "eye_outer_r"
+       ],
+       "sigma_pct": 0.4,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.04,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.15,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.61,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_shipman_daniel_b",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2618.5,
+     "rms_px": 23.14,
+     "fit_rms_px": 23.14,
+     "rms_pct": 5.98,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 2.3,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 3.83,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 2.82,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 12.83,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_top_l",
+       "max_pct": 2.27
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 20.03,
+      "rms_pct": 4.93,
+      "features_max_pct": {
+       "eyes": 2,
+       "nose": 3.71,
+       "mouth": 1.66,
+       "chin": 11.98
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.91,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.27,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.63,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.91,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.27,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.63,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_shortall_john_g",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1491,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2715.2,
+     "rms_px": 26.5,
+     "fit_rms_px": 26.49,
+     "rms_pct": 6.55,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 1.91,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "subnasale",
+       "max_pct": 3.74,
+       "within_3pct": false
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 10.73,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 10.36,
+       "within_3pct": false
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 6.91
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 24.75,
+      "rms_pct": 5.89,
+      "features_max_pct": {
+       "eyes": 2.26,
+       "nose": 3.13,
+       "mouth": 10.48,
+       "chin": 9.76
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.64,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.22,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.48,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 2.64,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.22,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.48,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_stirling_william_r_c1900_alice_m_sterling",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "glessner_frances_m_1904",
+   "head_width_m": 0.1347,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 447,
+     "px_per_m": 1668.1,
+     "rms_px": 2.9,
+     "fit_rms_px": 2.9,
+     "rms_pct": 1.29,
+     "features": {
+      "eyes": {
+       "landmarks": 10,
+       "worst": "mp_145",
+       "max_pct": 2.19,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 7,
+       "worst": "mp_98",
+       "max_pct": 1.55,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 6,
+       "worst": "mp_17",
+       "max_pct": 1.72,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 3,
+       "worst": "mp_199",
+       "max_pct": 1.6,
+       "within_3pct": true
+      },
+      "ears": {
+       "documented": false
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_frances_m_1904",
+      "rms_px": 3.07,
+      "rms_pct": 1.35,
+      "features_max_pct": {
+       "eyes": 2.21,
+       "nose": 1.38,
+       "mouth": 1.65,
+       "chin": 0.73
+      },
+      "within_3pct": true
+     }
+    },
+    "right_profile": {
+     "documented": true,
+     "view": "right profile, bottom-middle panel",
+     "px_per_m": 1671.7,
+     "outline_miss_mm": 1.12,
+     "fit_outline_miss_mm": 1.12,
+     "outline_pairs": 159,
+     "features": {
+      "eyes": {
+       "marks": [
+        "mp_33",
+        "mp_159",
+        "mp_145"
+       ],
+       "worst": "mp_33",
+       "max_pct": 9.47,
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "nose": {
+       "marks": [
+        "mp_4"
+       ],
+       "worst": "mp_4",
+       "max_pct": 3.88,
+       "outline": {
+        "pairs": 27,
+        "mean_pct": 0.55,
+        "max_pct": 1.37,
+        "within_3pct": true
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "mouth": {
+       "marks": [
+        "mp_13",
+        "mp_14"
+       ],
+       "worst": "mp_14",
+       "max_pct": 2.75,
+       "outline": {
+        "pairs": 61,
+        "mean_pct": 0.54,
+        "max_pct": 1.56,
+        "within_3pct": true
+       },
+       "marks_within_3pct": true,
+       "within_3pct": true
+      },
+      "chin": {
+       "marks": [
+        "mp_152"
+       ],
+       "worst": "mp_152",
+       "max_pct": 6.22,
+       "outline": {
+        "pairs": 28,
+        "mean_pct": 0.97,
+        "max_pct": 3.03,
+        "within_3pct": false
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      }
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "mirrored_from": "right_profile",
+     "uncertainty": "The midline nose, mouth and chin are the same vertices seen from the other side, and the kit's axes are left-right symmetric (kit_symmetry); the person's own asymmetry on this side is unmeasured."
+    }
+   }
+  },
+  {
+   "person": "pa1904_stirling_william_r_c1900_dorothy_sterling",
+   "grade": "reconstructed",
+   "stand_in": true,
+   "base_body": "glessner_frances_m_1904",
+   "head_width_m": 0.1302,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 447,
+     "px_per_m": 1725.9,
+     "rms_px": 2.97,
+     "fit_rms_px": 2.97,
+     "rms_pct": 1.32,
+     "features": {
+      "eyes": {
+       "landmarks": 10,
+       "worst": "mp_374",
+       "max_pct": 2.09,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 7,
+       "worst": "mp_98",
+       "max_pct": 2.07,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 6,
+       "worst": "mp_0",
+       "max_pct": 1.67,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 3,
+       "worst": "mp_199",
+       "max_pct": 1.1,
+       "within_3pct": true
+      },
+      "ears": {
+       "documented": false
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_frances_m_1904",
+      "rms_px": 3.09,
+      "rms_pct": 1.36,
+      "features_max_pct": {
+       "eyes": 2.08,
+       "nose": 1.89,
+       "mouth": 2.06,
+       "chin": 0.88
+      },
+      "within_3pct": true
+     }
+    },
+    "left_profile": {
+     "documented": true,
+     "view": "left profile, top-right panel",
+     "px_per_m": 1777.6,
+     "outline_miss_mm": 1.29,
+     "fit_outline_miss_mm": 1.29,
+     "outline_pairs": 141,
+     "features": {
+      "eyes": {
+       "marks": [
+        "mp_263",
+        "mp_386",
+        "mp_374"
+       ],
+       "worst": "mp_263",
+       "max_pct": 9.11,
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "nose": {
+       "marks": [
+        "mp_4"
+       ],
+       "worst": "mp_4",
+       "max_pct": 3.17,
+       "outline": {
+        "pairs": 27,
+        "mean_pct": 0.24,
+        "max_pct": 0.72,
+        "within_3pct": true
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "mouth": {
+       "marks": [
+        "mp_13",
+        "mp_14"
+       ],
+       "worst": "mp_14",
+       "max_pct": 4.2,
+       "outline": {
+        "pairs": 51,
+        "mean_pct": 0.54,
+        "max_pct": 1.42,
+        "within_3pct": true
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      },
+      "chin": {
+       "marks": [
+        "mp_152"
+       ],
+       "worst": "mp_152",
+       "max_pct": 6.46,
+       "outline": {
+        "pairs": 32,
+        "mean_pct": 2.17,
+        "max_pct": 8.18,
+        "within_3pct": false
+       },
+       "marks_within_3pct": false,
+       "within_3pct": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "mirrored_from": "left_profile",
+     "uncertainty": "The midline nose, mouth and chin are the same vertices seen from the other side, and the kit's axes are left-right symmetric (kit_symmetry); the person's own asymmetry on this side is unmeasured."
+    }
+   }
+  },
+  {
+   "person": "pa1904_walker_henry_h",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.1478,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 2611,
+     "rms_px": 14.2,
+     "fit_rms_px": 14.2,
+     "rms_pct": 3.68,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 2.21,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 1.51,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 8.84,
+       "within_3pct": false
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 2.99,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_r",
+       "max_pct": 2.26
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 10.87,
+      "rms_pct": 2.67,
+      "features_max_pct": {
+       "eyes": 1.55,
+       "nose": 2.48,
+       "mouth": 7.37,
+       "chin": 1.73
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.19,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.27,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.66,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.19,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 4.19,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.27,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 5.66,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  },
+  {
+   "person": "pa1904_young_lawrence_a",
+   "grade": "attested",
+   "stand_in": false,
+   "base_body": null,
+   "head_width_m": 0.147,
+   "views": {
+    "front": {
+     "documented": true,
+     "marks": 10,
+     "px_per_m": 3006,
+     "rms_px": 23.98,
+     "fit_rms_px": 23.98,
+     "rms_pct": 5.43,
+     "features": {
+      "eyes": {
+       "landmarks": 2,
+       "worst": "pupil_r",
+       "max_pct": 2.24,
+       "within_3pct": true
+      },
+      "nose": {
+       "landmarks": 3,
+       "worst": "nasion",
+       "max_pct": 1.42,
+       "within_3pct": true
+      },
+      "mouth": {
+       "landmarks": 1,
+       "worst": "stomion",
+       "max_pct": 1.71,
+       "within_3pct": true
+      },
+      "chin": {
+       "landmarks": 1,
+       "worst": "menton",
+       "max_pct": 2.98,
+       "within_3pct": true
+      },
+      "ears": {
+       "landmarks": 2,
+       "worst": "ear_lobe_l",
+       "max_pct": 4.84
+      }
+     },
+     "as_drawn": {
+      "body": "glessner_john_j_1904",
+      "rms_px": 17.67,
+      "rms_pct": 3.81,
+      "features_max_pct": {
+       "eyes": 2.26,
+       "nose": 1.13,
+       "mouth": 0.84,
+       "chin": 3.63
+      },
+      "within_3pct": false
+     }
+    },
+    "left_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_l"
+       ],
+       "sigma_pct": 0.07,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.33,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.17,
+       "confirmable": false
+      }
+     }
+    },
+    "right_profile": {
+     "documented": false,
+     "uncertainty": "No picture of this side: 1-sigma of each landmark in that view from the fit prior narrowed by the front marks (linearised), camera held.",
+     "features": {
+      "eyes": {
+       "landmarks": [
+        "pupil_r"
+       ],
+       "sigma_pct": 0.07,
+       "confirmable": true
+      },
+      "nose": {
+       "landmarks": [
+        "nose_tip",
+        "subnasale"
+       ],
+       "sigma_pct": 3.33,
+       "confirmable": false
+      },
+      "mouth": {
+       "landmarks": [
+        "stomion"
+       ],
+       "sigma_pct": 2.26,
+       "confirmable": false
+      },
+      "chin": {
+       "landmarks": [
+        "menton"
+       ],
+       "sigma_pct": 4.17,
+       "confirmable": false
+      }
+     }
+    }
+   }
+  }
+ ]
+}

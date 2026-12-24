@@ -409,7 +409,8 @@ function balloonGeometry(light) {
   const b=builder();
   const {radius:R,lines,ring_r,car_r,car_h}=BALLOON;
   const ringY=car_h+2.1, neckY=ringY+lines, cy=neckY+R*1.15;
-  const gores=light?12:24, rings=light?8:14;
+  const gores=light?16:40, rings=light?10:24;   // T-4452: a round envelope, not a polygon
+  const band=Math.round(rings*4/7);   // the net's equator, where the lines gather
   const gold=['#d8c48f','#c9b07a'], cord='#3f3a33', wicker='#9a7748';
   // The envelope: a sphere drawn out at the foot into a neck.
   const pt=(i,j)=>{
@@ -425,12 +426,12 @@ function balloonGeometry(light) {
   }
   // The net's meridians and the equator band, just proud of the cloth.
   const out=(v,k)=>[v[0]*k,cy+(v[1]-cy)*k,v[2]*k];
-  if(!light)for(let i=0;i<gores;i+=2)for(let j=0;j<rings/2+2;j++)b.cord(out(pt(i,j),1.01),out(pt(i,j+1),1.01),.09,cord);
-  for(let i=0;i<gores;i++)b.cord(out(pt(i,rings/2+1),1.01),out(pt(i+1,rings/2+1),1.01),light?.3:.22,cord);
+  if(!light)for(let i=0;i<gores;i+=2)for(let j=0;j<band+1;j++)b.cord(out(pt(i,j),1.01),out(pt(i,j+1),1.01),.09,cord);
+  for(let i=0;i<gores;i++)b.cord(out(pt(i,band),1.01),out(pt(i+1,band),1.01),light?.3:.22,cord);
   // The suspension lines, from the net's foot to the load ring.
   const feet=light?8:16;
   for(let i=0;i<feet;i++){
-    const a=2*Math.PI*i/feet, f=pt(i*gores/feet,rings/2+1);
+    const a=2*Math.PI*i/feet, f=pt(i*gores/feet,band);
     b.cord(out(f,1.01),[ring_r*Math.cos(a),ringY,ring_r*Math.sin(a)],.05,cord);
   }
   for(let i=0;i<feet;i++){
@@ -443,13 +444,23 @@ function balloonGeometry(light) {
     b.cord([ring_r*Math.cos(a),ringY,ring_r*Math.sin(a)],[car_r*Math.cos(a),car_h,car_r*Math.sin(a)],.04,cord);
   }
   // The car: a round wicker basket, open at the top, with a rail.
-  const sides=light?12:20;
+  // The two crossed ribbons of a cord put a vertical strip exactly on
+  // the wicker. Terminate the wall under a solid, bevelled rail instead.
+  // Walk the profile up the inside, across the top and down the outside.
+  const sides=light?12:20, lip=car_h-.05;
+  const profile=[[-.05,lip],[-.05,car_h+.02],[-.03,car_h+.05],
+    [.03,car_h+.05],[.05,car_h+.02],[.05,lip]];
+  const section=a=>profile.map(([dr,y])=>[(car_r+dr)*Math.cos(a),y,(car_r+dr)*Math.sin(a)]);
   for(let i=0;i<sides;i++){
     const a=2*Math.PI*i/sides, c=2*Math.PI*(i+1)/sides;
     const A=[car_r*Math.cos(a),0,car_r*Math.sin(a)], C=[car_r*Math.cos(c),0,car_r*Math.sin(c)];
-    b.quad(A,C,[C[0],car_h,C[2]],[A[0],car_h,A[2]],wicker,true);
+    b.quad(A,C,[C[0],lip,C[2]],[A[0],lip,A[2]],wicker,true);
     b.tri([0,0,0],C,A,'#7a5d3a',true);
-    b.cord([A[0],car_h,A[2]],[C[0],car_h,C[2]],.1,'#5c4630');
+    const start=section(a), end=section(i+1===sides ? 0 : c);
+    for(let j=0;j<profile.length;j++){
+      const k=(j+1)%profile.length;
+      b.quad(start[j],end[j],end[k],start[k],'#5c4630',false);
+    }
   }
   return {geometry:b.done(),ringY};
 }

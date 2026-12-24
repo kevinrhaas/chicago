@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Trailer recut 2026-12-17: Portage main theme throughout, cuts on the bar.
+"""Trailer recut 2026-12-17: Portage main theme throughout, cuts on the bar. Updated 2026-12-24: the ball game,
+the Wild West, fireworks and the fairs at night (8 bars after the Sky Ride).
 
 python3 cut.py [--only N,N] [--draft]   -> /tmp/trl/out/trailer.mp4
 """
@@ -15,6 +16,8 @@ T = EV + '/takes/'
 F = os.environ.get('TRAILER_F', '/tmp/f4176/scratch/films-4176/films/')  # branch films-4176-out scratch/films-4176/films/
 TRL = os.environ.get('TRAILER_WORK', '/tmp/trl')  # cards/, words/, photo-plate-pullman.png, theme.mp3, out/
 Q = EV + '/takes/'  # round-2 takes (Mac): q-*.mp4 quick shots, 1933-sky-ride, 1904-pullman-match
+# 24 Dec update (owner: ball game, Wild West, fireworks, lit night shots): chicago-evidence trailer-1224/takes/
+N = os.environ.get('TRAILER_NEW', os.path.join(os.path.dirname(EV), 'trailer-1224', 'takes')) + '/'
 C = TRL + '/cards/'
 OUT = TRL + '/out'
 os.makedirs(OUT + '/seg', exist_ok=True)
@@ -66,6 +69,8 @@ biz = [('storefront', 0.5), ('goods', 0.5), ('shoppers', 0.5), ('walkEast', 1.0)
 seg(6 * BEAT, [clip(P + '1871-%s.mp4' % n, st, BEAT) for n, st in biz],
     [card(C + 'c-business.png', 0.2, 6 * BEAT - 0.1, 0.35, 0.3), year(1871, 6 * BEAT, 0.3, 0.3)])
 # 8 Kevin r2: the names come back with a quick shot of each, accelerating; Ball grounds is one of the list
+# 24 Dec: the ball grounds now show the game being played (White Stockings v Boston, 29 Sep 1871)
+BALL_STAND, BALL_GAME = 3.8, 2.0  # stand: the field opens beyond the crowd; game: the hit lands mid-shot
 WALL = [('Parks', P + '1871-park.mp4', 0.5), ('Hospitals', P + '1871-hospital.mp4', 0.5),
         ('Fire stations', P + '1871-firehouse.mp4', 0.5), ('Museums', Q + 'q-museum.mp4', 0.5),
         ('Churches', Q + 'q-church.mp4', 0.5), ('Railroads', F + 't27-train-side.mp4', 2.0),
@@ -74,7 +79,7 @@ WALL = [('Parks', P + '1871-park.mp4', 0.5), ('Hospitals', P + '1871-hospital.mp
         ('Grain elevators', Q + 'q-elevator.mp4', 0.5), ('Bridges', F + 't29-horse-car-bridge.mp4', 2.0),
         ('Lumber yards', P + '1871-wood.mp4', 0.5), ('Printers', Q + 'q-printer.mp4', 0.5),
         ('Coachmen', P + '1904-coach.mp4', 1.0), ('Hotels', T + '1871-palmer-stairs.mp4', 2.0),
-        ('Schools', Q + 'q-school.mp4', 0.5), ('Ball grounds', P + '1871-bleachers.mp4', 3.0)]
+        ('Schools', Q + 'q-school.mp4', 0.5), ('Ball grounds', N + '1871-ball-stand.mp4', BALL_STAND)]
 WALL_DUR = 18 * BEAT
 
 
@@ -99,7 +104,7 @@ def wall_times(n=len(WALL), total=WALL_DUR, first=0.80, last_hold=0.55):
 seg(WALL_DUR, [clip(src, st, d) for (w, src, st), d in zip(WALL, wall_times())],
     [card(C + 'c-shade.png', 0, WALL_DUR, 0.2, 0)], wall=True)
 # 9 ball game: The events.
-seg(2 * b, [clip(P + '1871-bleachers.mp4', 0.0, 2 * b)], [card(C + 'c-events.png', 0.1, 1.9, 0.3, 0.4), year(1871, 2 * b)])
+seg(2 * b, [clip(N + '1871-ball-game.mp4', BALL_GAME, 2 * b)], [card(C + 'c-events.png', 0.1, 1.9, 0.3, 0.4), year(1871, 2 * b)])
 # 10 garrison column from Fort Dearborn
 seg(2 * b, [clip(F + 't31-garrison-column.mp4', 2.5, 2 * b)], [year(1812, 2 * b)])
 # 11 the 1893 fair sweep
@@ -113,6 +118,17 @@ seg(b, [clip(T + '1933-firestone.mp4', 5.0, b)], [year('1933p', b, 0.2, 0.2)])
 seg(3.4, [clip(P + '1871-barn.mp4', 0.0, 3.4)], [year(1871, 3.4)])
 seg(2.0, [clip(P + '1871-afire.mp4', 0.0, 2.0)], [year(1871, 2.0, 0, 0.2)])
 seg(58.29 - 55.71 + 0.6, [clip(Q + '1933-sky-ride.mp4', SKY_START, 58.29 - 55.71 + 0.6)], [year('1933p', 3.18, 0.3, 0.3)])
+# 24 Dec: the shows and the fairs after dark, 8 bars (the music's 46.12-59.85 s phrase plays once more under them)
+SHOWS = [('1893-wild-west-orbit', 3.0, b, '1893p'), ('1893-wild-west-rail', 0.4, b, '1893p'),
+         ('1893-fireworks-court', 0.0, 2 * b, '1893p'), ('1893-court-night', 6.0, b, '1893p'),
+         ('1893-ferris-night', 1.0, b, '1893p'), ('1893-fireworks-shore', 0.9, b, '1893p'),
+         ('1933-dusk', 4.5, b, '1933p')]
+for k, (take, st, d, y) in enumerate(SHOWS):
+    cards = [year(y, d, 0.2 if k else 0.3, 0.2)]
+    if take == '1893-fireworks-court':
+        cards.insert(0, card(C + 'c-dark.png', 0.3, 2 * b - 0.2, 0.4, 0.4))
+    seg(d, [clip(N + take + '.mp4', st, d)], cards)
+SHOW_BARS = 8
 # 17 sources over the lighthouse (music repeat begins)
 seg(2 * b, [clip(P + '1835-lighthouse.mp4', 0.3, 2 * b)], [card(C + 'c-sources.png', 0.3, 3.3), year(1835, 2 * b)])
 # 18 look closer: photograph -> the same view in the app -> the move (Kevin r2: the Pullman house, LoC c.1890s)
@@ -243,10 +259,13 @@ def render(i, s, draft):
 def music():
     out = OUT + '/music.m4a'
     src = TRL + '/theme.mp3'
-    fc = ('[0:a]atrim=1.55:59.85,asetpts=PTS-STARTPTS[a];[1:a]atrim=46.12:74.24,asetpts=PTS-STARTPTS[b];'
-          '[a][b]acrossfade=d=0.02:c1=tri:c2=tri,loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=out:st=81.5:d=2.1:curve=qsin,'
-          'aresample=48000[m]')
-    run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', src, '-filter_complex', fc, '-map', '[m]',
+    # 24 Dec: the 46.12-59.85 s phrase (8 bars) once more under the shows; the fade moves 8 bars later
+    extra = SHOW_BARS * BAR
+    fc = ('[0:a]atrim=1.55:59.85,asetpts=PTS-STARTPTS[a];[1:a]atrim=46.12:59.85,asetpts=PTS-STARTPTS[x];'
+          '[2:a]atrim=46.12:74.24,asetpts=PTS-STARTPTS[b];'
+          '[a][x]acrossfade=d=0.02:c1=tri:c2=tri[ax];[ax][b]acrossfade=d=0.02:c1=tri:c2=tri,'
+          'loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=out:st=%.3f:d=2.1:curve=qsin,aresample=48000[m]' % (81.5 + extra))
+    run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-i', src, '-i', src, '-filter_complex', fc, '-map', '[m]',
          '-c:a', 'aac', '-b:a', '192k', out])
     return out
 

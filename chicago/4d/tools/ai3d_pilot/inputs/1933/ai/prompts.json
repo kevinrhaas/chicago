@@ -1,0 +1,26 @@
+{
+  "note": "Reconstructed design studies for the 1933 collection. No claim of historical ownership or placement.",
+  "template": "A single {what}, American, circa 1933. Museum catalog photograph of one entire freestanding object fully visible, in three quarter front view from slightly above, centered with generous margins on a seamless pale neutral background, even diffused studio light. True proportions, realistic materials, sharp focus. No additional objects, no people, no text or watermark.",
+  "pieces": {
+    "chair": "chrome tubular steel cantilever side chair with a black leather seat and backrest, early modernist design",
+    "easy_chair": "low Art Deco club chair upholstered in oxblood leather with round thick arms and a wood plinth",
+    "sofa": "three seat Art Deco sofa, teal mohair upholstery, curved padded arms with walnut trim and a low base",
+    "center_table": "Art Deco cocktail table, round birdseye maple top and stepped black lacquer pedestal base",
+    "dining_chair": "walnut dining chair with curved waterfall veneer back and a cream upholstered seat",
+    "dining_table": "rectangular Art Deco walnut dining table with rounded corners and two broad curved pedestal supports",
+    "sideboard": "Art Deco low sideboard with bookmatched walnut veneer, black plinth, rounded ends and brass handles",
+    "office_desk": "dark green enameled steel double pedestal office desk with linoleum writing top and metal drawer pulls",
+    "office_chair": "oak swivel office chair with a curved wooden spindle back and four wooden legs on small casters",
+    "bookcase": "low Art Deco open bookshelf with rounded waterfall ends, walnut shelves and ebonized base",
+    "cabinet": "floor standing early 1930s console radio in a tall walnut veneer cabinet with a small tuning dial and cloth grille",
+    "kitchen_table": "small white enamel top kitchen table with green trim, one drawer and four turned solid wooden legs",
+    "ice_box": "early electric monitor top refrigerator, white enamel single door metal cabinet on short legs with a cylindrical condenser on top",
+    "cook_stove": "cream and pale green enamel gas kitchen range on tall legs, four burners and a side oven",
+    "bedstead": "Art Deco double bed, rounded walnut veneer waterfall headboard and footboard, plain white mattress",
+    "dresser": "low walnut waterfall dresser with three horizontal drawers and dark bakelite handles",
+    "wardrobe": "tall Art Deco two door wardrobe with matched grain walnut veneer and curved upper corners",
+    "bench": "public waiting bench with a back and arms of bent chrome tube, broad walnut slatted seat and back",
+    "high_stool": "American soda fountain stool, round red leather top on one chromed pedestal with a foot ring and circular base",
+    "desk": "compact walnut writing desk with a single stack of drawers, horizontal trim and cantilevered curved return"
+  }
+}

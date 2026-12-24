@@ -112,6 +112,139 @@ assert.deepEqual(audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORI
 audience.update('12:00', '1893-05-07');
 assert.equal(audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORIGIN.n }, 320).length, 0, 'empty between shows');
 report.push(`Wild West ${seats.length} seats, ${sat.length} drawn at a full house`);
+audience.update('15:00', '1893-05-07');
+const seatsAgain = () => audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORIGIN.n - 60 }, 320).length;
+assert.equal(seatsAgain(), sat.length, 'crowd returns for the same hour');
+audience.riders({ e: 0, n: 0 }, 320);
+assert.equal(seatsAgain(), sat.length, 'crowd returns after a trip across the fair');
+
+const show = await import('../renderers/web/js/wild-west-show-1893.js');
+for (const [date, time, open] of [
+  ['04-02', '14:30', false], ['04-03', '14:29', false], ['04-03', '14:30', true],
+  ['07-01', '16:44', true], ['07-01', '16:45', false], ['07-01', '20:29', false],
+  ['10-31', '20:30', true], ['10-31', '22:30', false], ['11-01', '21:00', false],
+]) assert.equal(!!show.performanceAt(time, '1893-' + date), open, date + ' ' + time);
+// The card remains useful between shows. Its times are the show's start and
+// end, not the earlier seating or later departure of the audience.
+const { showtimesFor1893 } = await import('../renderers/web/js/showtimes-1893.js');
+const [arena] = showtimesFor1893('wild_west_1893');
+assert.match(arena.title, /reconstructed showtimes/);
+assert.deepEqual(arena.lines.slice(0, 3), [
+  'Daily, Apr 3–Oct 31, 1893', 'Afternoon · 2:30 pm–4:45 pm', 'Evening · 8:30 pm–10:30 pm',
+]);
+const [band, lake] = showtimesFor1893('lakefront_music_stand');
+assert.deepEqual(lake.lines.slice(-3), ['Jun 8 · 9:00 pm–9:30 pm', 'Jul 4 · 8:55 pm–10:00 pm', 'Oct 9 · 7:30 pm–8:30 pm']);
+assert.match(lake.lines[0], /Tue and Sat, Jul 1–Oct 30, 1893/);
+assert.equal(showtimesFor1893('great_landing_pier')[0], lake);
+assert.equal(showtimesFor1893('grand_basin_south')[1], band);
+assert.match(showtimesFor1893('grand_basin_north')[0].lines[0], /dusk to 11:00 pm/);
+for (const id of ['midway_16', 'midway_18', 'midway_24']) assert.match(showtimesFor1893(id)[0].title, /listening hours/);
+assert.match(showtimesFor1893('midway_26')[0].lines[0], /four performances daily. Exact times are unknown/);
+assert.deepEqual(showtimesFor1893('fisheries'), []);
+for (let t = 0; t <= show.PERIOD; t += .125) {
+  const pos = Array.from({ length: 8 }, (_, i) => show.rideAt(i, t));
+  for (const [i, p] of pos.entries()) {
+    assert.ok(Math.hypot(p.x, p.z) < 77 && p.z > -55, 'clear of stand, coach and scenery');
+    for (const q of pos.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > 3.5, 'separate lanes');
+  }
+}
+// Exercise the same anonymous identities and variation records HumanActor uses.
+// A geometric stand-in or eight copies of a single photograph cannot pass.
+const { loadVariationKit, personVariation } = await import('../renderers/web/js/human-variation.js');
+const kit = await loadVariationKit(new URL('../assets/humans/web/', import.meta.url),
+  async url => new Response(await readFile(url)));
+assert.ok(kit?.photoFaces);
+let fullFaces;
+for (const detail of ['full', 'light']) {
+  const confidence = { hidden: {} }, errors = [], riders = [], moves = new Map(), faces = [];
+  let disposed = 0, released = 0;
+  const firstSeated = Promise.withResolvers(), rest = Promise.withResolvers();
+  const humans = {
+    createActor(instance, { variationRecord }) {
+      assert.equal(instance.appearance.asset_id, 'anonymous_working_driver_1904');
+      assert.equal(instance.scene, '1893');
+      assert.equal(variationRecord.dress.hat.kind, 'round');
+      const { photoFace } = personVariation({ kit, key: instance.id, record: variationRecord,
+        assetId: instance.appearance.asset_id, sceneYear: Number(instance.scene) });
+      assert.ok(photoFace?.id);
+      faces.push(photoFace.id);
+      riders.push(instance.id);
+      return { instance, dispose() { disposed++; } };
+    },
+  };
+  const mount = async ({ sceneId }) => {
+    assert.equal(sceneId, '1893');
+    return {
+      group: new THREE.Group(), dispose() { this.group.removeFromParent(); },
+      async stageHorse({ id }) {
+        if (id === 'wild-west-1') { firstSeated.resolve(); await rest.promise; }
+        return {
+          async seat(actor, { lod, asset }) {
+            assert.equal(this.visible, false, 'no empty saddle while the rider loads');
+            assert.equal(asset, actor.instance.appearance.asset_id);
+            assert.equal(lod, detail === 'light' ? 2 : 1);
+            return true;
+          },
+          observe(eye) { assert.ok(eye.isVector3); },
+          move(p) { moves.set(id, { e: p.e, n: p.n, bearing: p.bearing, salute: p.salute, speed: p.speed }); },
+          dispose() { released++; },
+        };
+      },
+    };
+  };
+  const act = show.wildWestShow({ detail, ground: () => 180, confidence, mount });
+  act.attach({ humans, problems: errors });
+  const eye = new THREE.Vector3(4055, 182, 11762);
+  function step(dt, paused = false, time = '15:00') {
+    act.update(dt, time, '1893-07-01', eye, paused);
+    return [...moves.values()];
+  }
+  step(0, false, '12:00');
+  assert.equal(act.ready, undefined);
+  step(0);
+  await Promise.race([firstSeated.promise, act.ready]);
+  const waiting = step(3);
+  assert.ok(act.group.visible);
+  assert.equal(waiting.length, 1);
+  assert.deepEqual(step(1), waiting, 'wait at the start for the rest of the cast');
+  rest.resolve();
+  await act.ready;
+  const opening = step(0);
+  assert.deepEqual(errors, []);
+  assert.ok(act.group.visible);
+  assert.equal(opening.length, 8);
+  assert.deepEqual(opening[0], waiting[0]);
+  assert.equal(new Set(riders).size, 8);
+  assert.equal(new Set(faces).size, 8);
+  if (detail === 'full') fullFaces = faces;
+  else assert.deepEqual(faces, fullFaces, 'the same faces at both detail levels');
+  assert.deepEqual(step(10, true), opening);
+  const moving = step(12);
+  assert.notDeepEqual(moving, opening);
+  assert.ok(moving.every(p => p.speed > 5 && Object.values(p).every(Number.isFinite)));
+  assert.deepEqual(step(0), moving);
+  assert.ok(step(54).every(p => p.salute === 1 && p.speed === 0));
+  assert.deepEqual(step(show.PERIOD - 66), opening);
+  confidence.hidden.reconstructed = true;
+  step(0);
+  assert.ok(!act.group.visible);
+  confidence.hidden.reconstructed = false;
+  eye.x += 270;
+  step(0);
+  assert.ok(!act.group.visible);
+  assert.equal(disposed, 0, 'keep the same actors near the culling boundary');
+  step(0, false, '17:00');
+  assert.ok(!act.group.visible);
+  assert.equal(disposed, 8);
+  assert.equal(released, 8);
+  eye.x -= 270;
+  step(0);
+  const loading = act.ready;
+  act.dispose();
+  await loading;
+  assert.equal(act.group.children.length, 0, 'no late attachment after disposal');
+}
+report.push('mounted review, race and salute');
 
 // T-4431: the rolling chair stations stand on the fair's paving, outside every building, clear of the
 // walkers' lanes, each with its booth's footprint and two attendants' posts.
@@ -145,6 +278,31 @@ for (const [id, , e, n] of CS.CHAIR_STATIONS_1893) {
     assert.ok(!polys.some((q) => inside(q, ...p)), `${id}: outside every building at ${p}`);
   }
   assert.ok(lanes.every((l) => segD([e, n], l) >= 5), `${id}: clear of the walkers' lanes`);
+}
+
+// T-4495: the booth is solid, but the parked chairs are scenery. Keep the
+// entire station, including their wheels, clear of the walk and pier stair.
+const { createLandingPier } = await import('../renderers/web/js/landing-pier-1893.js');
+const { features } = JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1893/honor-walks.json', import.meta.url)));
+const terrace = features.find(f => f.name === 'Casino south terrace').line;
+const station = CS.CHAIR_STATIONS_1893.findIndex(([id]) => id === 'casino');
+assert.ok(station >= 0);
+const frame = new THREE.Matrix4();
+stations.meshes[0].getMatrixAt(station, frame);
+const rank = new THREE.Box3().setFromBufferAttribute(stations.meshes[0].geometry.attributes.position).applyMatrix4(frame);
+const plan = new THREE.Box2(new THREE.Vector2(rank.min.x, -rank.max.z), new THREE.Vector2(rank.max.x, -rank.min.z));
+const steps = createLandingPier('light').decks.filter(d => d.id.includes(':casino-step:'));
+assert.equal(steps.length, 3);
+for (const step of steps) {
+  const tread = new THREE.Box2().setFromPoints(step.pts.map(p => new THREE.Vector2(...p)));
+  assert.ok(!plan.intersectsBox(tread), 'Casino station clear of ' + step.id);
+}
+for (let i = 1; i < terrace.length; i++) {
+  const a = new THREE.Vector2(...terrace[i - 1]), b = new THREE.Vector2(...terrace[i]);
+  const count = Math.ceil(a.distanceTo(b) / .1);
+  for (let j = 0; j <= count; j++) {
+    assert.ok(plan.distanceToPoint(a.clone().lerp(b, j / count)) > .5, 'terrace clears the waiting chairs');
+  }
 }
 report.push(`${CS.CHAIR_STATIONS_1893.length} chair stations`);
 console.log(`fair attractions 1893 OK: ${report.join(', ')}`);
