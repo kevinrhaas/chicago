@@ -353,7 +353,7 @@ function workingFloor(D, plan, room, y) {
 /** Where a scale floor's measure stands under its leg's garner, and the floor it and its beam take. */
 export function measureAt(L) {
   const sz = L.z + 2.3;
-  return { sz, x0: L.x - 1.55, x1: L.x + 1.2, z0: L.z - 0.45, z1: sz + 1.25 };
+  return { sz, x0: L.x - 1.42, x1: L.x + 1.2, z0: L.z - 0.45, z1: sz + 1.25 };   // the porter stands clear of it at the beam
 }
 
 /**
