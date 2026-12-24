@@ -384,3 +384,68 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
   }
   c.dispose(); modelKit.dispose();
 });
+
+// --- T-4581: the cloth's period patterns and the houses' carpet and paper (cloth-patterns.mjs) ---
+const C = await import('../interiors/lib/cloth-patterns.mjs');
+
+test('T-4581: every pattern a model names is drawn, with four schemes of four colours', () => {
+  const named = new Set();
+  for (const [kind, k] of Object.entries(mk.kinds)) {
+    for (const e of Array.isArray(k) ? k : [k]) {
+      const p = e?.pattern;
+      for (const n of Array.isArray(p) ? p : p ? [p] : []) named.add(`${kind}:${n}`);
+    }
+  }
+  assert.ok(named.size >= 25, `${named.size} patterned kinds`);
+  assert.deepEqual([...named].filter((x) => !C.CLOTH[x.split(':')[1]]), [], 'patterns with no drawing');
+  for (const [name, p] of Object.entries(C.CLOTH)) {
+    assert.equal(p.schemes.length, C.SCHEMES, `${name} schemes`);
+    for (const s of p.schemes) assert.equal(s.length, 4, `${name}: ground and three inks`);
+    if (p.border) assert.ok(C.CLOTH[p.border], `${name}: border ${p.border}`);
+    const d = p.draw(0.37, 0.61);
+    assert.ok(d.length === 4 && d.every(Number.isFinite), `${name}: four finite masks`);
+  }
+});
+
+test('T-4581: the cloth layers are small, made in code, and every patterned instance has its layer', () => {
+  const p = C.clothPatterns(32);
+  assert.equal(p.size, 32);
+  assert.equal(p.depth, C.CLOTH_NAMES.length + 1, 'a layer a pattern, and the palette');
+  assert.equal(p.data.length, 32 * 32 * p.depth * 4);
+  assert.ok(C.clothBytes(256) < 12 * MiB, `${(C.clothBytes(256) / MiB).toFixed(1)} MiB at 256`);
+  const { res } = prepared();
+  let patterned = 0;
+  for (const d of res.furniture.draws) {
+    if (!d.cloth) continue;
+    assert.ok(d.stand_in, `${d.model}: only the cloth class is patterned`);
+    assert.equal(d.cloth.length, d.instances.length * 2, `${d.model}: [layer, scheme] an instance`);
+    assert.equal(d.ctints.length, d.tints.length, `${d.model}: a patterned tint an instance`);
+    for (let j = 0; j < d.instances.length; j++) {
+      const l = d.cloth[j * 2];
+      if (l < 0) continue;
+      patterned++;
+      assert.ok(l < C.PALETTE_LAYER && d.cloth[j * 2 + 1] < C.SCHEMES, `${d.model}: layer ${l}`);
+    }
+  }
+  assert.ok(patterned > 0, 'the slice has patterned cloth');
+});
+
+test('T-4581: a house\'s parlour takes its fitted carpet and its rooms their paper, in one draw a class', () => {
+  const b = buildings.find((x) => x.id === 'context1871_core_0000_000_n_06');
+  const res = prepareEntry({ building: b, template: kit1871.templates.find((t) => t.id === b.kit), library: libraries[1871], kits });
+  assert.ok(res.ok, `the villa: ${res.errors}`);
+  const { patterns, classes } = res.mesh;
+  assert.ok(patterns, 'the house has a pattern array');
+  assert.equal(patterns.depth, Object.keys(C.DWELLING_PATTERN).length);
+  assert.equal(new Set(classes.map((c) => c.material)).size, classes.length, 'one batch a class');
+  const pat = (cls) => classes.find((c) => c.material === cls)?.pattern;
+  const has = (cls, idx) => { const p = pat(cls); return !!p && p.some((v) => v === idx); };
+  assert.ok(has('textile', C.DWELLING_PATTERN.carpet), 'the parlour floor is carpeted');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.paper_parlor), 'the parlour is papered');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.paper_chamber), 'the chambers are papered');
+  // a multiplier over the scan: never brighter than it, and the plain layer is the scan itself
+  const plain = patterns.data.subarray(0, patterns.size * patterns.size * 4);
+  assert.ok(plain.every((v) => v === 255), 'the plain layer');
+  assert.equal(C.dwellingPatterns(b.id).data.length, patterns.data.length);
+  assert.equal(C.dwellingFinish({ kind: 'kitchen' }, { kitchen: { floor: 'pine_boards', walls: 'lime_plaster' } }), null, 'a kitchen keeps its boards and plaster');
+});

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1724,
+  "count": 1725,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -105487,6 +105487,40 @@
       ],
       "work_refs": [
         "T-4568"
+      ]
+    },
+    {
+      "id": "L-cloth-patterns-4581",
+      "title": "Carpets, cloth, prints and wallpaper drawn in period patterns",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the cloth and paper goods inside the houses in period patterns made in code, with no image files: ingrain, Brussels, Venetian, rag and oriental carpets, coir and rush mats, floorcloths, broadcloth table covers, coverlets, counterpanes, blankets, towels, muslin and lace curtains, holland shades, engravings, chromos, samplers, notices, almanacs, texts and maps. In 1871 houses, carpet the rooms the room library lays with carpet over pine, and paper the walls it papers, by room: a buff paper in the parlour, a sprig in the chambers, a stone-block paper in the hall and a damask in the dining and sitting rooms."
+        },
+        {
+          "label": "Evidence",
+          "text": "Beecher and Stowe, The American Woman's Home (1869), chapter VI, names the goods and how a modest house used them: ingrain carpet at $1.50 a yard, with Brussels dearer; a square of carpet laid before the fire; a green broadcloth table cover figured in black with a border of grape leaves; white muslin curtains with a coloured strip in the hem; a buff paper with a narrow maroon border; chromos and engravings in walnut frames; and one prevailing colour for a room. Its glossary describes Venetian carpet as a striped wool warp over linen. Another chapter names shades of linen or cotton on rollers. The years each pattern serves are set in interiors/furniture/the models data."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. Lettering is drawn as rows of marks and cannot be read. The parlour paper's maroon border is not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated carpet, paper and textile samples from Chicago or Midwestern houses of each year, for example in museum collections or trade catalogues, and replace the figure or colours of the matching pattern."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4581"
       ]
     },
     {

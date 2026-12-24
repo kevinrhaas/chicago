@@ -52635,3 +52635,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-cloth-patterns-4581 — Carpets, cloth, prints and wallpaper drawn in period patterns
+
+**Decision:** Draw the cloth and paper goods inside the houses in period patterns made in code, with no image files: ingrain, Brussels, Venetian, rag and oriental carpets, coir and rush mats, floorcloths, broadcloth table covers, coverlets, counterpanes, blankets, towels, muslin and lace curtains, holland shades, engravings, chromos, samplers, notices, almanacs, texts and maps. In 1871 houses, carpet the rooms the room library lays with carpet over pine, and paper the walls it papers, by room: a buff paper in the parlour, a sprig in the chambers, a stone-block paper in the hall and a damask in the dining and sitting rooms.
+**Evidence:** Beecher and Stowe, The American Woman's Home (1869), chapter VI, names the goods and how a modest house used them: ingrain carpet at $1.50 a yard, with Brussels dearer; a square of carpet laid before the fire; a green broadcloth table cover figured in black with a border of grape leaves; white muslin curtains with a coloured strip in the hem; a buff paper with a narrow maroon border; chromos and engravings in walnut frames; and one prevailing colour for a room. Its glossary describes Venetian carpet as a striped wool warp over linen. Another chapter names shades of linen or cotton on rollers. The years each pattern serves are set in interiors/furniture/models.json.
+**What is reconstructed:** Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. Lettering is drawn as rows of marks and cannot be read. The parlour paper's maroon border is not drawn.
+**How to resolve:** Compare dated carpet, paper and textile samples from Chicago or Midwestern houses of each year, for example in museum collections or trade catalogues, and replace the figure or colours of the matching pattern.
+**Ticket:** T-4581.
+**Recorded:** 2026-12-24.

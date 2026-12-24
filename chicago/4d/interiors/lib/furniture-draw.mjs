@@ -16,6 +16,7 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
+import { CLOTH_KEY, clothBytes, clothPatch } from './cloth-patterns.mjs';
 import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_SHAPE, classesOf, tintOf } from './models.mjs';
 
 export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
@@ -74,6 +75,7 @@ export function createModelKit(THREE, kit, generated = null) {
   const geos = new Map();   // model id -> Map cls -> BufferGeometry
   const glbs = new Map();   // model id -> Promise, then { geometry, material, triangles, bytes } or null
   let bytes = 0, triangles = 0, glbBytes = 0, glbTriangles = 0;
+  let cloth = null;   // T-4581: { texture, bytes } once the patterns are drawn (setCloth)
   const drawsGenerated = () => !!generated && (typeof generated.on !== 'function' || generated.on());
   /** Where a piece's GLB is fetched (2026-12-20): the published page takes it from the media host
    * (generated.hosted: models.json hosting.public_base + glb.media, content-addressed and immutable, so the
@@ -174,10 +176,25 @@ export function createModelKit(THREE, kit, generated = null) {
     const v = glbs.get(id);
     return v && typeof v.then !== 'function' && drawsGenerated() ? v : null;
   }
+  /** T-4581: take the cloth's pattern array (cloth-patterns.mjs clothPatterns' answer) as one texture array. */
+  function setCloth(p) {
+    if (cloth || !p?.data) return;
+    const texture = new THREE.DataArrayTexture(p.data, p.size, p.size, p.depth);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.anisotropy = 4;   // a rug seen low across the floor
+    texture.needsUpdate = true;
+    texture.name = 'interior_cloth_patterns';
+    cloth = { texture, bytes: clothBytes(p.size) };
+  }
   return {
-    kit, geometryOf, preload, generatedOf,
+    kit, geometryOf, preload, generatedOf, setCloth,
+    /** T-4581: the cloth patterns' texture array, or null until they are drawn. */
+    get cloth() { return cloth?.texture ?? null; },
     /** What the models built so far hold (CPU; the GPU holds as much again once drawn). */
-    get bytes() { return bytes; },
+    get bytes() { return bytes + (cloth?.bytes ?? 0); },
     get models() { return geos.size; },
     get triangles() { return triangles; },
     /** What the generated pieces loaded so far hold: { models, bytes (GPU, textures with mips), triangles }. */
@@ -188,6 +205,7 @@ export function createModelKit(THREE, kit, generated = null) {
         v.geometry.dispose(); v.material.dispose();
         for (const g of v.companions.values()) g?.dispose();
       }
+      cloth?.texture.dispose(); cloth = null;
       geos.clear(); glbs.clear(); bytes = 0; triangles = 0; glbBytes = 0; glbTriangles = 0;
     },
   };
@@ -218,6 +236,40 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     }
     return own.get(cls);
   };
+  // T-4581: a patterned draw's material (one a model: its cloth box and plane are uniforms of it),
+  // the class's material with the pattern dyeing its diffuse colour after the scan; and its own
+  // geometry, sharing the kit's attributes, with the instances' [layer, scheme] (aCloth)
+  const clothMats = new Map(), clothGeos = [];
+  const clothMaterialOf = (cls, model) => {
+    const key = `${cls}|${model}`;
+    if (!clothMats.has(key)) {
+      const base = materialOf(cls), m = base.clone(), scan = base.interiorSurface ?? null;
+      const g = modelKit.geometryOf(model, cls);
+      if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox, fam = modelKit.kit.models[model]?.family;
+      const params = { texture: modelKit.cloth, min: b.min.clone(), ext: new THREE.Vector3().subVectors(b.max, b.min),
+        plane: fam === 'flat' || fam === 'drape' ? 0 : 1 };
+      const patch = (shader, renderer) => { scan ? scan.patch(shader, renderer) : base.onBeforeCompile?.(shader, renderer); clothPatch(shader, params); };
+      const surfaceKey = (scan?.key ?? '') + '+' + CLOTH_KEY;
+      m.interiorSurface = { ...(scan ?? {}), key: surfaceKey, patch };
+      m.onBeforeCompile = patch;
+      m.customProgramCacheKey = () => surfaceKey;
+      m.vertexColors = true;
+      m.name = `${base.name}_cloth`;
+      clothMats.set(key, m);
+    }
+    return clothMats.get(key);
+  };
+  const clothGeometry = (base, n) => {
+    const g = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
+    g.setIndex(base.index);
+    g.boundingSphere = base.boundingSphere;
+    g.setAttribute('aCloth', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage));
+    g.name = `${base.name}:cloth`;
+    clothGeos.push(g);
+    return g;
+  };
   const colour = new THREE.Color();
   // a generated piece is one draw (its first class's), its own geometry and textured material,
   // untinted unless its kit entry asks (`glb.tint`); its model's other class draws are not made
@@ -226,9 +278,11 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
   const genOf = (d, k) => (modelKit.generatedOf ? modelKit.generatedOf(d.model) : null) && firstOf.get(d.model) === k ? modelKit.generatedOf(d.model) : null;
   const meshes = inst.draws.map((d, k) => {
     const gen = genOf(d, k), off = !gen && !!modelKit.generatedOf?.(d.model);
-    const geo = gen ? gen.geometry : modelKit.geometryOf(d.model, d.cls);
     const n = d.instances.length;
-    const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : materialOf(d.cls), n);
+    const patterned = !gen && !!d.cloth && !!modelKit.cloth;
+    const geo = gen ? gen.geometry : patterned ? clothGeometry(modelKit.geometryOf(d.model, d.cls), n) : modelKit.geometryOf(d.model, d.cls);
+    if (patterned) d = { ...d, tints: d.ctints };
+    const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : patterned ? clothMaterialOf(d.cls, d.model) : materialOf(d.cls), n);
     mesh.name = `interior_furniture:${d.model}:${d.cls}`;
     mesh.renderOrder = renderOrder;
     mesh.castShadow = false; mesh.receiveShadow = true;
@@ -241,7 +295,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       const t = d.tints.subarray(j * 3, j * 3 + 3);
       mesh.setColorAt(j, tinted ? colour.setRGB(t[0], t[1], t[2]) : colour.setRGB(1, 1, 1));
     }
-    mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null, generated: !!gen, off, tinted, d };
+    mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null, generated: !!gen, off, tinted, d, cloth: patterned };
     pack(mesh, d, null);
     return mesh;
   });
@@ -276,6 +330,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
   // the instances of the rooms in `rooms` (null: all) to the front, matrix and tint alike
   function pack(mesh, d, rooms) {
     const im = mesh.instanceMatrix.array, ic = mesh.instanceColor?.array;
+    const ac = mesh.userData.furniture?.cloth ? mesh.geometry.attributes.aCloth : null;
     let n = 0;
     for (let j = 0; j < d.instances.length; j++) {
       const i = d.instances[j];
@@ -283,8 +338,10 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       if (d.fit) fitGenerated(inst.instances.matrix, i * 16, im, n * 16, d.fit);
       else im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
       if (ic && mesh.userData.furniture?.tinted !== false) ic.set(d.tints.subarray(j * 3, j * 3 + 3), n * 3);
+      if (ac) ac.array.set(d.cloth.subarray(j * 2, j * 2 + 2), n * 2);
       n++;
     }
+    if (ac) ac.needsUpdate = true;
     mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -336,6 +393,16 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       for (const mesh of meshes) mesh.dispose();   // its instance buffers; the geometry (and a generated piece's material) is the kit's
       for (const m of own.values()) m.dispose();
       own.clear();
+      for (const m of clothMats.values()) m.dispose();
+      clothMats.clear();
+      // a cloth geometry shares the kit's attributes: let go only its own (the renderer would
+      // otherwise free the kit's buffers with it)
+      for (const g of clothGeos) {
+        for (const k of Object.keys(g.attributes)) if (k !== 'aCloth') g.deleteAttribute(k);
+        g.setIndex(null);
+        g.dispose();
+      }
+      clothGeos.length = 0;
       contact?.dispose();
     },
   };

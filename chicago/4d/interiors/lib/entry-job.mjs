@@ -8,6 +8,7 @@
 // `entryJobState` is what the page found, and how many ran where.
 
 import { prepareEntry } from './door.mjs';
+import { clothPatterns } from './cloth-patterns.mjs';
 
 export const entryJobState = { mode: 'not started', reason: '', ran: { worker: 0, sync: 0 }, failed: [] };
 
@@ -23,9 +24,10 @@ function synchronous(reason) {
   entryJobState.mode = 'main thread';
   entryJobState.reason = reason;
 }
-function runSync(payload) {
+const RUN = { prepareEntry, clothPatterns: ({ size }) => clothPatterns(size) };
+function runSync(payload, kind = 'prepareEntry') {
   entryJobState.ran.sync++;
-  return prepareEntry(payload);
+  return RUN[kind](payload);
 }
 function fail(reason) {
   if (worker) worker.terminate?.();
@@ -34,7 +36,7 @@ function fail(reason) {
   const jobs = [...pending.values()];
   pending.clear();
   for (const job of jobs) {
-    try { job.resolve(runSync(job.payload)); } catch (err) { job.reject(err); }
+    try { job.resolve(runSync(job.payload, job.kind)); } catch (err) { job.reject(err); }
   }
 }
 
@@ -74,18 +76,28 @@ function start() {
   return worker;
 }
 
-/** Prepare one entry (door.mjs prepareEntry's payload) on the worker, or here when there is none. */
-export function prepareOffThread(payload) {
+/** Run one job of the entry worker's (`kind`, KERNELS in entry-worker.mjs) there, or here when there is none. */
+function offThread(kind, payload) {
   const w = start();
-  if (!w) return new Promise((resolve) => resolve(runSync(payload)));
+  if (!w) return new Promise((resolve) => resolve(runSync(payload, kind)));
   const id = nextId++;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, payload });
+    pending.set(id, { resolve, reject, payload, kind });
     try {
-      w.postMessage({ id, kind: 'prepareEntry', payload });
+      w.postMessage({ id, kind, payload });
     } catch {
       pending.delete(id);
-      try { resolve(runSync(payload)); } catch (e) { reject(e); }
+      try { resolve(runSync(payload, kind)); } catch (e) { reject(e); }
     }
   });
+}
+
+/** Prepare one entry (door.mjs prepareEntry's payload) on the worker, or here when there is none. */
+export function prepareOffThread(payload) {
+  return offThread('prepareEntry', payload);
+}
+
+/** T-4581: the cloth's pattern array (cloth-patterns.mjs clothPatterns) at `size` texels, drawn off the main thread. */
+export function clothOffThread(size) {
+  return offThread('clothPatterns', { size });
 }

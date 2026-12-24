@@ -14636,7 +14636,8 @@
      1800,
      1904
     ],
-    "model": "sheet"
+    "model": "sheet",
+    "pattern": "almanac"
    }
   ],
   "arms_rack": [
@@ -14716,13 +14717,40 @@
      "body": {
       "wants": "cotton_rag"
      }
-    }
+    },
+    "pattern": "rag"
    }
   ],
   "bedside_rug": [
    {
     "years": [
      1800,
+     1839
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "rag"
+   },
+   {
+    "years": [
+     1840,
+     1889
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "brussels"
+   },
+   {
+    "years": [
+     1890,
      1904
     ],
     "model": "flat_cloth",
@@ -14730,7 +14758,8 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "oriental"
    }
   ],
   "bedstead": [
@@ -14914,7 +14943,8 @@
      "body": {
       "wants": "wool_blanket"
      }
-    }
+    },
+    "pattern": "blanket"
    }
   ],
   "bookcase": [
@@ -15214,6 +15244,19 @@
    {
     "years": [
      1840,
+     1889
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "ingrain"
+   },
+   {
+    "years": [
+     1890,
      1904
     ],
     "model": "flat_cloth",
@@ -15221,7 +15264,8 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "oriental"
    }
   ],
   "carriage": [
@@ -15565,7 +15609,8 @@
      "body": {
       "wants": "coir"
      }
-    }
+    },
+    "pattern": "coir"
    }
   ],
   "console_table": [
@@ -15650,6 +15695,24 @@
    {
     "years": [
      1800,
+     1879
+    ],
+    "model": "drape",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain",
+      "colour": [
+       0.75,
+       0.7,
+       0.58
+      ]
+     }
+    },
+    "pattern": "coverlet"
+   },
+   {
+    "years": [
+     1880,
      1904
     ],
     "model": "drape",
@@ -15662,7 +15725,8 @@
        0.58
       ]
      }
-    }
+    },
+    "pattern": "counterpane"
    }
   ],
   "crate": [
@@ -15720,9 +15784,18 @@
    {
     "years": [
      1820,
+     1879
+    ],
+    "model": "curtains",
+    "pattern": "muslin"
+   },
+   {
+    "years": [
+     1880,
      1904
     ],
-    "model": "curtains"
+    "model": "curtains",
+    "pattern": "lace"
    }
   ],
   "deal_table": [
@@ -15884,7 +15957,8 @@
      "body": {
       "wants": "coir"
      }
-    }
+    },
+    "pattern": "coir"
    }
   ],
   "double_bunk": [
@@ -16198,7 +16272,8 @@
      "body": {
       "wants": "painted_canvas"
      }
-    }
+    },
+    "pattern": "floorcloth"
    }
   ],
   "forge": [
@@ -16352,9 +16427,21 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "framed",
+    "pattern": "engraving"
+   },
+   {
+    "years": [
+     1860,
      1904
     ],
-    "model": "framed"
+    "model": "framed",
+    "pattern": [
+     "chromo",
+     "engraving"
+    ]
    }
   ],
   "furnace": [
@@ -16460,7 +16547,8 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "venetian"
    }
   ],
   "hall_settle": [
@@ -16606,6 +16694,19 @@
    {
     "years": [
      1800,
+     1889
+    ],
+    "model": "flat_cloth",
+    "materials": {
+     "body": {
+      "wants": "wool_ingrain"
+     }
+    },
+    "pattern": "brussels"
+   },
+   {
+    "years": [
+     1890,
      1904
     ],
     "model": "flat_cloth",
@@ -16613,7 +16714,8 @@
      "body": {
       "wants": "wool_ingrain"
      }
-    }
+    },
+    "pattern": "oriental"
    }
   ],
   "high_stool": [
@@ -16685,7 +16787,8 @@
        0.2
       ]
      }
-    }
+    },
+    "pattern": "blanket"
    }
   ],
   "horse_stall": [
@@ -17122,7 +17225,8 @@
      1800,
      1904
     ],
-    "model": "sheet"
+    "model": "sheet",
+    "pattern": "notice"
    }
   ],
   "nurse_chair": [
@@ -17554,7 +17658,8 @@
      "body": {
       "wants": "cotton_rag"
      }
-    }
+    },
+    "pattern": "rag"
    }
   ],
   "rocking_chair": [
@@ -17619,7 +17724,8 @@
      "body": {
       "wants": "rush"
      }
-    }
+    },
+    "pattern": "rush"
    }
   ],
   "sacking": [
@@ -17633,7 +17739,8 @@
      "body": {
       "wants": "hemp_sacking"
      }
-    }
+    },
+    "pattern": "sacking"
    }
   ],
   "saddle_peg": [
@@ -17702,7 +17809,8 @@
      "face": {
       "wants": "linen"
      }
-    }
+    },
+    "pattern": "sampler"
    }
   ],
   "scales": [
@@ -17729,7 +17837,8 @@
      1800,
      1904
     ],
-    "model": "map_rollers"
+    "model": "map_rollers",
+    "pattern": "map"
    }
   ],
   "scripture_text": [
@@ -17738,7 +17847,8 @@
      1800,
      1904
     ],
-    "model": "sheet"
+    "model": "sheet",
+    "pattern": "text"
    }
   ],
   "set_tubs": [
@@ -18519,7 +18629,8 @@
      1830,
      1904
     ],
-    "model": "drape"
+    "model": "drape",
+    "pattern": "broadcloth"
    }
   ],
   "tavern_table": [
@@ -18607,7 +18718,8 @@
      "body": {
       "wants": "linen"
      }
-    }
+    },
+    "pattern": "towel"
    }
   ],
   "towel_rail": [
@@ -18616,7 +18728,8 @@
      1800,
      1904
     ],
-    "model": "towel_rail"
+    "model": "towel_rail",
+    "pattern": "towel"
    }
   ],
   "toy_cupboard": [
@@ -18779,7 +18892,8 @@
      1800,
      1904
     ],
-    "model": "map_rollers"
+    "model": "map_rollers",
+    "pattern": "map"
    }
   ],
   "wall_shelves": [
@@ -18979,7 +19093,8 @@
      1850,
      1904
     ],
-    "model": "window_shade"
+    "model": "window_shade",
+    "pattern": "holland"
    }
   ],
   "wine_bin": [
