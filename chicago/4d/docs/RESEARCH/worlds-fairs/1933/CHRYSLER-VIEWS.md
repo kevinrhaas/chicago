@@ -37,7 +37,7 @@ Seven 1933 prints at the Elmhurst History Museum (`elmhurst_century_progress_pri
 - The walls are plain, smooth and white, with no base course and no joints that read at this distance. The paint is now a whiter tone (it was cream).
 - The band at the head of the rotunda's lower glass is a gallery. People stand on it behind a thin two-rail guard. The model's band is now 0.95 m deep with that guard. Its true depth is not known.
 - Beside each tall blade the wall with the dark slots is **curved**, and the terrace roof carries free-standing letters and three-tier disc lamps. Both are built now: see the next two sections.
-- The six slots beside each name end in a row of small square openings at the top. Not built.
+- The six slots beside each name end in a row of small square openings at the top. Built since T-4603.
 
 
 ## The towers in four prints (T-4594)
@@ -56,4 +56,4 @@ The pool-walk print and [M79.11.64](https://hub.catalogit.app/elmhurst-history-m
 
 The same prints show white standards along the terrace, tall and short by turns on the pool side, each carrying a conical cap over two discs. The model stands thirteen on the east side (6.1 m and 3.5 m by turns) and eight on the west (3.5 m). Their undersides light at night. Counts, spacing and heights are by eye (L-1933-chrysler-roofline-4594).
 
-Still not built: the long reflecting pool on the axis north of the rotunda, with its stepped edge, benches, jets and slim evergreens. The model has the main walk and a lawn there; a pool needs the walk, the lawn and the crowd's routes moved. The row of small square openings at the head of the six slots beside each name is also not built.
+Still not built: the long reflecting pool on the axis north of the rotunda, with its stepped edge, benches, jets and slim evergreens. The model has the main walk and a lawn there; a pool needs the walk, the lawn and the crowd's routes moved. The row of small square openings at the head of the six slots beside each name is built since T-4603, 0.34 m square by eye.
