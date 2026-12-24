@@ -1,0 +1,54 @@
+{
+ "id": "1893-caravels",
+ "year": 1893,
+ "seconds": 8,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Santa Maria at the Casino quay, then Pinta and Ni\u00f1a stern to stern below the Agricultural Building: low dolly over the South Inlet water turning down the channel.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:5313,local_n:-11949,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('10:30',{date:'1893-07-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 5378.0,
+   "n": -11971.0,
+   "alt": 2.6,
+   "look": [
+    5314.0,
+    -11949.0,
+    5.0
+   ]
+  },
+  {
+   "e": 5340.0,
+   "n": -11969.5,
+   "alt": 3.0,
+   "look": [
+    5303.0,
+    -11952.0,
+    5.0
+   ]
+  },
+  {
+   "e": 5302.0,
+   "n": -11970.0,
+   "alt": 3.4,
+   "look": [
+    5262.0,
+    -11988.0,
+    4.5
+   ]
+  },
+  {
+   "e": 5268.0,
+   "n": -11979.0,
+   "alt": 3.8,
+   "look": [
+    5243.0,
+    -12025.0,
+    4.0
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
+}
