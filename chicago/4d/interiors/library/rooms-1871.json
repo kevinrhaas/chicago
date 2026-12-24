@@ -308,11 +308,11 @@
       "ceiling": { "form": "open_joists", "drop_m": 0 },
       "finishes": { "floor": "plank_and_earth", "walls": "rough_boards", "ceiling": "joists" },
       "windows": { "shutters": true },
-      "furnishing": ["horse_stalls", "manger", "feed_bin", "harness_pegs"],
+      "furnishing": ["horse_stalls", "manger", "hay_rack", "feed_bin", "feed_box", "harness_pegs"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }],
       "grade": "reconstructed",
       "sources": ["sanborn_1868_9_chicago_insurance_map", "colbert_chamberlin_1871_great_conflagration"],
-      "note": "T-4079: the stalls along the walls, open to a gangway. Sanborn's 1868-9 key marks stables among the buildings it maps, and Colbert and Chamberlin (p. 226) found the ground the fire crossed first 'thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds'. Neither shows a stable's inside, so the stalls are reconstructed."
+      "note": "T-4079: the stalls along the walls, open to a gangway. Sanborn's 1868-9 key marks stables among the buildings it maps, and Colbert and Chamberlin (p. 226) found the ground the fire crossed first 'thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds'. Neither shows a stable's inside, so the stalls are reconstructed. T-4577: an iron hay rack over the manger and a feed box by the gangway, the fittings the period kit already held for stables."
     },
     "tack_room": {
       "label": "Harness room",
@@ -321,11 +321,11 @@
       "min_width_m": 1.2,
       "ceiling": { "form": "open_joists", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "joists" },
-      "furnishing": ["harness_pegs", "saddle_rack", "bench", "stove"],
+      "furnishing": ["harness_pegs", "saddle_rack", "saddle_peg", "bench", "stove"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.03 }],
       "grade": "reconstructed",
       "sources": ["edwards_chicago_directory_1871"],
-      "note": "T-4079: the harness room partitioned off a stable's flank. Edwards' 1871 classified directory has headings for Saddle and Harness Makers, Horse Collars and Horse Shoers: the trade that filled one. No record read here shows the room; it is reconstructed."
+      "note": "T-4079: the harness room partitioned off a stable's flank. Edwards' 1871 classified directory has headings for Saddle and Harness Makers, Horse Collars and Horse Shoers: the trade that filled one. No record read here shows the room; it is reconstructed. T-4577: a saddle bracket on the wall beside the saddle horse."
     },
     "carriage_floor": {
       "label": "Carriage floor",
@@ -335,11 +335,11 @@
       "ceiling": { "form": "open_joists", "drop_m": 0 },
       "finishes": { "floor": "plank_and_earth", "walls": "rough_boards", "ceiling": "joists" },
       "windows": { "shutters": true },
-      "furnishing": ["carriages", "harness_pegs", "water_trough"],
+      "furnishing": ["carriages", "harness_pegs", "oat_bin", "water_trough"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }],
       "grade": "reconstructed",
       "sources": ["andreas_1885_v2_wrights_livery_stables_plate", "edwards_chicago_directory_1871"],
-      "note": "T-4079: a livery's floor inside its street doors, where carriages stand shafts up and are run out; its stable is behind a cross wall. Andreas's plate of Wright's livery stables (State and Kinzie, burned 2:30 on the fire's night) draws its carriage doorways with carriages before them, and Edwards' 1871 directory classifies Livery, Boarding and Sale Stables (p. 1044). Neither shows the floor inside; it is reconstructed."
+      "note": "T-4079: a livery's floor inside its street doors, where carriages stand shafts up and are run out; its stable is behind a cross wall. Andreas's plate of Wright's livery stables (State and Kinzie, burned 2:30 on the fire's night) draws its carriage doorways with carriages before them, and Edwards' 1871 directory classifies Livery, Boarding and Sale Stables (p. 1044). Neither shows the floor inside; it is reconstructed. T-4577: an oat bin by the doors."
     },
     "hay_loft": {
       "label": "Hay loft",
