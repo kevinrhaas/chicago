@@ -1,6 +1,7 @@
 import { motorSigns } from './general-motors-signs-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { SHOWROOM, showroomRoom, showroomCar } from './showrooms-1933.js';
+import { havolineBase } from './havoline-base-1933.js';
 
 /** Century of Progress exteriors. Guide photographs, printed pp. 62, 85,
  * 87 and 101. The April plans set the dimensions and compass directions. */
@@ -34,6 +35,96 @@ export function facadeFrame(datum, {strip, vertex, slab}) {
 }
 
 const ivory='#fff8e6', ash='#cac6b9', shade='#383738', bronze='#605243';
+
+// T-4601. The gilt eagle over each blue portal on the lagoon walls of the Federal and
+// States group (View Book leaf 59): two wings bowed over the lintel, the body between
+// them and the tail on the middle pier. Feather counts and relief are reconstructed
+// (L-1933-states-portals-4601). s is half the wingspan in metres.
+export function giltEagle({xy},datum,{vertex,light},x,y,s,out) {
+  const gold='#e3a83a', pale='#f3c766', deep='#a8701f';
+  const put=(u,v,d,c)=>vertex(xy(x+u*s,out+d),datum+y+v*s,c);
+  const fan=(pts,d,c)=>{
+    for (let i=1;i<pts.length-1;i++) { put(...pts[0],d,c); put(...pts[i],d,c); put(...pts[i+1],d,c); }
+    if (light) return;
+    pts.forEach((p,i)=>{
+      const q=pts[(i+1)%pts.length];
+      for (const [r,k] of [[p,-.02],[q,-.02],[q,d],[p,-.02],[q,d],[p,d]]) put(...r,k,deep);
+    });
+  };
+  const arch=[[.12,.42],[.27,.53],[.46,.57],[.67,.50],[.85,.35],[.97,.15],[1,-.07]];
+  const hem=t=>[.1+.9*t,.05-.12*t+.05*Math.sin(t*Math.PI)];
+  for (const m of [1,-1]) {
+    const flip=pts=>m>0 ? pts : pts.map(([u,v])=>[-u,v]).reverse();
+    fan(flip([[.08,.05],[.55,.02],[1,-.07],...arch.slice(0,-1).reverse()]),.05,deep);
+    // Long feathers hang from the bow of the wing, each with a lit and a shaded web.
+    const n=light ? 7 : 11;
+    for (let i=0;i<n;i++) {
+      const t=(i+.5)/n, k=t*(arch.length-1), j=Math.min(arch.length-2,Math.floor(k)), f=k-j;
+      const root=[0,1].map(a=>arch[j][a]+f*(arch[j+1][a]-arch[j][a]));
+      const tip=hem(t), half=.44/n, mid=[root[0]*.86+tip[0]*.14,root[1]*.8+tip[1]*.2];
+      const l=[tip[0]-half,tip[1]+.05], r=[tip[0]+half,tip[1]+.02], b=[tip[0],tip[1]-.03];
+      const web=(a,c,e,tint)=>{
+        for (const p of m>0 ? [a,c,e] : [[-a[0],a[1]],[-e[0],e[1]],[-c[0],c[1]]]) put(...p,.1,tint);
+      };
+      web(mid,l,b,gold); web(mid,b,r,m>0 ? pale : gold);
+    }
+    // The covert along the top of the wing.
+    for (let i=0;i<arch.length-1;i++) {
+      const a=arch[i], c=arch[i+1], e=[c[0]*.93,c[1]*.84-.01], g=[a[0]*.93,a[1]*.84-.01];
+      fan(flip([g,e,c,a]),.13,pale);
+    }
+  }
+  fan([[-.05,-.34],[.05,-.34],[.09,-.14],[-.09,-.14]],.1,gold);
+  fan([[0,-.2],[.1,.02],[.13,.3],[.07,.5],[-.07,.5],[-.13,.3],[-.1,.02]],.17,gold);
+  fan([[-.07,.47],[.07,.47],[.08,.62],[.02,.7],[-.06,.68],[-.15,.58],[-.07,.58]],.2,pale);
+  if (!light) for (let i=0;i<4;i++) for (const u of [-.05,.05])
+    fan([[u,.02+.1*i],[u+.045,.08+.1*i],[u,.13+.1*i],[u-.045,.08+.1*i]],.2,pale);
+}
+
+// Leaf 59 again. A blue frame with a pair of dark doorways, a blue pier between them and
+// the eagle on the lintel. Sizes scaled from the 22-foot wall in the drawing.
+export function eaglePortal(face,datum,api,x) {
+  const {panel,ledge}=face, blue='#2c62a6', deep='#1b3f7a', night='#131d3b', gold='#d9a441';
+  ledge(x-3.05,x+3.05,-.3,.12,'#c9c4b4',.95);
+  for (const u of [-2.72,0,2.72]) ledge(x+u-.33,x+u+.33,.12,3.42,blue,.42,deep);
+  ledge(x-3.05,x+3.05,3.42,3.98,blue,.5,deep);
+  ledge(x-3.05,x+3.05,3.98,4.09,gold,.56);
+  for (const m of [-1,1]) {
+    const c=x+m*1.36;
+    panel(c-1.03,c+1.03,.12,3.42,night,.05);
+    // Two leaves to a doorway, a glazed light and a kick plate in each, a transom above.
+    for (const k of [-1,1]) {
+      const d=c+k*.5;
+      panel(d-.46,d+.46,.16,2.44,deep,.08);
+      panel(d-.31,d+.31,.86,2.24,'#3d5f7c',.1);
+      panel(d-.4,d+.4,.24,.5,gold,.1);
+      panel(d-k*.38-.03,d-k*.38+.03,.98,1.42,gold,.13);
+    }
+    panel(c-.92,c+.92,2.62,3.28,'#3d5f7c',.08);
+    if (!api.light) {
+      for (const u of [-.46,0,.46]) panel(c+u-.025,c+u+.025,2.62,3.28,blue,.11);
+      ledge(c-1.03,c+1.03,2.47,2.58,blue,.16,deep);
+    }
+  }
+  giltEagle(face,datum,api,x,4.38,2.95,.44);
+}
+
+// The lagoon walls stand in broad tinted fields under a white rail (leaf 59: grey-blue at
+// the portal, then green, then cream). Fields as [from, to, tint] along the wall.
+export function wallFields({panel,ledge},fields,lo,hi) {
+  fields.forEach(([a,b,tint],i)=>{
+    panel(a,b,lo,hi,tint,.02);
+    if (i) ledge(a-.05,a+.05,lo,hi,'#fbf6e6',.08,'#b9b3a2');
+  });
+}
+export function roofRail({ledge,panel},x0,x1,y,light) {
+  for (const h of [.34,.68,1.02]) ledge(x0,x1,y+h-.05,y+h,'#fdfaf0',.06,'#c9c4b4');
+  const n=Math.max(1,Math.round((x1-x0)/(light ? 4.9 : 2.45)));
+  for (let i=0;i<=n;i++) {
+    const x=x0+(x1-x0)*i/n;
+    panel(x-.05,x+.05,y,y+1.02,'#fdfaf0',.075);
+  }
+}
 const mix=(p,q,t)=>p.map((v,i)=>v+t*(q[i]-v));
 
 function around(pts,visit) {
@@ -540,8 +631,12 @@ export function drawFederal(record,datum,bottom,api) {
       const jamb=c+side*2.84;
       ledge(jamb-.27,jamb+.27,.04,head-.17,gold,.71,brass);
       const field=c+side*4.57;
-      panel(field-1.46,field+1.46,.18,3.7,glass,.12);
-      panel(field-1.46,field+1.46,4.08,head-.17,glass,.12);
+      // T-4601. Leaf 59 paints these fields in two blues between white bars, not as glass.
+      for (const [k,tint] of [[-1,'#3f80b8'],[1,'#5f9fcb']]) {
+        const l=field+(k<0 ? -1.46 : 0);
+        panel(l,l+1.46,.18,3.7,tint,.12);
+        panel(l,l+1.46,4.08,head-.17,k*side<0 ? '#5f9fcb' : '#2f6ba6',.12);
+      }
       ledge(field-1.46,field+1.46,.18,.34,ash,.3,bronze);
       ledge(field-1.46,field+1.46,1.13,1.23,silver,.23,bronze);
       ledge(field-.07,field+.07,.34,head-.17,silver,.29,bronze);
@@ -572,6 +667,14 @@ export function drawFederal(record,datum,bottom,api) {
       strip(xy(x-.056,.63),xy(x+.056,.63),at(4.4),top,silver);
       strip(xy(x,.57),xy(x,.69),at(4.4),top,ash);
       api.flags?.fly(pole,top-.14,3.38,1.78,side===1 ? ivory : blue,{sheet:side===1 ? 1 : 0});
+    }
+    // Leaf 59: pale blue flutes run the full height of the blue wall beside the gate.
+    for (const [l,r] of [[.35,c-6.5],[c+6.5,w-.35]]) {
+      const n=Math.max(0,Math.floor((r-l)/1.3));
+      for (let k=0;k<n;k++) {
+        const x=l+(r-l)*(k+.5)/n;
+        ledge(x-.24,x+.24,.46,h-.3,'#7fb0d8',.17,'#4d80b5');
+      }
     }
     for (let k=0;k<4;k++) {
       const y=4.75+.34*k;
@@ -619,17 +722,15 @@ export function drawFederal(record,datum,bottom,api) {
       }
       const front=(i===0 && j===3) || (i===2 && j===4);
       if (front) {
-        const c=w*(i===0 ? .26 : .4);
-        doors(face,c,5.3);
-        ledge(c-3.31,c+3.31,3.74,4.03,blue,.94,ink);
-        panel(c-3.31,c+3.31,3.95,4.04,gold,.96);
-        for (const [l,r] of [[0,c-3.31],[c+3.31,w]]) ledge(l,r,.36,.58,stone,.16,ash);
-        ledge(c-3.31,c-2.71,.58,3.74,ivory,.24,ash);
-        ledge(c+2.71,c+3.31,.58,3.74,ivory,.24,ash);
-        if (!light) {
-          for (const y of [h+.22,h+.61]) ledge(.08,w-.08,y,y+.06,silver,.083,ash);
-          for (let x=.15;x<w-.1;x+=2.46) ledge(x-.04,x+.04,h,h+.61,silver,.075,ash);
-        }
+        // T-4601. View Book leaf 59: a blue portal under a gilt eagle towards the outer
+        // end of each wing, tinted fields along the wall and a white rail on the roof.
+        const c=w*(i===0 ? .24 : .74), [grey,green,cream]=['#ccd3d8','#b3cbbb','#f7eecb'];
+        const near=i===0 ? [[0,c+5.4,grey],[c+5.4,c+14.5,green],[c+14.5,w,cream]]
+          : [[0,c-14.5,cream],[c-14.5,c-5.4,green],[c-5.4,w,grey]];
+        wallFields(face,near,.46,h-.3);
+        eaglePortal(face,datum,api,c);
+        for (const [l,r] of [[0,c-3.1],[c+3.1,w]]) ledge(l,r,.36,.58,stone,.16,ash);
+        roofRail(face,.08,w-.08,h,light);
       } else if (w>16) {
         const n=Math.floor(w/5);
         for (let k=0;k<n;k++) {
@@ -1061,7 +1162,7 @@ export function drawHavoline(record,datum,bottom,api) {
   const [base,tower]=record.parts;
   const frame=facadeFrame(datum,api), word=signWriter(datum,api);
   const h=tower.height_m;
-  api.draw(base,datum,bottom);
+  havolineBase(record.parts,frame,datum,bottom,api);
   around(tower.pts,(a,b,j)=>{
     const face=frame(a,b), {w,panel,ledge}=face;
     api.strip(a,b,datum+tower.base_m,datum+h,ivory);

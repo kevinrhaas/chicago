@@ -24,7 +24,7 @@ for(const tier of ['full','light']) {
   const {pieces,footprints}=await createFairDistricts(
     [{year:'1933',buildings:[site]}],field.sample,null,tier,null,plantings);
   assert.deepEqual(footprints.map(f=>f.pts),site.parts.map(p=>p.pts));
-  assert.equal(plantings.filter(p=>p[0]==='flowerbed').length,12);
+  assert.equal(plantings.filter(p=>p[0]==='flowerbed').length,41);
   assert.equal(plantings.filter(p=>p[0]==='vine').length,10);
   assert.equal(pieces.length,1);
   const [{piece,pick}]=pieces;

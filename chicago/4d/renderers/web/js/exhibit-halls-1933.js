@@ -1050,11 +1050,11 @@ function courtWalk(record,datum,bottom,api,frame) {
     }
     names.forEach((name,k)=>{
       let x=pitch*(k+.5+(arch && k>=Math.floor(n/2) ? 1.45 : 0));
-      const size=.52, long=size*(name.length-1)*.98+size*.9;
+      const size=.6, long=size*(name.length-1)*.98+size*.9;
       // Slide a name that the stair would cross to the clear side of its bay.
       if(Math.abs(x-mid)<2.6+long/2) x=mid+(x<mid ? -1 : 1)*(2.7+long/2);
       if(x-long/2<.1 || x+long/2>w-.1) return;
-      word(face,name,x*scale-long/2,2.72,size,'#7c4f1c',{radius:.075,advance:.98,depth:.085,inlay:true,glyphs:courtCaps});
+      word(face,name,x*scale-long/2,2.67,size,'#6a3f14',{radius:.085,advance:.98,depth:.085,inlay:true,glyphs:courtCaps});
     });
   };
   for(const [i,run] of path.entries()){
