@@ -1,0 +1,21 @@
+{
+ "note": "1871 AI-drawn references for two more lamps (T-4586): a table kerosene lamp and a gas wall bracket.",
+ "jobs": [
+  {
+   "name": "table_lamp_drawn-s1",
+   "kind": "table_lamp",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/table_lamp.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.5
+  },
+  {
+   "name": "gas_bracket_drawn-s1",
+   "kind": "gas_bracket",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/gas_bracket.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.3
+  }
+ ]
+}
