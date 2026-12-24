@@ -619,6 +619,21 @@ export const FAMILIES = {
       });
       return;
     }
+    if (style === 'pew' && PEW_ENDS[p.ends]) {
+      // a church's pew of the 1850s-1860s: shaped ends with a fielded panel toward the aisle, the
+      // back a little under the ends' crest, a capping rail, a book ledge and (asked) a kneeler
+      B.as('frame', () => {
+        pewEnds(B, w, h, d, p);
+        const t = p.end_t ?? 0.045, top = h * 0.93;
+        // (the boards' ends stand inside the end boards and are not drawn)
+        B.box(-w / 2 + t, seatH - 0.04, -d / 2, w / 2 - t, seatH, d / 2 - 0.02, '+x-x');
+        B.box(-w / 2 + t, 0, -d / 2, w / 2 - t, top, -d / 2 + 0.03, '-y+x-x');
+        B.box(-w / 2 + t, top, -d / 2 - 0.015, w / 2 - t, top + 0.03, -d / 2 + 0.045, '-y+x-x');     // the back's capping
+        B.box(-w / 2 + t, h - 0.27, -d / 2 - 0.12, w / 2 - t, h - 0.25, -d / 2, '+x-x');             // the book ledge behind
+        if (p.kneeler) B.box(-w / 2 + t, 0.12, -d / 2 - 0.3, w / 2 - t, 0.16, -d / 2 - 0.1, '');      // the kneeling board
+      });
+      return;
+    }
     if (style === 'settle' || style === 'pew') {
       B.as('frame', () => {
         for (const sx of [-1, 1]) B.box(sx > 0 ? w / 2 - 0.03 : -w / 2, 0, -d / 2, sx > 0 ? w / 2 : -w / 2 + 0.03, style === 'pew' ? h : seatH + 0.2, d / 2, '-y');
@@ -1331,6 +1346,50 @@ export const FAMILIES = {
 /** A soft cloth's skirt (the `drape` family): faces around and down, how far its folds swing out
  *  at the hem (m, and at most 0.22 of its drop), folds around, and how much lower a corner's point hangs. */
 export const DRAPE = { around: 48, rows: 2, swing_m: 0.035, folds: 14, point_m: 0.04 };
+/** A pew end's top edge from the back to the front, as shares of the pew's depth (0 at its middle)
+ *  and height: `scroll` sweeps down from the crest to an arm that rolls up at the aisle, `shoulder`
+ *  falls to a level arm with a rounded nose. `panel` is the head of the end's fielded panel. */
+export const PEW_ENDS = {
+  scroll: [[-0.53, 0.91], [-0.49, 0.98], [-0.4, 1], [-0.28, 0.99], [-0.14, 0.91], [0, 0.78], [0.13, 0.69], [0.26, 0.655], [0.36, 0.68], [0.44, 0.745], [0.51, 0.76], [0.56, 0.715]],
+  shoulder: [[-0.53, 0.9], [-0.49, 0.975], [-0.41, 1], [-0.3, 0.985], [-0.18, 0.9], [-0.06, 0.78], [0.05, 0.72], [0.3, 0.705], [0.47, 0.695], [0.54, 0.655], [0.56, 0.6]],
+};
+const PEW_PANEL = {
+  lancet: [[-0.34, 0.1], [0.34, 0.1], [0.34, 0.44], [0, 0.62], [-0.34, 0.44]],
+  round: [[-0.34, 0.1], [0.34, 0.1], [0.34, 0.44], [0.2, 0.57], [0, 0.615], [-0.2, 0.57], [-0.34, 0.44]],
+};
+function pewEnds(B, w, h, d, p) {
+  const t = p.end_t ?? 0.045, top = PEW_ENDS[p.ends].map(([z, y]) => [z * d, y * h]);
+  const panel = (PEW_PANEL[p.panel] ?? []).map(([z, y]) => [z * d, y * h]);
+  for (const sx of [-1, 1]) {
+    const xo = sx * w / 2, xi = sx * (w / 2 - t), x0 = Math.min(xo, xi), x1 = Math.max(xo, xi);
+    // a quad or a triangle in the plane x, given by (z, y) corners counterclockwise seen along +z right,
+    // y up; `out` is the side its front looks to
+    const flat = (x, pts, out) => {
+      const q = (out > 0 ? pts.slice().reverse() : pts).map(([z, y]) => [x, y, z]), uv = q.map(([, y, z]) => [out * -z, y]);
+      if (q.length === 3) B.tri(q[0], q[1], q[2], uv); else B.quad(q[0], q[1], q[2], q[3], uv);
+    };
+    for (let k = 0; k + 1 < top.length; k++) {
+      const [za, ya] = top[k], [zb, yb] = top[k + 1], run = Math.hypot(zb - za, yb - ya);
+      flat(xo, [[za, 0], [zb, 0], [zb, yb], [za, ya]], sx);
+      flat(xi, [[za, 0], [zb, 0], [zb, yb], [za, ya]], -sx);
+      B.quad([x0, ya, za], [x0, yb, zb], [x1, yb, zb], [x1, ya, za], [[x0, 0], [x0, run], [x1, run], [x1, 0]]);   // the edge's top
+    }
+    const [zf, yf] = top.at(-1), [zr, yr] = top[0];
+    B.quad([x0, 0, zf], [x1, 0, zf], [x1, yf, zf], [x0, yf, zf], [[x0, 0], [x1, 0], [x1, yf], [x0, yf]]);
+    B.quad([x1, 0, zr], [x0, 0, zr], [x0, yr, zr], [x1, yr, zr], [[-x1, 0], [-x0, 0], [-x0, yr], [-x1, yr]]);
+    if (panel.length < 3) continue;
+    // the fielded panel on the aisle's face: a raised field with bevelled edges
+    const cz = panel.reduce((a, q) => a + q[0], 0) / panel.length, cy = panel.reduce((a, q) => a + q[1], 0) / panel.length;
+    const field = panel.map(([z, y]) => [cz + (z - cz) * 0.8, cy + (y - cy) * 0.86]), xf = xo + sx * 0.014;
+    for (let k = 1; k + 1 < field.length; k++) flat(xf, [field[0], field[k], field[k + 1]], sx);
+    for (let k = 0; k < panel.length; k++) {
+      const j = (k + 1) % panel.length;
+      const a = [xo, panel[k][1], panel[k][0]], b = [xo, panel[j][1], panel[j][0]], c = [xf, field[j][1], field[j][0]], e = [xf, field[k][1], field[k][0]];
+      const uv = [[0, 0], [0.3, 0], [0.3, 0.05], [0, 0.05]];
+      if (sx > 0) B.quad(b, a, e, c, [uv[1], uv[0], uv[3], uv[2]]); else B.quad(a, b, c, e, uv);
+    }
+  }
+}
 
 /** T-4075: HUNG_CLOTH's rows from the hem up: [height, half-width, fold depth], as shares of the
  *  piece's height, width and depth. The cloth is gathered to a fifth of its width at the peg. */

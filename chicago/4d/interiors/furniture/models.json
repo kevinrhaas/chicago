@@ -501,6 +501,13 @@
    "kind": "common goods",
    "what": "the turned and stacked forms of small household things",
    "opened": false
+  },
+  "pew_type": {
+   "title": "Church pews with shaped ends of the type: a scrolled or shouldered end board with a sunk or fielded panel, a capped back, a book ledge (surviving pews of the type)",
+   "date": "1840s-1870s",
+   "kind": "museum pieces",
+   "what": "the end board's outline, its panel and the back's capping; no pew of either church is known, and nothing was read off a picture",
+   "opened": false
   }
  },
  "models": {
@@ -2742,6 +2749,55 @@
     }
    },
    "reference": "church_1833"
+  },
+  "pew_scroll": {
+   "family": "seat",
+   "size": [
+    4.8,
+    0.95,
+    0.62
+   ],
+   "params": {
+    "style": "pew",
+    "ends": "scroll",
+    "panel": "lancet"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "pew_type"
+  },
+  "pew_shoulder": {
+   "family": "seat",
+   "size": [
+    4.8,
+    0.95,
+    0.62
+   ],
+   "params": {
+    "style": "pew",
+    "ends": "shoulder",
+    "panel": "round",
+    "kneeler": true
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "pew_type"
   },
   "settee": {
    "family": "seat",
@@ -19471,7 +19527,7 @@
      1840,
      1904
     ],
-    "model": "pew",
+    "model": "pew_scroll",
     "materials": {
      "frame": {
       "material": "pine_boards",
@@ -19490,7 +19546,7 @@
      1840,
      1904
     ],
-    "model": "pew",
+    "model": "pew_shoulder",
     "materials": {
      "frame": {
       "material": "pine_boards",

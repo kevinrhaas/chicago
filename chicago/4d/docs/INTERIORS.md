@@ -2161,7 +2161,7 @@ See L-1871-crosbys-upper-rooms-4087.
 
 | Place | Entrance | Rooms | Flights | Route |
 | --- | --- | ---: | ---: | --- |
-| Second Presbyterian | any of the three Wabash Avenue doors | 11 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and the lecture room. |
+| Second Presbyterian | any of the three Wabash Avenue doors | 13 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and, through a lobby off each side gallery, the half-round lecture room. |
 | St. Michael's | up five steps to the middle door | 8 | 0 | Through the vestibule under the loft into the nave between its columns, down the aisles to the side altars, through the altar rail's gate to the high altar and the sacristies either side. |
 
 The plans are written by `interiors/lib/church-1871.mjs`; `interiors/lib/church-decor.mjs`
@@ -2176,7 +2176,18 @@ Seen from inside a landmark, a street tree's outer sprays stood in its galleries
 trees' crown fit (`lay_1871_street_furniture.py`) now gives a walkable landmark's walls the
 crown's full reach, which set four trees smaller and left one out.
 
-See L-1871-church-naves-interiors-4092.
+The pews' ends are shaped (`models.json` `pew_scroll` and `pew_shoulder`, the seat builder's `ends`
+and `panel` in `models.mjs`): a scrolled arm with a pointed raised panel in the Second
+Presbyterian, a shouldered arm, a round-headed panel and a kneeling board in St. Michael's. The
+plain `pew` other years place is unchanged. The Second Presbyterian's communion table is drawn by
+`church-decor.mjs` (`plan.church.table`), like the altars; its organ gallery's front stands in
+five bays (`galleries.bay_m`), so the middle aisle is clear of columns; its lecture room is a
+half-round of twelve sides (Andreas: "semicircular") with a lobby in each corner it leaves.
+St. Michael's pulpit stands at the nave's head, on the west side of the sanctuary arch, its stair
+coming up from the west aisle, and the sacristies' doors stand at the ends of the wall aisles,
+clear of the side altars.
+
+See L-1871-church-naves-interiors-4092 and L-1871-churches-interiors.
 
 ## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
 
