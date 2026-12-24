@@ -1021,7 +1021,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const below = rooms.get(s.from?.room), above = rooms.get(s.to?.room);
     if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
     B.cell = roomIndex.get(below.id);
-    emitFlight(B, s, below, above, levels, stairs, hotel && hotelStairFinish(plan.building, below.level));
+    // T-4090: a plan's flight may carry its own finish (the Chamber of Commerce's iron stairways)
+    emitFlight(B, s, below, above, levels, stairs, (hotel && hotelStairFinish(plan.building, below.level)) || s.finish);
     const fd = flightDirection(s, below, above, stairs);
     // T-4088 railed the hotels' wells; Kevin, 2026-12-17 ("I doubt the lack of railings"): every
     // building's well is railed on the landing, as a builder's stair of the day was

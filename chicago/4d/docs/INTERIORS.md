@@ -2260,6 +2260,17 @@ The Court House's court room has no outside window: the wings cover the old
 house's east and west faces. Its daylight comes only from the dome's light.
 See L-1871-court-chamber-interiors-4090.
 
+The court is fitted as the Tribune (1870) gives the Recorder's Court in the
+same building: `civic-decor.mjs courtFittings` places the judge's bench on its
+dais at the north end, the clerk's enclosure, the witness stand, the jury box
+on the east wall and the bar with its gate, and draws them in walnut into the
+room's own batches. The plan holds each footprint with a low `stair_rail`
+blocker (as St. Michael's pulpit) and raises the chairs that stand on them.
+The exchange hall takes the president's dais (`exchangeDais`) and two chalked
+quotation boards under the gallery. A plan's flight may carry its own `finish`,
+and the Chamber's four stairways use one for iron. See
+L-1871-civic-fittings-4090b.
+
 ## Crosby’s Opera House on October 8, 1871 (T-4086)
 
 Enter through the central Washington Street door. The hall leads to a foyer and the

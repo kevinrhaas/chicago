@@ -7,7 +7,7 @@
   "describes_date": "1870-02 (the wings nearly finished; rooms as assigned for May 1870)",
   "repository": "Chicago Tribune; transcription on chicagology.com.",
   "url": "https://chicagology.com/prefire/prefire003/",
-  "locator": "On the Chicagology Court House page: corridors fourteen feet wide from Clark Street to LaSalle Street; in the county half of the old building the Treasurer's office and vault on the main floor, \"the Circuit Court, which remains as now\" on the second floor with side halls to the jury rooms, and the Superior Court room \"as now\" on the third floor; in the city half the Mayor's office and City Clerk on the main floor, the Board of Education in the north half and the Board of Public Works in the south half on the second, the Corporation Counsel's four rooms, the Board of Health and a Recorder's Court jury room on the third; corridors and stairways floored with iron, rooms with alternate oak and black walnut.",
+  "locator": "On the Chicagology Court House page: corridors fourteen feet wide from Clark Street to LaSalle Street; in the county half of the old building the Treasurer's office and vault on the main floor, \"the Circuit Court, which remains as now\" on the second floor with side halls to the jury rooms, and the Superior Court room \"as now\" on the third floor; in the city half the Mayor's office and City Clerk on the main floor, the Board of Education in the north half and the Board of Public Works in the south half on the second, the Corporation Counsel's four rooms, the Board of Health and a Recorder's Court jury room on the third; corridors and stairways floored with iron, rooms with alternate oak and black walnut. On the third floor of the wing, the Recorder's Court room, \"containing, besides the raised platform for the Judge, enclosure for the Clerk, jurors, attorneys, witnesses, etc., seats for eighty-four spectators\" (read 2026-12-24 for the Circuit Court's fittings).",
   "tier": 2,
   "rights_status": "public_domain",
   "rights_note": "A US newspaper article published in 1870, in the public domain. Read for the assignment of rooms; no asset is derived from it.",
@@ -18,10 +18,12 @@
   "what_it_supplies": [
     "which offices and courts stood in which half and storey of the old building in 1870",
     "the corridors' width and their iron floors",
-    "oak and black walnut floors in the wings' rooms"
+    "oak and black walnut floors in the wings' rooms",
+    "how a court room in the building was fitted in 1870: the judge's raised platform, enclosures for the clerk, jurors, attorneys and witnesses, and seats for eighty-four spectators (the Recorder's Court)"
   ],
   "what_it_does_not_supply": [
-    "the old building's own room sizes after 1858",
-    "colours, furniture or lighting"
+    "colours or lighting",
+    "the Circuit Court room's own furniture, which it keeps \"as now\" without describing",
+    "the old building's own room sizes after 1858"
   ]
 }
