@@ -16,6 +16,7 @@
  * slice ends changes nothing. tools/test_human_stalls.mjs checks it against Box3.setFromObject.
  */
 import * as THREE from 'three';
+import { SLICE } from './human-build-steps.js';
 
 export const HEIGHT_SLICE = 4096;   // vertices a step (about 2 ms for a near body on a cloud machine)
 
@@ -71,7 +72,7 @@ export function* boxSteps(root, slice = HEIGHT_SLICE) {
             skinnedBox(object, target, from, to, bones);
             spent += to - from;
             from = to;
-            if (spent >= slice) { spent = 0; yield; }
+            if (spent >= slice) { spent = 0; yield SLICE; }
           }
           object.boundingBox = target;
         } else object.computeBoundingBox();
