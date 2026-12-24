@@ -37,6 +37,17 @@ function pews(P, rid, level, x0, x1, z0, z1, { pitch = 0.95, facing = 90, prefix
   return n;
 }
 
+/**
+ * T-4599. A fitting church-decor.mjs draws from blocks, as a piece of the period-furniture collection
+ * stands in its place on a computer (door.mjs prepareEntry, `drawn`): the seat it is drawn at, the
+ * decor it `replaces` and the seats it `drops` (candlesticks that stood on the blocks; the drawn
+ * altar carries its own). It never blocks: the fitting's own seat already holds the visitor off.
+ */
+const fitting = (id, rid, piece, replaces, at, floor_m, facing_deg, footprint, height_m, drops = []) => ({
+  id, room: rid, group: 'authored', piece, anchor: 'centre', at: at.map(r3), floor_m: r3(floor_m), facing_deg,
+  footprint: footprint.map(r3), height_m, blocks: false, tags: ['fitting'], grade: 'reconstructed', sources: [], basis: 'reconstructed',
+  replaces, drops });
+
 /** An arcade: an arch to every `bay` metres of the edge from a to b, the piers between them walls. */
 function arcade(P, a, b, from, to, kind, head, bay, pier) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / bay)), w = Math.max(1.0, len / n - pier);
@@ -188,6 +199,11 @@ export function secondPresbyterian({ sidecarOf, library, WALL_M, SCHEMA }) {
   });
   for (const p of P.portals) if (p.kind === 'street_door') p.sill_m = 0;
 
+  // T-4599: the organ's two towers either side of the great window (church-decor.mjs organCase), each a drawn piece
+  const organ = { x: 1.75, z: r3(F + 0.9), w: 2.4, gap: 2.6, level: 1 };
+  const organBack = -22.2 + 0.18, organFront = organ.z + 0.55;
+  const organTowers = [-1, 1].map((sgn, k) => fitting(`organ_tower_${k}`, 'gallery_west', 'organ_case', 'organ_towers',
+    [organ.x + sgn * (organ.gap + organ.w) / 2, (organBack + organFront) / 2], levels[1].floor_m, 90, [organ.w + 0.16, organFront - organBack + 0.08], 6.48));
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'Second Presbyterian Church',
     note: "Entered by any of the three doors on Wabash Avenue (the Michigan Avenue door at the east end is not drawn on the exterior). Andreas (vol. 1, pp. 305-306) gives the lofty interior with walls fifty feet high, galleries along the sides and the choir and organ gallery facing the pulpit, a clock, seats for eighteen hundred, stained glass, the session room and the semicircular lecture room. No picture of the interior is known: the galleries' depth, the stairs, the vestibule, the pews, the pulpit's platform and the colours are reconstructed. See L-1871-church-naves-interiors-4092.",
@@ -196,7 +212,7 @@ export function secondPresbyterian({ sidecarOf, library, WALL_M, SCHEMA }) {
       parts: [{ id: 'church', polygon: rect(-X, F, X, Z) }] },
     walk_cell_m: 0.1, levels, rooms: drawOrder(P, ['church_nave', 'church_gallery']), portals: P.portals, stairs: P.stairs, lamps: P.lamps,
     slots: [], fittings: [], seats: P.seats,
-    church: { kind: 'presbyterian', platform, organ: { x: 1.75, z: r3(F + 0.9), w: 2.4, gap: 2.6, level: 1 }, pews: n,
+    church: { kind: 'presbyterian', platform, organ, pews: n, drawn: organTowers,
       galleries: { level: 1, front: [[[-X + GW, WG], [X - GW, WG]], [[-X + GW, WG], [-X + GW, EZ]], [[X - GW, WG], [X - GW, EZ]]].map((s) => s.map((p) => p.map(r3))) },
       chandeliers: [-6, 0, 6].flatMap((z) => [[0, z]]).map((p) => p.map(r3)), bells: [r3((-X + TX) / 2), r3((F + TZ) / 2)] },
   };
@@ -314,6 +330,26 @@ export function stMichaels({ sidecarOf, library, WALL_M, SCHEMA }) {
   // the choir loft over the vestibule, the organ on it, the arcade's columns
   const columns = [];
   for (let i = 1; i < bays; i++) for (const x of [-NX, NX]) columns.push([x, r3(VZ + bay * i)]);
+  // T-4599: the fittings church-decor.mjs draws from blocks, each as a drawn piece in the blocks' place
+  // and at their size: the high altar and its reredos on the altar steps, the side altars on theirs,
+  // the pulpit, the font, and the rail in sections either side of its gate
+  const drawn = [];
+  {
+    const wall = Z - 0.18, front = altar.z - 0.68;
+    drawn.push(fitting('high_altar_drawn', 'sanctuary', 'high_altar', 'high_altar', [0, (front + wall) / 2], FLOOR + altar.steps * 0.18, 270,
+      [altar.w + 0.8, wall - front], 8.4, [0, 1, 2, 3, 4, 5].map((i) => `altar_candle_${i}`)));
+    for (const [k, [x, z]] of sideAltars.entries()) {
+      const sw = SZ - 0.18, sf = z - 0.47;
+      drawn.push(fitting(`side_altar_${k}_drawn`, k ? 'east_aisle' : 'west_aisle', 'side_altar', 'side_altars', [x, (sf + sw) / 2], FLOOR + 0.14, 270,
+        [2.1, sw - sf], 4.26, [0, 1].map((i) => `side_candle_${k}_${i}`)));
+    }
+    drawn.push(fitting('pulpit_drawn', 'nave', 'gothic_pulpit', 'pulpit', [pulpit[0], pulpit[1] + 0.35], FLOOR, 0, [2.5, 1.8], 4.6));
+    drawn.push(fitting('font_drawn', 'vestibule', 'font', 'font', font, FLOOR, 90, [0.9, 0.9], 1.5));
+    for (const [side, a, b] of [['w', rail.x0, rail.gate[0]], ['e', rail.gate[1], rail.x1]]) {
+      const m = Math.max(1, Math.round((b - a) / 1.5)), len = (b - a) / m;
+      for (let i = 0; i < m; i++) drawn.push(fitting(`altar_rail_${side}_${i}_drawn`, 'sanctuary', 'altar_rail', 'altar_rail', [a + len * (i + 0.5), rail.z], FLOOR, 270, [len, 0.3], 0.84));
+    }
+  }
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: "St. Michael's Church",
     note: "Entered up the steps to the middle door of the Linden Street front. Andreas (vol. 2, p. 405) gives the brick church of 200 by 80 feet, finished just before the fire; the National Register nomination for the Old Town Triangle (item 8) gives the three doors of its front, the 190-foot nave restored to its original form after the fire, the columns and ribbed vaulting, and the choir and organ loft over the entrance. Its 1871 altars, pulpit, pews and colours are not known and are reconstructed (the decoration and altars the nomination describes are of 1881 and 1902). See L-1871-church-naves-interiors-4092.",
@@ -322,7 +358,7 @@ export function stMichaels({ sidecarOf, library, WALL_M, SCHEMA }) {
       parts: [{ id: 'church', polygon: rect(-X, F, X, Z) }] },
     walk_cell_m: 0.1, levels, rooms: drawOrder(P, ['church_nave']), portals: P.portals, stairs: P.stairs, lamps: P.lamps,
     slots: [], fittings: [], seats: P.seats, stoop,
-    church: { kind: 'catholic', columns, rail, altar, sideAltars, pulpit, font, pews: n,
+    church: { kind: 'catholic', columns, rail, altar, sideAltars, pulpit, font, pews: n, drawn,
       loft: { x0: -X, x1: TX, z0: F, z1: VZ, y: LOFT, organ: { x: -NX / 2, w: 5.0 } },
       chandeliers: [-14, -4, 6, 16].map((z) => [0, z]), bells: [r3((TX + X) / 2), r3((F + VZ) / 2)] },
   };
