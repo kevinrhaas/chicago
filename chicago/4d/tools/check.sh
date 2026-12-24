@@ -10666,5 +10666,13 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4294 (People H08): the paired close-up candidate (?closeup=h08, human-closeup.js) is off by
+# default, touches only John Glessner's and Mary Reynolds' near levels, eases a collar out of the
+# neck and smooths its edge without writing the shared source, tells covered scalp from bare skin
+# and is wired after the hair and cloth, before the eyes are fitted (under a second). Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's near levels, collars eased to their gap and smoothed with the shared source unwritten, covered scalp told from bare skin, wired after hair and cloth and before the eyes (T-4294)" \
+  node tools/test_human_closeup.mjs
+
 check_summary
 exit $CHECK_FAILED

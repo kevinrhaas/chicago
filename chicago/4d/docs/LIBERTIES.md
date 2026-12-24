@@ -52643,3 +52643,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-closeup-h08-4294 — A close-up candidate for John Glessner and Mary Reynolds
+
+**Decision:** Behind `?closeup=h08`, draw the near levels of John J. Glessner and Mary Reynolds with a lash line and socket shade, hair roots on the skin beside the hairline and moustache, a cap tinted to the strands over it, a hairline that breaks into strand ends, and collars eased off the neck. Off by default.
+**Evidence:** None for these details. The faces, hair colours, dress and bodies are the existing records for both people; nothing here changes who either person is or what they wear.
+**What is reconstructed:** The lash line's darkness and width, the socket's tint, the root speckle, the strands' length at the hairline and the collar's 4 mm gap are rendering choices made to remove cut edges, holes and floating hair seen in close-up. They are not measurements of either person.
+**How to resolve:** The owner's blind review at 1.5 and 3 m in sun and shade decides whether the candidate replaces today's drawing. Period photographs of the pair would fix the hairline and collar heights.
+**Ticket:** T-4294.
+**Recorded:** 2026-12-24.
