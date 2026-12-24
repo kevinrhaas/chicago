@@ -20,6 +20,12 @@ const habs='habs_il_1106_illinois_central_station', det='detroit_publishing_illi
 // at the edge of the model's railway ballast (EDGES.md).
 export const STATION={west:1189.5,east:1254.1,north:-2093.5,south:-2147.75,
   officeEast:1207,towerEast:1219,cornice:38.6,ridge:47.85,tower:68.58,shaftTop:54.5,wingEaves:16.5,wingRidge:26};
+// T-4590. The office block's arcade, read off HABS IL-1106 photograph 1 as
+// fractions of the 157 ft main roof: the stone base, the five tiers in each
+// arch, the springing of the half-round lights, the course over them and
+// the small windows under the cornice. `end` is an end arch's centre from
+// the corner on the west side.
+export const ARCADE={base:9.4,tiers:[10.6,14.1,17.6,21.1,24.6],tier:2.5,spring:27.6,half:2.3,course:31.2,attic:32.5,end:4.4};
 // Roosevelt Road viaduct: level over the Illinois Central on the model's
 // Roosevelt Road (USGS 1926), its west ramp from Michigan Avenue past Central
 // Station's south wall and its east ramp bending onto the Field Museum
@@ -226,8 +232,8 @@ function station(ground,confidence,light) {
     sash=0x3a3430,stone=0xb5aa98,clock=0xe2dccb;
   const {west:W,east:E,north:N,south:Sth}=S,OE=S.officeEast,TE=S.towerEast,TN=N-1-12,TW=OE;
   // Office block (west): granite base, brick to the cornice, hipped slate roof.
-  K.box(W,OE,Sth,N,g-.3,g+4.2,granite);
-  K.box(W,OE,Sth,N,g+4.2,g+S.cornice-1.2,brick);
+  K.box(W,OE,Sth,N,g-.3,g+ARCADE.base,granite);
+  K.box(W,OE,Sth,N,g+ARCADE.base,g+S.cornice-1.2,brick);
   K.box(W-.35,OE+.35,Sth-.35,N+.35,g+S.cornice-1.2,g+S.cornice,terra);
   K.hip(W-.2,OE+.2,Sth-.2,N+.2,g+S.cornice,g+S.ridge,slate);
   for(const y of [-14,-30,-44]) K.box(W+5.6,W+11.6,N+y-1.4,N+y+1.4,g+S.cornice+1.5,g+S.cornice+5.2,brickB);
@@ -244,9 +250,17 @@ function station(ground,confidence,light) {
   K.box(TW,TE,TN,N+1,g+6,g+S.shaftTop,brick);
   for(const z of [14,26.5,38,47]) K.box(TW-.15,TE+.15,TN-.15,N+1.15,g+z,g+z+.7,stone);
   K.box(TW-.45,TE+.45,TN-.45,N+1.45,g+S.shaftTop-.9,g+S.shaftTop,terra);
+  // T-4590. HABS photograph 1: a round shaft stands on each corner of the
+  // tower from the base to a small cone above the clock.
   for(const [a,b] of [[TW,TN],[TE,TN],[TW,N+1],[TE,N+1]]) {
-    K.box(a-1,a+1,b-1,b+1,g+S.shaftTop-5.5,g+S.shaftTop+1.6,brick);
-    K.pyramid(a,b,1.1,g+S.shaftTop+1.6,g+S.shaftTop+5.4,slate);
+    const sides=light?6:10,r=1.05,z0=g+6,z1=g+S.shaftTop+1.6,z2=g+S.shaftTop+5.6;
+    for(let i=0;i<sides;i++) {
+      const t0=i/sides*2*Math.PI,t1=(i+1)/sides*2*Math.PI;
+      const at=(t,q,z)=>[a+Math.cos(t)*q,z,-(b+Math.sin(t)*q)];
+      K.quad(at(t0,r,z0),at(t1,r,z0),at(t1,r,z1),at(t0,r,z1),brick);
+      K.tri(at(t0,r+.18,z1),at(t1,r+.18,z1),[a,z2,-b],slate);
+      if(!light) for(const z of [g+S.shaftTop-.9,g+38]) K.quad(at(t0,r+.1,z),at(t1,r+.1,z),at(t1,r+.1,z+.7),at(t0,r+.1,z+.7),stone);
+    }
   }
   K.pyramid((TW+TE)/2,(TN+N+1)/2,6.5,g+S.shaftTop,g+S.tower,slate);
   K.box((TW+TE)/2-.06,(TW+TE)/2+.06,(TN+N+1)/2-.06,(TN+N+1)/2+.06,g+S.tower,g+S.tower+3.5,0x2b2b2b);
@@ -265,8 +279,8 @@ function station(ground,confidence,light) {
   dial('w',(TN+N+1)/2,TW);
   // The carriage arch beside the tower: a dark round-headed opening.
   {
-    const c=OE-6.2,half=4.6,spring=g+5.2,top=spring+half,n=N+.08,steps=light?6:12;
-    K.pane('n',c-half,c+half,g,spring,N,0x141414);
+    const c=OE-6.2,half=4.6,spring=g+5.2,top=spring+half,n=N+.2,steps=light?6:12;
+    K.quad([c+half,g,-n],[c-half,g,-n],[c-half,spring,-n],[c+half,spring,-n],0x141414);
     for(let i=0;i<steps;i++) {
       const a=Math.PI*i/steps,b=Math.PI*(i+1)/steps;
       K.quad([c-Math.cos(a)*half,spring+Math.sin(a)*half,-n],[c-Math.cos(b)*half,spring+Math.sin(b)*half,-n],
@@ -295,29 +309,56 @@ function station(ground,confidence,light) {
     K.pane(face,u0-.15,u1+.15,z0-.22,z0,at,stone);
     if(!light&&lintel) K.pane(face,u0-.1,u1+.1,z1,z1+.2,at,stone);
   };
-  for(const z of [4.2,16.4,24.2]) K.box(W-.14,OE+.14,Sth-.14,N+.14,g+z,g+z+.45,stone);
-  // Windows. The office block: nine floors, three bays on the park front,
-  // round-headed pairs in the sixth and seventh floors; the long west side
-  // in eleven bays. The wing: an arcade of tall ground-floor windows.
-  const rows=light?[6.2,10.2,14.2,18.2,22.2,26.6,30.8,34.6]:[6.2,8.2,10.2,12.2,14.2,16.2,18.2,20.2,22.2,24.6,26.6,28.6,30.8,32.6,34.6];
-  const floors=[5.4,9.3,13.2,17.1,21,24.9,28.8,32.7];
-  for(const [k,z] of floors.entries()) {
-    const tall=k===5,h=tall?5.6:2.3;
-    if(k===6) continue;
-    for(const u of [W+2.6,W+8.2,W+13.8]) {
-      for(const s of [-1,1]) K.pane('n',u+s*.4-(s<0?1.3:0),u+s*.4+(s>0?1.3:0),g+z,g+z+h,N,glass);
-      dressed('n',u-1.7,u+1.7,g+z,g+z+h,N,!tall);
-      if(tall) head('n',u,N,1.7,g+z+h);
+  // T-4590. The office block to HABS photograph 1 (north front and west
+  // side). Two storeys of banded stone carry the brick. On the park front
+  // three tall arches, each a recess of five tiers of three windows under a
+  // half-round light, stand side by side; the west side has the same arch at
+  // each end and in the middle, with plain windows between. A row of small
+  // round-headed windows runs under the cornice. Heights are fractions of
+  // the 157 ft main roof read off the photograph; widths are estimates.
+  const AR=ARCADE,recess=0x6f3f33,band=0x8f867b;
+  const flat=(face,u0,u1,z0,z1,at,tint,o)=>{
+    const d=face==='n'||face==='e'?o:-o;
+    if(face==='n') K.quad([u1,z0,-(at+d)],[u0,z0,-(at+d)],[u0,z1,-(at+d)],[u1,z1,-(at+d)],tint);
+    else K.quad([at+d,z0,-u1],[at+d,z0,-u0],[at+d,z1,-u0],[at+d,z1,-u1],tint);
+  };
+  for(const z of [AR.base,AR.course]) K.box(W-.14,OE+.14,Sth-.14,N+.14,g+z,g+z+.45,stone);
+  for(let z=1.1;z<AR.base-.6;z+=1.75) K.box(W-.05,OE+.05,Sth-.05,N+.05,g+z,g+z+.5,band);
+  const small=(face,u,at)=>{
+    K.pane(face,u-.45,u+.45,g+AR.attic,g+AR.attic+1.6,at,glass);
+    if(light) K.pane(face,u-.45,u+.45,g+AR.attic+1.6,g+AR.attic+2,at,glass);
+    else head(face,u,at,.45,g+AR.attic+1.6,.16);
+  };
+  const arch=(face,u,at)=>{
+    flat(face,u-AR.half,u+AR.half,g+AR.base+.45,g+AR.spring,at,recess,.03);
+    for(const z of AR.tiers) {
+      for(const k of [-1,0,1]) K.pane(face,u+k*1.42-.56,u+k*1.42+.56,g+z,g+z+AR.tier,at,glass);
+      K.pane(face,u-AR.half,u+AR.half,g+z-.3,g+z-.05,at,stone);
     }
-    for(let b=0;b<11;b++) {
-      const v=Sth+3+b*(N-Sth-6)/10;
-      K.pane('w',v-.8,v+.8,g+z,g+z+h,W,glass);
-      dressed('w',v-.8,v+.8,g+z,g+z+h,W,!tall);
-      if(tall) head('w',v,W,.8,g+z+h,.3);
-      if(!light) K.pane('e',v-.8,v+.8,g+z,g+z+h,OE,glass);
+    head(face,u,at,AR.half,g+AR.spring,.55);
+    if(!light) for(const k of [-1,1]) flat(face,u+k*.71-.07,u+k*.71+.07,g+AR.spring,g+AR.spring+AR.half*.93,at,sash,.09);
+    for(const k of [-1,0,1]) small(face,u+k*1.5,at);
+  };
+  const plain=(face,u,at)=>{
+    for(const z of [...AR.tiers,AR.tiers.at(-1)+3.4]) {
+      K.pane(face,u-.75,u+.75,g+z,g+z+AR.tier,at,glass);
+      dressed(face,u-.75,u+.75,g+z,g+z+AR.tier,at);
     }
+    small(face,u,at);
+  };
+  const lower=(face,u,at,half)=>{
+    for(const [z0,z1] of [[1.9,4.5],[6.1,8.5]]) K.pane(face,u-half,u+half,g+z0,g+z1,at,glass);
+  };
+  // The park front: three arches; the carriage arch takes the base of two.
+  [W+3,W+8.75,W+14.5].forEach((u,k)=>{ arch('n',u,N); if(!k) lower('n',u,N,1.5); });
+  // The west side, north to south: arch, three plain bays, arch, three plain bays, arch.
+  const span=N-Sth-2*AR.end;
+  for(let b=0;b<9;b++) {
+    const v=N-AR.end-b*span/8;
+    if(b%4===0) arch('w',v,W); else plain('w',v,W);
+    lower('w',v,W,b%4===0?1.9:.75);
+    if(!light) for(const z of AR.tiers) K.pane('e',v-.8,v+.8,g+z,g+z+AR.tier,OE,glass);
   }
-  void rows;
   for(let b=0;b<6;b++) {
     const u=TE+2.6+b*(E-TE-5.2)/5;
     K.pane('n',u-1.2,u+1.2,g+4.2,g+7.6,N,glass);
@@ -335,15 +376,20 @@ function station(ground,confidence,light) {
   }
   for(let k=0;k<12;k++) {
     const z=g+7.5+k*3.8;
-    if(z>g+S.shaftTop-7) break;
+    if(z>g+37) break;
     K.pane('n',TW+4.9,TW+7.1,z,z+2.2,N+1,glass);
+  }
+  // T-4590. Three tall narrow lights to each face of the belfry (HABS 1).
+  for(const [face,mid,at] of [['n',(TW+TE)/2,N+1],['e',(TN+N+1)/2,TE],['w',(TN+N+1)/2,TW]]) for(const k of [-1,0,1]) {
+    K.pane(face,mid+k*1.9-.5,mid+k*1.9+.5,g+39.6,g+45.6,at,0x15191b);
+    if(!light) head(face,mid+k*1.9,at,.5,g+45.6,.18);
   }
   if(!light) for(const [u,face,at] of [[W+8.7,'s',Sth],[TE+17,'s',Sth]]) for(const z of [5.4,9.3,13.2])
     for(let b=-3;b<=3;b++) K.pane(face,u+b*2.4-.7,u+b*2.4+.7,g+z,g+z+2.2,at,glass);
   footprints.push({id:'central_station_1933:offices',pts:[[W,Sth],[OE,Sth],[OE,N],[W,N]],top:g+S.ridge});
   footprints.push({id:'central_station_1933:tower',pts:[[TW,TN],[TE,TN],[TE,N+1],[TW,N+1]],top:g+S.tower});
   footprints.push({id:'central_station_1933:wing',pts:[[TE,Sth],[E,Sth],[E,N],[TE,N]],top:g+S.wingRidge});
-  const mesh=new THREE.Mesh(brickUv(K.geometry(),[brick,brickB]),material(confidence,{roughness:.86,
+  const mesh=new THREE.Mesh(brickUv(K.geometry(),[brick,brickB,recess]),material(confidence,{roughness:.86,
     map:typeof document==='undefined'?null:brickMap()}));
   mesh.name='context:fair:surroundings:central-station';
   mesh.castShadow=mesh.receiveShadow=true;
@@ -765,6 +811,65 @@ function parkDrives(field,confidence,light) {
 }
 
 // --- Grant Park north of the terrain ---------------------------------------
+// T-4590. Park tree crowns. Each mass is [east, up, north, radius] in a
+// crown one unit across; the forms are reconstructed (EDGES.md, "Grant Park").
+export const NEAR={e:1225,n:-2050,reach:300,light:250};
+export const CROWN={far:[[0,0,0,1]],
+  light:[[0,.14,0,.78],[.5,-.1,.2,.56],[-.42,-.04,-.4,.58]],
+  full:[[0,.16,0,.74],[.52,-.08,.2,.55],[-.46,-.02,.3,.53],[.08,-.12,-.56,.55],[-.2,.44,-.12,.5],[.3,.36,.34,.42]]};
+// A leaf sheet made in code: clumps of leaves with gaps of sky between them,
+// lighter and darker greens. It tiles, so a crown can wrap it several times.
+let leaves=null;
+function leafMap() {
+  if(leaves) return leaves;
+  const S=128,d=new Uint8Array(S*S*4);
+  const cell=(x,y,f)=>hash(((x%f)+f)%f*1.31+f*7.7,((y%f)+f)%f*2.17+f*3.3);
+  const noise=(x,y,f)=>{
+    const u=x/S*f,v=y/S*f,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,sa=a*a*(3-2*a),sb=b*b*(3-2*b);
+    return (cell(i,j,f)*(1-sa)+cell(i+1,j,f)*sa)*(1-sb)+(cell(i,j+1,f)*(1-sa)+cell(i+1,j+1,f)*sa)*sb;
+  };
+  for(let y=0;y<S;y++) for(let x=0;x<S;x++) {
+    const clump=.55*noise(x,y,6)+.3*noise(x,y,13)+.15*noise(x,y,29),leaf=.5*noise(x,y,24)+.5*noise(x,y,47);
+    const k=(y*S+x)*4,tone=150+Math.floor(105*leaf);
+    d[k]=tone*.9; d[k+1]=tone; d[k+2]=tone*.82; d[k+3]=clump>.44?255:0;
+  }
+  leaves=new THREE.DataTexture(d,S,S);
+  leaves.colorSpace=THREE.SRGBColorSpace;
+  leaves.wrapS=leaves.wrapT=THREE.RepeatWrapping;
+  leaves.minFilter=THREE.LinearMipmapLinearFilter; leaves.magFilter=THREE.LinearFilter;
+  leaves.generateMipmaps=true; leaves.needsUpdate=true;
+  return leaves;
+}
+function crownGeometry(masses,detail) {
+  const ball=new THREE.IcosahedronGeometry(1,detail).attributes.position,p=[],nrm=[],col=[],uv=[];
+  masses.forEach(([cx,cy,cz,r],k)=>{
+    for(let i=0;i<ball.count;i+=3) {
+      const wrap=[0,1,2].map(j=>Math.atan2(ball.getZ(i+j),ball.getX(i+j))/(2*Math.PI)+.5);
+      const far=Math.max(...wrap)-Math.min(...wrap)>.5;
+      for(let j=0;j<3;j++) {
+        const x=ball.getX(i+j),y=ball.getY(i+j),z=ball.getZ(i+j);
+        const swell=1+.15*Math.sin(x*5.1+k*1.7)*Math.cos(z*4.3-y*3.1+k)+.07*Math.sin(y*7.3+x*3.1+k*2.2);
+        const px=cx+x*r*swell,py=cy+y*r*swell*.92,pz=cz+z*r*swell;
+        p.push(px,py,pz);
+        // Shade each mass round its own middle, leaning to the whole crown's.
+        const nx=x*.7+px*.3,ny=y*.7+py*.3,nz=z*.7+pz*.3,l=Math.hypot(nx,ny,nz)||1;
+        nrm.push(nx/l,ny/l,nz/l);
+        const lit=.6+.4*Math.max(0,py*.5+.55),fleck=.94+.06*Math.sin(px*9.1+pz*7.7+py*5.3);
+        col.push(lit*fleck,lit*fleck,lit*fleck*.96);
+        // The leaf sheet goes three times round a mass; a face across the join keeps one side of it.
+        uv.push((wrap[j]+(far&&wrap[j]<.5?1:0))*3*r+k*.37,(Math.asin(Math.max(-1,Math.min(1,y)))/Math.PI+.5)*1.6*r+k*.21);
+      }
+    }
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
+  return g;
+}
+
 function grantPark(field,confidence,light,avoid=()=>false) {
   // North of the measured box the ground drawn is its skirt, which carries the
   // box's north edge outward; stand on that, not on the field's zero beyond it.
@@ -822,27 +927,41 @@ function grantPark(field,confidence,light,avoid=()=>false) {
   row(1680,-1960,1680,-1210,light?18:12);
   for(let k=0;k<(light?30:70);k++) spots.push([1180+hash(k,3)*260,-2080+hash(7,k)*120]);
   const kept=spots.filter(([e,n])=>!(Math.abs(e-F.e)<F.pool+16&&Math.abs(n-F.n)<F.pool+16)&&!avoid(e,n));
-  const crown=new THREE.IcosahedronGeometry(1,light?0:1),trunk=new THREE.CylinderGeometry(.18,.26,1,5);
-  for(const geo of [crown,trunk]) {
-    geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1),1));
-  }
-  const crowns=new THREE.InstancedMesh(crown,material(confidence,{vertexColors:false,color:0xffffff,roughness:.95,flatShading:true}),kept.length);
+  // T-4590. A crown is rounded leaf masses, not a faceted ball: each mass is
+  // a ball pushed in and out by a slow ripple, shaded smooth, paler above
+  // than beneath. The trees a visitor can walk under, by the station and
+  // Roosevelt Road, take several masses each; the far groves take one.
+  const close=([e,n])=>Math.hypot(e-NEAR.e,n-NEAR.n)<(light?NEAR.light:NEAR.reach);
+  const near=kept.filter(close),far=kept.filter(t=>!close(t));
+  const trunk=new THREE.CylinderGeometry(.16,.27,1,light?5:7,1,true);
+  trunk.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(trunk.attributes.position.count).fill(1),1));
+  // The near crowns are leaf sheets with sky between the clumps, seen from
+  // both sides; the far ones keep the sheet's tones on a closed form.
+  const map=typeof document==='undefined'?null:leafMap();
+  const crowns=new THREE.InstancedMesh(crownGeometry(CROWN.far,light?0:1),material(confidence,{roughness:.95,map}),far.length);
+  const fine=new THREE.InstancedMesh(crownGeometry(light?CROWN.light:CROWN.full,1),
+    material(confidence,{roughness:.95,map,...(map?{alphaTest:.5,side:THREE.DoubleSide}:{})}),near.length);
   const trunks=new THREE.InstancedMesh(trunk,material(confidence,{vertexColors:false,color:0x4a3f34}),kept.length);
-  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3(),c=new THREE.Color();
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3(),c=new THREE.Color(),up=new THREE.Vector3(0,1,0);
   const greens=[0x4f6a3a,0x56713d,0x48613a,0x5d7744,0x445c36];
-  kept.forEach(([e,n],i)=>{
+  let k=0;
+  for(const [list,mesh] of [[far,crowns],[near,fine]]) list.forEach(([e,n],i)=>{
     const h=7+hash(e,n)*6,r=2.8+hash(n,e)*1.8,y=ground(e,n);
-    m.compose(v.set(e,y+h-r*.7,-n),q,s.set(r,r*.85,r)); crowns.setMatrixAt(i,m);
-    crowns.setColorAt(i,c.setHex(greens[Math.floor(hash(e*3,n)*greens.length)]));
-    m.compose(v.set(e,y+(h-r)/2,-n),q,s.set(1,h-r,1)); trunks.setMatrixAt(i,m);
+    q.setFromAxisAngle(up,hash(e*1.7,n*.3)*Math.PI*2);
+    m.compose(v.set(e,y+h-r*.7,-n),q,s.set(r,r*.85,r)); mesh.setMatrixAt(i,m);
+    mesh.setColorAt(i,c.setHex(greens[Math.floor(hash(e*3,n)*greens.length)]));
+    m.compose(v.set(e,y+(h-r)/2,-n),q,s.set(1,h-r,1)); trunks.setMatrixAt(k++,m);
   });
-  for(const x of [crowns,trunks]) { x.computeBoundingSphere(); x.castShadow=false; x.receiveShadow=false; }
+  for(const x of [crowns,fine,trunks]) { x.computeBoundingSphere(); x.castShadow=false; x.receiveShadow=false; }
+  fine.castShadow=true;
   crowns.name='context:fair:surroundings:grant-park-trees';
+  fine.name='context:fair:surroundings:grant-park-trees-near';
   trunks.name='context:fair:surroundings:grant-park-trunks';
   const record={id:'grant_park_south_1933',label:'Grant Park · Buckingham Fountain',confidence:'reconstructed',
     note:'North of Roosevelt Road the fair looked out over Grant Park. Buckingham Fountain, dedicated in 1927, stood on its axis at Congress Street: Edward Bennett\'s pink marble bowls in a pool twice the size of the Latona basin at Versailles. The fountain\'s place is its present survey position; the pool\'s width, the groves either side and the tree rows are read from the 1938 aerial photograph. Tree sizes and the bronze groups are simplified.',
     source_ids:[park,aerial,cpl]};
-  return {pieces:[{mesh:fountain,record},{mesh:crowns,record,instances:kept.length},{mesh:trunks,record,instances:kept.length}],trees:kept.length};
+  return {pieces:[{mesh:fountain,record},{mesh:crowns,record,instances:far.length},{mesh:fine,record,instances:near.length},
+    {mesh:trunks,record,instances:kept.length}],trees:kept.length,nearTrees:near.length};
 }
 
 export function surroundings1933(rail,ground,confidence,detail) {
@@ -881,5 +1000,5 @@ export function surroundings1933(rail,ground,confidence,detail) {
   decks.push(...sv.decks);
   const park=grantPark(ground,confidence,light,(e,n)=>drives.avoid(e,n)||trackDistance(segs,e,n)<5);
   pieces.push(...park.pieces);
-  return {pieces,footprints,decks,viaducts:built,trees:park.trees,lamps:drives.lamps,walk23:walk};
+  return {pieces,footprints,decks,viaducts:built,trees:park.trees,nearTrees:park.nearTrees,lamps:drives.lamps,walk23:walk};
 }
