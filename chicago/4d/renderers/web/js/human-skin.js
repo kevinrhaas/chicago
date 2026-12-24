@@ -10,16 +10,18 @@
  * texture: a shader patch that reads each body's own bind pose, in metres.
  *
  * Skin:
- *  - pores and the fine criss-cross lines of the skin's surface, tipping the
- *    shading normal (no geometry changes); each fades by its screen-space
- *    rate before it can alias, so they show only up close;
+ *  - pores and the fine furrows of the skin's surface, tipping the shading
+ *    normal (no geometry changes): one tile of them (tools/skin_pores.mjs,
+ *    T-3553), its mip levels fading them before they can alias, so they show
+ *    only up close;
  *  - colour that is not one surface: blotches of blood under the skin pushed
  *    toward red, others toward a browner tone, a few percent each;
  *  - an uneven sheen: some places a little oilier, pores matte;
  *  - light that goes INTO skin: the diffuse is lit from a smoothed normal
- *    (red most of all, so pores read in the highlight and not as grit), and a
- *    warm glow wraps a little past the terminator, the cheap form of
- *    subsurface scattering;
+ *    (red most of all, so pores read in the highlight and not as grit), through
+ *    a table of how skin spreads light by the surface's curvature, so a nose or
+ *    an ear glows red at the shadow's edge and a cheek barely does (T-3553,
+ *    skin-light.js; until 2026-12-24 one warm wrap past the terminator);
  *  - a faint grazing bloom: the fine hair on every face.
  * Hair: a Kajiya-Kay strand highlight in two lobes, a pale one and one tinted
  * by the hair's own colour, both stretched ACROSS the strands, which run from
@@ -50,6 +52,7 @@ import { hairFor, HAIR_COLOURS } from './human-hair-styles.js';
 import { setLidRest } from './human-variation.js';
 import { fineCells, fineOf } from './human-fine.js';
 import { teethStrip, teethOf, createMouth, drawnTeeth, drawnLook, TEETH_DRAWN } from './human-mouth.js';
+import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, PORE_TILE, CURVATURE_VERTEX_DECLARE, CURVATURE_VERTEX, skinCurvature } from './skin-light.js';
 
 /** Strengths. Pores, lines and mottle are 0..1 multipliers; scatter the glow. */
 export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .14, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
@@ -358,7 +361,7 @@ float chiSkinLip = 0.0;
 float chiSkinCrease = 0.0;
 float chiSkinTooth = 0.0;     // 1 on a drawn tooth (T-3553): wet
 float chiSkinIn = 0.0;        // 1 inside the mouth (its own island, and a drawn tooth): no pores, no blood's glow
-uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
+${SKIN_LIGHT_DECLARE}uniform float chiSkinLipTone; // how far a lip turns to the skin's hue (T-3553)
 // A drawn row of teeth (DRAWN_TEETH): the colour this far across the row (0..1) and this far
 // along a tooth from its gum (0) to its biting edge (1), of the upper row or the lower, in one
 // of the sets and tones. Past a tooth's edge and between two teeth it is the mouth's dark.
@@ -439,18 +442,18 @@ const SKIN_COLOR = `
     float pigment = chiSkin.z * ( 1.0 - photoCoverage );
     c *= 1.0 + pigment * ( vec3( 0.10, -0.03, -0.05 ) * blood + vec3( -0.06, -0.08, -0.11 ) * tone );
     c *= 1.0 - pigment * spot * vec3( 0.10, 0.14, 0.17 );
-    // Pores: pits about half a millimetre across, a fraction of that deep.
-    float poreF = 1500.0;
-    float poreFade = clamp( 1.4 - pix * poreF * 0.9, 0.0, 1.0 );
-    float pore = smoothstep( 0.58, 0.86, chiSkinNoise( p * poreF ) ) * poreFade;
-    // The skin's own lines: two families of shallow grooves a millimetre or so
-    // apart, crossing, bent by a slow noise so they never read as a grid.
-    float lineF = 700.0;
-    float lineFade = clamp( 1.4 - pix * lineF * 0.9, 0.0, 1.0 );
-    float bend = chiSkinNoise( p * 60.0 ) * 6.0;
-    float l1 = 1.0 - abs( sin( dot( p, vec3( 0.80, 0.55, 0.25 ) ) * lineF + bend ) );
-    float l2 = 1.0 - abs( sin( dot( p, vec3( -0.45, 0.75, 0.50 ) ) * lineF * 1.17 + bend * 1.3 ) );
-    float lines = ( pow( l1, 6.0 ) + pow( l2, 6.0 ) ) * chiSkinNoise( p * 180.0 + 2.3 ) * lineFade;
+    // Pores and the skin's furrows (T-3553, Kevin 2026-12-24): a tile of skin micro-relief laid
+    // three ways in the bind pose (skin-light.js). pore is how far into a pit or a furrow (its
+    // shade and its matte); lines the tile's own height, as a furrow's depth (PORE_TILE.furrow_um
+    // to 1). Its mip levels fade both; a fragment too far off to show them fetches nothing.
+    float poreFade = 1.0 - smoothstep( ${PORE_TILE.fade_m.map(glsl).join(', ')}, pix );
+    vec3 pdx = dFdx( p ), pdy = dFdy( p );
+    float pore = 0.0, lines = 0.0;
+    if ( poreFade > 0.0 ) {
+      vec2 tile = chiSkinPoreTile( p, pdx, pdy );
+      pore = tile.y * poreFade;
+      lines = - tile.x / ${glsl(PORE_TILE.furrow_um / 1e6)} * poreFade;
+    }
     // A soft unevenness at a few millimetres that is visible from further away.
     float grain = ( chiSkinNoise( p * 260.0 + 5.5 ) - 0.5 ) * clamp( 1.4 - pix * 260.0 * 0.9, 0.0, 1.0 );
     c *= 1.0 - chiSkin.x * pore * 0.05 - chiSkin.y * lines * 0.03;
@@ -623,7 +626,7 @@ const SKIN_ROUGHNESS = `
     roughnessFactor = mix( roughnessFactor, ${glsl(FACE_PAINT.roughness)}, chiSkinPaint );
   }`;
 const SKIN_NORMAL = `
-  chiSkinN0 = normal;
+  chiSkinN0 = normal;${SKIN_CURVATURE}
   normal = chiSkinPerturb( - vViewPosition, normal, vec2( dFdx( chiSkinH ), dFdy( chiSkinH ) ), faceDirection );
   if ( chiLikeStand > 0.0 ) {
     vec3 gx = normalize( vChiLikeX ), gy = normalize( vChiLikeY );
@@ -639,18 +642,17 @@ const SKIN_NORMAL = `
     normal = normalize( mix( normal, grown, stands ) );
     chiSkinN0 = normalize( mix( chiSkinN0, grown, stands ) );
   }`;
-// Light into skin: per channel, part of the diffuse is lit from the smooth
-// normal, and a warm glow wraps past the terminator. Specular keeps the relief.
+// Light into skin (T-3553, skin-light.js): per channel, part of the diffuse is the skin's own
+// spread of light for this angle and this curvature, lit from the smooth normal (red most of
+// all, so pores read in the highlight and not as grit). Specular keeps the relief.
 const SKIN_LIGHT = `
 void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
   RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
   float nB = dot( geometryNormal, directLight.direction );
   float nS = dot( chiSkinN0, directLight.direction );
-  vec3 soft = vec3( 0.6, 0.38, 0.25 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
-  vec3 lit = mix( vec3( saturate( nB ) ), vec3( saturate( nS ) ), soft );
-  float wrap = 0.35;
-  vec3 glow = ( saturate( ( nS + wrap ) / ( 1.0 + wrap ) ) - saturate( nS ) ) * vec3( 0.24, 0.07, 0.035 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
-  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) + glow );
+  float into = chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
+  ${diffusedLight('into')}
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) );
 }
 #undef RE_Direct
 #define RE_Direct chiSkinDirect
@@ -794,11 +796,12 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiFaceLibEdge: { value: new THREE.Vector2(FACE_LIBRARY.round, FACE_LIBRARY.feather) },
     chiSkinEven: { value: new THREE.Vector3(...look.even) },
     chiPaint: { value: new THREE.Vector4(look.paint ?? 0, 0, look.paintSeed ?? 0, 0) },
+    ...skinLightUniforms(),
   };
   setLikeness(uniforms, look.like);
   setLibraryFace(uniforms, look.lib);
   chain(material, KEY.skin, uniforms, shader => {
-    shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}`);
+    shader.vertexShader = VERTEX_DECLARE + LIKE_VERTEX_DECLARE + CURVATURE_VERTEX_DECLARE + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX}${LIKE_VERTEX}${CURVATURE_VERTEX}`);
     shader.fragmentShader = ENVIRONMENT_DECLARE + SKIN_DECLARE + shader.fragmentShader
       .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
       .replace('#include <color_fragment>', `#include <color_fragment>${SKIN_COLOR}`)
@@ -1416,6 +1419,9 @@ export function readyFigureSource(root) {
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       const surface = surfaceFor(m);
       if (!surface || !m?.isMeshStandardMaterial) continue;
+      // T-3553: how the skin spreads light (skin-light.js), baked onto the parse here so that
+      // building a figure never writes to a geometry other figures share.
+      if (surface === 'skin') skinCurvature(mesh.geometry, restMatrix(mesh, root));
       if (surface === 'skin' && mesh.isSkinnedMesh) shapeBlink(mesh, root);
       else if (surface === 'eyes' && /__(iris|pupil)$/.test(m.name)) domeCornea(mesh, root);
     }
@@ -2190,6 +2196,7 @@ export function dressSkin(root, person = {}) {
         shapeBlink(mesh, root);
         fineSkin(mesh, root, look.like);
         teethSkin(mesh, root, look.like, person);
+        skinCurvature(mesh.geometry, restMatrix(mesh, root));   // T-3553: how the skin spreads light (skin-light.js)
         watchHat(mesh, root, look);
         watchPhotoPage(mesh, root, look.lib);
         dressed[m.name] = surface;

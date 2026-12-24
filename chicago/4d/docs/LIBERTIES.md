@@ -52635,3 +52635,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-skin-pass-3553 — Skin light and pores
+
+**Decision:** Light every person's skin through a pre-integrated diffusion table indexed by the surface's curvature, and give it a generated pore and furrow tile. The method follows Humanoit (azakhary/humanoit, MIT): its diffusion table and pore generator, rewritten here.
+**Evidence:** The table integrates the published six-Gaussian skin profile (d'Eon, Luebke and Enderton, 2007) around a ring of each curvature. No period record shows any person's pores or how light falls through their skin.
+**What is reconstructed:** The pore tile is generated from a fixed seed, not measured from anyone's skin. The curvature comes from our people's meshes, which are coarser than a scan, so the response is spread three times wider than Humanoit's default to keep the warm band at a shadow's edge. Complexions keep their drawn tints.
+**How to resolve:** Compare close-ups against period photographs of known sitters under known light.
+**Ticket:** T-3553.
+**Recorded:** 2026-12-24.
