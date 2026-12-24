@@ -1,0 +1,453 @@
+{
+ "id": "fair_grounds_planting_1933",
+ "ticket": "T-4608",
+ "liberty": "L-1933-hall-borders-4608",
+ "confidence": "reconstructed",
+ "source_ids": [
+  "century_of_progress_1933_official_guide",
+  "sanborn_1933_century_progress"
+ ],
+ "notes": "Fronts and lawns that get planting between the halls. tools/fair_grounds_1933.py finds the room for each at compile time and leaves doors, walks, stands and earlier furniture clear. `doors` are further openings (east, north): add one where a hall's own entrance meets its wall strip and no walk leads to it. Sites, species, heights and colours are estimates. `stands` are the round 8 Go to stands (east, north, facing): nothing is planted on one, and no tree or shrub group in the first 45 m of its view. They are copied here, not read from data/goto/1933.json, because that file is derived from this planting.",
+ "references": [
+  {
+   "title": "Official Guide, 1933, p. 78, A Fairyland of Flowers",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n87/mode/1up",
+   "reading": "Vitale and Geiffert's planting was \"twenty acres of smooth, hedge-bordered lawn studded with green and flowering shrubs\", with transplanted maples, elms, lindens, horse chestnuts and Lombardy poplars. No plan of it is given."
+  },
+  {
+   "title": "Official Guide, 1933, p. 67, Home Planning Hall",
+   "url": "https://archive.org/details/officialguideboo00centu/page/67/mode/1up",
+   "reading": "Low planting runs along the base of the outer walls on either side of the wide stair, and tall narrow evergreens bracket the entrance."
+  },
+  {
+   "title": "Official Guide, 1933, p. 45, The Breathing Dome",
+   "url": "https://archive.org/details/officialguideboo00centu/page/45/mode/1up",
+   "reading": "A long, dense, low planting beside a broad open walk, with slender, widely separated saplings against the drum of Travel and Transport."
+  },
+  {
+   "title": "Official Guide, 1933, p. 51, The General Motors Building",
+   "url": "https://archive.org/details/officialguideboo00centu/page/51/mode/1up",
+   "reading": "Long, low, regularly trimmed planting in front of the showrooms and narrow upright shrubs at the smaller doorway."
+  },
+  {
+   "title": "Official Guide, 1933, p. 76, Dairy Building",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n85/mode/1up",
+   "reading": "Low horizontal planted borders in front of the low wing, with slender trees at the edges."
+  },
+  {
+   "title": "Official Guide, 1933, p. 101, Sears, Roebuck Building",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n110/mode/1up",
+   "reading": "A bank of low shrubs in front of the building, with a young spreading tree and two upright trees."
+  },
+  {
+   "title": "Newberry Library, Grant Schmalgemeier Collection, East Entrance to Hall of Religion",
+   "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/415785",
+   "reading": "Planting at the foot of a long terrace wall and a narrow upright tree at its far end, with open lawn between the terrace and the walk."
+  },
+  {
+   "title": "Official Guide, 1933, p. 150, A Corner of the Horticultural Area",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n161/mode/1up",
+   "reading": "Small deciduous trees with clear trunks, loose masses of shrubs and low plants along a garden path."
+  }
+ ],
+ "doors": [],
+ "fronts": [
+  {
+   "id": "home_planning_hall",
+   "height": 0.9,
+   "ref": 1
+  },
+  {
+   "id": "home_planning_residence",
+   "height": 0.7,
+   "ref": 1
+  },
+  {
+   "id": "travel_and_transport",
+   "height": 1.0,
+   "ref": 2
+  },
+  {
+   "id": "air_show",
+   "height": 0.9,
+   "ref": 2
+  },
+  {
+   "id": "general_motors",
+   "height": 0.7,
+   "ref": 3,
+   "style": "clipped",
+   "depth": 1.0
+  },
+  {
+   "id": "chrysler_motors",
+   "height": 0.8,
+   "ref": 3
+  },
+  {
+   "id": "dairy_exhibit",
+   "height": 0.8,
+   "ref": 4
+  },
+  {
+   "id": "foods_agriculture",
+   "height": 1.05,
+   "ref": 4
+  },
+  {
+   "id": "sears_roebuck",
+   "height": 0.95,
+   "ref": 5
+  },
+  {
+   "id": "administration_1933",
+   "height": 0.95,
+   "ref": 5
+  },
+  {
+   "id": "illinois_host_house",
+   "height": 1.15,
+   "ref": 5
+  },
+  {
+   "id": "swedish_pavilion",
+   "height": 0.9,
+   "ref": 0
+  },
+  {
+   "id": "czechoslovak_pavilion",
+   "height": 0.9,
+   "ref": 0
+  },
+  {
+   "id": "press_publishers_club",
+   "height": 0.9,
+   "ref": 0
+  },
+  {
+   "id": "time_fortune_1933",
+   "height": 0.7,
+   "ref": 0
+  },
+  {
+   "id": "blue_ribbon_restaurant",
+   "height": 0.9,
+   "ref": 0
+  },
+  {
+   "id": "general_exhibits",
+   "height": 1.15,
+   "ref": 0
+  },
+  {
+   "id": "general_exhibits_link",
+   "height": 0.9,
+   "ref": 0
+  },
+  {
+   "id": "american_radiator",
+   "height": 1.0,
+   "ref": 0
+  },
+  {
+   "id": "hall_of_religion",
+   "height": 0.95,
+   "ref": 6
+  },
+  {
+   "id": "diorama_world_million",
+   "height": 1.0,
+   "ref": 0
+  },
+  {
+   "id": "firestone_1933",
+   "height": 1.0,
+   "ref": 0
+  },
+  {
+   "id": "firestone_arcade",
+   "height": 0.8,
+   "ref": 0
+  },
+  {
+   "id": "states_building",
+   "height": 1.15,
+   "ref": 0
+  },
+  {
+   "id": "federal_building",
+   "height": 1.0,
+   "ref": 0
+  },
+  {
+   "id": "electrical_radio",
+   "height": 1.0,
+   "ref": 0
+  },
+  {
+   "id": "electrical_court",
+   "height": 1.0,
+   "ref": 0
+  },
+  {
+   "id": "enchanted_island",
+   "height": 0.8,
+   "ref": 0
+  },
+  {
+   "id": "horticultural_1933",
+   "height": 1.0,
+   "ref": 7
+  },
+  {
+   "id": "owens_illinois_glass",
+   "height": 0.8,
+   "ref": 7
+  },
+  {
+   "id": "johns_manville",
+   "height": 0.9,
+   "ref": 0
+  },
+  {
+   "id": "north_beach_dressing_rooms",
+   "height": 0.8,
+   "ref": 0
+  }
+ ],
+ "lawns": [
+  {
+   "name": "Foods and Agriculture, lagoon side",
+   "e": 2395,
+   "n": -2520,
+   "radius_m": 75,
+   "ref": 0,
+   "hedge": 0.55,
+   "groups": 5
+  },
+  {
+   "name": "Illinois Host House forecourt",
+   "e": 1893,
+   "n": -2645,
+   "radius_m": 40,
+   "ref": 0,
+   "hedge": 0.55,
+   "groups": 3
+  },
+  {
+   "name": "States Court and its approaches",
+   "e": 2430,
+   "n": -2690,
+   "radius_m": 95,
+   "ref": 0,
+   "hedge": 0.55,
+   "groups": 5
+  },
+  {
+   "name": "General Exhibits, west lawns",
+   "e": 1885,
+   "n": -3400,
+   "radius_m": 95,
+   "ref": 0,
+   "hedge": 0.55,
+   "groups": 4
+  },
+  {
+   "name": "Firestone garden",
+   "e": 1985,
+   "n": -3705,
+   "radius_m": 48,
+   "ref": 0,
+   "hedge": 0.5,
+   "groups": 3
+  },
+  {
+   "name": "Horticultural gardens",
+   "e": 2380,
+   "n": -3500,
+   "radius_m": 85,
+   "ref": 0,
+   "hedge": 0.5,
+   "groups": 6,
+   "color": "#d8527a"
+  },
+  {
+   "name": "Air Show and the drive",
+   "e": 2560,
+   "n": -5590,
+   "radius_m": 75,
+   "ref": 0,
+   "hedge": 0.55,
+   "groups": 4
+  },
+  {
+   "name": "Travel and Transport, east lawns",
+   "e": 2540,
+   "n": -5720,
+   "radius_m": 110,
+   "ref": 0,
+   "hedge": 0.6,
+   "groups": 7
+  },
+  {
+   "name": "General Motors and Chrysler",
+   "e": 2480,
+   "n": -5400,
+   "radius_m": 90,
+   "ref": 0,
+   "hedge": 0.6,
+   "groups": 5
+  },
+  {
+   "name": "Home and Industrial Arts, lakeside",
+   "e": 2360,
+   "n": -4900,
+   "radius_m": 80,
+   "ref": 0,
+   "groups": 5,
+   "color": "#c74a4a"
+  }
+ ],
+ "stands": [
+  [2089.69, -2922.77, 115.7],
+  [2188.23, -3793.83, 124.5],
+  [2530.13, -2378.27, 144.4],
+  [2387.68, -2481.49, 88.7],
+  [2497.79, -2609.48, 305.2],
+  [2357.16, -2417.96, 268.6],
+  [2023.64, -2455.42, 269.6],
+  [1944.33, -2517.79, 269.7],
+  [1885.07, -2646.96, 88.8],
+  [1932.33, -2738.47, 269.1],
+  [1916.2, -2778.38, 177.2],
+  [2000.33, -2812.97, 87.7],
+  [1978.79, -2685.48, 90.7],
+  [1853.75, -2646.6, 265.2],
+  [2369.19, -2893.83, 89.7],
+  [1866.32, -2955.96, 213.8],
+  [1800.72, -2961.03, 180.5],
+  [1856.44, -3088.84, 301.6],
+  [1870.65, -3171.16, 268.1],
+  [1862.99, -3206.16, 253.8],
+  [1993, -3211, 83.7],
+  [1990.13, -3295.66, 86.8],
+  [2021.8, -3349.61, 270.3],
+  [2039.94, -3417.31, 269.5],
+  [1888.15, -3453.77, 87.5],
+  [1862.88, -3207.93, 183.5],
+  [1951.96, -3501.97, 357.9],
+  [1915.54, -3493.63, 178.7],
+  [1953.97, -3557.46, 87.8],
+  [1978.12, -3489.47, 87.2],
+  [1976.57, -3614.51, 242.3],
+  [2059.77, -3708.72, 66.8],
+  [2111.87, -3721.94, 81.8],
+  [2137.92, -3768.17, 15.8],
+  [2032.18, -3733.98, 92.6],
+  [1972, -3700, 79.1],
+  [2017.86, -3795.49, 282.4],
+  [2032.16, -3813.54, 262],
+  [2423.89, -2634.84, 175.3],
+  [2320, -2745, 86.3],
+  [2361.07, -2926.74, 178.2],
+  [2322, -3190, 78.1],
+  [2283.88, -3051.73, 277.7],
+  [2304.62, -3075.78, 267.8],
+  [2361.19, -3293, 112.8],
+  [2426.82, -3450.57, 358.5],
+  [2182.6, -3856.63, 17.8],
+  [2174.68, -3816.66, 270.1],
+  [2077.32, -3850.12, 43.8],
+  [2028.28, -3835.94, 165.8],
+  [2151.26, -4042.87, 284.9],
+  [2098.97, -4187.46, 261.7],
+  [2099.01, -4216.43, 260.8],
+  [2100.18, -4239.8, 259.8],
+  [2104.05, -4231.52, 155.8],
+  [2138.53, -4375.32, 347.8],
+  [2199.91, -4347.43, 68.8],
+  [2214.4, -4356.18, 159.8],
+  [2170.95, -4340.67, 152.3],
+  [2186.54, -4365.02, 150.5],
+  [2139.19, -4380.59, 252.8],
+  [2135.22, -4385.1, 75.7],
+  [2165.31, -4385.43, 247.8],
+  [2197.48, -4437.86, 233.8],
+  [2285.99, -4373.19, 159.8],
+  [2224.3, -4440.84, 89.9],
+  [2232.4, -4475.93, 98.6],
+  [2236.22, -4490.23, 249.8],
+  [2236.22, -4513.93, 249.8],
+  [2288.7, -4516.03, 250.8],
+  [2292.83, -4583.15, 57.6],
+  [2309.05, -4583.04, 161.8],
+  [2283.46, -4592.94, 70.8],
+  [2263.36, -4557.58, 253.8],
+  [2260.11, -4589.02, 251.8],
+  [2305.78, -4674.45, 73.8],
+  [2314.87, -4698.3, 89.3],
+  [2325.49, -4745.97, 66.8],
+  [2329.43, -4751.95, 120.8],
+  [2291.75, -4741.58, 165.8],
+  [2312.27, -4766.13, 255.8],
+  [2280.83, -4750.98, 253],
+  [2286.24, -4772.02, 255.8],
+  [2233.36, -4682.27, 249.6],
+  [2266.83, -4739.36, 73.9],
+  [2216.33, -4725.92, 76.2],
+  [2406.35, -3647.13, 313.9],
+  [2386, -3590, 112.6],
+  [2452.5, -3600, 90],
+  [2455.98, -3631.21, 85],
+  [2264.83, -4604.2, 252.4],
+  [2221.25, -4414.69, 253.8],
+  [2185.57, -4425.39, 238],
+  [2266.99, -4623.22, 255.8],
+  [2449.16, -3568.5, 270],
+  [2462.5, -2934.15, 90],
+  [2386.03, -3690.73, 9],
+  [2134.2, -3790.22, 149.9],
+  [2335.97, -4786.07, 51.1],
+  [2347.19, -4823.37, 76.8],
+  [2342, -4850, 92.5],
+  [2305.74, -4827.59, 347.8],
+  [2295.51, -4875.59, 77.5],
+  [2324.1, -5065.73, 287],
+  [2343.55, -5318.53, 359.9],
+  [2336.78, -5322.65, 358.7],
+  [2340.2, -5322.57, 180.3],
+  [2486.91, -5387.5, 57.6],
+  [2518.15, -5429.62, 75.8],
+  [2415.94, -5427.72, 252.1],
+  [2536.01, -5592.14, 73],
+  [2595.01, -5686.69, 240.8],
+  [2619.47, -5691.5, 89.8],
+  [2629.35, -5705.78, 251],
+  [2621.45, -5682.2, 72],
+  [2633.05, -5728.24, 71.7],
+  [2577.52, -5670.92, 79.8],
+  [2626.34, -5753.7, 251.3],
+  [2657.23, -5908.41, 68.3],
+  [2665.71, -5930.13, 69],
+  [2678.24, -5955.29, 68.3],
+  [2691.22, -5990.67, 68.3],
+  [2661.86, -6002.91, 266.1],
+  [2640.03, -6038.12, 245.6],
+  [2764.24, -6187.28, 245.1],
+  [2801.53, -6376.84, 238.6],
+  [2888.35, -6397.76, 49.4],
+  [2868.68, -6414.74, 151.7],
+  [2856.71, -6411.75, 62.3],
+  [2888.31, -6434.02, 330.4],
+  [2541.63, -5910.36, 73.4],
+  [2483.53, -6209.7, 247.9],
+  [1943.7, -3129.19, 356.3],
+  [2041.5, -3202, 255.6],
+  [2566.8, -2835.1, 80],
+  [2397.99, -2485.35, 30],
+  [1916.36, -3142.25, 160],
+  [1889.64, -3451.6, 110],
+  [2144.7, -3962, 270],
+  [2502.71, -5400.6, 290]
+ ]
+}

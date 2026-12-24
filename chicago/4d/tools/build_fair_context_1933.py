@@ -478,6 +478,8 @@ def main():
     from fair_planting import compile_planting
     runtime["fair_furnishings"] = compile_planting("1933", runtime, water, cleared=village_ground) + village_trees()
     wayfinding(runtime)
+    from fair_grounds_1933 import compile_grounds  # T-4608: borders, hedges and groups between the halls
+    compile_grounds(runtime, water)
     if not args.no_prairie_reuse:
         fair_mainland_1933.compile_mainland(runtime, water, inputs["usgs_raster"], registration)
     for path, document in ((args.readings, readings), (args.output, runtime)):
