@@ -2561,7 +2561,7 @@ export class HumanActor {
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
     clothHuman(scene);
-    // T-4324 (People H39): `?laceedge=filtered` filters the lace trims' net and flowers (human-thin-edge.js); off by default.
+    // T-4324 (People H39): the lace trims' net and flowers are filtered (human-thin-edge.js); on unless `?laceedge=today`.
     if (laceEdgeMode() === 'filtered') stabiliseLace(scene);
     foldRelief(scene);
     if (year >= 1920 && dress?.finery) fitPrints(scene);
