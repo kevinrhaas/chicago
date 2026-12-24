@@ -26,7 +26,7 @@ const WALNUT = [92, 60, 40], WALNUT_LIGHT = [132, 92, 62], BAIZE = [52, 84, 58],
 /** The president's dais at the middle of the exchange hall's north end (Andreas), with its step. */
 export function exchangeDais([x0, z0, x1]) {
   const cx = (x0 + x1) / 2;
-  return { x0: cx - 4.0, x1: cx + 4.0, z0, z1: z0 + 3.6, h: 0.6, step: { x0: cx - 1.6, x1: cx + 1.6, z1: z0 + 4.0, h: 0.3 } };
+  return { x0: cx - 4.0, x1: cx + 4.0, z0, z1: z0 + 3.6, h: 0.75, step: { x0: cx - 1.6, x1: cx + 1.6, z1: z0 + 4.2, h: 0.5 } };
 }
 
 /**
@@ -84,8 +84,8 @@ function panels(D, along, at, s, a0, a1, h0, h1, n, tint = WALNUT_LIGHT) {
   const w = (a1 - a0) / n;
   for (let i = 0; i < n; i++) {
     const p0 = a0 + i * w + 0.07, p1 = a0 + (i + 1) * w - 0.07;
-    if (along === 'x') D.box('grained_wood', tint, p0, h0 + 0.07, Math.min(at, at + s * 0.02), p1, h1 - 0.07, Math.max(at, at + s * 0.02));
-    else D.box('grained_wood', tint, Math.min(at, at + s * 0.02), h0 + 0.07, p0, Math.max(at, at + s * 0.02), h1 - 0.07, p1);
+    if (along === 'x') D.box('grained_wood', tint, p0, h0 + 0.07, Math.min(at, at + s * 0.03), p1, h1 - 0.07, Math.max(at, at + s * 0.03));
+    else D.box('grained_wood', tint, Math.min(at, at + s * 0.03), h0 + 0.07, p0, Math.max(at, at + s * 0.03), h1 - 0.07, p1);
   }
 }
 
@@ -120,7 +120,8 @@ function courtFurniture(D, room, y) {
   // the panelled back against the north wall, with a cornice over it
   const bx0 = dais.x0 + 0.6, bx1 = dais.x1 - 0.6, wz = z1 - 0.06, top = yd + 3.4;
   D.box('grained_wood', WALNUT, bx0, yd, wz, bx1, top, z1);
-  panels(D, 'x', wz, -1, bx0, bx1, yd + 0.9, top - 0.3, 3);
+  panels(D, 'x', wz, -1, bx0, bx1, yd + 0.9, top - 0.3, 3, [150, 104, 70]);
+  D.box('grained_wood', WALNUT_LIGHT, bx0, yd + 0.8, wz - 0.05, bx1, yd + 0.86, wz);   // the chair rail
   D.box('grained_wood', WALNUT_LIGHT, bx0 - 0.12, top, wz - 0.22, bx1 + 0.12, top + 0.12, z1);
   D.box('grained_wood', WALNUT, bx0 - 0.18, top + 0.12, wz - 0.3, bx1 + 0.18, top + 0.24, z1);
   // the clerk's enclosure: a panelled front and sides up to the dais
@@ -155,7 +156,12 @@ function presidentsDais(D, room, y) {
   panels(D, 'x', d.z1, 1, d.x0, d.x1, y, yd, 8);
   for (const x of [d.x0, d.x1]) panels(D, 'z', x, x < 0 ? -1 : 1, d.z0 + 0.3, d.z1, y, yd, 3);
   D.box('grained_wood', WALNUT_LIGHT, d.x0 - 0.04, yd - 0.05, d.z0, d.x1 + 0.04, yd, d.z1 + 0.05);
-  D.box('grained_wood', WALNUT, d.step.x0, y, d.z1, d.step.x1, y + d.step.h, d.step.z1);
+  // two steps up the front, and a balustered rail along the dais's front either side of them
+  const half = (d.step.z1 - d.z1) / 2;
+  D.box('grained_wood', WALNUT, d.step.x0, y, d.z1, d.step.x1, y + d.step.h / 2, d.step.z1);
+  D.box('grained_wood', WALNUT, d.step.x0, y, d.z1, d.step.x1, y + d.step.h, d.z1 + half);
+  rail(D, d.x0 + 0.1, d.step.x0, d.z1 - 0.12, yd, 0.9);
+  rail(D, d.step.x1, d.x1 - 0.1, d.z1 - 0.12, yd, 0.9);
 }
 
 /**
