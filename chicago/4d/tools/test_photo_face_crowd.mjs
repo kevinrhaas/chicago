@@ -50,7 +50,7 @@ function harness() {
   /** One frame: every head drawn this frame asks for its page, the requests flush together. */
   h.step = async heads => {
     h.now = h.frame * 1000 / FPS;
-    for (const [page, d] of heads) h.cache.demand(page, d);
+    for (const [page, d, opts] of heads) h.cache.demand(page, d, opts);
     h.cache.flush();
     while (h.queue.length && h.queue[0].at <= h.frame) {
       const { page, resolve } = h.queue.shift();
@@ -144,14 +144,17 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>>
  * A street 12 m wide with 220 people in the 80 m about the camera (0.23 a square metre); people
  * leaving one end come back at the other. One in five wears a children's page.
  */
-async function walk({ seed, seconds = 180, camSpeed, speed, look, missed }) {
+async function walk({ seed, seconds = 180, camSpeed, speed, look, missed, speaker = null }) {
   const r = rng(seed), h = harness();
   const people = Array.from({ length: 220 }, () => {
     const child = r() < .2, pool = child ? children : adults;
     return { x: (r() - .5) * 80, y: (r() - .5) * 12, v: speed(r), w: r() * 6.28, page: pool[Math.floor(r() * pool.length)] };
   });
   const cam = { x: 0, yaw: 0, aim: 0 }, half = 75 / 2 * Math.PI / 180 + .15;
-  const near = { all: 0, sharp: 0 };
+  const near = { all: 0, sharp: 0 }, heard = { all: 0, sharp: 0 };
+  // A companion talking aloud as they walk beside the camera (street talk), on a page of their own.
+  const talker = speaker && { page: adults[adults.length - 1], d: speaker.d };
+  if (talker) for (const p of people) if (p.page === talker.page) p.page = adults[0];
   for (let n = 0; n < seconds * FPS; n++) {
     const dt = 1 / FPS;
     cam.x += camSpeed * dt;
@@ -169,13 +172,15 @@ async function walk({ seed, seconds = 180, camSpeed, speed, look, missed }) {
       if (Math.abs(a) > half || r() < missed) continue;
       heads.push([p.page, d]); if (d <= 3) drawn.push(p.page);
     }
+    if (talker) heads.push([talker.page, talker.d, { speaking: speaker.speaking }]);
     await h.step(heads);
+    if (talker && n >= FPS) { heard.all++; if (h.cache.get(talker.page.url)) heard.sharp++; }
     for (const page of drawn) { near.all++; if (h.cache.get(page.url)) near.sharp++; }
   }
   const s = h.cache.stats();
   h.cache.dispose(); assert.equal(h.live.size, 0, 'teardown releases every page');
   assert(h.peak <= PHOTO_FACE_CACHE.pages + PHOTO_FACE_CACHE.transitionPages);
-  return { ...s, nearSharp: near.sharp / Math.max(1, near.all) };
+  return { ...s, nearSharp: near.sharp / Math.max(1, near.all), heardSharp: heard.sharp / Math.max(1, heard.all) };
 }
 const crowds = [
   { label: 'the fire route: walking with a fleeing crowd, looking about a little', seeds: [1, 2, 3],
@@ -197,6 +202,32 @@ for (const c of crowds) {
   pass(`${c.label}: at most ${c.repeats} repeat uploads in three minutes, ${100 * c.nearSharp} % or more of faces within 3 m sharp, under the cap`);
 }
 
+{
+  // Speaker priority (human-skin.js passes `speaking` for a figure humans.js marks as voiced): a
+  // companion talking aloud at 4.5 m on the fire route, with nearer silent faces all about, stays
+  // sharp after the first second; the same companion silent loses the slot to nearer faces.
+  const fire = crowds[0];
+  const quiet = await walk({ ...fire, seed: 1, speaker: { d: 4.5, speaking: false } });
+  const voiced = await walk({ ...fire, seed: 1, speaker: { d: 4.5, speaking: true } });
+  report('fire route with a companion talking at 4.5 m, silent', quiet, `, companion sharp ${(100 * quiet.heardSharp).toFixed(1)} %`);
+  report('fire route with a companion talking at 4.5 m, voiced', voiced, `, companion sharp ${(100 * voiced.heardSharp).toFixed(1)} %, ${(100 * voiced.nearSharp).toFixed(1)} % of faces within 3 m sharp`);
+  if (gate) {
+    assert(voiced.heardSharp >= .999, `a voiced companion stays sharp (${(100 * voiced.heardSharp).toFixed(1)} %)`);
+    assert(quiet.heardSharp < voiced.heardSharp, 'the voice is what keeps them');
+    assert(voiced.repeatUploads <= fire.repeats + 5 && voiced.nearSharp >= fire.nearSharp - .03, 'and the crowd about them barely changes');
+  }
+  pass(`a companion talking aloud at 4.5 m in the fire-route crowd stays sharp ${(100 * voiced.heardSharp).toFixed(1)} % of frames (silent: ${(100 * quiet.heardSharp).toFixed(1)} %)`);
+}
+{
+  // The wiring the model stands for: humans.js marks a figure whose mouth has a voice, and
+  // human-skin.js's head asks for its page as a speaker's.
+  const read = f => fs.readFile(new URL(`renderers/web/js/${f}`, root), 'utf8');
+  const [skin, humans] = await Promise.all([read('human-skin.js'), read('humans.js')]);
+  assert.match(skin, /photoPages\.demand\(lib\.detail, distance, \{ speaking: root\.userData\.chiSpeaking === true \}\)/, 'human-skin.js asks for a voiced head\'s page as a speaker\'s');
+  assert.match(humans, /b\.scene\.userData\.chiSpeaking = this\.distance < EXPRESSION_M && \(f\.mouth\?\.state\?\.\(\)\.said \?\? null\) !== null;/, 'humans.js marks a figure whose mouth has a voice');
+  pass('human-skin.js passes the speaker mark humans.js sets from the mouth\'s voice');
+}
+
 console.log(gate
-  ? `PASS: T-4292 dense-crowd face pages, ${passed} checks — no prefetch or rank churn, a missed frame or the 6 m edge lets no page go, and three modelled crowds keep repeat uploads low with near faces sharp under the 28 MB cap`
+  ? `PASS: T-4292 dense-crowd face pages, ${passed} checks — no prefetch or rank churn, a missed frame or the 6 m edge lets no page go, a voiced companion stays sharp, and three modelled crowds keep repeat uploads low with near faces sharp under the 28 MB cap`
   : `MEASURED (not gated): ${other}`);

@@ -3230,6 +3230,9 @@ export class HumanActor {
       const f = P.face;
       f.near = this.distance < EXPRESSION_M && !stillFace && !humanHoldsEye(this.root, cameraPosition, expressionEye);
       f.distance = this.distance; f.mouth = this.actions?.mouth ?? b.scene.userData?.chiMouth ?? null;
+      // T-4292: a voice (street talk, a host, a jaunt's speaker) ranks this face's sharp page ahead of
+      // nearer silent ones (photo-face-pages.js); human-skin.js reads the mark as the head is drawn.
+      b.scene.userData.chiSpeaking = this.distance < EXPRESSION_M && (f.mouth?.state?.().said ?? null) !== null;
       this.emotion.apply(clipDt, f); f.mouth = null;
       if (T) t = T.lap('expression', t);
       if (this.actions?.bound && !b.oneShot) {

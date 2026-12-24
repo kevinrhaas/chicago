@@ -1920,7 +1920,8 @@ function watchPhotoPage(mesh, root, lib) {
     const uniforms = patched.get(this.material);
     if (!uniforms?.chiFaceLib) return;
     const distance = head.getWorldPosition(at).distanceTo(camera.getWorldPosition(eye));
-    photoPages.demand(lib.detail, distance);
+    // T-4292: a person saying something aloud (humans.js marks the figure) keeps their page first.
+    photoPages.demand(lib.detail, distance, { speaking: root.userData.chiSpeaking === true });
     const sharp = distance <= PHOTO_FACE_BUDGET.nearM ? photoPages.get(lib.detail.url) : null;
     uniforms.chiFaceLib.value = sharp ?? crowd;
     uniforms.chiFaceLibAt.value.set(...(sharp ? lib.detail.at : lib.at));
