@@ -1,0 +1,132 @@
+[
+  {
+    "name": "stock_shelves",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b748-7d01-ae0e-14643b96613e",
+    "seed": 1871,
+    "prompt": "A single section of open pine store shelving, four feet wide and seven feet tall, five plain pine shelves between two plain square uprights, a plank back, empty, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 589928,
+    "list_usd": 0.025
+  },
+  {
+    "name": "shop_counter",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b73c-7231-81f9-afd65088edb4",
+    "seed": 1871,
+    "prompt": "A single short section of a pine general-store counter, four feet long, its front made of two plain raised panels between stiles, a low plinth, a thick smooth worn pine top with a slight overhang, the end closed by a plain panel, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 539426,
+    "list_usd": 0.025
+  },
+  {
+    "name": "walnut_counter",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b741-7e12-ae0b-e810e7fc8b1c",
+    "seed": 1871,
+    "prompt": "A single short section of a black walnut dry-goods store counter, four feet long, its front of two raised moulded panels between stiles, a moulded base, a polished walnut top with a moulded edge, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 507435,
+    "list_usd": 0.025
+  },
+  {
+    "name": "back_bar",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b743-7a11-9284-15a785d9759b",
+    "seed": 1871,
+    "prompt": "A single section of a walnut saloon back bar, four feet wide and eight feet tall: a waist-high cupboard with two panelled doors and a counter shelf on top, above it three open shelves holding rows of dark brown stoneware jugs and squat dark bottles, a moulded cornice along the top, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 618478,
+    "list_usd": 0.025
+  },
+  {
+    "name": "show_case",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b745-7f03-8870-b73a0120b8a5",
+    "seed": 1871,
+    "prompt": "A single store show case on four turned walnut legs, a long low walnut cabinet with a sloping glass lid and a glass front in thin walnut frames, a few folded bolts of cloth inside, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 508441,
+    "list_usd": 0.025
+  },
+  {
+    "name": "trade_counter",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b73d-7370-869d-9b142f9e1bd8",
+    "seed": 1871,
+    "prompt": "A single short section of a plain pine trade counter, four feet long, its front of vertical tongue-and-groove boards painted drab stone colour, a thick scrubbed pine top, a plain skirting board, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 437808,
+    "list_usd": 0.025
+  },
+  {
+    "name": "walnut_shelves",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b747-7b32-acf5-9769095e043f",
+    "seed": 1871,
+    "prompt": "A single section of black walnut store wall shelving, four feet wide and eight feet tall, six shelves between moulded uprights, a panelled back and a moulded cornice on top, empty, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 562110,
+    "list_usd": 0.025
+  },
+  {
+    "name": "bar_counter",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-b743-7d90-ab05-12eca23c826f",
+    "seed": 1871,
+    "prompt": "A single short section of a dark walnut saloon bar counter, four feet long and waist high, its front of two tall raised panels between moulded stiles, a thick polished walnut top with a rounded edge overhanging the front, a plain dark base, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 7,
+    "bytes": 465574,
+    "list_usd": 0.025
+  },
+  {
+    "name": "barber_chair",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-cdd4-77d2-a979-b399b36d6e05",
+    "seed": 1871,
+    "prompt": "A single barber's chair: a high carved walnut armchair with a tall upholstered back and seat in dark red plush, a padded head rest on an iron rod above the back, a slanted foot rest board in front, standing on a low walnut platform, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 465779,
+    "list_usd": 0.025
+  },
+  {
+    "name": "shoe_shelves",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-cdd2-7742-be79-35609223cfe9",
+    "seed": 1871,
+    "prompt": "A single section of shoe-store wall shelving, four feet wide and seven feet tall, a pine case divided into a grid of square pigeonholes, each holding a pale grey pasteboard shoe box with its end showing, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 697999,
+    "list_usd": 0.025
+  },
+  {
+    "name": "weights",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-cdfe-7031-96e4-3fab1c232baf",
+    "seed": 1871,
+    "prompt": "A single set of six graded brass cylinder weights with knob tops, standing in a row from large to small on a small walnut board, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 484581,
+    "list_usd": 0.025
+  },
+  {
+    "name": "scales",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-cde5-7f92-b635-4855f437cd91",
+    "seed": 1871,
+    "prompt": "A single grocer's even-balance counter scale: a cast-iron base japanned dark green with thin gold striping, a deep brass scoop pan on the left and a flat round brass plate on the right, both the same height, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 406631,
+    "list_usd": 0.025
+  },
+  {
+    "name": "letter_press",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2a971-ce25-7400-8d11-9ba26312727f",
+    "seed": 1871,
+    "prompt": "A single cast-iron office letter copying press: a flat rectangular iron bed on four short feet, an arched iron frame over it carrying a vertical screw, and on top of the screw a straight iron bar handle with a heavy iron ball at each end, painted black with gilt lines, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 475633,
+    "list_usd": 0.025
+  }
+]
