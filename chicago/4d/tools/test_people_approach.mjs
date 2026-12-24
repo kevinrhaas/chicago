@@ -24,6 +24,9 @@
  *                                  ahead, drawn, and parked unused (layer.prefetchStats)
  *   the host at speech             whether the host is drawn at the requested level the moment
  *                                  the camera is close enough for them to speak (6 m)
+ *   prepared held                  geometry bytes of levels prepared ahead and parked unshown,
+ *                                  peak and mean (T-4293 round 6): the figure's own (cloned) and
+ *                                  its source's; geometry only, so no textures and no GPU copy
  *
  * THE CLOCK IS A MODEL, NOT THIS MACHINE'S: frames are 60 Hz and delivered by hand; a build step
  * costs a fixed time by level (BUILD_STEP_MS) on the queue's own clock (performance.now), and a
@@ -36,6 +39,7 @@
  * and runs the same walk on it: the before. Without it the after runs alone and its own floors
  * are checked. `--quick` walks a shorter street (the gate's run). `--cost k` multiplies every build
  * step's cost and every source's time by k (a slower device); the floors are then only reported.
+ * `--memory` also walks Balanced (two laps) and reports what prepared levels hold on each tier.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -46,7 +50,7 @@ import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (k) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : null; };
-const BASE = arg('base'), JSON_OUT = arg('json'), QUICK = argv.includes('--quick'), COST = Number(arg('cost') ?? 1);
+const BASE = arg('base'), JSON_OUT = arg('json'), QUICK = argv.includes('--quick'), COST = Number(arg('cost') ?? 1), MEMORY = argv.includes('--memory');
 const root = new URL('../', import.meta.url);
 const web = new URL('renderers/web/', root);
 const js = new URL('js/', web);
@@ -213,8 +217,23 @@ function place({ n, yaw }) {
 
 const pct = (xs, p) => { if (!xs.length) return 0; const s = xs.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 
+/** Bytes of the geometry a level's body holds: its own (cloned for the figure) and its source's. */
+function bodyBytes(body, sourceGeoms) {
+  const seen = new Set(); let own = 0, source = 0;
+  body.scene?.traverse?.((o) => {
+    const g = o.geometry; if (!g || seen.has(g)) return; seen.add(g);
+    let b = g.index?.array?.byteLength ?? 0;
+    for (const a of Object.values(g.attributes ?? {})) b += a.array?.byteLength ?? 0;
+    for (const list of Object.values(g.morphAttributes ?? {})) for (const a of list) b += a.array?.byteLength ?? 0;
+    if (sourceGeoms.has(g)) source += b; else own += b;
+  });
+  return { own, source };
+}
+
 async function walk(H, { tier = 'full', route = false, laps = 2 } = {}) {
   const gltfs = await parseAll();
+  const sourceGeoms = new Set();
+  for (const g of gltfs.values()) g.scene.traverse((o) => { if (o.geometry) sourceGeoms.add(o.geometry); });
   const store = modelStore(gltfs);
   const layer = street(H, store, tier);
   // Each build step costs its level's time on the queue's clock.
@@ -232,7 +251,7 @@ async function walk(H, { tier = 'full', route = false, laps = 2 } = {}) {
   const laps_ = [];
   try {
     for (let lap = 0; lap < laps; lap++) {
-      const r = { standIn10: 0, standIn10InView: 0, near20: 0, ready20: 0, firstAllReady: null, depth: [], hostAtSpeech: null, frames: 0 };
+      const r = { standIn10: 0, standIn10InView: 0, near20: 0, ready20: 0, firstAllReady: null, depth: [], hostAtSpeech: null, frames: 0, held: [], heldPeak: { own: 0, source: 0 } };
       let routeLeg = null, t = 0;
       for (const f of FRAMES) {
         place(f);
@@ -251,8 +270,9 @@ async function walk(H, { tier = 'full', route = false, laps = 2 } = {}) {
         t += DT; r.frames++;
         // The reading.
         const fwdX = -camera.matrixWorld.elements[8], fwdZ = -camera.matrixWorld.elements[10];
-        let near = 0, ready = 0;
+        let near = 0, ready = 0, own = 0, source = 0;
         for (const a of layer.actors) {
+          if (MEMORY) for (const b of a.parked?.values?.() ?? []) if (b.prefetched) { const x = bodyBytes(b, sourceGeoms); own += x.own; source += x.source; }
           if (!a.inRange || a.indoors || !(a.distance < 20)) continue;
           const requested = H.chooseHumanLod(a.distance, a.tier, a.body ? a.lod : -1, a.instance.lod);
           const ok = !!a.body && a.lod >= 0 && a.lod <= requested;
@@ -264,14 +284,18 @@ async function walk(H, { tier = 'full', route = false, laps = 2 } = {}) {
           }
         }
         r.near20 += near; r.ready20 += ready;
+        r.held.push(own + source);
+        if (own + source > r.heldPeak.own + r.heldPeak.source) r.heldPeak = { own, source };
         if (lap === 0 && r.firstAllReady == null && near && ready === near) r.firstAllReady = +t.toFixed(3);
         r.depth.push(H.pendingBuilds());
-        if (r.hostAtSpeech == null && host && host.distance < 6) r.hostAtSpeech = { t: +t.toFixed(3), lod: host.lod, ready: !!host.body && host.lod === 0 };
+        if (r.hostAtSpeech == null && host && host.distance < 6) r.hostAtSpeech = { t: +t.toFixed(3), lod: host.lod, ready: !!host.body && host.lod === (H.HUMAN_TIERS[tier]?.[0] ?? 0) };
       }
       laps_.push({ lap: lap ? 'warm' : 'cold', frames: r.frames, seconds: +(r.frames * DT).toFixed(1),
         stand_in_s_10m: +r.standIn10.toFixed(3), stand_in_s_10m_in_view: +r.standIn10InView.toFixed(3),
         requested_detail_20m_pct: r.near20 ? +((100 * r.ready20) / r.near20).toFixed(2) : 100,
-        first_all_ready_s: r.firstAllReady, queue_p95: pct(r.depth, 0.95), queue_max: Math.max(...r.depth), host_at_speech: r.hostAtSpeech });
+        first_all_ready_s: r.firstAllReady, queue_p95: pct(r.depth, 0.95), queue_max: Math.max(...r.depth), host_at_speech: r.hostAtSpeech,
+        prepared_held_mb: MEMORY ? { peak: +((r.heldPeak.own + r.heldPeak.source) / 1048576).toFixed(2), peak_own: +(r.heldPeak.own / 1048576).toFixed(2),
+          peak_source: +(r.heldPeak.source / 1048576).toFixed(2), mean: +(r.held.reduce((x, y) => x + y, 0) / Math.max(1, r.held.length) / 1048576).toFixed(2) } : null });
       // Back to the start for the warm lap: the store keeps what it worked, the figures their levels.
       place(FRAMES[0]); layer.update(1 / 60, camera);
     }
@@ -292,7 +316,8 @@ async function walk(H, { tier = 'full', route = false, laps = 2 } = {}) {
 const out = { build: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: fileURLToPath(root), encoding: 'utf8' }).trim(), base: BASE, node: process.version, quick: QUICK,
   model: { hz: HZ, cost: COST, source_s: SOURCE_S, build_step_ms: BUILD_STEP_MS, source_frames: SOURCE_FRAMES, street_m: STREET_M, people: N + 1, legs: LEGS.map(({ kind, from, to, at, speed, hold }) => ({ kind, from, to, at, speed, hold })) } };
 const line = (name, w) => w.laps.map((l) => `${name} ${l.lap}: stand-in ${l.stand_in_s_10m} s inside 10 m (${l.stand_in_s_10m_in_view} in view), ${l.requested_detail_20m_pct}% requested detail inside 20 m, `
-  + `${l.lap === 'cold' ? `first all-ready ${l.first_all_ready_s} s, ` : ''}queue p95 ${l.queue_p95} max ${l.queue_max}, host at speech ${l.host_at_speech ? (l.host_at_speech.ready ? 'ready' : `lod ${l.host_at_speech.lod}`) : 'never near'}`).join('\n')
+  + `${l.lap === 'cold' ? `first all-ready ${l.first_all_ready_s} s, ` : ''}queue p95 ${l.queue_p95} max ${l.queue_max}, host at speech ${l.host_at_speech ? (l.host_at_speech.ready ? 'ready' : `lod ${l.host_at_speech.lod}`) : 'never near'}`
+  + (l.prepared_held_mb ? `, prepared held peak ${l.prepared_held_mb.peak} MB (own ${l.prepared_held_mb.peak_own}, source ${l.prepared_held_mb.peak_source}) mean ${l.prepared_held_mb.mean} MB` : '')).join('\n')
   + `\n${name}: cancelled ${w.cancelled ?? 'n/a'}, preempted ${w.preempted ?? 'n/a'}${w.prefetch ? `, prepared ahead ${w.prefetch.prefetched} (drawn ${w.prefetch.used}, taken over ${w.prefetch.taken}, let go ${w.prefetch.cancelled}, parked unused ${w.prefetch.parked})` : ''}`;
 
 const after = await walk(current);
@@ -300,6 +325,7 @@ console.log(line('after', after));
 out.after = after;
 const afterRoute = QUICK ? null : await walk(current, { route: true });
 if (afterRoute) { console.log(line('after+route', afterRoute)); out.after_route = afterRoute; }
+if (MEMORY) { const balanced = await walk(current, { tier: 'balanced' }); console.log(line('balanced', balanced)); out.balanced = balanced; }
 const light = await walk(current, { tier: 'light', laps: 1 });
 console.log(`light: prepared ahead ${light.prefetch.prefetched}; ${light.atRest.length} drawn at rest`);
 out.light = light;

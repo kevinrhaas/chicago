@@ -678,13 +678,14 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       a.path = null; a.e = s.e; a.n = s.n; a.heading = M.heading;
       return true;
     }
-    if (h.seated) {
-      h.unseat(parent);
+    // T-4307: the rider first lets the reins go onto the neck (unseat is false till then), held up meanwhile.
+    const up = h.seated, letting = up && h.unseat(parent) === false;
+    if (up && !letting) {
       a.path = null; a.e = s.e; a.n = s.n; a.heading = s.heading; a.standY = null; a.place?.();
     }
     const at = s.horse ?? { e: s.e, n: s.n, heading: s.heading };
     h.move({ e: at.e, n: at.n, bearing: M.heading ?? at.heading, speed: 0, eye: eyeAt }, step);
-    return false;
+    return letting;
   }
 
   /** A rider sits where their seat on the team is now. */

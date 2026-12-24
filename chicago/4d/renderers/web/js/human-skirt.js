@@ -142,13 +142,17 @@ const OMEGA = { waist: 16, hem: 9, pace: 4 }; // critically damped springs (1/s)
 // puts its knee 35 to 40 cm out in front of the hips, high on the cloth where the waist bone's share is
 // small: at 0.32 / 0.45 the panels stopped short and the knee came 6 to 15 cm through the front of a
 // skirt, a frock coat or a breechcloth (tools/qa_human_cloth_weight.mjs, stairs and bench). These are
-// only the bounds; the legs still open the cloth no further than they reach.
-export const MAX_WAIST_M = 0.6, MAX_HEM_M = 0.45;
+// only the bounds; the legs still open the cloth no further than they reach. The waist bone's is where
+// its line is aimed at Q's height, not how far Q goes: at 0.6 the Potawatomi man's front panels turned
+// 59 degrees out at most, and sitting down the breechcloth came 5 cm through at 65 degrees
+// of thigh (0.8 aims the line 64 degrees out at most).
+export const MAX_WAIST_M = 0.8, MAX_HEM_M = 0.45;
 // T-4310: how fast a leg may open the cloth (m/s, radially at the knee's and the hem's bone). Contact
 // was never late, so a push that came on in one frame (a leg starting to move against cloth drawn
 // close over it, the cloth swinging back onto a standing leg) moved the hem 3 to 5 cm in that frame
 // at any rate: a pop. Now the cloth goes out as fast as a leg swings, a frame or two behind at most.
 export const OPEN_MS = 3;
+const OPEN_TURN_MAX = 4;      // T-4310: the most the waist bone's aim may outrun OPEN_MS for its turn (pose)
 // T-4310: sitting down or standing up, the cloth goes over from the panels' weights to the asset's own
 // (the lap) over this long, not in one frame (the hem jumped 20 to 35 cm in a frame at the switch).
 export const BLEND_S = 0.4;
@@ -415,11 +419,11 @@ function* makeBindingSteps(scene, found) {
   // (a shirt's tail or a breechcloth under a blanket), whichever is innermost there, since
   // that is the one a leg would come through first. A layer over it (an apron) is left out.
   const rMin = new Float32Array(cells).fill(Infinity), rSum = new Float32Array(cells), rN = new Uint16Array(cells);
-  const cellOf = (H, i) => {
-    const X = H.F[i * 3], y = H.F[i * 3 + 1], Z = H.F[i * 3 + 2];
+  const cellAt = (X, y, Z) => {
     const row = Math.round((y - yHem) / dy); if (row < 0 || row >= ROWS) return -1;
     return row * RAYS + ((Math.round(Math.atan2(X, Z) / TAU * RAYS) % RAYS) + RAYS) % RAYS;
   };
+  const cellOf = (H, i) => cellAt(H.F[i * 3], H.F[i * 3 + 1], H.F[i * 3 + 2]);
   for (let i = 0; i < S.n; i++) {
     const c = cellOf(S, i); if (c < 0) continue;
     const r = Math.hypot(S.F[i * 3], S.F[i * 3 + 2]);
@@ -432,7 +436,13 @@ function* makeBindingSteps(scene, found) {
     for (let i = 0; i < H.n; i++) { const c = cellOf(H, i); if (c >= 0) own[c] = Math.min(own[c], Math.hypot(H.F[i * 3], H.F[i * 3 + 2])); }
     let under = 0, over = 0;
     for (let c = 0; c < cells; c++) if (own[c] < Infinity && rMin[c] < Infinity) { if (own[c] < rMin[c] - 0.002) under++; else over++; }
-    if (under > over) for (let c = 0; c < cells; c++) rMin[c] = Math.min(rMin[c], own[c]);
+    if (!(under > over)) continue;
+    // T-4310: a layer under is laid on the rest surface along its edges, not at its vertices alone. A
+    // coarse one (the Potawatomi man's breechcloth, 461 points) has rows of cells it crosses with no
+    // vertex in them, and there the surface read as the blanket over it, 9 cm further out: a thigh
+    // raised onto a stair or a bench was held clear of the blanket and came 4 to 5 cm through the flap.
+    yield* edgeCellsSteps(H, H.mesh.geometry.index, cellAt, 0.5 * dy, own);
+    for (let c = 0; c < cells; c++) rMin[c] = Math.min(rMin[c], own[c]);
   }
   // Is the main garment closed round the body (a skirt, a petticoat, a buttoned frock coat)
   // or open (a tailcoat's tails, a soldier's coat skirts, a wrap): the widest gap in it round
@@ -547,6 +557,25 @@ function* makeBindingSteps(scene, found) {
     rayGain[j] = (1 - a) * Math.cos(th - theta[k0]) + a * Math.cos(th - theta[k1]);
     raySin[j] = Math.sin(th); rayCos[j] = Math.cos(th);
   }
+  // T-4310: how far the innermost cloth lies inside each ray's waist line (P to Q, drawn through the
+  // mean cloth) at each row above Q, and each panel's rest slope. The waist bone turns that line about P;
+  // cloth inside it turns with it and so comes out less than the line by its depth inside it, more the
+  // further the line has turned (solve). A breechcloth under a blanket lies 6 to 7 cm inside it, and a
+  // thigh raised onto a bench or a stair turns the front panels 50 degrees: 5 cm short at the knee.
+  const panelPr = new Float64Array(N_PANELS), panelQr = new Float64Array(N_PANELS), panelCos0 = new Float64Array(N_PANELS), D = yTop - yMid;
+  for (let k = 0; k < N_PANELS; k++) {
+    panelPr[k] = lookAngle(rMean, theta[k], yTop); panelQr[k] = lookAngle(rMean, theta[k], yMid);
+    panelCos0[k] = D / Math.hypot(panelQr[k] - panelPr[k], D);
+  }
+  const inset = new Float64Array(cells);
+  for (let j = 0; j < RAYS; j++) {
+    const th = (j / RAYS) * TAU, pr = lookAngle(rMean, th, yTop), qr = lookAngle(rMean, th, yMid);
+    for (let row = 0; row < ROWS; row++) {
+      const y = yHem + row * dy, c = row * RAYS + j;
+      if (y < yMid || !Number.isFinite(rMin[c])) continue;
+      inset[c] = Math.max(0, pr + (qr - pr) * (yTop - y) / D - rMin[c]);
+    }
+  }
   // The leg samples as drawn (the order sampleLegs makes them in): one that has not moved cannot push.
   const restS = new Float64Array(SAMPLES * 3);
   {
@@ -563,7 +592,7 @@ function* makeBindingSteps(scene, found) {
   const binding = {
     scene, pelvis, restS, hang, waist, hem, own, bones: { thigh: {}, calf: {}, foot: {}, ball: {} },
     O, U, Lf, Fw, Wc, P, Q, H, dir, yTop, yHem, yMid, len, tMid, tA, tB0, tB1, wA, wB, allow, rMin, rMean, rOut, girth,
-    rayK, rayGain, raySin, rayCos, rowAllow, pelvisBindQ, upParent, hasParent: parentIdx !== undefined, lod: scene.userData?.chicago4d_human?.lod ?? null,
+    rayK, rayGain, raySin, rayCos, rowAllow, inset, panelPr, panelQr, panelCos0, pelvisBindQ, upParent, hasParent: parentIdx !== undefined, lod: scene.userData?.chicago4d_human?.lod ?? null,
     mode: 'bell', freed: false, shift: closed && !coat && !close ? SHIFT : 0,
     spread: coat ? COAT.spread : close ? CLOSE.spread : SPREAD, flare: coat ? COAT.flare : close ? CLOSE.flare : FLARE,
     trail: coat ? COAT.trail : close ? CLOSE.trail : 1, omega: coat ? COAT.omega : close ? CLOSE.omega : OMEGA,
@@ -580,6 +609,27 @@ function* makeBindingSteps(scene, found) {
     skel.dispose = () => { base(); free(binding); };
   }
   return binding;
+}
+
+/**
+ * T-4310: a garment's least radius on the cells its triangles' edges cross (`grid`, min in place),
+ * each edge walked in steps no longer than `step`, so a row it spans with no vertex in it is read too.
+ */
+function* edgeCellsSteps(H, index, cellAt, step, grid) {
+  if (!index) return;
+  const a = index.array, F = H.F;
+  for (let t = 0; t < a.length; t += 3) {
+    if ((t & 1023) === 0) yield;
+    for (let e = 0; e < 3; e++) {
+      const p = a[t + e] * 3, q = a[t + (e + 1) % 3] * 3;
+      const dx = F[q] - F[p], dy = F[q + 1] - F[p + 1], dz = F[q + 2] - F[p + 2];
+      const n = Math.min(32, Math.ceil(Math.sqrt(dx * dx + dy * dy + dz * dz) / step));
+      for (let k = 1; k < n; k++) {
+        const u = k / n, X = F[p] + dx * u, y = F[p + 1] + dy * u, Z = F[p + 2] + dz * u, c = cellAt(X, y, Z);
+        if (c >= 0) { const r = Math.hypot(X, Z); if (r < grid[c]) grid[c] = r; }
+      }
+    }
+  }
 }
 
 /** Fill the NaN cells of a RAYS x ROWS grid: round each row, then up and down the rows. */
@@ -865,6 +915,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
   const mX = new Float64Array(SAMPLES), mY = new Float64Array(SAMPLES), mZ = new Float64Array(SAMPLES), f3u = [0, 0, 0];
   let swayHit = 0; // T-4310: how far a leg standing where it was drawn is in the way of the bell's swing (m)
   const gainQ = new Float64Array(SAMPLES), gainH = new Float64Array(SAMPLES);
+  const insetN = new Float64Array(N_PANELS * SAMPLES); // T-4310: the cloth's depth inside the waist line where each need was set (solve)
   const reqQ = new Float64Array(N_PANELS), reqH = new Float64Array(N_PANELS), tgtQ = new Float64Array(N_PANELS), tgtH = new Float64Array(N_PANELS);
   const mT = new THREE.Matrix4(), mC = new THREE.Matrix4(), mF = new THREE.Matrix4(), mB = new THREE.Matrix4();
   const pHip = new THREE.Vector3(), pKnee = new THREE.Vector3(), pAnk = new THREE.Vector3(), pBall = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
@@ -1022,10 +1073,10 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
 
   /** How far each panel must open at each leg sample (radial, m), from the rays. */
   function measure(b, n) {
-    need.fill(0);
+    need.fill(0); insetN.fill(0);
     swayHit = 0;
     const swinging = Math.abs(pend.f) + Math.abs(pend.l) > 1e-4; // T-4310: no swing, nothing to stop
-    const { allow, rayK, rayGain, raySin, rayCos, rowAllow, yHem, yTop, restS } = b;
+    const { allow, rayK, rayGain, raySin, rayCos, rowAllow, yHem, yTop, restS, inset } = b;
     for (let s = 0; s < n; s++) {
       // Where it stood (the allowance clears it there): it cannot push by more than it moved.
       // T-4456: and it opens the cloth as it moves, not all at once. Where the allowance under-reads
@@ -1043,9 +1094,27 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       const moved = Math.sqrt(ex * ex + ey * ey + ez * ez);
       if (moved < NEED_MIN) {
         if (!swinging || sy[s] > yTop - 0.01 || sy[s] < yHem) continue;
-        const X = sX[s], Z = sZ[s], rc = Math.hypot(X, Z), j = ((Math.round((Math.atan2(X, Z) / TAU) * RAYS) % RAYS) + RAYS) % RAYS;
+        // T-4310: a coat's (heavier cloth cut close: tails, a livery, a blanket, a breechcloth) on every
+        // ray the leg covers, as a push is measured below, not on its centre's ray alone: the Potawatomi
+        // man's breechcloth swung back onto the back of a thigh standing still (the ray through the back
+        // of it, not its side) 1.5 cm for half a second after he stood up. A skirt keeps its centre's
+        // ray: its swing is the bell's own, and a close skirt drawn over the legs would stop on them.
+        const X = sX[s], Z = sZ[s], rc = Math.hypot(X, Z), rho = sR[s];
         const f = clamp((sy[s] - yHem) / ((yTop - yHem) / (ROWS - 1)), 0, ROWS - 1), i0 = Math.min(ROWS - 2, Math.floor(f)), fa = f - i0;
-        swayHit = Math.max(swayHit, rc + sR[s] - (allow[i0 * RAYS + j] * (1 - fa) + allow[(i0 + 1) * RAYS + j] * fa) - SWAY_HIT_M);
+        if (!b.coat) {
+          const j = ((Math.round((Math.atan2(X, Z) / TAU) * RAYS) % RAYS) + RAYS) % RAYS;
+          swayHit = Math.max(swayHit, rc + rho - (allow[i0 * RAYS + j] * (1 - fa) + allow[(i0 + 1) * RAYS + j] * fa) - SWAY_HIT_M);
+          continue;
+        }
+        if (rc + rho < Math.min(rowAllow[i0], rowAllow[i0 + 1]) + SWAY_HIT_M) continue;
+        const phi = Math.atan2(X, Z), half = rc > rho ? Math.asin(rho / rc) : Math.PI;
+        const j0 = Math.floor(((phi - half) / TAU) * RAYS), jEnd = Math.min(Math.ceil(((phi + half) / TAU) * RAYS), j0 + RAYS - 1);
+        for (let jj = j0, j = ((j0 % RAYS) + RAYS) % RAYS; jj <= jEnd; jj++, j = j + 1 === RAYS ? 0 : j + 1) {
+          const along = X * raySin[j] + Z * rayCos[j], perp = X * rayCos[j] - Z * raySin[j], disc = rho * rho - perp * perp;
+          if (disc < 0) continue;
+          const hit = along + Math.sqrt(disc) - (allow[i0 * RAYS + j] * (1 - fa) + allow[(i0 + 1) * RAYS + j] * fa) - SWAY_HIT_M;
+          if (hit > swayHit) swayHit = hit;
+        }
         continue;
       }
       // A leg just under the hem still reaches into the cloth by its own girth (the calf of a
@@ -1072,8 +1141,8 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
         if (disc < 0) continue;
         const d = Math.min(along + Math.sqrt(disc) - a, PUSH_PER_MOVED * moved);
         if (d < NEED_MIN) continue;
-        const v = d / rayGain[j];
-        for (let q = 0; q < 2; q++) { const k = rayK[j * 2 + q], c = k * SAMPLES + s; if (v > need[c]) need[c] = v; }
+        const v = d / rayGain[j], ins = (inset[i0 * RAYS + j] * (1 - fa) + inset[(i0 + 1) * RAYS + j] * fa) / rayGain[j];
+        for (let q = 0; q < 2; q++) { const k = rayK[j * 2 + q], c = k * SAMPLES + s; if (v > need[c]) { need[c] = v; insetN[c] = ins; } }
       }
     }
   }
@@ -1093,17 +1162,26 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     // the hem's back 3 cm at once (John Glessner's coat mid-walk and at his stop), and the hand
     // kept out of the skirts was put out with them. Either way the sample is held out: what is
     // added to the two is exactly its shortfall, a share to each.
+    // T-4310: the waist bone turns its line about P to aim it at Q plus its opening; cloth lying inside
+    // that line (insetN, by its depth at rest) turns with it and comes out short of it by that depth
+    // times (cos of the line's rest slope / cos of its slope now) - 1: nothing for a small push, 5 to 6
+    // cm when a thigh raised onto a bench turns the front panels 50 degrees. So once the first passes
+    // have set the opening, the shortfall of cloth carried by the waist bone is taken again with that
+    // added (two more passes, each with the slope the last one left; bounded, as the opening is).
+    const { panelPr, panelQr, panelCos0 } = b, D = len * tMid;
     for (let k = 0; k < N_PANELS; k++) {
       let uQ = 0, uH = 0;
-      for (let pass = 0; pass < 2; pass++) {
+      for (let pass = 0; pass < 4; pass++) {
+        let fac = 0;
+        if (pass >= 2) { const tan = (panelQr[k] - panelPr[k] + Math.min(uQ, MAX_WAIST_M)) / D; fac = Math.max(0, panelCos0[k] * Math.sqrt(1 + tan * tan) - 1); }
         for (let s = 0; s < n; s++) {
-          const nd = need[k * SAMPLES + s]; if (!nd) continue;
+          const c = k * SAMPLES + s, nd = need[c]; if (!nd) continue;
           const a = gainQ[s], bb = gainH[s];
-          const short = nd - a * uQ - bb * uH;
-          if (!(short > 0)) continue;
           const canQ = a > GAIN_MIN, canH = bb > GAIN_MIN;
           if (!canQ && !canH) continue;
           const t = !canQ ? 1 : !canH ? 0 : smooth((bb / a - HAND_OFF[0]) / (HAND_OFF[1] - HAND_OFF[0])) * smooth((bb - GAIN_MIN) / GAIN_MIN);
+          const short = nd + (1 - t) * fac * insetN[c] - a * uQ - bb * uH;
+          if (!(short > 0)) continue;
           if (t > 0) uH += (t * short) / bb;
           if (t < 1) uQ += ((1 - t) * short) / a;
         }
@@ -1165,7 +1243,13 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       }
       // The leg holds the panel out however the spring lags, opening it as fast as a leg swings (an
       // untimed frame, a bind, at once).
-      hold(o, dt > 0 ? Math.min(reqQ[k], wasQ + open) : reqQ[k], MAX_WAIST_M, dx, dz);
+      // T-4310: OPEN_MS is how fast the cloth at Q goes out, and the waist bone turns its line to aim it
+      // at Q plus the opening: past a small turn Q itself goes out by less than the aim (by cos^3 of the
+      // line's slope against its rest), so a thigh raised fast onto a stair (55 degrees in a quarter of a
+      // second) was held to a third of the speed meant and came 2 cm through a breechcloth on each step.
+      const tq = (b.panelQr[k] - b.panelPr[k] + Math.max(0, wasQ)) / (b.len * b.tMid), c0 = b.panelCos0[k];
+      const openQ = open * Math.min(OPEN_TURN_MAX, (1 + tq * tq) ** 1.5 * c0 * c0 * c0);
+      hold(o, dt > 0 ? Math.min(reqQ[k], wasQ + openQ) : reqQ[k], MAX_WAIST_M, dx, dz);
       hold(o + 2, dt > 0 ? Math.min(reqH[k], wasH + open) : reqH[k], MAX_HEM_M, dx, dz);
       if (dt > 0 && !needsMotion(o)) for (let i = 0; i < 4; i++) { X[o + i] = 0; V[o + i] = 0; }
       // The waist bone swings P->Q onto Q + its displacement; the hem bone Q'->H onto H + its own.

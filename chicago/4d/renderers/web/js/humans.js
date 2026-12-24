@@ -83,10 +83,12 @@ import { fitFrockCoat } from './human-frockcoat.js';
 import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
+import { CARRIED_PIECE } from './crowd-body.js';
 import { clothHuman } from './fabric.js';
 import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
+import { glowFigure } from './figure-glow.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
@@ -979,6 +981,17 @@ function turnLimit(actor, dt) {
  * not the town's few broad cards. Everyone else's style as it was. */
 const fineFacial = (style, record) => (style && record?.visitor ? { ...style, fine_facial: true } : style);
 
+/** T-4317: whether a figure shows the thing its dress carries in the hand (crowd-body.js CARRIED_PIECE). */
+function carriedShown(scene) {
+  let any = false, shown = false;
+  scene?.traverse((o) => {
+    if (!o.isMesh || !CARRIED_PIECE.test((Array.isArray(o.material) ? o.material[0] : o.material)?.name ?? '')) return;
+    any = true;
+    if (o.visible !== false) shown = true;
+  });
+  return !any || shown;
+}
+
 export class HumanActor {
   constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, garmentPool = null, expressionPool = null }) {
     this.instance = instance;
@@ -1453,7 +1466,10 @@ export class HumanActor {
     if (!s?.kind || this.indoors) return this.heldHands();
     const T = TASKS[s.kind];
     const out = { w: 0 };
-    const at = this.task && s.pose ? s.w : 0;
+    // T-4307 (H21): the work let go (task null), the hands come off it as the body does (s.w eases
+    // out): read at 0 at once, both fists jumped to the carry or the hanging hand in one frame (a
+    // finger joint 60 to 90 degrees a frame, tools/test_tool_grip.mjs).
+    const at = s.pose ? s.w : 0;
     const keys = at > 0 ? s.pose?.hands : null;
     if (keys?.line) {
       // Taken up from the carry: the head brought from beside the foot to where the work puts it and
@@ -2208,7 +2224,8 @@ export class HumanActor {
     const stale = () => this.disposed || generation !== this.appearanceGeneration;
     const unwanted = () => stale() || (this.wanted !== lod && (!this.prefetchKeep || !this.inRange || this.parked.has(lod) || this.lod === lod));
     const assetId = this.instance.appearance.asset_id;
-    const rank = () => (unwanted() ? Infinity : this.wanted === lod ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
+    // T-4293: a tour's speaker about to speak (human-approach.js `speech`) waits behind nobody.
+    const rank = () => (unwanted() ? Infinity : this.wanted === lod || this.approach?.speech ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
     this.counters.prefetched = (this.counters.prefetched ?? 0) + 1;
     const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
       if (unwanted()) { this.counters.prefetchCancelled = (this.counters.prefetchCancelled ?? 0) + 1; this.assets.release(assetId, lod); return null; }
@@ -2312,6 +2329,8 @@ export class HumanActor {
     // T-3481: a dress that carries something by the hand (a basket) names the hold there too.
     let carry = null;
     if (wardrobe.includes('"carry"')) { try { carry = JSON.parse(wardrobe).carry ?? null; } catch { carry = null; } }
+    // T-4317: a basket set down (their dress hides it, dressCloth) is not held: no empty fist.
+    if (carry && !carriedShown(next.scene)) carry = null;
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
     carry ??= garrisonCarry(next.garrison);
     if (this.joints) this.joints.bind(next.scene);
@@ -2522,7 +2541,9 @@ export class HumanActor {
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night
     // (figure-light.js), chained last over every hook above; nothing by day.
     if (this.roomLight) this.roomLight.lightFigure(scene, looked);
-    else lightFigure(scene);
+    // T-4323: and, out of doors, the burning district's glow the crowd takes (figure-glow.js), so a
+    // walker handed between the crowd and a whole figure keeps their brightness; black unless the fire burns.
+    else { lightFigure(scene); glowFigure(scene); }
     const extras = [];
     for (const g of armed?.meshes ?? []) g.traverse((o) => { if (o.isMesh) extras.push(o); });
     const clips = new Map();
@@ -3054,7 +3075,13 @@ export class HumanActor {
     let current = this.inRange ? this.lod : -1;
     if (ownBands) this.fullLod = chooseHumanLod(this.distance, this.tier, this.fullLod ?? current, this.instance.lod);
     else if (this.fullLod != null) { current = this.inRange && this.fullLod >= 0 ? this.fullLod : -1; this.fullLod = null; }
-    const lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    let lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    // T-4293: a tour's speaker about to speak (human-approach.js `speech`) is drawn at the nearest
+    // level once it is prepared for them, not built again at each coarser band on the way in.
+    if (lod > 0 && this.approach?.speech) {
+      const nearest = (HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full)[0];
+      if (nearest < lod && (this.lod === nearest || this.parked.get(nearest)?.prefetched)) lod = nearest;
+    }
     if (ownBands && lod >= 0 && lod !== this.fullLod) (this.ultraLods ??= new Set()).add(lod);
     else this.ultraLods?.delete(lod);
     this.inRange = lod >= 0;
