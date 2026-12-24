@@ -86,7 +86,7 @@ try {
       a.walker.state.groundY = view.y;
       a.walker.teleport({ local_e: view.e, local_n: view.n, yaw_deg: Math.atan2(view.te - view.e, view.tn - view.n) * 180 / Math.PI, pitch_deg: view.pitch ?? -4 });
       a.step();
-      for (let i = 0; i < 30; ++i) { a.interactions.update?.(0.1); ie?.update(0.5); await new Promise(r => setTimeout(r, 0)); }
+      for (let i = 0; i < 30; ++i) { a.houseDoors?.update?.(0.1); a.interactions.update?.(0.1); ie?.update(0.5); await new Promise(r => setTimeout(r, 0)); }
       if (ie) ie.census.drawnMax = 0;
       ie?.update(0);
       a.step();
@@ -127,12 +127,14 @@ try {
     const D = await import(new URL('../interiors/lib/door.mjs', location.href));
     // the front door: the street door on the front, else the first street door
     const doors = [...entry.doors.values()];
-    const portalOf = (x) => entry.res.plan.portals.find((q) => `interior:${entry.id}:${q.id}` === x.thing.id);
+    const portalOf = (x) => entry.res.plan.portals.find((q) => `interior:${entry.id}:${q.id}` === x.thing.id || entry.doors.get(q.id) === x);
     const door = doors.find((x) => portalOf(x)?.exterior?.side === 'front') ?? doors[0];
     if (!door) throw Error('no street door hung');
-    const r = a.interactions.act(door.thing, 'open');
+    // T-4585: a door the house-doors layer hangs (1812's log houses, doors_1812.json) is bound, not hung:
+    // it opens by its passage's own Interact key, and swings with that layer
+    const r = a.interactions.act(door.passage ? door.passage.id : door.thing, 'open');
     if (!r?.ok) throw Error('the door would not open: ' + JSON.stringify(r));
-    for (let i = 0; i < 40; ++i) { a.interactions.update?.(0.1); ie.update(0.1); }
+    for (let i = 0; i < 40; ++i) { a.houseDoors?.update?.(0.1); a.interactions.update?.(0.1); ie.update(0.1); }
     const p = portalOf(door), bd = entry.res.bake.doors.find((q) => q.portal === p.id);
     const mx = (p.edge[0][0] + p.edge[1][0]) / 2, mz = (p.edge[0][1] + p.edge[1][1]) / 2, [nx, nz] = bd.normal;
     const [e0, n0] = D.toWorld(entry.frame, mx + nx * 1.5, mz + nz * 1.5), [e1, n1] = D.toWorld(entry.frame, mx - nx * 2.5, mz - nz * 2.5);
@@ -143,7 +145,7 @@ try {
       if (Math.hypot(e1 - s.e, n1 - s.n) < 0.2) break;
       s.yaw = -Math.atan2(e1 - s.e, n1 - s.n);
       a.walker.update(0.08 / a.walkBudget.speed, { ...intent, yawDelta: 0 });
-      if (i % 10 === 0) ie.update(0.08);
+      if (i % 10 === 0) { ie.update(0.08); a.houseDoors?.update?.(0.08); }
     }
     const s = a.walker.state;
     window.__shoot.door = door.thing.id;

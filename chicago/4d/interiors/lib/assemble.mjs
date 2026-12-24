@@ -48,6 +48,13 @@ export const FINISH_CLASS = {
   lime_plaster: 'lime_plaster', lime_plaster_painted: 'lime_plaster', lime_plaster_whitewashed: 'lime_plaster',
   wallpaper: 'wallpaper_ground',
   grained_wainscot_plaster: 'wainscot',   // grained_wood to WAINSCOT_M, lime_plaster above
+  // T-4585: the 1812 and 1835 rooms' own finishes (rooms-1812.json, rooms-1835.json). A log house's
+  // hewn walls, its rough board partitions, its loft boards and rafters read as the timber they are,
+  // where every name not listed here fell to white lime plaster (a log cabin drawn plastered inside)
+  hewn_logs: 'pine_boards', hewn_logs_chinked: 'pine_boards', hewn_logs_or_boards: 'pine_boards',
+  rough_boards_or_logs: 'pine_boards', rafters_and_gable_logs: 'pine_boards', plank_cribbing: 'pine_boards',
+  boards_and_shelving: 'pine_boards', boards: 'pine_boards', joists_and_loft_boards: 'pine_boards',
+  lime_plaster_or_boards: 'pine_boards',
 };
 /**
  * The I02 ceilings this assembly is held to: T-4056's, priced in tools/memory_ceilings.json
