@@ -5,6 +5,7 @@ import { facadeFrame } from './exhibition-facades-1933.js';
 import { fountainGarden } from './fair-lighting-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { addIslandRailway } from './island-railway-1933.js';
+import { firestoneWall } from './firestone-1933.js';
 import { enchantedPlay1933 } from './enchanted-play-1933.js';
 
 const cream='#fff0cc', shadow='#342f31', glass='#364c56', red='#b53927';
@@ -335,15 +336,12 @@ function firestone(parts,datum,bottom,api) {
   const frame=facadeFrame(datum,api);
   for (const [i,p] of parts.entries()) {
     const h=p.height_m;
-    block(p.pts,bottom,datum+h,i<3?'#366184':cream,p.roof,api);
+    api.slab(p.pts,datum+h,p.roof);
     edges(p.pts,(a,b,j)=>{
       const f=frame(a,b),w=f.w;
-      f.ledge(0,w,h-.31,h,cream,.2);
-      if (w<3) return;
-      f.panel(0,w,.18,3.3,glass,.055);
-      const bays=Math.max(1,Math.round(w/3.45));
-      for(let k=0;k<bays;k++) f.ledge(w*k/bays,w*k/bays+.22,.12,3.4,cream,.14);
-      f.ledge(0,w,3.27,3.55,cream,.65);
+      // T-4602: the walls themselves are in firestone-1933.js.
+      const [e0,n0]=f.xy(0),[e1,n1]=f.xy(w), west=n0-n1;
+      firestoneWall(f,{part:i,garden:i===0 && west>.5*w,entrance:i===0 && j===7},datum,bottom,h,api);
       if (i!==2 || j!==0) return;
       // The north roof overlaps the sign in plan. Raise the board above
       // the 24 ft wing, as in the garden photograph, leaving the mapped
