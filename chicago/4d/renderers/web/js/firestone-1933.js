@@ -1,7 +1,7 @@
 // T-4602. Firestone's outside walls. Guide p. 104's drawing and View Book leaf 22:
 // a blue hall with plain walls to the garden, a round-ended block at the north with
 // ribbon windows over a coloured base and a railed terrace above them, and the
-// entrance under a long thin canopy with its name standing on it. LAGOON.md.
+// entrance under a long thin canopy with its name standing on it. EXHIBIT-HALLS.md.
 import { openWall, shopGlass, deepDoors } from './exhibit-halls-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 

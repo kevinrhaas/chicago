@@ -28,7 +28,7 @@ Applying the sheet 1 readings in `context_inputs.json` and running `python3 tool
 
 ## Checks
 
-All 61 parts have positive, simple footprints outside water and the street bands. The nearest water clearance is 9.94 m at the pumping station. The closest standing anchor is 25.86 m from the headquarters. Building groups are disjoint from each other and the Hall of Science. A geometry probe of Soldier Field found one mesh in each detail tier, 9,222 triangles in Full and 6,314 in Light (T-4591; 6,968 and 3,476 when first probed). Downward rays hit the terraces at 26 stations and both colonnade tops. Eleven rays along the centerline from the north end to the start of the bend left the field clear.
+All 61 parts have positive, simple footprints outside water and the street bands. The nearest water clearance is 9.94 m at the pumping station. The closest standing anchor is 25.86 m from the headquarters. Building groups are disjoint from each other and the Hall of Science. A geometry probe of Soldier Field found one mesh in each detail tier, 9,222 triangles in Full and 6,314 in Light (T-4591; 6,968 and 3,476 when first probed). The outer front redrawn in T-4602 raises these to about 57,500 and 22,500, still one mesh; see [the museum campus](MUSEUM-CAMPUS.md). Downward rays hit the terraces at 26 stations and both colonnade tops. Eleven rays along the centerline from the north end to the start of the bend left the field clear.
 
 ## Pedestrian surfaces
 

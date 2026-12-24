@@ -2,7 +2,7 @@
 // floor between slim posts, a deep lit signboard on three sides reading HAVOLINE /
 // WAXFREE / MOTOR OIL, stepped shoulders on the blind sides of the shaft, and the ridge
 // of the shaft coming down past the sign to the ground. The photograph is taken at
-// night; the colours, the door places and every size are estimates. PHOTOS.md.
+// night; the colours, the door places and every size are estimates. EXHIBIT-HALLS.md.
 import { openWall, shopGlass, deepDoors } from './exhibit-halls-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 

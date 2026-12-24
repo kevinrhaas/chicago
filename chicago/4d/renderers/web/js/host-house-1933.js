@@ -2,7 +2,7 @@
 // silver sheets divided by upright battens, a wavy line under the coping, small
 // square windows in threes high on the wings, and a broad pale pier between the
 // tower's gold faces. No picture shows the west (back) side: its windows and doors
-// repeat the pictured ones (L-1933-host-house-back-4602). See ISLAND-EXHIBITS.md.
+// repeat the pictured ones (L-1933-host-house-back-4602). See EXHIBIT-HALLS.md.
 import { openWall, shopGlass, deepDoors } from './exhibit-halls-1933.js';
 
 const milk='#faf6e8', silver='#d2d5ce', pewter='#959f9d', shade='#5d6769', gold='#ba8a3b';

@@ -141,8 +141,7 @@ export function serviceWall(face,h,api,{seam='#a3aaa6',pipe='#8f9693',door=true}
   const {w,panel}=face, {light}=api, n=Math.max(1,Math.round(w/2.44));
   for (let k=1;k<n;k++) panel(w*k/n-.022,w*k/n+.022,.34,h-.1,seam,.02);
   for (let y=3.05;y<h-.4;y+=3.05) panel(0,w,y-.022,y+.022,seam,.018);
-  const c=(Math.floor(n/2)+.5)*w/n;
-  if (door) serviceDoor(face,c,api);
+  if (door) serviceDoor(face,w/2,api);
   const size=Math.min(1.1,w/n*.6);
   for (let k=0;k<n;k+=2) {
     const x=(k+.5)*w/n;
