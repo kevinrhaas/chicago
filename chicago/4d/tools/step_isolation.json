@@ -6358,6 +6358,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_crowd_basket.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crowd_build_pacing.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6371,6 +6375,10 @@
       "wrote_ignored": []
     },
     "tools/test_crowd_handoff_looks.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_crowd_seated.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6543,6 +6551,10 @@
       "wrote_ignored": []
     },
     "tools/test_field_notebook.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_figure_glow_h38.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

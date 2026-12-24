@@ -55,6 +55,7 @@ import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
 import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
+import { boxSteps } from './human-height.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
@@ -83,10 +84,12 @@ import { fitFrockCoat } from './human-frockcoat.js';
 import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
+import { CARRIED_PIECE } from './crowd-body.js';
 import { clothHuman } from './fabric.js';
 import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
 import { lightFigure } from './figure-light.js';
+import { glowFigure } from './figure-glow.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
@@ -824,7 +827,7 @@ function dueShared() {
 /**
  * T-4325 (H40): a turn no longer runs one step past its budget. Each queue learns what its
  * steps cost: a figure's build by the phase the step follows (HumanActor.buildPhase: source
- * (T-4455, a parse's first figure only), clone, variation, looks, measure, hair, dress, finish), any other job (a shared body, a face's
+ * (T-4455, a parse's first figure only), clone, variation, looks, skin, measure, hair, dress, finish, fit), any other job (a shared body, a face's
  * preparation) by its kind and the step's number. An estimate goes up at once to a new longest
  * and down a quarter of the way each time the step runs shorter. A turn that has already run a
  * step does not start one expected to take it past its budget; that step leads the next turn.
@@ -978,6 +981,17 @@ function turnLimit(actor, dt) {
  * fine hairs in their hundreds, as the photographed beards are (human-hair.js `fine_facial`),
  * not the town's few broad cards. Everyone else's style as it was. */
 const fineFacial = (style, record) => (style && record?.visitor ? { ...style, fine_facial: true } : style);
+
+/** T-4317: whether a figure shows the thing its dress carries in the hand (crowd-body.js CARRIED_PIECE). */
+function carriedShown(scene) {
+  let any = false, shown = false;
+  scene?.traverse((o) => {
+    if (!o.isMesh || !CARRIED_PIECE.test((Array.isArray(o.material) ? o.material[0] : o.material)?.name ?? '')) return;
+    any = true;
+    if (o.visible !== false) shown = true;
+  });
+  return !any || shown;
+}
 
 export class HumanActor {
   constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, garmentPool = null, expressionPool = null }) {
@@ -2030,6 +2044,21 @@ export class HumanActor {
     return (this.footQuery ??= (x, z) => { const h = this.heightAt(x, -z); return Number.isFinite(h) ? h + this.footBias : NaN; });
   }
 
+  /**
+   * T-4315 (People H30): a hand's deck as the ground under his feet: the plane through where he
+   * stands, square to her deck (`this.deck`, the matrix her hull is drawn with, handed on by
+   * fleet-helm.js), so a stander's feet lie on her deck however she heels. Null off a deck.
+   */
+  deckGround() {
+    const m = this.deck;
+    if (!m?.isMatrix4 || this.standY == null) return null;
+    const el = m.elements, ux = el[4], uy = el[5], uz = el[6];
+    if (!(uy > 0.5 * Math.hypot(ux, uy, uz))) return null;
+    const g = (this.deckQuery ??= { x: 0, y: 0, z: 0, a: 0, b: 0, at: null });
+    g.x = this.e; g.y = this.standY; g.z = -this.n; g.a = -ux / uy; g.b = -uz / uy;
+    return (g.at ??= (x, z) => g.y + g.a * (x - g.x) + g.b * (z - g.z));
+  }
+
   /** stepGround's last foot, kept in one object per figure (place() runs every frame). */
   keepStep(e, n, y, off = false) {
     const s = this.stepGroundAt || (this.stepGroundAt = { e: 0, n: 0, y: 0, off: false });
@@ -2301,6 +2330,8 @@ export class HumanActor {
     // T-3481: a dress that carries something by the hand (a basket) names the hold there too.
     let carry = null;
     if (wardrobe.includes('"carry"')) { try { carry = JSON.parse(wardrobe).carry ?? null; } catch { carry = null; } }
+    // T-4317: a basket set down (their dress hides it, dressCloth) is not held: no empty fist.
+    if (carry && !carriedShown(next.scene)) carry = null;
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
     carry ??= garrisonCarry(next.garrison);
     if (this.joints) this.joints.bind(next.scene);
@@ -2450,6 +2481,9 @@ export class HumanActor {
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
+    // T-4325: the skin's dressing in a step of its own (`skin`), apart from the colours and cloth above.
+    yield;
+    this.buildPhase = 'skin';
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
     dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true, ...facePaintOf(this) });
@@ -2471,7 +2505,8 @@ export class HumanActor {
     this.buildPhase = 'measure';
     // Measured through the node transforms: a quantised derivative's positions are not metres.
     scene.updateMatrixWorld(true);
-    const height = new THREE.Box3().setFromObject(scene).max.y;
+    // T-4325: Box3.setFromObject's own measure, a slice of skinned vertices a step (human-height.js).
+    const height = (yield* boxSteps(scene)).max.y;
     this.proxy.scale.y = height > 0.3 ? height : 1.7;
     yield; this.buildPhase = 'hair';
     // T-3414: at the near levels, strand-card hair, beard and whiskers grown from this body's
@@ -2511,7 +2546,9 @@ export class HumanActor {
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night
     // (figure-light.js), chained last over every hook above; nothing by day.
     if (this.roomLight) this.roomLight.lightFigure(scene, looked);
-    else lightFigure(scene);
+    // T-4323: and, out of doors, the burning district's glow the crowd takes (figure-glow.js), so a
+    // walker handed between the crowd and a whole figure keeps their brightness; black unless the fire burns.
+    else { lightFigure(scene); glowFigure(scene); }
     const extras = [];
     for (const g of armed?.meshes ?? []) g.traverse((o) => { if (o.isMesh) extras.push(o); });
     const clips = new Map();
@@ -2525,6 +2562,9 @@ export class HumanActor {
     // matrices are computed and uploaded once a frame, not once per piece (human-skeletons.js).
     // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
     // exist so every piece receives the same compensated inverse binds.
+    // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
+    yield;
+    this.buildPhase = 'fit';
     fitEyePivots(scene);
     fitBlinkTargets(scene);
     shareSkeletons(scene);
@@ -3127,6 +3167,8 @@ export class HumanActor {
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
+      // (T-4315: and before it, the stander's feet the gait set on the ground over the life layer.)
+      if (this.gait?.bound && !b.oneShot) this.gait.unstand?.();
       if (this.life?.bound && !b.oneShot) this.life.unwind?.();
       this.joints?.unwind();
       b.mixer.update(clipDt);
@@ -3151,6 +3193,10 @@ export class HumanActor {
         l.lead = this.path ? this.turnLead ?? 0 : 0;
         this.life.apply(clipDt, l); l.viewer = null; l.posture = null;
       }
+      // T-4315 (People H30): a stander's feet on the ground under each (a bank, a kerb), over the life
+      // layer; where the way's height is not the ground query's, on his deck's plane if he stands on
+      // one (fleet-helm.js: the river bed's slope under her is not her deck's), else not at all.
+      if (gait) gait.stand?.(clipDt, this.footBias ? this.deckGround() : P.gait.ground);
       if (T) t = T.lap('skeleton', t);
       if (!this.expressionPool) this.emotion.setPool(standaloneExpressionPool(this.tier));
       const stillFace = this.posture && POSTURES[this.posture.kind]?.still;

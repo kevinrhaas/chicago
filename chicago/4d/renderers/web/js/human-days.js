@@ -2650,7 +2650,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     /**
      * T-3553: the door `person` goes in and comes out by ({ e, n } of its step and of its leaf,
      * and the bearing out of it), the one of their own house (or place of business) nearest
-     * `near` ({ e, n }); null for one with no door known. The crowd walks them to it.
+     * `near` ({ e, n }); null for one with no door known. The crowd walks them to it, and through
+     * it where `opens` (its passage or doorway, or null) is one (T-4321).
      */
     doorFor(person, near = null) {
       const entry = insideOnly.find((x) => x.person === person);
@@ -2665,7 +2666,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       }
       if (!best) return null;
       const leaf = best.d.leaf ? pt(best.d.leaf) : best.step;
-      return { id: best.d.id ?? null, step: best.step, leaf, outward_deg: Number.isFinite(best.d.outward_deg) ? best.d.outward_deg : null };
+      // T-4321 (H36): and the passage or doorway it is (passageOf), which the crowd walks through.
+      return { id: best.d.id ?? null, step: best.step, leaf, outward_deg: Number.isFinite(best.d.outward_deg) ? best.d.outward_deg : null,
+        opens: passageOf(best.d) };
     },
     /**
      * T-3555: the town's carded people who are out of doors now and not built (no figure of

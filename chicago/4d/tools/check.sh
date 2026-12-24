@@ -997,6 +997,8 @@ step "Shared walks and runs take turns with other builds, cancel cleanly and rep
   node tools/test_crowd_build_pacing.mjs
 step "Far cards walk on the middle body's own frame through a whole cycle with no half-cycle repeat, turn through a reversal one way, are drawn on where they got to on a skipped frame, keep a carried bundle across the hand-over, and the phone details keep their atlas bytes (T-4319)" \
   node tools/test_crowd_cards.mjs
+step "Seated far people sit on their seats: on Full the shared bodies' seated frame and the cards' seated picture are the whole figure's own bench pose, placed at its seat at the hand-over, the body behind the knees above the seat; the phone details keep their bytes and set a standing body into the seat to the hip (T-4319)" \
+  node tools/test_crowd_seated.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
@@ -10385,7 +10387,7 @@ step "The human level-cost report reads a GLB's draws, skinning and pictures, an
 step "People's GPU uploads level off within 5% over a ten-lap walk, no picture is held twice, and duplicate uploads are counted (T-4326)" \
   node tools/test_human_upload_ledger.mjs
 # T-4325: a busy street's people, timed pass by pass; at the end to keep the --part k/N slots.
-step "A busy street of 40 people poses the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, and no build turn passes its 3 ms budget once its steps are learnt (T-4325)" \
+step "A busy street of 40 people poses and builds the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, no build turn passes its 3 ms budget once its steps are learnt, and a body's height measured in slices is exact (T-4325)" \
   node tools/test_human_stalls.mjs
 # T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
 # the end to keep earlier steps in their --part k/N slots.
@@ -10634,6 +10636,22 @@ step "Hands on tools and baskets: every hand the work puts on a handle finds it,
 # k/N slots. The real jaunts.js controller, then a modelled 30 Hz ride round a corner (about 25 s).
 step "A jaunt feeds the people's build queue its leg's route and next speaker: the speaker is drawn at the nearest level before their words start, no less detail on the leg, Light prepares nothing (T-4293)" \
   node tools/test_tour_approach.mjs --quick
+
+# T-4323 (People H38): on the 1871 fire night the burning district's glow is one chunk and one
+# uniform pair (figure-glow.js) taken by the crowd and by every street figure alike, so a walker
+# keeps their brightness where crowd-walkers.js hands them to a whole figure and back (Node, about
+# 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "A fire-night walker coming in to 2 m and out again keeps the same light at both crowd hand-overs: whole figures and the crowd take one glow from one uniform, the crowd's shaders unchanged (T-4323)" \
+  node tools/test_figure_glow_h38.mjs
+
+# T-4317 (People H32), T-3553 P6: a basket set down shows in no tier of the crowd. The 1904 errand
+# body's market basket and cloth are carried pieces that keep their own points in the shared body;
+# the ten maids who set it down leave it out of the middle body (dressSlots flag 2) and hold no
+# empty fist as whole figures, and a carrier's basket stays in her hand, above the ground, the same
+# on both sides of ten crossings each way of both boundaries (about 6 s). Not a visual review; the
+# far card still shows it. Added at the end to keep earlier steps in their --part k/N slots.
+step "A set-down basket shows in no crowd tier: the maids who set it down leave it out of the middle body and hold no empty fist, and a carrier's basket stays in her hand and above the ground on both sides of ten crossings each way (T-4317)" \
+  node tools/test_crowd_basket.mjs
 
 check_summary
 exit $CHECK_FAILED

@@ -8,6 +8,14 @@
  *     edge near the Sherman House corner. A planted (loaded) shoe's gap and penetration stay at
  *     most 10 mm at the 95th percentile, and the figure's root never moves more than 40 mm in one
  *     60 Hz frame (tools/qa_human_ground_trace.mjs, the same trace a reviewer reruns);
+ *   - round 2: across that bank too (along its contour), and the worst single frame as well as the
+ *     95th percentile: a planted shoe never more than 10 mm into the ground at any frame (the
+ *     stoop's 133 mm toe dip at impact), a swinging one never more than 50 mm (a toe brushing a
+ *     nosing for a frame); and stopped at the end of each trace, a stander's two soles each on the
+ *     ground under it within 10 mm (the 1812 bank's 69 mm, a heel sunk on the downhill side);
+ *   - round 2: a hand standing on a deck, heeled, heaving and under way (fleet-helm.js: his ground
+ *     query is the river bed, his deck handed on as a matrix): he takes no step, his feet drift
+ *     less than 10 mm over her deck, and each sole stays within 10 mm of it;
  *   - a crowd walker's ground, read every 0.6 m, looks along its way, so it is never left a plank's
  *     height under a raised walk it has stepped onto between reads (crowd.js groundReadAhead);
  *   - a figure joining a walked path (or stopped off it) eases to the path's height a step at a
@@ -19,7 +27,8 @@
  *   node tools/test_human_ground_trace.mjs
  *
  * Not traced here: the Pullman groom's walk (his mark sits on the conservatory's floor grid, 2 m
- * over the yard: a data question for in-app review), moving decks, and running.
+ * over the yard: a data question for in-app review), walking on a moving deck (no figure walks
+ * one: fleet-helm.js stands its hands), and running. Node evidence only: device review is open.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,18 +41,21 @@ let checks = 0;
 const ok = (cond, msg) => { assert(cond, msg); checks += 1; };
 
 // ---- 1. Heel and toe over real ground ----
-const LIMIT_MM = 10, DROP_MM = 40;
+const LIMIT_MM = 10, DROP_MM = 40, SWING_MM = 50;
 const BODIES = ['glessner_john_j_1904', 'reynolds_mary_1904_maid', 'child_boy_1904', 'private_first_infantry_1812'];
 const out = execFileSync(process.execPath, [new URL('qa_human_ground_trace.mjs', import.meta.url).pathname,
-  '--bodies', BODIES.join(','), '--fixtures', 'treads,slope,plank'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+  '--bodies', BODIES.join(','), '--fixtures', 'treads,slope,plank,cross'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
 const rows = out.split('\n').filter(l => /\t(up|down)\t/.test(l)).map((l) => {
-  const [asset, fixture, dir, samples, gapP95, gapMax, penP95, penMax, stanceMax, swingMax, drop] = l.split('\t');
-  return { asset, fixture, dir, samples: +samples, gapP95: +gapP95, gapMax: +gapMax, penP95: +penP95, penMax: +penMax, stanceMax: +stanceMax, swingMax: +swingMax, drop: +drop };
+  const [asset, fixture, dir, samples, gapP95, gapMax, penP95, penMax, stanceMax, swingMax, drop, standN, standGap, standPen] = l.split('\t');
+  return { asset, fixture, dir, samples: +samples, gapP95: +gapP95, gapMax: +gapMax, penP95: +penP95, penMax: +penMax, stanceMax: +stanceMax, swingMax: +swingMax, drop: +drop,
+    standN: +standN, standGap: +standGap, standPen: +standPen };
 });
-ok(rows.length === BODIES.length * 3 * 2, `every body over every fixture both ways (${rows.length} rows)`);
+ok(rows.length === BODIES.length * 4 * 2, `every body over every fixture both ways (${rows.length} rows)`);
 ok(rows.some(r => r.fixture === 'treads-1904-kimball-stoop'), 'the stoop is traced');
 const slope = rows.find(r => r.fixture.startsWith('slope-1812-bank-'))?.fixture;
 ok(slope && Number(slope.match(/(\d+)pct/)[1]) >= 15, `the 1812 bank is a real slope (${slope})`);
+const cross = rows.find(r => r.fixture.startsWith('cross-1812-bank-'))?.fixture;
+ok(cross && Number(cross.match(/(\d+)pct/)[1]) >= 15, `walked across the 1812 bank too (${cross})`);
 const plank = rows.find(r => r.fixture.startsWith('plank-1871-'))?.fixture;
 ok(plank && Number(plank.match(/(\d+)cm/)[1]) >= 10, `the 1871 plank edge is a real rise (${plank})`);
 for (const r of rows) {
@@ -52,7 +64,28 @@ for (const r of rows) {
   ok(r.gapP95 <= LIMIT_MM, `${at}: a planted shoe's gap p95 ${r.gapP95} mm <= ${LIMIT_MM}`);
   ok(r.penP95 <= LIMIT_MM, `${at}: a planted shoe's penetration p95 ${r.penP95} mm <= ${LIMIT_MM}`);
   ok(r.drop <= DROP_MM, `${at}: the root's largest one-frame move ${r.drop} mm <= ${DROP_MM}`);
+  ok(r.stanceMax <= LIMIT_MM, `${at}: a planted shoe never more than ${LIMIT_MM} mm in, any frame (${r.stanceMax} mm)`);
+  ok(r.swingMax <= SWING_MM, `${at}: a swinging shoe never more than ${SWING_MM} mm in (${r.swingMax} mm)`);
+  ok(r.standN >= 60, `${at}: stopped and standing at the end (${r.standN} frames)`);
+  ok(r.standGap <= LIMIT_MM && r.standPen <= LIMIT_MM, `${at}: standing, each sole on its ground (gap ${r.standGap}, penetration ${r.standPen} mm <= ${LIMIT_MM})`);
 }
+
+// ---- 1b. A hand standing on a deck, heeled, heaving, under way ----
+const deckOut = execFileSync(process.execPath, [new URL('qa_human_ground_trace.mjs', import.meta.url).pathname,
+  '--bodies', BODIES.join(','), '--deck'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+const decks = deckOut.split('\n').filter(l => /\tdeck\t/.test(l)).map((l) => {
+  const [asset, id, , frames, steps, drift, gap, pen] = l.split('\t');
+  return { asset, id, frames: +frames, steps: +steps, drift: +drift, gap: +gap, pen: +pen };
+});
+ok(decks.length === BODIES.length * 2 && decks.some(d => d.id === 'deck-under-way'), `every body on a deck under way and moored (${decks.length} rows)`);
+for (const d of decks) {
+  const at = `${d.asset} ${d.id}`;
+  ok(d.frames >= 300 && d.steps === 0, `${at}: stands, no step taken over ${d.frames} frames`);
+  ok(d.drift < LIMIT_MM, `${at}: his feet stay where they stand on her deck (${d.drift} mm)`);
+  ok(d.gap <= LIMIT_MM && d.pen <= LIMIT_MM, `${at}: each sole on her deck (gap ${d.gap}, penetration ${d.pen} mm <= ${LIMIT_MM})`);
+}
+const helm = fs.readFileSync(new URL('renderers/web/js/fleet-helm.js', root), 'utf8');
+ok(/h\.actor\.deck = m\b/.test(helm), 'fleet-helm hands each hand her deck as she is drawn');
 
 // ---- 2. A crowd walker's read ground looks ahead over a raised walk ----
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;

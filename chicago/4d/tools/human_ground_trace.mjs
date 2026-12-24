@@ -143,7 +143,8 @@ export function traceWalk(gltf, variation, instance, { heightAt, points, speed =
   for (let i = 1; i <= maxS * hz; i++) {
     look(); actor.update(1 / hz, camera); t += 1 / hz;
     actor.root.updateMatrixWorld(true);
-    const row = { t, e: actor.e, n: actor.n, y: actor.root.position.y, standY: actor.standY ?? null, ground: heightAt(actor.e, actor.n), state: actor.state };
+    const row = { t, e: actor.e, n: actor.n, y: actor.root.position.y, standY: actor.standY ?? null, ground: heightAt(actor.e, actor.n), state: actor.state,
+      mode: actor.gait?.snapshot?.().mode ?? null };
     for (const s of SIDES) {
       const c = clearance(soles[s], heightAt, v);
       // Where the least clearance is, from the ankle (m, world): which part of the shoe it is.
@@ -164,15 +165,24 @@ const pct = (values, q) => {
   return s[Math.min(s.length - 1, Math.ceil(s.length * q) - 1)];
 };
 
-/** Loaded-shoe gaps and penetration (p95 nearest rank, max), swing penetration and the root's largest one-frame move. */
-export function summarize(frames) {
-  const loaded = [], stance = [], swing = [];
-  for (const f of frames) for (const s of SIDES) {
-    const { phase, c } = f[s];
-    if (!Number.isFinite(c)) continue;
-    if (phase === 'loaded') loaded.push(c);
-    if (phase === 'loaded' || phase === 'impact' || phase === 'push_off' || phase === 'run_stance') stance.push(c);
-    if (phase === 'swing' || phase === 'run_swing') swing.push(c);
+/**
+ * Loaded-shoe gaps and penetration (p95 nearest rank, max), stance (impact to toe-off) and swing
+ * penetration, the root's largest one-frame move, and (T-4315 round 2) a stander's: the gap and
+ * penetration of both shoes once the walk has come to rest (the gait idle) and settled `settleS`.
+ */
+export function summarize(frames, { settleS = 0.5 } = {}) {
+  const loaded = [], stance = [], swing = [], stood = [];
+  let idleFrom = null;
+  for (const f of frames) {
+    if (f.mode === 'idle' && f.state !== 'walking') idleFrom ??= f.t; else idleFrom = null;
+    for (const s of SIDES) {
+      const { phase, c } = f[s];
+      if (!Number.isFinite(c)) continue;
+      if (phase === 'loaded') loaded.push(c);
+      if (phase === 'loaded' || phase === 'impact' || phase === 'push_off' || phase === 'run_stance') stance.push(c);
+      if (phase === 'swing' || phase === 'run_swing') swing.push(c);
+      if (idleFrom !== null && f.t - idleFrom >= settleS) stood.push(c);
+    }
   }
   let rootStep = 0, rootDrop = 0, at = null;
   for (let i = 1; i < frames.length; i++) {
@@ -189,7 +199,69 @@ export function summarize(frames) {
     stance_penetration_max_mm: mm(stance.length ? Math.max(0, ...stance.map(c => -c)) : null),
     swing_penetration_max_mm: mm(swing.length ? Math.max(0, ...swing.map(c => -c)) : null),
     root_frame_step_max_mm: mm(rootStep), root_frame_drop_max_mm: mm(rootDrop), root_frame_step_at_s: at === null ? null : Math.round(at * 1000) / 1000,
+    stand_samples: stood.length,
+    stand_gap_max_mm: mm(stood.length ? Math.max(0, ...stood) : null), stand_penetration_max_mm: mm(stood.length ? Math.max(0, ...stood.map(c => -c)) : null),
   };
+}
+
+/**
+ * T-4315 (round 2): a hand standing on a deck under way, as fleet-helm.js stands him: each frame
+ * his spot on the deck (`deckAt(t)`: the deck's world matrix, heaving and heeled) gives his e, n,
+ * standY and heading, the deck's move since the last frame is handed to him (humans.js carry),
+ * and his ground query (`heightAt`) is the river bed under the hull, not the deck (his deck's
+ * plane is handed on as fleet-helm.js hands it: actor.deck, the hull's matrix). Returns each
+ * frame's least clearance of each shoe over the deck itself, whether the gait stepped, and how
+ * far a foot drifted over the deck.
+ */
+export function traceDeck(gltf, variation, instance, { heightAt, deckAt, spot, hz = 60, seconds = 8, from = 1.2 } = {}) {
+  const deck = new THREE.Matrix4(), was = new THREE.Matrix4(), inv = new THREE.Matrix4(), moved = new THREE.Matrix4();
+  const at = new THREE.Vector3(), camera = new THREE.Vector3();
+  const pose = (t) => {
+    deckAt(t, deck);
+    at.copy(spot).applyMatrix4(deck);
+    const fwd = new THREE.Vector3(0, 0, -1).transformDirection(deck);
+    return { e: at.x, n: -at.z, y: at.y, heading: (Math.atan2(fwd.x, -fwd.z) * 180 / Math.PI + 360) % 360 };
+  };
+  const p0 = pose(0);
+  const actor = new HumanActor({ instance: { ...instance, placement: { ...instance.placement, local_e: p0.e, local_n: p0.n, heading_deg: p0.heading } }, assets: { release() {} }, heightAt });
+  actor.show(actor.build(gltf, 0, variation));
+  actor.root.visible = true; actor.inRange = true;
+  const put = (p) => { actor.e = p.e; actor.n = p.n; actor.standY = p.y; actor.heading = p.heading; actor.deck = deck; actor.place(); };
+  actor.stepped = null;   // stood on her deck from the first frame, not eased up to it from the bed
+  put(p0); camera.copy(actor.root.position).add({ x: 3, y: 1.6, z: 3 }); actor.update(0, camera);
+  actor.root.updateMatrixWorld(true);
+  const soles = soleVertices(actor.body.meshes);
+  const v = new THREE.Vector3(), frames = [];
+  let steps = 0, drift = 0, foot0 = null;
+  for (let i = 1; i <= seconds * hz; i++) {
+    const t = i / hz;
+    was.copy(deck);
+    const p = pose(t);
+    put(p);
+    actor.carry(moved.copy(deck).multiply(inv.copy(was).invert()));
+    camera.copy(actor.root.position).add({ x: 3, y: 1.6, z: 3 });
+    actor.update(1 / hz, camera); actor.place();
+    actor.root.updateMatrixWorld(true);
+    if (t < from) continue;
+    inv.copy(deck).invert();
+    const row = { t, mode: actor.gait?.snapshot?.().mode ?? null };
+    for (const s of SIDES) {
+      let min = Infinity;
+      for (const q of soles[s]) {
+        q.mesh.getVertexPosition(q.i, v).applyMatrix4(q.mesh.matrixWorld).applyMatrix4(inv);
+        min = Math.min(min, v.y - spot.y);   // over the deck's own floor (level in her frame)
+      }
+      row[s] = min;
+    }
+    if (row.mode && row.mode !== 'idle') steps++;
+    const fl = actor.body.scene.getObjectByName('foot_l').getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+    foot0 ??= fl.clone(); drift = Math.max(drift, fl.distanceTo(foot0));
+    frames.push(row);
+  }
+  actor.dispose();
+  const c = frames.flatMap(f => [f.l, f.r]);
+  const mm = x => Math.round(x * 10000) / 10;
+  return { frames, steps, drift_mm: mm(drift), gap_max_mm: mm(Math.max(0, ...c)), penetration_max_mm: mm(Math.max(0, ...c.map(x => -x))) };
 }
 
 /** Lines across a heightfield's steepest ground near (e, n), within `radius`, no steeper than `maxGrade`. */

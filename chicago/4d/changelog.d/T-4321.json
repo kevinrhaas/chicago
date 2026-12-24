@@ -1,0 +1,8 @@
+{
+  "title": "People go in and out through a doorway everywhere",
+  "kind": "fix",
+  "items": [
+    "At 1812 and 1835 buildings with no drawn door, a dark doorway now opens in the wall as someone passes.",
+    "Distant townspeople walk in and out through their door instead of fading away on the doorstep."
+  ]
+}

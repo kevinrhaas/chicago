@@ -86,6 +86,13 @@ export const LAYERS = Object.freeze([
   // (the waistband is sewn OVER the bib's foot, so nothing is tucked here, `tuck: false`: the bib
   // only takes their weights)
   Object.freeze({ over: /^cook_apron_bib$/, under: /^(apron_waistband|cook_apron_skirt)$/, follow: true, tuck: false }),
+  // People H22 round 6. Peck's shirt collar points stand on his silk stock and take the stock's
+  // weights (on a turn the stock rose through them). Patrick's red neckerchief is knotted round
+  // his shirt's neck and takes the shirt's (on a turn the shirt came out through it at the far
+  // level). Each only takes weights (`tuck: false`): nothing moves. (Peck's rolled waistcoat
+  // collar is sewn to the waistcoat once that is bound to the coat: human-drape.js SEWN_ON.)
+  Object.freeze({ over: /^shirt_collar_points$/, under: /^black_silk_stock$/, follow: true, tuck: false }),
+  Object.freeze({ over: /^neckerchief_red$/, under: /^shirt_full_sleeves$/, follow: true, tuck: false }),
 ]);
 
 /** Clearance kept between the under cloth and the cloth over it, metres. */
@@ -584,6 +591,34 @@ export function followWeights(over, under) {
     moved++;
   }
   si.needsUpdate = true; sw.needsUpdate = true;
+  return { moved, max_m: 0 };
+}
+
+/** People H22 (T-4308, round 6): a four-in-hand hangs from the knot at the throat and lies on
+ * the shirt front and the waistcoat, at the middle of the chest. The export skinned its upper
+ * part a little to the upper arm too (up to a few hundredths), so a raised or reaching arm drew
+ * the tie in by up to 7 mm while the lapel facing behind it (laid on the coat, human-trim.js)
+ * stayed: half of where they overlap came out through the tie on a reach. The tie takes no
+ * weight from the arm below the shoulder (HANG_ARM); what it had there goes to its other bones. */
+export const HANG = /^four_in_hand_tie$/;
+export const HANG_ARM = /^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/;
+/** Take the arm's weights off a hanging piece (HANG), its other weights scaled up to the whole.
+ * Returns { moved: points reweighted } or null. */
+export function hangFromNeck(mesh) {
+  const si = mesh?.geometry?.attributes?.skinIndex, sw = mesh?.geometry?.attributes?.skinWeight, bones = mesh?.skeleton?.bones;
+  if (!si || !sw || !bones) return null;
+  const arm = bones.map((b) => HANG_ARM.test(b?.name ?? ''));
+  let moved = 0;
+  for (let i = 0; i < si.count; i++) {
+    let off = 0, keep = 0;
+    for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w <= 0) continue; if (arm[si.getComponent(i, k)]) off += w; else keep += w; }
+    if (!(off > 0) || !(keep > 0)) continue;
+    const top = [];
+    for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (w > 0 && !arm[b]) top.push([b, w / keep]); }
+    for (let k = 0; k < 4; k++) { si.setComponent(i, k, top[k]?.[0] ?? 0); sw.setComponent(i, k, top[k]?.[1] ?? 0); }
+    moved++;
+  }
+  if (moved) { si.needsUpdate = true; sw.needsUpdate = true; }
   return { moved, max_m: 0 };
 }
 
@@ -1109,6 +1144,11 @@ export function dressCollars(root) {
         const q = liftFrill(f, straps, skin);
         if (q) report.push({ mesh: f.name, lift: 'apron_strap_frills', ...q });
       }
+    }
+    // A tie hangs from the neck, not the arm (round 6).
+    for (const m of at) if (HANG.test(pieceName(m, id))) {
+      const q = hangFromNeck(m);
+      if (q?.moved) report.push({ mesh: m.name, hang: pieceName(m, id), ...q });
     }
     // A collar is settled on its coat, and cloth that follows the garment beneath it is
     // reweighted, before anything is tucked under anything.
