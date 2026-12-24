@@ -56,6 +56,7 @@ import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { boxSteps } from './human-height.js';
+import { SLICE } from './human-build-steps.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
@@ -2482,7 +2483,8 @@ export class HumanActor {
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
     // T-4325: the skin's dressing in a step of its own (`skin`), apart from the colours and cloth above.
-    yield;
+    // A slice of the step it was cut from (human-build-steps.js): the skin's step finishes it.
+    yield SLICE;
     this.buildPhase = 'skin';
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
@@ -2563,7 +2565,8 @@ export class HumanActor {
     // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
     // exist so every piece receives the same compensated inverse binds.
     // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
-    yield;
+    // A slice of the step it was cut from (human-build-steps.js): the fit's step finishes it.
+    yield SLICE;
     this.buildPhase = 'fit';
     fitEyePivots(scene);
     fitBlinkTargets(scene);
