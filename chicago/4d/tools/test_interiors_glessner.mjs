@@ -4,8 +4,8 @@
 // interiors/lib/glessner-1904.mjs draws the rooms from the HABS first-floor plan; the register
 // (interiors/landmarks/1904.json) places them in the house by its sidecar, as the 1871 landmarks
 // are placed. Held here:
-//   - the plan holds the interior contract with every source resolving, and the register and plan
-//     are what the builder writes (check.sh runs the builder's --check too);
+//   - the plan holds the interior contract with every source resolving (check.sh runs the builder
+//     in its own step, so the register and plan are what it writes);
 //   - every room stands inside the house's own outline, and the Prairie Avenue door of the plan
 //     stands at the survey's door (the passage house-doors.js swings there binds within 3.5 m);
 //   - the entry is prepared whole: every room reached from the door, the main stair climbed, the
@@ -16,7 +16,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { register } from 'node:module';
-import { execFileSync } from 'node:child_process';
 import { landmarkRecord } from '../interiors/lib/landmark.mjs';
 import { validatePlan } from '../interiors/lib/plan.mjs';
 import { reach } from '../interiors/lib/walk.mjs';
@@ -71,14 +70,13 @@ function inside([u, v], poly) {
   return c;
 }
 
-test('the plan holds the contract, cites sources that exist, and is what its builder writes', () => {
+test('the plan holds the contract and cites sources that exist', () => {
   const sourceIds = new Set(fs.readdirSync(new URL('../data/sources/', import.meta.url)).map((s) => s.replace(/\.json$/, '')));
   const v = validatePlan(plan, { sourceIds });
   assert.ok(v.ok, v.errors.join('\n'));
   assert.equal(plan.building, id);
   assert.equal(plan.year, 1904);
   assert.equal(plan.library, library.id);
-  execFileSync(process.execPath, [new URL('./build_landmark_interiors_1904.mjs', import.meta.url).pathname, '--check'], { stdio: 'pipe' });
   for (const rid of ['library', 'entrance', 'stair_hall', 'hall', 'hall_bow', 'parlor', 'dining_room', 'corridor', 'upper_hall']) {
     assert.ok(plan.rooms.some((r) => r.id === rid), rid);
   }
