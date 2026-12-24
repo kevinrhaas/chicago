@@ -49,6 +49,92 @@ function boardJoints({panel},x0,x1,y0,y1,light) {
   if (!light) for (let y=y0+2.44;y<y1-.6;y+=2.44) panel(x0,x1,y-.025,y+.025,'#d9cdb2',.02);
 }
 
+// T-4602. A wall with openings cut through it: a reveal round each and its glass or
+// door set back, so a front has shade in it at any hour. Heights are above the datum;
+// foot is the absolute height the wall is carried down to.
+function openWall(face,datum,foot,top,holes,tint,api,{x0=0,x1=face.w,deep=.34,reveal=ash}={}) {
+  const {xy}=face, {strip,slab}=api;
+  const cuts=[x0,x1,...holes.flatMap(h=>[h.l,h.r])].sort((a,b)=>a-b);
+  for (let i=1;i<cuts.length;i++) {
+    const l=cuts[i-1], r=cuts[i];
+    if (r-l<1e-4) continue;
+    let y=foot;
+    for (const h of holes.filter(h=>h.l<r-1e-4&&h.r>l+1e-4).sort((a,b)=>a.lo-b.lo)) {
+      if (datum+h.lo>y) strip(xy(l),xy(r),y,datum+h.lo,tint);
+      y=datum+h.hi;
+    }
+    if (datum+top>y) strip(xy(l),xy(r),y,datum+top,tint);
+  }
+  for (const {l,r,lo,hi} of holes) {
+    strip(xy(l),xy(l,-deep),datum+lo,datum+hi,reveal);
+    strip(xy(r,-deep),xy(r),datum+lo,datum+hi,reveal);
+    slab([xy(l),xy(r),xy(r,-deep),xy(l,-deep)],datum+lo,reveal);
+    for (const p of [xy(l),xy(l,-deep),xy(r,-deep),xy(l),xy(r,-deep),xy(r)]) api.vertex(p,datum+hi,reveal);
+  }
+}
+
+// Shop glazing at the back of a reveal: one pane, slim upright bars, a transom.
+function shopGlass({panel},{l,r,lo,hi},api,{bar=silver,pitch=1.15,deep=.34,pane='#435966'}={}) {
+  panel(l,r,lo,hi,pane,-deep);
+  const n=Math.max(1,Math.round((r-l)/pitch)), t=api.light?.035:.028;
+  for (let k=api.light?1:0;k<=(api.light?n-1:n);k++) {
+    const x=Math.min(r-t,Math.max(l+t,l+(r-l)*k/n));
+    panel(x-t,x+t,lo,hi,bar,-deep+.05);
+  }
+  if (hi-lo>1.9) panel(l,r,hi-.74,hi-.68,bar,-deep+.055);
+  if (!api.light) for (const y of [lo+.03,hi-.03]) panel(l,r,y-.03,y+.03,bar,-deep+.055);
+}
+
+// A pair of doors at the back of a reveal, with kick plates and long pulls.
+function deepDoors({panel},{l,r,lo,hi},api,{leaf='#3d4f58',pane='#486276',deep=.34}={}) {
+  panel(l,r,lo,hi,leaf,-deep);
+  const mid=(l+r)/2, head=Math.min(hi-.1,lo+2.25);
+  for (const [a,b] of [[l+.1,mid-.07],[mid+.07,r-.1]]) {
+    panel(a,b,lo+.32,head-.06,pane,-deep+.03);
+    if (hi-head>.4) panel(a,b,head+.06,hi-.08,pane,-deep+.03);
+  }
+  for (const x of [mid-.17,mid+.17]) panel(x-.025,x+.025,lo+.85,lo+1.35,gold,-deep+.07);
+}
+
+// Three slim ribs on a shallow pier: the fluted uprights of View Book leaf 22 and
+// of the white posts in the panorama.
+function flutedPier({ledge},x,w,lo,hi,out,light,tint=ivory) {
+  ledge(x-w/2,x+w/2,lo,hi,'#dcd3bd',out*.6,ash);
+  const n=light?2:3, pitch=w/n;
+  for (let k=0;k<n;k++) {
+    const c=x-w/2+(k+.5)*pitch;
+    ledge(c-pitch*.32,c+pitch*.32,lo,hi,tint,out,'#c9bfa8');
+  }
+}
+
+// The small fittings of a service wall. The panorama shows pale square louvres high
+// on the dark rear wall and little flat canopies over doors at its foot.
+function louvre({panel,ledge},x,y,size,light) {
+  panel(x-size/2,x+size/2,y,y+size,'#bfc8c5',.07);
+  const n=light?2:5;
+  for (let k=0;k<n;k++) {
+    const h=y+size*(k+.5)/n;
+    panel(x-size*.42,x+size*.42,h-size*.16/n*2,h+size*.16/n*2,'#4c5657',.078);
+  }
+  if (!light) ledge(x-size/2-.05,x+size/2+.05,y+size,y+size+.06,'#bfc8c5',.16);
+}
+function rainPipe({ledge},x,lo,hi,tint) {
+  ledge(x-.06,x+.06,lo,hi-.3,tint,.15);
+  ledge(x-.15,x+.15,hi-.34,hi,tint,.24);
+}
+function serviceDoor(face,x,api,{leaf='#5b6468',cap=ivory}={}) {
+  const {panel,ledge}=face;
+  panel(x-1.02,x+1.02,0,2.62,ivory,.075);
+  for (const side of [-1,1]) {
+    const c=x+side*.455;
+    panel(c-.43,c+.43,.06,2.48,leaf,.09);
+    panel(c-.27,c+.27,1.34,2.2,'#435966',.1);
+    if (!api.light) panel(c-.31,c+.31,.18,.42,silver,.1);
+  }
+  ledge(x-1.5,x+1.5,2.72,2.88,cap,1.25,'#c9bfa8');
+  if (!api.light) for (const side of [-1,1]) ledge(x+side*1.36-.03,x+side*1.36+.03,0,2.72,silver,1.18);
+}
+
 // General Exhibits. See GENERAL-EXHIBITS.md. The view along the street (Guide p. 99) puts the
 // fluting at the left of each tall blade. From the south (p. 97) it is
 // at the right. Both faces meet the narrow dark eastern return.
@@ -521,13 +607,10 @@ function general(record,datum,bottom,api,frame) {
     api.slab(pts,datum+roof,part.roof);
     faces(pts,frame,(face,j)=>{
       const {w,panel,ledge,xy}=face;
+      if (i===end) return; // drawn whole below, as one curved wall
       // Mapped outlines include both windings. Always close the exterior.
       api.strip(xy(0),xy(w),bottom,datum+roof,wall);
-      if (i===end) {
-        panel(0,w,h-1.34,h-.57,marine,.065);
-        panel(0,w,h-.55,h,ivory,.085);
-        if (w>8 && j===10) doors(face,w/2,4,0,3.32,light);
-      } else if (role===2 && w>28) {
+      if  (role===2 && w>28) {
         // The southern sides in the Kaufmann & Fabry panorama have
         // regular upright seams, dark bases and unbroken roof lines.
         panel(0,w,0,3.6,dark,.07);
@@ -583,13 +666,26 @@ function general(record,datum,bottom,api,frame) {
         for (let k=0;k<count;k++) {
           const x=w*k/count;
           panel(x+.21,x+w/count-.21,.15,3.56,dark,.04);
+          // T-4602. Shop windows in the arcade ("a double arcade of fascinating
+          // shops", View Book leaf 25). Their division is ours.
+          const l=x+.29, r=x+w/count-.29;
+          for (let b=0;b<3;b++) {
+            const u=l+(r-l)*b/3, v=l+(r-l)*(b+1)/3;
+            const door=b===1 && k%2===0;
+            panel(u+.05,v-.05,door?.2:.62,2.62,(b+k)%2?'#435966':'#54646b',.055);
+            panel(u+.05,v-.05,2.72,3.4,'#638698',.055);
+          }
           if (!light) panel(x,x+.17,0,3.67,ivory,.09);
         }
         ledge(0,w,3.57,3.77,ivory,.75,ash);
         panel(0,w,3.8,galleryDeck,gold,.05);
       } else if (role===4 && j===3) {
         panel(0,w,h-1.45,h-.86,ash,.04);
-        doors(face,w/2,2.86,0,3.1,light);
+        panel(0,w,0,.62,'#26272b',.03);
+        for (let k=1;k<4;k++) panel(w*k/4-.04,w*k/4+.04,.62,h-1.45,'#4a4c53',.05);
+        serviceDoor(face,w/2,api,{leaf:'#3a4d55'});
+        louvre(face,w*.2,h-3,1.05,light);
+        louvre(face,w*.8,h-3,1.05,light);
       } else if (i===0 && w>15) {
         // The long rear wall over the railroad. Kaufmann & Fabry's panorama
         // shows broad dark surfaces divided by upright seams under an
@@ -604,9 +700,92 @@ function general(record,datum,bottom,api,frame) {
           if (light) panel(x-.07,x+.07,.62,h-.9,'#9c4422',.05);
           else ledge(x-.07,x+.07,.62,h-.9,'#b8582b',.12,'#8e3e1f');
         }
+        // T-4602. What the panorama shows on it: pale louvres high in the wall and
+        // canopied doors at the foot. The pipes, the joints between the seams and a
+        // girt at door height are ours, as are all positions (L-1933-general-rear-4602).
+        const bay=w/seams;
+        for (let k=0;k<seams;k++) {
+          const x=bay*k;
+          if (k%4===1) louvre(face,x+bay/2,h-2.25,.92,light);
+          if (k%4===3 && seams>3) serviceDoor(face,x+bay/2,api);
+          if (k%4===2) rainPipe(face,x+.24,.1,h-.9,'#8e3e1f');
+          if (light && k%2) continue;
+          for (const t of light?[1/2]:[1/3,2/3]) panel(x+bay*t-.025,x+bay*t+.025,.62,h-.9,'#a94d25',.032);
+        }
+        panel(0,w,3.42,3.56,'#a94d25',.045);
+        panel(0,w,3.42,3.45,'#7c3519',.05);
       }
     });
+    if (i===end) roundEnd(part,datum,bottom,api,frame);
   }
+}
+
+// T-4602. The rounded south end, from the panorama's view over the railroad: one
+// pale curved wall without openings but a small window, a lower dark wall turning
+// away on the garden side, and a second white curb set in from the edge of the
+// roof. The sheet joints, coping, pipes and the two doors are ours.
+function roundEnd({pts,height_m:h,roof},datum,bottom,api,frame) {
+  const {light}=api, ink='#2b3a57';
+  const segments=[];
+  faces(pts,frame,(face,j)=>segments.push([face,j]));
+  const garden=j=>j>=2 && j<=8; // the arc that looks across the garden, eastward
+  api.round(()=>{
+    for (const [{xy,w,panel},j] of segments) {
+      api.strip(xy(0),xy(w),bottom,datum+h,ivory);
+      if (garden(j)) panel(0,w,0,h-1.1,ink,.03);
+    }
+  });
+  api.round(()=>{
+    for (const [{w,panel,ledge},j] of segments) {
+      panel(0,w,0,.5,garden(j)?'#1d2638':ash,.05);
+      ledge(0,w,h-.2,h,ivory,.14,ash);
+      panel(0,w,h-.34,h-.2,'#b9ae97',.03);
+    }
+  });
+  for (const [face,j] of segments) {
+    const {w,panel}=face, n=Math.max(1,Math.round(w/2.6));
+    for (let k=0;k<n;k++) {
+      const x=w*k/n;
+      panel(x-.03,x+.03,.5,h-.34,garden(j)?'#40557d':'#c4b99f',garden(j)?.045:.03);
+    }
+    if (!garden(j)) for (const y of light?[5.4]:[2.95,5.4,7.85]) panel(0,w,y-.03,y+.03,'#cfc4aa',.026);
+    if (w<=8) continue;
+    if (j===10) {
+      deepBay(face,datum,api,w);
+    } else {
+      serviceDoor(face,w*.3,api,{leaf:'#3a4d55'});
+      panel(w*.62,w*.62+1.1,6.4,7.6,ash,.05);
+      panel(w*.62+.1,w*.62+1,6.5,7.5,'#435966',.06);
+      rainPipe(face,w*.86,.1,h-.34,'#c4b99f');
+    }
+  }
+  // The set-back curb.
+  const c=pts.reduce(([e,n],p)=>[e+p[0]/pts.length,n+p[1]/pts.length],[0,0]);
+  const inner=pts.map(([e,n])=>{
+    const l=Math.hypot(e-c[0],n-c[1]), k=(l-2.4)/l;
+    return [c[0]+(e-c[0])*k,c[1]+(n-c[1])*k];
+  });
+  api.round(()=>faces(inner,frame,({xy,w})=>{
+    api.strip(xy(0),xy(w),datum+h,datum+h+1.05,ivory);
+    api.strip(xy(w,-.2),xy(0,-.2),datum+h,datum+h+1.05,ash);
+    api.slab([xy(0),xy(w),xy(w,-.2),xy(0,-.2)],datum+h+1.05,ivory);
+  }));
+}
+// The hall's own way out to the Garden of Comfort on its flat south side.
+function deepBay(face,datum,api,w) {
+  const {panel,ledge}=face;
+  panel(w/2-3.1,w/2+3.1,0,3.5,ivory,.05);
+  for (const d of [-1.5,1.5]) {
+    panel(w/2+d-1.35,w/2+d+1.35,.06,3.32,dark,.06);
+    for (const side of [-1,1]) {
+      const c=w/2+d+side*.66;
+      panel(c-.58,c+.58,.34,2.24,'#486276',.08);
+      panel(c-.58,c+.58,2.4,3.22,'#638698',.08);
+      panel(c-side*.44-.025,c-side*.44+.025,.9,1.4,gold,.1);
+    }
+  }
+  ledge(w/2-3.7,w/2+3.7,3.5,3.74,ivory,1.9,ash);
+  if (!api.light) panel(w/2-3.7,w/2+3.7,3.58,3.62,marine,1.92);
 }
 
 // States court. The View Book describes thirty participating states.
@@ -953,59 +1132,171 @@ function states(record,datum,bottom,api,frame) {
   }
 }
 
+// T-4602. The Garden of Comfort. The survey's rings run clockwise, so the walls drawn
+// straight from them faced inwards and the halls stood open to the sky. Everything
+// here goes through faces(), which turns each side outward.
+// The panorama shows the west hall from the railroad: a gabled roof over plain pale
+// walls, its ridge running north and south, and a low flat-roofed wing in front with
+// pairs of small windows. View Book leaf 22 shows the garden side: slim fluted
+// uprights under thin caps with a pink edge, glass between them.
+const blush='#d98f86', render='#efe8d8';
 function garden(record,datum,bottom,api,frame) {
-  // A 22-foot hall, its 10-foot service return, a narrow 14-foot building
-  // and five detached displays. View Book leaf 22, bottom right.
-  const booths=record.id==='radiator_booths';
+  if (record.id==='american_radiator') return radiatorHall(record.parts[0],datum,bottom,api,frame);
   for (const [i,part] of record.parts.entries()) {
-    const {pts,height_m:h}=part;
-    const kiosk=booths && i>0;
-    const accent=kiosk ? [null,wine,'#ed9950',marine,teal,'#ba5954'][i] : '#c97456';
-    if (booths) {
-      shell(api,pts,bottom,datum+h,ivory,part.roof);
-    } else {
-      // A change of height across the west side is shown on Sanborn 2.
-      const split=[pts[0][0]+10.1,pts[0][1]+.234];
-      const high=[split,pts[1],pts[2],pts[3]];
-      const low=[pts[0],split,pts[3],...pts.slice(4)];
-      shell(api,low,bottom,datum+3.048,'#e5ddc8',part.roof);
-      shell(api,high,datum+3.048,datum+h,ivory,part.roof);
-      api.strip(split,pts[1],bottom,datum+3.048,ivory);
-      api.strip(pts[1],pts[2],bottom,datum+3.048,ivory);
-      api.strip(pts[2],pts[3],bottom,datum+3.048,ivory);
-    }
-    faces(pts,frame,(face,j)=>{
-      const {panel,ledge,w}=face;
-      if (!booths && j>2) return;
-      const x0=!booths && j===0 ? w-10.1 : w;
-      const front=kiosk || (booths ? j===2 : j===1 || j===2);
-      ledge(0,x0,h-.27,h-.12,ivory,kiosk ? .44 : .35,ash);
-      panel(0,x0,h-.12,h,accent,.048);
-      if (!front) return;
-      const count=kiosk ? 1 : Math.max(2,Math.floor(w/5));
-      const bay=w/count;
-      for (let k=0;k<count;k++) {
-        const x=bay*(k+.5);
-        if (kiosk) {
-          panel(.27,w-.27,.6,h-.5,'#5a7884',.055);
-          panel(.27,w-.27,.55,.7,accent,.11);
-          panel(w*.5-.045,w*.5+.045,.62,h-.5,silver,.09);
-          if (!api.light) ledge(.22,w-.22,h-.58,h-.47,accent,.42);
-        } else {
-          const entry=k===Math.floor(count/2);
-          if (entry) {
-            doors(face,x,3.12,.05,3.15,api.light);
-            ledge(x-2.1,x+2.1,3.15,3.34,ivory,1.06,ash);
-          }
-          for (const side of [-1,1]) {
-            const a=x+side*bay*.31;
-            panel(a-.22,a+.22,entry ? 3.38 : .43,h-.5,'#416277',.046);
-            if (!api.light) ledge(a+.22,a+.36,.21,h-.32,ivory,.23,ash);
-          }
-        }
-      }
-    });
+    if (i) kiosk(part,i,datum,bottom,api,frame);
+    else plumbingHall(part,datum,bottom,api,frame);
   }
+}
+
+// A garden front: glazed bays between fluted uprights under a projecting cap.
+function gardenFront(face,datum,foot,top,cap,api,{x0=0,x1=face.w,entries=[]}={}) {
+  const {panel,ledge}=face, {light}=api;
+  const bays=Math.max(2,Math.round((x1-x0)/3.75)), bay=(x1-x0)/bays;
+  const holes=Array.from({length:bays},(_,k)=>{
+    const entry=entries.includes(k<0?bays+k:k);
+    return {l:x0+bay*k+.42,r:x0+bay*(k+1)-.42,lo:entry?.05:.55,hi:cap-.42,entry};
+  });
+  openWall(face,datum,foot,top,holes,render,api,{x0,x1,deep:.55});
+  for (const hole of holes) {
+    if (hole.entry) deepDoors(face,hole,api,{deep:.55});
+    else {
+      shopGlass(face,hole,api,{deep:.55});
+      ledge(hole.l-.06,hole.r+.06,.43,.55,ivory,.14,ash);
+    }
+  }
+  for (let k=0;k<=bays;k++) {
+    const x=Math.min(x1-.27,Math.max(x0+.27,x0+bay*k));
+    flutedPier(face,x,.5,0,cap,.3,light);
+  }
+  ledge(x0-.02,x1+.02,cap,cap+.26,ivory,1.35,ash);
+  panel(x0-.02,x1+.02,cap+.13,cap+.26,blush,1.36);
+}
+
+function radiatorHall({pts,height_m:h,roof},datum,bottom,api,frame) {
+  const {light,strip,slab,vertex}=api;
+  // A change of height across the west side is shown on Sanborn 2.
+  const split=[pts[0][0]+10.1,pts[0][1]+.234];
+  const low=[pts[0],split,pts[3],...pts.slice(4)], lowTop=3.048;
+  const [a,b,c,d]=[split,pts[1],pts[2],pts[3]]; // north-west, north-east, south-east, south-west
+  slab(low,datum+lowTop,'#a59f92');
+  faces(low,frame,(face,j)=>{
+    const {w,panel,ledge}=face;
+    if (j===1) return; // stands against the hall
+    // Pairs of small square windows, as over the railroad in the panorama.
+    const holes=[], groups=Math.max(1,Math.round(w/4.6));
+    for (let k=0;k<groups;k++) {
+      const x=w*(k+.5)/groups;
+      if (w<4.5) holes.push({l:x-.4,r:x+.4,lo:1.35,hi:2.2});
+      else if (j===5 && k===1) holes.push({l:x-.85,r:x+.85,lo:.05,hi:2.35,door:true});
+      else for (const s of [-1,1]) holes.push({l:x+s*.62-.42,r:x+s*.62+.42,lo:1.35,hi:2.2});
+    }
+    openWall(face,datum,bottom,lowTop,holes,render,api,{deep:.2});
+    for (const hole of holes) {
+      if (hole.door) deepDoors(face,hole,api,{deep:.2});
+      else {
+        shopGlass(face,hole,api,{deep:.2,pitch:.42});
+        ledge(hole.l-.07,hole.r+.07,hole.lo-.09,hole.lo,ivory,.09,ash);
+      }
+      if (hole.door) ledge(hole.l-.3,hole.r+.3,2.5,2.64,ivory,.9,ash);
+    }
+    panel(0,w,0,.24,ash,.03);
+    ledge(0,w,lowTop-.16,lowTop+.06,ivory,.14,ash);
+  });
+  const cap=4.3, rise=1.9;
+  const east=frame(c,b), north=frame(b,a), south=frame(d,c), west=frame(a,d);
+  gardenFront(east,datum,bottom,h,cap,api,{entries:[2,3]});
+  boardJoints(east,0,east.w,cap+.3,h-.3,light);
+  for (const [face,entries] of [[north,[1,2]],[south,[]]]) {
+    gardenFront(face,datum,bottom,h,cap,api,{entries});
+    // The gable over it, with a louvre and the wall's sheet joints.
+    const m=face.w/2;
+    for (const [x,y] of [[0,h],[face.w,h],[m,h+rise]]) vertex(face.xy(x),datum+y,render);
+    boardJoints(face,0,face.w,cap+.3,h-.1,light);
+    for (const x of [m-3.4,m,m+3.4]) {
+      face.panel(x-.75,x+.75,cap+.72,h-.36,ivory,.05);
+      face.panel(x-.65,x+.65,cap+.82,h-.46,'#435966',.06);
+      face.panel(x-.03,x+.03,cap+.82,h-.46,silver,.07);
+    }
+    louvre(face,m,h+.25,.8,light);
+    // Raking boards with the pink edge of the plate.
+    for (const [x,y,u,v] of [[-.3,h-.07,m,h+rise+.04],[m,h+rise+.04,face.w+.3,h-.07]]) {
+      const L=face.xy(x,.43), R=face.xy(u,.43);
+      for (const [lo,hi,tint] of [[-.3,-.12,ivory],[-.12,.02,blush]]) {
+        for (const [q,z] of [[L,y+lo],[R,v+lo],[R,v+hi],[L,y+lo],[R,v+hi],[L,y+hi]]) vertex(q,datum+z,tint);
+      }
+    }
+  }
+  // Over the wing the west wall is plain.
+  strip(west.xy(0),west.xy(west.w),datum+lowTop,datum+h,render);
+  boardJoints(west,0,west.w,lowTop,h-.2,light);
+  // The gabled roof oversails the walls. Its two slopes and their eaves.
+  const over=.42, m0=mixPoint(a,b,.5), m1=mixPoint(d,c,.5);
+  const out=(p,q)=>{const l=Math.hypot(p[0]-q[0],p[1]-q[1]);return p.map((v,k)=>v+(v-q[k])*over/l);};
+  const g0=out(m0,m1), g1=out(m1,m0);
+  for (const [p,q,sign] of [[b,c,1],[d,a,-1]]) {
+    const f=frame(q,p); // seen from outside
+    const l=f.xy(-over,over), r=f.xy(f.w+over,over);
+    const [near,far]=sign>0?[g1,g0]:[g0,g1];
+    const y0=datum+h-.07, y1=datum+h+rise+.06;
+    for (const [pt,y] of [[l,y0],[r,y0],[far,y1],[l,y0],[far,y1],[near,y1]]) vertex(pt,y,'#b08f86');
+    for (const [pt,y] of [[l,y0-.05],[far,y1-.05],[r,y0-.05],[l,y0-.05],[near,y1-.05],[far,y1-.05]]) vertex(pt,y,ash);
+    strip(l,r,y0-.2,y0,blush);
+    if (!light) for (let k=1;k<9;k++) {
+      // Standing seams down the slope.
+      const t=k/9, u=mixPoint(l,r,t), v=mixPoint(near,far,t), n=mixPoint(l,r,t+.004), o=mixPoint(near,far,t+.004);
+      for (const [pt,y] of [[u,y0+.03],[n,y0+.03],[o,y1+.03],[u,y0+.03],[o,y1+.03],[v,y1+.03]]) vertex(pt,y,'#957269');
+    }
+  }
+}
+const mixPoint=(p,q,t)=>p.map((v,k)=>v+(q[k]-v)*t);
+
+// The long narrow second building, east of the garden.
+function plumbingHall({pts,height_m:h,roof},datum,bottom,api,frame) {
+  api.slab(pts,datum+h,roof);
+  faces(pts,frame,(face,j)=>{
+    const {w,panel,ledge}=face;
+    // Which side looks west over the garden and the kiosks?
+    const [e]=face.xy(w/2), centre=pts.reduce((t,p)=>t+p[0]/pts.length,0);
+    if (w>20 && e<centre) gardenFront(face,datum,bottom,h,h-.62,api,{entries:[2,6]});
+    else if (w>20) {
+      const holes=Array.from({length:8},(_,k)=>({l:w*(k+.5)/8-.8,r:w*(k+.5)/8+.8,lo:2.15,hi:3.05}));
+      openWall(face,datum,bottom,h,holes,render,api,{deep:.24});
+      for (const hole of holes) shopGlass(face,hole,api,{deep:.24,pitch:.55});
+      boardJoints(face,0,w,.3,2,api.light);
+      ledge(0,w,2.02,2.14,ivory,.12,ash);
+    } else {
+      const hole={l:w/2-.85,r:w/2+.85,lo:.05,hi:2.5};
+      openWall(face,datum,bottom,h,[hole],render,api,{deep:.3});
+      deepDoors(face,hole,api,{deep:.3});
+      ledge(w/2-1.25,w/2+1.25,2.62,2.78,ivory,.9,ash);
+    }
+    panel(0,w,0,.22,ash,.04);
+    ledge(0,w,h-.2,h,ivory,.16,ash);
+    panel(0,w,h-.1,h,blush,.17);
+  });
+}
+
+// Five display kiosks (Guide p. 105). In the panorama the garden's small pavilions
+// are white and grooved upright. Fluted corner piers hold a glass case on a low
+// coloured base; the cap's colour is ours, since the guide says they "give color".
+function kiosk({pts,height_m:h},i,datum,bottom,api,frame) {
+  const accent=[null,wine,'#ed9950',marine,teal,'#ba5954'][i], cap=h-.34;
+  faces(pts,frame,(face,j)=>{
+    const {w,panel,ledge}=face, hole={l:.56,r:w-.56,lo:.78,hi:cap-.42};
+    openWall(face,datum,bottom,cap,[hole],render,api,{deep:.42,reveal:ivory});
+    shopGlass(face,hole,api,{deep:.42,pitch:1.15,bar:gold,pane:'#5a7884'});
+    panel(.5,w-.5,.12,.68,accent,.05);
+    ledge(.46,w-.46,.68,.78,ivory,.12,ash);
+    flutedPier(face,.25,.46,0,cap,.13,api.light);
+    flutedPier(face,w-.25,.46,0,cap,.13,api.light);
+    ledge(-.42,w+.42,cap,h-.12,ivory,.42,ash);
+    panel(-.42,w+.42,h-.12,h,accent,.42);
+    if (!api.light) panel(.56,w-.56,cap-.36,cap-.12,accent,.03);
+  });
+  const all=[];
+  faces(pts,frame,f=>all.push(f.xy(-.42,.42)));
+  const area=all.reduce((s,[x,y],k)=>{const [u,v]=all[(k+1)%all.length];return s+x*v-u*y;},0);
+  api.slab(area>0?all:all.reverse(),datum+h,accent);
 }
 
 export function drawExhibitHall(record,datum,bottom,api) {
