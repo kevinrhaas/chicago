@@ -61,6 +61,30 @@ export function drawChrysler(record, datum, bottom, api) {
       {width,gap:.12,space:.36,radius:.065});
   }
 
+  // A white standard with a conical cap over two discs; the undersides light.
+  function discLamp([e,n],foot,rise) {
+    const sides=light ? 6 : 10, post=light ? 4 : 6;
+    const circle=(r,count)=>Array.from({length:count},(_,k)=>{
+      const t=k*2*Math.PI/count;
+      return [e+r*Math.cos(t),n+r*Math.sin(t)];
+    });
+    api.round(()=>{
+      const c=circle(.055,post);
+      c.forEach((p,k)=>strip(p,c[(k+1)%post],at(foot),at(foot+rise-.5),ivory));
+    },70);
+    const tiers=[[.62,.14,.3],[.53,.3,.09],[.43,.45,.09]];
+    for (const [r,drop,crown] of tiers) {
+      const rim=at(foot+rise-drop);
+      api.peak(circle(r,sides),rim,[e,n],rim+crown,ivory);
+    }
+    region(SHOWROOM);
+    for (const [r,drop] of tiers) {
+      const c=circle(r,sides), y=at(foot+rise-drop);
+      c.forEach((p,k)=>{ vertex([e,n],y,showroomPaint.lamp); vertex(c[(k+1)%sides],y,showroomPaint.lamp); vertex(p,y,showroomPaint.lamp); });
+    }
+    region(null);
+  }
+
   const terrace=parts[2], deck=terrace.height_m-.86;
   // The viewing floor doubles as a roof for the cars that have run
   // the proving ground, Official Guide p. 52. Recess the long display
@@ -99,6 +123,26 @@ export function drawChrysler(record, datum, bottom, api) {
       }
       ledge(0,w,deck-.16,deck,ivory,.44,aluminum);
     } else strip(a,b,bottom,at(deck),porcelain);
+    // T-4594. The Elmhurst prints show block letters standing on the roof
+    // edge over the pool walk (from the rotunda: PLYMOUTH, DODGE, DESOTO,
+    // CHRYSLER, FARGO) and tall standards with three-tier disc lamps along
+    // the terrace. Letter size, spacing and the lamps' heights are by eye.
+    if (i===0) {
+      // Light draws each letter as a thin plate; Full gives it its depth.
+      const deep=light ? .04 : .26, set=light ? .16 : .12;
+      const back={w,xy:(x,d)=>xy(x,deep+set-d)};
+      [['PLYMOUTH',7.7],['DODGE',4.7],['DESOTO',5.7],['CHRYSLER',7.7],['FARGO',4.7]].forEach(([name,width],k)=>{
+        const x=w*(.115+.193*k)-width/2;
+        const style={width,gap:.2,radius:.105,depth:deep,frontOffset:set};
+        word({w,xy},name,x,deck+.02,1.15,'#55666c',style);
+        // The same letters closed from the terrace side.
+        word(back,name,x,deck+.02,1.15,'#55666c',{...style,inlay:true,depth:light ? .04 : deep+set,frontOffset:0});
+      });
+    }
+    if (i===0 || i===4) {
+      const count=Math.round(w/9.6);
+      for (let j=0;j<count;j++) discLamp(xy(w*(j+.5)/count,-.55),deck,i===0 && j%2===0 ? 6.1 : 3.5);
+    }
     // Each rail is also visible from the open terrace side.
     function rail(x0,x1,lo,hi,tint) {
       strip(xy(x0),xy(x1),at(lo),at(hi),tint);
@@ -268,41 +312,67 @@ export function drawChrysler(record, datum, bottom, api) {
     ribbon(h-.31,h,.42,ivory);
   }
 
-  // At both ends the tall blades have a second, lower return. In the June
-  // stereo pair three shadow lines run almost to the top of each return.
-  // Start at the outer corner of the 116 ft blade, parallel to the name wall.
-  function shoulder(index, wall) {
-    const [blade,corner,backCorner,hand]={
-      20:[24,1,0,-1], 21:[25,0,1,1], 22:[26,2,3,1], 23:[27,3,2,-1]
+  // T-4594. Beside each tall blade the Elmhurst prints (CHRYSLER-VIEWS.md,
+  // "The towers in four prints") show a plain wall as high as the blade, set
+  // back near the name wall, meeting the blade's side in a concave sweep. A
+  // lower bowed bay with four dark slots stands in that corner. The earlier
+  // flat three-slot return at the blade's tip was the bay read without its
+  // setting. Depths, radii and the bay's height are read by eye.
+  function shoulder(index, wall, a, b) {
+    const [blade,corner,backCorner]={
+      20:[24,1,0], 21:[25,0,1], 22:[26,2,3], 23:[27,3,2]
     }[index];
-    const origin=parts[blade].pts[corner];
-    const a=wall.xy(0), b=wall.xy(hand*7.16);
-    const end=[origin[0]+b[0]-a[0],origin[1]+b[1]-a[1]];
-    const {w,xy,panel}=hand<0 ? frame(end,origin) : frame(origin,end);
-    const base=ring[0].height_m, cap=parts[blade].height_m-2.45;
-    const head=cap-1.17;
-    // Meet the surveyed side of the blade even where the two traces
-    // are slightly out of square. The rotunda roof closes the bottom.
-    const side=frame(origin,parts[blade].pts[backCorner]);
-    const rearL=hand>0 ? side.xy(1.55) : xy(0,-1.55);
-    const rearR=hand<0 ? side.xy(1.55) : xy(w,-1.55);
-    strip(rearR,rearL,at(base),at(cap),warm);
-    if (hand<0) strip(rearL,xy(0),at(base),at(cap),ivory);
-    else strip(xy(w),rearR,at(base),at(cap),warm);
-    slab([xy(0),xy(w),rearR,rearL],at(cap),aluminum);
-    panel(0,w,head,cap,porcelain);
-    let from=0;
-    for (let i=0;i<3;i++) {
-      const start=(hand>0 ? .32 : w-3.28)+1.12*i;
-      const stop=start+.72;
-      panel(from,start,base,head,porcelain);
-      panel(start,stop,base,head,shadow,-.41);
-      strip(xy(start),xy(start,-.41),at(base),at(head),aluminum);
-      strip(xy(stop,-.41),xy(stop),at(base),at(head),warm);
-      strip(xy(start,-.41),xy(stop,-.41),at(head),at(head),bronze,xy(stop),xy(start));
-      from=stop;
+    const outerLeft=index===20 || index===23;
+    const w=wall.w, dx=(b[0]-a[0])/w, dn=(b[1]-a[1])/w;
+    // Along the name wall from its outer end (s), and out from its face.
+    const local=p=>{
+      const x=(p[0]-a[0])*dx+(p[1]-a[1])*dn;
+      return [outerLeft ? x : w-x,(p[0]-a[0])*dn-(p[1]-a[1])*dx];
+    };
+    const at2=(s,out)=>wall.xy(outerLeft ? s : w-s,out);
+    const tip=local(parts[blade].pts[corner]), foot=local(parts[blade].pts[backCorner]);
+    const side=out=>foot[0]+(tip[0]-foot[0])*(out-foot[1])/(tip[1]-foot[1]);
+    const base=ring[0].height_m, top=parts[blade].height_m, low=parts[index].height_m;
+    const proud=1.8, sweep=2.2, end=20.2;
+    // A face seen from outside, drawn from the outer end towards the blade.
+    const face=(p,q,lo,hi,tint)=>outerLeft ? strip(at2(...p),at2(...q),at(lo),at(hi),tint)
+      : strip(at2(...q),at2(...p),at(lo),at(hi),tint);
+    const lid=(pts,y,tint)=>slab(pts.map(p=>at2(...p)),at(y),tint);
+    const turn=side(proud+sweep)-sweep;
+    const line=[[end,0],[end,proud],[turn,proud]];
+    const facets=light ? 4 : 8;
+    for (let k=1;k<=facets;k++) {
+      const t=k/facets*Math.PI/2, out=proud+sweep-sweep*Math.cos(t);
+      line.push([k===facets ? side(out) : turn+sweep*Math.sin(t),out]);
     }
-    panel(from,w,base,head,porcelain);
+    for (let k=1;k<line.length;k++) face(line[k-1],line[k],base,top,porcelain);
+    const rear=-.9;
+    lid([...line,[side(rear),rear],[end,rear]],top,aluminum);
+    face([side(rear),rear],[end,rear],low,top,warm);
+    face([end,rear],[end,0],low,top,porcelain);
+
+    // The bay: a shallow bow from the blade's side back to the wall.
+    const reach=2, radius=5.2, bayTop=top-2.45, head=bayTop-1.17, depth=.41;
+    const full=Math.acos(1-(reach-.3)/radius);
+    const hinge=side(proud+reach);
+    const bow=(angle,r=radius)=>[hinge-r*Math.sin(angle),proud+reach-radius+r*Math.cos(angle)];
+    const cuts=[0,7,12.5,17.5,23,28,33.5,38.5,44].map(v=>v*Math.PI/180).concat(full);
+    const last=bow(full);
+    face([last[0],proud],last,base,bayTop,porcelain);
+    for (let k=cuts.length-1;k>0;k--) {
+      const from=cuts[k], to=cuts[k-1], slot=k%2===0;
+      const p=bow(from), q=bow(to);
+      if (!slot) { face(p,q,base,bayTop,porcelain); continue; }
+      const pin=bow(from,radius-depth), qin=bow(to,radius-depth);
+      face(p,q,head,bayTop,porcelain);
+      face(pin,qin,base,head,shadow);
+      face(p,pin,base,head,aluminum);
+      face(qin,q,base,head,warm);
+      const under=[pin,qin,q,p].map(v=>at2(...v));
+      if (!outerLeft) under.reverse();
+      strip(under[0],under[1],at(head),at(head),bronze,under[2],under[3]);
+    }
+    lid([...cuts.map(v=>bow(v)).reverse(),[side(proud),proud],[last[0],proud]].reverse(),bayTop,aluminum);
   }
 
   // Outer pair seen from either end of the site. The long light blades
@@ -319,7 +389,7 @@ export function drawChrysler(record, datum, bottom, api) {
       strip(a,b,bottom,at(h),major ? porcelain : ivory);
       if (major && j===front) {
         const sign=left ? 'CHRYSLER' : 'MOTORS';
-        shoulder(index,face);
+        shoulder(index,face,a,b);
         // The letters sit just under the coping and nearly touch the
         // first of the six narrow fins. Measure from the exposed end.
         const width=left ? 13.55 : 13.23;
