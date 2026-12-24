@@ -354,7 +354,7 @@ const boarded=new Set(['midway_games','ride_booths','carlsons_kiosk','carlsons_a
   'domestic_animals','edwards_rancho','seminole_grounds_1933','fort_pageant','pageant_toilets_north',
   'pageant_toilets_south','sky_ride_office','radiator_booths','firestone_arcade','chair']);
 const brick=new Set(['common_brick_house']);
-const concrete=new Set(['soldier_field','urn','drinking']);
+const concrete=new Set(['soldier_field','urn','drinking','south_access_1933']);
 const enamel=new Set(['armco_ferro_house','general_houses']);
 const canvasIds=new Set(['scout_camp_1933','umbrella','parasol','awning']);
 // T-4462. The reflective water, concrete coping and granular sand within
@@ -363,6 +363,20 @@ const floridaWater=pigments([0x4f6f6a]), floridaCurb=pigments([0xb7ad98]), flori
 // The cypress poles and palmetto thatch of the Seminole camp: grain runs
 // down each pole and down the slope of each roof.
 const thatched=new Set(['seminole_village_1933','seminole_grounds_1933']);
+// T-4571. The railways' own kit (rail-kit-1933.js: the Illinois Central
+// electrics, the elevated's viaducts, stations and cars, the Cermak motor
+// coach) and the south approach bridge fell to painted wallboard, sheet
+// joints and all. Their builders name the paints: steel and enamelled steel,
+// with timber decks, seats and sashes; concrete and cut stone on the bridge.
+const steelwork=/^(elevated_|crt_motor_|ic_electric_)/;
+const railTimber=pigments([0x634639,0xd49145,0x8e6846,0x84735c,0x655749,0x4c372c]);
+const railRubber=pigments([0x18171b]);
+const accessStone=pigments([0xe0dacf]);
+// T-4571. The village's front screens are palmetto thatch hung on a frame:
+// narrow fronds running down the screen, not one board along it.
+const thatchScreen=pigments([0xa98a55]);
+// Its painted banners are scenic paint on cloth, not a plank.
+const villageBanner=pigments([0x7a3a24,0x2f5a3a]);
 // Fair furniture: the bench ends, kiosk bands and planter hoops are steel;
 // the kiosk counters are painted board under a canvas top.
 const furnitureSteel=pigments([0x313938]);
@@ -519,10 +533,37 @@ function twoSided(p) {
   return sheet;
 }
 
+// The facing and tilt of one triangle, from its corners. Level faces (and
+// slivers with no area) take the plan; every other face takes the compass
+// step nearest its facing. Faces within a sixteenth of a step of one already
+// seen take that one's step, so the triangles of one wall never fall either
+// side of a rounding edge and their grain meets across the diagonal.
+function faceFrame(p,k,seen) {
+  const ux=p[k+3]-p[k], uy=p[k+4]-p[k+1], uz=p[k+5]-p[k+2];
+  const vx=p[k+6]-p[k], vy=p[k+7]-p[k+1], vz=p[k+8]-p[k+2];
+  const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+  const length=Math.hypot(nx,ny,nz);
+  if (!(length>0)) return [0,126];
+  const s=ny/length;
+  if (Math.abs(s)>.98) return [0,s>0 ? 126 : 0];
+  const turn=(Math.atan2(nx,nz)/(2*Math.PI)+1)%1*256;
+  const slot=Math.floor(turn*16)%4096;
+  let step=seen[slot];
+  if (step<0) step=seen[(slot+1)%4096];
+  if (step<0) step=seen[(slot+4095)%4096];
+  if (step<0) step=seen[slot]=Math.round(turn)%256;
+  return [step,Math.min(125,Math.max(1,Math.round(63+63*s)))];
+}
+
 function assign(geometry,records) {
   const {position,color,normal,uv}=geometry.attributes;
   const rgb=color.array, p=position.array;
   const finish=new Uint8Array(position.count*2);
+  // T-4571. Each face's own flat frame for the grain: the facing (256 steps
+  // round the compass) and the tilt of its true normal, not the smoothed
+  // vertex normal. A rounded wall's corners carry different normals, and a
+  // frame built from them at each corner stretched the grain into streaks.
+  const frame=new Uint8Array(position.count*2), facings=new Int16Array(4096).fill(-1);
   const sheets=twoSided(p);
   let first=0;
   for (const {record,datum,end,region} of records) {
@@ -530,6 +571,7 @@ function assign(geometry,records) {
     const bridge=lagoonBridges.has(id);
     const wall=bridge || timber.has(id) ? WOOD : masonry.has(id) ? STONE :
       plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL :
+      id==='crt_motor_turnaround' ? CONCRETE : steelwork.test(id) ? METAL :
       boarded.has(id) ? BOARD : brick.has(id) ? BRICK : concrete.has(id) ? CONCRETE :
       enamel.has(id) ? ENAMEL : canvasIds.has(id) ? CANVAS : PANEL;
     // Painted sheet, plaster and board walls stand on a concrete base, and
@@ -543,7 +585,7 @@ function assign(geometry,records) {
       const low=Math.min(p[k+1],p[k+4],p[k+7])-datum;
       const top=Math.max(p[k+1],p[k+4],p[k+7])-datum;
       const atlas=uv && uv.array[i*2]<.88;
-      let layer=wall;
+      let layer=wall, screen=false;
       if (region) layer=showroomFloor.has(paint) && up>.9 ? STONE : carMetal.has(paint) ? METAL : PANEL;
       else if (id==='time_fortune_1933' && uv && uv.array[i*2]>1.69) layer=MURAL;
       // The matte bristle layer also gives the painted parasols their
@@ -552,6 +594,10 @@ function assign(geometry,records) {
       else if (id==='sky_ride_1933' && skyCabin.has(paint)) layer=WOOD;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
       else if (panes.has(paint) || (bridge && lampGlass.has(paint))) layer=GLASS;
+      // T-4571. The Casino's windows and Time-Fortune's end shop windows were
+      // lit as glass by night and painted board by day.
+      else if ((id==='pabst_casino_1933' && pabstGlass.has(paint)) ||
+               (id==='time_fortune_1933' && fortuneEnds.has(paint))) layer=GLASS;
       else if (id==='owens_illinois_glass' && bricks.has(paint)) layer=GLASS+16*DIFFUSE_GLASS;
       else if (id==='seminole_village_1933' && floridaWater.has(paint)) layer=GLASS;
       else if (id==='seminole_village_1933' && floridaCurb.has(paint)) layer=CONCRETE;
@@ -563,6 +609,15 @@ function assign(geometry,records) {
         else if (platform.has(paint)) layer=PLASTER;
         else layer=METAL;
       }
+      else if (wall===METAL && steelwork.test(id) && railTimber.has(paint)) {
+        // Planks and sashes take the grain along their longer side.
+        const h=top-low;
+        const dx=Math.max(p[k],p[k+3],p[k+6])-Math.min(p[k],p[k+3],p[k+6]);
+        const dz=Math.max(p[k+2],p[k+5],p[k+8])-Math.min(p[k+2],p[k+5],p[k+8]);
+        layer=h*h>2*(dx*dx+dz*dz) ? WOOD+16 : WOOD;
+      }
+      else if (wall===METAL && steelwork.test(id) && railRubber.has(paint)) layer=PLASTER;
+      else if (id==='south_access_1933' && accessStone.has(paint)) layer=STONE;
       else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
       else if (id==='armco_ferro_house'||id==='general_houses')layer=ENAMEL;
       else if (id==='stransteel_house')layer=METAL;
@@ -583,6 +638,8 @@ function assign(geometry,records) {
       else if (footed && up>.9 && top<.7) layer=CONCRETE;
       else if (wall===WOOD || (id==='flying_turns_entrance' && turnsWood.has(paint))) {
         if (thatch && up>.2 && up<.99 && low>1.2) layer=WOOD+16;
+        else if (thatch && Math.abs(up)<.3 && thatchScreen.has(paint)) { layer=BOARD; screen=true; }
+        else if (thatch && Math.abs(up)<.3 && villageBanner.has(paint)) layer=MURAL;
         else if (stack.has(paint)) layer=STONE;
         else if (Math.max(r,g,b)<.035) layer=PLASTER;
         else if (wall===WOOD && !bridge && up>.52 && up<.99 && low>1.9) layer=SHINGLE;
@@ -614,18 +671,26 @@ function assign(geometry,records) {
         }
         layer+=16*lighting(id,paint,layer,up,low,lit,edge);
       }
+      const [facing,tilt]=faceFrame(p,k,facings);
+      // The turned grain of a post, a pale or a hanging frond rides in the
+      // frame, so the lighting half of the finish byte stays free.
+      const turned=layer===WOOD+16 || screen;
       for (let j=i;j<i+3;j++) {
         finish[2*j]=layer;
         finish[2*j+1]=Math.min(255,Math.max(0,Math.round((p[j*3+1]-datum)*4)));
+        frame[2*j]=facing;
+        frame[2*j+1]=tilt+(turned ? 128 : 0);
       }
     }
     first=end*3;
   }
   geometry.setAttribute('aFairFinish',new THREE.BufferAttribute(finish,2));
+  geometry.setAttribute('aFairFrame',new THREE.BufferAttribute(frame,2));
 }
 
 const vertex=/* glsl */`
 attribute vec2 aFairFinish;
+attribute vec2 aFairFrame;
 uniform float uFountain;
 varying vec4 vFairUv;
 varying vec4 vFairT;
@@ -640,18 +705,28 @@ const project=/* glsl */`
     // Work in original openingAtlas pixels before its repeat transform.
     vFairOpening=uv*256.;
   #endif
-  vec3 fairN=normal;
-  vec3 fairT=abs(fairN.y)>.98 || dot(fairN,fairN)<.5 ? vec3(1.,0.,0.) : normalize(vec3(fairN.z,0.,-fairN.x));
+  // T-4571. The grain's frame is the face's own (aFairFrame), the same at
+  // all three corners, whatever the smoothed normal does. A level face
+  // takes the plan; a wall's second axis is exactly plumb.
+  float fairTilt=aFairFrame.y, fairTurned=step(127.5,fairTilt);
+  fairTilt-=128.*fairTurned;
+  float fairRise=(fairTilt-63.)/63., fairRun=sqrt(max(0.,1.-fairRise*fairRise));
+  float fairFacing=aFairFrame.x*${(Math.PI/128).toFixed(8)};
+  vec2 fairDir=vec2(sin(fairFacing),cos(fairFacing));
+  bool fairLevel=fairTilt<.5 || fairTilt>125.5;
+  vec3 fairT=fairLevel ? vec3(1.,0.,0.) : vec3(fairDir.y,0.,-fairDir.x);
+  vec3 fairB=fairLevel ? vec3(0.,0.,fairTilt<.5 ? 1. : -1.) : vec3(-fairRise*fairDir.x,fairRun,-fairRise*fairDir.y);
   float fairRole=floor(aFairFinish.x/16.);
   if (fairRole==8.) {
     // Anchor each dome at pool level. Preserve the 20-foot maximum.
     transformed.y-=max(aFairFinish.y*.25-.25,0.)*.086*(1.-cos(5.*uFountain));
   }
-  if (aFairFinish.x==${WOOD+16}.) {
-    fairT=cross(fairN,fairT);
-    fairRole=0.; // This byte rotates the grain only on wood.
+  if (aFairFinish.x==${WOOD+16}.) fairRole=0.; // On wood this byte only turns the grain.
+  if (fairTurned>.5) {
+    vec3 fairWas=fairT;
+    fairT=fairB;
+    fairB=-fairWas;
   }
-  vec3 fairB=cross(fairN,fairT);
   vec3 fairPos=position;
   #ifdef USE_INSTANCING
     // Furnishings use a scaled local model. Resolve it in metres first.
@@ -663,7 +738,9 @@ const project=/* glsl */`
   #ifdef USE_INSTANCING
     fairT=normalize(mat3(instanceMatrix)*fairT);
   #endif
-  vFairT=vec4(normalMatrix*fairT,fairRole);
+  // T-4571. Lit glass (role 9) is drawn by this module's own glazing step
+  // below; 25 is a role the shared lighting chain does not answer.
+  vFairT=vec4(normalMatrix*fairT,fairRole==9. ? 25. : fairRole);
 `;
 const fragment=/* glsl */`
 precision highp sampler2DArray;
@@ -827,10 +904,48 @@ const finish=/* glsl */`
     fairGlass*=1.-.75*smoothstep(.32,.46,vColor.g);
   #endif
   diffuseColor.rgb*=mix(vec3(1.),fairGlint,fairGlass);
+  // T-4571. The sky in the glass by day: pale toward the horizon, bluer
+  // overhead, the ground's tone where the pane looks down, and more of it
+  // the flatter the view. A slow field stands for the clouds and the fronts
+  // across the way. It goes with the daylight, and after dark an unlit pane
+  // is dark, not moonlit blue. The strengths are estimates.
+  float fairDay=1.-uFairLight;
+  vec3 fairMirror=fairAngle>0. ? mix(vec3(.60,.68,.76),vec3(.27,.43,.70),smoothstep(0.,.75,fairAngle))
+                               : mix(vec3(.60,.68,.76),vec3(.36,.36,.33),smoothstep(0.,.3,-fairAngle));
+  fairMirror*=1.+.8*fairWash;
+  float fairSheen=fairGlass*fairDay*(.22+.6*fairGrazing*fairGrazing*fairGrazing);
+  // Half of it rides on the pane's own lighting; the other half is added
+  // below as the sky's own light, so a window in shade still holds the sky.
+  diffuseColor.rgb=mix(diffuseColor.rgb,fairMirror,.5*fairSheen);
+  diffuseColor.rgb*=1.-.55*uFairLight*fairGlass;
   // Narrow metal returns catch a cool highlight above the horizon.
   // Modulate reflected daylight, keeping the night scene unlit here.
   diffuseColor.rgb*=1.+fairMetal*(1.-uFairLight)*(vec3(.17,.21,.24)*fairSky+.16*fairGrazing-.105);
 
+`;
+// T-4571. Lit rooms behind the glass (Guide pp. 28-29; NIGHT.md). The glow
+// follows the wall's own metres: it eases from bay to bay along the front,
+// gathers under each storey's ceiling and round the lamps hung there, and
+// takes a little of each pane's own tint, so the glazing bars and panes the
+// builders drew read through it. No pane is switched on or off by a square
+// of the plan. Storey height, lamp spacing and strengths are estimates.
+const glazing=/* glsl */`
+totalEmissiveRadiance+=.5*fairSheen*fairMirror;
+if(uFairLight>0. && abs(vFairT.w-25.)<.5) {
+  float fairStorey=floor(vFairUv.w/3.6), fairUp=vFairUv.w-3.6*fairStorey;
+  float fairAlong=fairMetresAt.x/5.2+7.31*fairStorey;
+  float fairBay=floor(fairAlong), fairEase=fract(fairAlong);
+  fairEase*=fairEase*(3.-2.*fairEase);
+  vec2 fairRoll=fract(sin(vec2(fairBay,fairBay+1.)*12.9898)*43758.5453);
+  float fairRoom=.5+.5*mix(fairRoll.x,fairRoll.y,fairEase);
+  float fairCeiling=.74+.26*smoothstep(.2,3.,fairUp)*(1.-smoothstep(2.9,3.6,fairUp));
+  vec2 fairHung=vec2(fract(fairMetresAt.x/2.6)-.5,fairUp-2.9);
+  float fairLamp=exp(-9.*fairHung.x*fairHung.x-.8*fairHung.y*fairHung.y);
+  float fairPane=clamp(.72+1.5*dot(diffuseColor.rgb,vec3(.3,.5,.2)),.72,1.25);
+  vec3 fairWarm=mix(vec3(1.,.76,.5),vec3(1.,.88,.7),fairRoom);
+  totalEmissiveRadiance+=uFairLight*uFairGain*(fairWarm*fairPane*fairRoom*(.006+.066*fairCeiling+.085*fairLamp)
+    +diffuseColor.rgb*(.03+.05*fairRoom));
+}
 `;
 const surface=/* glsl */`
   vec2 fairSlope=fairTexel.gb*2.-1.;
@@ -870,7 +985,7 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-7';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-8';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;
@@ -882,7 +997,7 @@ function patch(material) {
     // door atlas, depth pass, discard paths and ghost alpha untouched.
     shader.fragmentShader=fragment+shader.fragmentShader
       .replace('#include <color_fragment>',finish+'#include <color_fragment>')
-      .replace('#include <emissivemap_fragment>',illuminations)
+      .replace('#include <emissivemap_fragment>',illuminations+glazing)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+surface);
   };
 }

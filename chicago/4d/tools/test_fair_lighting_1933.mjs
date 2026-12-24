@@ -67,11 +67,29 @@ for(const tier of ['light','full']){
   function inspect(mesh,idAt){
     const attr=mesh.geometry.getAttribute('aFairFinish');
     assert.ok(attr,mesh.name);
+    // T-4571: the grain's frame is the face's own, one value at all three
+    // corners however the normals were smoothed, and a wall's is plumb.
+    const frame=mesh.geometry.getAttribute('aFairFrame'),at=mesh.geometry.getAttribute('position');
+    assert.equal(frame?.count,attr.count,mesh.name+' frame');
     for(let i=0;i<attr.count;i+=3){
       const id=idAt(i/3);
       const byte=attr.getX(i);
       assert.equal(byte,attr.getX(i+1));
       assert.equal(byte,attr.getX(i+2));
+      for(const k of [1,2]){
+        assert.equal(frame.getX(i),frame.getX(i+k),'one facing a face');
+        assert.equal(frame.getY(i),frame.getY(i+k),'one tilt a face');
+      }
+      const e=[1,2].map(k=>[at.getX(i+k)-at.getX(i),at.getY(i+k)-at.getY(i),at.getZ(i+k)-at.getZ(i)]);
+      const n=[e[0][1]*e[1][2]-e[0][2]*e[1][1],e[0][2]*e[1][0]-e[0][0]*e[1][2],e[0][0]*e[1][1]-e[0][1]*e[1][0]];
+      const area=Math.hypot(...n);
+      if(area>1e-4){
+        const tilt=frame.getY(i)&127;
+        if(Math.abs(n[1])<1e-5*area)assert.equal(tilt,63,'a wall keeps a plumb second axis');
+        if(Math.abs(n[1])>.985*area)assert.ok(tilt===0||tilt===126,'a level face takes the plan');
+        seen.frames=(seen.frames??0)+1;
+        if(id==='pabst_casino_1933'&&(byte&15)===6)seen.casinoGlass=true;
+      }
       assert.ok((byte&15)<16); // T-4451: sixteen finishes
       if(!seen.has(id))seen.set(id,new Set());
       seen.get(id).add(byte>>4);
@@ -107,6 +125,12 @@ for(const tier of ['light','full']){
     assert.equal(shader.uniforms.uFairLight,fairLight);
     assert.equal(shader.uniforms.uFountain,fountainPhase);
     assert.match(shader.fragmentShader,/totalEmissiveRadiance/);
+    // T-4571: no frame from the vertex normal; lit glass is this module's own
+    // step, eased along the wall, never rolled per square of the plan.
+    assert.ok(!/fairN\b/.test(shader.vertexShader)&&/aFairFrame/.test(shader.vertexShader),'grain frame from the face');
+    assert.match(shader.vertexShader,/fairRole==9\. \? 25\./);
+    assert.match(shader.fragmentShader,/abs\(vFairT\.w-25\.\)<\.5/);
+    assert.match(shader.fragmentShader,/fairSheen\*fairMirror/,'the sky in the glass');
   }
   for(const {piece,pick} of pack.pieces){
     // T-4446: the showroom panes are one clear mesh, unlit and unfinished.
@@ -125,6 +149,7 @@ for(const tier of ['light','full']){
   for(const [id,roles] of Object.entries(required))for(const role of roles)
     assert.ok(seen.get(id).has(role),id+' missing '+role+' in '+[...seen.get(id)]);
   if(tier==='full')assert.ok(seen.get('dance_ship_1933').has(7),'pendants under the Dance Ship canopy');
+  assert.ok(seen.frames>1000&&seen.casinoGlass,'faces framed, and the Casino windows are glass by day');
   const [science]=createHallOfScience(doc.fair_landmark,ground,null,tier);
   inspect(science,()=>doc.fair_landmark.id);
   assert.ok(seen.get(doc.fair_landmark.id).has(5));
@@ -180,4 +205,65 @@ for(const tier of ['light','full']){
   relight(-18);
   assert.ok(!search.visible&&!pools.visible,'disposed effects are detached');
   console.log(tier,'1933 lighting: fixture assignments, daylight, twilight, night, motion and disposal passed');
+}
+
+// T-4571. A rounded wall: smoothed normals differ at a facet's corners, the
+// frame does not, and every facet of an upright drum keeps a plumb axis.
+{
+  const {BufferGeometry,Float32BufferAttribute,MeshStandardMaterial}=await import('three');
+  const {smoothRuns}=await import('../renderers/web/js/smooth-normals.js');
+  const xyz=[],sides=24,r=9,cx=2380,cz=3634;
+  for(let i=0;i<sides;i++){
+    const a=i/sides*Math.PI,b=(i+1)/sides*Math.PI;
+    const p=[cx+r*Math.cos(a),cz+r*Math.sin(a)],q=[cx+r*Math.cos(b),cz+r*Math.sin(b)];
+    xyz.push(p[0],4,p[1],p[0],12,p[1],q[0],4,q[1], q[0],4,q[1],p[0],12,p[1],q[0],12,q[1]);
+  }
+  const g=new BufferGeometry();
+  g.setAttribute('position',new Float32BufferAttribute(xyz,3));
+  g.setAttribute('color',new Float32BufferAttribute(new Float32Array(xyz.length).fill(.8),3));
+  g.computeVertexNormals();
+  smoothRuns(g,[[0,xyz.length/3,32]]);
+  const normal=g.getAttribute('normal');
+  assert.ok(Math.hypot(normal.getX(0)-normal.getX(2),normal.getZ(0)-normal.getZ(2))>.01,'the test wall is smoothed');
+  const m=new MeshStandardMaterial();
+  applyFairFinish(g,m,'pabst_casino_1933');
+  const frame=g.getAttribute('aFairFrame'),facings=new Set();
+  for(let i=0;i<frame.count;i+=6){
+    for(let k=1;k<6;k++){assert.equal(frame.getX(i+k),frame.getX(i));assert.equal(frame.getY(i+k),63);}
+    facings.add(frame.getX(i));
+  }
+  assert.equal(facings.size,sides,'each facet its own facing');
+  g.dispose();m.dispose();
+}
+// T-4571. Ground: cement shows tooled joints (on Light too) and asphalt short
+// hairlines; the wandering contour line is gone. The track bed is seeded
+// stone, a different roll in every row, at half the size on Light.
+{
+  const {MeshStandardMaterial}=await import('three');
+  const {applySurface1933,CONCRETE}=await import('../renderers/web/js/ground-materials-1933.js');
+  for(const light of [false,true]){
+    const m=applySurface1933(new MeshStandardMaterial(),{layer:CONCRETE,light,wear:true});
+    const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
+    m.onBeforeCompile(shader);
+    assert.ok(!/s33C - \.75/.test(shader.fragmentShader),'no contour cracks');
+    const joints=shader.fragmentShader.indexOf('s33Flag'),hair=shader.fragmentShader.indexOf('s33Gap');
+    assert.ok(joints>0&&hair>joints);
+    const guard=shader.fragmentShader.lastIndexOf('#ifndef S33_LIGHT',hair);
+    assert.ok(guard>joints,'joints on every tier, hairlines off on Light');
+    m.dispose();
+  }
+  const {railYards}=await import('../renderers/web/js/rail-yards-1933.js');
+  for(const tier of ['light','full']){
+    const ties=railYards(doc.rail_yards,ground,null,tier).find(p=>p.name.endsWith(':ties'));
+    const {data,width,height}=ties.material.map.image;
+    assert.deepEqual([width,height],tier==='light'?[256,128]:[512,256]);
+    // Ballast columns clear of the ties: no row repeats another, and no
+    // short period runs along a row (the old bed's lattice had both).
+    const span=Math.floor(width*.18),row=y=>Array.from({length:span},(_,x)=>data[4*(y*width+x)+1]);
+    const differ=(a,b)=>a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/a.length;
+    const first=row(3);
+    for(let y=4;y<height;y++)assert.ok(differ(first,row(y))>6,'ballast row '+y+' repeats row 3');
+    for(let lag=2;lag<span-16;lag++)assert.ok(differ(first.slice(lag),first)>5,'ballast repeats every '+lag+' px');
+  }
+  console.log('1933 surfaces: face frames, lit glass, cement joints and seeded ballast passed');
 }
