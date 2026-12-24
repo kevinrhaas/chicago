@@ -13,8 +13,8 @@
 const TAU = 2 * Math.PI;
 // T-4093 review: the engines' iron a dark painted green, near black (it read pastel at 74, 96, 78,
 // and still mint at 38, 52, 42 under the gallery's daylight); bright steel read white at 236, so the
-// turned rods are a dull polished grey (T-4093 follow-up, 2026-12-24)
-const GREEN = [18, 27, 21], BLACK = [22, 22, 24], STEEL = [118, 120, 126], RED = [96, 40, 32];
+// turned rods are a dull oiled grey (T-4093 follow-up, 2026-12-24: 118 still read white)
+const GREEN = [18, 27, 21], BLACK = [22, 22, 24], STEEL = [64, 66, 72], RED = [96, 40, 32];
 const STONE = [198, 188, 170], PINE = [255, 255, 255], DARK_PINE = [150, 132, 112], STRAW = [236, 206, 128];
 const PAPER = [250, 246, 232], SOOT = [70, 62, 56];
 // T-4091: brass is the pale plaster tinted (the batches carry no 'brass' class; those faces were dropped)
@@ -143,7 +143,8 @@ function beamEngine(D, e, y, M) {
     const t = TAU * k / 12, bx = x + (R + 0.07) * Math.cos(t), bz = cz + (R + 0.07) * Math.sin(t);
     nut(bx, top + 0.22, bz, 0.035, 0.04); nut(bx, y + 0.68, bz, 0.035, 0.04);
   }
-  D.box('cast_iron', GREEN, x + R - 0.05, y + 0.52 + 0.6 * s, cz - 0.35 * s, x + R + 0.38 * s, y + 0.52 + 2.4 * s, cz + 0.35 * s);
+  D.box('cast_iron', GREEN, x + R - 0.05, y + 0.52 + 1.1 * s, cz - 0.24 * s, x + R + 0.26 * s, y + 0.52 + 2.0 * s, cz + 0.24 * s);
+  D.box('cast_iron', GREEN, x + R + 0.26 * s, y + 0.52 + 1.05 * s, cz - 0.28 * s, x + R + 0.3 * s, y + 0.52 + 2.05 * s, cz + 0.28 * s);   // its bolted cover
   D.cyl('cast_iron', STEEL, 'y', [x, cz], 0.12 * s, top + 0.22, H - 0.5 * s, 8, false);   // the piston rod
   D.box('cast_iron', STEEL, x - 0.22 * s, H - 0.62 * s, cz - 0.14 * s, x + 0.22 * s, H - 0.38 * s, cz + 0.14 * s);   // its crosshead
   // the entablature on four columns, each on a square base plate bolted to the bed, a neck ring
