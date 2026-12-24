@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { visitorActor, VISITOR_PERSON_ID } from './visitor-person.js';
 import { likenessSheetsReady, photoFacePagesReady, photoFaceTextureStats } from './human-skin.js';
+import { photoCloseupsReady, photoCloseupStats } from './photo-face-closeups.js';
 
 export const PREVIEW_PERSON_ID = `${VISITOR_PERSON_ID}:preview`;
 
@@ -41,7 +42,7 @@ export function readyWithin(ready, ms = READY_WAIT_MS) {
 }
 
 export function createPersonPortrait({ renderer, humans, person, lod = 1,
-  ready = () => readyWithin(() => Promise.all([likenessSheetsReady(), photoFacePagesReady()])) }) {
+  ready = () => readyWithin(() => Promise.all([likenessSheetsReady(), photoFacePagesReady(), photoCloseupsReady()])) }) {
   const stage = new THREE.Scene();
   stage.add(new THREE.HemisphereLight(0xdfe8f2, 0x5a4a3a, 1.6));
   const key = new THREE.DirectionalLight(0xfff2e0, 2.6); key.position.set(1.6, 2.6, 2.4); stage.add(key);
@@ -230,14 +231,16 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
   /** Render the stage into this size's own target and lay its pixels on `canvas`. */
   async function paintReady(canvas, current) {
     // T-4292: any page arriving or leaving (a capable computer holds several) asks for a repaint.
-    const page = photoFaceTextureStats().generation;
+    // T-4296: and so does the face's own close-up tile (photo-face-closeups.js), asked for by the same frame.
+    const pages = () => photoFaceTextureStats().generation + photoCloseupStats().generation;
+    const page = pages();
     const painted = await paint(canvas, current);
     if (!painted) return false;
     // A library face requests its sharp page from onBeforeRender. Imported face maps already
     // started during the build; both paths finish before a completed preview is returned.
     await ready();
     if (!current() || closed) return false;
-    return photoFaceTextureStats().generation !== page ? paint(canvas, current) : true;
+    return pages() !== page ? paint(canvas, current) : true;
   }
   async function paint(canvas, current = () => true) {
     let finish;

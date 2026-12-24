@@ -53,6 +53,7 @@ import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forge
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
+import { watchPhotoCloseups } from './photo-face-closeups.js';
 import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
@@ -2509,6 +2510,8 @@ export class HumanActor {
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
     dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true, ...facePaintOf(this) });
+    // T-4296: a photographed face shows its own close-up tile while the screen can tell (photo-face-closeups.js).
+    watchPhotoCloseups(scene, this.variation);
     if (this.variation?.photoFace || this.variation?.photoTemplate) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });

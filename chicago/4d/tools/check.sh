@@ -10666,5 +10666,12 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4296 (People H10): each photographed face's 512 px close-up tile against its list, its
+# library's recipe and pages, and the cache and binding that show it only while the screen can
+# tell (Node, about 1 s; no image is decoded or re-encoded). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Photo-face close-ups: 408 tiles are the files their lists name for the libraries committed now, none claims more than its source portrait, and a close-up is shown only over a photograph a head is drawn large enough to need, one resident on a limited device and four on a capable computer (T-4296)" \
+  node tools/test_photo_face_closeups.mjs
+
 check_summary
 exit $CHECK_FAILED
