@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * human-joints.js — a palm turned over turns the forearm, not only the wrist (T-4306, People H20).
+ * human-joints.js — a palm turned over turns the forearm, not only the wrist, and an upper arm turned
+ * about itself turns the whole straight arm, not only the shoulder (T-4306, People H20).
  *
  * Every person is skinned to one 56-joint rig with no twist or helper bones (the contract,
  * docs/HUMAN-ASSET-CONTRACT.md), four bone weights a point. A hand turned about its forearm
@@ -29,10 +30,15 @@
  * The exported clips never turn a wrist past its share; the hands human-actions.js places (a
  * greeting, the talking hand, hands on the hips, a carried load) do, and there it acts.
  *
+ * Before that, an upper arm turned about its own line spreads the turn down a straight arm (ROLL):
+ * the upper arm turned back about its line, the forearm about its own by part of it, the hand
+ * again left exactly where and how it was.
+ *
  * No bone is added and no weight or point changes, so every export, level and clip binds as before.
- * Cost: two arms of a few quaternion products a posed figure a frame; nothing is allocated per frame.
- * Not here, and open on the ticket: the shoulder in a reach overhead, the hips and knees in a kneel
- * or a sit (pose-space correctives baked in Blender; the test records each joint's measure).
+ * Cost: two arms of a few quaternion products each a posed figure a frame; nothing is allocated per frame.
+ * Not here, and open on the ticket: the hips and knees in a kneel or a sit, the elbow's crease
+ * folded, the skin between chest and arm in a lift (pose-space correctives baked in Blender; the
+ * test records each joint's measure).
  */
 import * as THREE from 'three';
 
@@ -47,6 +53,22 @@ export const WRIST = Object.freeze({ pronation: 0.8, supination: 0.65, slack: 2 
  * which it takes none: folded further than a square, the elbow's crease is the worse joint, and
  * every degree the forearm turns wrings it more (a basket or a bale carried in the crook). */
 export const BEND = Object.freeze({ full: 90 * DEG, none: 140 * DEG });
+/** An upper arm turned about its own line (T-4306): the turn past `slack` is spread down the arm,
+ * the shoulder keeping 1 - `elbow` of it, the elbow `elbow` - `wrist` and the wrist `wrist`, where
+ * the elbow is straight (to `straight`), tapered to none by `bent`, and less as the forearm is
+ * already turned about its own line (none by `fore`: human-actions.js's hands behind the back have
+ * given it their turn), and less again as the turn nears a half turn (none at 180 degrees, from
+ * `wrap`), where its sense flips from one frame to the next. With no twist bone, an upper arm
+ * turned about its line from the pose the body was modelled in (arms out to the sides) wrings the
+ * skin round the shoulder joint into the bone: an arm raised forward overhead is so turned some 155
+ * degrees (Codman's paradox: the same arm raised out to the side is not), and its shoulder kept
+ * 0.23-0.39 of its bind distance (p05). The forearm and hand can take such a turn only while the
+ * elbow is straight, where the two lines are one; bent, the forearm would swing round the upper
+ * arm, which an elbow cannot do. Measured over the 35 bodies at four levels
+ * (tools/test_human_joints.mjs), these make the worst of shoulder, elbow and wrist in that reach
+ * the best, and leave no arm of the town's own layers (a greeting, talking, hands on the hips or
+ * behind the back, every carried load) worse by more than 0.005. */
+export const ROLL = Object.freeze({ elbow: 0.8, wrist: 0.45, slack: 5 * DEG, straight: 15 * DEG, bent: 45 * DEG, fore: 40 * DEG, wrap: 160 * DEG });
 
 /** Twist (radians, -PI..PI) of quaternion `q` about unit axis `a` (swing-twist split, q = swing * twist). */
 export function twistAbout(q, a) {
@@ -77,6 +99,17 @@ function bindLocal(scene) {
 }
 
 /**
+ * The upper arm of side `s` over its forearm `lo`: its inverse bind turn and its own line. Null
+ * where the rig has none, or no bind for it.
+ */
+function upperOf(found, s, lo, local) {
+  const u = found[`upperarm_${s}`];
+  if (!u || lo.parent !== u || !(lo.position.lengthSq() > 1e-10)) return null;
+  const q0 = local(u);
+  return q0 ? { u, q0Inv: q0.invert(), along: lo.position.clone().normalize() } : null;
+}
+
+/**
  * Bind the layer to a body's scene (a clone with its own bones). Returns { bound, bind(scene),
  * apply(), unwind() }: apply() after every other pose layer, unwind() before the next frame's clip.
  */
@@ -98,8 +131,11 @@ export function createHumanJoints({ scene } = {}) {
       if (!lo || !h || h.parent !== lo || !(h.position.lengthSq() > 1e-10)) { arms.length = 0; return false; }
       const q0lo = local(lo), q0h = local(h);
       if (!q0lo || !q0h) { arms.length = 0; return false; }
+      const upper = upperOf(found, s, lo, local);
       arms.push({
-        lo, h,
+        lo, h, upper,
+        // The bones this layer writes: the forearm, the hand and (where it binds) the upper arm.
+        bones: upper ? [lo, h, upper.u] : [lo, h],
         // A turn's sense about the forearm's own line is mirrored between the arms: +1 where a
         // positive turn of the left hand (about its forearm, toward the hand) turns the palm down.
         pro: s === 'l' ? 1 : -1,
@@ -107,8 +143,8 @@ export function createHumanJoints({ scene } = {}) {
         along: h.position.clone().normalize(),
         q0loInv: q0lo.invert(), q0hInv: q0h.invert(),
         // What this layer wrote last frame, and what was there before it (unwind).
-        was: [new THREE.Quaternion(), new THREE.Quaternion()],
-        put: [new THREE.Quaternion(), new THREE.Quaternion()],
+        was: [0, 1, 2].map(() => new THREE.Quaternion()),
+        put: [0, 1, 2].map(() => new THREE.Quaternion()),
         dirty: false,
       });
     }
@@ -122,8 +158,7 @@ export function createHumanJoints({ scene } = {}) {
   function unwind() {
     for (const A of arms) {
       if (!A.dirty) continue;
-      if (same(A.lo.quaternion, A.put[0])) A.lo.quaternion.copy(A.was[0]);
-      if (same(A.h.quaternion, A.put[1])) A.h.quaternion.copy(A.was[1]);
+      for (let i = 0; i < A.bones.length; i++) if (same(A.bones[i].quaternion, A.put[i])) A.bones[i].quaternion.copy(A.was[i]);
       A.dirty = false;
     }
   }
@@ -134,7 +169,7 @@ export function createHumanJoints({ scene } = {}) {
     qa.multiplyQuaternions(A.q0loInv, lo.quaternion);                               // the forearm from its bind
     const f = twistAbout(qa, along);                                                 // its own turn
     // Its bend: the rest of that rotation, past the turn about its own line.
-    const bend = 2 * Math.acos(Math.min(1, Math.abs(Math.cos(f / 2) * qa.w + Math.sin(f / 2) * (qa.x * along.x + qa.y * along.y + qa.z * along.z))));
+    const bend = bendOf(qa, along, f);
     const k = bend <= BEND.full ? 1 : bend >= BEND.none ? 0 : (BEND.none - bend) / (BEND.none - BEND.full);
     if (!(k > 0)) return false;
     const t = twistAbout(qb.multiplyQuaternions(h.quaternion, A.q0hInv), along);     // the hand's, in the forearm's frame
@@ -147,16 +182,48 @@ export function createHumanJoints({ scene } = {}) {
     return true;
   }
 
+  /** Bend (radians from straight) of a bone's rotation `q` from its bind, past its turn `f` about its own line `a`. */
+  const bendOf = (q, a, f) => 2 * Math.acos(Math.min(1, Math.abs(Math.cos(f / 2) * q.w + Math.sin(f / 2) * (q.x * a.x + q.y * a.y + q.z * a.z))));
+
+  /** An upper arm turned about its own line spreads the turn down the arm (ROLL), where the elbow
+   * is straight enough that the lines of upper arm and forearm are one: the upper arm turned back
+   * about its line, the forearm and hand left where and how they were, then the forearm turned
+   * about its own line by the wrist's part and the hand turned back by as much. */
+  function roll(A) {
+    const U = A.upper, u = U.u, lo = A.lo;
+    qa.multiplyQuaternions(U.q0Inv, u.quaternion);
+    const t = twistAbout(qa, U.along);
+    if (!(Math.abs(t) > ROLL.slack)) return false;
+    qb.multiplyQuaternions(A.q0loInv, lo.quaternion);
+    const f = twistAbout(qb, A.along), bend = bendOf(qb, A.along, f);
+    const k = (bend <= ROLL.straight ? 1 : bend >= ROLL.bent ? 0 : (ROLL.bent - bend) / (ROLL.bent - ROLL.straight))
+      * Math.max(0, 1 - Math.abs(f) / ROLL.fore)
+      * Math.min(1, (Math.PI - Math.abs(t)) / (Math.PI - ROLL.wrap));
+    if (!(k > 0)) return false;
+    const past = k * (t - Math.sign(t) * ROLL.slack);
+    R.setFromAxisAngle(U.along, -ROLL.elbow * past);
+    u.quaternion.multiply(R);
+    lo.quaternion.premultiply(R.invert());
+    R.setFromAxisAngle(A.along, -ROLL.wrist * past);
+    lo.quaternion.multiply(R);
+    A.h.quaternion.premultiply(R.invert());
+    return true;
+  }
+
   function apply() {
     if (!bound) return 0;
     let n = 0;
     for (const A of arms) {
-      A.was[0].copy(A.lo.quaternion); A.was[1].copy(A.h.quaternion);
-      if (!share(A)) continue;
-      const a = A.lo.quaternion, b = A.h.quaternion;
+      const bones = A.bones;
+      for (let i = 0; i < bones.length; i++) A.was[i].copy(bones[i].quaternion);
+      // The upper arm's turn spread down the arm first, then the wrist's share of the hand's.
+      const rolled = A.upper ? roll(A) : false;
+      if (!share(A) && !rolled) continue;
       // Never leave a bone that is not a number.
-      if (!Number.isFinite(a.x + a.y + a.z + a.w + b.x + b.y + b.z + b.w)) { a.copy(A.was[0]); b.copy(A.was[1]); continue; }
-      A.put[0].copy(a); A.put[1].copy(b);
+      let finite = true;
+      for (let i = 0; i < bones.length; i++) { const q = bones[i].quaternion; if (!Number.isFinite(q.x + q.y + q.z + q.w)) finite = false; }
+      if (!finite) { for (let i = 0; i < bones.length; i++) bones[i].quaternion.copy(A.was[i]); continue; }
+      for (let i = 0; i < bones.length; i++) A.put[i].copy(bones[i].quaternion);
       A.dirty = true;
       n++;
     }
