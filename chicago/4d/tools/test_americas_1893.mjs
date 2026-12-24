@@ -19,6 +19,17 @@ const city=JSON.parse(await readFile(new URL('../data/context/1893.json',import.
 const sites=city.fair_districts.flatMap(d=>d.buildings);
 const near=(a,b,label)=>assert.ok(Math.abs(a-b)<.004,`${label}: ${a} vs ${b}`);
 const mean=pts=>[0,1].map(k=>pts.reduce((sum,p)=>sum+p[k]/pts.length,0));
+// T-4576: a sprung profile passes through its stations and stays between them.
+{
+  const {sprung}=await import(new URL('js/american-pavilions-1893.js',web));
+  const stations=[[.85,13.78],[.68,14.88],[.43,15.66],[.17,16.04]];
+  const rows=sprung(stations,3,i=>i);
+  assert.equal(rows.length,9);
+  for(const [i,[k,y]] of stations.slice(1).entries()) {
+    near(rows[3*i+2][0],k,'station scale'); near(rows[3*i+2][1],y,'station level');
+  }
+  for(let i=1;i<rows.length;i++) assert.ok(rows[i][0]<rows[i-1][0] && rows[i][1]>rows[i-1][1],'cap narrows as it rises');
+}
 const full=new Map();
 for(const detail of ['full','light']) {
   for(const [country,edge,steps] of [['brazil',1,9],['guatemala',1,7],['venezuela',4,6]]) {
@@ -79,6 +90,21 @@ for(const detail of ['full','light']) {
         assert.ok(Number.isFinite(rim)&&rim>glass,'sloped rim');
       }
     } else if(country==='guatemala') {
+      // T-4576: the four caps are turned domes. The brass band at 13.78 m
+      // is a ring of 24 points (16 in Light) at one radius about each tower.
+      const band=new Map(), [ce,cn]=mean(pts);
+      for(let i=0;i<p.count;i++) {
+        if(Math.abs(p.getY(i)-13.78)>.001) continue;
+        const e=p.getX(i),n=-p.getZ(i), tower=(e>ce?1:0)+(n>cn?2:0);
+        if(!band.has(tower)) band.set(tower,new Map());
+        band.get(tower).set(e.toFixed(2)+','+n.toFixed(2),[e,n]);
+      }
+      assert.equal(band.size,4,'four caps');
+      for(const ring of band.values()) {
+        const at=[...ring.values()], [e,n]=mean(at);
+        assert.equal(at.length,detail==='light'?16:24,'cap sides');
+        for(const q of at) near(Math.hypot(q[0]-e,q[1]-n),.85*3.78,'cap radius');
+      }
       near(front(.06,8.74),1.08,'cornice');
       near(front(1.9,7.15),.82,'lintel');
       near(front(0,7.31),.74,'inscription field');
