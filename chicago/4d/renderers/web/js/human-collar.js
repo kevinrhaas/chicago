@@ -629,8 +629,9 @@ export function hangFromNeck(mesh) {
  * at 1.5 m. Here every column of the collar (by angle round the neck) whose top runs into the
  * skin above it is drawn down, between its own lower edge and the underside of the jaw less
  * JAW.gap, so its top edge follows the jaw's line and the jaw lies over it, as a chin over a
- * collar does. Only height is changed; a column is never shortened by more than JAW.most of
- * its height nor its top moved more than JAW.max_m. The front of the collar, within
+ * collar does. Only height is changed; a column keeps at least 1 - JAW.most of its height and
+ * its top moves about JAW.max_m at most (a column eased with a taller neighbour a little more:
+ * 21 mm on John at LOD0). Only John wears this collar (tools/test_human_collar.mjs). The front of the collar, within
  * JAW.frontDeg of the throat (easing in over JAW.easeDeg), is left as cut: it stands under the
  * chin round the tie's knot, and drawn down it bared the knot and crumpled the collar's ends. */
 export const JAW = Object.freeze({ gap: 0.003, look: 0.05, most: 0.45, max_m: 0.02, frontDeg: 30, easeDeg: 20 });
@@ -723,8 +724,8 @@ export function clearJaw(collar, skin) {
 
 /** …and it is held by the neck, not the head. The export weighted the collar's top a little to
  * the head, so on a wide look (the head turning 30 degrees on the neck) its top edge twisted
- * against its foot and folded sharp round the neck. A starched collar stands on the neckband
- * and the head turns inside it: the head's weight goes to the neck. */
+ * against its foot. A starched collar stands on the neckband and the head turns inside it: the
+ * head's weight goes to the neck (new creases on a turn 45 -> 43 with the collar drawn down). */
 export function offHead(mesh) {
   const si = mesh?.geometry?.attributes?.skinIndex, sw = mesh?.geometry?.attributes?.skinWeight, bones = mesh?.skeleton?.bones;
   if (!si || !sw || !bones) return null;
