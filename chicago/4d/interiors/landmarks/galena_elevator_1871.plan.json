@@ -3999,14 +3999,14 @@
    "piece": "floor_wear",
    "anchor": "centre",
    "at": [
-    11.685,
+    11.75,
     -7.72
    ],
    "floor_m": 21,
    "facing_deg": 0,
    "footprint": [
     4,
-    2.75
+    2.62
    ],
    "height_m": 0.01,
    "blocks": true,
@@ -4049,14 +4049,14 @@
    "piece": "floor_wear",
    "anchor": "centre",
    "at": [
-    0.445,
+    0.51,
     -7.72
    ],
    "floor_m": 21,
    "facing_deg": 0,
    "footprint": [
     4,
-    2.75
+    2.62
    ],
    "height_m": 0.01,
    "blocks": true,
@@ -4099,14 +4099,14 @@
    "piece": "floor_wear",
    "anchor": "centre",
    "at": [
-    -10.795,
+    -10.73,
     -7.72
    ],
    "floor_m": 21,
    "facing_deg": 0,
    "footprint": [
     4,
-    2.75
+    2.62
    ],
    "height_m": 0.01,
    "blocks": true,
