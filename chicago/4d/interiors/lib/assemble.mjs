@@ -606,10 +606,10 @@ function stairBox(quad, P, N, a0, a1, wa, wb, yb0, yb1, yt0, yt1) {
   }
 }
 
-function balustrade(quad, P, N, n, r, t, run, wc) {
+function balustrade(quad, P, N, n, r, t, run, wc, bars = quad) {
   const pitch = (a) => r + a * r / t, R = RAIL;
   const n0 = 0.01, n1 = n0 + R.newel_m, hn = R.newel_m / 2;
-  stairBox(quad, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
+  stairBox(bars, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
   const top = (a) => pitch(a) + R.height_m, hr = R.rail_w_m / 2;
   stairBox(quad, P, N, n1, run, wc - hr, wc + hr, top(n1) - R.rail_h_m, top(run) - R.rail_h_m, top(n1), top(run));
   const hb = R.bal_m / 2;
@@ -618,7 +618,7 @@ function balustrade(quad, P, N, n, r, t, run, wc) {
       const a = i * t + f * t;
       if (a - hb < n1 + 0.02) continue;
       const yb = (i + 1) * r, yt = top(a) - R.rail_h_m;
-      stairBox(quad, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
+      stairBox(bars, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
     }
   }
 }
@@ -703,8 +703,10 @@ function emitFlight(B, s, below, above, levels, stairs, finish) {
     // T-4075: a string run along the room's wall is hidden by it, and its face would lie in the plane
     // of the wall the next room sees (the two flickered there); only an open side is drawn
     if (alongWall(below.polygon, alongX, w, foot, foot + dir * run)) continue;
-    for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
-    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m);   // an open side gets a rail
+    // T-4090: a finish may tint the strings, newel and balusters too (the Chamber's iron stairways)
+    for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw), finish?.string);
+    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m,   // an open side gets a rail
+      finish?.baluster ? (pts, uvs, nrm) => quad(pts, uvs, nrm, finish.baluster) : quad);
   }
   // T-4075 (critic round 1, "the stair reads as a slab"): the soffit and its head are lathed and
   // plastered, as a flight over a hall was, so it reads as the stair's underside, not a block of wood
