@@ -452,6 +452,18 @@ export function groundReadAhead(heightAt, e, n, fromE, fromN, span) {
  * with their door more than DOOR_WALK_M off, they come and go there by the far fade, as before.
  */
 export const CUT_M = 40;
+/**
+ * T-4321 (People H36: "no figure disappears while unobscured ... walks through a closed door"):
+ * where their door opens (`days.doorFor(...).opens`: a plain door's or a bare wall's doorway, or a
+ * hung leaf on level ground, house-doors.js; doorWayOf), one going in walks through it and is gone behind it, and one coming out
+ * is drawn behind it and walks out once it stands open: never dissolved on the doorstep. The door
+ * is held from DOOR_OPEN_AHEAD_M before the stop in front of it (going in) and let go
+ * DOOR_SHUT_PAST_M past its leaf (coming out), as human-days.js PASSAGE has a figure's.
+ */
+export const DOOR_OPEN_AHEAD_M = 2.2;
+export const DOOR_SHUT_PAST_M = 1.3;
+/** T-4321: a hung door's way is walked through by this layer only where it is this level (m). */
+export const DOOR_LEVEL_M = 0.15;
 /** T-3553: a change of the hour of more than this between reads is a cut too (h): a clock set, not one running. */
 export const CUT_H = 0.25;
 export const EDGE_M = 30;
@@ -1535,16 +1547,19 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-3553: listed again while dissolving out (held, then let back): back in where they are.
         if (p.fading) { p.fading = false; p.gone = false; }
         if (p.going) {
-          // T-3553: on their way in, their hour has them out again: back out from where they are.
+          // T-3553: on their way in, their hour has them out again: back out from where they are
+          // (T-4321: back through their doorway if they are at it or past it).
+          const through = !cut && backOut(p);
           p.going = null; p.gone = false;
-          if (!cut) setLead(p, [{ e: p.e, n: p.n }]);
+          if (!cut && !through) setLead(p, [{ e: p.e, n: p.n }]);
         }
         // A new place (the hour moved them): there at once if far off or at a cut; else they
         // walk there from where they are (T-3553).
         if (!p.from || p.from.e !== from.e || p.from.n !== from.n) {
           const was = p.from ? { e: p.e, n: p.n } : null;
           p.from = from; p.e = from.e; p.n = from.n; p.heading = heading; p.rest = heading; p.y = null; p.len = null; p.leadCum = null;
-          if (was && !cut && p.v > 0 && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
+          // (T-4321: one coming back out through their doorway keeps that way, and walks on from it.)
+          if (was && !cut && p.v > 0 && !p.leadDoor && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
         }
         if (fresh) arrive(p, o, v, reach, cut);
         const to = o.activity === 'walk' && o.to ? { e: o.to.e + de, n: o.to.n + dn } : null;
@@ -1615,6 +1630,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
 
   /** T-3553: walk `p` along `points` (then on to `p.from`) from now, at a walker's pace. */
   function setLead(p, points) {
+    p.leadDoor = null;
     p.lead = points.filter((q) => q && Number.isFinite(q.e) && Number.isFinite(q.n));
     p.leadT0 = clock; p.leadCum = null;
     if (!p.lead.length) p.lead = null;
@@ -1634,27 +1650,111 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (cut || Math.hypot(p.from.e - v.e, p.from.n - v.n) >= far - EDGE_M) return;
     const door = days?.doorFor?.(o.person, p.from) ?? null;
     if (!door || Math.hypot(door.step.e - p.from.e, door.step.n - p.from.n) > DOOR_WALK_M) return;
+    p.door = door;
+    // T-4321: drawn whole behind a doorway that opens, out once it stands open.
+    const way = doorWayOf(door);
+    if (way) {
+      const back = [...way.pts].reverse();
+      p.e = back[0].e; p.n = back[0].n; p.snap = true;
+      setLead(p, back);
+      p.leadDoor = { opens: way.opens, stop: 0, leafAt: back.length - 1 - way.leafAt, held: false, seen: clock, out: true };
+      return;
+    }
     p.e = door.leaf.e; p.n = door.leaf.n;
     setLead(p, [door.leaf, door.step]);
-    p.door = door;
+  }
+  /**
+   * T-4321: a door's way to walk through ({ pass, pts, stop, leafAt }: outside to in, the stop
+   * before its leaf and the leaf's own point), where `door.opens` is a doorway (a plain door's or a
+   * bare wall's) or a hung door on level ground (1812's: its sill within DOOR_LEVEL_M of the ground
+   * this layer stands people on); null for any other (a hung door up its steps keeps the old way).
+   */
+  function doorWayOf(door) {
+    const pass = door?.opens;
+    if (!pass || typeof pass.way !== 'function' || typeof pass.hold !== 'function' || typeof pass.isOpen !== 'function') return null;
+    const w = pass.way();
+    if (!w || w.length < 3 || !Number.isInteger(w.door) || w.door + 1 >= w.length) return null;
+    const pts = w.map((q) => ({ e: q.e, n: q.n }));
+    if (!pts.every((q) => Number.isFinite(q.e) && Number.isFinite(q.n))) return null;
+    if (!pass.doorway && !w.every((q) => !Number.isFinite(q.y) || Math.abs(q.y - (heightAt(q.e, q.n) ?? q.y)) <= DOOR_LEVEL_M)) return null;
+    return { opens: pass, pts, stop: w.door, leafAt: w.door + 1 };
+  }
+  /** T-4321: who holds which doorway: person -> pass (let go by `sweepDoors`). */
+  const doorHolds = new Map();
+  /**
+   * T-4321: one frame of one on a doorway's way, walking `points` from `t0` (their door `d`): it is
+   * held as they come within DOOR_OPEN_AHEAD_M of the stop, they stand at the stop till it is open
+   * (the t0 to walk from is returned), and coming out it is let go DOOR_SHUT_PAST_M past the leaf.
+   */
+  function atDoorway(p, points, t0, cumKey, d) {
+    const cum = cumOf(p, points, cumKey);
+    const stop = cum[Math.min(d.stop, cum.length - 1)], s = (clock - t0) * PACE_M_S;
+    d.seen = clock;
+    if (d.done) return t0;
+    if (!d.held && s >= stop - DOOR_OPEN_AHEAD_M) { d.opens.hold(p); d.held = true; doorHolds.set(p, d.opens); }
+    if (s > stop && !d.opens.isOpen()) return clock - stop / PACE_M_S;
+    if (d.out && s > cum[Math.min(d.leafAt, cum.length - 1)] + DOOR_SHUT_PAST_M) { d.done = true; letDoor(p); }
+    return t0;
+  }
+  function letDoor(p) {
+    const pass = doorHolds.get(p);
+    if (pass) { pass.release(p); doorHolds.delete(p); }
+  }
+  /** T-4321: each frame, a door held by one no longer on its way (gone, listed again elsewhere, let
+   *  go, or not placed for a second) is let go, so no doorway stands open with nobody in it. */
+  function sweepDoors() {
+    for (const [p, pass] of doorHolds) {
+      const d = p.going?.door ?? p.leadDoor;
+      if (people.get(`d:${p.key}`) !== p || !d || d.opens !== pass || d.done || clock - d.seen > 1) {
+        pass.release(p); doorHolds.delete(p);
+        if (d && d.opens === pass) d.held = false;
+      }
+    }
+  }
+  /**
+   * T-4321: one on their way in through a doorway whose hour takes them out again: back out the way
+   * they came, through it (held till open) if they are at or past the stop before it.
+   */
+  function backOut(p) {
+    const g = p.going, d = g?.door;
+    if (!d) return false;
+    const cum = cumOf(p, g.points, 'goingCum');
+    const s = Math.min((clock - g.t0) * PACE_M_S, cum[cum.length - 1]);
+    if (s < cum[d.stop]) return false;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] <= s) i++;
+    const back = [{ e: p.e, n: p.n }, ...g.points.slice(d.stop, i).reverse()];
+    const leafAt = d.leafAt < i ? back.length - 1 - (d.leafAt - d.stop) : 0;
+    setLead(p, back);
+    p.leadDoor = { opens: d.opens, stop: 0, leafAt, held: false, seen: clock, out: true };
+    return true;
   }
   /** T-3553: one no longer listed walks to their door and in, if it is near and in sight: true if so. */
   function leave(p, v, far) {
     if (!(p.v > 0) || Math.hypot(p.e - v.e, p.n - v.n) >= far - EDGE_M) return false;
     const door = p.door ?? days?.doorFor?.(p.key, { e: p.e, n: p.n }) ?? null;
     if (!door || Math.hypot(door.step.e - p.e, door.step.n - p.n) > DOOR_WALK_M) return false;
-    p.door = door; p.lead = null; p.gone = false;
-    p.going = { points: [{ e: p.e, n: p.n }, door.step, door.leaf], t0: clock }; p.goingCum = null;
+    p.door = door; p.lead = null; p.leadDoor = null; p.gone = false;
+    // T-4321: through a doorway that opens and in behind it, not dissolved on its doorstep.
+    const way = doorWayOf(door);
+    p.going = way ? { points: [{ e: p.e, n: p.n }, ...way.pts], t0: clock, door: { opens: way.opens, stop: 1 + way.stop, leafAt: 1 + way.leafAt, held: false, seen: clock } }
+      : { points: [{ e: p.e, n: p.n }, door.step, door.leaf], t0: clock };
+    p.goingCum = null;
     return true;
   }
-  /** T-3553: where along `points` one walking from `t0` at PACE_M_S is: false once at the end. */
-  function along(p, points, t0, cumKey) {
+  /** T-3553: the distance walked to each of `points`, kept on `p[cumKey]`. */
+  function cumOf(p, points, cumKey) {
     let cum = p[cumKey];
     if (!cum) {
       cum = [0];
       for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + Math.hypot(points[i].e - points[i - 1].e, points[i].n - points[i - 1].n));
       p[cumKey] = cum;
     }
+    return cum;
+  }
+  /** T-3553: where along `points` one walking from `t0` at PACE_M_S is: false once at the end. */
+  function along(p, points, t0, cumKey) {
+    const cum = cumOf(p, points, cumKey);
     const s = (clock - t0) * PACE_M_S, len = cum[cum.length - 1];
     if (s >= len) { const q = points[points.length - 1]; p.e = q.e; p.n = q.n; return false; }
     let i = 1;
@@ -1677,12 +1777,17 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (p.route) { placeRoute(p, t); return; }
     // T-3553: on the way in at their door; then gone in its doorway (`gone`: dissolved out there).
     if (p.going) {
-      if (!along(p, p.going.points, p.going.t0, 'goingCum')) { p.walk = 0; p.gone = true; }
+      const g = p.going;
+      if (g.door) g.t0 = atDoorway(p, g.points, g.t0, 'goingCum', g.door);
+      if (!along(p, g.points, g.t0, 'goingCum')) { p.walk = 0; p.gone = true; if (g.door) { g.door.done = true; letDoor(p); } }
       return;
     }
     // T-3553: on the way to their place (out of their door, or on from where they were).
     if (p.lead && p.from) {
-      if (along(p, [...p.lead, p.from], p.leadT0, 'leadCum')) return;
+      const pts = [...p.lead, p.from];
+      if (p.leadDoor) p.leadT0 = atDoorway(p, pts, p.leadT0, 'leadCum', p.leadDoor);
+      if (along(p, pts, p.leadT0, 'leadCum')) return;
+      if (p.leadDoor) { p.leadDoor.done = true; letDoor(p); p.leadDoor = null; }
       p.lead = null; p.leadCum = null;
       // Their walk to and fro takes up from its start here, not from where the clock had it.
       if (p.to) {
@@ -2009,7 +2114,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
      */
     placeOf(id) {
       const p = people.get(`d:${id}`);
-      return p && p.v > 0 && p.coarseWeight !== 0 && !p.going && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
+      return p && p.v > 0 && p.coarseWeight !== 0 && !p.going && !p.leadDoor && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
     },
     /** T-4109: everyone drawn now within `r` m of (e, n), where they are drawn, for the harness. */
     near(e, n, r = 30) {
@@ -2056,6 +2161,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const t0 = performance.now();
       const previousClock = clock;
       clock += Math.max(0, dt || 0);
+      if (doorHolds.size) sweepDoors();
       const showPeople = shown && humans?.shown !== false;
       group.visible = showPeople;
       // T-3553: the walkers' figures go with the crowd: given back while it is not drawn.
@@ -2579,6 +2685,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     },
     dispose() {
       disposed = true;
+      for (const [p, pass] of doorHolds) pass.release(p);
+      doorHolds.clear();
       for (const p of people.values()) if (p.walker) giveBack(p);
       walkers?.clear();
       for (const id of held) store?.release(id, 3);
