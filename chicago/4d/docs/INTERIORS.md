@@ -1338,6 +1338,24 @@ normal and roughness from the materials library (`interiors/materials/library.js
   T-4056's kit allowance of 40 MiB (phone, Chromebook, shared) and 80 (desktop), which nothing
   here raises (`tools/test_interiors_surfaces.mjs`). The trim sheet and the dressing arrays are
   not loaded by the page.
+- **The boards, dealt (T-4529).** The pine scan is thirteen boards across its two metres
+  (`surfaces.mjs BOARDS`: joints every 78.8 of 1,024 rows, measured on its relief), each running
+  the whole tile, so a floor repeated the same boards knot for knot every two metres each way.
+  The shader counts the boards across the grain and gives each one of the scan's thirteen at its
+  own start along the grain; colour, relief and roughness move together and are read with the
+  unshuffled UVs' gradients (`textureGrad`), so no coarse seam runs along a joint. The hotels'
+  parquet (`batched.mjs`) swaps the first `vIMUv / uIMTile` for its own strip, as before.
+- **A placed piece (T-4529).** An instanced draw starts each instance at its own place in the
+  scan (from where it stands; a whole number of boards across the grain), so the chairs round a
+  table are not copies of one piece of wood; a `textile` piece scales its UVs with its instance,
+  so a rug's weave keeps its size on a rug of any size.
+- **Grain along the member (T-4529).** `models.mjs` knows which roles are wood (`GRAIN_CLASSES`)
+  and lays the scans' grain (u) along every member: a box along its longest side (`board`), a
+  turning up its axis, a hoop or a round top's edge round it, the show-wood rim of a padded back
+  round the rim. A narrow member is centred on one board of the pine scan, so no joint line runs
+  down a leg; a wide top is glued up of boards. Flat lathe bands (round tops, seats, lids) lie
+  in their own plane, a cushion's boxing and a soft cloth's skirt are laid by their own length:
+  no triangle of the kit is left without area in its texture (3,847 were; `test_interiors_surfaces`).
 - **The dressing's materials.** Every material the dressing kit names is in the library: the
   21 it wanted, textiles first, are painted (`tools/interior_procedural.py`, deterministic,
   seeded, graded reconstructed, under `textures/camp_1812_pbr/`'s project terms) and held to

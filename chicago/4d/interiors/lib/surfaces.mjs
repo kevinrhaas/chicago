@@ -29,6 +29,21 @@
 // diffuse light on its film at `opacity`, as before (light.mjs GLASS_OPACITY, the window guard).
 // The street seen through it is not refracted: there is no refraction pass.
 //
+// THE BOARDS (`BOARDS`). The pine scan is thirteen boards across two metres, each running the whole
+// tile, so a floor laid from it repeated the same thirteen boards, knot for knot, every two metres
+// each way. The shader now deals every board of a floor or a wall its own: it counts the boards
+// across the grain, and for each takes one of the scan's thirteen at its own start along the
+// grain, so no patch of floor is the patch beside it. The joints stay where they were. The colour,
+// the relief and the roughness move together, and are read with the unshuffled UVs' gradients
+// (textureGrad), so no seam of coarse texels runs along a joint.
+//
+// A PLACED PIECE (an instanced draw, furniture-draw.mjs). Every copy of a model carries the same
+// UVs, so twelve chairs round a table were twelve copies of one piece of wood. Each instance now
+// starts at its own place in the scan (from where it stands), a whole number of boards across the
+// grain so a member centred on a board stays on one (models.mjs `board`). A piece of cloth (the
+// `textile` class: a rug, a table cover) is scaled to its slot, so its UVs are too: its weave keeps
+// its real size on a rug of any size.
+//
 // three.js is handed in (no bare imports, as batched.mjs and lit.mjs).
 
 /** The program key of a surfaced material: one program for every class (the layer is a uniform). */
@@ -49,6 +64,15 @@ export const NORMAL_SCALE = 1;
 /** Window glass: near-polished, with the waviness of its normal map, its film at the street's GLASS_OPACITY. */
 export const GLASS = { roughness: 0.05, normalScale: 1, film_srgb: 0xcfe2dc };
 
+/**
+ * The boards of a scan laid in boards: `count` across its tile, the first joint `phase` of a board
+ * up from v = 0 (measured on the scan's relief: joints every 78.8 of 1024 rows, the first 35 rows
+ * from the top). models.mjs centres a narrow member on a board by the same two numbers.
+ */
+export const BOARDS = { pine_boards: { count: 13, phase: 0.556 } };
+/** The classes whose instanced pieces scale their UVs with the piece (cloth laid to a slot's size). */
+export const FITTED = new Set(['textile']);
+
 const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const hexLinear = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((v) => srgbToLinear(v / 255));
 
@@ -63,6 +87,11 @@ export function layerOf(manifest, cls) {
 /** The class's tile in metres [u, v]. */
 export function tileOf(manifest, cls) {
   return manifest?.materials?.[materialOf(manifest, cls)]?.tile_m ?? [1, 1];
+}
+/** The class's boards [count across its tile, the first joint's phase], or [0, 0] where its scan is not laid in boards. */
+export function boardsOf(manifest, cls) {
+  const b = BOARDS[materialOf(manifest, cls)];
+  return b ? [b.count, b.phase] : [0, 0];
 }
 /** The glass's tint (linear RGB, its brightest channel 1): the library glass layer's mean colour. */
 export function glassTint(manifest) {
@@ -101,7 +130,26 @@ export function textureBytes(manifest, { light = false, fallback = false } = {})
 
 const VERT_PARS = /* glsl */ `
 varying vec2 vIMUv;
+#ifdef USE_INSTANCING
+uniform vec2 uIMTile;
+uniform float uIMFitted;
+#endif
 `;
+// a placed piece: its cloth's UVs at the piece's size, and its own start in the scan
+const VERT_UV = /* glsl */ `
+	vIMUv = uv;
+	#ifdef USE_INSTANCING
+	{
+		if ( uIMFitted > 0.5 ) {
+			vec3 imSize = vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) );
+			vec3 imFace = abs( normal );
+			vIMUv *= imFace.y >= imFace.x && imFace.y >= imFace.z ? imSize.xz : imFace.x >= imFace.z ? imSize.zy : imSize.xy;
+		}
+		vec3 imAt = instanceMatrix[3].xyz;
+		vec2 imPick = fract( sin( vec2( dot( imAt, vec3( 12.9898, 78.233, 37.719 ) ), dot( imAt, vec3( 39.346, 11.135, 83.155 ) ) ) ) * 43758.5453 );
+		vIMUv += vec2( imPick.x, floor( imPick.y * 13.0 ) / 13.0 ) * uIMTile;
+	}
+	#endif`;
 const FRAG_PARS = /* glsl */ `
 uniform highp sampler2DArray uIMBase;
 uniform highp sampler2DArray uIMNormal;
@@ -109,13 +157,13 @@ uniform highp sampler2DArray uIMRough;
 uniform float uIMLayer;
 uniform vec2 uIMTile;
 uniform float uIMNormalScale;
+uniform vec2 uIMBoards;
 varying vec2 vIMUv;
-// three's getTangentFrame (normalmap_pars_fragment, 0.185): the batches carry no tangents
-mat3 imTangentFrame( vec3 eye_pos, vec3 surf_norm, vec2 uv ) {
+// three's getTangentFrame (normalmap_pars_fragment, 0.185): the batches carry no tangents. The UVs'
+// screen gradients are handed in: the unshuffled ones, where the boards are dealt (BOARDS).
+mat3 imTangentFrame( vec3 eye_pos, vec3 surf_norm, vec2 st0, vec2 st1 ) {
 	vec3 q0 = dFdx( eye_pos.xyz );
 	vec3 q1 = dFdy( eye_pos.xyz );
-	vec2 st0 = dFdx( uv.st );
-	vec2 st1 = dFdy( uv.st );
 	vec3 N = surf_norm;
 	vec3 q1perp = cross( q1, N );
 	vec3 q0perp = cross( N, q0 );
@@ -128,19 +176,27 @@ mat3 imTangentFrame( vec3 eye_pos, vec3 surf_norm, vec2 uv ) {
 `;
 const FRAG_MAP = /* glsl */ `
 vec3 imUvw = vec3( vIMUv / uIMTile, uIMLayer );
-diffuseColor.rgb *= texture( uIMBase, imUvw ).rgb;
+vec2 imDx = dFdx( imUvw.xy ), imDy = dFdy( imUvw.xy );
+if ( uIMBoards.x > 0.5 ) {
+	// every board its own: one of the scan's boards, at its own start along the grain
+	float imRow = imUvw.y * uIMBoards.x - uIMBoards.y;
+	float imBoard = floor( imRow );
+	vec2 imDeal = fract( sin( vec2( imBoard * 12.9898 + 4.1, imBoard * 78.233 + 1.7 ) ) * 43758.5453 );
+	imUvw.xy = vec2( imUvw.x + imDeal.x, ( floor( imDeal.y * uIMBoards.x ) + imRow - imBoard + uIMBoards.y ) / uIMBoards.x );
+}
+diffuseColor.rgb *= textureGrad( uIMBase, imUvw, imDx, imDy ).rgb;
 `;
 const FRAG_ROUGH = /* glsl */ `
-roughnessFactor *= texture( uIMRough, imUvw ).g;
+roughnessFactor *= textureGrad( uIMRough, imUvw, imDx, imDy ).g;
 `;
 const FRAG_NORMAL = /* glsl */ `
 {
-	mat3 imTbn = imTangentFrame( - vViewPosition, normal, imUvw.xy );
+	mat3 imTbn = imTangentFrame( - vViewPosition, normal, imDx, imDy );
 	#ifdef DOUBLE_SIDED
 		imTbn[0] *= faceDirection;
 		imTbn[1] *= faceDirection;
 	#endif
-	vec3 imN = texture( uIMNormal, imUvw ).xyz * 2.0 - 1.0;
+	vec3 imN = textureGrad( uIMNormal, imUvw, imDx, imDy ).xyz * 2.0 - 1.0;
 	imN.xy *= uIMNormalScale;
 	normal = normalize( imTbn * imN );
 }
@@ -161,7 +217,7 @@ export function patchSurface(shader, uniforms, { glass = false } = {}) {
   if (glass) need(f, OUTGOING, 'fragment');
   shader.vertexShader = v
     .replace('#include <uv_pars_vertex>', `#include <uv_pars_vertex>\n${VERT_PARS}`)
-    .replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvIMUv = uv;');
+    .replace('#include <uv_vertex>', `#include <uv_vertex>${VERT_UV}`);
   let out = f
     .replace('#include <clipping_planes_pars_fragment>', `#include <clipping_planes_pars_fragment>\n${FRAG_PARS}`)
     .replace('#include <map_fragment>', `#include <map_fragment>\n${FRAG_MAP}`)
@@ -188,6 +244,8 @@ export function createSurfaces({ THREE, manifest, textures, kind = 'ktx2', bytes
         uIMBase: { value: textures.base }, uIMNormal: { value: textures.normal }, uIMRough: { value: textures.rough },
         uIMLayer: { value: layerOf(manifest, cls) }, uIMTile: { value: new THREE.Vector2(...tileOf(manifest, cls)) },
         uIMNormalScale: { value: glass ? GLASS.normalScale : NORMAL_SCALE },
+        uIMBoards: { value: new THREE.Vector2(...boardsOf(manifest, cls)) },
+        uIMFitted: { value: FITTED.has(cls) ? 1 : 0 },
       });
     }
     return byClass.get(cls);

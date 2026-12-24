@@ -26,6 +26,7 @@ const S = await import('../interiors/lib/surfaces.mjs');
 const LT = await import('../interiors/lib/lit.mjs');
 const L = await import('../interiors/lib/light.mjs');
 const B = await import('../interiors/lib/batched.mjs');
+const M = await import('../interiors/lib/models.mjs');
 const { MATERIAL_CLASSES } = await import('../interiors/lib/assemble.mjs');
 const { createInteriorEntry } = await import('../renderers/web/js/interior-entry.js');
 
@@ -72,8 +73,14 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   const shader = standardShader();
   m.onBeforeCompile(shader);
   assert.match(shader.vertexShader, /vIMUv = uv;/);
-  assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= texture\( uIMBase, imUvw \)\.rgb;/);
-  assert.match(shader.fragmentShader, /roughnessFactor \*= texture\( uIMRough, imUvw \)\.g;/);
+  // read with the unshuffled UVs' gradients, so a dealt board (BOARDS) has no seam of coarse texels
+  assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= textureGrad\( uIMBase, imUvw, imDx, imDy \)\.rgb;/);
+  assert.match(shader.fragmentShader, /roughnessFactor \*= textureGrad\( uIMRough, imUvw, imDx, imDy \)\.g;/);
+  assert.match(shader.fragmentShader, /textureGrad\( uIMNormal, imUvw, imDx, imDy \)/);
+  assert.match(shader.fragmentShader, /imTangentFrame\( - vViewPosition, normal, imDx, imDy \)/);
+  // the hotel's parquet (batched.mjs) swaps the first `vIMUv / uIMTile` for its own strip: there is exactly one
+  assert.equal(shader.fragmentShader.split('vIMUv / uIMTile').length - 1, 1);
+  assert.ok(shader.fragmentShader.indexOf('vIMUv / uIMTile') < shader.fragmentShader.indexOf('dFdx( imUvw.xy )'), 'the gradients are the strip\'s');
   assert.match(shader.fragmentShader, /normal = normalize\( imTbn \* imN \);/);
   // each sample after the chunk it modifies, and the relief before the lights read the normal
   const f = shader.fragmentShader;
@@ -83,6 +90,8 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   assert.equal(shader.uniforms.uIMLayer.value, manifest.layers.indexOf('brick'));
   assert.deepEqual(shader.uniforms.uIMTile.value.toArray(), manifest.materials.brick.tile_m);
   assert.equal(shader.uniforms.uIMBase.value, surfaces.textures.base);
+  assert.deepEqual(shader.uniforms.uIMBoards.value.toArray(), [0, 0], 'brick is not laid in boards');
+  assert.equal(shader.uniforms.uIMFitted.value, 0);
 
   // lit.mjs's clone keeps the surface patch, first, and its program key says so
   const batch = { material: m, userData: { interior: { material: 'brick' } } };
@@ -98,6 +107,19 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   assert.match(lit.fragmentShader, /ipIrradiance\( ipP, ipN, ipNg, ipRoom \)/);
   assert.equal(lit.uniforms.uIMLayer.value, manifest.layers.indexOf('brick'));
   assert.ok(lit.uniforms.uIPGrid, 'and the probe grid\'s uniforms');
+  // T-4529: the pine scan's boards are dealt one by one (thirteen to its two metres), and a placed
+  // piece (an instanced draw) starts at its own place in the scan, a whole number of boards across
+  const pine = standardShader();
+  surfaces.apply(new THREE.MeshStandardMaterial(), 'pine_boards').onBeforeCompile(pine);
+  assert.deepEqual(pine.uniforms.uIMBoards.value.toArray(), [S.BOARDS.pine_boards.count, S.BOARDS.pine_boards.phase]);
+  assert.equal(S.BOARDS.pine_boards.count, 13);
+  assert.equal(manifest.materials.pine_boards.tile_m[1] / S.BOARDS.pine_boards.count, M.BOARD_M, 'models.mjs centres a member on the same boards');
+  assert.equal(S.BOARDS.pine_boards.phase, M.BOARD_PHASE);
+  assert.match(pine.fragmentShader, /if \( uIMBoards\.x > 0\.5 \)/);
+  assert.match(pine.vertexShader, /#ifdef USE_INSTANCING[\s\S]*floor\( imPick\.y \* 13\.0 \) \/ 13\.0[\s\S]*#endif/);
+  const cloth = standardShader();
+  surfaces.apply(new THREE.MeshStandardMaterial(), 'textile').onBeforeCompile(cloth);
+  assert.equal(cloth.uniforms.uIMFitted.value, 1, 'a rug\'s weave keeps its size when the rug is scaled to its slot');
   // a material the library does not draw is left as it was
   const plain = new THREE.MeshStandardMaterial({ color: 0x123456 });
   assert.equal(surfaces.apply(plain, 'no_such_class').interiorSurface, undefined);
@@ -288,4 +310,63 @@ test('what the textures add stays inside T-4056\'s kit allowance at every tier, 
   // the dressing arrays are not page-bound: nothing draws dressing yet
   for (const f of Object.values(S.FILES)) assert.doesNotMatch(f, /dressing/);
   if (process.env.SURFACE_BYTES) console.log(JSON.stringify(rows));
+});
+
+// T-4529 (handover A2): the drawn furniture's texture at walking distance.
+test('every drawn model keeps its texture\'s scale, and its wood\'s grain runs along each member', () => {
+  const kit = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/furniture/models.json'), 'utf8'));
+  const built = M.buildKit(kit);
+  let triangles = 0, smeared = 0, long = 0, across = 0;
+  const worst = [];
+  for (const [id, m] of built) for (const p of m.parts) {
+    const P = (v) => [p.position[v * 3], p.position[v * 3 + 1], p.position[v * 3 + 2]], U = (v) => [p.uv[v * 2], p.uv[v * 2 + 1]];
+    const d = (a, b) => a.map((x, k) => x - b[k]);
+    for (let i = 0; i < p.index.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => p.index[i + k]);
+      const e1 = d(P(b), P(a)), e2 = d(P(c), P(a)), u1 = d(U(b), U(a)), u2 = d(U(c), U(a));
+      const area = Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]) / 2;
+      if (area < 1e-8) continue;
+      triangles++;
+      // a triangle with no area in its texture draws one line of the scan out across itself: the
+      // radial wedges of a round seat or top, the streaks down a cushion's boxing (3,847 before)
+      if (Math.abs(u1[0] * u2[1] - u1[1] * u2[0]) / 2 / area < 0.02) { smeared++; if (worst.length < 5) worst.push(`${id}:${p.cls}`); }
+    }
+    // a wood member at least three times as long as it is wide: the scans' grain (u) runs along it
+    if (!M.GRAIN_CLASSES.has(p.cls)) continue;
+    for (let i = 0; i + 5 < p.index.length; i += 6) {
+      const q = [p.index[i], p.index[i + 1], p.index[i + 2], p.index[i + 5]];
+      if (q[3] !== q[0] + 3 || q[1] !== q[0] + 1) continue;   // a quad as the builder writes one
+      const e1 = Math.hypot(...d(P(q[1]), P(q[0]))), e2 = Math.hypot(...d(P(q[3]), P(q[0])));
+      if (Math.max(e1, e2) < 3 * Math.min(e1, e2) || Math.min(e1, e2) < 1e-4) continue;
+      const du = Math.abs(U(e1 > e2 ? q[1] : q[3])[0] - U(q[0])[0]), dv = Math.abs(U(e1 > e2 ? q[1] : q[3])[1] - U(q[0])[1]);
+      if (du > dv) long++; else across++;
+    }
+  }
+  assert.equal(smeared, 0, `triangles whose texture has no area: ${worst}`);
+  assert.ok(long > 5000, `${long} long wood faces`);
+  assert.ok(across <= long * 0.02, `${across} of ${long + across} long wood faces carry their grain across`);
+  console.log(`  # ${triangles} triangles, none smeared; ${long} long wood faces with the grain along, ${across} across`);
+});
+
+test('a soft cloth swings out as it falls, never in, and its corners hang lower', () => {
+  const kit = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/furniture/models.json'), 'utf8'));
+  const spec = kit.models.drape, [w, , d] = spec.size, drop = spec.params.drop;
+  assert.ok(spec.params.soft, 'the kit\'s drape is the soft one');
+  const part = M.buildModel(kit, 'drape').parts[0];
+  const roll = Math.max(spec.size[1], 0.008) - Math.min(0.05, drop / 2);   // where the top's roll ends (models.mjs drape)
+  // the cloth's outline (drape's and cushion's superellipse, exponent 0.3) at a point's bearing
+  const inside = (x, z) => (Math.abs(x) / (w / 2)) ** (2 / 0.3) + (Math.abs(z) / (d / 2)) ** (2 / 0.3);
+  let hem = 0, side = Infinity, out = 0;
+  for (let v = 0; v < part.position.length / 3; v++) {
+    const [x, y, z] = part.position.subarray(v * 3, v * 3 + 3);
+    if (y > roll - 1e-4) continue;   // the skirt, under the top's rolled edge
+    assert.ok(inside(x, z) >= 1 - 1e-3, `a skirt vertex at ${x.toFixed(3)}, ${z.toFixed(3)} cuts in under the top`);
+    out = Math.max(out, Math.hypot(x, z) - Math.hypot(w / 2, d / 2));
+    hem = Math.min(hem, y);
+    if (Math.abs(x) < 0.05 || Math.abs(z) < 0.05) side = Math.min(side, y);
+  }
+  assert.ok(Math.abs(side + drop) < 1e-6, `the middle of a side falls ${drop} m (${-side})`);
+  assert.ok(hem < -drop - 0.02 && hem >= -drop - M.DRAPE.point_m - 1e-6, `a corner's point hangs lower (${-hem} m)`);
+  assert.ok(out <= M.DRAPE.swing_m + 1e-6, 'and the folds swing out no further than DRAPE says');
+  assert.ok(part.index.length / 3 <= 400, `${part.index.length / 3} triangles`);
 });

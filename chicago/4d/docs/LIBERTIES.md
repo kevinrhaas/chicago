@@ -52653,3 +52653,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-1871-surfaces-interiors — Wood grain, floor boards and cloth in the 1871 rooms
+
+**Decision:** Draw the furniture's wood with its grain along each leg, rail, stile, spindle and board, lay every floor and wall board as its own board, and let a cloth swing out as it falls over an edge.
+**Evidence:** None for any particular piece. The wood and boards are the library's two scans (Poly Haven Wood Floor Worn and Dark Wood, `interiors/materials/library.json`), each two metres square as scanned; the pine scan was measured here at thirteen boards to its two metres. No source describes the grain of a named chair, the boards of a named floor or the fall of a named cloth.
+**What is reconstructed:** Which way the grain runs on each member (along its length; upright on a case's side; round a hoop or a round top's edge), which board of the scan each member and each floor board is cut from (dealt by position, so no two neighbours match), the glued-up boards of a wide top or seat, the folds and lower corners of a table cover or coverlet, the strip joints of the hotels' parquet (drawn tight), and the hotels' carpet, paper and panel repeats redrawn finer to the same designs. Knots, figure and wear are the scans' own and mark no real board.
+**How to resolve:** Compare a surviving documented piece, floor or textile from one of these rooms, or a dated interior photograph sharp enough to read its boards.
+**Ticket:** T-4529.
+**Review:** On a phone, stand by a table in the Sherman House dining room and look down at a chair; then look along the floor of Crosby's art gallery hall and the O'Leary barn.
+**Recorded:** 2026-12-24.

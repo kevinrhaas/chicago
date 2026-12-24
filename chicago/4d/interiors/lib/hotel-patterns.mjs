@@ -3,6 +3,8 @@
 // Republican, October 12, 1870). The repeats, colours, panelling, dining floors
 // and use of those materials in other hotels are reconstructions.
 // Four feet square on the same metre UVs as the underlying scans (batched.mjs).
+// T-4529: drawn at 256 texels a repeat (4.8 mm each): at 128 a carpet's outline
+// was two texels wide and crawled in steps at walking distance.
 export const HOTEL_PATTERN = { plain: 0, marble: 1, panel: 2, paper: 3, carpet: 4, parquet: 5 };
 const P = HOTEL_PATTERN;
 const schemes = {
@@ -57,7 +59,7 @@ const white = [255, 255, 255], ivory = [244, 222, 181], ochre = [222, 131, 42];
 export function hotelPatterns(building, plan) {
   if (!Object.hasOwn(schemes, building)) return null;
   const { ground, ink, tile, cuts, petals, lozenge } = schemes[building];
-  const size = 128, depth = Object.keys(P).length;
+  const size = 256, depth = Object.keys(P).length;
   const data = new Uint8ClampedArray(size * size * depth * 4);
   let seed = 4088;
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
@@ -109,7 +111,9 @@ export function hotelPatterns(building, plan) {
     const along = cross ? u : v, across = cross ? v : u;
     const gap = Math.min(seam(4 * along), seam(16 * across) / 4);
     const grain = 0.92 + 0.05 * Math.sin(tau * 47 * across + wash) + 0.07 * fleck;
-    put(P.parquet, [138, 104, 84], white, cross ? 0.61 : 0.26, grain * (1 - 0.65 * band(gap, 0.023)));
+    // A tight joint, a few millimetres of shadow: at 0.023 of the repeat it was a 5 cm dark band
+    // round every strip, and the floor read as a grid of tiles from across the room.
+    put(P.parquet, [138, 104, 84], white, cross ? 0.61 : 0.26, grain * (1 - 0.5 * band(gap, 0.007)));
   }
   // Each fitted carpet follows its parlor's actual footprint. Heights keep
   // a room upstairs from leaving an imprint on the carpet below it.
