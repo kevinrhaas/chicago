@@ -8,7 +8,8 @@
   "heads": 29,
   "front": {
    "documented": 29,
-   "within_3pct": 3
+   "within_3pct": 5,
+   "features_hidden": 14
   },
   "left_profile": {
    "documented": 2,
@@ -68,6 +69,7 @@
   "Measured on the fitted shape the fitter defines (body rest, ageing, face_bias, build, held and fitted axes); the drawn face adds seeded draws on unfitted axes and traced deltas, not included.",
   "Profile marks are MediaPipe points on a profile picture, unreliable at a full turn; the silhouette band misses are the firmer reading.",
   "Front residuals mix the reader's or detector's mark error with the face's; the marks' own sigma is 2 to 8 px.",
+  "A mark the portrait record flags hidden_by (a mouth under a moustache, a chin under a beard) is an estimate of a landmark the picture does not show: its miss is listed under the feature's `hidden` and never held to the bar; a feature with only hidden marks reads within_3pct null, not measurable, and the summary counts those as features_hidden.",
   "Missing-view uncertainty is a linearised posterior with the camera held; it covers the kit's axes only, not a real face outside them."
  ],
  "heads": [
@@ -231,10 +233,15 @@
        "within_3pct": false
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 5.56,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 5.56,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -255,7 +262,6 @@
       "features_max_pct": {
        "eyes": 3.1,
        "nose": 3.82,
-       "mouth": 4.53,
        "chin": 3.56
       },
       "within_3pct": false
@@ -495,16 +501,26 @@
        "within_3pct": false
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 8.82,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 8.82,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
-       "landmarks": 1,
-       "worst": "menton",
-       "max_pct": 14.52,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "menton",
+         "miss_pct": 14.52,
+         "hidden_by": "a full beard covers the chin: the mark is the bottom of the beard, not the chin, which the picture does not show"
+        }
+       ],
+       "within_3pct": null
       },
       "ears": {
        "landmarks": 2,
@@ -518,9 +534,7 @@
       "rms_pct": 6.35,
       "features_max_pct": {
        "eyes": 4.3,
-       "nose": 6.48,
-       "mouth": 8.15,
-       "chin": 13.33
+       "nose": 6.48
       },
       "within_3pct": false
      }
@@ -625,10 +639,15 @@
        "within_3pct": true
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 10.94,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 10.94,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -649,7 +668,6 @@
       "features_max_pct": {
        "eyes": 1.29,
        "nose": 3.25,
-       "mouth": 9.37,
        "chin": 6.1
       },
       "within_3pct": false
@@ -755,10 +773,15 @@
        "within_3pct": true
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 5.82,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 5.82,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -779,7 +802,6 @@
       "features_max_pct": {
        "eyes": 1.13,
        "nose": 2.44,
-       "mouth": 4.62,
        "chin": 3.77
       },
       "within_3pct": false
@@ -1017,10 +1039,15 @@
        "within_3pct": false
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 1.78,
-       "within_3pct": true
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 1.78,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -1041,7 +1068,6 @@
       "features_max_pct": {
        "eyes": 2.58,
        "nose": 3.74,
-       "mouth": 1.74,
        "chin": 2.42
       },
       "within_3pct": false
@@ -1149,10 +1175,15 @@
        "within_3pct": false
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 8.69,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 8.69,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -1173,7 +1204,6 @@
       "features_max_pct": {
        "eyes": 2.09,
        "nose": 3.8,
-       "mouth": 8.68,
        "chin": 1.29
       },
       "within_3pct": false
@@ -1677,10 +1707,15 @@
        "within_3pct": true
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 8.03,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 8.03,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -1701,10 +1736,9 @@
       "features_max_pct": {
        "eyes": 1.22,
        "nose": 2.02,
-       "mouth": 6.64,
        "chin": 1.27
       },
-      "within_3pct": false
+      "within_3pct": true
      }
     },
     "left_profile": {
@@ -2048,10 +2082,15 @@
        "within_3pct": false
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 8.85,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 8.85,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -2072,7 +2111,6 @@
       "features_max_pct": {
        "eyes": 3.07,
        "nose": 5.99,
-       "mouth": 7.31,
        "chin": 2.64
       },
       "within_3pct": false
@@ -2180,10 +2218,15 @@
        "within_3pct": false
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 3.43,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 3.43,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -2204,7 +2247,6 @@
       "features_max_pct": {
        "eyes": 4.4,
        "nose": 4.66,
-       "mouth": 4.37,
        "chin": 5.55
       },
       "within_3pct": false
@@ -2438,10 +2480,15 @@
        "within_3pct": true
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 9.03,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 9.03,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -2462,7 +2509,6 @@
       "features_max_pct": {
        "eyes": 1.81,
        "nose": 3.27,
-       "mouth": 9.55,
        "chin": 5.61
       },
       "within_3pct": false
@@ -2706,10 +2752,15 @@
        "within_3pct": true
       },
       "chin": {
-       "landmarks": 1,
-       "worst": "menton",
-       "max_pct": 15.04,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "menton",
+         "miss_pct": 15.04,
+         "hidden_by": "a full beard covers the chin: the mark is the bottom of the beard, not the chin, which the picture does not show"
+        }
+       ],
+       "within_3pct": null
       },
       "ears": {
        "landmarks": 2,
@@ -2724,10 +2775,9 @@
       "features_max_pct": {
        "eyes": 2.01,
        "nose": 2.79,
-       "mouth": 0.99,
-       "chin": 13.86
+       "mouth": 0.99
       },
-      "within_3pct": false
+      "within_3pct": true
      }
     },
     "left_profile": {
@@ -2807,55 +2857,55 @@
    "grade": "attested",
    "stand_in": false,
    "base_body": null,
-   "head_width_m": 0.1478,
+   "head_width_m": 0.1484,
    "views": {
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 3010.2,
-     "rms_px": 28.18,
-     "fit_rms_px": 28.19,
-     "rms_pct": 6.33,
+     "px_per_m": 2719.9,
+     "rms_px": 16.69,
+     "fit_rms_px": 16.69,
+     "rms_pct": 4.14,
      "features": {
       "eyes": {
        "landmarks": 2,
-       "worst": "pupil_r",
-       "max_pct": 3.47,
-       "within_3pct": false
+       "worst": "pupil_l",
+       "max_pct": 1.02,
+       "within_3pct": true
       },
       "nose": {
        "landmarks": 3,
-       "worst": "nose_tip",
-       "max_pct": 1.33,
-       "within_3pct": true
+       "worst": "subnasale",
+       "max_pct": 4.72,
+       "within_3pct": false
       },
       "mouth": {
        "landmarks": 1,
        "worst": "stomion",
-       "max_pct": 14.19,
-       "within_3pct": false
+       "max_pct": 2.43,
+       "within_3pct": true
       },
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 6.64,
-       "within_3pct": false
+       "max_pct": 2.71,
+       "within_3pct": true
       },
       "ears": {
        "landmarks": 2,
        "worst": "ear_lobe_r",
-       "max_pct": 5.46
+       "max_pct": 7.64
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 22.36,
-      "rms_pct": 4.77,
+      "rms_px": 13.49,
+      "rms_pct": 3.17,
       "features_max_pct": {
-       "eyes": 2.77,
-       "nose": 1.82,
-       "mouth": 12.38,
-       "chin": 5.21
+       "eyes": 1.45,
+       "nose": 4.3,
+       "mouth": 2.95,
+       "chin": 1.35
       },
       "within_3pct": false
      }
@@ -2868,7 +2918,7 @@
        "landmarks": [
         "pupil_l"
        ],
-       "sigma_pct": 0.19,
+       "sigma_pct": 0.07,
        "confirmable": true
       },
       "nose": {
@@ -2876,21 +2926,21 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 3.98,
+       "sigma_pct": 4.06,
        "confirmable": false
       },
       "mouth": {
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.24,
+       "sigma_pct": 2,
        "confirmable": false
       },
       "chin": {
        "landmarks": [
         "menton"
        ],
-       "sigma_pct": 5.45,
+       "sigma_pct": 5.59,
        "confirmable": false
       }
      }
@@ -2903,7 +2953,7 @@
        "landmarks": [
         "pupil_r"
        ],
-       "sigma_pct": 0.19,
+       "sigma_pct": 0.07,
        "confirmable": true
       },
       "nose": {
@@ -2911,21 +2961,21 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 3.98,
+       "sigma_pct": 4.06,
        "confirmable": false
       },
       "mouth": {
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.24,
+       "sigma_pct": 2,
        "confirmable": false
       },
       "chin": {
        "landmarks": [
         "menton"
        ],
-       "sigma_pct": 5.45,
+       "sigma_pct": 5.59,
        "confirmable": false
       }
      }
@@ -3074,50 +3124,50 @@
     "front": {
      "documented": true,
      "marks": 10,
-     "px_per_m": 2618.5,
-     "rms_px": 23.14,
-     "fit_rms_px": 23.14,
-     "rms_pct": 5.98,
+     "px_per_m": 2629.1,
+     "rms_px": 17.11,
+     "fit_rms_px": 17.12,
+     "rms_pct": 4.4,
      "features": {
       "eyes": {
        "landmarks": 2,
        "worst": "pupil_r",
-       "max_pct": 2.3,
+       "max_pct": 1.84,
        "within_3pct": true
       },
       "nose": {
        "landmarks": 3,
        "worst": "subnasale",
-       "max_pct": 3.83,
+       "max_pct": 4.51,
        "within_3pct": false
       },
       "mouth": {
        "landmarks": 1,
        "worst": "stomion",
-       "max_pct": 2.82,
+       "max_pct": 2.41,
        "within_3pct": true
       },
       "chin": {
        "landmarks": 1,
        "worst": "menton",
-       "max_pct": 12.83,
-       "within_3pct": false
+       "max_pct": 2.89,
+       "within_3pct": true
       },
       "ears": {
        "landmarks": 2,
-       "worst": "ear_top_l",
-       "max_pct": 2.27
+       "worst": "ear_lobe_l",
+       "max_pct": 2.88
       }
      },
      "as_drawn": {
       "body": "glessner_john_j_1904",
-      "rms_px": 20.03,
-      "rms_pct": 4.93,
+      "rms_px": 12.65,
+      "rms_pct": 3.1,
       "features_max_pct": {
-       "eyes": 2,
-       "nose": 3.71,
-       "mouth": 1.66,
-       "chin": 11.98
+       "eyes": 1.62,
+       "nose": 4.37,
+       "mouth": 1.36,
+       "chin": 1.58
       },
       "within_3pct": false
      }
@@ -3138,21 +3188,21 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 2.91,
+       "sigma_pct": 3.52,
        "confirmable": false
       },
       "mouth": {
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.27,
+       "sigma_pct": 2,
        "confirmable": false
       },
       "chin": {
        "landmarks": [
         "menton"
        ],
-       "sigma_pct": 5.63,
+       "sigma_pct": 6.11,
        "confirmable": false
       }
      }
@@ -3173,21 +3223,21 @@
         "nose_tip",
         "subnasale"
        ],
-       "sigma_pct": 2.91,
+       "sigma_pct": 3.52,
        "confirmable": false
       },
       "mouth": {
        "landmarks": [
         "stomion"
        ],
-       "sigma_pct": 2.27,
+       "sigma_pct": 2,
        "confirmable": false
       },
       "chin": {
        "landmarks": [
         "menton"
        ],
-       "sigma_pct": 5.63,
+       "sigma_pct": 6.11,
        "confirmable": false
       }
      }
@@ -3222,10 +3272,15 @@
        "within_3pct": false
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 10.73,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 10.73,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -3246,7 +3301,6 @@
       "features_max_pct": {
        "eyes": 2.26,
        "nose": 3.13,
-       "mouth": 10.48,
        "chin": 9.76
       },
       "within_3pct": false
@@ -3612,10 +3666,15 @@
        "within_3pct": true
       },
       "mouth": {
-       "landmarks": 1,
-       "worst": "stomion",
-       "max_pct": 8.84,
-       "within_3pct": false
+       "landmarks": 0,
+       "hidden": [
+        {
+         "landmark": "stomion",
+         "miss_pct": 8.84,
+         "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
+        }
+       ],
+       "within_3pct": null
       },
       "chin": {
        "landmarks": 1,
@@ -3636,10 +3695,9 @@
       "features_max_pct": {
        "eyes": 1.55,
        "nose": 2.48,
-       "mouth": 7.37,
        "chin": 1.73
       },
-      "within_3pct": false
+      "within_3pct": true
      }
     },
     "left_profile": {

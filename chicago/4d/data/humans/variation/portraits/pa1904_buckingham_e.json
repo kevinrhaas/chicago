@@ -94,13 +94,15 @@
    "landmark": "stomion",
    "x": 219,
    "y": 588,
-   "sigma_px": 22.3
+   "sigma_px": 22.3,
+   "hidden_by": "a moustache covers the lips: the mark is the lower edge of the moustache over the lower lip, an estimate of the hidden mouth line"
   },
   {
    "landmark": "menton",
    "x": 261,
    "y": 705,
-   "sigma_px": 29.8
+   "sigma_px": 29.8,
+   "hidden_by": "a full beard covers the chin: the mark is the bottom of the beard, not the chin, which the picture does not show"
   },
   {
    "landmark": "ear_top_l",

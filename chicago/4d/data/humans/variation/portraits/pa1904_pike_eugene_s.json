@@ -80,26 +80,26 @@
   },
   {
    "landmark": "nose_tip",
-   "x": 431,
-   "y": 499,
+   "x": 443,
+   "y": 451,
    "sigma_px": 9.9
   },
   {
    "landmark": "subnasale",
-   "x": 422,
-   "y": 534,
+   "x": 432,
+   "y": 468,
    "sigma_px": 14.9
   },
   {
    "landmark": "stomion",
-   "x": 422,
-   "y": 643,
+   "x": 420,
+   "y": 530,
    "sigma_px": 22.3
   },
   {
    "landmark": "menton",
-   "x": 402,
-   "y": 733,
+   "x": 430,
+   "y": 662,
    "sigma_px": 29.8
   },
   {
@@ -141,5 +141,33 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "nose_tip",
+   "subnasale",
+   "stomion",
+   "menton"
+  ],
+  "was": {
+   "nose_tip": [
+    431,
+    499
+   ],
+   "subnasale": [
+    422,
+    534
+   ],
+   "stomion": [
+    422,
+    643
+   ],
+   "menton": [
+    402,
+    733
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 2x zoom against MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the earlier marks sat one feature low: the nose tip on the top of the moustache, the subnasale on the lips, the stomion on the chin and the menton on the collar. Both readings agree on the corrected points, which are MediaPipe's, rounded."
  }
 }
