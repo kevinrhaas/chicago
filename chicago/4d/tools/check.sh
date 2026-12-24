@@ -997,6 +997,8 @@ step "Shared walks and runs take turns with other builds, cancel cleanly and rep
   node tools/test_crowd_build_pacing.mjs
 step "Far cards walk on the middle body's own frame through a whole cycle with no half-cycle repeat, turn through a reversal one way, are drawn on where they got to on a skipped frame, keep a carried bundle across the hand-over, and the phone details keep their atlas bytes (T-4319)" \
   node tools/test_crowd_cards.mjs
+step "Seated far people sit on their seats: on Full the shared bodies' seated frame and the cards' seated picture are the whole figure's own bench pose, placed at its seat at the hand-over, the body behind the knees above the seat; the phone details keep their bytes and set a standing body into the seat to the hip (T-4319)" \
+  node tools/test_crowd_seated.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
@@ -10385,7 +10387,7 @@ step "The human level-cost report reads a GLB's draws, skinning and pictures, an
 step "People's GPU uploads level off within 5% over a ten-lap walk, no picture is held twice, and duplicate uploads are counted (T-4326)" \
   node tools/test_human_upload_ledger.mjs
 # T-4325: a busy street's people, timed pass by pass; at the end to keep the --part k/N slots.
-step "A busy street of 40 people poses the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, and no build turn passes its 3 ms budget once its steps are learnt (T-4325)" \
+step "A busy street of 40 people poses and builds the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, no build turn passes its 3 ms budget once its steps are learnt, and a body's height measured in slices is exact (T-4325)" \
   node tools/test_human_stalls.mjs
 # T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
 # the end to keep earlier steps in their --part k/N slots.
@@ -10524,7 +10526,10 @@ step "Under changing GPU load the governor and the crowd shed at once, settle on
 # and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
 # pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
 # same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
-step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+# Round 2: a load shortens the step (cadence up at a set pace), slows the pace and widens the base,
+# the free arm swings less and is held out; a slope is read from the way and shortens the step and
+# leans the trunk; each person's own base; the garrison's musket is a load.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still and changes the step, pace and free arm, a slope changes the walk, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
   node tools/test_human_bearing.mjs
 # T-4324 (People H39): the strand-card edge switch (?hairedge=filtered) leaves today's hair as it
 # is, touches only the multisampled canvas, and the deterministic flicker model (not a GPU reading,

@@ -190,6 +190,15 @@ export const ARM_SWING = Object.freeze({
   inward: 0.25, skirt: { scale: 0.5, inward: -0.2 },
 });
 /**
+ * T-4316 (People H31): the swing under a load (the gait layer's `load`, its share of the body's
+ * mass). A body carrying weight stiffens and swings the arms less (`swingPerShare`, no less than
+ * `minSwing` of the walk's); a weight in one hand is balanced by carrying the free arm out from the
+ * side (`outPerShare`, at most `maxOut`, as a share of the arm's length to the side). The directions
+ * are commonly reported for one-handed carrying; the sizes are reconstructed (liberty
+ * L-human-gait-3472). The carrying arm is held as before (T-3481).
+ */
+export const CARRY_ARM = Object.freeze({ swingPerShare: 1.0, minSwing: 0.7, outPerShare: 1.2, maxOut: 0.2 });
+/**
  * T-3553: the arms of a runner (the gait layer's `run` share, human-gait.js). A runner carries
  * the elbows bent near a right angle and swings the arms from the shoulder, further the faster,
  * each with the opposite leg as on the walk: furthest back as its own foot lands, furthest
@@ -434,6 +443,25 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   const orientQ = [new THREE.Quaternion(), new THREE.Quaternion()], orientV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], orientM = [new THREE.Matrix4(), new THREE.Matrix4()];
   const thumbQ = new THREE.Quaternion(), thumbV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const probeV = Array.from({ length: 4 + 3 * (FINGERS.length + 1) }, () => new THREE.Vector3()), probePts = [];
+  // T-4325 (H40): a bone's world rotation where the line before has just brought its world matrix up
+  // to date (updateWorldMatrix(true, false)): Object3D.getWorldQuaternion would walk the same chain
+  // again to the same matrices, then decompose; this decomposes. `wP`/`wS` take the unused parts.
+  const wP = new THREE.Vector3(), wS = new THREE.Vector3(), reachV = Array.from({ length: 6 }, () => new THREE.Vector3());
+  const worldQuat = (o, q) => { o.matrixWorld.decompose(wP, q, wS); return q; };
+  // T-4325: over a run of reads in which no bone moves (the cloth probes), each object's world matrix
+  // made once, its parent first (updateWorldMatrix(false, false) down the chain, as
+  // updateWorldMatrix(true, false) does it), not once for every getWorldPosition that passes it.
+  // The matrices made are the same a second walk would make; `freshN = 0` starts a run. (A kept
+  // list, searched: a figure's chains are a few dozen objects, and a Set's clear() reallocates.
+  // One not listed, past its length, is only walked again, to the same matrix.)
+  const fresh = new Array(96).fill(null);
+  let freshN = 0;
+  const isFresh = (o) => { for (let i = 0; i < freshN; i++) if (fresh[i] === o) return true; return false; };
+  const freshen = (o) => {
+    if (!isFresh(o)) { if (o.parent) freshen(o.parent); o.updateWorldMatrix(false, false); if (freshN < fresh.length) fresh[freshN++] = o; }
+    return o.matrixWorld;
+  };
+  const freshAt = (o, v) => v.setFromMatrixPosition(freshen(o));
 
   /**
    * T-3515 (owner, 2026-11-08: "when the coachman or glessner greet you their hand goes
@@ -615,7 +643,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   function aim(n, dir, w) {
     const b = bones[n];
     b.parent.updateWorldMatrix(true, false);
-    const parentQ = b.parent.getWorldQuaternion(qa);
+    const parentQ = worldQuat(b.parent, qa);
     const worldQ = qb.copy(parentQ).multiply(b.quaternion);
     const cur = va.copy(local[n].along).applyQuaternion(worldQ);
     const delta = aimQ[0].setFromUnitVectors(cur.normalize(), vb.copy(dir).normalize());
@@ -631,25 +659,26 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     if (!Number.isFinite(T.x + T.y + T.z) || !Number.isFinite(pole.x + pole.y + pole.z)) return;
     const up = bones[`upperarm_${s}`];
     up.updateWorldMatrix(true, false);
-    const S = up.getWorldPosition(new THREE.Vector3());
+    // T-4325: the shoulder from the matrix just made, and the working vectors kept (reachV).
+    const S = reachV[0].setFromMatrixPosition(up.matrixWorld);
     // The lengths are the figure's; a figure drawn larger or smaller than it was made (a
     // person's own height) reaches as far as its arm is drawn.
     const k = va.setFromMatrixColumn(sceneM, 0).length();
     const a = L[`upper_${s}`] * k, b = L[`lower_${s}`] * k;
     // A carried basket is free to follow a shift of the shoulder.
     // Its authored offset stays in the figure frame so the handle stays upright.
-    const d = fromShoulder ? T.clone().applyQuaternion(sceneQ).multiplyScalar(k) : T.clone().sub(S);
+    const d = fromShoulder ? reachV[1].copy(T).applyQuaternion(sceneQ).multiplyScalar(k) : reachV[1].copy(T).sub(S);
     const dist = clamp(d.length(), Math.abs(a - b) + 1e-3, a + b - 1e-3);
     d.normalize();
     const cosA = clamp((a * a + dist * dist - b * b) / (2 * a * dist), -1, 1);
-    const n = pole.clone().addScaledVector(d, -pole.dot(d));
+    const n = reachV[2].copy(pole).addScaledVector(d, -pole.dot(d));
     if (n.lengthSq() < 1e-8) n.copy(toWorldDir(fig.up)).addScaledVector(d, -d.y);
     n.normalize();
-    const E = S.clone().addScaledVector(d, a * cosA).addScaledVector(n, a * Math.sqrt(1 - cosA * cosA));
-    const W = S.clone().addScaledVector(d, dist);
-    aim(`upperarm_${s}`, E.clone().sub(S), w);
+    const E = reachV[3].copy(S).addScaledVector(d, a * cosA).addScaledVector(n, a * Math.sqrt(1 - cosA * cosA));
+    const W = reachV[4].copy(S).addScaledVector(d, dist);
+    aim(`upperarm_${s}`, E.sub(S), w);
     up.updateMatrixWorld(true);
-    const elbow = bones[`lowerarm_${s}`].getWorldPosition(new THREE.Vector3());
+    const elbow = bones[`lowerarm_${s}`].getWorldPosition(reachV[5]);
     aim(`lowerarm_${s}`, W.sub(elbow), w);
   }
 
@@ -706,7 +735,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     if (!(w > 1e-4)) return;
     const h = bones[HAND_BONE[s]], ax = local[HAND_BONE[s]];
     h.parent.updateWorldMatrix(true, false);
-    const parentQ = h.parent.getWorldQuaternion(orientQ[0]);
+    const parentQ = worldQuat(h.parent, orientQ[0]);
     const f = orientV[0].copy(fingers).normalize(), p = orientV[1].copy(palm).addScaledVector(f, -palm.dot(f)).normalize();
     const basisTo = orientM[0].makeBasis(f, p, orientV[2].copy(f).cross(p));
     const lf = ax.along, lp = ax.palm;
@@ -821,7 +850,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     if (!(w > 1e-4) || !local[THUMB_ROOT_BONE[s]]) return;
     const h = bones[HAND_BONE[s]], ax = local[HAND_BONE[s]];
     h.updateWorldMatrix(true, false);
-    const hq = h.getWorldQuaternion(thumbQ);
+    const hq = worldQuat(h, thumbQ);
     const along = thumbV[0].copy(ax.along).applyQuaternion(hq), palm = thumbV[1].copy(ax.palm).applyQuaternion(hq), index = thumbV[2].copy(ax.index).applyQuaternion(hq);
     const ask = handAsk[s], loose = ask.loose * L.longHand;
     const folded = s === hold?.side ? 1 : ask.clasp + ask.loose * (1 - L.longHand);
@@ -880,7 +909,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     const b = bones[n];
     if (!b || !local[n]) return;
     b.parent.updateWorldMatrix(true, false);
-    const parentQ = b.parent.getWorldQuaternion(alongQ[0]);
+    const parentQ = worldQuat(b.parent, alongQ[0]);
     const worldQ = alongQ[1].copy(parentQ).multiply(b.quaternion);
     const cur = alongV[0].copy(local[n].along).applyQuaternion(worldQ).normalize();
     const target = alongQ[2].setFromUnitVectors(cur, alongV[1].copy(dir).normalize()).multiply(worldQ);
@@ -1214,13 +1243,14 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       let u = 0;
       const pts = probePts;
       pts.length = 0;
-      const w0 = h.getWorldPosition(probeV[u++]), e0 = lo.getWorldPosition(probeV[u++]);
+      freshN = 0;
+      const w0 = freshAt(h, probeV[u++]), e0 = freshAt(lo, probeV[u++]);
       pts.push(probeV[u++].copy(e0).lerp(w0, 0.6), w0, probeV[u++].copy(w0).addScaledVector(f, 0.45 * L.handLen * k).addScaledVector(p, 0.012 * k));
       const probes = PROBE_BONES[s];
       for (let g = 0; g < probes.length; g++) {
         const b2 = bones[probes[g][0]], b3 = bones[probes[g][1]];
         if (!b2 || !b3) continue;
-        const j2 = b2.getWorldPosition(probeV[u++]), j3 = b3.getWorldPosition(probeV[u++]);
+        const j2 = freshAt(b2, probeV[u++]), j3 = freshAt(b3, probeV[u++]);
         pts.push(j3, probeV[u++].copy(j3).lerp(j2, -0.85));
       }
       // T-4456: the way out is every probe's way out, the deeper the more (by the square of how
@@ -1513,6 +1543,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         // How far this walker swings against the measured mean, by speed (the swing grows
         // about in proportion to it) and age, and half that in a skirt.
         const k = clamp((rom / UPPER_ROM) * (speed / at) * (1 - A.older * clamp(fin(P.old), 0, 1)), 0.2, 1.6) * (skirt ? A.skirt.scale : 1);
+        // T-4316: less under a load, and the free arm out against a weight in the other hand (CARRY_ARM).
+        const share = clamp(fin(gait.load?.share), 0, 0.4), kLoad = Math.max(CARRY_ARM.minSwing, 1 - CARRY_ARM.swingPerShare * share);
+        const outFree = hold && gait.load?.mode === 'hand' ? Math.min(CARRY_ARM.maxOut, CARRY_ARM.outPerShare * share) : 0;
         // Open the upper arm and forearm slightly over the bell so the
         // base of the thumb clears it as the palm passes the hip.
         const clearance = free && !skirt ? 1 - rr : 0;
@@ -1520,7 +1553,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         const inK = skirt ? A.skirt.inward : A.inward;
         for (const s of SIDES) {
           if (s === hold?.side) { gaitArm[s] = 0; continue; } // T-3481: the carrying arm is held, not swung
-          const sx = s === 'l' ? 1 : -1, ks = k * own.range * own[s];
+          const sx = s === 'l' ? 1 : -1, ks = k * kLoad * own.range * own[s];
           const shoulderW = (c) => (UPPER_MEAN + own.mean + (cycleAt(A.upper, c) - UPPER_MEAN) * ks) * DEG;
           const elbowW = (c) => Math.max(6, ELBOW_MEAN - A.elbowOffset_deg + own.elbow + (cycleAt(A.elbow, c) - ELBOW_MEAN) * ks) * DEG;
           // A run's swing: back as this side's foot lands (c = 0), forward as the other's does.
@@ -1534,7 +1567,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           // The upper arm: down, swung about the figure's right, a little out from the side
           // (in a skirt, out over the bell), and in toward the front of the thigh as it comes forward.
           upDir.copy(fig.up).multiplyScalar(-Math.cos(th)).addScaledVector(fig.fwd, Math.sin(th))
-            .addScaledVector(fig.left, sx * (abd - (inK + (RUN_ARM.inward - inK) * rr) * Math.max(0, th))).normalize();
+            .addScaledVector(fig.left, sx * (abd + outFree - (inK + (RUN_ARM.inward - inK) * rr) * Math.max(0, th))).normalize();
           // The elbow bends about the figure's right, square to the upper arm.
           bend.copy(fig.left).negate().addScaledVector(upDir, upDir.dot(fig.left)).normalize();
           foreDir.copy(upDir).applyAxisAngle(bend, elbow).addScaledVector(fig.left, sx * carry).normalize();
