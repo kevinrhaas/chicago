@@ -453,9 +453,10 @@ export function chamberOfCommerce({ sidecarOf, library, WALL_M, SCHEMA }) {
   P.portals.push({ id: 'p' + (P.portals.length + 1), kind: 'void', rooms: ['gallery', 'exchange'], edge: [[-X + 0.4, SOUTH], [X - 0.4, SOUTH]].map((p) => p.map(r3)),
     sill_m: 1.0, head_m: r3(levels[2].height_m - 0.6), state: 'fixed', grade: 'inferred', sources: [ANDREAS] });
 
-  // Andreas gives the stairways as iron: their cast risers and treads are drawn dark, the treads
-  // worn paler where they are walked (tints reconstructed), under the kit's walnut handrail
-  const IRON_STAIR = { cls: 'lime_plaster', riser: [62, 60, 58], tread: [96, 92, 86], lip: [128, 122, 112] };
+  // Andreas gives the stairways as iron: their cast risers, strings, newels and balusters are
+  // drawn dark, the treads worn paler where they are walked (tints reconstructed), under the kit's
+  // wooden handrail
+  const IRON_STAIR = { cls: 'lime_plaster', riser: [62, 60, 58], tread: [96, 92, 86], lip: [128, 122, 112], string: [54, 52, 50], baluster: [44, 42, 40] };
   const flight = (sid, from, to, polygon, width_m, rise) => {
     const risers = Math.round(rise / 0.171), tread_m = 0.28;
     P.stairs.push({ id: sid, from: { level: P.rooms.find((r) => r.id === from).level, room: from },
