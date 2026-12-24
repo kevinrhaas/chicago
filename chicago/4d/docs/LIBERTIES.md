@@ -50638,6 +50638,17 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Review:** Climb the south portico on Washington Street to the main hall, go up the stair to the Circuit Court and look up into the dome. At the Chamber of Commerce, climb from the vestibule to the exchange hall and look south to the gallery.
 **Recorded:** 2026-12-18.
 
+### L-1871-hotel-public-rooms-fittings — What the hotels' offices, shops and tables hold
+
+**Decision:** Eight of the three hotels' public rooms are laid out by hand so that each shows its use: the Palmer's office, news stand, railroad ticket office and barber shop; the Tremont's oyster saloon, Emerson's shop and the Dearborn Street office; the Sherman's dining room.
+**What is attested:** Only the rooms' names and, for two, their sizes. The New Orleans Republican of October 19, 1870 puts the Palmer's office, railroad ticket office, news stand and barber shop on the street floor. The Chicago Tribune of January 22, 1861 names the Tremont's proposed rooms. The Tribune of July 8, 1861 gives the Sherman dining room as 40 by 108 feet. The Tremont's record gives Edward Emerson, hats and caps, at 85 Lake from the 1871 directory.
+**What is inferred:** That each room was fitted for its trade as such rooms commonly were in a first-class American hotel of about 1870.
+**What is reconstructed:** Every fitting and its place. The Palmer office's counter, register, call bell, key rack, safe and waiting trunks. The news stand's piles of papers, the papers hung over sticks, the weeklies and the shelves of books. The ticket office's wicket, ticket case, dating stamp and framed time-tables, which carry no road's name. The barber's four chairs before their glasses, the marble shelves of bottles and mugs, the towels, strops and the striped pole at his door. The oyster saloon's marble counter, tins of oysters on ice, barrels in the shell, back bars and laid tables. The white cloths, castors, plates, napkins, knives, forks and goblets on the Tremont oyster tables and the Sherman dining tables, and the Sherman's sideboards with their urns and covered dishes. Emerson's shelves of silk hats, soft hats, caps, straw hats and band-boxes. The Dearborn Street office's desks, press, safe and cases, whose tenant is unknown. No inventory, bill of fare or picture of any of these rooms was found; colors, counts and arrangements are our choices.
+**How to resolve:** Find a dated interior view, an inventory or an auction notice for any of these rooms, or a hotel guide that describes its office and dining service.
+**Ticket:** T-4088.
+**Review:** At the Palmer, turn left inside the State Street door for the office, then walk through the exchange to the news stand, the ticket office and the barber. At the Tremont, climb to the exchange and enter the oyster saloon. At the Sherman, walk the long hall to the dining room.
+**Recorded:** 2026-12-24.
+
 ### L-1871-hotel-public-rooms-4088 — Guests at the Palmer, Sherman and Tremont houses
 
 **Decision:** Use the first Palmer House at State and Quincy. It opened September 26, 1870. The Tribune report the next morning and Andreas vol. 2 p. 509 support that reading. See RESEARCH/palmer_house_1871.md for the other site and date.

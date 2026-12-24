@@ -3,6 +3,7 @@
 // storeys are planned here. Leave the untraced service ranges unplanned.
 import { segmentOnEdge } from './geometry.mjs';
 import { guestFloor, guestLampTags, setOutGuestChambers } from './hotel-guest-floor.mjs';
+import { authoring } from './hotel-public-decor.mjs';
 
 const WORKS = 'chicago_tribune_1861_01_22_tremont_house';
 const PHOTO = 'loc_stereo_1s47905_tremont_house';
@@ -20,6 +21,7 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // T-4089: the public floors and one guest floor above them
   const levels = storeys.slice(0, 3).map((height_m, index) => ({ index, floor_m: r3(storeys.slice(0, index).reduce((a, b) => a + b, 0)), height_m }));
   const rooms = [], portals = [], lamps = [];
+  const { seats, fixtures, seat, raised, fix } = authoring(levels);
   function room(id, level, kind, label, polygon, sources = []) {
     const height_m = r3(levels[level].height_m - 0.3);
     const ceiling = kind.startsWith('hotel_') ? { form: 'coved', height_m, cove_m: 0.25 } : { form: 'flat', height_m };
@@ -86,6 +88,16 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     north_store: { display: [{ piece: 'hardware', on: 'show_case', n: 2 }] },
   };
   for (const r of rooms) if (displays[r.id]) r.use = displays[r.id];
+  // Emerson dealt in hats and caps (the 1871 directory, as the building's record gives it): his
+  // south wall carries them on their stands, band-boxes under. Shelves and stock are reconstructed.
+  fix('emerson', 'hat_shelves', [20.2, 1.422], 90, { w: 3.4 });
+  fix('emerson', 'hat_shelves', [24.4, 1.422], 90, { w: 3.4, k: 1 });
+  // The Dearborn Street office has no known tenant: it is furnished as a general business office,
+  // desks to the window light, the press, safe and cases along the walls. Reconstructed.
+  rooms.find(r => r.id === 'south_office').use = {
+    furnishing: ['office_desk', 'chairs', 'standing_desk', 'letter_files', 'safe', 'letter_press', 'library_table', 'bookcases', 'hall_settle', 'stove'],
+    dressing: 'office', display: [{ piece: 'ledger', on: 'table', n: 2 }, { piece: 'books', on: 'bookcase', n: 4 }, { piece: 'ledger', on: 'desk' }],
+  };
 
   // The reported 40 by 60 foot exchange, its long axis on the grand stair.
   // The stair rises away from the street. Both landings are clear of doors.
@@ -113,6 +125,35 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   room('ordinary', 1, 'hotel_dining', 'Ladies’ ordinary', rect(19.795, -9.5, X, 9.5), [WORKS]);
   room('private', 1, 'hotel_dining', 'Private dining room', rect(13.394, 2.49, 19.795, 9.5), [WORKS]);
   room('oyster', 1, 'hotel_dining', 'Oyster saloon', rect(1.982, -8.788, 19.795, 2.49), [WORKS]);
+  {
+    // The oyster saloon: the opener's marble counter along the north wall with its tins of oysters
+    // on ice, the back bar behind, barrels in the shell beside it, and tables laid with cloth,
+    // castor and plates on the half shell. The proposals name the room; its fittings are reconstructed.
+    const T = 0.75, wall = 2.49;
+    seat('oyster_bar', 'oyster', 1, 'bar_counter', [11, r3(wall - 1.55)], 270, [7.2, 0.7], 1.05, ['bar']);
+    fix('oyster', 'oyster_bar', [11, r3(wall - 1.55)], 270, { y: 1.05, w: 7.2 });
+    for (const [k, x] of [9.4, 11.8].entries()) {
+      seat('oyster_back_bar_' + k, 'oyster', 1, 'back_bar', [x, r3(wall - 0.26)], 270, [2.4, 0.5], 2.3, ['back_bar']);
+      for (const [j, y] of [1.02, 1.5].entries()) raised(`oyster_ware_${k}_${j}`, 'oyster', 1, j ? 'bottles' : 'crockery', [x, r3(wall - 0.28)], 270, y, [1.6, 0.25], j ? 0.3 : 0.2, ['goods']);
+    }
+    for (const [k, x] of [6.6, 15.4].entries()) {
+      seat('oyster_barrel_' + k, 'oyster', 1, 'barrel', [x, r3(wall - 0.45)], 270, [0.6, 0.6], 0.85, ['barrel']);
+      fix('oyster', 'shell_heap', [x, r3(wall - 0.45)], 270, { y: 0.85 });
+    }
+    for (const [k, x] of [8.4, 10.1, 11.9, 13.6].entries()) seat('oyster_stool_' + k, 'oyster', 1, 'high_stool', [x, r3(wall - 2.35)], 90, [0.4, 0.4], 0.75, ['stool']);
+    let n = 0;
+    for (const z of [-6.6, -3]) for (const x of [6.4, 10.2, 14, 17.8]) {
+      const id = 'oyster_table_' + n++;
+      seat(id, 'oyster', 1, 'dining_table', [x, z], 90, [1.8, 1.1], T, ['table']);
+      fix('oyster', 'table_setting', [x, z], 90, { y: T, oysters: true, k: n });
+      raised(id + '_dishes', 'oyster', 1, 'crockery', [r3(x - 0.42), z], 90, T + 0.012, [0.4, 0.22], 0.16, ['goods']);
+      for (const [j, dx] of [-0.6, 0, 0.6].entries()) for (const s of [-1, 1]) {
+        seat(`${id}_chair_${j}${s > 0 ? 'b' : 'a'}`, 'oyster', 1, 'chair', [r3(x + dx), r3(z + s * 0.82)], s > 0 ? 270 : 90, [0.45, 0.45], 0.9, ['chair']);
+      }
+    }
+    seat('oyster_sideboard', 'oyster', 1, 'sideboard', [17.2, r3(-8.788 + 0.3)], 90, [1.6, 0.55], 1, ['sideboard']);
+    fix('oyster', 'service_ware', [17.2, r3(-8.788 + 0.3)], 90, { y: 1 });
+  }
   room('writing', 1, 'hotel_parlor', 'Writing room', rect(1.982, 2.49, 13.394, 9.5), [WORKS]);
   rooms.at(-1).use = { furnishing: ['library_table', 'leather_chairs', 'writing_desk', 'letter_files', 'parlor_suite', 'easy_chairs'],
     dressing: 'office', display: [{ piece: 'ledger', on: 'table', n: 2 }] };
@@ -159,7 +200,7 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     note: 'Dearborn entrance and Lake Street shops from Carbutt and Jevne & Almini. The Tribune reported proposals in January 1861. Sheahan confirms the remodelling in 1866, not this layout. Storeys, partitions, stairs and furnishings are reconstructed. The dining hall follows the ceiling height of the existing building model. One guest floor is drawn over the parlors, reached by a flight from the exchange; the other guest floors and most service rooms are omitted.',
     grade: 'reconstructed', sources: [WORKS, PHOTO, PRINT, 'andreas_1885_v2_buildings', 'chicagology_prefire021', 'edwards_chicago_directory_1871'],
     footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
-    walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],
+    walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats, fixtures,
   };
   setOutGuestChambers(plan);   // T-4089: each guest chamber set out by its number
   return { id, front: 'W', wall_m: WALL_M, plan };

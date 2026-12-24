@@ -1985,12 +1985,35 @@ blinds. The lighting model treats 15 percent of the daylight transmitted
 by the hotel windows as diffuse. This fraction is an estimate.
 
 The reading rooms have open bookcases, library tables and upholstered
-seats. Each dining table has serving dishes. At Palmer, bound print
-stands in for the news sheets. The letter press and ledgers in the
-telegraph office suggest clerical work. The telegraph key is missing.
-At Tremont, the two named businesses display clothing and millinery
-supplies. The other four shops show examples of stock. Their tenants
+seats. Each dining table has serving dishes. The letter press and
+ledgers in the telegraph office suggest clerical work. The telegraph
+key is missing. At Tremont, Beers displays clothing and Emerson hats
+and caps. The other four shops show examples of stock. Their tenants
 and trades remain unknown.
+
+Eight rooms are laid out by hand so that each shows its use without a
+label (the T-4088 follow-up of 2026-12-24). At Palmer: the office
+(counter, register, bell, key rack, safe, trunks), the news stand
+(papers in piles and over sticks, weeklies, books), the ticket office
+(wicket, ticket case, time-tables) and the barber (four chairs before
+glasses, shelves of bottles and mugs, a striped pole at the door). At
+Tremont: the oyster saloon (marble counter, oysters on ice, laid
+tables), Emerson's hat shelves and a fuller Dearborn Street office. At
+Sherman: the dining room laid for dinner with five sideboards. All of
+it is reconstructed. See L-1871-hotel-public-rooms-fittings.
+
+A plan module authors such a room with `authoring(levels)` from
+`interiors/lib/hotel-public-decor.mjs`. `seat` stands a kit piece on
+the floor, `raised` sets one on a counter, shelf or wall, and `fix`
+names a fixture in `plan.fixtures`. `drawHotelPublicDecor` draws the
+fixtures into the room's own batches on the `lime_plaster` and
+`grained_wood` classes, so they add no draws. Three limits apply. A
+room with any seat takes no library furniture, so the whole room must
+be authored, tables and chairs included. Dressing does not see seats or
+fixtures, so each fixture was placed clear of the wall fittings that
+dressing hangs; a change to the dressing kit can move one behind a
+fixture. Fixtures do not hold the walker off, so they sit on a seat or
+against a wall, no more than 0.3 m deep.
 
 Two phone reviews covered one view per room with eight scores per view.
 The reviewers used the same camera rule on different builds. Changes to

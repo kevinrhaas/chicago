@@ -1,6 +1,7 @@
 // T-4088. The first Palmer House at State and Quincy. See docs/RESEARCH/palmer_house_1871.md.
 import { segmentOnEdge } from './geometry.mjs';
 import { guestLampTags, setOutGuestChambers } from './hotel-guest-floor.mjs';
+import { authoring } from './hotel-public-decor.mjs';
 
 const PRESS = 'new_orleans_republican_1870_10_19_palmer_house';
 const PHOTO = 'greene_1871_palmer_house_no142';
@@ -21,6 +22,7 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   const levels = hotel.storeys.slice(0, 3).map((height_m, index) =>
     ({ index, height_m, floor_m: round(hotel.storeys.slice(0, index).reduce((a, b) => a + b, 0)) }));
   const rooms = [], portals = [], lamps = [];
+  const { seats, fixtures, seat, raised, fix } = authoring(levels);
   const split = round(cu - corner.box[0]); // behind the tall corner's last pier on Quincy
   function room(rid, level, kind, label, x0, z0, x1, z1, note = '') {
     // Both wings share the first landing. Beyond the corner the shorter Quincy
@@ -45,7 +47,23 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // reception, dining and tea rooms one flight above the office.
   room('lobby', 0, 'hotel_lobby', 'State Street entrance', -4, -Z, 4, split,
     'The State Street front and the balcony over the entrance place the lobby here. The southern of the two glazed pavilion bays is taken as the door.');
-  room('office', 0, 'office', 'Hotel office', -X, -Z, -4, split);
+  // The hotel's office is its desk: the counter across the room from the lobby door with the
+  // register and bell on it, the key rack behind, the safe, and trunks waiting for the porter.
+  // The account names the office; all of its fittings are reconstructed.
+  room('office', 0, 'hotel_hall', 'Hotel office', -X, -Z, -4, split);
+  {
+    const cz = round(split - 2.6), wall = split;
+    seat('office_counter', 'office', 0, 'shop_counter', [-8.5, cz], 270, [6, 0.75], 0.95, ['counter']);
+    fix('office', 'register', [-7.7, cz - 0.02], 270, { y: 0.95 });
+    seat('office_back_counter', 'office', 0, 'shop_counter', [-8.5, round(wall - 0.27)], 270, [3.8, 0.5], 0.9, ['counter']);
+    fix('office', 'key_rack', [-8.5, wall], 270, { w: 3.6 });
+    raised('office_clock', 'office', 0, 'wall_clock', [-8.5, round(wall - 0.06)], 270, 2.55, [0.45, 0.12], 0.7);
+    for (const [k, x] of [-9.9, -9.2, -7.2].entries()) raised('office_ledger_' + k, 'office', 0, 'ledger', [x, round(wall - 0.27)], 270, 0.9, [0.45, 0.35], 0.1);
+    seat('office_safe', 'office', 0, 'safe', [-11.65, round(wall - 0.5)], 270, [0.8, 0.8], 1.3, ['safe']);
+    seat('office_stool', 'office', 0, 'high_stool', [-9.4, round(cz + 0.95)], 270, [0.4, 0.4], 0.75, ['stool']);
+    seat('office_settle', 'office', 0, 'hall_settle', [round(-X + 0.36), -19.5], 0, [1.6, 0.6], 1.2, ['settle']);
+    for (const [k, [x, z, f]] of [[-5.2, -23.2, 180], [-5.3, -22.1, 180], [-6.3, -23.3, 90]].entries()) seat('office_trunk_' + k, 'office', 0, 'trunk', [x, z], f, [0.9, 0.5], 0.6, ['trunk']);
+  }
   room('reading', 0, 'hotel_parlor', 'Reading and sitting room', 4, -Z, X, split);
   rooms.at(-1).use = {
     furnishing: ['library_table', 'leather_chairs', 'bookcases', 'parlor_suite', 'writing_desk', 'easy_chairs'],
@@ -54,26 +72,64 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   room('exchange', 0, 'hotel_hall', 'Grand exchange', -X, split, X, 1);
   room('news', 0, 'hotel_hall', 'News stand', -4, 1, 4, Z,
     'The news stand is placed in a passage serving the other street-floor businesses.');
-  // The accounts identify the businesses. Desks, counters and the choice
-  // of stock are reconstructions. Bound print stands in for the news sheets.
-  rooms.at(-1).use = {
-    furnishing: ['counter_run', 'bookcases', 'library_table', 'stool', 'name_board'],
-    dressing: 'books', display: [{ piece: 'books', on: 'counter', n: 3 }, { piece: 'ledger', on: 'table' }],
-  };
+  // The accounts identify the businesses. Their counters, fittings and stock are reconstructed:
+  // the day's papers in piles on the counter and hung over their sticks, the weeklies in their
+  // wrappers, bound books on the shelves behind. The barber's pole stands at his door.
+  {
+    seat('news_counter', 'news', 0, 'shop_counter', [2.6, 12], 180, [6, 0.75], 0.95, ['counter']);
+    fix('news', 'news_counter', [2.6, 12], 180, { y: 0.95, w: 5.7 });
+    seat('news_bookcase', 'news', 0, 'bookcase', [3.78, 12], 180, [3, 0.4], 2, ['bookcase']);
+    for (const [j, y] of [0.5, 0.95, 1.4].entries()) for (let i = 0; i < 4; i++) raised(`news_books_${j}_${i}`, 'news', 0, 'books', [3.8, round(10.95 + i * 0.7)], 180, y, [0.6, 0.24], 0.26, ['goods']);
+    fix('news', 'news_rack', [4, 9.3], 180, { w: 1.9 });
+    fix('news', 'news_rack', [4, 14.7], 180, { w: 1.9 });
+    seat('news_stool', 'news', 0, 'high_stool', [3.3, 15.4], 180, [0.4, 0.4], 0.75, ['stool']);
+    raised('news_ledger', 'news', 0, 'ledger', [2.7, 14.75], 180, 0.95, [0.45, 0.35], 0.1);
+    seat('news_settle', 'news', 0, 'hall_settle', [-3.68, 12], 0, [1.6, 0.6], 1.2, ['settle']);
+    fix('news', 'news_rack', [-4, 9.6], 0, { w: 1.5, rows: 2, y0: 1.1 });
+    fix('news', 'barber_pole', [4, 4.72], 180, {});
+  }
   room('telegraph', 0, 'office', 'Telegraph office', -X, 1, -4, 13);
   rooms.at(-1).use = {
     furnishing: ['library_table', 'chairs', 'standing_desk', 'letter_files', 'office_desk', 'letter_press'],
     dressing: 'office', display: [{ piece: 'ledger', on: 'table' }, { piece: 'candlestick', on: 'table' }],
   };
   room('tickets', 0, 'office', 'Railroad ticket office', -X, 13, -4, Z);
-  rooms.at(-1).use = {
-    furnishing: ['counter_run', 'stool', 'letter_files', 'standing_desk', 'safe', 'hall_settle', 'name_board'],
-    dressing: 'office', display: [{ piece: 'ledger', on: 'counter', n: 2 }, { piece: 'shelf_goods', on: 'pigeonholes', n: 3 }],
-  };
+  {
+    const cz = round(Z - 2.3);
+    seat('ticket_counter', 'tickets', 0, 'shop_counter', [-8.5, cz], 270, [6, 0.75], 0.95, ['counter']);
+    fix('tickets', 'wicket', [-8.5, cz], 270, { y: 0.95, w: 2.6 });
+    for (const [k, x] of [-10.6, -6.4].entries()) raised('ticket_ledger_' + k, 'tickets', 0, 'ledger', [x, cz], 270, 0.95, [0.45, 0.35], 0.1);
+    fix('tickets', 'ticket_case', [-9.5, Z], 270, { w: 2.8, cols: 14 });
+    seat('ticket_letter_case', 'tickets', 0, 'letter_case', [-11.55, round(Z - 0.22)], 270, [1, 0.4], 1.8, ['case']);
+    seat('ticket_safe', 'tickets', 0, 'safe', [-6.1, round(Z - 0.45)], 270, [0.8, 0.8], 1.3, ['safe']);
+    seat('ticket_stool', 'tickets', 0, 'high_stool', [-8.5, round(cz + 0.95)], 270, [0.4, 0.4], 0.75, ['stool']);
+    seat('ticket_settle', 'tickets', 0, 'hall_settle', [round(-X + 0.36), 17.6], 0, [1.6, 0.6], 1.2, ['settle']);
+    // the roads' time-tables in their frames round the walls, and a map of the lines
+    for (const [k, z] of [16.25, 21.72].entries()) fix('tickets', 'timetable', [-4, z], 180, { w: 0.72, k });
+    raised('ticket_map', 'tickets', 0, 'wall_map', [-4.02, 20.3], 180, 1.25, [1.5, 0.03], 1.1);
+    for (const [k, x] of [-10.9, -9.9, -8.9].entries()) fix('tickets', 'timetable', [x, 13], 90, { w: 0.72, k: k + 2 });
+    for (const [k, z] of [14.4, 15.3, 19.6, 20.5].entries()) fix('tickets', 'timetable', [-X, z], 0, { w: 0.72, k: k + 1 });
+    raised('ticket_clock', 'tickets', 0, 'wall_clock', [-9.5, round(Z - 0.06)], 270, 2.5, [0.45, 0.12], 0.7);
+  }
   room('barber', 0, 'sales_room', 'Barber shop', 4, 1, X, 13);
-  const barber = trades.trades.barber.rooms.sales_room;
-  rooms.at(-1).use = { trade: 'barber', ...barber, furnishing: [...barber.furnishing, 'hall_table'],
-    display: [{ piece: 'pitcher_basin' }, { piece: 'bottles', on: 'table', n: 2 }] };
+  rooms.at(-1).use = { trade: 'barber', ...trades.trades.barber.rooms.sales_room };
+  {
+    // four chairs before their glasses on the south wall, each with its marble shelf of tonics and mugs
+    for (const [k, x] of [5.5, 7.3, 9.1, 10.9].entries()) {
+      seat('barber_chair_' + k, 'barber', 0, 'barber_chair', [x, 11.35], 90, [0.8, 0.9], 1.1, ['chair']);
+      raised('barber_glass_' + k, 'barber', 0, 'looking_glass', [x, 12.97], 270, 1.2, [0.7, 0.04], 1.0);
+      fix('barber', 'barber_shelf', [x, 13], 270, { y: 0.98, w: 1.1, k });
+    }
+    raised('barber_bottles', 'barber', 0, 'bottles', [6.4, 12.86], 270, 1.02, [0.4, 0.16], 0.26, ['goods']);
+    seat('barber_washstand', 'barber', 0, 'washstand', [10.6, 1.25], 90, [0.9, 0.45], 0.8, ['washstand']);
+    raised('barber_basin', 'barber', 0, 'pitcher_basin', [10.6, 1.25], 90, 0.8, [0.4, 0.35], 0.3, ['goods']);
+    raised('barber_wash_glass', 'barber', 0, 'looking_glass', [10.6, 1.03], 90, 1.25, [0.5, 0.04], 0.7);
+    seat('barber_stove', 'barber', 0, 'box_stove', [8.1, 1.5], 90, [0.65, 0.65], 0.9, ['stove']);
+    seat('barber_bench', 'barber', 0, 'bench', [4.24, 9.6], 0, [2.4, 0.4], 0.45, ['bench']);
+    seat('barber_hat_stand', 'barber', 0, 'hat_stand', [4.3, 8.0], 0, [0.5, 0.5], 1.9, ['stand']);
+    fix('barber', 'barber_pole', [4, 4.5], 0, {});
+    raised('barber_print', 'barber', 0, 'framed_print', [6.2, 1.03], 90, 1.4, [0.7, 0.04], 0.55);
+  }
   room('coats', 0, 'hotel_lobby', 'Coat room', 4, 13, X, Z);
   rooms.at(-1).use = {
     furnishing: ['counter_run', 'hat_stands', 'pegs', 'hall_settle', 'umbrella_stand', 'trunks'],
@@ -159,7 +215,7 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     note: 'The first Palmer House at State and Quincy opened on 26 September 1870. The New Orleans Republican places the grand exchange on the street floor and the parlors one flight above. Partitions, the stair, furnishings and lighting are reconstructed. One guest floor is drawn over the State Street parlors, reached by a second flight from the reception floor; the basement, elevator and the other guest floors are omitted.',
     grade: 'reconstructed', sources: [PRESS, PHOTO, PLATE, 'andreas_1885_v2_buildings'],
     footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: round(hotel.storeys.reduce((a, b) => a + b)) },
-    walk_cell_m: 0.1, levels, rooms, portals, stairs, slots: [], lamps, fittings: [], seats: [],
+    walk_cell_m: 0.1, levels, rooms, portals, stairs, slots: [], lamps, fittings: [], seats, fixtures,
   };
   setOutGuestChambers(plan);   // T-4089: each guest chamber set out by its number
   return { id, front: 'E', wall_m: WALL_M, plan };

@@ -28,6 +28,7 @@ import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
 import { drawGuestDecor } from './hotel-guest-decor.mjs';
+import { drawHotelPublicDecor } from './hotel-public-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 import { drawCrosbyRoomsDecor } from './crosby-rooms-decor.mjs';
@@ -803,6 +804,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     drawCommerceDecor(B, plan, r, TAG);
     drawChurchDecor(B, plan, r, TAG);
     if (hotel) drawGuestDecor(B, plan, r, TAG);
+    if (hotel) drawHotelPublicDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;
