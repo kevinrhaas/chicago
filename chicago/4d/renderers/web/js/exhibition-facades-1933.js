@@ -2,6 +2,7 @@ import { motorSigns } from './general-motors-signs-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { SHOWROOM, showroomRoom, showroomCar } from './showrooms-1933.js';
 import { havolineBase } from './havoline-base-1933.js';
+import { serviceWall } from './exhibit-halls-1933.js';
 
 /** Century of Progress exteriors. Guide photographs, printed pp. 62, 85,
  * 87 and 101. The April plans set the dimensions and compass directions. */
@@ -84,7 +85,7 @@ export function giltEagle({xy},datum,{vertex,light},x,y,s,out) {
 // Leaf 59 again. A blue frame with a pair of dark doorways, a blue pier between them and
 // the eagle on the lintel. Sizes scaled from the 22-foot wall in the drawing.
 export function eaglePortal(face,datum,api,x) {
-  const {panel,ledge}=face, blue='#2c62a6', deep='#1b3f7a', night='#131d3b', gold='#d9a441';
+  const {panel,ledge}=face, blue='#4a86cc', deep='#2c5ea6', night='#16254c', gold='#d9a441';
   ledge(x-3.05,x+3.05,-.3,.12,'#c9c4b4',.95);
   for (const u of [-2.72,0,2.72]) ledge(x+u-.33,x+u+.33,.12,3.42,blue,.42,deep);
   ledge(x-3.05,x+3.05,3.42,3.98,blue,.5,deep);
@@ -427,6 +428,8 @@ export function drawSears(record,datum,bottom,api) {
       strip(a,b,i===0 ? datum+1.58 : bottom,datum+h,wall);
       if (i!==0) panel(0,w,0,.34,ash,.03);
       if (i>0)ledge(0,w,h-.085,h,ivory,.094,ash);
+      // T-4602: the rear, away from the Avenue of Flags, as a service side.
+      if (i>0 && w>3 && xy(0,1)[0]-xy(0)[0]<-.7) serviceWall(face,i===1 ? h-2.6 : h,api,{door:i>1&&w>3.4});
     });
     slab(pts,datum+h,part.roof);
     if(i<2) searsFascia(pts,h,datum,api);
@@ -500,7 +503,7 @@ export function drawSears(record,datum,bottom,api) {
 export function drawFederal(record,datum,bottom,api) {
   const {vertex,strip,slab,light}=api;
   const frame=facadeFrame(datum,api), rotunda=record.parts[5];
-  const stone='#edeadc', blue='#204477', ink='#212b40', glass='#364c56';
+  const stone='#edeadc', blue='#2b5a9c', ink='#212b40', glass='#364c56';
   const gold='#deaf45', brass='#b07930', silver='#d4d6d2';
   const at=y=>datum+y;
 

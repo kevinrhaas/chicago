@@ -135,6 +135,23 @@ function serviceDoor(face,x,api,{leaf='#5b6468',cap=ivory}={}) {
   if (!api.light) for (const side of [-1,1]) ledge(x+side*1.36-.03,x+side*1.36+.03,0,2.72,silver,1.18);
 }
 
+// T-4602. A plain rear wall no photograph shows: sheet joints, a row of louvres for the
+// ventilation plant, drain pipes at the ends and one pair of service doors. Reconstructed.
+export function serviceWall(face,h,api,{seam='#a3aaa6',pipe='#8f9693',door=true}={}) {
+  const {w,panel}=face, {light}=api, n=Math.max(1,Math.round(w/2.44));
+  for (let k=1;k<n;k++) panel(w*k/n-.022,w*k/n+.022,.34,h-.1,seam,.02);
+  for (let y=3.05;y<h-.4;y+=3.05) panel(0,w,y-.022,y+.022,seam,.018);
+  const c=(Math.floor(n/2)+.5)*w/n;
+  if (door) serviceDoor(face,c,api);
+  const size=Math.min(1.1,w/n*.6);
+  for (let k=0;k<n;k+=2) {
+    const x=(k+.5)*w/n;
+    if (h>6) louvre(face,x,h-2.5,size,light);
+    if (h>10) louvre(face,x,h-5.55,size,light);
+  }
+  for (const x of [.35,w-.35]) rainPipe(face,x,.1,h-.15,pipe);
+}
+
 // General Exhibits. See GENERAL-EXHIBITS.md. The view along the street (Guide p. 99) puts the
 // fluting at the left of each tall blade. From the south (p. 97) it is
 // at the right. Both faces meet the narrow dark eastern return.
