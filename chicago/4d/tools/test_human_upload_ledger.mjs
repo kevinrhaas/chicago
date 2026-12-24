@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { runtime, UploadLedger, plateau, routePlan, walk, OFFSETS_M } from './human_upload_ledger.mjs';
 
 const { THREE, geometryShare } = await runtime();
-const { createGeometryShare, rendererHolds, SHARED_STREAMS, sameBytes } = geometryShare;
+const { createGeometryShare, rendererHolds, SHARED_STREAMS, sameBytes, sourcesOf, noteVariedCopies, variedCopiesOf, forgetVariedCopies } = geometryShare;
 
 // The ledger: clones share an upload; a second parse of the same bytes is a duplicate held
 // at once; dispose frees; the same bytes uploaded after being freed are a re-upload.
@@ -102,8 +102,8 @@ console.log('OK: three r185 registers a drawn geometry with onGeometryDispose an
   const run = (steps) => { for (const _ of steps) { /* a slice each */ } };
 
   // Joined: the skin's four streams once for both; positions, normals and an unlike garment their own.
-  const ledger = new UploadLedger(), variants = new Map();
-  const share = createGeometryShare({ borrowersOf: (g) => variants.get(g) ?? [] });
+  const ledger = new UploadLedger();
+  const share = createGeometryShare({ borrowersOf: variedCopiesOf });
   const a = source(0, 1), b = source(0.25, 2);
   const before = [bytesOf(a), bytesOf(b)];
   run(share.shareSteps(a.scene, 'a')); run(share.shareSteps(b.scene, 'b'));
@@ -117,17 +117,33 @@ console.log('OK: three r185 registers a drawn geometry with onGeometryDispose an
   ledger.draw(a.scene); ledger.draw(b.scene);
   assert.deepEqual(Object.keys(ledger.duplicateStreams()), ['normal'], 'of the identical streams only the normals, each source\'s own, are held twice');
 
-  // A variant of a's skin borrows its streams (human-variation.js variantGeometry) and is drawn.
+  // A variant of a's skin borrows its streams (human-variation.js variantGeometry) and is drawn;
+  // humans.js notes it against its source as the figure's variation is fitted (Person.vary).
   const v = new THREE.BufferGeometry();
   v.setIndex(a.skin.index); for (const [n, x] of Object.entries(a.skin.attributes)) v.setAttribute(n, x);
   v.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3));
-  variants.set(a.skin, [v]);
+  {
+    const figure = new THREE.Group(), worn = new THREE.SkinnedMesh(a.skin, material), cloth = new THREE.SkinnedMesh(a.cloth, material);
+    figure.add(worn, cloth);
+    const sources = sourcesOf(figure);
+    worn.geometry = v;   // the body moved; the garment moved nothing and keeps its source
+    noteVariedCopies(figure, sources);
+    // a private photo head is its actor's own (disposePrivateVariations), never noted
+    const own = new THREE.BufferGeometry(), head = new THREE.SkinnedMesh(b.skin, material), photo = new THREE.Group();
+    photo.add(head); photo.userData.chiPrivatePhotoGeometries = new Set([own]);
+    const before = sourcesOf(photo); head.geometry = own; noteVariedCopies(photo, before);
+  }
+  assert.deepEqual(variedCopiesOf(a.skin), [v], 'the varied copy is noted against its source');
+  assert.deepEqual(variedCopiesOf(a.cloth), [], 'a garment that moved nothing has none');
+  assert.deepEqual(variedCopiesOf(b.skin), [], 'a private photo head is not a shared copy');
   ledger.draw(new THREE.Mesh(v, material));
   ledger.take();
 
   // a goes first: its skin and variant let go of what b still draws, and only then are disposed.
   share.release('a', geometriesOf(a));
   for (const g of [v, ...geometriesOf(a)]) g.dispose();
+  forgetVariedCopies(geometriesOf(a));
+  assert.deepEqual(variedCopiesOf(a.skin), []);
   ledger.draw(b.scene);
   let c = ledger.take();
   assert.equal(c.stale_bindings, 0, 'b never draws a stream freed under it');

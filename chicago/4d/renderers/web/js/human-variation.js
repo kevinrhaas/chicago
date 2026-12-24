@@ -821,9 +821,6 @@ export function disposePrivateVariations(scene) {
   return count;
 }
 
-/** T-4326: the varied copies made of a source geometry so far; they borrow its streams and go with it. */
-export function variantsOf(g) { const m = variants.get(g); return m ? [...m.values()].filter(Boolean) : []; }
-
 /** Free every variant made of these source geometries (call before disposing the source). */
 export function disposeVariants(geometries) {
   for (const g of geometries) {

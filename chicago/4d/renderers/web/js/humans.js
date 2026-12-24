@@ -48,8 +48,8 @@ import { registerKTX2 } from './ktx2.js';
 import { shareImageSources } from './shared-images.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { shareSkeletons } from './human-skeletons.js';
-import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations, variantsOf } from './human-variation.js';
-import { createGeometryShare } from './human-shared-geometry.js';
+import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations } from './human-variation.js';
+import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forgetVariedCopies } from './human-shared-geometry.js';
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
@@ -604,7 +604,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   }
   let decoder = null;
   let variation = null;
-  const shared = createGeometryShare({ borrowersOf: variantsOf });
+  const shared = createGeometryShare({ borrowersOf: variedCopiesOf });
   const url = (assetId, lod) => new URL(`humans/web/${assetId}.lod${lod}.glb`, assetBase);
 
   // T-3553 round 5, in parse below: first shirts, waistcoats and skirts hang as cloth over the
@@ -731,6 +731,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
         gltf?.scene?.traverse((node) => { if (node.geometry) geometries.add(node.geometry); });
         shared.release(e, geometries); // T-4326: before anything that holds a shared stream is disposed
         disposeVariants(geometries);
+        forgetVariedCopies(geometries);
         disposeLoadedAsset(gltf);
       }, () => {});
     },
@@ -2442,7 +2443,10 @@ export class HumanActor {
     this.variation ??= personVariation({ kit: variation.kit, key: this.personId ?? this.id,
       record: this.appearanceRecord ?? variation.persons?.[this.personId] ?? null, assetId, sceneYear: Number(this.instance.scene) || null });
     // T-3639: a body or a garment a step (applyVariationSteps).
-    this.varied = yield* applyVariationSteps(scene, variation.kit, this.variation, { scope: this.variationScope });
+    // T-4326: the copies it gives in place of a source borrow the source's shared streams.
+    const sources = sourcesOf(scene);
+    try { this.varied = yield* applyVariationSteps(scene, variation.kit, this.variation, { scope: this.variationScope }); }
+    finally { noteVariedCopies(scene, sources); }
   }
 
   /** One level's build, whole (the harness and a subclass call this; setLod takes buildSteps). */

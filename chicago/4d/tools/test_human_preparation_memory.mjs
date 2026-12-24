@@ -3,7 +3,7 @@
 // query radius, cell size or ordering changes are allowed by this memory correction.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import { createGeometryShare } from '../renderers/web/js/human-shared-geometry.js';
+import { createGeometryShare, variedCopiesOf, forgetVariedCopies } from '../renderers/web/js/human-shared-geometry.js';
 import './human_expression_test_scope.mjs';
 const { coverGlovedHandsSteps } = await import('../renderers/web/js/human-hands.js');
 const here = new URL('../', import.meta.url);
@@ -67,7 +67,7 @@ const dependencies = {
   createCheckpoint: () => () => null,
   shareImageSources() {},
   disposeVariants() {},
-  createGeometryShare, variantsOf: () => [],
+  createGeometryShare, variedCopiesOf, forgetVariedCopies,
 };
 let current, fetches = 0, parses = 0, disposed = 0, stages = 0;
 const header = new TextEncoder().encode(JSON.stringify({ extensionsUsed: [] }));

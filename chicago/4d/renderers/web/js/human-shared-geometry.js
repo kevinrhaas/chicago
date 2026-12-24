@@ -22,7 +22,7 @@
  * the stream keeps a vertex-array binding to the freed buffer while three uploads a second copy.
  * So `release(owner, geometries)`, called just before a source is disposed:
  *   - while another live source still holds a stream, takes it out of this source's geometries
- *     and of their varied copies (human-variation.js variantsOf) before they are disposed, so the
+ *     and of their varied copies (variedCopiesOf, below) before they are disposed, so the
  *     stream stays resident for the others and for anything that borrowed it from them;
  *   - when this source is the stream's last holder, leaves it attached, so this source's own
  *     disposal frees it. If the stream was uploaded but none of the geometries that hold it were
@@ -84,8 +84,50 @@ function geometriesOf(root) {
 }
 
 /**
+ * THE VARIED COPIES OF A SOURCE GEOMETRY. human-variation.js applyVariationSteps gives a person
+ * their own body and garments by building a geometry that borrows the source's streams (its
+ * variantGeometry) and keeps it in its page-long cache until disposeVariants frees it with the
+ * source. The share must take its streams out of those copies too before they are disposed, so
+ * humans.js notes here, as each figure's variation is fitted, which geometry each of its skinned
+ * meshes was given in place of which source (`sourcesOf` before, `noteVariedCopies` after).
+ * A private photo head (scene.userData.chiPrivatePhotoGeometries) is not one: it is its actor's,
+ * and disposePrivateVariations lets go of what it borrowed itself.
+ */
+const variedCopies = new WeakMap();   // source geometry -> Set<varied copy>
+
+/** Each skinned mesh of a clone and the geometry it draws now, before its variation is fitted. */
+export function sourcesOf(scene) {
+  const out = new Map();
+  scene?.traverse?.((o) => { if (o.isSkinnedMesh && o.geometry) out.set(o, o.geometry); });
+  return out;
+}
+
+/** After the variation: each mesh now drawing a geometry of its own in place of its source. */
+export function noteVariedCopies(scene, sources) {
+  const own = scene?.userData?.chiPrivatePhotoGeometries ?? null;
+  for (const [mesh, src] of sources ?? []) {
+    const g = mesh.geometry;
+    if (!g || g === src || own?.has(g)) continue;
+    let set = variedCopies.get(src);
+    if (!set) variedCopies.set(src, (set = new Set()));
+    set.add(g);
+  }
+}
+
+/** The varied copies made of a source geometry so far: they borrow its streams and go with it. */
+export function variedCopiesOf(g) {
+  const set = variedCopies.get(g);
+  return set ? [...set] : [];
+}
+
+/** After disposeVariants has freed them with their sources. */
+export function forgetVariedCopies(geometries) {
+  for (const g of geometries ?? []) variedCopies.delete(g);
+}
+
+/**
  * One store's shared streams. `borrowersOf(geometry)` lists the copies made of a source geometry
- * that hold its streams and are disposed with it (human-variation.js variantsOf); `holds` is
+ * that hold its streams and are disposed with it (variedCopiesOf); `holds` is
  * rendererHolds (a test passes the ledger's own).
  */
 export function createGeometryShare({ borrowersOf = () => [], holds = rendererHolds } = {}) {

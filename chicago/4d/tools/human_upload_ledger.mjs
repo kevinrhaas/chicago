@@ -67,9 +67,8 @@ export async function runtime() {
   const { clone } = await import('three/addons/utils/SkeletonUtils.js');
   const shared = await import(pathToFileURL(path.join(JS, 'shared-images.js')).href);
   const geometryShare = await import(pathToFileURL(path.join(JS, 'human-shared-geometry.js')).href);
-  const { variantsOf } = await import(pathToFileURL(path.join(JS, 'human-variation.js')).href);
   await MeshoptDecoder.ready;
-  return { THREE, GLTFLoader, MeshoptDecoder, clone, shared, geometryShare, variantsOf };
+  return { THREE, GLTFLoader, MeshoptDecoder, clone, shared, geometryShare };
 }
 
 /** A named piece of a source file, from `begin` to just before `end`, with its exports unexported. */
@@ -98,7 +97,8 @@ return { chooseHumanLod, PARK_S, DRAW_M };`)(rt.THREE);
     createCheckpoint: () => () => null,
     loadMeshoptDecoder: async () => rt.MeshoptDecoder,
     disposeLoadedAsset, disposeVariants: noop,
-    createGeometryShare: rt.geometryShare.createGeometryShare, variantsOf: rt.variantsOf,
+    createGeometryShare: rt.geometryShare.createGeometryShare, variedCopiesOf: rt.geometryShare.variedCopiesOf,
+    forgetVariedCopies: rt.geometryShare.forgetVariedCopies,
     readPersonTable: noop, loadVariationKit: async () => null, SCENE_PERSONS: [],
     dressCollars: noop, easeSeats: noop, fitCoats: noop, fitSleeves: noop, tailor1835: noop, easeCloth: noop,
     fitRegulars: noop, markTies: noop, fitFrockCoat: noop, fitGown: noop, fitWaist: noop, hemSkirts: noop,
