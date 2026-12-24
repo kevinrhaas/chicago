@@ -31,7 +31,7 @@ import { restMatrix, boneRest, STRAND_GLSL, chainPatch, HAIR, headFrame, lidEdge
 export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
 import { HairDynamics, HAIR_QUALITY } from './human-hair-dynamics.js';
-import { hairRoom } from './human-hair-room.js';
+import { hairRoomSteps } from './human-hair-room.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
 import { strandEdgeMode, applyFilteredStrandEdge } from './human-strand-edge.js';
 import { FACIAL_BIND, weightsAt, deltaAt, skinLookup, facialBox, clearOfSkin, jawShare } from './human-facial-bind.js';
@@ -1293,10 +1293,12 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   if (!entry) {
     const grown = yield* growHairSteps({ hair, skin: skin?.skeleton ? skin : null, root, style, lod, seed: person ?? 'anon' });
     if (!grown || !grown.index.length) return null;
+    // T-4325 (H40): the cards' geometry and their room by the ears and collar in steps of their own.
+    yield;
     // The face's cards are their own mesh (T-3493) where they move with the face's morphs or
     // take a colour of their own: the scalp's cards then carry no morph data.
     const N = grown.position.length / 3, split = grown.facialFrom >= 0 && !!(grown.morph || style.brow_colour || style.photo_facial);
-    const part = (from, to, i0, i1, morph) => {
+    const part = function* (from, to, i0, i1, morph) {
       if (i1 <= i0) return null;
       const g = new THREE.BufferGeometry(), at = (a, k) => a.slice(from * k, to * k);
       g.setAttribute('position', new THREE.Float32BufferAttribute(at(grown.position, 3), 3));
@@ -1307,7 +1309,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
         const free = new Float32Array(to - from);
         free.fill(1, 0, Math.max(0, Math.min(to, grown.facialFrom < 0 ? to : grown.facialFrom) - from));
         // T-4303 (H17): no further than the room each card has by the ears, collar or a worn hat.
-        hairRoom(root, { position: grown.position, normal: grown.normal, card: grown.card, free, from, to,
+        yield* hairRoomSteps(root, { position: grown.position, normal: grown.normal, card: grown.card, free, from, to,
           reach: Math.max(...Object.values(HAIR_QUALITY).map(q => q.motion_m)) * (HAIR_CUTS[style.cut]?.hang ? 1 : .25) });
         g.setAttribute('chiHairFree', new THREE.Float32BufferAttribute(free, 1));
       }
@@ -1320,8 +1322,9 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       }
       return g;
     };
-    const geometry = split ? part(0, grown.facialFrom, 0, grown.facialIndexFrom, null) : part(0, N, 0, grown.index.length, null);
-    const face = split ? part(grown.facialFrom, N, grown.facialIndexFrom, grown.index.length, grown.morph) : null;
+    const geometry = split ? yield* part(0, grown.facialFrom, 0, grown.facialIndexFrom, null) : yield* part(0, N, 0, grown.index.length, null);
+    if (split) yield;
+    const face = split ? yield* part(grown.facialFrom, N, grown.facialIndexFrom, grown.index.length, grown.morph) : null;
     entry = { geometry, face, grown: grown.grown, frame: grown.frame, R: grown.scalp.R };
     // A bald crown's undercoat (T-3440): the cap's own triangles where the fringe grows, in the
     // hair's colour, so the fringe reads as one band of hair rather than flakes over skin.

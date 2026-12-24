@@ -32,6 +32,9 @@
 //   node tools/test_people_anticipation.mjs --report        every event, and the tallies
 //   node tools/test_people_anticipation.mjs --spacing <f>   another human-spacing.js (a before run)
 //   node tools/test_people_anticipation.mjs --json <f>      the results as JSON (evidence)
+//   node tools/test_people_anticipation.mjs --from <n> --report   100 other crossings (seeds 1000+n..),
+//                                                           not gated: how the gate's own 100 hold up
+//                                                           beyond the crossings the code was tuned on
 import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -405,7 +408,8 @@ if (opt('--trace') != null) {
   process.exit(0);
 }
 const results = [];
-for (let i = 0; i < 100; i++) {
+const FROM = +(opt('--from') ?? 0);
+for (let i = FROM; i < FROM + 100; i++) {
   const fx = crossing(i);
   const r = playCrossing(fx);
   results.push({ i, seed: 1000 + i, label: fx.label, ...r });
@@ -426,16 +430,20 @@ if (argv.includes('--report')) {
 if (opt('--json')) await fs.writeFile(opt('--json'), JSON.stringify({ ticket: 'T-4320', spacing: spacingFile ?? 'renderers/web/js/human-spacing.js', dt: DT,
   thresholds: { OVERLAP_M, OVERLAP_S, STANDOFF_S, STANDOFF_M, SKATE_DEG, SKATE_M_S, SKATE_S }, tally, byScene, crossings: results.map(({ i, seed, label, events, people, minPair, maxWait }) => ({ i, seed, label, people, minPair: +minPair.toFixed(3), maxWait: +maxWait.toFixed(2), events })) }, null, 2));
 const summary = `${results.length} crossings, ${results.reduce((s, r) => s + r.people, 0)} people: ${kinds.map((k) => `${tally[k]} ${k}`).join(', ')}; ${bad.length} crossings with an event; standers shuffled aside by the visitor ${results.reduce((s, r) => s + r.shuffled, 0).toFixed(1)} s`;
-// The gate. Not yet zero (T-4320, 2026-12-21): what is left is listed in the ticket's PR and
-// is open, not accepted: two opposite walkers stepping into one doorway at once (#63), a maid
-// brushing the standing carriage's end (#38) and held by people (#32), and a few walkers turned
-// sharply round someone at speed (26-62 deg off facing, under half a second). Dev before T-4320
-// measured 51 overlaps, 9 stand-offs and 554 skates on these crossings (`--spacing`). The
-// ceiling holds what is fixed; lower it when one of these is fixed, never raise it.
-const CEILING = { overlap: 2, standoff: 1, skate: 5, crossings: 7 };
-if (!argv.includes('--report') && !opt('--json')) {
+// The gate. Not yet zero (T-4320, 2026-12-24): what is left is open, not accepted. Two walkers
+// stepping into the 1835 barracks doorway the opposite ways at once (#63: humans.js's door ways are
+// one way at a time, human-days.js wayFree, which this does not play); a walker turned the other
+// way round a knot of people talking while at a walk, the turn taking them into it (#41, #89); and
+// a child turning a corner of their walk at a run (#96: humans.js brakes for a corner, this does
+// not). Dev before T-4320 measured 51 overlaps, 9 stand-offs and 554 skates here (`--spacing`);
+// PR #3118 left 2, 1 and 5 in 7 crossings. The ceiling holds what is fixed; lower it when one of
+// these is fixed, never raise it. These 100 are the crossings the code was tuned on: `--from 100`
+// and `--from 200` (not gated) find more, most of them crossers waiting out a team in the road.
+const CEILING = { overlap: 1, standoff: 0, skate: 4, crossings: 4 };
+if (!argv.includes('--report') && !opt('--json') && FROM === 0) {
   const first = bad[0] ? ` (first: #${bad[0].i} ${bad[0].label} ${bad[0].events[0].kind} ${bad[0].events[0].key} ${bad[0].events[0].what}); run with --report` : '';
   for (const k of kinds) assert.ok(tally[k] <= CEILING[k], `${summary}: ${k} over its ceiling ${CEILING[k]}${first}`);
   assert.ok(bad.length <= CEILING.crossings, `${summary}: crossings with an event over ${CEILING.crossings}${first}`);
 }
-console.log(`people anticipation (H35): ${summary}: PASS (ceiling ${JSON.stringify(CEILING)})`);
+console.log(FROM === 0 ? `people anticipation (H35): ${summary}: PASS (ceiling ${JSON.stringify(CEILING)})`
+  : `people anticipation (H35), crossings ${FROM}-${FROM + 99} (not gated): ${summary}`);
