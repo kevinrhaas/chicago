@@ -131,6 +131,22 @@ export function drawSinclair(record,datum,bottom,api) {
     const shelf=Math.abs(((y+.5*swell)/.92%1+1)%1-.5)*2;    // a bed about every metre
     return Math.min(1,Math.max(0,.4*swell+.24*lump+.42*Math.max(0,1-crease*4)+.2*Math.max(0,1-shelf*4)));
   };
+  // The walker's walls are the two outlines, so no lump may swell past them:
+  // a point that would is laid back on the nearest edge.
+  const outlines=[cliff,bed].map(p=>p.pts.map(local));
+  const keep=q=>{
+    const [x,,z]=q, pts=outlines[z<-15 ? 0 : 1];
+    let within=false, best=Infinity, spot;
+    pts.forEach(([a,b],i)=>{
+      const [c,d]=pts[(i+1)%pts.length];
+      if (b>z!==d>z && x<(c-a)*(z-b)/(d-b)+a) within=!within;
+      const t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));
+      const u=a+(c-a)*t, v=b+(d-b)*t, r=Math.hypot(x-u,z-v);
+      if (r<best) {best=r;spot=[u,v];}
+    });
+    if (!within) [q[0],q[2]]=spot;
+    return q;
+  };
   const stoneAt=(x,y,z,w,up)=>{
     const band=noise(3,y*1.9+.3*noise(x*.4,0,z*.4),7);
     const t=.55+.32*up-.62*w+.42*(band-.5)+.3*(noise(x*1.9,y*2.3,z*1.9)-.5);
@@ -148,6 +164,7 @@ export function drawSinclair(record,datum,bottom,api) {
         const px=x+rx*r*Math.cos(u), py=y+ry*h, pz=z+rz*r*Math.sin(u);
         const w=wear(px,py,pz,seed), k=r*Math.min(1.04,.86+.14*box)*(.955-.27*w);
         const q=[x+rx*k*Math.cos(u),py+ry*.09*(noise(px*.8,seed,pz*.8)-.5),z+rz*k*Math.sin(u)];
+        keep(q);
         q.push(stoneAt(...q,w,h));
         return q;
       }));
@@ -192,6 +209,7 @@ export function drawSinclair(record,datum,bottom,api) {
         const w=i&&!last&&tall ? wear(a,height,b,3) : 0, s=1-.13*w;
         const h=last ? height : height+rough*(noise(x*.45,i*.6,z*.45)*2-1);
         const q=[center[0]+(a-center[0])*s,h,center[1]+(b-center[1])*s];
+        keep(q);
         q.push(stoneAt(...q,tall ? w : .35,tall ? 0 : .2));
         return q;
       });

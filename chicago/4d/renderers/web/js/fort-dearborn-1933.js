@@ -267,7 +267,9 @@ export function drawFortDearborn(record,datum,bottom,api) {
       }
     }
     // Upright planks round the foot of the staff, with an iron band.
-    api.walkEdges(parts[6],[...parts[6].pts,parts[6].pts[0]],[...foot,foot[0]]);
+    const f=frame(spot(-8.75,-5.1),spot(-8.55,-5.1));
+    const post=[f.xy(0,0),f.xy(.2,0),f.xy(.2,-.2),f.xy(0,-.2)];
+    api.walkEdges(parts[6],[...parts[6].pts,parts[6].pts[0]],[...foot,foot[0]],[...post,post[0]]);
     const planks=ringOf(e,n,.565,light ? 12 : 18);
     round(()=>edges(planks,(a,b,k)=>{
       const f=frame(a,b), t=logs[k%logs.length];
@@ -297,8 +299,6 @@ export function drawFortDearborn(record,datum,bottom,api) {
     const ball=ringOf(e,n,.16,sides);
     edges(ball,(a,b)=>strip(a,b,top-.02,top+.1,'#c9a75e',b,a));slab(ball,top+.1,'#c9a75e');
     // The yard bell on its post, in the foreground of the plate.
-    const f=frame(spot(-8.75,-5.1),spot(-8.55,-5.1));
-    const post=[f.xy(0,0),f.xy(.2,0),f.xy(.2,-.2),f.xy(0,-.2)];
     edges(anticlockwise(post),(a,b)=>strip(a,b,bottom,datum+2.75,bark));
     slab(post,datum+2.75,oak);
     const yoke=light ? 8 : 14;
