@@ -70,7 +70,7 @@ seg(6 * BEAT, [clip(P + '1871-%s.mp4' % n, st, BEAT) for n, st in biz],
     [card(C + 'c-business.png', 0.2, 6 * BEAT - 0.1, 0.35, 0.3), year(1871, 6 * BEAT, 0.3, 0.3)])
 # 8 Kevin r2: the names come back with a quick shot of each, accelerating; Ball grounds is one of the list
 # 24 Dec: the ball grounds now show the game being played (White Stockings v Boston, 29 Sep 1871)
-BALL_STAND, BALL_GAME = 1.0, 0.5
+BALL_STAND, BALL_GAME = 3.8, 2.0  # stand: the field opens beyond the crowd; game: the hit lands mid-shot
 WALL = [('Parks', P + '1871-park.mp4', 0.5), ('Hospitals', P + '1871-hospital.mp4', 0.5),
         ('Fire stations', P + '1871-firehouse.mp4', 0.5), ('Museums', Q + 'q-museum.mp4', 0.5),
         ('Churches', Q + 'q-church.mp4', 0.5), ('Railroads', F + 't27-train-side.mp4', 2.0),
@@ -119,10 +119,10 @@ seg(3.4, [clip(P + '1871-barn.mp4', 0.0, 3.4)], [year(1871, 3.4)])
 seg(2.0, [clip(P + '1871-afire.mp4', 0.0, 2.0)], [year(1871, 2.0, 0, 0.2)])
 seg(58.29 - 55.71 + 0.6, [clip(Q + '1933-sky-ride.mp4', SKY_START, 58.29 - 55.71 + 0.6)], [year('1933p', 3.18, 0.3, 0.3)])
 # 24 Dec: the shows and the fairs after dark, 8 bars (the music's 46.12-59.85 s phrase plays once more under them)
-SHOWS = [('1893-wild-west-orbit', 0.5, b, '1893p'), ('1893-wild-west-rail', 0.5, b, '1893p'),
-         ('1893-fireworks-court', 1.0, 2 * b, '1893p'), ('1933-dusk', 1.0, b, '1933p'),
-         ('1893-ferris-night', 1.0, b, '1893p'), ('1893-illinois-night', 1.0, b, '1893p'),
-         ('1893-fireworks-finale', 1.0, b, '1893p')]
+SHOWS = [('1893-wild-west-orbit', 3.0, b, '1893p'), ('1893-wild-west-rail', 0.4, b, '1893p'),
+         ('1893-fireworks-court', 0.0, 2 * b, '1893p'), ('1893-court-night', 6.0, b, '1893p'),
+         ('1893-ferris-night', 1.0, b, '1893p'), ('1893-fireworks-shore', 0.9, b, '1893p'),
+         ('1933-dusk', 4.5, b, '1933p')]
 for k, (take, st, d, y) in enumerate(SHOWS):
     cards = [year(y, d, 0.2 if k else 0.3, 0.2)]
     if take == '1893-fireworks-court':
