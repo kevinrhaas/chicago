@@ -19,7 +19,7 @@ const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', h
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
 const THREE = await import(threeURL);
 const { MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
-const { fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges } = await import(new URL('renderers/web/js/human-skin.js', here));
+const { fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges, fitLidShade } = await import(new URL('renderers/web/js/human-skin.js', here));
 const { surfaceFor, dressSkin, restMatrix, SKIN, EYES, photoSclera, AGE, restingLid, likenessLayout, likenessSheetsReady, LIKENESS, MOUTH_SHADE, DRAWN_TEETH, FRONT_VIEW, HAIR_UNDER, frontPicture, FACE_LIBRARY, libraryFaceLayout, SHEET_FETCH } = await import(new URL('renderers/web/js/human-skin.js', here));
 
 const materialNames = async asset => {
@@ -56,8 +56,16 @@ assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2|chicago-eye-lid
   sclera.onBeforeCompile(shader);
   assert.match(shader.vertexShader, /#include <skinnormal_vertex>[\s\S]*inverse\( mat3\( bindMatrixInverse \* getBoneMatrix\( chiEyeHeadBone \) \* bindMatrix \) \)/, 'the lid shade leaves out the head bone\'s turn');
   assert.match(shader.fragmentShader, /#include <lights_fragment_end>[\s\S]*reflectedLight\.directSpecular \*= occ \* occ;/, 'the lid shade covers the sun\'s light too');
-  for (const k of ['chiEyeHeadBone', 'chiEyeFwd', 'chiEyeUp', 'chiEyeDome', 'chiEyeLid', 'chiEyeCorner']) assert.ok(shader.uniforms[k], `uniform ${k}`);
+  for (const k of ['chiEyeHeadBone', 'chiEyeFwd', 'chiEyeUp', 'chiEyeDome', 'chiEyeLid', 'chiEyeCorner', 'chiEyeTear']) assert.ok(shader.uniforms[k], `uniform ${k}`);
   assert.equal(shader.uniforms.chiSclera.value.w, 0, 'the old corner shade, which turned with the eye, is off');
+  assert.match(shader.fragmentShader, /float arch = 1\.0 - chiEyeTear\.z \* across \* across;/, 'the lids\' lines arch to the corners');
+  assert.match(shader.fragmentShader, /reflectedLight\.indirectSpecular \+= tear \*/, 'a tear line along the lower lid mirrors the sky');
+  assert.equal(shader.uniforms.chiEyeTear.value.x, EYES.tear, 'the white carries the tear line');
+  { // a face's own lid lines reach its eye materials once
+    eyeRoot.userData.chiEyeLidLines = { upper: .41, lower: -.33 };
+    assert.equal(fitLidShade(eyeRoot), 1); assert.equal(fitLidShade(eyeRoot), 0);
+    assert.deepEqual([shader.uniforms.chiEyeLid.value.x, shader.uniforms.chiEyeLid.value.y], [.41, -.33], 'the shade takes the face\'s own lid lines');
+  }
   assert.ok(EYES.lid_upper > 0 && EYES.lid_lower < 0 && EYES.lid_upper_shade < .8 && EYES.cornea_globe < 1, 'lids above and below, a soft shade');
 }
 assert(Math.abs(sclera.color.r - before * EYES.sclera_value) < 1e-9, 'the sclera is toned once');

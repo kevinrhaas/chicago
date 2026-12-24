@@ -59,7 +59,9 @@ export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, o
 export const HAIR = Object.freeze({ primary: .5, secondary: .45, shift: .12, roughness_floor: .82 });
 export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52,
   // T-4298: the lids' shade on the eye, fixed to the head (see EYE_LIDS_VERTEX).
-  lid_upper: .3, lid_lower: -.36, lid_upper_shade: .62, lid_lower_shade: .22, lid_soft: .34, cornea_globe: .65 });
+  lid_upper: .3, lid_lower: -.36, lid_upper_shade: .62, lid_lower_shade: .22, lid_soft: .34, cornea_globe: .65,
+  // T-4298, second round: the lids' lines fitted to each face (fitLidShade), arched to the corners, and the tear line.
+  lid_arch: .55, lid_upper_span: [.22, .62], lid_lower_span: [-.62, -.2], tear: .5, tear_width: .05 });
 
 /** A photographed white includes the lid's shade; bound its albedo before lighting it again. */
 export function photoSclera(rgb) {
@@ -885,20 +887,53 @@ uniform vec3 chiEyeUp;
 uniform vec3 chiEyeFwd;
 uniform vec4 chiEyeLid;   // upper edge, lower edge, upper shade, lower shade
 uniform vec2 chiEyeCorner; // corner shade, softness
+uniform vec3 chiEyeTear;   // tear line's strength, its width, the lids' arch
 varying vec3 vChiEyeN;
 `;
 const EYE_LIDS = `
   {
     vec3 n = normalize( vChiEyeN );
     float up = dot( n, chiEyeUp ), ahead = dot( n, chiEyeFwd );
-    float lid = chiEyeLid.z * smoothstep( chiEyeLid.x - chiEyeCorner.y, chiEyeLid.x + 0.02, up )
-      + chiEyeLid.w * smoothstep( chiEyeLid.y + 0.5 * chiEyeCorner.y, chiEyeLid.y - 0.02, up );
+    // The lids arch from corner to corner: their lines fall toward the corners with the square of the way across.
+    float across = dot( n, cross( chiEyeUp, chiEyeFwd ) );
+    float arch = 1.0 - chiEyeTear.z * across * across;
+    float upper = chiEyeLid.x * arch, lower = chiEyeLid.y * arch;
+    float lid = chiEyeLid.z * smoothstep( upper - chiEyeCorner.y, upper + 0.02, up )
+      + chiEyeLid.w * smoothstep( lower + 0.5 * chiEyeCorner.y, lower - 0.02, up );
     float occ = clamp( 1.0 - lid - chiEyeCorner.x * ( 1.0 - smoothstep( 0.2, 0.8, ahead ) ), 0.0, 1.0 );
     reflectedLight.directDiffuse *= occ;
     reflectedLight.indirectDiffuse *= occ;
     reflectedLight.directSpecular *= occ * occ;
     reflectedLight.indirectSpecular *= mix( occ, 1.0, 0.45 );
+    // The tear line: the film of tears stands in a meniscus along the lower lid's margin and
+    // mirrors the sky as a thin bright line. Its light is the sky's the eye already receives.
+    float tear = chiEyeTear.x * smoothstep( lower, lower + 0.4 * chiEyeTear.y, up ) * ( 1.0 - smoothstep( lower + 0.4 * chiEyeTear.y, lower + chiEyeTear.y, up ) );
+    reflectedLight.indirectSpecular += tear * ( reflectedLight.indirectDiffuse + 0.5 * reflectedLight.directDiffuse ) / max( diffuseColor.rgb, vec3( 0.04 ) );
   }`;
+
+/**
+ * T-4298: the lids' lines as this face has them. seatEyeGlobes reads each lid's edge over its
+ * globe's centre (`root.userData.chiEyeLidLines`: upper and lower, shares of the globe's radius
+ * up the head, the two eyes' mean); the eye materials' shade takes them here, once a material:
+ * figures of one export share the material and the face, and a pictured face's twin takes its
+ * own figure's. A face whose edges could not be read keeps EYES.lid_upper and lid_lower.
+ */
+const lidFitted = new WeakSet();
+export function fitLidShade(root) {
+  const lines = root?.userData?.chiEyeLidLines;
+  if (!lines) return 0;
+  let n = 0;
+  root.traverse(o => {
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      const lid = patched.get(m)?.chiEyeLid;
+      if (!lid || lidFitted.has(m)) continue;
+      lidFitted.add(m);
+      lid.value.x = lines.upper; lid.value.y = lines.lower;
+      n++;
+    }
+  });
+  return n;
+}
 
 /** The eye's lid shade (above): one patch for the whites, irises and pupils alike. */
 function shadeEyeLids(material, mesh, root, cornea) {
@@ -913,6 +948,7 @@ function shadeEyeLids(material, mesh, root, cornea) {
     chiEyeDome: { value: cornea ? EYES.cornea_globe : 1 },
     chiEyeLid: { value: new THREE.Vector4(EYES.lid_upper, EYES.lid_lower, EYES.lid_upper_shade, EYES.lid_lower_shade) },
     chiEyeCorner: { value: new THREE.Vector2(cornea ? 0 : photo ? EYES.photo_corner_shade : EYES.corner_shade, EYES.lid_soft) },
+    chiEyeTear: { value: new THREE.Vector3(cornea ? 0 : EYES.tear, EYES.tear_width, EYES.lid_arch) },
   };
   chain(material, KEY.eyeLids, uniforms, shader => {
     shader.vertexShader = EYE_LIDS_VERTEX_DECLARE + shader.vertexShader
@@ -1355,6 +1391,7 @@ export function fitEyePivots(root) {
   if (Object.keys(forward).length) root.userData.chiEyeForward = forward;
   if (Object.keys(globes).length) root.userData.chiEyeGlobe = globes;
   seatEyeGlobes(root, meshes);
+  fitLidShade(root);
   root.userData.chiEyePivotsFitted = true;
   return changed;
 }
@@ -1369,7 +1406,7 @@ function seatEyeGlobes(root, meshes) {
   const p = skin.geometry.attributes.position, R = restMatrix(skin, root), P = new Float32Array(p.count*3), v = new THREE.Vector3();
   for (let i=0;i<p.count;i++) v.fromBufferAttribute(p,i).applyMatrix4(R).toArray(P,i*3);
   const edges = lidEdges({P,index:skin.geometry.index?.array ?? Array.from({length:p.count},(_,i)=>i),count:p.count},f);
-  const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map();
+  const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map(), lidLines = [];
   for (const [name, side] of [['eye_l',1],['eye_r',-1]]) {
     const bone = root.getObjectByName(name);
     if (!bone?.parent) continue;
@@ -1387,6 +1424,10 @@ function seatEyeGlobes(root, meshes) {
     if(up===null||down===null||up-down<.2||up-down>1.8) continue;
     // A relaxed upper lid overlaps the iris slightly more than the lower lid.
     const want=(up+down)/200+Math.min(.001,(up-down)*.001), dy=Math.max(-.004,Math.min(.004,want-c.dot(f.y)));
+    { // T-4298: where the lids' edges lie on the seated globe, for their shade (fitLidShade)
+      const r=root.userData.chiEyeGlobe?.[name]??.012, cy=c.dot(f.y)+dy, span=(v,[a,b])=>Math.max(a,Math.min(b,v));
+      lidLines.push([span((up/100-cy)/r,EYES.lid_upper_span),span((down/100-cy)/r,EYES.lid_lower_span)]);
+    }
     if(Math.abs(dy)<1e-5) continue;
     const carrier=eyeCarrier(bone), delta=f.y.clone().multiplyScalar(dy), parent=rootInv.clone().multiply(carrier.parent.matrixWorld);
     const B=rootInv.clone().multiply(bone.matrixWorld);
@@ -1408,6 +1449,7 @@ function seatEyeGlobes(root, meshes) {
   // its pivots to globes already moved). A figure's own eyes (a photographed face's) move in
   // place; otherwise figures whose eyes move alike share one moved copy (seatedEyes).
   for(const [mesh,moves] of seats) mesh.geometry=seatedEyes(mesh.geometry,moves);
+  if(lidLines.length) root.userData.chiEyeLidLines={upper:lidLines.reduce((t,l)=>t+l[0],0)/lidLines.length,lower:lidLines.reduce((t,l)=>t+l[1],0)/lidLines.length};
   if(Object.keys(shifts).length) root.userData.chiEyeSocketShift=shifts;
   root.updateMatrixWorld(true);
 }
@@ -2302,6 +2344,7 @@ export function dressSkin(root, person = {}) {
     }
   }
   if (!person.deferEyes) { fitEyePivots(root); fitBlinkTargets(root); }
+  fitLidShade(root);   // T-4298: a material patched after the fit (a pictured face's twin) takes the lines too
   // T-3553: every figure with a jaw, or a smile to move into, is given its mouth's play
   // (human-mouth.js); human-actions.js finds it here and tells it when the person greets and talks.
   {

@@ -52657,7 +52657,7 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 
 **Decision:** Shade the top of every person's eye under the upper lid, a little under the lower lid, and toward the corners, in the head's frame, so the shade stays put while the eye looks about. Sky and sun light are shaded alike; the catchlight low on the cornea is kept.
 **Evidence:** Portrait photographs of any period show the upper lid and lashes darkening the white and the top of the iris. No record measures any person's lids.
-**What is reconstructed:** Where the lids lie on the globe and how dark their shade is are fixed shares of the globe's radius, the same for everyone, not fitted to each face.
-**How to resolve:** Fit the lid lines per face from each figure's own lid edges and compare close-ups against period portraits under known light.
+**What is reconstructed:** The lids' lines are read off each face's own lid edges over its globe and arched to the corners by one rule for everyone. How dark the shade is, and the bright tear line drawn along the lower lid, are the same for everyone, not measured from anyone's eye.
+**How to resolve:** Compare close-ups against period portraits under known light.
 **Ticket:** T-4298.
 **Recorded:** 2026-12-24.
