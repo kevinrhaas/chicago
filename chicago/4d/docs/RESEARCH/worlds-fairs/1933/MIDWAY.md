@@ -72,7 +72,7 @@ The April plan and the aerial card give the Hey Dey’s oval, its pale skirt, a 
 - the centre is a low island with an eight-sided operator’s kiosk under a striped pointed roof;
 - the cars are round tubs with high backs.
 
-All of it is reconstructed (L-1933-heydey-front-4593). Stand at E 2221.25, N −4414.69 facing 254° to see the entrance. `node tools/test_midway_three_1933.mjs` now allows the ride 1,300 triangles on Light and 2,700 on Full (it uses 1,148 and 2,564; before, 414 and 690).
+All of it is reconstructed (L-1933-heydey-front-4593). The entrance is in the middle of the long east side, straight ahead from the Go to stand (E 2221.25, N −4414.69, facing 254°). `node tools/test_midway_three_1933.mjs` now allows the ride 1,300 triangles on Light and 2,700 on Full (it uses 1,148 and 2,564; before, 414 and 690).
 
 ## Clif Wilson’s Snake Show
 

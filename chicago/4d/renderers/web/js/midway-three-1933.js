@@ -49,14 +49,14 @@ export function drawHeydey(record,datum,bottom,api) {
   const M=light?28:48, step=tau/M, ground=bottom-datum;
   const skirt=1.35, deck=.95, inner=.77, rail=2.02, isle=1.12;
   const red='#8f2f27', cap='#f3e8cc';
-  // The way in faces the drive: the oval's easternmost stretch.
-  const east=Math.atan2(b*v[0],a*u[0]);
-  const G=((Math.round(east/step-(light?.5:1))%M)+M)%M, wide=light?1:2;
-  const open=i=>((i-G+M)%M)<wide;
-  const g0=G*step, g1=(G+wide)*step;
+  // The way in faces the drive: the middle of the oval's long east side.
+  // The panels are counted from the entrance so it sits square on that axis.
+  const east=v[0]>0?Math.PI/2:-Math.PI/2, wide=light?1:2;
+  const phase=east-wide*step/2, open=i=>i<wide;
+  const g0=phase, g1=phase+wide*step;
   const P=(f,phi,h)=>[...at(f,phi),h];
   for (let i=0;i<M;i++) {
-    const t0=i*step, t1=t0+step;
+    const t0=phase+i*step, t1=t0+step;
     // The platform between the skirt and the centre, dark boards.
     const edge=open(i)?.9:.97;
     k.quad(P(edge,t0,deck),P(edge,t1,deck),P(inner,t1,deck),P(inner,t0,deck),i%2?boards:'#6b5544');
