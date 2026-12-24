@@ -288,7 +288,7 @@ async function walk(H, { tier = 'full', route = false, laps = 2 } = {}) {
         if (own + source > r.heldPeak.own + r.heldPeak.source) r.heldPeak = { own, source };
         if (lap === 0 && r.firstAllReady == null && near && ready === near) r.firstAllReady = +t.toFixed(3);
         r.depth.push(H.pendingBuilds());
-        if (r.hostAtSpeech == null && host && host.distance < 6) r.hostAtSpeech = { t: +t.toFixed(3), lod: host.lod, ready: !!host.body && host.lod === 0 };
+        if (r.hostAtSpeech == null && host && host.distance < 6) r.hostAtSpeech = { t: +t.toFixed(3), lod: host.lod, ready: !!host.body && host.lod === (H.HUMAN_TIERS[tier]?.[0] ?? 0) };
       }
       laps_.push({ lap: lap ? 'warm' : 'cold', frames: r.frames, seconds: +(r.frames * DT).toFixed(1),
         stand_in_s_10m: +r.standIn10.toFixed(3), stand_in_s_10m_in_view: +r.standIn10InView.toFixed(3),
