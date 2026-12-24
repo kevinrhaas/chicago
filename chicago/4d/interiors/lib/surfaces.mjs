@@ -143,7 +143,8 @@ const VERT_UV = /* glsl */ `
 		if ( uIMFitted > 0.5 ) {
 			vec3 imSize = vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) );
 			vec3 imFace = abs( normal );
-			vIMUv *= imFace.y >= imFace.x && imFace.y >= imFace.z ? imSize.xz : imFace.x >= imFace.z ? imSize.zy : imSize.xy;
+			// laid flat, its plan's two sides; standing, its girth's mean (a turned side's facets must agree) and its height
+			vIMUv *= imFace.y >= imFace.x && imFace.y >= imFace.z ? imSize.xz : vec2( 0.5 * ( imSize.x + imSize.z ), imSize.y );
 		}
 		vec3 imAt = instanceMatrix[3].xyz;
 		vec2 imPick = fract( sin( vec2( dot( imAt, vec3( 12.9898, 78.233, 37.719 ) ), dot( imAt, vec3( 39.346, 11.135, 83.155 ) ) ) ) * 43758.5453 );

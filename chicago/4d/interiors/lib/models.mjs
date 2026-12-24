@@ -154,19 +154,22 @@ class Builder {
     // a turning starts at its own place in the scan (four turned legs are not four copies)
     const mid = tp(this.m, [cx, profile[0][1], cz]), pick = wood ? hash3(mid[0], mid[1], mid[2]) : 0;
     const P = (r, y, t) => [cx + r * Math.sin(t), y, cz + r * Math.cos(t)];
+    // a turning drawn stretched (a mound of hay is a lathe scaled to its plan) keeps its texture's scale
+    const m = this.m, kx = Math.hypot(m[0], m[1], m[2]), ky = Math.hypot(m[3], m[4], m[5]), kz = Math.hypot(m[6], m[7], m[8]), kr = (kx + kz) / 2;
     const ys = profile.map((q) => q[1]), hoop = Math.max(...ys) - Math.min(...ys) < 0.5 * Math.max(...profile.map((q) => q[0]));
     for (let k = 0; k + 1 < profile.length; k++) {
       const [r0, y0] = profile[k], [r1, y1] = profile[k + 1];
       if (r0 < 1e-5 && r1 < 1e-5) continue;
       // A flat band (a round top, a seat, a lid, a foot): its texture lies in its own plane. Wound
       // about the axis it took one line of the scan a wedge and drew it out from rim to centre.
-      const flat = Math.abs(y1 - y0) <= 0.5 * Math.abs(r1 - r0);
+      // (flat: nearer level than upright, as a cushion's faces are laid by the plane they mostly face)
+      const flat = Math.abs(y1 - y0) <= Math.abs(r1 - r0);
       // a wood turning's grain runs up its axis (the scans' grain runs along u); a hoop's, a rim's
       // or a round top's edge's (a band far wider round than it is high) runs round it
       // (round a slender turning the band is centred on one board of the pine scan, as `board` does)
-      const round = 2 * Math.PI * Math.max(r0, r1), start = Math.floor(pick * 13);
+      const round = 2 * Math.PI * Math.max(r0, r1) * kr, start = Math.floor(pick * 13);
       const across = round <= BOARD_M - 0.012 ? (start + BOARD_PHASE + 0.5) * BOARD_M - round / 2 : (start + BOARD_PHASE) * BOARD_M + 0.006;
-      const UV = flat ? (q) => [q[0] + pick, -q[2]] : wood && !hoop ? (q, s, y) => [y + 2 * pick, s + across] : (q, s, y) => [s + pick, y];
+      const UV = flat ? (q) => [q[0] * kx + pick, -q[2] * kz] : wood && !hoop ? (q, s, y) => [y * ky + 2 * pick, s * kr + across] : (q, s, y) => [s * kr + pick, y * ky];
       for (let i = 0; i < seg; i++) {
         const a = a0 + (i / seg) * 2 * Math.PI, b = a0 + ((i + 1) / seg) * 2 * Math.PI;
         const s0 = (i / seg) * 2 * Math.PI * Math.max(r0, r1), s1 = ((i + 1) / seg) * 2 * Math.PI * Math.max(r0, r1);
