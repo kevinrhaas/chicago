@@ -13,8 +13,9 @@ const names=['back_range','north_block','gate_jamb_n','gate_jamb_s','gate_arch',
 export const moroccanParts=names;
 
 const white='#f1ebdd', shade='#d8cfbc', cedar='#6d4a31', iron='#2c2a29', dark='#2e2a2b', sand='#c8b28a';
-// Paint on the gate, the doors and the kiosks.
-const paint={gate:shade,trim:'#a5714a',door:cedar,shutter:'#7b5638',kiosk:cedar};
+// Paint on the gate, the doors and the kiosks, after the printed card "Looking
+// Through Morocco" (newberry_villages_1933): blue gate, red scallops, green doors.
+const paint={gate:'#4a7196',trim:'#a83d2f',door:'#3f5b46',shutter:'#39506b',kiosk:'#39506b'};
 const cloth=['#9c3b2e','#c08a35','#38566f','#6f7f4a','#7a2f3b','#d9c9a0'], brass='#b7924e';
 
 export function drawMoroccan(record,datum,bottom,api) {

@@ -6,7 +6,7 @@ Compare [The Midway, first photograph](https://chicagology.com/centuryprogress/1
 
 The camera distance, the 8.94 m scenic front, the 9.77 m crown and relief depths are estimates. The photograph does not establish colors or the date of exposure. Letter forms, the poster art and the sculpted faces are simplified. The entrance is a dark recess on a closed exterior. No interior or stage has been reconstructed.
 
-See also the [Dance Ship](DANCE-SHIP.md), the [village court](VILLAGE.md) and the [Lincoln Group](LINCOLN.md) along the drive.
+See also the [Dance Ship](DANCE-SHIP.md), the [miniature village court](VILLAGE.md), the [Belgian and Moroccan Villages](VILLAGES.md) and the [Lincoln Group](LINCOLN.md) along the drive.
 
 ## The show fronts at street level
 

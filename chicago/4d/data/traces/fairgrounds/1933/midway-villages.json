@@ -13,7 +13,7 @@
       "id": "belgian_village_1933",
       "label": "Belgian Village",
       "note": "For 25 cents a visitor stepped into a Flemish town of the 1500s: a market square with folk dancing, a town hall, a church, crow-stepped houses and Restaurant Leopold. The April map shows only the empty plot. The skyline here follows a 1933 panorama of the fair and the square follows the photograph in the Official Guide. Backs, colours and most of the drive side are reconstructed.",
-      "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide", "century_of_progress_1933_official_view_book", "koss_century_progress_panorama_1933"],
+      "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide", "century_of_progress_1933_official_view_book", "koss_century_progress_panorama_1933", "newberry_villages_1933"],
       "parts": [
         {"name": "church", "rect": [22.5, 39.5, 13, 23], "height_m": 21.6, "wall": "#a89a80", "roof": "#5d5a5c"},
         {"name": "apse", "poly": [[22.5, 13], [22.5, 23], [19, 21.6], [17.4, 18], [19, 14.4]], "height_m": 21.6, "wall": "#a89a80", "roof": "#5d5a5c"},
@@ -70,7 +70,7 @@
       "id": "moroccan_village_1933",
       "label": "Moroccan Village",
       "note": "Entry was free to this white-walled court of shops across the drive from the Streets of Paris. The guide describes a souk selling leather, carpets, brass and perfume, a government exhibit, and a restaurant with music and dancing. The April map shows only the empty plot. A 1933 panorama shows white walls and a battlemented block over the roofs. The plan of the court is reconstructed.",
-      "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide", "koss_century_progress_panorama_1933"],
+      "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide", "koss_century_progress_panorama_1933", "newberry_villages_1933"],
       "parts": [
         {"name": "back_range", "rect": [-2, 30, 53.3, 58], "height_m": 4.4, "wall": "#f1ebdd", "roof": "#cfc6b2"},
         {"name": "north_block", "rect": [-14, 2, 58, 73], "height_m": 7, "wall": "#f1ebdd", "roof": "#cfc6b2"},
