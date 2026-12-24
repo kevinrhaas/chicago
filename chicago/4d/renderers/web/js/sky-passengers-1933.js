@@ -17,7 +17,9 @@ export function skyPassengers(number,light,emit) {
     const accent=v%3===0 ? 0x873630 : woman ? linen : 0x394659;
     const shirt=woman||suit ? cloth : v%4 ? linen : 0xbbd1db;
     const hat=v%5!==2, brim=v%4<2 ? 0xe6cda7 : woman ? cloth : 0x795d46;
-    const count=light ? 4 : 8;
+    // T-4598: six-sided limbs and bodies on the phone too. Four made every rider a stack of
+    // square posts, plain to see from the next seat.
+    const count=light ? 6 : 8;
     let yaw=0, pivot=0;
     const vertex=([u,y,z],tint)=>{
       if(yaw) {
