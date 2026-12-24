@@ -63,6 +63,7 @@ import { dressFinery, fitPrints } from './human-finery.js';
 import { fitRidingHabit } from './human-habit.js';
 import { dressHat } from './human-hats.js';
 import { dressSpectacles } from './human-spectacles.js';
+import { laceEdgeMode, stabiliseLace } from './human-thin-edge.js';
 import { fitWaist } from './human-waist.js';
 import { engraveSilver } from './human-silver.js';
 import { easeSeats } from './human-seat.js';
@@ -2544,6 +2545,8 @@ export class HumanActor {
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
     clothHuman(scene);
+    // T-4324 (People H39): `?laceedge=filtered` filters the lace trims' net and flowers (human-thin-edge.js); off by default.
+    if (laceEdgeMode() === 'filtered') stabiliseLace(scene);
     foldRelief(scene);
     if (year >= 1920 && dress?.finery) fitPrints(scene);
     // T-4455: a hat band of its own on a twin of the shared material (fabric.js hatBand) goes with the figure.

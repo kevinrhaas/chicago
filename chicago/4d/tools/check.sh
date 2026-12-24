@@ -10656,5 +10656,14 @@ step "A fire-night walker coming in to 2 m and out again keeps the same light at
 step "A set-down basket shows in no crowd tier: the maids who set it down leave it out of the middle body and hold no empty fist, and a carrier's basket stays in her hand and above the ground on both sides of ten crossings each way (T-4317)" \
   node tools/test_crowd_basket.mjs
 
+# T-4324 (People H39, round 2): the spectacle-rim and lace edge switches (?rimedge=filtered,
+# ?laceedge=filtered) leave today's spectacles and lace as they are, change only the multisampled
+# canvas's sub-pixel wires and lace-trimmed garments, and the deterministic model (not a GPU reading,
+# about 25 s) cuts their changed cases' tracked edge flicker by 30 % at 1440p and 4K without blur or
+# thickening; fingers are measured and left alone. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
+  node tools/test_human_thin_edge.mjs
+
 check_summary
 exit $CHECK_FAILED
