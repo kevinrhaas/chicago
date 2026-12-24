@@ -85,8 +85,11 @@ for(const [i,{e,n,stacks}] of posts.entries()) {
       assert(dest && !used.has(caption),id);
       used.add(caption);
       included.add(id);
-      const azimuth=(Math.atan2(dest.e-e,dest.n-n)*180/Math.PI+360)%360;
-      assert(separation(azimuth,bearing)<=47,'wrong approach to '+id+' at '+e+', '+n);
+      // An arm points at the place. A Go to stand can be set to one side of its place for the
+      // view (T-4575, Hollywood), so an arm may agree with the stand or with what it looks at.
+      const toward=([de,dn])=>(Math.atan2(de-e,dn-n)*180/Math.PI+360)%360;
+      const ends=[[dest.e,dest.n],...(dest.of?[dest.of]:[])];
+      assert(ends.some(end=>separation(toward(end),bearing)<=47),'wrong approach to '+id+' at '+e+', '+n);
       const {label,below,dark}=rendered.boards[k];
       assert.equal(label,targets[id].label);
       assert.equal(below,targets[id].below);

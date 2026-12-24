@@ -310,7 +310,7 @@ const apronLight=/* glsl */`
            d=vec2(2285.48,4639.61), e=vec2(2312.07,4727.19);
       float off=min(min(fairSeg(p,a,b),fairSeg(p,b,c)),min(fairSeg(p,c,d),fairSeg(p,d,e)));
       float ends=smoothstep(4425.,4468.,p.y)*(1.-smoothstep(4672.,4712.,p.y));
-      bounce=warm*ends*(.27*(1.-smoothstep(5.,16.,off))+.1*(1.-smoothstep(0.,7.5,off)));
+      bounce=warm*ends*(.11*(1.-smoothstep(5.,16.,off))+.04*(1.-smoothstep(0.,7.5,off)));
     }else if(p.y>3775.){
       float r=length(p-vec2(2044.28,3811.91));
       bounce=warm*.23*(1.-smoothstep(2.,8.,abs(r-25.5)));
