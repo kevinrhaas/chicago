@@ -210,7 +210,11 @@ try {
       for (let k = 0; k < 4000 && light && (!light.draw.lit || light.job); ++k) ie.update(1 / 60);
       return out;
     }, want);
-    for (const [name, v] of Object.entries(views)) await shoot(name, v);
+    // T-4588: the views are kept beside the pictures, and `VIEWS=<that file>` takes the same ones again
+    // (a "before" from where a piece will stand, in a tree that does not place it yet)
+    const taken = process.env.VIEWS ? JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8')) : views;
+    fs.writeFileSync(path.join(out, `views-${house}.json`), JSON.stringify(taken, null, 1) + '\n');
+    for (const [name, v] of Object.entries(taken)) await shoot(name, v);
   }
   console.log('pageerrors', errors.length);
   assert.deepEqual(errors, []);
