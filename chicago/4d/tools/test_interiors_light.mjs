@@ -1039,10 +1039,9 @@ test('the drawn lamps stand where their lamps burn, their glass burning with the
   const v = bake.compose(night);
   fix.glow(v, scale);
   const lp = bake.lamps.find((l) => l.id === 'pend');
-  if (v.lit[0]) {
-    const want = lp.candela * lp.rgb[1] * scale / (gb.globes * Math.PI * gb.glass_r ** 2);
-    assert.ok(Math.abs(fix.glowOf('pend')[1] - want) <= 1e-6 * want, 'the gasolier\'s glass at its share of the candela over each globe');
-  }
+  assert.ok(v.lit[0], 'the parlour\'s lamps burn by night');
+  const want = lp.candela * lp.rgb[1] * scale / (gb.globes * Math.PI * gb.glass_r ** 2);
+  assert.ok(Math.abs(fix.glowOf('pend')[1] - want) <= 1e-6 * want, 'the gasolier\'s glass at its share of the candela over each globe');
   // the glass patch: the instance colour tints only the glass, never the metal
   const shader = { vertexShader: 'void main() {\n#include <begin_vertex>\n}', fragmentShader: 'void main() {\n#include <color_fragment>\n#include <opaque_fragment>\n}' };
   const bodyMesh = fix.meshes.find((m) => m.name.endsWith(':gasolier_drawn'));
