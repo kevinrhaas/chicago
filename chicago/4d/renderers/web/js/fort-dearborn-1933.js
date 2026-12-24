@@ -230,15 +230,18 @@ export function drawFortDearborn(record,datum,bottom,api) {
 
   function yard() {
     const [e,n]=mast, top=datum+21.336;
+    // The fair's paving stands 0.082 m over the ground and is drawn biased toward
+    // the eye. At 0.105 m the grass lost to it and the yard looked paved over.
+    const turf=.16;
     const foot=ringOf(e,n,.565,12);
     // Stone-edged square of grass, set square with the ranges.
     const q=parts[2].pts, along=frame(q[1],q[0]);
     const spot=(x,z)=>along.xy(x,z).map((v,i)=>v-q[1][i]+mast[i]);
     const grass=[spot(-8,-8),spot(-8,8),spot(8,8),spot(8,-8)];
-    strip(grass[0],grass[1],bottom,datum+.105,bed);
-    edges(anticlockwise(grass),(a,b)=>strip(a,b,bottom,datum+.105,bed));
-    slab(grass,datum+.105,'#697442');
-    api.decks.push({id:'fort_dearborn_1933:lawn',kind:'terrace',noFall:true,pts:grass,y:datum+.105});
+    strip(grass[0],grass[1],bottom,datum+turf,bed);
+    edges(anticlockwise(grass),(a,b)=>strip(a,b,bottom,datum+turf,bed));
+    slab(grass,datum+turf,'#697442');
+    api.decks.push({id:'fort_dearborn_1933:lawn',kind:'terrace',noFall:true,pts:grass,y:datum+turf});
     const stone=(pts,y,h,id)=>{
       const tint=stones[Math.floor(hash(id)*4)], sorted=anticlockwise(pts);
       edges(sorted,(a,b)=>strip(a,b,datum+y,datum+h,bed,mix(b,centre(sorted),.06),mix(a,centre(sorted),.06)));
@@ -249,21 +252,21 @@ export function drawFortDearborn(record,datum,bottom,api) {
       for (let j=0;j<m;j++) {
         const id=k*100+j, x=j*f.w/m, w=f.w/m*.93;
         const o=.03+.08*hash(id+.2), z=-.17-.1*hash(id+.4);
-        stone([f.xy(x,o),f.xy(x+w,o+.03),f.xy(x+w,z),f.xy(x,z-.03)],.02,.13+.05*hash(id+.6),id);
+        stone([f.xy(x,o),f.xy(x+w,o+.03),f.xy(x+w,z),f.xy(x,z-.03)],.02,turf+.05+.05*hash(id+.6),id);
       }
     });
     // Two rough courses of flat stones round the staff and dark earth inside.
     const rim=ringOf(e,n,2.53,light ? 16 : 32);
-    edges(rim,(a,b)=>strip(a,b,bottom,datum+.112,bed));
-    slab(rim,datum+.112,'#4b4a30');
-    api.decks.push({id:'fort_dearborn_1933:circle',kind:'terrace',noFall:true,pts:rim,y:datum+.112});
+    edges(rim,(a,b)=>strip(a,b,bottom,datum+turf+.008,bed));
+    slab(rim,datum+turf+.008,'#4b4a30');
+    api.decks.push({id:'fort_dearborn_1933:circle',kind:'terrace',noFall:true,pts:rim,y:datum+turf+.008});
     for (let c=0;c<2;c++) {
       const m=light ? 14 : 22;
       for (let j=0;j<m;j++) {
         const id=c*50+j, a0=(j+c*.5)*2*Math.PI/m, a1=a0+2*Math.PI/m*.95;
         const r=2.56+.09*hash(id), s=2.16-.1*hash(id+.3)+c*.04;
         const P=(t,l)=>[e+l*Math.cos(t),n+l*Math.sin(t)];
-        stone([P(a0,r),P(a1,r-.03),P(a1,s),P(a0,s)],.03+c*.1,.128+c*.095+.02*hash(id+.8),id+7);
+        stone([P(a0,r),P(a1,r-.03),P(a1,s),P(a0,s)],.03+c*.13,turf+.05+c*.095+.02*hash(id+.8),id+7);
       }
     }
     // Upright planks round the foot of the staff, with an iron band.
