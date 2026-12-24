@@ -14622,10 +14622,7 @@
   "walnut_counter": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s black walnut counters (Chicago Tribune, 1868).",
   "walnut_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s walnut shelving (Chicago Tribune, 1868).",
   "walnut_low_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s low walnut shelving (Chicago Tribune, 1868).",
-  "dress_goods_navy": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_claret": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "walnut_table": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, the tables Field, Leiter & Co.'s second-floor goods are shown on, in walnut (reconstructed).",
   "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
   "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed)."
  },
@@ -19238,17 +19235,17 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      },
      "top": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -19265,9 +19262,9 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -19284,85 +19281,36 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_navy": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.2,
-       0.22,
-       0.34
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_claret": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.44,
-       0.14,
-       0.16
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_brown": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.42,
-       0.3,
+       0.34,
+       0.25,
        0.2
       ]
      }
     }
    }
   ],
-  "dress_goods_grey": [
+  "walnut_table": [
    {
     "years": [
      1840,
      1904
     ],
-    "model": "cloth_bolts",
+    "model": "long_table",
     "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.5,
-       0.48,
-       0.45
+     "top": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
+      ]
+     },
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }

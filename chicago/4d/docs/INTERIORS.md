@@ -1950,6 +1950,27 @@ batches do not carry, and were dropped; they are now the pale plaster tinted bra
 
 See L-1871-bank-field-leiter-interiors-4091.
 
+**The review of 22 December 2026 (2026-12-24).** The vault and the two offices scored lowest
+(3.5): a small safe with no door on the desktop, a pale block on the phone (the stand-in safe
+stretched to its seat), and bare desks. `commerce-decor.mjs` now draws the great safe itself, in
+the vault's plaster batch: a japanned body on a plinth, two doors each on two great hinges, a gilt
+panel line, steel handles, the brass combination dial and the keyhole's escutcheon, sized for its
+twelve tons; its seat only keeps the walker off it. The vault is lined in iron plates, and its own
+door stands open square to the banking room's wall beside the doorway. Account books lie open on
+the president's, the cashier's and the bookkeepers' desks, ruled in red and blue with entries in
+ink, a closed ledger and an inkstand beside them; the cashier's room has a clerk's standing desk.
+In the store the bolt pieces (hollow six-sided tubes that read as chevrons, and on the second
+floor laid off the tables' ends) are replaced by cloth drawn into each floor's textile batch
+(plan `goods[]`): flat bolts stacked with their folded edges to the aisle, folded piles, muslins
+on rolls, and a length unrolled over a counter or table's edge. The counters, shelving and the
+second floor's tables (kind `walnut_table`) take a darker walnut tint, and the columns a
+dark bronze green with gilt bands. The vault, the officers' rooms and the store floors take their
+own dressing families (`vault`, `bank_office`, `drygoods_store`) without the coat, broom and bolt
+pieces. The banking room's plaster carries the marble floor's pattern, under which a tint reads
+pale and blue-grey: the counter's iron front and screen are now drawn on the fine wood (a dark
+bronze), and the vault's open door in the vault's own batch. See
+L-1871-bank-vault-store-goods-4091.
+
 ## Hotel guest floors in 1871 (T-4089)
 
 | Hotel | Guest floor | Reached by | Chambers |
