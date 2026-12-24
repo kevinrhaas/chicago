@@ -52373,6 +52373,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4453.
 **Recorded:** 2026-12-20.
 
+### L-1904-household-pieces-4588 — Prairie Avenue rooms get a centre table, love seat, footstool, settee, hat stand, rocker, high chair and cradle
+**Decision:** Furnish the 1904 Prairie Avenue houses' rooms with eight more period pieces (interiors/library/rooms-1904.json): in the parlour a round centre table, a love seat (in 40% of parlours where it fits) and a footstool (60%); a settee in the library; a hat stand in the reception hall; a rocking chair in the sitting room; a high chair (25%) and a cradle (15%) in the nursery. Each is drawn on computers from an AI-drawn reference piece "American, about 1900", as are new washstands, umbrella stands and wine bins, and a water closet made again from T-4449's drawing.
+**Evidence:** Kevin, 2026-12-24 (the card "Run these ten furniture streams in parallel, each with its own ticket?", "Run all ten"; stream 6, the 1904 leftovers). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record of these houses says which room held which piece.
+**What is reconstructed:** Every placement and share (seeded by house and room, as the period kit does), the pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449) and their sizes.
+**How to resolve:** Furnish a house's rooms from an inventory, a probate record or an interior photograph of that house, when one is read; replace a drawn piece with one made from a photograph of a dated piece of its kind.
+**Ticket:** T-4588.
+**Recorded:** 2026-12-24.
+
 ### L-1893-photo-surfaces-4450 — Photographed surfaces on the 1893 pieces that were one flat colour
 **Decision:** Every 1893 piece still drawn in flat paint (the Intramural Railway, its stations and trains; the hotels, Woodlawn and Hyde Park houses and yards; the University halls; the island bridges; the Basin's statues and fountains; the lake pier, boats and landings; the Midway's smaller shows and the villages; rolling chairs, cable cars, edge stands, sheds and streets), and the roofs and painted walls of the Midway and state halls, wears one of the photographed surfaces already used for 1871 (brick, ashlar, clapboard, boards, shingle, slate, painted iron, dirt), laid at its real size in the face's plane with drawn courses, laps, joints and seams. Which surface a face wears comes from what the piece is (named in fair-photo-1893.js) and the face's own paint and slope: a red wall is brick, a pale frame wall clapboard, a roof shingle or slate, a pale hall roof painted tin, a deck boards. The paint itself is unchanged.
 **Evidence:** The record's own materials where data/context/1893.json states them (the Grand Hotel "buff brick", Hotel Ingram "brick", the Epworth "staff"); otherwise none. The photographs are modern CC0 scans and evidence of nothing in 1893.
