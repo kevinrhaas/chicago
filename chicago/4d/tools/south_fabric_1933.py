@@ -184,14 +184,20 @@ def build(context, masses, protected, ink, project, rail_edge):
         y = round((y0-n)/scale)
         return 0 <= y < len(rail_edge) and e < x0 + scale*rail_edge[y] - 25
 
-    faces = []
+    # T-4573: the blocks east to the railway and the wide ones round Cottage Grove at 35th
+    # are laid out too (they were left as survey boxes on open ground). A face wider than
+    # about a block and a half is cut into block-wide strips with a cinder lane between.
+    faces, whole, lanes = [], [], []
     for face in polygonize(unary_union(lines)):
         c = face.centroid
-        if not (2500 < face.area < 70000 and 805 < c.x < 2400 and -7100 < c.y < -1990):
+        if not (2500 < face.area < 120000 and 805 < c.x and -7100 < c.y < -1990):
             continue
         if not west_of_rail(c.x, c.y):
             continue
-        faces.append(face)
+        whole.append(face)
+        parts, cuts = split_wide(face)
+        faces.extend(parts)
+        lanes.extend(cuts)
 
     # Keep evidence that is more than generic ink: Sanborn outlines, the
     # State Street study west of 1105 and the larger loft and works masses.
@@ -253,7 +259,14 @@ def build(context, masses, protected, ink, project, rail_edge):
 
     added = []
     fabric = {"alleys": [], "porches": [], "sheds": [], "fences": [], "aprons": fabric_aprons,
-              "counts": {}}
+              "vacant": [], "yards": [], "counts": {}}
+    for lane in lanes:
+        piece = lane.difference(blocked.intersection(lane.buffer(30)).buffer(ALLEY/2 + .3)) \
+            if hard.intersects(lane.buffer(ALLEY/2)) else lane
+        for part in getattr(piece, "geoms", [piece]):
+            if part.geom_type == "LineString" and part.length > 20:
+                (pa, pb) = part.coords[0], part.coords[-1]
+                fabric["alleys"].append([round(pa[0], 2), round(pa[1], 2), round(pb[0], 2), round(pb[1], 2)])
     trees = []
 
     def free(poly):
@@ -375,6 +388,14 @@ def build(context, masses, protected, ink, project, rail_edge):
                         hgt = shop_height(fr.o, lot_u, kind or "shops")
                         m = mass(fr, u + span/2, ve - vs*(.45 + dep/2), span - .25, dep, hgt,
                                  shop_color(fr.o, lot_u), 2, True, frontage=name)
+                        if not m and k > 1:
+                            # T-4573: one lot's shop where the wider one meets a survey volume.
+                            ve1 = fr.edge(zuv, "v", vs, u, u + LOT)
+                            if ve1 is not None:
+                                m = mass(fr, u + LOT/2, ve1 - vs*(.45 + dep/2), LOT - .25, dep, hgt,
+                                         shop_color(fr.o, lot_u), 2, True, frontage=name)
+                                if m:
+                                    span, ve = LOT, ve1
                         if m:
                             stats["shops"] += 1
                             fabric["aprons"].append(apron(fr, u, ve + vs*.3, u + span, vs, "v"))
@@ -388,8 +409,17 @@ def build(context, masses, protected, ink, project, rail_edge):
                 evidence = inked(front)
                 if lined(name if ok else None, fr.p(lot_u, vs*W/2)):
                     lined_lots.add(round(u, 2))
-                elif h(lot_u, vs, 11) > (.95 if evidence > .08 else .72):
+                elif h(lot_u, vs, 11) > (.97 if evidence > .08 else VACANT_DRAW):
                     stats["vacant"] += 1
+                    # T-4573: a vacant lot is drawn as one (weeds, a board fence, a billboard).
+                    lot_edge = fr.edge(zuv, "v", vs, u, u + LOT)
+                    lot_edge = vs*W/2 if lot_edge is None else lot_edge
+                    lot = Polygon([fr.p(u + .4, lot_edge - vs*.3), fr.p(u + LOT - .4, lot_edge - vs*.3),
+                                   fr.p(u + LOT - .4, lot_edge - vs*14), fr.p(u + .4, lot_edge - vs*14)])
+                    if free(lot):
+                        ve_, vn_ = fr.p(lot_u, lot_edge - vs*.6)
+                        face_ = fr.bearing(False) if vs > 0 else (fr.bearing(False) + 180) % 360
+                        fabric["vacant"].append([round(ve_, 1), round(vn_, 1), round(face_, 1)])
                     u += LOT
                     continue
                 run.append(u)
@@ -410,8 +440,9 @@ def build(context, masses, protected, ink, project, rail_edge):
                     k = 3 + int(h(u, 9) * (min(6, j - i) - 2))
                     if house(fr, fabric, mass, run[i], k, vs, reach(run[i], k), depth, "row"):
                         stats["built"] += k
-                    i += k
-                    continue
+                        i += k
+                        continue
+                    # T-4573: where the row meets a survey volume, each lot is tried alone.
                 typ = "frame" if r > .86 and round(u, 2) not in lined_lots else "flat"
                 if house(fr, fabric, mass, u, 1, vs, reach(u, 1), depth, typ):
                     stats["built"] += 1
@@ -432,17 +463,131 @@ def build(context, masses, protected, ink, project, rail_edge):
         seen.add(key)
         fences.append(f)
     fabric["fences"] = fences
+    # T-4573. Unbuilt frontage on the shop streets outside the blocks laid out above (the
+    # east side of Cottage Grove above 35th, the west side of State): the survey inks nothing
+    # there, so it is drawn as vacant lots, not built and not left as lawn.
+    cover = prep(unary_union([f.buffer(-WALK + .05, join_style="mitre") for f in whole]))
+    strips = []
+    for r in rows:
+        name = (r[5] or "").lower()
+        if not any(k in name for k in ("cottage grove", "state street", "35th", "31st")):
+            continue
+        (ax, ay), (bx, by) = r[:2], r[2:4]
+        length = ((bx-ax)**2 + (by-ay)**2) ** .5
+        if length < 3*LOT:
+            continue
+        ux, uy = (bx-ax)/length, (by-ay)/length
+        for side in (1, -1):
+            nx, ny = -uy*side, ux*side
+            q = lambda t, d: (ax + ux*t + nx*d, ay + uy*t + ny*d)
+            t = LOT/2 + 3
+            while t < length - LOT/2 - 3:
+                c = q(t, WALK + 7)
+                lot = Polygon([q(t - LOT/2 + .4, WALK + .9), q(t + LOT/2 - .4, WALK + .9),
+                               q(t + LOT/2 - .4, WALK + 14), q(t - LOT/2 + .4, WALK + 14)])
+                if (c[0] > 805 and -7100 < c[1] < -1990 and west_of_rail(*c) and not DISTRICT.contains(Point(c))
+                        and not cover.intersects(lot) and free(lot)):
+                    e_, n_ = q(t, WALK + .6)
+                    fabric["vacant"].append([round(e_, 1), round(n_, 1), round(degrees(atan2(-nx, -ny)) % 360, 1)])
+                    strips.append(Polygon([q(t - LOT/2 - .1, WALK), q(t + LOT/2 + .1, WALK),
+                                           q(t + LOT/2 + .1, WALK + 15), q(t - LOT/2 - .1, WALK + 15)]))
+                    stats["vacant"] += 1
+                t += LOT
+    # West of the railway only, inside the study's bounds.
+    west = Polygon([(805, -7100), *((x0 + scale*rail_edge[y] - 25, y0 - y*scale)
+                                    for y in range(len(rail_edge)-1, -1, -8)), (805, -1990)]).buffer(0)
+    west = west.intersection(box(805, -7100, 6000, -1990))
+    fabric["yards"] = yards(whole, kept + added, protected, reserved, strips, rows, west)
     courts = forecourts(rows, kept + added, blocked)
     courts += site_courts(rows, [s for s in landmarks if s.get("forecourt") and s.get("pts")], protected)
     fabric["aprons"].extend(courts)
     stats.update(forecourts=len(courts), alleys=len(fabric["alleys"]), porches=len(fabric["porches"]),
+                 yards=len(fabric["yards"]), vacant_drawn=len(fabric["vacant"]), lanes=len(lanes),
                  sheds=len(fabric["sheds"]), fences=len(fences), added=len(added), snapped=snapped,
                  replaced=len(refill))
     fabric["counts"] = stats
     return kept, added, fabric, trees
 
 
-SHOP_STREETS = ("state", "wabash", "michigan", "cermak", "22nd", "31st", "35th", "cottage grove", "roosevelt")
+SHOP_STREETS = ("state", "wabash", "michigan", "indiana", "cermak", "22nd", "31st", "35th", "cottage grove", "roosevelt")
+# T-4573. The share of lots built where the 1926 survey inks nothing: the 1938 aerial's
+# "about one in seven" vacant (SOUTH-FABRIC.md). It was .72, and with the kept survey
+# volumes in the way the blocks came out half open.
+VACANT_DRAW = .86
+OPEN_M = 35          # T-4573: off-grid volumes this near one another (twice over) share their ground
+DISTRICT = box(1150, -3760, 6000, 0)   # the Prairie Avenue study keeps its own ground
+
+
+def split_wide(face):
+    """T-4573. A face wider than a block and a half, as block-wide strips and the lanes between."""
+    fr = Frame(face.minimum_rotated_rectangle)
+    if fr.W < 150 or DISTRICT.contains(Point(fr.o)):
+        return [face], []
+    k = max(2, round(fr.W / 100))
+    step, big, lap = fr.W / k, 1e4, WALK - 3.5
+    parts, cuts = [], []
+    for i in range(k):
+        lo = -fr.W/2 + i*step - (lap if i else 0)
+        hi = -fr.W/2 + (i + 1)*step + (lap if i < k - 1 else 0)
+        part = face.intersection(Polygon([fr.p(-big, lo), fr.p(big, lo), fr.p(big, hi), fr.p(-big, hi)]))
+        parts.extend(g for g in getattr(part, "geoms", [part]) if g.geom_type == "Polygon" and g.area > 2500)
+    inside = face.buffer(-WALK)
+    for i in range(1, k):
+        v = -fr.W/2 + i*step
+        cut = LineString([fr.p(-big, v), fr.p(big, v)]).intersection(inside)
+        cuts.extend(g for g in getattr(cut, "geoms", [cut]) if g.geom_type == "LineString" and g.length > 20)
+    return parts, cuts
+
+
+def yards(faces, masses, protected, reserved, strips=(), rows=(), limit=None):
+    """T-4573. The ground of a built-up block: trodden earth, cinders and weeds from the
+    walk back to the alley, in place of the terrain's lawn. One sheet over every block
+    laid out here and round each survey volume standing off the grid; the Prairie Avenue
+    study, the landmark sites and everything else reserved keep their own ground."""
+    sheet = [f.buffer(-WALK + .3, join_style="mitre") for f in faces if not DISTRICT.contains(f.centroid)]
+    # In the Prairie Avenue study only the business side: everything west of Indiana Avenue
+    # and the lots on its east side, 38 m deep. Prairie and Calumet keep their lawns.
+    indiana = sorted((p for r in rows if r[5] == "South Indiana Avenue" for p in (r[:2], r[2:4])), key=lambda p: p[1])
+    keep = DISTRICT
+    if indiana:
+        (e0, n0), (e1, n1) = indiana[0], indiana[-1]
+        west = Polygon([(0, n0 - 500), (e0 + 38, n0 - 500), *((e + 38, n) for e, n in indiana), (e1 + 38, 0), (0, 0)])
+        sheet.extend(f.buffer(-WALK + .3, join_style="mitre").intersection(west)
+                     for f in faces if DISTRICT.contains(f.centroid))
+        keep = DISTRICT.difference(west)
+    cover = prep(unary_union(sheet))
+    pads = []
+    for m in masses:
+        if keep.contains(Point(m["e"], m["n"])) or cover.contains(Point(m["e"], m["n"])):
+            continue
+        pads.append(Polygon(corners(m["e"], m["n"], m["w"], m["d"], m["bearing_deg"])).buffer(8, join_style="mitre"))
+    sheet.extend(pads)
+    sheet.extend(strips)
+    if pads and limit is not None:
+        # The ground between volumes that stand within about 70 m of one another off the
+        # grid (the lofts and works east of Cottage Grove above 35th Street) is the same
+        # worn ground, not lawn: the survey shows it built on, and no source shows a lawn.
+        between = unary_union(pads + list(strips)).buffer(OPEN_M, join_style="mitre").buffer(-OPEN_M, join_style="mitre")
+        sheet.append(between.intersection(limit).difference(keep))
+    ground = unary_union(sheet).difference(unary_union([protected.buffer(-.65), reserved])).simplify(.4)
+    # Cut a large sheet by a grid, so each piece lies on ground it can follow.
+    pieces = []
+    for g in getattr(ground, "geoms", [ground]):
+        if g.geom_type != "Polygon" or g.area < 40:
+            continue
+        if g.area < 40000:
+            pieces.append(g)
+            continue
+        left, low, right, high = g.bounds
+        for i in range(int((right - left) // 180) + 1):
+            for j in range(int((high - low) // 180) + 1):
+                part = g.intersection(box(left + 180*i, low + 180*j, left + 180*(i+1), low + 180*(j+1)))
+                pieces.extend(q for q in getattr(part, "geoms", [part]) if q.geom_type == "Polygon" and q.area >= 40)
+    out = []
+    for g in pieces:
+        rings = [g.exterior, *(r for r in g.interiors if Polygon(r).area > 6)]
+        out.append([[round(x, 1) for p in list(r.coords)[:-1] for x in p] for r in rings])
+    return out
 
 
 def site_courts(rows, sites, protected):
@@ -500,7 +645,7 @@ def forecourts(rows, masses, blocked):
             continue
         for j in street_tree.query(plan, predicate="dwithin", distance=WALK + 14):
             line, name = lines[j], (rows[j][5] or "").lower()
-            if m["n"] > -3760 and m["e"] > 1150 and not any(k in name for k in ("michigan", "cermak", "roosevelt")):
+            if m["n"] > -3760 and m["e"] > 1150 and not any(k in name for k in ("michigan", "indiana", "cermak", "roosevelt")):
                 continue
             if not (any(k in name for k in SHOP_STREETS) or m.get("style") == 3) or "oakwood" in name:
                 continue
@@ -561,6 +706,11 @@ def apron(fr, a, v, b, sign, axis):
     return [[round(x, 2), round(y, 2)] for x, y in pts]
 
 
+# [depth, deck height, storey height] of a stoop, a flat's porch, a frame house's porch and a
+# rear porch (south-fabric-1933.js keeps the same table).
+PORCH_KINDS = [[1.6, 1.3, 0], [2.5, 1.1, 3.2], [2.5, .7, 3.2], [2.6, .9, 3.0]]
+
+
 def house(fr, fabric, mass, u, k, vs, edge, depth, typ):
     """One kit on k lots. vs is +1 for the +v frontage; edge is the lot line."""
     lot_u = u + k*LOT/2
@@ -618,27 +768,36 @@ def house(fr, fabric, mass, u, k, vs, edge, depth, typ):
             porch = [cu, v_front + vs*1.25, min(pw, 5.4), 2.5, 1.1 if typ == "flat" else .7,
                      3.2, levels]
         e, n = fr.p(porch[0], porch[1])
-        fabric["porches"].append([round(e, 2), round(n, 2), round(face, 1), round(porch[2], 2),
-                                  porch[3], porch[4], porch[5], porch[6]])
+        # T-4573: a row is [e, n, facing, width, kind, floors, front walk's run to the public
+        # walk]; the kind (PORCH_KINDS: its depth, deck and storey) replaces three columns.
+        kind = 0 if typ == "row" else 1 if typ == "flat" else 2
+        assert [porch[3], porch[4], porch[5]] == PORCH_KINDS[kind]
+        fabric["porches"].append([round(e, 1), round(n, 1), round(face, 1), round(porch[2], 1), kind, porch[6],
+                                  round(max(0., set_back - (porch[1] - v_front)*vs - porch[3]/2), 1)])
         v_back = v_front - vs*dep
         if typ != "row" and storeys >= 2:
             e, n = fr.p(cu, v_back - vs*1.3)
-            fabric["porches"].append([round(e, 2), round(n, 2), round((face + 180) % 360, 1),
-                                      round(min(pw, 4.6), 2), 2.6, .9, 3.0, storeys])
+            fabric["porches"].append([round(e, 1), round(n, 1), round((face + 180) % 360, 1),
+                                      round(min(pw, 4.6), 1), 3, storeys])
         alley_v = vs*(fr.W/2 - depth)
-        if h(cu, vs, 79) < .58 and abs(alley_v - v_back) > 10:
+        shed = h(cu, vs, 79) < .76 and abs(alley_v - v_back) > 10   # T-4573: was .58
+        if shed:
             e, n = fr.p(cu, alley_v + vs*3.3)
             brick = h(cu, 83) < .3
-            fabric["sheds"].append([round(e, 2), round(n, 2), round(face, 1), round(min(LOT - 1.4, 5.8), 2),
-                                    6.0, 2.7, int(brick), int(h(cu, 89) < .5)])
+            # T-4573: [e, n, facing, width, brick + 2 * gabled]; each is 6.0 m deep and 2.7 m high.
+            fabric["sheds"].append([round(e, 1), round(n, 1), round(face, 1), round(min(LOT - 1.4, 5.8), 1),
+                                    int(brick) + 2*int(h(cu, 89) < .5)])
         # Side fence on the lot line and the rear fence along the alley.
         for side in (u + LOT*i, u + LOT*(i + 1)):
             a = fr.p(side, v_back - vs*.4)
             b = fr.p(side, alley_v + vs*.2)
-            fabric["fences"].append([round(a[0], 2), round(a[1], 2), round(b[0], 2), round(b[1], 2), 1.6])
-        a = fr.p(u + LOT*i + .1, alley_v + vs*.2)
-        b = fr.p(u + LOT*(i + 1) - .1, alley_v + vs*.2)
-        fabric["fences"].append([round(a[0], 2), round(a[1], 2), round(b[0], 2), round(b[1], 2), 1.6])
+            fabric["fences"].append([round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)])
+        # T-4573: every fence is 1.6 m (the renderer's default), kept to a decimetre, and the
+        # alley fence is left out behind a garage, which fills the lot's width there.
+        if not shed:
+            a = fr.p(u + LOT*i + .1, alley_v + vs*.2)
+            b = fr.p(u + LOT*(i + 1) - .1, alley_v + vs*.2)
+            fabric["fences"].append([round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)])
     return True
 
 

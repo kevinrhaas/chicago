@@ -1636,8 +1636,9 @@ function patchFacade(material, south = null) {
       '#include <begin_vertex>', `#include <begin_vertex>\n${FACADE_VERTEX}${south?.eye ?? ''}`);
     shader.fragmentShader = FACADE_FRAGMENT_DECL + (south?.declarations ?? '') + shader.fragmentShader.replace(
       '#include <roughnessmap_fragment>', `${south?.walls ?? FACADE_FRAGMENT}\n#include <roughnessmap_fragment>`);
+    if (south?.uniforms) Object.assign(shader.uniforms, south.uniforms);   // T-4573: the South Side's lit windows
   };
-  material.customProgramCacheKey = () => south ? 'context-south-1933' : 'context-facade-t2833';
+  material.customProgramCacheKey = () => south ? 'context-south-1933-n' : 'context-facade-t2833';
   return material;
 }
 

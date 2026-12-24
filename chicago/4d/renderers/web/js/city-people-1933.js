@@ -30,6 +30,8 @@ export const N_26TH = -4565;
 export const SHARES = Object.freeze({ near_south: [0.744, 0.238, 0.018], douglas: [0.110, 0.888, 0.002] });
 
 const WALK_IN = 5.6, WALK_OUT = 6.9;   // the walk, from the street's centreline (m)
+/** East of South Park Avenue the streets lead to the fair's gates (T-4573). */
+export const FAIR_SIDE_E = 1700;
 
 function hash(s) {
   let h = 2166136261;
@@ -77,7 +79,9 @@ function outAt(kind, h) {
  */
 // T-4437: the walks were nearly empty (Kevin's round-4 audit: 0-2 people a block); some 2.6 times
 // as many walkers, twice the doorways, the waiting corners and the steps.
-export function createCityPeople1933(hour, traffic, { total = 2400 } = {}) {
+// T-4573: still 0-2 a street in the round-7 audit. Twice as many again, weighted harder to the
+// shop streets, the through streets and the blocks nearest the fair (east of South Park Avenue).
+export function createCityPeople1933(hour, traffic, { total = 5000 } = {}) {
   const pieces = traffic?.network?.pieces?.filter((p) => p.kind === 'public') ?? [];
   const built = traffic?.network?.built ?? (() => false);
   const prints = traffic?.network?.prints ?? [];
@@ -94,11 +98,12 @@ export function createCityPeople1933(hour, traffic, { total = 2400 } = {}) {
     for (let i = 1; i < stops.length; i++) {
       const s0 = stops[i - 1] + 9, s1 = stops[i] - 9;
       if (s1 - s0 < 30) continue;
-      blocks.push({ p, pts, cum, s0, s1, shop: SHOPPING.has(p.name), through: THROUGH.has(p.name) });
+      const mid = at(pts, cum, (s0 + s1) / 2);
+      blocks.push({ p, pts, cum, s0, s1, shop: SHOPPING.has(p.name), through: THROUGH.has(p.name), fair: mid.e > FAIR_SIDE_E });
     }
   }
   // The shopping streets busiest, then the through streets that lead to the fair.
-  const weight = (b) => (b.s1 - b.s0) * (b.shop ? 2.6 : b.through ? 1.7 : 1);
+  const weight = (b) => (b.s1 - b.s0) * (b.shop ? 3.2 : b.through ? 2.1 : 1) * (b.fair ? 1.45 : 1);
   const sum = blocks.reduce((a, b) => a + weight(b), 0) || 1;
   const walkers = Math.round(total * 0.6);
   for (const [bi, b] of blocks.entries()) {
@@ -146,7 +151,7 @@ export function createCityPeople1933(hour, traffic, { total = 2400 } = {}) {
     if (!b.shop) continue;
     for (const side of [-1, 1]) for (let s = b.s0 + 4; s < b.s1 - 4; s += 11) {
       const id = `shop-${bi}-${side > 0 ? 'r' : 'l'}-${Math.round(s)}`;
-      if (hash(id) > 0.15) continue;
+      if (hash(id) > 0.24) continue;   // T-4573: was .15
       const q = at(b.pts, b.cum, s), off = side * (WALK_OUT - 0.25);
       const e = q.e + off * q.v, n = q.n - off * q.u;
       if (!clearWalk(e, n)) continue;
@@ -196,7 +201,7 @@ export function createCityPeople1933(hour, traffic, { total = 2400 } = {}) {
   }
   for (const [fi, f] of prints.entries()) {
     const id = `porch-${fi}`;
-    if (hash(id) > 0.26) continue;
+    if (hash(id) > 0.36) continue;   // T-4573: was .26
     const ce = f.pts.reduce((a, q) => a + q[0], 0) / f.pts.length, cn = f.pts.reduce((a, q) => a + q[1], 0) / f.pts.length;
     // The nearest street point to the house.
     let best = null, bd = Infinity;

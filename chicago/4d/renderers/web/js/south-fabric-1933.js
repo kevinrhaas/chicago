@@ -4,8 +4,12 @@
 // Instanced unit boxes, split into bands of the city so the frustum can
 // drop what is behind the visitor. Light keeps roofs, sheds and alleys only.
 import * as T from 'three';
-import { applySurface1933, GRAVEL, CONCRETE, BOARDS } from './ground-materials-1933.js';
+import { applySurface1933, GRAVEL, CONCRETE, BOARDS, CLAY } from './ground-materials-1933.js';
+import { southLamps } from './south-lamps-1933.js';
 
+// [depth, deck height, storey height] of a stoop, a flat's porch, a frame house's porch and a
+// rear porch (tools/south_fabric_1933.py PORCH_KINDS).
+const PORCH_KINDS = [[1.6, 1.3, 0], [2.5, 1.1, 3.2], [2.5, .7, 3.2], [2.6, .9, 3.0]];
 const ROOFS = ['#55595d', '#45484c', '#6b5a4a', '#5d4f45', '#4b4540'];
 const BAND_M = 700;
 const up = new T.Vector3(0, 1, 0);
@@ -79,13 +83,140 @@ function withConfidence(geo) {
   return geo;
 }
 
+function ring() {
+  // T-4573. Four upright quads round a unit square: a roof's parapet, 8 triangles.
+  const p = [];
+  const quad = (a, b, c, d) => p.push(...a, ...b, ...c, ...a, ...c, ...d);
+  quad([-.5, 0, .5], [.5, 0, .5], [.5, 1, .5], [-.5, 1, .5]);
+  quad([.5, 0, -.5], [-.5, 0, -.5], [-.5, 1, -.5], [.5, 1, -.5]);
+  quad([.5, 0, .5], [.5, 0, -.5], [.5, 1, -.5], [.5, 1, .5]);
+  quad([-.5, 0, -.5], [-.5, 0, .5], [-.5, 1, .5], [-.5, 1, -.5]);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function tank(sides, under = true) {
+  // T-4573. A roof water tank: a stave tub of radius 1 and height 1.5 on a 1.6 m steel
+  // stand, under a low cone. Round, so `sides` is 28 on Full and 18 on Light.
+  const p = [], n = [];
+  const tri = (a, b, c, na, nb, nc) => { p.push(...a, ...b, ...c); n.push(...na, ...nb, ...nc); };
+  const y0 = 1.6, y1 = 3.1, tip = 3.75, eave = 1.12;
+  for (let i = 0; i < sides; i++) {
+    const a = i / sides * Math.PI * 2, b = (i + 1) / sides * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const na = [ca, 0, sa], nb = [cb, 0, sb];
+    tri([ca, y0, sa], [cb, y1, sb], [cb, y0, sb], na, nb, nb);
+    tri([ca, y0, sa], [ca, y1, sa], [cb, y1, sb], na, na, nb);
+    const ra = [ca * .5, .87, sa * .5], rb = [cb * .5, .87, sb * .5];
+    tri([ca * eave, y1, sa * eave], [0, tip, 0], [cb * eave, y1, sb * eave], ra, [(ca + cb) * .25, .87, (sa + sb) * .25], rb);
+    if (under) tri([cb, y0, sb], [0, y0, 0], [ca, y0, sa], [0, -1, 0], [0, -1, 0], [0, -1, 0]);
+  }
+  // Four legs and the deck they carry.
+  const box = (x0, x1, ya, yb, z0, z1) => {
+    const c = [[x0, ya, z0], [x1, ya, z0], [x1, ya, z1], [x0, ya, z1], [x0, yb, z0], [x1, yb, z0], [x1, yb, z1], [x0, yb, z1]];
+    for (const [i, j, k, l, nn] of [[0, 1, 5, 4, [0, 0, -1]], [1, 2, 6, 5, [1, 0, 0]], [2, 3, 7, 6, [0, 0, 1]], [3, 0, 4, 7, [-1, 0, 0]], [4, 5, 6, 7, [0, 1, 0]]]) {
+      tri(c[i], c[k], c[j], nn, nn, nn); tri(c[i], c[l], c[k], nn, nn, nn);
+    }
+  };
+  for (const [x, z] of [[-.7, -.7], [.7, -.7], [.7, .7], [-.7, .7]]) box(x - .07, x + .07, 0, y0, z - .07, z + .07);
+  box(-.95, .95, y0 - .1, y0, -.95, .95);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+  return g;
+}
+
+// T-4573. The ground of the built-up blocks: polygons with holes, triangulated here.
+function sheets(list, ground, lift) {
+  const p = [];
+  for (const rings of list) {
+    const pts = rings.map((r) => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i], r[i + 1])); return o; });
+    const all = pts.flat();
+    const ys = all.map((q) => ground(q.x, q.y));
+    // Only flat city ground; on a bank the terrain keeps its own cover.
+    let low = Infinity, high = -Infinity;
+    for (const y of ys) { if (y < low) low = y; if (y > high) high = y; }
+    if (!(high - low < .12)) continue;
+    const outer = T.ShapeUtils.isClockWise(pts[0]) ? pts[0].slice().reverse() : pts[0];
+    const holes = pts.slice(1).map((h) => (T.ShapeUtils.isClockWise(h) ? h : h.slice().reverse()));
+    const flat = [outer, ...holes].flat();
+    for (const [a, b, c] of T.ShapeUtils.triangulateShape(outer, holes)) {
+      // Face up: counter-clockwise in (e, n) is clockwise in (x, z = -n).
+      for (const q of [flat[a], flat[b], flat[c]]) p.push(q.x, high + lift, -q.y);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('_confidence', new T.Float32BufferAttribute(new Float32Array(p.length / 3).fill(1), 1));
+  const nrm = new Float32Array(p.length);
+  for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
+  g.setAttribute('normal', new T.Float32BufferAttribute(nrm, 3));
+  return g;
+}
+
+// Trodden earth with cinder patches and weeds, over the surface's own grain
+// (ground-materials-1933.js gives vS33P, the world metres, and s33Noise).
+function yardGround(material) {
+  const prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '|south-yard-1';
+  material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    prior.call(this, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+    {
+      float yardA = s33Noise(vS33P * .085 + 3.7), yardB = s33Noise(vS33P * .31 + 11.3);
+      float yardC = s33Noise(vS33P * 2.3 + 5.1), clod = s33Noise(vS33P * 7.3 + 1.7) - .5;
+      float yardPx = max(fwidth(vS33P.x), fwidth(vS33P.y));
+      float nearby = 1. - smoothstep(.008, .05, yardPx);
+      float weeds = smoothstep(.4, .58, .58 * yardA + .42 * yardB + .2 * (yardC - .5) + .22 * clod * nearby);
+      float cinder = smoothstep(.55, .75, s33Noise(vS33P * .12 + 23.));
+      float grit = s33Hash(floor(vS33P * 43.)) - .5;
+      vec3 earth = diffuseColor.rgb * mix(vec3(1.), vec3(.56, .56, .6), cinder * (1. - weeds));
+      earth *= 1. + .2 * clod + nearby * .3 * grit;
+      // Blades and seed heads close up, so a weed patch is not a green stain.
+      float blades = s33Noise(vS33P * vec2(37., 29.) + 3.) * s33Noise(vS33P * vec2(11., 13.) + 9.);
+      vec3 green = mix(vec3(.075, .115, .04), vec3(.17, .165, .07), s33Noise(vS33P * .7 + 31.)) * (.7 + .6 * yardC);
+      green *= mix(1., .55 + 1.9 * blades, nearby) * mix(1., 2. * s33Tex.r, .6);
+      diffuseColor.rgb = mix(earth, green, weeds * .9);
+    }
+    #include <roughnessmap_fragment>`);
+  };
+  material.needsUpdate = true;
+  return material;
+}
+
+// A weed clump: each upright quad cut to a ragged row of stems, darker at the foot, so a
+// vacant lot's weeds are not coloured cards.
+function tufts(material) {
+  const prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '|south-weeds-1';
+  material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    prior.call(this, shader, renderer);
+    shader.vertexShader = 'varying vec3 vWeed;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vWeed = vec3(position.x + position.z + .5, position.y, fract((instanceMatrix[3].x + instanceMatrix[3].z) * .37));`);
+    shader.fragmentShader = 'varying vec3 vWeed;\n' + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    {
+      float stem = vWeed.x * 13. + vWeed.z * 7.;
+      float cell = floor(stem), across = abs(fract(stem) - .5) * 2.;
+      float reach = .28 + .72 * fract(sin(cell * 12.9898 + vWeed.z * 78.233) * 43758.5453);
+      reach *= 1. - .55 * pow(abs(vWeed.x - .5) * 2., 2.);
+      if (vWeed.y > reach * (1. - pow(across, 1.6))) discard;
+      diffuseColor.rgb *= (.5 + .75 * vWeed.y / reach) * (.82 + .36 * fract(cell * .618));
+    }`);
+  };
+  material.needsUpdate = true;
+  return material;
+}
+
 // Collect transforms per band of the city, then make one instanced mesh each.
 class Batch {
-  constructor(name, geo, material) {
+  constructor(name, geo, material, band = BAND_M) {
     this.name = name; this.geo = withConfidence(geo); this.material = material; this.bands = new Map();
+    this.band = band;
   }
   add(e, n, y, bearing, sx, sy, sz, colour) {
-    const key = Math.floor(n / BAND_M);
+    const key = Math.floor(n / this.band);
     if (!this.bands.has(key)) this.bands.set(key, []);
     this.bands.get(key).push([e, n, y, bearing, sx, sy, sz, colour]);
   }
@@ -187,6 +318,12 @@ function bottomOf(m, ground) {
   return low - .04;
 }
 
+// A point in a mass's own frame (a across its width, b along its depth), in (e, n).
+function onMass(m, a, b) {
+  const t = m.bearing_deg * Math.PI / 180, u = [Math.sin(t), Math.cos(t)], v = [u[1], -u[0]];
+  return [m.e + b * u[0] + a * v[0], m.n + b * u[1] + a * v[1]];
+}
+
 export function southFabric(doc, ground, confidence, detail) {
   const fabric = doc.south_fabric;
   const pieces = [];
@@ -223,9 +360,18 @@ export function southFabric(doc, ground, confidence, detail) {
   const parts = new Batch('porches', unitBox(), solid);
   const posts = new Batch('porch-posts', cross(), timber);
   const rails = new Batch('porch-rails', panel(), timber);
+  const frontWalks = [];
   if (!light) {
-    for (const [e, n, face, w, depth, deck, roofH, levels] of fabric.porches) {
+    for (const [e, n, face, w, kind, levels, run] of fabric.porches) {
+      const [depth, deck, roofH] = PORCH_KINDS[kind];
       const g = ground(e, n);
+      if (run > .25) {
+        // T-4573: the front walk, from the steps out to the public walk.
+        const t = face * Math.PI / 180, f = [Math.sin(t), Math.cos(t)], s = [f[1], -f[0]];
+        const a = depth / 2 - .1, b = depth / 2 + run + .12, half = roofH ? .6 : .5;
+        frontWalks.push([[e + f[0] * a - s[0] * half, n + f[1] * a - s[1] * half], [e + f[0] * a + s[0] * half, n + f[1] * a + s[1] * half],
+          [e + f[0] * b + s[0] * half, n + f[1] * b + s[1] * half], [e + f[0] * b - s[0] * half, n + f[1] * b - s[1] * half]]);
+      }
       const shade = hash(e, n, 2);
       const paint = shade < .45 ? '#d8d2c2' : shade < .7 ? '#8a7a64' : shade < .85 ? '#5f6a5a' : '#6d4a3a';
       const floor = '#7b6a55';
@@ -261,21 +407,92 @@ export function southFabric(doc, ground, confidence, detail) {
     }
   }
 
-  // Garages and sheds on the alley.
-  const sheds = new Batch('sheds', unitBox(), solid);
+  // Garages and sheds on the alley. T-4573: the frame ones take the fences' boards, the
+  // brick ones (with the chimneys and ash pits below) a fired-clay grain; they were bare.
+  const boarded = applySurface1933(mat({ color: 0xffffff }),
+    { project: 'object', layer: BOARDS, light, strength: .85, relief: .8, rough: .6 });
+  const brickwork = applySurface1933(mat({ color: 0xffffff }),
+    { project: 'object', layer: CLAY, light, strength: .8, relief: .7, rough: .6 });
+  const sheds = new Batch('sheds', unitBox(), boarded);
+  const bricks = new Batch('brickwork', unitBox(), brickwork, light ? 2 * BAND_M : BAND_M);
   const shedRoofs = new Batch('shed-roofs', gableRoof(), roofing);
-  for (const [e, n, face, w, d, hgt, brick, gable] of fabric.sheds) {
+  for (const [e, n, face, w, flags] of fabric.sheds) {
+    const d = 6, hgt = 2.7, brick = flags & 1, gable = flags & 2;
     const g = ground(e, n) - .03;
     const wall = brick ? '#8c5644' : ['#8d8370', '#a49985', '#6f6a5c', '#7d6c58'][Math.floor(hash(e, n, 3) * 4)];
-    sheds.add(e, n, g, face, w, hgt, d, wall);
+    (brick ? bricks : sheds).add(e, n, g, face, w, hgt, d, wall);
     if (gable) shedRoofs.add(e, n, g + hgt, face + 90, d + .3, 1.2, w + .3, '#4d4a46');
-    else sheds.add(e, n, g + hgt, face, w + .2, .12, d + .2, '#3f3c39');
+    else if (!light) sheds.add(e, n, g + hgt, face, w + .2, .12, d + .2, '#3f3c39');
+    // An ash pit by the alley beside about one garage in three: a low brick box.
+    if (!light && hash(e, n, 5) < .34) {
+      const t = (face + 90) * Math.PI / 180, off = w / 2 + .95;
+      bricks.add(e + Math.sin(t) * off, n + Math.cos(t) * off, g, face, 1.25, .95, 1.25, '#7b5446');
+    }
+  }
+
+  // T-4573. What stands on the roofs: a parapet round each flat one, chimneys, the
+  // stair and skylight heads of the shops and lofts, and water tanks on the taller
+  // lofts. All of it is the period's pattern, seeded from the building's place.
+  const parapets = new Batch('parapets', ring(), mat({ color: 0xffffff, side: T.DoubleSide }), light ? 2 * BAND_M : BAND_M);
+  const tanks = new Batch('water-tanks', tank(light ? 16 : 24, !light), boarded, 1e6);
+  for (const m of doc.background_massing?.masses ?? []) {
+    const top = bottomOf(m, ground) + m.height_m, r = hash(m.e, m.n, 6), area = m.w * m.d;
+    const flat = m.roof !== 'gable', big = m.style >= 2;
+    if (flat && (!light || area >= 200)) {
+      const c = new T.Color(m.color).multiplyScalar(.82);
+      parapets.add(m.e, m.n, top - .02, m.bearing_deg, m.w - .06, big ? .75 + .5 * r : .4 + .35 * r, m.d - .06, '#' + c.getHexString());
+    }
+    // A chimney toward the back of a house or flat; a second on the bigger ones.
+    const stacks = m.style === 3 ? (r < .4 ? 1 : 0) : light ? (r < .22 ? 1 : 0) : 1;
+    for (let k = 0; k < stacks; k++) {
+      const side = (hash(m.e, m.n, 7 + k) < .5 ? -1 : 1) * (m.w / 2 - .5), back = (k ? .1 : -.3 + .12 * r) * m.d;
+      const [e, n] = onMass(m, side, back);
+      const size = m.style === 3 ? 1.3 : .55 + .2 * r, tall = m.style === 3 ? 4 + 5 * r : flat ? 1.5 + .9 * r : m.rise_m * .55 + 1.1;
+      bricks.add(e, n, top - .05, m.bearing_deg, size, tall, size * (m.style === 3 ? 1 : 1.35), m.style === 3 ? '#7a4a3a' : '#84594a');
+    }
+    // The head of the stair or a skylight on a shop or loft roof.
+    if (flat && big && !light && r > .35 && Math.min(m.w, m.d) > 9) {
+      const [e, n] = onMass(m, (r - .6) * m.w * .5, (hash(m.e, m.n, 9) - .5) * m.d * .5);
+      bricks.add(e, n, top - .05, m.bearing_deg, 2.6, 2.3, 3.2, '#6f5348');
+    }
+    if (m.style === 3 && m.height_m >= 15 && Math.min(m.w, m.d) > 12 && hash(m.e, m.n, 10) < (light ? .3 : .5)) {
+      const [e, n] = onMass(m, (hash(m.e, m.n, 11) - .5) * (m.w - 9), (hash(m.e, m.n, 12) - .5) * (m.d - 9));
+      const k = 1.9 + .6 * r;
+      tanks.add(e, n, top - .05, m.bearing_deg + 45 * r, k, k, k, r < .5 ? '#6b5a48' : '#5a5148');
+    }
+  }
+
+  // T-4573. A vacant lot drawn as one: rank weeds, on some a board fence along the
+  // walk, on some a billboard on posts. Light keeps the fences and billboards.
+  const weeds = new Batch('weeds', cross(), tufts(mat({ color: 0xffffff, side: T.DoubleSide })), 1e6);
+  const hoardings = new Batch('hoardings', panel(), timber, 1e6);
+  const POSTER = ['#d8cfae', '#a34f3c', '#41707a', '#c8a44a', '#e6e0cf', '#5d7a4c'];
+  for (const [e, n, face] of fabric.vacant ?? []) {
+    const g = ground(e, n) - .03, t = face * Math.PI / 180, f = [Math.sin(t), Math.cos(t)], s = [f[1], -f[0]];
+    const r = hash(e, n, 14);
+    if (r < .34) {
+      const tone = ['#7a7062', '#8c8270', '#6b6356'][Math.floor(hash(e, n, 15) * 3)];
+      hoardings.add(e, n, g, face, 6.9, 1.75, 1, tone);
+    } else if (r < .56) {
+      // The poster in a dark frame, on two posts, set a little back from the walk.
+      const be = e - f[0] * 1.2, bn = n - f[1] * 1.2;
+      hoardings.add(be, bn, g + 1.25, face, 6.4, 3.0, 1, '#2f3b33');
+      hoardings.add(be + f[0] * .05, bn + f[1] * .05, g + 1.4, face, 6.1, 2.7, 1, POSTER[Math.floor(hash(e, n, 16) * POSTER.length)]);
+      for (const side of [-2.6, 2.6]) {
+        hoardings.add(be - f[0] * .06 + s[0] * side, bn - f[1] * .06 + s[1] * side, g, face, .16, 1.3, 1, '#4a4238');
+      }
+    }
+    for (let k = 0; k < (light ? 0 : 5); k++) {
+      const a = (hash(e, n, 20 + k) - .5) * 6.4, b = 1.5 + hash(e, n, 30 + k) * 10.5, tall = .45 + .75 * hash(e, n, 40 + k);
+      weeds.add(e + s[0] * a - f[0] * b, n + s[1] * a - f[1] * b, g, hash(e, n, 50 + k) * 180, .9 + tall, tall, .9 + tall,
+        ['#5c6b33', '#77793f', '#8a8148', '#4f6030'][Math.floor(hash(e, n, 60 + k) * 4)]);
+    }
   }
 
   // Board fences between the back yards and along the alleys.
   const fences = new Batch('fences', panel(), timber);
   if (!light) {
-    for (const [e0, n0, e1, n1, hgt] of fabric.fences) {
+    for (const [e0, n0, e1, n1, hgt = 1.6] of fabric.fences) {
       const L = Math.hypot(e1 - e0, n1 - n0);
       if (L < .5) continue;
       const e = (e0 + e1) / 2, n = (n0 + n1) / 2;
@@ -286,14 +503,24 @@ export function southFabric(doc, ground, confidence, detail) {
   }
 
   const meshes = [...roofs.meshes(), ...ends.meshes(), ...parts.meshes(), ...posts.meshes(),
-    ...rails.meshes(), ...sheds.meshes(),
-    ...shedRoofs.meshes(), ...fences.meshes()];
+    ...rails.meshes(), ...sheds.meshes(), ...bricks.meshes(), ...parapets.meshes(), ...tanks.meshes(),
+    ...shedRoofs.meshes(), ...fences.meshes(), ...weeds.meshes(), ...hoardings.meshes()];
+
+  // T-4573. The blocks' own ground, under everything else here.
+  if (fabric.yards?.length) {
+    const mesh = new T.Mesh(sheets(fabric.yards, ground, .012),
+      mat({ color: '#716658', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    mesh.name = 'context:fair:south-fabric:yards';
+    mesh.receiveShadow = true;
+    yardGround(applySurface1933(mesh.material, { layer: GRAVEL, light, strength: .7, relief: .6, rough: .8, broad: .2 }));
+    meshes.push(mesh);
+  }
 
   // Cinder alleys and the paving in front of the shops. T-4437: each takes the existing 1904
   // surface sheet for its kind (earth and cinders; the Portland cement walk) once it loads.
   if (fabric.alleys.length) {
     const mesh = new T.Mesh(ribbon(fabric.alleys, 4.88, ground, .035),
-      mat({ color: '#6e675d', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      mat({ color: '#6e675d', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     mesh.name = 'context:fair:south-fabric:alleys';
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/alley/earth_and_cinders', 4, light);
@@ -301,8 +528,8 @@ export function southFabric(doc, ground, confidence, detail) {
     meshes.push(mesh);
   }
   if (fabric.aprons.length) {
-    const mesh = new T.Mesh(polygons(fabric.aprons, ground, .03),
-      mat({ color: '#b7afa0', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    const mesh = new T.Mesh(polygons([...fabric.aprons, ...frontWalks], ground, .03),
+      mat({ color: '#b7afa0', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     mesh.name = 'context:fair:south-fabric:shop-paving';
     mesh.receiveShadow = true;
     surface(mesh, 'pbr/walk/portland_cement_walk', 3.048, light);
@@ -310,5 +537,7 @@ export function southFabric(doc, ground, confidence, detail) {
     meshes.push(mesh);
   }
   for (const mesh of meshes) pieces.push({ mesh, record });
+  // T-4573: the main streets' lamps (their own record), lit from dusk.
+  pieces.push(...southLamps(doc, ground, confidence, detail).pieces);
   return { pieces };
 }

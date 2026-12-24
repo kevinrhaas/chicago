@@ -1,6 +1,37 @@
 // T-4272. A street-height reading of the South Side massing. Match the
 // palette families in context/1904.json used by fair_mainland_1933.py.
 // Inferred lots, windows and store entrances are not property records.
+import { onDaylight, minutesOf } from './time-of-day.js';
+import { windowGlowFor } from './night-lights.js';
+
+// T-4573. The South Side by night: a share of the flats' windows and of the shop
+// fronts lit, through the scene's own clock (time-of-day.js) and the same fade the
+// other years' windows use (night-lights.js windowGlowFor), brought on at dusk as the
+// fair's lamps are (fair-lighting-1933.js fairDusk: the sun 3 degrees up to 4 under).
+// Which window is lit is seeded from the wall; the shares by hour are reconstructed.
+export const uniforms = {
+  uSouthNight: { value: 0 },   // 0 by day, 1 once it is dark
+  uSouthShare: { value: 0 },   // the share of house and flat windows lit at this hour
+  uSouthShop: { value: 0 },    // the share of shop fronts lit
+  uSouthGain: { value: 1 },    // lamps lifted while the twilight sky is still bright (south-lamps-1933.js)
+};
+/** [from minute, flats, shops]: evening at home, the late shops, the small hours, early risers. */
+export const LIT_BY_HOUR = [[0, .06, .1], [300, .16, .06], [420, .1, .2], [1020, .46, .7], [1350, .24, .42], [1410, .12, .2]];
+export function litAt(minute) {
+  let row = LIT_BY_HOUR[0];
+  for (const r of LIT_BY_HOUR) if (minute >= r[0]) row = r;
+  return row;
+}
+onDaylight(({ grade, elevationDeg, sunTime }) => {
+  const t = Number.isFinite(elevationDeg) ? Math.min(1, Math.max(0, (3 - elevationDeg) / 7)) : 0;
+  const solar = windowGlowFor(grade), dusk = t * t * (3 - 2 * t);
+  uniforms.uSouthNight.value = Math.max(solar, dusk);
+  uniforms.uSouthGain.value = 1 + 2.5 * Math.max(0, dusk - solar);
+  const [, flats, shops] = litAt(minutesOf(sunTime) ?? 0);
+  uniforms.uSouthShare.value = flats;
+  uniforms.uSouthShop.value = shops;
+});
+
 const stone = new Set(['#b8ae95','#8c7462','#a09a8a']);
 const frame = new Set(['#e3ddcc','#d6caa5','#a8a79a','#8e8b68','#c9c3b0']);
 export function finishCode(color) {
@@ -10,16 +41,19 @@ export function finishCode(color) {
 // Interpolate the direction to the eye in metres along, up and out from
 // this wall, even on rotated Sanborn outlines. The fourth component runs
 // down the projecting cornice in Full. Light has a flush parapet.
-export const varying = 'varying vec4 vSouthEye;\n';
+// T-4573: vSouthRoof carries the roof's own metres (x, z) and half its size.
+export const varying = 'varying vec4 vSouthEye;\nvarying vec4 vSouthRoof;\n';
 export const eye = `
   vec3 eyeVector = cameraPosition - (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz;
   vec3 axisX = instanceMatrix[0].xyz / fsc.x;
   vec3 axisZ = instanceMatrix[2].xyz / fsc.z;
   vSouthEye = vec4(dot(eyeVector, xFace ? axisZ : axisX), eyeVector.y,
                    abs(dot(eyeVector, xFace ? axisX : axisZ)), aCorn.w);
+  vSouthRoof = vec4(position.x * fsc.x, position.z * fsc.z, .5 * fsc.x, .5 * fsc.z);
 `;
 
 export const declarations = varying + `
+uniform float uSouthNight, uSouthShare, uSouthShop;
 // Stable per stone, brick, or pane. No image fetches or time dependence.
 float southHash(vec2 p) {
   vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
@@ -63,13 +97,41 @@ if (vWall == 0.) {
   float down = vSouthEye.w;
   float seam = fBox(down-.29,.068,max(fwidth(down),.002));
   vec3 edge = mix(diffuseColor.rgb,vec3(.21,.19,.165),.47);
-  diffuseColor.rgb = down > .001 ? edge*(.84+.23*seam-.36*down)
-                                 : mix(vec3(.09,.086,.081),edge,.19);
+  if (down > .001) diffuseColor.rgb = edge*(.84+.23*seam-.36*down);
+  else {
+    // T-4573. A tar and gravel roof seen from above: the felt's laps, the gravel's
+    // speckle, patched and ponded places, and the lighter coping of the parapet
+    // round its edge. One roof in three is the paler gravel, the rest tar.
+    vec2 r = vSouthRoof.xy;
+    float inset = min(vSouthRoof.z-abs(r.x), vSouthRoof.w-abs(r.y));
+    float seedR = vFacB.z;
+    float rpx = max(max(fwidth(r.x), fwidth(r.y)), .0005);
+    float close = 1.-smoothstep(.03,.16,rpx);
+    vec2 rw = r + seedR*vec2(91.,57.);
+    float grit = southHash(floor(rw*17.)) - .5;
+    vec2 cellP = floor(rw*.42), cellF = fract(rw*.42);
+    cellF = cellF*cellF*(3.-2.*cellF);
+    float slow = mix(mix(southHash(cellP),southHash(cellP+vec2(1.,0.)),cellF.x),
+                     mix(southHash(cellP+vec2(0.,1.)),southHash(cellP+1.),cellF.x),cellF.y);
+    float gravel = step(.66, fract(seedR*7.31));
+    vec3 tar = mix(vec3(.082,.079,.076), vec3(.215,.2,.176), gravel);
+    tar = mix(tar, edge, .1) * (.82 + .36*slow);
+    tar *= 1. + close*grit*mix(.34,.5,gravel);
+    float lapW = max(rpx, .012);
+    float lap = (1.-smoothstep(lapW, 2.*lapW, abs(fract(r.x/.914)-.5)*.914)) * (1.-smoothstep(.05,.3,rpx));
+    tar *= 1. - .26*lap*(1.-gravel);
+    tar *= 1. - .2*smoothstep(.62,.8,slow)*(1.-smoothstep(.4,1.6,rpx));
+    float cope = 1.-smoothstep(.27-rpx, .27+rpx, inset);
+    float gutter = (1.-smoothstep(.27, .27+max(.1,2.*rpx), inset)) - cope;
+    vec3 coping = mix(edge, vec3(.4,.385,.35), .62);
+    diffuseColor.rgb = mix(tar*(1.-.4*max(gutter,0.)), coping, cope);
+  }
 } else {
   float kind=vFacB.x, finish=vFacB.y, seed=vFacB.z;
   float x=vFacA.x+vFacA.z, y=vFacA.y, width=2.*vFacA.z, H=vFacA.w;
   vec2 aa=max(fwidth(vFacA.xy), vec2(.0001));
   float px=max(aa.x,aa.y);
+  vec3 southGlow=vec3(0.);
   float visible=1.-smoothstep(.33,.86,px);
   vec3 original=diffuseColor.rgb;
   vec3 distant=mix(original, vec3(.23,.216,.20),.38) * .83;
@@ -198,9 +260,36 @@ if (vWall == 0.) {
         inside *= .67+.33*smoothstep(.0,.26,min(margin.x,ext.y-inner.y));
         vec3 portal=mix(reveal,inside,southBox(inner,ext,aa));
         wall=mix(wall,portal,opening);
+        // T-4573. By night a share of these are lit from within: the lamp behind a
+        // drawn blind, a bare bulb in a hall, the shop's display. The frame and bars
+        // stay dark against it. 0 by day, so the day frame is the one before.
+        if (uSouthNight > 0.) {
+          float pick=southHash(vec2((display ? .37 : uid)*37.+seed*13.,lot*5.+level*3.+1.));   // one shop, one switch
+          float on=step(pick,display ? uSouthShop : door ? uSouthShare*.5 : uSouthShare);
+          float warmth=southHash(vec2(pick*91.,uid));
+          vec3 lamp=mix(vec3(1.,.46,.14),vec3(1.,.62,.28),warmth);
+          float up=clamp(.5+.5*inner.y/ext.y,0.,1.);   // 0 at the sill, 1 at the head
+          float fall;
+          if (display) {
+            // Lamps over the display: bright under the transom, falling to the goods,
+            // which stand dark against the back of the window.
+            float goods=southHash(vec2(floor(u*1.7+uid*7.),uid+3.));
+            float stock=smoothstep(0.,.04,up-(.14+.27*goods));
+            fall=(.11+.3*up*up)*(.4+.6*stock);
+          } else {
+            // A blind drawn part of the way: the blind glows evenly, the room under it more.
+            float blind=.3+.6*southHash(vec2(pick*17.,level+uid));
+            fall=(up>1.-blind ? .2 : .33)*(.72+.5*warmth)*(1.-.3*abs(inner.x)/max(ext.x,.01));
+          }
+          southGlow=lamp*on*fall*pane*(1.-.88*bar*(1.-smoothstep(.038,.14,px)))
+                    *southBox(inner,ext,aa)*opening;
+        }
       }
     }
     diffuseColor.rgb=mix(distant,wall,visible);
   } else diffuseColor.rgb=distant;
+  // Past the reach of the drawn windows the wall keeps their mean glow.
+  float farShare=kind>1.5 && kind<2.5 ? .5*(uSouthShare+uSouthShop) : kind>2.5 ? .35*uSouthShare : uSouthShare;
+  totalEmissiveRadiance += uSouthNight*(southGlow*visible + (1.-visible)*vec3(1.,.62,.3)*.02*farShare);
 }
 `;
