@@ -34,7 +34,7 @@ import * as THREE from 'three';
 import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
-import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, CARRY_HOLDS } from './human-tasks.js';
+import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold } from './human-tasks.js';
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
@@ -449,6 +449,14 @@ const HAUL_TURN_K = 0.7, HAUL_TURN_MAX = 0.12;
 const LINE_FROM = Object.freeze({ l: { head: [-0.3, 0.16, 0.16], at: [-0.12, -0.36, 0.14] }, r: { head: [-0.2, 0.2, 0.3], at: [0.08, -0.4, 0.1] } });
 // T-3553: in a full skirt the head is taken up from out past her hem on the right, not from beside her foot under it.
 const LINE_FROM_SKIRT = Object.freeze({ l: { head: [-0.72, 0.22, 0.3], at: [-0.12, -0.36, 0.14] }, r: { head: [-0.66, 0.26, 0.42], at: [0.08, -0.4, 0.1] } });
+/**
+ * T-4317 (H32): a long tool is brought from its carry to the work, and put back, over this share
+ * of the ease (TASK_EASE_S), the hands going with it. It went in a twentieth of the ease: a broom
+ * carried over the shoulder in a full skirt (human-tasks.js SKIRT_CARRY_HOLDS) was there in one
+ * frame and on the ground in the next, and back the same way when she was called away; at a man's
+ * side it went round 40 to 50 degrees in the frame, a hand's reach from the fist.
+ */
+export const LINE_SWING = 0.85;
 const TASK_LC = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
 // T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
 // their dresses"): what is in the hands is kept outside the hanging cloth (human-skirt.js `depth`)
@@ -1497,7 +1505,8 @@ export class HumanActor {
       const tp = s.topPush, tk = tp?.m > 0 ? tp.m * e : 0;
       out.line = { ...keys.line, at: keys.line.at.map((v, i) => from.at[i] + (v - from.at[i]) * e + (i === 0 ? tp?.x ?? 0 : i === 2 ? tp?.z ?? 0 : 0) * tk), tool, spec: LONG_TOOLS[tool], frame: lineFrame,
         headAt: this.spotPoint(x, y, z, s.headAt ??= new THREE.Vector3()) };
-      out.w = Math.min(1, at * 5);
+      // T-4317 (H32): the hands go to the work with the tool, as it is brought there (placeTaskThings).
+      out.w = Math.min(1, at / LINE_SWING);
     } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at });
     // The hold a tool is carried in, where the work is not being done.
     let carry = walkHands(s.kind, { skirt: !!this.dressed });
@@ -1792,31 +1801,36 @@ export class HumanActor {
         const c = this.taskGrip(f, side, { ...hands, w: 0, holdW: 1 });
         const carried = lineFrame(null, TASK_V.copy(c.pos).addScaledVector(c.a, -(hold?.slide ?? 0.6) * k), TASK_V2.copy(c.pos).addScaledVector(c.a, k), k, TASK_LC);
         // At work: from the head on the ground to the upper fist, as the hands were put on it.
-        const wk = Math.min(1, (hands?.w ?? 0) * 4);
+        const wk = hands?.w ?? 0;
         if (line && line.tool === kind && wk > 0.001) {
           const top = this.actions.gripFrame(line.top);
           const worked = top ? lineFrame(kind, line.head, top.pos, k, TASK_LW) : null;
           if (worked) {
             const e = wk * wk * (3 - 2 * wk);
             placeLine(g, worked);
-            if (e < 0.999 && this.dressed && hold !== CARRY_HOLDS[kind]) {
-              // T-3553: taken down off the shoulder to the work (or up to it): the head comes round
-              // out from the body on its way, never through her, both ends eased between the two.
-              const hc = TASK_V3.copy(carried.origin), tc = CLOTH_P.copy(carried.origin).addScaledVector(carried.y, k);
-              const head = hc.lerp(worked.origin, e), top = tc.lerp(TASK_V.copy(worked.origin).addScaledVector(worked.y, k), e);
+            if (e < 0.999) {
+              // T-4317 (H32): between the carry and the work the tool is in the fist that carries it,
+              // and its handle turns from the one lie to the other. Off a shoulder (T-3553) the two
+              // lies are all but opposite: there it is tipped forward over the top, its head up
+              // before her and down to the ground, never through her. (Both ends were eased straight
+              // across before: the handle went round in a frame or two in the middle of the way.)
+              const d0 = carried.y, d1 = worked.y, opp = Math.max(0, -d0.dot(d1));
               const o = this.spotPoint(0, 0, 0, CLOTH_V);
-              CLOTH_AX.set(head.x - o.x, 0, head.z - o.z);
-              if (CLOTH_AX.lengthSq() < 1e-6) this.spotPoint(-1, 0, 0, CLOTH_AX).sub(o).setY(0);
-              head.addScaledVector(CLOTH_AX.normalize(), 0.45 * k * Math.sin(Math.PI * e));
-              placeLine(g, lineFrame(null, head, top, k, TASK_LT));
-              this.keepToolOut(side, g, kind, f.pos, dt);
-            } else if (e < 0.999) {
-              // Eased from the carry to the work: between the two placings.
+              const via = TASK_V3.set(0, -1, 0).sub(this.spotPoint(0, 0, 1, CLOTH_AX).sub(o).setY(0).normalize());
+              const chord = CLOTH_P.copy(d1).sub(d0);
+              if (chord.lengthSq() > 1e-6) via.addScaledVector(chord, -via.dot(chord) / chord.lengthSq());
+              const d = TASK_V.copy(d0).lerp(d1, e).addScaledVector(via.normalize(), opp * Math.sin(Math.PI * e)).normalize();
+              // The fist slides along the handle from where it carries it to where it works it.
+              const sc = (hold?.slide ?? 0.6) * k, sw = Math.max(0.25 * k, Math.min(1.6 * k, TASK_V2.copy(f.pos).sub(worked.origin).dot(d1)));
+              // Onto the work's own line only as it arrives (the hands are still coming to it till then).
+              const head = TASK_V2.copy(f.pos).addScaledVector(d, -(sc + (sw - sc) * e)).lerp(worked.origin, e ** 12);
+              placeLine(g, lineFrame(null, head, CLOTH_P.copy(head).addScaledVector(d, k), k, TASK_LT));
+              // Turned out of the skirt on the way (keepToolOut), less and less as it comes to the work,
+              // where the line itself is kept out (keepLineOut): the turn was dropped all at once there.
               const pw = TASK_V.copy(g.position), qw = TASK_Q2.copy(g.quaternion);
-              placeLine(g, carried);
-              g.position.lerp(pw, e);
-              g.quaternion.slerp(qw, e);
-              this.keepToolOut(side, g, kind, c.pos, dt);
+              this.keepToolOut(side, g, kind, f.pos, dt);
+              g.position.lerp(pw, e * e * e);
+              g.quaternion.slerp(qw, e * e * e);
             } else {
               // At the work: the head goes out along the ground until the handle clears the skirt.
               if (s.tilt?.[side]) s.tilt[side].a = 0;

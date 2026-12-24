@@ -88,6 +88,10 @@ const FOOT_DOWN_M = 0.2;
 const STEP_LIFT_M = 0.24;
 const GRIP_M = 0.2;
 const LINE_GRIP_M = 0.16;
+// A long tool between the carry and the work: its handle's turn in a frame (30 Hz), and how far the
+// carrying hand may be off it on the way.
+const TOOL_TURN_DEG = 40;
+const SWING_GRIP_M = 0.26;
 
 const fail = [];
 const rows = [];
@@ -109,7 +113,7 @@ async function runOne(layer, fig, kind, tier) {
   layer.update(0, camera); await settle();
   const a = layer.actors.find((x) => x.id === id);
   const row = { figure: fig.asset, kind, tier, interruptions: 0, frames: 0, ways: [], pelvisJumpMax: 0, wStepMax: 0, kneeLowest: null,
-    footHighest: 0, stepsAtWork: 0, gripMax: 0, lineGripMax: 0, things: 0, piles: 0 };
+    footHighest: 0, stepsAtWork: 0, gripMax: 0, lineGripMax: 0, toolTurnMax: 0, swingGripMax: 0, things: 0, piles: 0 };
   const said = new Set();
   const once = (key, msg) => { if (!said.has(key)) { said.add(key); fail.push(`${label}: ${msg}`); } };
   if (!a?.body) { once('build', 'the figure never built'); return row; }
@@ -197,6 +201,28 @@ async function runOne(layer, fig, kind, tier) {
             row.gripMax = Math.max(row.gripMax, d);
             if (d > GRIP_M) once('grip', `the ${tk} ${d.toFixed(3)} m from the hand that holds it`);
           }
+        }
+      }
+      // No tool flip: a long tool's handle turns with the arm that holds it, in the work, on the walk
+      // and between the two (off a skirted figure's shoulder to the ground and back), never round
+      // in a frame; and through that swing it is in the hand that carries it.
+      const lg = s?.tools?.r, lk = s?.kind ? (fig.skirt && T.TASKS[s.kind].skirt?.tool?.r) || T.TASKS[s.kind].tool?.r : null;
+      if (drawn && lg && LONG_TOOLS[lk] && shownInWorld(lg)) {
+        now.g = lg;
+        now.up = new THREE.Vector3(0, 1, 0).applyQuaternion(lg.getWorldQuaternion(Q));
+        if (prev?.g === lg && prev.body === now.body) {
+          const turn = prev.up.angleTo(now.up) * 180 / Math.PI;
+          row.toolTurnMax = Math.max(row.toolTurnMax, turn);
+          if (turn > TOOL_TURN_DEG) once('flip', `the ${lk}'s handle turned ${turn.toFixed(0)} degrees in a frame (the tool flipped)`);
+        }
+        const hand = bone(a, 'hand_r');
+        if (hand && s.w > 0.001 && s.w < 0.999) {
+          hand.getWorldPosition(V);
+          lg.getWorldPosition(V2);
+          const t = Math.max(0, Math.min(1.6, V.clone().sub(V2).dot(now.up)));
+          const d = V.distanceTo(V2.clone().addScaledVector(now.up, t));
+          row.swingGripMax = Math.max(row.swingGripMax, d);
+          if (d > SWING_GRIP_M) once('swing', `the hand ${d.toFixed(3)} m off the ${lk}'s handle as it is taken up or put by`);
         }
       }
       // A haul neither doubles nor loses what it carries: on the piles and in the hands, the same.
@@ -314,7 +340,7 @@ const total = rows.reduce((k, r) => k + r.interruptions, 0);
 for (const r of rows) {
   console.log(`  ${r.tier.padEnd(5)} ${r.figure.padEnd(24)} ${r.kind.padEnd(7)} ${r.interruptions} interruptions, ${r.frames} frames; pelvis step <= ${r.pelvisJumpMax.toFixed(3)} m, weight step <= ${r.wStepMax.toFixed(3)}`
     + `${r.kind === 'weed' ? `, knee <= ${(r.kneeLowest ?? NaN).toFixed(3)} m` : `, feet <= ${r.footHighest.toFixed(3)} m`}`
-    + `${r.gripMax ? `, grip <= ${r.gripMax.toFixed(3)} m` : ''}${r.lineGripMax ? `, handle <= ${r.lineGripMax.toFixed(3)} m` : ''}, ${r.things} things${r.piles ? ` (${r.piles} piles)` : ''}`);
+    + `${r.gripMax ? `, grip <= ${r.gripMax.toFixed(3)} m` : ''}${r.lineGripMax ? `, handle <= ${r.lineGripMax.toFixed(3)} m` : ''}${r.toolTurnMax ? `, tool turn <= ${r.toolTurnMax.toFixed(0)} deg/frame, in the swing hand <= ${r.swingGripMax.toFixed(3)} m` : ''}, ${r.things} things${r.piles ? ` (${r.piles} piles)` : ''}`);
 }
 if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify({ ticket: 'T-4317', dt: DT, ways: WAYS, bounds: { PELVIS_JUMP_M, SLIDE_M, KNEE_DOWN_M, FOOT_DOWN_M, STEP_LIFT_M, GRIP_M, LINE_GRIP_M }, rows, fail }, null, 1));
 console.log(`human task interruptions: ${rows.length} runs, ${total} interruptions mid-action (${[...new Set(WAYS)].join(', ')}): ${fail.length ? 'FAIL' : 'PASS'}`);

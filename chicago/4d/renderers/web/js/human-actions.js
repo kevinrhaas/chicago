@@ -1877,7 +1877,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         // upper, or a handle put out from the skirt), the hand was left in the air beside it. The handle
         // is brought round about its head on the ground until both fists are on it.
         const head = ln.headAt.clone();
-        if (hands.length === 2 && w > 0.5) {
+        // T-4317 (H32): eased in over the second half of the taking up. Brought round all at once at
+        // the half, the fists (and the tool in them) went 20 to 50 degrees round in that one frame.
+        const lay = smooth(clamp((w - 0.5) * 2, 0, 1));
+        if (hands.length === 2 && lay > 1e-3) {
           // First the lower hand is brought to the handle as it will be laid (head to the upper fist): to
           // the place on it nearest the one asked (sLow) that its arm reaches.
           const lowPalm = palmOf(hands[1][2]);
@@ -1894,7 +1897,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
               const cost = over * 10 + Math.abs(sv - sLow);
               if (cost < bestCost) { bestCost = cost; best = sv; }
             }
-            if (best !== null) fist(lowS, fr2.origin.clone().addScaledVector(fr2.y, best * k), fr2.y.clone().negate(), lowPalm, pole(lowS), 1, true);
+            if (best !== null) fist(lowS, fr2.origin.clone().addScaledVector(fr2.y, best * k), fr2.y.clone().negate(), lowPalm, pole(lowS), lay, true);
           }
           // Where its arm falls short (the handle out to the far side of the body), the handle comes round
           // to it about its head on the ground: the upper hand onto the line from the head through the
@@ -1906,11 +1909,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
             const fT = ln.frame(ln.tool, ln.headAt, g1, k), d2 = g2.clone().sub(fT.origin), a2 = d2.dot(fT.y);
             if (d2.clone().addScaledVector(fT.y, -a2).length() < 0.01 * k) break;
             const fL = ln.frame(ln.tool, ln.headAt, g2, k), a1 = g1.clone().sub(fL.origin).dot(fL.y);
-            fist(topS, fL.origin.clone().addScaledVector(fL.y, a1), fL.y.clone().negate(), topPalm, pole(topS), 0.6, true);
+            fist(topS, fL.origin.clone().addScaledVector(fL.y, a1), fL.y.clone().negate(), topPalm, pole(topS), 0.6 * lay, true);
             const g3 = api.gripFrame(topS).pos, fN = ln.frame(ln.tool, ln.headAt, g3, k);
             // Never closer to the upper fist than a hand's breadth (the two fists side by side).
             const aLow = Math.min(g2.clone().sub(fN.origin).dot(fN.y), g3.clone().sub(fN.origin).dot(fN.y) - HAND_APART * k);
-            fist(lowS, fN.origin.clone().addScaledVector(fN.y, aLow), fN.y.clone().negate(), lowPalm, pole(lowS), 1, true);
+            fist(lowS, fN.origin.clone().addScaledVector(fN.y, aLow), fN.y.clone().negate(), lowPalm, pole(lowS), lay, true);
           }
         }
         taskLine = { tool: ln.tool, head, top: topS, low: lowS, sTop, sLow };
