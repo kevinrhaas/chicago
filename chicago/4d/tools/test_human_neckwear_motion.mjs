@@ -221,13 +221,32 @@ function hits(g, o, d, L) {
   return out;
 }
 /** Outward at a point of cloth: away from the nearest posed skin point no higher than it (a
- * collar at the throat has the chin nearer than the neck it lies on). */
-function outwardOf(skin) {
-  const P = posed(skin), cell = 0.03, map = new Map(), key = (a, b, c) => `${a},${b},${c}`;
+ * collar at the throat has the chin nearer than the neck it lies on), of the same part of the
+ * body (the trunk with the neck and head, either arm below the shoulder, either leg) as the
+ * nearest at rest (`anchor` keeps that part, by the caller's key for the point). Round 6: a
+ * hand reaching across the chest, or a hanging wrist drawn in against the hip on a deep breath,
+ * came nearer than the chest or the forearm the cloth lies on, the ray turned round, and a bib
+ * and its bodice, or a cuff and its sleeve, that moved as one read as coming through each other
+ * (the review's first numbers held such readings: tools/neckwear_motion_baseline.json). */
+const PART = [[/^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_.*l$/, 1], [/^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_.*r$/, 2], [/^(thigh|calf|foot|ball)_.*l$/, 3], [/^(thigh|calf|foot|ball)_.*r$/, 4]];
+const partOfBone = (name) => PART.find(([re]) => re.test(name ?? ''))?.[1] ?? 0;
+const partsOf = new WeakMap();
+function skinParts(skin) {
+  if (partsOf.has(skin)) return partsOf.get(skin);
+  const si = skin.geometry.attributes.skinIndex, sw = skin.geometry.attributes.skinWeight, part = new Uint8Array(si.count), by = skin.skeleton.bones.map((b) => partOfBone(b.name));
+  for (let i = 0; i < si.count; i++) { let best = -1, bk = 0; for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > best) { best = sw.getComponent(i, k); bk = k; } part[i] = by[si.getComponent(i, bk)]; }
+  partsOf.set(skin, part);
+  return part;
+}
+function outwardOf(skin, anchor) {
+  const P = posed(skin), part = skinParts(skin), cell = 0.03, map = new Map(), key = (a, b, c) => `${a},${b},${c}`;
   for (let i = 0; i < P.length; i += 3) { const k = key(Math.floor(P[i] / cell), Math.floor(P[i + 1] / cell), Math.floor(P[i + 2] / cell)); let l = map.get(k); if (!l) map.set(k, (l = [])); l.push(i); }
-  return (o) => {
+  return (o, at) => {
+    const want = anchor.get(at);
+    if (want === -1) return null;
     let best = Infinity, bi = -1; const a = Math.floor(o[0] / cell), b = Math.floor(o[1] / cell), c = Math.floor(o[2] / cell);
-    for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) for (let z = -2; z <= 2; z++) { const l = map.get(key(a + x, b + y, c + z)); if (!l) continue; for (const i of l) { if (P[i + 1] > o[1] + 0.005) continue; const d = (P[i] - o[0]) ** 2 + (P[i + 1] - o[1]) ** 2 + (P[i + 2] - o[2]) ** 2; if (d < best) { best = d; bi = i; } } }
+    for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) for (let z = -2; z <= 2; z++) { const l = map.get(key(a + x, b + y, c + z)); if (!l) continue; for (const i of l) { if (P[i + 1] > o[1] + 0.005 || (want !== undefined && part[i / 3] !== want)) continue; const d = (P[i] - o[0]) ** 2 + (P[i + 1] - o[1]) ** 2 + (P[i + 2] - o[2]) ** 2; if (d < best) { best = d; bi = i; } } }
+    if (want === undefined) anchor.set(at, bi < 0 ? -1 : part[bi / 3]);
     if (bi < 0) return null;
     const d = [o[0] - P[bi], o[1] - P[bi + 1], o[2] - P[bi + 2]], l = Math.hypot(...d);
     return l < 1e-4 ? null : d.map((x) => x / l);
@@ -258,9 +277,9 @@ function figure(g) {
 }
 
 // ---- the measures, one pose --------------------------------------------------------------------
-function measure(fig, names, asset) {
+function measure(fig, names, asset, anchor) {
   const meshes = fig.meshes, skin = meshes.find((m) => matName(m) === 'skin');
-  const out = outwardOf(skin), P = meshes.map(posed), T = meshes.map((m) => m.geometry.index.array);
+  const out = outwardOf(skin, anchor), P = meshes.map(posed), T = meshes.map((m) => m.geometry.index.array);
   const G = meshes.map((m, k) => grid(P[k], T[k], 0.01));
   const trim = names.map((n, k) => TRIM.test(n) && meshes[k] !== skin && !/^eyes/.test(matName(meshes[k])));
   const cloth = names.map((n, k) => meshes[k] !== skin && !/^(eyes|hair|headwear|footwear)/.test(matName(meshes[k])));
@@ -276,7 +295,7 @@ function measure(fig, names, asset) {
         const i0 = Ta[t * 3] * 3, i1 = Ta[t * 3 + 1] * 3, i2 = Ta[t * 3 + 2] * 3;
         const e1 = [0, 1, 2].map((c) => Pa[i1 + c] - Pa[i0 + c]), e2 = [0, 1, 2].map((c) => Pa[i2 + c] - Pa[i0 + c]);
         w.push(0.5 * Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]));
-        const o = [0, 1, 2].map((c) => (Pa[i0 + c] + Pa[i1 + c] + Pa[i2 + c]) / 3), d = out(o);
+        const o = [0, 1, 2].map((c) => (Pa[i0 + c] + Pa[i1 + c] + Pa[i2 + c]) / 3), d = out(o, `${a}:${t}`);
         if (!d) { r.push(null); continue; }
         const h = hits(G[b], o, d, 0.015);
         if (!h.length) { r.push(null); continue; }
@@ -292,7 +311,7 @@ function measure(fig, names, asset) {
     if (!trim[a]) continue;
     const W = weld[a], gap = new Float64Array(W.boundary.length).fill(Infinity);
     W.boundary.forEach((g, s) => {
-      const i = W.rep[g] * 3, o = [P[a][i], P[a][i + 1], P[a][i + 2]], d = out(o); if (!d) return;
+      const i = W.rep[g] * 3, o = [P[a][i], P[a][i + 1], P[a][i + 2]], d = out(o, `e${a}:${s}`); if (!d) return;
       for (let b = 0; b < meshes.length; b++) {
         if (b === a || (!cloth[b] && meshes[b] !== skin)) continue;
         for (const h of hits(G[b], o, d, 0.03)) if (h < -1e-4 && -h < gap[s]) gap[s] = -h;
@@ -332,6 +351,17 @@ const better = [];
 const baseline = await fs.readFile(new URL('tools/neckwear_motion_baseline.json', here), 'utf8').then(JSON.parse, () => null);
 for (const [role, asset] of stripesOnly ? [] : ROLES.filter(([, a]) => !only || a === only)) for (const lod of LODS) {
   const g = dress(await load(asset, lod), asset);
+  // Round 6, held so they cannot come back: John's four-in-hand as exported is hung from the
+  // neck, its weight taken off the arm (human-collar.js hangFromNeck); Peck's rolled collar is sewn to his
+  // waistcoat and takes its weights once it is bound (human-drape.js SEWN_ON)
+  if (asset === 'glessner_john_j_1904') {
+    const hung = (g.scene.userData.chicagoCollars ?? []).filter((r) => r.hang === 'four_in_hand_tie');
+    assert(hung.length === 1 && hung[0].moved > 0, `John LOD${lod}: the four-in-hand is hung from the neck, its weight taken off the arm (human-collar.js hangFromNeck)`);
+  }
+  if (asset === 'peck_philip_1835') {
+    const sewn = (g.scene.userData.chicagoBind?.bound ?? []).filter((b) => /waistcoat_rolled_collar/.test(b.mesh) && /waistcoat_buff/.test(b.sewn ?? ''));
+    assert(sewn.length === 1 && sewn[0].points > 0, `Peck LOD${lod}: the rolled collar is sewn to the waistcoat (human-drape.js SEWN_ON)`);
+  }
   const fig = figure(g), names = fig.meshes.map((m) => pieceOf(m, asset));
   weld = fig.meshes.map((m) => (m.geometry.index ? weldOf(m) : null));
   // the shoulders: welded points within SHOULDER_M of either upper arm's head, at bind
@@ -345,7 +375,9 @@ for (const [role, asset] of stripesOnly ? [] : ROLES.filter(([, a]) => !only || 
   const trims = names.filter((n, k) => TRIM.test(n) && matName(fig.meshes[k]) !== 'skin');
   assert(trims.length, `${role} (${asset}) LOD${lod} has trimmed pieces`);
   fig.pose(POSES.rest);
-  const rest = measure(fig, names, asset);
+  // the skin point each ray is taken from, chosen at rest and kept through the poses
+  const anchor = new Map();
+  const rest = measure(fig, names, asset, anchor);
   // the order at rest: a is over b where, of the samples where they overlap, b lies inside a
   const pairs = [];
   for (const [k, { r, w }] of rest.samples) {
@@ -360,7 +392,7 @@ for (const [role, asset] of stripesOnly ? [] : ROLES.filter(([, a]) => !only || 
   for (const [pose, turns] of Object.entries(POSES)) {
     if (pose === 'rest') continue;
     fig.pose(turns);
-    const m = measure(fig, names, asset), row = { through: {}, lift: {}, folds: {} };
+    const m = measure(fig, names, asset, anchor), row = { through: {}, lift: {}, folds: {} };
     for (const [a, b] of pairs) {
       const r0 = rest.samples.get(`${a},${b}`), keep = r0.r.map((x) => x !== null), r1 = m.samples.get(`${a},${b}`);
       const s0 = share(r0, keep), s1 = share(r1, keep), add = Math.max(0, s1 - s0);
