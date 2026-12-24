@@ -134,6 +134,6 @@ export function sculpture() {
     geo.setIndex(indices);
     return geo;
   }
-  return {tri,quad,box,rod,oval,loft,lathe:profile,geometry,jets,
+  return {tri,quad,box,rod,oval,loft,lathe:profile,geometry,jets,count:()=>xyz.length/3,
     jet:(start,end,height,radius,bank)=>jets.push({start,end,height,radius,bank})};
 }
