@@ -1,0 +1,19 @@
+{
+ "note": "T-4587 (stream 3, 1871 shops and bars): references no museum holds, drawn as in ../prompts.json (owner 2026-12-18 'AI-drawn reference, marked reconstructed'). Counters and shelving are drawn as one four-foot bay, repeated along a long slot in the room (models.json glb.bay).",
+ "template": "A single {what}, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+ "pieces": {
+  "shop_counter": "short section of a pine general-store counter, four feet long, its front made of two plain raised panels between stiles, a low plinth, a thick smooth worn pine top with a slight overhang, the end closed by a plain panel",
+  "trade_counter": "short section of a plain pine trade counter, four feet long, its front of vertical tongue-and-groove boards painted drab stone colour, a thick scrubbed pine top, a plain skirting board",
+  "walnut_counter": "short section of a black walnut dry-goods store counter, four feet long, its front of two raised moulded panels between stiles, a moulded base, a polished walnut top with a moulded edge",
+  "bar_counter": "short section of a dark walnut saloon bar counter, four feet long and waist high, its front of two tall raised panels between moulded stiles, a thick polished walnut top with a rounded edge overhanging the front, a plain dark base",
+  "back_bar": "section of a walnut saloon back bar, four feet wide and eight feet tall: a waist-high cupboard with two panelled doors and a counter shelf on top, above it three open shelves holding rows of dark brown stoneware jugs and squat dark bottles, a moulded cornice along the top",
+  "show_case": "store show case on four turned walnut legs, a long low walnut cabinet with a sloping glass lid and a glass front in thin walnut frames, a few folded bolts of cloth inside",
+  "stock_shelves": "section of open pine store shelving, four feet wide and seven feet tall, five plain pine shelves between two plain square uprights, a plank back, empty",
+  "walnut_shelves": "section of black walnut store wall shelving, four feet wide and eight feet tall, six shelves between moulded uprights, a panelled back and a moulded cornice on top, empty",
+  "shoe_shelves": "section of shoe-store wall shelving, four feet wide and seven feet tall, a pine case divided into a grid of square pigeonholes, each holding a pale grey pasteboard shoe box with its end showing",
+  "barber_chair": "barber's chair: a high carved walnut armchair with a tall upholstered back and seat in dark red plush, a padded head rest on an iron rod above the back, a slanted foot rest board in front, standing on a low walnut platform",
+  "scales": "grocer's even-balance counter scale: a cast-iron base japanned dark green with thin gold striping, a deep brass scoop pan on the left and a flat round brass plate on the right, both the same height",
+  "weights": "set of six graded brass cylinder weights with knob tops, standing in a row from large to small on a small walnut board",
+  "letter_press": "cast-iron office letter copying press: a flat rectangular iron bed on four short feet, an arched iron frame over it carrying a vertical screw, and on top of the screw a straight iron bar handle with a heavy iron ball at each end, painted black with gilt lines"
+ }
+}
