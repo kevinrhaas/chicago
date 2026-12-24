@@ -1,7 +1,0 @@
-{
-  "title": "Feet no longer slide into place when people turn corners",
-  "kind": "fix",
-  "items": [
-    "A walker rounding a corner now sets each heel down where it lands, instead of skimming it sideways as the body turns."
-  ]
-}
