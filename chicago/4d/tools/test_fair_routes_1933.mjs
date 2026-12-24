@@ -46,7 +46,8 @@ const terrain = {surfaceHeight:field.sample,walkHeight:field.sample,isWater:(e,n
 const {bearingToYaw}=await import('../renderers/web/js/terrain.js');
 const move={forward:1,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
 
-for(const detail of ['full','light']){
+// --light or --full tests that setting alone.
+for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.argv.includes('--'+t))){
   const original=globalThis.fetch;
   let city;
   try{

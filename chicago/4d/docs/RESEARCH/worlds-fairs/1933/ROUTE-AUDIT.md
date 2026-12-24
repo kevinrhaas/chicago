@@ -23,8 +23,9 @@ The [December review](https://github.com/kevinrhaas/chicago-tickets/blob/7ddff1c
 * **North Entrance to the bridge.** The line ran through the centre of the plaza, where the guide (p. 195) and the View Book (PDF p. 10) put the round loudspeaker stand that [T-4590](ENTRANCES.md) built. The stand's place is supported and the straight line was a reconstruction, so the line moved: it leaves the west side of the plaza, rounds the stand on the north between its steps and the flag poles, passes between two poles on the east and goes on to the bridge as before.
 * **The stand itself.** It stopped a visitor dead: walking straight ahead from the start, the eye met its edge head on and stayed there, because the stand was solid only as a floor too high to step onto. Its hedge ring is now a round part of the North Entrance record, so a visitor is turned aside and slides past, as at any round wall. The test walks it: from the start, straight ahead, to the far side of the flag circle.
 * **Lakefront walk behind Enchanted Island, 31st Street arrival walk, Viaduct crossing to General Motors.** Nothing is built across them. Each was blocked by a Greyhound coach at its stop. The coaches move: one stands about fourteen seconds and drives on. The test's clock stands still, so it now walks without the vehicles that move, and only those.
+* **Agriculture hall terrace.** Round 9 drew the hall's two outside stairs from the guide (p. 75). The foot of the southern one came down on this walk's estimated line, so the line steps 3 m toward the lagoon round it.
 
-The test takes about four minutes for both settings on a quiet machine, 846 walks and more in each.
+The test takes about two minutes a setting (`--light` or `--full` runs one alone).
 
 ## Curbs and corners
 
