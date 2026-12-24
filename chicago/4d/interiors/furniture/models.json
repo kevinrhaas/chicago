@@ -14804,6 +14804,232 @@
     "media": "media/04e521c10ba8d26267a99a9ea027f88a1e92ce87ccb31da761a2a65e5441c8f5.glb",
     "bytes": 579012
    }
+  },
+  "pew_gwalnut_pew_drawn": {
+   "family": "seat",
+   "size": [
+    2.4,
+    0.9,
+    0.5
+   ],
+   "params": {
+    "style": "pew"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/walnut_pew_drawn.glb",
+    "source": "reconstructed:ai-drawn reference walnut_pew",
+    "credit": "AI-drawn reference picture of a walnut church pew of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.379,
+     1.0,
+     0.538
+    ],
+    "run": {
+     "ends_m": 0.1
+    },
+    "media": "media/1f16475a0b61de5ec1ff5f474acc4cb1e40049743a8404fda59a86691a441781.glb",
+    "bytes": 273776
+   }
+  },
+  "pew_goak_pew_drawn": {
+   "family": "seat",
+   "size": [
+    2.4,
+    0.9,
+    0.5
+   ],
+   "params": {
+    "style": "pew"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/oak_pew_drawn.glb",
+    "source": "reconstructed:ai-drawn reference oak_pew",
+    "credit": "AI-drawn reference picture of a Gothic Revival oak church pew of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.335,
+     1.1,
+     0.459
+    ],
+    "turn": 90,
+    "run": {
+     "ends_m": 0.08
+    },
+    "media": "media/5437c4d0e2cdc003b19f7f1728ba906c7f6a30aa802037fb1f2924fd413532da.glb",
+    "bytes": 309820
+   }
+  },
+  "pulpit_gpulpit_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.8
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "church_1833",
+   "glb": {
+    "file": "1871/pulpit_drawn.glb",
+    "source": "reconstructed:ai-drawn reference pulpit",
+    "credit": "AI-drawn reference picture of a walnut church pulpit of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.621,
+     1.15,
+     0.67
+    ],
+    "media": "media/9343d69986cb0fdcd2038f7098dafd4bb414908e2c65566bef92991b39afdbd4.glb",
+    "bytes": 278164
+   }
+  },
+  "school_bench_gschool_bench_drawn": {
+   "family": "seat",
+   "size": [
+    2.0,
+    0.45,
+    0.4
+   ],
+   "params": {
+    "style": "school"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "chappell",
+   "glb": {
+    "file": "1871/school_bench_drawn.glb",
+    "source": "reconstructed:ai-drawn reference school_bench",
+    "credit": "AI-drawn reference picture of a lecture-room bench of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.432,
+     0.8,
+     0.415
+    ],
+    "run": {
+     "ends_m": 0.08
+    },
+    "media": "media/c707f177d785a41a17dd9b341b692f283c4b6d00a15bc91c8c2c26e6903acf2a.glb",
+    "bytes": 264260
+   }
+  },
+  "master_desk_gmaster_desk_drawn": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "params": {
+    "legs": 0.55,
+    "rows": 0,
+    "cols": 0,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "chappell",
+   "glb": {
+    "file": "1871/master_desk_drawn.glb",
+    "source": "reconstructed:ai-drawn reference master_desk",
+    "credit": "AI-drawn reference picture of a walnut judge's bench of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     2.053,
+     1.15,
+     0.552
+    ],
+    "run": {
+     "ends_m": 0.2
+    },
+    "media": "media/45a7899c8980cec9d1bca941cd6530dbe0c472ac564ecf54f33e4b83806a8d0c.glb",
+    "bytes": 296960
+   }
+  },
+  "long_table_glong_table_drawn": {
+   "family": "table",
+   "size": [
+    3.0,
+    0.75,
+    0.9
+   ],
+   "params": {
+    "legs": "trestle"
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/long_table_drawn.glb",
+    "source": "reconstructed:ai-drawn reference long_table",
+    "credit": "AI-drawn reference picture of a long walnut board table of about 1870 (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.641,
+     0.78,
+     0.992
+    ],
+    "run": {
+     "ends_m": 0.12
+    },
+    "media": "media/02db783ab192589a3194704e2d4489c4ae8360de7d2f57e34e2ddcbd8f88e459.glb",
+    "bytes": 271408
+   }
   }
  },
  "authored_kinds": {
@@ -17266,6 +17492,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "long_table"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "long_table_glong_table_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "long_table"
@@ -17377,6 +17617,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "master_desk"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "master_desk_gmaster_desk_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "master_desk"
@@ -17700,6 +17954,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "pew"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pew_goak_pew_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pew"
@@ -17823,6 +18091,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "pulpit"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pulpit_gpulpit_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pulpit"
@@ -18016,6 +18298,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "school_bench"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "school_bench_gschool_bench_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "school_bench"
@@ -19677,6 +19973,40 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.52,
+       0.36,
+       0.25
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pew_gwalnut_pew_drawn",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.52,
+       0.36,
+       0.25
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pew",
@@ -19696,6 +20026,40 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.78,
+       0.56,
+       0.36
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "pew_goak_pew_drawn",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.78,
+       0.56,
+       0.36
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "pew",

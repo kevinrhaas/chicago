@@ -1,6 +1,7 @@
 // Capture a landmark from the published tree. Usage after tools/publish.sh:
 // node tools/shoot_landmark_interior_1871.mjs OUT [mobile|desktop] [parquet,box,...] [palmer|sherman|tremont|<landmark id>]
 // For a hotel, use room ids or "all" for a view in every room.
+// QUERY=generated=0 draws the furniture collection's pieces procedurally (a "before", T-4580).
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { standInNarrationIndex } from './audio_smoke_replay.mjs';
+import { standInFurnitureMedia } from './furniture_media_stand_in.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(process.env.SMOKE_ROOT || fileURLToPath(new URL('../../../site/4d/', import.meta.url))) + path.sep;
@@ -58,11 +60,12 @@ try {
   // The narration host accepts the public app origin only, as in smoke_renderer.
   const origin = 'http://127.0.0.1:' + server.address().port;
   await standInNarrationIndex(page.context(), { origin });
+  await standInFurnitureMedia(page.context());   // T-4580: the collection's GLBs from the repo, not the media host
   page.setDefaultTimeout(600000);
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
   page.on('console', m => { if (m.type() === 'error') console.error(m.text().slice(0, 300)); });
-  await page.goto(origin + '/1871/?seed=4086', { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/1871/?seed=4086' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { polling: 250 });
   await page.evaluate(() => {
     const a = window.__chicago4d;

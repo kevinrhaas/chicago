@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as M from '../interiors/lib/models.mjs';
-import { createModelKit, furnitureOf } from '../interiors/lib/furniture-draw.mjs';
+import { createModelKit, furnitureOf, fitGenerated, fitOf, runPatch, RUN_MIN } from '../interiors/lib/furniture-draw.mjs';
 import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
 import { prepareEntry } from '../interiors/lib/door.mjs';
@@ -174,12 +174,18 @@ function glbPositions(file) {
 // stands at -z in every procedural model (the room is at +z); a generated seat, once turned (glb.turn,
 // as furniture-draw.mjs rotates it), must hold its tall back there too.
 test('every generated seat faces the room: its back (the top 15%) stands at -z once turned', () => {
-  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking)(_|$)/;   // benches have no back to face by
+  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking|pew)(_|$)/;   // benches have no back to face by
   let seen = 0;
   for (const [id, m] of Object.entries(mk.models)) {
     if (!m.glb || !SEATS.test(id)) continue;
     const t = (m.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-    const P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    let P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    // a run's ends (a Gothic pew's pointed end panels) may stand above its back: judge its middle (T-4580)
+    if (m.glb.run) {
+      const xs = P.map((q) => q[0]), xc = (Math.min(...xs) + Math.max(...xs)) / 2, hw = (Math.max(...xs) - Math.min(...xs)) / 2;
+      const zs0 = P.map((q) => q[2]), z0 = Math.min(...zs0), z1 = Math.max(...zs0);
+      P = P.filter((q) => Math.abs(q[0] - xc) < 0.5 * hw).concat([[xc, 0, z0], [xc, 0, z1]]);   // the whole depth kept
+    }
     const ys = P.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const zs = P.map((q) => q[2]), zc = (Math.min(...zs) + Math.max(...zs)) / 2, depth = Math.max(...zs) - Math.min(...zs);
     const top = P.filter((q) => q[1] > y0 + 0.85 * (y1 - y0));   // above a high chair's tray
@@ -188,6 +194,47 @@ test('every generated seat faces the room: its back (the top 15%) stands at -z o
     seen++;
   }
   assert.ok(seen >= 15, `only ${seen} generated seats checked`);
+});
+
+// T-4580: a pew, bench or long table stands in a run 2.4 to 7.2 m long. A generated piece with
+// glb.run keeps its ends at their own size and draws its plain middle to the slot's length.
+test('a generated run fills its slot: ends at their own size, the middle stretched, too short a slot scaled whole', () => {
+  const spec = { size: [2.4, 0.9, 0.5], glb: { size: [3.0, 0.95, 0.6], run: { ends_m: 0.1 } } };
+  const fit = fitOf(spec);
+  assert.deepEqual(fit.run, { half: 1.5, end: 0.1 });
+  // the plan's matrix: x scaled to the slot over the model's width, facing turned 90 degrees
+  const place = (slot, depth = 0.62) => {
+    const sx = slot / 2.4, sz = depth / 0.5, src = new Float32Array([0, 0, -sx, 0, 0, 0.9, 0, 0, sz, 0, 0, 0, 4, 0, 7, 1]);
+    const out = new Float32Array(16);
+    fitGenerated(src, 0, out, 0, fit);
+    const ax = Math.hypot(out[0], out[2]), ay = out[5], az = Math.hypot(out[8], out[10]);
+    return { k: ax / ay, s: ay, ax, az, dir: [out[0] / ax, out[2] / ax], at: [out[12], out[14]] };
+  };
+  // the shader's map of a vertex's x, then the matrix's x scale: its drawn distance from the middle
+  const drawn = (x, f) => {
+    const gk = f.k, gm = (1.5 * gk - 0.1) / (1.5 - 0.1), h = 1.4, a = Math.abs(x);
+    return Math.sign(x) * (a <= h ? a * gm : h * gm + a - h) / gk * f.ax;
+  };
+  for (const slot of [2.8, 4.4, 6.48, 7.22]) {
+    const f = place(slot);
+    assert.equal(f.s, 1, `${slot} m: drawn at its own height`);
+    assert.ok(Math.abs(f.k * 3.0 - slot) < 1e-5, `${slot} m: the run is the slot's length`);
+    assert.ok(Math.abs(drawn(1.5, f) - slot / 2) < 1e-5 && Math.abs(drawn(-1.5, f) + slot / 2) < 1e-5, `${slot} m: its ends reach the slot's ends`);
+    assert.ok(Math.abs((drawn(1.5, f) - drawn(1.42, f)) - 0.08) < 1e-5, `${slot} m: an end keeps its own size`);
+    assert.deepEqual([...f.dir].map((v) => Math.round(v)), [0, -1], 'its facing');
+    assert.deepEqual(f.at, [4, 7]);
+  }
+  // a slot so short its middle would shrink below RUN_MIN: the old fit, one scale, never stretched
+  const short = place(0.7);
+  assert.ok(Math.abs(short.k - 1) < 1e-6 && short.s < 1, 'scaled whole');
+  // a piece with no run keeps the one-scale fit
+  const plain = fitOf({ size: [2.4, 0.9, 0.5], glb: { size: [3.0, 0.95, 0.6] } });
+  assert.equal(plain.run, null);
+  // the patch compiles into three's chunks: the end and middle split, the normal bent
+  const shader = { uniforms: {}, vertexShader: '#include <common>\nvoid main() {\n#include <beginnormal_vertex>\n#include <begin_vertex>\n}' };
+  runPatch(fit.run)(shader);
+  assert.deepEqual(shader.uniforms.genRun.value, [1.5, 0.1]);
+  for (const t of ['uniform vec2 genRun;', 'objectNormal.x *=', 'transformed.x = sign( transformed.x )']) assert.ok(shader.vertexShader.includes(t), t);
 });
 
 test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
