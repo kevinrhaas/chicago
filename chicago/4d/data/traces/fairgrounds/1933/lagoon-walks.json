@@ -6508,7 +6508,8 @@
           2407.5,
           -3599.5
         ]
-      ]
+      ],
+      "door_walks": false
     },
     {
       "name": "Hollywood studio front walk",
@@ -6531,7 +6532,8 @@
           2436,
           -3661.5
         ]
-      ]
+      ],
+      "door_walks": false
     },
     {
       "name": "Hollywood court of sets",

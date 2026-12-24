@@ -390,6 +390,10 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     banks = []
     fine_banks = []
     curved_bands = []
+    # T-4592: a walk marked "door_walks": false is no goal for a door footway, so a walk laid
+    # close by a building later (Hollywood's, beside the Pabst Casino) does not turn that
+    # building's door away from the walk it already served.
+    aloof = []
     for district in DIRECTORIES[year]:
         survey = read(sources / (district + '-walks.json'))
         if not survey['features'] or not survey['notes']:
@@ -416,6 +420,8 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
             if year == '1893':
                 kind = (surface(district) or SURFACES_1893)[kind]
             layers[kind].append(band)
+            if f.get('door_walks') is False:
+                aloof.append(band)
             if 'bend_radius_m' in f:
                 curved_bands.append(band)
     # A pair of rounded paths can still leave a spike of turf at the fork.
@@ -438,7 +444,7 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     apron = [w for w in walls if not any(w.equals(t) for t in tents)]
     on_slope = []
     if year == '1933':
-        survey = unary_union([piece for pieces in layers.values() for piece in pieces]).intersection(open_ground)
+        survey = unary_union([piece for pieces in layers.values() for piece in pieces if not any(piece is a for a in aloof)]).intersection(open_ground)
         layers[path].extend(door_walks(year, context, survey, buildings, wet, on_slope))
         layers[path].extend(on_slope)
     layers[path].append(unary_union(apron).buffer(1.8, join_style='mitre', mitre_limit=2))
