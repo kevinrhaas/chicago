@@ -91,6 +91,10 @@ const LIFT_M = { base: 0.022, bed: 0.028, path: 0.034 };
 /** T-3527: the most distinct day windows one scene's dated grounds may carry. */
 /** T-4579: the held interiors' boxes a yard surface leaves out (holdCut, below). */
 export const HOLD_MAX = 16;
+/** T-4585: how far past a held building's walls its yard ground is left out too. The ground just
+ *  outside the wall's foot, pulled forward by the yard's polygon offset, drew over the rooms'
+ *  skirting as a pale line (the 1812 stables); the wall hides that ground from the street. */
+export const HOLD_GROW_M = 0.5;
 export const DATED_MAX = 8;
 
 /** How wide the trampled-grass fringe reaches in from a working yard's fence,
@@ -904,7 +908,7 @@ export function holdBoxes(cuts = [], hold = createHold()) {
     if (!(w > 0) || !(d > 0)) continue;
     const ce = (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, cn = (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4;
     hold.uHoldA.value[k].set(ce, cn, ue / w, un / w);
-    hold.uHoldB.value[k].set(w / 2, d / 2);
+    hold.uHoldB.value[k].set(w / 2 + HOLD_GROW_M, d / 2 + HOLD_GROW_M);
     k += 1;
   }
   hold.uHoldN.value = k;
