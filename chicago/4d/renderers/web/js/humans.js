@@ -73,7 +73,7 @@ import { drapeGarmentsSteps, settleOnBodySteps, bindLayersSteps, cullHiddenSteps
 import { fairOuterSteps } from './human-fair.js';
 import { refineTrimsSteps } from './human-trim.js';
 import { layOverSteps } from './human-layover.js';
-import { tuckPitsSteps } from './human-pits.js';
+import { tuckPitsSteps, sinkShoulders } from './human-pits.js';
 import { createCheckpoint } from './boot-phases.js';
 import { createApproachPlanner } from './human-approach.js';
 import { createClothPool } from './human-cloth-pool.js';
@@ -2476,7 +2476,9 @@ export class HumanActor {
     scene.traverse(joinJawSeams);
     yield;
     this.buildPhase = 'variation';
+    const drawn = new Map(); scene.traverse((o) => { if (o.isSkinnedMesh) drawn.set(o, o.geometry); });
     yield* this.vary(scene, variation); // before dressSkin, which reads the varied rest pose
+    sinkShoulders(scene, drawn); // T-4310: the shoulder's corrective under a close-cut coat, on the varied body (human-pits.js)
     yield;
     this.buildPhase = 'looks';
     const meshes = [];

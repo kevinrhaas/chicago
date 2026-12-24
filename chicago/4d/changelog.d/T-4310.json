@@ -1,0 +1,8 @@
+{
+  "title": "No skin showing in the coachman's armpit",
+  "kind": "fix",
+  "items": [
+    "The 1904 coachman's livery coat no longer shows his skin at the armpit, standing or with his arms raised.",
+    "The 1812 regulars' coats show less at the armpit when they lift their arms."
+  ]
+}
