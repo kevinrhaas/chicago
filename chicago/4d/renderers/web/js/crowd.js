@@ -49,12 +49,14 @@
  * colours (liberty L-crowd-3555), never a colour the dress does not have.
  */
 import * as THREE from 'three';
-import { crowdBodySteps, restoreCrowdBody, buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S } from './crowd-body.js';
+import { crowdBodySteps, restoreCrowdBody, buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S, SEAT_HIP_M } from './crowd-body.js';
+import { POSTURES } from './human-life.js';
 import { enuToWorld } from './terrain.js';
 import { COMPLEXION_TINT, dressInSeason } from './human-looks.js';
 import { wornDress } from './human-wear.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 import { figureLightShader } from './figure-light-shader.js';
+import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
 import { shadeCrowdMesh } from './figure-shade.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
@@ -155,11 +157,21 @@ export const CARD_WALK = Object.freeze({ full: 8, balanced: 2, light: 2 });
 /** Full bakes no run phases (owner, 2026-12-20): 1871's run added 5.4 MiB on desktops already over
  *  their memory line, so a far runner reads the walk's eight phases at a quicker rate instead. */
 export const CARD_RUN = Object.freeze({ full: 0, balanced: 0, light: 0 });
+/**
+ * T-4319 (H34, round 6): a seated person's pose (crowd-body.js SEAT_POSTURE, a whole figure on a bench)
+ * as one more picture a dress, Full only (as the walk's eight): the phones' details and the memory diet
+ * keep the atlas bytes they had and draw a seated person as before, a standing body set into the seat to
+ * the hip. The seated picture is baked SEAT_CARD_DROP_M lower in its cell (the legs hang below the seat's
+ * reference the body is placed at), and its card stood that much lower, so the feet before the seat show.
+ */
+export const CARD_SEAT = Object.freeze({ full: 1, balanced: 0, light: 0 });
+export const SEAT_CARD_DROP_M = 0.55;
 /** T-4319: seconds a card takes to settle from its stride into standing, and back. */
 export const CARD_STOP_S = 0.3;
 /** T-4319: a row's pictures are baked at most this many at a frame: a walking row whole, as before
- *  (Full's nine poses), and a baked run in a second frame, so no one frame bakes a whole wide row. */
-export const CARD_BAKE_CELLS = 72;
+ *  (Full's nine poses and, since round 6, its seated picture: ten), and a baked run in a second frame,
+ *  so no one frame bakes a whole wide row. */
+export const CARD_BAKE_CELLS = 80;
 /** T-4319: a turn within this of half a turn keeps the way it was turning (no flip back and forth). */
 export const REVERSE_DEG = 12;
 
@@ -170,13 +182,17 @@ export const REVERSE_DEG = 12;
 export function cardLayout(tier = 'full', { run = false, compact = false, maxTexture = Infinity } = {}) {
   const cell = CARD_CELL[tier] ?? CARD_CELL.full;
   let walk = compact ? 2 : (CARD_WALK[tier] ?? 2), runs = run && !compact ? (CARD_RUN[tier] ?? 0) : 0;
-  if ((1 + walk + runs) * CARD_YAWS * cell[0] > maxTexture) { walk = 2; runs = 0; }
+  let seats = compact ? 0 : (CARD_SEAT[tier] ?? 0);
+  if ((1 + walk + runs + seats) * CARD_YAWS * cell[0] > maxTexture) { walk = 2; runs = 0; seats = 0; }
   // Two strides are read where they always were (frames 1 and 5), so the phones' pictures are unchanged.
   const origin = walk === 2 ? 1 : 0;
   const frames = [WALK_FRAMES];
   for (let k = 0; k < walk; k++) frames.push((origin + (k * WALK_FRAMES) / walk) % WALK_FRAMES);
   for (let k = 0; k < runs; k++) frames.push(WALK_FRAMES + 1 + (k * RUN_FRAMES) / runs);
-  return Object.freeze({ tier, walk, run: runs, origin, frames: Object.freeze(frames), poses: frames.length, cols: frames.length * CARD_YAWS, cell });
+  // T-4319: the seated picture, after the rest (`seat` its pose; 0: none). Its body frame is each
+  // body's own (crowd-body.js seatFrame), so it is not among `frames`.
+  const seat = seats ? frames.length : 0, poses = frames.length + (seat ? 1 : 0);
+  return Object.freeze({ tier, walk, run: runs, origin, frames: Object.freeze(frames), seat, poses, cols: poses * CARD_YAWS, cell });
 }
 
 /** T-4319: the bytes of a layout's two atlases (the picture and its half-size slot mask), with their mips. */
@@ -192,13 +208,35 @@ export function cardAtlasBytes(layout, rows) {
  * their hand-over; `rate` is poses a second, which the shader spends on frames the cards are not
  * written (HALF_RATE_FROM).
  */
-export function cardPose(layout, { walking = false, running = false, frame = 0, cycle = 0, cyclesPerS = 0 } = {}) {
+export function cardPose(layout, { walking = false, running = false, seated = false, frame = 0, cycle = 0, cyclesPerS = 0 } = {}) {
   const wrap = (x, n) => ((x % n) + n) % n;
+  // T-4319: seated, the seated picture alone (where the layout has one).
+  if (seated && layout.seat) return { start: layout.seat, count: 1, u: 0, rate: 0 };
   if (running && layout.run) return { start: 1 + layout.walk, count: layout.run, u: wrap(cycle, 1) * layout.run, rate: cyclesPerS * layout.run };
   if (running) return { start: 1, count: layout.walk, u: wrap(cycle, 1) * layout.walk, rate: cyclesPerS * layout.walk };
   if (!walking) return { start: 1, count: layout.walk, u: 0, rate: 0 };
   const u = (wrap(frame - layout.origin, WALK_FRAMES) * layout.walk) / WALK_FRAMES;
   return { start: 1, count: layout.walk, u, rate: cyclesPerS * layout.walk };
+}
+
+/**
+ * T-4319 (H34): where a person sits, if they do: the height of the seat's reference a body sat up on a
+ * seat is placed at (crowd-body.js: its hip joint SEAT_HIP_M over it), or null. A source's seated row
+ * gives it (`seat`, its whole figure's standY); a built figure in a held sitting posture (human-life.js
+ * POSTURES) sits where its whole figure does: on its seat (`planted: 'seat'`, the ground or its standY,
+ * `ground`) or, sat with its feet planted (`bench_feet`), its hip where the posture holds it (the
+ * figure's own hip and drop, `life`), so the far body's hip is the whole figure's at the hand-over.
+ */
+export function seatedAt(p, ground) {
+  if (Number.isFinite(p.seatY)) return p.seatY;
+  const a = p.actor ?? p.handing, q = a?.posture;
+  if (!q || q.motion || q.frame || !(q.w >= 0.5)) return null;
+  const def = POSTURES[q.kind];
+  if (!def || def.root || !def.planted || def.planted === 'knees') return null;
+  if (def.planted === 'seat') return Number.isFinite(ground) ? ground : null;
+  if (q.kind !== 'bench_feet' || !Number.isFinite(ground)) return null;
+  const hip = a.life?.dims?.hipY, sink = a.life?.sink;
+  return ground + (Number.isFinite(hip) && sink > 0 ? hip - sink : 0.52) - SEAT_HIP_M;
 }
 
 /**
@@ -622,7 +660,9 @@ const rgbOk = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFini
  * the body's (flag 0). A piece not worn today
  * (`hide`) is drawn as what it covers (the layer folded under it most: another garment, or skin
  * by their complexion, or their hair), or, for a hat put by for one of their own (`hat`), that
- * hat's colour. Pure: tools/test_crowd.mjs reads it.
+ * hat's colour. T-4317: a thing carried in the hand and set down today (a `carried` slot hidden:
+ * the market basket) covers nothing, so it is not drawn at all (flag 2: the middle body leaves
+ * its points out, as the whole figure hides its mesh). Pure: tools/test_crowd.mjs reads it.
  * @returns {Float32Array|null} CROWD_SLOTS x [r, g, b, flag], linear; null where nothing is theirs
  */
 export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKIN, hair = DEFAULT_HAIR } = {}) {
@@ -659,8 +699,14 @@ export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKI
     if (j == null) return null;
     return resolve(j, depth + 1) ?? slots[j].base;
   };
-  slots.forEach((_, i) => {
+  slots.forEach((sl, i) => {
     if (i >= CROWD_SLOTS) return;
+    if (sl.carried && hidden && sl.meshes.length > 0 && sl.meshes.every((m) => hidden.test(m))) {
+      const b = sl.base ?? [0, 0, 0];
+      out.set([b[0], b[1], b[2], 2], i * 4);
+      any = true;
+      return;
+    }
     const rgb = resolve(i, 0);
     if (!rgb) return;
     out.set([rgb[0], rgb[1], rgb[2], 1], i * 4);
@@ -675,11 +721,13 @@ function vatVertex(shader, body, { instanced = true } = {}) {
   shader.uniforms.uVatW = { value: body.vat.image.width };
   shader.uniforms.uReps = { value: body.reps };
   shader.uniforms.uFrame = shader.uniforms.uFrame ?? { value: WALK_FRAMES };
+  // T-4319: the body's seated frame (after the run), held as the idle is; none: never reached.
+  shader.uniforms.uSeatF = { value: body.seatFrame >= 0 ? body.seatFrame : 1e4 };
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>
-uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame;
+uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame; uniform float uSeatF;
 attribute float aRegion; attribute float aLift;
-${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress;'
+${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone;'
     : 'attribute vec4 aMask; varying vec4 vCrowdMask;'}
 varying float vCrowdFade;
 vec3 crowdVat(float f) {
@@ -690,7 +738,7 @@ vec3 crowdVat(float f) {
       // iA: the walk's frame, the instance's row (its own dress), the blend to the next frame,
       // the fade. The next frame is the one after, round the walk; the idle (WALK_FRAMES) holds;
       // a run's (T-3816, after the idle) is the one after round the run.
-      ? `float crowdNext = iA.x < ${WALK_FRAMES - 0.5} ? mod(iA.x + 1.0, ${WALK_FRAMES}.0)
+      ? `float crowdNext = iA.x > uSeatF - 0.5 ? iA.x : iA.x < ${WALK_FRAMES - 0.5} ? mod(iA.x + 1.0, ${WALK_FRAMES}.0)
   : (iA.x < ${WALK_FRAMES + 0.5} ? iA.x : ${WALK_FRAMES + 1}.0 + mod(iA.x - ${WALK_FRAMES}.0, ${RUN_FRAMES}.0));
 vec3 transformed = mix(crowdVat(iA.x), crowdVat(crowdNext), iA.z) + normal * aLift;
 // Keep each shoe together. Blend the knee into the original pose below the hip.
@@ -701,7 +749,8 @@ vCrowdFade = iA.w;`
     .replace('#include <color_vertex>', `#include <color_vertex>
 float crowdRegion = mod(aRegion, 4.0), crowdSlot = floor(aRegion / 4.0 + 0.01) - 1.0;
 ${instanced ? `vColor.rgb = crowdRegion > 1.5 ? iHair : (crowdRegion > 0.5 ? vColor.rgb * iSkin.rgb : vColor.rgb * iSkin.w);
-if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; }`
+vCrowdGone = 0.0;
+if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0; }`
     : 'if (crowdRegion > 1.5) vColor.rgb = vec3(' + DEFAULT_HAIR.map((x) => x.toFixed(4)).join(', ') + ');'}`);
 }
 
@@ -711,24 +760,16 @@ if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5)
  * and what they carry take that light on their own colours (an emitted share of the diffuse
  * colour, `uCrowdGlow`), so they read as a lit crowd against the dark streets. Black (nothing
  * added) whenever the fire is out. Shared by every crowd material and the distant teams' cards.
+ * The 2026-12-05 playtest at the Court House found the people "flat" in the firelight, so it
+ * has a way (`CROWD_GLOW_DIR`): the side turned to the fire takes more of it, the far side less.
+ *
+ * T-4323 (People H38): the uniforms and the chunk live in figure-glow.js, which humans.js adds
+ * to every street figure too, so a walker handed to a whole figure (crowd-walkers.js) keeps the
+ * same glow. Re-exported here as before.
  */
-export const CROWD_GLOW = { value: new THREE.Color(0, 0, 0) };
-/**
- * Which way the fire lies (world, level, unit; zero: no way, the light even all round). The
- * 2026-12-05 playtest at the Court House found the people "flat" in the firelight: an even
- * emitted share has no lit side. With a way, the side turned to the fire takes more of it and
- * the far side less (a wrap, never black), the same few instructions in the same programs.
- */
-export const CROWD_GLOW_DIR = { value: new THREE.Vector3(0, 0, 0) };
+export { CROWD_GLOW, CROWD_GLOW_DIR };
 function glowFragment(shader) {
-  shader.uniforms.uCrowdGlow = CROWD_GLOW;
-  shader.uniforms.uCrowdGlowDir = CROWD_GLOW_DIR;
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform vec3 uCrowdGlow;\nuniform vec3 uCrowdGlowDir;')
-    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-{ float chiWrap = 1.0;
-  if (dot(uCrowdGlowDir, uCrowdGlowDir) > 0.25) chiWrap = 0.35 + 1.05 * max(dot(normal, normalize((viewMatrix * vec4(uCrowdGlowDir, 0.0)).xyz)), 0.0);
-  totalEmissiveRadiance += diffuseColor.rgb * uCrowdGlow * chiWrap; }`);
+  fireGlowShader(shader);
   // T-4030: and the lamps', the lit windows' and the burning buildings' own light where each
   // person stands, from the side it comes from (figure-light.js; nothing by day).
   figureLightShader(shader);
@@ -736,10 +777,11 @@ function glowFragment(shader) {
 
 function crowdFragment(shader, mode) {
   // mode 'mid': keep where the dither is below the fade; 'card': where it is at or above 1 - fade.
+  // T-4317: the middle body leaves out a piece set down today (vCrowdGone, dressSlots flag 2).
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nvarying float vCrowdFade;\n${DITHER_GLSL}`)
+    .replace('#include <common>', `#include <common>\nvarying float vCrowdFade;${mode === 'card' ? '' : '\nvarying float vCrowdGone;'}\n${DITHER_GLSL}`)
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;' : 'if (crowdDither(gl_FragCoord.xy) >= vCrowdFade) discard;'}`);
+${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;' : 'if (vCrowdGone > 0.5 || crowdDither(gl_FragCoord.xy) >= vCrowdFade) discard;'}`);
 }
 
 /**
@@ -777,7 +819,7 @@ function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   m.name = 'crowd_mid';
   m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); glowFragment(shader); };
-  m.customProgramCacheKey = () => 'crowd-mid-v4|figure-light-v1';
+  m.customProgramCacheKey = () => 'crowd-mid-v5|figure-light-v1';
   return m;
 }
 
@@ -1039,8 +1081,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // T-4319: the poses a row holds are the detail's (cardLayout): Full's walk in eight phases and
   // 1871's run, the phones' details the three pictures they always had.
   let atlas = null, maskAtlas = null, cardMesh = null, cardAttrs = null, atlasCell = null, atlasRows = 0;
-  let layout = null, cardCols = 0;
+  let layout = null, cardCols = 0, nSeated = 0;
   const layoutFor = (t) => cardLayout(t, { run, compact, maxTexture: renderer?.capabilities?.maxTextureSize ?? Infinity });
+  // T-4319: the shared bodies carry a seated frame where the cards carry a seated picture (Full, off the
+  // memory diet); elsewhere a seated person is a standing body set into the seat to the hip, as before.
+  const seatOn = tier === 'full' && !compact;
   function ensureAtlas() {
     const want = CARD_CELL[tier] ?? CARD_CELL.full;
     const need = Math.max(1, rows.size);
@@ -1137,6 +1182,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const [cw, ch] = atlasCell;
     // A run pose on a body made with no run (a dress that only walks) is never drawn: its walk's.
     const frames = layout.frames.map((f) => (f > WALK_FRAMES && !(body.runFrames > 0) ? layout.frames[1] : f));
+    // T-4319: the seated picture, from the body's own seated frame (the idle where it has none),
+    // baked SEAT_CARD_DROP_M lower in its cell.
+    if (layout.seat) frames[layout.seat] = body.seatFrame >= 0 ? body.seatFrame : WALK_FRAMES;
     // Three allocates the mip chain on the first bind, then regenerates the
     // entire target after every render. Keep the allocation and finish each
     // chain on its last cell, before the row can be used by a card.
@@ -1154,9 +1202,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const p = Math.floor(c / CARD_YAWS), k = c % CARD_YAWS;
         material.userData.uFrame.value = frames[p];
         {
-          const a = (k * Math.PI * 2) / CARD_YAWS;
-          cam.position.set(Math.sin(a) * 6, 1, Math.cos(a) * 6);
-          cam.lookAt(0, 1, 0);
+          const a = (k * Math.PI * 2) / CARD_YAWS, lower = p === layout.seat && p > 0 ? SEAT_CARD_DROP_M : 0;
+          cam.position.set(Math.sin(a) * 6, 1 - lower, Math.cos(a) * 6);
+          cam.lookAt(0, 1 - lower, 0);
           cam.updateMatrixWorld();
           const x = (p * CARD_YAWS + k) * cw, y = row * ch;
           atlas.viewport.set(x, y, cw, ch);
@@ -1207,7 +1255,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (!store) { b.status = 'failed'; return b; }
     // T-4359. A cloth worker already has the source, the rig and the fitted
     // garments. Ask it for the shared body on the same pass, only on Full.
-    const bake = tier === 'full' ? { run: !!run } : null;
+    const bake = tier === 'full' ? { run: !!run, seat: seatOn } : null;
     store.acquire(id, 3, () => rankOf(id), bake).then(async (gltf) => {
       if (disposed || bodies.get(id) !== b) return;
       const textures = new Set();
@@ -1218,7 +1266,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (disposed || bodies.get(id) !== b) return;
       const k0 = performance.now();
       try {
-        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run };
+        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run, seat: seatOn };
         const live = () => !disposed && bodies.get(id) === b;
         let activeMs = 0, longest = 0;
         function* build() {
@@ -1366,7 +1414,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (slots) {
       card = new Float32Array(CARD_SLOTS * 3);
       body.slots.slice(0, CARD_SLOTS).forEach((sl, k) => {
-        if (slots[k * 4 + 3] > 0.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
+        if (slots[k * 4 + 3] > 0.5 && slots[k * 4 + 3] < 1.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
       });
     }
     // T-4318: the complexion and hair colour tinted here, for the whole figure (crowd-walkers.js).
@@ -1488,6 +1536,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.bounce = typeof o.bounce === 'function' ? o.bounce : null;
         // T-4425: a source's person at a height of its own (one seated, fair-sitters-1933.js).
         p.fixedY = Number.isFinite(o.y) ? o.y : null;
+        // T-4319 (H34): and the seat's reference they sit at (their whole figure's standY), so a body
+        // with a seated frame sits on it (seatedAt); `y` stays theirs where it has none.
+        p.seatY = Number.isFinite(o.seat) ? o.seat : null;
         p.task = o.task ?? null;
         p.outfitPin = o.outfitPin;
         p.load = LOADS[o.load] ? o.load : null;
@@ -2016,11 +2067,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     setShown(on) { shown = on !== false; group.visible = shown; return shown; },
     /** T-3816: the fire's light on the crowd (0..1 of the burning district's glow; 0 when out). */
     setGlow(k = 0, toward = null) {
-      const g = Math.max(0, Math.min(1, Number(k) || 0)); CROWD_GLOW.value.setRGB(1.1 * g, 0.55 * g, 0.22 * g);
       // `toward` ({ x, z }, world): the way the fire lies from the eye, or null (the light even).
-      const L = toward ? Math.hypot(toward.x, toward.z) : 0;
-      if (L > 1) CROWD_GLOW_DIR.value.set(toward.x / L, 0, toward.z / L); else CROWD_GLOW_DIR.value.set(0, 0, 0);
-      return g;
+      // T-4323: the one glow every street figure takes too (figure-glow.js).
+      return setFireGlow(k, toward);
     },
     setTier(next) {
       if (!CAPS[next] || next === tier) return false;
@@ -2077,7 +2126,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     sample(n = 5) {
       return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), yd: p.yd == null ? null : +p.yd.toFixed(2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null,
-        built: !!p.built, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
+        built: !!p.built, seat: p.seatNow ?? null, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
     },
     /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
      *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */
@@ -2105,7 +2154,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (maskAtlas) bytes += Math.round(maskAtlas.width * maskAtlas.height * 4 * 4 / 3);
       return { ...stats, detailStep: headroom.level, walkersNow: walkers?.count ?? 0, midTriangles: tris, bytes, bodiesReady: [...bodies.values()].filter((b) => b.status === 'ready').length,
         problemsLast: problems.filter((x) => /^crowd/.test(x)).slice(-2), bodyStates: [...bodies.values()].reduce((o, b) => { o[b.status] = (o[b.status] ?? 0) + 1; return o; }, {}),
-        atlas: atlas ? [atlas.width, atlas.height] : null, cardPoses: layout ? { walk: layout.walk, run: layout.run, poses: layout.poses } : null, tier };
+        atlas: atlas ? [atlas.width, atlas.height] : null, cardPoses: layout ? { walk: layout.walk, run: layout.run, seat: layout.seat, poses: layout.poses } : null, seated: nSeated, tier };
     },
     update(dt, camera, visitor = null) {
       if (disposed) return;
@@ -2330,6 +2379,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (cull) frustum.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
         camera.coordinateSystem, camera.reversedDepth);
       let nMid = 0, nFar = half ? lastFar : 0;
+      nSeated = 0;
       const haveAtlas = ensureAtlas();
       let baked = 0, bakeMs = 0, groundMs = 0, waiting = 0;
       const waitingWhy = { bodies: 0, cards: 0, atlas: 0 };
@@ -2461,13 +2511,24 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           groundMs += performance.now() - g0;
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;
         }
+        // T-4319 (H34): one sitting (seatedAt) sits on their seat: with the body's seated frame, placed at
+        // the seat's reference, as their whole figure is; with none (the phones' details), a standing
+        // body set into the seat to the hip (a source's own `y` where it gives one), never one standing
+        // on the seat at full height.
+        // (`p.y` stays the ground or standY it was read as: the height drawn is `p.yd`, set below.)
+        const sitAt = seatedAt(p, p.y);
+        const seatFrame = sitAt != null && b.body.seatFrame >= 0 ? b.body.seatFrame : -1;
+        const sitY = sitAt == null ? null : seatFrame >= 0 ? sitAt
+          : Number.isFinite(p.fixedY) ? p.fixedY : sitAt + (SEAT_HIP_M - (b.body.hipY ?? 0.93)) * (p.look?.scale ?? 1);
+        if (sitAt != null) { p.tread = null; nSeated++; }
+        p.seatNow = sitAt == null ? null : seatFrame >= 0 ? 'seat' : 'sunk';
         // T-3553 (the owner, 2026-12-04: people "pop up or down 0.5 m at the edge of a raised plank
         // walk"): drawn, a walker's height follows the ground at a step's pace, KERB_RISE a metre
         // walked, as humans.js stepGround does; on a way's own heights (standY), new, after a gap
         // or moved further than a walk at once, it is where the ground is.
         {
           const moved = p.yd == null ? Infinity : Math.hypot(p.e - p.yde, p.n - p.ydn);
-          if (Number.isFinite(standY) || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
+          if (Number.isFinite(standY) || sitAt != null || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
           else { const most = Math.max(moved * KERB_RISE, KERB_CREEP_M), d = p.y - p.yd; p.yd += Math.abs(d) <= most ? d : Math.sign(d) * most; }
           if (p.tread) {
             if (!p.walk || p.wm <= 0 || Number.isFinite(standY) || p.yPath != null || drawNo - p.ydAt > 3 || moved >= KERB_SNAP_M) p.tread = null;
@@ -2477,6 +2538,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             }
           }
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
+          if (sitY != null) p.yd = sitY;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
           p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
@@ -2499,7 +2561,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const shoulder = p.load === 'bundle' ? b.body.shoulderFrames : null;
         let fa = WALK_FRAMES, ft = 0;
         // T-4319: the card reads the same frame as the middle body, so both are worked out for either.
-        if (p.walk) {
+        if (seatFrame >= 0) fa = seatFrame;
+        else if (p.walk) {
           if (running) { const f = p.cycle * RUN_FRAMES; fa = WALK_FRAMES + 1 + (Math.floor(f) % RUN_FRAMES); ft = f - Math.floor(f); }
           else {
             // Keep the actual heel-strike phase on the person. Only the
@@ -2535,15 +2598,18 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
           if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
+          // T-4319: the seated picture hangs SEAT_CARD_DROP_M below the seat's reference; with no seated
+          // picture (a GPU too narrow for the row), the standing one set into the seat to the hip.
+          if (seatFrame >= 0) cardAttrs.pos.setY(i, p.yd - (layout.seat ? SEAT_CARD_DROP_M : (b.body.hipY ?? 0.93) - SEAT_HIP_M) * p.look.scale);
           cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols, Math.min(1, wf), p.look.shade);
           // T-4319: the pose along the walk (or run) the middle body is on, with its rate, and the
           // settle into standing eased over CARD_STOP_S; the way they are going, metres a second,
           // for the frames the cards are not written. A gap, or a jump, starts them afresh.
           const since = clock - (p.cwAt ?? -Infinity), fresh = !(since > 0 && since < 0.5) || cardNo - (p.cwNo ?? -9) > 3;
           const moved = fresh ? Infinity : Math.hypot(p.e - p.cwE, p.n - p.cwN);
-          const settle = p.walk ? 0 : 1;
+          const settle = p.walk || (seatFrame >= 0 && layout.seat) ? 0 : 1;
           p.cs = fresh || p.cs == null ? settle : settle > p.cs ? Math.min(settle, p.cs + since / CARD_STOP_S) : Math.max(settle, p.cs - since / CARD_STOP_S);
-          const pose = cardPose(layout, { walking: !!p.walk, running, frame: fa + ft, cycle: p.cycle, cyclesPerS: p.walk ? pace / stride : 0 });
+          const pose = cardPose(layout, { walking: !!p.walk, running, seated: seatFrame >= 0, frame: fa + ft, cycle: p.cycle, cyclesPerS: p.walk ? pace / stride : 0 });
           cardAttrs.pose.setXYZW(i, pose.u, pose.start, pose.count, p.cs);
           if (moved < 3) cardAttrs.move.setXYZW(i, (p.e - p.cwE) / since, -(p.n - p.cwN) / since, p.cs > 0 ? 0 : pose.rate, 0);
           else if (p.route && p.walk && !(p.pivot > 0)) {
