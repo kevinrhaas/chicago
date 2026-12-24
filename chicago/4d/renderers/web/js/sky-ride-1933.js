@@ -23,7 +23,7 @@ export function createCustom(building, ground, confidence, detail) {
   const de = (east.e - west.e) / span, dn = (east.n - west.n) / span;
   const positions = [], colors = [], color = new THREE.Color();
   let local=false;
-  const steel = 0x4a5662, pale = 0x98a3ae, cable = 0x373e47;
+  const steel = 0x5b6974, pale = 0x98a3ae, cable = 0x373e47;
   const trim = 0xf4edd7, glass = 0x26405a;
 
   // Local axes along the ride, across it and up. Each strut has its own
@@ -144,7 +144,18 @@ export function createCustom(building, ground, confidence, detail) {
     block(0,-4.41,1.8,15,13.98,5,trim);
     block(0,-4.41,.28,15.25,14.14,.62,steel);
     block(0,0,4.37,15.84,23.62,.32,steel);
-    block(0,0,4.65,15.91,23.69,.25,pale);
+    // Keystone's view from the west tower: the station is a white roof edge over a dark front.
+    block(0,0,4.65,15.91,23.69,.25,trim);
+    // T-4605: the walls are upright panels with covered joints, as on the lift side of the
+    // entrance photograph, under a dark rail; they had been one blank face.
+    const seams=light?6:10;
+    for(let j=0;j<=seams;j++) {
+      const v=-11.36+j*13.86/seams;
+      for(const k of [-1,1]) block(k*7.51,v,2.4,.05,.075,3.66,pale);
+      block((j/seams*2-1)*7.44,-11.41,2.4,.075,.05,3.66,pale);
+    }
+    for(const k of [-1,1]) block(k*7.52,-4.41,3.66,.07,13.94,.1,steel);
+    block(0,-11.42,3.66,14.96,.07,.1,steel);
     block(0,-11.46,2.64,11.6,.17,1.55,glass);
     for (const k of [-1,1]) {
       block(k*7.54,-5.68,2.64,.17,9.12,1.55,glass);
@@ -183,6 +194,9 @@ export function createCustom(building, ground, confidence, detail) {
       block(u,3.046,3.14,1.32,.048,.45,pale);
       word(bank,String(i+1),-u-.118,3,.27,cable,{glyphs:numbers,depth:.026});
     }
+    // T-4605: the raised name over the four doors, as the entrance photograph shows it.
+    word(bank,'AMOS ’N ANDY SKYRIDE',-3.38,3.52,.43,cable,{
+      glyphs:{'’':[[[.3,.98],[.2,.7]]],' ':[]},width:6.76,gap:.17,depth:.05,radius:.06});
     // The print has broad light panels separated by dark transverse
     // members. Only the sign, light panels and headers get a glass finish.
     block(0,6.92,4.17,15.34,8.76,.09,0xefe8c8);
@@ -239,15 +253,26 @@ export function createCustom(building, ground, confidence, detail) {
       return [[-5.4,-7.7],[5.4,-7.7],[5.4,7.7],[-5.4,7.7]].map(([i,j]) => [x+i*r,j*r,base+z]);
     };
     station(x, base, dir);
+    // Keystone's view: the shaft stands on two shallow white steps over the station roof.
+    box(x,0,base+4.98,9.3,8.5,.42,trim);
+    box(x,0,base+5.37,7.9,7.1,.4,trim);
     const shaft = (ride+height)/2;
     box(x,0,base+(ride+4.4)/2,6.24,5.7,ride-4.4,pale);
     box(x,0,base+shaft,4.6,5.7,height-ride-2,steel);
     for (const s of [-1,1]) {
       // Reflective lower lift faces and the central mullions.
-      box(x+s*3.12,0,base+ride/2+2.25, .12,5.6,ride-5,0xb7cad1);
-      box(x+s*3.2,0,base+ride/2+2.25, .14,.19,ride-5,trim);
-      box(x,s*2.86,base+ride/2+2.25,6.2,.12,ride-5,0xb7cad1);
-      box(x,s*2.94,base+ride/2+2.25,.19,.14,ride-5,trim);
+      // T-4605: white sheets in a grid, with two dark upright strips to a face (Keystone).
+      box(x+s*3.12,0,base+ride/2+2.25, .12,5.6,ride-5,0xe4e4dc);
+      box(x,s*2.86,base+ride/2+2.25,6.2,.12,ride-5,0xe4e4dc);
+      for (const k of [-1,1]) {
+        box(x+s*3.19,k*1.45,base+ride/2+2.25,.08,.24,ride-5,steel);
+        box(x+k*1.6,s*2.93,base+ride/2+2.25,.24,.08,ride-5,steel);
+      }
+      const joint=light?4.88:2.44;
+      for (let z=5.6+joint;z<ride-1;z+=joint) {
+        beam([x+s*3.185,-2.8,base+z],[x+s*3.185,2.8,base+z],.03,.05,pale);
+        beam([x-3.1,s*2.925,base+z],[x+3.1,s*2.925,base+z],.03,.05,pale);
+      }
       if (!light) for (const k of [-1,1]) {
         box(x+s*3.12,k*2.86,base+ride/2+2.25,.31,.31,ride-5,pale);
         box(x+s*2.32,k*2.86,base+shaft,.31,.31,height-ride-2,pale);
@@ -265,7 +290,29 @@ export function createCustom(building, ground, confidence, detail) {
           beam(lo[i],lo[k],.36,.5,pale);
           beam(lo[i],hi[k],.39,.4,steel);
           beam(lo[k],hi[i],.33,.32,steel);
+          // The lighter tie across the middle of each panel, and its splice plates.
+          const half=(a,b)=>a.map((v,n)=>(v+b[n])/2);
+          beam(half(lo[i],hi[i]),half(lo[k],hi[k]),.2,.2,pale);
+          box(lo[i][0],lo[i][1],lo[i][2],1.02,1.02,1.25,steel);
         }
+      }
+    }
+    // T-4605: in Keystone's view the four legs come down past the station roof to the ground.
+    // They had stopped on the roof. Each stands on a concrete pier inside the traced outline.
+    const foot=ring(0), knee=ring(4.7);
+    for (let i=0;i<4;i++) {
+      beam(foot[i],knee[i],.8,.8,steel);
+      box(foot[i][0],foot[i][1],base+.24,1.36,1.36,.56,0xb9b3a4);
+      box(foot[i][0],foot[i][1],base+.57,1.06,1.06,.1,steel);
+    }
+    // The legs are built up from plates and laced angles: the lacing shows from the ground.
+    const pitch=light?1.7:1.05, high=light?22:40;
+    for (let i=0;i<4;i++) {
+      const sx=Math.sign(foot[i][0]-x), sy=Math.sign(foot[i][1]);
+      for (let j=0, z=5.5; z+pitch<high; j++, z+=pitch) {
+        const a=ring(z)[i], b=ring(z+pitch)[i], t=j%2?.3:-.3;
+        beam([a[0]+t,a[1]+sy*.415,a[2]],[b[0]-t,b[1]+sy*.415,b[2]],.03,.1,pale);
+        beam([a[0]+sx*.415,a[1]+t,a[2]],[b[0]+sx*.415,b[1]-t,b[2]],.1,.03,pale);
       }
     }
     box(x,0,deck-.55,24,19.6,1.1,steel);

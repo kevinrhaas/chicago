@@ -11,7 +11,7 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`),import.meta.url);
 const T=await import('three');
-const {lagoonShore,shoreRuns,lagoonBank,SHORE_LEVEL,WALL}=await import('../renderers/web/js/shore-1933.js');
+const {lagoonShore,shoreRuns,lakeRuns,lagoonBank,SHORE_LEVEL,WALL}=await import('../renderers/web/js/shore-1933.js');
 const {lagoonBoats}=await import('../renderers/web/js/lagoon-boats-1933.js');
 const {fairLight}=await import('../renderers/web/js/fair-lighting-1933.js');
 const field=await loadHeightfield('e1933_burnham_park');
@@ -28,7 +28,7 @@ ok(lagoonBank(2100,-4000)===null&&lagoonBank(2030,-2100)===null,'the lake south 
 for(const tier of ['light','full']){
   const shore=lagoonShore(ground,null,tier,[{e:2100,n:-3000,h:2}]);
   const {runs,census,pieces,streaks}=shore;
-  ok(pieces.length===1&&pieces[0].record.id==='lagoon_shore_1933','one pickable piece');
+  ok(pieces.map(p=>p.record.id).join()==='lagoon_shore_1933,lake_shore_1933,jantzen_beach_1933','three pickable pieces');
   ok(pieces[0].record.source_ids.every(id=>['century_of_progress_1933_official_guide','sanborn_1933_century_progress'].includes(id)),'cites sources on file');
   const wall=pieces[0].mesh;
   ok(wall.children.length===3,'shelf, fringe and lights ride with the wall');
@@ -115,6 +115,41 @@ for(const tier of ['light','full']){
   const lamp=streaks.geometry.attributes.aLamp;
   ok(Math.abs(lamp.getZ(own)-(ground(lamp.getX(own),-lamp.getY(own))+3.6-L))<1e-3,'a streak\'s lamp stands at its head over the water');
   fairLight.value=0;
+
+  // T-4605: the lake side. Stone or sand along the whole of it, on the ground and over the water.
+  const {lake}=shore, [,apron,beach]=pieces.map(p=>p.mesh);
+  ok(lake.census.stone_m>5000&&lake.census.stone_m<5700,tier+' stone along the lake: '+lake.census.stone_m);
+  ok(lake.census.sand_m>240&&lake.census.sand_m<310,tier+' sand at the two beaches: '+lake.census.sand_m);
+  for(const {kind,pts:line} of lakeRuns(ground,6))for(const p of line){
+    assert.equal(lagoonBank(p.e,p.n),null,'no lake stone on the lagoon '+[p.e,p.n]);
+    if(kind==='sand')assert.ok(p.n>-2475&&p.n<-2300||p.n>-3670&&p.n<-3570);
+  }
+  for(const mesh of [apron,beach]){
+    const q=mesh.geometry.attributes.position,c=mesh.geometry.attributes.color;
+    for(let i=0;i<q.count;i++){
+      const g=ground(q.getX(i),-q.getZ(i)),y=q.getY(i);
+      assert.ok(Number.isFinite(y)&&y>=g-.01,mesh.name+' under the ground '+(y-g));
+      if(g>L)assert.ok(y-g<.5,mesh.name+' over the ground '+(y-g));
+      if(c.getW(i)===0)assert.ok(y-g<.12,mesh.name+' fades out on the lawn '+(y-g));
+    }
+  }
+  // The blocks are laid round the eye alone, nearest first, and never past their buffer.
+  ok(lake.lay(2620,-2900)&&lake.blocks.count>150,tier+' blocks by the picnic grounds '+lake.blocks.count);
+  ok(!lake.lay(2625,-2900),'laid again only after a few paces');
+  lake.lay(2100,-3000);
+  const few=lake.blocks.count;
+  ok(few===0,'none at the lagoon');
+  for(const [e,n] of [[2612,-2430],[2460,-3300],[2330,-4600],[2640,-5600]]){
+    lake.lay(e,n);
+    assert.ok(lake.blocks.count<=lake.blocks.instanceMatrix.count);
+  }
+  // Jantzen's Beach: umbrellas and guards' chairs on dry sand, the diving boards over deep water.
+  ok(lake.places.umbrellas.length===15&&lake.places.umbrellas.every(p=>ground(...p)>L+.5),'fifteen umbrellas up the sand');
+  ok(lake.places.chairs.length===2&&lake.places.chairs.every(p=>ground(...p)>L+.1),'two guards\' chairs');
+  ok(ground(...lake.places.stand)<L-2.5,'boards over '+(L-ground(...lake.places.stand)).toFixed(1)+' m of water');
+  const lt=lake.census.triangles, sum=Object.values(lt).reduce((a,b)=>a+b);
+  console.log(tier,'lake triangles',sum,JSON.stringify(lake.census));
+  ok(sum<=(tier==='light'?24500:55000),tier+' lake budget');
 }
 
 // Wired through the boats: the banks arrive in the pieces context.js adds, and the landings'

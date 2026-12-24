@@ -18,8 +18,7 @@
  * the ground), the mainland's gets the fringe, and each fair lamp near either bank gets its
  * streak. How far either treatment ran beyond the two photographs, the wall's height and
  * section, and the fringe's height are reconstructed (L-1933-lagoon-banks-4598). The lake
- * side of the island and the shore south of the lagoon are left as they were: no picture on file
- * shows them.
+ * side of the island and the shore south of the lagoon are lake-shore-1933.js (T-4605).
  *
  * Wired through lagoon-boats-1933.js, whose pieces context.js already adds, counts and picks.
  */
@@ -28,6 +27,7 @@ import { applyFairFinish } from './fair-materials-1933.js';
 import { fairLight, fairGain } from './fair-lighting-1933.js';
 import { reducedMotion } from './motion.js';
 import { ULTRA_WATER } from './ultra.js';
+import { lakeShore, lakeEdge, LAKE_BOX } from './lake-shore-1933.js';
 
 /** The July 1933 lake stage the lagoon stands at (terrain_spec.json water_surface_m). */
 export const SHORE_LEVEL = -.589;
@@ -192,22 +192,33 @@ function paced(pts, closed, pace) {
  * uphill (me, mn) and its distance along the run (s): [{ kind: 'mainland'|'island', pts }].
  */
 export function shoreRuns(ground, pace = 3, level = SHORE_LEVEL) {
+  return pacedRuns(ground, pace, level, BOX, lagoonBank);
+}
+/** The lake's edge, the same way: [{ kind: 'stone'|'sand', pts }]. */
+export function lakeRuns(ground, pace = 4, level = SHORE_LEVEL) {
+  return pacedRuns(ground, pace, level, LAKE_BOX, (e, n) => lakeEdge(e, n, lagoonBank(e, n)));
+}
+function pacedRuns(ground, pace, level, box, kindAt) {
   const runs = [];
-  for (const { pts, closed } of traceShore(ground, 4, level)) {
+  for (const { pts, closed } of traceShore(ground, 4, level, box)) {
     if (pts.length < 6) continue;
     const line = paced(eased(pts, closed), closed, pace);
-    let run = null;
+    let run = null, before = null;
     for (const [e, n] of line) {
-      const kind = lagoonBank(e, n);
-      if (!kind) { run = null; continue; }
+      const kind = kindAt(e, n);
+      if (!kind) { run = before = null; continue; }
       // Uphill is landward. Read over 3 m each way, wider than a cell's crease.
       let me = ground(e + 3, n) - ground(e - 3, n), mn = ground(e, n + 3) - ground(e, n - 3);
       const len = Math.hypot(me, mn);
-      if (len < .05) { run = null; continue; }
+      if (len < .05) { run = before = null; continue; }
       me /= len; mn /= len;
-      if (!run || run.kind !== kind) runs.push(run = { kind, pts: [] });
+      if (!run || run.kind !== kind) {
+        runs.push(run = { kind, pts: [] });
+        // Where one lake edge turns into the other they share the point between them.
+        if (before && box === LAKE_BOX) run.pts.push({ ...before, s: 0 });
+      }
       const last = run.pts.at(-1);
-      run.pts.push({ e, n, me, mn, s: last ? last.s + Math.hypot(e - last.e, n - last.n) : 0 });
+      run.pts.push(before = { e, n, me, mn, s: last ? last.s + Math.hypot(e - last.e, n - last.n) : 0 });
     }
   }
   return runs.filter(r => r.pts.length >= 4);
@@ -553,7 +564,10 @@ export function lagoonShore(ground, confidence, detail, lights = []) {
     fronts: fronts.length,
     draws: { day: 3, night: 4 },
   };
-  return { pieces, runs, census, streaks };
+  // T-4605: the lake side.
+  const lake = lakeShore(ground, confidence, detail, lakeRuns(ground, full ? 4 : 6), L);
+  pieces.push(...lake.pieces);
+  return { pieces, runs, census, streaks, lake };
 }
 // A lamp can only lie on the lagoon from between the mainland drive and the island's lake side.
 function lagoonBankReach(e, n) {
