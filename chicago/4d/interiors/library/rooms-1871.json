@@ -137,7 +137,7 @@
       "ceiling": { "form": "flat", "drop_m": 0 },
       "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.35, 0.75], "curtains": true },
-      "furnishing": ["parlor_suite", "center_table", "whatnot", "parlor_stove", "loveseat", "parlor_organ", "footstool"],
+      "furnishing": ["parlor_suite", "center_table", "whatnot", "parlor_stove", "loveseat", "parlor_organ", "footstool", "console_table_some"],
       "lamps": [
         { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
         { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
@@ -202,7 +202,7 @@
       "ceiling": { "form": "flat", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.3, 0.8], "curtains": true },
-      "furnishing": ["bedstead", "washstand", "bureau", "chair", "cradle"],
+      "furnishing": ["bedstead", "washstand", "bureau", "chair", "cradle", "wardrobe_some", "nurse_chair_some", "crib_some"],
       "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
       "grade": "reconstructed",
       "sources": [],
@@ -231,7 +231,7 @@
       "ceiling": { "form": "mansard", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.2, 0.6] },
-      "furnishing": ["bedstead", "washstand", "chair"],
+      "furnishing": ["bedstead", "washstand", "chair", "chest_of_drawers_some"],
       "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
       "grade": "reconstructed",
       "sources": [],
