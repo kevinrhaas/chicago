@@ -4434,13 +4434,13 @@
    "anchor": "centre",
    "at": [
     0,
-    -24.965
+    -24.865
    ],
    "floor_m": 9.1,
    "facing_deg": 90,
    "footprint": [
     8,
-    4
+    4.2
    ],
    "height_m": 0.02,
    "blocks": true,
@@ -4463,7 +4463,7 @@
     0,
     -24.365
    ],
-   "floor_m": 9.7,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     3.2,
@@ -4490,7 +4490,7 @@
     -1.1,
     -25.365
    ],
-   "floor_m": 9.7,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     0.6,
@@ -4515,7 +4515,7 @@
     0,
     -25.365
    ],
-   "floor_m": 9.7,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     0.6,
@@ -4540,7 +4540,7 @@
     1.1,
     -25.365
    ],
-   "floor_m": 9.7,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     0.6,
