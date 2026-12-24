@@ -3,51 +3,52 @@
  "year": 1933,
  "seconds": 6,
  "fps": 24,
- "settle": 20,
+ "settle": 24,
  "path": "spline",
- "ease_ends": 0.08,
- "what": "Chrysler test track: sedans over the hump, low chase alongside.",
+ "ease_ends": 0.0,
+ "what": "Chrysler test track: a 1933 sedan climbs and crests the HUMP on the west straight, camera tracking alongside from outside the fence, GM and Chrysler towers behind.",
  "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:2358,local_n:-5450,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('14:00',{date:'1933-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
  "keys": [
   {
-   "e": 2330.0,
-   "n": -5410.0,
-   "alt": 3.0,
+   "e": 2321.54,
+   "n": -5429.17,
+   "alt": 3.5,
    "look": [
-    2350.0,
-    -5450.0,
-    1.0
+    2335.2,
+    -5429.32,
+    0.86
    ]
   },
   {
-   "e": 2331.7,
-   "n": -5433.3,
-   "alt": 3.3,
+   "e": 2325.19,
+   "n": -5443.58,
+   "alt": 3.5,
    "look": [
-    2350.7,
-    -5466.7,
-    1.0
+    2338.85,
+    -5443.73,
+    1.15
    ]
   },
   {
-   "e": 2333.3,
-   "n": -5456.7,
-   "alt": 3.7,
+   "e": 2328.63,
+   "n": -5457.15,
+   "alt": 3.5,
    "look": [
-    2351.3,
-    -5483.3,
-    1.0
+    2342.29,
+    -5457.3,
+    2.33
    ]
   },
   {
-   "e": 2335.0,
-   "n": -5480.0,
-   "alt": 4.0,
+   "e": 2332.07,
+   "n": -5470.73,
+   "alt": 3.5,
    "look": [
-    2352.0,
-    -5500.0,
-    1.0
+    2345.73,
+    -5470.88,
+    0.97
    ]
   }
- ]
+ ],
+ "start": "window.__carA=52;\nconst __A = window.__carA ?? 52, __names = window.__carNames ?? ['context:fair:chrysler-test-car-2', 'context:fair:chrysler-test-car-3'];\nconst __cars = []; api.scene3d.traverse(o => { if (__names.includes(o.name)) __cars.push(o); });\nconst __ax = o => { const e = o.position.x - 2338.10, n = -o.position.z + 5372.39; return { a: e * 0.24566 + n * -0.96935, l: e * 0.96935 + n * 0.24566 }; };\nlet __hit = null, __n = 0, __prev = __cars.map(__ax);\nwhile (__n < 24 * 120) {\n  window.__film.advance(1000 / 24); api.step(); __n++;\n  const now = __cars.map(__ax);\n  for (let i = 0; i < __cars.length; i++) if (now[i].l < -14 && __prev[i].a < __A && now[i].a >= __A) __hit = __cars[i];\n  __prev = now; if (__hit) break;\n  if (__n % 48 === 0) await new Promise(r => setTimeout(r, 0));\n}\nwindow.__carHit = __hit;\nreturn { car: __hit?.name, steps: __n, at: __hit ? __ax(__hit) : null };\n"
 }

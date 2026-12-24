@@ -1,53 +1,54 @@
 {
  "id": "1933-searchlights",
  "year": 1933,
- "seconds": 7,
+ "seconds": 8,
  "fps": 24,
  "settle": 20,
  "path": "spline",
- "ease_ends": 0.08,
- "what": "The 24-searchlight battery fanning over the lake at the south end, after dark.",
+ "ease_ends": 0.1,
+ "what": "The 24-searchlight battery on the south lake shore, its fixed fan seen broadside from the north-north-west over the grounds, slow rising crane.",
  "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:2812,local_n:-6125,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:30',{date:'1933-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
  "keys": [
   {
-   "e": 2567.7,
-   "n": -6213.9,
-   "alt": 60.0,
+   "e": 2530.3,
+   "n": -5595.2,
+   "alt": 30,
    "look": [
     2812,
     -6125,
-    120
+    165
    ]
   },
   {
-   "e": 2555.9,
-   "n": -6170.1,
-   "alt": 60.0,
+   "e": 2592.9,
+   "n": -5582.6,
+   "alt": 38,
    "look": [
     2812,
     -6125,
-    120
+    165
    ]
   },
   {
-   "e": 2552.0,
-   "n": -6125.0,
-   "alt": 60.0,
+   "e": 2654.9,
+   "n": -5577.1,
+   "alt": 46,
    "look": [
     2812,
     -6125,
-    120
+    165
    ]
   },
   {
-   "e": 2555.9,
-   "n": -6079.9,
-   "alt": 60.0,
+   "e": 2715.6,
+   "n": -5578.4,
+   "alt": 54,
    "look": [
     2812,
     -6125,
-    120
+    165
    ]
   }
- ]
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
 }

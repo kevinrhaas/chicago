@@ -6,48 +6,50 @@
  "settle": 20,
  "path": "spline",
  "ease_ends": 0.08,
- "what": "The 8:30 pm show under lights, wide from the back of the stand.",
+ "what": "The 8:30 pm show at dusk: race riders galloping past mid-arena (loop phase 53-59 s), the full west stand and the afterglow behind them, low pan north to south with them.",
  "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4049,local_n:-11692,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('20:40',{date:'1893-07-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
  "keys": [
   {
-   "e": 4081.5,
-   "n": -11781.3,
-   "alt": 22.0,
+   "e": 4018.0,
+   "n": -11688.0,
+   "alt": 1.8,
    "look": [
-    4049,
-    -11692,
-    1
+    3992.0,
+    -11648.0,
+    3.0
    ]
   },
   {
-   "e": 4065.5,
-   "n": -11785.6,
-   "alt": 22.0,
+   "e": 4019.0,
+   "n": -11691.0,
+   "alt": 1.8,
    "look": [
-    4049,
-    -11692,
-    1
+    3984.0,
+    -11676.0,
+    3.0
    ]
   },
   {
-   "e": 4049.0,
-   "n": -11787.0,
-   "alt": 22.0,
+   "e": 4020.0,
+   "n": -11694.0,
+   "alt": 1.8,
    "look": [
-    4049,
-    -11692,
-    1
+    3984.0,
+    -11708.0,
+    3.0
    ]
   },
   {
-   "e": 4032.5,
-   "n": -11785.6,
-   "alt": 22.0,
+   "e": 4021.0,
+   "n": -11697.0,
+   "alt": 1.8,
    "look": [
-    4049,
-    -11692,
-    1
+    3990.0,
+    -11738.0,
+    3.0
    ]
   }
- ]
+ ],
+ "start": "window.__wwT=53; window.__wwShow='20:30';\nconst __T = window.__wwT ?? 37, __H = window.__wwShow ?? '14:30', __D = '1893-07-08';\nawait api.timeOfDay.set('12:00', { date: __D }); api.step(); api.step();\nawait api.timeOfDay.set(__H, { date: __D }); api.step();\nconst riders = () => { let k = 0; api.scene3d.traverse(o => { if (/^human:wild-west-rider-\\d$/.test(o.name || '')) k++; }); return k; };\nconst t0 = performance.now ? Date.now() : 0; let w = 0;\nwhile (riders() < 8 && Date.now() - t0 < 120000) { api.step(); await new Promise(r => setTimeout(r, 40)); w++; }\nfor (let i = 0; i < 6; i++) { api.step(); await new Promise(r => setTimeout(r, 40)); }\nconst N = Math.round(__T * 24); for (let i = 0; i < N; i++) { window.__film.advance(1000 / 24); api.step(); if (i % 48 === 0) await new Promise(r => setTimeout(r, 0)); }\nlet h0 = null; api.scene3d.traverse(o => { if (o.name === 'saddle-horse:stage:wild-west-0') h0 = o; });\nconst m = await import(new URL('js/wild-west-show-1893.js', location.href)).catch(e => null);\nconst exp = m ? m.rideAt(0, __T % 72) : null;\nreturn { riders: riders(), waits: w, N, h0: h0 ? [+h0.position.x.toFixed(2), +h0.position.z.toFixed(2)] : null, exp: exp ? [+exp.x.toFixed(2), +exp.z.toFixed(2)] : null, url: location.href };",
+ "note": "start cues the 72 s performance loop: hour reset so the loop restarts, riders loaded, then 53 s stepped at 1/24 s, so frame 0 is loop phase 53 s."
 }

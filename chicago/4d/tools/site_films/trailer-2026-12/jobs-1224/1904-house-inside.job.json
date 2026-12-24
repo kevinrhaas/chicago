@@ -1,13 +1,54 @@
 {
  "id": "1904-house-inside",
  "year": 1904,
- "seconds": 7,
+ "seconds": 8,
  "fps": 24,
- "settle": 20,
+ "settle": 24,
  "path": "spline",
- "ease_ends": 0.08,
- "what": "Walk in a Prairie Avenue front door: up the stoop, through the door, into the furnished hall and parlor (pick the best-furnished house; Glessner if walkable).",
- "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:0,local_n:0,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('10:00',{date:'1904-06-15'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
- "keys": [],
- "note": "find a walk-in house door via the app; film a slow dolly through it"
+ "ease_ends": 0.12,
+ "what": "Marshall Field house, 1905 Prairie Avenue, a June morning: from the open iron gate, glide over the front walk and stoop (servants about), through the open front door into the reception hall with its staircase and lamps.",
+ "setup": "if(!window.__house){const a = api, ie = a.interiorEntry, id = window.__houseId ?? 'marshall_field_house_1905_prairie';\nawait a.timeOfDay.set('10:00', {date: '1904-06-15'});\nObject.assign(a.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); a.weather.refresh();\na.nameCards?.setShown?.(false); a.targetTag?.setTagShown?.(false); await a.setUltra(true);\na.setFly(false);\nconst row = ie.landmarks.find(r => r.id === id);\nconst D = await import(new URL('../interiors/lib/door.mjs', location.href));\nconst f0 = D.contextFrame(row.landmark), [e, n] = D.toWorld(f0, 0, -row.d / 2 - 4), [te, tn] = D.toWorld(f0, 0, 0);\na.walker.teleport({ local_e: e, local_n: n, yaw_deg: Math.atan2(te - e, tn - n) * 180 / Math.PI });\nconst t0 = performance.now();\nwhile (!ie.entries.has(id)) { if (performance.now() - t0 > 300000) throw Error('prep failed'); ie.update(0.25); await new Promise(r => setTimeout(r, 50)); }\nconst entry = ie.entries.get(id);\nconst front = entry.res.plan.portals.find(p => p.kind === 'street_door');\nconst doors = ie.doors().filter(d => d.building === id);\nfor (let k = 0; k < 400; k++) { const light = entry.light; if (light?.draw?.lit && !light.job) break; ie.update(1/60); await new Promise(r=>setTimeout(r,5)); }\nwindow.__house = { frame: entry.frame, toWorld: (x, z) => D.toWorld(entry.frame, x, z) };\nconst W = (x, z) => D.toWorld(entry.frame, x, z).map(v => +v.toFixed(2));\nconst rooms = (entry.res.plan.rooms || []).map(r => [r.id, r.name || r.kind, r.level, r.floor_y ?? r.y, r.bounds || r.rect || (r.poly ? r.poly.slice(0, 4) : null)]);\nwindow.__enterInfo = { frameY: entry.frame.y, door: front.id };}\nif (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; }\nif (!api.walker.__ieWrapped) { const o2 = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = o2(p); const n = window.__ieN ?? 1; for (let i = 0; i < n; i++) api.interiorEntry.update(window.__ieDt ?? (1/24)); return r; }; api.walker.__ieWrapped = true; }\n{ const _ie=api.interiorEntry, _id=window.__houseId ?? 'marshall_field_house_1905_prairie'; api.walker.teleport({local_e:1421.5,local_n:-3364.45,yaw_deg:90}); let _d=_ie.doors().find(d=>d.building===_id); if(_d && _d.state!=='open'){ api.interactions.act(_d.id,'open'); for(let i=0;i<60 && _ie.doors().find(d=>d.building===_id).state!=='open';i++){ api.step(); await new Promise(r=>setTimeout(r,50)); } } }\nwindow.__absBase=0; window.__ieN=2; window.__ieDt=1/24; await api.timeOfDay.set('10:00',{date:'1904-06-15'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); const _e=api.interiorEntry.entries.get(window.__houseId ?? 'marshall_field_house_1905_prairie'); return {lit:_e?.light?.draw?.lit, door: api.interiorEntry.doors().find(d=>d.building===(window.__houseId ?? 'marshall_field_house_1905_prairie'))?.state, t: api.timeOfDay.current, ultra: api.ultraState.drawn, info: window.__enterInfo};",
+ "keys": [
+  {
+   "e": 1407.5,
+   "n": -3364.45,
+   "alt": 7.6,
+   "look": [
+    1423,
+    -3364.45,
+    7.6
+   ]
+  },
+  {
+   "e": 1414.5,
+   "n": -3364.45,
+   "alt": 8.1,
+   "look": [
+    1428,
+    -3364.45,
+    7.8
+   ]
+  },
+  {
+   "e": 1420.5,
+   "n": -3364.45,
+   "alt": 8.2,
+   "look": [
+    1432,
+    -3364.45,
+    7.8
+   ]
+  },
+  {
+   "e": 1424.8,
+   "n": -3364.45,
+   "alt": 8.1,
+   "look": [
+    1438,
+    -3364.45,
+    7.6
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
 }

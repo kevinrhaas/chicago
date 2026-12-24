@@ -6,48 +6,49 @@
  "settle": 20,
  "path": "spline",
  "ease_ends": 0.08,
- "what": "Fireworks over the lake seen past the lit Court of Honor: slow rise from the Grand Basin west end over the Peristyle line.",
- "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4760,local_n:-11880,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:08',{date:'1893-07-04'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "what": "Fourth of July 1893, 21:03 (fire balloon and the flag in flame over the lake): slow rise along the Grand Basin over the lit Court of Honor, the Republic and the Peristyle, bursts over the lake beyond.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4760,local_n:-11880,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:03',{date:'1893-07-04'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
  "keys": [
   {
-   "e": 4740.0,
-   "n": -11878.0,
-   "alt": 18.0,
+   "e": 5048.4,
+   "n": -11919.4,
+   "alt": 10,
    "look": [
-    5450.0,
-    -11640.0,
-    80.0
-   ]
-  },
-  {
-   "e": 4800.0,
-   "n": -11868.7,
-   "alt": 28.0,
-   "look": [
-    5450.0,
-    -11626.7,
-    90.0
-   ]
-  },
-  {
-   "e": 4860.0,
-   "n": -11859.3,
-   "alt": 38.0,
-   "look": [
-    5450.0,
-    -11613.3,
-    100.0
-   ]
-  },
-  {
-   "e": 4920.0,
-   "n": -11850.0,
-   "alt": 48.0,
-   "look": [
-    5450.0,
+    5430.0,
     -11600.0,
-    110.0
+    95
+   ]
+  },
+  {
+   "e": 5075.2,
+   "n": -11906.0,
+   "alt": 21,
+   "look": [
+    5430.0,
+    -11600.0,
+    100
+   ]
+  },
+  {
+   "e": 5102.1,
+   "n": -11892.6,
+   "alt": 34,
+   "look": [
+    5430.0,
+    -11600.0,
+    105
+   ]
+  },
+  {
+   "e": 5128.0,
+   "n": -11879.6,
+   "alt": 48,
+   "look": [
+    5430.0,
+    -11600.0,
+    110
    ]
   }
- ]
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
 }

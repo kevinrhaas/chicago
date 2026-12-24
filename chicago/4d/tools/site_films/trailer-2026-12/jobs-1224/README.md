@@ -33,3 +33,12 @@ others: CRF 12, slow, yuv420p, BT.709, with frame n = source frame n.
 Moving camera on every shot (no static frames), subject sharp and centred by mid-shot, nothing popping
 in, no camera inside a wall, tree or person. Night shots must read as night with the lights the point of
 the shot. Several shots of each subject from different sides are welcome: the cut picks the best.
+
+## Filmed, 24 Dec
+
+The job files here are now the final cameras of the filmed takes, with `1893-fireworks-washington` added as a
+second angle. Moving subjects are cued in each job's `start` on the film's frozen clock (ball game clock, Wild
+West loop phase, balloon lift-off, a Chrysler test car before the hump), so a re-run gives the same take.
+`1904-house-inside` walks in the Marshall Field house (1905 Prairie) front door; `1871-court-house-dome` enters
+the Court House and cranes up in the Circuit Court room. The takes, their contact sheets and notes on what looked
+wrong in the app are in kevinrhaas/chicago-evidence, branch `claude/project-thread-ntngja`, `trailer-1224/takes/`.
