@@ -37,7 +37,21 @@ export const FIT_ACROSS = 1.15, FIT_OUT = 1.5;
 /** The fit of a generated piece that knows its own size (models.json glb.size), else null. */
 export function fitOf(spec) {
   const g = spec?.glb?.size;
-  return g ? { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2] } : null;
+  return g ? { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2], run: runOf(spec) } : null;
+}
+/** How short a run's plain middle may be drawn, as a part of its own length, before the piece
+ * is scaled down whole instead. */
+export const RUN_MIN = 0.35;
+/**
+ * A long piece's run (models.json glb.run {ends_m}, T-4580): a pew, bench, table or bench of
+ * desks stands in a slot from 2.4 to 7.2 m long, and one scale would leave it short in a long
+ * slot or shrink it whole in a short one. Its ends (ends_m of its own length at each end: a pew's
+ * end panels, a table's legs) are drawn at their own size, and only its plain middle (seat, back,
+ * top, stretcher) is drawn to the slot's length. { half: half its own length, end } in metres, or null.
+ */
+export function runOf(spec) {
+  const r = spec?.glb?.run, W = spec?.glb?.size?.[0];
+  return r && W ? { half: W / 2, end: Math.min(r.ends_m, 0.45 * W) } : null;
 }
 /**
  * A generated piece's instance matrix from the plan's (models.mjs instancesOf: columns x across
@@ -50,9 +64,14 @@ export function fitOf(spec) {
 export function fitGenerated(src, so, out, oo, fit) {
   const ax = Math.hypot(src[so], src[so + 2]), az = Math.hypot(src[so + 8], src[so + 10]);
   const w = ax * fit.nw, d = az * fit.nd;
-  const s = Math.min(1, FIT_ACROSS * w / fit.W, fit.nd < 0.1 ? Infinity : FIT_OUT * d / fit.D);
+  let s = Math.min(1, fit.nd < 0.1 ? Infinity : FIT_OUT * d / fit.D), k = 1;
+  // a run (runOf) fills its slot's length: its x column carries the stretch k, which the
+  // vertex shader (runPatch) spends on the middle alone; too short a slot scales it whole
+  const r = fit.run;
+  if (r && r.half * w / (s * fit.W) - r.end >= RUN_MIN * (r.half - r.end)) k = w / (s * fit.W);
+  else s = Math.min(s, FIT_ACROSS * w / fit.W);
   const ux = ax ? src[so] / ax : 1, uz = ax ? src[so + 2] / ax : 0, nx = az ? src[so + 8] / az : 0, nz = az ? src[so + 10] / az : 1;
-  out[oo] = ux * s; out[oo + 1] = 0; out[oo + 2] = uz * s; out[oo + 3] = 0;
+  out[oo] = ux * s * k; out[oo + 1] = 0; out[oo + 2] = uz * s * k; out[oo + 3] = 0;
   out[oo + 4] = 0; out[oo + 5] = s; out[oo + 6] = 0; out[oo + 7] = 0;
   out[oo + 8] = nx * s; out[oo + 9] = 0; out[oo + 10] = nz * s; out[oo + 11] = 0;
   out[oo + 12] = src[so + 12]; out[oo + 13] = src[so + 13]; out[oo + 14] = src[so + 14]; out[oo + 15] = 1;
@@ -65,6 +84,34 @@ export function regionPatch(shader) {
 	#include <color_fragment>
 #endif
 	diffuseColor.a = opacity;`);
+}
+
+/**
+ * A run's vertex patch (T-4580): the instance matrix's x column is k times its y column (the
+ * stretch fitGenerated set); a vertex in an end keeps its own distance from that end, one in the
+ * middle is spread over the length left between the ends, and both are divided by k, which the
+ * matrix then multiplies back. Normals are bent to match. `run` is runOf's, in the model's metres.
+ */
+export function runPatch(run) {
+  return (shader) => {
+    shader.uniforms.genRun = { value: [run.half, run.end] };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+uniform vec2 genRun;
+vec2 genRunK() {
+#ifdef USE_INSTANCING
+	float k = length( instanceMatrix[ 0 ].xyz ) / max( length( instanceMatrix[ 1 ].xyz ), 1e-6 );
+#else
+	float k = 1.0;
+#endif
+	return vec2( k, ( genRun.x * k - genRun.y ) / max( genRun.x - genRun.y, 1e-4 ) );
+}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+	{ vec2 gr = genRunK(); objectNormal.x *= abs( position.x ) <= genRun.x - genRun.y ? gr.x / gr.y : gr.x; }`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+	{ vec2 gr = genRunK(); float gh = genRun.x - genRun.y, ga = abs( transformed.x );
+	  transformed.x = sign( transformed.x ) * ( ga <= gh ? ga * gr.y : gh * gr.y + ga - gh ) / gr.x; }`);
+  };
 }
 
 /** How far past its procedural model's footprint a generated piece may reach, scaled to its height. */
@@ -110,10 +157,16 @@ export function createModelKit(THREE, kit, generated = null) {
     // its colour region (polish_regions.py: the base colour's alpha, the frame 1): the instance
     // colour tints only the region, so a room may re-colour a sofa's cloth and keep its wood.
     // Set as an interiorSurface so lit.mjs's lit copy runs it first, as it runs a surfaced class's.
-    if (spec.glb.regions?.length) {
-      material.interiorSurface = { key: 'generated-region', patch: regionPatch };
-      material.onBeforeCompile = regionPatch;
-      material.customProgramCacheKey = () => 'generated-region';
+    // the run's half length as drawn (the GLB's own width at its height), not as recorded
+    const run = runOf(spec) && { half: k * ext.x / 2, end: Math.min(runOf(spec).end, 0.45 * k * ext.x) }, patches = [];
+    if (spec.glb.regions?.length) patches.push(['region', regionPatch]);
+    if (run) patches.push(['run', runPatch(run)]);
+    if (patches.length) {
+      const key = 'generated-' + patches.map(([k]) => k).join('+');
+      const patch = (shader) => { for (const [, p] of patches) p(shader); };
+      material.interiorSurface = { key, patch };
+      material.onBeforeCompile = patch;
+      material.customProgramCacheKey = () => key;
     }
     let tb = 0;
     for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
