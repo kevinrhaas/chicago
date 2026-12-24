@@ -79,7 +79,9 @@ for(const detail of ['full','balanced','light']){
   const rack=freight.find(f=>f.seed===324134);
   assert.ok(rack,'sample rack');
   for (const f of [rack,...freight.filter(x=>x.goods!=='barrels')]) {
-    const {meshes}=buildRiverFront({props:{freight:[f]},detail});
+    // 2026-12-24, the smooth sweep's third round: the merged cells' own piece. The round shapes near
+    // the eye are a mesh of their own (test_quay_near_level_1871.mjs holds them).
+    const meshes=buildRiverFront({props:{freight:[f]},detail}).meshes.filter(m=>!m.userData.nearLevel);
     assert.equal(meshes.length,1);
     const p=meshes[0].geometry.attributes.position;
     assert.ok(p.count>0);
@@ -87,11 +89,9 @@ for(const detail of ['full','balanced','light']){
     if(f!==rack) {
       // Each case needs a lid and all four upright faces when viewed
       // from the shore. Every higher course rests on a lower lid.
-      // 2026-12-24, the 1871 smooth sweep's second round: on Full a sack is a stuffed sack of 16
-      // points (two rings of six, flank to flank over the top, then its two seams), not a case of
-      // 20. Its flat top is points 2 and 3 of each ring and its foot point 0; the rule is the same.
-      const loaf=f.goods==='sacks'&&detail==='full';
-      const stride=loaf?16:20, top=loaf?[2,3,9,8]:[0,1,2,3], foot=loaf?0:4;
+      // (2026-12-24, third round: Full's far sack is Balanced's ten triangles again, 20 points; its
+      // stuffed one is drawn near the eye.)
+      const stride=20, top=[0,1,2,3], foot=4;
       const tops=[];
       assert.equal(p.count%stride,0);
       for(let i=0;i<p.count;i+=stride){
@@ -106,7 +106,9 @@ for(const detail of ['full','balanced','light']){
       // Project the bilge rings into the transverse plane. The upper
       // barrels must meet both neighbours. Test actual polygon edges
       // (separating axes), independent of how the rack was positioned.
-      const n=detail==='full'?10:8, stride=3*(n+1)+6*(n-2);
+      // 2026-12-24, the smooth sweep's third round: a far cask has six sides on both tiers (10 and 8
+      // before); the round ones are the near level's.
+      const n=6, stride=3*(n+1)+6*(n-2);
       const rings=[], a=f.heading_deg*Math.PI/180;
       assert.equal(p.count%stride,0);
       for(let i=n+1;i<p.count;i+=stride){

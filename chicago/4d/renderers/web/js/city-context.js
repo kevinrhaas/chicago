@@ -1687,7 +1687,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
     houses?.selectHouses(frustum,camera.position,nearReach+tileM*.35);
-    if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
+    if (riverFront) { const seen=riverFront.update(camera,frustum,fireActive); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
     // T-4001: at `light` the walks' kerb boards, crossing planks, kerbstones and gutters, a few
     // centimetres each, draw only in the kilometre cells within LIGHT_EDGE_REACH_M of the eye.
     {
