@@ -410,6 +410,10 @@ const islandBallast=pigments([0x8c8171,0x8a8072]);
 const islandTimber=pigments([0x573c2a,0x6b4c34,0x644630,0x984c2f,0xb26634]);
 const islandSteel=pigments([0x463b38,0x524541,0xa6a4a0,0x292d32,0xd5a04d,0xa72d21,0x145449,
   0xa6a9a7,0x3b4344,0xadaba1,0xffefb6,0x214358,0xbd4030,0x17485b]);
+// T-4592. Hollywood (island-three-1933.js): the Sound Stage's glazed base and
+// doors are glass; the outdoor sets' backs are canvas flats on timber frames.
+const hollywoodGlass=pigments([0x26323f,0x2d3a48,0x1d2731]);
+const hollywoodTimber=pigments([0xa98558,0x8a6c47]), hollywoodCanvas=pigments([0xcfbf9c]);
 const lampGlass=pigments([0xf7edd2,0xfaedcf]);
 const readingRoom=pigments([0xa3cdd0,0xd5ded0,0xf9e1a9,0xc1d7ca,0xefe8c8]);
 const hallRibs=pigments([0xfff8ec,0x356185,0x719197]);
@@ -632,6 +636,9 @@ function assign(geometry,records) {
       else if (id==='enchanted_island' && islandBallast.has(paint)) layer=ROCK;
       else if (id==='enchanted_island' && islandTimber.has(paint)) layer=WOOD;
       else if (id==='enchanted_island' && islandSteel.has(paint)) layer=METAL;
+      else if (id==='hollywood_1933' && hollywoodGlass.has(paint)) layer=GLASS;
+      else if (id==='hollywood_1933' && hollywoodTimber.has(paint)) layer=top-low>1 && Math.abs(up)<.5 ? WOOD+16 : WOOD;
+      else if (id==='hollywood_1933' && hollywoodCanvas.has(paint)) layer=CANVAS;
       else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
       else if (id==='armco_ferro_house'||id==='general_houses')layer=ENAMEL;
       else if (id==='stransteel_house')layer=METAL;
