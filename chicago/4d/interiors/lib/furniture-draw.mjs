@@ -37,7 +37,10 @@ export const FIT_ACROSS = 1.15, FIT_OUT = 1.5;
 /** The fit of a generated piece that knows its own size (models.json glb.size), else null. */
 export function fitOf(spec) {
   const g = spec?.glb?.size;
-  return g ? { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2] } : null;
+  if (!g) return null;
+  const fit = { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2] };
+  if (spec.glb.bay) fit.bay = true;   // T-4587: one bay repeated along the slot (fitBays)
+  return fit;
 }
 /**
  * A generated piece's instance matrix from the plan's (models.mjs instancesOf: columns x across
@@ -56,6 +59,40 @@ export function fitGenerated(src, so, out, oo, fit) {
   out[oo + 4] = 0; out[oo + 5] = s; out[oo + 6] = 0; out[oo + 7] = 0;
   out[oo + 8] = nx * s; out[oo + 9] = 0; out[oo + 10] = nz * s; out[oo + 11] = 0;
   out[oo + 12] = src[so + 12]; out[oo + 13] = src[so + 13]; out[oo + 14] = src[so + 14]; out[oo + 15] = 1;
+}
+/** T-4587: how many whole bays of a generated piece drawn as one bay (models.json glb.bay: a
+ * counter's, back bar's or shelving's four-foot section) fill a slot `w` metres long: the nearest
+ * whole number, at least one, so each bay is stretched or shrunk along the run by under half a bay. */
+export function baysIn(w, W) {
+  return Math.max(1, Math.round(w / W));
+}
+/** The bays of every instance of a draw (its instance capacity). */
+export function bayCount(matrix, instances, fit) {
+  let n = 0;
+  for (const i of instances) n += baysIn(Math.hypot(matrix[i * 16], matrix[i * 16 + 2]) * fit.nw, fit.W);
+  return n;
+}
+/**
+ * T-4587: a long run (a shop counter, a bar, a back bar, shelving: 1.5 to 7 m in the plan) drawn
+ * from a generated piece made as ONE bay: the bay repeated end to end along the slot, never one
+ * piece stretched. baysIn(slot, bay) bays, each scaled along the run to fill the slot exactly
+ * (so the run ends where the plan's does), and up and out from the wall as fitGenerated scales
+ * a piece (its own size, unless that passes the footprint's depth by more than FIT_OUT). Writes
+ * the bays' matrices from `out[oo]` and answers how many.
+ */
+export function fitBays(src, so, out, oo, fit) {
+  const ax = Math.hypot(src[so], src[so + 2]), az = Math.hypot(src[so + 8], src[so + 10]);
+  const w = ax * fit.nw, d = az * fit.nd, n = baysIn(w, fit.W), bw = w / n;
+  const s = Math.min(1, fit.nd < 0.1 ? 1 : FIT_OUT * d / fit.D), sx = bw / fit.W;
+  const ux = ax ? src[so] / ax : 1, uz = ax ? src[so + 2] / ax : 0, nx = az ? src[so + 8] / az : 0, nz = az ? src[so + 10] / az : 1;
+  for (let j = 0; j < n; j++) {
+    const o = oo + j * 16, along = -w / 2 + (j + 0.5) * bw;
+    out[o] = ux * sx; out[o + 1] = 0; out[o + 2] = uz * sx; out[o + 3] = 0;
+    out[o + 4] = 0; out[o + 5] = s; out[o + 6] = 0; out[o + 7] = 0;
+    out[o + 8] = nx * s; out[o + 9] = 0; out[o + 10] = nz * s; out[o + 11] = 0;
+    out[o + 12] = src[so + 12] + ux * along; out[o + 13] = src[so + 13]; out[o + 14] = src[so + 14] + uz * along; out[o + 15] = 1;
+  }
+  return n;
 }
 export function regionPatch(shader) {
   shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
@@ -227,8 +264,9 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
   const meshes = inst.draws.map((d, k) => {
     const gen = genOf(d, k), off = !gen && !!modelKit.generatedOf?.(d.model);
     const geo = gen ? gen.geometry : modelKit.geometryOf(d.model, d.cls);
-    const n = d.instances.length;
-    const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : materialOf(d.cls), n);
+    const fit = gen ? fitOf(modelKit.kit.models[d.model]) : null;
+    const n = d.instances.length, cap = fit?.bay ? bayCount(inst.instances.matrix, d.instances, fit) : n;
+    const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : materialOf(d.cls), cap);
     mesh.name = `interior_furniture:${d.model}:${d.cls}`;
     mesh.renderOrder = renderOrder;
     mesh.castShadow = false; mesh.receiveShadow = true;
@@ -236,9 +274,9 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // a generated piece takes its own region tints (models.mjs regionTintOf), or none
     const tints = gen ? (d.gtints ?? null) : d.tints, tinted = !!tints;
-    if (gen) d = { ...d, tints: tints ?? d.tints, fit: fitOf(modelKit.kit.models[d.model]) };
-    for (let j = 0; j < n; j++) {
-      const t = d.tints.subarray(j * 3, j * 3 + 3);
+    if (gen) d = { ...d, tints: tints ?? d.tints, fit };
+    for (let j = 0; j < cap; j++) {
+      const t = d.tints.subarray((j % n) * 3, (j % n) * 3 + 3);
       mesh.setColorAt(j, tinted ? colour.setRGB(t[0], t[1], t[2]) : colour.setRGB(1, 1, 1));
     }
     mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null, generated: !!gen, off, tinted, d };
@@ -260,7 +298,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       }
       const geo = gen.companions.get(cls);
       if (!geo) continue;
-      const n = d.instances.length, mesh = new THREE.InstancedMesh(geo, materialOf(cls), n);
+      const n = d.fit?.bay ? bayCount(inst.instances.matrix, d.instances, d.fit) : d.instances.length, mesh = new THREE.InstancedMesh(geo, materialOf(cls), n);
       mesh.name = `interior_furniture:${withId}:${cls}`;
       mesh.renderOrder = renderOrder;
       mesh.castShadow = false; mesh.receiveShadow = true;
@@ -280,10 +318,12 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     for (let j = 0; j < d.instances.length; j++) {
       const i = d.instances[j];
       if (rooms && !rooms.has(inst.instances.room[i])) continue;
-      if (d.fit) fitGenerated(inst.instances.matrix, i * 16, im, n * 16, d.fit);
-      else im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
-      if (ic && mesh.userData.furniture?.tinted !== false) ic.set(d.tints.subarray(j * 3, j * 3 + 3), n * 3);
-      n++;
+      // T-4587: a bay piece writes its bays, all with the instance's tint
+      const k = d.fit?.bay ? fitBays(inst.instances.matrix, i * 16, im, n * 16, d.fit) : 1;
+      if (d.fit && !d.fit.bay) fitGenerated(inst.instances.matrix, i * 16, im, n * 16, d.fit);
+      else if (!d.fit) im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
+      if (ic && mesh.userData.furniture?.tinted !== false) for (let b = 0; b < k; b++) ic.set(d.tints.subarray(j * 3, j * 3 + 3), (n + b) * 3);
+      n += k;
     }
     mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
