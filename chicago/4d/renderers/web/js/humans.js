@@ -53,6 +53,7 @@ import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forge
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
+import { releaseSkinLight } from './skin-light.js';
 import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
@@ -3730,6 +3731,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       for (const token of [...withheld.values()]) token.release();
       for (const id of [...actors.keys()]) layer.remove(id);
       group.removeFromParent();
+      releaseSkinLight();   // T-3553: the skin's shared table and pores leave the GPU with the layer
     },
   };
   return layer;

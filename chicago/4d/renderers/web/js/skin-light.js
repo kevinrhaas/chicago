@@ -95,6 +95,11 @@ function flatPores() {
 }
 /** Shared uniform objects: every skin material holds these same two, so one fetch reaches all. */
 const lutUniform = { value: null }, poreUniform = { value: null };
+/** Take the two textures off the GPU (a human layer let go); the next skin drawn uploads them again. */
+export function releaseSkinLight() {
+  lutUniform.value?.dispose();
+  poreUniform.value?.dispose();
+}
 export function skinLightUniforms() {
   lutUniform.value ??= diffusionTable();
   poreUniform.value ??= flatPores();
