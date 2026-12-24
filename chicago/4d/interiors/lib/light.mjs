@@ -90,6 +90,8 @@ export const HOTEL_SCATTER = 0.15;
 export const GLASS_OPACITY = 0.22;
 /** A lamp nearer a probe than this is taken at this distance (a flame is not a point). */
 const NEAR_LAMP_M = 0.35;
+/** A probe this near a burning lamp is in its glare, and is not metered as the room's darkest (m). */
+export const LAMP_GLARE_M = 0.9;
 /** Each pane is read as this many sub-panes a side. */
 const PANE_SPLIT = 2;
 /** A pane further than this many of its own widths from a probe is taken whole. */
@@ -505,6 +507,13 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const Y = new Float64Array(9);
   let next = prepared ? N : 0, msSpent = prepared?.ms ?? 0, slices = prepared?.slices ?? 0;
 
+  /** Whether probe k stands within LAMP_GLARE_M of a lamp of its room (meterAll). */
+  function inGlare(k, ri) {
+    const x = layout.pos[k * 3], y = layout.pos[k * 3 + 1], z = layout.pos[k * 3 + 2];
+    for (const l of lampsIn[ri]) if (Math.hypot(l.at[0] - x, l.at[1] - y, l.at[2] - z) < LAMP_GLARE_M) return true;
+    return false;
+  }
+
   function transfer(k) {
     const ri = layout.room[k];
     if (ri < 0) return;
@@ -757,6 +766,10 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
           if (y < 0.2 || y > 2.8) continue;
           for (let j = 0; j < 9; j++) lum[j] = 0.2126 * sh[k * 27 + j * 3] + 0.7152 * sh[k * 27 + j * 3 + 1] + 0.0722 * sh[k * 27 + j * 3 + 2];
           sum[i] += Math.max(0, lum[0]) * 0.886227; cnt[i]++;
+          // T-4586: a probe in a burning lamp's glare is all direct light, and its nine coefficients ring to
+          // nothing on its far side: it is not the room's darkest corner (a lamp set on a table beside a
+          // probe opened the eye three stops and a half, and bleached every room that saw its room)
+          if (lit[i] && inGlare(k, i)) continue;
           low[i] = Math.min(low[i], leastAxisLight(lum));
         }
         return rooms.map((_, i) => ({

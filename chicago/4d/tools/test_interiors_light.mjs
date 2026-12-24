@@ -1095,6 +1095,20 @@ test('a table lamp stands on its table, and no chest carries a row of them (door
     assert.ok(w && w.d <= LD.ROD.arm_max, `${l.id}: with no table left, by a wall`);
     assert.equal(LD.fittingOf(res.plan, rooms.get(l.room), l, 'stand').length, 3, `${l.id}: on a bracket out of it`);
   }
+  // lit by those lamps at night, no room's darkest is a probe in a lamp's glare (light.mjs LAMP_GLARE_M): the
+  // lamp on the front chamber's washstand stood beside a probe, whose far side rang to nothing, and the eye
+  // in any room that saw that chamber opened three stops and a half (the kitchen bleached white)
+  const night = streetAt('21:00').day;
+  const lightBake = L.createLightBake({ plan: res.plan, panes: res.mesh.daylight?.panes ?? [], kit: lamps, finishes });
+  while (!lightBake.done) lightBake.step();
+  const lightNow = lightBake.compose(night), all = res.plan.rooms.map((_, i) => i);
+  res.plan.rooms.forEach((r, i) => {
+    if (!lightNow.lit[i]) return;
+    const m = lightNow.meter[i];
+    assert.ok(m.dark > m.key / 40, `${r.id}: its darkest corner within the eye's reach of its key (key ${m.key.toFixed(3)}, dark ${m.dark.toFixed(4)})`);
+    const own = L.meterStops(L.meterView(lightNow.meter, i, [i]), night.exposure), seeing = L.meterStops(L.meterView(lightNow.meter, i, all), night.exposure);
+    assert.ok(seeing - own < 2.5, `${r.id}: seeing every other room opens the eye ${(seeing - own).toFixed(2)} stops, never to white`);
+  });
   // a standing body: its foot on the table under the flame; it serves no lamp set by a wall
   const body = { model: 'm', hang: 'stand', anchor: [0, 0.6, 0], glass_alpha: 0.5, glass_r: 0.05 };
   const models = { lamp_bodies: { oil_lamp: [body, { model: 'w', hang: 'wall', anchor: [0, 0.7, 0.2] }] }, models: { m: { glb: { size: [0.2, 0.5, 0.2] } }, w: { glb: { size: [0.1, 0.4, 0.2] } } } };

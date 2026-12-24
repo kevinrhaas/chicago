@@ -139,7 +139,7 @@ for (const item of spec) {
     const url = await page.evaluate((p) => window.view.shoot(p), pose);
     const file = path.join(args.out, `${item.name}-${s.name}.png`);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
-    out.shots.push({ name: s.name, file, pose });
+    out.shots.push({ name: s.name, file, pose, stops: await page.evaluate(() => window.view.stops) });
   }
   report.push(out);
   console.log(`${item.name}: ${out.shots.length} shots, ${errors.length} page errors, ${(out.ms / 1000).toFixed(0)} s to build`);
