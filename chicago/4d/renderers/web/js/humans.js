@@ -48,6 +48,7 @@ import { registerKTX2 } from './ktx2.js';
 import { shareImageSources } from './shared-images.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { shareSkeletons } from './human-skeletons.js';
+import { rememberWorldMatrices, rememberWorldMatrix } from './human-world-matrices.js';
 import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations } from './human-variation.js';
 import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forgetVariedCopies } from './human-shared-geometry.js';
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
@@ -3191,6 +3192,8 @@ export class HumanActor {
         skirt: { state: '', root: null, gait: null } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
+      // T-4325 (H40): its matrices made again only where a bone, or the figure, moved (human-world-matrices.js).
+      if (!b.worldKept) { rememberWorldMatrices(b.scene); rememberWorldMatrix(this.root); rememberWorldMatrix(this.root.parent); b.worldKept = true; }
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
       // (T-4315: and before it, the stander's feet the gait set on the ground over the life layer.)
       if (this.gait?.bound && !b.oneShot) this.gait.unstand?.();

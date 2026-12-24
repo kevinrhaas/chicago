@@ -39,11 +39,14 @@ const stubGarrisonCarry = () => null;
 // T-4455: teardown lets go of moved eyes shared between figures; the stand-in bodies have none.
 const stubReleaseSeatedEyes = () => {};
 // T-4306: the wrist-share layer (human-joints.js); these stand-in bodies have no arms.
+// T-4325: the kept world matrices (human-world-matrices.js); the stand-in bodies keep none.
+const stubKeepWorld = () => 0;
 const stubJoints = () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} });
 const [HumanActor, buildTurnStats] = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
+  'rememberWorldMatrices', 'rememberWorldMatrix',
   `${constants}\n${actorSource}\nreturn [HumanActor, buildTurnStats];`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
   (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes,
-  figureTakesShade, shadeFigure, stubJoints);
+  figureTakesShade, shadeFigure, stubJoints, stubKeepWorld, stubKeepWorld);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];

@@ -10666,5 +10666,15 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4325 (People H40): the Fort's 1812 crowd (every record, the real humans.js layer over the
+# exported GLBs, geometry only) posed in two processes, one keeping each figure's world matrices
+# until what makes them changes (human-world-matrices.js) and one on three.js's own: every drawn
+# bone, skinned piece and morph must match to the bit over 300 frames, and the kept run composes at
+# most a fifth of the local matrices (at most 250 a posed figure a frame) and works out no Euler
+# angles from bone quaternions. Counts, not times (about 20 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The Fort's 1812 crowd poses the same to the bit with kept world matrices, and composes at most a fifth of three.js's local matrices (at most 250 a posed figure) with no bone Euler angles worked out (T-4325)" \
+  node tools/test_people_fort_skeleton.mjs
+
 check_summary
 exit $CHECK_FAILED
