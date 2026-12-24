@@ -98,8 +98,8 @@
   },
   {
    "landmark": "menton",
-   "x": 233,
-   "y": 618,
+   "x": 214,
+   "y": 616,
    "sigma_px": 29.8
   },
   {
@@ -141,5 +141,18 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "menton"
+  ],
+  "was": {
+   "menton": [
+    233,
+    618
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 3x zoom beside MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the earlier menton sat about 1 cm to the far side of the chin's midline; the corrected point is MediaPipe's lowest chin point, rounded, which the zoomed picture agrees with."
  }
 }

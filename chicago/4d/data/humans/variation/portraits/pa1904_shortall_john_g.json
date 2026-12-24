@@ -99,8 +99,8 @@
   },
   {
    "landmark": "menton",
-   "x": 447,
-   "y": 673,
+   "x": 485,
+   "y": 660,
    "sigma_px": 29.8
   },
   {
@@ -142,5 +142,18 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "menton"
+  ],
+  "was": {
+   "menton": [
+    447,
+    673
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 3x zoom beside MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the head is turned about 40 degrees and the earlier menton sat under the nasion, in the shadow below the jaw on the near side, about 3 cm from the chin; the corrected point is the bottom of the chin above the collar's wing, read off the zoomed picture (MediaPipe's chin point sits 3 cm too high here and was not used)."
  }
 }

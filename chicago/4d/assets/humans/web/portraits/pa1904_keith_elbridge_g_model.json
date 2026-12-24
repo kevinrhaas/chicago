@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_keith_elbridge_g.json",
- "fit_sha256": "2d8ece26acd25b559e86ad5026a707a8d1eaa43576ff4c57595454599531988c",
+ "fit_sha256": "a22869ceaf63803058e07031f497d6fcde879f71fdec7c3f49aab39346e9ae87",
  "body": "glessner_john_j_1904",
- "yaw_deg": 19.3
+ "yaw_deg": 19.1
 }

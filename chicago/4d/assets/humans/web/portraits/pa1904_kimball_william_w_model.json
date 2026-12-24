@@ -3,7 +3,7 @@
  "ticket": "T-3413",
  "generated_by": "tools/portrait_still.mjs",
  "fit": "data/humans/variation/fits/pa1904_kimball_william_w.json",
- "fit_sha256": "25a46020e4fd6a8e89c97d02de801f5d4835862cb23e14a52f6cb20c2d48b590",
+ "fit_sha256": "533c336f455190a73d978a7ccfebadd67305510182c8f9ca27d465dc9156175d",
  "body": "glessner_john_j_1904",
- "yaw_deg": 50.2
+ "yaw_deg": 51
 }
