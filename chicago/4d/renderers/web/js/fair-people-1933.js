@@ -220,12 +220,14 @@ export async function mountFairPeople1933({humans,ground,detail}){
 // felts and boaters, the women's own colours and small hats: human-hem.js,
 // human-menswear.js, human-wear-1933.js); no resident's name or story travels
 // with a dress. LIBERTIES.md L-1933-fair-people-dress.
-const suit1933='glessner_john_j_1904', day1933='glessner_frances_m_1904';
+const suit1933='glessner_john_j_1904', frock1933='ryan_kate_1904_cook';
 const blouse1933='nelson_christine_1904_errand', worker1933='anonymous_working_driver_1904';
 const men1933=[[suit1933,'corwith_charles_r'],[suit1933,'jones_fernando'],[suit1933,'mcbean_a_j_f'],
   [suit1933,'meyer_carl'],[suit1933,'bellas_t_h'],[suit1933,'borland_bruce'],[worker1933]];
-const women1933=[[day1933,'bellas_emeline_c'],[blouse1933,'rothschild_mrs_m_m_c1900_may_dick'],
-  [day1933,'bellas_mrs_t_h'],[blouse1933,'shortall_john_l_c1900_ellen_downey'],[day1933,'armour_mrs_philip_d']];
+// T-4607: a woman's body follows her hat in the study, because the crowd's shared body cannot change
+// a hat's shape: a straw on the body that has one; a cloche or none on the body whose head is close.
+// The 1904 lady's body (a short jacket, a wide picture hat) is no visitor's now.
+const straws1933=[[blouse1933,'rothschild_mrs_m_m_c1900_may_dick'],[blouse1933,'shortall_john_l_c1900_ellen_downey']];
 const aprons1933=[['ryan_kate_1904_cook','mcbirney_hugh_j_c1900_mary_cainey'],
   ['reynolds_mary_1904_maid','buckingham_e_c1900_anna_anderson']];
 // Kevin 2026-12-18 ("there was a whole clothing study"): the body follows the clothing study (fair-wardrobe-1933.js studyLook): a
@@ -235,7 +237,7 @@ function outfit1933(r,seed,look){
   if(r.child)return r.sex==='f'?['child_girl_1904','glessner_elizabeth']:['child_boy_1904','field_henry'];
   if(r.sex==='f'){
     if(r.role==='vendor'||r.role==='waiter')return aprons1933[seed%2];
-    if(r.role==='visitor')return women1933[(seed>>>7)%women1933.length];
+    if(r.role==='visitor')return look.cap==='straw'?straws1933[(seed>>>7)%2]:[frock1933];
     return [blouse1933,'nelson_christine'];
   }
   if(!look.jacket)return [worker1933];

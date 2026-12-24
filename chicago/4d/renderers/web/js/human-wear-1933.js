@@ -20,6 +20,20 @@
  *    brim, in straw, navy, black, white or a colour; the 1904 picture hat and its plumes are set
  *    aside. A working woman keeps her cap or cloth.
  *
+ * T-4607 (round 9: "the crowd's dress reads nearer 1900 than 1933"). Beyond a few metres a person is
+ * drawn on the crowd's shared body, which takes this dress's colours and what it sets aside but
+ * cannot change a hat's shape: a hat set aside there was drawn in hair colour, so every man in a suit
+ * wore a brown bowler, whatever his own hat, and every woman a wide hat of 1904. Now:
+ *  - a visitor in a close hat or none walks on the 1904 cook's body, its apron set aside: a one-piece
+ *    frock, sleeves rolled to the elbow, her head cloth in the hat's colour (or her hair's);
+ *  - the body in the straw boater is worn in a one-piece frock too, a white blouse on a third;
+ *  - a suit's derby is set aside on the figure's own levels (0 to 2) and kept, in his own hat's
+ *    colour, on the level the shared body is made from;
+ *  - shoes are the study's (white, tan, oxblood, black), and boys wear a shirt and short trousers.
+ * The Midway street photograph (chicagology_1933_midway; docs/RESEARCH/worlds-fairs/1933/VISITORS.md)
+ * shows them: dark one-piece dresses to the calf under white close hats, bare-headed women with short
+ * hair in short white sleeves, a straw boater and white hats over dark suits, a man in his shirtsleeves.
+ *
  * Shades, shares and cuts are reconstructed (liberty L-1933-fair-people-dress); no garment of anyone is
  * claimed. Pure: read by human-wear.js wornDress, which the near figure and the far crowd share,
  * so she wears the same dress at every distance.
@@ -42,8 +56,21 @@ export const BODIES = Object.freeze({
   // Waitresses and counter girls: the maid's and the cook's dresses, at the year's hem, in their
   // own colours (a uniform), their aprons and caps kept.
   reynolds_mary_1904_maid: Object.freeze({ kind: 'uniform' }),
-  ryan_kate_1904_cook: Object.freeze({ kind: 'uniform' }),
+  // T-4607: a visitor on the cook's body wears its print dress as a summer frock (`dress1933`).
+  ryan_kate_1904_cook: Object.freeze({ kind: 'uniform', dress: 'garment_lower__cook_print_skirt', bodice: 'garment_upper__cook_print_dress',
+    apron: 'garment_outer__cook_apron_check', shoes: 'footwear__cook_shoes_black', headCloth: 'headwear__cook_head_cloth', headPiece: 'headwear_cook_head_cloth',
+    aprons: Object.freeze(['cook_apron_skirt', 'cook_apron_bib', 'apron_waistband', 'apron_ties']) }),
 });
+/** T-4607: the men's and boys' bodies, for what the study says beyond human-menswear.js. */
+export const MEN = Object.freeze({
+  glessner_john_j_1904: Object.freeze({ shoes: 'footwear__black_boots', hat: 'headwear__derby_felt', piece: 'headwear_derby' }),
+  anonymous_working_driver_1904: Object.freeze({ shoes: 'footwear__closed_leather_shoes' }),
+  child_boy_1904: Object.freeze({ boy: true, shoes: 'footwear__child_shoes_1904', shirt: 'garment_upper__child_jacket_1904',
+    trousers: 'garment_lower__child_trousers_1904', stockings: 'garment_lower__child_stockings_1904' }),
+});
+/** The levels drawn close, by a piece's name: its coarsest (3) is the crowd's shared body's. */
+const closeLevels = (piece) => [0, 1, 2].map((l) => `${piece}_lod${l}`);
+const PANAMA = Object.freeze({ kind: 'straw', rgb: Object.freeze([0.6, 0.55, 0.42]), band: Object.freeze([0.015, 0.015, 0.017]), crown_m: 0.1, brim_m: 0.066, taper: 0.92, roll: 0.1, droop: 0.2 });
 
 // Linear RGB, as the dress files store colours.
 const WHITE = [0.7, 0.69, 0.65];
@@ -120,7 +147,8 @@ function studyCloth(key, study) {
 function studyHat(key, study) {
   const v = study.variant ?? 0, band = studyRgb(study.accent);
   if (study.cap === 'cloche') {
-    const rgb = v % 3 ? studyRgb(study.cloth) : band;
+    // T-4607: a white hat over a dark dress for some, as two women on the Midway photograph wear.
+    const cloth = studyRgb(study.cloth), rgb = v === 4 && lum(cloth) < 0.15 ? [0.52, 0.49, 0.42] : v % 3 && lum(cloth) < 0.3 ? cloth : band;
     return { hat: { kind: 'toque', rgb, band: v % 3 ? band : [0.6, 0.58, 0.55], crown_m: 0.065, puff: 0.04, perch_m: 0, finish: 0.6 }, words: `a ${nearest(rgb, HAT_COLOURS)} cloche` };
   }
   if (study.cap === 'straw') {
@@ -150,6 +178,68 @@ export function bodyOf(asset, dress) {
   return id && BODIES[id] ? id : null;
 }
 
+const SHOES = Object.freeze({ glessner_frances_m_1904: 'footwear__lady_shoes_black', nelson_christine_1904_errand: 'footwear__errand_shoes_black' });
+const sentence = (words) => `${words[0][0].toUpperCase()}${words[0].slice(1)}${words.length > 1 ? `, ${words.slice(1).join(', ')}` : ''}.`;
+
+/** A hat's colour on the crowd's shared body, whose coarse head runs the hat into the face and neck on
+ * Light: a pale straw is toned down, or the whole head would be drawn in it. */
+const farHat = (rgb) => { const l = lum(rgb); return l > 0.22 ? r3(rgb.map((v) => v * 0.22 / l)) : rgb; };
+
+/** T-4607: a visitor's one-piece summer frock on the cook's body: its apron set aside, her close hat
+ * (or none) in place of the head cloth. */
+function frock1933(out, B, key, study) {
+  const cloth = studyCloth(key, study), h = study.cap === 'bare' ? null : studyHat(key, study);
+  for (const m of [B.dress, B.bodice, B.apron]) {
+    out.colours[m] = cloth.rgb;
+    if (cloth.finery) out.finery[m] = cloth.finery; else delete out.finery[m];
+  }
+  if (Number.isFinite(study.shoes)) out.colours[B.shoes] = studyRgb(study.shoes);
+  if (draw(key, 'collar') < 0.5) out.pieces = { ...(out.pieces ?? {}), cook_neckband: WHITE };
+  const words = [`a ${cloth.words} frock to the calf, its sleeves to the elbow`];
+  delete out.headcloth;
+  // The shared body keeps the apron in the frock's own colour: what it would show in its place is
+  // read from the coarse body, and on Light that is the apron's white.
+  const aprons = B.aprons.flatMap(closeLevels);
+  if (h) {
+    out.hat = h.hat; words.push(h.words);
+    out.colours[B.headCloth] = farHat(h.hat.rgb);
+    out.hide = [...new Set([...out.hide, ...aprons, ...closeLevels(B.headPiece)])];
+  } else {
+    delete out.hat; words.push('no hat');
+    out.hide = [...new Set([...out.hide, ...aprons, B.headPiece])];
+  }
+  out.worn = sentence(words);
+  return { ...out, tailored: words };
+}
+
+/** T-4607: a man's shoes, his Panama, and his hat's colour on the shared body; a boy's shirt and
+ * short trousers. human-menswear.js has dealt the rest, for each season as for the top level. */
+function man1933(dress, M, study) {
+  const over = (d, words) => {
+    const out = { ...d, colours: { ...(d?.colours ?? {}) }, hide: [...(d?.hide ?? [])] };
+    if (Number.isFinite(study.shoes)) out.colours[M.shoes] = studyRgb(study.shoes);
+    if (M.boy) {
+      const shirt = studyRgb(study.shirt);
+      out.finery = { ...(d?.finery ?? {}) };
+      out.colours[M.shirt] = shirt; out.colours[M.trousers] = studyRgb(study.trousers); out.colours[M.stockings] = WHITE;
+      for (const m of [M.shirt, M.trousers, M.stockings]) delete out.finery[m];
+      return out;
+    }
+    if (study.cap === 'panama') { out.hat = PANAMA; if (words) words.push('a Panama hat'); }
+    if (M.piece && out.hat?.rgb && out.hide.includes(M.piece)) {
+      out.hide = [...out.hide.filter((p) => p !== M.piece), ...closeLevels(M.piece)];
+      out.colours[M.hat] = farHat(out.hat.rgb);
+    }
+    return out;
+  };
+  const swap = (w) => (study.cap === 'panama' ? w?.filter((x) => x !== 'no hat') : w)?.slice();
+  const words = M.boy ? ['a shirt and short trousers'] : swap(dress?.tailored);
+  const out = { ...over(dress, words), ...(words ? { tailored: words } : {}) };
+  if (M.boy) { delete out.seasons; out.worn = 'A shirt, short trousers and white socks.'; }
+  if (out.seasons) out.seasons = Object.fromEntries(Object.entries(out.seasons).map(([s, d]) => { const w = swap(d.tailored); return [s, { ...over(d, w), ...(w ? { tailored: w } : {}) }]; }));
+  return out;
+}
+
 /**
  * A woman's or girl's dress for 1933 over the record her body lent (`dress`, or null): her own
  * dress, cloth, hat and words. Returns `dress` unchanged for any other body or an earlier year.
@@ -157,12 +247,14 @@ export function bodyOf(asset, dress) {
  * never shown at its 1904 length there.
  */
 export function dress1933(dress, { key = '', asset = null, year = null, study = null } = {}) {
+  if (study && Number(year) >= MODERN_FROM && MEN[asset ?? dress?.asset]) return man1933(dress, MEN[asset ?? dress?.asset], study);
   const id = bodyOf(asset, dress);
   if (!id || !(Number(year) >= MODERN_FROM)) return dress;
   const B = BODIES[id];
   const out = { ...(dress ?? {}), colours: { ...(dress?.colours ?? {}) }, finery: { ...(dress?.finery ?? {}) }, hide: [...(dress?.hide ?? [])] };
   delete out.seasons; delete out.look; delete out.wear;
   const words = [];
+  if (B.apron && study?.role === 'visitor') return frock1933(out, B, key, study);
   if (B.kind === 'uniform') {
     out.worn = 'A working dress to the calf, an apron and a cap.';
     return { ...out, tailored: ['a working dress to the calf'] };
@@ -181,6 +273,7 @@ export function dress1933(dress, { key = '', asset = null, year = null, study = 
     return { ...out, tailored: fw };
   }
   words.push(`a ${cloth.words} dress to the calf`);
+  if (study && Number.isFinite(study.shoes)) out.colours[SHOES[id]] = studyRgb(study.shoes);
   if (B.kind === 'ensemble') {
     const white = draw(key, 'jacket') < 0.3;
     out.colours[B.jacket] = white ? WHITE : cloth.rgb;
@@ -188,10 +281,15 @@ export function dress1933(dress, { key = '', asset = null, year = null, study = 
     out.colours[B.blouse] = WHITE;
     if (white) words.push('a short white jacket');
   } else {
-    // A blouse, white or of a pale colour, and her bow in the dress's colour.
-    out.colours[B.blouse] = draw(key, 'blouse') < 0.65 ? WHITE : shade(key, 'blouse', [0.6, 0.55, 0.45]);
-    out.colours[B.tie] = cloth.rgb;
-    out.colours[B.belt] = lum(cloth.rgb) > 0.3 ? [0.04, 0.03, 0.02] : cloth.rgb;
+    // A frock all of one cloth, or on a third of the plain ones a white blouse and a skirt; her bow
+    // in the dress's colour. The belt keeps near the cloth: on the shared body its colour runs.
+    const blouse = study ? !study.print && draw(key, 'blouse') < 0.45 : draw(key, 'blouse') < 0.35;
+    out.colours[B.blouse] = blouse ? WHITE : cloth.rgb;
+    if (cloth.finery && !blouse) out.finery[B.blouse] = cloth.finery; else delete out.finery[B.blouse];
+    out.colours[B.tie] = blouse ? cloth.rgb : lum(cloth.rgb) > 0.3 ? cloth.rgb : WHITE;
+    out.colours[B.belt] = r3(cloth.rgb.map((v) => v * 0.7));
+    if (blouse) words[0] = `a white blouse and a ${cloth.words} skirt to the calf`;
+    for (const piece of ['market_basket', 'basket_cloth']) if (study?.role === 'visitor' && !out.hide.includes(piece)) out.hide.push(piece);
   }
   if (B.ribbon) { out.colours[B.ribbon] = lum(cloth.rgb) > 0.3 ? [0.03, 0.04, 0.1] : cloth.rgb; words.push('a straw hat'); }
   else {
