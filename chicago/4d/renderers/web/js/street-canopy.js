@@ -28,7 +28,7 @@
  * the wood and this with it); the fire's bare is a flag per tree.
  */
 import * as THREE from 'three';
-import { stemOf } from './tree-instances.js';
+import { stemOf, spreadVariants } from './tree-instances.js';
 import { patchLeafLight } from './leaf-light.js';
 import { patchLeafSoft, patchTufts } from './leaf-soft.js';
 
@@ -508,7 +508,9 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
 
   // Each tree's matrix, by the rule the core's wood stands a stem with (tree-instances.js stemOf).
   const sink = spec.sinkM ?? 0.2;
-  const items = rows.map((r, i) => ({ r, i, v: ((r.variant ?? 0) % nv + nv) % nv }));
+  // T-4533: a file's neighbours never twin a crown where another variant is free.
+  const dealt = spreadVariants(rows.length, (i) => rows[i].e, (i) => rows[i].n, (i) => rows[i].variant ?? 0, nv);
+  const items = rows.map((r, i) => ({ r, i, v: dealt[i] }));
   items.sort((a, b) => a.v - b.v || a.i - b.i);
   const N = items.length;
   const matrices = new Float32Array(N * 16);
