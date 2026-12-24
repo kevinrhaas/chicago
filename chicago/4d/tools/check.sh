@@ -10642,5 +10642,14 @@ step "A jaunt feeds the people's build queue its leg's route and next speaker: t
 step "A fire-night walker coming in to 2 m and out again keeps the same light at both crowd hand-overs: whole figures and the crowd take one glow from one uniform, the crowd's shaders unchanged (T-4323)" \
   node tools/test_figure_glow_h38.mjs
 
+# T-4317 (People H32), T-3553 P6: a basket set down shows in no tier of the crowd. The 1904 errand
+# body's market basket and cloth are carried pieces that keep their own points in the shared body;
+# the ten maids who set it down leave it out of the middle body (dressSlots flag 2) and hold no
+# empty fist as whole figures, and a carrier's basket stays in her hand, above the ground, the same
+# on both sides of ten crossings each way of both boundaries (about 6 s). Not a visual review; the
+# far card still shows it. Added at the end to keep earlier steps in their --part k/N slots.
+step "A set-down basket shows in no crowd tier: the maids who set it down leave it out of the middle body and hold no empty fist, and a carrier's basket stays in her hand and above the ground on both sides of ten crossings each way (T-4317)" \
+  node tools/test_crowd_basket.mjs
+
 check_summary
 exit $CHECK_FAILED

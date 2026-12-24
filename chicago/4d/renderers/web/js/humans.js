@@ -83,6 +83,7 @@ import { fitFrockCoat } from './human-frockcoat.js';
 import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
+import { CARRIED_PIECE } from './crowd-body.js';
 import { clothHuman } from './fabric.js';
 import { foldRelief } from './human-folds.js';
 import { weatherGarments } from './garment-weather.js'; // T-4328: each person's clothes in the weather
@@ -979,6 +980,17 @@ function turnLimit(actor, dt) {
  * fine hairs in their hundreds, as the photographed beards are (human-hair.js `fine_facial`),
  * not the town's few broad cards. Everyone else's style as it was. */
 const fineFacial = (style, record) => (style && record?.visitor ? { ...style, fine_facial: true } : style);
+
+/** T-4317: whether a figure shows the thing its dress carries in the hand (crowd-body.js CARRIED_PIECE). */
+function carriedShown(scene) {
+  let any = false, shown = false;
+  scene?.traverse((o) => {
+    if (!o.isMesh || !CARRIED_PIECE.test((Array.isArray(o.material) ? o.material[0] : o.material)?.name ?? '')) return;
+    any = true;
+    if (o.visible !== false) shown = true;
+  });
+  return !any || shown;
+}
 
 export class HumanActor {
   constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, garmentPool = null, expressionPool = null }) {
@@ -2302,6 +2314,8 @@ export class HumanActor {
     // T-3481: a dress that carries something by the hand (a basket) names the hold there too.
     let carry = null;
     if (wardrobe.includes('"carry"')) { try { carry = JSON.parse(wardrobe).carry ?? null; } catch { carry = null; } }
+    // T-4317: a basket set down (their dress hides it, dressCloth) is not held: no empty fist.
+    if (carry && !carriedShown(next.scene)) carry = null;
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
     carry ??= garrisonCarry(next.garrison);
     if (this.joints) this.joints.bind(next.scene);

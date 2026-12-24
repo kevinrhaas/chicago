@@ -6358,6 +6358,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_crowd_basket.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crowd_build_pacing.mjs": {
       "wrote": [],
       "wrote_ignored": []

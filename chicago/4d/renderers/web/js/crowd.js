@@ -611,7 +611,9 @@ const rgbOk = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFini
  * the body's (flag 0). A piece not worn today
  * (`hide`) is drawn as what it covers (the layer folded under it most: another garment, or skin
  * by their complexion, or their hair), or, for a hat put by for one of their own (`hat`), that
- * hat's colour. Pure: tools/test_crowd.mjs reads it.
+ * hat's colour. T-4317: a thing carried in the hand and set down today (a `carried` slot hidden:
+ * the market basket) covers nothing, so it is not drawn at all (flag 2: the middle body leaves
+ * its points out, as the whole figure hides its mesh). Pure: tools/test_crowd.mjs reads it.
  * @returns {Float32Array|null} CROWD_SLOTS x [r, g, b, flag], linear; null where nothing is theirs
  */
 export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKIN, hair = DEFAULT_HAIR } = {}) {
@@ -648,8 +650,14 @@ export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKI
     if (j == null) return null;
     return resolve(j, depth + 1) ?? slots[j].base;
   };
-  slots.forEach((_, i) => {
+  slots.forEach((sl, i) => {
     if (i >= CROWD_SLOTS) return;
+    if (sl.carried && hidden && sl.meshes.length > 0 && sl.meshes.every((m) => hidden.test(m))) {
+      const b = sl.base ?? [0, 0, 0];
+      out.set([b[0], b[1], b[2], 2], i * 4);
+      any = true;
+      return;
+    }
     const rgb = resolve(i, 0);
     if (!rgb) return;
     out.set([rgb[0], rgb[1], rgb[2], 1], i * 4);
@@ -668,7 +676,7 @@ function vatVertex(shader, body, { instanced = true } = {}) {
     .replace('#include <common>', `#include <common>
 uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame;
 attribute float aRegion; attribute float aLift;
-${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress;'
+${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone;'
     : 'attribute vec4 aMask; varying vec4 vCrowdMask;'}
 varying float vCrowdFade;
 vec3 crowdVat(float f) {
@@ -690,7 +698,8 @@ vCrowdFade = iA.w;`
     .replace('#include <color_vertex>', `#include <color_vertex>
 float crowdRegion = mod(aRegion, 4.0), crowdSlot = floor(aRegion / 4.0 + 0.01) - 1.0;
 ${instanced ? `vColor.rgb = crowdRegion > 1.5 ? iHair : (crowdRegion > 0.5 ? vColor.rgb * iSkin.rgb : vColor.rgb * iSkin.w);
-if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; }`
+vCrowdGone = 0.0;
+if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0; }`
     : 'if (crowdRegion > 1.5) vColor.rgb = vec3(' + DEFAULT_HAIR.map((x) => x.toFixed(4)).join(', ') + ');'}`);
 }
 
@@ -717,10 +726,11 @@ function glowFragment(shader) {
 
 function crowdFragment(shader, mode) {
   // mode 'mid': keep where the dither is below the fade; 'card': where it is at or above 1 - fade.
+  // T-4317: the middle body leaves out a piece set down today (vCrowdGone, dressSlots flag 2).
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nvarying float vCrowdFade;\n${DITHER_GLSL}`)
+    .replace('#include <common>', `#include <common>\nvarying float vCrowdFade;${mode === 'card' ? '' : '\nvarying float vCrowdGone;'}\n${DITHER_GLSL}`)
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;' : 'if (crowdDither(gl_FragCoord.xy) >= vCrowdFade) discard;'}`);
+${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;' : 'if (vCrowdGone > 0.5 || crowdDither(gl_FragCoord.xy) >= vCrowdFade) discard;'}`);
 }
 
 /**
@@ -758,7 +768,7 @@ function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   m.name = 'crowd_mid';
   m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); glowFragment(shader); };
-  m.customProgramCacheKey = () => 'crowd-mid-v4|figure-light-v1';
+  m.customProgramCacheKey = () => 'crowd-mid-v5|figure-light-v1';
   return m;
 }
 
@@ -1347,7 +1357,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (slots) {
       card = new Float32Array(CARD_SLOTS * 3);
       body.slots.slice(0, CARD_SLOTS).forEach((sl, k) => {
-        if (slots[k * 4 + 3] > 0.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
+        if (slots[k * 4 + 3] > 0.5 && slots[k * 4 + 3] < 1.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
       });
     }
     // T-4318: the complexion and hair colour tinted here, for the whole figure (crowd-walkers.js).
