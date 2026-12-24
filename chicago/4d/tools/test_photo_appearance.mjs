@@ -16,6 +16,7 @@ const hooks = registerHooks({ resolve: (s, context, next) => s === 'three' ? { u
   : s.startsWith('three/addons/') ? { url: new URL(`addons/${s.slice(13)}`, vendor).href, shortCircuit: true } : next(s, context) });
 const THREE = await import(new URL('three.module.js', vendor));
 const V = await import('../renderers/web/js/human-variation.js');
+const G = await import('../renderers/web/js/human-shared-geometry.js');
 const S = await import('../renderers/web/js/human-skin.js');
 const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vendor));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
@@ -252,10 +253,12 @@ const actorSource = slice('export function chooseHumanLod(', '\nconst verbOf') +
 const stub = () => ({ bound: true, bind() { return true; }, apply() {}, nod() {}, takeNod() { return false; } });
 const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions',
   'personVariation', 'applyVariationSteps', 'disposePrivateVariations', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes', 'figureTakesShade', 'shadeFigure', 'createHumanJoints',
+  'sourcesOf', 'noteVariedCopies',
   `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stub, stub, stub, () => null, (e, n, h, out) => out.set(e, h, -n), S.restingLid, () => null, null,
   V.personVariation, V.applyVariationSteps, V.disposePrivateVariations, createHumanExpression, createExpressionPool, S.releaseSeatedEyes,
   figureTakesShade, shadeFigure,
-  () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} }));
+  () => ({ bound: false, bind() { return false; }, apply() { return 0; }, unwind() {} }),
+  G.sourcesOf, G.noteVariedCopies);
 const defer = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const instance = { id: 'private-lifetime-instance', person_id: 'original-visitor-identity', scene: '1904',
