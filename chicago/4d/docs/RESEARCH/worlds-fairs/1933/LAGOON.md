@@ -70,6 +70,24 @@ Beds and tree clumps follow named gardens and the edges of registered April Sanb
 
 The model uses low planters beside hard paving, keeps the assembly area open and reserves a line of sight from each tour stop. Stands suggest service at existing public attractions. Their names and vendors are unknown.
 
+## The banks and the lights on the water
+
+T-4598. The round-7 audit found lawn meeting water in a ruled line, with nothing at the edge. Two guide photographs show what stood there, and a third shows the water at night.
+
+- [Official Guide, 1933, p. 56, The Electrical Building and the Radio and Communications Building](https://archive.org/details/officialguideboo00centu/page/n63/mode/1up) looks across the lagoon to Northerly Island. A pale, low, upright wall follows the island's bank in long straight runs from the Radio building past the red pylons, with planting and lawn above it. On the near side a paved terrace runs to a hard edge at the water.
+- [Official Guide, 1933, p. 31, The Court of the Hall of Science](https://archive.org/details/officialguideboo00centu/page/n38/mode/1up) looks at the mainland bank from the water. A grassed slope comes down to the lagoon, and a continuous fringe of tall pale grass stands in the water's edge along it, with a few breaks. At the left edge a low timber structure of posts and a rail stands in the water.
+- [Official Guide, 1933, p. 28, A Century of Progress at Night](https://archive.org/details/officialguideboo00centu/page/n35/mode/1up) shows every bright front and tower on the banks lying on the lagoon as a long pale column towards the camera.
+
+The [Kaufmann & Fabry panorama](https://www.loc.gov/resource/pan.6a27910/) is too small at the lagoon to show either edge.
+
+In the model (`renderers/web/js/shore-1933.js`, wired through `lagoon-boats-1933.js`) the waterline is traced off the terrain's own heightfield, so the edge follows the April Sanborn shore exactly as the ground is drawn. The terrain and the water sheet are unchanged.
+
+- **The island's lagoon bank** carries the wall for about 1.9 km: a concrete face standing 0.55 m out from the waterline, a darker wet foot, and a coping 0.74 m over the water, with a grassed shelf behind it that meets the slope and fades into the lawn.
+- **The mainland's lagoon bank** carries the fringe for about 1.75 km: two ragged ribbons of tall grass, 0.7 to 1.2 m high, one standing in the water's edge and leaning over it and one a pace up the bank, broken in about one place in ten.
+- **After dusk** each fair lamp within 46 m of either bank, each landing lamp and the forty nearest floodlit fronts (`tools/shore_fronts_1933.mjs` works them out from the surveyed footprints) lie on the water as a streak towards the viewer: a light h above the water, seen from an eye c above it at a distance D, mirrors at D·h/(h+c) from its foot, and ripples draw that point out along the line to the eye. Land, hulls and decks hide a streak by depth. The six tower reflections of T-4444 are unchanged.
+
+The two photographs each show one stretch. Carrying the wall along the whole island bank and the fringe along the whole mainland bank, the wall's height and section, the fringe's height, and the strength and length of the streaks are reconstructed (L-1933-lagoon-banks-4598, L-1933-lagoon-lights-4598). The lake side of the island and the shore south of the lagoon are unchanged: no picture on file shows them. Run `node tools/test_shore_1933.mjs` and `node tools/shore_fronts_1933.mjs --check`.
+
 ## Sky Ride cable profile
 
 The [1933 Official Guide](https://archive.org/details/officialguideboo00centu), printed p. 120, credits a night view of the Sky Ride to its designers, Robinson & Steinman. This is a design view with dramatic illumination. Its crossed stays run from the two tower crowns toward the opposite boarding decks. The repeated diagonal members above the track ropes form a lattice that narrows toward each end. The 1933 Kaufmann & Fabry panorama confirms the open towers and decks, but does not resolve each cable.

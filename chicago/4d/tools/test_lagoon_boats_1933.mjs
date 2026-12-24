@@ -15,7 +15,12 @@ const isWater=(e,n)=>field.sample(e,n)<water-.1;
 const terrain={surfaceHeight:field.sample,isWater,walkHeight:(e,n)=>isWater(e,n)?water+4:field.sample(e,n)};
 for(const tier of ['full','light']){
   const flags=[];
-  const {pieces,decks,rails,update}=lagoonBoats(field.sample,null,tier,{fly(...args){flags.push(args)}});
+  const {pieces:all,decks,rails,update,shore}=lagoonBoats(field.sample,null,tier,{fly(...args){flags.push(args)}});
+  // T-4598: the banks ride in the same pieces (context.js adds, counts and picks those) and
+  // are checked by tools/test_shore_1933.mjs; the boats and landings are the rest.
+  const pieces=all.filter(p=>p.record.id!=='lagoon_shore_1933');
+  assert.equal(all.length-pieces.length,shore.pieces.length);
+  assert.equal(shore.pieces.length,1);
   assert.equal(flags.length,16);
   assert.equal(flags.find(f=>f[5])?.[5].sheet,1);
   const apron={id:'electrical_court:gate:0',kind:'landing',noFall:true,y:water+.76,

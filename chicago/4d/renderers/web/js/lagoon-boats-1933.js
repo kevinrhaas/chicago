@@ -6,6 +6,7 @@ import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { launchService } from './launch-service-1933.js';
 import { reducedMotion } from './motion.js';
+import { lagoonShore } from './shore-1933.js';
 
 const level=-.589, cream=0xf2e6c5, red=0xb7462b, iron=0x453a31, brass=0xb7924e;
 const wood=0x8b5a38, oak=0xbd9261, dark=0x202c30, white=0xf9f5e6, teal=0x206066;
@@ -570,8 +571,17 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   }
   unit.dispose(); pipe.dispose();
   confidence?.patch(material);
+  // T-4598: the lagoon's banks (the island's low wall, the mainland's fringe of tall grass) and
+  // the lamps' streaks on its water, drawn by shore-1933.js along the terrain's own waterline.
+  // The landings' corner lamps (above, 1.83 m over the water at x ±7, z 6.74) lie on it too.
+  const lamps=sites.flatMap(([, ,e,n,deg])=>sides.map(s=>{
+    const co=Math.cos(deg*rad), si=Math.sin(deg*rad);
+    return {e:e-7*s*co+6.74*si,n:n+7*s*si+6.74*co,h:1.9,w:.26,rgb:[.7,.6,.42]};
+  }));
+  const shore=lagoonShore(ground,confidence,detail,lamps);
+  pieces.push(...shore.pieces);
   const fairService=launchService(boats);
   const update=(dt=0)=>{if(!dt||!reducedMotion())fairService.update(dt);};
   // T-4413 boats: lagoon-helm-1933.js takes these at the helm.
-  return {pieces,rails,decks,update,fairService,boats};
+  return {pieces,rails,decks,update,fairService,boats,shore};
 }
