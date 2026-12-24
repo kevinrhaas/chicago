@@ -21,9 +21,11 @@
  *     one of each, and a held one is drawn only when the figure is (never in the air without it);
  *   - support: kneeling at the bed a knee is down; at standing work both feet are, with no step
  *     taken at the work (the feet shuffling at every stroke);
- *   - no instant reset: the work's weight eases at TASK_EASE_S and the pelvis never jumps;
+ *   - no instant reset: the work's weight eases no faster than TASK_EASE_S and the pelvis never jumps;
  *   - no sliding kneel: down at the work, the figure does not move over the ground;
  *   - the hand on the tool: a short tool's grip at the hand, a long tool's handle through it;
+ *   - no tool flip: between the carry and the work a long tool turns in the hand that carries it,
+ *     never round in a frame, and its handle does not slip through that fist toward its head;
  *   - a haul is conserved: what is on the piles and in the hands neither doubles nor vanishes;
  *   - release: the work over and the figure indoors, nothing of it is left in the layer.
  *
@@ -90,8 +92,12 @@ const GRIP_M = 0.2;
 const LINE_GRIP_M = 0.16;
 // A long tool between the carry and the work: its handle's turn in a frame (30 Hz), and how far the
 // carrying hand may be off it on the way.
-const TOOL_TURN_DEG = 40;
-const SWING_GRIP_M = 0.26;
+const TOOL_TURN_DEG = 30;
+const SWING_GRIP_M = 0.16;
+// And on that way the fist keeps its place on the handle or slides between the two it has (carried,
+// at work): never further toward the head than both, the handle's end let through the hand and
+// out behind the figure (20 cm of a rake's, on dev).
+const SWING_SLIP_M = 0.08;
 
 const fail = [];
 const rows = [];
@@ -113,7 +119,7 @@ async function runOne(layer, fig, kind, tier) {
   layer.update(0, camera); await settle();
   const a = layer.actors.find((x) => x.id === id);
   const row = { figure: fig.asset, kind, tier, interruptions: 0, frames: 0, ways: [], pelvisJumpMax: 0, wStepMax: 0, kneeLowest: null,
-    footHighest: 0, stepsAtWork: 0, gripMax: 0, lineGripMax: 0, toolTurnMax: 0, swingGripMax: 0, things: 0, piles: 0 };
+    footHighest: 0, stepsAtWork: 0, gripMax: 0, lineGripMax: 0, toolTurnMax: 0, swingGripMax: 0, swingSlipMax: 0, things: 0, piles: 0 };
   const said = new Set();
   const once = (key, msg) => { if (!said.has(key)) { said.add(key); fail.push(`${label}: ${msg}`); } };
   if (!a?.body) { once('build', 'the figure never built'); return row; }
@@ -223,6 +229,18 @@ async function runOne(layer, fig, kind, tier) {
           const d = V.distanceTo(V2.clone().addScaledVector(now.up, t));
           row.swingGripMax = Math.max(row.swingGripMax, d);
           if (d > SWING_GRIP_M) once('swing', `the hand ${d.toFixed(3)} m off the ${lk}'s handle as it is taken up or put by`);
+        }
+        const fistAt = a.actions?.gripFrame?.('r')?.pos;
+        if (fistAt) {
+          // Once it has been seen both carried and at work (the first taking up starts with neither).
+          const on = fistAt.clone().sub(lg.getWorldPosition(V2)).dot(now.up), seen = ((row.fistAt ??= {})[lk] ??= {});
+          if (s.w <= 0.001) seen.carried = Math.min(seen.carried ?? Infinity, on);
+          else if (s.w >= 0.999) seen.worked = Math.min(seen.worked ?? Infinity, on);
+          else if (seen.carried !== undefined && seen.worked !== undefined) {
+            const slip = Math.min(seen.carried, seen.worked) - on;
+            row.swingSlipMax = Math.max(row.swingSlipMax, slip);
+            if (slip > SWING_SLIP_M) once('slip', `the ${lk}'s handle ${slip.toFixed(3)} m through the fist on its way (held nearer its head than carried or at work)`);
+          }
         }
       }
       // A haul neither doubles nor loses what it carries: on the piles and in the hands, the same.
@@ -340,9 +358,9 @@ const total = rows.reduce((k, r) => k + r.interruptions, 0);
 for (const r of rows) {
   console.log(`  ${r.tier.padEnd(5)} ${r.figure.padEnd(24)} ${r.kind.padEnd(7)} ${r.interruptions} interruptions, ${r.frames} frames; pelvis step <= ${r.pelvisJumpMax.toFixed(3)} m, weight step <= ${r.wStepMax.toFixed(3)}`
     + `${r.kind === 'weed' ? `, knee <= ${(r.kneeLowest ?? NaN).toFixed(3)} m` : `, feet <= ${r.footHighest.toFixed(3)} m`}`
-    + `${r.gripMax ? `, grip <= ${r.gripMax.toFixed(3)} m` : ''}${r.lineGripMax ? `, handle <= ${r.lineGripMax.toFixed(3)} m` : ''}${r.toolTurnMax ? `, tool turn <= ${r.toolTurnMax.toFixed(0)} deg/frame, in the swing hand <= ${r.swingGripMax.toFixed(3)} m` : ''}, ${r.things} things${r.piles ? ` (${r.piles} piles)` : ''}`);
+    + `${r.gripMax ? `, grip <= ${r.gripMax.toFixed(3)} m` : ''}${r.lineGripMax ? `, handle <= ${r.lineGripMax.toFixed(3)} m` : ''}${r.toolTurnMax ? `, tool turn <= ${r.toolTurnMax.toFixed(0)} deg/frame, in the swing hand <= ${r.swingGripMax.toFixed(3)} m, slipped <= ${Math.max(0, r.swingSlipMax).toFixed(3)} m` : ''}, ${r.things} things${r.piles ? ` (${r.piles} piles)` : ''}`);
 }
-if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify({ ticket: 'T-4317', dt: DT, ways: WAYS, bounds: { PELVIS_JUMP_M, SLIDE_M, KNEE_DOWN_M, FOOT_DOWN_M, STEP_LIFT_M, GRIP_M, LINE_GRIP_M }, rows, fail }, null, 1));
+if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify({ ticket: 'T-4317', dt: DT, ways: WAYS, bounds: { PELVIS_JUMP_M, SLIDE_M, KNEE_DOWN_M, FOOT_DOWN_M, STEP_LIFT_M, GRIP_M, LINE_GRIP_M, TOOL_TURN_DEG, SWING_GRIP_M, SWING_SLIP_M }, rows, fail }, null, 1));
 console.log(`human task interruptions: ${rows.length} runs, ${total} interruptions mid-action (${[...new Set(WAYS)].join(', ')}): ${fail.length ? 'FAIL' : 'PASS'}`);
 for (const f of fail) console.log(`  FAIL ${f}`);
 process.exit(fail.length ? 1 : 0);
