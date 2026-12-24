@@ -50640,6 +50640,17 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Review:** Enter the middle door on Washington Street, follow the aisle to the stage, then look back toward the circles.
 **Recorded:** 2026-12-15.
 
+### L-1871-crosbys-auditorium-match-4086 — Crosby’s auditorium matched to Leslie’s engraving, with the 1871 refit kept apart
+
+**Decision:** The October 1871 house keeps the 1866 engraving’s architecture and takes the refit’s finishes. The Tribune of July 16, 1871 hands the building to the decorators after the summer season; its September 29 report says work ran from mid-July and that the new house differed from the old “in all except architectural lines”. Upton (1903) places the first lighting on Sunday, October 8.
+**What is attested (1866, Leslie’s engraving):** the balcony and family circles stop short of the stack of boxes, the upper shorter than the lower, with tall round-headed panels and cartouches on the wall between; curtains looped back in each box. **(1866, Sheahan):** gallery fronts of open wire-work painted white and gold, cushioned. **(1871, the Tribune of September 29):** the parquette’s crimson plush chairs, the dress circle’s scarlet plush seats and the circles’ matching sofas; a low balustrade of black walnut with white posts round the orchestra.
+**What is inferred:** the wire-work kept its white and gold in 1871 (no change is reported); its cushion is crimson plush like the refit’s seats, not 1866’s blue silk; the box curtains are crimson like the boxes’ rep; the upper circle’s crimson rep is drawn as the scarlet of the sofas below.
+**What is reconstructed:** where the circles end (7 m and 5 m from the house’s middle, the lower circle still to the boxes), the panels’ size and ornament, the curtains’ cut, the balustrade’s height, line, post spacing and centre gap, and the dyes. The chairs keep the kit’s model, so their frames show wood where the Tribune reports gold leaf.
+**How to resolve:** a dimensioned seating plan or section of the house, a photograph of the refitted auditorium, or a second engraving from another side.
+**Ticket:** T-4086.
+**Review:** From the parquet’s east side look across to the west stack of boxes, stage to the right, as the engraving does; then look at the orchestra rail from the centre aisle.
+**Recorded:** 2026-12-24.
+
 ### L-1871-interior-cornice-soffit-4075 — Cornices, plastered stair soffits and bench tools in the 1871 rooms
 
 **Decision:** T-4075's one fix round after the first critic score (Kevin's pick, 2026-12-14, "One fix round, then landmarks"). Every finished room (plastered or papered walls) under a flat plastered ceiling gets a plaster cove cornice (`interiors/lib/assemble.mjs CORNICE`, 24 cm down the wall and 18 cm out along the ceiling, made shallower over a wall whose window or door casings rise near the ceiling); the underside of every flight and its head are lathed and plastered; tools laid on a bench are drawn as wooden handles with iron heads (`models.json tool_row`).

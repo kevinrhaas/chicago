@@ -17305,6 +17305,19 @@
     "model": "parlor_chair_g1871",
     "hotel": {
      "model": "hotel_side_chair"
+    },
+    "theatre": {
+     "model": "parlor_chair_g1871",
+     "materials": {
+      "cloth": {
+       "wants": "upholstery",
+       "colour": [
+        0.55,
+        0.05,
+        0.08
+       ]
+      }
+     }
     }
    },
    {
@@ -17865,6 +17878,19 @@
         0.605,
         0.665,
         0.365
+       ]
+      }
+     }
+    },
+    "theatre": {
+     "model": "settee_gsettee_aic103857",
+     "materials": {
+      "cloth": {
+       "wants": "upholstery",
+       "colour": [
+        0.7,
+        0.09,
+        0.07
        ]
       }
      }
