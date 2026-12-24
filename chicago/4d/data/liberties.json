@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1727,
+  "count": 1728,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104521,6 +104521,41 @@
       ],
       "work_refs": [
         "T-4453"
+      ]
+    },
+    {
+      "id": "L-1871-drawn-lamps-4569",
+      "title": "The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, three kinds of 1871 lamp are drawn as a piece of the period-furniture collection in place of the lighting code's rods and globe: a four-globe brass gasolier where a gas house hangs a pendant over its parlour, sitting-room or dining table; a kerosene bracket lamp with a glass font and chimney where a room burns a wall bracket oil lamp; a tin and glass lantern on a hook where a loft, stable, cellar store or works floor burns one. The lamp's light is unchanged: the bake keeps its place, its candela and its colour, and the piece's glass shows the glow the globe showed."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (\"Keep at it\", on the lamps left over). The lamp kinds, their fuel and light are the lamp kit's (interiors/light/the lamps data); no record says which fitting a house or a loft held."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The three pieces' forms (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”), their sizes (the gasolier 0.53 m across and 0.7 m tall, the bracket lamp 0.45 m, the lantern 0.35 m), the gasolier's four globes for one pendant's light, the wall each bracket lamp and lantern is put on (the one nearest its flame), the hook and the rod to the ceiling. A hotel's public rooms keep their branched gasoliers and every other lamp its drawn rods and shade."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Draw the fittings from dated trade catalogues of gas fixtures and kerosene lamps, or from photographs of Chicago interiors before the fire, when found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4453",
+        "T-4569"
       ]
     },
     {

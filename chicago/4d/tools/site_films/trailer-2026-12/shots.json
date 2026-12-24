@@ -1,6 +1,6 @@
 {
  "fps": 24,
- "length": 83.666,
+ "length": 97.38,
  "shots": [
   {
    "segment": 1,
@@ -356,8 +356,8 @@
      "speed": 1.0
     },
     {
-     "take": "1871-bleachers",
-     "start": 3.0,
+     "take": "1871-ball-stand",
+     "start": 3.8,
      "in": 35.458,
      "length": 0.542,
      "speed": 1.0
@@ -377,8 +377,8 @@
    "out": 39.417,
    "clips": [
     {
-     "take": "1871-bleachers",
-     "start": 0.0,
+     "take": "1871-ball-game",
+     "start": 2.0,
      "in": 36.0,
      "length": 3.429,
      "speed": 1.0
@@ -547,12 +547,164 @@
   {
    "segment": 17,
    "in": 58.292,
+   "out": 60.0,
+   "clips": [
+    {
+     "take": "1893-wild-west-orbit",
+     "start": 3.0,
+     "in": 58.292,
+     "length": 1.714,
+     "speed": 1.0
+    }
+   ],
+   "cards": [
+    {
+     "card": "y-1893p",
+     "from": 0.15,
+     "to": 1.714
+    }
+   ]
+  },
+  {
+   "segment": 18,
+   "in": 60.0,
    "out": 61.708,
+   "clips": [
+    {
+     "take": "1893-wild-west-rail",
+     "start": 0.4,
+     "in": 60.0,
+     "length": 1.714,
+     "speed": 1.0
+    }
+   ],
+   "cards": [
+    {
+     "card": "y-1893p",
+     "from": 0.15,
+     "to": 1.714
+    }
+   ]
+  },
+  {
+   "segment": 19,
+   "in": 61.708,
+   "out": 65.167,
+   "clips": [
+    {
+     "take": "1893-fireworks-court",
+     "start": 0.0,
+     "in": 61.708,
+     "length": 3.429,
+     "speed": 1.0
+    }
+   ],
+   "cards": [
+    {
+     "card": "c-dark",
+     "from": 0.3,
+     "to": 3.229
+    },
+    {
+     "card": "y-1893p",
+     "from": 0.15,
+     "to": 3.429
+    }
+   ]
+  },
+  {
+   "segment": 20,
+   "in": 65.167,
+   "out": 66.875,
+   "clips": [
+    {
+     "take": "1893-court-night",
+     "start": 6.0,
+     "in": 65.167,
+     "length": 1.714,
+     "speed": 1.0
+    }
+   ],
+   "cards": [
+    {
+     "card": "y-1893p",
+     "from": 0.15,
+     "to": 1.714
+    }
+   ]
+  },
+  {
+   "segment": 21,
+   "in": 66.875,
+   "out": 68.583,
+   "clips": [
+    {
+     "take": "1893-ferris-night",
+     "start": 1.0,
+     "in": 66.875,
+     "length": 1.714,
+     "speed": 1.0
+    }
+   ],
+   "cards": [
+    {
+     "card": "y-1893p",
+     "from": 0.15,
+     "to": 1.714
+    }
+   ]
+  },
+  {
+   "segment": 22,
+   "in": 68.583,
+   "out": 70.292,
+   "clips": [
+    {
+     "take": "1893-fireworks-shore",
+     "start": 0.9,
+     "in": 68.583,
+     "length": 1.714,
+     "speed": 1.0
+    }
+   ],
+   "cards": [
+    {
+     "card": "y-1893p",
+     "from": 0.15,
+     "to": 1.714
+    }
+   ]
+  },
+  {
+   "segment": 23,
+   "in": 70.292,
+   "out": 72.0,
+   "clips": [
+    {
+     "take": "1933-dusk",
+     "start": 4.5,
+     "in": 70.292,
+     "length": 1.714,
+     "speed": 1.0
+    }
+   ],
+   "cards": [
+    {
+     "card": "y-1933p",
+     "from": 0.15,
+     "to": 1.714
+    }
+   ]
+  },
+  {
+   "segment": 24,
+   "in": 72.0,
+   "out": 75.417,
    "clips": [
     {
      "take": "1835-lighthouse",
      "start": 0.3,
-     "in": 58.292,
+     "in": 72.0,
      "length": 3.429,
      "speed": 1.0
     }
@@ -571,19 +723,19 @@
    ]
   },
   {
-   "segment": 18,
-   "in": 61.708,
-   "out": 66.875,
+   "segment": 25,
+   "in": 75.417,
+   "out": 80.583,
    "clips": [
     {
      "take": "photo-plate-pullman (LoC det 4a08065)",
-     "in": 61.708,
+     "in": 75.417,
      "length": 1.6
     },
     {
      "take": "1904-pullman-match",
      "start": 0.0,
-     "in": 63.308,
+     "in": 77.017,
      "length": 3.567,
      "speed": 1.0
     }
@@ -607,14 +759,14 @@
    ]
   },
   {
-   "segment": 19,
-   "in": 66.875,
-   "out": 70.292,
+   "segment": 26,
+   "in": 80.583,
+   "out": 84.0,
    "clips": [
     {
      "take": "today-pivot",
      "start": 4.3,
-     "in": 66.875,
+     "in": 80.583,
      "length": 3.429,
      "speed": 1.0
     }
@@ -622,14 +774,14 @@
    "cards": []
   },
   {
-   "segment": 20,
-   "in": 70.292,
-   "out": 72.0,
+   "segment": 27,
+   "in": 84.0,
+   "out": 85.708,
    "clips": [
     {
      "take": "1933-midway-dolly",
      "start": 0.5,
-     "in": 70.292,
+     "in": 84.0,
      "length": 1.714,
      "speed": 1.75
     }
@@ -643,14 +795,14 @@
    ]
   },
   {
-   "segment": 21,
-   "in": 72.0,
-   "out": 73.708,
+   "segment": 28,
+   "in": 85.708,
+   "out": 87.417,
    "clips": [
     {
      "take": "1933-turns-approach",
      "start": 4.6,
-     "in": 72.0,
+     "in": 85.708,
      "length": 1.714,
      "speed": 1.6
     }
@@ -664,14 +816,14 @@
    ]
   },
   {
-   "segment": 22,
-   "in": 73.708,
-   "out": 75.417,
+   "segment": 29,
+   "in": 87.417,
+   "out": 89.167,
    "clips": [
     {
      "take": "1933-turns-ride",
      "start": 6.4,
-     "in": 73.708,
+     "in": 87.417,
      "length": 1.714,
      "speed": 1.6
     }
@@ -685,14 +837,14 @@
    ]
   },
   {
-   "segment": 23,
-   "in": 75.417,
-   "out": 78.875,
+   "segment": 30,
+   "in": 89.167,
+   "out": 92.583,
    "clips": [
     {
      "take": "1904-cloudburst",
      "start": 0.0,
-     "in": 75.417,
+     "in": 89.167,
      "length": 3.429,
      "speed": 0.875
     }
@@ -711,9 +863,9 @@
    ]
   },
   {
-   "segment": 24,
-   "in": 78.875,
-   "out": 83.667,
+   "segment": 31,
+   "in": 92.583,
+   "out": 97.375,
    "clips": [],
    "cards": [
     {
