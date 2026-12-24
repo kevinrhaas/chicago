@@ -50,6 +50,7 @@ export const CARDS = Object.freeze({
   cover: 2.6,            // card layers over any point of the cap
   shell_reach_m: .016,   // further than this from the cap, a strand hangs free
   cap_alpha_test: .25,   // the cap beneath the cards keeps its texture's faintest strands
+  root_mask: .3,         // T-4302: cards root wherever the cap's mask passes this (it was .5)
   sheen: .5,            // the cap's strand lobes, scaled: cards lie in layers, the cap is one sheet
 });
 
@@ -134,6 +135,50 @@ export function capMask(material) {
 }
 
 /**
+ * T-4302 (H16): how the hair thins out at its own edge. `mask`: the cap's mask, softened over
+ * `blur_px` of its 128 px, between which a root is kept from rarely to always; `fringe_cm`: the
+ * same over the last centimetres inside a bald cut's line; `floor`: the fewest kept at the very
+ * edge, so a hairline thins and never stops dead or leaves a gap; `crown_up`: how far up the
+ * head (its normal on the face's up) a thinning crown's cover starts and is whole;
+ * `coat_inset_cm`: how far inside a bald cut's line its undercoat stops (dressScalpCoverage).
+ */
+export const EDGE = Object.freeze({ mask: Object.freeze([.3, .75]), blur_px: 2, fringe_cm: 1.8, floor: .3, crown_up: Object.freeze([.45, .8]), coat_inset_cm: 1.1 });
+
+const softMasks = new WeakMap();
+/** The cap's mask (capMask) averaged over a (2 blur_px + 1)² box: near 1 inside the hair, falling across its edge. */
+export function softMask(mask, S = 128, r = EDGE.blur_px) {
+  if (softMasks.has(mask)) return softMasks.get(mask);
+  const a = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) a[y * S + x] = mask((x + .5) / S, 1 - (y + .5) / S);
+  const b = new Float32Array(S * S), c = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    let t = 0;
+    for (let k = -r; k <= r; k++) t += a[y * S + Math.min(S - 1, Math.max(0, x + k))];
+    b[y * S + x] = t / (2 * r + 1);
+  }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    let t = 0;
+    for (let k = -r; k <= r; k++) t += b[Math.min(S - 1, Math.max(0, y + k)) * S + x];
+    c[y * S + x] = t / (2 * r + 1);
+  }
+  const soft = (u, v) => {
+    const x = Math.min(S - 1, Math.max(0, Math.floor(u * S))), y = Math.min(S - 1, Math.max(0, Math.floor((1 - v) * S)));
+    return c[y * S + x];
+  };
+  softMasks.set(mask, soft);
+  return soft;
+}
+
+/** How far inside a bald cut's line (keepsHair) a point lies, in centimetres; negative outside. */
+export function baldEdgeCm(cut, f, p) {
+  const b = cut?.bald;
+  if (!b) return Infinity;
+  const l = p.clone().sub(f.o), y = l.dot(f.y) * 100, z = l.dot(f.z) * 100;
+  const behind = Math.min(1, Math.max(0, (-z - 4) / 8));
+  return Math.min(b.front_z_cm - z, b.side_cm + (b.back_cm - b.side_cm) * behind - y);
+}
+
+/**
  * Where a cut with a bald crown (`cut.bald`, T-3440) keeps hair: below a line `side_cm` above
  * the eyes at the temples, rising to `back_cm` behind the head, and nothing forward of
  * `front_z_cm`. Centimetres in the face's frame. True everywhere for a cut with no `bald`.
@@ -204,6 +249,13 @@ function sampler(surface, keep, rand, withUV = false) {
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Reviewed photographic roots, CPU-only: one 288-byte bit field, no texture. */
+/** T-4302: the locks grown over a photographed moustache or beard (photoFacialPiece). */
+export const PHOTO_FACIAL = Object.freeze({
+  moustache: Object.freeze({ length_cm: .7, width_mm: .7, density_width_mm: 1.1, tip_mm: 2.6, jitter_deg: 14, max_cards: Object.freeze({ 0: 260, 1: 110 }) }),
+  // A photographed beard keeps its fine ribbons (finer than .36 mm, tools/test_human_hair.mjs).
+  beard: Object.freeze({ length_cm: 1.2, width_mm: .25, density_width_mm: .65, tip_mm: 2, jitter_deg: 10, max_cards: Object.freeze({ 0: 800, 1: 360 }) }),
+});
+
 export function photoFacialPiece(record) {
   if (!record || record.edge !== 48 || !['moustache','beard'].includes(record.kind)) return null;
   const {uv_box:box,colour_linear:colour}=record;
@@ -217,11 +269,16 @@ export function photoFacialPiece(record) {
     if(x<0||x>=48||y<0||y>=48)return false;
     const i=y*48+x;return !!(bits[i>>3]&(128>>(i&7)));
   };
+  // T-4302 (H16): a moustache's hairs are coarse and lie in locks. Ribbons a quarter of a
+  // millimetre wide carry strands too fine for any pixel, so they gave way to their mean and the
+  // moustache read as a painted patch; a lock of PHOTO_FACIAL.width_mm resolves its strands and
+  // catches its light along them. Its hairs reach down over the lip line as the photograph's do.
+  const m=record.kind==='moustache'?PHOTO_FACIAL.moustache:PHOTO_FACIAL.beard;
   return { region_cm:{x:[0,10],y:[-18,1],z_min:-7.5},facing:'front',exact:true,even:.65,
-    length_cm:record.kind==='beard'?1.2:.45,fall:1,outward:record.kind==='moustache'?.65:.1,
+    length_cm:m.length_cm,fall:1,outward:record.kind==='moustache'?.65:.1,
     // Clear the skin's existing fine relief; sub-relief roots z-fight into dots.
-    lift_mm:{root:1,tip:2},width_mm:.25,density_width_mm:.65,cover:3.5,spread:.2,jitter_deg:10,curl:.035,
-    uv_box:box,contains,max_cards:record.kind==='beard'?{0:800,1:360}:{0:220,1:100},colour,
+    lift_mm:{root:1,tip:m.tip_mm},width_mm:m.width_mm,density_width_mm:m.density_width_mm,cover:3.5,spread:.2,jitter_deg:m.jitter_deg,curl:.035,
+    uv_box:box,contains,max_cards:m.max_cards,colour,
     root_shade:colour.reduce((a,b)=>a+b,0)/3>.25?.9:.75 };
 }
 
@@ -443,7 +500,9 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
   const onHair = mask && uv ? (c, n, tri) => {
     let u = 0, v = 0;
     for (const i of tri) { u += uv.getX(i) / 3; v += uv.getY(i) / 3; }
-    return mask(u, v) > .5;
+    // T-4302: down to where the cap itself still draws (its alpha test), so the cards cover the
+    // cap's faint edge too and no hard edge of the cap shows beyond them; EDGE thins them there.
+    return mask(u, v) > (cut.bald ? .5 : CARDS.root_mask);   // a bald cut's cap is never drawn: its fringe keeps its own line
   } : null;
   const bald = cut.bald ? (c) => keepsHair(cut, f, c) : null;
   const area = sampler(scalp, bald ? (c, n, tri) => bald(c) && (!onHair || onHair(c, n, tri)) : onHair, rand);
@@ -461,9 +520,31 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
   const want = cut.scalp_cards === false || style.no_scalp ? 0 : CARDS.cover * cut.density * area.area;
   let laid = 0;
   const same = i => i;
+  // T-4302 (H16): the hair's own edge is made by fewer cards, not smaller ones. A root near
+  // where the cap's hair ends (its mask, read softly over about a centimetre) or near a thinning
+  // fringe's line is kept less often, so the hair thins out into skin strand by strand; the
+  // cards it keeps stay whole strokes, never the flecks a shrunken card left on the temple.
+  const soft = mask && uv ? softMask(mask) : null;
+  const edgeKeep = s => {
+    let k = 1;
+    if (soft) {
+      let u = 0, v = 0;
+      s.tri.forEach((i, q) => { u += uv.getX(i) * s.bary[q]; v += uv.getY(i) * s.bary[q]; });
+      k = smooth(EDGE.mask[0], EDGE.mask[1], soft(u, v));
+    }
+    if (cut.bald) k = Math.min(k, smooth(0, EDGE.fringe_cm, baldEdgeCm(cut, f, s.p)));
+    return EDGE.floor + (1 - EDGE.floor) * k;
+  };
+  // The choice draws on a seed of its own, and a card not kept is still laid, into a scratch
+  // buffer: the person's own seed is spent exactly as before, so every other card, and the face's
+  // hair grown after these, keeps its place.
+  const edgeRand = seeded(`${seed}|${style.cut}|${lod}|edge`);
+  const scratch = { position: [], normal: [], strand: [], card: [], skinIndex: [], skinWeight: [], index: [], cards: [] };
   for (let c = 0; c < level.scalp && laid < want; c++) {
     const s = area.draw();
     if (!s) break;
+    const kept = edgeRand() <= edgeKeep(s);
+    if (!kept) for (const k in scratch) scratch[k].length = 0;
     const top = smooth(.25, .75, s.n.dot(f.y)), back = smooth(.2, .7, -s.n.dot(f.z)) * (1 - top);
     const side = Math.max(0, 1 - top - back);
     const len = Math.max(.006, (cut.lengths_cm.top * top + cut.lengths_cm.back * back + cut.lengths_cm.side * side) / 100 * (.8 + .35 * rand()));
@@ -474,8 +555,8 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
     // At the leading edge of a thinning fringe, soften the sparse temple
     // wisps against skin without removing roots or changing the card budget.
     const fringe = cut.bald ? smooth(0, .024, cut.bald.front_z_cm / 100 - (s.p.dot(f.z) - f.o.dot(f.z))) : 1;
-    layCard(out, {
-      start: s.p, n0: s.n, length: len * (.65 + .35 * fringe), width: width * (.25 + .75 * fringe),
+    layCard(kept ? out : scratch, {
+      start: s.p, n0: s.n, length: len * (.85 + .15 * fringe), width: width * (.7 + .3 * fringe),
       segments: Math.max(2, Math.min(level.segments + (cut.wave ? 3 : 0), Math.round(len / .01) + 1)),
       lift: { root: cut.lift_mm.root / 1000 * (.6 + .8 * rand()), tip: cut.lift_mm.tip / 1000 * (.6 + .8 * rand()) },
       dir: (p, n) => combed(cut, f, p, n), surface: scalp, nearest: nearScalp, reach: CARDS.shell_reach_m, rand, curl: cut.curl,
@@ -483,7 +564,7 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       wave: cut.wave ?? 0, waveLen: (cut.wave_cm ?? 6) / 100,
       weights: weightsOf(hair, s.vertex, same), seed: rand(), layer: rand(),
     });
-    grown.scalp++;
+    if (kept) grown.scalp++;
     if ((c & 127) === 127) yield;
   }
   // T-3553 (Kevin, 2026-11-17, close beside Mr. Glessner in his brougham: "not much if any
@@ -497,9 +578,14 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
     const wantTop = CARDS.cover * cr.density * thin.area, most = Math.round(level.scalp * cr.share);
     let laidTop = 0, count = 0;
     out.crownFrom = out.position.length / 3;
-    for (let c = 0; c < most && laidTop < wantTop; c++) {
+    for (let c = 0, tries = 0; c < most && laidTop < wantTop && tries < most * 4; tries++) {
       const s = thin.draw();
       if (!s) break;
+      // T-4302: the thin cover lies over the top of the head. Down the temples and toward its
+      // front it thins out, so no short dashes are left lying on the bare temple below it.
+      const z = l.copy(s.p).sub(f.o).dot(f.z) * 100;
+      if (rc() > smooth(EDGE.crown_up[0], EDGE.crown_up[1], s.n.dot(f.y)) * smooth(0, EDGE.fringe_cm, cr.front_z_cm - z)) continue;
+      c++;
       const len = cr.length_cm / 100 * (.75 + .5 * rc()), width = cr.card_mm / 1000 * (.7 + .6 * rc());
       laidTop += len * width * .8;
       layCard(out, {
@@ -1382,7 +1468,16 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     hair.parent.traverse(o => { if (o.isMesh && o.material === was) o.material = tinted; });
     hair.userData.capTinted = true;
   }
-  const scalpCoverage = dressScalpCoverage(hair, { root, cut: HAIR_CUTS[style.cut], colour, scalp: entry.grown.scalp, baseline: lod >= 2 && !style.no_scalp });
+  // T-4302 (H16): a bald cut's hidden cap comes back under its fringe's cards as their undercoat,
+  // short of the cut's line (human-scalp-coverage.js), so no scalp shows between them. It casts
+  // no shadow: the shell over the bare crown would shade the crown it no longer draws.
+  const fringeCoat = !!(HAIR_CUTS[style.cut]?.bald && entry.grown.scalp && entry.frame && entry.R && !hair.visible);
+  const shadowWas = hair.castShadow;
+  if (fringeCoat) { hair.visible = true; hair.castShadow = false; }
+  const scalpCoverage = dressScalpCoverage(hair, { root, cut: HAIR_CUTS[style.cut], colour, scalp: entry.grown.scalp, baseline: lod >= 2 && !style.no_scalp,
+    fringe: fringeCoat ? { R: entry.R, f: entry.frame, inset_cm: EDGE.coat_inset_cm } : null });
+  const coated = fringeCoat && !!scalpCoverage;
+  if (fringeCoat && !coated) { hair.visible = false; hair.castShadow = shadowWas; }
   // A hat put on later (driver-livery.js) cuts the strands above its band.
   let frame = 0, seen = null;
   const watch = mesh ?? face;
@@ -1424,6 +1519,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       if (disposed) return; disposed = true;
       runtime?.dispose(); material.dispose(); faceMaterial?.dispose();
       scalpCoverage?.dispose();
+      if (coated) { hair.visible = false; hair.castShadow = shadowWas; }
     },
   };
 }
