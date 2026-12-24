@@ -52,7 +52,7 @@ const sidecar = read(`data/sidecars/1904/${id}.json`);
 const library = read('interiors/library/rooms-1904.json');
 const models = read('interiors/furniture/models.json');
 const kits = { period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'), models };
-const record = landmarkRecord({ id, sidecar, baseY: 2, front: row.front, inset_m: row.wall_m, box: row.box });
+const record = landmarkRecord({ id, sidecar, baseY: 2, front: row.front, inset_m: row.wall_m, box: row.box, cut_m: row.cut_m });
 const frame = door.contextFrame(record);
 const PASSAGE_M = 3.5;   // interior-entry.js PASSAGE_M
 
@@ -182,4 +182,6 @@ test('walk in from Prairie Avenue, up into the hall and the library; the house i
   const cuts = shells.findLast((c) => c.length);
   assert.equal(cuts.length, 4);
   assert.ok(cuts.every((c) => c.group === id), 'one group');
+  // the cut reaches the exterior's outer face (0.381 m past the rooms), so no outer sash stands in a window
+  assert.ok(row.cut_m > 0.3 && Math.abs(cuts[0].hw - (plan.footprint.width_m / 2 + row.cut_m)) < 1e-6 && Math.abs(cuts[0].hd - (plan.footprint.depth_m / 2 + row.cut_m)) < 1e-6);
 });

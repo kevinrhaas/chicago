@@ -220,5 +220,5 @@ export function glessnerPlan({ library = 'rooms-1904' } = {}) {
   };
 }
 
-/** The register's row (interiors/landmarks/1904.json). */
-export const GLESSNER_ROW = { id: 'glessner_house', front: 'E', wall_m: 0, box: GLESSNER_BOX, plan: 'glessner_house.plan.json' };
+/** The register's row. `cut_m`: the rooms stand T inside the outer faces, so the shell cut reaches that far past them. */
+export const GLESSNER_ROW = { id: 'glessner_house', front: 'E', wall_m: 0, cut_m: Math.round(T * FT * 1000) / 1000, box: GLESSNER_BOX, plan: 'glessner_house.plan.json' };

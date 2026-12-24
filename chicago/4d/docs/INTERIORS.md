@@ -1221,8 +1221,10 @@ south of the 18th Street face): the library with its alcove under the main stair
 down at the Prairie Avenue door's sill with its steps up to the hall floor, the stair hall, the
 hall and its bow, the parlour, the dining room and its bay, the corridor along 18th Street, and
 the upper hall the main stair climbs to. The bow and bay follow the sidecar footprint's measured
-outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), so the
-exterior's glass and window backing are cut away round a visitor; the house's four boxes (the
+outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), and the
+exterior's own sashes and panes stand in that depth, so the register's `cut_m` carries the shell cut
+that far past the rooms, to the outer face, and a window looks out on the street or the court,
+not on the back of a pane; the house's four boxes (the
 range, the east wing, the bow and the bay) share a cut group, so from inside any of them all four
 give way (buildings.js shell cut, T-4583). Furniture is authored: what Glessner's The Story of a
 House (1923) puts in each room, including the library's partners' desk and a wing chair (drawn

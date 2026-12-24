@@ -752,7 +752,10 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4583: an authored landmark's parts give way together (the Glessner hall's bow seen from the
       // hall); a 1904 Prairie house's do not, its rooms filling its walls to their outer face
       const group = x.r.house1904 ? null : x.id;
-      cuts.push({ id: x.id, e: e0, n: n0, axis: [e1 - e0, n1 - n0], hw: fp.width_m / 2, hd: fp.depth_m / 2, y0, y1, group });
+      // T-4583: rooms drawn inside a thick wall (the Glessner House's granite) leave the exterior's own
+      // sashes and panes standing between their windows and the street: the cut reaches out to its face
+      const out = x.r.landmark.cut_m > 0 ? x.r.landmark.cut_m : 0;
+      cuts.push({ id: x.id, e: e0, n: n0, axis: [e1 - e0, n1 - n0], hw: fp.width_m / 2 + out, hd: fp.depth_m / 2 + out, y0, y1, group });
       // T-4440: and each part standing out of the main body (a 1904 house's rear wings), by its bounds
       for (const q of fp.parts ?? []) {
         if (!Array.isArray(q.polygon) || q.polygon.length < 3) continue;
@@ -760,7 +763,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         const qx0 = Math.min(...xs), qx1 = Math.max(...xs), qz0 = Math.min(...zs), qz1 = Math.max(...zs);
         if (qx0 >= -fp.width_m / 2 - 1e-6 && qx1 <= fp.width_m / 2 + 1e-6 && qz0 >= -fp.depth_m / 2 - 1e-6 && qz1 <= fp.depth_m / 2 + 1e-6) continue;
         const [ce, cn] = D.toWorld(x.frame, (qx0 + qx1) / 2, (qz0 + qz1) / 2);
-        cuts.push({ id: `${x.id}:${q.id}`, e: ce, n: cn, axis: [e1 - e0, n1 - n0], hw: (qx1 - qx0) / 2, hd: (qz1 - qz0) / 2, y0, y1, group });
+        cuts.push({ id: `${x.id}:${q.id}`, e: ce, n: cn, axis: [e1 - e0, n1 - n0], hw: (qx1 - qx0) / 2 + out, hd: (qz1 - qz0) / 2 + out, y0, y1, group });
       }
     }
     try { shellCut(cuts); } catch (error) { problems.push(`interiors: shell cut: ${error.message}`); }
