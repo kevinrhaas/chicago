@@ -3386,6 +3386,7 @@ async function boot() {
         // and the town's buildings' stone bases over them (city-weather-1871.js setHoldCut)
         groundCut: (cuts) => {
           contextCity?.holdCut?.(cuts);
+          api.yards?.holdCut?.(cuts);   // T-4579: and the fenced yards' ground drawn under a held floor
           terrain.setPassageGround?.([...passageGround, ...cuts.map((c) => ({ id: c.id, pts: c.pts,
             z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]);
         } });
