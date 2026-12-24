@@ -351,6 +351,16 @@ const MODE = Object.freeze({
   drag: { lateral: 0, forward: 0 },
   head: { lateral: 0, forward: 0 },
 });
+/**
+ * T-4316: the trunk on a slope (the gait's `grade`, rise over run along the way): forward going up,
+ * a little back coming down (Leroux, Fung & Barbeau 2002, Gait & Posture 15:64, report the
+ * directions; the sizes here, degrees of lean per degree of slope, are reconstructed), bounded.
+ */
+export const SLOPE_LEAN = Object.freeze({ up: 0.5, down: 0.25, max_deg: 5, min_deg: -3 });
+export function slopeLean(grade) {
+  const deg = Math.atan(Number.isFinite(grade) ? grade : 0) * (180 / Math.PI);
+  return clamp(deg * (deg > 0 ? SLOPE_LEAN.up : SLOPE_LEAN.down), SLOPE_LEAN.min_deg, SLOPE_LEAN.max_deg);
+}
 /** The trunk's share of the balancing lean, and its bounds (degrees). Reconstructed. */
 export const LOAD_LEAN = Object.freeze({ share: 0.5, maxRoll_deg: 6, maxPitch_deg: 8, drag_deg_per_kg: 0.25, effort_per_bw: 1.5 });
 
@@ -368,7 +378,7 @@ export function bodyMassKg(stature = 1.7, age = 35) {
  * leans it forward) and `effort`, a multiplier on the breath; all 0 / 1 with nothing carried.
  */
 export function loadPosture(load, { stature = 1.7, age = 35, shoulderHalf = 0.19 } = {}) {
-  if (!load) return { roll: 0, pitch: 0, effort: 1, kg: 0 };
+  if (!load) return { roll: 0, pitch: 0, effort: 1, kg: 0, share: 0, mode: null };
   const mode = MODE[load.mode] ? load.mode : (load.hold ? 'hand' : 'shoulder');
   const kg = Number.isFinite(load.kg) ? load.kg : LOAD_KG[load.kind] ?? (mode === 'hand' ? LOAD_KG.basket : 6);
   const M = bodyMassKg(stature, age), hat = 0.678 * M, lever = 0.18 * stature;
@@ -387,7 +397,8 @@ export function loadPosture(load, { stature = 1.7, age = 35, shoulderHalf = 0.19
   let pitch = clamp(-lean(forward), -LOAD_LEAN.maxPitch_deg, LOAD_LEAN.maxPitch_deg);
   if (mode === 'drag') { roll = 0; pitch = clamp(kg * LOAD_LEAN.drag_deg_per_kg, 0, LOAD_LEAN.maxPitch_deg); }
   const effort = 1 + clamp(LOAD_LEAN.effort_per_bw * kg / M, 0, 0.35);
-  return { roll, pitch, effort, kg };
+  // T-4316: its share of the body's mass and where it is held, for the walk (human-gait.js CARRIED).
+  return { roll, pitch, effort, kg, share: kg / M, mode };
 }
 
 /**
@@ -586,15 +597,16 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
     const wardrobe = next.userData?.chicago4d_human?.wardrobe_assembly_json ?? '';
     let worn = null;
     if (typeof wardrobe === 'string' && wardrobe.includes('"carry"')) { try { worn = JSON.parse(wardrobe).carry ?? null; } catch { worn = null; } }
-    ownLoad = worn && typeof worn === 'object' && worn.side ? { kind: worn.kind ?? 'basket', mode: 'hand', hold: worn } : null;
+    dressLoad = worn && typeof worn === 'object' && worn.side ? { kind: worn.kind ?? 'basket', mode: 'hand', hold: worn } : null;
+    ownLoad = wornLoad ?? dressLoad;
     loadNow = null;
     bones = found;
     bound = true;
     return true;
   }
   // T-4316: a person's bearing (bearingFor above) and the load carried now (own: the dress's).
-  let bearing = null, stature = 1.7, shoulderHalf = 0.19, ownLoad = null, stageLoad, loadNow = null;
-  const loadLean = { roll: S(), pitch: S() };
+  let bearing = null, stature = 1.7, shoulderHalf = 0.19, ownLoad = null, stageLoad, loadNow = null, wornLoad = null, dressLoad = null;
+  const loadLean = { roll: S(), pitch: S(), slope: S() };
   const beat = { gazePicks: 0, gaze: '', shifts: 0, shift: '', waits: 0 };
   let legs = [], legLen = 0.86, pelvisUpScale = 1, stanceScale = 1;
   const gazeOrigin = new THREE.Vector3();
@@ -851,6 +863,16 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       loadNow = null;
       return life;
     },
+    /**
+     * T-4316: what the person carries as their own, kept through LOD swaps and under a stage's
+     * load (a soldier's musket, human-garrison.js); null gives back the dress's.
+     */
+    wear(load) {
+      wornLoad = load ? (load.hold || load.mode || load.kind ? load : { kind: null, mode: 'hand', hold: load }) : null;
+      ownLoad = wornLoad ?? dressLoad;
+      loadNow = null;
+      return life;
+    },
     /** T-4316: this person's bearing (bearingFor above), null before the first bind. */
     get bearing() { return bearing; },
     /** T-4316: the trunk's lean for the load carried now (degrees, loadPosture above). */
@@ -1100,7 +1122,9 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // T-4316: the trunk leans to balance what is carried (away from a hand's load, forward under
       // one on the back), not in a held posture; the head is kept level over it.
       const free = (pose ? 1 - pose.w : 1) * calm;
-      const lRoll = spring(loadLean.roll, load.roll * DEG * free, 3, dt), lPitch = spring(loadLean.pitch, load.pitch * DEG * free, 3, dt);
+      // T-4316: and forward up a slope, a little back down one (the gait's grade, SLOPE_LEAN).
+      const lRoll = spring(loadLean.roll, load.roll * DEG * free, 3, dt), lPitch = spring(loadLean.pitch, load.pitch * DEG * free, 3, dt)
+        + spring(loadLean.slope, gw * slopeLean(gait ? fin(gait.grade, 0) : 0) * DEG * free, 3, dt);
       // Standing at ease, the upper back rounds slightly above a supported
       // lower back. Leave the clip in charge of the shape under a load,
       // when sitting, or when the hands must reach a particular spot.
@@ -1232,7 +1256,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       return {
         gaze: gazeKind, attending: !!attention, yaw_deg: +(gaze.yaw.x / DEG).toFixed(2), pitch_deg: +(gaze.pitch.x / DEG).toFixed(2),
         weight: +weight.side.x.toFixed(3), blink: +life.blink.toFixed(3),
-        load_roll_deg: +(loadLean.roll.x / DEG).toFixed(2), load_pitch_deg: +(loadLean.pitch.x / DEG).toFixed(2),
+        load_roll_deg: +(loadLean.roll.x / DEG).toFixed(2), load_pitch_deg: +(loadLean.pitch.x / DEG).toFixed(2), slope_pitch_deg: +(loadLean.slope.x / DEG).toFixed(2),
       };
     },
   };

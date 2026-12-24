@@ -2333,7 +2333,12 @@ export class HumanActor {
     // T-4317: a basket set down (their dress hides it, dressCloth) is not held: no empty fist.
     if (carry && !carriedShown(next.scene)) carry = null;
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
-    carry ??= garrisonCarry(next.garrison);
+    const kit = garrisonCarry(next.garrison);
+    carry ??= kit;
+    // T-4316 (H31): the musket is the soldier's own load (the trunk balances it, the walk carries it);
+    // grounded at the order, the ground takes most of it.
+    const arms = next.garrison?.arms;
+    this.life?.wear?.(kit && carry === kit ? { kind: 'musket', mode: arms === 'shoulder' ? 'shoulder' : 'hand', hold: kit, kg: arms === 'order' ? 1.5 : undefined } : null);
     if (this.joints) this.joints.bind(next.scene);
     else this.joints = createHumanJoints({ scene: next.scene });
     if (this.actions) this.actions.bind(next.scene);
@@ -3177,6 +3182,8 @@ export class HumanActor {
       if (gait) {
         const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null; g.posed = !!(this.posture?.frame?.w > 0);
         g.ground = this.footGround();
+        // T-4316 (H31): what the person carries (the life layer's: its share of their mass), for the walk.
+        g.load = this.life?.bound ? this.life.load : null;
         // T-4314: the ground walked, as a world vector (the layer's frame may be turned).
         g.way = enuDelta(this.root.parent, walkE, walkN, g.way ?? new THREE.Vector3());
         gait.apply(clipDt, g); this.carried = null; g.carried = null;
