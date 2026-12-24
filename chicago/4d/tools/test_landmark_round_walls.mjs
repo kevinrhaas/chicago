@@ -59,7 +59,7 @@ for (const year of ['1871', '1904']) {
     const cells = []; marks.group.traverse((o) => { if (o.isMesh && o.material?.name === 'context-landmarks') cells.push(o); });
     const isMass = (o) => !/^landmark-openings/.test(o.name);
     need(cells.length > 0, `${year} ${detail}: no landmark cells`);
-    let walls = 0; let tris = 0;
+    let walls = 0; let upright = 0; let tris = 0;
     for (const m of cells) {
       const g = m.geometry; const n = g.attributes.normal; const t = g.attributes.aRoundTurn;
       if (isMass(m)) tris += g.index.count / 3;
@@ -72,7 +72,8 @@ for (const year of ['1871', '1904']) {
         if (!b) continue;
         walls++;
         need(Math.abs(b) <= 126, `${year} ${detail} ${m.name}: a turn byte of ${b}`);
-        need(a[k + 1] === 0, `${year} ${detail} ${m.name}: a turn on a face that is not upright`);
+        // an upright wall, or (the smooth sweep's round 3, 2026-12-24) a water tank's low conical roof
+        if (a[k + 1] === 0) upright++; else need(a[k + 1] > 90 && a[k + 1] < 127, `${year} ${detail} ${m.name}: a turn on a face neither upright nor a tank roof's slope`);
         // the corner's own normal is within half a side (and a step) of its face's
         const face = (Math.atan2(a[k + 2], a[k]) * 180) / Math.PI; let off = Math.abs((b / 127) * 180 - face); if (off > 180) off = 360 - off;
         need(off <= 180 / 8 + 2.5, `${year} ${detail} ${m.name}: a corner turned ${off.toFixed(1)} degrees from its face`);
@@ -83,7 +84,9 @@ for (const year of ['1871', '1904']) {
     const wantWalls = year === '1871' ? cyl.reduce((s, p) => s + 4 * sidesOf(p), 0) : 0;   // another year's walls are lit as they were
     // the yards' small goods (barrels) are cylinders too, laid by the build and not in the record:
     // each keeps the tier's old sides, so what is over the record's own is a whole number of them
-    const goods = walls - wantWalls;
+    const goods = upright - wantWalls;
+    // the four water tanks' roofs are cones in the sides of the ring under them, three corners a side
+    need(walls - upright === (year === '1871' ? 4 * 3 * cylinderSides(detail, 3.65) : 0), `${year} ${detail}: ${walls - upright} corners of conical roofs`);
     need(goods >= 0 && goods % (4 * OLD[detail]) === 0 && (year === '1871' ? walls > 0 : walls === 0), `${year} ${detail}: ${walls} round-wall corners, ${wantWalls} expected of ${cyl.length} cylinders`);
     const delta = cyl.reduce((s, p) => s + 3 * (sidesOf(p) - OLD[detail]), 0);
     if (year !== '1871') need(delta === 0, `${year} ${detail}: the cylinders' triangles moved by ${delta}`);
@@ -93,7 +96,9 @@ for (const year of ['1871', '1904']) {
     const plain = createLandmarks({ doc: { ...doc, scene: 'plain' }, footprints: [], terrain: { surfaceHeight: () => 3.2 }, detail });
     let was = 0; plain.group.traverse((o) => { if (o.isMesh && o.material?.name === 'context-landmarks' && isMass(o)) was += o.geometry.index.count / 3; });
     plain.dispose();
-    need(tris - was === delta, `${year} ${detail}: ${tris} triangles against ${was} without the rule, ${delta} expected`);
+    // (2026-12-24, round 3: 1871 also leaves off its unseen faces and rounds the tanks' roofs and the
+    // coal heaps; tools/test_landmark_hidden_faces_1871.mjs holds those and the sum)
+    need(year === '1871' || tris - was === delta, `${year} ${detail}: ${tris} triangles against ${was} without the rule, ${delta} expected`);
     report.push(`${year} ${detail}: ${cyl.length} cylinders, ${walls} round-wall corners, ${tris} triangles of masses (${delta >= 0 ? '+' : ''}${delta} for the sides)`);
     marks.dispose();
   }

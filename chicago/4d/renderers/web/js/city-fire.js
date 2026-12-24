@@ -668,7 +668,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           // T-4150: which of its vertices are only its roof or lid (every triangle they make faces
           // up), for the after-fire roam's ruins. Read off the triangles' positions: a phone's normals
           // may be released once uploaded.
-          const up = new Uint8Array(v1 - v0 + 1).fill(1), P = pos.array;
+          const up = new Uint8Array(v1 - v0 + 1).fill(o.userData.openings ? 0 : 1), P = pos.array;   // (an opening has no lid; its near-only triangles are a range of their own over the same corners)
           for (let k = range.first * 3, end = (range.first + range.count) * 3; k < end; k += 3) {
             const a = index[k] * 3, b = index[k + 1] * 3, c = index[k + 2] * 3;
             const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
@@ -681,7 +681,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           // own height: cut by its tallest part they stood over the named shell's broken walls.
           let h0 = 0; for (const y of y0) h0 = Math.max(h0, y - rec.base);
           if (!o.userData.openings) rec.farH0 = Math.max(rec.farH0 ?? 0, h0);
-          farEntries.push({ mesh: o, v0, v1, rec, y0, up, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1, h0, opening: !!o.userData.openings });
+          farEntries.push({ mesh: o, v0, v1, rec, y0, up, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1, h0, opening: !!o.userData.openings, part: !!(o.userData.openings || range.near) });
         }
       }
     });
@@ -1121,7 +1121,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       // up over it (its roof, or the lid it would make) lies on its floor, so it is open to the sky.
       let cut = Infinity;
       if (after && en.rec.kind === 'masonry' && st.roof >= 0.999) {
-        cut = (en.opening ? en.rec.farH0 ?? en.h0 : en.h0) * (0.42 + 0.3 * hash01(`${en.rec.key}:far-shell`)); ys = 1;
+        cut = (en.part ? en.rec.farH0 ?? en.h0 : en.h0) * (0.42 + 0.3 * hash01(`${en.rec.key}:far-shell`)); ys = 1;
       }
       // T-4171 (T-4150's leftover, Smith & Nixon's Hall): a burnt-out shell's windows and doors are
       // empty holes, their sashes, glass and leaves gone: black, not the sooted glass and frames.

@@ -7945,6 +7945,13 @@ step "1871's landmark cylinders follow radius and are lit round, its arch heads 
   node tools/test_landmark_round_walls.mjs
 selftest "the round-wall check fires on a build with its turns wiped" \
   node tools/test_landmark_round_walls.mjs --self-test
+# Round 3 (2026-12-24): what no eye can see is not drawn (the backs of the openings' flat pieces,
+# faces inside another solid), a far cell leaves off what is under a third of a pixel, and that pays
+# for the water tanks' conical roofs and round spouts and the coal yards' mounded heaps.
+step "1871's landmarks leave off only faces proved hidden; tank roofs are cones, coal heaps mounds; fewer triangles at every tier, 1904 as it was" \
+  node tools/test_landmark_hidden_faces_1871.mjs
+selftest "the hidden-face proof fires on walls moved from behind their windows and solids taken away" \
+  node tools/test_landmark_hidden_faces_1871.mjs --self-test
 step "the lake front's piles wear the finer pile only in the two nearest cells within reach, never on Light" \
   node tools/test_pile_close_level_1871.mjs
 selftest "the pile close level's cap binds and a cell left fine is put back on Light" \
@@ -7953,6 +7960,19 @@ step "the 1871 fronts' arch hoods and rolled awnings are lit as curves" \
   node tools/test_fronts_round_shading_1871.mjs
 selftest "the fronts' round-shading check fires on flat-lit hoods and rolls" \
   node tools/test_fronts_round_shading_1871.mjs --self-test
+# Round 3 (2026-12-24), the bodies of the rolling stock and road vehicles: the cars' roofs, hoods and
+# tanks drawn as curves at no triangle more on any tier, a finer shape only beside the eye.
+step "1871's cars, horse cars and buggies have round roofs, hoods and tanks and cost no more; the near shapes only beside the eye, never on Light" \
+  node tools/test_bodies_round_1871.mjs
+selftest "the round-bodies check fires on the flat roofs as they were" \
+  node tools/test_bodies_round_1871.mjs --self-test
+# The third round of the same sweep: the generic fronts' curves (window and arcade arches, cornice
+# brackets, awning scallops and rolls) at three levels over the same corners, changed by the draw
+# range alone (city-fronts.js FRONT_LEVELS), measured on the real downtown at seven corners.
+step "the 1871 fronts' curves are finer near the eye, and every tier's fronts draw fewer triangles than before the sweep" \
+  node tools/test_front_levels_1871.mjs
+selftest "the front-level check fires on fronts all left near and on an uncapped near level" \
+  node tools/test_front_levels_1871.mjs --self-test
 
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
