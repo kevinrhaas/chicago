@@ -1,0 +1,181 @@
+{
+ "note": "Stream 2 (T-4578, owner 2026-12-24 'Run all ten'): 1871 house pieces, 4 museum photographs + 18 AI-drawn references (reconstructed); one seed each. Copy over jobs.json to run.",
+ "jobs": [
+  {
+   "name": "bath_drawn-s1",
+   "kind": "bath",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/bath.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.62
+  },
+  {
+   "name": "bedstead_drawn-s1",
+   "kind": "bedstead",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/bedstead.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.75
+  },
+  {
+   "name": "bureau_drawn-s1",
+   "kind": "bureau",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/bureau.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.95
+  },
+  {
+   "name": "cabinet_drawn-s1",
+   "kind": "cabinet",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/cabinet.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.8
+  },
+  {
+   "name": "chest_of_drawers_drawn-s1",
+   "kind": "chest_of_drawers",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/chest_of_drawers.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.1
+  },
+  {
+   "name": "coal_range_drawn-s1",
+   "kind": "coal_range",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/coal_range.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.3
+  },
+  {
+   "name": "deal_table_drawn-s1",
+   "kind": "deal_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/deal_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.76
+  },
+  {
+   "name": "kitchen_sink_drawn-s1",
+   "kind": "kitchen_sink",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/kitchen_sink.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "leather_chair_drawn-s1",
+   "kind": "leather_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/leather_chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "nurse_chair_drawn-s1",
+   "kind": "nurse_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/nurse_chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "pitcher_basin_drawn-s1",
+   "kind": "pitcher_basin",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/pitcher_basin.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.32
+  },
+  {
+   "name": "settle_drawn-s1",
+   "kind": "settle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/settle.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.1
+  },
+  {
+   "name": "shelf_clock_drawn-s1",
+   "kind": "shelf_clock",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/shelf_clock.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.5
+  },
+  {
+   "name": "strongbox_drawn-s1",
+   "kind": "strongbox",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/strongbox.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.45
+  },
+  {
+   "name": "table_drawn-s1",
+   "kind": "table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.74
+  },
+  {
+   "name": "wardrobe_drawn-s1",
+   "kind": "wardrobe",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/wardrobe.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.1
+  },
+  {
+   "name": "whatnot_drawn-s1",
+   "kind": "whatnot",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/houses/whatnot.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.5
+  },
+  {
+   "name": "washstand_drawn-s1",
+   "kind": "washstand",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/washstand.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.95
+  },
+  {
+   "name": "console_table_met2249-s1",
+   "kind": "console_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/console_table_met2249.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.737
+  },
+  {
+   "name": "crib_met20534-s1",
+   "kind": "crib",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/crib_met20534.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.118
+  },
+  {
+   "name": "cot_met442-s1",
+   "kind": "cot",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/cot_met442.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.787
+  },
+  {
+   "name": "desk_aic180498-s1",
+   "kind": "desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-yh5mji/chicago/4d/tools/ai3d_pilot/inputs/1871/desk_aic180498.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.067
+  }
+ ]
+}
