@@ -46,7 +46,10 @@ test('Open piles and diagonal braces beside a closed crib, with the same cap and
     assert(!braces(light));
     // The light tier omits fenders. Only the GLB's inner framing drops below the open deck.
     assert.equal(light.position.array.some((y,i) => i%3===1 && y<0), !open);
-    const heads = p => p.array.filter((y,i) => i%3===1 && y>q.y+.5);
+    // 2026-12-24, the 1871 smooth sweep's second round: Full and Balanced draw a snubbing post as
+    // a round timber of eight sides and Light keeps its square one, so the two no longer share
+    // their vertices. They are the same posts: the same heads' heights, post for post.
+    const heads = p => [...new Set(p.array.filter((y,i) => i%3===1 && y>q.y+.5))].sort();
     assert(heads(full.position).length > 0);
     assert.deepEqual(heads(full.position),heads(light.position));
   }
@@ -57,7 +60,10 @@ test('Docks keep the cell batch and phone release policy, with fire ranges only 
     const docks = buildRiverFront({ decks: quays, detail });
     assert.equal(docks.census.quays, quays.length);
     assert(docks.meshes.length <= 65);
-    assert(docks.census.triangles < (detail === 'light' ? 31000 : 90000));
+    // 2026-12-24, the smooth sweep's second round: 1,693 posts of eight sides (22 triangles, were
+    // 10) and 4,146 fender piles of six (16, were 10) take Full and Balanced from 85,046 to 130,238.
+    // Light draws the 28,382 it drew.
+    assert(docks.census.triangles < (detail === 'light' ? 31000 : 135000));
     for (const m of docks.meshes) {
       assert.equal(m.userData.layer, 'docks');
       assert(!m.userData.ranges);

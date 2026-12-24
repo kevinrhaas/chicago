@@ -38,6 +38,17 @@ const { compactNormals } = compactStreams(THREE);
 
 const CELL_M = 250;
 const SHOW_M = { full: 760, balanced: 560, light: 340 };
+/**
+ * The 1871 smooth sweep, second round (2026-12-24): the sides of the docks' round things on Full and
+ * Balanced. A snubbing post (0.34 m) and a fender pile (0.3 m) were square timbers, a derrick's mast
+ * and boom square, a dray's wheel eight-sided. Light (a phone's) has no row: it keeps the boxes, the
+ * square sticks and the plain discs it was priced at. The counts are a price, not a likeness: the
+ * docks' cells are merged whole (no near level), so every side here is drawn out to SHOW_M.
+ */
+const ROUND_SIDES = Object.freeze({
+  full: Object.freeze({ post: 8, pile: 6, spar: 8, rim: 14 }),
+  balanced: Object.freeze({ post: 8, pile: 6, spar: 6, rim: 10 }),
+});
 
 // The palette is written as display (sRGB) values, as one reads them off a photograph; a vertex
 // colour is linear, so each is converted once here (lin below) or the docks render washed out.
@@ -140,6 +151,134 @@ class Buf {
       const P = (j) => [o[0] + ring[j][0] * r, o[1] + h, o[2] + ring[j][1] * r];
       this.tri(P(0), P(k), P(k + 1), [0, 1, 0], top);
     }
+  }
+  /**
+   * The 1871 smooth sweep, second round (2026-12-24, the owner: "anything that's supposed to be
+   * rounded and is faceted blocky"): the docks' round timbers and soft goods were boxes. An upright
+   * round timber (a snubbing post, a fender pile, a winch's drum): foot centre o, radius r, height
+   * h, `sides` round it, shaded round, its sawn top flat. Its side normals are level.
+   */
+  round(o, r, h, sides, col, top = col) {
+    const v0 = this.vertices;
+    for (let j = 0; j < 2; j++) for (let k = 0; k < sides; k++) {
+      const a = (k / sides) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      this.p.push(o[0] + ca * r, o[1] + j * h, o[2] + sa * r); this.n.push(ca, 0, sa); this.c.push(col[0], col[1], col[2]);
+      this.g.push(0, 0, 1, 0);
+    }
+    for (let k = 0; k < sides; k++) { const a = v0 + k, b = v0 + (k + 1) % sides; this.i.push(a, a + sides, b + sides, a, b + sides, b); }
+    const was = this.kind; this.kind = 0;
+    const P = (k) => { const a = (k / sides) * Math.PI * 2; return [o[0] + Math.cos(a) * r, o[1] + h, o[2] + Math.sin(a) * r]; };
+    for (let k = 1; k < sides - 1; k++) this.tri(P(0), P(k), P(k + 1), [0, 1, 0], top);
+    this.kind = was;
+  }
+  /** A round spar from a to b (a derrick's mast or boom), radius ra at a and rb at b, shaded round. */
+  spar(a, b, ra, rb, sides, col) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, A = d.map((x) => x / L);
+    const ref = Math.abs(A[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    let U = [A[1] * ref[2] - A[2] * ref[1], A[2] * ref[0] - A[0] * ref[2], A[0] * ref[1] - A[1] * ref[0]];
+    const ul = Math.hypot(...U); U = U.map((x) => x / ul);
+    const V = [A[1] * U[2] - A[2] * U[1], A[2] * U[0] - A[0] * U[2], A[0] * U[1] - A[1] * U[0]];
+    const v0 = this.vertices;
+    for (const [q, r] of [[a, ra], [b, rb]]) for (let k = 0; k < sides; k++) {
+      const t = (k / sides) * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t);
+      const rd = [U[0] * ct + V[0] * st, U[1] * ct + V[1] * st, U[2] * ct + V[2] * st];
+      this.p.push(q[0] + rd[0] * r, q[1] + rd[1] * r, q[2] + rd[2] * r); this.n.push(rd[0], rd[1], rd[2]); this.c.push(col[0], col[1], col[2]);
+      this.g.push(0, 0, 1, 0);
+    }
+    for (let k = 0; k < sides; k++) { const i = v0 + k, j = v0 + (k + 1) % sides; this.i.push(i, j, j + sides, i, j + sides, i + sides); }
+  }
+  /**
+   * A soft or round piece, shaded round: its points, its faces (threes of points, wound either way:
+   * each is turned to look away from `inside`, a point within the piece), and G(q) the goods
+   * pattern's [along, up, width, kind * 16 + height] at point q.
+   */
+  soft(pts, faces, { inside, col, G = null }) {
+    const v0 = this.vertices, nrm = pts.map(() => [0, 0, 0]);
+    for (let f = 0; f < faces.length; f += 3) {
+      const a = faces[f], b = faces[f + 1], c = faces[f + 2], A = pts[a], B = pts[b], C = pts[c];
+      const e1 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], e2 = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+      let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const m = [(A[0] + B[0] + C[0]) / 3 - inside[0], (A[1] + B[1] + C[1]) / 3 - inside[1], (A[2] + B[2] + C[2]) / 3 - inside[2]];
+      if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0) { n = n.map((x) => -x); this.i.push(v0 + a, v0 + c, v0 + b); } else this.i.push(v0 + a, v0 + b, v0 + c);
+      for (const q of [a, b, c]) { nrm[q][0] += n[0]; nrm[q][1] += n[1]; nrm[q][2] += n[2]; }
+    }
+    pts.forEach((pt, q) => {
+      const n = nrm[q], l = Math.hypot(...n) || 1;
+      this.p.push(pt[0], pt[1], pt[2]); this.n.push(n[0] / l, n[1] / l, n[2] / l); this.c.push(col[0], col[1], col[2]);
+      const g = G ? G(q) : [0, 0, 1, 0];
+      this.g.push(g[0], g[1], g[2], g[3]);
+    });
+  }
+  /** A sheet of rows by cols points P(i, j) as a soft piece; `wrap` closes it round its columns. */
+  sheet(rows, cols, P, { wrap = false, inside, col, G = null }) {
+    const pts = [], faces = [];
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) pts.push(P(i, j));
+    const span = wrap ? cols : cols - 1;
+    for (let i = 0; i < rows - 1; i++) for (let j = 0; j < span; j++) {
+      const a = i * cols + j, b = i * cols + (j + 1) % cols, c = a + cols, d = b + cols;
+      faces.push(a, b, d, a, d, c);
+    }
+    this.soft(pts, faces, { inside, col, G: G ? (q) => G(Math.floor(q / cols), q % cols) : null });
+  }
+  /** A stuffed sack lying on its side (Full): its foot's centre o, w along u, d across s, h high;
+   *  its flanks bellied, its top rounded over, its two ends drawn in to their sewn seams. 22 triangles. */
+  sack(o, u, s, w, h, d, col) {
+    // across (of its half depth) and up (of its height), flank to flank over the top
+    const SEC = [[-0.85, 0], [-1, 0.45], [-0.6, 1], [0.6, 1], [1, 0.45], [0.85, 0]], N = SEC.length;
+    const at = (a, b, y) => [o[0] + u[0] * a * w / 2 + s[0] * b * d / 2, o[1] + y * h, o[2] + u[1] * a * w / 2 + s[1] * b * d / 2];
+    const pts = [], g = [], k = PAT.sack * 16 + Math.min(15.9, h);
+    for (const a of [-0.78, 0.78]) SEC.forEach(([b, y], j) => { pts.push(at(a, b, y)); g.push([(a + 1) * w / 2, (j / (N - 1)) * h, w, k]); });
+    // the seams: a line across each end at the sack's middle height
+    for (const a of [-1, 1]) for (const b of [-0.7, 0.7]) { pts.push(at(a, b, 0.45)); g.push([(a + 1) * w / 2, (b < 0 ? 0.2 : 0.8) * h, w, k]); }
+    const faces = [];
+    for (let j = 0; j < N - 1; j++) faces.push(j, j + 1, N + j + 1, j, N + j + 1, N + j);
+    [0, 1].forEach((e) => {
+      const r = e * N, E0 = 2 * N + 2 * e, E1 = E0 + 1;
+      faces.push(E0, r, r + 1, E0, r + 1, r + 2, E0, r + 2, r + 3, E0, r + 3, E1, E1, r + 3, r + 4, E1, r + 4, r + 5);
+    });
+    this.soft(pts, faces, { inside: [o[0], o[1] + h * 0.45, o[2]], col, G: (q) => g[q] });
+  }
+  /** The same sack in a box's ten triangles (Balanced): its top drawn in an eighth all round and
+   *  every corner's normal turned outward, so its faces shade as a stuffed thing's do. */
+  pillow(o, u, s, w, h, d, col) {
+    const P = (a, y, b) => { const k = y ? 0.875 : 1; return [o[0] + u[0] * a * k + s[0] * b * k, o[1] + y, o[2] + u[1] * a * k + s[1] * b * k]; };
+    const x = w / 2, z = d / 2, U = [u[0], 0, u[1]], S = [s[0], 0, s[1]];
+    const face = (corners, n) => {
+      const v = this.vertices;
+      this.quad(...corners.map(([a, y, b]) => P(a, y, b)), n, col, n[1] > 0.5 ? this.kind + 8 : this.kind);
+      corners.forEach(([a, y, b], q) => {
+        const c = [Math.sign(a) * U[0] + Math.sign(b) * S[0], y ? 0.7 : -0.25, Math.sign(a) * U[2] + Math.sign(b) * S[2]];
+        const m = [n[0] + 0.55 * c[0], n[1] + 0.55 * c[1], n[2] + 0.55 * c[2]], l = Math.hypot(...m);
+        this.n[(v + q) * 3] = m[0] / l; this.n[(v + q) * 3 + 1] = m[1] / l; this.n[(v + q) * 3 + 2] = m[2] / l;
+      });
+    };
+    face([[-x, h, -z], [x, h, -z], [x, h, z], [-x, h, z]], [0, 1, 0]);
+    face([[-x, 0, z], [x, 0, z], [x, h, z], [-x, h, z]], S);
+    face([[-x, 0, -z], [x, 0, -z], [x, h, -z], [-x, h, -z]], S.map((q) => -q));
+    face([[x, 0, -z], [x, 0, z], [x, h, z], [x, h, -z]], U);
+    face([[-x, 0, -z], [-x, 0, z], [-x, h, z], [-x, h, -z]], U.map((q) => -q));
+  }
+  /** A splint basket: round, a little wider at its rim than its foot, full to the rim. */
+  basket(o, r, h, sides, col) {
+    const W = 2 * Math.PI * r, k = PAT.basket * 16 + Math.min(15.9, h);
+    this.sheet(2, sides + 1, (i, j) => {
+      const a = (j / sides) * Math.PI * 2, R = r * (i ? 1 : 0.8);
+      return [o[0] + Math.cos(a) * R, o[1] + i * h, o[2] + Math.sin(a) * R];
+    }, { inside: [o[0], o[1] + h / 2, o[2]], col, G: (i, j) => [(j / sides) * W, i * h, W, k] });
+    const was = this.kind; this.kind = 0;
+    const P = (j) => { const a = (j / sides) * Math.PI * 2; return [o[0] + Math.cos(a) * r, o[1] + h, o[2] + Math.sin(a) * r]; };
+    for (let j = 1; j < sides - 1; j++) this.tri(P(0), P(j), P(j + 1), [0, 1, 0], col);
+    this.kind = was;
+  }
+  /** A wagon's tilt: canvas over bows, its sides upright to the bows' spring and arched over; its
+   *  foot's centre o, w across u, d along s, h to the crown; closed at both ends. */
+  tilt(o, u, s, w, h, d, col) {
+    const SEC = [[-1, 0], [-1, 0.45], [-0.87, 0.72], [-0.5, 0.93], [0, 1], [0.5, 0.93], [0.87, 0.72], [1, 0.45], [1, 0]];
+    const at = (j, b) => [o[0] + u[0] * SEC[j][0] * w / 2 + s[0] * b, o[1] + SEC[j][1] * h, o[2] + u[1] * SEC[j][0] * w / 2 + s[1] * b];
+    this.sheet(2, SEC.length, (i, j) => at(j, (i ? 1 : -1) * d / 2), { inside: [o[0], o[1] + h * 0.4, o[2]], col });
+    const was = this.kind; this.kind = 0;
+    for (const e of [-1, 1]) for (let j = 1; j < SEC.length - 1; j++) this.tri(at(0, e * d / 2), at(j, e * d / 2), at(j + 1, e * d / 2), [s[0] * e, 0, s[1] * e], col);
+    this.kind = was;
   }
   /**
    * T-4145 (Kevin's walk, 2026-12-11: "barrels are octagons"): a cask, its staves bellied out to the
@@ -314,7 +453,11 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
         const dw = (cross ? dims[1] * 1.6 : dims[0]) * (0.96 + r() * 0.06), dd = (cross ? dims[0] * 0.6 : dims[1]) * (0.96 + r() * 0.06);
         const h = dims[2]; // each piece supports the next one at exactly its top
         const o = [x + u[0] * a + s[0] * b + (r() - 0.5) * 0.06, y + tier * dims[2], z + u[1] * a + s[1] * b + (r() - 0.5) * 0.06];
-        buf.box(o, fu, fs, dw, h, dd, tier ? pick(palette, r) : colour, false);
+        const tone = tier ? pick(palette, r) : colour;
+        // the sweep's second round: a sack is stuffed and a basket round (Full and Balanced)
+        if (kind === 'sacks') { if (buf.sackLoaf) buf.sack(o, fu, fs, dw, h, dd, tone); else buf.pillow(o, fu, fs, dw, h, dd, tone); }
+        else if (kind === 'baskets') buf.basket(o, Math.min(dw, dd) / 2, h, buf.caskSides, tone);
+        else buf.box(o, fu, fs, dw, h, dd, tone, false);
       }
     }
     buf.kind = was;
@@ -342,7 +485,7 @@ function dray(buf, x, y, z, f, r, sides, loaded, spoked = true) {
   for (const [a, rad] of [[-1.15, 0.62], [1.2, 0.52]]) {
     for (const sg of [-1, 1]) {
       const c = [x + f[0] * a + side[0] * 0.82 * sg, y + rad, z + f[1] * a + side[1] * 0.82 * sg];
-      if (spoked) buf.spoked(c, side, rad, 0.1, sides + 2, 8, C.wheel); else buf.disc(c, side, rad, 0.1, sides, C.wheel);
+      if (spoked) buf.spoked(c, side, rad, 0.1, buf.rimSides, 8, C.wheel); else buf.disc(c, side, rad, 0.1, sides, C.wheel);
     }
     buf.beam([x + f[0] * a - side[0] * 0.8, y + rad, z + f[1] * a - side[1] * 0.8], [x + f[0] * a + side[0] * 0.8, y + rad, z + f[1] * a + side[1] * 0.8], 0.1, C.wheel);
   }
@@ -352,7 +495,9 @@ function dray(buf, x, y, z, f, r, sides, loaded, spoked = true) {
     buf.beam(a0, a1, 0.08, C.wagon);
   }
   if (loaded === 'tilt') {
-    buf.box([x, bedY + 0.5, z], side, f, 1.3, 1.0, 2.6, C.tilt, false);
+    // canvas over bows (the sweep's second round); the light tier keeps its box
+    if (buf.light) buf.box([x, bedY + 0.5, z], side, f, 1.3, 1.0, 2.6, C.tilt, false);
+    else buf.tilt([x, bedY + 0.5, z], side, f, 1.3, 1.0, 2.6, C.tilt);
   } else if (loaded) {
     goodsPile(buf, x, bedY + 0.14, z, side, f, loaded, r, [1.2, 3.0], sides);
   }
@@ -366,16 +511,20 @@ function derrick(buf, d, sides) {
   // sills crossed on the deck, the mast, two back stays to the sills' ends
   buf.box([x, y, z], f, side, 4.2, 0.28, 0.32, C.sill, false);
   buf.box([x, y, z], side, f, 4.2, 0.28, 0.32, C.sill, false);
-  buf.beam([x, y, z], [x, y + H, z], 0.32, C.mast);
+  // the mast and the boom are sticks of round timber (the sweep's second round); the light tier keeps them square
+  const stick = (a, b, t) => (buf.light ? buf.beam(a, b, t, C.mast) : buf.spar(a, b, t / 2, t / 2, buf.sparSides, C.mast));
+  stick([x, y, z], [x, y + H, z], 0.32);
   for (const sg of [-1, 1]) buf.beam([x - f[0] * 2.0 + side[0] * 1.6 * sg, y + 0.2, z - f[1] * 2.0 + side[1] * 1.6 * sg], [x, y + H - 0.4, z], 0.16, C.mast);
   // the boom, from low on the mast out over the water, its topping lift and fall
   const foot = [x, y + 1.6, z], tip = [x + b[0] * B * 0.86, y + 1.6 + B * 0.5, z + b[1] * B * 0.86];
-  buf.beam(foot, tip, 0.24, C.mast);
+  stick(foot, tip, 0.24);
   buf.beam([x, y + H, z], tip, 0.05, C.rope);
   const hang = [tip[0], y + 1.6 + B * 0.5 - Math.min(B * 0.5 + 0.8, 5.5), tip[2]];
   buf.beam(tip, hang, 0.04, C.rope);
   buf.box([hang[0], hang[1] - 0.3, hang[2]], f, side, 0.26, 0.3, 0.18, C.iron, false);
-  buf.drum([x - f[0] * 0.7, y + 0.6, z - f[1] * 0.7], 0.22, 0.5, sides, C.iron);   // the crab winch's drum, upright for cost
+  // the crab winch's drum, upright for cost
+  if (buf.light) buf.drum([x - f[0] * 0.7, y + 0.6, z - f[1] * 0.7], 0.22, 0.5, sides, C.iron);
+  else buf.round([x - f[0] * 0.7, y + 0.6, z - f[1] * 0.7], 0.22, 0.5, buf.sparSides + 2, C.iron);
 }
 
 /** T-4025: the goods' boards, battens, staves, hoops, bands and burlap, drawn from `aGoods` (the
@@ -474,10 +623,14 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
     cell.goods.light = detail === 'light';
     // T-4145: a cask's sides round it at each tier (the light tier keeps a plain drum, smooth-shaded)
     cell.goods.caskSides = detail === 'full' ? 10 : detail === 'balanced' ? 8 : 6;
+    // the sweep's second round: a dray wheel's rim (was 8 and 7 sides), a derrick's mast and boom
+    cell.goods.sackLoaf = detail !== 'balanced';     // Balanced keeps a sack's ten triangles (Buf.pillow)
+    cell.goods.rimSides = (ROUND_SIDES[detail] ?? ROUND_SIDES.full).rim;
+    cell.goods.sparSides = (ROUND_SIDES[detail] ?? ROUND_SIDES.full).spar;
     return cell;
   };
   const census = { quays: 0, posts: 0, piles: 0, derricks: 0, goods: 0, yard: 0, triangles: 0 };
-  const light = detail === 'light', sides = detail === 'full' ? 6 : 5;
+  const light = detail === 'light', sides = detail === 'full' ? 6 : 5, round = light ? null : ROUND_SIDES[detail] ?? ROUND_SIDES.full;
   const quays = decks.filter((q) => q.kind === 'quay' && Array.isArray(q.pts) && q.pts.length === 4);
   // the docks: open or crib faces below capping logs, snubbing posts and fender piles
   const deckY = (q) => Number(q.y) || 3.32;
@@ -529,7 +682,9 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
     const posts = len >= 2 ? Math.max(1, Math.round(len / 10)) : 0;
     for (let k = 0; k < posts; k++) {
       const t = -len / 2 + (k + .5) * len / posts;
-      buf.box(at(t, y, -.55), u, s, .34, .65 + .35 * r(), .34, C.post, false, C.cap);
+      const ph = .65 + .35 * r();
+      if (round) buf.round(at(t, y, -.55), .17, ph, round.post, C.post, C.cap);
+      else buf.box(at(t, y, -.55), u, s, .34, ph, .34, C.post, false, C.cap);
       census.posts++;
     }
     if (!light && len >= 2) {
@@ -540,7 +695,7 @@ export function buildRiverFront({ terrain, decks = [], props = null, detail = 'f
       for (let k = 0; k < piles; k++) {
         const t = -len / 2 + (k + .5) * step;
         const top = y + .18 + r() * .3;
-        buf.box(at(t, bottom, .18), u, s, .3, top - bottom, .3, tone(C.pile, .8 + r() * .6), false, C.cap);
+        buf.round(at(t, bottom, .18), .15, top - bottom, round.pile, tone(C.pile, .8 + r() * .6), C.cap);
         if (open && k % 2 === 0 && k + 1 < piles) {
           const low = reverse ? t + step : t, high = reverse ? t : t + step;
           // The bank can rise above the water between the piles. Seat the

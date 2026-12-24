@@ -87,15 +87,20 @@ for(const detail of ['full','balanced','light']){
     if(f!==rack) {
       // Each case needs a lid and all four upright faces when viewed
       // from the shore. Every higher course rests on a lower lid.
+      // 2026-12-24, the 1871 smooth sweep's second round: on Full a sack is a stuffed sack of 16
+      // points (two rings of six, flank to flank over the top, then its two seams), not a case of
+      // 20. Its flat top is points 2 and 3 of each ring and its foot point 0; the rule is the same.
+      const loaf=f.goods==='sacks'&&detail==='full';
+      const stride=loaf?16:20, top=loaf?[2,3,9,8]:[0,1,2,3], foot=loaf?0:4;
       const tops=[];
-      assert.equal(p.count%20,0);
-      for(let i=0;i<p.count;i+=20){
-        const b=height(i+4);
-        const lid=Array.from({length:4},(_,k)=>[p.getX(i+k),p.getZ(i+k)]);
+      assert.equal(p.count%stride,0);
+      for(let i=0;i<p.count;i+=stride){
+        const b=height(i+foot);
+        const lid=top.map(k=>[p.getX(i+k),p.getZ(i+k)]);
         const x=(lid[0][0]+lid[2][0])/2, z=(lid[0][1]+lid[2][1])/2;
         assert.ok(Math.abs(b)<.001 || tops.some(t=>Math.abs(t.y-b)<.001 && insideDeck(x,z,t.lid)),
           'unsupported '+f.goods+' at '+f.seed);
-        tops.push({lid,y:height(i)});
+        tops.push({lid,y:height(i+top[0])});
       }
     } else if(detail!=='light') {
       // Project the bilge rings into the transverse plane. The upper

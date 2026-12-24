@@ -578,7 +578,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     chimneys.name = 'city-fire:chimneys'; chimneys.count = 0; chimneys.castShadow = false; chimneys.receiveShadow = true;
     chimneys.frustumCulled = false;
     group.add(chimneys);
-    try { goods = createFireGoods({ doc, map, parent: group, groundAt }); } catch (error) { goods = null; console.warn('[fire] goods', error); }
+    try { goods = createFireGoods({ doc, map, parent: group, groundAt, light: budgetTier === 'light' }); } catch (error) { goods = null; console.warn('[fire] goods', error); }
     collapse = createCollapse({ parent: group, fx, tier: () => budgetTier, onFall: heardFall });
     // T-4149: what fell off the broken shells, at their feet.
     rubble = createShellRubble({ parent: group, tier: () => budgetTier });

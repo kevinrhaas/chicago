@@ -47979,7 +47979,8 @@ wagons (the jaunt's `field-leiter` claim). Sources and pages are listed in
 path; the two mattress bearers and the woman on it; the express wagon's place at the kerb, its
 four loaders, its load and the moment it drives off north; the number and place of the chairs,
 trunks and bundles set down at the Ogden house and the old cemetery. The things themselves are
-drawn as the period's ordinary kinds in plain boxes and cylinders (`renderers/web/js/stage-props.js`
+drawn as the period's ordinary kinds in plain boxes, cylinders and rounded cloth shapes (a bundle a
+ball, a bolt wound on its board, a stuffed tick with rolled edges; `renderers/web/js/stage-props.js`
 GOODS), not from a picture of any one. How each is held (in the hand, on the right shoulder, on
 the back, dragged on a 1.3 m cord) is a pose chosen to read at a distance, not a record.
 **Evidence and limits:** `andreas_1885_v2`, `sheahan_upton_1871_great_conflagration`,

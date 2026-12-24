@@ -532,12 +532,13 @@ const COL = {
  * ceiling being nearly spent; setDetail swaps the item geometries when it crosses that line.
  */
 const ROUND = {
-  fine: { rim: 24, hub: 10, rainBarrel: 20, barrels: 18, hitch: 12, pipe: 10 },
-  light: { rim: 14, hub: 6, rainBarrel: 12, barrels: 10, hitch: 8, pipe: 6 },
+  fine: { rim: 24, hub: 10, rainBarrel: 20, barrels: 18, hitch: 12, pipe: 10, pump: 12 },
+  // pump 0: the phone keeps the pump's square stock and spout (the sweep's second round, 2026-12-24)
+  light: { rim: 14, hub: 6, rainBarrel: 12, barrels: 10, hitch: 8, pipe: 6, pump: 0 },
 };
 
 // The item kinds that have round parts, whose geometry differs between ROUND's sets.
-const ROUND_KINDS = new Set([K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.hitching_post, K.barrels, K.shanty]);
+const ROUND_KINDS = new Set([K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.hitching_post, K.barrels, K.shanty, K.pump]);
 
 class Parts {
   constructor(round = ROUND.fine) { this.list = []; this.round = round; }
@@ -724,9 +725,12 @@ function itemModels(round = ROUND.fine) {
   { const q = new Parts(); q.box(0, .45, -1.15, 3.0, .9, .05, COL.boardDark).box(-1.48, .45, 0, .05, .9, 2.3, COL.boardDark).box(1.48, .45, 0, .05, .9, 2.3, COL.boardDark);
     q.box(1.0, .6, .4, 1.0, 1.2, 1.4, COL.boardDark); q.box(1.0, 1.25, .4, 1.15, .05, 1.55, COL.roof, { rx: -.2 }); q.box(-.6, .15, -.6, .9, .25, .3, COL.boardDark);
     m[K.pigpen] = q.geometry(); }
-  // Pump: a wooden pump stock on a plank platform, iron spout and handle.
-  p = new Parts(); p.box(0, .04, 0, .9, .08, .9, COL.boardDark).box(0, .7, 0, .2, 1.3, .2, COL.board)
-    .box(0, .95, -.18, .06, .06, .25, COL.iron).box(.12, 1.32, 0, .04, .04, .55, COL.iron, { rx: .5 }).box(0, .1, -.38, .35, .12, .25, COL.boardDark);
+  // Pump: a wooden pump stock on a plank platform, iron spout and handle. The stock is a bored
+  // log and the spout a pipe: round on Full and Balanced (the sweep's second round, 2026-12-24).
+  p = new Parts(); p.box(0, .04, 0, .9, .08, .9, COL.boardDark);
+  if (round.pump) p.cyl(0, .7, 0, .1, 1.3, COL.board, { seg: round.pump }).cyl(0, .95, -.18, .03, .25, COL.iron, { rx: Math.PI / 2, seg: 8 });
+  else p.box(0, .7, 0, .2, 1.3, .2, COL.board).box(0, .95, -.18, .06, .06, .25, COL.iron);
+  p.box(.12, 1.32, 0, .04, .04, .55, COL.iron, { rx: .5 }).box(0, .1, -.38, .35, .12, .25, COL.boardDark);
   m[K.pump] = p.geometry();
   // Rain barrel.
   const rb = round.rainBarrel;
