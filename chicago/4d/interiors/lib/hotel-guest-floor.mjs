@@ -187,6 +187,7 @@ function setOut(plan, room, salt) {
       hungClear[w.wall].push([w.lo - 0.35, w.hi + 0.35]);
     } else {
       keeps.push([...strip(w.wall, w.lo - 0.2, w.hi + 0.2, 1.15), 0]);                           // the way in
+      keeps.push([...strip(w.wall, w.lo, w.hi, 2.3), 0]);                                       // and on into the room
       hungClear[w.wall].push([w.lo - 0.3, w.hi + 0.3]);
       const leaf = byId.get(p.rooms.find((id) => id !== room.id))?.kind === 'hotel_hall' ? leafSpan(p.edge, room.polygon) : null;
       if (leaf) {
@@ -316,8 +317,9 @@ function setOut(plan, room, salt) {
   const want = large ? 2 : small ? 3 : bit(2, 3);   // 0 wardrobe, 1 bureau, 2 both, 3 a bureau if it fits
   let wardrobe = null, bureau = null;
   if (want === 0 || want === 2) {
-    wardrobe = [() => slide('wardrobe', other, 0, 1), () => slide('wardrobe', 'D', across(side, 1), across(side, 0)) ?? slide('wardrobe', other, 0, 1),
-      () => slide('wardrobe', same, 0, 1) ?? slide('wardrobe', other, 0, 1)][bit(4, 3)]();
+    // not hard by the door, where it would be the first thing met
+    wardrobe = [() => slide('wardrobe', other, 0.4, 1), () => slide('wardrobe', 'D', across(side, 1), across(side, 0)) ?? slide('wardrobe', other, 0.4, 1),
+      () => slide('wardrobe', same, 0.4, 1) ?? slide('wardrobe', other, 0.4, 1)][bit(4, 3)]() ?? slide('wardrobe', other, 0.4, 0);
   }
   if (want !== 0) {
     bureau = [() => slide('bureau', other, 0.55, 1) ?? slide('bureau', other, 0.55, 0), () => slide('bureau', 'F', 0.5, across(side, 1)) ?? slide('bureau', other, 1, 0),

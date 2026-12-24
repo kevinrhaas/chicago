@@ -2100,9 +2100,10 @@ dressing, so `dress.mjs` lays nothing over it.
 - **The rest** is drawn from a hash of the building and room id: where the washstand stands, a
   wardrobe or a bureau (both in a chamber over 34 m²), a trunk at the bed's foot or by a wall, a small
   table in a window's light or against a wall with its chair drawn up, a rocker turned to the window.
-- **Kept clear:** 1.15 m inside every door, the folded leaf's span (`leafSpan`, one rule with
-  `hotel-guest-decor.mjs`), the drapes' fall, and the glass from anything taller than its sill. A
-  piece is placed only if a 0.66 m way still leads from the door to the front of every piece.
+- **Kept clear:** 1.15 m inside every door and the door's own width for 2.3 m into the room, the
+  folded leaf's span (`leafSpan`, one rule with `hotel-guest-decor.mjs`), the drapes' fall, and the
+  glass from anything taller than its sill. A piece is placed only if a 0.66 m way still leads from
+  the door to the front of every piece. A wardrobe stands at least two fifths of the way down its wall.
 - **Drapes and paper** go by the number too (`guestScheme`): six drape colours and four paper
   grounds (`HOTEL_PATTERN.paper`, `paper_sage`, `paper_rose`, `paper_grey`, the house's print
   multiplied onto another ground, three more 128 px layers a hotel).

@@ -4340,38 +4340,6 @@
    "piece": "framed_print",
    "place": "wall",
    "at": [
-    6.725,
-    -21.9
-   ],
-   "floor_m": 10.4,
-   "base_m": 1.35,
-   "facing_deg": 0,
-   "footprint": [
-    0.5,
-    0.03
-   ],
-   "height_m": 0.6,
-   "blocks": false,
-   "tags": [
-    "print",
-    "frame",
-    "paper"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed",
-   "material": "grained_wood",
-   "also": [
-    "paper_print"
-   ]
-  },
-  {
-   "id": "guest_201_d_framed_print2",
-   "room": "guest_201",
-   "layer": "wall",
-   "piece": "framed_print",
-   "place": "wall",
-   "at": [
     10.974,
     -19.145
    ],
@@ -4525,7 +4493,7 @@
    "place": "over",
    "at": [
     0.03,
-    -22.178
+    -22.572
    ],
    "floor_m": 10.4,
    "base_m": 1.25,
@@ -4558,7 +4526,7 @@
    "place": "on",
    "at": [
     0.33,
-    -22.508
+    -22.902
    ],
    "floor_m": 10.4,
    "base_m": 1.1,
@@ -4587,12 +4555,12 @@
    "piece": "candlestick",
    "place": "on",
    "at": [
-    0.255,
-    -23.41
+    5.42,
+    -24.145
    ],
    "floor_m": 10.4,
    "base_m": 0.75,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     0.12,
     0.12
@@ -4649,12 +4617,12 @@
    "piece": "framed_print",
    "place": "wall",
    "at": [
-    0.025,
-    -23.457
+    1.474,
+    -19.145
    ],
    "floor_m": 10.4,
    "base_m": 1.35,
-   "facing_deg": 0,
+   "facing_deg": 270,
    "footprint": [
     0.5,
     0.03
@@ -5419,7 +5387,7 @@
    "place": "wall",
    "at": [
     6.725,
-    -12.96
+    -16.42
    ],
    "floor_m": 10.4,
    "base_m": 1.35,
@@ -5913,7 +5881,7 @@
    "place": "wall",
    "at": [
     -3.275,
-    -14.69
+    -13.763
    ],
    "floor_m": 10.4,
    "base_m": 1.35,
@@ -6277,7 +6245,7 @@
    "anchor": "wall",
    "at": [
     7.03,
-    -19.75
+    -21.344
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
@@ -6434,7 +6402,7 @@
    "anchor": "wall",
    "at": [
     0.33,
-    -20.65
+    -21.344
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
@@ -6459,7 +6427,7 @@
    "anchor": "wall",
    "at": [
     0.28,
-    -22.178
+    -22.572
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
@@ -6511,11 +6479,11 @@
    "piece": "sewing_table",
    "anchor": "wall",
    "at": [
-    0.255,
-    -23.29
+    5.3,
+    -24.145
    ],
    "floor_m": 10.4,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     0.6,
     0.45
@@ -6539,10 +6507,10 @@
    "anchor": "wall",
    "at": [
     0.255,
-    -23.91
+    -23.45
    ],
    "floor_m": 10.4,
-   "facing_deg": 90,
+   "facing_deg": 0,
    "footprint": [
     0.45,
     0.45
@@ -7063,7 +7031,7 @@
    "anchor": "wall",
    "at": [
     7.03,
-    -17.15
+    -13.322
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
@@ -7247,7 +7215,7 @@
    "anchor": "wall",
    "at": [
     0.83,
-    -15.084
+    -15.109
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
@@ -7483,7 +7451,7 @@
    "anchor": "wall",
    "at": [
     -2.97,
-    -17.15
+    -15.308
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
@@ -7508,7 +7476,7 @@
    "anchor": "wall",
    "at": [
     -3.02,
-    -16.028
+    -17.3
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
@@ -7534,7 +7502,7 @@
    "anchor": "wall",
    "at": [
     -3.045,
-    -14.999
+    -14.403
    ],
    "floor_m": 10.4,
    "facing_deg": 0,
