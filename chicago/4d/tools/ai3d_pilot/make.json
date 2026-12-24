@@ -1,0 +1,31 @@
+{
+  "note": "T-4585 (stream 8): 1812 pieces still procedural, drawn as reconstructed references. Deleted before the merge.",
+  "max_usd": 0.6,
+  "dest": "inputs/1812/ai/drawn",
+  "jobs": [],
+  "prompts": {
+    "file": "inputs/1812/ai/prompts.json",
+    "model": "fal-ai/flux/dev",
+    "seed": 1812,
+    "only": [
+      "settle",
+      "dresser",
+      "double_bunk",
+      "mess_table",
+      "arms_rack",
+      "powder_keg",
+      "workbench",
+      "tool_rack",
+      "forge",
+      "horse_stall",
+      "manger",
+      "feed_bin",
+      "trade_counter",
+      "wall_shelves",
+      "scales",
+      "bale",
+      "barrel",
+      "keg"
+    ]
+  }
+}
