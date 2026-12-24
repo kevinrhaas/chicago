@@ -36,6 +36,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # The workflow-only PR to main precedes the owner promotion (#3030, #3204).
+          # Its checkout can predate the collection. Verify the actual dev collection
+          # on these release branches, with the same stamp and public readback checks.
+          ref: ${{ startsWith(github.ref, 'refs/heads/steward/promotion-workflows-') && 'refs/heads/dev' || github.sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /chicago/4d/interiors/furniture/models.json
