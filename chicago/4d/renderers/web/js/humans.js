@@ -1825,21 +1825,26 @@ export class HumanActor {
               const d1 = t1 ? TASK_D1.copy(t1).sub(this.spotPoint(lie.head[0], lie.head[1], lie.head[2], CLOTH_V)).normalize().lerp(worked.y, e ** 6).normalize() : worked.y;
               const d0 = carried.y, opp = Math.max(0, -d0.dot(d1));
               const o = this.spotPoint(0, 0, 0, CLOTH_V);
-              const via = TASK_V3.set(0, -1, 0).sub(this.spotPoint(0, 0, 1, CLOTH_AX).sub(o).setY(0).normalize());
+              // (And a little out to the side of the hand that carries it, clear of her face.)
+              const via = TASK_V3.set(0, -1, 0).sub(this.spotPoint(0, 0, 1, CLOTH_AX).sub(o).setY(0).normalize())
+                .addScaledVector(this.spotPoint(side === 'l' ? -1 : 1, 0, 0, CLOTH_AX).sub(o).setY(0).normalize(), 0.4);
               const chord = CLOTH_P.copy(d1).sub(d0);
               if (chord.lengthSq() > 1e-6) via.addScaledVector(chord, -via.dot(chord) / chord.lengthSq());
-              const d = TASK_V.copy(d0).lerp(d1, e).addScaledVector(via.normalize(), opp * Math.sin(Math.PI * e)).normalize();
+              // The handle's turn is spread over the whole swing (eased like the hands it bunched into
+              // the middle third of it: 60 degrees in a frame, on real hardware at 30 Hz).
+              const ed = 0.65 * wk + 0.35 * e;
+              const d = TASK_V.copy(d0).lerp(d1, ed).addScaledVector(via.normalize(), opp * Math.sin(Math.PI * ed)).normalize();
               // The fist slides along the handle from where it carries it to where it works it.
               const sc = (hold?.slide ?? 0.6) * k, sw = Math.max(0.25 * k, Math.min(1.6 * k, TASK_V2.copy(f.pos).sub(worked.origin).dot(worked.y)));
-              // Onto the work's own line only as it arrives (the hands are still coming to it till then).
-              const head = TASK_V2.copy(f.pos).addScaledVector(d, -(sc + (sw - sc) * e)).lerp(worked.origin, e ** 12);
+              // Onto the work's own line only as it arrives: its turn has brought it there but for a hair.
+              const head = TASK_V2.copy(f.pos).addScaledVector(d, -(sc + (sw - sc) * e)).lerp(worked.origin, e ** 24);
               placeLine(g, lineFrame(null, head, CLOTH_P.copy(head).addScaledVector(d, k), k, TASK_LT));
               // Turned out of the skirt on the way (keepToolOut), less and less as it comes to the work,
               // where the line itself is kept out (keepLineOut): the turn was dropped all at once there.
               const pw = TASK_V.copy(g.position), qw = TASK_Q2.copy(g.quaternion);
               this.keepToolOut(side, g, kind, f.pos, dt);
-              g.position.lerp(pw, e * e * e);
-              g.quaternion.slerp(qw, e * e * e);
+              g.position.lerp(pw, e ** 8);
+              g.quaternion.slerp(qw, e ** 8);
             } else {
               // At the work: the head goes out along the ground until the handle clears the skirt.
               if (s.tilt?.[side]) s.tilt[side].a = 0;

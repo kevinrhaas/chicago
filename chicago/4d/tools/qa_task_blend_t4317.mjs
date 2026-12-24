@@ -7,7 +7,7 @@
 // with the work kept, at it again, then the work over and standing. A QA
 // tool, not a gate step: test_human_task_interrupts.mjs holds the bones; this draws them.
 //   node tools/qa_task_blend_t4317.mjs [--assets a,b] [--tasks weed,sweep] [--out DIR] [--w 640 --h 720]
-//        [--fps 15] [--view three-quarter]
+//        [--fps 15] [--view three-quarter]     (the figure is stepped at 30 Hz: --fps is 30 at most)
 // Writes DIR/<asset>/<task>/f0000.jpg ... with the phase lettered on each frame, DIR/<asset>/<task>.json
 // (the frame each phase starts at) and, where ffmpeg is on the PATH, DIR/<asset>.mp4.
 import fs from 'node:fs';
@@ -58,7 +58,7 @@ for (const asset of assets) {
     const phases = [['at work', cyc * 1.37, 'work'], ['called away', 2.4, 'call'], ['work taken up', Math.max(3, cyc * 1.2), 'work'],
       ['on to the next place', 2.0, 'walk'], ['at work again', Math.max(2.6, cyc * 1.1), 'work'], ['work over', 2.2, 'stand']];
     const got = await page.evaluate(async ({ kind, phases, fps, view }) => {
-      const api = window.__tasks, a = api.actor, every = Math.round(30 / fps);
+      const api = window.__tasks, a = api.actor, every = Math.max(1, Math.round(30 / fps));
       const dir = { 'three-quarter': [0.75, 0.35, 0.65], side: [0, 0.18, 1], front: [1, 0.15, 0], rear: [-1, 0.2, 0.2] }[view] ?? [0.75, 0.35, 0.65];
       api.cam = { aim: 'actor', y: 0.85, dist: 5.4, dir };
       // Back at the start for each kind, at the work a while before the film begins.
@@ -101,7 +101,7 @@ for (const asset of assets) {
     report.push({ asset, kind, frames: got.frames.length, starts: got.starts.map((s) => s.frame) });
     console.log(JSON.stringify(report.at(-1)));
   }
-  const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(all, 'f%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23', path.join(out, `${asset}.mp4`)]);
+  const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(30 / Math.max(1, Math.round(30 / fps))), '-i', path.join(all, 'f%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23', path.join(out, `${asset}.mp4`)]);
   console.log(ff.error || ff.status ? `${asset}: no film (ffmpeg ${ff.error?.code ?? ff.status})` : `${asset}: ${path.join(out, `${asset}.mp4`)} | ${gpu}`);
   fs.rmSync(all, { recursive: true, force: true });
 }
