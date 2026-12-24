@@ -407,7 +407,9 @@ const LINING = 0x151515, MOHAIR = 0x5c4a3a, RIM = 0x1d1b19, SILL_GLASS = 0x1b242
  *  (chrysler-track-1933.js WHEEL), leaning back 0.75 rad, its rim 0.2 m. */
 export const DRIVER_SEAT = Object.freeze({ sedan: [-0.16, 0.32, 0.7], coupe: [-0.16, 0.32, 0.7], truck: [0.57, 0.34, 0.94] });
 /** Metres within which a moving vehicle's driver is drawn, and how many at once, by detail. */
-export const DRIVERS = Object.freeze({ reach: { full: 70, balanced: 55, light: 40 }, cap: { full: 9, balanced: 6, light: 4 } });
+export const DRIVERS = Object.freeze({ reach: { full: 70, balanced: 55, light: 40 }, cap: { full: 9, balanced: 6, light: 4 },
+  /** and how many passengers beside them (none on Light: a woman's figure is half as heavy again). */
+  riders: { full: 4, balanced: 3, light: 0 } });
 const TRAFFIC_TRIM = new Map([...CAR_TRIM, [CHROME, METAL], [ROOF, FABRIC], [CSL_ROOF, FABRIC],
   [WOOD, PLAIN], [SLAT, PLAIN], [LAMP, PLAIN], [TAIL, PLAIN]]);
 
@@ -960,6 +962,10 @@ const DRIVER_BODY = 'glessner_john_j_1904', DRIVER_CLIP_FROM = 'anonymous_workin
 /** The drivers drawn: each a suit dealt by its key (human-menswear.js) and a complexion
  *  (human-looks.js COMPLEXION_TINT). Light draws the first two. Reconstructed. */
 const DRIVER_LOOKS = Object.freeze([{ key: 'a', complexion: 'light' }, { key: 'b', complexion: 'deep_brown' }, { key: 'c', complexion: 'tan' }]);
+/** The passengers beside them, in two of five cars and coupes: the 1904 lady's body in a dress
+ *  and hat of 1933 (human-wear-1933.js), her hands in her lap. Full and Balanced only. */
+const RIDER_BODY = 'glessner_frances_m_1904';
+const RIDER_LOOKS = Object.freeze([{ key: 'p', complexion: 'light' }, { key: 'q', complexion: 'deep_brown' }]);
 /** What of a seated figure shows over a door: the faces that reach above `cut` m over the seat.
  *  The legs, shoes and coat skirts go, and the materials only they used. */
 export function lapUp({ geometry, materials }, cut) {
@@ -985,13 +991,22 @@ export function lapUp({ geometry, materials }, cut) {
  * hands closed on the wheel (chrysler-track-1933.js wheelGrip). `attach(store)` (humans.js's
  * asset store) starts the bake; until then, and past `DRIVERS.reach`, nobody is drawn.
  * Each frame: `begin()`, `add(vehicle, its matrix, its distance)` for each driven one, `end()`.
+ * On Full and Balanced two cars in five also carry a passenger beside the driver, a woman of
+ * the same layer in a dress and hat of 1933, baked and drawn the same way.
  */
 function driverFigures(group, detail) {
-  const reach = DRIVERS.reach[detail] ?? DRIVERS.reach.full, cap = DRIVERS.cap[detail] ?? DRIVERS.cap.full;
-  const looks = detail === 'light' ? DRIVER_LOOKS.slice(0, 2) : DRIVER_LOOKS;
-  const meshes = [], queue = [], held = [], local = {};
+  const reach = DRIVERS.reach[detail] ?? DRIVERS.reach.full;
+  // [0] the drivers, [1] the passengers: each its looks, its cap, its baked meshes and its seat by kind
+  const sets = [
+    { looks: detail === 'light' ? DRIVER_LOOKS.slice(0, 2) : DRIVER_LOOKS, cap: DRIVERS.cap[detail] ?? DRIVERS.cap.full, meshes: [], local: {}, body: DRIVER_BODY, name: 'driver' },
+    { looks: RIDER_LOOKS, cap: DRIVERS.riders[detail] ?? DRIVERS.riders.full, meshes: [], local: {}, body: RIDER_BODY, name: 'passenger' },
+  ];
+  const queue = [], held = [];
   // A seated figure faces +z, its left +x; a vehicle runs along +x, its left -z.
-  for (const [kind, [x, y, z]] of Object.entries(DRIVER_SEAT)) local[kind] = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(x, z, -y);
+  for (const [kind, [x, y, z]] of Object.entries(DRIVER_SEAT)) {
+    sets[0].local[kind] = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(x, z, -y);
+    if (kind !== 'truck') sets[1].local[kind] = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(x, z, y);
+  }
   let n = 0, store = null, gone = false, asked = 0;
   async function load() {
     const [{ bakeFigure }, { wheelGrip }, { wornDress }, { dressCloth, dressLooks, dressInSeason }, { wearCut }, { dressHat }] = await Promise.all([
@@ -1000,27 +1015,32 @@ function driverFigures(group, detail) {
     const from = await store.acquire(DRIVER_CLIP_FROM, 3, () => 0); held.push(DRIVER_CLIP_FROM);
     const clip = from?.animations?.find((c) => c.name === DRIVER_CLIP);
     if (!clip || gone) return;
-    const gltf = await store.acquire(DRIVER_BODY, 3, () => 0); held.push(DRIVER_BODY);
-    for (const look of looks) {
-      if (gone) return;
-      const dress = (root) => {
-        const actor = { personId: `city-traffic-1933:driver:${look.key}`, instance: { scene: '1933', appearance: { asset_id: DRIVER_BODY } } };
-        let worn = wornDress({ asset: DRIVER_BODY, worn: 'grey coat and trousers' }, actor);
-        worn = dressInSeason(worn, 'summer') ?? worn;
-        dressCloth(root, worn); wearCut(root, worn);
-        if (worn?.hat) dressHat(root, worn.hat, { lod: 3 });
-        dressLooks(root, { complexion: { drawn: look.complexion } });
-      };
-      const { geometry, materials } = lapUp(bakeFigure(gltf, clip, true, { grip: wheelGrip(0), dress }), 0.2);
-      const mesh = new THREE.InstancedMesh(geometry, materials, cap);
-      mesh.name = `context:fair:city-traffic:driver:${look.key}`;
-      mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-      mesh.castShadow = false; mesh.receiveShadow = false;
-      mesh.raycast = () => {};
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      group.add(mesh);
-      meshes.push(mesh);
-      await new Promise((r) => setTimeout(r, 0));
+    for (const set of sets) {
+      if (!set.cap) continue;
+      const gltf = await store.acquire(set.body, 3, () => 0); held.push(set.body);
+      for (const look of set.looks) {
+        if (gone) return;
+        const dress = (root) => {
+          const actor = { personId: `city-traffic-1933:${set.name}:${look.key}`, instance: { scene: '1933', appearance: { asset_id: set.body } } };
+          // (a man's suit is dealt over a recorded dress; a woman's 1933 dress needs none)
+          let worn = wornDress(set.body === DRIVER_BODY ? { asset: set.body, worn: 'grey coat and trousers' } : null, actor);
+          worn = dressInSeason(worn, 'summer') ?? worn;
+          dressCloth(root, worn); wearCut(root, worn);
+          if (worn?.hat) dressHat(root, worn.hat, { lod: 3 });
+          dressLooks(root, { complexion: { drawn: look.complexion } });
+        };
+        let baked;
+        try { baked = lapUp(bakeFigure(gltf, clip, true, set.body === DRIVER_BODY ? { grip: wheelGrip(0), dress } : { dress }), 0.2); } catch { continue; }
+        const mesh = new THREE.InstancedMesh(baked.geometry, baked.materials, set.cap);
+        mesh.name = `context:fair:city-traffic:${set.name}:${look.key}`;
+        mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
+        mesh.castShadow = false; mesh.receiveShadow = false;
+        mesh.raycast = () => {};
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        group.add(mesh);
+        set.meshes.push(mesh);
+        await new Promise((r) => setTimeout(r, 0));
+      }
     }
   }
   const api = {
@@ -1029,36 +1049,46 @@ function driverFigures(group, detail) {
       store = s;
       load().catch(() => {});
     },
-    get ready() { return meshes.length > 0; },
-    meshes,
+    get ready() { return sets[0].meshes.length > 0; },
+    get meshes() { return sets.flatMap((set) => set.meshes); },
     begin() {
       n = 0;
       // (context.js hands no store to this module: ask the page for the people's, now and then)
       if (!store && asked++ % 90 === 0) api.attach(globalThis.__chicago4d?.humans?.assets);
     },
-    add(v, m4, d) {
-      const seat = local[v.kind];
-      if (!seat || !meshes.length || d > reach) return;
-      const item = queue[n] ??= { d: 0, look: 0, m: new THREE.Matrix4() };
-      n++;
-      item.d = d; item.look = v.look ??= Math.abs(Math.round((v.skin ?? 0) % 997) + String(v.id).length * 7);
-      item.m.multiplyMatrices(m4, seat);
+    add(v, m4, d, taken = false) {
+      if (d > reach || !sets[0].local[v.kind]) return;
+      v.look ??= Math.abs(Math.round((v.skin ?? 0) % 997) + String(v.id).length * 7);
+      // the driver; and in two cars of five somebody beside him (never beside the visitor's own wheel,
+      // nor in the seat the visitor rides in: `taken`)
+      for (let k = 0; k < 2; k++) {
+        const set = sets[k], seat = set.local[v.kind];
+        if (!seat || !set.meshes.length || (k && (taken || v.driven || (v.look * 7 + 3) % 5 > 1))) continue;
+        const item = queue[n] ??= { d: 0, look: 0, set: 0, m: new THREE.Matrix4() };
+        n++;
+        item.d = d; item.look = v.look; item.set = k;
+        item.m.multiplyMatrices(m4, seat);
+      }
     },
     end() {
-      for (const mesh of meshes) mesh.count = 0;
-      if (meshes.length) {
-        const live = queue.slice(0, n).sort((a, b) => a.d - b.d);
-        for (let i = 0, shown = 0; i < live.length && shown < cap; i++) {
-          const mesh = meshes[live[i].look % meshes.length];
-          mesh.setMatrixAt(mesh.count++, live[i].m); shown++;
+      const live = n ? queue.slice(0, n).sort((a, b) => a.d - b.d) : [];
+      sets.forEach((set, k) => {
+        for (const mesh of set.meshes) mesh.count = 0;
+        let shown = 0;
+        for (const item of live) {
+          if (item.set !== k || shown >= set.cap) continue;
+          const mesh = set.meshes[item.look % set.meshes.length];
+          mesh.setMatrixAt(mesh.count++, item.m); shown++;
         }
-      }
-      for (const mesh of meshes) { mesh.visible = mesh.count > 0; mesh.instanceMatrix.needsUpdate = true; }
+        for (const mesh of set.meshes) { mesh.visible = mesh.count > 0; mesh.instanceMatrix.needsUpdate = true; }
+      });
     },
     dispose() {
       gone = true;
-      for (const mesh of meshes) { mesh.removeFromParent(); mesh.geometry.dispose(); for (const m of mesh.material) m.dispose(); }
-      meshes.length = 0;
+      for (const set of sets) {
+        for (const mesh of set.meshes) { mesh.removeFromParent(); mesh.geometry.dispose(); for (const m of mesh.material) m.dispose(); }
+        set.meshes.length = 0;
+      }
       for (const id of held.splice(0)) store?.release?.(id, 3);
     },
   };
@@ -2006,7 +2036,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       let u = v.pu + (v.u - v.pu) * alpha, w = v.pv + (v.v - v.pv) * alpha;
       const L = hyp(u, w) || 1; u /= L; w /= L;
       const lod = v === ridden ? placeRidden(v, e, n, u, w) : place(v, e, n, u, w); // T-4413 land
-      if (lod !== 'far') figures.add(v, m4, hyp(e - eye.x, n + eye.z));
+      if (lod !== 'far') figures.add(v, m4, hyp(e - eye.x, n + eye.z), v === ridden);
     }
     figures.end();
     for (const kind of kinds) for (const lod of ['near', 'far']) {

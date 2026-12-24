@@ -16,4 +16,6 @@ Fourteen [moving, boardable coaches](BUS-SERVICE.md) sample the fleet on two con
 
 Paired railings on four stretches beside Soldier Field leave openings at crossings and existing furniture. Their profile and exact extents remain uncertain. Sanborn's open terminal outlines establish no enclosed waiting room. The guide's hatching is a map key. The sources examined here give insufficient detail for shelter roofs, road paint, exact station numbers at the represented stops, or a precise operating schedule on July 1. The Crane Company exhibition still needs separate research.
 
+The coaches' drawing on phones (T-4589): on the Light detail each roof corner is turned in three steps and each wheel in 12 sides. Two steps and 10 sides turned more than the 32 degrees the shading joins, so a phone showed flat chamfers along the roof and a decagon for a wheel. The 14 coaches are 50,440 triangles on Light (were 46,576). Nothing about the coaches' form changed.
+
 Sources in the project catalog are `century_of_progress_1933_official_guide`, `century_progress_visitor_guide_june_1933` and `sanborn_1933_century_progress`.
