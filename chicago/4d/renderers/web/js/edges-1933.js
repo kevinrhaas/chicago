@@ -133,29 +133,203 @@ async function texture(mesh,dir,tint) {
 /** One parked car at the origin, length along local y, front toward +y. The parts in
  * pure white take the instance's paint (`paint` = 1, see paintByInstance); the rest
  * (tyres, fenders, glass, nickel) keep their own colour, so a maroon car keeps black
- * fenders and grey glass. The far car (T-4436) is 28 triangles: a black running-gear
- * band, the painted body over it, and the glass cabin under a painted roof. */
+ * fenders and grey glass.
+ * T-4589 (the owner, on a phone: the cars were "still pretty blocky"). `full` and `mid` are
+ * the modelled car (approaches-1933.js parkedCar) with its glass taken out into `glass`, a
+ * geometry of its own for one transparent draw: the windscreen, the back light and the side
+ * windows wound up. `low` is the car a field of them shows at 25 to 120 m, about 220
+ * triangles: a hood narrower than the body, a cabin with a rounded roof and its black insert,
+ * four fenders over eight-sided wheels with pale hubs, running boards, a spare, lamps and
+ * bumpers. `far` (38 triangles; it was 28) is the same massing in four boxes: running gear,
+ * body, a narrower hood and the cabin under a painted roof. */
 function carGeometry(level) {
-  const k=kit();
+  const k=kit(),glassTint=0x3a4b55;
+  let glass=null;
+  // One face in car-local metres, turned to face away from `inside`.
+  const face=(pts,inside,tint)=>{
+    const [a,b,c]=pts,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const m=[0,1,2].map(i=>pts.reduce((t,q)=>t+q[i],0)/pts.length);
+    const out=n[0]*(m[0]-inside[0])+n[1]*(m[1]-inside[1])+n[2]*(m[2]-inside[2])>=0;
+    const W=(out?pts:[...pts].reverse()).map(q=>k.at(...q));
+    if(W.length===4) k.quad(...W,tint); else k.tri(...W,tint);
+  };
+  const strip=(rings,inside,tint)=>{
+    for(let r=0;r+1<rings.length;r++) for(let i=0;i+1<rings[r].length;i++) {
+      const t=tint(r,i);
+      if(t!=null) face([rings[r][i],rings[r][i+1],rings[r+1][i+1],rings[r+1][i]],inside(r),t);
+    }
+  };
+  const black=0x1d1d1c,tyre=0x232322,nickel=0xbdb8ad,pane=0x27323a,W=0xffffff;
   if(level==='far') {
-    const P=(x,y,z)=>k.at(x,y,z);
     const box=(w,y0,y1,z0,z1,sides,top,scale=1)=>{
-      const r=(z,c)=>[[-w/2,y0],[w/2,y0],[w/2,y1],[-w/2,y1]].map(([x,y])=>P(x*c,(y-(y0+y1)/2)*c+(y0+y1)/2,z));
-      const a=r(z0,1),b=r(z1,scale);
-      for(let i=0;i<4;i++) { const j=(i+1)%4; k.quad(a[i],a[j],b[j],b[i],sides); }
-      if(top!=null) k.quad(...b,top);
+      const r=(z,c)=>[[-w/2,y0],[w/2,y0],[w/2,y1],[-w/2,y1]].map(([x,y])=>[x*c,(y-(y0+y1)/2)*c+(y0+y1)/2,z]);
+      const a=r(z0,1),b=r(z1,scale),mid=[0,(y0+y1)/2,(z0+z1)/2];
+      for(let i=0;i<4;i++) { const j=(i+1)%4; face([a[i],a[j],b[j],b[i]],mid,sides); }
+      if(top!=null) face(b,mid,top);
     };
-    box(1.6,-2.08,2.1,.05,.64,0x1d1d1c,null);
-    box(1.6,-2.08,2.1,.64,1.0,0xffffff,0xffffff);
-    box(1.48,-1.85,.5,1.0,1.74,0x3a4b55,0xffffff,.95);
+    box(1.72,-2.08,2.1,.05,.6,black,null);
+    box(1.5,-2.05,.52,.6,1.17,W,W);
+    box(.92,.5,2.08,.6,1.15,W,W,.94);
+    box(1.47,-1.9,.5,1.17,1.8,pane,W,.9);
+  } else if(level==='low') {
+    const hub=0x6b665c,grille=0x2f302d,lens=0xe6e2d2;
+    // The body: radiator, cowl, the waist and the tail turned in. Six points a section.
+    const sec=(y,w,z0,z1,ch)=>[[-w,y,z0],[-w,y,z1-ch],[-w+ch,y,z1],[w-ch,y,z1],[w,y,z1-ch],[w,y,z0]];
+    const body=[sec(2.08,.4,.5,1.18,.16),sec(.5,.6,.56,1.16,.13),sec(.42,.75,.55,1.17,.08),sec(-1.72,.75,.55,1.17,.08),sec(-2.02,.52,.6,1.15,.12)];
+    strip(body,r=>[0,(body[r][0][1]+body[r+1][0][1])/2,.8],()=>W);
+    const [f,t]=[body[0],body.at(-1)];
+    face([f[0],f[5],f[4],f[1]],[0,1.5,.8],grille); face([f[1],f[4],f[3],f[2]],[0,1.5,.8],nickel);
+    face([t[0],t[5],t[4],t[1]],[0,-1.5,.8],W); face([t[1],t[4],t[3],t[2]],[0,-1.5,.8],W);
+    // The cabin: a raked windscreen, the windows, the roof's rolled edge and black insert,
+    // and the back rounded down.
+    const cab=(y,sx=1,sz=1,rake=0)=>[[-.735,1.17],[-.665,1.6],[-.47,1.8],[0,1.87],[.47,1.8],[.665,1.6],[.735,1.17]]
+      .map(([x,z])=>[x*sx,y-rake*(z-1.17),1.17+(z-1.17)*sz]);
+    const cabin=[cab(.55,.985,.965,.12),cab(-1.5),cab(-1.72),cab(-1.93,.925,.74)];
+    strip(cabin,r=>[0,(cabin[r][0][1]+cabin[r+1][0][1])/2,1.3],(r,i)=>r?W:i===0||i===5?pane:i===2||i===3?tyre:W);
+    const [s,e]=[cabin[0],cabin.at(-1)];
+    face([s[0],s[6],s[5],s[1]],[0,0,1.4],pane); face([s[1],s[5],s[4],s[2]],[0,0,1.4],W); face([s[2],s[4],s[3]],[0,0,1.4],W);
+    face([e[0],e[6],e[5],e[1]],[0,-1,1.4],W); face([e[1],e[5],e[4],e[2]],[0,-1,1.4],W); face([e[2],e[4],e[3]],[0,-1,1.4],W);
+    // Frame, running boards, and a fender over each wheel swept down to the board.
+    for(const x of [-.6,.6]) face([[x,-1.9,.22],[x,1.95,.22],[x,1.95,.56],[x,-1.9,.56]],[0,0,.4],black);
+    for(const y of [-1.9,1.95]) face([[-.6,y,.22],[.6,y,.22],[.6,y,.56],[-.6,y,.56]],[0,0,.4],black);
+    const oct=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+    for(const side of [-1,1]) {
+      face([[side*.65,-.81,.47],[side*.95,-.81,.47],[side*.95,.58,.47],[side*.65,.58,.47]],[side*.8,0,0],black);
+      for(const end of [-1,1]) {
+        const cy=1.43*end,path=[[cy+end*.47,.4],[cy+end*.33,.76],[cy+end*.05,.875],[cy-end*.4,.66],[end>0?.58:-.81,.47]];
+        for(let i=0;i+1<path.length;i++) {
+          const [[y0,z0],[y1,z1]]=[path[i],path[i+1]];
+          face([[side*.62,y0,z0],[side*.95,y0,z0],[side*.95,y1,z1],[side*.62,y1,z1]],[side*.78,cy,.3],black);
+        }
+        // The wheel: its face, a pale hub, and the tread where it shows under the fender.
+        const r=.367,cz=.414,x=side*.92,ring=Array.from({length:8},(_,i)=>oct((i+.5)*Math.PI/4,r)).map(([a,b])=>[x,cy+a,cz+b]);
+        const inner=[side*.5,cy,cz];
+        for(let i=1;i<7;i++) face([ring[0],ring[i],ring[i+1]],inner,tyre);
+        const h=.2;
+        face([[x+side*.015,cy-h,cz],[x+side*.015,cy,cz-h],[x+side*.015,cy+h,cz],[x+side*.015,cy,cz+h]],inner,hub);
+        for(let i=4;i<8;i++) {
+          const a=ring[i],b=ring[(i+1)%8];
+          face([a,b,[b[0]-side*.17,b[1],b[2]],[a[0]-side*.17,a[1],a[2]]],[x-side*.08,cy,cz],tyre);
+        }
+      }
+      face([[side*.58-.1,2.0,.9],[side*.58+.1,2.0,.9],[side*.58+.1,2.0,1.1],[side*.58-.1,2.0,1.1]],[0,1,1],lens);
+    }
+    // The spare on the tail, and the bumpers.
+    const spare=Array.from({length:8},(_,i)=>oct((i+.5)*Math.PI/4,.36)).map(([a,b])=>[a,-2.2,.78+b]);
+    for(let i=1;i<7;i++) face([spare[0],spare[i],spare[i+1]],[0,-1,.78],tyre);
+    face([[-.17,-2.215,.78],[0,-2.215,.61],[.17,-2.215,.78],[0,-2.215,.95]],[0,-1,.78],hub);
+    face([[-.86,2.2,.43],[.86,2.2,.43],[.86,2.2,.52],[-.86,2.2,.52]],[0,0,.5],nickel);
+    face([[-.8,-2.3,.43],[.8,-2.3,.43],[.8,-2.3,.52],[-.8,-2.3,.52]],[0,0,.5],nickel);
   } else {
-    parkedCar({block:k.block,quad:k.quad,tri:k.tri,pos:k.at,solid(){},light:level==='mid'},0,0,1,0xffffff);
+    parkedCar({block:k.block,quad:k.quad,tri:k.tri,pos:k.at,solid(){},light:level==='mid',glazed:true},0,0,1,W);
+    // The glass out of the body, into its own geometry: darker at the sill, paler to the sky
+    // at the head (the belt is at 1.17 m and the head of the glass at 1.6 m).
+    const tint=new THREE.Color(glassTint),sill=new THREE.Color(0x1b2429),head=new THREE.Color(0x8aa0ab),mix=new THREE.Color();
+    const gp=[],gc=[],p=[],c=[];
+    for(let i=0;i<k.p.length;i+=9) {
+      const is=Math.abs(k.c[i]-tint.r)+Math.abs(k.c[i+1]-tint.g)+Math.abs(k.c[i+2]-tint.b)<1e-4;
+      for(let j=i;j<i+9;j+=3) {
+        if(!is) { p.push(k.p[j],k.p[j+1],k.p[j+2]); c.push(k.c[j],k.c[j+1],k.c[j+2]); continue; }
+        mix.copy(sill).lerp(head,Math.min(1,Math.max(0,(k.p[j+1]-1.17)/.43)));
+        gp.push(k.p[j],k.p[j+1],k.p[j+2]); gc.push(mix.r,mix.g,mix.b);
+      }
+    }
+    k.p.length=k.c.length=0; k.p.push(...p); k.c.push(...c);
+    glass=new THREE.BufferGeometry();
+    glass.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));
+    glass.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
+    glass.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(gp.length/3).fill(1),1));
+    glass.computeVertexNormals();
   }
   const g=k.geometry(),col=g.attributes.color.array,paint=new Float32Array(col.length/3);
   for(let i=0;i<paint.length;i++) paint[i]=col[i*3]>.999&&col[i*3+1]>.999&&col[i*3+2]>.999?1:0;
   g.setAttribute('paint',new THREE.Float32BufferAttribute(paint,1));
-  return surfaceCodes(g,CAR_TRIM); // T-4451: enamel, rubber, nickel and glass
+  surfaceCodes(g,CAR_TRIM); // T-4451: enamel, rubber, nickel and glass
+  g.userData.glass=glass;
+  return g;
 }
+
+/** T-4589. The lots' cars, each drawn at the detail its own distance asks for. Round 7 chose a
+ * level for a whole tile of 100 to 312 cars by the distance to the tile's middle, 50 to 93 m
+ * from its ends, so on a phone a car 3 m away could be the far box, and a visitor in the middle
+ * of the biggest lot had 804,000 triangles of cars before him (3.9 million on Full).
+ * Now every car stands in its tile's far mesh, and the cars within reach of the eye are taken
+ * out of it (their instance scaled to nothing) and drawn from a pool for each nearer level,
+ * nearest first, refilled when the eye has moved 1.5 m. It is a THREE.LOD so that the renderer
+ * calls `update(camera)` each frame and context.js registers the pools for picking; it keeps
+ * none of LOD's own switching.
+ * `tiers`: [{level, reach, cap, mesh, glass?}], nearest first. */
+class CarField extends THREE.LOD {
+  constructor(cars,tiles,tiers) {
+    super();
+    this.cars=cars; this.tiles=tiles; this.tiers=tiers;
+    this.state=new Int8Array(cars.length).fill(-1);   // the pool a car is drawn from; -1: its tile
+    this.stamp=new Int32Array(cars.length); this.round=0;
+    this.shown=[];
+    this.eye=new THREE.Vector3(Infinity,0,0);
+    this.reach=Math.max(...tiers.map(t=>t.reach));
+    // Cars by 24 m cell, to find the ones in reach.
+    this.cell=24; this.grid=new Map();
+    this.box=new THREE.Box3();
+    cars.forEach((car,i)=>{
+      const key=Math.floor(car.x/this.cell)+','+Math.floor(car.z/this.cell);
+      if(!this.grid.has(key)) this.grid.set(key,[]);
+      this.grid.get(key).push(i);
+      this.box.expandByPoint(CarField.v.set(car.x,car.y,car.z));
+    });
+    tiers.forEach((t,i)=>{ this.addLevel(t.mesh,i); if(t.glass) this.add(t.glass); });
+  }
+  update(camera) {
+    const v=CarField.v.setFromMatrixPosition(camera.matrixWorld);
+    this.worldToLocal(v);
+    if(v.distanceToSquared(this.eye)<2.25) return;
+    this.eye.copy(v);
+    this.refill(v);
+  }
+  /** Draw the cars nearest `eye` (this object's frame) from the pools. */
+  refill(eye) {
+    const {cars,tiers,state,cell}=this,near=[];
+    if(this.box.distanceToPoint(eye)<this.reach) {
+      const R=this.reach,x0=Math.floor((eye.x-R)/cell),x1=Math.floor((eye.x+R)/cell),z0=Math.floor((eye.z-R)/cell),z1=Math.floor((eye.z+R)/cell);
+      for(let a=x0;a<=x1;a++) for(let b=z0;b<=z1;b++) for(const i of this.grid.get(a+','+b)??[]) {
+        const car=cars[i],d=Math.hypot(car.x-eye.x,car.y-eye.y,car.z-eye.z);
+        if(d<R) near.push([d,i]);
+      }
+      near.sort((p,q)=>p[0]-q[0]);
+    }
+    // In and out of the tiles' far meshes: a car drawn from a pool is scaled to nothing where
+    // it stands in its tile (the three basis columns zeroed; the place kept).
+    const dirty=new Set(),round=++this.round;
+    const set=(i,k)=>{
+      if((state[i]<0)!==(k<0)) {
+        const car=cars[i],tile=this.tiles[car.tile],at=tile.instanceMatrix.array;
+        if(k<0) at.set(car.far,car.slot*16); else at.fill(0,car.slot*16,car.slot*16+12);
+        dirty.add(tile);
+      }
+      state[i]=k;
+    };
+    const shown=[];
+    for(const t of tiers) t.mesh.count=0;
+    for(const [d,i] of near) {
+      const k=tiers.findIndex(t=>d<t.reach&&t.mesh.count<t.cap);
+      if(k<0) continue;
+      const {mesh}=tiers[k],j=mesh.count++;
+      mesh.instanceMatrix.array.set(cars[i].m,j*16);
+      mesh.instanceColor.array.set(cars[i].c,j*3);
+      this.stamp[i]=round; shown.push(i); set(i,k);
+    }
+    for(const i of this.shown) if(this.stamp[i]!==round) set(i,-1);
+    this.shown=shown;
+    for(const tile of dirty) tile.instanceMatrix.needsUpdate=true;
+    for(const t of tiers) {
+      t.mesh.instanceMatrix.needsUpdate=true; t.mesh.instanceColor.needsUpdate=true;
+      t.mesh.visible=t.mesh.count>0;
+      if(t.glass) { t.glass.count=t.mesh.count; t.glass.visible=t.mesh.visible; }
+    }
+  }
+}
+CarField.v=new THREE.Vector3();
 
 /** The instance colour paints only the vertices marked `paint`. */
 function paintByInstance(material) {
@@ -201,16 +375,21 @@ export async function edges1933(ground,confidence,detail) {
   pieces.push({mesh:drive,record:driveRecord});
   textures.push(texture(drive,'pbr/roadway/sheet_asphalt',0xb3ada4));
 
-  // --- Parked cars. Each block of rows is one LOD: the near model within
-  // a short reach, the photographed proportions beyond it and a three-box
-  // car in the distance. Every tier draws them.
-  const levels=light?['mid','far']:['full','mid','far'];
+  // --- Parked cars (T-4589). Every car stands in its tile's far mesh; the ones near the eye
+  // are drawn from a pool for each nearer level (CarField): on Light the modelled car within
+  // 25 m and the low car to 70 m; on Full the best car within 20 m, the modelled car to 50 m
+  // and the low car to 120 m. The caps are the most cars that stand within each reach of a
+  // visitor anywhere in the lots (142 within 25 m, 641 within 70 m, 1,140 within 120 m).
+  const tiers=(light?[['mid',25,150],['low',70,600]]:[['full',20,110],['mid',50,360],['low',120,900]])
+    .map(([level,reach,cap])=>({level,reach,cap}));
+  const levels=[...tiers.map(t=>t.level),'far'];
   const geos=Object.fromEntries(levels.map(l=>[l,carGeometry(l)]));
-  // T-4436: varnished paint and nickel take a highlight; the reaches are pulled in because
-  // the near models now carry round wheels and arched fenders (README: triangles per tier).
-  const mats=Object.fromEntries(levels.map(l=>[l,applySurface1933(material(confidence,{roughness:l==='far'?.6:.38,metalness:.18},paintByInstance),
-    {project:'object',codes:true,layer:ENAMEL,light:light||l==='far',rough:1})]));
-  const reach=light?{mid:0,far:40}:{full:0,mid:45,far:110};
+  // T-4436: varnished paint and nickel take a highlight.
+  const plain=l=>l==='far'||l==='low';
+  const mats=Object.fromEntries(levels.map(l=>[l,applySurface1933(material(confidence,{roughness:plain(l)?.6:.38,metalness:.18},paintByInstance),
+    {project:'object',codes:true,layer:ENAMEL,light:light||plain(l),rough:1})]));
+  // The glass of the nearest cars: one transparent draw, tinted, the cabin seen through it.
+  const glassMaterial=material(confidence,{roughness:.08,metalness:0,transparent:true,opacity:.46,depthWrite:false,side:THREE.DoubleSide});
   const matrix=new THREE.Matrix4(),tint=new THREE.Color();
   const X=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3();
   const avoid=[];  // circles (e, n, r) kept free of cars: bents, stairs, pylon, booths, lamps
@@ -483,6 +662,10 @@ export async function edges1933(ground,confidence,detail) {
     pieces.push({mesh:m,record:bridgeRecord});
   }
   let cars=0;
+  const all=[],farTiles=[];
+  let me=0,mn=0;
+  for(const lot of EDGES.lots) for(const [e,n] of lot.outline) { me+=e/lot.outline.length/EDGES.lots.length; mn+=n/lot.outline.length/EDGES.lots.length; }
+  const my=ground(me,mn);
   for(const lot of EDGES.lots) {
     const tiles=[];
     lot.rows.forEach((row,r)=>{
@@ -513,30 +696,57 @@ export async function edges1933(ground,confidence,detail) {
     });
     tiles.forEach((list,t)=>{
       if(!list.length) return;
-      const lod=new THREE.LOD();
       let ce=0,cn=0;
       for(const [e,n] of list) { ce+=e/list.length; cn+=n/list.length; }
-      lod.position.set(ce,ground(ce,cn),-cn);
-      lod.name='context:fair:edges:cars:'+lot.id+':'+t;
-      for(const level of levels) {
-        const mesh=new THREE.InstancedMesh(geos[level],mats[level],list.length);
-        list.forEach(([e,n,fe,fn,paint],i)=>{
-          // Columns: car width (right of the facing), up, and -length in three's z.
-          X.set(fn,0,fe); Z.set(-fe,0,fn);
-          matrix.makeBasis(X,Y,Z).setPosition(e-ce,ground(e,n)-lod.position.y,-n+cn);
-          mesh.setMatrixAt(i,matrix);
-          mesh.setColorAt(i,tint.setHex(paint));
-        });
-        mesh.computeBoundingSphere();
-        mesh.castShadow=level!=='far';
-        mesh.receiveShadow=level==='full';
-        mesh.name=lod.name+':'+level;
-        lod.addLevel(mesh,reach[level]);
-      }
+      const cy=ground(ce,cn);
+      const mesh=new THREE.InstancedMesh(geos.far,mats.far,list.length);
+      mesh.position.set(ce,cy,-cn);
+      mesh.name='context:fair:edges:cars:'+lot.id+':'+t+':far';
+      list.forEach(([e,n,fe,fn,paint],i)=>{
+        // Columns: car width (right of the facing), up, and -length in three's z.
+        X.set(fn,0,fe); Z.set(-fe,0,fn);
+        const y=ground(e,n);
+        matrix.makeBasis(X,Y,Z).setPosition(e-ce,y-cy,-n+cn);
+        mesh.setMatrixAt(i,matrix);
+        mesh.setColorAt(i,tint.setHex(paint));
+        const far=Float32Array.from(matrix.elements);
+        matrix.setPosition(e-me,y-my,-n+mn);
+        all.push({x:e-me,y:y-my,z:-n+mn,tile:farTiles.length,slot:i,far,m:Float32Array.from(matrix.elements),c:tint.toArray()});
+      });
+      mesh.computeBoundingSphere();
+      farTiles.push(mesh);
       cars+=list.length;
-      pieces.push({mesh:lod,record:lotRecord,instances:list.length,
-        triangles:geos[levels.at(-1)].attributes.position.count/3*list.length});
+      pieces.push({mesh,record:lotRecord,instances:list.length,triangles:geos.far.attributes.position.count/3*list.length});
     });
+  }
+  {
+    const big=new THREE.Sphere(new THREE.Vector3(),1e5);
+    for(const t of tiers) {
+      const pool=(geometry,mat)=>{
+        const mesh=new THREE.InstancedMesh(geometry,mat,t.cap);
+        mesh.count=0; mesh.visible=false; mesh.frustumCulled=false; mesh.boundingSphere=big;
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        return mesh;
+      };
+      t.mesh=pool(geos[t.level],mats[t.level]);
+      t.mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(t.cap*3),3);
+      t.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      t.mesh.castShadow=t.level!=='low';
+      t.mesh.receiveShadow=t.level==='full';
+      t.mesh.name='context:fair:edges:cars:'+t.level;
+      const glass=geos[t.level].userData.glass;
+      if(glass) {
+        t.glass=pool(glass,glassMaterial);
+        t.glass.instanceMatrix=t.mesh.instanceMatrix;   // the same cars
+        t.glass.name=t.mesh.name+':glass';
+        t.glass.raycast=()=>{};
+        t.glass.renderOrder=2;
+      }
+    }
+    const field=new CarField(all,farTiles,tiers);
+    field.position.set(me,my,-mn);
+    field.name='context:fair:edges:cars:near';
+    pieces.push({mesh:field,record:lotRecord,instances:0,triangles:0});
   }
   for(const [e,n] of lampSpots) {
     furniture.frame(e,n,ground(e,n));

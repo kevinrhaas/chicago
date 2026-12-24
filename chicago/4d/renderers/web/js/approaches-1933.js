@@ -68,8 +68,11 @@ function horizon(material) {
 // `tri` is optional: callers without it get triangles drawn as quads. `open` ({cabin:[y0,y1]})
 // leaves the cabin open for a car a visitor rides in (chrysler-track-1933.js): no glass or body
 // over the seats between y0 and y1, no lining or seats, and no road wheels (that car turns its
-// own).
-export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint) {
+// own). T-4589: `glazed` winds the side windows up: a pane of the glass tint in each opening,
+// for a caller that draws the glass apart, in a transparent draw (edges-1933.js); and the Light
+// fender is turned in six chords, not four, so that each turns less than the smoothing's 32
+// degrees (four left a facet at the crown that a phone showed at 3 m).
+export function parkedCar({block,solid,quad,tri,pos,light,open=null,glazed=false},x,y,s,paint) {
   const black=0x1d1d1c,tyre=0x232322,nickel=0xbdb8ad,glass=0x3a4b55,grille=0x2f302d,
     wheelTint=0x6b665c,lens=0xe6e2d2,tailRed=0x8e2b22,lining=0x151515,mohair=0x5c4a3a,dash=0x4a3426;
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -288,6 +291,7 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
           const O=sideQuad(k,a,b),I=sideQuad(k,a,b,t),c=mean(O);
           for(let i=0;i<4;i++) face([O[i],O[(i+1)%4],I[(i+1)%4],I[i]],c,paint,true);
         }
+        if(glazed) for(const [a,b] of windows) face(sideQuad(k,a,b,t*.5),[0,(a+b)/2,1.4],glass);
       }
       // The lining: the headlining, the back of the cabin (open at the back light on Full),
       // the door panels, the dash and the floor (on Light the frame's top is the floor).
@@ -360,7 +364,7 @@ export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint
   // A fender: a crowned, skirted band over the wheel from its low lip, over the crown and on
   // round, then swept down to the end of the running board.
   const fender=(k,cy,front)=>{
-    const Rf=.46,cz=.414,nA=light?4:11,nS=light?2:4;
+    const Rf=.46,cz=.414,nA=light?6:11,nS=light?3:4;
     const a0=front?-.12:Math.PI+.12,a1=front?Math.PI-.9:.9,dir=Math.sign(a1-a0);
     const path=[];
     for(let i=0;i<=nA;i++) { const a=a0+(a1-a0)*i/nA; path.push([cy+Rf*Math.cos(a),cz+Rf*Math.sin(a)]); }

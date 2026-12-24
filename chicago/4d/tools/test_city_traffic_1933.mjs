@@ -86,11 +86,61 @@ assert.ok(worst.stuck <= 130, `no vehicle held over 130 s: ${worst.where} held $
 {
   const { vehicleModel1933 } = await import('../renderers/web/js/city-traffic-1933.js');
   const count = (kind, detail) => vehicleModel1933(kind, detail).getAttribute('position').count / 3;
-  const ceiling = { sedan: [3700, 1600, 96, 36], coupe: [3700, 1600, 96, 36], truck: [4400, 1700, 96, 24], bus: [4400, 1650, 144, 96], streetcar: [2000, 1450, 72, 72] };
+  // T-4589: the Light bodies' corners are turned in three steps, not two (two showed as flat
+  // chamfers on a phone), their headlamps in 12 sides, and a wing gets a point where it creased:
+  // a Light sedan is 1,783 (was 1,535), a truck 1,793 (1,645), the coach 1,735 (1,597). The
+  // streetcar and the coach lost their box riders (the streetcar 1,548 and 1,100; the coach
+  // 3,571 on Full).
+  const ceiling = { sedan: [3700, 1800, 96, 36], coupe: [3700, 1800, 96, 36], truck: [4400, 1800, 96, 24], bus: [4400, 1750, 144, 96], streetcar: [2000, 1450, 72, 72] };
   for (const [kind, limits] of Object.entries(ceiling)) ['full', 'light', 'far', 'distant'].forEach((detail, i) => {
     const n = count(kind, detail);
     assert.ok(n > 0 && n <= limits[i], `${kind} ${detail}: ${n} triangles, at most ${limits[i]}`);
   });
+}
+// T-4589: people are never boxes. A near car, coupe or truck has its windows cut and glazed
+// in a geometry of its own (the transparent draw) and a cabin behind them; the streetcar and
+// the motor coach keep their dark panes and carry no box riders; and the drivers are figures
+// of the shared people layer, drawn only once the people's store has been handed over.
+{
+  const { vehicleModel1933, vehicleGlass1933, lapUp, DRIVER_SEAT, DRIVERS } = await import('../renderers/web/js/city-traffic-1933.js');
+  const T = await import('three');
+  const panes = { sedan: 6, coupe: 4, truck: 3 };
+  for (const detail of ['full', 'light']) {
+    for (const [kind, n] of Object.entries(panes)) {
+      const glass = vehicleGlass1933(kind, detail);
+      assert.equal(glass?.getAttribute('position').count / 6, n, `${kind} ${detail}: ${n} panes of glass`);
+      // nothing of the body stands in the windscreen's opening
+      const P = vehicleModel1933(kind, detail).getAttribute('position'), G = glass.getAttribute('position');
+      const x = G.getX(0), mid = [0, (G.getY(0) + G.getY(2)) / 2];   // the first pane is the windscreen: (x, z up, -y)
+      let blocked = 0;
+      for (let i = 0; i < P.count; i += 3) {
+        const t = [0, 1, 2].map((k) => [P.getX(i + k), -P.getZ(i + k), P.getY(i + k)]);
+        if (!t.every((v) => Math.abs(v[0] - x) < 0.03)) continue;
+        const s = (a, b) => (b[1] - a[1]) * (mid[1] - a[2]) - (b[2] - a[2]) * (mid[0] - a[1]);
+        const d = [s(t[0], t[1]), s(t[1], t[2]), s(t[2], t[0])];
+        if (d.every((v) => v >= 0) || d.every((v) => v <= 0)) blocked++;
+      }
+      assert.equal(blocked, 0, `${kind} ${detail}: the windscreen's opening is cut`);
+      assert.ok(DRIVER_SEAT[kind], `${kind}: a driver's seat`);
+    }
+    for (const kind of ['streetcar', 'bus']) assert.equal(vehicleGlass1933(kind, detail), null, `${kind}: dark panes`);
+  }
+  assert.ok(traffic.figures && typeof traffic.figures.attach === 'function' && !traffic.figures.ready, 'the drivers wait for the people');
+  assert.ok(!traffic.group.children.some((m) => /drivers$/.test(m.name)), 'no box drivers');
+  for (const kind of Object.keys(panes)) {
+    const near = traffic.group.children.find((m) => m.name === `context:fair:city-traffic:${kind}:near`);
+    const glass = traffic.group.children.find((m) => m.name === `context:fair:city-traffic:${kind}:near:glass`);
+    assert.ok(glass && glass.instanceMatrix === near.instanceMatrix && glass.material.transparent && glass.count === near.count, `${kind}: its glass rides on the body's instances`);
+  }
+  assert.ok(DRIVERS.cap.light <= 4 && DRIVERS.reach.light <= 40, 'few figures on the phones');
+  // lapUp keeps what reaches over the door and drops the rest with its material
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 0.1, 0, 0, 0.3, 0, 1, 0.3, 0, 0, 0.5, 0, 0, 0.1, 0, 1, 0.1, 0, 0, 0.25, 0], 3));
+  g.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  g.addGroup(0, 3, 0); g.addGroup(3, 3, 1); g.addGroup(6, 3, 2);
+  const cut = lapUp({ geometry: g, materials: [{ name: 'legs' }, { name: 'coat' }, { name: 'lap' }] }, 0.2);
+  assert.deepEqual(cut.materials.map((m) => m.name), ['coat', 'lap']);
+  assert.deepEqual(cut.geometry.groups.map((x) => [x.start, x.count, x.materialIndex]), [[0, 3, 0], [3, 3, 1]]);
 }
 city.dispose?.();
 console.log(`test_city_traffic_1933: ${buses.length} motor coaches on Michigan and South Park, ${census.turning} cars turning at corners, `

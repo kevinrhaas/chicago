@@ -118,7 +118,9 @@ for(const detail of ['full','light']) {
   for(const light of [false,true]) {
     let n=0;
     parkedCar({block(x,y,z){n+=10+(z>.01?2:0);},solid(){},quad(){n+=2;},tri(){n+=1;},pos:(x,y,z)=>[x,z,-y],light},0,0,1,0xff0000);
-    assert.ok(n>(light?900:3500)&&n<=(light?1160:4300),`parked car ${light?'light':'full'}: ${n} triangles`);
+    // T-4589: the Light fenders are turned in six chords, not four (72 triangles more: 1,214);
+    // the lots now draw at most 150 of it at once, where they drew a whole tile of up to 312.
+    assert.ok(n>(light?900:3500)&&n<=(light?1230:4300),`parked car ${light?'light':'full'}: ${n} triangles`);
     console.log('parked car',light?'light':'full',n,'triangles');
   }
 }

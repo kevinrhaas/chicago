@@ -25,6 +25,16 @@
 // (the cross street to the through street; first come at equals), and stops for the visitor and
 // for the people near it. Nothing is ever hidden or culled: past NEAR_M a vehicle is drawn from a
 // plainer model of the same size and colour, so it never pops in or out of sight.
+//
+// T-4589 (the owner, on a phone: the cars were "still pretty blocky"; people are never boxes):
+// the driver was four boxes behind opaque glass. A near car, coupe or truck now has its windows
+// cut and glazed (one transparent draw a kind, sharing the body's instances), a cabin to see
+// into (bench backs, the wheel's rim), and the nearest moving ones a driver of the shared
+// people layer: a 1904 suit body dealt a 1933 suit and hat (human-wear.js wornDress), seated
+// and both hands closed on the wheel (fair-figures-1893.js bakeFigure, the Chrysler test
+// car's grip), drawn instanced. Past the figures' reach, or before the people have loaded,
+// the seat is empty behind the tinted glass. The box riders of the streetcar and the motor
+// coach, which stood behind opaque panes, are gone; those two keep their dark glass.
 import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 import { applySurface1933, surfaceCodes, CAR_TRIM, ENAMEL, SETTS, METAL, FABRIC, PLAIN } from './ground-materials-1933.js';
@@ -390,11 +400,20 @@ const BLACK = 0x19191a, CHROME = 0xb9b6ad, GLASS = 0x27323a, SKY_GLASS = 0x3a4b5
 
 // T-4451: which of the model's own colours are tyre rubber, plating, glass, the cloth
 // of a car's roof insert and a streetcar's canvas roof; wood and lamps keep their finish.
+/** T-4589: the cabin seen through the glass: lining, mohair, the wheel's rim. */
+const LINING = 0x151515, MOHAIR = 0x5c4a3a, RIM = 0x1d1b19, SILL_GLASS = 0x1b2429, HEAD_GLASS = 0x8aa0ab;
+/** Where the driver sits, by kind: the foot of the seat back (x ahead, y left) and the cushion's
+ *  height, in the vehicle's frame. The wheel's hub is 0.52 m ahead of it and 0.43 m above
+ *  (chrysler-track-1933.js WHEEL), leaning back 0.75 rad, its rim 0.2 m. */
+export const DRIVER_SEAT = Object.freeze({ sedan: [-0.16, 0.32, 0.7], coupe: [-0.16, 0.32, 0.7], truck: [0.57, 0.34, 0.94] });
+/** Metres within which a moving vehicle's driver is drawn, and how many at once, by detail. */
+export const DRIVERS = Object.freeze({ reach: { full: 70, balanced: 55, light: 40 }, cap: { full: 9, balanced: 6, light: 4 } });
 const TRAFFIC_TRIM = new Map([...CAR_TRIM, [CHROME, METAL], [ROOF, FABRIC], [CSL_ROOF, FABRIC],
   [WOOD, PLAIN], [SLAT, PLAIN], [LAMP, PLAIN], [TAIL, PLAIN]]);
 
 function builder(detail, cut = Infinity, lid = null) {
   const pos = [], col = [], paint = [], c = new THREE.Color();
+  const gpos = [], gcol = [];
   let P = 0;
   const light = detail === 'light' || detail === 'far' || detail === 'distant';
   // T-4413 land: `cut` is the cutaway seen from inside: what lies wholly above it is left out,
@@ -424,21 +443,30 @@ function builder(detail, cut = Infinity, lid = null) {
       for (let i = 1; i < ring.length - 1; i++) tri(ring[0], ring[i], ring[i + 1], h);
   }
   /** A section across the vehicle at x: a box with its top corners rounded and its top crowned
-   *  by `crown` (T-4447: five steps a corner on Full, two on Light, where it was three and one). */
+   *  by `crown` (T-4447: five steps a corner on Full, two on Light, where it was three and one;
+   *  T-4589: three on Light, because two turned 45 degrees a step, past the 32 the smoothing
+   *  joins, and a phone showed each roof edge and hood shoulder as two flat chamfers). */
   function section(x, w, z0, z1, r, crown = 0) {
-    const n = light ? 2 : 5, pts = [[x, -w, z0], [x, w, z0]];
+    const n = light ? 3 : 5, pts = [[x, -w, z0], [x, w, z0]];
     for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI / 2; pts.push([x, w - r + r * Math.cos(a), z1 - r + r * Math.sin(a)]); }
     pts.push([x, 0, z1 + crown]);
     for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + (i / n) * Math.PI / 2; pts.push([x, -w + r + r * Math.cos(a), z1 - r + r * Math.sin(a)]); }
     return pts;
   }
-  /** A profile [[x, z], ...] made smooth: Catmull-Rom points between each pair on Full. */
+  /** A profile [[x, z], ...] made smooth: Catmull-Rom points between each pair on Full; on Light
+   *  (T-4589) only beside a corner that turns more than 28 degrees, which the smoothing's 32
+   *  would otherwise leave as a crease across a wing. */
   function smooth(profile) {
-    if (light) return profile;
+    const turn = (i) => {
+      if (i <= 0 || i >= profile.length - 1) return 0;
+      const a = Math.atan2(profile[i][1] - profile[i - 1][1], profile[i][0] - profile[i - 1][0]), b = Math.atan2(profile[i + 1][1] - profile[i][1], profile[i + 1][0] - profile[i][0]);
+      return Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)));
+    };
     const out = [];
     for (let i = 0; i < profile.length; i++) {
       out.push(profile[i]);
       if (i + 1 === profile.length) break;
+      if (light && turn(i) < 0.49 && turn(i + 1) < 0.49) continue;
       const p0 = profile[Math.max(i - 1, 0)], p1 = profile[i], p2 = profile[i + 1], p3 = profile[Math.min(i + 2, profile.length - 1)];
       out.push([0, 1].map((k) => (-p0[k] + 9 * p1[k] + 9 * p2[k] - p3[k]) / 16));
     }
@@ -453,7 +481,8 @@ function builder(detail, cut = Infinity, lid = null) {
   /** A bullet lamp pointing along +x (or -x with `back`): its shell and its lens (T-4572: 8 and
    *  14 sides, where it was 6 and 10; `glassHex` is a tail lamp's red). */
   function lamp(x, y, z, r, back = false, glassHex = LAMP) {
-    const n = light ? 8 : 14, d = back ? -1 : 1;
+    // (T-4589: a headlamp is turned in 12 sides on Light: 8 left it an octagon on a phone)
+    const n = light ? (r > 0.08 ? 12 : 8) : 14, d = back ? -1 : 1;
     const prof = light ? [[-0.9, 0.55], [0, 1], [0.45, 1]] : [[-1.1, 0.25], [-0.8, 0.6], [-0.3, 0.92], [0.25, 1], [0.5, 0.95]];
     const rings = prof.map(([o, k]) => Array.from({ length: n }, (_, i) => {
       const a = i / n * Math.PI * 2; return [x + d * o * r, y + k * r * Math.sin(a), z + k * r * Math.cos(a)];
@@ -521,6 +550,48 @@ function builder(detail, cut = Infinity, lid = null) {
     if (a[2] >= cut && b[2] >= cut && d[2] >= cut && e[2] >= cut) return;
     for (const [p, h] of [[a, GLASS], [b, GLASS], [d, SKY_GLASS], [a, GLASS], [d, SKY_GLASS], [e, SKY_GLASS]]) vert(p, h);
   }
+  /** T-4589: a pane for the transparent draw (glassGeometry), tinted darker at the sill and
+   *  paler to the sky at its head; `a`, `b` the sill's ends, `d`, `e` the head's. */
+  function glaze(a, b, d, e) {
+    if (a[2] >= cut && b[2] >= cut && d[2] >= cut && e[2] >= cut) return;
+    for (const [p, h] of [[a, SILL_GLASS], [b, SILL_GLASS], [d, HEAD_GLASS], [a, SILL_GLASS], [d, HEAD_GLASS], [e, HEAD_GLASS]]) {
+      gpos.push(p[0], Math.min(p[2], cut), -p[1]); c.setHex(h); gcol.push(c.r, c.g, c.b);
+    }
+  }
+  /** T-4589: a flat panel with openings cut in it. `outline` and each of `holes` are [[u, v], ...]
+   *  in the panel's own plane, `at(u, v)` puts a point of it on the vehicle, and the faces are
+   *  turned to `out`. */
+  function holed(outline, holes, at, hex, out) {
+    const V = (pts) => pts.map(([u, v]) => new THREE.Vector2(u, v)), all = [...outline, ...holes.flat()].map(([u, v]) => at(u, v));
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(V(outline), holes.map(V))) {
+      const [A, B, D] = [all[i], all[j], all[k]], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [D[0] - A[0], D[1] - A[1], D[2] - A[2]];
+      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      // (the lofts run front to back, which winds their faces inward, and the material is
+      // two-sided: these are wound the same way, so that the smoothing joins them)
+      if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) tri(A, B, D, hex); else tri(A, D, B, hex);
+    }
+  }
+  /** T-4589: the upper part of a steering wheel's rim before the driver's seat `seat`
+   *  (DRIVER_SEAT): a flat ring leaning back to him, what shows of it over the window's sill. */
+  function rim(seat) {
+    const hub = [seat[0] + 0.52, seat[1], seat[2] + 0.43], R = 0.2, tilt = 0.75, n = light ? 7 : 12;
+    const at = (a, r) => [hub[0] + r * Math.sin(a) * Math.sin(tilt), hub[1] + r * Math.cos(a), hub[2] + r * Math.sin(a) * Math.cos(tilt)];
+    for (let i = 0; i < n; i++) {
+      const a0 = 0.1 + (Math.PI - 0.2) * i / n, a1 = 0.1 + (Math.PI - 0.2) * (i + 1) / n;
+      quad(at(a0, R - 0.017), at(a1, R - 0.017), at(a1, R + 0.017), at(a0, R + 0.017), RIM);
+    }
+  }
+  /** T-4589: the panes laid by `glaze`, for the transparent draw; null where there are none. */
+  function glassGeometry() {
+    if (!gpos.length) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(gcol, 3));
+    g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(gpos.length / 3).fill(1), 1));
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    return g;
+  }
   /** T-4572: a barrel standing on its end at (x, y), its foot at z: staves bellied, the head inset. */
   function keg(x, y, z, r, h, hex) {
     const n = light ? 12 : 14, ring = (k, zz) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [x + k * r * Math.cos(a), y + k * r * Math.sin(a), zz]; });
@@ -541,7 +612,7 @@ function builder(detail, cut = Infinity, lid = null) {
     g.computeBoundingSphere();
     return g;
   }
-  return { box, loft, section, wing, lamp, drum, wheel, spare, pane, keg, radiator, quad, tri, geometry, light, detail, paint(on) { P = on ? 1 : 0; } };
+  return { box, loft, section, wing, lamp, drum, wheel, spare, pane, glaze, holed, rim, glassGeometry, keg, radiator, quad, tri, geometry, light, detail, paint(on) { P = on ? 1 : 0; } };
 }
 
 /** A closed four-door sedan of 1928-31 (a Ford Model A Tudor's size and lines; reconstructed). */
@@ -583,15 +654,32 @@ function sedan(b, coupe = false) {
   // The closed cab: a crowned roof, its edges rolled and its back rounded over.
   const cab = coupe ? [[0.52, 0.73, 1.7, 0.1], [0.3, 0.76, 1.76, 0.14], [-0.42, 0.76, 1.76, 0.14], [-0.6, 0.74, 1.68, 0.18], [-0.7, 0.7, 1.56, 0.2], [-0.745, 0.6, 1.47, 0.2]]
     : [[0.52, 0.73, 1.7, 0.1], [0.3, 0.76, 1.76, 0.14], [-1.3, 0.76, 1.76, 0.14], [-1.5, 0.74, 1.71, 0.18], [-1.62, 0.68, 1.6, 0.22], [-1.665, 0.58, 1.5, 0.2]];
-  b.loft(cab.map(([x, w, z1, r]) => b.section(x, w, 1.15, z1, r, 0.03)), W);
-  b.paint(false);
-  // Glass: windscreen, door and quarter lights, rear light; the black top insert.
-  b.pane([0.535, -0.66, 1.2], [0.535, 0.66, 1.2], [0.535, 0.66, 1.65], [0.535, -0.66, 1.65]);
+  // T-4589: the cab is a shell with its windows cut: no lid under it, the long band's sides
+  // and the two ends panels with openings (the windscreen, the door and quarter lights, the
+  // back light), each glazed in the transparent draw.
+  const rings = cab.map(([x, w, z1, r]) => b.section(x, w, 1.15, z1, r, 0.03)), last = rings[0].length - 1;
+  for (let r = 1; r < rings.length; r++) for (let i = 1; i <= last; i++) {
+    if (r === 2 && (i === 1 || i === last)) continue;
+    const A = rings[r - 1], B = rings[r], j = (i + 1) % A.length;
+    b.quad(A[i], A[j], B[j], B[i], W);
+  }
   const lights = coupe ? [[0.28, -0.4]] : [[0.28, -0.42], [-0.55, -1.22]];
+  const xe = cab[2][0], back = cab.at(-1)[0];
+  for (const k of [-1, 1]) b.holed([[0.3, 1.15], [xe, 1.15], [xe, 1.62], [0.3, 1.62]], lights.map(([x0, x1]) => [[x0, 1.23], [x1, 1.23], [x1, 1.6], [x0, 1.6]]),
+    (x, z) => [x, k * 0.76, z], W, [0, k, 0]);
+  b.holed(rings[0].map((p) => [p[1], p[2]]), [[[-0.64, 1.21], [0.64, 1.21], [0.64, 1.58], [-0.64, 1.58]]], (y, z) => [0.52, y, z], W, [1, 0, 0]);
+  b.holed(rings.at(-1).map((p) => [p[1], p[2]]), [[[-0.3, 1.26], [0.3, 1.26], [0.3, 1.42], [-0.3, 1.42]]], (y, z) => [back, y, z], W, [-1, 0, 0]);
+  b.paint(false);
+  b.glaze([0.527, -0.64, 1.21], [0.527, 0.64, 1.21], [0.527, 0.64, 1.58], [0.527, -0.64, 1.58]);
   for (const k of [-1, 1]) for (const [x0, x1] of lights)
-    b.pane([x0, k * 0.768, 1.23], [x1, k * 0.768, 1.23], [x1, k * 0.768, 1.66], [x0, k * 0.768, 1.66]);
-  const back = coupe ? -0.75 : -1.67;
-  b.pane([back, -0.3, 1.26], [back, 0.3, 1.26], [back, 0.3, 1.42], [back, -0.3, 1.42]);
+    b.glaze([x0, k * 0.764, 1.23], [x1, k * 0.764, 1.23], [x1, k * 0.764, 1.6], [x0, k * 0.764, 1.6]);
+  b.glaze([back - 0.006, -0.3, 1.26], [back - 0.006, 0.3, 1.26], [back - 0.006, 0.3, 1.42], [back - 0.006, -0.3, 1.42]);
+  // The cabin: a dark lining at the belt, the benches' backs and the wheel's rim over it.
+  const seat = DRIVER_SEAT.sedan;
+  b.quad([0.5, -0.72, 1.18], [0.5, 0.72, 1.18], [back + 0.06, 0.6, 1.18], [back + 0.06, -0.6, 1.18], LINING);
+  b.box(seat[0] - 0.06, 0, 1.3, 0.12, 1.36, 0.27, MOHAIR);
+  if (!coupe) b.box(-1.36, 0, 1.3, 0.12, 1.3, 0.27, MOHAIR);
+  b.rim(seat);
   if (!coupe) for (const k of [-1, 1]) b.quad([0.15, k * 0.5, 1.771], [-1.2, k * 0.5, 1.771], [-1.2, 0, 1.795], [0.15, 0, 1.795], ROOF);
   for (const k of [-1, 1]) b.box(coupe ? -0.05 : -0.5, k * 0.805, 1.14, coupe ? 1.9 : 2.75, 0.02, 0.035, BLACK); // belt moulding
   // Radiator shell, grille, lamps and bumpers.
@@ -636,11 +724,31 @@ function truck(b) {
   b.paint(true);
   // T-4447: the hood crowned; the cab's corners rounded in plan and its roof crowned.
   b.loft([b.section(2.3, 0.42, 0.7, 1.2, 0.12, 0.02), b.section(1.25, 0.47, 0.66, 1.25, 0.14, 0.02)], 0xffffff);
-  b.loft([[1.25, 0.72], [1.21, 0.79], [0.29, 0.8], [0.25, 0.73]].map(([x, w]) => b.section(x, w, 0.62, 2.04, 0.1)), 0xffffff);
+  // T-4589: the cab's windscreen and door lights are cut and glazed, and the cab is seen into.
+  {
+    const rings = [[1.25, 0.72], [1.21, 0.79], [0.29, 0.8], [0.25, 0.73]].map(([x, w]) => b.section(x, w, 0.62, 2.04, 0.1)), last = rings[0].length - 1;
+    for (let r = 1; r < rings.length; r++) for (let i = 0; i <= last; i++) {
+      if (r === 2 && (i === 1 || i === last)) continue;
+      const A = rings[r - 1], B = rings[r], j = (i + 1) % A.length;
+      b.quad(A[i], A[j], B[j], B[i], 0xffffff);
+    }
+    for (const k of [-1, 1]) b.holed([[1.21, 0.62], [0.29, 0.62], [0.29, 1.94], [1.21, 1.94]], [[[1.1, 1.42], [0.6, 1.42], [0.6, 1.86], [1.1, 1.86]]],
+      (x, z) => [x, k * (0.79 + 0.01 * (1.21 - x) / 0.92), z], 0xffffff, [0, k, 0]);
+    b.holed(rings[0].map((p) => [p[1], p[2]]), [[[-0.64, 1.45], [0.64, 1.45], [0.64, 1.88], [-0.64, 1.88]]], (y, z) => [1.25, y, z], 0xffffff, [1, 0, 0]);
+    const end = rings.at(-1);
+    for (let i = 1; i < end.length - 1; i++) b.tri(end[0], end[i], end[i + 1], 0xffffff);
+  }
   b.paint(false);
   b.loft([[1.3, 0.74], [1.24, 0.82], [0.26, 0.82], [0.2, 0.74]].map(([x, w]) => b.section(x, w, 1.98, 2.1, 0.12, 0.03)), ROOF);
-  b.pane([1.262, -0.66, 1.45], [1.262, 0.66, 1.45], [1.262, 0.66, 1.9], [1.262, -0.66, 1.9]);
-  for (const k of [-1, 1]) b.pane([1.1, k * 0.81, 1.42], [0.6, k * 0.81, 1.42], [0.6, k * 0.81, 1.86], [1.1, k * 0.81, 1.86]);
+  b.glaze([1.257, -0.64, 1.45], [1.257, 0.64, 1.45], [1.257, 0.64, 1.88], [1.257, -0.64, 1.88]);
+  for (const k of [-1, 1]) b.glaze([1.1, k * 0.806, 1.42], [0.6, k * 0.806, 1.42], [0.6, k * 0.806, 1.86], [1.1, k * 0.806, 1.86]);
+  {
+    // The bench and its back, and the wheel's rim.
+    const seat = DRIVER_SEAT.truck;
+    b.box(seat[0] + 0.21, 0, seat[2] - 0.07, 0.46, 1.4, 0.14, MOHAIR);
+    b.box(seat[0] - 0.06, 0, seat[2] + 0.26, 0.12, 1.4, 0.56, MOHAIR);
+    b.rim(seat);
+  }
   b.radiator(2.31, 2.41, 0.4, 0.69, 1.28, CHROME, GRILLE); // T-4572: its head rounded (was a box)
   b.box(2.46, 0, 1.1, 0.04, 0.95, 0.03, BLACK);
   for (const k of [-1, 1]) b.lamp(2.52, k * 0.46, 1.12, 0.105);
@@ -721,23 +829,7 @@ function streetcar(b) {
     b.box(s * (L - 0.1), 0, 3.0, 0.1, 1.6, 0.18, 0x231f1c); // destination sign box
     b.box(s * (L - 0.04), 0, 3.0, 0.02, 1.4, 0.13, 0xf1ead2);
   }
-  // Riders seen through the glass, the motorman at the front, the conductor at the rear.
-  for (let i = 0; i < 10; i++) {
-    if ((i * 7) % 3 === 2) continue;
-    for (const k of [-1, 1]) {
-      if ((i + (k > 0 ? 1 : 0)) % 2) continue;
-      const x = -5.2 + i * 0.95, y = k * 0.85;
-      b.paint(true); b.box(x, y, 2.33, 0.2, 0.18, 0.24, 0xffffff); b.paint(false);
-      b.box(x, y, 2.0, 0.34, 0.44, 0.5, [0x2d3140, 0x3e3328, 0x51463c, 0x6a2f2a][(i + k + 2) % 4]);
-      b.box(x, y, 2.48, 0.24, 0.24, 0.07, [0x2b2b2b, 0xd6c79a, 0x3a3229][(i * 2 + k + 2) % 3]);
-    }
-  }
-  for (const s of [-1, 1]) {
-    const x = s * 6.75;
-    b.box(x, 0, 1.75, 0.34, 0.46, 0.75, 0x23283a);
-    b.paint(true); b.box(x, 0, 2.3, 0.2, 0.18, 0.24, 0xffffff); b.paint(false);
-    b.box(x, 0, 2.47, 0.27, 0.27, 0.08, 0x23283a);
-  }
+  // (T-4589: the box riders, motorman and conductor that stood behind the opaque panes are gone.)
   // The trolley pole: raised from the rear base to the contact wire, 5.6 m over the rail.
   b.box(-5.7, 0, 3.66, 0.5, 0.36, 0.14, 0x2a2724);
   const z0 = 3.7, x0 = -5.7, z1 = 5.62, x1 = x0 - Math.sqrt(4.3 * 4.3 - (z1 - z0) ** 2);
@@ -809,14 +901,6 @@ function bus(b) {
   for (let i = 0; i < 6; i++) b.box(-4.5 + i * 0.12, 0.55 - i * 0.02, 1.0 + i * 0.32, 0.32, 0.8, 0.06, 0x4a443b);
   b.pane([-4.305, -1.0, 1.8], [-4.305, -0.1, 1.8], [-4.305, -0.1, 2.3], [-4.305, -1.0, 2.3]);
   b.lamp(-4.66, 0.95, 1.05, 0.055, true, TAIL); // T-4572
-  // Riders at the windows, upstairs and down.
-  if (!b.light) for (let i = 0; i < 7; i++) for (const [k, z] of [[-1, 1.9], [1, 1.9], [-1, 3.2], [1, 3.2]]) {
-    if ((i * 5 + k * 3 + (z > 3 ? 1 : 0)) % 3 === 0) continue;
-    const x = -3.4 + i * 0.95, y = k * 0.72;
-    b.paint(false); b.box(x, y, z + 0.05, 0.34, 0.44, 0.5, [0x2d3140, 0x3e3328, 0x51463c, 0x6a2f2a][(i + k + 2) % 4]);
-    b.box(x, y, z + 0.47, 0.19, 0.17, 0.23, [0xc89a78, 0x8a5a3c, 0x6b4430, 0xe0b597][(i * 3 + k + 4) % 4]);
-    b.box(x, y, z + 0.63, 0.24, 0.24, 0.07, [0x2b2b2b, 0xd6c79a, 0x3a3229][(i * 2 + k + 2) % 3]);
-  }
 }
 
 /** One vehicle's model by kind ('sedan', 'coupe', 'truck', 'streetcar', 'bus') and detail
@@ -827,12 +911,11 @@ export function vehicleModel1933(kind, detail = 'full') {
   return b.geometry();
 }
 
-/** A driver at the wheel, seen through the glass: coat, face (instance colour) and hat. */
-function driver(b) {
-  b.box(0, 0, -0.12, 0.34, 0.44, 0.42, 0x262a33);
-  b.paint(true); b.box(0.01, 0, 0.21, 0.19, 0.17, 0.23, 0xffffff); b.paint(false);
-  b.box(0, 0, 0.36, 0.25, 0.24, 0.1, 0x2b2a28);
-  b.box(0, 0, 0.32, 0.36, 0.34, 0.02, 0x2b2a28);
+/** T-4589: the glass of one vehicle's model (the transparent draw), or null where it has none. */
+export function vehicleGlass1933(kind, detail = 'full') {
+  const b = builder(detail);
+  ({ sedan: () => sedan(b), coupe: () => sedan(b, true), truck: () => truck(b), streetcar: () => streetcar(b), bus: () => bus(b) })[kind]();
+  return b.glassGeometry();
 }
 
 /* ---------------------------------------------------------------------------------------- */
@@ -860,6 +943,126 @@ function vehicleMaterial(confidence, light = false) {
   // T-4451: the coats take a deep polish and the sky in them; the rest by its own colour.
   applySurface1933(m, { project: 'object', codes: true, layer: ENAMEL, light, rough: 1, relief: 1 });
   return m;
+}
+
+/** T-4589: the vehicles' glass: tinted, the cabin and its driver seen through it. */
+function glassMaterial1933(confidence) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.46,
+    depthWrite: false, side: THREE.DoubleSide });
+  confidence?.patch(m);
+  return m;
+}
+
+/* ---------------------------------------------------------------------------------------- */
+/* the drivers                                                                               */
+/* ---------------------------------------------------------------------------------------- */
+const DRIVER_BODY = 'glessner_john_j_1904', DRIVER_CLIP_FROM = 'anonymous_working_driver_1904', DRIVER_CLIP = 'sit_drive_look_v2';
+/** The drivers drawn: each a suit dealt by its key (human-menswear.js) and a complexion
+ *  (human-looks.js COMPLEXION_TINT). Light draws the first two. Reconstructed. */
+const DRIVER_LOOKS = Object.freeze([{ key: 'a', complexion: 'light' }, { key: 'b', complexion: 'deep_brown' }, { key: 'c', complexion: 'tan' }]);
+/** What of a seated figure shows over a door: the faces that reach above `cut` m over the seat.
+ *  The legs, shoes and coat skirts go, and the materials only they used. */
+export function lapUp({ geometry, materials }, cut) {
+  const P = geometry.attributes.position, idx = geometry.index.array, out = [], groups = [], mats = [];
+  for (const g of geometry.groups) {
+    const start = out.length;
+    for (let i = g.start; i < g.start + g.count; i += 3) {
+      const a = idx[i], b = idx[i + 1], c = idx[i + 2];
+      if (P.getY(a) < cut && P.getY(b) < cut && P.getY(c) < cut) continue;
+      out.push(a, b, c);
+    }
+    if (out.length === start) { materials[g.materialIndex]?.dispose?.(); continue; }
+    groups.push([start, out.length - start, mats.length]); mats.push(materials[g.materialIndex]);
+  }
+  geometry.setIndex(out); geometry.clearGroups();
+  for (const [s, c, m] of groups) geometry.addGroup(s, c, m);
+  return { geometry, materials: mats };
+}
+/**
+ * T-4589: the drivers at their wheels, figures of the shared people layer posed once and drawn
+ * instanced (fair-figures-1893.js bakeFigure, as the fair's ride crews are): the 1904 suit body
+ * in a suit and hat of 1933 (human-wear.js wornDress, dealt by the look's key), seated, both
+ * hands closed on the wheel (chrysler-track-1933.js wheelGrip). `attach(store)` (humans.js's
+ * asset store) starts the bake; until then, and past `DRIVERS.reach`, nobody is drawn.
+ * Each frame: `begin()`, `add(vehicle, its matrix, its distance)` for each driven one, `end()`.
+ */
+function driverFigures(group, detail) {
+  const reach = DRIVERS.reach[detail] ?? DRIVERS.reach.full, cap = DRIVERS.cap[detail] ?? DRIVERS.cap.full;
+  const looks = detail === 'light' ? DRIVER_LOOKS.slice(0, 2) : DRIVER_LOOKS;
+  const meshes = [], queue = [], held = [], local = {};
+  // A seated figure faces +z, its left +x; a vehicle runs along +x, its left -z.
+  for (const [kind, [x, y, z]] of Object.entries(DRIVER_SEAT)) local[kind] = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(x, z, -y);
+  let n = 0, store = null, gone = false, asked = 0;
+  async function load() {
+    const [{ bakeFigure }, { wheelGrip }, { wornDress }, { dressCloth, dressLooks, dressInSeason }, { wearCut }, { dressHat }] = await Promise.all([
+      import('./fair-figures-1893.js'), import('./chrysler-track-1933.js'), import('./human-wear.js'), import('./human-looks.js'),
+      import('./human-menswear.js'), import('./human-hats.js')]);
+    const from = await store.acquire(DRIVER_CLIP_FROM, 3, () => 0); held.push(DRIVER_CLIP_FROM);
+    const clip = from?.animations?.find((c) => c.name === DRIVER_CLIP);
+    if (!clip || gone) return;
+    const gltf = await store.acquire(DRIVER_BODY, 3, () => 0); held.push(DRIVER_BODY);
+    for (const look of looks) {
+      if (gone) return;
+      const dress = (root) => {
+        const actor = { personId: `city-traffic-1933:driver:${look.key}`, instance: { scene: '1933', appearance: { asset_id: DRIVER_BODY } } };
+        let worn = wornDress({ asset: DRIVER_BODY, worn: 'grey coat and trousers' }, actor);
+        worn = dressInSeason(worn, 'summer') ?? worn;
+        dressCloth(root, worn); wearCut(root, worn);
+        if (worn?.hat) dressHat(root, worn.hat, { lod: 3 });
+        dressLooks(root, { complexion: { drawn: look.complexion } });
+      };
+      const { geometry, materials } = lapUp(bakeFigure(gltf, clip, true, { grip: wheelGrip(0), dress }), 0.2);
+      const mesh = new THREE.InstancedMesh(geometry, materials, cap);
+      mesh.name = `context:fair:city-traffic:driver:${look.key}`;
+      mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
+      mesh.castShadow = false; mesh.receiveShadow = false;
+      mesh.raycast = () => {};
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      group.add(mesh);
+      meshes.push(mesh);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  const api = {
+    attach(s) {
+      if (store || gone || !s?.acquire) return;
+      store = s;
+      load().catch(() => {});
+    },
+    get ready() { return meshes.length > 0; },
+    meshes,
+    begin() {
+      n = 0;
+      // (context.js hands no store to this module: ask the page for the people's, now and then)
+      if (!store && asked++ % 90 === 0) api.attach(globalThis.__chicago4d?.humans?.assets);
+    },
+    add(v, m4, d) {
+      const seat = local[v.kind];
+      if (!seat || !meshes.length || d > reach) return;
+      const item = queue[n] ??= { d: 0, look: 0, m: new THREE.Matrix4() };
+      n++;
+      item.d = d; item.look = v.look ??= Math.abs(Math.round((v.skin ?? 0) % 997) + String(v.id).length * 7);
+      item.m.multiplyMatrices(m4, seat);
+    },
+    end() {
+      for (const mesh of meshes) mesh.count = 0;
+      if (meshes.length) {
+        const live = queue.slice(0, n).sort((a, b) => a.d - b.d);
+        for (let i = 0, shown = 0; i < live.length && shown < cap; i++) {
+          const mesh = meshes[live[i].look % meshes.length];
+          mesh.setMatrixAt(mesh.count++, live[i].m); shown++;
+        }
+      }
+      for (const mesh of meshes) { mesh.visible = mesh.count > 0; mesh.instanceMatrix.needsUpdate = true; }
+    },
+    dispose() {
+      gone = true;
+      for (const mesh of meshes) { mesh.removeFromParent(); mesh.geometry.dispose(); for (const m of mesh.material) m.dispose(); }
+      meshes.length = 0;
+      for (const id of held.splice(0)) store?.release?.(id, 3);
+    },
+  };
+  return api;
 }
 
 /* ---------------------------------------------------------------------------------------- */
@@ -992,6 +1195,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const group = new THREE.Group();
   group.name = 'context:fair:city-traffic-1933';
   const material = vehicleMaterial(confidence, detail === 'light');
+  const glassMaterial = glassMaterial1933(confidence);
   const tier = detail === 'light' ? 'light' : 'full';
   const near = NEAR_M[detail] ?? NEAR_M.full;
 
@@ -1292,6 +1496,17 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       mesh.owners = [];
       group.add(mesh);
       meshes[kind][lod] = mesh;
+      // T-4589: the near model's glass, one transparent draw a kind, on the body's own instances.
+      const panes = lod === 'near' ? b.glassGeometry() : null;
+      if (panes) {
+        const glass = new THREE.InstancedMesh(panes, glassMaterial, cap);
+        glass.instanceMatrix = mesh.instanceMatrix;
+        glass.name = `${mesh.name}:glass`;
+        glass.frustumCulled = false; glass.boundingSphere = big; glass.count = 0; glass.renderOrder = 2;
+        glass.raycast = () => {};
+        group.add(glass);
+        mesh.glass = glass;
+      }
     }
   }
   // T-4413 land: the one the visitor sits in, seen from inside: cut away at the belt (the window
@@ -1307,14 +1522,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     group.add(mesh);
     cutaway[kind] = mesh;
   }
-  const drivers = (() => {
-    const b = builder(tier); driver(b);
-    const mesh = new THREE.InstancedMesh(b.geometry(), material, Math.max(1, movers.length));
-    mesh.name = 'context:fair:city-traffic:drivers'; mesh.frustumCulled = false; mesh.boundingSphere = big; mesh.count = 0;
-    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, movers.length) * 3), 3);
-    group.add(mesh);
-    return mesh;
-  })();
+  // T-4589: the drivers, figures of the shared people layer (driverFigures).
+  const figures = driverFigures(group, detail);
 
   // ---- the wires, poles and rails of the streetcar lines
   const furniture = overhead(lines.filter((l) => !l.bus), ground, confidence, tier, joins);
@@ -1778,22 +1987,18 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       for (const v of parked) if (!v.loose && v.id !== ridingId) place(v, v.e, v.n, v.u, v.v);
       for (const kind of kinds) for (const lod of ['near', 'far']) parkedCount.set(meshes[kind][lod], meshes[kind][lod].count);
     }
-    drivers.count = 0;
+    figures.begin();
     for (const kind of kinds) cutaway[kind].count = 0;
     const ridden = ridingId == null ? null : byId.get(ridingId); // T-4413 land
     if (ridden?.parked && !ridden.loose) placeRidden(ridden, ridden.e, ridden.n, ridden.u, ridden.v);
     for (const v of loose) {
       // T-4413 land: the visitor's own hands on the wheel, seen from behind or above
       const lod = v === ridden ? placeRidden(v, v.e, v.n, v.u, v.v) : place(v, v.e, v.n, v.u, v.v);
-      if (lod !== 'far' && v.driven && drivers.count < drivers.instanceMatrix.count) {
-        const k = KINDS[v.kind].seat;
-        seat.set(k[0], k[2], -k[1]).applyMatrix4(m4);
+      if (lod !== 'far' && v.driven && DRIVER_SEAT[v.kind]) {
+        const k = DRIVER_SEAT[v.kind];
+        seat.set(k[0] + 0.2, k[2] + 0.75, -k[1]).applyMatrix4(m4);
         // (never round the eye itself: at the wheel the visitor is the driver)
-        if (seat.distanceTo(eye) > 1.2) {
-          const j = drivers.count++;
-          drivers.setMatrixAt(j, m4.setPosition(seat));
-          drivers.setColorAt(j, col.setHex(SKINS[5]));
-        }
+        if (seat.distanceTo(eye) > 1.2) figures.add(v, m4, hyp(v.e - eye.x, v.n + eye.z));
       }
     }
     for (const v of movers) {
@@ -1801,13 +2006,9 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       let u = v.pu + (v.u - v.pu) * alpha, w = v.pv + (v.v - v.pv) * alpha;
       const L = hyp(u, w) || 1; u /= L; w /= L;
       const lod = v === ridden ? placeRidden(v, e, n, u, w) : place(v, e, n, u, w); // T-4413 land
-      if (lod !== 'far' && v.kind !== 'streetcar') {
-        const k = KINDS[v.kind].seat, j = drivers.count++;
-        seat.set(k[0], k[2], -k[1]).applyMatrix4(m4);
-        drivers.setMatrixAt(j, m4.setPosition(seat));
-        drivers.setColorAt(j, v.skinCol ??= new THREE.Color().setHex(v.skin ?? SKINS[0]));
-      }
+      if (lod !== 'far') figures.add(v, m4, hyp(e - eye.x, n + eye.z));
     }
+    figures.end();
     for (const kind of kinds) for (const lod of ['near', 'far']) {
       const mesh = meshes[kind][lod], from = relayout ? 0 : parkedCount.get(mesh);
       for (const [attr, size] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) {
@@ -1821,8 +2022,10 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
         attr.needsUpdate = true;
       }
     }
-    drivers.instanceMatrix.needsUpdate = true;
-    drivers.instanceColor.needsUpdate = true;
+    for (const kind of kinds) {
+      const { glass, count } = meshes[kind].near;
+      if (glass) { glass.count = count; glass.visible = count > 0; }
+    }
   }
 
   // ---- what a click opens
@@ -2138,6 +2341,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     census: () => ({ streetcars: movers.filter((v) => v.kind === 'streetcar').length, buses: movers.filter((v) => v.kind === 'bus').length, turning: autoLoops.filter((a) => a.route).length, moving: movers.length,
       parked: vehicles.length - movers.length, lines: lines.length, pieces: pieces.length, triangles: furniture.triangles }),
     vehicles,
+    /** T-4589: the drivers' figures: `attach(store)` (humans.js's asset store), `ready`, `meshes`. */
+    figures,
     /** T-4425: the streetcar blocks (trackBlocks), each { id, loop, s0, len, fouls, holders }. */
     blocks,
     /** T-4413 land: board, ride and drive (a transit-ride.js source). */
@@ -2162,7 +2367,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     },
     dispose() {
       group.traverse((o) => { if (o.isMesh || o.isLineSegments) o.geometry?.dispose(); });
-      material.dispose(); furniture.dispose();
+      figures.dispose();
+      material.dispose(); glassMaterial.dispose(); furniture.dispose();
     },
   };
 }

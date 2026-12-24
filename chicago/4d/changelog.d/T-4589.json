@@ -1,0 +1,9 @@
+{
+  "title": "1933 cars: modelled up close on phones, real drivers",
+  "kind": "fix",
+  "items": [
+    "Every car in the fair's parking fields within 25 m is the modelled car on a phone; none is a plain box up close.",
+    "Moving cars and trucks near you have a driver at the wheel behind tinted glass, not a box figure.",
+    "Rows of parked cars further off show hoods, rounded roofs, fenders and wheels."
+  ]
+}

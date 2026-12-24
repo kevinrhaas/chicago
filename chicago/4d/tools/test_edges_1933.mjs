@@ -2,7 +2,8 @@
 // T-4399: the fair's west edge (renderers/web/js/edges-1933.js). Cars stand
 // clear of every track and fair building, the fence and drive keep off the
 // paved walks, the 18th Street bridge's treads rise one step at a time, and
-// both detail tiers draw every car.
+// both detail tiers draw every car, the near ones from the modelled car
+// whatever tile they stand in (T-4589).
 import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {readFile} from 'node:fs/promises';
@@ -47,17 +48,16 @@ for(const detail of ['full','light']) {
   const out=await edges1933(field.sample,null,detail);
   let cars=0, checked=0;
   const position=new T.Vector3(), q=new T.Quaternion(), s=new T.Vector3(), m=new T.Matrix4();
+  let carField=null;
   for(const {mesh,record} of out.pieces) {
     assert.ok(record.source_ids.length && record.confidence==='reconstructed', record.id);
-    const meshes=mesh.isLOD ? mesh.levels.map(l=>l.object) : [mesh];
-    if(mesh.isLOD) {
-      assert.equal(mesh.levels.length, detail==='light'?2:3, 'every tier draws the cars, nearer in light');
-      const counts=new Set(meshes.map(x=>x.count));
-      assert.equal(counts.size,1);
-      cars+=meshes[0].count;
-      const near=meshes[0];
-      for(let i=0;i<near.count;i+=7) {
-        near.getMatrixAt(i,m); m.decompose(position,q,s);
+    const meshes=mesh.isLOD ? [...mesh.levels.map(l=>l.object),...mesh.tiers.map(t=>t.glass).filter(Boolean)] : [mesh];
+    if(mesh.isLOD) carField=mesh;
+    else if(mesh.isInstancedMesh && /:cars:/.test(mesh.name)) {
+      // Every car stands in its tile's far mesh (T-4589).
+      cars+=mesh.count;
+      for(let i=0;i<mesh.count;i+=7) {
+        mesh.getMatrixAt(i,m); m.decompose(position,q,s);
         const e=position.x+mesh.position.x, n=-(position.z+mesh.position.z);
         assert.ok(trackDist(e,n)>3.2,`car on a track at ${e.toFixed(1)},${n.toFixed(1)}`);
         assert.ok(!parts.some(p=>inside(e,n,p)),`car inside a fair building at ${e},${n}`);
@@ -65,6 +65,51 @@ for(const detail of ['full','light']) {
       }
     }
     for(const x of meshes) for(const a of Object.values(x.geometry.attributes)) assert.ok(a.array.every(Number.isFinite), x.name);
+  }
+  // T-4589: the cars near the eye are drawn from the pools, nearest first, whatever tile
+  // they stand in: every car within the first reach is the modelled car (Light) or the best
+  // one (Full), each pooled car is out of its tile's far mesh and no car is drawn twice or
+  // dropped, and the worst case stays inside the stated triangle budget.
+  {
+    assert.ok(carField, 'the car field');
+    const field=carField;
+    const tiles=out.pieces.map(p=>p.mesh).filter(x=>x.isInstancedMesh && /:cars:/.test(x.name));
+    assert.deepEqual(field.tiers.map(t=>t.level), detail==='light'?['mid','low']:['full','mid','low']);
+    assert.equal(field.cars.length,cars);
+    const tri=x=>x.geometry.attributes.position.count/3, farTri=tri(tiles[0]);
+    assert.ok(farTri<=40 && tri(field.tiers.at(-1).mesh)<=240, 'the far and low cars stay cheap');
+    for(const t of field.tiers.slice(0,-1)) assert.ok(t.glass && t.glass.instanceMatrix===t.mesh.instanceMatrix && t.glass.material.transparent, 'glazed: '+t.level);
+    const hidden=()=>tiles.reduce((sum,t)=>{
+      let k=0; const a=t.instanceMatrix.array;
+      for(let i=0;i<t.count;i++) if(!a[i*16]&&!a[i*16+2]&&!a[i*16+8]&&!a[i*16+10]) k++;
+      return sum+k;
+    },0);
+    const camera=new T.PerspectiveCamera();
+    let worst=0;
+    for(let i=0;i<field.cars.length;i+=41) {
+      const c=field.cars[i];
+      camera.position.set(c.x+field.position.x+3,c.y+field.position.y+1.7,c.z+field.position.z);
+      camera.updateMatrixWorld(true); field.updateMatrixWorld(true);
+      field.update(camera);
+      const [near]=field.tiers, pooled=field.tiers.reduce((sum,t)=>sum+t.mesh.count,0);
+      assert.equal(hidden(),pooled,'each pooled car is out of its tile');
+      assert.ok(field.tiers.every(t=>t.mesh.count<=t.cap && (!t.glass || t.glass.count===t.mesh.count)));
+      // every car within the first reach of the eye is in the first pool
+      const eye=field.eye;
+      let within=0;
+      for(const k of field.cars) if(Math.hypot(k.x-eye.x,k.y-eye.y,k.z-eye.z)<near.reach) within++;
+      assert.equal(near.mesh.count,within,`cars within ${near.reach} m of ${i}`);
+      assert.ok(field.state[i]===0, 'the car 3 m away is the nearest level');
+      let triangles=tiles.reduce((sum,t)=>sum+t.count*farTri,0);
+      for(const t of field.tiers) triangles+=t.mesh.count*(tri(t.mesh)+(t.glass?tri(t.glass):0)-farTri);
+      worst=Math.max(worst,triangles);
+    }
+    const budget=detail==='light'?450e3:1.1e6;
+    assert.ok(worst<budget,`${detail}: ${worst} triangles of cars at worst (budget ${budget})`);
+    camera.position.set(0,5000,0); camera.updateMatrixWorld(true); field.update(camera);
+    assert.equal(hidden(),0,'all back in their tiles when the eye leaves');
+    assert.ok(field.tiers.every(t=>t.mesh.count===0 && !t.mesh.visible));
+    console.log(`${detail}: at worst ${Math.round(worst/1000)}k triangles of cars (far ${farTri}, ${field.tiers.map(t=>t.level+' '+tri(t.mesh)+' within '+t.reach+' m').join(', ')})`);
   }
   assert.equal(cars,out.cars);
   assert.ok(cars>4000, `only ${cars} cars`);
