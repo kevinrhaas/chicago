@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1725,
+  "count": 1726,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104556,6 +104556,40 @@
       "work_refs": [
         "T-4453",
         "T-4569"
+      ]
+    },
+    {
+      "id": "L-1871-table-lamps-4586",
+      "title": "1871 table lamps stood on the furniture, and how a drawn lamp's glass shows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A standing kerosene lamp burns, and is drawn, on the table, bureau, washstand, desk or chest the furnishing set it on, its flame 0.29 m over the top; before, the lighting spread a room's lamps again without its furniture and every table lamp hung beside a wall. A surface holds one lamp to every 0.6 m of its length (one at least); a lamp left without a surface is set by a wall on a small bracket. On computers the glass of a drawn lamp (“The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces”) burns no brighter than fourteen times its room's mean brightness, tinted three quarters of the way from white to its flame's colour, and out it shows at three times that brightness; its rod, canopy and hook take the fitting's own metal. The eye's exposure no longer counts a point within 0.9 m of a burning lamp as its room's darkest corner."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (\"Keep at it and work 10 streams in parallel\"; stream 1, more 1871 lamps). The lamp kinds and their light are the lamp kit's (interiors/light/the lamps data); the furniture a room holds is the period kit's. No record says where a household set its lamp down."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which piece of furniture a room's lamp stands on (the room's surfaces in turn), the 0.6 m of surface a lamp takes, the flame's height over the top, the bracket for a lamp with no surface, and every number of the glass's look (fourteen times, three quarters, three times) and of the exposure rule (0.9 m), which were set by eye on rendered pictures and on a real graphics card."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Photographs or inventories of Chicago rooms before the fire that show where the lamps stood; a measured photograph of a burning kerosene lamp or gas globe for the glass."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4586"
       ]
     },
     {
