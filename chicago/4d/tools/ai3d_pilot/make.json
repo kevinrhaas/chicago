@@ -5,13 +5,10 @@
   "model": "fal-ai/flux/dev",
   "seed": 1871,
   "only": [
-   "scales_stand",
-   "back_bar_empty",
-   "shoe_shelves_empty",
-   "wall_shelves"
+   "letter_press_stand"
   ]
  },
  "jobs": [],
- "max_usd": 0.2,
+ "max_usd": 0.1,
  "dest": "inputs/1871/ai/shops/drawn"
 }
