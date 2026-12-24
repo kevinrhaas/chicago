@@ -26,6 +26,8 @@
 // only the instances of the rooms in view (cells.mjs) and costOf() counts the draws and the
 // triangles of any set of rooms.
 
+import { clothOf } from './cloth-patterns.mjs';
+
 export const MODELS = 'interior-models/1';
 /** The class a wanted material is drawn in until the library holds it. */
 export const STAND_IN = 'textile';
@@ -1506,7 +1508,9 @@ export function instancesOf(plan, kit, flights = []) {
       contacts.push({ room: rooms.get(thing.room), owner: list.length, shape,
         matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
     }
-    list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry,
+    // T-4581: a kind whose entry names a pattern is drawn with it, in its room's colour scheme
+    const cloth = m.entry?.pattern ? clothOf(m.entry.pattern, { building: plan.building ?? '', room: thing.room ?? '', at: thing.at }) : null;
+    list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry, cloth,
       centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
       small: layer === 'small' || layer === 'wall' ? 1 : 0 });
   };
@@ -1554,6 +1558,22 @@ export function instancesOf(plan, kit, flights = []) {
         tints.push(...tintOf(kit, id, cls, roles, x.entry));
       });
       const draw = { model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) };
+      // T-4581: the patterned pieces of a stand-in draw: each instance's [layer, scheme] (layer -1:
+      // drawn as before) and the tints the pattern is drawn with (the role's own colour taken out,
+      // so the linen scan shows at its own mean under the pattern's inks), used when the page has
+      // the patterns; until then `tints` draws every piece in its kind's flat colour
+      if (cls === STAND_IN && ix.some((i) => list[i].cloth)) {
+        const own = partMaterial(kit, id, roles[0]);
+        const flat = (own?.colour ?? [1, 1, 1]).map((c) => 1 / Math.max(1e-3, lin(c)));
+        draw.cloth = new Float32Array(ix.length * 2);
+        draw.ctints = new Float32Array(draw.tints);
+        ix.forEach((i, j) => {
+          const c = list[i].cloth;
+          draw.cloth[j * 2] = c ? c.layer : -1;
+          draw.cloth[j * 2 + 1] = c ? c.scheme : 0;
+          if (c) draw.ctints.set(flat, j * 3);
+        });
+      }
       // a generated piece's own instance colours (furniture-draw.mjs draws them on its region, not
       // the procedural fallback's): 1 unless the kind's entry re-colours the region's role
       if (kit.models[id]?.glb?.regions?.length) draw.gtints = Float32Array.from(ix.flatMap((i) => regionTintOf(kit, id, list[i].entry)));
