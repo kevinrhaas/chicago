@@ -213,9 +213,14 @@ test('A4: glass, metal and glaze carry their finish a byte a vertex, and nothing
   assert.equal(plaster.finish.length, plaster.position.length / 3);
   const n = [0, 0, 0, 0, 0, 0];
   for (const v of plaster.finish) n[v]++;
-  assert.ok(n[F.metal] > 0 && n[F.painted_iron] > n[F.metal] && n[0] > 0, `brass ${n[F.metal]}, painted iron ${n[F.painted_iron]}, plain ${n[0]}`);
-  assert.equal(n[F.glass] + n[F.mirror] + n[F.glazed], 0);
-  for (const cls of res.mesh.classes) if (cls.material !== 'lime_plaster' && cls.material !== 'cast_iron') assert.equal(cls.finish, undefined, `${cls.material}: no finish`);
+  // the counter's iron is painted on the fine wood (commerce-decor.mjs IRON_CLS), beside the walnut
+  const wood = res.mesh.classes.find((x) => x.material === 'grained_wood'), w = [0, 0, 0, 0, 0, 0];
+  assert.equal(wood.finish.length, wood.position.length / 3);
+  for (const v of wood.finish) w[v]++;
+  assert.ok(n[F.metal] > 0 && n[0] > 0 && w[F.painted_iron] > 0 && w[0] > 0, `brass ${n[F.metal]}, plain plaster ${n[0]}, painted iron ${w[F.painted_iron]}, plain wood ${w[0]}`);
+  assert.equal(n[F.glass] + n[F.mirror] + n[F.glazed] + n[F.painted_iron], 0);
+  assert.equal(w[F.glass] + w[F.mirror] + w[F.glazed] + w[F.metal], 0);
+  for (const cls of res.mesh.classes) if (!['lime_plaster', 'cast_iron', 'grained_wood'].includes(cls.material)) assert.equal(cls.finish, undefined, `${cls.material}: no finish`);
   const batches = B.toBatchedMeshes(THREE, res.mesh, (id) => new THREE.MeshStandardMaterial({ name: id }));
   const pb = batches.find((b) => b.userData.interior.material === 'lime_plaster');
   assert.equal(pb.geometry.attributes.ipFinish.itemSize, 1, 'the batch carries the byte');

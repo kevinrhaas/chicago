@@ -50572,6 +50572,8 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** An interior photograph or a trade catalogue for any of these pieces would fix its finish; a hotel's inventory or bill of fare engraving its table setting.
 **Ticket:** none (interiors handover proposal A4).
 **Review:** Stand by a Sherman House dining table and step sideways: the goblets' highlight and what shows through them should move, and the dishes keep a soft shine. In the Palmer House barber shop, walk past the looking glass by the door and the one over the washstand. Look along the First National Bank's counter screen at its brass wickets.
+**Recorded:** 2026-12-24.
+
 ### L-1871-bank-vault-store-goods-4091 — The bank's great safe and offices, and Field, Leiter & Co.'s goods
 **Decision:** Finish the First National Bank's vault and officers' rooms and Field, Leiter & Co.'s two sales floors as the photographic review of 22 December 2026 asked: the great safe with its doors, hinges and lock, account books open on the desks, and the store's cloth, counters and columns told apart at walking distance.
 **What is attested:** The Chicago Tribune of August 18, 1868 gives the bank's cash vault six by nine feet holding a safe of twelve tons. The Tribune of October 13, 1868 gives the store's walnut counters and low shelving, the first floor's silks, cloaks, shawls, curtain goods, suits, poplins, linens, ribbons and laces, gloves and hosiery, and the second floor's staple cotton goods, dress goods, silks and muslins.
@@ -52702,6 +52704,8 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare a surviving documented piece, floor or textile from one of these rooms, or a dated interior photograph sharp enough to read its boards.
 **Ticket:** T-4529.
 **Review:** On a phone, stand by a table in the Sherman House dining room and look down at a chair; then look along the floor of Crosby's art gallery hall and the O'Leary barn.
+**Recorded:** 2026-12-24.
+
 ### L-1871-churches-interiors — Pew ends, pulpits, altars and the half-round lecture room in the two 1871 churches
 
 **Decision:** Give the pews of the Second Presbyterian Church and St. Michael's shaped ends, draw their pulpits, communion table, altars and retables with mouldings, and draw the Second Presbyterian's lecture room to a half-round outline. Follow-up to L-1871-church-naves-interiors-4092; the pew count and the aisles are unchanged.
@@ -52711,6 +52715,8 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A photograph, plan or interior view of either church before the fire, a pew or fitting that survives from either, or a fuller description of the lecture room.
 **Ticket:** T-4092 (follow-up, 1871 interiors stream `churches`).
 **Review:** Enter the Second Presbyterian and look up the middle aisle at the pew ends, the communion table and the pulpit; climb to a side gallery and go through its lobby into the lecture room. In St. Michael's walk up the nave to the pulpit on the west side of the sanctuary arch (on the right from the nave) and the high altar beyond the rail.
+**Recorded:** 2026-12-24.
+
 ### L-1871-works-equipment-4093b — The Water Works engines, the elevator's measures and the O'Leary barn made to stand and to be walked round
 
 **Decision:** Draw the working equipment of the Water Works engine room, the Galena elevator and the O'Leary barn as built things a visitor walks round, not through: the engines' joints bolted, the elevator's timbers upright with iron at their joints, the measures at the size Trollope gives, and the barn's stalls facing its aisle.
@@ -52720,6 +52726,8 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A drawing or description of the Quintard or Pittsburgh engine, a section of a Chicago elevator's cupola of the 1860s showing its hopper scales, or an account of the O'Leary barn's stalls.
 **Ticket:** T-4093 (follow-up, 1871 interiors works stream).
 **Review:** Enter the Water Works, stand in the central aisle and try to walk into an engine; climb to the gallery and look at its edge. In the Galena elevator look at a leg on the working floor and a measure on the scale floor. Walk the barn's aisle from the south door to the north door.
+**Recorded:** 2026-12-24.
+
 ### L-1871-civic-fittings-4090b — The Circuit Court's bench, bar and jury box, and the exchange's dais and quotation boards
 
 **Decision:** Fit the Court House's Circuit Court room as a court and the Chamber of Commerce's hall as an exchange, so a visitor can tell them apart without a label. The court has a judge's bench on a raised dais at the north end, a clerk's enclosure under it, a witness stand, a jury box against the east wall, and a bar with a gate across the room before the spectators' benches. The judges' chamber is moved behind the bench, and the County Superintendent's room takes its old place to the south. The exchange has the president's dais at the north end, two quotation blackboards under the gallery and dark iron treads on its four stairways.

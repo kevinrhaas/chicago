@@ -58,13 +58,13 @@ export const FINISH_OF_CLASS = Object.freeze({ cast_iron: 'painted_iron', glass:
 /** The finish of a library class a decor painter paints in (a painter's glass is left as the windows' is). */
 export const FINISH_OF_PAINT_CLASS = Object.freeze({ cast_iron: 'painted_iron' });
 /**
- * The finish of a decor painter's tint on the plaster class, where the batches have no class of
- * the metal's own: the brass of commerce-decor.mjs and works-decor.mjs, and the bank counter's
- * bronzed and black iron (commerce-decor.mjs IRON_CLS).
+ * The finish of a decor painter's tint on a class that is not the metal's own, where the batches
+ * have none: the brass of commerce-decor.mjs and works-decor.mjs on the plaster, and the bank
+ * counter's bronzed and black iron on the fine wood (commerce-decor.mjs IRON_CLS).
  */
 export const FINISH_OF_PAINT = Object.freeze({
   'lime_plaster|214,174,96': 'metal',
-  'lime_plaster|66,46,28': 'painted_iron', 'lime_plaster|50,38,28': 'painted_iron',
+  'grained_wood|66,46,28': 'painted_iron', 'grained_wood|50,38,28': 'painted_iron',
 });
 
 /** A model role's finish byte: by the material it wants, else by the class it is drawn in. */
