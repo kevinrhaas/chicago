@@ -7937,6 +7937,13 @@ selftest "the dress-confidence check fires on the e485fe1656 pole and insulators
 # finer pile in the cells nearest the eye, railway-decks.js) and the fronts' arch hoods and rolled
 # awnings (lit as curves at no triangle more, city-fronts.js). Light (phones) draws no triangle
 # more in any of them.
+# The third round (2026-12-24): what bends in plan. Rails, park drives, walks and pond banks were
+# drawn as the straight lines between their recorded points; curve-line-1871.js draws the bends
+# through them, and a railway's straight runs in longer pieces, so the rails cost a third as much.
+step "1871's rails, park drives and pond banks bend without elbows, keep every recorded point, and cost fewer pieces than before" \
+  node tools/test_curve_lines_1871.mjs
+selftest "the curve check fires on the lines as recorded, on unmitred rails and on a park left in slabs" \
+  node tools/test_curve_lines_1871.mjs --self-test
 step "1871's 22 pivot piers are turned round at load: whole drums only, rest piers untouched, Light's triangles unmoved" \
   node tools/test_bridge_piers_1871.mjs
 selftest "the pivot-pier check fires on drums left as baked, a drum missed and walls not lit round" \

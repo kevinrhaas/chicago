@@ -62,6 +62,7 @@ import { createFireMap, minutesOf } from './fire-map.js';
 import { weather, spokedWheelGeometry } from './weathering.js';
 import { lightMaterial } from './figure-light.js';
 import { cardMaterial } from './crowd.js';
+import { roundBends, mitres } from './curve-line-1871.js';
 
 export const CELL_M = 256;
 const TRACK_ORDER = STREET_DECAL_ORDER.crossings + 0.05;
@@ -270,6 +271,10 @@ export function inService(hours, hour, date) {
 
 // ---- the track -----------------------------------------------------------------------------
 
+/** A corner's bend: at most 2.4 m of the straight either side, in steps of 4 degrees, so a rail keeps
+ *  within a hand's breadth of every recorded point (tools/test_curve_lines_1871.mjs). */
+const TRACK_BEND = Object.freeze({ reach: 2.4, step: 4, least: 1.5 });
+
 /** A small seeded number in [0, 1) for a string (FNV-1a, then an xorshift; fire-map.js hash01's). */
 function seeded(key) {
   let h = 2166136261 >>> 0;
@@ -285,7 +290,8 @@ function seeded(key) {
 export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
   const pieces = [];
   (doc.rails ?? []).forEach((rail, r) => {
-    const grade = gradeOf(rail), pts = rail.pts;
+    // 1871 smooth sweep, third round: a corner's points as one curve, its pieces mitred where they meet
+    const grade = gradeOf(rail), pts = roundBends(rail.pts, TRACK_BEND), across = mitres(pts);
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(L / 24));
@@ -295,7 +301,7 @@ export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
         const p = [a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0], q = [a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1];
         const me = (p[0] + q[0]) / 2, mn = (p[1] + q[1]) / 2;
         const t = warpAt ? warpAt(me, mn) : null;
-        pieces.push({ key: `${r}:${i}:${k}`, p, q, grade, cell: `${Math.floor(me / CELL_M)},${Math.floor(mn / CELL_M)}`,
+        pieces.push({ key: `${r}:${i}:${k}`, p, q, grade, pm: k ? null : across[i - 1], qm: k === steps - 1 ? across[i] : null, cell: `${Math.floor(me / CELL_M)},${Math.floor(mn / CELL_M)}`,
           warpAt: Number.isFinite(t) ? t : null });
       }
     }
@@ -303,13 +309,14 @@ export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
   return pieces;
 }
 
-/** Push a flat ribbon from a to b, `off` right of it and `w` wide, `y` over the roadway, wound to face up. */
-function ribbonInto(out, a, b, off, w, y, height, color, grade) {
+/** Push a flat ribbon from a to b, `off` right of it and `w` wide, `y` over the roadway, wound to face up;
+ *  `am` and `bm` (curve-line-1871.js mitres) turn its ends to meet the ribbons before and after round a bend. */
+function ribbonInto(out, a, b, off, w, y, height, color, grade, am = null, bm = null) {
   const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn);
   if (L < 0.01) return;
   const rx = dn / L, rn = -de / L; // right of a→b
-  const p = (q, o) => [q[0] + rx * o, q[1] + rn * o];
-  const a0 = p(a, off - w / 2), a1 = p(a, off + w / 2), b0 = p(b, off - w / 2), b1 = p(b, off + w / 2);
+  const p = (q, o, m) => [q[0] + (m?.[0] ?? rx) * o, q[1] + (m?.[1] ?? rn) * o];
+  const a0 = p(a, off - w / 2, am), a1 = p(a, off + w / 2, am), b0 = p(b, off - w / 2, bm), b1 = p(b, off + w / 2, bm);
   const ya = height(a[0], a[1]) + y, yb = height(b[0], b[1]) + y;
   for (const [q, yy] of [[a0, ya], [b1, yb], [b0, yb], [a0, ya], [a1, ya], [b1, yb]]) {
     out.pos.push(q[0], yy, -q[1]); out.col.push(color.r, color.g, color.b); out.conf.push(grade);
@@ -356,17 +363,17 @@ export function trackGeometries(doc, height, { gradeOf = () => 1, warpAt = null,
   const w = doc.horse_path?.width_m ?? 1.95;
   const tone = horsePathTone(doc);
   const pieceInto = (out, pc) => {
-    if (merged) ribbonInto(out, pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade);
-    for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, merged ? 0.1 : 0.15, 0.006, height, merged ? RAIL_MULTIPLY : RAIL_DARK, pc.grade);
-    if (!merged) for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade);
+    if (merged) ribbonInto(out, pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade, pc.pm, pc.qm);
+    for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, merged ? 0.1 : 0.15, 0.006, height, merged ? RAIL_MULTIPLY : RAIL_DARK, pc.grade, pc.pm, pc.qm);
+    if (!merged) for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade, pc.pm, pc.qm);
   };
   const out = [];
   for (const [key, c] of cells) {
     const bands = { pos: [], col: [], conf: [] }, heads = { pos: [], col: [], conf: [] };
     if (merged) for (const pc of c.fixed) pieceInto(bands, pc);
     else for (const pc of c.fixed) for (const side of [-1, 1]) {
-      ribbonInto(bands, pc.p, pc.q, side * half, 0.15, 0.006, height, RAIL_DARK, pc.grade);
-      ribbonInto(heads, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade);
+      ribbonInto(bands, pc.p, pc.q, side * half, 0.15, 0.006, height, RAIL_DARK, pc.grade, pc.pm, pc.qm);
+      ribbonInto(heads, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade, pc.pm, pc.qm);
     }
     const fixedVerts = (bands.pos.length + heads.pos.length) / 3;
     c.warp.sort((x, y) => y.warpAt - x.warpAt);
@@ -395,7 +402,7 @@ export function horsePathGeometries(doc, height, pieces) {
   const cells = new Map();
   for (const pc of pieces) {
     if (!cells.has(pc.cell)) cells.set(pc.cell, { pos: [], col: [], conf: [] });
-    ribbonInto(cells.get(pc.cell), pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade);
+    ribbonInto(cells.get(pc.cell), pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade, pc.pm, pc.qm);
   }
   const out = new Map();
   for (const [key, c] of cells) out.set(key, bufferOf(c.pos, c.col, c.conf));
@@ -413,14 +420,16 @@ export function roadbedGeometry(doc, height) {
   const w = bed.width_m ?? 7, tone = new THREE.Color().setRGB(...(bed.tone ?? [0.70, 0.56, 0.40]), THREE.SRGBColorSpace);
   const edge = tone.clone().multiplyScalar(0.86), crown = tone.clone().multiplyScalar(1.06);
   const out = { pos: [], col: [], conf: [] };
-  for (const run of runs) {
+  for (const line of runs) {
+    const run = roundBends(line, { ...TRACK_BEND, step: 8 }), across = mitres(run);
     for (let i = 1; i < run.length; i++) {
       const a = run[i - 1], b = run[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 4));
       for (let k = 0; k < n; k++) {
         const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
         const q = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n];
-        for (const side of [-1, 1]) ribbonInto(out, p, q, side * w * 0.36, w * 0.28, 0.03, height, edge, 1);
-        ribbonInto(out, p, q, 0, w * 0.44, 0.032, height, crown, 1);
+        const pm = k ? null : across[i - 1], qm = k === n - 1 ? across[i] : null;
+        for (const side of [-1, 1]) ribbonInto(out, p, q, side * w * 0.36, w * 0.28, 0.03, height, edge, 1, pm, qm);
+        ribbonInto(out, p, q, 0, w * 0.44, 0.032, height, crown, 1, pm, qm);
       }
     }
   }
@@ -445,7 +454,7 @@ export function warpedPieceInto(out, pc, half, height, { lift = 0.6, thin = fals
     // the stringer, burnt black under where the rail lay
     const band = { pos: out.pos, col: out.col, conf: out.conf };
     const n0 = out.pos.length;
-    ribbonInto(band, pc.p, pc.q, side * half, 0.17, 0.006, height, char, pc.grade);
+    ribbonInto(band, pc.p, pc.q, side * half, 0.17, 0.006, height, char, pc.grade, pc.pm, pc.qm);
     for (let i = n0; i < out.pos.length; i += 3) out.nor.push(0, 1, 0);
     const rnd = seeded(`${pc.key}:${side}`);
     // the arches along the piece: [start, span, height, lean]
@@ -1310,6 +1319,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   if (bedGeometry) {
     const bedMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_roadbed', vertexColors: true, roughness: .97, metalness: 0,
       polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
+    // the rails lie on it (drawn after it, 2 cm lower): without this the earth covered its own track
+    bedMat.depthWrite = false;
     confidence?.patch?.(bedMat);
     meshOf(bedGeometry, bedMat, 'horse-railway:roadbed', TRACK_ORDER - .04);
   }

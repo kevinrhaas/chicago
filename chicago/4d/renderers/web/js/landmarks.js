@@ -34,6 +34,7 @@ import { churchLights, OPENING_PALETTE, WALL_MATS, farHead, hiddenFaces } from '
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { HEAP, HEAP_PHOTO_BASE, coalMound, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
 import { pondMaterial, POND } from './ponds-1871.js';
+import { curveGrounds } from './curve-line-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
@@ -548,6 +549,7 @@ function planTriangles(pts) {
  * Exported for tools/test_ground_overlaps.mjs.
  */
 export function groundOverlaps(doc) {
+  doc = curveGrounds(doc);
   const kinds = doc.ground_kinds ?? {};
   const polys = [];
   (doc.grounds ?? []).forEach((g, gi) => {
@@ -640,6 +642,7 @@ function partSolids(L) {
 
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
 function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
+  doc = curveGrounds(doc);   // the 1871 parks' drives, walks and ponds as curves
   const pos = []; const col = []; const ranges = [];
   const wpos = []; const wcol = [];   // the ways over the ground: frontages, lanes, ruts, tracks
   const lay = [];                     // T-3951: each ground vertex's photographed surface
