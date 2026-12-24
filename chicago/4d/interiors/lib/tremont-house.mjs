@@ -92,6 +92,8 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // south wall carries them on their stands, band-boxes under. Shelves and stock are reconstructed.
   fix('emerson', 'hat_shelves', [20.2, 1.422], 90, { w: 3.4 });
   fix('emerson', 'hat_shelves', [24.4, 1.422], 90, { w: 3.4, k: 1 });
+  // and a third case on the north wall, where a visitor at the door looks first
+  fix('emerson', 'hat_shelves', [23.7, 9.956], 270, { w: 3, k: 2 });
   // The Dearborn Street office has no known tenant: it is furnished as a general business office,
   // desks to the window light, the press, safe and cases along the walls. Reconstructed.
   rooms.find(r => r.id === 'south_office').use = {

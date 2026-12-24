@@ -9759,6 +9759,20 @@
    "basis": "reconstructed"
   },
   {
+   "room": "emerson",
+   "kind": "hat_shelves",
+   "at": [
+    23.7,
+    9.956
+   ],
+   "facing_deg": 270,
+   "w": 3,
+   "k": 2,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
    "room": "oyster",
    "kind": "oyster_bar",
    "at": [
