@@ -37,6 +37,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { weather } from './weathering.js';
+import { bridgeCurves, bowstring } from './bridge-curves-1871.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -291,6 +292,20 @@ function painted(g, color) {
   return g.index ? g.toNonIndexed() : g;
 }
 
+/** The span's round and bowed members as one painted part, a face on its own corners as the others' are. */
+function curvedParts(r, half) {
+  const p = [], n = [], c = [];
+  bridgeCurves(r, (kind, P, N) => {
+    const at = P.map(([t, o, y]) => [t, y, o]), nr = N.map(([t, o, y]) => [t, y, o]);
+    const [u, v] = [1, 2].map((k) => at[k].map((x, j) => x - at[0][j]));
+    const out = (u[1] * v[2] - u[2] * v[1]) * nr[0][0] + (u[2] * v[0] - u[0] * v[2]) * nr[0][1] + (u[0] * v[1] - u[1] * v[0]) * nr[0][2] > 0;
+    for (const k of out ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { p.push(...at[k]); n.push(...nr[k]); c.push(...C[kind]); }
+  }, { sub: 4, rod: 10, post: 14, caps: true, half });
+  const g = new THREE.BufferGeometry();
+  for (const [name, a] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, 3));
+  return g;
+}
+
 /**
  * The swing span in its own frame: x along the deck from the pivot, z across, y up from the water
  * (three's axes, so the group turns about y at the pivot). Mirrors bridge_dress's forms.
@@ -328,8 +343,7 @@ export function buildSpanGeometry(r) {
       }
     }
   } else {
-    const rise = Math.min(7.6, Math.max(5, r.span * 0.125)), foot = 1.25, n = Math.max(12, 2 * Math.round(r.span / 4.6));
-    const arch = (t) => Y + foot + (rise - foot) * Math.max(0, 1 - (t / half) ** 2);
+    const { rise, panels: n, at } = bowstring(r.span, half), arch = (t) => Y + at(t);
     for (const s of [-1, 1]) {
       const off = s * road / 2;
       beam(parts, P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.2, C.timber);
@@ -337,15 +351,16 @@ export function buildSpanGeometry(r) {
         const t = -half + (2 * half * k) / n;
         if (k < n) {
           const t1 = -half + (2 * half * (k + 1)) / n;
-          beam(parts, P(t, off, arch(t)), P(t1, off, arch(t1)), 0.2, C.timber);
           beam(parts, P(t, off, Y + 0.3), P(t1, off, arch(t1) - 0.15), 0.07, C.timber);
           beam(parts, P(t1, off, Y + 0.3), P(t, off, arch(t) - 0.15), 0.07, C.timber);
         }
-        beam(parts, P(t, off, Y + 0.2), P(t, off, arch(t)), k === 0 || k === n ? 0.12 : 0.05, k === 0 || k === n ? C.timber : C.iron);
+        if (k === 0 || k === n) beam(parts, P(t, off, Y + 0.2), P(t, off, arch(t)), 0.12, C.timber);
       }
     }
     beam(parts, P(0, -road / 2, Y + rise - 0.15), P(0, road / 2, Y + rise - 0.15), 0.1, C.timber);
   }
+  // The bowed chords, the round iron rods under them and the lamps' posts, as the shut bridge has them (bridge-curves-1871.js).
+  parts.push(curvedParts(r, half));
   // T-4170: the horse railways' strap rails on the deck, as horse-railway-1871.js lays them on the street
   // (a dark iron band, its bright head), each track's two rails half its gauge and head either side
   if (r.horse?.offsets?.length) {
@@ -358,7 +373,6 @@ export function buildSpanGeometry(r) {
   // The gas lamps at the span's ends.
   for (const t of [-half + 0.6, half - 0.6]) for (const s of [-1, 1]) {
     const off = s * (W / 2 - 0.35);
-    beam(parts, P(t, off, Y), P(t, off, Y + 3.1), 0.05, C.iron);
     box(parts, [t, Y + 3.38, off], [0.3, 0.5, 0.3], C.iron);
   }
   for (const g of parts) { g.deleteAttribute('uv'); }

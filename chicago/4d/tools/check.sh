@@ -7948,6 +7948,13 @@ step "1871's 22 pivot piers are turned round at load: whole drums only, rest pie
   node tools/test_bridge_piers_1871.mjs
 selftest "the pivot-pier check fires on drums left as baked, a drum missed and walls not lit round" \
   node tools/test_bridge_piers_1871.mjs --self-test
+# Round 3 (2026-12-24): the same bridges' bowed chords, iron rods and lamp posts, taken out of the
+# city's file at load and drawn as curves, finer by the eye (bridge-curves-1871.js). The tunnels'
+# vaults, bore, shafts and stairs are held by test_tunnels_1871.mjs (T-3887's step).
+step "1871's swing bridges' arches, rods and lamp posts are curves: whole members only, no triangle more far off, finer only on the bridges by the eye" \
+  node tools/test_bridge_curves_1871.mjs
+selftest "the bridge-curve check fires on a finer far level, a wrong light and bridges sent out of view" \
+  node tools/test_bridge_curves_1871.mjs --self-test
 step "1871's landmark cylinders follow radius and are lit round, its arch heads are one fine outward face; Light and 1904 draw no triangle more" \
   node tools/test_landmark_round_walls.mjs
 selftest "the round-wall check fires on a build with its turns wiped" \

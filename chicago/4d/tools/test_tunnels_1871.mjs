@@ -151,6 +151,39 @@ for (const r of walk.rivers) {
           }
         }
       }
+      // The 1871 smooth sweep (2026-12-24): from inside, a vault, the Lake Tunnel's bore and a shaft read
+      // round (no joint of the section turns more than MAX_TURN), and all of it draws no triangle more
+      // than before on Light, whose railings' rail ends (buried in their posts) pay for it.
+      {
+        const at = (name, id) => {
+          const mesh = layer.group.getObjectByName(`tunnels-1871:${name}`), pos = mesh.geometry.getAttribute('position'), P = [];
+          for (const sp of mesh.userData.spans) if (sp.id === id) for (let i = sp.from * 3; i < sp.to * 3; i++) P.push([pos.getX(i), -pos.getZ(i), pos.getY(i)]);
+          return P;
+        };
+        /** The largest turn (degrees) between neighbouring points of a round section about (0, c). */
+        const turn = (pts, r, c) => {
+          const a = [...new Set(pts.filter(([x, y]) => Math.abs(Math.hypot(x, y - c) - r) < 0.004).map(([x, y]) => Math.round(Math.atan2(Math.abs(y - c) < 1e-3 ? 0 : y - c, x) * 1800 / Math.PI)))].sort((p, q) => p - q);
+          return Math.max(...a.slice(1).map((v, i) => v - a[i])) / 10;
+        };
+        const most = detail === 'light' ? 9.1 : 5.7, lake = layer.walk.lake, lt = doc.lake_tunnel;
+        const w = layer.walk.rivers[0], pass = layer.walk.passages[0], sm = w.t.profile[1][0], st = pass.stairs[0];
+        const brick = at('brickIn', w.t.id).map(([e, n, y]) => ({ ...w.f.local(e, n), y }));
+        const foot = turn(brick.filter(({ s, x }) => near(s, sm, 0.01) && x * pass.side > doc.dress.clear_w / 2).map(({ x, y }) => [x - pass.side * pass.xc, y - pass.floor(sm)]).filter(([, y]) => y > pass.h - (pass.x1 - pass.x0) / 2 - 0.01), (pass.x1 - pass.x0) / 2, pass.h - (pass.x1 - pass.x0) / 2);
+        const s0 = w.p0 + 0.9, road = turn(brick.filter(({ s, x }) => near(s, s0, 0.01) && Math.abs(x - w.lanes[0]) < w.t.passage_w / 2 + 0.01).map(({ x, y }) => [x - w.lanes[0], y - profileAt(w.t.profile, s0)]).filter(([, y]) => y > w.t.passage_h - w.t.passage_w / 2 - 0.01), w.t.passage_w / 2, w.t.passage_h - w.t.passage_w / 2);
+        const gap = Math.sqrt((lt.shaft_d / 2) ** 2 - (lt.inside_w / 2) ** 2);
+        const bore = at('brickIn', lt.id).map(([e, n, y]) => ({ ...lake.frame.local(e, n), y })).filter(({ s }) => near(s, gap, 0.02));
+        const ring = turn(bore.map(({ x, y }) => [x, y - lake.invert(gap)]).filter(([, y]) => y >= lt.inside_h - lt.inside_w / 2 - 0.01), lt.inside_w / 2, lt.inside_h - lt.inside_w / 2);
+        const sh = layer.walk.shafts[0], well = turn(at('brickIn', lt.id).filter(([, , y]) => near(y, sh.top + 0.05, 0.002)).map(([e, n]) => [e - sh.at[0], n - sh.at[1]]), sh.r, 0);
+        for (const [what, v, lim] of [['the roadway vault', road, most], ['the foot passage', foot, most], ['the Lake Tunnel', ring, detail === 'light' ? 11.4 : 7.6], ['the shore shaft', well, detail === 'light' ? 11.4 : 9.1]]) ok(v > 0 && v <= lim, `(${detail}) ${what} turns at most ${v} degrees a joint`);
+        // where the passage runs into a stair's round shaft it stops on the shaft's wall, all round its arch
+        const ends = brick.filter(({ s, x }) => s < st.s + st.R + 0.01 && s >= st.s - 0.01 && x * pass.side > doc.dress.clear_w / 2 + 0.3 && Math.abs(x - pass.side * pass.xc) < st.R + 0.01);
+        ok(ends.length > 60 && ends.every(({ s, x }) => near(Math.hypot(s - st.s, x - pass.side * pass.xc), st.R, 0.01)), `(${detail}) the foot passage meets the round wall of its stair (${ends.length} corners)`);
+        // the crib's fog bell is turned, in the 0.32 m by 0.5 m it had as a box
+        const bell = layer.walk.house.frame.world(layer.walk.house.d / 2 + 0.46, 0), by = doc.crib.top_y + doc.crib.house.eave_m - 0.2;
+        const lip = at('iron', doc.crib.id).filter(([e, n, y]) => near(y, by, 1e-3) && Math.hypot(e - bell[0], n - bell[1]) < 0.17);
+        ok(new Set(lip.filter(([e, n]) => near(Math.hypot(e - bell[0], n - bell[1]), 0.16, 2e-3)).map(([e, n]) => Math.round(Math.atan2(n - bell[1], e - bell[0]) * 90 / Math.PI))).size >= 12, `(${detail}) the crib's fog bell has a round lip (${lip.length} corners)`);
+        ok(layer.stats.triangles <= (detail === 'light' ? 16797 : 18400), `(${detail}) ${layer.stats.triangles} triangles in all`);
+      }
       // T-4172 (L15): the railing twists once the fire has passed it, and stands straight before.
       {
         const rail = layer.group.getObjectByName('tunnels-1871:railIron').geometry.getAttribute('position');
