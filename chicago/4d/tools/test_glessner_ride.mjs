@@ -522,9 +522,9 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
     walkPath() { this.walked++; return true; } setState() {} place() {} turnTo() {} stopPath() {} setIndoors(v) { this.indoors = v; }
   }
   const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod',
+  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight',
     source.slice(start, end).replace('export function', 'function') + '\nreturn createHumanLayer;')(THREE, Actor, () => ({}), () => null, { full: [0], balanced: [1], light: [3] }, HairBudget, createExpressionPool, humanHoldsEye,
-  createApproachPlanner, ['full', 'balanced'], 3, () => -1);
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {});
   const humans = createLayer({ assets: {} });
   const person = { id: 'glessner_john_j', name: 'John J. Glessner', household: 'hh_glessner_john_j' };
   const standing = humans.add(standingRec, { person });
