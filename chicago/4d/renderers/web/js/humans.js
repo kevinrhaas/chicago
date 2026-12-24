@@ -35,7 +35,7 @@ import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
 import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, CARRY_HOLDS } from './human-tasks.js';
-import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples, createRope, placeRope } from './task-props.js';
+import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, TOOL_GIRTH, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
 import { createHumanExpression, createExpressionPool } from './human-expression.js';
@@ -457,6 +457,8 @@ const TASK_LC = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new TH
 // SKIRT_KEEP_M off the cloth, so the tool rests against the skirt instead of hunting.
 export const SKIRT_CLEAR_M = 0.025;
 const SKIRT_KEEP_M = 0.012, SKIRT_LET_GO = 0.6;
+// T-4307: how fast the hands follow a tool turned out from the cloth (radians a second, keepToolOut `a`).
+const TILT_HELD_RATE = 240 * Math.PI / 180;
 // The most each push goes: a long tool's head out along the ground, a pail or a box out from the
 // body, a tool in one fist turned about it.
 const SKIRT_MAX = Object.freeze({ head: 0.45, top: 0.2, hand: 0.25, pail: 0.42, haul: 0.3, turn: 0.75 });
@@ -1485,6 +1487,9 @@ export class HumanActor {
     // finger joint 60 to 90 degrees a frame, tools/test_tool_grip.mjs).
     const at = s.pose ? s.w : 0;
     const keys = at > 0 ? s.pose?.hands : null;
+    // T-4307: each hand's handle as drawn, so its fist closes on it (human-actions.js `girth`).
+    const kit = (this.dressed && T.skirt?.tool) || T.tool || {};
+    const girth = { r: TOOL_GIRTH[kit.r] ?? null, l: TOOL_GIRTH[kit.l] ?? null };
     if (keys?.line) {
       // Taken up from the carry: the head brought from beside the foot to where the work puts it and
       // the upper hand from the carry to its place, both hands on the handle all the while.
@@ -1495,10 +1500,10 @@ export class HumanActor {
       if (lp?.m > 0) { x += lp.x * lp.m * e; z += lp.z * lp.m * e; }
       const tool = T.tool?.r ?? T.tool?.l;
       const tp = s.topPush, tk = tp?.m > 0 ? tp.m * e : 0;
-      out.line = { ...keys.line, at: keys.line.at.map((v, i) => from.at[i] + (v - from.at[i]) * e + (i === 0 ? tp?.x ?? 0 : i === 2 ? tp?.z ?? 0 : 0) * tk), tool, spec: LONG_TOOLS[tool], frame: lineFrame,
+      out.line = { ...keys.line, at: keys.line.at.map((v, i) => from.at[i] + (v - from.at[i]) * e + (i === 0 ? tp?.x ?? 0 : i === 2 ? tp?.z ?? 0 : 0) * tk), tool, spec: LONG_TOOLS[tool], girth: TOOL_GIRTH[tool] ?? null, frame: lineFrame,
         headAt: this.spotPoint(x, y, z, s.headAt ??= new THREE.Vector3()) };
       out.w = Math.min(1, at * 5);
-    } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at });
+    } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at, girth });
     // The hold a tool is carried in, where the work is not being done.
     let carry = walkHands(s.kind, { skirt: !!this.dressed });
     // A pail held out from the skirt as far as it has to be (placeTaskThings).
@@ -1509,7 +1514,7 @@ export class HumanActor {
       const y = -Math.sqrt(Math.max(0.04, ax * ax + ay * ay + az * az - x * x - z * z));
       carry = { ...carry, r: { ...carry.r, at: [x, y, z] } };
     }
-    if (carry && !T.haul) { out.hold = carry; out.holdW = 1 - (keys?.line ? out.w : at); }
+    if (carry && !T.haul) { out.hold = { ...carry, girth }; out.holdW = 1 - (keys?.line ? out.w : at); }
     if (T.haul === 'pail') {
       out.hold = carry; out.holdW = 1;
       const ph = s.haul?.phase;
@@ -1533,7 +1538,28 @@ export class HumanActor {
     }
     // A hand pushed out from the skirt (keepToolOut: what it holds is too near the cloth for turning to clear).
     for (const side of ['r', 'l']) {
-      const hpush = s.tilt?.[side]?.push;
+      const st = s.tilt?.[side], hpush = st?.push;
+      // T-4307 (H21): and the tool turned about the fist to clear it (keepToolOut `a`) turned in the fist
+      // too: the hand holds the handle turned, not the tool turned out of the hand after the hand was
+      // placed (an axe at a frock coat's side stood 14 to 26 deg off the fist, the second hand 25 to
+      // 55 mm off its handle; tools/test_tool_grip.mjs).
+      // The hands follow the turn at most TILT_HELD_RATE (a push rises at once, keepToolOut): taken at
+      // once, a hoe walked off with swung the arm 8 deg in one 120 Hz frame (qa_people_motion_cpu); the
+      // tool turns the rest about the fist until they have caught up.
+      if (st) {
+        const step = st.heldAt === undefined ? 0 : Math.min(0.05, Math.max(0, this.clock - st.heldAt)) * TILT_HELD_RATE;
+        st.heldAt = this.clock;
+        st.ha = (st.ha ?? 0) + Math.max(-step, Math.min(step, (st.a ?? 0) - (st.ha ?? 0)));
+      }
+      if (st?.ha > 1e-4 && this.body) {
+        const q = this.body.scene.getWorldQuaternion(TASK_Q).invert();
+        const ax = TASK_A.copy(st.axis).applyQuaternion(q).normalize();
+        const turn = (v) => TASK_P.fromArray(v).applyAxisAngle(ax, st.ha).toArray();
+        const tilt = (key) => (key?.axis && key.palm ? { ...key, axis: turn(key.axis), palm: turn(key.palm) } : key);
+        if (out.hold?.[side]) out.hold = { ...out.hold, [side]: tilt(out.hold[side]) };
+        if (out[side]?.axis) out[side] = tilt(out[side]);
+        st.held = true;
+      } else if (st) st.held = false;
       if (!(hpush?.m > 0)) continue;
       const shift = (key) => (key?.at ? { ...key, at: [key.at[0] + hpush.x * hpush.m, key.at[1], key.at[2] + hpush.z * hpush.m] } : key);
       if (out.hold?.[side]) out.hold = { ...out.hold, [side]: shift(out.hold[side]) };
@@ -1572,7 +1598,11 @@ export class HumanActor {
     const key = hands ? ((hands.holdW ?? 0) > (hands.w ?? 0) ? hands.hold?.[side] : hands[side]) : null;
     if (!key?.axis || !this.body) return f;
     const q = this.body.scene.getWorldQuaternion(TASK_Q);
-    const a = TASK_A.set(...key.axis).applyQuaternion(q).normalize();
+    // T-4307 (H21): along the handle as the fist holds it (gripFrame `a`, read off the posed hand), not as
+    // keyed: where the wrist could not turn all the way (a swing's top), the tool laid as keyed left the
+    // fist 10 to 14 deg off its handle and the second hand, put on the fist's own line, 25 mm beside it.
+    // Its face (the blade, the bowl) still turned as keyed about that line.
+    const a = f.a ? TASK_A.copy(f.a).normalize() : TASK_A.set(...key.axis).applyQuaternion(q).normalize();
     const p = TASK_P.set(...key.palm).applyQuaternion(q);
     p.addScaledVector(a, -p.dot(a));
     if (p.lengthSq() < 1e-6) return f;
@@ -1651,11 +1681,15 @@ export class HumanActor {
     if (this.skirt.mode !== 'bell') {
       // Sat or knelt, the skirt on the legs and the hands at the work: what the walk needed is let go.
       const let_ = SKIRT_LET_GO * Math.max(0, dt);
+      const held = st.held ? st.ha : 0;
       st.a = Math.max(0, st.a - let_ * 2); st.push.m = Math.max(0, st.push.m - let_);
-      if (st.a > 0) this.turnAbout(g, pivot, st.axis, st.a);
+      if (st.a - held > 0) this.turnAbout(g, pivot, st.axis, st.a - held);
       return;
     }
-    if (st.a > 0) this.turnAbout(g, pivot, st.axis, st.a);
+    // (The hands already hold it turned as far as they have followed (taskHands, `held`, `ha`): laid along
+    // the fist, it is; the rest of the turn is about the fist.)
+    const held = st.held ? st.ha : 0;
+    if (st.a - held > 0) this.turnAbout(g, pivot, st.axis, st.a - held);
     let need = -Infinity, near = -Infinity;
     const any = this.clothDepths(g, kind, (p, d, out) => {
       const lever = CLOTH_V.copy(p).sub(pivot).length();
