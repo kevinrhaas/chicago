@@ -278,8 +278,8 @@ function kiosk(datum,api) {
     api.decks?.push({id:'north_entrance_booths:stand:'+j,kind:'step',noFall:true,pts,y:hi});
   });
   const floor=g+2*K.rise, sides=K.sides, turn=Math.PI/sides;
-  // The stand itself is solid to a walker: its roof is a level too high to step onto.
-  api.decks?.push({id:'north_entrance_booths:stand:roof',kind:'platform',pts:ring(K.head,sides,turn),y:floor+K.headTop});
+  // The stand itself is solid to a walker through its outline in the plan data
+  // (the record's sixth part), round so that a visitor slides past it.
   // The hedge, in the fair's own leaf batch where there is one.
   const beds=api.light ? 12 : 18, span=2*K.hedge*Math.sin(Math.PI/beds);
   for (let i=0;i<beds;i++) {
@@ -590,6 +590,9 @@ export function drawEntrance({id,parts},datum,bottom,api) {
   if (id==='gate_23rd_1933') ringCover(parts,datum,api);
   if (id==='south_entrance') return south(parts,datum,bottom,api);
   if (id==='north_entrance_booths') {
+    // T-4606. The last part is the outline of the round stand, there so that a
+    // visitor walking in slides round it. kiosk() draws it.
+    parts=parts.slice(0,5);
     canopy(parts,datum,bottom,api);
     for (const p of PYLONS) pylon(p,datum,bottom,api);
     gateBlock(parts[0],blue,false,datum,api);
