@@ -89,6 +89,8 @@ const CELL_M = 1.0;
 const LIFT_M = { base: 0.022, bed: 0.028, path: 0.034 };
 
 /** T-3527: the most distinct day windows one scene's dated grounds may carry. */
+/** T-4579: the held interiors' boxes a yard surface leaves out (holdCut, below). */
+export const HOLD_MAX = 16;
 export const DATED_MAX = 8;
 
 /** How wide the trampled-grass fringe reaches in from a working yard's fence,
@@ -735,6 +737,9 @@ uniform float uSwardMean;
 uniform sampler2D uDwell;
 uniform vec4 uDwellBox;
 #endif
+uniform int uHoldN;
+uniform vec4 uHoldA[${HOLD_MAX}];
+uniform vec2 uHoldB[${HOLD_MAX}];
 #ifdef YARD_DATED
 uniform sampler2D uDated;
 uniform vec4 uDatedBox;
@@ -870,6 +875,48 @@ const DWELLING_CUT = /* glsl */`
   }
 #endif
 `;
+
+/**
+ * T-4579: the floors of the buildings walked into. A yard's ground is draped on the field and drawn
+ * with a strong polygon offset, so where an enclosure's interior runs under a building (the
+ * Beaubien homestead's dooryard, 1835) it drew over the rooms' boards at grade. Each held
+ * building's footprint, as interior-entry.js cuts it out of the field (its parts' boxes, a few
+ * centimetres inside the walls), is left out of every yard surface while its rooms are held:
+ * `holdCut(cuts)`, up to HOLD_MAX boxes (centre, axis, half extents).
+ */
+const HOLD_CUT = /* glsl */`
+  for (int i = 0; i < ${HOLD_MAX}; i++) {
+    if (i >= uHoldN) break;
+    vec2 yardHd = vec2(vYardWorld.x, -vYardWorld.z) - uHoldA[i].xy;
+    vec2 yardHu = uHoldA[i].zw;
+    if (abs(dot(yardHd, yardHu)) < uHoldB[i].x && abs(dot(yardHd, vec2(-yardHu.y, yardHu.x))) < uHoldB[i].y) discard;
+  }
+`;
+/** The boxes of `cuts` ({ pts: four [e, n] corners in order }) as the shader's uniforms. */
+export function holdBoxes(cuts = [], hold = createHold()) {
+  let k = 0;
+  for (const c of cuts) {
+    if (k >= HOLD_MAX) break;
+    const p = c?.pts;
+    if (!Array.isArray(p) || p.length !== 4) continue;
+    const ue = p[1][0] - p[0][0], un = p[1][1] - p[0][1], w = Math.hypot(ue, un);
+    const d = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]);
+    if (!(w > 0) || !(d > 0)) continue;
+    const ce = (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, cn = (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4;
+    hold.uHoldA.value[k].set(ce, cn, ue / w, un / w);
+    hold.uHoldB.value[k].set(w / 2, d / 2);
+    k += 1;
+  }
+  hold.uHoldN.value = k;
+  return hold;
+}
+export function createHold() {
+  return {
+    uHoldN: { value: 0 },
+    uHoldA: { value: Array.from({ length: HOLD_MAX }, () => new THREE.Vector4()) },
+    uHoldB: { value: Array.from({ length: HOLD_MAX }, () => new THREE.Vector2()) },
+  };
+}
 
 /** The dwellings every record's ground states, as [e, n, half_x, half_y, axis_deg, p]. */
 export function dwellingsOf(records = []) {
@@ -1085,13 +1132,14 @@ export function datedMask(records = [], problems = []) {
 
 /** A yard surface's material on the shared tiles (T-2013, T-2090). Set before
  *  `confidence.patch()`, which chains whatever `onBeforeCompile` it finds. */
-function yardGround(mat, surface, tiles, dwell = null, dated = null) {
+function yardGround(mat, surface, tiles, dwell = null, dated = null, hold = null) {
   const tones = YARD_TONES[surface];
   if (dwell) mat.defines = { ...(mat.defines ?? {}), YARD_DWELLINGS: '' };
   if (dated) mat.defines = { ...(mat.defines ?? {}), YARD_DATED: '' };
   mat.onBeforeCompile = (shader) => {
     if (dwell) Object.assign(shader.uniforms, { uDwell: { value: dwell.texture }, uDwellBox: { value: dwell.box } });
     if (dated) Object.assign(shader.uniforms, dated.uniforms);
+    Object.assign(shader.uniforms, hold ?? createHold());
     Object.assign(shader.uniforms, {
       uGrit: { value: tiles.grit.texture },
       uGritM: { value: GRIT_TILE_M },
@@ -1104,6 +1152,7 @@ function yardGround(mat, surface, tiles, dwell = null, dated = null) {
       '#include <begin_vertex>',
       '#include <begin_vertex>\n  vYardWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\n  vYardUv = uv;');
     shader.fragmentShader = `${YARD_HEAD}\n${shader.fragmentShader}`
+      .replace('#include <clipping_planes_fragment>', `${HOLD_CUT}\n#include <clipping_planes_fragment>`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${DWELLING_CUT}\n${DATED_CUT}`)
       .replace('#include <map_fragment>', YARD_FRAGMENT[surface])
       .replace('#include <normal_fragment_maps>', YARD_NORMAL);
@@ -1332,6 +1381,7 @@ export async function createFencedGround({
     drawnBaseHeightAt: () => null,
     groundLiftAt: () => 0,
     setDate: () => 0,
+    holdCut: () => 0,
     staticSupport: { regions: 0, triangles: 0, bytes: 0, disposed: false },
     dispose: () => {},
     /** T-2711: whether the surfaces came prebuilt, and if not, why not. */
@@ -1688,6 +1738,9 @@ export async function createFencedGround({
   }
   out.census.dated = dated ? { pieces: dated.count, windows: dated.windows.length, width: dated.width, height: dated.height } : null;
   out.datedCut = dated;
+  // T-4579: the held interiors' footprints, left out of every surface (one set of uniforms shared)
+  const hold = createHold();
+  out.holdCut = (cuts) => holdBoxes(cuts, hold).uHoldN.value;
   /** Draw the dated ground for `date` ('YYYY-MM-DD'): returns how many windows are away. */
   out.setDate = (date) => {
     if (!dated) return 0;
@@ -1711,7 +1764,7 @@ export async function createFencedGround({
     buf.pos = buf.uv = buf.col = buf.conf = null;
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated);
+    const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated, hold);
     laid.push({ surface, geo, mat, map, mesh: spatialBatchAsync(geo, mat) });
   }
   if (replay) {
@@ -1719,7 +1772,7 @@ export async function createFencedGround({
     // batches the page's own (byte-equal: prebuild_layers.mjs --layer yards).
     for (const s of replay.index.surfaces) {
       const surface = s.name.replace(/^yard-/, '');
-      const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated);
+      const { mat, map } = surfaceMaterial(surface, tiles, confidence, dwell, dated, hold);
       laid.push({ surface, geo: null, mat, map, mesh: batchPieces(prebuiltPieces(s, replay.bin), mat) });
     }
     Object.assign(out.prebuilt, { used: true, why: null, build: replay.index.build, bytes: replay.index.bytes,
@@ -1881,7 +1934,7 @@ function prebuiltPieces(surface, bin) {
 /** One surface's material: the shared tiles, the bed's drills, the confidence
  *  patch and this layer's own program. The same whether the surface was laid
  *  here or came prebuilt (T-2711). */
-function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null) {
+function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null, hold = null) {
   // Every surface draws the shared tiles (T-2013, T-2090); only the bed keeps
   // a canvas, for its drills.
   const map = surface === 'garden_bed' ? bedTexture() : null;
@@ -1902,7 +1955,7 @@ function surfaceMaterial(surface, tiles, confidence, dwell = null, dated = null)
     polygonOffsetUnits: -32,
   });
   mat.name = `yard-${surface}`;
-  yardGround(mat, surface, tiles, dwell, dated);
+  yardGround(mat, surface, tiles, dwell, dated, hold);
   // T-4161: bare yard earth holds standing water in the rain (rain-wet.js); green does not.
   if (surface !== 'dooryard_green') puddleGround(mat);
   confidence?.patch(mat);

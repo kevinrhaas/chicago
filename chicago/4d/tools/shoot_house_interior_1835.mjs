@@ -52,7 +52,7 @@ try {
   page.setDefaultTimeout(1500000);
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
-  page.on('console', m => { if (m.type() === 'error') console.error(m.text().slice(0, 300)); });
+  page.on('console', m => { if (m.type() === 'error' || (process.env.DEBUG && m.type() === 'warning')) console.error(m.text().slice(0, 300)); });
   const t0 = Date.now();
   await page.goto(origin + `/${YEAR}/?seed=4579` + (query ? '&' + query : ''), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { polling: 1000 });
@@ -93,8 +93,10 @@ try {
   });
   /** Stand at a world point (e, n, ground y) looking at another, and take the picture. */
   const shoot = async (name, view) => {
-    const reading = await page.evaluate(async (view) => {
+    const reading = await page.evaluate(async ([view, DEBUG, DEBUG_HIDE]) => {
+      const process = { env: { DEBUG } };
       const a = window.__chicago4d, ie = a.interiorEntry;
+      if (DEBUG_HIDE) for (const o of a.scene3d.children) if (new RegExp(DEBUG_HIDE).test(o.name || o.type)) o.visible = false;
       a.walker.state.groundY = view.y;
       a.walker.teleport({ local_e: view.e, local_n: view.n, yaw_deg: Math.atan2(view.te - view.e, view.tn - view.n) * 180 / Math.PI, pitch_deg: view.pitch ?? -4 });
       a.step();
@@ -105,9 +107,16 @@ try {
       a.renderer.getContext().finish();
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
       const entry = ie?.entries.get(window.__shoot.id);
-      return { rooms: entry?.view?.rooms?.size ?? null, draws: ie?.census?.drawnMax ?? null, held: !!entry,
+      const D = await import(new URL('../interiors/lib/door.mjs', location.href)), w = a.walker.state;
+      const inside = !!entry && D.inRoom(entry.res, entry.frame, w.local_e ?? view.e, w.local_n ?? view.n, view.y);
+      const meter = entry?.light?.value?.meter, start = entry?.view?.start?.[0];
+      return { rooms: entry?.view?.rooms?.size ?? null, draws: ie?.census?.drawnMax ?? null, held: !!entry, inside,
+        start: start ?? null, stops: ie?.census?.light?.stops ?? null, key: meter && start != null ? meter[start]?.key : null,
+        ...(process.env.DEBUG ? { yards: (() => { const out = []; a.yards?.group?.traverse((o) => { if (!o.isMesh) return; const m = [].concat(o.material)[0]; const u = a.renderer.properties.get(m)?.uniforms; out.push(`${m.name}:${o.visible}:${u?.uHoldN?.value ?? 'none'}`); }); return out.slice(0, 12).join(' ') + ' hc=' + typeof a.yards?.holdCut; })(), top: a.scene3d.children.map((o) => (o.name || o.type) + (o.visible ? '' : '-')).join(' '), entries: ie?.entries?.size, order: [...(ie?.entries?.keys() ?? [])].indexOf(window.__shoot.id), lit: entry?.light?.draw?.lit, job: !!entry?.light?.job, value: !!entry?.light?.value, viewKeys: Object.keys(entry?.view ?? {}),
+          light: JSON.stringify(Object.fromEntries(Object.entries(ie?.census?.light ?? {}).filter(([, v]) => typeof v !== 'object'))),
+          meter: meter ? JSON.stringify(meter.map((m) => m && [+(m.key?.toFixed?.(3) ?? m.key), +(m.window?.toFixed?.(3) ?? 0)])) : null } : {}),
         problems: a.problems.filter(p => /interior/i.test(p)) };
-    }, view);
+    }, [view, process.env.DEBUG ?? '', process.env.DEBUG_HIDE ?? '']);
     console.log(name, reading);
     await page.screenshot({ path: path.join(out, name + '.png') });
     return reading;
