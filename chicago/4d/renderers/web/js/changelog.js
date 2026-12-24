@@ -1,4 +1,31 @@
 export const CHANGELOG = [ // newest first
+  { v: 4133, ts: '2026-12-24T07:21:32.955Z', date: 'Dec 24, 2026, 1:21 AM CT', title: 'Feet stay on stoop steps, banks and moving decks', kind: 'fix',
+    items: [
+      'A walker\'s toe no longer sinks into a stair tread as the foot lands.',
+      'Someone standing on a slope stands with each foot on its own ground.',
+      'Deck hands on a heeling, moving boat keep both soles on the deck.',
+    ] },
+  { v: 4132, ts: '2026-12-24T07:21:32.955Z', date: 'Dec 24, 2026, 1:21 AM CT', title: 'Near people catch the fire night\'s glow like the crowd', kind: 'fix',
+    items: [
+      'On the 1871 fire night a walker no longer darkens when they come close and the crowd hands them to a whole figure.',
+      'Whole figures in the street now take the same orange glow from the burning district as the crowd around them.',
+    ] },
+  { v: 4131, ts: '2026-12-24T07:21:32.955Z', date: 'Dec 24, 2026, 1:21 AM CT', title: 'Maids without a basket no longer carry one far off', kind: 'fix',
+    items: [
+      'Prairie Avenue maids who have set their market basket down no longer show it in the distant crowd.',
+      'Up close they no longer hold an empty hand out at their side where the basket was.',
+    ] },
+  { v: 4130, ts: '2026-12-24T07:21:32.955Z', date: 'Dec 24, 2026, 1:21 AM CT', title: 'A breechcloth stays over the knees on steps and benches', kind: 'fix',
+    items: [
+      'Climbing steps or sitting down, the 1812 Potawatomi man\'s knee no longer pushes through his breechcloth.',
+      'The cloth lifts as fast as his thigh does, then falls back as drawn.',
+    ] },
+  { v: 4129, ts: '2026-12-24T07:21:32.955Z', date: 'Dec 24, 2026, 1:21 AM CT', title: 'Ties and waistcoat collars stay put when people reach', kind: 'fix',
+    items: [
+      'John Glessner\'s tie no longer lets his lapel facings show through it when he lifts an arm.',
+      'Philip Peck\'s rolled waistcoat collar moves with his waistcoat, and his shirt collar stays over his stock.',
+      'Patrick Mahoney\'s neckerchief stays over his shirt at a distance.',
+    ] },
   { v: 4128, ts: '2026-12-24T06:19:07.127Z', date: 'Dec 24, 2026, 12:19 AM CT', title: 'Riders and workers let go without a jump', kind: 'fix',
     items: [
       'A rider getting down opens their hands and lets the reins slide onto the horse\'s neck first.',

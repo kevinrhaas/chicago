@@ -298,7 +298,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
           const [e, n] = poseWorld({ e: v.rec.e, n: v.rec.n, bearing: v.rec.bearing ?? 0 }, h.x, h.z);
           h.actor.e = e; h.actor.n = n; h.actor.standY = h.y;
           h.actor.heading = ((v.rec.bearing ?? 0) + h.heading) % 360;
-          h.actor.carried = null;
+          h.actor.carried = null; h.actor.deck = null;
           h.actor.place?.();
         }
         h.release?.();
@@ -345,6 +345,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
       h.actor.e = e; h.actor.n = n;
       h.actor.heading = (v.pose.bearing + h.heading) % 360;
       h.actor.standY = y;
+      h.actor.deck = m;   // T-4315: her deck's plane, for where his standing feet lie (humans.js deckGround)
       try {
         h.actor.place?.();
         if (moved) h.actor.carry?.(moved);
