@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1726,
+  "count": 1728,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -80697,7 +80697,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-26",
-      "revised": null,
+      "revised": "2026-12-24",
       "fields": [
         {
           "label": "Decision",
@@ -80714,6 +80714,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-26 (T-3553)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-24 (T-4309). Leather and silk have their own surfaces in the cloths' one program (`renderers/web/js/fabric.js` `HIDES`, `SILK`): a hide's grain, the creases where a shoe bends and round the ankle, a shine read from the roughness the body's export gave its leather, scuffs where there is least of it, a deerskin's and a buff belt's matt nap, and a silk's brighter highlight. Every number of them is an authoring choice; no surviving boot, legging or dress of these people is claimed. A garment is drawn as deerskin or as silk only where the person's own dress record says so in words (`wornCloths`: \"smoked deerskin leggings\", \"a suit of smoked deer-skin, hunting shirt and trousers\", \"a black silk dress\"); the words themselves are the dress records' own reconstructions, under their own entries."
         }
       ],
       "work_refs": [
@@ -105556,6 +105560,74 @@
       ],
       "work_refs": [
         "T-4568"
+      ]
+    },
+    {
+      "id": "L-skin-pass-3553",
+      "title": "Skin light and pores",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Light every person's skin through a pre-integrated diffusion table indexed by the surface's curvature, and give it a generated pore and furrow tile. The method follows Humanoit (azakhary/humanoit, MIT): its diffusion table and pore generator, rewritten here."
+        },
+        {
+          "label": "Evidence",
+          "text": "The table integrates the published six-Gaussian skin profile (d'Eon, Luebke and Enderton, 2007) around a ring of each curvature. No period record shows any person's pores or how light falls through their skin."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The pore tile is generated from a fixed seed, not measured from anyone's skin. The curvature comes from our people's meshes, which are coarser than a scan, so the response is spread three times wider than Humanoit's default to keep the warm band at a shadow's edge. Complexions keep their drawn tints."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare close-ups against period photographs of known sitters under known light."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-eye-lid-shade-4298",
+      "title": "The lids' shade on the eye",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Shade the top of every person's eye under the upper lid, a little under the lower lid, and toward the corners, in the head's frame, so the shade stays put while the eye looks about. Sky and sun light are shaded alike; the catchlight low on the cornea is kept."
+        },
+        {
+          "label": "Evidence",
+          "text": "Portrait photographs of any period show the upper lid and lashes darkening the white and the top of the iris. No record measures any person's lids."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The lids' lines are read off each face's own lid edges over its globe and arched to the corners by one rule for everyone. How dark the shade is, and the bright tear line drawn along the lower lid, are the same for everyone, not measured from anyone's eye."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare close-ups against period portraits under known light."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4298"
       ]
     },
     {
