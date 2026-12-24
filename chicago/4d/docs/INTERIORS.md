@@ -1993,10 +1993,12 @@ and trades remain unknown.
 
 Eight rooms are laid out by hand so that each shows its use without a
 label (the T-4088 follow-up of 2026-12-24). At Palmer: the office
-(counter, register, bell, key rack, safe, trunks), the news stand
-(papers in piles and over sticks, weeklies, books), the ticket office
-(wicket, ticket case, time-tables) and the barber (four chairs before
-glasses, shelves of bottles and mugs, a striped pole at the door). At
+(marble-topped counter, register, bell, key rack, safe, trunks), the
+news stand (papers in piles and over sticks, weeklies, books), the
+ticket office (a barred screen with two openings, ticket case,
+time-tables) and the barber (four chairs before tall glasses, shelves
+of bottles and mugs, a mug rack, a striped pole at the door). The
+barber's glasses are painted plates, not mirrors. At
 Tremont: the oyster saloon (marble counter, oysters on ice, laid
 tables), Emerson's hat shelves and a fuller Dearborn Street office. At
 Sherman: the dining room laid for dinner with five sideboards. All of
@@ -2013,7 +2015,10 @@ be authored, tables and chairs included. Dressing does not see seats or
 fixtures, so each fixture was placed clear of the wall fittings that
 dressing hangs; a change to the dressing kit can move one behind a
 fixture. Fixtures do not hold the walker off, so they sit on a seat or
-against a wall, no more than 0.3 m deep.
+against a wall, no more than 0.3 m deep. A `counter_front` fixture
+dresses a kit `shop_counter` in walnut and leaves it inside to hold
+the walker and to keep the kind the tests look for. Paint tints are
+written as the colour wanted and carried to linear light in the module.
 
 Two phone reviews covered one view per room with eight scores per view.
 The reviewers used the same camera rule on different builds. Changes to
