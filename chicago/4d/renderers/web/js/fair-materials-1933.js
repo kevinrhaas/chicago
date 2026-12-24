@@ -355,6 +355,8 @@ const boarded=new Set(['midway_games','ride_booths','carlsons_kiosk','carlsons_a
   'pageant_toilets_south','sky_ride_office','radiator_booths','firestone_arcade','chair']);
 const brick=new Set(['common_brick_house']);
 const concrete=new Set(['soldier_field','urn','drinking','south_access_1933']);
+// T-4598. The lagoon's bank wall and its coping (shore-1933.js) are cast concrete.
+concrete.add('lagoon_shore_1933');
 const enamel=new Set(['armco_ferro_house','general_houses']);
 const canvasIds=new Set(['scout_camp_1933','umbrella','parasol','awning']);
 // T-4462. The reflective water, concrete coping and granular sand within
@@ -402,6 +404,12 @@ const villageStone=pigments([0xb49d86,0xcbbb9f,0xd0c0a6,0xbaa586,0xc3b393,0xbda7
 const railBed=pigments([0x746f62]), ties=pigments([0x655442]);
 const platform=pigments([0xa49781,0xbdb5a6,0xd7d0b9,0xbcb8ab]);
 const bridgeIron=pigments([0x20232b]);
+// T-4592. Enchanted Island's miniature railroad (island-railway-1933.js):
+// stone ballast, timber sleepers, the coaches' wooden seats and painted steel.
+const islandBallast=pigments([0x8c8171,0x8a8072]);
+const islandTimber=pigments([0x573c2a,0x6b4c34,0x644630,0x984c2f,0xb26634]);
+const islandSteel=pigments([0x463b38,0x524541,0xa6a4a0,0x292d32,0xd5a04d,0xa72d21,0x145449,
+  0xa6a9a7,0x3b4344,0xadaba1,0xffefb6,0x214358,0xbd4030,0x17485b]);
 const lampGlass=pigments([0xf7edd2,0xfaedcf]);
 const readingRoom=pigments([0xa3cdd0,0xd5ded0,0xf9e1a9,0xc1d7ca,0xefe8c8]);
 const hallRibs=pigments([0xfff8ec,0x356185,0x719197]);
@@ -618,6 +626,9 @@ function assign(geometry,records) {
       }
       else if (wall===METAL && steelwork.test(id) && railRubber.has(paint)) layer=PLASTER;
       else if (id==='south_access_1933' && accessStone.has(paint)) layer=STONE;
+      else if (id==='enchanted_island' && islandBallast.has(paint)) layer=ROCK;
+      else if (id==='enchanted_island' && islandTimber.has(paint)) layer=WOOD;
+      else if (id==='enchanted_island' && islandSteel.has(paint)) layer=METAL;
       else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
       else if (id==='armco_ferro_house'||id==='general_houses')layer=ENAMEL;
       else if (id==='stransteel_house')layer=METAL;
