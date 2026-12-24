@@ -997,6 +997,8 @@ step "Shared walks and runs take turns with other builds, cancel cleanly and rep
   node tools/test_crowd_build_pacing.mjs
 step "Far cards walk on the middle body's own frame through a whole cycle with no half-cycle repeat, turn through a reversal one way, are drawn on where they got to on a skipped frame, keep a carried bundle across the hand-over, and the phone details keep their atlas bytes (T-4319)" \
   node tools/test_crowd_cards.mjs
+step "Seated far people sit on their seats: on Full the shared bodies' seated frame and the cards' seated picture are the whole figure's own bench pose, placed at its seat at the hand-over, the body behind the knees above the seat; the phone details keep their bytes and set a standing body into the seat to the hip (T-4319)" \
+  node tools/test_crowd_seated.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
