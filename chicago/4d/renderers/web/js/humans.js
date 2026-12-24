@@ -38,7 +38,7 @@ import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanJoints } from './human-joints.js';
-import { createHumanExpression, createExpressionPool } from './human-expression.js';
+import { createHumanExpression, createExpressionPool, setUltraExpressionBudget } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
 import { coverGlovedHandsSteps } from './human-hands.js';
 import { createHumanGarments } from './human-garments.js';
@@ -183,6 +183,8 @@ export function setHumanPeopleBudget(budget) {
   peopleBudget = o && Array.isArray(o.lodBands) && o.lodBands.length === 3 ? o : null;
   // The groom's caps go to the hair budget (human-hair-dynamics.js), which every layer's update asks at Full.
   setUltraHairQuality(peopleBudget?.hair ?? null);
+  // T-4300: and Ultra's near faces to the expression pools (four articulated heads).
+  setUltraExpressionBudget(peopleBudget?.expressions ?? null);
   return !!peopleBudget;
 }
 /** The LOD bands the people's budget draws `tier` at, or null for the tier's own (chooseHumanLod). */
