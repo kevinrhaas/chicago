@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4142, ts: '2026-12-24T19:23:22.521Z', date: 'Dec 24, 2026, 1:23 PM CT', title: '1871 gasoliers, bracket lamps and lanterns drawn as real fittings', kind: 'feature',
+    items: [
+      'Gas-lit 1871 parlours, sitting rooms and dining rooms hang a four-globe brass gasolier.',
+      'Kerosene bracket lamps sit on their walls, and lofts, stables and cellars hang a tin lantern.',
+    ] },
   { v: 4141, ts: '2026-12-24T18:42:32.493Z', date: 'Dec 24, 2026, 12:42 PM CT', title: 'A new trailer and shows on the home page', kind: 'feature',
     items: [
       'The trailer catches the White Stockings mid-game and Buffalo Bill\'s Wild West.',
