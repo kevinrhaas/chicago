@@ -10629,5 +10629,11 @@ step "Grandstand audiences keep their seats on approach, enter by party, watch, 
 step "Hands on tools and baskets: every hand the work puts on a handle finds it, and letting the work go the hands come off as the work eases, no jump in a frame, on the hoe, rake, broom, axe, pestle, ladle, shovel, hammer, rug beater and basket (T-4307)" \
   node tools/test_tool_grip.mjs
 
+# T-4293 (People H07, round 6): a jaunt tells the people's build queue its leg's route and the
+# next stop's speaker (tour-approach.js). Added at the end to keep earlier steps in their --part
+# k/N slots. The real jaunts.js controller, then a modelled 30 Hz ride round a corner (about 25 s).
+step "A jaunt feeds the people's build queue its leg's route and next speaker: the speaker is drawn at the nearest level before their words start, no less detail on the leg, Light prepares nothing (T-4293)" \
+  node tools/test_tour_approach.mjs --quick
+
 check_summary
 exit $CHECK_FAILED

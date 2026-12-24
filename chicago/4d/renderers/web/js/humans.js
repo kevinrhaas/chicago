@@ -2196,7 +2196,8 @@ export class HumanActor {
     const stale = () => this.disposed || generation !== this.appearanceGeneration;
     const unwanted = () => stale() || (this.wanted !== lod && (!this.prefetchKeep || !this.inRange || this.parked.has(lod) || this.lod === lod));
     const assetId = this.instance.appearance.asset_id;
-    const rank = () => (unwanted() ? Infinity : this.wanted === lod ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
+    // T-4293: a tour's speaker about to speak (human-approach.js `speech`) waits behind nobody.
+    const rank = () => (unwanted() ? Infinity : this.wanted === lod || this.approach?.speech ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
     this.counters.prefetched = (this.counters.prefetched ?? 0) + 1;
     const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
       if (unwanted()) { this.counters.prefetchCancelled = (this.counters.prefetchCancelled ?? 0) + 1; this.assets.release(assetId, lod); return null; }
@@ -3042,7 +3043,13 @@ export class HumanActor {
     let current = this.inRange ? this.lod : -1;
     if (ownBands) this.fullLod = chooseHumanLod(this.distance, this.tier, this.fullLod ?? current, this.instance.lod);
     else if (this.fullLod != null) { current = this.inRange && this.fullLod >= 0 ? this.fullLod : -1; this.fullLod = null; }
-    const lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    let lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    // T-4293: a tour's speaker about to speak (human-approach.js `speech`) is drawn at the nearest
+    // level once it is prepared for them, not built again at each coarser band on the way in.
+    if (lod > 0 && this.approach?.speech) {
+      const nearest = (HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full)[0];
+      if (nearest < lod && (this.lod === nearest || this.parked.get(nearest)?.prefetched)) lod = nearest;
+    }
     if (ownBands && lod >= 0 && lod !== this.fullLod) (this.ultraLods ??= new Set()).add(lod);
     else this.ultraLods?.delete(lod);
     this.inRange = lod >= 0;
