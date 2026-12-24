@@ -19743,7 +19743,12 @@
     ],
     "globes": 4,
     "glass_alpha": 1.0,
-    "glass_r": 0.116
+    "glass_r": 0.116,
+    "metal": [
+     0.5,
+     0.4,
+     0.2
+    ]
    }
   ],
   "oil_lamp_bracket": [
@@ -19779,7 +19784,12 @@
      0
     ],
     "glass_alpha": 0.5,
-    "glass_r": 0.055
+    "glass_r": 0.055,
+    "metal": [
+     0.09,
+     0.065,
+     0.05
+    ]
    }
   ]
  }

@@ -1040,8 +1040,22 @@ test('the drawn lamps stand where their lamps burn, their glass burning with the
   fix.glow(v, scale);
   const lp = bake.lamps.find((l) => l.id === 'pend');
   assert.ok(v.lit[0], 'the parlour\'s lamps burn by night');
-  const want = lp.candela * lp.rgb[1] * scale / (gb.globes * Math.PI * gb.glass_r ** 2);
-  assert.ok(Math.abs(fix.glowOf('pend')[1] - want) <= 1e-6 * want, 'the gasolier\'s glass at its share of the candela over each globe');
+  // T-4586: a body's glass never burns past BODY_GLASS.burn of its room's key (the globe's radiance clipped it to
+  // a flat white disc on a real graphics card), its colour part-way from white to the flame's; out, pale glass
+  const full = lp.candela * scale / (gb.globes * Math.PI * gb.glass_r ** 2), top = Math.max(...lp.rgb), key = v.meter[0].key;
+  const cap = Math.min(full * top, LD.BODY_GLASS.burn * key), got = fix.glowOf('pend');
+  assert.ok(cap > 0 && cap < full * top, 'by night the glass is held under the globe\'s own radiance');
+  for (let c = 0; c < 3; c++) {
+    const want = cap * (1 - LD.BODY_GLASS.warm + LD.BODY_GLASS.warm * lp.rgb[c] / top);
+    assert.ok(Math.abs(got[c] - want) <= 1e-6 * want, 'the gasolier\'s glass at its cap, warmed toward its flame');
+  }
+  assert.ok(got[0] > got[1] && got[1] > got[2] && got[1] > 4 * key, 'warm, and far brighter than its room');
+  fix.glow({ ...v, lit: new Uint8Array(v.lit.length) }, scale);
+  assert.ok(Math.abs(fix.glowOf('pend')[1] - LD.BODY_GLASS.out * key) <= 1e-6 * key, 'out, pale frosted glass in the room\'s light');
+  // its stem in its own metal, the desk lamp's column in the fittings' class
+  const rodMesh = fix.meshes.find((m) => m.name === 'interior_lamps:fittings'), tints = new Set();
+  for (let i = 0; i < rodMesh.count; i++) tints.add([...rodMesh.instanceColor.array.subarray(i * 3, i * 3 + 3)].map((x) => x.toFixed(2)).join());
+  assert.ok(tints.has('1.00,1.00,1.00') && tints.has(gb.metal.map((x) => x.toFixed(2)).join()), 'the gasolier\'s rod in brass');
   // the glass patch: the instance colour tints only the glass, never the metal
   const shader = { vertexShader: 'void main() {\n#include <begin_vertex>\n}', fragmentShader: 'void main() {\n#include <color_fragment>\n#include <opaque_fragment>\n}' };
   const bodyMesh = fix.meshes.find((m) => m.name.endsWith(':gasolier_drawn'));

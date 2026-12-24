@@ -201,6 +201,8 @@ export const BODY_REACH_M = 0.15;
 // glass nearest the flame fullest, falling off over glow_falloff_m (a bracket lamp's oil font below
 // its chimney), never under GLASS_NEAR_MIN of it.
 export const GLASS_NEAR_MIN = 0.3;
+/** A drawn body's glass (of its room's key radiance): burning at most `burn`, `warm` of the flame's colour; out, `out`. */
+export const BODY_GLASS = { burn: 14, warm: 0.75, out: 3 };
 function bodyGlass(body, size) {
   const glassHigh = (body.glass_alpha ?? 1) > 0.75;
   const anchor = body.anchor.map((f, i) => (f * size[i]).toFixed(4)).join(', ');
@@ -308,7 +310,7 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
     if (place) {
       const d = drawn.get(body.model) ?? drawn.set(body.model, { body, g, size, list: [] }).get(body.model);
       d.list.push({ lamp, room, place });
-      for (const rod of place.stem) rods.push({ ...rod, room });
+      for (const rod of place.stem) rods.push({ ...rod, room, tint: body.metal ?? null });   // T-4586: its rod and hook in its own metal
       continue;
     }
     const arms = groups[room].has(lamp.id) ? branches(lamp.at) : null;
@@ -375,6 +377,8 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
     m4.toArray(rodM, i * 16);
   });
   const glow = new Float32Array(globes.length * 3).fill(GLASS_OUT * 0.05);
+  // T-4586: a drawn body's rod, canopy and hook in the body's metal (lamp_bodies `metal`, over the fittings' class)
+  const rodTint = rods.some((r) => r.tint) ? Float32Array.from(rods.flatMap((r) => r.tint ?? [1, 1, 1])) : null;
   function pack(mesh, list, mats, rooms, colours = null) {
     const im = mesh.instanceMatrix.array;
     const ic = colours ? mesh.instanceColor?.array : null;
@@ -395,6 +399,7 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
   }
   const c0 = new THREE.Color();
   for (let i = 0; i < globes.length; i++) globeMesh.setColorAt(i, c0.setRGB(glow[i * 3], glow[i * 3 + 1], glow[i * 3 + 2]));
+  if (rodTint) for (let i = 0; i < rods.length; i++) rodMesh.setColorAt(i, c0.setRGB(rodTint[i * 3], rodTint[i * 3 + 1], rodTint[i * 3 + 2]));
   // T-4569: the drawn bodies, one instanced draw a model, their glass glowing by instance colour
   const bodyDraws = [...drawn.values()].map(({ body, g, size, list }) => {
     const mat = g.material.clone();
@@ -427,7 +432,7 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
       lastRooms = rooms;
       let n = 0;
       if (globes.length) n += pack(globeMesh, globes, globeM, rooms, glow) > 0 ? 1 : 0;
-      if (rods.length) n += pack(rodMesh, rods, rodM, rooms) > 0 ? 1 : 0;
+      if (rods.length) n += pack(rodMesh, rods, rodM, rooms, rodTint) > 0 ? 1 : 0;
       for (const d of bodyDraws) n += pack(d.mesh, d.items, d.mats, rooms, d.colours) > 0 ? 1 : 0;
       return n;
     },
@@ -437,16 +442,22 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
      * area; one out, frosted glass in its room's light.
      */
     glow(value, scale) {
-      const burn = (list, into) => list.forEach((g, i) => {
+      const burn = (list, into, body = false) => list.forEach((g, i) => {
         const on = !!value?.lit?.[g.room];
         const key = value?.meter?.[g.room]?.key ?? 0;
+        // T-4586: a body's glass is modelled, so it keeps its roundness and its flame's colour: burning, no
+        // brighter than BODY_GLASS.burn of its room's key (the globe's radiance clipped it to a flat white
+        // disc), its colour BODY_GLASS.warm of the way from white to the flame's; out, paler than a globe
+        const full = (g.lamp.candela * g.share * scale) / (Math.PI * g.r * g.r);
+        const top = Math.max(...g.lamp.rgb), cap = body && on ? Math.min(full * top, BODY_GLASS.burn * key) : 0;
         for (let c = 0; c < 3; c++) {
-          into[i * 3 + c] = on ? (g.lamp.candela * g.share * g.lamp.rgb[c] * scale) / (Math.PI * g.r * g.r) : GLASS_OUT * key;
+          into[i * 3 + c] = !on ? (body ? BODY_GLASS.out : GLASS_OUT) * key
+            : body ? cap * (1 - BODY_GLASS.warm + BODY_GLASS.warm * g.lamp.rgb[c] / top) : full * g.lamp.rgb[c];
         }
       });
       burn(globes, glow);
       if (globes.length) pack(globeMesh, globes, globeM, lastRooms, glow);
-      for (const d of bodyDraws) { burn(d.items, d.colours); pack(d.mesh, d.items, d.mats, lastRooms, d.colours); }
+      for (const d of bodyDraws) { burn(d.items, d.colours, true); pack(d.mesh, d.items, d.mats, lastRooms, d.colours); }
     },
     /** What a globe (or a drawn body's glass) shows now (linear rgb), by lamp id: for the tests and the sign-off. */
     glowOf(id) {
