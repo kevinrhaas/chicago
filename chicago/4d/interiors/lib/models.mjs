@@ -1455,7 +1455,10 @@ export function modelFor(kit, kind, year, roomKind) {
   for (const e of kit.kinds?.[kind] ?? []) if (year >= e.years[0] && year <= e.years[1]) {
     // T-4088. Keep the placements and object cards. Leave ordinary parlours
     // and the auditorium's 350 chairs on the period kit's standard models.
-    const entry = year === 1871 && roomKind?.startsWith('hotel_') && e.hotel ? e.hotel : e;
+    // T-4086: Crosby's house keeps those models, re-dyed by its `theatre` entry
+    // (the Tribune of 29 September 1871: crimson and scarlet plush).
+    const theatre = year === 1871 && (roomKind === 'auditorium' || roomKind === 'theatre_tier') && e.theatre;
+    const entry = year === 1871 && roomKind?.startsWith('hotel_') && e.hotel ? e.hotel : theatre || e;
     return { id: entry.model, entry };
   }
   return null;

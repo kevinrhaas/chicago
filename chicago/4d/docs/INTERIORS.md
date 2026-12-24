@@ -2267,6 +2267,20 @@ locations, floor heights and partition lines are reconstructions. The interior
 remains open for visual comparison with the engraving. The exterior’s reference
 views judge only the street front.
 
+**Matched to the engraving (2026-12-24).** The refit changed the finishes, not the
+architecture, so the 1866 cut still sets the shapes. The balcony circle now ends 7 m from
+the middle of the house and the family circle 5 m; the parquet circle still runs to the
+boxes. The bare wall between carries tall round-headed panels with cartouches, as in the
+cut, and every box has a pair of curtains looped back under a valance. The circle fronts
+are Sheahan’s white and gold wire-work over the dim circle behind, with a crimson cushion.
+From the 1871 report: the parquet chairs are dyed crimson and the circles’ sofas scarlet
+by the kit’s `theatre` entries (`models.json` kinds, read by `modelFor` for the
+`auditorium` and `theatre_tier` rooms), and a low walnut balustrade with white posts
+fences the orchestra. The engraving's own camera stands in the parquet's east side looking
+across at the west boxes, stage to the right: `EXTRA_SHOTS='{"leslie":[-4,-4,9,11,0,12]}'`.
+The named `engraving` view looks the other way, a mirror image of the cut. See
+L-1871-crosbys-auditorium-match-4086.
+
 **Rebuilding and checking.** Run `node tools/build_landmark_interiors_1871.mjs`
 to write the plans and register under `interiors/landmarks/`. With `--check` it
 validates the geometry and compares the committed output. Each entry places a
