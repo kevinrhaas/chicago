@@ -16,6 +16,16 @@ The [December review](https://github.com/kevinrhaas/chicago-tickets/blob/7ddff1c
 * The [washrooms path](MIDWAY.md) takes two rounded corners. Check both directions and both nearby destinations. Walk 242 takes the wider aisle at [Oriental Village](VILLAGE.md) to avoid a gap measuring only 1.26 m.
 * Eleven viewing positions sit 2.75 m back from their walls. This leaves room for the walker’s 2.5 m facing clearance and still joins the surrounding pavement. The Press Club routes share their meeting point. The ground-level wall outlines and the viewing clearance remain in force.
 
+## Round 9: the walk in, and the coaches (T-4606)
+
+`tools/test_fair_routes_1933.mjs` had gone red. It named three walks and a crossing, and it is green again on both detail settings: 298 lines and 130 rounded variants, each walked both ways.
+
+* **North Entrance to the bridge.** The line ran through the centre of the plaza, where the guide (p. 195) and the View Book (PDF p. 10) put the round loudspeaker stand that [T-4590](ENTRANCES.md) built. The stand's place is supported and the straight line was a reconstruction, so the line moved: it leaves the west side of the plaza, rounds the stand on the north between its steps and the flag poles, passes between two poles on the east and goes on to the bridge as before.
+* **The stand itself.** It stopped a visitor dead: walking straight ahead from the start, the eye met its edge head on and stayed there, because the stand was solid only as a floor too high to step onto. Its hedge ring is now a round part of the North Entrance record, so a visitor is turned aside and slides past, as at any round wall. The test walks it: from the start, straight ahead, to the far side of the flag circle.
+* **Lakefront walk behind Enchanted Island, 31st Street arrival walk, Viaduct crossing to General Motors.** Nothing is built across them. Each was blocked by a Greyhound coach at its stop. The coaches move: one stands about fourteen seconds and drives on. The test's clock stands still, so it now walks without the vehicles that move, and only those.
+
+The test takes about four minutes for both settings on a quiet machine, 846 walks and more in each.
+
 ## Curbs and corners
 
 At Shedd and Adler the paired circuits follow the bends continuously, including where the survey closes each ring. In the gardens and on the shore walks, arcs meet the straight sections tangentially. Of the 294 lines, 129 use these rounded joins. That group and the 59 routes flagged in the audit are different selections. Front steps, rectilinear courts and bridge abutments keep their own corners. Inferred maximum radii are recorded on each affected walk. Adjacent turns share the available length, and the original survey points must remain within the paved width. The resulting surface is still clipped to level land, banks, walls and street edges.

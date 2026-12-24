@@ -818,7 +818,7 @@ async function places1933(ground) {
     dairy_exhibit: { part: 0, stand: [2343.0, -2470.0], look: [2326.9, -2435.5] },
     states_building: { part: 0, stand: [2424.0, -2745.0], look: [2457.1, -2711.9] },
     foods_agriculture: { part: 0, stand: [2388.0, -2480.0], look: [2403.3, -2492.9] },
-    illinois_host_house: { part: 0, stand: [1936.0, -2660.0], look: [1911.5, -2649.0] },
+    illinois_host_house: { part: 0, stand: [1936.0, -2660.0], look: [1918.07, -2647.65] },
     general_exhibits: { part: 5, stand: [1976.5, -3222.0], look: [1957.4, -3215.0] },
     american_radiator: { part: 0, stand: [1946.0, -3515.0], look: [1929.0, -3515.0] },
     midway_funhouse: { part: 0, stand: [2161.0, -4349.6], look: [2148.4, -4352.3] },

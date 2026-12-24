@@ -141,7 +141,8 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
   const center = screen[0].map((x, i) => (x + screen[3][i]) / 2);
   assert(Math.hypot(center[0] - wilson.of[0], center[1] - wilson.of[1]) < .02,
     'the visitor faces Wilson’s poles between the two shows');
-  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3],['illinois_host_house',0,8]]) {
+  // T-4606: the Host House's front is the portico on the Avenue of Flags (guide, p. 90), not its back on the bus lane.
+  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3],['illinois_host_house',0,15]]) {
     const poly = sites.find(s => s.id === id).parts[part].pts;
     const target = d.byId('place',id).of;
     const midpoint = poly[edge].map((v,i) => (v+poly[(edge+1)%poly.length][i])/2);
