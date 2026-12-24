@@ -1,7 +1,7 @@
 /** T-4199. See EXHIBIT-HALLS.md for the April plans, photographs, colour
  * plates and limits. These surfaces belong to the original district batch. */
 import { signWriter } from './exhibition-signs-1933.js';
-import { facadeFrame } from './exhibition-facades-1933.js';
+import { facadeFrame, eaglePortal, wallFields, roofRail } from './exhibition-facades-1933.js';
 
 const ivory='#fff4d8', gold='#edaf3d', silver='#d4d6d2', ash='#a59f92';
 const marine='#204477', dark='#212b40', wine='#bd3430', teal='#3a8576';
@@ -52,7 +52,7 @@ function boardJoints({panel},x0,x1,y0,y1,light) {
 // T-4602. A wall with openings cut through it: a reveal round each and its glass or
 // door set back, so a front has shade in it at any hour. Heights are above the datum;
 // foot is the absolute height the wall is carried down to.
-function openWall(face,datum,foot,top,holes,tint,api,{x0=0,x1=face.w,deep=.34,reveal=ash}={}) {
+export function openWall(face,datum,foot,top,holes,tint,api,{x0=0,x1=face.w,deep=.34,reveal=ash}={}) {
   const {xy}=face, {strip,slab}=api;
   const cuts=[x0,x1,...holes.flatMap(h=>[h.l,h.r])].sort((a,b)=>a-b);
   for (let i=1;i<cuts.length;i++) {
@@ -74,7 +74,7 @@ function openWall(face,datum,foot,top,holes,tint,api,{x0=0,x1=face.w,deep=.34,re
 }
 
 // Shop glazing at the back of a reveal: one pane, slim upright bars, a transom.
-function shopGlass({panel},{l,r,lo,hi},api,{bar=silver,pitch=1.15,deep=.34,pane='#435966'}={}) {
+export function shopGlass({panel},{l,r,lo,hi},api,{bar=silver,pitch=1.15,deep=.34,pane='#435966'}={}) {
   panel(l,r,lo,hi,pane,-deep);
   const n=Math.max(1,Math.round((r-l)/pitch)), t=api.light?.035:.028;
   for (let k=api.light?1:0;k<=(api.light?n-1:n);k++) {
@@ -86,7 +86,7 @@ function shopGlass({panel},{l,r,lo,hi},api,{bar=silver,pitch=1.15,deep=.34,pane=
 }
 
 // A pair of doors at the back of a reveal, with kick plates and long pulls.
-function deepDoors({panel},{l,r,lo,hi},api,{leaf='#3d4f58',pane='#486276',deep=.34}={}) {
+export function deepDoors({panel},{l,r,lo,hi},api,{leaf='#3d4f58',pane='#486276',deep=.34}={}) {
   panel(l,r,lo,hi,leaf,-deep);
   const mid=(l+r)/2, head=Math.min(hi-.1,lo+2.25);
   for (const [a,b] of [[l+.1,mid-.07],[mid+.07,r-.1]]) {
@@ -804,6 +804,17 @@ const courtFields=[
   {10:[[marine,'half'],[wine,'stripe'],[marine],[wine,'diagonal'],
        [teal,'half'],[marine,'stripe'],[marine,'diagonal']]}
 ];
+// T-4601. Leaf 58 letters the exhibitor's name on the terrace front under each bay. The
+// legible names left of the gap (NEW YORK, IOWA, WASHINGTON, OHIO, DAKOTA, GEORGIA) run in
+// the order of the guide's walk (pp. 89-91, 212), so the guide supplies the rest. Bays with
+// no exhibitor on the guide's walk keep a plain front (L-1933-states-names-4601).
+const courtNames=[
+  {9:['WISCONSIN','PUERTO RICO','ILLINOIS',,,'NEW YORK','IOWA','WASHINGTON']},
+  {7:['OHIO','NORTH DAKOTA','GEORGIA','CALIFORNIA'],0:['INDIANA','MINNESOTA']},
+  {10:['TEXAS','MISSOURI'],9:['SOUTH DAKOTA',,'ARKANSAS',,,'WEST VIRGINIA']},
+  {10:['MISSISSIPPI',,'MICHIGAN',,'COLORADO',,'FLORIDA']}
+];
+const courtCaps={X:[[[.04,0],[.86,1]],[[.04,1],[.86,0]]]};
 // Leaf 58. The terrace stands about one sixth of the elevation
 // above the garden. Preserve the existing grade and the .70 m projection.
 const terrace=3.42;
@@ -971,6 +982,12 @@ function westReturn(face,north,roof,h,datum,api) {
     api.strip(p,q,datum+h-.38,datum+h,gold);
   });
   api.slab(pts,datum+h,ash);
+  // T-4601. Leaf 59 and the guide's p. 87 photograph: a gold slab stands behind each white
+  // nose, a little higher and wider on its outer side. Thickness and overhang are estimates.
+  const slab=[point(4.35,-.12),point(5.5,-.12),point(5.5,2*r+.95),point(4.35,2*r+.95)];
+  if (!north) slab.reverse();
+  slab.forEach((p,i)=>api.strip(p,slab[(i+1)%4],datum+roof,datum+h+.95,i%2 ? gold : '#c98a2c'));
+  api.slab(slab,datum+h+.95,gold);
 }
 
 // The south through route lies between two separate mapped wings. The
@@ -1017,6 +1034,29 @@ function courtWalk(record,datum,bottom,api,frame) {
     api.slab(pts,z,'#e5d7bb');
     api.decks.push({pts,y:z,id:'states_building:'+id,kind:'step'});
   };
+  // Leaf 58: the lettered front hangs from the edge of the walk, over the dark openings,
+  // with a low kerb above. It parts at the stair. The arch takes 1.45 bays (see states).
+  const word=signWriter(datum,api);
+  const fascia=(names,arch,face,w)=>{
+    const n=names===courtNames[0][9] ? 8 : names===courtNames[3][10] ? 7
+      : names===courtNames[2][9] ? 7 : names===courtNames[1][7] ? 4 : 2;
+    const pitch=w/(n+(arch ? 1.45 : 0)), scale=face.w/w;
+    const bays=Math.round(w/9), mid=w*(Math.floor(bays/2)+.5)/bays;
+    for(const [a,b] of [[0,mid-2.5],[mid+2.5,w]]) {
+      if(b-a<.3)continue;
+      face.ledge(a*scale,b*scale,2.5,terrace+.3,'#fbf3dd',.06,ash);
+      face.panel(a*scale,b*scale,2.5,2.57,gold,.075);
+      face.panel(a*scale,b*scale,terrace-.03,terrace+.02,'#cfc4a8',.075);
+    }
+    names.forEach((name,k)=>{
+      let x=pitch*(k+.5+(arch && k>=Math.floor(n/2) ? 1.45 : 0));
+      const size=.52, long=size*(name.length-1)*.98+size*.9;
+      // Slide a name that the stair would cross to the clear side of its bay.
+      if(Math.abs(x-mid)<2.6+long/2) x=mid+(x<mid ? -1 : 1)*(2.7+long/2);
+      if(x-long/2<.1 || x+long/2>w-.1) return;
+      word(face,name,x*scale-long/2,2.72,size,'#7c4f1c',{radius:.075,advance:.98,depth:.085,inlay:true,glyphs:courtCaps});
+    });
+  };
   for(const [i,run] of path.entries()){
     // Walk 170 runs within six metres of the northern sill. Keep
     // the stair feet inside that margin, clear of the promenade.
@@ -1040,6 +1080,9 @@ function courtWalk(record,datum,bottom,api,frame) {
       if(j===run.length-1) api.strip(right,xy(w),y-.18,y,ivory);
       api.strip(left,right,y-.18,y-.1,ash);
       api.strip(left,right,y-.1,y,ivory);
+      fascia(i<1 ? (j ? courtNames[1][j===1 ? 7 : 0] : courtNames[0][9])
+        : i===1 ? courtNames[2][j ? 9 : 10] : courtNames[3][10],
+        i===0 && j===0 || i===2, frame(left,right), w);
       const bays=Math.round(w/9);
       const x=w*(Math.floor(bays/2)+.5)/bays;
       const half=2.4, steps=18, rise=terrace/steps;
@@ -1097,12 +1140,19 @@ function states(record,datum,bottom,api,frame) {
       if (!count) {
         panel(0,w,roof-.26,roof,ash,.037);
         // T-4420. The outer walls (guide p. 210: walls white): jointed sheets under a gold line.
-        boardJoints(face,0,w,.28,roof-.26,api.light);
-        panel(0,w,roof-.4,roof-.3,gold,.03);
-        if (w>25) {
-          doors(face,w/2,3.2,0,3.3,api.light);
-          ledge(w/2-2.45,w/2+2.45,3.3,3.53,ivory,1.12,ash);
+        // T-4601. In the tinted fields of the lagoon walls (leaf 59), with the same blue
+        // portal and gilt eagle, and the white rail along the roof edge.
+        if (w>13) {
+          const [grey,green,cream]=['#d3d8da','#bccfc0','#f8f0d2'];
+          const c=w/2, big=w>25, half=big ? 6.2 : w*.29;
+          wallFields(face,w>33 ? [[0,c-half-8,cream],[c-half-8,c-half,green],[c-half,c+half,grey],[c+half,w,cream]]
+            : big ? [[0,c-half,green],[c-half,c+half,grey],[c+half,w,cream]]
+            : [[0,c-half,cream],[c-half,c+half,j%2 ? green : grey],[c+half,w,cream]],.28,roof-.42);
+          if (big) eaglePortal(face,datum,api,c);
         }
+        boardJoints(face,0,w,w>25 ? 5.9 : .28,roof-.4,api.light);
+        panel(0,w,roof-.4,roof-.3,gold,.03);
+        if (w>9) roofRail(face,.1,w-.1,roof,api.light);
         return;
       }
       for (let u=1.17;u<w-.35;u+=w/count) {

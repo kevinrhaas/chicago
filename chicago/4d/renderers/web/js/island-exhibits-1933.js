@@ -4,6 +4,7 @@
  * Face indices refer to that survey order. See ISLAND-EXHIBITS.md. */
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { hostWall, hostClerestory, hostPier, hostCheeks } from './host-house-1933.js';
 
 const milk='#faf6e8', silver='#d2d5ce', pewter='#959f9d', ochre='#ba8a3b';
 const scarlet='#c7472e', lagoon='#215b77', saffron='#edc84e';
@@ -729,9 +730,17 @@ function host({parts},datum,bottom,api) {
   const [base,north,south,drum,shaft]=parts;
   const frame=facadeFrame(datum,api);
   const word=signWriter(datum,api);
-  shell(api,datum,{...base,wall:silver},bottom,(a,b,i)=>{
+  // T-4602: the low walls and the tower's piers are drawn in host-house-1933.js.
+  api.slab(base.pts,datum+base.height_m,base.roof);
+  base.pts.forEach((a,i)=>{
+    if (i===12 || i===13) return; // inside the south wing
+    const b=base.pts[(i+1)%base.pts.length];
     const face=frame(a,b), {w,ledge}=face;
+    hostWall(face,datum,bottom,base.height_m,api,i===8 ? {windows:[2.5,w-2.5],door:w/2} :
+      {windows:i===3 ? [w*.18,w*.5,w*.82] : [0,5,10].includes(i) && w>4.6 ? [w/2] :
+        i===15 ? [2.4,w-2.4] : i===19 ? [3,w-3] : []});
     if (i===15 || i===19) {
+      hostCheeks(face,api.light);
       doors(face,w/2,3,2.61);
       ledge(0,w,2.62,2.98,warm,1.53,pewter);
       for (const k of [-1,1]) {
@@ -745,9 +754,18 @@ function host({parts},datum,bottom,api) {
     }
   });
   for (const part of [north,south]) {
-    shell(api,datum,{...part,wall:silver},bottom,(a,b,i)=>{
-      const {w,panel,ledge}=frame(a,b);
+    api.slab(part.pts,datum+part.height_m,part.roof);
+    part.pts.forEach((a,i)=>{
+      const face=frame(a,part.pts[(i+1)%4]), {w,panel,ledge}=face;
       const h=part.height_m;
+      // T-4602: windows and battens on the sides without a portico.
+      // The north wing's west wall stands behind the lower one up to its roof.
+      if (i<2) hostWall(face,datum,part===north && i===1 ? datum+3.3 : bottom,h,api,{lo:h-1.65,hi:h-.8,
+        windows:part===south && i===0 ? [] : i===1 ? [w*.18,w*.5,w*.82] : [w*.25,w*.75]});
+      else {
+        api.strip(a,part.pts[(i+1)%4],bottom,datum+h,silver);
+        hostClerestory(face,datum,h,api,i===3 || part===south ? [w*.2,w*.5,w*.8] : []);
+      }
       const bays=Math.round(w/4.3);
       if (i===3 || i===2) {
         // The deep portico casts shade across the transoms. Three closely
@@ -780,10 +798,8 @@ function host({parts},datum,bottom,api) {
           for (let x=.23;x<w;x+=.42) panel(x,x+.017,3.37,3.73,silver,1.29);
         }
       }
-      panel(0,w,h-.12,h,pewter,.03);
-      if (!api.light) {
-        for (let x=.14;x<w;x+=1.4) panel(x,x+.045,3.68,h,pewter,.052);
-      }
+      // The battens run on over the canopy, one to each side of every window.
+      if (i>1) for (let x=.14;x<w;x+=api.light ? 2.8 : 1.4) panel(x,x+.045,3.68,h-1.5,pewter,.052);
     });
   }
   // Gold panels, rectangular metal-framed glazing and rooftop letters
@@ -791,7 +807,7 @@ function host({parts},datum,bottom,api) {
   shell(api,datum,drum,bottom,(a,b,i)=>{
     const face=frame(a,b), {w,panel,ledge}=face;
     const h=drum.height_m, u=w/2;
-    if (i===1 || i===3) return;
+    if (i===1 || i===3) return hostPier(face,3.69,h,api.light);
     for (let j=0;j<=6;j++) {
       const x=j*(w-.12)/6;
       ledge(x,x+.12,3.69,h,silver,.13);
