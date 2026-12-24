@@ -52373,6 +52373,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4453.
 **Recorded:** 2026-12-20.
 
+### L-1871-drawn-lamps-4569 — The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces
+**Decision:** On computers, three kinds of 1871 lamp are drawn as a piece of the period-furniture collection in place of the lighting code's rods and globe: a four-globe brass gasolier where a gas house hangs a pendant over its parlour, sitting-room or dining table; a kerosene bracket lamp with a glass font and chimney where a room burns a wall bracket oil lamp; a tin and glass lantern on a hook where a loft, stable, cellar store or works floor burns one. The lamp's light is unchanged: the bake keeps its place, its candela and its colour, and the piece's glass shows the glow the globe showed.
+**Evidence:** Kevin, 2026-12-24 ("Keep at it", on the lamps left over from T-4453). The lamp kinds, their fuel and light are the lamp kit's (interiors/light/lamps.json); no record says which fitting a house or a loft held.
+**What is reconstructed:** The three pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449), their sizes (the gasolier 0.53 m across and 0.7 m tall, the bracket lamp 0.45 m, the lantern 0.35 m), the gasolier's four globes for one pendant's light, the wall each bracket lamp and lantern is put on (the one nearest its flame), the hook and the rod to the ceiling. A hotel's public rooms keep their branched gasoliers and every other lamp its drawn rods and shade.
+**How to resolve:** Draw the fittings from dated trade catalogues of gas fixtures and kerosene lamps, or from photographs of Chicago interiors before the fire, when found.
+**Ticket:** T-4569.
+**Recorded:** 2026-12-24.
+
 ### L-1871-church-hall-pieces-4580 — Pews, a pulpit, benches, a judge's bench and long tables drawn from AI-drawn references
 **Decision:** On computers, draw the 1871 churches' pews (walnut at the Second Presbyterian, oak at St. Michael's and on the Court House spectators' benches), the Second Presbyterian pulpit, its lecture room's benches, the circuit court's judge's bench and the Board of Trade president's desk, and the long tables of the Court House, the Chamber of Commerce, Field & Leiter and the trades' rooms from 3D pieces made from AI-drawn reference pictures of each kind ("American, about 1870"). A pew, bench or table keeps its ends at their own size and draws its plain middle to its slot's length (2.4 to 7.2 m), so a long pew is one pew, not a stretched one or a short one. Phones and the Light tier keep the procedural models.
 **Evidence:** Kevin, 2026-12-24 (thread "Furniture": "Keep at it and work 10 streams in parallel"; card "Run all ten"). No picture of the Second Presbyterian Church's, St. Michael's, the Court House's or the Chamber of Commerce's furniture is known; the drawings are generic period types and evidence of nothing in these rooms.
