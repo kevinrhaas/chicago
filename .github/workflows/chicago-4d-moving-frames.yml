@@ -21,17 +21,10 @@ name: Chicago 4D — moving frames
 # throttle somebody chose; the desktop reading is the one on this runner that is
 # not scaled by a factor, which is why the ceilings are written against it.
 #
-# T-3259. TWO JOBS, EACH UNDER A CEILING IT CAN MEET. Both steps used to share
-# one 30-minute job, and on a busy fleet they no longer fit in it: measured on
-# 2026-10-30, setup (checkout, Playwright, publish) took about 3 min, the walk
-# 14-20 min and the phone 10-12 min, so #1463 and #1470 were cancelled by the
-# timeout on successive heads with zero FAILs — and the merge gate reads a
-# cancel as red, so a green PR could not merge. Split, each job pays its own
-# setup, holds about 1.7x its slowest measured run, and the two run side by
-# side, so the leg's wall time falls from ~33 min to ~23. A newer push to the
-# same PR cancels the run it supersedes (that head is no longer the PR's, and
-# the gate reads the head's own run), so a stack of heads does not queue four
-# browser runs for one verdict.
+# T-3259. Keep the moving-frame and upload checks independent. On 2026-12-23
+# the three sequential upload scenarios hit 25 minutes three times on #3199
+# during the 1904 detail switch. Run the existing CHECK_ONLY cases in parallel
+# and preserve the upload-release status for the merge gate.
 
 concurrency:
   group: chicago-4d-moving-frames-${{ github.ref }}
@@ -78,9 +71,12 @@ jobs:
         working-directory: chicago/4d
         run: node tools/measure_walk_frames.mjs --only desktop --verify --gate
 
-  upload-release:
+  upload-release-part:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1835', 'desktop', '1904']
     runs-on: ubuntu-24.04
-    # ~3 min setup + the phone's 10-12 min (2026-10-30).
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -130,13 +126,18 @@ jobs:
         working-directory: chicago/4d
         run: bash tools/publish.sh
 
-      # T-2158. A phone lets go of its geometry's page arrays once the GPU has
-      # them, and the smoke keeps them (its probes read vertices back), so this
-      # is the run that holds the release to account: a phone boots 1835, lets
-      # go, still answers a tap on every layer that keeps a position for one,
-      # walks to a held-back chunk, raises the detail, and a desktop releases
-      # nothing. Ten to twelve minutes on 2026-10-30 (about three when T-2158 wrote
-      # it), on the mirror published above.
-      - name: A phone keeps the town on the GPU, not twice
+      - name: Check uploaded geometry and picking
         working-directory: chicago/4d
+        env:
+          CHECK_ONLY: ${{ matrix.part }}
         run: node tools/check_upload_release.mjs
+
+  upload-release:
+    needs: upload-release-part
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every upload scenario to pass
+        env:
+          RESULT: ${{ needs.upload-release-part.result }}
+        run: test "$RESULT" = success
