@@ -3214,7 +3214,6 @@ export class HumanActor {
         this.actions.apply(clipDt, h); h.viewer = null; h.plant = null; h.task = null; h.cloth = null;
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
-      if (this.taskState?.kind) this.placeTaskThings(clipDt);
       if (T) t = T.lap('skeleton', t);
       // Last, the skirt over wherever the legs went.
       if (this.skirt?.bound) {
@@ -3222,6 +3221,12 @@ export class HumanActor {
         this.skirt.apply(clipDt, k); k.gait = null;
         if (T) t = T.lap('cloth', t);
       }
+      // T-4329 (H44): the tools into the hands after the skirt, so the guard that keeps a tool out
+      // of the cloth (keepToolOut, keepThingOut) reads this frame's skirt, not the last one's: laid
+      // before it, an axe at a frock coat's side went 1-5 cm into the skirts for a frame or two each
+      // stride (tools/qa_people_motion_cpu.mjs). The skirt reads only the legs and the root, never
+      // the tools or the hands.
+      if (this.taskState?.kind) this.placeTaskThings(clipDt);
       // T-4306: a wrist keeps only its share of a turn about the forearm; the hand stays put.
       if (this.joints?.bound) this.joints.apply();
       // T-3553: and nothing any layer did leaves a bone that is not a number (a limb drawn nowhere).
