@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4126, ts: '2026-12-24T04:15:00.549Z', date: 'Dec 23, 2026, 10:15 PM CT', title: 'Coachmen stay with their carriages during household outings', kind: 'fix',
+    items: [
+      'While Henry Windish drives the Pullman carriage in 1904, another resident can take a turn outside the house.',
+    ] },
   { v: 4125, ts: '2026-12-23T22:26:53.540Z', date: 'Dec 23, 2026, 4:26 PM CT', title: 'Watch the grandstands fill', kind: 'improvement',
     items: [
       'See spectators from across the Wild West arena, Lake Park ball grounds, Florida Show and Wings of a Century.',

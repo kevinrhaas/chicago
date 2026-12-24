@@ -1345,6 +1345,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   }
   /** An inside-only person's figure, built at the door they were asked for at. */
   function summon(entry, door) {
+    // An offer made before a coach claimed its driver may still be pending.
+    if (humans.transferred?.(entry.person)) return null;
     if (entry.care_only) return null; // infants never acquire an independent walking actor
     // T-3553: one the crowd draws out of doors now is built where it draws them, already out,
     // never at their door while the street one is taken away (one person, drawn once).
@@ -1768,7 +1770,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const entry = insideOnly.filter(x => x.person !== keyOf(p) && x.home === where && (!adult || !CHILD_RE.test(x.asset_id ?? ''))
         && (!supervised || p.entry.caregivers?.includes(x.person))
         && (!x.supervised || x.caregivers?.includes(keyOf(p)))
-        && allows(x.person, { e: p.actor.e, n: p.actor.n })
+        && !humans.transferred?.(x.person) && allows(x.person, { e: p.actor.e, n: p.actor.n })
         && (!p.entry?.door || x.door === p.entry.door) && onDate(date(), x.presence)
         && !spanAt(dayOn(x, date(), x.person), hour())?.away
         && !spawned.some(m => m.entry === x))
@@ -2393,7 +2395,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!span || span.indoors || span.away || !span.at || (last?.date === date() && last.span === span)) return false;
       // T-3553: one the crowd draws out here already is the crowd's: it builds them where it
       // draws them as the visitor comes up (`materialize`), never a second of them from the door.
-      if (drawnAt?.(entry.person)) return false;
+      // T-3553: a coachman on his box is absent from the crowd but still
+      // belongs to the coach. Leave this outing slot for another resident.
+      if (humans.transferred?.(entry.person) || drawnAt?.(entry.person)) return false;
       return dist(pt(span.at), v) < 45 && (!about || about.open || dist(pt(span.at), about) <= about.r);
     });
     // Stable per-person staggering, rotating among everyone eligible this hour.
