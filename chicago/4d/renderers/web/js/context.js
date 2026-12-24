@@ -1161,6 +1161,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     meshes.push(...traffic.group.children);
     for (const {mesh,pick} of traffic.pickTargets) pickable.set(mesh,pick);
     out.cityTraffic=traffic;
+    // T-4589: the drivers are figures of the shared people layer; hand them the people's store with the fair's.
+    { const host = out.fairFigures ??= {}, attach = host.attach, dispose = host.dispose;
+      host.attach = (store) => { attach?.(store); traffic.figures?.attach(store); };
+      host.dispose = () => { dispose?.(); }; }
     const before=out.update;
     out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); traffic.update(dt,camera); };
   }

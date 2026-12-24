@@ -809,7 +809,9 @@ async function places1933(ground) {
     // T-4575 (round-7 audit item 24). The search set the visitor east of the lot, 10 m from the
     // blank back of the outdoor sets. Stand north-west of the Sound Stage instead, by the fountain
     // lawn, where the drum's lettering, its canopy and the long block's roof letters are in view.
-    hollywood_1933: { part: 0, stand: [2386.0, -3590.0], look: [2411.7, -3600.7] } };
+    hollywood_1933: { part: 0, stand: [2386.0, -3590.0], look: [2411.7, -3600.7] },
+    // T-4592. The Electrical court's stand faced a blank glass wall: turn it to the fountain.
+    electrical_court: { part: 12, stand: [2322.0, -3190.0], look: [2362.5, -3181.5] } };
   for (const site of entries) {
     if (fixed[site.id]) {
       const { part, stand, look } = fixed[site.id], poly = shape(site.parts[part]);

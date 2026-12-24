@@ -52814,3 +52814,300 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A photograph of the lagoons with gondolas under way, or the concession's record.
 **Ticket:** T-4575.
 **Recorded:** 2026-12-24.
+
+### L-1933-lot-cars-near-4589 — The fair lots' cars drawn each at its own distance, glazed, with a plainer car for the middle distance
+
+**Decision:** Amends L-1933-car-fidelity-4572 (the parked car in the fair lots) and L-1933-rounded-vehicles-4447 (its far form). The owner, on a phone, still found the cars "pretty blocky": the lots chose a level of detail for a whole tile of 100 to 312 cars by the distance to the tile's middle, so a car 3 m away could be the far box. Every car's place, facing and paint are unchanged. (1) Each car is now drawn by its own distance from the eye: the modelled car within 25 m on Light (the best car within 20 m and the modelled car to 50 m on Full), a plainer car to 70 m (120 m on Full), and the far form beyond. (2) The modelled cars' windscreen, back light and side windows are tinted glass seen through (the side windows are drawn wound up, where they were drawn wound down). (3) The plainer car (about 220 triangles) has a hood narrower than the body, a cabin with a rounded roof and its black fabric insert, four black fenders over eight-sided wheels with pale hubs, running boards, a spare, lamps and bumpers. (4) The far form (38 triangles; it was 28) gains a hood narrower than the body. (5) The Light car's fenders are turned in six chords, not four.
+**Evidence:** None specific to the shapes, as L-1933-car-fidelity-4572. koss_century_progress_panorama_1933 shows close rows of closed cars in the lots; nothing in it is near enough to read a window or a wheel.
+**What is reconstructed:** That the windows are up; the glass's tint; the plainer car's and the far form's massing; the distances at which one gives way to another.
+**How to resolve:** A dated 1933 photograph of the fair's parking fields close enough to read the cars' bodies and whether their windows stood open.
+**Ticket:** T-4589.
+**Recorded:** 2026-12-24.
+
+### L-1933-traffic-drivers-4589 — Drivers of the shared people layer at the wheel behind glazed windows; no box figures
+
+**Decision:** Amends L-1933-city-traffic and L-1933-car-fidelity-4572 (the moving sedans, coupes and stake trucks, the streetcar and the double-deck coach). The driver was a box figure behind opaque glass, and the streetcar and the coach carried box riders behind theirs. (1) A near sedan, coupe or truck has its windscreen, door, quarter and back lights cut out of the cab and glazed with tinted glass seen through, and a cabin behind them: a dark lining at the belt, the benches' backs in brown mohair, and the upper rim of a steering wheel on the left. (2) The nearest moving ones (within 40 m and four at once on Light; 70 m and nine on Full) carry a driver: the 1904 suit body of the shared people layer in a suit and hat of 1933 dealt by the fair's own men's wardrobe, seated, both hands closed on the wheel, drawn from the chest up (what a door hides is not drawn). Three drivers are drawn (two on Light), of different suits and complexions. On Full and Balanced two cars and coupes in five also carry a passenger beside the driver (four at once at most): the 1904 lady's body of the same layer in a dress and hat of 1933 dealt by the fair's women's wardrobe, her hands in her lap. Further off, or before the people have loaded, the seats are empty behind the glass. (3) The box riders, motorman and conductor of the streetcar and the box riders of the coach are removed; those two keep their dark, sky-holding panes and nobody is drawn aboard. Parked cars stand empty. (4) On Light the moving vehicles' roof and hood corners are turned in three steps (two showed as flat chamfers), their headlamps in 12 sides and their wings get a point where the profile creased.
+**Evidence:** None for any driver, rider or car interior on these streets. That closed cars of 1928-33 had glass all round, a bench before and behind and the wheel on the left is general knowledge of the period, not a cited source.
+**What is reconstructed:** Every driver and passenger: who drives and who rides, their dress, complexion and posture; that each driver is a man and each passenger a woman, and how many cars carry one; that the windows are up; the glass's tint; the cabin's lining and seats; that the streetcars and coaches show nobody aboard (an omission forced by cost, not a claim that they ran empty).
+**How to resolve:** Dated 1933 street photographs of the South Side close enough to read drivers and passengers; a Chicago Surface Lines or Chicago Motor Coach interior photograph for the riders, drawn on the people rigs when it can be afforded.
+**Ticket:** T-4589.
+**Recorded:** 2026-12-24.
+
+### L-1933-north-gate-blocks-4590 — Red and blue blocks on the two northern ticket projections
+
+**Decision:** Amends L-1933-north-pylons-4574 (four slab pylons across the plaza; nothing above the ticket range). The slab pylons stay. The two northern projections of the ticket range each carry a plain block of seamed sheet rising through the cover to 7.3 m: blue on the first, red on the second, with a white block 4.85 m high on the red one's roof on the side of the plaza. The dark seams of the slab pylons are turned to face outward on both broad faces.
+**Evidence:** The Official View Book, PDF page 10 (`century_of_progress_1933_official_view_book`), an artist's view east over the ticket range, draws three low booths with rounded ends and, north of them, a plain red block about twice the height of the cover with a lower white block against it and a blue block beyond. The Official Guide p. 195 (`century_of_progress_1933_official_guide`) has the visitor pass "the main gate with its box offices, between the blue and red pylons". The April Sanborn plan (`sanborn_1933_century_progress`) maps five projections on the curve. The Elmhurst print M79.11.32 (`elmhurst_century_progress_prints_1933`) shows the entrance's seamed sheet.
+**What is reconstructed:** That the two northern projections are the View Book's blocks, the blocks' plan (each projection's outline drawn in to 58 per cent), their heights, the seams' spacing, the cap, and the white block's size and place.
+**How to resolve:** A photograph of the 12th Street gate from Leif Eriksen Drive or from the Field Museum; the architects' drawing of the entrance.
+**Ticket:** T-4590.
+**Recorded:** 2026-12-24.
+
+### L-1933-north-plaza-stand-4590 — The round stand, its hedge and five trees in the North Entrance plaza
+
+**Decision:** Amends the plaza furnishings of L-1933-exhibition-districts (a loudspeaker mast 8.6 m high at the centre of the flag circle). The mast is withdrawn. A round stand takes its place: a red floor of two steps 14.8 m across, a ring of clipped hedge, a twelve-sided drum of green glass 4.9 m across and 2.05 m high, and a faceted head of pale panes flaring to 7.2 m across, 3.8 m above the floor. A visitor cannot walk into the stand. Five young maples, 9.4 to 10.8 m high, stand 30.5 m from the centre on the side of the lagoon.
+**Evidence:** The Official View Book, PDF page 10 (`century_of_progress_1933_official_view_book`), draws the stand, its red floor, its hedge and five slender trees, and no mast. The Official Guide p. 195 (`century_of_progress_1933_official_guide`) puts "a circle of American flags and a loudspeaker of unusual size" in the centre of the plaza.
+**What is reconstructed:** That the flaring head is the guide's loudspeaker, every size (read off the artist's figures), the count of sides, the glass colours, the hedge's height, and the trees' places, heights and species.
+**How to resolve:** A photograph of the plaza; the fair's sound-system records (the public address contractor's installation list).
+**Ticket:** T-4590.
+**Recorded:** 2026-12-24.
+
+### L-1933-north-concession-front-4590 — The glazed shop front of the North Entrance concession
+
+**Decision:** Amends the North Entrance concession of entrances-1933.js (a plain service block with a door and a strip window). Its walls to the plaza, to the bridge walk and to the north take a band of seamed sheet under the roof, a glazed front in bays of about 1.55 m on a panelled riser 0.74 m high, a pair of glazed doors under a transom, and cards stood in the windows; its east wall is seamed sheet. The pier of the slab pylon nearest the water carries a cream board lettered "THIS WAY TO PLANETARIUM" on its end face.
+**Evidence:** The Elmhurst print M79.11.32 (`elmhurst_century_progress_prints_1933`) shows such a front under the cover beside the pylon nearest the water, and the board with those words on the pylon's pier. The April Sanborn plan (`sanborn_1933_century_progress`) marks the building "Rest."
+**What is reconstructed:** That the photographed front is this building's, the bay width, the riser and door heights, which walls are glazed, the cards' colours, and the board's size, height and face of the pier.
+**How to resolve:** A camera solve on the print against the plan's ring.
+**Ticket:** T-4590.
+**Recorded:** 2026-12-24.
+
+### L-1933-central-station-arcade-4590 — Central Station's three-arch park front, banded base and tower shafts
+
+**Decision:** Amends L-1933-central-station-walls-4574 (windows floor by floor, round heads on the sixth floor, a base one storey high). The office block takes a banded stone base two storeys high (9.4 m); three tall arched recesses on the park front, each of five tiers of three windows under a half-round light springing at 27.6 m; the same arch at each end and in the middle of the west side with three plain bays between; a row of small round-headed windows under the cornice; a round shaft on each corner of the tower with a cone above the clock; and three tall narrow lights to each face of the belfry.
+**Evidence:** HABS IL-1106 photograph 1 (`habs_il_1106_illinois_central_station`) shows the north front and west side: the banded base and carriage arch, the three arches of the park front, the first two arches and the plain bays of the west side, the small arched windows under the cornice, and the tower's corner shafts, belfry lights and dials.
+**What is reconstructed:** Every height (fractions of the 157 ft roof read along one vertical of the photograph), the bay and window widths, the west side south of the second arch, the shafts' radius, and the south and east sides.
+**How to resolve:** A camera solve on HABS photograph 1 and on Detroit Publishing LC-D4-13260.
+**Ticket:** T-4590.
+**Recorded:** 2026-12-24.
+
+### L-1933-grant-park-crowns-4590 — Grant Park's tree crowns as rounded leaf masses
+
+**Decision:** Amends L-1933-grant-park-4418 (each tree a twenty-faced ball on a stick). Each crown is one to six rounded masses, rippled, shaded smooth and paler above, under a drawn sheet of small leaves; the trees within 300 m of Central Station (232 m in the Light tier) take three or six masses and a loose outer layer of leaves, with gaps cut between the leaves, the rest one mass.
+**Evidence:** The 1938 aerial photograph (`ilhap_cook_1938_bwq_8_50`) gives the groves and rows, as before. No photograph of an individual tree was read.
+**What is reconstructed:** Every crown's form, size, colour and leaf pattern.
+**How to resolve:** A ground photograph of the park south of the fountain in the early 1930s, for species and habit.
+**Ticket:** T-4590.
+**Recorded:** 2026-12-24.
+
+### L-1933-science-court-lawn-4591 — The Hall of Science court laid as three hedge-bordered lawns with young trees
+
+**Decision:** Amends L-1933-hall-of-science ("The planter layouts, vines, shade structures, courtyard reflections and flag movement approximate the summer views"). The Court of Honor is no longer one paved floor. Between the walks the model already had (the portico walk under the north wing, the carillon axis, the south wing walk, the waterside terrace) and a 12 m apron at the foot of the terrace, three panels are left as grass: 1,649 m² north of the axis, 2,210 m² south of it and 387 m² under the south wing (4,246 of the 12,848 m² that were paved). Each has a clipped hedge 0.6 m high half a metre inside its edge (37 lengths). Fourteen young trees stand in them: three maples of 5 to 6.5 m at the terrace end of the north lawn, five elms of 7.4 to 8.8 m (three in the south lawn, one mid-court, one north), and six more maples at the terrace end of the south lawn and under the south wing. Six flower beds, 12 to 14 m by 2 m, lie inside the hedges along the axis and the wing walks. The four evergreens framing the carillon from the court stand are planted in the north lawn, not raised in tubs on paving, and three court benches move to the walks beside the grass.
+**Evidence:** century_of_progress_1933_official_guide: p. 21 (a panel of turf open in the opening-day crowd below the terrace, two or three young bare trees at its far end, a man crossing the grass); p. 31 (the court floor dark turf between a low wall on the bank and the terrace, three broad-crowned young trees left of the carillon, one mid-court, one right); p. 78 ("twenty acres of smooth, hedge-bordered lawn studded with green and flowering shrubs"; maples, elms, lindens, horsechestnuts and Lombardy poplars, all from Illinois "except the cedars"; the bedding plants); p. 79 ("Cypresses and the Carillon"). The April Sanborn (sanborn_1933_century_progress) draws no plan of the court.
+**What is reconstructed:** The outline and number of the lawns, the width of every walk between them, that these lawns had hedges, every tree's place, kind and height, the beds and their colours, and the evergreens' places. The low wall along the bank and the reeds of p. 31 are not built.
+**How to resolve:** A plan of the court (Vitale and Geiffert's planting plan, or an aerial photograph of the Hall of Science in the 1933 season) and a dated view of the court floor in summer.
+**Ticket:** T-4591.
+**Recorded:** 2026-12-24.
+
+### L-1933-soldier-field-outer-wall-4591 — Soldier Field's rear openings carried under the colonnades
+
+**Decision:** Soldier Field's rear openings were already a reconstruction (BURNHAM.md: "Stone colors, seat bands, column spacing, shafts and rear openings are reconstructed"). The bays of the stands' rear wall (a dark entrance to 4.5 m and a recessed opening from 6.8 to 9.2 m in each bay of about 8.5 m, a pier between bays) now continue across the outer wall under the east and west colonnades, which had been one blank face 116 m long each, with a lintel over each entrance, a sill under each upper opening, a 1.05 m plinth and, on Full detail, a string course at 5.5 m. The piers show on Light detail too.
+**Evidence:** sanborn_1933_century_progress (the outline, the stands' 40 ft and the colonnades' 70 ft); century_of_progress_1933_official_guide (p. 116, a concrete horseshoe). No photograph of the stadium's outer wall is on file.
+**What is reconstructed:** Every opening, pier, lintel, plinth and course of the outer wall: their number, size and spacing.
+**How to resolve:** A photograph of Soldier Field's east or west front from the 1920s or 1930s, then a camera solve for the bay count and the openings.
+**Ticket:** T-4591.
+**Recorded:** 2026-12-24.
+
+### L-1933-hollywood-view-book-4592 — Hollywood's studios, approach walk and planting drawn to the View Book
+
+**Decision:** Amends L-1933-hollywood-studios-4423. The Sound Stage keeps its drum, rim letters and blue canopy and gains what the View Book's drawing shows round them: a dark base course, three pairs of glazed doors under the canopy where the walk arrives, a dark board hung under the canopy's edge (no wording), a pale swept screen closing the canopy against the long studio, and two slim pale conduits up the drum. The long studio's top 2.9 m is a frieze standing 0.14 m proud, ruled with fine lines over one shadow line, with a coping and base course; its court side has two tall scene doors on an overhead track and a stage door. The lower studio has a base, coping and doors. A 6 m walk leads from the lagoon promenade to the canopy between borders of orange-red flowers and ten small clipped evergreens, with three young trees on the lawns; a 4 m walk runs along the studio front, the court before the outdoor sets is paved, and two short walks join it to the lake promenade. The outdoor sets' backs and ends are canvas flats on a timber frame with stage braces to the ground. Spoor's Spectaculum has a base course, coping, pilaster strips and blank framed poster cases on its three plain walls.
+**Evidence:** century_of_progress_1933_official_view_book (PDF page 40: the drum, the canopy on slim columns with a dark board under its edge and a pale swept screen at its end, the long block's ruled top band over one firm line, a doorway at its foot, the plain lower block, a broad walk to the canopy edged with orange-red flowers and small conical evergreens, round-headed young trees, a crowd on the walk and along the studio's foot); century_of_progress_1933_official_guide (pp. 127, 216: outdoor sets round a court, Spoor's Spectaculum adjoining); sanborn_1933_century_progress (the parcel labelled HOLLYWOOD, no building or walk drawn).
+**What is reconstructed:** Every line, width and position of the walks and the paved court; the number, spacing, heights and bloom colour of the planting; the doors' number and place under the canopy; the board's size and its being blank; the frieze's depth and the count of its ruled lines; the scene doors, stage door and every door on the sides the drawing does not show; the sets' timber backs and braces; the theatre's pilasters and poster cases. The drawing's fountain stays where T-4423 set it, north of the walk, though the drawing puts it to the walk's right: the Pabst Casino stands where the drawing's lawn would be.
+**How to resolve:** A photograph of Hollywood at the fair, or its concession plan.
+**Ticket:** T-4592.
+**Recorded:** 2026-12-24.
+
+### L-1933-electrical-plaques-4592 — The Electrical Building's two court plaques without their figures
+
+**Decision:** The two court-facing bays that flank the Electrical Building's fluted pylons (the fourth and ninth of its twelve facets) carry the guide's two great plaques: green panels forty feet high, each across its whole 11.2 m bay above the entrance canopy, which now runs under them too. Each has a raised border, a heading in raised pale letters (LIGHT low on the left of the north plaque, ENERGY low on the right of the south one) and three ruled lines standing for the inscription beneath. In place of the sculptured figures, which are not drawn, the north plaque (Stellar Energy) carries rays, three rings and stars and the south one (Atomic Energy) three orbits round a nucleus.
+**Evidence:** century_of_progress_1933_official_guide (p. 53: "a giant bas-relief panel on either side, forty feet high", Atomic Energy and Stellar Energy, with both inscriptions; p. 54: photographs of the Light and Energy plaques beside the pylons); Newberry Curt Teich postcards cited in docs/RESEARCH/worlds-fairs/1933/GARDENS.md and NIGHT.md (417261 and 416764: the plaques green, LIGHT lettered low on the left of the north one; 416134: the plaque directly beside the pylons, above the canopy band).
+**What is reconstructed:** The plaques' exact width and the bays they take; their green; the border; the lettering's size and the ruled lines standing in for the inscriptions; the place of ENERGY on the south plaque; and all of the rays, rings, stars and orbits, which are ours and stand where the sculptors' figures were. The stairs and terrace the photographs show at the plaques' feet are not built.
+**How to resolve:** A camera solve on the guide's p. 54 photographs and the postcards, and the figures drawn from them on the shared people rigs or as true relief.
+**Ticket:** T-4592.
+**Recorded:** 2026-12-24.
+
+### L-1933-island-railway-finish-4592 — Finishes for Enchanted Island's miniature railroad
+
+**Decision:** The miniature railroad's bed is drawn as stone ballast, its sleepers and the coaches' seats as timber, and its rails, locomotive, coaches and platform posts as painted steel, in place of the painted-wallboard default with its sheet joints.
+**Evidence:** century_of_progress_1933_official_guide (pp. 122, 185: a miniature railroad operating in Enchanted Island). No photograph of the train or its track is on file.
+**What is reconstructed:** Every material, as the railway itself is (docs/RESEARCH/worlds-fairs/1933/ISLAND-RAILWAY.md).
+**How to resolve:** A dated photograph of the Enchanted Island train.
+**Ticket:** T-4592.
+**Recorded:** 2026-12-24.
+
+### L-1933-carter-emblems-4593 — Carter's wall paintings, and two picture boards out on the drive
+
+**Decision:** The two pale relief masks over Carter's poster cases are withdrawn. In their place a dark winged emblem is painted flat on the wall just above each case (wings about 1.3 m across, an upright body, a small disc over it), and a loose line drawing fills the panel between the emblem and the lettering. Two framed boards on trestles, each 0.76 by 1.44 m, stand out on the drive about 11 m from Carter's building line and 3 to 4.5 m beyond its north end, facing visitors who come down from the north: the nearer one a head-and-shoulders portrait of a bald man in dark clothes, the other a pale board with dark masses. Carter's lamp globe and the two globes on Ripley's piers are drawn with more sides and shaded round.
+**Evidence:** chicagology_midway_views (the street photograph, midway.jpg, 934 by 557: the emblem over the north case at about x 821-866, y 197-220, the line drawing above it at x 823-870, y 152-195; the boards at x 817-859 and x 905-934, y 335-417); newberry_midway_1933 (card 417212, the same exposure). The print shows no relief above the cases. At the fitted camera (MIDWAY.md) the boards' feet fall about 41 px below the foot of the wall, which is what puts them out on the drive.
+**What is reconstructed:** The emblem's exact outline and its colours (dark blue wings, a red disc); the line drawing, whose subject cannot be read, so its strokes keep only the places of the dark curves; the boards' distance (their feet are partly hidden by the crowd), their trestles and lean, the sitter's features, every colour, and all of the second board beyond its pale ground and dark masses, since the edge of the print cuts it. Visitors can walk through the boards: they are not walking limits.
+**How to resolve:** A sharper print of the same exposure, or another photograph of Carter's front.
+**Ticket:** T-4593.
+**Recorded:** 2026-12-24.
+
+### L-1933-snake-show-umbrella-4593 — The umbrella and ticket box before the Snake Show
+
+**Decision:** A pale umbrella about 1.7 m across stands on a pole 3.7 m out from Clif Wilson's front, toward its north end, with its peak 2.2 m up, and a pale box 1 m high stands beside the pole.
+**Evidence:** chicagology_midway_views (midway.jpg: the canopy at x 212-253 with its peak at y 297, a pale box under it at x 219-227, y 340-357); newberry_midway_1933 (card 417212). At the fitted camera the box's foot puts the pair a few metres out from the wall.
+**What is reconstructed:** Their distance from the wall (between about 2 and 6 m by the print), the number of gores, the box's form and trim, the colours, and what the stand was for. It is drawn as a ticket seller's stand; the print does not say.
+**How to resolve:** A sharper print, or another view of the Snake Show's front.
+**Ticket:** T-4593.
+**Recorded:** 2026-12-24.
+
+### L-1933-odditorium-sign-light-4593 — ODDITORIUM lit from its row of hooded fittings after dark
+
+**Decision:** Amends L-1933-midway-night-4444 ("No new lamps, bulb rows or signs are added"). Still no lamp or bulb row is added, but after dark the letters of ODDITORIUM take a strong even light, as a sign lit from above, in place of the general wash. The ten hoods themselves stay dark. No other Midway sign changes: BELIEVE IT OR NOT stays lit as since T-4444; for TEMPLE OF MYSTERY, CARTER THE GREAT, A REAL TWO-HEADED BABY, the Snake Show's capitals, LINDY LOOP and BOZO the two Chicagology prints show no tubes or lamps that can be made out, so they stay painted letters under the wash. FLYING TURNS and the Cyclone were not re-examined (the Library of Congress scans could not be opened this round) and are unchanged.
+**Evidence:** chicagology_midway_views (midway.jpg: a row of about ten evenly spaced small dark fittings stands on the ledge just over the ODDITORIUM fascia, about x 72-129, y 238-242). Their place and spacing are those of a marquee's sign lamps; the print does not resolve hoods from bare sockets. The white letters of TEMPLE OF MYSTERY carry regular dark marks that could be lamp sockets or stencil breaks; the print cannot settle it, so they are not lit. No night photograph of the Midway was found.
+**What is reconstructed:** That the fittings were lamps, that they were lit on 1 July, and the strength and colour of their light.
+**How to resolve:** A night photograph of the Midway, or a sharper print of the fittings.
+**Ticket:** T-4593.
+**Recorded:** 2026-12-24.
+
+### L-1933-heydey-front-4593 — The Hey Dey as a ride seen from the drive
+
+**Decision:** Amends L-1933-midway-rides-4423 ("a pale panelled skirt, a dark deck ring, a pale centre drum with a booth" and "No name boards are built"). The skirt keeps its height and pale panels but is framed (a red base board, a pale capping, a red bead round each panel) and carries a hand rail on red posts 2 m up. Toward the drive it opens for five steps that rise inside the oval to the platform, between two posts 4 m high carrying a board lettered HEY DEY in the guide's spelling. The centre drum is lowered to an island 1.12 m high with a red kerb, and its booth is an eight-sided kiosk with a dado, a band of glass and a striped pointed roof. The cars are round tubs with high backs and a seat across.
+**Evidence:** As L-1933-midway-rides-4423 (sanborn_1933_century_progress; century_of_progress_1933_official_guide, p. 218, "Hey Dey"; billboard_midway_june_1933; loc_midway_amusement_1933). The framed fence follows the fence round Lindy Loop in chicagology_midway_views (midwaysouth.jpg: dark panels in pale frames round the platform). No picture shows the Hey Dey from the ground.
+**What is reconstructed:** The entrance and where it faces, the steps, the posts and the name board with its lettering, the rail, the island's height, the kiosk and its roof, the tubs' form, and every colour. The fair's Hey Dey may have had none of these in this form.
+**How to resolve:** A ground photograph of the ride, or a Maynes & Illions drawing.
+**Ticket:** T-4593.
+**Recorded:** 2026-12-24.
+
+### L-1933-chrysler-towers-4594 — Chrysler's towers: full-height walls, a concave sweep and a bowed four-slot bay beside each blade
+
+**Decision:** Amends L-1933-chrysler-gallery-4574 and the Chrysler Motors estimates of chrysler-motors-1933.js (the flat three-slot return, 7.16 m long and 2.45 m below the blade, that stood at each tall blade's tip). Beside each of the four 116 ft blades the model now builds: a plain wall as high as the blade, 1.8 m proud of the name wall and running 20.2 m from the name wall's outer end to the blade; a concave quarter-round of 2.2 m radius where that wall meets the blade's side; and in that corner a bay bowed on a 5.2 m radius, 2.0 m proud of the wall at the blade and 0.3 m at its outer end, its top 2.45 m below the blade, with four slots 0.41 m deep whose heads are 1.17 m below the bay's top. The blades now stand about 6.7 m forward of the wall.
+**Evidence:** elmhurst_century_progress_prints_1933 (M79.11.93 from the pool walk, M79.11.66 from the north room's steps, M79.11.65 from the south-east, and M79.11.71 across the test track): all four show the wall beside the blade as high as the blade, the four-slot bay lower and standing in front of it, and a curved top line where the wall meets the blade. Read against the blade's traced length (sanborn_1933_century_progress), the wall's top in the pool-walk and north-steps prints is at the blade's height only if the wall stands 6 to 8 m behind the blade's tip. The earlier stereo study (CHRYSLER-VIEWS.md, "The June skyline") read the same bay as a lower return at the tip.
+**What is reconstructed:** The wall's stand-off from the name wall, the sweep's radius, the bay's radius, projection, width and height, the slots' width, depth and spacing. The prints give no dimension; these are fitted by eye to four views. The round form seen through the gap in the test-track print is not built.
+**How to resolve:** A plan or elevation of the building (Holabird and Root), or a full camera solve of two of the prints against the Sanborn footprints.
+**Ticket:** T-4594.
+**Recorded:** 2026-12-24.
+
+### L-1933-chrysler-roofline-4594 — Names on the terrace roof edge and three-tier disc lamps along the terrace
+
+**Decision:** Amends L-1933-chrysler-gallery-4574. Five names stand as block letters 1.15 m high on the east edge of the viewing terrace's roof, reading from the rotunda northwards PLYMOUTH, DODGE, DESOTO, CHRYSLER, FARGO, evenly spaced along the 123 m edge. Twenty-one white standards stand just inside the terrace rails, thirteen on the east side (alternately 6.1 and 3.5 m high) and eight on the west (3.5 m), each with a conical cap over two discs; the undersides light at night as the showroom lamps do.
+**Evidence:** elmhurst_century_progress_prints_1933: M79.11.93 and M79.11.64 show FARGO at the north end of the roof edge with further names beyond it and the lamps on tall and short standards; M79.11.66 shows DESOTO and CHRYSLER along the same edge and names the lamps' three tiers; the catalogue's descriptions of the two night prints list CHRYSLER MOTORS, PLYMOUTH, DODGE and DESOTO in lights.
+**What is reconstructed:** The letters' height, depth, colour and spacing; that PLYMOUTH and DODGE stand nearest the rotunda in that order; the number of lamps, their spacing and heights, and that all of them light.
+**How to resolve:** A print that shows the whole roof edge square on, or a lighting drawing of the terrace.
+**Ticket:** T-4594.
+**Recorded:** 2026-12-24.
+
+### L-1933-maya-frieze-4594 — The Maya Temple's frieze, cornice, carved panels and terrace band as relief
+
+**Decision:** Amends L-1933-exhibition-districts (the Maya Temple's "repeated blocks" over seven identical door bays). The upper hall now carries, on all four sides, a moulding 0.75 m high over the door line (three members on Full detail), a toothed course and fillet, and a band 1.38 m high that leans out 0.32 m to the roof edge; and at each corner a dark carved stack rising 0.75 m over the roofline under a light cap. The north front alone carries the frieze: over the second, fourth and sixth doors a dark panel 4.4 m wide in a light frame rising 2.2 m over the roofline, with a crest 2.9 m wide and 2 m high above it; over the other four doors a framed niche in the frieze and a crest 2.3 m high over the roofline; and beside each niche two trellis panels. The terrace wall carries a band of upright colonnettes 1.06 m high under its coping, and a three-bar rail stands on every terrace edge but the stair mouth. The carving is drawn as relief only: a bar, two square bosses and one hooked block to a tier. No mask, glyph or figure is modelled.
+**Evidence:** century_of_progress_1933_official_guide, the plate on printed p. 62: the alternation of tall panels and low crests over the doors, the corner stack, the trellis panels and framed niche, the toothed cornice under a dark leaning band, the fluted band and rail on the terrace beside the stair. sanborn_1933_century_progress gives the 12 ft terrace and 40 ft hall.
+**What is reconstructed:** Every dimension of the relief; which doors carry the tall panels (the plate shows three bays of seven); the number of tiers; that the mouldings and corner stacks continue round the ends and back, which no picture shows, and that the frieze there is plain; the rail and colonnette band on the three terrace sides the plate does not show.
+**How to resolve:** A photograph of the temple's ends or south side, and a square-on view of the whole north front (the Tulane expedition's casts were photographed at the fair).
+**Ticket:** T-4594.
+**Recorded:** 2026-12-24.
+
+### L-1933-evening-light-4595 — The fair's golden hour and dusk: a weaker, warmer low sun and a fading sky
+
+**Decision:** Amends L-night-grade-3331 for 1933 only ("Twilight's colours are the shape of a clear evening, not a record of one"). Under 14° of sun the 1933 scene takes its own strengths from the shared grade (renderers/web/js/fair-air-1933.js): the sun's key falls to 60 % of the shared one by 3° (70 % at 6.5°), its colour is nearly the low-sun orange by 5° instead of 1°, and the sky's fill on surfaces is whole down to 5° of sun and falls to 27 % of the shared one by 5° under the horizon. From 14° up, and in every other year, the numbers are the shared ones unchanged. The hour lamps and windows light is the shared one.
+**Evidence:** None for the day itself. The basis is how a clear sky behaves: a sun a few degrees up shines through many times the air it crosses at noon, so it is weaker and redder, and the sky that fills the shadows fades with it. The round-7 audit (finding 8) found the shared grade drew 19:45 "like overcast noon".
+**What is reconstructed:** Every strength and the heights they change at; the weather of the evening (clear).
+**How to resolve:** A dated colour photograph of the fair at sunset or dusk, or a photometric record of a Chicago July evening.
+**Ticket:** T-4595.
+**Recorded:** 2026-12-24.
+
+### L-1933-night-dark-4595 — The fair's night: the Moon and the sky a faint fill, the fair's own light carrying the scene
+
+**Decision:** Amends L-night-grade-3331 and L-moon-stars-4032 for 1933 only ("The night key runs from MOONLESS to FULL of NIGHT_KEY ... a visitor still has to see the streets on a moonless night"). At the 1933 fair the Moon's key is 13 % of the shared night's, the sky's fill 27 %, and the night sky's own colour half, so unlit ground and walls fall dark and the moon's shadows are faint and soft. The exposure the eye adds is the shared one, so every lamp, lit window, floodlit front, fountain and searchlight is as bright as before. Every other year keeps the shared night.
+**Evidence:** century_of_progress_1933_official_guide, pp. 28-29 (the fair's lighting: 15,000 exterior lamps, floodlit fronts, coloured effects) and its night views (pp. 28, 102, 103, 104, 147), which show lit towers and fronts against black ground and sky (docs/RESEARCH/worlds-fairs/1933/NIGHT.md). The round-7 audit (finding 9) found the shared night read as "day-for-night". The guide's photographs are exposures for the lights and do not measure how dark the ground was.
+**What is reconstructed:** How dark the unlit ground, walls and sky are, and the Moon's share. The Moon's place and phase stay computed (L-moon-stars-4032).
+**How to resolve:** A night photograph of the grounds with a known exposure, or a contemporary account of how dark the walks were away from the lamps.
+**Ticket:** T-4595.
+**Recorded:** 2026-12-24.
+
+### L-1933-fair-clock-4595 — The 1933 clock reads Chicago daylight saving time
+
+**Decision:** Amends L-night-grade-3331's clock for 1933 only (time-of-day.js: "Hours are LOCAL MEAN SOLAR TIME at the town's longitude"). The hour a visitor sets in the 1933 scene is read as Chicago's civil time, and the sun, Moon and stars are computed for that hour less the clock's lead over local mean solar time at the datum (87.638° W): 50.55 minutes on Central Daylight Time (30 April to 24 September 1933), and 9.45 minutes the other way on Central Standard Time. So on 1 July the sun sets at about 20:29, 19:45 is the golden hour and 20:45 is dusk. Every other year keeps local mean time. It takes effect when world.js sets the year's clock.
+**Evidence:** iana_tzdb_northamerica (Rule Chicago: daylight time from the last Sunday of April to the last Sunday of September, 1922-1954; Zone America/Chicago, six hours behind Greenwich). The round-7 audit (finding 8) expected 19:45 to be the golden hour. No source on file states which clock the fair's own posted hours used.
+**What is reconstructed:** That the fair's hours were kept by the city's clock.
+**How to resolve:** A fair programme, timetable or newspaper notice of 1933 that names the time its hours are given in.
+**Ticket:** T-4595.
+**Recorded:** 2026-12-24.
+
+### L-1933-air-4595 — The 1933 air: a clear summer day's haze, the same from the air as from the walk
+
+**Decision:** Amends L17 for 1933 only ("the scene's air closes before the eye reaches the apron's outer edge"). The 1933 scene's haze has a density of 0.0005 in place of the shared 0.00089, and is not thickened from the air (the shared haze is 1.6 times denser by 300 m up): a surface keeps 94 % of its own colour at 500 m, 70 % at 1.2 km, 37 % at 2 km and none past 4.7 km, inside this epoch's 7.65 km apron (tools/check_haze_reach.mjs). It takes effect when world.js reads it.
+**Evidence:** None for the day. The round-7 audit (finding 22) found the grounds from 220-260 m "washed in thick blue haze, while 1933 aerial photographs are crisp"; the aerial views on file (the Official Guide's and the View Book's) show the whole length of the grounds clearly from the air.
+**What is reconstructed:** The visibility on 1 July 1933 and the haze's colour (the scene's own horizon sky).
+**How to resolve:** A weather record for the day (visibility at the Chicago station), or a dated aerial photograph.
+**Ticket:** T-4595.
+**Recorded:** 2026-12-24.
+
+### L-1933-south-plats-4596 — Grass plats, walks behind them and front lawns on the South Side's residential streets
+
+**Decision:** Amends L-1933-south-fabric and L-1933-south-ground-4573. On every residential frontage the lot model lays out (not the shop streets, and not the Prairie Avenue study), the sidewalk space is drawn 14 ft (4.27 m) from the kerb to the lot line: a grass plat 2.14 m wide next to the kerb, a concrete walk 6 ft (1.83 m) wide behind it, and one foot between the walk and the lot line. The model's kerbside walk stays in front of shops and wherever a kept survey volume stands in that space; 1.83 m of it is left bare at each end of a run of plats, to join the two walks. Houses, flats, rows and vacant lots on these frontages stand 2.37 m farther back than before. The parkway elms of these frontages stand in the plat, 1.07 m from the kerb (they stood behind the walk). Each kit house's lot has a front lawn from its wall to the walk, drawn as worn turf. City walkers keep to the walk behind the plat.
+**Evidence:** chicago_revised_municipal_code_1905: sec. 2072 (the sidewalk space is 14 ft on streets 66 to 80 ft wide), sec. 2062 (walks laid one foot from and parallel with the lot line; 6 ft is one of the widths listed), sec. 2077 (the rest may be a planted court or grass plat). ilhap_cook_1938_bwq_8_55 for the built-up frontages. No dated street-level photograph of these blocks is on file.
+**What is reconstructed:** That each of these frontages was built to the code's default section and kept it in 1933; the walk's width; the plat's grass and its wear; every front lawn; the elms' places. The model's roadway is 10.5 m wide on every street, so the lot lines are still not surveyed positions.
+**How to resolve:** A dated street view of a Douglas residential block (Calumet, Prairie, Giles or Vernon between 29th and 39th), or the 1938 aerial read at a scale that shows the walk's line.
+**Ticket:** T-4596.
+**Recorded:** 2026-12-24.
+
+### L-1933-south-fronts-4596 — Which face of a South Side building is its front; stoops on the kept survey volumes
+
+**Decision:** Amends L-1933-south-fabric, L-1933-south-fabric-porches-4437 and the South Side wall treatment (SOUTH-WALLS.md). (1) Every store, row and house of the massing is turned by quarter turns (its plan unchanged) so that one known face is its front: the face on its lot's street for a kit building, the face nearest a street (a shop street first, for a store) for a kept survey volume. A shop front and its lit display are drawn on that face only (they were drawn on all four); a store's back has a plain door and sash windows. (2) A house's or row's door is the last bay of each lot, and on the front it stands at the height of its steps: 1.3 m for a row, 1.1 m for a flat, 0.7 m for a frame house. A row house's stoop stands at its door (it stood at the lot's middle). (3) 1,899 stoops, with a concrete walk out to the public walk (6 m at most), are added to the kept houses and rows, in the Prairie Avenue district as well; where there is no room for a stoop the front is turned away from the street and the street door stays at the ground.
+**Evidence:** usgs_jackson_park_quadrangle_1929 and the Sanborn outlines already cited say where the kept volumes stand, not which way they faced. nrhp_black_metropolis_thematic_1986 for store-and-flat buildings fronting the shop streets. No source gives a door or a stoop for any of these buildings.
+**What is reconstructed:** Every front's direction, every door's place and height, every stoop and front walk.
+**How to resolve:** The Sanborn sheet for a block (it draws stoops, porches and store fronts), or a photograph of the building.
+**Ticket:** T-4596.
+**Recorded:** 2026-12-24.
+
+### L-1933-south-billboards-4596 — Billboards drawn as stale, torn and blanked paper
+
+**Decision:** Amends L-1933-south-ground-4573 ("a billboard on posts on about a fifth (a plain coloured sheet; no advertiser is named)"). The sheet on each billboard is drawn as old paper: two sun-bleached fields of colour and a disc, a white margin, the laps of the pasted sheets, rain streaks, and places torn back to an older bill and to the boards; about one board in three is covered with blank paper. No lettering, trade mark or advertiser is drawn. The back of a board shows its boards.
+**Evidence:** None for any design: no dated 1930 to 1933 photograph of a South Side billboard with clear rights is on file, so no advertisement is reproduced.
+**What is reconstructed:** That these lots carried billboards at all (as before), and every mark on them.
+**How to resolve:** A dated, rights-cleared photograph of a billboard on one of these streets; its design then replaces the stale paper on that board.
+**Ticket:** T-4596.
+**Recorded:** 2026-12-24.
+
+### L-1933-south-light-tier-4596 — The phone's tier draws porches, stoops, fences and weeds
+
+**Decision:** Amends L-1933-south-fabric-porches-4437 and L-1933-south-ground-4573 (which drew these on the fuller tiers only). On the Light tier a front porch is its deck, its floors and two front posts (each post one board); stoops, front walks, yard and alley fences and three weed clumps on each vacant lot are drawn as on the other tiers. Back porches, porch rails and the posts at the wall are left out on Light.
+**Evidence:** As L-1933-south-fabric; this changes only which tier draws the reconstruction.
+**What is reconstructed:** Nothing new: the same lots, porches and fences in a cheaper form.
+**How to resolve:** As L-1933-south-fabric.
+**Ticket:** T-4596.
+**Recorded:** 2026-12-24.
+
+### L-1933-midway-photo-crowd-4597 — The crowd before the Midway show fronts, counted from the street photograph
+
+**Decision:** Amends L-1933-saturday-crowd-zones-4435 and L-1933-standing-knots-4575 (which put loose knots before the shows). The Midway street photograph was counted by zone: about 28 people before the Odditorium and the sea-monster front, about 25 before the two-headed-baby front, about 42 packed at the entrance and ticket booth of Carter's Temple of Mystery, about 10 before Carter's posters and 22 to 25 walking or standing in the street, about 130 in all. The model stands 105 single visitors in staggered rows 1.0 m apart and 0.87 m deep against those four fronts (52 at Carter's, 42 of them at its entrance; 25, 10 and 18 at the three fronts north of it), most turned to the front and about one in six turned to a neighbour. They are on every detail tier; a device still draws only its own nearest people (560 on Light).
+**Evidence:** chicagology_midway_views (the street photograph, also at https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg); newberry_midway_1933; billboard_midway_june_1933. The photograph carries no day or hour.
+**What is reconstructed:** Each person's place, facing and dress; that a July Saturday morning looked like the photograph's moment. The counts by zone are a reading of a 934 by 557 pixel scan in which many heads overlap.
+**How to resolve:** A larger print of the photograph, or a dated one of the same fronts.
+**Ticket:** T-4597.
+**Recorded:** 2026-12-24.
+
+### L-1933-landing-parties-4597 — Parties laid in the view ahead where a visitor is set down
+
+**Decision:** Amends L-1933-saturday-crowd and L-1933-standing-knots-4575. Where a visitor is set down (the arrival at the North Entrance, each of the year's tour anchors and each Go to stand inside the fair, 205 places) parties are laid in the cone ahead, 26 degrees each way and 3.6 to 30 m out, on paving and in sight of the stand, until it holds 50 people at the arrival, 42 at an anchor or 26 at a Go to stand: knots of two to four, one or two onlookers turned to what the stand looks at, and short walks across the view. Where the cone is mostly lawn, water or wall the walks up to 62 degrees either side are used instead. The first 10 m straight ahead stay open and every stand keeps 3.4 m clear. Nobody is put on grass, so the Hall of Science court's new lawns stay empty.
+**Evidence:** As L-1933-saturday-crowd (billboard_fair_attendance_july_1933; lohr_fair_management_sky_ride, p. 184). No source places any of these parties; the stands are the application's own.
+**What is reconstructed:** Every party, and the rule that the crowd is thicker where the application sets a visitor down. It is a choice made for small screens, which draw few people at once, and not a claim about where the 1933 crowd stood.
+**How to resolve:** Dated crowd photographs of each court and forecourt.
+**Ticket:** T-4597.
+**Recorded:** 2026-12-24.
+
+### L-1933-roller-chairs-in-use-4597 — Roller chairs on tour, each pushed by a student with a seated rider
+
+**Decision:** Amends L-1933-roller-crew-4430 (which drew a student only once a visitor hired a chair). Eleven Daggett roller chairs are in use on a July Saturday, one each on the North Entrance plaza, the Avenue of Flags, the Hall of Science court, the General Exhibits boulevard, the Electrical Group court, the Court of States, the Agricultural Building approach, the Midway, before the Midway shows, the General Motors and Chrysler forecourts and the Travel and Transport grounds. Each rolls at 1.08 m/s up and down a straight 27 to 93 m long, turning in a 1.5 m half circle at each end, a seated rider in it and a student walking behind at the push bar. Walkers and standing parties keep 2.15 m off the loop. The two stations and the visitor's own hire are unchanged.
+**Evidence:** century_of_progress_1933_official_guide (p. 144, wheel chairs and jinrikishas for hire; p. 185, the Daggett Roller Chair Company; p. 195, chairs "pushed by college boys who are also able to give information about the exhibits", $1.00 an hour). lohr_fair_management_sky_ride (p. 183) as cited in ROLLER-CHAIRS.md. No source gives the number of chairs out at one time or any route.
+**What is reconstructed:** The number in use, every loop, the pace, the riders and that a chair kept to one court.
+**How to resolve:** Daggett's operating records, or dated photographs of chairs in use on these walks.
+**Ticket:** T-4597.
+**Recorded:** 2026-12-24.
+
+### L-1933-surveyed-walks-withdrawn-4597 — Hand-laid walks withdrawn where the ground under them was rebuilt
+
+**Decision:** Amends L-1933-promenade-crowds and L-1933-saturday-crowd. A hand-laid walker whose path no longer stays on paving, or no longer keeps its distance from a wall, a kiosk or planting, is withdrawn on the July Saturday and the generated crowd is laid again on the paving that is there. Nineteen parties are withdrawn in this round: those whose loops crossed the Hall of Science court where lawn panels now lie, and those at the North Entrance whose walks crossed a rebuilt ticket booth. The list is made by the generator each time the ground changes and is tested.
+**Evidence:** None beyond the liberties amended: the walks were illustrative and so is their withdrawal.
+**What is reconstructed:** Which walks go; that people kept off the court's lawns.
+**How to resolve:** Photographs of the Hall of Science court in use showing whether visitors crossed its lawns.
+**Ticket:** T-4597.
+**Recorded:** 2026-12-24.
+
+### L-1933-lagoon-banks-4598 — A low wall along the island's lagoon bank and a fringe of tall grass along the mainland's
+
+**Decision:** The lagoon's waterline (the April 1933 Sanborn shore, as the terrain already draws it) gets a built edge. Along the whole lagoon side of Northerly Island, about 1.9 km, a pale concrete wall stands 0.55 m out from the waterline with a coping 0.74 m over the water and a grassed shelf behind it up to the slope. Along the whole mainland bank facing it, about 1.75 km, a fringe of tall pale grass 0.7 to 1.2 m high stands in the water's edge, broken in about one place in ten. The lake side of the island, the harbour north of the lagoon and the shore south of it are left as they were.
+**Evidence:** century_of_progress_1933_official_guide: p. 56 (a pale low upright wall along the island's bank below the Radio and Electrical buildings); p. 31 (a grassed bank with a fringe of tall grass in the water's edge below the court of the Hall of Science). sanborn_1933_century_progress (the shoreline). The kaufmann_fabry_century_progress_panorama_1933 print is too small at the lagoon to show either edge.
+**What is reconstructed:** That each treatment ran the whole length of its bank and not only the stretch its photograph shows; the wall's height, section, material and colour; the shelf behind it; the fringe's height, colour and gaps.
+**How to resolve:** A photograph or construction drawing of the lagoon's banks north of the Federal Building or south of the Electrical Group, or the fair's own specification for the shore protection.
+**Ticket:** T-4598.
+**Recorded:** 2026-12-24.
+
+### L-1933-lagoon-lights-4598 — The fair's lamps and floodlit fronts lying on the lagoon at night
+
+**Decision:** Amends L-1933-night-light-4444 ("the lit towers' reflections in the lagoon"). After dusk every walk lamp within 46 m of either lagoon bank, the twelve landing lamps and the forty tallest and nearest floodlit fronts facing the lagoon (no more than six to a building) each lie on the water as a streak towards the viewer, placed where a mirror would put the light and drawn out by the ripples, longer on the viewer's side. The six tower reflections of T-4444 stay.
+**Evidence:** century_of_progress_1933_official_guide, p. 28 (A Century of Progress at Night: every bright front and tower on the banks lies on the lagoon as a long pale column). The lamps and the floodlit buildings are the model's own (L-1933-night-light-4444); the fronts are read from sanborn_1933_century_progress footprints.
+**What is reconstructed:** Which lights lie on the water, and each streak's length, width, colour and strength. Nothing between a light and the water is tested but the ground, hulls and decks that hide the streak itself.
+**How to resolve:** Night photographs of the lagoon from known standpoints, to set the streaks' length and strength against.
+**Ticket:** T-4598.
+**Recorded:** 2026-12-24.

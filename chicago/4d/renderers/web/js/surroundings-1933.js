@@ -813,58 +813,80 @@ function parkDrives(field,confidence,light) {
 // --- Grant Park north of the terrain ---------------------------------------
 // T-4590. Park tree crowns. Each mass is [east, up, north, radius] in a
 // crown one unit across; the forms are reconstructed (EDGES.md, "Grant Park").
-export const NEAR={e:1225,n:-2050,reach:300,light:250};
+export const NEAR={e:1225,n:-2050,reach:300,light:232};
 export const CROWN={far:[[0,0,0,1]],
   light:[[0,.14,0,.78],[.5,-.1,.2,.56],[-.42,-.04,-.4,.58]],
   full:[[0,.16,0,.74],[.52,-.08,.2,.55],[-.46,-.02,.3,.53],[.08,-.12,-.56,.55],[-.2,.44,-.12,.5],[.3,.36,.34,.42]]};
-// A leaf sheet made in code: clumps of leaves with gaps of sky between them,
-// lighter and darker greens. It tiles, so a crown can wrap it several times.
+// A leaf sheet made in code: small leaves, light ones over dark, in clumps
+// with gaps of sky between them. Its alpha is how thick the clump is, so a
+// thinner shell (a lower vertex alpha) keeps fewer leaves. It tiles.
 let leaves=null;
-function leafMap() {
-  if(leaves) return leaves;
-  const S=128,d=new Uint8Array(S*S*4);
+export const LEAF={size:128,count:760,outer:.53};
+export function leafSheet() {
+  const S=LEAF.size,d=new Uint8Array(S*S*4),tone=new Float32Array(S*S).fill(.34),cover=new Uint8Array(S*S);
   const cell=(x,y,f)=>hash(((x%f)+f)%f*1.31+f*7.7,((y%f)+f)%f*2.17+f*3.3);
   const noise=(x,y,f)=>{
     const u=x/S*f,v=y/S*f,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,sa=a*a*(3-2*a),sb=b*b*(3-2*b);
     return (cell(i,j,f)*(1-sa)+cell(i+1,j,f)*sa)*(1-sb)+(cell(i,j+1,f)*(1-sa)+cell(i+1,j+1,f)*sa)*sb;
   };
-  for(let y=0;y<S;y++) for(let x=0;x<S;x++) {
-    const clump=.55*noise(x,y,6)+.3*noise(x,y,13)+.15*noise(x,y,29),leaf=.5*noise(x,y,24)+.5*noise(x,y,47);
-    const k=(y*S+x)*4,tone=150+Math.floor(105*leaf);
-    d[k]=tone*.9; d[k+1]=tone; d[k+2]=tone*.82; d[k+3]=clump>.44?255:0;
+  // Dark leaves first, so the light ones lie over them as in a sunlit crown.
+  const order=Array.from({length:LEAF.count},(_,i)=>[hash(i*1.13,1.7),i]).sort((a,b)=>a[0]-b[0]);
+  for(const [bright,i] of order) {
+    const cx=Math.round(hash(i,5.1)*S),cy=Math.round(hash(9.3,i)*S),t=hash(i*.7,2.9)*Math.PI,ca=Math.cos(t),sa=Math.sin(t);
+    const long=3.1+hash(i,7.7)*2.5,wide=long*.56;
+    for(let y=-6;y<=6;y++) for(let x=-6;x<=6;x++) {
+      const u=(x*ca+y*sa)/long,v=(-x*sa+y*ca)/wide,r=u*u+v*v;
+      if(r>1) continue;
+      const k=(((cy+y)%S+S)%S)*S+((cx+x)%S+S)%S;
+      tone[k]=(.5+.5*bright)*(1-.3*r)*(1+.1*u); cover[k]=1;
+    }
   }
-  leaves=new THREE.DataTexture(d,S,S);
+  for(let y=0;y<S;y++) for(let x=0;x<S;x++) {
+    const k=y*S+x,clump=.55*noise(x,y,5)+.3*noise(x,y,11)+.15*noise(x,y,23),t=Math.min(1,tone[k])*255;
+    d[k*4]=t*.84; d[k*4+1]=t; d[k*4+2]=t*.6;
+    d[k*4+3]=cover[k]?255*Math.max(0,Math.min(1,.85+(clump-.5)*1.5)):0;
+  }
+  return d;
+}
+function leafMap() {
+  if(leaves) return leaves;
+  leaves=new THREE.DataTexture(leafSheet(),LEAF.size,LEAF.size);
   leaves.colorSpace=THREE.SRGBColorSpace;
   leaves.wrapS=leaves.wrapT=THREE.RepeatWrapping;
   leaves.minFilter=THREE.LinearMipmapLinearFilter; leaves.magFilter=THREE.LinearFilter;
   leaves.generateMipmaps=true; leaves.needsUpdate=true;
   return leaves;
 }
-function crownGeometry(masses,detail) {
-  const ball=new THREE.IcosahedronGeometry(1,detail).attributes.position,p=[],nrm=[],col=[],uv=[];
-  masses.forEach(([cx,cy,cz,r],k)=>{
+// `shell` adds a loose outer layer of leaves round each mass (few faces, a
+// thin clump), which breaks the outline of a crown seen close.
+function crownGeometry(masses,detail,shell=false) {
+  const p=[],nrm=[],col=[],uv=[];
+  const lay=(ball,grow,alpha,shift)=>masses.forEach(([cx,cy,cz,r],k)=>{
     for(let i=0;i<ball.count;i+=3) {
       const wrap=[0,1,2].map(j=>Math.atan2(ball.getZ(i+j),ball.getX(i+j))/(2*Math.PI)+.5);
       const far=Math.max(...wrap)-Math.min(...wrap)>.5;
       for(let j=0;j<3;j++) {
         const x=ball.getX(i+j),y=ball.getY(i+j),z=ball.getZ(i+j);
-        const swell=1+.15*Math.sin(x*5.1+k*1.7)*Math.cos(z*4.3-y*3.1+k)+.07*Math.sin(y*7.3+x*3.1+k*2.2);
+        const swell=grow*(1+.15*Math.sin(x*5.1+k*1.7)*Math.cos(z*4.3-y*3.1+k)+.07*Math.sin(y*7.3+x*3.1+k*2.2));
         const px=cx+x*r*swell,py=cy+y*r*swell*.92,pz=cz+z*r*swell;
         p.push(px,py,pz);
-        // Shade each mass round its own middle, leaning to the whole crown's.
-        const nx=x*.7+px*.3,ny=y*.7+py*.3,nz=z*.7+pz*.3,l=Math.hypot(nx,ny,nz)||1;
+        // Shade each mass round its own middle, leaning to the whole crown's
+        // and upward: light comes through leaves, so no side of a crown is black.
+        const nx=x*.7+px*.3,ny=y*.7+py*.3+.5,nz=z*.7+pz*.3,l=Math.hypot(nx,ny,nz)||1;
         nrm.push(nx/l,ny/l,nz/l);
-        const lit=.6+.4*Math.max(0,py*.5+.55),fleck=.94+.06*Math.sin(px*9.1+pz*7.7+py*5.3);
-        col.push(lit*fleck,lit*fleck,lit*fleck*.96);
-        // The leaf sheet goes three times round a mass; a face across the join keeps one side of it.
-        uv.push((wrap[j]+(far&&wrap[j]<.5?1:0))*3*r+k*.37,(Math.asin(Math.max(-1,Math.min(1,y)))/Math.PI+.5)*1.6*r+k*.21);
+        const lit=.66+.34*Math.max(0,Math.min(1,py*.5+.55)),fleck=.94+.06*Math.sin(px*9.1+pz*7.7+py*5.3);
+        col.push(lit*fleck,lit*fleck,lit*fleck*.96,alpha);
+        // The leaf sheet goes six times round a mass; a face across the join keeps one side of it.
+        uv.push((wrap[j]+(far&&wrap[j]<.5?1:0))*6*r+k*.37+shift,(Math.asin(Math.max(-1,Math.min(1,y)))/Math.PI+.5)*3.2*r+k*.21+shift);
       }
     }
   });
+  lay(new THREE.IcosahedronGeometry(1,detail).attributes.position,1,1,0);
+  if(shell) lay(new THREE.IcosahedronGeometry(1,0).attributes.position,1.22,LEAF.outer,.43);
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
   g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
-  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));
   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
   return g;
@@ -939,11 +961,11 @@ function grantPark(field,confidence,light,avoid=()=>false) {
   // both sides; the far ones keep the sheet's tones on a closed form.
   const map=typeof document==='undefined'?null:leafMap();
   const crowns=new THREE.InstancedMesh(crownGeometry(CROWN.far,light?0:1),material(confidence,{roughness:.95,map}),far.length);
-  const fine=new THREE.InstancedMesh(crownGeometry(light?CROWN.light:CROWN.full,1),
+  const fine=new THREE.InstancedMesh(crownGeometry(light?CROWN.light:CROWN.full,1,true),
     material(confidence,{roughness:.95,map,...(map?{alphaTest:.5,side:THREE.DoubleSide}:{})}),near.length);
   const trunks=new THREE.InstancedMesh(trunk,material(confidence,{vertexColors:false,color:0x4a3f34}),kept.length);
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3(),c=new THREE.Color(),up=new THREE.Vector3(0,1,0);
-  const greens=[0x4f6a3a,0x56713d,0x48613a,0x5d7744,0x445c36];
+  const greens=[0x6a8f46,0x73984a,0x628642,0x7ca050,0x5a7c3c];
   let k=0;
   for(const [list,mesh] of [[far,crowns],[near,fine]]) list.forEach(([e,n],i)=>{
     const h=7+hash(e,n)*6,r=2.8+hash(n,e)*1.8,y=ground(e,n);

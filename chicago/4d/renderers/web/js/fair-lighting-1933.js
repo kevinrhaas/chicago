@@ -2,7 +2,8 @@
  * from the special effects. See NIGHT.md for the evidence and estimates.
  * Use the same solar fade as the other Chicago street lamps. */
 import * as THREE from 'three';
-import {onDaylight} from './time-of-day.js';
+import {onDaylight,setYearLight} from './time-of-day.js';
+import {fairLook} from './fair-air-1933.js';
 import {reducedMotion} from './motion.js';
 import {windowGlowFor} from './night-lights.js';
 import {addFigureLamps,addFigureGlow} from './figure-light.js';
@@ -82,17 +83,6 @@ if(uFairLight>0.) {
   } else if(fixture==8.) {
     vec3 gel=.61+.39*cos(uFountain+vec3(0.,2.094,4.189));
     light=gel*mix(.66,1.14,smoothstep(.15,2.2,h)); // fountain
-  } else if(fixture==9.) {
-    // T-4444. Lit rooms behind the glass, not a lit sheet: each pane of
-    // about 1.25 m by a 3.6 m storey holds its own lamps, some brighter, a few
-    // dark, strongest toward the ceiling of each storey. What the glass
-    // shows (the painted atlas, the showroom cars) stays in its own colour.
-    vec2 bay=floor(point.xz*.8+vec2(0.,floor(h/3.6)*7.31));
-    float roll=fract(sin(dot(bay,vec2(12.9898,78.233)))*43758.5453);
-    float room=step(.14,roll)*(.45+.55*fract(roll*7.13));
-    float ceiling=.3+.7*smoothstep(.8,3.3,mod(h,3.6));
-    vec3 lamp=mix(vec3(1.,.74,.48),vec3(1.,.9,.74),fract(roll*3.7));
-    light=lamp*(.005+.1*room*ceiling)+coat*(.02+.045*room);
   } else if(fixture==10.) {
     // The pale body of the thermometer fades toward the top. Only
     // the square shaft below the Religion pinnacle is bright (pp. 103, 147).
@@ -394,6 +384,10 @@ float fairSeg(vec2 p,vec2 a,vec2 b){
 `;
 const relit=new WeakSet();
 export function nightSurfaces(meshes,water,buildings,ground,confidence){
+  // T-4595. The fair's own evening and night (fair-air-1933.js): context.js calls
+  // this for 1933 alone, so no other year's light is touched. world.js sets the same
+  // look before the first frame.
+  setYearLight(fairLook);
   function patch(mat,key,fn){
     if(!mat||relit.has(mat))return;
     relit.add(mat);

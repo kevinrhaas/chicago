@@ -220,6 +220,22 @@ let yearLight = null;
 export function setYearLight(look) {
   yearLight = look || null;
 }
+
+// T-4595 (1933 only): THE CLOCK A YEAR KEEPS. Every hour here is local mean solar
+// time (the header says why), which is right for a town with no railway time and
+// wrong for a year that kept a zone and daylight saving: the 1933 fair's watches ran
+// about fifty minutes ahead of the sun. A year may say how far its clock is ahead on
+// a date; the sun and the Moon are then computed for clock minus that. Only world.js
+// sets it, for 1933 alone, so every other year subtracts exactly 0.
+let yearClock = null;
+/** `aheadMin(date)`: minutes the year's clock runs ahead of local mean time; or null. */
+export function setYearClock(aheadMin) {
+  yearClock = typeof aheadMin === 'function' ? aheadMin : null;
+}
+/** Hours the clock in force runs ahead of local mean solar time on `date` ('YYYY-MM-DD'). */
+export function clockAheadHours(date) {
+  return yearClock ? (Number(yearClock(date)) || 0) / 60 : 0;
+}
 /** The sky's many-times-scattered light at full share (T-3921), in the sky's own
  *  exposed units, linear: the horizon and the zenith opposite the sun. Chosen so the
  *  sky opposite an 18:40 July sun draws about sRGB (95,120,155) 15° up and
