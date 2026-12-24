@@ -4676,3 +4676,38 @@ is cited for comparison.
 `textures/landmark_1871_sheets/first_national_bank_1871.jpg` / `textures/landmark_1871_sheets/first_national_bank_1871.json` (T-4473) are original work under the project’s license. `tools/paint_landmark_sheets.py` painted the six boards from `data/landmarks/sheets/first_national_bank_1871.json` in the project’s period sign fonts. The words are read from Andreas vol. 2 p. 626. Type, colours and the repeated entrance name are reconstructed (L-1871-pictures-4473). The boards contain no third-party image pixels.
 
 Carbutt data/sources/assets/landmarks_1871_t4473/carbutt_booksellers_right.png is a reference only. Source nypl_carbutt_booksellers_row_state_street_stereo, John Carbutt, Book Seller's Row, State Street, NYPL G90F169_004F, public domain. https://images.nypl.org/index.php?id=G90F169_004F&t=w, crop from (378,24) to (694,341) in the 759 × 388 image. No pixels enter the GLB.
+
+### Skin pores and the skin-light method — `humans/web/skin/pores.bin` (T-3553)
+
+`humans/web/skin/pores.bin` is generated project data under the project licence: 512 × 512
+two-byte texels (height and cavity) of pores and furrows that `tools/skin_pores.mjs` makes from a
+fixed seed. No scan, photograph or third-party texel goes in. The generator, and the diffusion
+table in `renderers/web/js/skin-light.js`, are rewritten from Humanoit
+(<https://github.com/azakhary/humanoit>, `scripts/skin/micro.mjs` and `src/skin/diffusion.js`,
+read 2026-12-24), which is MIT-licensed; its notice follows. None of
+Humanoit's MetaHuman-derived faces, bodies, rigs or textures, and none of its studio maps, are
+used. Liberty `L-skin-pass-3553`.
+
+```
+MIT License
+
+Copyright (c) 2026 Avetis Zakharyan and Humanoit contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
