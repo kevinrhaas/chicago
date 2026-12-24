@@ -27,10 +27,10 @@ class Actor {
   dispose() { this.emotion.dispose(); this.disposed = true; this.hairBudget?.unregister(this); disposals++; this.root.removeFromParent(); }
 }
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
-  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod',
+  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod', /* T-3553 */ 'releaseSkinLight',
   source.slice(start, end).replace('export function', 'function') + '\nreturn createHumanLayer;')(
   THREE, Actor, () => ({}), () => null, { full: [0], balanced: [1], light: [3] }, HairBudget, createExpressionPool, humanHoldsEye,
-  createApproachPlanner, ['full', 'balanced'], 3, () => -1);
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1, () => {});
 const layer = createLayer({ assets: {} });
 const instance = { id: 'hi_rc_bardwell_otis_1835', person_id: 'rc_bardwell_otis',
   interaction: { selectable: true, opens: 'resident_card' } };
