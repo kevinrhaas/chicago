@@ -620,7 +620,7 @@ function drawVenezuela(...args) {
 // Guatemala's four corner domes surround an open cloister, not a fifth
 // central tower. Shepp describes brown stucco, green and gilded details.
 function drawGuatemala(...args) {
-  const {pts,base,light,floor,walls,loft,frame,flag,vertex,datum}=shop(...args);
+  const {pts,base,light,floor,walls,loft,frame,flag}=shop(...args);
   const plaster='#c7a17a',green='#476450',cap='#ac8462';
   const [x,z]=middle(pts);
   // The Directory (p. 127) gives a square 33 ft cloister. Follow the
@@ -767,19 +767,16 @@ function drawGuatemala(...args) {
       ledge(-3.97,3.97,-.493,12.47,12.655,white,-.31);
     }
     const p=middle(tower);
-    // T-4576: the caps are domes, and were an octagon of three flat courses.
-    // Turn them: 24 sides (16 in Light) at the octagon's mean radius, and a
-    // sprung profile through the same heights read from plate 78.
-    const R=3.78, sides=light?16:24;
-    const dome=oval(p,R,R,sides);
+    // T-4576: plate 78 shows each cap with hip ridges running up to the finial,
+    // a bell of flat facets, so it keeps its eight sides; only its profile
+    // curves now (Full springs nine courses through the three heights read
+    // from the plate, where there were three flat ones).
+    const dome=oval(p,3.93,3.93,8);
     const crown=[[.85,13.78],[.68,14.88],[.43,15.66],[.17,16.04]];
     const rows=sprung(crown,light?1:3,i=>i===3?brass:cap);
     loft(dome,[1,12.64],[.82,13.55,green],[.85,13.78,brass],...rows);
-    // The two falling swags hang eight to the round, visible as nested
-    // rings in plate 78 even at the far end of the pond. Lay them on the
-    // turned cap: each point stands 5 cm proud of the facet beneath it, and
-    // the stations fall on the cap's arrises and mid-sides, so no span of
-    // ribbon cuts a corner.
+    // The two falling swags follow each sloping roof facet, visible
+    // as nested rings in plate 78 even at the far end of the pond.
     const course=[[.85,13.78],...rows];
     const scale=y=>{
       let i=1;
@@ -787,20 +784,17 @@ function drawGuatemala(...args) {
       const [k0,y0]=course[i-1],[k1,y1]=course[i];
       return k0+(k1-k0)*(y-y0)/(y1-y0);
     };
-    const turn=2*pi/sides, flat=R*Math.cos(pi/sides);
-    const hang=(a,y)=>{
-      // Radius to the flat under this bearing; oval() starts half a side back.
-      const r=flat/Math.cos(((a+turn/2)%turn+turn)%turn-turn/2)*scale(y)+.05;
-      return [[p[0]+r*Math.cos(a),p[1]+r*Math.sin(a)],datum+y];
-    };
     for(let k=0;k<8;k++) {
-      const n=sides/4;
-      for(let j=0;j<n;j++) for(const [h,d,c] of [[0,.105,stone],[.59,.115,brass]]) {
-        const quad=[[j,h],[j+1,h],[j+1,h+d],[j,h],[j+1,h+d],[j,h+d]];
-        for(const [i,lift] of quad) {
-          const t=i/n;
-          vertex(...hang((2*k-1+2*t)*pi/8,14.755-1.72*t*(1-t)+lift),c);
-        }
+      const {w,face}=frame(k,dome);
+      const at=(t,h)=>{
+        const y=14.755-1.72*t*(1-t)+h, k=scale(y);
+        return [(t-.5)*w*k,y,3.93*Math.cos(pi/8)*(1-k)-.055];
+      };
+      const n=light?3:6;
+      for(let j=0;j<n;j++) {
+        const a=j/n,b=(j+1)/n;
+        face(stone,at(a,0),at(b,0),at(b,.105),at(a,.105));
+        face(brass,at(a,.59),at(b,.59),at(b,.705),at(a,.705));
       }
     }
     loft(oval(p,.427,.427,light?6:10),[.68,16.04],[1,16.14,stone],

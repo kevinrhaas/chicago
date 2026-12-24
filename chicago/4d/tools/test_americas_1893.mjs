@@ -90,8 +90,8 @@ for(const detail of ['full','light']) {
         assert.ok(Number.isFinite(rim)&&rim>glass,'sloped rim');
       }
     } else if(country==='guatemala') {
-      // T-4576: the four caps are turned domes. The brass band at 13.78 m
-      // is a ring of 24 points (16 in Light) at one radius about each tower.
+      // T-4576: the four caps keep the eight facets plate 78 shows (hip ridges
+      // up to the finial); the brass band at 13.78 m is an octagon about each tower.
       const band=new Map(), [ce,cn]=mean(pts);
       for(let i=0;i<p.count;i++) {
         if(Math.abs(p.getY(i)-13.78)>.001) continue;
@@ -102,8 +102,8 @@ for(const detail of ['full','light']) {
       assert.equal(band.size,4,'four caps');
       for(const ring of band.values()) {
         const at=[...ring.values()], [e,n]=mean(at);
-        assert.equal(at.length,detail==='light'?16:24,'cap sides');
-        for(const q of at) near(Math.hypot(q[0]-e,q[1]-n),.85*3.78,'cap radius');
+        assert.equal(at.length,8,'cap sides');
+        for(const q of at) near(Math.hypot(q[0]-e,q[1]-n),.85*3.93,'cap radius');
       }
       near(front(.06,8.74),1.08,'cornice');
       near(front(1.9,7.15),.82,'lintel');
