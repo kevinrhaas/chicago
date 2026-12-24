@@ -3,9 +3,15 @@
  "prompts": {
   "file": "inputs/1871/ai/shops/prompts.json",
   "model": "fal-ai/flux/dev",
-  "seed": 1871
+  "seed": 1871,
+  "only": [
+   "scales_stand",
+   "back_bar_empty",
+   "shoe_shelves_empty",
+   "wall_shelves"
+  ]
  },
  "jobs": [],
- "max_usd": 0.6,
+ "max_usd": 0.2,
  "dest": "inputs/1871/ai/shops/drawn"
 }
