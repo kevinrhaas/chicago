@@ -591,7 +591,10 @@ export function spreadLamps(plan, slots, ctx) {
     }
     // along the walls, clear of every opening
     const wallLamps = [...groups.wall];
-    const surfaces = mine.filter((s) => s.tags.includes(SURFACE) && s.blocks);
+    // T-4578: a washstand takes the lamp last, after the room's other tops (the bureau, a table),
+    // so its own top is left for the pitcher and basin
+    const wash = (s) => (s.tags.includes('washstand') ? 1 : 0);
+    const surfaces = mine.filter((s) => s.tags.includes(SURFACE) && s.blocks).sort((x, y) => wash(x) - wash(y));
     // standing lamps share the room's surfaces, spread along each
     const on = new Map();
     groups.stand.forEach((l, i) => { if (surfaces.length) { const s = surfaces[i % surfaces.length]; (on.get(s) ?? on.set(s, []).get(s)).push(l); } else wallLamps.push(l); });
