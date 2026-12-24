@@ -252,7 +252,7 @@ function portal(face,datum,api) {
 // blocks worked all over in a maze of low relief, set forward of yellow panels cut with the
 // same lines, a navy shelf above and planting at their feet. The other outside walls had no
 // picture and stood blank; they take the same base, by inference (L-1933-horticulture-ends-4601).
-const navy='#1f2c5c', fret='#41578f', sun='#e2c13f', cut='#a98a22', sky='#7fb4bd';
+const navy='#2b3d7c', fret='#6d86c4', sun='#e2c13f', cut='#a98a22', sky='#7fb4bd';
 function maze({panel},l,r,lo,hi,out,tint,light,seed) {
   // One stroke to a cell, upright or level, joined end to end into a broken fret.
   const pitch=light ? .8 : .44, t=light ? .09 : .05;
@@ -265,7 +265,7 @@ function maze({panel},l,r,lo,hi,out,tint,light,seed) {
     else if (k<4) panel(x,x+a,y+b/2-t/2,y+b/2+t/2,tint,out);
   }
 }
-function base(face,datum,api,{x0=0,x1=face.w,doors=[],plant=false,out=.7}={}) {
+function base(face,datum,api,{x0=0,x1=face.w,doors=[],plant=false,beds=true,out=.7}={}) {
   const {panel,ledge}=face, {light}=api, sill=3.68;
   const {shrub,planted}=garden(face,datum,api);
   ledge(x0,x1,sill,sill+.22,navy,out+.22,'#141d3f');
@@ -281,9 +281,9 @@ function base(face,datum,api,{x0=0,x1=face.w,doors=[],plant=false,out=.7}={}) {
       maze(face,l+.08,r-.08,.2,sill-.12,out+.012,fret,light,i);
       if (plant) {
         const c=(l+r)/2;
-        shrub(c-pitch*.17,1.1,.95,.42,1.5+.3*(i%3),i%2 ? moss : laurel);
-        shrub(c+pitch*.17,1.1,.95,.42,1.3+.3*((i+1)%3),i%2 ? laurel : moss);
-        planted('flowerbed',c,1.62,pitch*.66,.4,.36,['#f4e2c0','#df7963','#e3b243'][i%3],.02);
+        shrub(c-pitch*.17,1.06,.95,.38,1.5+.3*(i%3),i%2 ? moss : laurel);
+        shrub(c+pitch*.17,1.06,.95,.38,1.3+.3*((i+1)%3),i%2 ? laurel : moss);
+        if (beds) planted('flowerbed',c,1.62,pitch*.66,.4,.36,['#f4e2c0','#df7963','#e3b243'][i%3],.02);
       }
       continue;
     }
@@ -422,8 +422,9 @@ export function drawHorticulture(record,datum,bottom,api) {
         else if (i===0 || k===0 || (k===3 && i===1) || (k===1 && i===3)) {
           if (i>0 && k===0) gardenDoors(face,i,light);
           else if (i===0 && k===2) {
-            // The long wall on the garden court: three ways in, the name over the last.
-            base(face,datum,api,{doors:[w*.17,w*.46,w*.75],plant:true});
+            // The long wall on the garden court: three ways in, the name over the last. No
+            // flower beds: the promenade's visitors stand 1.5 m from it.
+            base(face,datum,api,{doors:[w*.17,w*.46,w*.75],plant:true,beds:false});
             shelfName(face,datum,api,'HORTICULTURE',w*.745,15.5);
           } else if (!(i===0 && k===3)) base(face,datum,api,{doors:w>30 ? [w*.3,w*.7] : [w*.5],plant:true});
           panel(0,w,0,.52,ash,.02);

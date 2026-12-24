@@ -7,7 +7,7 @@ import { signWriter } from './exhibition-signs-1933.js';
 import { hostWall, hostClerestory, hostPier, hostCheeks } from './host-house-1933.js';
 
 const milk='#faf6e8', silver='#d2d5ce', pewter='#959f9d', ochre='#ba8a3b';
-const scarlet='#c7472e', lagoon='#215b77', saffron='#edc84e';
+const scarlet='#dd5334', lagoon='#2f7399', saffron='#edc84e';
 const dark='#26343b', glazing='#45606a', warm='#f5ebd3';
 
 const mix=(p,q,t)=>[p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])];
