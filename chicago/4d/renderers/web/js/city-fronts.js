@@ -865,10 +865,11 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         const ends = [flat(o.cx - o.half, o.crown), flat(o.cx + o.half, o.crown)];
         for (let k = 0; k <= K; k++) {
           const f = -phi + 2 * phi * k / K, sin = Math.sin(f), cos = Math.cos(f), n = [RIGHT[0] * sin, cos, RIGHT[2] * sin];
-          const ai = o.cx + R * sin, yi = yc + R * cos, ah = o.cx + (R + .2) * sin, yh = yc + (R + .2) * cos;
+          // (the hood's inner edge 5 mm inside the wall's, so the wall's edge never shows through its soffit)
+          const ri = R - .005, ai = o.cx + ri * sin, yi = yc + ri * cos, ah = o.cx + (R + .2) * sin, yh = yc + (R + .2) * cos;
           const u = u0 + (u1 - u0) * [0, .5, 1, .5][k % 4];
           out.push(n);
-          [flat(ai, yi),
+          [flat(o.cx + R * sin, yc + R * cos),
             bp.corner(P(ai, yi, O + .12), OUT, [u, v1], trimColor), bp.corner(P(ah, yh, O + .12), OUT, [u, v0], trimColor),
             bp.corner(P(ah, yh, O), n, [u, v1], trimColor), bp.corner(P(ah, yh, O + .12), n, [u, v0], trimColor),
             bp.corner(P(ai, yi, inner), neg(n), [u, v1], under), bp.corner(P(ai, yi, O + .12), neg(n), [u, v0], under),
