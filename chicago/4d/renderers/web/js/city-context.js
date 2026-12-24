@@ -29,7 +29,7 @@ export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
 import { neighbourhoodFronts } from './neighbourhood-fronts-1871.js';
-import { buildFrontsAsync, houseBlindOverrides, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { buildFrontsAsync, houseBlindOverrides, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, levelFronts, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
@@ -1687,6 +1687,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     let detailTriangles=0, detailMeshes=0;
     if (fronts) {
+      levelFronts(fronts.cells,camera,detail);
       for (const cell of fronts.cells) {
         // T-3863: a cell the fire has burnt keeps no whole fronts (the stand-ins below take its char).
         if (detailHide && cell.burnt===undefined) { try { cell.burnt=!!detailHide(cell); } catch { cell.burnt=false; } }

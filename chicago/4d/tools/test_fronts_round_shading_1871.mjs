@@ -7,8 +7,8 @@
  * on its own, and a rolled-up awning a box. Their corners now carry the curve's own normal, at no
  * triangle more (so on the phones' tier too). This builds real kit fronts and holds:
  *
- *   - where two pieces of a hood meet, their corners' normals agree (they were a whole piece's turn
- *     apart: 30 degrees on a round head of six);
+ *   - where two pieces of a hood meet, the corner they share is lit midway between them (each was
+ *     lit as its own flat face, 30 degrees apart on a round head of six);
  *   - a rolled awning's corners turn about its roller: the edge its front and its top share looks
  *     up and out along the roller's own radius (four corners a roll); a front with every awning
  *     down has no such corner.
@@ -64,22 +64,28 @@ for (const detail of ['full', 'balanced', 'light']) {
         for (const k of [a, b, c]) n.setXYZ(k, f[0] / l, f[1] / l, f[2] / l);
       }
     }
-    // an arch piece's corner: its normal turns in the wall's own plane (along and up), nothing out of it
-    const at = new Map();
-    for (let k = 0; k < p.count; k++) {
-      const nx = n.getX(k), ny = n.getY(k), nz = n.getZ(k);
-      if (Math.abs(nz) < 0.05 && Math.abs(nx) > 0.05 && Math.abs(ny) > 0.05) {
-        const key = `${p.getX(k).toFixed(3)},${p.getY(k).toFixed(3)},${p.getZ(k).toFixed(3)},${ny > 0 ? 'back' : 'under'}`;
-        if (!at.has(key)) at.set(key, []);
-        at.get(key).push([nx, ny, nz]);
+    // An arch piece's corner: its normal turns in the wall's own plane (along and up), nothing out of
+    // it. 2026-12-24 (the third round): the pieces share their corners, so a joint is one corner whose
+    // normal must lie midway between the two pieces that meet there, at the near level.
+    const ix = mesh.geometry.index.array, faces = new Map();
+    for (let q = 0; q < mesh.userData.lod.near; q += 3) {
+      const [a, b, c] = [ix[q], ix[q + 1], ix[q + 2]];
+      // the front's own hoods (a side wall's turn in its own plane, with its brackets' scrolls)
+      if (Math.abs(n.getZ(a)) > 0.05 || Math.abs(n.getY(a)) < 0.05 || p.getZ(a) > -t.depth_m / 2 - 0.04) continue;
+      const u = [p.getX(b) - p.getX(a), p.getY(b) - p.getY(a), p.getZ(b) - p.getZ(a)], v = [p.getX(c) - p.getX(a), p.getY(c) - p.getY(a), p.getZ(c) - p.getZ(a)];
+      const g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...g) || 1, w = g.map((x) => x / l);
+      for (const k of [a, b, c]) {
+        if (!faces.has(k)) faces.set(k, []);
+        if (!faces.get(k).some((o) => o[0] * w[0] + o[1] * w[1] + o[2] * w[2] > 0.9999)) faces.get(k).push(w);
       }
-      if (isRollEdge(nx, ny, nz)) rollCorners++;
     }
-    for (const list of at.values()) for (let a = 1; a < list.length; a++) {
+    for (const [k, list] of faces) {
+      if (list.length !== 2) continue; // an end of the arch has one piece
       joints++;
-      const dot = list[0][0] * list[a][0] + list[0][1] * list[a][1] + list[0][2] * list[a][2];
-      if (dot < 0.995) apart++;
+      const m = [0, 1, 2].map((i) => list[0][i] + list[1][i]), l = Math.hypot(...m);
+      if ((n.getX(k) * m[0] + n.getY(k) * m[1] + n.getZ(k) * m[2]) / l < 0.998) apart++;
     }
+    for (let k = 0; k < p.count; k++) if (isRollEdge(n.getX(k), n.getY(k), n.getZ(k))) rollCorners++;
     rolled += f.census.rolled;
     if (!f.census.rolled) for (let k = 0; k < p.count; k++) if (isRollEdge(n.getX(k), n.getY(k), n.getZ(k))) strayRolls++;
   }
