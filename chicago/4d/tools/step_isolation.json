@@ -8078,6 +8078,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_people_motion_lockstep.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_people_motion_regression.mjs": {
       "wrote": [],
       "wrote_ignored": []
