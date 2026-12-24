@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { createHumanGait } from './human-gait.js';
 import { createHumanSkirtSteps } from './human-skirt.js';
+import { POSTURES } from './human-life.js';
 
 /**
  * T-3553: a body's cloth slots a person's own colours reach in the middle tier (largest first),
@@ -34,6 +35,15 @@ export const STRIDE_M = 1.45;
  */
 export const RUN_FRAMES = 8;
 export const RUN_M_S = 3.4;
+/**
+ * T-4319 (H34): THE SEAT. A body made with `seat` carries one more frame after the run (or the idle):
+ * the idle posed as a whole figure sits up on a bench or chair (human-life.js POSTURES `bench`, its
+ * legs and lean), its hip joint SEAT_HIP_M over the body's origin, so a far person placed where their
+ * whole figure stands (its `standY`, the seat's reference) sits on that seat instead of a standing
+ * body sunk into it. Full only (crowd.js): the phones' details keep the bytes they had.
+ */
+export const SEAT_POSTURE = 'bench';
+export const SEAT_HIP_M = 0.12;
 
 const DRAW_ORDER = [/garment_outer/, /headwear/, /garment_upper/, /^accessory/, /garment_lower/, /footwear/, /^hair/, /^skin/];
 const layerLift = (entry) => (DRAW_ORDER.length - entry.priority) * LAYER_LIFT_M;
@@ -73,7 +83,7 @@ export function buildCrowdBody(gltf, options) {
 
 // T-4325. Only the private clone is posed. Leave it off the scene until
 // every walk, idle and run sample and all garment slots are complete.
-export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), run = false, capture = null } = {}) {
+export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), run = false, seat = false, capture = null } = {}) {
   if (!gltf?.scene) return null;
   const root = cloneSkinned(gltf.scene);
   yield;
@@ -94,6 +104,13 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   const placeOf = (entry, i, target) => entry.mesh.getVertexPosition(i, target).applyMatrix4(entry.mesh.matrixWorld);
   // Cluster at rest (the idle's first frame).
   pose(idle, 0);
+  // T-4319: the rest pose's bones as they are now, for the seat (the walk's and run's gait layers
+  // write bones the idle clip may not hold, so the seat starts from this, not from the run).
+  const restBones = seat ? [] : null;
+  if (restBones) root.traverse((o) => { if (o.isBone) restBones.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); });
+  // T-4319: the hip joint's height standing, for a seated person drawn standing (no seat frame).
+  const hipBone = root.getObjectByName('thigh_l');
+  const hipY = hipBone?.isBone ? hipBone.getWorldPosition(v).y : null;
   yield;
   // A point of an inner layer (the body under a coat, a shirt under a waistcoat) within a cell
   // of a point an outer layer already keeps is merged INTO that outer point, so the inner
@@ -180,7 +197,9 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   // T-3816: preserve the independent run bake, including its initial gait state.
   const gait = run && makeGait('crowd-run', age);
   const runFrames = gait ? RUN_FRAMES : 0;
-  const frames = WALK_FRAMES + 1 + runFrames;
+  // T-4319: the seat, one frame after the run (or the idle), where the rig has legs to fold.
+  const seatFrame = seat && seatable(root) ? WALK_FRAMES + 1 + runFrames : -1;
+  const frames = WALK_FRAMES + 1 + runFrames + (seatFrame >= 0 ? 1 : 0);
   const vatW = Math.min(count * frames, 2048);
   const vatH = Math.ceil((count * frames) / vatW);
   const data = new Uint16Array(vatW * vatH * 4);
@@ -291,6 +310,13 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
     }
     runStride = gait.strideNow > 0.5 ? gait.strideNow : RUN_M_S * 0.72;
   }
+  if (seatFrame >= 0) {
+    mixer.stopAllAction();
+    for (const [o, p, q, sc] of restBones) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(sc); }
+    seatPose(root);
+    for (const { mesh } of meshes) if (mesh.isSkinnedMesh) mesh.skeleton.update();
+    yield* writeFrame(seatFrame);
+  }
   mixer.stopAllAction(); mixer.uncacheRoot(root);
   yield;
   let height = 0;
@@ -362,8 +388,55 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   vat.minFilter = vat.magFilter = THREE.NearestFilter;
   vat.generateMipmaps = false;
   vat.needsUpdate = true;
-  return { geometry, vat, reps: count, triangles: tris.length / 3, height, walkSeconds, walkStride, walkOrigin, vatBytes: data.byteLength, runFrames, runStride,
+  return { geometry, vat, reps: count, triangles: tris.length / 3, height, walkSeconds, walkStride, walkOrigin, vatBytes: data.byteLength, runFrames, runStride, seatFrame, hipY,
     heels, shoulderFrames, slots: slotList, slotOf, skinBase: skinBase ?? [1, 1, 1] };
+}
+
+const SEAT_BONES = ['pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'];
+const SEAT_SPINE = ['spine_01', 'spine_02', 'spine_03'];
+const seatable = (root) => SEAT_BONES.every((n) => root.getObjectByName(n)?.isBone);
+
+/**
+ * T-4319: sit a posed rig up on a seat, as human-life.js's held posture does a whole figure
+ * (postureOn, `bench`): each leg pitched at the hip, knee and ankle about the figure's own right
+ * (read from its hips, in each bone's frame, as human-life.js binds them), the pelvis brought down
+ * so the hip joint is SEAT_HIP_M over the origin, the spine leaned. Exported for the test, which
+ * holds it to human-life.js's own figure.
+ */
+export function seatPose(root, def = POSTURES[SEAT_POSTURE]) {
+  if (!seatable(root)) return false;
+  root.updateMatrixWorld(true);
+  const bone = (n) => root.getObjectByName(n);
+  const rootInvM = root.matrixWorld.clone().invert();
+  const rootInvQ = root.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const at = (n) => bone(n).getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInvM);
+  const up = new THREE.Vector3(0, 1, 0);
+  const right = at('thigh_r').sub(at('thigh_l')).projectOnPlane(up);
+  if (!(right.lengthSq() > 1e-6)) right.set(-1, 0, 0);
+  right.normalize();
+  const forward = up.clone().cross(right).normalize();
+  const axes = {};
+  for (const n of [...SEAT_BONES, ...SEAT_SPINE]) {
+    const b = bone(n);
+    if (!b?.isBone) continue;
+    const q = rootInvQ.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion())).invert();
+    axes[n] = { right: right.clone().applyQuaternion(q) };
+  }
+  const hipY = at('thigh_l').y;
+  const pelvis = bone('pelvis');
+  const parentQ = rootInvQ.clone().multiply(pelvis.parent.getWorldQuaternion(new THREE.Quaternion())).invert();
+  const upLocal = up.clone().applyQuaternion(parentQ);
+  const upScale = 1 / pelvis.parent.getWorldScale(new THREE.Vector3()).y * root.getWorldScale(new THREE.Vector3()).y;
+  const qa = new THREE.Quaternion(), DEG = Math.PI / 180;
+  const pitch = (n, deg) => { const b = bone(n); if (b?.isBone && axes[n] && deg) b.quaternion.multiply(qa.setFromAxisAngle(axes[n].right, deg * DEG)); };
+  for (const s of ['l', 'r']) {
+    const L = def[s];
+    pitch(`thigh_${s}`, L.thigh); pitch(`calf_${s}`, L.calf); pitch(`foot_${s}`, L.foot);
+  }
+  pelvis.position.addScaledVector(upLocal, -Math.max(0, hipY - SEAT_HIP_M) * upScale);
+  if (def.lean) { pitch('spine_01', def.lean * 0.5); pitch('spine_02', def.lean * 0.3); pitch('spine_03', def.lean * 0.2); }
+  root.updateMatrixWorld(true);
+  return true;
 }
 
 // The worker has placeholder pictures. Use the actual page materials for
@@ -373,9 +446,9 @@ function signature({ mesh, material }) {
 }
 
 /** Carry only arrays owned by this bake. No source, renderer or texture is cloned. */
-export function packCrowdBody(gltf, run) {
+export function packCrowdBody(gltf, run, seat = false) {
   const capture = {};
-  const body = buildCrowdBody(gltf, { run, capture });
+  const body = buildCrowdBody(gltf, { run, seat, capture });
   if (!body) return null;
   const { geometry, vat, ...info } = body;
   const { data, width, height } = vat.image;
