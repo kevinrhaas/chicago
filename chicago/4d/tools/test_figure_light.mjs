@@ -172,6 +172,15 @@ const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
   // Moving the eye far moves the map (and bakes it there).
   camera.position.set(2000, 0, 0); figure.update(1 / 60, camera);
   ok(figure.stats.corner[0] > 1000 && figure.stats.bakes >= 3, 'the map follows the eye');
+  // T-4444: lamps and an area glow a scene module adds itself (the 1933 fair), and taken away.
+  const offLamp = fl.addFigureLamps([{ x: 2060, z: 40, colour: [1, 0.75, 0.42] }]);
+  const offGlow = fl.addFigureGlow({ x0: 1900, z0: -100, x1: 2000, z1: 100, edge: 20, rgb: [0.3, 0.26, 0.2] });
+  figure.update(1 / 60, camera);
+  const near = figure.lightAt(2060, 40)?.rgb[0] ?? 0, mid = figure.lightAt(1950, 0)?.rgb[0] ?? 0;
+  ok(near > 0.1 && mid > 0.2 && mid < 0.4, 'an added lamp and an added glow light their ground');
+  ok((figure.lightAt(1903, 0)?.rgb[0] ?? 0) < mid, 'the glow ramps in at its edge');
+  offLamp(); offGlow(); figure.update(1 / 60, camera);
+  ok((figure.lightAt(2060, 40)?.rgb[0] ?? 0) === 0 && (figure.lightAt(1950, 0)?.rgb[0] ?? 0) === 0, 'and gone when taken away');
   publishDaylight({ display: 1, grade: gradeAt(40) });
   const before = figure.stats.bakes; figure.update(1 / 60, camera);
   ok(FIGURE_LIGHT.uFigK.value === 0 && figure.stats.bakes === before, 'day again: strength 0, nothing baked');

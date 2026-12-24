@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_015",
  "scene": "1871",
- "name": "The Kohn household at 379 S. Desplaines",
+ "name": "The Crane household at 98 Maxwell",
  "head": "hh_1871_dekoven_015_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0180_015_s_02",
+   "place_or_structure_id": "context1871_core_0122_000_n_10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jacob Kohn at 379 S. Desplaines (p. 517); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Crane at 98 Maxwell (p. 232); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 517",
-   "claim": "The head of the household as the alphabetical directory prints them: Kohn Jacob, clerk, r. 379 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 232",
+   "claim": "The head of the household as the alphabetical directory prints them: Crane John, laborer, r. 98 Maxwell. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_015_1",
-   "name": "Jacob Kohn",
+   "name": "John Crane",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 517."
+    "note": "As Edwards' 1871 directory prints the calling, p. 232."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,17 +76,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 517: printed 'Kohn Jacob', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 232: printed 'Crane John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 517)",
+     "value": "As Edwards' 1871 directory prints it (p. 232)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "379 S. Desplaines",
+     "value": "98 Maxwell",
      "grade": "attested"
     },
     {
@@ -96,7 +96,7 @@
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house at 13 State",
+     "value": "The yard of Turner's City Slaughter House (J. S. Smith & Co.)",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 517",
-     "claim": "Kohn Jacob, clerk, r. 379 S. Desplaines"
+     "locator": "p. 232",
+     "claim": "Crane John, laborer, r. 98 Maxwell"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jacob Kohn, clerk, living at 379 S. Desplaines (p. 517). He was born about 1835 in Vermont. He works as a clerk, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house at 13 State. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Crane, laborer, living at 98 Maxwell (p. 232). He was born about 1835 in Vermont. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at the yard of Turner's City Slaughter House (J. S. Smith & Co.). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_015_2",
-   "name": "Emma Kohn",
+   "name": "Emma Crane",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Vermont. She keeps house for her husband Jacob and their family on the West Side near DeKoven Street. The family's church is Second Presbyterian."
+     "She was born about 1839 in Vermont. She keeps house for her husband John and their family on the West Side near DeKoven Street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_015_3",
-   "name": "Ellen Kohn",
+   "name": "Ellen Crane",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_dekoven_015_4",
-   "name": "Samuel Kohn",
+   "name": "Samuel Crane",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -6,8 +6,16 @@
       "width_m": 6,
       "line": [
         [
-          1465.91,
-          -2150.01
+          1466.25,
+          -2167.21
+        ],
+        [
+          1523.4,
+          -2152.5
+        ],
+        [
+          1535,
+          -2150.0
         ],
         [
           1634.74,
@@ -359,7 +367,19 @@
       "line": [
         [
           1458.27,
-          -2140.94
+          -2127.84
+        ],
+        [
+          1443.4,
+          -2134.0
+        ],
+        [
+          1447.88,
+          -2163.9
+        ],
+        [
+          1466.25,
+          -2167.21
         ],
         [
           1501.37,
@@ -1567,8 +1587,8 @@
           -2452.02
         ],
         [
-          2008.84,
-          -2456.83
+          2010.397,
+          -2456.631
         ]
       ]
     },
@@ -2735,6 +2755,56 @@
         ]
       ],
       "bend_radius_m": 12
+    },
+    {
+      "name": "Roosevelt viaduct south walk landing",
+      "kind": "promenade",
+      "polygon": [
+        [
+          1530.84,
+          -2145.34
+        ],
+        [
+          1534.5,
+          -2144.8
+        ],
+        [
+          1535.54,
+          -2144.75
+        ],
+        [
+          1536.6,
+          -2144.87
+        ],
+        [
+          1537.55,
+          -2145.12
+        ],
+        [
+          1541.8,
+          -2146.7
+        ],
+        [
+          1542.92,
+          -2146.94
+        ],
+        [
+          1544,
+          -2147.0
+        ],
+        [
+          1544,
+          -2149.4
+        ],
+        [
+          1531.2,
+          -2149.4
+        ],
+        [
+          1531.16,
+          -2147.49
+        ]
+      ]
     }
   ],
   "notes": [
@@ -2745,6 +2815,8 @@
     "The Field Museum perimeter walk bends around the foot of each projecting stair. Newberry 2993 and the Official Guide, p. 43, show the portico. The clearance beyond the lowest tread is estimated.",
     "Museum approaches follow the outer sides of steps, the north walk at the Adler pools and the loading points at North Entrance. The separate paved apron retains the south walk. See the 1933 Official Guide pp. 43–44 and 143–144. Clearances and the locations of stopped vehicles are estimates.",
     "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
-    "The Field Museum approach, beach connections, Avenue of Flags and Foods and Agriculture frontage follow the same image 1 survey. The maximum radii soften turns within the traced width. They are estimates. The corners of the Field Museum perimeter terrace and the esplanade stay square."
+    "The Field Museum approach, beach connections, Avenue of Flags and Foods and Agriculture frontage follow the same image 1 survey. The maximum radii soften turns within the traced width. They are estimates. The corners of the Field Museum perimeter terrace and the esplanade stay square.",
+    "The viewing point on the Administration rear walk leaves 2.75 m to the wall. The reconstructed paving continues through the rounded end to the apron at the wall.",
+    "The Inner Drive stadium walk meets the south walk of Columbus Drive, passes between the last two open bents of the Roosevelt viaduct, and meets the museum promenade along the south retaining wall. A short apron connects the viaduct walk at grade. These joins are reconstructed around the model's ramp. The 1933 Koss panorama and 1938 aerial establish the bridge and approaches, not the individual curbs."
   ]
 }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_049",
  "scene": "1871",
- "name": "The Holmes household at 320 3d av.",
+ "name": "The Watkins household at 383 4th av.",
  "head": "hh_1871_south_wabash_049_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0196_002_n_04",
+   "place_or_structure_id": "context1871_core_0077_017_s_10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Hiram W. Holmes at 320 3d av. (p. 441); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Watkins at 383 4th av. (p. 927); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 441",
-   "claim": "The head of the household as the alphabetical directory prints them: Holmes Hiram W., coachman, r. 320 3d av.. The rest of the household is reconstructed."
+   "locator": "p. 927",
+   "claim": "The head of the household as the alphabetical directory prints them: Watkins James, sailor, r. 383 4th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_049_1",
-   "name": "Hiram W. Holmes",
+   "name": "James Watkins",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "coachman",
+    "value": "sailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 441."
+    "note": "As Edwards' 1871 directory prints the calling, p. 927."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 441: printed 'Holmes Hiram W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 927: printed 'Watkins James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 441)",
+     "value": "As Edwards' 1871 directory prints it (p. 927)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "320 3d av.",
+     "value": "383 4th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Coachman",
+     "value": "Sailor",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 441",
-     "claim": "Holmes Hiram W., coachman, r. 320 3d av."
+     "locator": "p. 927",
+     "claim": "Watkins James, sailor, r. 383 4th av."
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Hiram W. Holmes, coachman, living at 320 3d av. (p. 441). He was born about 1821 in Ohio and came to Chicago about 1862. He works as a coachman, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James Watkins, sailor, living at 383 4th av. (p. 927). He was born about 1821 in Ohio and came to Chicago about 1862. He works as a sailor, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_049_2",
-   "name": "Ellen Holmes",
+   "name": "Ellen Watkins",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1823 in Ohio and came to Chicago about 1862. She keeps house for her husband Hiram and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1823 in Ohio and came to Chicago about 1862. She keeps house for her husband James and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_049_3",
-   "name": "James Holmes",
+   "name": "James Watkins",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_south_wabash_049_4",
-   "name": "Harriet Holmes",
+   "name": "Harriet Watkins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,7 +361,7 @@
   },
   {
    "id": "hh_1871_south_wabash_049_5",
-   "name": "Joseph Holmes",
+   "name": "Joseph Watkins",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -435,7 +435,7 @@
   },
   {
    "id": "hh_1871_south_wabash_049_6",
-   "name": "Caroline Holmes",
+   "name": "Caroline Watkins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

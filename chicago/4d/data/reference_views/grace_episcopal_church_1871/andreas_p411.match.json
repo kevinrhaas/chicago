@@ -1,0 +1,29 @@
+{
+  "structure_id": "grace_episcopal_church_1871",
+  "view": "andreas_p411",
+  "glb": "assets/gltf/grace_episcopal_church_1871__church_1869_1871.glb",
+  "glb_sha256": "8248493f519d5bab1fd2afa418cff96641a77faf3705a490b4e05ebfb8660b51",
+  "camera_sha256": "3f50cdd8450639057864c0da6e35e5564ed4c871c9521ab696e7a851a30d35d0",
+  "photo_sha256": "07af26c79efe9e2b837f7ebb23e253fceb148b2b3d761db4b1c96db7eaeb2022",
+  "side_by_side": "docs/RESEARCH/photo-match/grace_episcopal_church_1871/andreas_p411-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front's gable, its apex and the north-west corner's pinnacle, the long north side's six bays of lancets under six gablets, the gabled porch with its pointed doorway, the lancet beside it, the rose window at the gable's foot, the tower at the far corner with its belfry, corner pinnacles and tall octagonal spire stand where the engraving puts them through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "T-4475 checked the Wabash entrance at a 1.65 m eye on Full and Light. The rose now has radial bars and a centre ring, a small light sits near the apex and the broader, recessed portal has paired shafts, projecting gable trim and a shadow across the threshold.",
+      "status": "fixed"
+    },
+    {
+      "what": "The exact spoke pattern, portal depth and shaft sizes are reconstructed. The buttress tops, crockets and tower lights remain simplified. The distant roof chimneys remain outside this entrance study, as previously accepted.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The three-storey house beside the church on the north, the row of houses on the south, the trees and the fence are the engraving's street, not this record; the town's own lots and fillers stand there in the scene.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

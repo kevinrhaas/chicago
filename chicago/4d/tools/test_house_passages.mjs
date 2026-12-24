@@ -453,7 +453,9 @@ for (const sid of ['house_1626_prairie', 'hibbard_house_1701_prairie']) {
     if ((walker.standY ?? 0) < y0 - 1e-9) fell += 1;
     y0 = walker.standY ?? 0;
   }
-  ok(turned < 1 && fell === 0 && frames / 30 < 4, `up the flight facing up it (turned ${turned.toFixed(1)} degrees), never dipping, in ${(frames / 30).toFixed(1)} s`);
+  // T-4314: 4.1 m at 1.3 m/s, set off from a stand and braked to one (about 0.5 s to get up to
+  // pace and 0.55 s to pull up, humans.js WALK_ACCEL_M_S2 / WALK_BRAKE_M_S2), not a dead start.
+  ok(turned < 1 && fell === 0 && frames / 30 < 4.5, `up the flight facing up it (turned ${turned.toFixed(1)} degrees), never dipping, in ${(frames / 30).toFixed(1)} s`);
 }
 
 console.log(`PASS: ${checks} checks — Glessner's court and side doors open and shut as people pass, up and down their stairs (T-3524; passages ${PASSAGE.follow_s} s apart)`);

@@ -1,0 +1,7308 @@
+{
+ "id": "exchange_bank_building_1871",
+ "name": "The Exchange Bank Building, Lake and Clark Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "bank",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2_exchange_bank_building_plate"
+  ],
+  "note": "'Exchange Bank Building' (Edwards 1871); the engraving letters 'EXCHANGE BANK' and the bankers E. I. Tinkham & Co."
+ },
+ "built": {
+  "value": 1861,
+  "confidence": "inferred",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Bankers' offices are listed in it in 1862-63 (Andreas vol. 2); the year it was built is not read."
+ },
+ "research_note": "THE EXCHANGE BANK BUILDING, built by T-4192 for the 1871 scene: 'Lake, sw. cor. Clark' (Edwards 1871). Andreas engraves it (vol. 2, p. 619): six storeys of coursed stone over a basement of shops, nine bays on its long front and five on its short, a deep bracketed cornice, the bank's arched entrance up steps, 'EXCHANGE BANK' and the bankers 'E. I. TINKHAM & CO.' lettered over the ground storey. It burned in the fire.",
+ "phases": [
+  {
+   "id": "bank_building_by_1871",
+   "documented_range": {
+    "from": "1862-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Bankers had offices in the Exchange Bank Building in 1862-63 (Andreas vol. 2's list of private bankers); standing in Edwards' 1871 directory; burned in the fire."
+   },
+   "build_note": "Built T-4192 (2026-12-18) on the landmark_1871 archetype from Andreas's engraving.",
+   "history": "The Exchange Bank Building stood at the corner of Lake and Clark, among the banks and wholesale houses of the old business street. Bankers and brokers kept its offices. It burned in the Great Fire.",
+   "position": {
+    "utm_e": 447621.536,
+    "utm_n": 4637240.091,
+    "rotation_deg": 359.06,
+    "symbolic_location": "South-west corner of Lake and Clark Streets.",
+    "confidence": "attested",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'EXCHANGE BANK BUILDING— Lake, sw. cor. Clark' (Edwards 1871, public halls, blocks and buildings). Set on the corner's building lines. IT LAPS THE 1835 PLAT'S CLARK STREET BY ABOUT 3.6 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-4192; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose Clark Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's building line; the 1871 scene draws the plan's street, and moving the building 3.6 m west to clear the older line would take it off the corner and leave it standing back from the walk its Lake Street neighbours front. The footprint's origin is local E 548.84 N -155.71.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      17.5,
+      0
+     ],
+     [
+      17.5,
+      30.0
+     ],
+     [
+      0,
+      30.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_exchange_bank_building_plate"
+    ],
+    "note": "17.5 m on Lake Street by 30.0 m on Clark Street, read from the engraving's five and nine bays (L-1871-downtown-4192)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "In the burnt district at Lake and Clark Streets; that its stone walls stood is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the bank building",
+        "box": [
+         0.0,
+         0.0,
+         17.5,
+         30.0
+        ],
+        "storeys": [
+         1.95,
+         4.35,
+         3.85,
+         3.5,
+         3.35,
+         3.2
+        ],
+        "wall": "limestone_pale",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.86,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            2.1,
+            5.33,
+            8.55,
+            11.78,
+            15.0,
+            18.23,
+            21.45,
+            24.68,
+            27.9
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.48,
+            "h": 1.26,
+            "sill": 0.1,
+            "hood": "none",
+            "depth": 0.18
+           },
+           {
+            "kind": "flat",
+            "w": 1.5,
+            "h": 3.03,
+            "sill": 0.22,
+            "hood": "none",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.42,
+            "h": 2.65,
+            "sill": 0.32,
+            "hood": "pediment",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.48,
+            "h": 2.17,
+            "sill": 0.47,
+            "hood": "cornice",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.43,
+            "h": 2.17,
+            "sill": 0.23,
+            "hood": "cornice",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 1.73,
+            "sill": 0.15,
+            "hood": "cornice",
+            "depth": 0.16
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             4
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_round",
+            "w": 3.0,
+            "h": 3.68,
+            "sill": 0.0,
+            "hood": "arch",
+            "depth": 0.42
+           },
+           {
+            "bays": [
+             4
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            1.95,
+            5.35,
+            8.75,
+            12.15,
+            15.55
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.48,
+            "h": 1.26,
+            "sill": 0.1,
+            "hood": "none",
+            "depth": 0.18
+           },
+           {
+            "kind": "flat",
+            "w": 1.5,
+            "h": 3.03,
+            "sill": 0.22,
+            "hood": "none",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.42,
+            "h": 2.65,
+            "sill": 0.32,
+            "hood": "pediment",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.48,
+            "h": 2.17,
+            "sill": 0.47,
+            "hood": "cornice",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.43,
+            "h": 2.17,
+            "sill": 0.23,
+            "hood": "cornice",
+            "depth": 0.16
+           },
+           {
+            "kind": "flat",
+            "w": 1.4,
+            "h": 1.73,
+            "sill": 0.15,
+            "hood": "cornice",
+            "depth": 0.16
+           }
+          ]
+         },
+         "S": "blank",
+         "W": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Six storeys of coursed stone, a half-sunk basement of shops under a raised ground storey, flat-headed windows under cornice hoods and arched ones on the first upper storey, a deep bracketed cornice with a panelled frieze, nine bays on the long front and five on the short, the arched entrance up steps in the middle of the long front, as Andreas's engraving 'EXCHANGE BANK BUILDING' draws it (vol. 2, p. 619). Sizes read from the bays; the stone's colour reconstructed."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 13.2,
+        "s1": 16.8,
+        "n": 10,
+        "rise": 0.195,
+        "tread": 0.28,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Stair to the raised entrance. Rise and count reconstructed."
+       }
+      ],
+      "slabs": [
+       {
+        "pts": [
+         [
+          17.51,
+          13,
+          6.2
+         ],
+         [
+          18.18,
+          13,
+          6.2
+         ],
+         [
+          18.18,
+          15,
+          6.74
+         ],
+         [
+          17.51,
+          15,
+          6.74
+         ]
+        ],
+        "t": 0.12,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Raking moulding over the two columns. Projection reconstructed."
+       },
+       {
+        "pts": [
+         [
+          17.51,
+          15,
+          6.74
+         ],
+         [
+          18.18,
+          15,
+          6.74
+         ],
+         [
+          18.18,
+          17,
+          6.2
+         ],
+         [
+          17.51,
+          17,
+          6.2
+         ]
+        ],
+        "t": 0.12,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Raking moulding over the two columns. Projection reconstructed."
+       },
+       {
+        "pts": [
+         [
+          17.75,
+          13.34,
+          2.83
+         ],
+         [
+          20.3,
+          13.34,
+          1.04
+         ],
+         [
+          20.3,
+          13.440000000000001,
+          1.04
+         ],
+         [
+          17.75,
+          13.440000000000001,
+          2.83
+         ]
+        ],
+        "t": 0.09,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Sloping rail on the stair. Pitch and iron finish reconstructed."
+       },
+       {
+        "pts": [
+         [
+          17.75,
+          16.56,
+          2.83
+         ],
+         [
+          20.3,
+          16.56,
+          1.04
+         ],
+         [
+          20.3,
+          16.66,
+          1.04
+         ],
+         [
+          17.75,
+          16.66,
+          2.83
+         ]
+        ],
+        "t": 0.09,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Sloping rail on the stair. Pitch and iron finish reconstructed."
+       }
+      ],
+      "face_boxes": [
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.43,
+         29.57
+        ],
+        "w": 0.86,
+        "z0": 0.0,
+        "z1": 0.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 0.75,
+        "z0": 0.0,
+        "z1": 0.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 0.74,
+        "z0": 0.0,
+        "z1": 0.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.085
+        ],
+        "w": 0.13,
+        "z0": 0.0,
+        "z1": 0.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.92
+        ],
+        "w": 0.14,
+        "z0": 0.0,
+        "z1": 0.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 0.06,
+        "z1": 0.4875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.43,
+         29.57
+        ],
+        "w": 0.86,
+        "z0": 0.4875,
+        "z1": 0.5475,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 0.75,
+        "z0": 0.4875,
+        "z1": 0.5475,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 0.74,
+        "z0": 0.4875,
+        "z1": 0.5475,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.085
+        ],
+        "w": 0.13,
+        "z0": 0.4875,
+        "z1": 0.5475,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.92
+        ],
+        "w": 0.14,
+        "z0": 0.4875,
+        "z1": 0.5475,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.824999999999999,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 0.5475,
+        "z1": 0.975,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.43,
+         29.57
+        ],
+        "w": 0.86,
+        "z0": 0.975,
+        "z1": 1.035,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 0.75,
+        "z0": 0.975,
+        "z1": 1.035,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 0.74,
+        "z0": 0.975,
+        "z1": 1.035,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.085
+        ],
+        "w": 0.13,
+        "z0": 0.975,
+        "z1": 1.035,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.92
+        ],
+        "w": 0.14,
+        "z0": 0.975,
+        "z1": 1.035,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 1.035,
+        "z1": 1.4625,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.43,
+         29.57
+        ],
+        "w": 0.86,
+        "z0": 1.4625,
+        "z1": 1.5225,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 0.75,
+        "z0": 1.4625,
+        "z1": 1.5225,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 0.74,
+        "z0": 1.4625,
+        "z1": 1.5225,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.085
+        ],
+        "w": 0.13,
+        "z0": 1.4625,
+        "z1": 1.5225,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.92
+        ],
+        "w": 0.14,
+        "z0": 1.4625,
+        "z1": 1.5225,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.824999999999999,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 1.5225,
+        "z1": 1.95,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.675,
+         29.325
+        ],
+        "w": 1.35,
+        "z0": 1.95,
+        "z1": 2.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 1.73,
+        "z0": 1.95,
+        "z1": 2.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 1.72,
+        "z0": 1.95,
+        "z1": 2.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         12.84
+        ],
+        "w": 0.62,
+        "z0": 1.95,
+        "z1": 2.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         17.165
+        ],
+        "w": 0.63,
+        "z0": 1.95,
+        "z1": 2.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 2.01,
+        "z1": 2.49375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.675,
+         29.325
+        ],
+        "w": 1.35,
+        "z0": 2.49375,
+        "z1": 2.55375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 1.73,
+        "z0": 2.49375,
+        "z1": 2.55375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 1.72,
+        "z0": 2.49375,
+        "z1": 2.55375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         12.84
+        ],
+        "w": 0.62,
+        "z0": 2.49375,
+        "z1": 2.55375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         17.165
+        ],
+        "w": 0.63,
+        "z0": 2.49375,
+        "z1": 2.55375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 2.55375,
+        "z1": 3.0374999999999996,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.675,
+         29.325
+        ],
+        "w": 1.35,
+        "z0": 3.0374999999999996,
+        "z1": 3.0974999999999997,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 1.73,
+        "z0": 3.0374999999999996,
+        "z1": 3.0974999999999997,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 1.72,
+        "z0": 3.0374999999999996,
+        "z1": 3.0974999999999997,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         12.84
+        ],
+        "w": 0.62,
+        "z0": 3.0374999999999996,
+        "z1": 3.0974999999999997,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         17.165
+        ],
+        "w": 0.63,
+        "z0": 3.0374999999999996,
+        "z1": 3.0974999999999997,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 3.0974999999999997,
+        "z1": 3.58125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.675,
+         29.325
+        ],
+        "w": 1.35,
+        "z0": 3.58125,
+        "z1": 3.64125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 1.73,
+        "z0": 3.58125,
+        "z1": 3.64125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 1.72,
+        "z0": 3.58125,
+        "z1": 3.64125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         12.84
+        ],
+        "w": 0.62,
+        "z0": 3.58125,
+        "z1": 3.64125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         17.165
+        ],
+        "w": 0.63,
+        "z0": 3.58125,
+        "z1": 3.64125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 3.64125,
+        "z1": 4.125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.675,
+         29.325
+        ],
+        "w": 1.35,
+        "z0": 4.125,
+        "z1": 4.185,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 1.73,
+        "z0": 4.125,
+        "z1": 4.185,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 1.72,
+        "z0": 4.125,
+        "z1": 4.185,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         12.84
+        ],
+        "w": 0.62,
+        "z0": 4.125,
+        "z1": 4.185,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         17.165
+        ],
+        "w": 0.63,
+        "z0": 4.125,
+        "z1": 4.185,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 4.185,
+        "z1": 4.66875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.675,
+         29.325
+        ],
+        "w": 1.35,
+        "z0": 4.66875,
+        "z1": 4.72875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 1.73,
+        "z0": 4.66875,
+        "z1": 4.72875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 1.72,
+        "z0": 4.66875,
+        "z1": 4.72875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         12.84
+        ],
+        "w": 0.62,
+        "z0": 4.66875,
+        "z1": 4.72875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         17.165
+        ],
+        "w": 0.63,
+        "z0": 4.66875,
+        "z1": 4.72875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 4.72875,
+        "z1": 5.2125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.675,
+         29.325
+        ],
+        "w": 1.35,
+        "z0": 5.2124999999999995,
+        "z1": 5.272499999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         23.065
+        ],
+        "w": 1.73,
+        "z0": 5.2124999999999995,
+        "z1": 5.272499999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         19.84,
+         26.29
+        ],
+        "w": 1.72,
+        "z0": 5.2124999999999995,
+        "z1": 5.272499999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         12.84
+        ],
+        "w": 0.62,
+        "z0": 5.2124999999999995,
+        "z1": 5.272499999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         17.165
+        ],
+        "w": 0.63,
+        "z0": 5.2124999999999995,
+        "z1": 5.272499999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 5.272499999999999,
+        "z1": 5.75625,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.575,
+         23.425
+        ],
+        "w": 13.15,
+        "z0": 5.75625,
+        "z1": 5.816249999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         4.875,
+         6.824999999999999,
+         8.775,
+         10.725,
+         12.674999999999999,
+         18.525000000000002,
+         20.475,
+         22.425,
+         24.375,
+         26.325,
+         28.275000000000002
+        ],
+        "w": 0.058,
+        "z0": 5.816249999999999,
+        "z1": 6.3,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.695,
+         29.305
+        ],
+        "w": 1.39,
+        "z0": 6.3,
+        "z1": 6.359999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.81,
+        "z0": 6.3,
+        "z1": 6.359999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.8,
+        "z0": 6.3,
+        "z1": 6.359999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 6.359999999999999,
+        "z1": 6.85,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.695,
+         29.305
+        ],
+        "w": 1.39,
+        "z0": 6.85,
+        "z1": 6.909999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.81,
+        "z0": 6.85,
+        "z1": 6.909999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.8,
+        "z0": 6.85,
+        "z1": 6.909999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 6.909999999999999,
+        "z1": 7.3999999999999995,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.695,
+         29.305
+        ],
+        "w": 1.39,
+        "z0": 7.4,
+        "z1": 7.46,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.81,
+        "z0": 7.4,
+        "z1": 7.46,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.8,
+        "z0": 7.4,
+        "z1": 7.46,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 7.46,
+        "z1": 7.95,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.695,
+         29.305
+        ],
+        "w": 1.39,
+        "z0": 7.95,
+        "z1": 8.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.81,
+        "z0": 7.95,
+        "z1": 8.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.8,
+        "z0": 7.95,
+        "z1": 8.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 8.01,
+        "z1": 8.5,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.695,
+         29.305
+        ],
+        "w": 1.39,
+        "z0": 8.5,
+        "z1": 8.56,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.81,
+        "z0": 8.5,
+        "z1": 8.56,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.8,
+        "z0": 8.5,
+        "z1": 8.56,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 8.56,
+        "z1": 9.05,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.695,
+         29.305
+        ],
+        "w": 1.39,
+        "z0": 9.05,
+        "z1": 9.110000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.81,
+        "z0": 9.05,
+        "z1": 9.110000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.8,
+        "z0": 9.05,
+        "z1": 9.110000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 9.110000000000001,
+        "z1": 9.600000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.695,
+         29.305
+        ],
+        "w": 1.39,
+        "z0": 9.6,
+        "z1": 9.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.81,
+        "z0": 9.6,
+        "z1": 9.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.8,
+        "z0": 9.6,
+        "z1": 9.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 9.66,
+        "z1": 10.15,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 1.9,
+        "z0": 12.790000000000001,
+        "z1": 12.89,
+        "d0": 0,
+        "d1": 0.09,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 1.98,
+        "z0": 13.020000000000001,
+        "z1": 13.14,
+        "d0": 0,
+        "d1": 0.26,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.68,
+         29.32
+        ],
+        "w": 1.36,
+        "z0": 10.15,
+        "z1": 10.21,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.75,
+        "z0": 10.15,
+        "z1": 10.21,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.74,
+        "z0": 10.15,
+        "z1": 10.21,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 10.21,
+        "z1": 10.733333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.68,
+         29.32
+        ],
+        "w": 1.36,
+        "z0": 10.733333333333334,
+        "z1": 10.793333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.75,
+        "z0": 10.733333333333334,
+        "z1": 10.793333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.74,
+        "z0": 10.733333333333334,
+        "z1": 10.793333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 10.793333333333335,
+        "z1": 11.316666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.68,
+         29.32
+        ],
+        "w": 1.36,
+        "z0": 11.316666666666666,
+        "z1": 11.376666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.75,
+        "z0": 11.316666666666666,
+        "z1": 11.376666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.74,
+        "z0": 11.316666666666666,
+        "z1": 11.376666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 11.376666666666667,
+        "z1": 11.9,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.68,
+         29.32
+        ],
+        "w": 1.36,
+        "z0": 11.9,
+        "z1": 11.96,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.75,
+        "z0": 11.9,
+        "z1": 11.96,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.74,
+        "z0": 11.9,
+        "z1": 11.96,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 11.96,
+        "z1": 12.483333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.68,
+         29.32
+        ],
+        "w": 1.36,
+        "z0": 12.483333333333334,
+        "z1": 12.543333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.75,
+        "z0": 12.483333333333334,
+        "z1": 12.543333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.74,
+        "z0": 12.483333333333334,
+        "z1": 12.543333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 12.543333333333335,
+        "z1": 13.066666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.68,
+         29.32
+        ],
+        "w": 1.36,
+        "z0": 13.066666666666666,
+        "z1": 13.126666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.75,
+        "z0": 13.066666666666666,
+        "z1": 13.126666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.74,
+        "z0": 13.066666666666666,
+        "z1": 13.126666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 13.126666666666667,
+        "z1": 13.65,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 1.8499999999999999,
+        "z0": 16.05,
+        "z1": 16.150000000000002,
+        "d0": 0,
+        "d1": 0.09,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 1.93,
+        "z0": 16.28,
+        "z1": 16.400000000000002,
+        "d0": 0,
+        "d1": 0.26,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.6925,
+         29.3075
+        ],
+        "w": 1.385,
+        "z0": 13.65,
+        "z1": 13.71,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.8,
+        "z0": 13.65,
+        "z1": 13.71,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.79,
+        "z0": 13.65,
+        "z1": 13.71,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 13.71,
+        "z1": 14.208333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.6925,
+         29.3075
+        ],
+        "w": 1.385,
+        "z0": 14.208333333333334,
+        "z1": 14.268333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.8,
+        "z0": 14.208333333333334,
+        "z1": 14.268333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.79,
+        "z0": 14.208333333333334,
+        "z1": 14.268333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 14.268333333333334,
+        "z1": 14.766666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.6925,
+         29.3075
+        ],
+        "w": 1.385,
+        "z0": 14.766666666666667,
+        "z1": 14.826666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.8,
+        "z0": 14.766666666666667,
+        "z1": 14.826666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.79,
+        "z0": 14.766666666666667,
+        "z1": 14.826666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 14.826666666666668,
+        "z1": 15.325000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.6925,
+         29.3075
+        ],
+        "w": 1.385,
+        "z0": 15.325000000000001,
+        "z1": 15.385000000000002,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.8,
+        "z0": 15.325000000000001,
+        "z1": 15.385000000000002,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.79,
+        "z0": 15.325000000000001,
+        "z1": 15.385000000000002,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 15.385000000000002,
+        "z1": 15.883333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.6925,
+         29.3075
+        ],
+        "w": 1.385,
+        "z0": 15.883333333333333,
+        "z1": 15.943333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.8,
+        "z0": 15.883333333333333,
+        "z1": 15.943333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.79,
+        "z0": 15.883333333333333,
+        "z1": 15.943333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 15.943333333333333,
+        "z1": 16.441666666666666,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.6925,
+         29.3075
+        ],
+        "w": 1.385,
+        "z0": 16.441666666666666,
+        "z1": 16.501666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.8,
+        "z0": 16.441666666666666,
+        "z1": 16.501666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.79,
+        "z0": 16.441666666666666,
+        "z1": 16.501666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 16.501666666666665,
+        "z1": 17.0,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 1.8199999999999998,
+        "z0": 18.88,
+        "z1": 18.98,
+        "d0": 0,
+        "d1": 0.09,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 1.9,
+        "z0": 19.11,
+        "z1": 19.23,
+        "d0": 0,
+        "d1": 0.26,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.7,
+         29.3
+        ],
+        "w": 1.4,
+        "z0": 17.0,
+        "z1": 17.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.83,
+        "z0": 17.0,
+        "z1": 17.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.82,
+        "z0": 17.0,
+        "z1": 17.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 17.06,
+        "z1": 17.533333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.7,
+         29.3
+        ],
+        "w": 1.4,
+        "z0": 17.533333333333335,
+        "z1": 17.593333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.83,
+        "z0": 17.533333333333335,
+        "z1": 17.593333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.82,
+        "z0": 17.533333333333335,
+        "z1": 17.593333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 17.593333333333334,
+        "z1": 18.06666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.7,
+         29.3
+        ],
+        "w": 1.4,
+        "z0": 18.066666666666666,
+        "z1": 18.126666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.83,
+        "z0": 18.066666666666666,
+        "z1": 18.126666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.82,
+        "z0": 18.066666666666666,
+        "z1": 18.126666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 18.126666666666665,
+        "z1": 18.6,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.7,
+         29.3
+        ],
+        "w": 1.4,
+        "z0": 18.6,
+        "z1": 18.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.83,
+        "z0": 18.6,
+        "z1": 18.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.82,
+        "z0": 18.6,
+        "z1": 18.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         12.674999999999999,
+         16.575,
+         20.475,
+         22.425,
+         26.325
+        ],
+        "w": 0.058,
+        "z0": 18.66,
+        "z1": 19.133333333333336,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.7,
+         29.3
+        ],
+        "w": 1.4,
+        "z0": 19.133333333333333,
+        "z1": 19.19333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.715,
+         10.165,
+         16.615,
+         23.065
+        ],
+        "w": 1.83,
+        "z0": 19.133333333333333,
+        "z1": 19.19333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.94,
+         13.39,
+         19.84,
+         26.29
+        ],
+        "w": 1.82,
+        "z0": 19.133333333333333,
+        "z1": 19.19333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         3.9,
+         9.75,
+         13.65,
+         19.5,
+         23.4,
+         29.25
+        ],
+        "w": 0.058,
+        "z0": 19.19333333333333,
+        "z1": 19.666666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 30.0,
+        "z0": 19.666666666666668,
+        "z1": 19.726666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.975,
+         2.925,
+         4.875,
+         6.824999999999999,
+         8.775,
+         10.725,
+         12.674999999999999,
+         14.625,
+         16.575,
+         18.525000000000002,
+         20.475,
+         22.425,
+         24.375,
+         26.325,
+         28.275000000000002
+        ],
+        "w": 0.058,
+        "z0": 19.726666666666667,
+        "z1": 20.200000000000003,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 30.0,
+        "z0": 1.83,
+        "z1": 1.95,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 30.0,
+        "z0": 5.28,
+        "z1": 5.4,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 30.0,
+        "z0": 6.14,
+        "z1": 6.26,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 30.0,
+        "z0": 10.020000000000001,
+        "z1": 10.14,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 30.0,
+        "z0": 13.530000000000001,
+        "z1": 13.65,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 30.0,
+        "z0": 16.83,
+        "z1": 16.95,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 2.1,
+        "z0": 19.34,
+        "z1": 19.81,
+        "d0": 0,
+        "d1": 0.1,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         2.1,
+         5.33,
+         8.55,
+         11.78,
+         15.0,
+         18.23,
+         21.45,
+         24.68,
+         27.9
+        ],
+        "w": 1.98,
+        "z0": 19.4,
+        "z1": 19.75,
+        "d0": 0,
+        "d1": 0.12,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.355,
+         17.145
+        ],
+        "w": 0.71,
+        "z0": 0.0,
+        "z1": 0.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 0.92,
+        "z0": 0.0,
+        "z1": 0.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 0.06,
+        "z1": 0.4875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.355,
+         17.145
+        ],
+        "w": 0.71,
+        "z0": 0.4875,
+        "z1": 0.5475,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 0.92,
+        "z0": 0.4875,
+        "z1": 0.5475,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         6.824999999999999,
+         10.725
+        ],
+        "w": 0.058,
+        "z0": 0.5475,
+        "z1": 0.975,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.355,
+         17.145
+        ],
+        "w": 0.71,
+        "z0": 0.975,
+        "z1": 1.035,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 0.92,
+        "z0": 0.975,
+        "z1": 1.035,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 1.035,
+        "z1": 1.4625,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.355,
+         17.145
+        ],
+        "w": 0.71,
+        "z0": 1.4625,
+        "z1": 1.5225,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 0.92,
+        "z0": 1.4625,
+        "z1": 1.5225,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         6.824999999999999,
+         10.725
+        ],
+        "w": 0.058,
+        "z0": 1.5225,
+        "z1": 1.95,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6,
+         16.9
+        ],
+        "w": 1.2,
+        "z0": 1.95,
+        "z1": 2.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.9,
+        "z0": 1.95,
+        "z1": 2.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 2.01,
+        "z1": 2.49375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6,
+         16.9
+        ],
+        "w": 1.2,
+        "z0": 2.49375,
+        "z1": 2.55375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.9,
+        "z0": 2.49375,
+        "z1": 2.55375,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 2.55375,
+        "z1": 3.0374999999999996,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6,
+         16.9
+        ],
+        "w": 1.2,
+        "z0": 3.0374999999999996,
+        "z1": 3.0974999999999997,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.9,
+        "z0": 3.0374999999999996,
+        "z1": 3.0974999999999997,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 3.0974999999999997,
+        "z1": 3.58125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6,
+         16.9
+        ],
+        "w": 1.2,
+        "z0": 3.58125,
+        "z1": 3.64125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.9,
+        "z0": 3.58125,
+        "z1": 3.64125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 3.64125,
+        "z1": 4.125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6,
+         16.9
+        ],
+        "w": 1.2,
+        "z0": 4.125,
+        "z1": 4.185,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.9,
+        "z0": 4.125,
+        "z1": 4.185,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 4.185,
+        "z1": 4.66875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6,
+         16.9
+        ],
+        "w": 1.2,
+        "z0": 4.66875,
+        "z1": 4.72875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.9,
+        "z0": 4.66875,
+        "z1": 4.72875,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 4.72875,
+        "z1": 5.2125,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6,
+         16.9
+        ],
+        "w": 1.2,
+        "z0": 5.2124999999999995,
+        "z1": 5.272499999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.9,
+        "z0": 5.2124999999999995,
+        "z1": 5.272499999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 5.272499999999999,
+        "z1": 5.75625,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 5.75625,
+        "z1": 5.816249999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         4.875,
+         6.824999999999999,
+         8.775,
+         10.725,
+         12.674999999999999,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 5.816249999999999,
+        "z1": 6.3,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.62,
+         16.88
+        ],
+        "w": 1.24,
+        "z0": 6.3,
+        "z1": 6.359999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.98,
+        "z0": 6.3,
+        "z1": 6.359999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 6.359999999999999,
+        "z1": 6.85,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.62,
+         16.88
+        ],
+        "w": 1.24,
+        "z0": 6.85,
+        "z1": 6.909999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.98,
+        "z0": 6.85,
+        "z1": 6.909999999999999,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 6.909999999999999,
+        "z1": 7.3999999999999995,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.62,
+         16.88
+        ],
+        "w": 1.24,
+        "z0": 7.4,
+        "z1": 7.46,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.98,
+        "z0": 7.4,
+        "z1": 7.46,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 7.46,
+        "z1": 7.95,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.62,
+         16.88
+        ],
+        "w": 1.24,
+        "z0": 7.95,
+        "z1": 8.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.98,
+        "z0": 7.95,
+        "z1": 8.01,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 8.01,
+        "z1": 8.5,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.62,
+         16.88
+        ],
+        "w": 1.24,
+        "z0": 8.5,
+        "z1": 8.56,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.98,
+        "z0": 8.5,
+        "z1": 8.56,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 8.56,
+        "z1": 9.05,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.62,
+         16.88
+        ],
+        "w": 1.24,
+        "z0": 9.05,
+        "z1": 9.110000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.98,
+        "z0": 9.05,
+        "z1": 9.110000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 9.110000000000001,
+        "z1": 9.600000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.62,
+         16.88
+        ],
+        "w": 1.24,
+        "z0": 9.6,
+        "z1": 9.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.98,
+        "z0": 9.6,
+        "z1": 9.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 9.66,
+        "z1": 10.15,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 1.9,
+        "z0": 12.790000000000001,
+        "z1": 12.89,
+        "d0": 0,
+        "d1": 0.09,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 1.98,
+        "z0": 13.020000000000001,
+        "z1": 13.14,
+        "d0": 0,
+        "d1": 0.26,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.605,
+         16.895
+        ],
+        "w": 1.21,
+        "z0": 10.15,
+        "z1": 10.21,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.92,
+        "z0": 10.15,
+        "z1": 10.21,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 10.21,
+        "z1": 10.733333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.605,
+         16.895
+        ],
+        "w": 1.21,
+        "z0": 10.733333333333334,
+        "z1": 10.793333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.92,
+        "z0": 10.733333333333334,
+        "z1": 10.793333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 10.793333333333335,
+        "z1": 11.316666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.605,
+         16.895
+        ],
+        "w": 1.21,
+        "z0": 11.316666666666666,
+        "z1": 11.376666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.92,
+        "z0": 11.316666666666666,
+        "z1": 11.376666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 11.376666666666667,
+        "z1": 11.9,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.605,
+         16.895
+        ],
+        "w": 1.21,
+        "z0": 11.9,
+        "z1": 11.96,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.92,
+        "z0": 11.9,
+        "z1": 11.96,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 11.96,
+        "z1": 12.483333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.605,
+         16.895
+        ],
+        "w": 1.21,
+        "z0": 12.483333333333334,
+        "z1": 12.543333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.92,
+        "z0": 12.483333333333334,
+        "z1": 12.543333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 12.543333333333335,
+        "z1": 13.066666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.605,
+         16.895
+        ],
+        "w": 1.21,
+        "z0": 13.066666666666666,
+        "z1": 13.126666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.92,
+        "z0": 13.066666666666666,
+        "z1": 13.126666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 13.126666666666667,
+        "z1": 13.65,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 1.8499999999999999,
+        "z0": 16.05,
+        "z1": 16.150000000000002,
+        "d0": 0,
+        "d1": 0.09,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 1.93,
+        "z0": 16.28,
+        "z1": 16.400000000000002,
+        "d0": 0,
+        "d1": 0.26,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6175,
+         16.8825
+        ],
+        "w": 1.235,
+        "z0": 13.65,
+        "z1": 13.71,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.97,
+        "z0": 13.65,
+        "z1": 13.71,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 13.71,
+        "z1": 14.208333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6175,
+         16.8825
+        ],
+        "w": 1.235,
+        "z0": 14.208333333333334,
+        "z1": 14.268333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.97,
+        "z0": 14.208333333333334,
+        "z1": 14.268333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 14.268333333333334,
+        "z1": 14.766666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6175,
+         16.8825
+        ],
+        "w": 1.235,
+        "z0": 14.766666666666667,
+        "z1": 14.826666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.97,
+        "z0": 14.766666666666667,
+        "z1": 14.826666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 14.826666666666668,
+        "z1": 15.325000000000001,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6175,
+         16.8825
+        ],
+        "w": 1.235,
+        "z0": 15.325000000000001,
+        "z1": 15.385000000000002,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.97,
+        "z0": 15.325000000000001,
+        "z1": 15.385000000000002,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 15.385000000000002,
+        "z1": 15.883333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6175,
+         16.8825
+        ],
+        "w": 1.235,
+        "z0": 15.883333333333333,
+        "z1": 15.943333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.97,
+        "z0": 15.883333333333333,
+        "z1": 15.943333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 15.943333333333333,
+        "z1": 16.441666666666666,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.6175,
+         16.8825
+        ],
+        "w": 1.235,
+        "z0": 16.441666666666666,
+        "z1": 16.501666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 1.97,
+        "z0": 16.441666666666666,
+        "z1": 16.501666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 16.501666666666665,
+        "z1": 17.0,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 1.8199999999999998,
+        "z0": 18.88,
+        "z1": 18.98,
+        "d0": 0,
+        "d1": 0.09,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 1.9,
+        "z0": 19.11,
+        "z1": 19.23,
+        "d0": 0,
+        "d1": 0.26,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.625,
+         16.875
+        ],
+        "w": 1.25,
+        "z0": 17.0,
+        "z1": 17.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 2.0,
+        "z0": 17.0,
+        "z1": 17.06,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 17.06,
+        "z1": 17.533333333333335,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.625,
+         16.875
+        ],
+        "w": 1.25,
+        "z0": 17.533333333333335,
+        "z1": 17.593333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 2.0,
+        "z0": 17.533333333333335,
+        "z1": 17.593333333333334,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 17.593333333333334,
+        "z1": 18.06666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.625,
+         16.875
+        ],
+        "w": 1.25,
+        "z0": 18.066666666666666,
+        "z1": 18.126666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 2.0,
+        "z0": 18.066666666666666,
+        "z1": 18.126666666666665,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 18.126666666666665,
+        "z1": 18.6,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.625,
+         16.875
+        ],
+        "w": 1.25,
+        "z0": 18.6,
+        "z1": 18.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 2.0,
+        "z0": 18.6,
+        "z1": 18.66,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         6.824999999999999,
+         10.725,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 18.66,
+        "z1": 19.133333333333336,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.625,
+         16.875
+        ],
+        "w": 1.25,
+        "z0": 19.133333333333333,
+        "z1": 19.19333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.65,
+         7.05,
+         10.45,
+         13.85
+        ],
+        "w": 2.0,
+        "z0": 19.133333333333333,
+        "z1": 19.19333333333333,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         3.9,
+         7.8,
+         9.75,
+         13.65
+        ],
+        "w": 0.058,
+        "z0": 19.19333333333333,
+        "z1": 19.666666666666668,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 19.666666666666668,
+        "z1": 19.726666666666667,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         0.975,
+         2.925,
+         4.875,
+         6.824999999999999,
+         8.775,
+         10.725,
+         12.674999999999999,
+         14.625,
+         16.575
+        ],
+        "w": 0.058,
+        "z0": 19.726666666666667,
+        "z1": 20.200000000000003,
+        "d0": 0,
+        "d1": 0.02,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 1.83,
+        "z1": 1.95,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 5.28,
+        "z1": 5.4,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 6.14,
+        "z1": 6.26,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 10.020000000000001,
+        "z1": 10.14,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 13.530000000000001,
+        "z1": 13.65,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         8.75
+        ],
+        "w": 17.5,
+        "z0": 16.83,
+        "z1": 16.95,
+        "d0": 0,
+        "d1": 0.13,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 2.1,
+        "z0": 19.34,
+        "z1": 19.81,
+        "d0": 0,
+        "d1": 0.1,
+        "material": "joint",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "at": [
+         1.95,
+         5.35,
+         8.75,
+         12.15,
+         15.55
+        ],
+        "w": 1.98,
+        "z0": 19.4,
+        "z1": 19.75,
+        "d0": 0,
+        "d1": 0.12,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 1.91,
+        "z1": 1.95,
+        "d0": 0.28,
+        "d1": 0.31000000000000005,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 1.7149999999999999,
+        "z1": 1.755,
+        "d0": 0.56,
+        "d1": 0.5900000000000001,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 1.52,
+        "z1": 1.56,
+        "d0": 0.8400000000000001,
+        "d1": 0.8700000000000001,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 1.325,
+        "z1": 1.365,
+        "d0": 1.12,
+        "d1": 1.1500000000000001,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 1.13,
+        "z1": 1.17,
+        "d0": 1.4000000000000001,
+        "d1": 1.4300000000000002,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 0.9349999999999998,
+        "z1": 0.9749999999999999,
+        "d0": 1.6800000000000002,
+        "d1": 1.7100000000000002,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 0.74,
+        "z1": 0.78,
+        "d0": 1.9600000000000002,
+        "d1": 1.9900000000000002,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 0.5449999999999999,
+        "z1": 0.585,
+        "d0": 2.24,
+        "d1": 2.27,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 0.3499999999999999,
+        "z1": 0.3899999999999999,
+        "d0": 2.5200000000000005,
+        "d1": 2.5500000000000003,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.6,
+        "z0": 0.15499999999999983,
+        "z1": 0.19499999999999984,
+        "d0": 2.8000000000000003,
+        "d1": 2.83,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         15.0
+        ],
+        "w": 3.84,
+        "z0": 6.05,
+        "z1": 6.16,
+        "d0": 0,
+        "d1": 0.62,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.39
+        ],
+        "w": 0.08,
+        "z0": 1.755,
+        "z1": 2.6350000000000002,
+        "d0": 0.49,
+        "d1": 0.5700000000000001,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.39
+        ],
+        "w": 0.08,
+        "z0": 1.365,
+        "z1": 2.245,
+        "d0": 1.05,
+        "d1": 1.1300000000000001,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.39
+        ],
+        "w": 0.08,
+        "z0": 0.9749999999999999,
+        "z1": 1.855,
+        "d0": 1.61,
+        "d1": 1.6900000000000002,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.39
+        ],
+        "w": 0.08,
+        "z0": 0.585,
+        "z1": 1.465,
+        "d0": 2.1700000000000004,
+        "d1": 2.25,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         13.39
+        ],
+        "w": 0.08,
+        "z0": 0.19499999999999984,
+        "z1": 1.075,
+        "d0": 2.7300000000000004,
+        "d1": 2.8100000000000005,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.61
+        ],
+        "w": 0.08,
+        "z0": 1.755,
+        "z1": 2.6350000000000002,
+        "d0": 0.49,
+        "d1": 0.5700000000000001,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.61
+        ],
+        "w": 0.08,
+        "z0": 1.365,
+        "z1": 2.245,
+        "d0": 1.05,
+        "d1": 1.1300000000000001,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.61
+        ],
+        "w": 0.08,
+        "z0": 0.9749999999999999,
+        "z1": 1.855,
+        "d0": 1.61,
+        "d1": 1.6900000000000002,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.61
+        ],
+        "w": 0.08,
+        "z0": 0.585,
+        "z1": 1.465,
+        "d0": 2.1700000000000004,
+        "d1": 2.25,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         16.61
+        ],
+        "w": 0.08,
+        "z0": 0.19499999999999984,
+        "z1": 1.075,
+        "d0": 2.7300000000000004,
+        "d1": 2.8100000000000005,
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       }
+      ],
+      "porches": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 13.15,
+        "s1": 16.85,
+        "columns": 2,
+        "capitals": true,
+        "column_r": 0.16,
+        "h": 3.97,
+        "z0": 1.95,
+        "depth": 0.55,
+        "slab": 0.26,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Two projecting columns on the stair carry a lintel. Depth reconstructed."
+       }
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "E",
+        "s": 15.0,
+        "w": 4.0,
+        "z": 6.18,
+        "h": 0.47,
+        "depth": 0.24,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Low triangular pediment over the entrance. Pitch reconstructed."
+       }
+      ],
+      "sheet": "exchange_bank_building_1871",
+      "lettered": [
+       {
+        "board": "exchange_bank",
+        "text": "EXCHANGE   BANK",
+        "dark": false,
+        "z": [
+         5.44,
+         6.18
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 16.97,
+        "s1": 29.93
+       },
+       {
+        "board": "tinkham",
+        "text": "E. I. TINKHAM & CO.",
+        "dark": false,
+        "z": [
+         5.44,
+         6.18
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 0.07,
+        "s1": 13.03
+       },
+       {
+        "board": "agency",
+        "text": "COMMERCIAL  AGENCY",
+        "dark": false,
+        "z": [
+         6.21,
+         6.61
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 0.07,
+        "s1": 8.0
+       },
+       {
+        "board": "ogden",
+        "text": "OGDEN, FLEETWOOD & CO.",
+        "dark": false,
+        "z": [
+         10.16,
+         10.6
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 17.5,
+        "s1": 27.98
+       },
+       {
+        "board": "whitney",
+        "text": "WHITNEY & SON",
+        "dark": false,
+        "z": [
+         1.4,
+         1.9
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Initials before Whitney unresolved and omitted. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 0.07,
+        "s1": 6.5
+       },
+       {
+        "board": "cutler",
+        "text": "CUTLER & FARLEY",
+        "dark": false,
+        "z": [
+         1.4,
+         1.9
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Tentative reading of the second basement board. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 6.55,
+        "s1": 13.06
+       },
+       {
+        "board": "huntington",
+        "text": "HUNTINGTON & CO.",
+        "dark": false,
+        "z": [
+         1.4,
+         1.9
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 16.94,
+        "s1": 23.45
+       },
+       {
+        "board": "morford",
+        "text": "MORFORD BROTHERS",
+        "dark": false,
+        "z": [
+         1.4,
+         1.9
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Tentative reading at the corner. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 23.5,
+        "s1": 29.93
+       },
+       {
+        "board": "exchange_lake",
+        "text": "EXCHANGE   BANK",
+        "dark": false,
+        "z": [
+         5.44,
+         6.18
+        ],
+        "d": 0.23,
+        "back": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "The bank name appears to continue on the shaded return. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "N",
+        "s0": 0.07,
+        "s1": 11.8
+       }
+      ],
+      "note": "Built to Andreas's engraving of the Exchange Bank Building (vol. 2, p. 619). Which front is which is read from the view: the corner nearest the eye taken as Lake and Clark, the long front with the bank's entrance on Clark Street (inferred).",
+      "sources": [
+       "andreas_1885_v2_exchange_bank_building_plate",
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_exchange_bank_building_plate",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to Andreas's engraving of the Exchange Bank Building (vol. 2, p. 619). Which front is which is read from the view: the corner nearest the eye taken as Lake and Clark, the long front with the bank's entrance on Clark Street (inferred)."
+    }
+   }
+  }
+ ]
+}

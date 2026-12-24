@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Only the 1893 district requests these elevations. Keep their faces in the
 // existing ground tiles so that picking and shadows use the same geometry.
+import { westForkMidway } from './west-fork-1893.js';
+import { drawLowney } from './lowney-1893.js';
+import { drawChoralHall } from './choral-hall-1893.js';
+import { drawMerchantTailors } from './merchant-tailors-1893.js';
 import { irishMidway } from './irish-midway-1893.js';
 import { bazaarsMidway } from './bazaars-midway-1893.js';
 import { showsMidway } from './shows-midway-1893.js';
@@ -26,6 +30,7 @@ import { drawGovernment } from './government-1893.js';
 import { drawLifeStation, drawLighthouse } from './north-inlet-1893.js';
 import { drawJapan } from './japan-1893.js';
 import { drawCairo } from './cairo-1893.js';
+import { drawComfortStation } from './comfort-station-1893.js';
 import { drawMarineCafe } from './marine-cafe-1893.js';
 import { drawPolishCafe } from './polish-cafe-1893.js';
 import { drawJava } from './java-1893.js';
@@ -46,6 +51,7 @@ import { drawStock } from './stock-1893.js';
 import { yardFacades } from './stock-yards-1893.js';
 import { drawColdStorage } from './cold-storage-1893.js';
 import { drawForestry } from './forestry-1893.js';
+import { iceRailway, captiveBalloon } from './midway-rides-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
@@ -67,6 +73,10 @@ export const halls = new Map([
   ...stateHousesFour,
   ...stateHousesFive,
   ...stateHousesSix,
+  ...westForkMidway,
+  ['lowney_pavilion', drawLowney],
+  ['choral_hall', drawChoralHall],
+  ['merchant_tailors', drawMerchantTailors],
   ...irishMidway,
   ...bazaarsMidway,
   ...showsMidway,
@@ -82,6 +92,7 @@ export const halls = new Map([
   ...commonwealth,
   ...americanPavilions,
   ['midway_18', drawCairo],
+  ['comfort_bicycle', drawComfortStation],
   ['marine_cafe', drawMarineCafe],
   ['polish_cafe', drawPolishCafe],
   ['midway_24', drawJava],
@@ -97,3 +108,16 @@ export const halls = new Map([
   ['cold_storage_house', drawColdStorage],
   ['forestry_building', drawForestry],
 ]);
+
+// T-4412: the Midway's two rides stand in the lots behind and beside these
+// concessions (Rand McNally's handbook: the Ice Railway entered south past
+// St. Peter's model, the balloon park on the north side next to the Chinese
+// Village). Each is drawn after its neighbour, and runs as a fair service.
+for (const [id, ride] of [['midway_35', iceRailway], ['midway_8', captiveBalloon]]) {
+  const before = halls.get(id);
+  halls.set(id, (record, datum, bottom, api) => {
+    if (before) before(record, datum, bottom, api);
+    else for (const part of record.parts) api.draw(part, datum, bottom);
+    ride(record, datum, api);
+  });
+}

@@ -1,0 +1,1110 @@
+{
+ "schema": "motion_reference_comparison_v1",
+ "ticket": "T-4312",
+ "hz": 60,
+ "contact": {
+  "height_m": 0.006,
+  "speed_m_s": 0.12
+ },
+ "closure": {
+  "rotation_deg": 0.05,
+  "translation_m": 0.0001
+ },
+ "note": "Re-derived by tools/motion_reference_compare.mjs --write; check.sh runs --check. No reference clip is approved: comparisons are against the embedded project clips and the published gait tables.",
+ "profiles": [
+  {
+   "id": "idle",
+   "bodies": [
+    {
+     "asset": "bardwell_otis_1835",
+     "procedural": null,
+     "clips": [
+      {
+       "clip_id": "embedded_idle",
+       "duration_s": 2,
+       "closure": {
+        "tracks": 112,
+        "first_last_rotation_deg": 0,
+        "first_last_translation_m": 0,
+        "seam_step_change_deg": 0,
+        "pass": true
+       }
+      },
+      {
+       "clip_id": "embedded_idle_natural_v1",
+       "duration_s": 8,
+       "closure": {
+        "tracks": 112,
+        "first_last_rotation_deg": 0,
+        "first_last_translation_m": 0,
+        "seam_step_change_deg": 0,
+        "pass": true
+       }
+      }
+     ],
+     "solver_wins": []
+    },
+    {
+     "asset": "glessner_frances_m_1904",
+     "procedural": null,
+     "clips": [
+      {
+       "clip_id": "embedded_idle",
+       "duration_s": 2,
+       "closure": {
+        "tracks": 112,
+        "first_last_rotation_deg": 0,
+        "first_last_translation_m": 0,
+        "seam_step_change_deg": 0,
+        "pass": true
+       }
+      }
+     ],
+     "solver_wins": []
+    }
+   ],
+   "reference_clips": [],
+   "gaps": [
+    "No reference standing recording: the embedded idles are project-authored (a 2 s spine/head sway on every body, and Otis's 8 s breathing and look). The procedural layer does not author standing; it hands back to the clip."
+   ]
+  },
+  {
+   "id": "walk_slow",
+   "bodies": [
+    {
+     "asset": "bardwell_otis_1835",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 0.8,
+       "seconds": 6
+      },
+      "frames": 251,
+      "speed_m_s": 0.8,
+      "cadence_steps_min": 83.7,
+      "stance_share": 0.622,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 3,
+         "measured_strikes": 3,
+         "strike_worst_frames": 0,
+         "toe_off_worst_frames": 1
+        },
+        "r": {
+         "declared_strikes": 3,
+         "measured_strikes": 3,
+         "strike_worst_frames": 0,
+         "toe_off_worst_frames": 1
+        }
+       },
+       "paired": 11,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       7.2,
+       10.5,
+       10.9,
+       16.3,
+       17.4,
+       14.7,
+       11.6,
+       8.9,
+       7.1,
+       13.9,
+       29,
+       37.5,
+       44.9,
+       51.9,
+       60.5,
+       59,
+       47.1,
+       31.3,
+       25.4,
+       13.2,
+       7.2
+      ],
+      "knee_rms_vs_norm_deg": 9.5,
+      "knee_swing_peak_deg": 60.5,
+      "knee_loading_deg": 17.4,
+      "knee_loading_error_deg": 3.4,
+      "stance_share_error": 0.005,
+      "continuity": {
+       "wraps": 3,
+       "wrap_max_deg_per_frame": 4.56,
+       "elsewhere_max_deg_per_frame": 7.58,
+       "pass": true,
+       "largest_hitch_deg": 1.57,
+       "hitch_at": {
+        "cycle": 0.5,
+        "bone": "calf_r"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.42,
+      "closing_step_s": 1.183
+     },
+     "clips": [
+      {
+       "clip_id": "embedded_walk",
+       "duration_s": 1.2,
+       "closure": {
+        "tracks": 112,
+        "first_last_rotation_deg": 0,
+        "first_last_translation_m": 0,
+        "seam_step_change_deg": 1.818,
+        "pass": true
+       },
+       "frames": 287,
+       "speed_m_s": 0.6,
+       "cadence_steps_min": 100,
+       "stance_share": 0.667,
+       "markers": {
+        "by_foot": {
+         "l": {
+          "declared_strikes": 3,
+          "measured_strikes": 4,
+          "strike_worst_frames": 3,
+          "toe_off_worst_frames": 1
+         },
+         "r": {
+          "declared_strikes": 4,
+          "measured_strikes": 4,
+          "strike_worst_frames": 3,
+          "toe_off_worst_frames": 1
+         }
+        },
+        "paired": 14,
+        "unmatched": 0,
+        "worst_frames": 3,
+        "within_one_frame": false
+       },
+       "knee_curve_deg": [
+        21.6,
+        26.2,
+        29.2,
+        30.6,
+        31.5,
+        32.3,
+        33.2,
+        34.2,
+        34.6,
+        34,
+        32,
+        28.2,
+        20.8,
+        16.4,
+        29.6,
+        46,
+        54.8,
+        51.1,
+        37.9,
+        24.1,
+        21.6
+       ],
+       "knee_rms_vs_norm_deg": 22.12,
+       "knee_swing_peak_deg": 54.8,
+       "knee_loading_deg": 31.5,
+       "knee_loading_error_deg": 17.5,
+       "stance_share_error": 0.05,
+       "continuity": {
+        "wraps": 3,
+        "wrap_max_deg_per_frame": 1.59,
+        "elsewhere_max_deg_per_frame": 5.18,
+        "pass": true,
+        "largest_hitch_deg": 1.56,
+        "hitch_at": {
+         "cycle": 0.68,
+         "bone": "calf_l"
+        }
+       },
+       "contact_point_max_mm_per_frame": 1.26
+      }
+     ],
+     "solver_wins": [
+      {
+       "metric": "knee_rms_vs_norm_deg",
+       "solver": 9.5,
+       "clip": 22.12,
+       "winner": "solver"
+      },
+      {
+       "metric": "stance_share_error",
+       "solver": 0.005,
+       "clip": 0.05,
+       "winner": "solver"
+      },
+      {
+       "metric": "knee_loading_error_deg",
+       "solver": 3.4,
+       "clip": 17.5,
+       "winner": "solver"
+      },
+      {
+       "metric": "marker_worst_frames",
+       "solver": 1,
+       "clip": 3,
+       "winner": "solver"
+      }
+     ]
+    },
+    {
+     "asset": "glessner_frances_m_1904",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 0.8,
+       "seconds": 6
+      },
+      "frames": 251,
+      "speed_m_s": 0.8,
+      "cadence_steps_min": 95.7,
+      "stance_share": 0.62,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 3,
+         "measured_strikes": 3,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        },
+        "r": {
+         "declared_strikes": 3,
+         "measured_strikes": 3,
+         "strike_worst_frames": 0,
+         "toe_off_worst_frames": 1
+        }
+       },
+       "paired": 12,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       6.6,
+       11.6,
+       11.5,
+       16.7,
+       18.2,
+       15.8,
+       12.3,
+       9.1,
+       7.1,
+       19,
+       32.6,
+       40.4,
+       45.8,
+       51.7,
+       60,
+       57.5,
+       45.2,
+       29.4,
+       21.9,
+       12.5,
+       6.6
+      ],
+      "knee_rms_vs_norm_deg": 10.71,
+      "knee_swing_peak_deg": 60,
+      "knee_loading_deg": 18.2,
+      "knee_loading_error_deg": 4.2,
+      "stance_share_error": 0.003,
+      "continuity": {
+       "wraps": 3,
+       "wrap_max_deg_per_frame": 3.72,
+       "elsewhere_max_deg_per_frame": 8.64,
+       "pass": true,
+       "largest_hitch_deg": 2.1,
+       "hitch_at": {
+        "cycle": 0.84,
+        "bone": "calf_l"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.83,
+      "closing_step_s": 1.117
+     },
+     "clips": [
+      {
+       "clip_id": "embedded_walk",
+       "duration_s": 1.2,
+       "closure": {
+        "tracks": 112,
+        "first_last_rotation_deg": 0,
+        "first_last_translation_m": 0,
+        "seam_step_change_deg": 1.97,
+        "pass": true
+       },
+       "frames": 287,
+       "speed_m_s": 0.6,
+       "cadence_steps_min": 100,
+       "stance_share": 0.667,
+       "markers": {
+        "by_foot": {
+         "l": {
+          "declared_strikes": 3,
+          "measured_strikes": 4,
+          "strike_worst_frames": 3,
+          "toe_off_worst_frames": 1
+         },
+         "r": {
+          "declared_strikes": 4,
+          "measured_strikes": 4,
+          "strike_worst_frames": 3,
+          "toe_off_worst_frames": 1
+         }
+        },
+        "paired": 14,
+        "unmatched": 0,
+        "worst_frames": 3,
+        "within_one_frame": false
+       },
+       "knee_curve_deg": [
+        20.1,
+        26.1,
+        29.9,
+        31.8,
+        32.9,
+        33.9,
+        35,
+        36,
+        36.3,
+        35.4,
+        33.1,
+        28.5,
+        19.3,
+        13,
+        28.9,
+        47.8,
+        57.7,
+        53.4,
+        38.4,
+        22.4,
+        20.1
+       ],
+       "knee_rms_vs_norm_deg": 22.96,
+       "knee_swing_peak_deg": 57.7,
+       "knee_loading_deg": 32.9,
+       "knee_loading_error_deg": 18.9,
+       "stance_share_error": 0.05,
+       "continuity": {
+        "wraps": 3,
+        "wrap_max_deg_per_frame": 2.05,
+        "elsewhere_max_deg_per_frame": 5.98,
+        "pass": true,
+        "largest_hitch_deg": 1.92,
+        "hitch_at": {
+         "cycle": 0.68,
+         "bone": "calf_l"
+        }
+       },
+       "contact_point_max_mm_per_frame": 1.27
+      }
+     ],
+     "solver_wins": [
+      {
+       "metric": "knee_rms_vs_norm_deg",
+       "solver": 10.71,
+       "clip": 22.96,
+       "winner": "solver"
+      },
+      {
+       "metric": "stance_share_error",
+       "solver": 0.003,
+       "clip": 0.05,
+       "winner": "solver"
+      },
+      {
+       "metric": "knee_loading_error_deg",
+       "solver": 4.2,
+       "clip": 18.9,
+       "winner": "solver"
+      },
+      {
+       "metric": "marker_worst_frames",
+       "solver": 1,
+       "clip": 3,
+       "winner": "solver"
+      }
+     ]
+    }
+   ],
+   "reference_clips": [],
+   "gaps": [
+    "The measured knee norm is WBDS at 1.24 m/s; no slow-walk table is in data/humans/gait, so the knee comparison at 0.8 m/s is against a faster walk's curve."
+   ]
+  },
+  {
+   "id": "walk_brisk",
+   "bodies": [
+    {
+     "asset": "bardwell_otis_1835",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 1.7,
+       "seconds": 6
+      },
+      "frames": 251,
+      "speed_m_s": 1.7,
+      "cadence_steps_min": 122.9,
+      "stance_share": 0.599,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 4,
+         "measured_strikes": 4,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        },
+        "r": {
+         "declared_strikes": 4,
+         "measured_strikes": 4,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        }
+       },
+       "paired": 16,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       7.6,
+       21.2,
+       25.8,
+       29.3,
+       27,
+       21,
+       12.6,
+       7.8,
+       14.7,
+       18.1,
+       18.4,
+       14.1,
+       11.3,
+       14.7,
+       39.8,
+       49.2,
+       45.9,
+       36.1,
+       31,
+       13.8,
+       7.6
+      ],
+      "knee_rms_vs_norm_deg": 13.62,
+      "knee_swing_peak_deg": 49.2,
+      "knee_loading_deg": 29.3,
+      "knee_loading_error_deg": 15.3,
+      "stance_share_error": 0.018,
+      "continuity": {
+       "wraps": 4,
+       "wrap_max_deg_per_frame": 8.51,
+       "elsewhere_max_deg_per_frame": 13.98,
+       "pass": true,
+       "largest_hitch_deg": 4.92,
+       "hitch_at": {
+        "cycle": 0.02,
+        "bone": "calf_l"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.55,
+      "closing_step_s": 1.317
+     },
+     "clips": [],
+     "solver_wins": []
+    },
+    {
+     "asset": "glessner_frances_m_1904",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 1.7,
+       "seconds": 6
+      },
+      "frames": 251,
+      "speed_m_s": 1.7,
+      "cadence_steps_min": 140.3,
+      "stance_share": 0.601,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 5,
+         "measured_strikes": 5,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        },
+        "r": {
+         "declared_strikes": 5,
+         "measured_strikes": 5,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 1
+        }
+       },
+       "paired": 17,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       7.6,
+       20.9,
+       26,
+       29.3,
+       27.5,
+       22.1,
+       13.5,
+       9.8,
+       17.6,
+       20.1,
+       20.6,
+       16.6,
+       12.7,
+       14.8,
+       38.7,
+       47.5,
+       43,
+       34.6,
+       31.9,
+       14.3,
+       7.6
+      ],
+      "knee_rms_vs_norm_deg": 14.29,
+      "knee_swing_peak_deg": 47.5,
+      "knee_loading_deg": 29.3,
+      "knee_loading_error_deg": 15.3,
+      "stance_share_error": 0.016,
+      "continuity": {
+       "wraps": 5,
+       "wrap_max_deg_per_frame": 7.09,
+       "elsewhere_max_deg_per_frame": 14.1,
+       "pass": true,
+       "largest_hitch_deg": 5.19,
+       "hitch_at": {
+        "cycle": 0.02,
+        "bone": "calf_l"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.35,
+      "closing_step_s": 1.167
+     },
+     "clips": [],
+     "solver_wins": []
+    }
+   ],
+   "reference_clips": [],
+   "gaps": [
+    "No clip exists at this speed: the embedded walk is fixed at 0.6 m/s (children slower)."
+   ]
+  },
+  {
+   "id": "walk_loaded",
+   "bodies": [
+    {
+     "asset": "bardwell_otis_1835",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 1.1,
+       "seconds": 6
+      },
+      "frames": 251,
+      "speed_m_s": 1.1,
+      "cadence_steps_min": 100,
+      "stance_share": 0.617,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 3,
+         "measured_strikes": 3,
+         "strike_worst_frames": 0,
+         "toe_off_worst_frames": 1
+        },
+        "r": {
+         "declared_strikes": 4,
+         "measured_strikes": 4,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 1
+        }
+       },
+       "paired": 13,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       7,
+       12.9,
+       12,
+       17.5,
+       19,
+       16,
+       11.7,
+       7.9,
+       6.8,
+       12.5,
+       25.2,
+       30.9,
+       35.1,
+       41,
+       53.8,
+       55.8,
+       47,
+       32.6,
+       27.1,
+       13.8,
+       7
+      ],
+      "knee_rms_vs_norm_deg": 8.14,
+      "knee_swing_peak_deg": 55.8,
+      "knee_loading_deg": 19,
+      "knee_loading_error_deg": 5,
+      "stance_share_error": 0,
+      "continuity": {
+       "wraps": 3,
+       "wrap_max_deg_per_frame": 7.02,
+       "elsewhere_max_deg_per_frame": 9.03,
+       "pass": true,
+       "largest_hitch_deg": 2.99,
+       "hitch_at": {
+        "cycle": 0.51,
+        "bone": "calf_r"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.75,
+      "closing_step_s": 1.017
+     },
+     "clips": [],
+     "solver_wins": []
+    },
+    {
+     "asset": "glessner_frances_m_1904",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 1.1,
+       "seconds": 6
+      },
+      "frames": 251,
+      "speed_m_s": 1.1,
+      "cadence_steps_min": 114.5,
+      "stance_share": 0.61,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 4,
+         "measured_strikes": 4,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        },
+        "r": {
+         "declared_strikes": 4,
+         "measured_strikes": 4,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 1
+        }
+       },
+       "paired": 15,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       6.6,
+       13.5,
+       14.1,
+       18.7,
+       19.8,
+       16.9,
+       12.4,
+       7.9,
+       6.7,
+       16.1,
+       26.8,
+       32.1,
+       35.4,
+       40.5,
+       53.1,
+       53.4,
+       43.4,
+       31,
+       26.5,
+       14.5,
+       6.6
+      ],
+      "knee_rms_vs_norm_deg": 9.14,
+      "knee_swing_peak_deg": 53.4,
+      "knee_loading_deg": 19.8,
+      "knee_loading_error_deg": 5.8,
+      "stance_share_error": 0.007,
+      "continuity": {
+       "wraps": 4,
+       "wrap_max_deg_per_frame": 6.04,
+       "elsewhere_max_deg_per_frame": 10.3,
+       "pass": true,
+       "largest_hitch_deg": 1.72,
+       "hitch_at": {
+        "cycle": 0.84,
+        "bone": "calf_l"
+       }
+      },
+      "contact_point_max_mm_per_frame": 0.55,
+      "closing_step_s": 1.15
+     },
+     "clips": [],
+     "solver_wins": []
+    }
+   ],
+   "reference_clips": [],
+   "gaps": [
+    "human-gait.js has only a reconstructed load model (T-4316: a load shortens the step, slows the chosen pace and widens the base by its share of body mass; the free arm swings less); no loaded walk is measured here. Needs a loaded-walk reference before any comparison can say more."
+   ]
+  },
+  {
+   "id": "run",
+   "bodies": [
+    {
+     "asset": "bardwell_otis_1835",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 3.5,
+       "seconds": 5,
+       "accel_s": 0.35,
+       "settle_s": 2
+      },
+      "frames": 167,
+      "speed_m_s": 3.499,
+      "cadence_steps_min": 171.4,
+      "stance_share": 0.31,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 4,
+         "measured_strikes": 4,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        },
+        "r": {
+         "declared_strikes": 4,
+         "measured_strikes": 4,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        }
+       },
+       "paired": 13,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       10.1,
+       23.4,
+       35.5,
+       42.4,
+       41.1,
+       34,
+       22.9,
+       12.5,
+       11.5,
+       13.4,
+       39.4,
+       64.4,
+       85.6,
+       102.5,
+       109.8,
+       105.2,
+       90.8,
+       69.9,
+       43.6,
+       19.3,
+       10.1
+      ],
+      "knee_rms_vs_norm_deg": 7.54,
+      "knee_swing_peak_deg": 109.8,
+      "knee_loading_deg": 42.4,
+      "knee_loading_error_deg": 1.4,
+      "stance_share_error": 0.02,
+      "continuity": {
+       "wraps": 4,
+       "wrap_max_deg_per_frame": 16.55,
+       "elsewhere_max_deg_per_frame": 17.56,
+       "pass": true,
+       "largest_hitch_deg": 6.96,
+       "hitch_at": {
+        "cycle": 0.49,
+        "bone": "calf_l"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.25,
+      "closing_step_s": 1.183
+     },
+     "clips": [],
+     "solver_wins": []
+    },
+    {
+     "asset": "glessner_frances_m_1904",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 3.5,
+       "seconds": 5,
+       "accel_s": 0.35,
+       "settle_s": 2
+      },
+      "frames": 167,
+      "speed_m_s": 3.499,
+      "cadence_steps_min": 197.6,
+      "stance_share": 0.305,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 4,
+         "measured_strikes": 5,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        },
+        "r": {
+         "declared_strikes": 5,
+         "measured_strikes": 5,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        }
+       },
+       "paired": 16,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       10.8,
+       24.6,
+       36,
+       42.2,
+       41.1,
+       34.7,
+       24.2,
+       12.7,
+       11.5,
+       16.2,
+       42,
+       65.1,
+       86,
+       102.3,
+       109.4,
+       103.4,
+       87.5,
+       67.8,
+       42.1,
+       20.2,
+       10.8
+      ],
+      "knee_rms_vs_norm_deg": 6.44,
+      "knee_swing_peak_deg": 109.4,
+      "knee_loading_deg": 42.2,
+      "knee_loading_error_deg": 1.6,
+      "stance_share_error": 0.025,
+      "continuity": {
+       "wraps": 4,
+       "wrap_max_deg_per_frame": 22.52,
+       "elsewhere_max_deg_per_frame": 17.61,
+       "pass": false,
+       "largest_hitch_deg": 11.55,
+       "hitch_at": {
+        "cycle": 0.02,
+        "bone": "calf_r"
+       }
+      },
+      "contact_point_max_mm_per_frame": 0.92,
+      "closing_step_s": 1.15
+     },
+     "clips": [],
+     "solver_wins": []
+    }
+   ],
+   "reference_clips": [],
+   "gaps": [
+    "No embedded run clip; the solver's run is built from the RBDS treadmill tables (2.5-4.5 m/s)."
+   ]
+  },
+  {
+   "id": "transitions",
+   "bodies": [
+    {
+     "asset": "bardwell_otis_1835",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 1.2,
+       "seconds": 4,
+       "turn_deg_s": 90
+      },
+      "frames": 131,
+      "speed_m_s": 1.2,
+      "cadence_steps_min": 104.9,
+      "stance_share": 0.591,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 2,
+         "measured_strikes": 2,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 1
+        },
+        "r": {
+         "declared_strikes": 2,
+         "measured_strikes": 2,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 2
+        }
+       },
+       "paired": 7,
+       "unmatched": 0,
+       "worst_frames": 2,
+       "within_one_frame": false
+      },
+      "knee_curve_deg": [
+       24,
+       28,
+       28.9,
+       29,
+       24.3,
+       18.6,
+       12.7,
+       8.4,
+       6.8,
+       11.3,
+       23.9,
+       28.5,
+       28.9,
+       35,
+       49.7,
+       53.3,
+       46.6,
+       36.9,
+       35.5,
+       26.7,
+       24
+      ],
+      "knee_rms_vs_norm_deg": 14.14,
+      "knee_swing_peak_deg": 53.3,
+      "knee_loading_deg": 29,
+      "knee_loading_error_deg": 15,
+      "stance_share_error": 0.026,
+      "continuity": {
+       "wraps": 2,
+       "wrap_max_deg_per_frame": 3.95,
+       "elsewhere_max_deg_per_frame": 11.95,
+       "pass": true,
+       "largest_hitch_deg": 2.24,
+       "hitch_at": {
+        "cycle": 0.19,
+        "bone": "calf_r"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.24,
+      "closing_step_s": 1.05
+     },
+     "clips": [
+      {
+       "clip_id": "embedded_sit_drive",
+       "duration_s": 1,
+       "closure": {
+        "tracks": 112,
+        "first_last_rotation_deg": 0,
+        "first_last_translation_m": 0,
+        "seam_step_change_deg": 0,
+        "pass": true
+       }
+      },
+      {
+       "clip_id": "embedded_sit_drive_look_v2",
+       "duration_s": 8,
+       "closure": {
+        "tracks": 112,
+        "first_last_rotation_deg": 0,
+        "first_last_translation_m": 0,
+        "seam_step_change_deg": 0,
+        "pass": true
+       }
+      }
+     ],
+     "solver_wins": []
+    },
+    {
+     "asset": "glessner_frances_m_1904",
+     "procedural": {
+      "drive": {
+       "speed_m_s": 1.2,
+       "seconds": 4,
+       "turn_deg_s": 90
+      },
+      "frames": 131,
+      "speed_m_s": 1.2,
+      "cadence_steps_min": 120,
+      "stance_share": 0.6,
+      "markers": {
+       "by_foot": {
+        "l": {
+         "declared_strikes": 2,
+         "measured_strikes": 2,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        },
+        "r": {
+         "declared_strikes": 3,
+         "measured_strikes": 3,
+         "strike_worst_frames": 1,
+         "toe_off_worst_frames": 0
+        }
+       },
+       "paired": 6,
+       "unmatched": 0,
+       "worst_frames": 1,
+       "within_one_frame": true
+      },
+      "knee_curve_deg": [
+       14.4,
+       21.4,
+       22.3,
+       24.5,
+       22.6,
+       18.3,
+       13.1,
+       8.5,
+       6.7,
+       12.2,
+       24.6,
+       28.6,
+       29.4,
+       32.3,
+       47.1,
+       50.8,
+       43.6,
+       34,
+       32.7,
+       22.1,
+       14.4
+      ],
+      "knee_rms_vs_norm_deg": 11.72,
+      "knee_swing_peak_deg": 50.8,
+      "knee_loading_deg": 24.5,
+      "knee_loading_error_deg": 10.5,
+      "stance_share_error": 0.017,
+      "continuity": {
+       "wraps": 2,
+       "wrap_max_deg_per_frame": 5.25,
+       "elsewhere_max_deg_per_frame": 12.23,
+       "pass": true,
+       "largest_hitch_deg": 2.61,
+       "hitch_at": {
+        "cycle": 0.98,
+        "bone": "calf_l"
+       }
+      },
+      "contact_point_max_mm_per_frame": 1.83,
+      "closing_step_s": 1.017
+     },
+     "clips": [],
+     "solver_wins": []
+    }
+   ],
+   "reference_clips": [],
+   "gaps": [
+    "Pivot: the solver is measured walking a 90 deg/s turn (radius about 0.76 m) and stopping; an on-the-spot pivot has no model or clip.",
+    "Reach: no clip and no procedural reach of the whole body (human-actions.js moves arms only).",
+    "Seated: sit_drive is a static two-key seated pose and sit_drive_look_v2 a head-and-neck loop on it; no sit-down or stand-up transition exists."
+   ]
+  }
+ ]
+}

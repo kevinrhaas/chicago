@@ -2,9 +2,25 @@
 // and the distinction between the rentals and the two suggested outings.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
 
 const pi=Math.PI, steel=0xb6b5a8, enamel=0x223142, rubber=0x201e20, brass=0xb77d39;
 const rearAxle=.27;
+/**
+ * T-4430 (Kevin, 2026-12-19: "chairs in other years"): the Daggett company's college students
+ * (Official Guide, pp. 144, 195: they pushed the chairs and explained the sights) and the
+ * rickshaw's runner (the race photograph: in the shafts, the crossbar at his waist), on the people
+ * rigs, baked as the 1893 attendants are (rolling-chair-attendants-1893.js). `at` is where his soles
+ * stand along the chair's line from its frame (the visitor's own place at the handle, or in the
+ * shafts), `bar` where his hands hold, in front of his soles (behind them for the runner) and up
+ * from them, half a grip's width apart; `beside` how far to the right he walks while the visitor
+ * pushes. Their dress and these places are reconstructed (L-1933-roller-crew-4430).
+ */
+export const CREW=Object.freeze({
+  chair:Object.freeze({at:-.95,bar:Object.freeze({ahead:.57,y:1.07+.06,half:.21})}),
+  rickshaw:Object.freeze({at:2.05,bar:Object.freeze({ahead:-.33,y:.92+.082,half:.26})}),
+  beside:.78, stride:1.36, steps:12, wear:'chair_1933',
+});
 const rides=[
   {id:'daggett_chair_1933',word:'roller chair',name:'Roller chair · Avenue of Flags',
     ends:[['chair_flags_north','North',1968.28,-2410],['chair_flags_south','South',1969.55,-2570]],
@@ -246,11 +262,31 @@ function hire(ride,{body,wheels},ground) {
   const car={id,name,word,seated:true,halfWidth:rickshaw?.575:.46,height:rickshaw?1.21:1.55,
     body:{length:rickshaw?2.23:1.16}};
   let end=0, clock=0, held=false, hired=false, last=0;
+  // T-4413 land: the visitor at the handle or in the shafts ({ s, speed, back }), where the chair
+  // is along its outing (`at`), and an outing its pusher finishes after the visitor got down
+  let driven=null, at=0, returning=false;
+  const crew={e:0,n:0,y:0,h:0,rolled:0,moving:false,bar:true,item:{m:new THREE.Matrix4(),step:-1,bar:true}};
   function place(s,speed) {
     const {e,n,yaw}=frame(end,s), y=ground(e,n)+(rickshaw?.082:.06);
     const heading=(yaw*180/pi+720)%360, center=rickshaw?.65:.15;
-    Object.assign(car,{e,n,y,speed,heading,travel:heading,stop:speed?null:stops[end],nextStop:stops[1-end]});
+    at=s;
+    Object.assign(car,{e,n,y,speed,heading,travel:heading,stop:speed?null:stops[end],nextStop:stops[1-end],seated:true});
+    if(driven) {
+      // the pusher's place behind the chair's handle; the puller's between the rickshaw's shafts
+      const k=rickshaw?2.05:-.95, fe=Math.sin(yaw), fn=Math.cos(yaw);
+      Object.assign(car,{e:e+fe*k,n:n+fn*k,y:ground(e+fe*k,n+fn*k),seated:false,
+        stop:Math.abs(speed)>.05?null:s<.4?stops[end]:s>distance-.4?stops[1-end]:standHere(id,e+fn*1.3,n-fe*1.3)});
+    }
     Object.assign(car.body,{e:e+Math.sin(yaw)*center,n:n+Math.cos(yaw)*center,y});
+    // T-4430: the company's student at the handle (the runner in the shafts), or, while the visitor
+    // pushes or pulls, walking beside on the right; his steps counted from the ground covered
+    {
+      const fe=Math.sin(yaw), fn=Math.cos(yaw), k=driven?.1:rickshaw?CREW.rickshaw.at:CREW.chair.at, side=driven?CREW.beside:0;
+      const ce=e+fe*k+fn*side, cn=n+fn*k-fe*side;
+      crew.rolled+=Math.abs(s-last);
+      crew.e=ce; crew.n=cn; crew.y=ground(ce,cn); crew.h=Math.atan2(fe,-fn);
+      crew.moving=Math.abs(speed)>.05; crew.bar=!driven;
+    }
     body.position.set(e,y,-n);
     body.rotation.y=-yaw;
     const curve=Math.max(0,Math.min(turnEnd,s)-Math.max(straight,last));
@@ -273,6 +309,16 @@ function hire(ride,{body,wheels},ground) {
   park(0);
   return {
     stops,cars:()=>[car],routes:[{word,name,pts:[[a,b],[c,d]]}],
+    /** T-4430: who pushes or pulls it, for rolling-chair-attendants-1893.js's baked layer:
+     *  { kind ('chair' | 'rickshaw'), m (soles, facing +z), step (or -1 standing), bar }. */
+    attendant(eye=null,reach=Infinity) {
+      if(eye && Math.hypot(crew.e-eye.e,crew.n-eye.n)>reach)return null;
+      const it=crew.item;
+      it.m.makeRotationY(crew.h).setPosition(crew.e,crew.y,-crew.n);
+      it.step=crew.moving?Math.floor((((crew.rolled/CREW.stride)%1)+1)%1*CREW.steps)%CREW.steps:-1;
+      it.bar=crew.bar; it.kind=rickshaw?'rickshaw':'chair';
+      return it;
+    },
     waitFor(stop) {
       const i=stops.findIndex(p=>p.id===stop);
       if(i>=0 && !hired)park(i);
@@ -280,15 +326,42 @@ function hire(ride,{body,wheels},ground) {
     hold(key,on) { if(key===id) held=on; },
     riding(key,on) {
       if(key!==id)return;
-      hired=on;
+      // T-4413 land: left out on the promenade, its pusher takes it on to the end of its outing
+      if(!on && at>.4 && at<distance-.4) { hired=true; returning=true; return; }
+      hired=on; returning=false;
       if(!on)park(end);
     },
+    // T-4413 land: the visitor pushes the chair (or pulls the rickshaw) along its outing, at a walk
+    // (the rickshaw at a run, with Shift); at the far end it turns about for the way back.
+    driver:{
+      controls:key=>key===id?controlWords(rickshaw?'pull':'push'):null,
+      take(key) {
+        if(key!==id)return false;
+        driven={s:at,speed:car.speed??0,back:0};held=false;returning=false;
+        place(at,driven.speed);
+        return true;
+      },
+      drive(key,ctl,dt) {
+        if(key!==id||!driven)return null;
+        if(driven.s>distance-.02&&Math.abs(driven.speed)<.05&&ctl?.throttle>.12){place(distance,0);park(1-end);driven.s=0;}
+        driven.s+=speedStep(driven,ctl,rickshaw?PACES.pulled:PACES.walked,dt,distance-driven.s,driven.s);
+        place(driven.s,driven.speed);
+        return {speed:driven.speed,held:null};
+      },
+      give(key) {
+        if(key!==id||!driven)return;
+        const s=driven.s;
+        driven=null;
+        clock=dwell+Math.max(0,Math.min(duration,s/cruise+ramp/2));
+        place(s,s<.4?0:.001);
+      },
+    },
     update(dt) {
-      if(!hired || held || !(dt>0))return;
+      if(!hired || held || driven || !(dt>0))return;
       clock+=dt;
       if(clock<=dwell)return;
       const t=clock-dwell;
-      if(t>=duration){place(distance,0);park(1-end);return;}
+      if(t>=duration){place(distance,0);park(1-end);if(returning){returning=false;hired=false;}return;}
       const speed=cruise*Math.min(t/ramp,1,(duration-t)/ramp);
       const s=t<ramp?.5*t*speed:t>duration-ramp?distance-.5*(duration-t)*speed:cruise*(t-ramp/2);
       place(s,speed);
@@ -305,6 +378,7 @@ export function addChairService(result,ground,confidence,detail) {
       source_ids:['century_of_progress_1933_official_guide'],
       note:ride.note+' Daggett Roller Chair Company offered both hires. This short outing, its pickup points and the paint colors are reconstructed.'};
     model.body.fairService=hire(ride,model,ground);
+    (result.chairHires??=[]).push(model.body.fairService);
     for(const [i,piece] of [model.body,...model.wheels.map(w=>w.piece)].entries()){
       piece.name=ride.id+(i?'_wheel_'+i:'');
       result.pieces.push({piece,pick:()=>record});

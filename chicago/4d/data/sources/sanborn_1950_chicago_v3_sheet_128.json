@@ -1,0 +1,17 @@
+{
+  "id": "sanborn_1950_chicago_v3_sheet_128",
+  "type": "map",
+  "author": "Sanborn Map Company",
+  "date": "1911, corrected to 1950",
+  "tier": 1,
+  "verified": true,
+  "citation": "Sanborn Map Company, Insurance Maps of Chicago, Illinois, vol. 3, 1911, corrected to 1950, sheet 128.",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/sanborn01790_089/",
+  "locator": "File 01790_03_1950-0128: Michael Reese Hospital, 28th to 29th St., Cottage Grove to Lake Park Av. Main building 'built 1905-06', 6 1/2 storeys; Surgical Bldg. 'built 1925-27'; Training School for Nurses 'built 1923' (7) and its wing 'built 1930' (8); Dispensary '1st & 2nd built 1928', 3rd-4th 1939, 5th-6th 1948; Sarah Morris Hospital for Children 'built 1911' (5); Meyer House '(1925)' (5); later work dated 1940-50.",
+  "asset_use": "geometry",
+  "rights_status": "public_domain",
+  "access_notes": "Read the digitized sheet at full size (gaps-3b). No map image distributed.",
+  "what_it_supplies": ["Plans, storeys, construction and the printed building dates of the Michael Reese campus."],
+  "what_it_does_not_supply": ["Elevations, colours, or dates for the undated service buildings."]
+}

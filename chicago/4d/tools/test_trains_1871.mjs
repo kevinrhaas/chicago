@@ -264,6 +264,52 @@ for (const l of doc.locals ?? []) {
     assert.ok(passes.length > 0 && Math.max(0, ...gaps) <= 300, `${l.id}: its head is by the viaduct every few minutes (${gaps})`);
   }
 }
+// T-4009: expand each phone stock template back into the builder's corners, including every
+// colour, finish and normal bit. Then simulate the renderer's first upload, board a car
+// and jump the clock with no stock vertex arrays left on the page.
+{
+  const { releaseAfterUpload } = await import(new URL('renderers/web/js/upload-release.js', here).href);
+  const phone = await T.mountTrains1871({ dataBase: new URL('data/', here), doc, coarse: true, hour: () => 16, document: null });
+  const stock = phone.group.children.filter(m => m.geometry?.attributes.aLivery);
+  assert.ok(stock.length > 0 && stock.every(m => m.geometry.userData.uploadReleased));
+  let beforeBytes = 0, afterBytes = 0;
+  for (const mesh of stock) {
+    const g = mesh.geometry, original = layer.group.getObjectByName(mesh.name).geometry;
+    assert.equal(g.index?.count ?? g.attributes.position.count, original.attributes.position.count, mesh.name);
+    const expanded = g.index ? g.toNonIndexed() : g;
+    for (const [name, attr] of Object.entries(original.attributes)) {
+      if (attr.isInstancedBufferAttribute) continue;
+      assert.deepEqual(Buffer.from(expanded.attributes[name].array.buffer), Buffer.from(attr.array.buffer), mesh.name + ' ' + name);
+      beforeBytes += attr.array.byteLength;
+      afterBytes += g.attributes[name].array.byteLength;
+    }
+    afterBytes += g.index?.array.byteLength ?? 0;
+    if (expanded !== g) expanded.dispose();
+  }
+  assert.ok(afterBytes < 0.65 * beforeBytes, 'the stock shares its repeated corners');
+  releaseAfterUpload(phone.group); // the later scene sweep leaves those marks alone
+  for (const mesh of stock) {
+    const g = mesh.geometry;
+    assert.ok(g.boundingBox && g.boundingSphere);
+    assert.deepEqual(g.userData.confidenceRange, [1, 1]);
+    for (const attr of [...Object.values(g.attributes), g.index].filter(Boolean)) {
+      attr.onUploadCallback();
+      if (attr.isInstancedBufferAttribute) assert.ok(attr.array, mesh.name + ' wear');
+      else assert.equal(attr.array, null, mesh.name);
+    }
+    assert.ok(mesh.instanceMatrix.array && mesh.instanceColor.array);
+  }
+  assert.ok(phone.group.children.filter(m => !stock.includes(m)).every(m => !m.geometry?.userData.uploadReleased));
+  phone.update(0.016, cam);
+  const near = phone.carNear(car.e, car.n, 2, [car.kind]);
+  assert.ok(near && phone.bodiesNear(car.e, car.n).length);
+  phone.setInside(near.ref);
+  phone.setClock(17 * 3600);
+  phone.update(0.016, cam);
+  assert.ok(phone.snapshot().shown.length > 0);
+  phone.dispose();
+  console.log('  phone rolling stock geometry bytes', { beforeBytes, afterBytes });
+}
 layer.dispose();
 console.log(`trains 1871: ${Object.keys(doc.routes).length} roads, ${doc.trips.length} trips (${read.length} read), ${doc.standing.length} standing cars, ${doc.locals?.length ?? 0} switching engines; `
   + `${seen.length} trains came on unseen in an hour; triangles ${JSON.stringify(sizes)}`);

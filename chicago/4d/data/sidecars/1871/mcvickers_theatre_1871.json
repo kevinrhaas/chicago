@@ -147,21 +147,21 @@
                     "w": 1.15,
                     "h": 2.6,
                     "sill": 0.9,
-                    "hood": "cornice"
+                    "hood": "pediment"
                   },
                   {
                     "kind": "flat",
                     "w": 1.15,
                     "h": 2.5,
                     "sill": 0.9,
-                    "hood": "cornice"
+                    "hood": "pediment"
                   },
                   {
                     "kind": "flat",
                     "w": 1.15,
-                    "h": 2.35,
-                    "sill": 0.9,
-                    "hood": "cornice"
+                    "h": 2.06,
+                    "sill": 0.52,
+                    "hood": "pediment"
                   }
                 ],
                 "override": [
@@ -177,6 +177,30 @@
                     "h": 4.0,
                     "sill": 0.0,
                     "hood": "arch"
+                  },
+                  {
+                    "bays": [
+                      0,
+                      1,
+                      6,
+                      7
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "hood": "crown"
+                  },
+                  {
+                    "bays": [
+                      0,
+                      1,
+                      6,
+                      7
+                    ],
+                    "storeys": [
+                      2
+                    ],
+                    "hood": "crown"
                   }
                 ]
               },
@@ -205,11 +229,11 @@
                     "hood": "cornice"
                   },
                   {
-                    "kind": "flat",
+                    "kind": "segment",
                     "w": 1.15,
-                    "h": 2.35,
-                    "sill": 0.9,
-                    "hood": "cornice"
+                    "h": 2.04,
+                    "sill": 0.43,
+                    "hood": "none"
                   }
                 ]
               },
@@ -344,40 +368,210 @@
             "sources": [
               "andreas_1885_v2_mcvickers_theatre_plate"
             ]
-          }
-        ],
-        "towers": [
+          },
           {
-            "name": "the belvedere",
-            "at": [
-              11.0,
-              47.0
+            "name": "the east roof pavilion",
+            "box": [
+              18,
+              49,
+              24,
+              55
             ],
             "z0": 17.6,
-            "plan": "square",
-            "wall": "brick_red",
-            "stages": [
-              {
-                "w": 9.0,
-                "h": 4.2,
-                "openings": {
-                  "kind": "round",
-                  "w": 0.8,
-                  "h": 1.9,
-                  "sill": 0.9,
-                  "count": 4
-                },
-                "cornice_proj": 0.7
-              }
+            "storeys": [
+              2.85
             ],
-            "cap": {
-              "kind": "flat"
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.66,
+              "brackets": 1.0
             },
-            "confidence": "attested",
-            "note": "The belvedere over the middle of the front, with its small arched lights and its own bracketed cornice, as the engraving shows it.",
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
             "sources": [
               "andreas_1885_v2_mcvickers_theatre_plate"
-            ]
+            ],
+            "note": "One of two raised end sections flanking the eagle on Madison Street. Three arched lights and a projecting cornice as engraved. Depth and unseen sides are reconstructed."
+          },
+          {
+            "name": "the west roof pavilion",
+            "box": [
+              0,
+              49,
+              6,
+              55
+            ],
+            "z0": 17.6,
+            "storeys": [
+              2.85
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.66,
+              "brackets": 1.0
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 0.87,
+                    "h": 1.65,
+                    "sill": 0.18,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "One of two raised end sections flanking the eagle on Madison Street. Three arched lights and a projecting cornice as engraved. Depth and unseen sides are reconstructed."
           }
         ],
         "porches": [
@@ -388,23 +582,26 @@
             "s1": 23.7,
             "h": 4.4,
             "depth": 2.4,
-            "columns": 9,
+            "columns": 8,
             "balcony": true,
             "confidence": "attested",
             "note": "The iron colonnade along the ground storey carrying a balcony at the first floor, as the engraving shows it.",
             "sources": [
               "andreas_1885_v2_mcvickers_theatre_plate"
-            ]
+            ],
+            "capitals": true,
+            "column_r": 0.19,
+            "slab": 0.42
           }
         ],
         "flagpoles": [
           {
             "at": [
               12.5,
-              48.5,
-              22.1
+              54.2,
+              17.6
             ],
-            "h": 8.0,
+            "h": 12.2,
             "flag": [
               3.6,
               2.0
@@ -418,19 +615,19 @@
           },
           {
             "at": [
-              20.5,
-              46.0,
-              17.6
+              21,
+              52,
+              20.5
             ],
-            "h": 6.0
+            "h": 4.1
           },
           {
             "at": [
-              3.5,
-              52.0,
-              17.6
+              3,
+              52,
+              20.5
             ],
-            "h": 5.0
+            "h": 4.1
           }
         ],
         "lettered": [
@@ -447,28 +644,29 @@
               ]
             ],
             "z": [
-              15.3,
-              16.3
+              15.88,
+              16.81
             ],
-            "d": 0.06,
+            "d": 0.21,
             "confidence": "attested",
             "note": "McVICKER'S THEATRE lettered along the east side under the cornice, as the engraving letters it.",
             "sources": [
               "andreas_1885_v2_mcvickers_theatre_plate"
-            ]
+            ],
+            "back": "wood_trim"
           }
         ],
         "timbers": [
           {
             "box": [
-              11.6,
-              54.0,
-              12.4,
-              54.6
+              11.5,
+              54.46,
+              12.5,
+              55.26
             ],
             "z": [
-              17.7,
-              18.3
+              17.6,
+              18.4
             ],
             "material": "stone_trim",
             "confidence": "attested",
@@ -476,21 +674,6 @@
             "sources": [
               "andreas_1885_v2_mcvickers_theatre_plate"
             ]
-          },
-          {
-            "box": [
-              11.7,
-              54.05,
-              12.3,
-              54.55
-            ],
-            "z": [
-              18.3,
-              19.4
-            ],
-            "material": "iron",
-            "confidence": "reconstructed",
-            "note": "The eagle itself, a dark cast figure drawn as a block."
           }
         ],
         "chimneys": [
@@ -565,9 +748,25 @@
             ]
           }
         ],
-        "note": "The theatre read off Andreas's engraving of it (vol. 2, p. 598; camera solved, data/reference_views/mcvickers_theatre_1871/), the same view as Jevne and Almini's 1866 lithograph. The 1871 remodelling kept 'nothing but the walls of the old theater', so the walls and front are taken as pictured; whether the colonnade and belvedere survived it is reconstructed.",
+        "note": "The theatre read off Andreas's engraving of it (vol. 2, p. 598; camera solved, data/reference_views/mcvickers_theatre_1871/), the same view as Jevne and Almini's 1866 lithograph. The 1871 remodelling kept 'nothing but the walls of the old theater', so the walls and front are taken as pictured; whether the colonnade, end pavilions and eagle survived it is reconstructed.",
         "sources": [
           "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "theatre_eagles": [
+          {
+            "at": [
+              12,
+              54.86,
+              18.4
+            ],
+            "span": 3.8,
+            "h": 1.76,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "The spread-wing eagle on the middle of the Madison Street cornice. Its silhouette follows Andreas p. 598. Span, modelling, metal and the direction of its head are reconstructed."
+          }
         ]
       },
       "confidence": "attested",
@@ -576,7 +775,7 @@
         "andreas_1885_v2",
         "edwards_chicago_directory_1871"
       ],
-      "note": "The front, belvedere, colonnade and the auditorium's east side from Andreas's engraving; heights through its camera."
+      "note": "The front, two roof pavilions, colonnade and the auditorium's east side from Andreas's engraving; heights through its camera."
     },
     "wall_material": {
       "value": "Brick",
@@ -633,7 +832,7 @@
       "tier": 3,
       "tier_label": "compiled secondary (Andreas)",
       "what_it_supplies": [
-        "the theatre's front: storeys, window hoods, lettered cornice, belvedere, ground-storey colonnade and balcony",
+        "the theatre's front: storeys, window hoods, lettered cornice, roof pavilions, eagle, ground-storey colonnade and balcony",
         "that it stood among brick blocks and frame shops on Madison Street"
       ],
       "what_it_does_not_supply": [
@@ -652,10 +851,12 @@
       "what_it_supplies": [
         "Occupations, business categories, institution names and historical addresses for further location research.",
         "Evidence for varied commercial, residential and industrial uses.",
-        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805).",
+        "The newspaper and publication offices and the hotels of 1871 by name and printed address (classified pp. 1030-1031 and 1053-1054; T-4192 round 4)."
       ],
       "what_it_does_not_supply": [
-        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing.",
+        "Which building on its block face, or which floor, a listed office or hotel occupied."
       ]
     },
     {

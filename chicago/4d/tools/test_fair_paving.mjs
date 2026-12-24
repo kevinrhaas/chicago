@@ -90,7 +90,9 @@ print(json.dumps([pack_walk(layer) for layer in json.load(sys.stdin)]))
       } else assert.equal(added,0);
       const shader={...THREE.ShaderLib.standard, uniforms:{}};
       material.onBeforeCompile(shader);
-      assert.equal('fairBond' in shader.uniforms,finish!=='path');
+      // T-4417: only the brick gutter and the old stone finishes have joints.
+      const jointed=['edging','court','terrace','promenade'].includes(finish);
+      assert.equal('fairBond' in shader.uniforms,jointed,finish);
       assert.ok(shader.vertexShader.includes('_confidence'));
       geometry.dispose();
       material.dispose();

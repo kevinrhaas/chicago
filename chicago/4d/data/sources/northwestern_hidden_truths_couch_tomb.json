@@ -1,0 +1,25 @@
+{
+  "id": "northwestern_hidden_truths_couch_tomb",
+  "type": "photograph",
+  "citation": "Pamela Bannos. 'Hidden Truths: The Chicago City Cemetery and Lincoln Park', Northwestern University: the Couch tomb pages and the photograph of the tomb's front (tomb_front.jpg), 2007.",
+  "author": "Pamela Bannos (Northwestern University, Hidden Truths project)",
+  "date": "2007",
+  "describes_date": "2007",
+  "url": "https://hiddentruths.northwestern.edu/couch/renov.html",
+  "locator": "the tomb's front: coursed grey limestone, a dark iron door framed by pilasters, two blank marble tablets under hoods either side, a projecting entablature, an attic block lettered COUCH, and the low iron fence round it.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "A university project's photograph; read for form and proportion only, no image copied.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4194).",
+  "what_it_supplies": [
+    "the tomb's form and proportions, its stone and its door",
+    "that the fence round it today is a replica of the lost original"
+  ],
+  "what_it_does_not_supply": [
+    "the tomb's 1871 fence's exact form",
+    "measurements"
+  ],
+  "note": "The tomb is unchanged since 1858 but for its fence; the photograph is read as its 1871 form."
+}

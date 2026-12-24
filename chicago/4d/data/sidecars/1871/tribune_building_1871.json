@@ -85,7 +85,7 @@
               0,
               0,
               34.25,
-              13.899390334559014
+              15.95
             ],
             "storeys": [
               5.6,
@@ -113,41 +113,59 @@
               "W": {
                 "bays": {
                   "at": [
-                    3.2,
-                    5.6,
-                    8.0,
-                    10.4,
-                    12.8
+                    2.95,
+                    5.24,
+                    7.53,
+                    9.82,
+                    12.11,
+                    14.4
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "round",
-                    "w": 2.5,
+                    "w": 2.0,
                     "h": 4.6,
                     "sill": 0.3,
-                    "hood": "none"
+                    "hood": "arch"
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
+                    "w": 1.36,
                     "h": 2.8,
                     "sill": 0.9,
-                    "hood": "arch"
+                    "hood": "pediment"
                   },
                   {
-                    "kind": "round",
-                    "w": 1.3,
+                    "kind": "segment",
+                    "w": 1.36,
                     "h": 2.7,
                     "sill": 0.8,
-                    "hood": "arch"
+                    "hood": "segment"
                   },
                   {
                     "kind": "round",
-                    "w": 1.25,
+                    "w": 1.36,
                     "h": 2.5,
-                    "sill": 0.7,
+                    "sill": 0.37,
                     "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 4.095,
+                    "w": 0.25,
+                    "proj": 0.22
+                  },
+                  {
+                    "s": 10.965,
+                    "w": 0.25,
+                    "proj": 0.22
+                  },
+                  {
+                    "s": 15.6,
+                    "w": 0.25,
+                    "proj": 0.22
                   }
                 ]
               },
@@ -156,13 +174,14 @@
               "E": "blank"
             },
             "confidence": "inferred",
-            "note": "Four storeys of Joliet stone on Dearborn Street, round-arched shop fronts under round-arched windows with hoods, a bracketed cornice, as Andreas's engraving shows it."
+            "note": "Four storeys of Joliet stone on Dearborn Street, round-arched shop fronts under round-arched windows with hoods, a bracketed cornice, as Andreas's engraving shows it.",
+            "course_m": 0.5
           },
           {
             "name": "the Madison Street range",
             "box": [
-              4.950609665440988,
-              13.899390334559014,
+              2.9,
+              15.95,
               34.25,
               18.85
             ],
@@ -192,45 +211,101 @@
               "N": {
                 "bays": {
                   "at": [
-                    1.45,
-                    4.35,
-                    7.25,
-                    10.15,
-                    13.05,
-                    15.95,
+                    1.95,
+                    4.67,
+                    7.39,
+                    10.11,
+                    12.63,
+                    14.31,
+                    15.99,
                     18.85,
-                    21.75,
-                    24.65
+                    21.3,
+                    23.75,
+                    26.2,
+                    28.98
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "round",
-                    "w": 2.5,
+                    "w": 2.0,
                     "h": 4.6,
                     "sill": 0.3,
-                    "hood": "none"
+                    "hood": "arch",
+                    "bays": {
+                      "at": [
+                        1.95,
+                        4.67,
+                        7.39,
+                        10.11,
+                        12.98,
+                        15.64,
+                        18.85,
+                        21.3,
+                        23.75,
+                        26.2,
+                        28.98
+                      ]
+                    }
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
+                    "w": 1.36,
                     "h": 2.8,
                     "sill": 0.9,
-                    "hood": "arch"
+                    "hood": "pediment"
                   },
                   {
-                    "kind": "round",
-                    "w": 1.3,
+                    "kind": "segment",
+                    "w": 1.36,
                     "h": 2.7,
                     "sill": 0.8,
-                    "hood": "arch"
+                    "hood": "segment"
                   },
                   {
                     "kind": "round",
-                    "w": 1.25,
+                    "w": 1.36,
                     "h": 2.5,
-                    "sill": 0.7,
+                    "sill": 0.37,
                     "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      4,
+                      5,
+                      6
+                    ],
+                    "storeys": [
+                      1,
+                      2,
+                      3
+                    ],
+                    "w": 1.15,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.39,
+                    "w": 0.55,
+                    "proj": 0.22
+                  },
+                  {
+                    "s": 11.42,
+                    "w": 0.55,
+                    "proj": 0.22
+                  },
+                  {
+                    "s": 17.3,
+                    "w": 0.55,
+                    "proj": 0.22
+                  },
+                  {
+                    "s": 27.54,
+                    "w": 0.55,
+                    "proj": 0.22
                   }
                 ]
               },
@@ -239,7 +314,8 @@
               "E": "blank"
             },
             "confidence": "inferred",
-            "note": "The Madison Street front, the same four storeys and arches, as the engraving shows it."
+            "note": "The Madison Street front, the same four storeys and arches, as the engraving shows it.",
+            "course_m": 0.5
           }
         ],
         "towers": [
@@ -263,7 +339,8 @@
                   "sill": 0.0,
                   "faces": [
                     2
-                  ]
+                  ],
+                  "hood": "arch"
                 },
                 "cornice": false,
                 "cornice_proj": 1.1
@@ -324,16 +401,20 @@
             "sources": [
               "andreas_1885_v2_downtown_plates"
             ],
-            "note": "The cut-off corner on Madison and Dearborn, with the entrance at its foot, as the engraving shows it.",
-            "cornice_proj": 0.2
+            "note": "The cut-off corner on Madison and Dearborn, with the entrance at its foot, as the engraving shows it. The adjoining walls run up to the diagonal, so the two side faces of the octagon are omitted.",
+            "cornice_proj": 0.2,
+            "omit_faces": [
+              1,
+              3
+            ]
           }
         ],
         "pediments": [
           {
             "block": 1,
             "face": "N",
-            "s": 4.5,
-            "w": 6.0,
+            "s": 14.31,
+            "w": 5.83,
             "h": 1.8,
             "kind": "pediment",
             "depth": 0.8,
@@ -345,7 +426,7 @@
             "note": "The pediment over the Madison Street front's east end, as the engraving shows it."
           }
         ],
-        "note": "The fronts read off the engraving in Andreas (vol. 2, p. 492); 'Joliet marble, four stories high' (p. 492); 'a four-story building of stone, with iron front frames and roof' (p. 563). The plan size is read through the engraving's camera. T-3949 detail pass: the corner's pedimented crest, the CHICAGO TRIBUNE board over the door, the two round ornaments flanking it and the corner lamp, read off the same engraving.",
+        "note": "The fronts read off the engraving in Andreas (vol. 2, p. 492); 'Joliet marble, four stories high' (p. 492); 'a four-story building of stone, with iron front frames and roof' (p. 563). The plan size is read through the engraving's camera. T-3949 detail pass: the corner's pedimented crest, the CHICAGO TRIBUNE board over the door, the two round ornaments flanking it and the corner lamp, read off the same engraving. T-4473. The Madison front groups three upper lights under its pediment, with four to either side and a final bay by the corner. Both ranges run to the cut. Bay centres, courses, hoods and pier widths are estimated from Andreas vol. 2 p. 492 through the existing camera.",
         "sheet": "tribune_building_1871",
         "aedicules": [
           {
@@ -361,10 +442,10 @@
             ],
             "z": 18.2,
             "over": 0.45,
-            "parapet": 1.3,
-            "h": 1.6,
+            "parapet": 1.52,
+            "h": 1.34,
             "depth": 1.4,
-            "finial": 1.1,
+            "finial": 0.74,
             "confidence": "inferred",
             "sources": [
               "andreas_1885_v2_downtown_plates"
@@ -401,7 +482,7 @@
         "medallions": [
           {
             "at": [
-              4.0,
+              3.77,
               18.85
             ],
             "normal": [
@@ -409,7 +490,7 @@
               1.0
             ],
             "z": 8.1,
-            "r": 0.85,
+            "r": 0.77,
             "face_material": "iron",
             "confidence": "inferred",
             "sources": [
@@ -427,7 +508,7 @@
               0.0
             ],
             "z": 8.1,
-            "r": 0.85,
+            "r": 0.77,
             "face_material": "iron",
             "confidence": "inferred",
             "sources": [
@@ -439,8 +520,8 @@
         "lamps": [
           {
             "at": [
-              -0.6,
-              19.5
+              1.74,
+              19.65
             ],
             "z0": 0.0,
             "h": 3.4,
@@ -449,6 +530,119 @@
               "andreas_1885_v2_downtown_plates"
             ],
             "note": "The gas lamp on its post at the kerb by the corner door, as the engraving draws it."
+          },
+          {
+            "at": [
+              -0.83,
+              17.14
+            ],
+            "h": 3.4,
+            "z0": 0,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_downtown_plates"
+            ],
+            "note": "The lamp beside the right edge of the entrance on p. 492. The two positions are estimated from their silhouettes."
+          }
+        ],
+        "timbers": [
+          {
+            "line": [
+              [
+                2.9,
+                18.85
+              ],
+              [
+                0.0,
+                15.95
+              ]
+            ],
+            "material": "stone_trim",
+            "depth": 0.22000000000000003,
+            "d": 0.06,
+            "z": [
+              5.48,
+              5.72
+            ],
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_downtown_plates"
+            ],
+            "note": "The projecting stone bands and piers read from the engraved front. Projection and section are reconstructed."
+          },
+          {
+            "line": [
+              [
+                2.9,
+                18.85
+              ],
+              [
+                0.0,
+                15.95
+              ]
+            ],
+            "material": "stone_trim",
+            "depth": 0.22000000000000003,
+            "d": 0.06,
+            "z": [
+              9.88,
+              10.12
+            ],
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_downtown_plates"
+            ],
+            "note": "The projecting stone bands and piers read from the engraved front. Projection and section are reconstructed."
+          },
+          {
+            "line": [
+              [
+                2.9,
+                18.85
+              ],
+              [
+                0.0,
+                15.95
+              ]
+            ],
+            "material": "stone_trim",
+            "depth": 0.22000000000000003,
+            "d": 0.06,
+            "z": [
+              14.08,
+              14.32
+            ],
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_downtown_plates"
+            ],
+            "note": "The projecting stone bands and piers read from the engraved front. Projection and section are reconstructed."
+          },
+          {
+            "line": [
+              [
+                2.9,
+                18.85
+              ],
+              [
+                0.0,
+                15.95
+              ]
+            ],
+            "material": "stone_trim",
+            "depth": 0.22999999999999998,
+            "d": 0.065,
+            "z": [
+              0,
+              18.1
+            ],
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_downtown_plates"
+            ],
+            "note": "The projecting stone bands and piers read from the engraved front. Projection and section are reconstructed.",
+            "w": 0.45,
+            "every": 4
           }
         ]
       },

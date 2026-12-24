@@ -1,0 +1,2579 @@
+{
+ "schema": "interior-plan/1",
+ "building": "galena_elevator_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Galena elevator",
+ "note": "Entered by the car doors on the track. Trollope (1862) gives the elevator's working: the grain carried up in buckets on a band in a divided wooden trunk, run into forty-bushel measures and weighed before the porter's eye, the teller writing each figure, and spouted down to the bins or the vessel. The floors, legs, scales, spouts and the stair between the bins are laid out on that account; their places are reconstructed. The bins themselves are not entered. See L-1871-fire-places-interiors-4093.",
+ "grade": "reconstructed",
+ "sources": [
+  "trollope_1862_north_america_v1",
+  "loc_stereo_1s47911_carbutt_cnw_elevator"
+ ],
+ "footprint": {
+  "width_m": 55.08,
+  "depth_m": 23.74,
+  "eave_m": 21,
+  "parts": [
+   {
+    "id": "bin_house",
+    "polygon": [
+     [
+      -27.54,
+      -11.87
+     ],
+     [
+      17.54,
+      -11.87
+     ],
+     [
+      17.54,
+      11.87
+     ],
+     [
+      -27.54,
+      11.87
+     ]
+    ],
+    "levels": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "id": "cupola",
+    "polygon": [
+     [
+      -14.738,
+      -10.67
+     ],
+     [
+      17.54,
+      -10.67
+     ],
+     [
+      17.54,
+      5.69
+     ],
+     [
+      -14.738,
+      5.69
+     ]
+    ],
+    "levels": [
+     3,
+     4
+    ]
+   },
+   {
+    "id": "engine_house",
+    "polygon": [
+     [
+      17.04,
+      -11.87
+     ],
+     [
+      27.54,
+      -11.87
+     ],
+     [
+      27.54,
+      -4.51
+     ],
+     [
+      17.04,
+      -4.51
+     ]
+    ],
+    "levels": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0,
+   "height_m": 4.2
+  },
+  {
+   "index": 1,
+   "floor_m": 4.2,
+   "height_m": 8.4
+  },
+  {
+   "index": 2,
+   "floor_m": 12.6,
+   "height_m": 8.4
+  },
+  {
+   "index": 3,
+   "floor_m": 21,
+   "height_m": 4.2
+  },
+  {
+   "index": 4,
+   "floor_m": 25.2,
+   "height_m": 3.3
+  }
+ ],
+ "rooms": [
+  {
+   "id": "engine_house",
+   "level": 0,
+   "kind": "boiler_room",
+   "label": "Engine house",
+   "polygon": [
+    [
+     17.54,
+     -11.87
+    ],
+    [
+     27.54,
+     -11.87
+    ],
+    [
+     27.54,
+     -4.51
+    ],
+    [
+     17.54,
+     -4.51
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 5.2
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "spans_levels": 1
+  },
+  {
+   "id": "working_floor",
+   "level": 0,
+   "kind": "elevator_floor",
+   "label": "Working floor",
+   "polygon": [
+    [
+     -27.54,
+     -11.87
+    ],
+    [
+     17.54,
+     -11.87
+    ],
+    [
+     17.54,
+     11.87
+    ],
+    [
+     -27.54,
+     11.87
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 3.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "trollope_1862_north_america_v1",
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "stair_1",
+   "level": 1,
+   "kind": "elevator_stair",
+   "label": "Stair between the bins",
+   "polygon": [
+    [
+     0.14,
+     2.69
+    ],
+    [
+     17.24,
+     2.69
+    ],
+    [
+     17.24,
+     5.69
+    ],
+    [
+     0.14,
+     5.69
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 8.1
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_2",
+   "level": 2,
+   "kind": "elevator_stair",
+   "label": "Stair between the bins",
+   "polygon": [
+    [
+     -9.66,
+     2.69
+    ],
+    [
+     10.74,
+     2.69
+    ],
+    [
+     10.74,
+     5.69
+    ],
+    [
+     -9.66,
+     5.69
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 8.1
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_head",
+   "level": 3,
+   "kind": "elevator_stair",
+   "label": "Stair head",
+   "polygon": [
+    [
+     -9.86,
+     2.69
+    ],
+    [
+     0.64,
+     2.69
+    ],
+    [
+     0.64,
+     5.69
+    ],
+    [
+     -9.86,
+     5.69
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.9
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "scale_floor",
+   "level": 3,
+   "kind": "scale_floor",
+   "label": "Scale floor",
+   "polygon": [
+    [
+     -14.738,
+     -10.67
+    ],
+    [
+     17.54,
+     -10.67
+    ],
+    [
+     17.54,
+     5.69
+    ],
+    [
+     0.64,
+     5.69
+    ],
+    [
+     0.64,
+     2.69
+    ],
+    [
+     -9.86,
+     2.69
+    ],
+    [
+     -9.86,
+     5.69
+    ],
+    [
+     -14.738,
+     5.69
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 3.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "trollope_1862_north_america_v1"
+   ]
+  },
+  {
+   "id": "garner_floor",
+   "level": 4,
+   "kind": "garner_floor",
+   "label": "Garner floor",
+   "polygon": [
+    [
+     -14.738,
+     -10.67
+    ],
+    [
+     17.54,
+     -10.67
+    ],
+    [
+     17.54,
+     5.69
+    ],
+    [
+     -14.738,
+     5.69
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "trollope_1862_north_america_v1"
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "doorway",
+   "rooms": [
+    "working_floor",
+    "engine_house"
+   ],
+   "edge": [
+    [
+     17.54,
+     -9.67
+    ],
+    [
+     17.54,
+     -8.27
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "stair_head",
+    "scale_floor"
+   ],
+   "edge": [
+    [
+     -9.76,
+     2.69
+    ],
+    [
+     -8.36,
+     2.69
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.4,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "street_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.16,
+     -11.87
+    ],
+    [
+     10.56,
+     -11.87
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p4",
+   "kind": "street_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.92,
+     -11.87
+    ],
+    [
+     -0.68,
+     -11.87
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p5",
+   "kind": "street_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.32,
+     -11.87
+    ],
+    [
+     -11.92,
+     -11.87
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p6",
+   "kind": "street_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -20.56,
+     -11.87
+    ],
+    [
+     -23.16,
+     -11.87
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p7",
+   "kind": "hoist_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -23.96,
+     11.87
+    ],
+    [
+     -21.76,
+     11.87
+    ]
+   ],
+   "sill_m": 0.6,
+   "head_m": 3.4,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p8",
+   "kind": "hoist_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -15.03,
+     11.87
+    ],
+    [
+     -12.83,
+     11.87
+    ]
+   ],
+   "sill_m": 0.6,
+   "head_m": 3.4,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p9",
+   "kind": "hoist_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.1,
+     11.87
+    ],
+    [
+     -3.9,
+     11.87
+    ]
+   ],
+   "sill_m": 0.6,
+   "head_m": 3.4,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p10",
+   "kind": "hoist_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.83,
+     11.87
+    ],
+    [
+     5.03,
+     11.87
+    ]
+   ],
+   "sill_m": 0.6,
+   "head_m": 3.4,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p11",
+   "kind": "hoist_door",
+   "rooms": [
+    "working_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.76,
+     11.87
+    ],
+    [
+     13.96,
+     11.87
+    ]
+   ],
+   "sill_m": 0.6,
+   "head_m": 3.4,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p12",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     17.36,
+     -10.67
+    ],
+    [
+     16.36,
+     -10.67
+    ]
+   ],
+   "sill_m": 1.47,
+   "head_m": 2.92,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p13",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     10.66,
+     -10.67
+    ],
+    [
+     9.66,
+     -10.67
+    ]
+   ],
+   "sill_m": 1.47,
+   "head_m": 2.92,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p14",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     4.11,
+     -10.67
+    ],
+    [
+     3.11,
+     -10.67
+    ]
+   ],
+   "sill_m": 1.47,
+   "head_m": 2.92,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p15",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.74,
+     -10.67
+    ],
+    [
+     -3.74,
+     -10.67
+    ]
+   ],
+   "sill_m": 1.47,
+   "head_m": 2.92,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p16",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.19,
+     -10.67
+    ],
+    [
+     -10.19,
+     -10.67
+    ]
+   ],
+   "sill_m": 1.47,
+   "head_m": 2.92,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p17",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     17.36,
+     -10.67
+    ],
+    [
+     16.36,
+     -10.67
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 1.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p18",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     10.66,
+     -10.67
+    ],
+    [
+     9.66,
+     -10.67
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 1.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p19",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     4.11,
+     -10.67
+    ],
+    [
+     3.11,
+     -10.67
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 1.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p20",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.74,
+     -10.67
+    ],
+    [
+     -3.74,
+     -10.67
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 1.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p21",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.19,
+     -10.67
+    ],
+    [
+     -10.19,
+     -10.67
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 1.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p22",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.433,
+     5.69
+    ],
+    [
+     -11.683,
+     5.69
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p23",
+   "kind": "window",
+   "rooms": [
+    "stair_head",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.703,
+     5.69
+    ],
+    [
+     -4.953,
+     5.69
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p24",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.026,
+     5.69
+    ],
+    [
+     1.776,
+     5.69
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p25",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.755,
+     5.69
+    ],
+    [
+     8.505,
+     5.69
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p26",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     14.485,
+     5.69
+    ],
+    [
+     15.235,
+     5.69
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p27",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.433,
+     5.69
+    ],
+    [
+     -11.683,
+     5.69
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p28",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.703,
+     5.69
+    ],
+    [
+     -4.953,
+     5.69
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p29",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.026,
+     5.69
+    ],
+    [
+     1.776,
+     5.69
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p30",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.755,
+     5.69
+    ],
+    [
+     8.505,
+     5.69
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p31",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     14.485,
+     5.69
+    ],
+    [
+     15.235,
+     5.69
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p32",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     17.54,
+     0.718
+    ],
+    [
+     17.54,
+     -0.032
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p33",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     17.54,
+     -4.948
+    ],
+    [
+     17.54,
+     -5.698
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p34",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     17.54,
+     0.718
+    ],
+    [
+     17.54,
+     -0.032
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p35",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     17.54,
+     -4.948
+    ],
+    [
+     17.54,
+     -5.698
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p36",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -14.738,
+     -5.698
+    ],
+    [
+     -14.738,
+     -4.948
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p37",
+   "kind": "window",
+   "rooms": [
+    "scale_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -14.738,
+     -0.032
+    ],
+    [
+     -14.738,
+     0.718
+    ]
+   ],
+   "sill_m": 2.8,
+   "head_m": 3.85,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p38",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -14.738,
+     -5.698
+    ],
+    [
+     -14.738,
+     -4.948
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p39",
+   "kind": "window",
+   "rooms": [
+    "garner_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -14.738,
+     -0.032
+    ],
+    [
+     -14.738,
+     0.718
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p40",
+   "kind": "window",
+   "rooms": [
+    "engine_house",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.54,
+     -5.64
+    ],
+    [
+     27.54,
+     -6.74
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p41",
+   "kind": "window",
+   "rooms": [
+    "engine_house",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.54,
+     -9.64
+    ],
+    [
+     27.54,
+     -10.74
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  },
+  {
+   "id": "p42",
+   "kind": "street_door",
+   "rooms": [
+    "engine_house",
+    "outside"
+   ],
+   "edge": [
+    [
+     22.16,
+     -4.51
+    ],
+    [
+     23.56,
+     -4.51
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47911_carbutt_cnw_elevator"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stair_a",
+   "from": {
+    "level": 0,
+    "room": "working_floor"
+   },
+   "to": {
+    "level": 1,
+    "room": "stair_1"
+   },
+   "polygon": [
+    [
+     11.34,
+     2.89
+    ],
+    [
+     16.54,
+     2.89
+    ],
+    [
+     16.54,
+     4.09
+    ],
+    [
+     11.34,
+     4.09
+    ]
+   ],
+   "width_m": 1.2,
+   "risers": 20,
+   "tread_m": 0.24,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_b",
+   "from": {
+    "level": 1,
+    "room": "stair_1"
+   },
+   "to": {
+    "level": 2,
+    "room": "stair_2"
+   },
+   "polygon": [
+    [
+     1.54,
+     4.29
+    ],
+    [
+     10.14,
+     4.29
+    ],
+    [
+     10.14,
+     5.49
+    ],
+    [
+     1.54,
+     5.49
+    ]
+   ],
+   "width_m": 1.2,
+   "risers": 39,
+   "tread_m": 0.22,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_c",
+   "from": {
+    "level": 2,
+    "room": "stair_2"
+   },
+   "to": {
+    "level": 3,
+    "room": "stair_head"
+   },
+   "polygon": [
+    [
+     -8.26,
+     2.89
+    ],
+    [
+     0.34,
+     2.89
+    ],
+    [
+     0.34,
+     4.09
+    ],
+    [
+     -8.26,
+     4.09
+    ]
+   ],
+   "width_m": 1.2,
+   "risers": 39,
+   "tread_m": 0.22,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_d",
+   "from": {
+    "level": 3,
+    "room": "scale_floor"
+   },
+   "to": {
+    "level": 4,
+    "room": "garner_floor"
+   },
+   "polygon": [
+    [
+     3,
+     -0.31
+    ],
+    [
+     8.2,
+     -0.31
+    ],
+    [
+     8.2,
+     0.89
+    ],
+    [
+     3,
+     0.89
+    ]
+   ],
+   "width_m": 1.2,
+   "risers": 20,
+   "tread_m": 0.26,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -21.905,
+    3.1,
+    -5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -21.905,
+    3.1,
+    5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -10.635,
+    3.1,
+    -5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -10.635,
+    3.1,
+    5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    0.635,
+    3.1,
+    -5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    0.635,
+    3.1,
+    5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    11.905,
+    3.1,
+    -5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "room": "working_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    11.905,
+    3.1,
+    5.935
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "room": "stair_1",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    2.99,
+    8.4,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "room": "stair_1",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    8.69,
+    8.4,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "room": "stair_1",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    14.39,
+    8.4,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "room": "stair_2",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -7.11,
+    16.8,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "room": "stair_2",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -2.01,
+    16.8,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "room": "stair_2",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    3.09,
+    16.8,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "room": "stair_2",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    8.19,
+    16.8,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "room": "stair_head",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -7.235,
+    24.1,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "room": "stair_head",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -1.985,
+    24.1,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "room": "scale_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -9.358,
+    24.1,
+    -6.58
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "room": "scale_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -9.358,
+    24.1,
+    1.6
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "room": "scale_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    1.401,
+    24.1,
+    -6.58
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "room": "scale_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    1.401,
+    24.1,
+    1.6
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "room": "scale_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    12.16,
+    24.1,
+    -6.58
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "room": "scale_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    12.16,
+    24.1,
+    1.6
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "room": "garner_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -9.358,
+    27.4,
+    -6.58
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_25",
+   "room": "garner_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -9.358,
+    27.4,
+    1.6
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_26",
+   "room": "garner_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    1.401,
+    27.4,
+    -6.58
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_27",
+   "room": "garner_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    1.401,
+    27.4,
+    1.6
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_28",
+   "room": "garner_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    12.16,
+    27.4,
+    -6.58
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_29",
+   "room": "garner_floor",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    12.16,
+    27.4,
+    1.6
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "lamp_30",
+   "room": "stair_1",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    10.74,
+    6.4,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "lamp_31",
+   "room": "stair_2",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    0.84,
+    14.8,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "lamp_32",
+   "room": "stair_head",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    -9.06,
+    23.2,
+    4.19
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "car_scale_0",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "platform_scale",
+   "anchor": "centre",
+   "at": [
+    14.06,
+    -10.87
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    1.2
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "scale"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "car_scale_1",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "platform_scale",
+   "anchor": "centre",
+   "at": [
+    2.82,
+    -10.87
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    1.2
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "scale"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "car_scale_2",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "platform_scale",
+   "anchor": "centre",
+   "at": [
+    -8.42,
+    -10.87
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    1.2
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "scale"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "car_scale_3",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "platform_scale",
+   "anchor": "centre",
+   "at": [
+    -19.66,
+    -10.87
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    1.2
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "scale"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "tally_desk",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -1.78,
+    -11.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "tally_stool",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -1.78,
+    -10.67
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "truck_0",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "hand_truck",
+   "anchor": "centre",
+   "at": [
+    -21.26,
+    10.67
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    1.2
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "truck"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "truck_2",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "hand_truck",
+   "anchor": "centre",
+   "at": [
+    -3.4,
+    10.67
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    1.2
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "truck"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "truck_4",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "hand_truck",
+   "anchor": "centre",
+   "at": [
+    14.46,
+    10.67
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    1.2
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "truck"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_0",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    9.26,
+    -6.07
+   ],
+   "floor_m": 21,
+   "facing_deg": 90,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "trollope_1862_north_america_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_0",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    8.66,
+    -6.07
+   ],
+   "floor_m": 21,
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_1",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -1.98,
+    -6.07
+   ],
+   "floor_m": 21,
+   "facing_deg": 90,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "trollope_1862_north_america_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_1",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -2.58,
+    -6.07
+   ],
+   "floor_m": 21,
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_2",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -13.22,
+    -6.07
+   ],
+   "floor_m": 21,
+   "facing_deg": 90,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "trollope_1862_north_america_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_2",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -13.82,
+    -6.07
+   ],
+   "floor_m": 21,
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "drive_shaft",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "line_shafting",
+   "anchor": "centre",
+   "at": [
+    1.401,
+    -10.07
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 0,
+   "footprint": [
+    31.278,
+    0.4
+   ],
+   "height_m": 0.5,
+   "blocks": true,
+   "tags": [
+    "shafting"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "engine",
+   "room": "engine_house",
+   "group": "authored",
+   "piece": "steam_engine",
+   "anchor": "centre",
+   "at": [
+    23.34,
+    -9.87
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3.4,
+    1.6
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "engine"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boiler",
+   "room": "engine_house",
+   "group": "authored",
+   "piece": "boiler",
+   "anchor": "centre",
+   "at": [
+    23.34,
+    -6.01
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    4.6,
+    1.9
+   ],
+   "height_m": 2.3,
+   "blocks": true,
+   "tags": [
+    "boiler"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "coal",
+   "room": "engine_house",
+   "group": "authored",
+   "piece": "coal_bin",
+   "anchor": "centre",
+   "at": [
+    26.84,
+    -8.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    2.2,
+    1.1
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "coal"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "legs": [
+  {
+   "id": "leg_1",
+   "x": 11.86,
+   "z": -9.27,
+   "head": true
+  },
+  {
+   "id": "leg_2",
+   "x": 0.62,
+   "z": -9.27,
+   "head": true
+  },
+  {
+   "id": "leg_3",
+   "x": -10.62,
+   "z": -9.27,
+   "head": true
+  },
+  {
+   "id": "leg_4",
+   "x": -21.86,
+   "z": -9.27,
+   "head": false
+  }
+ ],
+ "river_doors": [
+  -22.86,
+  -13.93,
+  -5,
+  3.93,
+  12.86
+ ]
+}

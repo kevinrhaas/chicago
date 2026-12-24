@@ -1,0 +1,128 @@
+{
+ "_doc": "T-4473. Painted by tools/paint_landmark_sheets.py for the First National Bank on State and Washington Streets.",
+ "structure_id": "first_national_bank_1871",
+ "px_per_m": 88,
+ "sheet_px": [
+  1024,
+  384
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-fronts-T-4473",
+ "note": "Andreas vol. 2 p. 626. The State Street fascia and the engraved words following the pediment and cornice supply the lettering. Repeating the bank name at the entrance, the typefaces, dimensions and colours are reconstructed.",
+ "boards": {
+  "bank": {
+   "kind": "composed",
+   "w_m": 4.42,
+   "h_m": 0.57,
+   "ground": "#e8dabc",
+   "letter": "#251b14",
+   "items": [
+    {
+     "type": "text",
+     "text": "FIRST NATIONAL BANK",
+     "face": "roman",
+     "track_m": 0.01,
+     "cap_m": 0.35,
+     "x_m": 2.21,
+     "y_m": 0.285,
+     "max_w_m": 4.27
+    }
+   ]
+  },
+  "state": {
+   "kind": "composed",
+   "w_m": 9.2,
+   "h_m": 0.59,
+   "ground": "#e8dabc",
+   "letter": "#251b14",
+   "items": [
+    {
+     "type": "text",
+     "text": "FIRST NATIONAL BANK",
+     "face": "roman",
+     "track_m": 0.105,
+     "cap_m": 0.35,
+     "x_m": 4.6,
+     "y_m": 0.295,
+     "max_w_m": 9.05
+    }
+   ]
+  },
+  "edward": {
+   "kind": "composed",
+   "w_m": 2.65,
+   "h_m": 0.7,
+   "ground": "#1c1714",
+   "letter": "#fff3d6",
+   "items": [
+    {
+     "type": "text",
+     "text": "EDWARD",
+     "face": "egyptian",
+     "track_m": 0.01,
+     "cap_m": 0.42,
+     "x_m": 1.325,
+     "y_m": 0.35,
+     "max_w_m": 2.5
+    }
+   ]
+  },
+  "mendel": {
+   "kind": "composed",
+   "w_m": 2.65,
+   "h_m": 0.7,
+   "ground": "#1c1714",
+   "letter": "#fff3d6",
+   "items": [
+    {
+     "type": "text",
+     "text": "MENDEL",
+     "face": "egyptian",
+     "track_m": 0.01,
+     "cap_m": 0.42,
+     "x_m": 1.325,
+     "y_m": 0.35,
+     "max_w_m": 2.5
+    }
+   ]
+  },
+  "engraving": {
+   "kind": "composed",
+   "w_m": 9.15,
+   "h_m": 0.83,
+   "ground": "#1c1714",
+   "letter": "#fff3d6",
+   "items": [
+    {
+     "type": "text",
+     "text": "ENGRAVING",
+     "face": "egyptian",
+     "track_m": 0.31,
+     "cap_m": 0.42,
+     "x_m": 4.575,
+     "y_m": 0.415,
+     "max_w_m": 9.0
+    }
+   ]
+  },
+  "lithographing": {
+   "kind": "composed",
+   "w_m": 8.74,
+   "h_m": 0.83,
+   "ground": "#1c1714",
+   "letter": "#fff3d6",
+   "items": [
+    {
+     "type": "text",
+     "text": "LITHOGRAPHING",
+     "face": "egyptian",
+     "track_m": 0.12,
+     "cap_m": 0.42,
+     "x_m": 4.37,
+     "y_m": 0.415,
+     "max_w_m": 8.59
+    }
+   ]
+  }
+ }
+}

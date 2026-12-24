@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_048",
  "scene": "1871",
- "name": "The Klee household at 201 Madison",
+ "name": "The Blair household at Washington av.",
  "head": "hh_1871_court_house_048_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_010_n_r02",
+   "place_or_structure_id": "context1871_sanborn_s9_t0722",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Klee at 201 Madison (p. 510); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Blair at Washington av. (p. 127); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 510",
-   "claim": "The head of the household as the alphabetical directory prints them: Klee William, tailor, r. 201 Madison. The rest of the household is reconstructed."
+   "locator": "p. 127",
+   "claim": "The head of the household as the alphabetical directory prints them: Blair James, moulder, r. Washington av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_048_1",
-   "name": "William Klee",
+   "name": "James Blair",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "tailor",
+    "value": "moulder",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 510."
+    "note": "As Edwards' 1871 directory prints the calling, p. 127."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 510: printed 'Klee William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 127: printed 'Blair James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 510)",
+     "value": "As Edwards' 1871 directory prints it (p. 127)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "201 Madison",
+     "value": "Washington av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Tailor",
+     "value": "Moulder",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 398 Clark",
+     "value": "Works at 280 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 510",
-     "claim": "Klee William, tailor, r. 201 Madison"
+     "locator": "p. 127",
+     "claim": "Blair James, moulder, r. Washington av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Klee, tailor, living at 201 Madison (p. 510). He was born about 1827 in Connecticut and came to Chicago about 1847. He works as a tailor, and the household lives near the Court House square. On a working day he leaves home in the morning for work at works at 398 Clark. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James Blair, moulder, living at Washington av. (p. 127). He was born about 1827 in Connecticut and came to Chicago about 1847. He works as a moulder, and the household lives near the Court House square. On a working day he leaves home in the morning for work at works at 280 Clark. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_048_2",
-   "name": "Clara Klee",
+   "name": "Clara Blair",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Connecticut and came to Chicago about 1847. She keeps house for her husband William and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1830 in Connecticut and came to Chicago about 1847. She keeps house for her husband James and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_048_3",
-   "name": "Mary Klee",
+   "name": "Mary Blair",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

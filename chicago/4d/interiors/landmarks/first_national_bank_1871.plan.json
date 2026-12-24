@@ -1,0 +1,3176 @@
+{
+ "schema": "interior-plan/1",
+ "building": "first_national_bank_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "First National Bank",
+ "note": "Entered up the flight of steps to the door in the cut-off corner of State and Washington Streets. The Tribune's description of 18 August 1868 gives the banking room on the whole first story, its marble floor, its iron and marble counter and the cash vault with its twelve-ton safe. The two rises inside the State Street reveal, the counter's line, the officers' rooms, the vault's place, the furniture and the colours are reconstructed; the basement offices and the upper floors are not entered. See L-1871-bank-field-leiter-interiors-4091.",
+ "grade": "reconstructed",
+ "sources": [
+  "chicago_tribune_1868_08_18_first_national_bank",
+  "andreas_1885_v2_davis_landmark_plates"
+ ],
+ "footprint": {
+  "width_m": 15.18,
+  "depth_m": 24.47,
+  "eave_m": 25.6,
+  "parts": [
+   {
+    "id": "bank",
+    "polygon": [
+     [
+      -4.647,
+      -12.235
+     ],
+     [
+      7.59,
+      -12.235
+     ],
+     [
+      7.59,
+      12.235
+     ],
+     [
+      -7.59,
+      12.235
+     ],
+     [
+      -7.59,
+      -9.292
+     ]
+    ]
+   }
+  ]
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 2.6,
+   "height_m": 5.2
+  }
+ ],
+ "rooms": [
+  {
+   "id": "cashier",
+   "level": 0,
+   "kind": "bank_office",
+   "label": "Cashier's room",
+   "polygon": [
+    [
+     1.4,
+     7.85
+    ],
+    [
+     7.59,
+     7.85
+    ],
+    [
+     7.59,
+     12.235
+    ],
+    [
+     1.4,
+     12.235
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "vault",
+   "level": 0,
+   "kind": "bank_vault",
+   "label": "Vault",
+   "polygon": [
+    [
+     -1.6,
+     7.85
+    ],
+    [
+     1.4,
+     7.85
+    ],
+    [
+     1.4,
+     12.235
+    ],
+    [
+     -1.6,
+     12.235
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "note": "The cash vault of six by nine feet with its twelve-ton safe (Tribune, 1868), in a vault drawn about ten by fourteen feet; its place is reconstructed."
+  },
+  {
+   "id": "president",
+   "level": 0,
+   "kind": "bank_office",
+   "label": "President's room",
+   "polygon": [
+    [
+     -7.59,
+     7.85
+    ],
+    [
+     -1.6,
+     7.85
+    ],
+    [
+     -1.6,
+     12.235
+    ],
+    [
+     -7.59,
+     12.235
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "banking_room",
+   "level": 0,
+   "kind": "banking_room",
+   "label": "Banking room",
+   "polygon": [
+    [
+     -4.647,
+     -12.235
+    ],
+    [
+     7.59,
+     -12.235
+    ],
+    [
+     7.59,
+     7.85
+    ],
+    [
+     -7.59,
+     7.85
+    ],
+    [
+     -7.59,
+     -9.292
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "note": "The Tribune (1868) gives the room the whole first story, its marble floor and its iron and marble counter; the counter's line and the officers' rooms across the back are reconstructed."
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "doorway",
+   "rooms": [
+    "banking_room",
+    "president"
+   ],
+   "edge": [
+    [
+     -4.6,
+     7.85
+    ],
+    [
+     -3.5,
+     7.85
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "banking_room",
+    "vault"
+   ],
+   "edge": [
+    [
+     -0.5,
+     7.85
+    ],
+    [
+     0.5,
+     7.85
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "banking_room",
+    "cashier"
+   ],
+   "edge": [
+    [
+     3.6,
+     7.85
+    ],
+    [
+     4.7,
+     7.85
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "street_door",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.897,
+     -9.986
+    ],
+    [
+     -5.341,
+     -11.542
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.6,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank",
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p5",
+   "kind": "street_door",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.225,
+     -12.235
+    ],
+    [
+     5.335,
+     -12.235
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.03,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ],
+   "threshold_m": 0.16
+  },
+  {
+   "id": "p6",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.785,
+     -12.235
+    ],
+    [
+     2.115,
+     -12.235
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p7",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.675,
+     -12.235
+    ],
+    [
+     -0.995,
+     -12.235
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p8",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.435,
+     -12.235
+    ],
+    [
+     -4.105,
+     -12.235
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p9",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.59,
+     -8.53
+    ],
+    [
+     -7.59,
+     -6.86
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p10",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.59,
+     -4.93
+    ],
+    [
+     -7.59,
+     -3.26
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p11",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.59,
+     -1.33
+    ],
+    [
+     -7.59,
+     0.34
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p12",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.59,
+     2.27
+    ],
+    [
+     -7.59,
+     3.94
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p13",
+   "kind": "window",
+   "rooms": [
+    "banking_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.59,
+     5.87
+    ],
+    [
+     -7.59,
+     7.54
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  },
+  {
+   "id": "p14",
+   "kind": "window",
+   "rooms": [
+    "president",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.59,
+     9.47
+    ],
+    [
+     -7.59,
+     11.14
+    ]
+   ],
+   "sill_m": 0.1,
+   "head_m": 3.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_davis_landmark_plates"
+   ]
+  }
+ ],
+ "stairs": [],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.692,
+    6.7,
+    -10.226
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.692,
+    6.7,
+    -6.209
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.692,
+    6.7,
+    -2.192
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.692,
+    6.7,
+    1.825
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.692,
+    6.7,
+    5.842
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -1.897,
+    6.7,
+    -10.226
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -1.897,
+    6.7,
+    -6.209
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -1.897,
+    6.7,
+    -2.192
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -1.897,
+    6.7,
+    1.825
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -1.897,
+    6.7,
+    5.842
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.898,
+    6.7,
+    -10.226
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.898,
+    6.7,
+    -6.209
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.898,
+    6.7,
+    -2.192
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.898,
+    6.7,
+    1.825
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.898,
+    6.7,
+    5.842
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.692,
+    6.7,
+    -10.226
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.692,
+    6.7,
+    -6.209
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.692,
+    6.7,
+    -2.192
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.692,
+    6.7,
+    1.825
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "room": "banking_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.692,
+    6.7,
+    5.842
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "room": "president",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.595,
+    6.7,
+    10.043
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "room": "vault",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -0.1,
+    6.7,
+    10.043
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "room": "cashier",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    2.948,
+    6.7,
+    10.043
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "room": "cashier",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.043,
+    6.7,
+    10.043
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "counter_0",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "trade_counter",
+   "anchor": "centre",
+   "at": [
+    -4.75,
+    -4.5
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    2.68,
+    0.7
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_0",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -4.75,
+    -2.8
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_0",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -4.25,
+    -3.55
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_1",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "trade_counter",
+   "anchor": "centre",
+   "at": [
+    -2.05,
+    -4.5
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    2.68,
+    0.7
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_1",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -2.05,
+    -2.8
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_1",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    -3.55
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_2",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "trade_counter",
+   "anchor": "centre",
+   "at": [
+    0.65,
+    -4.5
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    2.68,
+    0.7
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_2",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    0.65,
+    -2.8
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_2",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    1.15,
+    -3.55
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_3",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "trade_counter",
+   "anchor": "centre",
+   "at": [
+    3.35,
+    -4.5
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    2.68,
+    0.7
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_3",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    3.35,
+    -2.8
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_3",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    3.85,
+    -3.55
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_4",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "trade_counter",
+   "anchor": "centre",
+   "at": [
+    6.05,
+    -4.5
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    2.68,
+    0.7
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_desk_4",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    6.05,
+    -2.8
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_stool_4",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    6.55,
+    -3.55
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bookkeeper_desk_0",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -3.4,
+    2.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    1.4,
+    0.8
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bookkeeper_chair_0",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -3.4,
+    1.85
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bookkeeper_desk_1",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -0.4,
+    2.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    1.4,
+    0.8
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bookkeeper_chair_1",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -0.4,
+    1.85
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bookkeeper_desk_2",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    2.6,
+    2.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    1.4,
+    0.8
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bookkeeper_chair_2",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    2.6,
+    1.85
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "letter_case_0",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "letter_case",
+   "anchor": "centre",
+   "at": [
+    7.37,
+    -1.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1,
+    0.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "letter_case_1",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "letter_case",
+   "anchor": "centre",
+   "at": [
+    7.37,
+    0
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1,
+    0.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "letter_case_2",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "letter_case",
+   "anchor": "centre",
+   "at": [
+    7.37,
+    1.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1,
+    0.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "letter_case_3",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "letter_case",
+   "anchor": "centre",
+   "at": [
+    7.37,
+    3.2
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1,
+    0.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ledger_shelves",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -6,
+    7.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settle",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "hall_settle",
+   "anchor": "centre",
+   "at": [
+    7.24,
+    -9.4
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1.8,
+    0.6
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cheque_desk",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "writing_desk",
+   "anchor": "centre",
+   "at": [
+    2.4,
+    -8.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    1,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "umbrella_stand",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "umbrella_stand",
+   "anchor": "centre",
+   "at": [
+    -3.2,
+    -11.7
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.7,
+   "blocks": true,
+   "tags": [
+    "stand"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spittoon",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "spittoon",
+   "anchor": "centre",
+   "at": [
+    1.2,
+    -5.4
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 0,
+   "footprint": [
+    0.3,
+    0.3
+   ],
+   "height_m": 0.2,
+   "blocks": true,
+   "tags": [
+    "spittoon"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "great_safe",
+   "room": "vault",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -0.1,
+    11.535
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    1.1
+   ],
+   "height_m": 1.9,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_08_18_first_national_bank"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_shelves_w0",
+   "room": "vault",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -1.35,
+    9.45
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_shelves_e0",
+   "room": "vault",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    1.15,
+    9.45
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_shelves_w1",
+   "room": "vault",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -1.35,
+    11.25
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_shelves_e1",
+   "room": "vault",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    1.15,
+    11.25
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "strongbox",
+   "room": "vault",
+   "group": "authored",
+   "piece": "strongbox",
+   "anchor": "centre",
+   "at": [
+    0,
+    10.25
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.45
+   ],
+   "height_m": 0.4,
+   "blocks": true,
+   "tags": [
+    "box"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "president_carpet",
+   "room": "president",
+   "group": "authored",
+   "piece": "carpet_square",
+   "anchor": "centre",
+   "at": [
+    -4.6,
+    9.7
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 0,
+   "footprint": [
+    4.2,
+    3.4
+   ],
+   "height_m": 0.01,
+   "blocks": false,
+   "tags": [
+    "carpet"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "president_desk",
+   "room": "president",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -4.6,
+    10.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.85
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "president_chair",
+   "room": "president",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -4.6,
+    11.45
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "visitor_chair_0",
+   "room": "president",
+   "group": "authored",
+   "piece": "leather_chair",
+   "anchor": "centre",
+   "at": [
+    -5.6,
+    9
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    0.7,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "visitor_chair_1",
+   "room": "president",
+   "group": "authored",
+   "piece": "leather_chair",
+   "anchor": "centre",
+   "at": [
+    -3.6,
+    9
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 90,
+   "footprint": [
+    0.7,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "president_bookcase",
+   "room": "president",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    -2,
+    10.4
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.45
+   ],
+   "height_m": 2.2,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_desk",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    4.6,
+    10.5
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_chair",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    4.6,
+    11.3
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_safe",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    7.09,
+    8.4
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    0.8,
+    0.8
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_letter_case",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "letter_case",
+   "anchor": "centre",
+   "at": [
+    7.37,
+    10.6
+   ],
+   "floor_m": 2.6,
+   "facing_deg": 180,
+   "footprint": [
+    1,
+    0.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "clock",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "wall_clock",
+   "anchor": "centre",
+   "at": [
+    7.54,
+    -4.5
+   ],
+   "floor_m": 5.5,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.12
+   ],
+   "height_m": 0.9,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "president_portrait",
+   "room": "president",
+   "group": "authored",
+   "piece": "framed_print",
+   "anchor": "centre",
+   "at": [
+    -4.6,
+    12.205
+   ],
+   "floor_m": 4.1,
+   "facing_deg": 270,
+   "footprint": [
+    0.9,
+    0.04
+   ],
+   "height_m": 1.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "president_map",
+   "room": "president",
+   "group": "authored",
+   "piece": "wall_map",
+   "anchor": "centre",
+   "at": [
+    -1.65,
+    9.2
+   ],
+   "floor_m": 3.8,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.03
+   ],
+   "height_m": 0.9,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cashier_print",
+   "room": "cashier",
+   "group": "authored",
+   "piece": "framed_print",
+   "anchor": "centre",
+   "at": [
+    4.6,
+    12.205
+   ],
+   "floor_m": 4.1,
+   "facing_deg": 270,
+   "footprint": [
+    0.8,
+    0.04
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_w0_0",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    9.45
+   ],
+   "floor_m": 3.07,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_e0_0",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    1.2,
+    9.45
+   ],
+   "floor_m": 3.07,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_w0_1",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    9.45
+   ],
+   "floor_m": 3.52,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_e0_1",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    1.2,
+    9.45
+   ],
+   "floor_m": 3.52,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_w0_2",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    9.45
+   ],
+   "floor_m": 3.97,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_e0_2",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    1.2,
+    9.45
+   ],
+   "floor_m": 3.97,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_w1_0",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    11.25
+   ],
+   "floor_m": 3.07,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_e1_0",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    1.2,
+    11.25
+   ],
+   "floor_m": 3.07,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_w1_1",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    11.25
+   ],
+   "floor_m": 3.52,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_e1_1",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    1.2,
+    11.25
+   ],
+   "floor_m": 3.52,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_w1_2",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    11.25
+   ],
+   "floor_m": 3.97,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "vault_ledgers_e1_2",
+   "room": "vault",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    1.2,
+    11.25
+   ],
+   "floor_m": 3.97,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.3
+   ],
+   "height_m": 0.35,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_ledger_0",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -4.75,
+    -2.8
+   ],
+   "floor_m": 3.8,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.08,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_ledger_1",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    0.65,
+    -2.8
+   ],
+   "floor_m": 3.8,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.08,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "teller_ledger_2",
+   "room": "banking_room",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    6.05,
+    -2.8
+   ],
+   "floor_m": 3.8,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.08,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "stoop": [
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 2.6,
+   "pts": [
+    [
+     -4.731,
+     -12.152
+    ],
+    [
+     -7.51,
+     -9.373
+    ],
+    [
+     -7.948,
+     -9.811
+    ],
+    [
+     -5.169,
+     -12.59
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.4,
+   "pts": [
+    [
+     -5.169,
+     -12.59
+    ],
+    [
+     -7.948,
+     -9.811
+    ],
+    [
+     -8.16,
+     -10.024
+    ],
+    [
+     -5.381,
+     -12.802
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.2,
+   "pts": [
+    [
+     -5.381,
+     -12.802
+    ],
+    [
+     -8.16,
+     -10.024
+    ],
+    [
+     -8.372,
+     -10.236
+    ],
+    [
+     -5.593,
+     -13.015
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2,
+   "pts": [
+    [
+     -5.593,
+     -13.015
+    ],
+    [
+     -8.372,
+     -10.236
+    ],
+    [
+     -8.584,
+     -10.448
+    ],
+    [
+     -5.805,
+     -13.227
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.8,
+   "pts": [
+    [
+     -5.805,
+     -13.227
+    ],
+    [
+     -8.584,
+     -10.448
+    ],
+    [
+     -8.797,
+     -10.66
+    ],
+    [
+     -6.018,
+     -13.439
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.6,
+   "pts": [
+    [
+     -6.018,
+     -13.439
+    ],
+    [
+     -8.797,
+     -10.66
+    ],
+    [
+     -9.009,
+     -10.872
+    ],
+    [
+     -6.23,
+     -13.651
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.4,
+   "pts": [
+    [
+     -6.23,
+     -13.651
+    ],
+    [
+     -9.009,
+     -10.872
+    ],
+    [
+     -9.221,
+     -11.084
+    ],
+    [
+     -6.442,
+     -13.863
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.2,
+   "pts": [
+    [
+     -6.442,
+     -13.863
+    ],
+    [
+     -9.221,
+     -11.084
+    ],
+    [
+     -9.433,
+     -11.296
+    ],
+    [
+     -6.654,
+     -14.075
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1,
+   "pts": [
+    [
+     -6.654,
+     -14.075
+    ],
+    [
+     -9.433,
+     -11.296
+    ],
+    [
+     -9.645,
+     -11.508
+    ],
+    [
+     -6.866,
+     -14.287
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.8,
+   "pts": [
+    [
+     -6.866,
+     -14.287
+    ],
+    [
+     -9.645,
+     -11.508
+    ],
+    [
+     -9.857,
+     -11.721
+    ],
+    [
+     -7.078,
+     -14.5
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.6,
+   "pts": [
+    [
+     -7.078,
+     -14.5
+    ],
+    [
+     -9.857,
+     -11.721
+    ],
+    [
+     -10.069,
+     -11.933
+    ],
+    [
+     -7.29,
+     -14.712
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.4,
+   "pts": [
+    [
+     -7.29,
+     -14.712
+    ],
+    [
+     -10.069,
+     -11.933
+    ],
+    [
+     -10.281,
+     -12.145
+    ],
+    [
+     -7.503,
+     -14.924
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.2,
+   "pts": [
+    [
+     -7.503,
+     -14.924
+    ],
+    [
+     -10.281,
+     -12.145
+    ],
+    [
+     -10.494,
+     -12.357
+    ],
+    [
+     -7.715,
+     -15.136
+    ]
+   ]
+  },
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 2.6,
+   "pts": [
+    [
+     5.15,
+     -12.395
+    ],
+    [
+     7.41,
+     -12.395
+    ],
+    [
+     7.41,
+     -12.235
+    ],
+    [
+     5.15,
+     -12.235
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.4,
+   "pts": [
+    [
+     5.15,
+     -12.555
+    ],
+    [
+     7.41,
+     -12.555
+    ],
+    [
+     7.41,
+     -12.395
+    ],
+    [
+     5.15,
+     -12.395
+    ]
+   ]
+  },
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 2.2,
+   "pts": [
+    [
+     7.41,
+     -12.555
+    ],
+    [
+     5.15,
+     -12.555
+    ],
+    [
+     5.15,
+     -12.785
+    ],
+    [
+     7.41,
+     -12.785
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2,
+   "pts": [
+    [
+     7.41,
+     -12.785
+    ],
+    [
+     5.15,
+     -12.785
+    ],
+    [
+     5.15,
+     -13.015
+    ],
+    [
+     7.41,
+     -13.015
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.8,
+   "pts": [
+    [
+     7.41,
+     -13.015
+    ],
+    [
+     5.15,
+     -13.015
+    ],
+    [
+     5.15,
+     -13.245
+    ],
+    [
+     7.41,
+     -13.245
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.6,
+   "pts": [
+    [
+     7.41,
+     -13.245
+    ],
+    [
+     5.15,
+     -13.245
+    ],
+    [
+     5.15,
+     -13.475
+    ],
+    [
+     7.41,
+     -13.475
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.4,
+   "pts": [
+    [
+     7.41,
+     -13.475
+    ],
+    [
+     5.15,
+     -13.475
+    ],
+    [
+     5.15,
+     -13.705
+    ],
+    [
+     7.41,
+     -13.705
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.2,
+   "pts": [
+    [
+     7.41,
+     -13.705
+    ],
+    [
+     5.15,
+     -13.705
+    ],
+    [
+     5.15,
+     -13.935
+    ],
+    [
+     7.41,
+     -13.935
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1,
+   "pts": [
+    [
+     7.41,
+     -13.935
+    ],
+    [
+     5.15,
+     -13.935
+    ],
+    [
+     5.15,
+     -14.165
+    ],
+    [
+     7.41,
+     -14.165
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.8,
+   "pts": [
+    [
+     7.41,
+     -14.165
+    ],
+    [
+     5.15,
+     -14.165
+    ],
+    [
+     5.15,
+     -14.395
+    ],
+    [
+     7.41,
+     -14.395
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.6,
+   "pts": [
+    [
+     7.41,
+     -14.395
+    ],
+    [
+     5.15,
+     -14.395
+    ],
+    [
+     5.15,
+     -14.625
+    ],
+    [
+     7.41,
+     -14.625
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.4,
+   "pts": [
+    [
+     7.41,
+     -14.625
+    ],
+    [
+     5.15,
+     -14.625
+    ],
+    [
+     5.15,
+     -14.855
+    ],
+    [
+     7.41,
+     -14.855
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.2,
+   "pts": [
+    [
+     7.41,
+     -14.855
+    ],
+    [
+     5.15,
+     -14.855
+    ],
+    [
+     5.15,
+     -15.085
+    ],
+    [
+     7.41,
+     -15.085
+    ]
+   ]
+  }
+ ],
+ "counter": {
+  "x0": -6.1,
+  "x1": 7.4,
+  "z": -4.5,
+  "depth": 0.7,
+  "h": 0.95,
+  "wickets": [
+   -4.75,
+   -2.05,
+   0.65,
+   3.35,
+   6.05
+  ]
+ }
+}

@@ -89,7 +89,7 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
     g.oval(p(0,-.535),[.076,.121,.076],'#fff0be',6,3);
   }
   function barrier(a,b,finish,braces) {
-    // Gates remain shut to visitors while the trains are static.
+    // A timber rail: the platform ends and its back edge.
     bar(a(0),a(1.08),.065,finish);
     bar(a(1.05),b(1.05),.059,finish);
     if (light) {
@@ -119,6 +119,12 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
     const run=(e,n)=>project(e,-n)*factor;
     const left=place(-w,0,top), right=place(w,0,top);
     const footL=place(-w,length,bottom), footR=place(w,length,bottom);
+    // T-4414: where a flight leaves its platform and comes to the ground, for the riders who go
+    // down into the fair and the visitors who come up (intramural-run-1893.js)
+    if (current && (id.endsWith(':stairs') || id.endsWith(':overpass'))) {
+      const foot=place(0,length,bottom);
+      (current.flights??=[]).push({id,head:{e:a[0],n:-a[2],y:top},foot:{e:foot[0],n:-foot[2],y:bottom},w});
+    }
     surface(id,[left,right,footR,footL],top,[wall(left,footL),wall(right,footR)],(e,n)=>{
       const x=run(e,n);
       let l=0,r=rows.length;
@@ -219,7 +225,8 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
         walls.push(wall(outer[j],outer[j+1]));
         barrier(y=>A(edge,y),y=>B(edge,y),shade,true);
       }
-      barrier(y=>A(-edge,y),y=>B(-edge,y),iron,false);
+      // T-4414: the track edge is open: the trains stand here and riders step across to the
+      // cars' sliding gates (the walker's own wall along the edge stays).
       shelter(peak,(t,h)=>B(t,h+3.13),1.76,col);
       for (const k of signs) {
         const t=k*edge;
@@ -246,7 +253,7 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
       const endSection=dir===1 ? nodes[bays] : nodes[0];
       // Skew the stair foot away from Stony Island gate walk, the
       // Greenhouse walk and the Leather and Krupp frontage respectively.
-      const skew=side<0 ? (label==='Midway' ? -.07 : label==='62nd Street' ? -.38 : 0)
+      const skew=side<0 ? (label==='Midway' ? -.07 : label==='62nd Street' ? -.12 : 0)
         : label==='South Loop' ? .07 : 0;
       const pos=(t,x,y)=>endSection(side*mid+t+skew*x,y,dir*x);
       flight(name+':stairs',pos,1.47,level,base,text);
@@ -297,6 +304,9 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
       }
     }
     flight('perron:stairs',(t,x,y)=>pos(t,x+len,y),w,level,base,'ADMINISTRATION');
+    // T-4414: the way to that stair starts where the perron leaves the platform
+    const from=pos(0,0,level), fl=current?.flights?.at(-1);
+    if (fl?.id==='perron:stairs') fl.from={e:from[0],n:-from[2],y:level};
   }
 
   function overpass(start,level) {

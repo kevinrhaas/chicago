@@ -1,16 +1,17 @@
 // T-4085: the 1868-9 Sanborn sheets lift generated interiors from reconstructed to inferred.
 //
-// data/traces/sanborn_1868_9/readings.json holds the footprints read off the registered
-// sheets (9, 10 and 14), each with the storeys, construction and use the sheet draws and its
-// outline projected into the 1871 scene's metres (tools/register_sanborn_1868_9.py). A
-// generated building of the 1871 town whose centre falls inside a reading's outline is that
-// reading's building. Its plan is lifted to `inferred`, naming the atlas, only where the
-// reading agrees with the building as the town draws it: the same whole number of storeys,
-// the same construction (brick or stone against the sheet's brick, timber against its
-// frame) and a use the plan's program draws. The interior must fit the outside the town
-// draws, so a reading that disagrees lifts nothing and is counted instead. Since T-4113 the
-// town redraws a building to its legible reading (generators/city_1871_emit.py, lay_sanborn),
-// and a form with a half storey under its gable counts as drawing it. The rooms stay
+// T-4183: data/traces/sanborn_1868_9/tracings.json holds every outline the 26 registered sheets
+// draw (T-4182), each with the storeys, construction and printed use the sheet gives, projected
+// into the 1871 scene's metres (tools/register_sanborn_1868_9.py). The town draws each building to
+// the outline it was fitted to (generators/city_1871_emit.py, lay_sanborn) and names it in the
+// building's `sanborn`, so a building's reading is the outline its own record names. (T-4085's
+// readings.json, the main blocks read on sheets 9, 10 and 14 round existing buildings, is still
+// read the old way, by the outline the centre falls in.) A plan is lifted to `inferred`, naming
+// the atlas, only where the reading agrees with the building as the town draws it: the same
+// whole number of storeys, the same construction (brick or stone against the sheet's brick,
+// timber against its frame) and a use the plan's program draws. The interior must fit the
+// outside the town draws, so a reading that disagrees lifts nothing and is counted instead. A
+// form with a half storey under its gable counts as drawing it (T-4113). The rooms stay
 // `reconstructed`: the sheet draws no partitions.
 //
 // The sheets were surveyed in 1868-9, two to three years before the 1871 scene, so a
@@ -51,17 +52,43 @@ function area(ring) {
   return Math.abs(s) / 2;
 }
 
+/** The interiors' name for a use the sheet prints (generators/sanborn_draw_1871.py use_slug). */
+export function useSlug(label) {
+  const u = String(label ?? '').trim().toLowerCase().replace(/['.]/g, '');
+  if (!u) return null;
+  for (const [words, slug] of [[['stable', 'livery', 'barn'], 'stable'], [['bakery'], 'bakery'], [['billiard'], 'billiard_hall'],
+    [['marble'], 'marble_works'], [['pork', 'packing'], 'pork_packing'], [['carp'], 'carpenter_shop'], [['cabinet'], 'cabinet_shop']]) {
+    if (words.some((w) => u.includes(w))) return slug;
+  }
+  return u.replace(/ /g, '_');
+}
+
+/** A traced outline as a reading. */
+function tracingReading(t) {
+  return { id: t.id, sheet: t.sheet, storeys: t.storeys, construction: t.construction, use: useSlug(t.use_label),
+    describes: t.describes, grade: t.grade, sources: t.sources };
+}
+
 /**
- * The reading each generated building falls in: a Map from building id to reading. A centre
- * inside two outlines takes the smaller, the tighter reading of the two.
+ * The reading of each generated building: a Map from building id to reading. Over the tracings
+ * (T-4183) it is the outline the building's own `sanborn` names; over T-4085's readings, the
+ * outline its centre falls in (of two, the smaller, the tighter reading).
  */
 export function sanbornIndex(readings, buildings) {
+  const index = new Map();
+  if (Array.isArray(readings?.buildings)) {
+    const byId = new Map(readings.buildings.map((t) => [t.id, t]));
+    for (const b of buildings) {
+      const t = b.sanborn != null ? byId.get(b.sanborn) : null;
+      if (t) index.set(b.id, tracingReading(t));
+    }
+    return index;
+  }
   const feet = (readings?.footprints ?? []).map((r) => {
     const ring = r.polygon_local_en_m;
     const es = ring.map((p) => p[0]), ns = ring.map((p) => p[1]);
     return { r, ring, a: area(ring), box: [Math.min(...es), Math.max(...es), Math.min(...ns), Math.max(...ns)] };
   });
-  const index = new Map();
   if (!feet.length) return index;
   const lo = [Math.min(...feet.map((f) => f.box[0])), Math.min(...feet.map((f) => f.box[2]))];
   const hi = [Math.max(...feet.map((f) => f.box[1])), Math.max(...feet.map((f) => f.box[3]))];

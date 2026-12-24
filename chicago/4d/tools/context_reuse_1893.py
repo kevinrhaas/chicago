@@ -97,7 +97,9 @@ def exposure(fire, polygons):
 def blocks(base, fire, bounds):
     """1871 directory names locate points along public faces, not building plans."""
     faces = {f["id"]: f for f in read(base / "directory_fronts.json")["faces"]}
-    for b in read(base / "block_names.json")["blocks"]:
+    names = read(base / "block_names.json")
+    faces.update({f["id"]: f for f in names.get("faces", [])})  # its own lettering faces (T-4192)
+    for b in names["blocks"]:
         f = faces[b["face"]]
         e, n = [a + (c - a) * b["along"] for a, c in zip(f["a"], f["b"], strict=True)]
         if bounds and not (bounds[0] <= e <= bounds[2] and bounds[1] <= n <= bounds[3]):

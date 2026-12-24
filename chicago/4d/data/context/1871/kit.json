@@ -10,7 +10,7 @@
   "source_limit": "Ruger's contemporary bird's-eye lithograph supports a varied low-rise city with frame dwellings, masonry business blocks and industrial buildings. Colbert and Chamberlin (1871, pp. 146-147) report a spring 1868 enumeration of 35,654 wooden buildings to 3,712 of brick and stone, so frame forms dominate outside the business centre. Neither source establishes these footprints, storey heights, window patterns, colours or individual addresses. Pre-fire stereographs of Lake, State and Clark streets (NYPL Dennis collection, Carbutt's Views of Chicago) show the business streets built wall to wall in Italianate and commercial-palace fronts of brick, pale stone and painted brick, with cast-iron storefronts, signboards, awnings, hooded and arched windows and bracketed cornices, and North Side houses behind fenced yards with stoops; they inform these period forms, not any generated front. Every kit dimension and facade is a bounded reconstruction, and no template represents a named building.",
   "license": "Original procedural geometry and drawn openings, project license. Wall, roof and detail-ring surfaces are derived from CC0 1.0 photo-scans (Poly Haven and ambientCG, listed in textures/photo_1871_cc0, T-3951); the detail ring's trim is the project's own K02 dressed stone. No other third-party image pixels are embedded or sampled.",
   "coordinates": "Y up; footprint centred at origin; width +X; front -Z; base Y=0; bearing clockwise from grid north",
-  "input_sha256": "6131b97eac703f0741205cc4b565f6119b6307af5d9be48276360f8cd9c5a612",
+  "input_sha256": "a614019a76b16d39f1fc814a9dbe29f703c6bba917296ed051bb28d9f58e08bb",
   "citations": [
     {
       "source_id": "aic_198675_carbutt_river_from_rush_street_bridge",
@@ -90,10 +90,12 @@
       "what_it_supplies": [
         "Occupations, business categories, institution names and historical addresses for further location research.",
         "Evidence for varied commercial, residential and industrial uses.",
-        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805).",
+        "The newspaper and publication offices and the hotels of 1871 by name and printed address (classified pp. 1030-1031 and 1053-1054; T-4192 round 4)."
       ],
       "what_it_does_not_supply": [
-        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing.",
+        "Which building on its block face, or which floor, a listed office or hotel occupied."
       ]
     },
     {

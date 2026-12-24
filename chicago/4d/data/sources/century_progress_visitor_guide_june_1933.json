@@ -8,7 +8,7 @@
   "repository": "University of Chicago Library, Special Collections Research Center",
   "url": "https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=8",
   "archived_url": "https://www.lib.uchicago.edu/e/scrc/findingaids/view.php?eadid=ICU.SPCL.COPIE",
-  "locator": "June issue pp. 8–9. Sections Which Way is North?, Four Groups, Chicago Street Numbers and the map between pages.",
+  "locator": "June issue pp. 8–9. Sections Which Way is North?, Four Groups, Chicago Street Numbers and the map between pages. Page 8 under Keeping the Grounds Clean and page 9 on direction signs.",
   "tier": 1,
   "rights_status": "check_required",
   "rights_note": "Used to confirm period street and fair entrance names and connections. Keep the scan as a linked archival source.",
@@ -17,9 +17,11 @@
   "access_notes": "Inspected the original page spread with its Map of the Grounds and period visitor directions.",
   "what_it_supplies": [
     "Roosevelt Road's former Twelfth Street name, the 23rd, 31st and 39th Street visitor approaches, and the Illinois Central corridor west of the grounds.",
-    "Venetian Bridge at the island's southern end, named in the June visitor text."
+    "Venetian Bridge at the island's southern end, named in the June visitor text.",
+    "Waste cans throughout the grounds, drinking fountains inside nearly every large building and white direction signs along the thoroughfares."
   ],
   "what_it_does_not_supply": [
-    "Registered geometry or cadastral street widths."
+    "Registered geometry or cadastral street widths.",
+    "A fixture count, a fountain design or an inventory of exact locations."
   ]
 }

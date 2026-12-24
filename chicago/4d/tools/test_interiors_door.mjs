@@ -204,7 +204,11 @@ test('every kit: up the stoop to every street door, held at it shut, in through 
         if (inside.off > 0.08) { faults.push(`${name}: open, stopped ${inside.off.toFixed(2)} m short of the room`); continue; }
         if (!D.inRoom(res, frame, walker.state.e, walker.state.n, walker.state.groundY)) faults.push(`${name}: inside, not in a room`);
         // and back to the street, down the stoop
-        const out = walkTo(s, frame, walker, d.out[0] + 4 * d.normal[0], d.out[1] + 4 * d.normal[1]);
+        // (4 m out, or past the foot of a stoop that runs further: T-4422 drew a narrow three-storey
+        // mansard whose deep landing and six steps reach 5 m from its door)
+        const foot = Math.max(0, ...(res.stoop ?? []).flatMap((p) => p.pts.map(([x, z]) => (x - d.out[0]) * d.normal[0] + (z - d.out[1]) * d.normal[1])));
+        const away = Math.max(4, foot + 0.5);
+        const out = walkTo(s, frame, walker, d.out[0] + away * d.normal[0], d.out[1] + away * d.normal[1]);
         if (out.off > 0.08 || Math.abs(out.y) > 1e-6) faults.push(`${name}: back out, stood ${out.off.toFixed(2)} m short at ${out.y.toFixed(2)} m`);
       }
     }
@@ -486,7 +490,9 @@ test('a packed town row keeps its row, so an attached building is planned attach
 test('a packed town row keeps its sheet\'s storeys, so a one-storey shop is planned (T-4083)', async () => {
   const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
   const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
-  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0074_030_s_r04');
+  // T-4183: 0074_030_s_r04's reading now belongs to a neighbour, so a one-storey frame shop that
+  // kept its reading through the redraw stands in
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0015_000_n_r05');
   assert.equal(b.sheet_storeys, 1);
   const fields = ['id', 'row', 'sheet_storeys'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
   const rowValue = (row, key, fallback = null) => (columns[key] == null ? fallback : row[columns[key]]);

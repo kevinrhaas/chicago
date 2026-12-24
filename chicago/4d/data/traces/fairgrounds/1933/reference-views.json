@@ -154,6 +154,18 @@
   },
   "havoline_thermometer": {"viewbook-27": "Compare the narrow face and stepped crown with the exhibition roofs behind them."},
   "oriental_village_1933": {"viewbook-33": "Compare the two domes of the entrance with the long covered street behind them."},
+  "infant_incubators_1933": {
+    "neonatology-incubators": {
+      "title": "The completed Infant Incubators exhibit",
+      "url": "https://neonatology.net/wp-content/uploads/2026/06/incubator-building-as-built.jpg",
+      "holder": "Neonatology on the Web, photographer unidentified",
+      "years": [
+        1933,
+        1934
+      ],
+      "caption": "Compare the rising letters in “Living,” the scalloped canopy and the two zigzag bands in the windows. The season of this photograph is uncertain."
+    }
+  },
   "streets_paris": {"viewbook-34": "Look across the cafe tables toward the illuminated shopfronts. The illustration shows an evening scene."},
   "pageant_grandstand": {
     "viewbook-42": "Compare the stepped dark canopies, pale screen and green and gold bands behind the seats.",

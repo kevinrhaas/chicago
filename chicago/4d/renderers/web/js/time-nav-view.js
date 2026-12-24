@@ -108,6 +108,25 @@ export function mountTimeNav(host, ctx) {
   const status = make('span', 'tn-status');
   well.append(clock, dateLine, status);
 
+  // The ordinary town clock owns the day. The fair, fire and jaunts have their own calendars.
+  const day = ctx.viewingDate;
+  const dayRow = make('label', 'tn-line tn-view-day');
+  const dayInput = make('input', 'tn-date-input');
+  if (day) {
+    dayInput.type = 'date';
+    dayInput.required = true;
+    dayInput.min = day.min;
+    dayInput.max = day.max;
+    dayRow.append(make('span', 'tn-label', t('timenav.viewingDate')), dayInput);
+    dayInput.addEventListener('change', () => {
+      if (dayInput.validity.valid && dayInput.value !== day.current() && ctx.mode() === 'town') {
+        day.set(dayInput.value);
+        refresh();
+      }
+    });
+    dayInput.addEventListener('blur', () => { dayInput.value = day.current(); });
+  }
+
   // Transport: −¼h, Run / Hold, +¼h, «, the speed, ».
   // The owner, 2026-11-29: back and on a quarter hour as a music player's skip keys, and the speed
   // as a small key that opens its list, as a video player's does.
@@ -226,6 +245,63 @@ export function mountTimeNav(host, ctx) {
   });
   seasonSect.append(seasonHead, seg);
 
+  // T-4398: the 1893 fair's day (any day it was open). Picking one shows that day's words;
+  // Go builds the fair again for it (main.js ctx.fairDay.go), so it asks first.
+  const fair = ctx.fairDay ?? null;
+  const fairSect = make('div', 'tn-sect tn-fair');
+  let fairWanted = null;
+  const fairHead = make('div', 'tn-line');
+  const fairLabel = make('span', 'tn-label', t('timenav.fairDay'));
+  const fairShown = make('span', 'tn-tag tn-fair-now');
+  fairHead.append(fairLabel, fairShown);
+  const fairRow = make('div', 'tn-row tn-fair-row');
+  const fairBack = button('tn-fair-step', '‹', () => wantFair(fair.step(fairWanted ?? fair.current(), -1)));
+  const fairOn = button('tn-fair-step', '›', () => wantFair(fair.step(fairWanted ?? fair.current(), 1)));
+  fairBack.setAttribute('aria-label', t('timenav.fairBack')); fairOn.setAttribute('aria-label', t('timenav.fairOn'));
+  const fairInput = make('input', 'tn-fair-date');
+  fairInput.type = 'date';
+  fairInput.setAttribute('aria-label', t('timenav.fairPick'));
+  fairInput.addEventListener('change', () => { if (fairInput.value) wantFair(fairInput.value); });
+  fairInput.addEventListener('click', (e) => e.stopPropagation());
+  fairRow.append(fairBack, fairInput, fairOn);
+  const fairKeys = make('div', 'tn-row tn-fair-keys');
+  const fairPresetKeys = (fair?.presets ?? []).map((p) => {
+    const b = button('tn-fair-key', p.label, () => wantFair(p.day));
+    b.dataset.day = p.day; return b;
+  });
+  fairKeys.append(...fairPresetKeys);
+  const fairNotes = make('ul', 'tn-fair-notes');
+  const fairAsk = make('div', 'tn-confirm');
+  fairAsk.setAttribute('role', 'group'); fairAsk.hidden = true;
+  const fairLeave = make('p', 'tn-confirm-from'), fairTo = make('p', 'tn-confirm-to', t('timenav.fairRebuild'));
+  const fairAskKeys = make('div', 'tn-row tn-confirm-keys');
+  const fairStay = button('tn-confirm-stay', t('timenav.stay'), () => wantFair(null));
+  const fairGo = button('tn-confirm-go', t('timenav.go'), () => { const d = fairWanted; if (d && !fair.locked()) { fairGo.disabled = true; fairTo.textContent = t('timenav.fairGoing'); fair.go(d); } });
+  fairAskKeys.append(fairStay, fairGo);
+  fairAsk.append(fairLeave, fairTo, fairAskKeys);
+  fairSect.append(fairHead, fairRow, fairKeys, fairNotes, fairAsk);
+  function wantFair(day) {
+    if (!fair) return;
+    fairWanted = day && day >= fair.min && day <= fair.max && day !== fair.current() ? day : null;
+    paintFair();
+  }
+  function paintFair() {
+    if (!fair) return;
+    const now = fair.current(), shown = fairWanted ?? now;
+    fairShown.textContent = fair.words(now);
+    fairInput.min = fair.min; fairInput.max = fair.max;
+    if (doc.activeElement !== fairInput) fairInput.value = shown;
+    fairBack.disabled = shown <= fair.min; fairOn.disabled = shown >= fair.max;
+    for (const b of fairPresetKeys) b.setAttribute('aria-pressed', b.dataset.day === shown ? 'true' : 'false');
+    const lines = fair.notes(shown);
+    if (fairNotes.dataset.day !== shown) {
+      fairNotes.dataset.day = shown;
+      fairNotes.replaceChildren(...lines.map((l) => make('li', null, l)));
+    }
+    fairAsk.hidden = !fairWanted;
+    if (fairWanted) fairLeave.textContent = t('timenav.fairLeave', { from: fair.words(now), to: fair.words(fairWanted) });
+  }
+
   // The year (free roam) or your own time (in a jaunt).
   const yearSect = make('div', 'tn-sect');
   const yearHead = make('div', 'tn-line');
@@ -270,7 +346,7 @@ export function mountTimeNav(host, ctx) {
     roamGo.focus({ preventScroll: true });
   }
 
-  root.append(head, mini, jhead, jline, well, transport, noteLine, scale, names, stops, ownNote, slot, moments, seasonSect, yearSect, roamSect);
+  root.append(head, mini, jhead, jline, well, dayRow, transport, noteLine, scale, names, stops, ownNote, slot, moments, fairSect, seasonSect, yearSect, roamSect);
   host.append(root);
   const home = host;
 
@@ -310,6 +386,8 @@ export function mountTimeNav(host, ctx) {
     slot.hidden = !(mode === 'fire' || mode === 'after');
     seasonSect.hidden = mode === 'jaunt' || mode === 'fire' || mode === 'after';
     roamSect.hidden = !ctx.roams || mode === 'jaunt';
+    fairSect.hidden = !fair || mode !== 'town';
+    dayRow.hidden = !day || mode !== 'town';
     yearSect.hidden = mode !== 'town';
     leaveKey.hidden = miniLeave.hidden = !(mode === 'fire' || mode === 'after');
     x.hidden = mode !== 'town';
@@ -370,6 +448,8 @@ export function mountTimeNav(host, ctx) {
     build();
     const c = clockOf();
     dateLine.textContent = ctx.dateLine();
+    // The clock repaints four times a second. Leave a partially typed date alone.
+    if (!dayRow.hidden && doc.activeElement !== dayInput && dayInput.value !== day.current()) dayInput.value = day.current();
     const running = !!c && c.rate() > 0;
     if (c) {
       const m = c.minute();
@@ -418,6 +498,7 @@ export function mountTimeNav(host, ctx) {
     if (locked) { seasonTag.append(icon(doc, 'lock'), doc.createTextNode(t(mode === 'jaunt' ? 'timenav.seasonLocked' : 'timenav.seasonFire'))); seasonTag.dataset.kind = 'lock'; }
     else delete seasonTag.dataset.kind;
     seasonLabel.textContent = t('timenav.season');
+    if (fair && !fairSect.hidden) paintFair();
     // The year, or your own time.
     if (mode === 'jaunt') {
       yearLabel.textContent = t('timenav.own');

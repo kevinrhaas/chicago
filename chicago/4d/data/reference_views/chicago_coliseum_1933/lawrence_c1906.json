@@ -1,0 +1,14 @@
+{
+ "structure_id": "chicago_coliseum_1933",
+ "scene": "1933",
+ "source_id": "commons_chicago_coliseum_lawrence_c1906",
+ "photo": "../../sources/assets/coliseum_1933_t4426/lawrence_c1906_coliseum_exterior.jpg",
+ "image_px": [1280, 849],
+ "principal_px": [1014.29, 449.58],
+ "focal_px": 1046.29,
+ "eye": [-50.76, 4.92, 10.16],
+ "yaw_deg": 140.0,
+ "sun_uvy": [-0.64, -0.06, 0.77],
+ "origin_en": [1012.946, -2690.095],
+ "solve": "Fitted by T-4426 to the George R. Lawrence Co. photograph (negative 9999 A), the 1280 x 849 px Commons surrogate. The frame's origin is the stone front's north corner on Wabash Avenue (origin_en, local metres), u east and v north; the app draws the Coliseum from data/context/1933.json and has no committed GLB, so the render is of a review GLB that tools/export_landmark_review_1933.mjs writes from south-landmarks-1933.js into the untracked .landmark-review/. A level camera (the towers and the chimney stand vertical in the print) with a free principal point was solved by least squares on six points whose places the 1911 Sanborn sheet gives along the front (the north round tower's foot, a = 2.2 m south of the corner; the 60 ft tower's foot and crown at a = 31.5 m; the main entrance's foot at a = 46.9 m; the south tower's foot at a = 80.8 m; the front's south end at a = 92.4 m), on three lines that run along Wabash (the crenellation tops, the wall's foot on the walk, and the top of the clerestory on the sheet's line 24.5 m back from the front, with their heights free) and on the clerestory's north-west corner, 8 m south of the north wall. Residuals: rms 4.2 px, largest 13 px (the north tower's foot, which the walk's curve hides). The eye stands 10.2 m up across Wabash, opposite the hall's north end, looking south-east; the principal point lies right of centre (the surrogate is cropped, or the lens was shifted), and the focal length is 1046 px. The fit returns the crenellation tops at 6.7 m and the clerestory's top at 24.9 m, 3.3 m above the sheet's '65' to top' plus the 6 ft the clerestory is raised; the two disagree and the photograph is followed for what it shows. Light: the post of the arc lamp at the kerb throws its shadow east along the walk and the stone front is lit, so the sun is in the west, high, in the afternoon (sun_uvy from the lamp's foot, crown and shadow, 6.8 m post)."
+}

@@ -1,5 +1,6 @@
 import { motorSigns } from './general-motors-signs-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { SHOWROOM, showroomRoom, showroomCar } from './showrooms-1933.js';
 
 /** Century of Progress exteriors. Guide photographs, printed pp. 62, 85,
  * 87 and 101. The April plans set the dimensions and compass directions. */
@@ -245,8 +246,15 @@ export function drawSears(record,datum,bottom,api) {
   const frame=facadeFrame(datum,api), word=signWriter(datum,api);
   const parts=record.parts;
   const dark='#3b393c', metal='#bfc8c5';
+  // T-4402. Guide p. 196 gives Sears "Gray and blue"; the View Book plate
+  // (leaf 22) shows the tall tower panel in deep blue, not black.
+  const towerBlue='#2b4878', towerJoint='#223a63';
   // Surfaces of revolution for the two low wing ends and the tower cap.
   function turned(e,n,profile,cap) {
+    // T-4447: shaded round; Light keeps sixteen sides, now smooth.
+    (api.round ?? (f=>f()))(()=>lathe(e,n,profile,cap));
+  }
+  function lathe(e,n,profile,cap) {
     const count=light ? 16 : 32;
     const circle=r=>Array.from({length:count},(_,i)=>{
       const a=i*2*Math.PI/count;
@@ -355,13 +363,13 @@ export function drawSears(record,datum,bottom,api) {
     if(!light) {
       for(let k=1;k<20;k++) {
         const y=base+(sill-base)*k/20;
-        panel(left,right,low,y-.015,dark,0);
-        panel(left,right,y-.015,y,'#2f3033',0);
+        panel(left,right,low,y-.015,towerBlue,0);
+        panel(left,right,y-.015,y,towerJoint,0);
         low=y;
       }
       for(const x of [left,right])ledge(x-.023,x+.023,base,rim,bronze,.083);
     }
-    panel(left,right,low,rim,dark,0);
+    panel(left,right,low,rim,towerBlue,0);
     ledge(left,right,sill-.062,sill,bronze,.12);
     for (const [l,r] of [[0,left],[right,w]]) {
       panel(l,r,base,rim,tower.wall,0);
@@ -452,7 +460,8 @@ export function drawFederal(record,datum,bottom,api) {
   function dome() {
     const {pts,height_m:h,base_m:base}=rotunda;
     // Bisect the circular arcs in Full without moving the survey points.
-    const circle=light ? pts : pts.flatMap((p,i)=>{
+    // T-4447: Light bisects them too; the dome shades round (api.round).
+    const circle=pts.flatMap((p,i)=>{
       const q=pts[(i+1)%pts.length], mid=mix(p,q,.5);
       const radius=point=>Math.hypot(point[0]-axis[0],point[1]-axis[1]);
       return [p,mix(axis,mid,(radius(p)+radius(q))/(2*radius(mid)))];
@@ -587,7 +596,7 @@ export function drawFederal(record,datum,bottom,api) {
   }
 
   for (const [i,part] of record.parts.entries()) {
-    if (part===rotunda) { dome(); continue; }
+    if (part===rotunda) { (api.round ?? (f=>f()))(dome); continue; }
     if (part.style==='tower') { pylon(part); continue; }
     const h=part.height_m, wing=i<3;
     around(part.pts,(a,b,j)=>{
@@ -842,7 +851,7 @@ export function drawElectrical(record,datum,bottom,api) {
 
   }
   for (const part of record.parts) {
-    if (part.height_m<1) { basin(part); continue; }
+    if (part.height_m<1) { (api.round ?? (f=>f()))(()=>basin(part)); continue; }
     if (record.id==='electrical_court' && ['cylinder','rotunda'].includes(part.style)) continue;
     if (part.style!=='tower') {
       api.draw(part,datum,bottom);
@@ -947,53 +956,6 @@ export function drawHavoline(record,datum,bottom,api) {
   api.slab(tower.pts,datum+h,bronze);
 }
 
-// A shallow display behind mullions. Individual model assignments are
-// unknown. Show a period sedan in profile, with a long bonnet, running
-// board, spoked wheels and separate curved fenders. All depths are local.
-export function displayCar({xy},vertex,light,datum,x,y,d,paint){
-  const tire='#29282a', trim='#b7c6c7', glass='#597d8b';
-  const put=([u,h],z,color)=>vertex(xy(x+u,d+z),datum+y+h,color);
-  function face(z,color,a,b,c,q){
-    put(a,z,color);put(b,z,color);put(c,z,color);
-    if(q){put(a,z,color);put(c,z,color);put(q,z,color);}
-  }
-  const bar=(l,r,a,b,z,color)=>face(z,color,[l,a],[r,a],[r,b],[l,b]);
-  bar(-2.03,2.09,.32,.54,.002,tire);
-  bar(-1.98,2.08,.46,.91,.005,paint);
-  face(.006,paint,[-2,.91],[2.08,.91],[2.06,1.05],[-1.88,1.13]);
-  face(.008,paint,[-1.88,1.09],[.68,1.09],[.40,1.70],[-1.66,1.70]);
-  bar(-1.66,.41,1.67,1.74,.009,tire);
-  for(const u of [-1.55,-.83,-.18]){
-    const r=u+.55;
-    face(.011,glass,[u,1.18],[r+(u>-.2?.18:0),1.18],[r,1.62],[u,1.62]);
-    if(!light)bar(u,u+.12,1.028,1.056,.017,trim);
-  }
-  bar(-1.08,1.05,.30,.36,.013,trim);
-  bar(2.015,2.09,.57,1.06,.012,trim);
-  bar(-2.15,-1.85,.37,.44,.014,trim);
-  bar(1.84,2.21,.37,.44,.014,trim);
-  if(!light){
-    bar(1.97,2.14,.85,.96,.017,'#f5e6bb');
-    for(let k=0;k<7;k++)bar(.79+.06*k,.813+.06*k,.735,.963,.017,bronze);
-    bar(-1.79,2,1.072,1.092,.019,trim);
-  }
-  for(const u of [-1.49,1.54]){
-    const n=light ? 10 : 20;
-    const rim=(k,r)=>[u+r*Math.cos(k*2*Math.PI/n),.39+r*Math.sin(k*2*Math.PI/n)];
-    for(let i=0;i<n;i++){
-      const disc=(r,z,color)=>face(z,color,[u,.39],rim(i,r),rim(i+1,r));
-      disc(.38,.022,tire);
-      disc(.261,.024,trim);
-      if(!light){
-        disc(.227,.026,paint);
-        face(.028,trim,[u,.39],rim(i,.23),rim(i+.17,.23));
-        disc(.11,.03,trim);
-      }
-      if(i<n/2)face(.032,tire,rim(i,.402),rim(i,.51),rim(i+1,.51),rim(i+1,.402));
-    }
-  }
-}
-
 // Guide pp. 4 (alternate issue), 51 and 223. See GM.md for the relationship
 // between the freestanding signs, the screens and the April roof heights.
 export function drawGeneralMotors(record,datum,bottom,api) {
@@ -1094,22 +1056,34 @@ export function drawGeneralMotors(record,datum,bottom,api) {
     api.slab(edge,hi,ash);
   }
 
+  // T-4446. Behind clear plate glass, a lit room about 7 m deep for each
+  // marque, and two current cars on low daises in the four car bays (Guide
+  // pp. 51, 223: a showroom of the current models). The room, its finish and
+  // lamps, the cars' shape (approaches-1933.js) and their colours are
+  // reconstructed. The panes are one shared transparent mesh (showrooms-1933.js).
+  const panes=api.glazing ? facadeFrame(datum,api.glazing) : null;
   function showroom(face,j) {
     const {w,panel,ledge}=face, top=10.97;
     screen(face,top,.43);
     const n=j===19 ? 11 : Math.round(w/1.7);
-    for (let i=0;i<n;i++) {
-      const x=i*w/n, right=(i+1)*w/n;
-      panel(x,right,.68,6.55,i%3===0 ? dark : glass,.055);
-      if (i>0 && (!api.light || i%2===0)) {
+    panes?.(face.xy(0),face.xy(w)).panel(0,w,.68,6.55,null,.055);
+    for (let i=1;i<n;i++) {
+      const x=i*w/n;
+      if (!api.light || i%2===0) {
         if (api.light) panel(x-.04,x+.04,.68,6.55,silver,.13);
         else ledge(x-.04,x+.04,.68,6.55,silver,.13,nickel);
       }
     }
+    api.region?.(SHOWROOM);
+    const floor=.5;
+    showroomRoom(api,datum,face,{front:.05,depth:7.2,floor,ceiling:6.55});
     if (j>=14 && j<=17) {
       const colors=['#763f32','#31595b','#484460','#924b37'];
-      for(const u of [.28,.74]) displayCar(face,api.vertex,api.light,datum,w*u,.70,.062,colors[(j+(u>.5?1:0))%4]);
+      // Each pair angled toward the window, bonnets meeting near its middle.
+      for(const u of [.28,.74]) showroomCar(api,datum,face,w*u,-3.5,floor,
+        u<.5 ? .7 : Math.PI-.7,colors[(j+(u>.5?1:0))%4]);
     }
+    api.region?.(null);
     ledge(0,w,.42,.68,nickel,.19,bronze);
     panel(0,j===19 ? 4*w/n : w,4.44,4.54,silver,.14);
     ledge(0,w,6.55,6.9,red,1.08,bronze);
@@ -1148,7 +1122,11 @@ export function drawGeneralMotors(record,datum,bottom,api) {
 
   around(hall.pts,(a,b,j)=>{
     const face=frame(a,b), {w,ledge,panel}=face;
-    api.strip(a,b,bottom,datum+h,hall.wall);
+    // The showroom bays leave the wall open behind their glass.
+    if (j>=12 && j<=19 && api.glazing) {
+      api.strip(a,b,bottom,datum+.68,hall.wall);
+      api.strip(a,b,datum+6.55,datum+h,hall.wall);
+    } else api.strip(a,b,bottom,datum+h,hall.wall);
     if (j===11 || j===20) return entrance(face,j===20);
     panel(0,w,.1,.4,ash,.04);
     if (j>=12 && j<=19) return showroom(face,j);

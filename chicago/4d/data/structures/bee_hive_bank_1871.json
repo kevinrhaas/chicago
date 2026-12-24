@@ -1,0 +1,1151 @@
+{
+ "id": "bee_hive_bank_1871",
+ "name": "The State Savings Institution (the \"Bee Hive\"), 80-82 LaSalle Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "bank",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "The State Savings Institution (Edwards 1871), engraved by Andreas as the '\"Bee Hive\" Bank'."
+ },
+ "built": {
+  "value": 1868,
+  "confidence": "inferred",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "The bank moved to 80-82 LaSalle in 1868 (Andreas vol. 2, p. 628); whether it built the house then is not read."
+ },
+ "research_note": "THE STATE SAVINGS INSTITUTION, the \"BEE HIVE\", built by T-4192 for the 1871 scene: the savings bank at 80 and 82 LaSalle Street (Edwards 1871; Andreas vol. 2, p. 628, from 1868), across LaSalle from the Court House square. Andreas engraves its banking house (p. 628): a two-storey stone front of three bays, a door up steps at each end, 'SAVINGS INSTITUTION' lettered over the middle windows. It burned in the fire.",
+ "phases": [
+  {
+   "id": "bank_1868_1871",
+   "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "At 80-82 LaSalle from 1868 (Andreas vol. 2, p. 628) to the fire; after it the bank opened on Madison Street near Market (Special Directory of 12 December 1871, in Andreas)."
+   },
+   "build_note": "Built T-4192 (2026-12-18) on the landmark_1871 archetype from Andreas's engraving.",
+   "history": "The State Savings Institution took deposits from working people, and the town called its busy banking house on LaSalle Street the Bee Hive. It burned in the Great Fire.",
+   "position": {
+    "utm_e": 447506.389,
+    "utm_n": 4637056.596,
+    "rotation_deg": 359.35,
+    "symbolic_location": "80 and 82 LaSalle Street, its west side between Randolph and Washington, facing the Court House square.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'THE STATE SAVINGS INSTITUTION, John C. Haines, pres. N. B. Kidder, cash. 80 and 82 LaSalle' (Edwards 1871, banks for savings); '1868-69: No. 80-82 LaSalle Street' (Andreas vol. 2, p. 628). Set at the numbers' share of the block face (the directory signs' numbering, data/context/1871/directory_fronts.json), its front on LaSalle Street's west line; the place along the face is inferred. IT LAPS THE 1835 PLAT'S LASALLE STREET BY ABOUT 7.9 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-4192; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose LaSalle Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's building line; the 1871 scene draws the plan's street, and moving the building 7.9 m west to clear the older line would leave it standing back from the walk its neighbours on the Court House face front. The footprint's origin is local E 433.69 N -339.20.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -11.6,
+      0
+     ],
+     [
+      12.4,
+      0
+     ],
+     [
+      12.4,
+      12.4
+     ],
+     [
+      -11.6,
+      12.4
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_bee_hive_bank_plate"
+    ],
+    "note": "12.4 m on LaSalle Street (two of the directory's numbers) by 24.0 m deep, reconstructed (L-1871-downtown-4192)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "On LaSalle Street in the burnt district; that its stone front stood is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the stone front",
+        "box": [
+         11.540000000000001,
+         0.0,
+         12.4,
+         12.4
+        ],
+        "storeys": [
+         1.26,
+         4.66,
+         4.68
+        ],
+        "wall": "limestone_pale",
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.49,
+         "brackets": 0.45
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.9,
+            4.74,
+            6.2,
+            7.66,
+            10.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 0.69,
+            "h": 0.87,
+            "sill": 0.13,
+            "hood": "none",
+            "bays": {
+             "at": [
+              4.74,
+              6.2,
+              7.66
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 1.13,
+            "h": 3.14,
+            "sill": 0.36,
+            "hood": "arch",
+            "depth": 0.2
+           },
+           {
+            "kind": "round",
+            "w": 1.23,
+            "h": 3.2,
+            "sill": 0.28,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.9,
+              5.43,
+              6.97,
+              10.5
+             ]
+            }
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0,
+             4
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_round",
+            "w": 1.91,
+            "h": 3.98,
+            "sill": 0.0,
+            "depth": 0.72
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.38,
+            "w": 0.51,
+            "proj": 0.24
+           },
+           {
+            "s": 3.3,
+            "w": 0.51,
+            "proj": 0.24
+           },
+           {
+            "s": 9.1,
+            "w": 0.51,
+            "proj": 0.24
+           },
+           {
+            "s": 12.02,
+            "w": 0.51,
+            "proj": 0.24
+           }
+          ]
+         },
+         "W": "none",
+         "S": "blank",
+         "N": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Raised door arches flank three windows below and a pair above. The engraving shows pilasters, a string course, panelled parapet and four front stacks. Dimensions, colour and depth reconstructed."
+       },
+       {
+        "name": "the return",
+        "box": [
+         -11.6,
+         0,
+         11.540000000000001,
+         12.4
+        ],
+        "storeys": [
+         1.26,
+         4.66,
+         4.68
+        ],
+        "wall": "brick_cream",
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.49,
+         "brackets": 0.45
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "E": "none",
+         "W": "blank",
+         "S": "blank",
+         "N": {
+          "bays": {
+           "n": 8,
+           "margin": 1.4
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.23,
+            "h": 0.86,
+            "sill": 0.15,
+            "hood": "none",
+            "depth": 0.1
+           },
+           {
+            "kind": "flat",
+            "w": 1.3,
+            "h": 3.27,
+            "sill": 0.47,
+            "hood": "cornice",
+            "depth": 0.1
+           },
+           {
+            "kind": "flat",
+            "w": 1.3,
+            "h": 2.91,
+            "sill": 0.38,
+            "hood": "cornice",
+            "depth": 0.1
+           }
+          ],
+          "belts": [
+           1,
+           2
+          ]
+         }
+        },
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Brick return in shadow, two storeys over basement. Depth and hidden bays reconstructed."
+       }
+      ],
+      "face_boxes": [
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9
+        ],
+        "w": 1.96,
+        "z0": 1.22,
+        "z1": 1.26,
+        "d0": 0.29,
+        "d1": 0.31999999999999995,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9
+        ],
+        "w": 1.96,
+        "z0": 1.04,
+        "z1": 1.08,
+        "d0": 0.58,
+        "d1": 0.61,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9
+        ],
+        "w": 1.96,
+        "z0": 0.86,
+        "z1": 0.9,
+        "d0": 0.8699999999999999,
+        "d1": 0.8999999999999999,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9
+        ],
+        "w": 1.96,
+        "z0": 0.6799999999999999,
+        "z1": 0.72,
+        "d0": 1.16,
+        "d1": 1.19,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9
+        ],
+        "w": 1.96,
+        "z0": 0.5,
+        "z1": 0.54,
+        "d0": 1.45,
+        "d1": 1.48,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9
+        ],
+        "w": 1.96,
+        "z0": 0.32000000000000006,
+        "z1": 0.3600000000000001,
+        "d0": 1.7399999999999998,
+        "d1": 1.7699999999999998,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         1.9
+        ],
+        "w": 1.96,
+        "z0": 0.1399999999999999,
+        "z1": 0.17999999999999994,
+        "d0": 2.03,
+        "d1": 2.0599999999999996,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.8199999999999998,
+         2.98
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.56,
+        "d0": 0.0,
+        "d1": 0.29,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.8199999999999998,
+         2.98
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.3800000000000001,
+        "d0": 0.29,
+        "d1": 0.58,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.8199999999999998,
+         2.98
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.2000000000000002,
+        "d0": 0.58,
+        "d1": 0.8699999999999999,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.8199999999999998,
+         2.98
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.02,
+        "d0": 0.8699999999999999,
+        "d1": 1.16,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.8199999999999998,
+         2.98
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 0.8400000000000001,
+        "d0": 1.16,
+        "d1": 1.45,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.8199999999999998,
+         2.98
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 0.6600000000000001,
+        "d0": 1.45,
+        "d1": 1.7399999999999998,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.8199999999999998,
+         2.98
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 0.48,
+        "d0": 1.7399999999999998,
+        "d1": 2.03,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         10.5
+        ],
+        "w": 1.96,
+        "z0": 1.22,
+        "z1": 1.26,
+        "d0": 0.29,
+        "d1": 0.31999999999999995,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         10.5
+        ],
+        "w": 1.96,
+        "z0": 1.04,
+        "z1": 1.08,
+        "d0": 0.58,
+        "d1": 0.61,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         10.5
+        ],
+        "w": 1.96,
+        "z0": 0.86,
+        "z1": 0.9,
+        "d0": 0.8699999999999999,
+        "d1": 0.8999999999999999,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         10.5
+        ],
+        "w": 1.96,
+        "z0": 0.6799999999999999,
+        "z1": 0.72,
+        "d0": 1.16,
+        "d1": 1.19,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         10.5
+        ],
+        "w": 1.96,
+        "z0": 0.5,
+        "z1": 0.54,
+        "d0": 1.45,
+        "d1": 1.48,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         10.5
+        ],
+        "w": 1.96,
+        "z0": 0.32000000000000006,
+        "z1": 0.3600000000000001,
+        "d0": 1.7399999999999998,
+        "d1": 1.7699999999999998,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         10.5
+        ],
+        "w": 1.96,
+        "z0": 0.1399999999999999,
+        "z1": 0.17999999999999994,
+        "d0": 2.03,
+        "d1": 2.0599999999999996,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.42,
+         11.58
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.56,
+        "d0": 0.0,
+        "d1": 0.29,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.42,
+         11.58
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.3800000000000001,
+        "d0": 0.29,
+        "d1": 0.58,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.42,
+         11.58
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.2000000000000002,
+        "d0": 0.58,
+        "d1": 0.8699999999999999,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.42,
+         11.58
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 1.02,
+        "d0": 0.8699999999999999,
+        "d1": 1.16,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.42,
+         11.58
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 0.8400000000000001,
+        "d0": 1.16,
+        "d1": 1.45,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.42,
+         11.58
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 0.6600000000000001,
+        "d0": 1.45,
+        "d1": 1.7399999999999998,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         9.42,
+         11.58
+        ],
+        "w": 0.25,
+        "z0": 0,
+        "z1": 0.48,
+        "d0": 1.7399999999999998,
+        "d1": 2.03,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.2
+        ],
+        "w": 12.4,
+        "z0": 5.7,
+        "z1": 5.92,
+        "d0": 0,
+        "d1": 0.32,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.2
+        ],
+        "w": 12.4,
+        "z0": 5.95,
+        "z1": 6.06,
+        "d0": 0,
+        "d1": 0.43,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.2
+        ],
+        "w": 12.4,
+        "z0": 10.66,
+        "z1": 11.2,
+        "d0": -0.41,
+        "d1": 0.04,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         6.2
+        ],
+        "w": 12.58,
+        "z0": 11.2,
+        "z1": 11.32,
+        "d0": -0.49,
+        "d1": 0.14,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.78,
+         2.13,
+         3.49,
+         4.84,
+         6.2,
+         7.56,
+         8.91,
+         10.26,
+         11.62
+        ],
+        "w": 1.04,
+        "z0": 10.78,
+        "z1": 11.08,
+        "d0": 0,
+        "d1": 0.08,
+        "material": "iron_stone",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.38,
+         3.3,
+         9.1,
+         12.02
+        ],
+        "w": 0.64,
+        "z0": 10.56,
+        "z1": 11.45,
+        "d0": -0.66,
+        "d1": 0.19,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.38,
+         3.3,
+         9.1,
+         12.02
+        ],
+        "w": 0.75,
+        "z0": 9.53,
+        "z1": 9.79,
+        "d0": 0,
+        "d1": 0.32,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         0.87,
+         2.93,
+         9.47,
+         11.53
+        ],
+        "w": 0.14,
+        "z0": 1.26,
+        "z1": 4.29,
+        "d0": 0,
+        "d1": 0.12,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "at": [
+         4.04,
+         5.47,
+         6.93,
+         8.36
+        ],
+        "w": 0.19,
+        "z0": 1.61,
+        "z1": 4.2,
+        "d0": 0,
+        "d1": 0.1,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 0.9199999999999999,
+        "s1": 2.88,
+        "n": 7,
+        "rise": 0.18,
+        "tread": 0.29,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Entrance stair from the engraving. Rise and count reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 9.52,
+        "s1": 11.48,
+        "n": 7,
+        "rise": 0.18,
+        "tread": 0.29,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Entrance stair from the engraving. Rise and count reconstructed."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         11.85,
+         0.38
+        ],
+        "w": 0.58,
+        "d": 0.54,
+        "z0": 10.6,
+        "h": 2.22,
+        "cap": true,
+        "material": "stone_trim",
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Four capped front shafts and one behind on the return. Height and depth inferred."
+       },
+       {
+        "at": [
+         11.85,
+         3.3
+        ],
+        "w": 0.58,
+        "d": 0.54,
+        "z0": 10.6,
+        "h": 2.22,
+        "cap": true,
+        "material": "stone_trim",
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Four capped front shafts and one behind on the return. Height and depth inferred."
+       },
+       {
+        "at": [
+         11.85,
+         9.1
+        ],
+        "w": 0.58,
+        "d": 0.54,
+        "z0": 10.6,
+        "h": 2.22,
+        "cap": true,
+        "material": "stone_trim",
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Four capped front shafts and one behind on the return. Height and depth inferred."
+       },
+       {
+        "at": [
+         11.85,
+         12.02
+        ],
+        "w": 0.58,
+        "d": 0.54,
+        "z0": 10.6,
+        "h": 2.22,
+        "cap": true,
+        "material": "stone_trim",
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Four capped front shafts and one behind on the return. Height and depth inferred."
+       },
+       {
+        "at": [
+         6.55,
+         12.02
+        ],
+        "w": 0.58,
+        "d": 0.54,
+        "z0": 10.6,
+        "h": 1.31,
+        "cap": true,
+        "material": "stone_trim",
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Four capped front shafts and one behind on the return. Height and depth inferred."
+       }
+      ],
+      "sheet": "bee_hive_bank_1871",
+      "lettered": [
+       {
+        "board": "savings_institution",
+        "text": "SAVINGS  INSTITUTION",
+        "dark": true,
+        "z": [
+         4.99,
+         5.63
+        ],
+        "d": 0.23,
+        "back": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Lettering read from the engraving. Size, face and colours reconstructed (L-1871-downtown-4192).",
+        "block": 0,
+        "face": "E",
+        "s0": 3.59,
+        "s1": 8.81
+       }
+      ],
+      "note": "Built to Andreas's engraving of the State Savings Institution's banking house, the \"Bee Hive\" (vol. 2, p. 628), at 80 and 82 LaSalle Street, its address from 1868 (Andreas) and in Edwards' 1871 directory.",
+      "sources": [
+       "andreas_1885_v2_bee_hive_bank_plate",
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_bee_hive_bank_plate",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to Andreas's engraving of the State Savings Institution's banking house, the \"Bee Hive\" (vol. 2, p. 628), at 80 and 82 LaSalle Street, its address from 1868 (Andreas) and in Edwards' 1871 directory."
+    }
+   }
+  }
+ ]
+}

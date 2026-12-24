@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_079",
  "scene": "1871",
- "name": "The Stahl household at 178 S. Peoria",
+ "name": "The Warren household at 15 N. Morgan",
  "head": "hh_1871_west_madison_079_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0621_002_s_14",
+   "place_or_structure_id": "context1871_core_0537_004_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward L. Stahl at 178 S. Peoria (p. 849); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John B. Warren at 15 N. Morgan (p. 925); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 849",
-   "claim": "The head of the household as the alphabetical directory prints them: Stahl Edward L., drugs. 173 Van Buren, r. 178 S. Peoria. The rest of the household is reconstructed."
+   "locator": "p. 925",
+   "claim": "The head of the household as the alphabetical directory prints them: Warren John B., steamboat inspector 144 Madison, r. 15 N. Morgan. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_079_1",
-   "name": "Edward L. Stahl",
+   "name": "John B. Warren",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 849: printed 'Stahl Edward L.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warren John B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 849)",
+     "value": "As Edwards' 1871 directory prints it (p. 925)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "178 S. Peoria",
+     "value": "15 N. Morgan",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "173 Van Buren",
-     "grade": "reconstructed"
+     "value": "144 Madison",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 849",
-     "claim": "Stahl Edward L., drugs. 173 Van Buren, r. 178 S. Peoria"
+     "locator": "p. 925",
+     "claim": "Warren John B., steamboat inspector 144 Madison, r. 15 N. Morgan"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward L. Stahl living at 178 S. Peoria (p. 849). He was born about 1821 in England and came to Chicago about 1866. On a working day he leaves home in the morning for work at 173 Van Buren (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints John B. Warren living at 15 N. Morgan (p. 925). He was born about 1821 in England and came to Chicago about 1866. On a working day he leaves home in the morning for work at 144 Madison (the directory prints it). The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_079_2",
-   "name": "Elizabeth Stahl",
+   "name": "Elizabeth Warren",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in England and came to Chicago about 1866. She keeps house for her husband Edward and their family on the West Side near Halsted and Madison streets. The family's church is St. James's."
+     "She was born about 1826 in England and came to Chicago about 1866. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_079_3",
-   "name": "Christina Stahl",
+   "name": "Christina Warren",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_west_madison_079_4",
-   "name": "John Stahl",
+   "name": "John Warren",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

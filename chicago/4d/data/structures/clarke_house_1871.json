@@ -1,0 +1,856 @@
+{
+ "id": "clarke_house_1871",
+ "name": "The Clarke house, Michigan Avenue near Sixteenth Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "dwelling",
+  "confidence": "inferred",
+  "sources": [
+   "habs_clarke_house_il_135_drawings",
+   "commission_chicago_landmarks_clarke_house"
+  ],
+  "note": "Built for Henry B. Clarke as his house (HABS IL-135 data pages). His widow lost the property in 1860 and it was subdivided in 1862; who lived in the house in 1871 is not in the sources read. A house still, inferred."
+ },
+ "built": {
+  "value": 1836,
+  "confidence": "attested",
+  "sources": [
+   "habs_clarke_house_il_135_drawings"
+  ],
+  "note": "Built 1836 (HABS IL-135 data pages)."
+ },
+ "research_note": "THE CLARKE HOUSE, built by T-4195 for the 1871 scene: Henry B. Clarke's frame Greek Revival house of 1836, Chicago's oldest, on Michigan Avenue near Sixteenth Street, where it stood until 1872. Built to the Historic American Buildings Survey's measured drawings and its copy photograph of the house at its first site, with both porticoes, which were taken off when it was moved.",
+ "phases": [
+  {
+   "id": "house_1836_1871",
+   "documented_range": {
+    "from": "1836-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "habs_clarke_house_il_135_drawings"
+    ],
+    "note": "Built in 1836 for Henry B. Clarke; it stood at Michigan Avenue until it was sold to John Chrimes and moved in 1872 (HABS IL-135 data pages). The phase ends with the scene."
+   },
+   "build_note": "Built T-4195 (2026-12-18) on the landmark_1871 archetype from the HABS drawings and photograph.",
+   "history": "Henry B. Clarke built this house in 1836 on the open prairie south of the town. By 1871 the city had grown round it on Michigan Avenue, and the fire never reached it. A year later it was moved south, and it still stands.",
+   "position": {
+    "utm_e": 448222.8,
+    "utm_n": 4634380.8,
+    "rotation_deg": 359.43,
+    "symbolic_location": "East side of Michigan Avenue, about 45 m south of Sixteenth Street, set back in its grounds.",
+    "confidence": "inferred",
+    "sources": [
+     "habs_clarke_house_il_135_drawings",
+     "habs_clarke_house_il_135_photo_1",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'Originally located on Michigan Avenue, near Sixteenth Street' (HABS IL-135, sheet 0); the copy photograph is captioned 'Original location, 16th Street and Michigan Av.'; the data pages put the lot in block 2 between State Street and the lake, Sixteenth to Eighteenth Streets, and say the house kept its orientation when moved, its front to the west. Set on the avenue's east building line, its front 8 m back in the lot; the place along the avenue is reconstructed. The footprint's origin is local E 1150.10 N -3015.00.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) where the texts put it; no platted lot or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      32.0,
+      0.0
+     ],
+     [
+      32.0,
+      26.8
+     ],
+     [
+      0.0,
+      26.8
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "habs_clarke_house_il_135_drawings"
+    ],
+    "note": "The house 12.95 m by 14.5 m as HABS measures it, with its porticoes and steps, in a lot 26.8 m along the avenue by 32.0 m deep; the lot's size is reconstructed (L-1871-houses-4195)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "tint": {
+       "clapboard": [
+        0.95,
+        0.94,
+        0.9
+       ]
+      },
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "habs_clarke_house_il_135_drawings"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood. It was moved in 1872 and survives (HABS IL-135 data pages)."
+      },
+      "blocks": [
+       {
+        "name": "the basement",
+        "box": [
+         8.0,
+         6.15,
+         20.95,
+         20.65
+        ],
+        "storeys": [
+         1.98
+        ],
+        "wall": "brick_red",
+        "trim": "wood_white",
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "at": [
+            1.68,
+            4.46,
+            7.25,
+            10.04,
+            12.82
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.16,
+            "h": 1.54,
+            "sill": 0.15,
+            "hood": "segment",
+            "rise": 0.1,
+            "shutters": true,
+            "pane_grid": [
+             4,
+             4
+            ],
+            "depth": 0.14
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            1.68,
+            4.46,
+            7.25,
+            10.04,
+            12.82
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.16,
+            "h": 1.54,
+            "sill": 0.15,
+            "hood": "segment",
+            "rise": 0.1,
+            "shutters": true,
+            "pane_grid": [
+             4,
+             4
+            ],
+            "depth": 0.14
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.2,
+            6.475,
+            10.75
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.16,
+            "h": 1.54,
+            "sill": 0.15,
+            "hood": "segment",
+            "rise": 0.1,
+            "shutters": true,
+            "pane_grid": [
+             4,
+             4
+            ],
+            "depth": 0.14
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            2.2,
+            6.475,
+            10.75
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.16,
+            "h": 1.54,
+            "sill": 0.15,
+            "hood": "segment",
+            "rise": 0.1,
+            "shutters": true,
+            "pane_grid": [
+             4,
+             4
+            ],
+            "depth": 0.14
+           }
+          ]
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The brick basement, 6 ft 6 in above the ground, with segment-headed shuttered windows, as HABS sheets 2 and 3 measure it."
+       },
+       {
+        "name": "the house",
+        "box": [
+         8.0,
+         6.15,
+         20.95,
+         20.65
+        ],
+        "z0": 1.98,
+        "storeys": [
+         3.66,
+         1.75
+        ],
+        "wall": "clapboard",
+        "trim": "wood_white",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_white",
+         "sides": [
+          "W",
+          "E"
+         ]
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.53,
+         "eave": 0.45,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "at": [
+            1.68,
+            4.46,
+            7.25,
+            10.04,
+            12.82
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.12,
+            "h": 2.9,
+            "sill": 0.13,
+            "hood": "cornice",
+            "shutters": true,
+            "pane_grid": [
+             3,
+             6
+            ],
+            "depth": 0.12
+           },
+           {
+            "kind": "flat",
+            "w": 1.14,
+            "h": 0.36,
+            "sill": 0.79,
+            "hood": "none",
+            "pane_grid": [
+             3,
+             1
+            ],
+            "depth": 0.1
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 2.04,
+            "h": 3.03,
+            "sill": 0.0,
+            "hood": "none",
+            "leaf": [
+             0.98,
+             2.31
+            ],
+            "pane_grid": [
+             4,
+             1
+            ],
+            "shutters": false
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            1.68,
+            4.46,
+            7.25,
+            10.04,
+            12.82
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.12,
+            "h": 2.9,
+            "sill": 0.13,
+            "hood": "cornice",
+            "shutters": true,
+            "pane_grid": [
+             3,
+             6
+            ],
+            "depth": 0.12
+           },
+           {
+            "kind": "flat",
+            "w": 1.14,
+            "h": 0.36,
+            "sill": 0.79,
+            "hood": "none",
+            "pane_grid": [
+             3,
+             1
+            ],
+            "depth": 0.1
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 2.04,
+            "h": 3.03,
+            "sill": 0.0,
+            "hood": "none",
+            "leaf": [
+             0.98,
+             2.31
+            ],
+            "pane_grid": [
+             4,
+             1
+            ],
+            "shutters": false
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.2,
+            6.475,
+            10.75
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.12,
+            "h": 2.9,
+            "sill": 0.13,
+            "hood": "cornice",
+            "shutters": true,
+            "pane_grid": [
+             3,
+             6
+            ],
+            "depth": 0.12
+           },
+           null
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            2.2,
+            6.475,
+            10.75
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.12,
+            "h": 2.9,
+            "sill": 0.13,
+            "hood": "cornice",
+            "shutters": true,
+            "pane_grid": [
+             3,
+             6
+            ],
+            "depth": 0.12
+           },
+           null
+          ]
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The frame house over it, clapboarded and painted white: five bays to the east and west fronts, the tall first-floor windows with shutters and the door with side lights and transom in the middle, the low windows of the frieze under the eaves, and in each gable end a round-headed window, as HABS sheets 2 and 3 measure them. The gable roof of wood shingles runs north and south."
+       },
+       {
+        "name": "the front portico's pediment",
+        "box": [
+         5.0,
+         8.95,
+         12.51,
+         17.85
+        ],
+        "z0": 7.24,
+        "storeys": [
+         0.15
+        ],
+        "wall": "clapboard",
+        "trim": "wood_white",
+        "roof": {
+         "kind": "gable",
+         "h": 2.46,
+         "eave": 0.25,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "W": "none",
+         "E": "none",
+         "N": "none",
+         "S": "none"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The roof of the west, to Michigan Avenue portico: its pediment over the middle three bays, its apex 25 ft 10 in above the first floor (HABS sheet 2); the photograph at the house's first site shows it on four columns."
+       },
+       {
+        "name": "the rear portico's pediment",
+        "box": [
+         16.439999999999998,
+         8.95,
+         23.95,
+         17.85
+        ],
+        "z0": 7.24,
+        "storeys": [
+         0.15
+        ],
+        "wall": "clapboard",
+        "trim": "wood_white",
+        "roof": {
+         "kind": "gable",
+         "h": 2.46,
+         "eave": 0.25,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "W": "none",
+         "E": "none",
+         "N": "none",
+         "S": "none"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The roof of the east, to the garden and the lake portico: its pediment over the middle three bays, its apex 25 ft 10 in above the first floor (HABS sheet 2); the photograph at the house's first site shows it on four columns."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the cupola",
+        "at": [
+         14.47,
+         13.4
+        ],
+        "z0": 9.72,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 3.14,
+          "h": 4.56,
+          "cornice_proj": 0.61,
+          "openings": {
+           "kind": "round",
+           "count": 2,
+           "w": 0.56,
+           "h": 1.68,
+           "sill": 2.06,
+           "spacing": 0.75,
+           "hood": "arch",
+           "depth": 0.13,
+           "pane_grid": [
+            2,
+            4
+           ]
+          }
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.91,
+         "w_ratio": 1.28,
+         "covering": "tin_dark"
+        },
+        "finial": 1.39,
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The square cupola on the ridge, its paired round-headed windows on each side under a bracketed cornice. The cap and spire follow sheet 2, as they disappear against the sky in the photograph. Stage proportions above the ridge are scaled from that later sheet."
+       }
+      ],
+      "porches": [
+       {
+        "block": 1,
+        "face": "W",
+        "s0": 2.8,
+        "s1": 11.7,
+        "z0": 1.98,
+        "h": 4.51,
+        "depth": 3.0,
+        "columns": 4,
+        "column_r": 0.3,
+        "slab": 0.9,
+        "capitals": true,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The west, to Michigan Avenue portico has four columns under a moulded entablature. The house 'originally had porticos with wide steps both front and rear' (HABS sheet 1), and the photograph of the house at Michigan Avenue and Sixteenth Street shows the front one. The east column spacing and trim are inferred from the west."
+       },
+       {
+        "block": 1,
+        "face": "E",
+        "s0": 2.8,
+        "s1": 11.7,
+        "z0": 1.98,
+        "h": 4.51,
+        "depth": 3.0,
+        "columns": 4,
+        "column_r": 0.3,
+        "slab": 0.9,
+        "capitals": true,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The east, to the garden and the lake portico has four columns under a moulded entablature. The house 'originally had porticos with wide steps both front and rear' (HABS sheet 1), and the photograph of the house at Michigan Avenue and Sixteenth Street shows the front one. The east column spacing and trim are inferred from the west."
+       }
+      ],
+      "pediments": [
+       {
+        "block": 2,
+        "face": "W",
+        "s": 4.449999999999999,
+        "w": 8.7,
+        "h": 2.41,
+        "depth": 0.08,
+        "material": "wood_white",
+        "covering": "wood_white",
+        "oculus": false,
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The oculus appears on the later east elevation. The west photograph shows a plain field, so only the east gets the oculus."
+       },
+       {
+        "block": 3,
+        "face": "E",
+        "s": 4.449999999999999,
+        "w": 8.7,
+        "h": 2.41,
+        "depth": 0.08,
+        "material": "wood_white",
+        "covering": "wood_white",
+        "oculus": true,
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The oculus appears on the later east elevation. The west photograph shows a plain field, so only the east gets the oculus."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "W",
+        "s0": 2.8,
+        "s1": 11.7,
+        "n": 1,
+        "rise": 1.98,
+        "tread": 3.0,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The portico's floor on the basement, at the first floor's level."
+       },
+       {
+        "block": 2,
+        "face": "W",
+        "s0": 0.3,
+        "s1": 8.599999999999998,
+        "n": 8,
+        "rise": 0.247,
+        "tread": 0.32,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "Wide steps the whole width of the portico down to the ground, as the photograph shows them and HABS sheet 1 records; their number is reconstructed."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 2.8,
+        "s1": 11.7,
+        "n": 1,
+        "rise": 1.98,
+        "tread": 3.0,
+        "material": "wood_white",
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The portico's floor on the basement, at the first floor's level."
+       },
+       {
+        "block": 3,
+        "face": "E",
+        "s0": 0.3,
+        "s1": 8.599999999999998,
+        "n": 8,
+        "rise": 0.247,
+        "tread": 0.32,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "Wide steps the whole width of the portico down to the ground, as the photograph shows them and HABS sheet 1 records; their number is reconstructed."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         10.6,
+         6.65
+        ],
+        "w": 0.85,
+        "d": 0.7,
+        "z0": 8.39,
+        "h": 3.68,
+        "material": "brick_cream",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
+       },
+       {
+        "at": [
+         10.6,
+         20.15
+        ],
+        "w": 0.85,
+        "d": 0.7,
+        "z0": 8.39,
+        "h": 3.68,
+        "material": "brick_cream",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
+       },
+       {
+        "at": [
+         18.35,
+         6.65
+        ],
+        "w": 0.85,
+        "d": 0.7,
+        "z0": 8.39,
+        "h": 3.68,
+        "material": "brick_cream",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
+       },
+       {
+        "at": [
+         18.35,
+         20.15
+        ],
+        "w": 0.85,
+        "d": 0.7,
+        "z0": 8.39,
+        "h": 3.68,
+        "material": "brick_cream",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The four capped brick chimneys at the gable ends (HABS sheet 2). Buff brick approximates the light tone in the first-site photograph. The actual colour and surface finish are unknown."
+       }
+      ],
+      "classical_trim": [
+       {
+        "kind": "porticoes",
+        "parapet_h": 0.68,
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The west portico has raised panels on its return in the photograph. Their depth and number and the corresponding east treatment are reconstructed."
+       },
+       {
+        "kind": "gable_sash",
+        "block": 1,
+        "sides": [
+         "N",
+         "S"
+        ],
+        "w": 0.93,
+        "h": 2.16,
+        "zs": 6.68,
+        "pane_grid": [
+         2,
+         4
+        ],
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_photo_1",
+         "habs_clarke_house_il_135_drawings"
+        ],
+        "note": "The photograph shows the south round-headed sash. Its position and the matching north light follow the later survey."
+       },
+       {
+        "kind": "cupola",
+        "tower": 0,
+        "plinth": 1.48,
+        "confidence": "inferred",
+        "sources": [
+         "habs_clarke_house_il_135_drawings",
+         "habs_clarke_house_il_135_photo_1"
+        ],
+        "note": "The cornice brackets, corner boards and base course follow the later survey where the first-site photograph is indistinct."
+       }
+      ],
+      "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The sash, entry panels, chimney caps and cupola profiles use the later survey as a reconstruction for 1871. Paint colours and the brick finish remain uncertain.",
+      "sources": [
+       "habs_clarke_house_il_135_drawings",
+       "habs_clarke_house_il_135_photo_1"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "habs_clarke_house_il_135_drawings",
+      "habs_clarke_house_il_135_photo_1"
+     ],
+     "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The sash, entry panels, chimney caps and cupola profiles use the later survey as a reconstruction for 1871. Paint colours and the brick finish remain uncertain."
+    }
+   }
+  }
+ ]
+}

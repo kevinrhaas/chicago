@@ -28,7 +28,17 @@ The five parts of `lincoln_drive_booths` follow the drive. The square beside Rut
 
 Across the drive at x 5047–5135, y 6231–6268, Sanborn draws a narrow structure on the street immediately in front of the bleachers labelled “Florida Alligator.” The [Official Guide, p. 185](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up) lists Florida and Canada Amusements Corporation’s alligator show. [Newberry 415681, COP1329](<https://commons.wikimedia.org/wiki/File:Alligator_Farm_(NBY_415681).jpg>) and [417576, COP329](<https://commons.wikimedia.org/wiki/File:Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_(NBY_417576).jpg>) reproduce the same view. The first card carries a 1933 copyright line, the second names the 1933 fair. Neither gives the exposure date.
 
-The reconstruction provisionally identifies that narrow structure as the Florida Show entrance. The cards show thatch with horizontal bindings and a ragged fringe, two smaller canopies, a rail, a flag and a raised board reading FLORIDA SHOW above ALLIGATOR WRESTLING. The measured street width in the trace is 13.26 m. Scaling the roof against it gives an estimated 2.65 m eave and 5.81 m ridge. The cards give no side elevation or paint colors. Two palms take their positions from the front view. The open bleachers are omitted. The other three drive stalls retain generic counters and estimated finishes.
+The reconstruction provisionally identifies that narrow structure as the Florida Show entrance. The cards show thatch with horizontal bindings and a ragged fringe, two smaller canopies, a rail, a flag and a raised board reading FLORIDA SHOW above ALLIGATOR WRESTLING. The measured street width in the trace is 13.26 m. Scaling the roof against it gives an estimated 2.65 m eave and 5.81 m ridge. The cards give no side elevation or paint colors. Two palms take their positions from the front view. The other three drive stalls retain generic counters and estimated finishes.
+
+## The Florida Show's stands and tank (T-4411)
+
+Sheet 3 of the April 1933 Sanborn plan shows a U of stands open to the east around a roughly 12 by 14 m arena. The [guide, p. 123](https://archive.org/details/officialguideboo00centu/page/n134/mode/1up), describes how “daring youths dive into tanks and wrestle with alligators”. *The Billboard* (June 3, 1933, p. 61) describes the village huts and planting. The guide and trade coverage support the attraction. The precise seating, tank, animal count, plantings and hut locations are estimates.
+
+T-4462 treats the drive booth and the village as one show. The booth retains its own inspection entry. The village owns the stands, sand ring, fence, tank and five animated alligators. Each bank has nine climbable rows with 0.85 m treads and 0.33 m rises. Ten open thatched huts and twelve palms stand clear of the seating. The reconstructed village name faces the ring from inside the south screen, leaving the photographed words FLORIDA SHOW and ALLIGATOR WRESTLING visible from the drive.
+
+The 24-second demonstration shows a handler grappling with one animal in the water. The movement, clothing and timing are interpretations. The demonstration omits the dive, and the sources do not establish a performance schedule for July 1. The separate high dive remains on the grounds.
+
+`tools/test_island_south_1933.mjs` loads the booth, village and high dive together. It checks the sign from the drive, walks up and down all three banks, tests the view into the tank and checks the spectator barrier in both detail settings.
 
 ## Review views
 

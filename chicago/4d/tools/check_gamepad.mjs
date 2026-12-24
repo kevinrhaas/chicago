@@ -125,7 +125,7 @@ check('spatial focus walks a column before stepping off to the side, and never b
 
 // ---- the backend, against a stand-in pad and page --------------------------------------- //
 
-function harness({ gate = false, menu = false, paused = false } = {}) {
+function harness({ gate = false, menu = false, paused = false, onCamera, profile } = {}) {
   const intent = createIntent();
   const backends = createBackendSwitch(intent);
   const listeners = {};
@@ -150,7 +150,7 @@ function harness({ gate = false, menu = false, paused = false } = {}) {
   let speed = 1;
   const keyboard = { name: 'pointerlock', on: 0, enable() { this.on++; }, disable() {}, update() {} };
   const g = gp.createGamepadBackend({
-    intent, backends, doc, win,
+    intent, backends, doc, win, onCamera, profile,
     lookSpeed: () => speed,
     gateOpen: () => gate, menuOpen: () => menu, paused: () => paused,
     say: (l) => said.push(l),
@@ -273,6 +273,44 @@ check('the arrival screen and an open card take the sticks from the walk', () =>
   h.set(pad({ down: [BUTTON.A] }));
   h.g.poll(1 / 60);
   assert.equal(h.intent.takeInteract(), false, 'A in a menu presses a key on it, not the town');
+});
+
+check('camera mode is one remappable edge, never a menu key, a press held over a pause or a jaunt step', () => {
+  let cycles = 0, steps = 0;
+  const profile = createControllerProfile();
+  const h = harness({ profile, onCamera: () => cycles++ });
+  const right = pad({ down: [BUTTON.RIGHT] });
+  h.connect(right);
+  h.g.poll(); h.g.poll();
+  assert.equal(cycles, 1, 'one press cycles, holding does not');
+  h.set(pad()); h.g.poll();
+  h.pause(true); h.set(right); h.g.poll(); h.pause(false); h.g.poll();
+  assert.equal(cycles, 1);
+  h.set(pad()); h.g.poll();
+  h.menu(true); h.set(right); h.g.poll(); h.menu(false); h.g.poll();
+  assert.equal(cycles, 1);
+  h.set(pad()); h.g.poll();
+  h.intent.flying = true; h.set(right); h.g.poll(); h.intent.flying = false; h.g.poll();
+  assert.equal(cycles, 1);
+  const visible = { isConnected: true, getClientRects: () => [{}] };
+  const next = { ...visible, click: () => steps++ };
+  const jaunt = { ...visible, querySelector: () => next };
+  h.doc.getElementById = id => id === 'jaunt-panel' ? jaunt : null;
+  h.set(pad()); h.g.poll(); h.set(right); h.g.poll();
+  assert.equal(steps, 1);
+  next.disabled = true;
+  h.set(pad()); h.g.poll(); h.set(right); h.g.poll();
+  assert.equal(cycles, 1, 'even the last stop owns next');
+  h.doc.getElementById = () => null;
+  h.set(pad()); h.g.poll();
+  profile.listenFor(BUTTON.RIGHT); profile.assign(BUTTON.X);
+  assert.deepEqual(controlRows(profile).find(r => r[2] === 'Camera mode'), [profile.label(BUTTON.RIGHT), 'J', 'Camera mode']);
+  h.set(right); h.g.poll();
+  assert.equal(cycles, 1, 'former button is no longer camera mode');
+  h.set(pad({ down: [BUTTON.X] })); h.g.poll(); h.g.poll();
+  assert.equal(cycles, 2);
+  h.g.dispose();
+  assert.ok(!controlRows(profile).some(r => r[2] === 'Camera mode'));
 });
 
 check('a jaunt panel that focused its own Next stop key does not take the sticks from the walk', () => {

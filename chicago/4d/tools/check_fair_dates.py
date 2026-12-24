@@ -13,6 +13,15 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 PLANS = {"1893": ("union_news_jackson_park_1893", "1893"),
          "1933": ("sanborn_1933_century_progress", "April 1933")}
 GUIDES = {"1893": "flinn_1893_official_guide", "1933": "century_of_progress_1933_official_guide"}
+# T-4427. Small 1893 attractions placed by a dated 1893-94 source other than
+# the Union News plan, which draws no footprint for them: Rand McNally's
+# Handbook map squares (the model Eiffel Tower, F-6) and Barrett's account of
+# the Ferris Wheel's plant, 700 ft from the wheel and outside the grounds. Each
+# still needs a period description of the thing itself.
+PLACED_1893 = {
+    "eiffel_model": ("rand_mcnally_1893_exposition_handbook", "flinn_1893_official_guide"),
+    "ferris_power_house": ("barrett_1894_electricity", "tribune_ferris_wheel_1893"),
+}
 
 
 # These buildings lie outside the exposition plan. Require the reviewed
@@ -86,7 +95,18 @@ def later_source(value, target):
 
 def check_site(year, site, target):
     key, label = site["id"], site["label"]
-    if year == "1933" and key in OFFSITE_1933:
+    if year == "1933" and site.get("custom") == "south_side_landmark":
+        # T-4401. City landmarks outside the fair, dated by their National
+        # Register forms; the photographs of surviving fabric are later.
+        from south_landmarks_1933 import BUILT
+        if BUILT.get(key, 9999) > target.year:
+            raise ValueError(f"{key}: no construction date before {target}")
+        for source in site["source_ids"]:
+            if not read(f"sources/{source}.json").get("verified"):
+                raise ValueError(f"{key}: unverified source {source}")
+        if key == "victory_monument_1933" and max(p["height_m"] for p in site["parts"]) > 9:
+            raise ValueError("The Victory Monument's soldier was added in 1936")
+    elif year == "1933" and key in OFFSITE_1933:
         if site["confidence"] != "reconstructed" or set(site["source_ids"]) != set(OFFSITE_1933[key]):
             raise ValueError(f"{key}: review the neighbourhood reconstruction and its sources")
         for source, edition in OFFSITE_1933[key].items():
@@ -94,7 +114,9 @@ def check_site(year, site, target):
             if record["id"] != source or not record.get("verified") or record.get("date") != edition:
                 raise ValueError(f"{key}: review changed evidence for {source}")
     else:
-        if PLANS[year][0] not in site["source_ids"]:
+        if year == "1893" and key in PLACED_1893:
+            require(site, *PLACED_1893[key])
+        elif PLANS[year][0] not in site["source_ids"]:
             raise ValueError(f"{key}: review footprint against the {year} plan")
         for source in site["source_ids"]:
             when = evidence(source)
@@ -118,13 +140,21 @@ def check_site(year, site, target):
                     require(site, "official_views_columbian_1893", "official_directory_columbian_1893")
                 elif year == "1893" and (source, when) == ("higinbotham_1898_fair_report", "1898") and key in {
                     "ferris_wheel", "midway_16", "midway_37", "midway_30", "midway_11",
-                    "midway_5", "midway_26", "midway_34",
+                    "midway_5", "midway_26", "midway_34", "eiffel_model",
                 }:
                     require(site, "tribune_ferris_wheel_1893" if key == "ferris_wheel" else GUIDES[year])
+                elif (year, key, source, when) == ("1893", "ferris_power_house", "barrett_1894_electricity", "1894"):
+                    # T-4427. Barrett's report of the 1893 installations describes the
+                    # plant that lit and drove the wheel; the wheel ran from June 21.
+                    require(site, "tribune_ferris_wheel_1893")
                 elif (year, key, source, when) == ("1933", "sky_ride_1933", "lohr_fair_management_sky_ride", "1952"):
                     # Engineering account for the cars and return track only. See SKY-SERVICE.md.
                     require(site, GUIDES[year])
                     require(site, "kaufmann_fabry_century_progress_panorama_1933")
+                elif (year, key, source, when) == ("1933", "leif_eriksen_concession", "lohr_fair_management_sky_ride", "1952"):
+                    # Lohr names and describes the Cactus Pergola only; the footprint
+                    # and its 50 ft height stay with the April 1933 plan. See LAWNS.md.
+                    require(site, PLANS[year][0])
                 elif (year, key, source, when) != ("1933", "time_fortune_1933", "kf_time_fortune_1933", "1934"):
                     raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
     if year == "1933":

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_044",
  "scene": "1871",
- "name": "Joseph Brown's lodging at 385 Wabash av.",
+ "name": "Joseph Webb's lodging at 500 Wabash",
  "head": "hh_1871_south_wabash_044_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_035",
+   "place_or_structure_id": "context1871_wabash_0209_003",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Brown at 385 Wabash av. (p. 156); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Webb at 500 Wabash (p. 929); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 156",
-   "claim": "The head of the household as the alphabetical directory prints them: Brown Joseph, physician, r. 385 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 929",
+   "claim": "The head of the household as the alphabetical directory prints them: Webb Joseph, physician, r. 500 Wabash. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_044_1",
-   "name": "Joseph Brown",
+   "name": "Joseph Webb",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "physician",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 156."
+    "note": "As Edwards' 1871 directory prints the calling, p. 929."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 156: printed 'Brown Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 929: printed 'Webb Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 156)",
+     "value": "As Edwards' 1871 directory prints it (p. 929)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "385 Wabash av.",
+     "value": "500 Wabash",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 156",
-     "claim": "Brown Joseph, physician, r. 385 Wabash av."
+     "locator": "p. 929",
+     "claim": "Webb Joseph, physician, r. 500 Wabash"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Brown, physician, living at 385 Wabash av. (p. 156). He was born about 1844 in Ohio and came to Chicago about 1851. He works as a physician, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph Webb, physician, living at 500 Wabash (p. 929). He was born about 1844 in Ohio and came to Chicago about 1851. He works as a physician, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   }

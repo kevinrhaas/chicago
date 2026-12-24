@@ -97,3 +97,33 @@ export function cutGeometry(geometry, f) {
   geometry.computeBoundingBox(); geometry.computeBoundingSphere();
   return { kept, cut, added: extra.length };
 }
+
+/**
+ * Drop the points no triangle uses any more (the cloth cut away). They must go: the crowd's
+ * middle bodies cluster every point of a mesh, and a coat's cut-off tails left in its arrays
+ * would still claim the trousers under them (crowd-body.js), drawing the old length in the
+ * coat's cloth.
+ */
+export function compactGeometry(geometry) {
+  const idx = geometry.index, n = geometry.attributes.position.count;
+  if (!idx) return 0;
+  const map = new Int32Array(n).fill(-1);
+  let m = 0;
+  for (let t = 0; t < idx.count; t++) { const i = idx.getX(t); if (map[i] < 0) map[i] = m++; }
+  if (m === n) return 0;
+  const from = new Int32Array(m);
+  for (let i = 0; i < n; i++) if (map[i] >= 0) from[map[i]] = i;
+  const shrink = (attr) => {
+    const size = attr.itemSize, Arr = attr.isInterleavedBufferAttribute ? attr.data.array.constructor : attr.array.constructor;
+    const out = new THREE.BufferAttribute(new Arr(m * size), size, attr.normalized);
+    for (let j = 0; j < m; j++) for (let d = 0; d < size; d++) out.setComponent(j, d, attr.getComponent(from[j], d));
+    out.name = attr.name;
+    return out;
+  };
+  for (const [name, attr] of Object.entries(geometry.attributes)) geometry.setAttribute(name, shrink(attr));
+  for (const [name, list] of Object.entries(geometry.morphAttributes)) geometry.morphAttributes[name] = list.map(shrink);
+  const Idx = m > 65535 ? Uint32Array : Uint16Array, next = new Idx(idx.count);
+  for (let t = 0; t < idx.count; t++) next[t] = map[idx.getX(t)];
+  geometry.setIndex(new THREE.BufferAttribute(next, 1));
+  return n - m;
+}

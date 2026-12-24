@@ -687,7 +687,8 @@ def add_exposition(doc, images, sources):
               "official_directory_columbian_1893": "Handy, Official Directory (1893)",
               "official_views_columbian_1893": "Official Views (1893), with Andrews (1905)",
               "tribune_ferris_wheel_1893": "Chicago Tribune (1893)",
-              "barrett_1894_electricity": "Barrett, Electricity at the Columbian Exposition (1894)"}
+              "barrett_1894_electricity": "Barrett, Electricity at the Columbian Exposition (1894)",
+              "rand_mcnally_1893_exposition_handbook": "Rand, McNally Handbook of the Exposition (1893)"}
     doc["exhibitSources"] = {k: {"title": title, "url": sources[k]["url"]} for k, title in titles.items()}
     doc["exhibits"] = {}
     for sid, (text, source, page) in notes.items():
@@ -783,7 +784,7 @@ def add_reference_views(doc, scene, names):
                         raise ValueError(f"Invalid dating for {scene} {sid} {key}")
                 link = urlsplit(url)
                 if link.scheme != "https" or link.netloc not in {
-                        "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org"}:
+                        "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org", "neonatology.net"}:
                     raise ValueError(f"Unexpected reference URL for {scene} {sid} {key}")
             elif scene == "1893" and re.fullmatch(r"shepp-[0-9]{3}", key):
                 page = int(key[6:])

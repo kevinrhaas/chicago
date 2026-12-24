@@ -35,13 +35,13 @@ The model uses a slow twenty-second color cycle. The height of the sprays rises 
 | ![Carillon behind a dark foreground](https://kevinrhaas.github.io/chicago-images/fair-1933/files/guide-hall-of-religion.jpg) | ![Light shining above the thermometer](https://kevinrhaas.github.io/chicago-images/fair-1933/files/guide-havoline-thermometer.jpg) |
 | ![Carillon in the walk](details/night-religion.jpg) | ![Thermometer in the walk](details/night-havo.jpg) |
 
-The guide specifies 3,000 feet of neon tubing for the 200-foot thermometer. Its illuminated markings give the scale. We do not assign a temperature to the scene. The lighting above these towers follows apparent beam directions in the photographs. The beams are fixed. Their number and locations in the model do not establish where the southern battery stood.
+The guide specifies 3,000 feet of neon tubing for the 200-foot thermometer. Its illuminated markings give the scale. We do not assign a temperature to the scene. The lighting above these towers follows apparent beam directions in the photographs. The beams are fixed. Their number and locations in the model do not establish where the southern battery stood; the battery itself is placed by estimate (below).
 
 | Hall of Science | General Motors |
 | --- | --- |
 | ![Pale ribs and colored light at the Hall of Science](details/night-hall.jpg) | ![GM tower above the showroom](details/night-gm.jpg) |
 
-The guide describes a large installation of rare-gas tubes on the Hall of Science. The selection of ribs and their colors is inferred. The [General Motors advertisement, alternate guide, p. 4](https://archive.org/details/officialguideboo332cent/page/n9/mode/1up) shows high lettering and the tower illuminated above the display rooms. [Compare the two showroom entrances.](GM.md)
+The guide describes a large installation of rare-gas tubes on the Hall of Science. The selection of ribs and their colors is inferred. The [General Motors advertisement, alternate guide, p. 4](https://archive.org/details/officialguideboo332cent/page/n9/mode/1up) shows high lettering and the tower illuminated above the display rooms. [Compare the two showroom entrances.](GM.md) Since T-4446 the showroom glass at General Motors and Chrysler is clear, and the rooms behind it are lit as rooms (fixtures 4, 10 and 11 on the floor, walls, cars and ceiling lights) instead of taking the per-pane lamp pattern of fixture 9 ([MOTORS-VIEWS.md](MOTORS-VIEWS.md#behind-the-showroom-glass-t-4446)).
 
 ## Reading the July 1 night view
 
@@ -52,6 +52,18 @@ For a comparison, select July 1, 1933 and move the clock past dusk. The guide ph
 * In the [Electrical court, p. 53](https://archive.org/details/officialguideboo00centu/page/n60/mode/1up), the guide describes iridescent jets rising in colored steps under a mirror-bright canopy. In the walk, the jets light the stepped water and pool and tint the canopy. The adjoining Radio pool stays dark. The chosen hues, rhythm and strength are estimates. Reduced motion holds the colors still.
 * At [Religion, p. 147](https://archive.org/details/officialguideboo00centu/page/n158/mode/1up), the beams leave the sides below the louvres. The pinnacle reads as a dark silhouette above a luminous square shaft. At [Havoline, p. 103](https://archive.org/details/officialguideboo00centu/page/n112/mode/1up), follow the light up the pale walls until the scale stands against a dark upper shaft.
 * The [gate references](ENTRANCES.md) establish the booth and tower forms. Clear illumination of the ticket fronts is inferred from the fair’s general practice described on [p. 29](https://archive.org/details/officialguideboo00centu/page/n36/mode/1up). The warm band on the curved walks and the colored spill outside the Time–Fortune reading room and Firestone garden are visual estimates applied to the paving. No individual lamp positions are assigned by these effects.
+
+## The rest of the grounds after dark
+
+The guide gives the scale and the practice (pp. 28–29), not a plan, so everything in this section is a liberty ([LIBERTIES](../../../LIBERTIES.md): L-1933-night-light-4444, L-1933-midway-night-4444, L-1933-searchlight-battery-4444, L-night-light-people-4444).
+
+* **Dusk.** The lamps, floodlights, fountains and searchlights come on as the sun goes from 3° above the horizon to 4° below it, about the half hour after sunset, instead of waiting for full dark. While the twilight sky is still bright their own light is lifted so they read as on.
+* **The Midway and the Pabst Casino.** The clear illumination inferred for the gates (p. 29) is carried to the Midway's show fronts, rides, restaurants and villages, and to the casino's white drum. Every bulb painted on a Midway front or ride lights, and the casino's windows show lit rooms. No photograph of either at night was found; no lamps or bulb rows are added.
+* **The Sky Ride.** Only the broad faces of the two tower shafts and their decks are lit. Its ropes, stays and track lattice stay dark steel, as the guide's night views give no sign of lit cables.
+* **Glass.** Windows show lit rooms behind the glass, pane by pane, some brighter and a few dark, rather than one lit sheet. The shop windows at Time–Fortune's two ends open on the illuminated reading room and glow with it.
+* **People.** Visitors catch the light of the walk lamps they pass, and a faint share of the fair's general glow from above.
+* **The southern battery.** Twenty-four beams stand in one fixed fan from a row on the lawn between the South Entrance road and the shore, east of Domestic Animals. The guide puts the battery at the south end of the grounds and gives nothing else; the site, the fan and the colour are estimates.
+* **Reflections.** The lit towers' reflections in the lagoon break into short, ragged dashes.
 
 ## Limits of the evening views
 

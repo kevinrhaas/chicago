@@ -122,6 +122,10 @@ ELEVATORS = [
         "picture": CARBUTT,
         "size_note": "Its long side and cupola are Carbutt's photograph's (the brick body to its moulded eave, the cupola set on it along most of its length, small shuttered windows in staggered pairs); its 80 by 150 feet are reconstructed from its 450,000 bushels.",
         "where": "On the river lots between North Water Street and the river, between Wells and LaSalle streets, on the North-Western's (the old Galena road's) track east of its Wells Street depot.",
+        # T-4093: the bank falls 1.47 m from the track to the river face under its walls; bedded at
+        # its lowest corner the car doors stood half in the ground and could not be walked into.
+        "underpinning": {"kind": "fieldstone", "sill_clear_m": 0.05, "confidence": "reconstructed",
+                         "note": "T-4093. The committed 1871 ground stands at 3.20 m along the track and falls to 1.73 m at the river face under the elevator's walls, so bedded at its lowest corner, as every building is, its car doors stood 1.47 m in the ground on the track side. An elevator's working floor was level with the car floors' siding and its river face stood on the dock wall; the sill is carried 0.05 m over the highest ground on stone down to the river side's foot. The stone is reconstructed: no picture shows the elevator's foot."},
         "pos_grade": "reconstructed",
         "pos_note": "Andreas puts it on North Water Street on the Galena road's track (vol. 2, p. 374). Carbutt photographed the North-Western's elevator from that track looking west to the railway's passenger depot, with no other elevator between them; it is set as the westernmost of the North Water Street pair, on the river lots between Wells and LaSalle streets, with Munger & Armour's next east between LaSalle and Clark (their order is otherwise unrecorded). Mitchell's 1870 map letters 'Elevator' on the river lots from Wells Street east toward Clark (data/traces/mitchell_1870_reprojection.json); nothing places an elevator at the foot of Dearborn Street, where Andreas has the Adams Mills (vol. 2, p. 333). Moved by T-3946 from east of LaSalle Street, where its first draft stood on LaSalle's line to the river.",
         "identify": "The photograph's caption calls it the C. & N. W. R. R.'s elevator, beside the railway's passenger depot; of the two elevators Andreas puts on that track, the Galena elevator is the one that bore the road's name. That it is this one and not Munger & Armour's is inferred.",
@@ -411,6 +415,27 @@ def composition(e, pl):
                 "N": {"bays": {"n": 2, "margin": cw / 3}, "storeys": stag},
             },
         })
+        if e["id"] == "galena_elevator_1871":
+            # T-4473. The track face alone is seen in Carbutt No. 195. Along it the
+            # visible sashes centre near x 128, 257, 374 and 471 on the 1400 px crop.
+            # Continue their pitch by one bay off the near edge, without a shutter.
+            centres = [1.0, 7.7, 14.25, 21.1, 27.55]
+            east = blocks[-1]["faces"]["E"]
+            east["bays"] = {"at": centres}
+            east["storeys"] = [None] + [{"kind": "flat", "w": 1.0, "h": 1.45, "sill": sill, "hood": "none"}
+                                    for sill in (0.57, 0.05)]
+            blocks[-1]["note"] = ("Carbutt No. 195 shows pale panels over dark gaps on the track face and two closed lower shutters "
+                                  "at the far end. The near bay beyond the crop, the pale paint and the shutter positions on 8 October are reconstructed.")
+            for i, v in enumerate(centres[1:], 1):
+                for row, head in enumerate((23.92, 26.7)):
+                    # Horizontal meeting rail between the two leaves of each closed pair.
+                    shut = row == 0 and i >= 3
+                    bottom = head - (1.45 if shut else 0.76)
+                    for lo, hi, out, mat in ((bottom, head + 0.05, 0.07, "wood_white"),
+                                             (head - 0.78, head - 0.72, 0.11, "wood_trim")):
+                        timbers.append({"box": [x1, round(v - 0.56, 3), round(x1 + out, 3), round(v + 0.56, 3)],
+                                        "z": [round(lo, 3), round(hi, 3)], "material": mat, "confidence": "inferred",
+                                        "sources": [CARBUTT], "note": "Shutter and cross rail scaled from No. 195 on the track face."})
         # the cribbing's tie-rod plates, small dark squares in columns up the wall (the
         # photograph's enlargement: dots, not stripes; T-3946 photo-match first drew each
         # column as one full-height line), and a pale downpipe one bay in from the end
@@ -441,6 +466,12 @@ def composition(e, pl):
                   "W": {"bays": {"n": 1}, "storeys": [{"kind": "door_flat", "w": 1.4, "h": 2.6, "sill": 0.0, "hood": "none"}]}},
     })
     sx, sy = round(ex0 + en["w"] / 2, 3), round(ey0 + 1.6 if end == "S" else ey1 - 1.6, 3)
+    if pict_engine:
+        # T-4473. After the harbour chart put A's engine at the opposite local
+        # end, retain the original lateral distance from the seen gable's left edge.
+        sx = round(W - sx, 3)
+        blocks[-1]["note"] = ("The south engine house stays on the chart-aligned ground. Its stack is inferred 12 m from "
+                              "the west eave, scaling the plume over the near gable in Harper’s Weekly, 1859.")
     chimneys.append({"at": [sx, sy], "w": 1.8, "d": 1.8, "z0": 0.0, "h": en["stack"], "material": "brick_wall",
                      "confidence": "attested" if pict_engine else "reconstructed"})
     chimneys.append({"at": [sx, sy], "w": 2.1, "d": 2.1, "z0": round(en["stack"] - 0.9, 3), "h": 0.5, "material": "brick_wall",
@@ -581,6 +612,7 @@ def record(e, rivers, datum):
                              "The engraving draws the gable ends in horizontal boards; the boarding's grey and the shingles are reconstructed. No iron cladding is attested for any elevator before the fire."),
                     "geometry": "simplified"},
             },
+            **({"underpinning": e["underpinning"]} if e.get("underpinning") else {}),
             "build_note": f"Built {TICKET} (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
         }],
     }

@@ -23,8 +23,8 @@ const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){
 const down=new THREE.Vector3(0,-1,0);
 const en=([e,n],height)=>new THREE.Vector3(e,height+1.718,-n);
 const routes={
-  midway_37:[[3824,-11100],[3824,-11086],[3825.8,-11082],[3825.7,-11053],[3837.6,-11053],[3837.6,-11063],[3836.3,-11065],[3836.3,-11070]],
-  midway_34:[[4119,-11103],[4119.21,-11154],[4119.21,-11169],[4142,-11169],[4142,-11155],[4138,-11155],[4119.21,-11154]],
+  midway_37:[[3824,-11100],[3824,-11086],[3825.8,-11082],[3825.81,-11068.92],[3831.51,-11068.88],[3825.81,-11068.92],[3825.74,-11053.02],[3837.36,-11052.94],[3837.4,-11063.24]],
+  midway_34:[[4141.1,-11103],[4141.23,-11159.79],[4141.27,-11168.79],[4118,-11168.95],[4117.94,-11154.95]],
 };
 for(const [id,path] of Object.entries(routes)) {
   const b=sites.find(s=>s.id===id);
@@ -41,7 +41,7 @@ for(const [id,path] of Object.entries(routes)) {
     for(const a of [position,normal,color,uv])assert.ok(a.array.every(Number.isFinite),id);
     for(let i=0;i<normal.count;i+=3)
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.98,id+' degenerate '+i/3);
-    for(const p of id==='midway_37'?[[3822.3,-11080.6],[3824.7,-11045]]:[[4119,-11143],[4132.4,-11161]]) {
+    for(const p of id==='midway_37'?[[3822.3,-11080.6],[3824.7,-11045]]:[[4141.05,-11148.79],[4127.87,-11161.68]]) {
       const [hit]=new THREE.Raycaster(en(p,50),down).intersectObject(piece);
       assert.ok(hit&&hit.point.y>11.5&&pick(hit.faceIndex).id===id,id+' roof at '+p);
     }
@@ -56,6 +56,26 @@ for(const [id,path] of Object.entries(routes)) {
     // Probe from the Midway. The Donegal shelters have a roof, an open
     // serving space above a solid counter and a matching walking barrier.
     if(id==='midway_37'){
+      // Plate 94. Freestanding nameboard with daylight below the field
+      // and between two posts, wholly inside the restaurant lawn.
+      const boardHit=(e,y)=>new THREE.Raycaster(en([e,-11074],y),new THREE.Vector3(0,0,-1),0,1.45)
+        .intersectObject(piece)[0];
+      for(const east of [3837.694,3840.254])
+        assert.ok(boardHit(east,.14),'Donegal board post '+east);
+      const panel=boardHit(3838.974,.74);
+      assert.ok(panel&&panel.distance>1.31&&panel.distance<1.36,'Donegal board face');
+      assert.ok(!boardHit(3838.974,.32)&&!boardHit(3838.974,1.28),'clear above and below board');
+      w.teleport({local_e:3838.974,local_n:-11074,yaw_deg:0});
+      for(let j=0;j<32;j++)w.update(.04,move);
+      assert.ok(w.state.n>-11073.2&&w.state.n<-11072.75,'blocked by panel between posts '+w.state.n);
+      // Plate 95. A rail above and below the field, directly beneath
+      // the second window. The former location between windows is clear.
+      const notice=(e,y)=>new THREE.Raycaster(en([e,-11072.3],y),new THREE.Vector3(0,0,-1))
+        .intersectObject(piece)[0].distance;
+      const field=notice(3837.42,1.15);
+      assert.ok(field>1.46&&field<1.48,'Irish Village notice');
+      for(const y of [.818,1.48])assert.ok(notice(3837.42,y)<field-.006,'projecting notice rail');
+      assert.ok(notice(3835.8,1.15)>field+.02,'single notice beneath window');
       // The Donegal garden has two raised borders flanking an open lawn.
       // Check their profiles from the walk, independently of leaf count.
       const surface=(e,n)=>{
@@ -92,11 +112,11 @@ for(const [id,path] of Object.entries(routes)) {
       // The broad hood projects beyond the field both at its spring
       // and above the pointed head of the opening.
       const south=new THREE.Vector3(0,0,1);
-      const depth=(e,y)=>new THREE.Raycaster(en([e,-11139],y),south)
+      const depth=(e,y)=>new THREE.Raycaster(en([e,-11144.77],y),south)
         .intersectObject(piece)[0].distance;
       for(const [hood,field] of [
-        [depth(4123.47,3),depth(4123.1,3)],
-        [depth(4119.1,9.54),depth(4119.1,9.22)]
+        [depth(4145.5,3),depth(4145.13,3)],
+        [depth(4141.13,9.54),depth(4141.13,9.22)]
       ])assert.ok(hood>1.2&&hood<1.37&&field-hood>.15,'raised Cashel hood');
     }
     w.teleport({local_e:path[0][0],local_n:path[0][1]});
@@ -118,7 +138,7 @@ for(const [id,path] of Object.entries(routes)) {
     // setback left by the walk compiler. Probe the gate and the court.
     for(const target of id==='midway_37'
         ? [[3825.82,-11083.54],[3825.77,-11078],[3825.71,-11073.31],[3825.64,-11061]]
-        : [[4119.06,-11139.51],[4119.11,-11143],[4119.14,-11149],[4119.21,-11154]]){
+        : [[4141.17,-11145.49],[4141.18,-11148.79],[4141.2,-11153.79],[4141.23,-11159.79]]){
       const [floor]=new THREE.Raycaster(en(target,1.4),down,0,1.4).intersectObject(piece);
       assert.ok(floor&&floor.point.y>1.8&&floor.point.y<1.87,id+' paving '+target);
     }

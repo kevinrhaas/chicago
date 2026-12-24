@@ -51,7 +51,10 @@ export const CLOTHS = Object.freeze({
   // is finer"): a suiting's twill is a fine thing, its wales a couple of millimetres apart, not the
   // centimetre that read as a coarse zigzag on every coat; linen's weave finer with it.
   wool: Object.freeze({ pitch_m: .0024, weave: .8, heather: .12, rumple: 1, sheen: .22, twill: 1 }),
-  cotton_twill: Object.freeze({ pitch_m: .003, weave: .8, heather: .1, rumple: 1, sheen: .16, twill: 1 }),
+  // T-4309 (H24): a cotton drill's smooth, flat fibres show little of a wool's halo edge-on; at .16
+  // the two read alike under one moving light (tools/test_fabric_swatches.mjs), so cotton .04,
+  // wool .22, felt's nap .55.
+  cotton_twill: Object.freeze({ pitch_m: .003, weave: .8, heather: .1, rumple: 1, sheen: .04, twill: 1 }),
   linen: Object.freeze({ pitch_m: .0018, weave: .5, heather: .06, rumple: .8, sheen: .1, twill: 0 }),
 });
 /**
@@ -98,6 +101,18 @@ export function clothFor(material) {
   if (/wool|stroud|broadcloth|coat|waistcoat|vest|jacket/.test(name)) return CLOTHS.wool;
   if (/linen|shirt/.test(name)) return CLOTHS.linen;
   return CLOTHS.cotton_twill;
+}
+
+/** T-4309 (H24, "brass stays metal"): the bodies export their brass, gilt and white-metal buttons
+ * and fittings as dielectrics (metalness 0), so under the sun each read as yellow or grey paint
+ * with a white glint. Drawn as the metals they are, at the garrison's metalness (human-garrison.js),
+ * their exported colour and roughness kept. A livery's horn-coloured buttons (human-wear.js) are not
+ * metal. A value, not a program: no texture, no shader, nothing for memory. */
+export const METAL = Object.freeze({ name: /^accessory__(brass|gilt_buttons|white_metal_buttons)/, metalness: .9 });
+export function metalFor(material) {
+  if (!material?.isMeshStandardMaterial || !METAL.name.test(material.name ?? '')) return null;
+  material.metalness = Math.max(material.metalness ?? 0, METAL.metalness);
+  return material;
 }
 
 const KEY = 'chicago-fabric-v2';
@@ -184,7 +199,12 @@ const COLOR = `
     // Fade the weave by how fast it changes per pixel, before it can alias.
     float rate = max( fwidth( t.x ), fwidth( t.y ) );
     weave *= clamp( 1.6 - rate * 0.9, 0.0, 1.0 );
-    float heather = chiFabricNoise( p * 160.0 ) * 0.45 + chiFabricNoise( p * 41.0 ) * 0.35 + chiFabricNoise( p * 9.0 ) * 0.2;
+    // T-4309 (H24): the heather's two fine octaves fade to their mean before they can alias, as the
+    // weave does (unfiltered, a coat at street range shimmered in a slow pan); from 2.5 pixels a
+    // cell to 1.25.
+    float hpx = length( fwidth( p ) );
+    float heather = mix( 0.5, chiFabricNoise( p * 160.0 ), clamp( 2.0 - hpx * 400.0, 0.0, 1.0 ) ) * 0.45
+      + mix( 0.5, chiFabricNoise( p * 41.0 ), clamp( 2.0 - hpx * 102.5, 0.0, 1.0 ) ) * 0.35 + chiFabricNoise( p * 9.0 ) * 0.2;
     float rumple = chiFabricNoise( p * 13.0 + 7.1 ) * 0.65 + chiFabricNoise( p * 31.0 + 3.7 ) * 0.35;
     float worn = smoothstep( 0.62, 0.9, chiFabricNoise( p * 5.5 + 1.9 ) );
     // Linen's slubs: thick places in the thread, streaks across a plain weave.
@@ -415,9 +435,19 @@ export function patchFabric(material) {
  * `sectors` bearings round it, and the highest of those, so the band lies on the crown all round
  * even where a lady's brim is cocked up. */
 export const HAT_BAND = Object.freeze({ width: .024, wall: [.2, .8], level: .6, sectors: 12, lift: .002, shade: 1.6, add: .006 });
-export function hatBand(mesh) {
+/* T-4455: `root` is the figure's own root; the band is measured in the hat's units under it. Every
+ * figure of an export shares its hat's material, and a varied person's hat is their own moved copy
+ * of the geometry: a band measured on one figure's hat lay on every other's at that height. So the
+ * geometry each material was banded on is kept (`bandedFrom`), and a figure whose hat is not that
+ * one wears a twin of the material with its own band (`chiBandOwned`; humans.js disposes it with
+ * the figure). Same program: only the band's uniforms differ. */
+const BAND_REL = new THREE.Matrix4();
+const bandedFrom = new WeakMap();
+export function hatBand(mesh, root = null) {
   const m = Array.isArray(mesh?.material) ? mesh.material[0] : mesh?.material, cloth = m ? clothFor(m) : null;
-  if (!(cloth === HATS.felt || cloth === HATS.plush) || m.userData?.chiFinery) return null;
+  if (!(cloth === HATS.felt || cloth === HATS.plush)) return null;
+  const from = bandedFrom.get(m);
+  if (m.userData?.chiFinery && (from === undefined || from === mesh.geometry)) return null;
   if ((mesh.parent?.children ?? []).some((o) => o !== mesh && o.isMesh && /^headwear__.*(band|ribbon)/.test(o.material?.name ?? ''))) return null;
   const p = mesh.geometry?.attributes?.position, nm = mesh.geometry?.attributes?.normal; if (!p || !nm || p.count < 24) return null;
   let cx = 0, cz = 0; for (let i = 0; i < p.count; i++) { cx += p.getX(i); cz += p.getZ(i); } cx /= p.count; cz /= p.count;
@@ -432,21 +462,35 @@ export function hatBand(mesh) {
     low[k] = Math.min(low[k], p.getY(i));
   }
   const seen = low.filter(Number.isFinite); if (seen.length < K * 2 / 3) return null;
-  // a metre in the hat's own units: its world scale
-  const e = mesh.matrixWorld?.elements, upm = e ? 1 / (Math.hypot(e[0], e[1], e[2]) || 1) : 1;
+  // a metre in the hat's own units: its scale under the figure's root (T-4455: not the root's own
+  // scale, a varied person's height, which the first figure of a parse would leave on the
+  // material every figure of it shares; without a root, its world scale as before)
+  const rel = root?.matrixWorld && mesh.matrixWorld ? BAND_REL.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld) : mesh.matrixWorld;
+  const e = rel?.elements, upm = e ? 1 / (Math.hypot(e[0], e[1], e[2]) || 1) : 1;
   const foot = Math.max(...seen) + HAT_BAND.lift * upm, half = HAT_BAND.width * upm / 2;
   const rgb = [m.color?.r ?? 0, m.color?.g ?? 0, m.color?.b ?? 0].map((c) => Math.min(1, c * HAT_BAND.shade + HAT_BAND.add));
-  m.userData = { ...m.userData, chiFinery: { fin: [foot, foot + 2 * half, upm, 0], pat: [0, 0, 0, 0], patRgb: [0, 0, 0], bands: [[foot + half, half, 1, 0]], bandRgb: [rgb] } };
+  const chiFinery = { fin: [foot, foot + 2 * half, upm, 0], pat: [0, 0, 0, 0], patRgb: [0, 0, 0], bands: [[foot + half, half, 1, 0]], bandRgb: [rgb] };
+  if (m.userData?.chiFinery) {
+    // Banded for another figure's hat: the same band needs nothing, another a twin of its own.
+    if (JSON.stringify(m.userData.chiFinery) === JSON.stringify(chiFinery)) return { foot, half };
+    const twin = m.clone();
+    twin.userData = { ...twin.userData, chiFinery, chiBandOwned: true };
+    if (Array.isArray(mesh.material)) { mesh.material = [...mesh.material]; mesh.material[0] = twin; } else mesh.material = twin;
+    bandedFrom.set(twin, mesh.geometry);
+    return { foot, half, twin };
+  }
+  m.userData = { ...m.userData, chiFinery };
+  bandedFrom.set(m, mesh.geometry);
   return { foot, half };
 }
 
-/** Every plain garment under a loaded human. Returns the names of the materials clothed. */
+/** Every plain garment under a loaded human, and its metal fittings (metalFor). Returns the names of the materials clothed. */
 export function clothHuman(root) {
   const names = new Set();
   root?.traverse(node => {
     if (!node.isMesh) return;
-    hatBand(node);
-    for (const m of Array.isArray(node.material) ? node.material : [node.material]) if (patchFabric(m)) names.add(m.name);
+    hatBand(node, root);
+    for (const m of Array.isArray(node.material) ? node.material : [node.material]) { metalFor(m); if (patchFabric(m)) names.add(m.name); }
   });
   return [...names];
 }

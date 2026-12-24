@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * wild-west-audience-1893.js — T-4431: Buffalo Bill's grandstand holds its audience at show times.
+ *
+ * Kevin, 2026-12-19 ("Keep going", on T-4427's leftover "no one sits in the Wild West stands").
+ * The show ran outside the fair at 63rd Street from 3 April to 31 October 1893, an afternoon and an
+ * evening performance. On Sunday 7 May "more than 18,000" saw the afternoon show, begun before three,
+ * and "about 2,000" the evening's (Chicago Tribune, 8 May 1893: tribune_wild_west_1893). The hours, the
+ * house on other days and the evening's growth into the summer are ours (L-1893-wild-west-audience-4431).
+ *
+ * T-4568: stand-figures.js draws the entire house. Keep a fixed sample
+ * for the shared train figures if the dedicated pose pack is unavailable.
+ */
+import * as THREE from 'three';
+import { wildWestSeats, WILD_WEST_ORIGIN } from './west-grounds-1893.js';
+
+import { WILD_WEST_SHOWS } from './showtimes-1893.js';
+export { WILD_WEST_SHOWS };
+
+export const CAP = Object.freeze({ full: 1800, balanced: 1300, light: 640 });
+
+export const minutes = (hhmm) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? '')); return m ? +m[1] * 60 + +m[2] : null; };
+const HOLIDAYS = new Set(['1893-05-30', '1893-07-04', '1893-09-04', '1893-10-09']);
+
+/** The share of the 18,000 seats taken at `hhmm` on `date`, 0 when no show is on. */
+export function houseAt(hhmm, date) {
+  const t = minutes(hhmm), d = String(date ?? '').slice(0, 10);
+  const [from, to] = WILD_WEST_SHOWS.season;
+  if (t == null || !/^1893-\d\d-\d\d$/.test(d) || d < from || d > to) return 0;
+  const sunday = new Date(`${d}T12:00:00Z`).getUTCDay() === 0, holiday = HOLIDAYS.has(d) || sunday;
+  for (const [name, [a, b, c, z]] of Object.entries({ afternoon: WILD_WEST_SHOWS.afternoon, evening: WILD_WEST_SHOWS.evening })) {
+    if (t < a || t >= z) continue;
+    // the house: the Tribune's full Sunday afternoon and thin May evening; summer evenings fuller
+    const full = name === 'afternoon' ? (holiday ? 1 : .62) : (d < '1893-06-01' ? .11 : holiday ? .55 : .32);
+    const fill = t < b ? (t - a) / (b - a) : t < c ? 1 : 1 - (t - c) / (z - c);
+    return full * Math.max(0, Math.min(1, fill));
+  }
+  return 0;
+}
+
+/** The audience as a fair "run" (context.js fairRuns): riders(eye, reach) gives this frame's sitters. */
+export function wildWestAudience({ ground = () => 0, detail = 'full' } = {}) {
+  const seats = wildWestSeats();
+  const { e: E, n: N } = WILD_WEST_ORIGIN;
+  const g = ground(E, N), Y = Number.isFinite(g) ? g : 0;
+  const cap = CAP[detail] ?? CAP.full;
+  // a fixed number per seat: who sits there and whether it is taken at a given house
+  const luck = new Float32Array(seats.length), who = new Int32Array(seats.length);
+  let h = 1893;
+  for (let i = 0; i < seats.length; i++) { h = Math.imul(h ^ (h >>> 13), 1274126177) + i; luck[i] = ((h >>> 8) & 0xffff) / 65536; who[i] = (h >>> 3) & 1023; }
+  const mats = seats.map((s) => new THREE.Matrix4().compose(new THREE.Vector3(E + s.x, Y + s.y, -N + s.z),
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw), new THREE.Vector3(1, 1, 1)));
+  let house = 0, lastKey = '', list = [];
+  return {
+    seats: seats.length, dedicated: false,
+    get house() { return house; },
+    /** The day and hour (main.js, each frame). */
+    update(hhmm, date) { house = houseAt(hhmm, date); },
+    riders(eye, reach = Infinity) {
+      if (this.dedicated || house <= 0) { lastKey = ''; return (list = []); }
+      const ex = eye?.e ?? E, en = eye?.n ?? N, far = Math.hypot(ex - E, en - N);
+      if (far > Math.max(reach, 200) + 120) { lastKey = ''; return (list = []); }
+      const key = house.toFixed(3);
+      if (key === lastKey) return list;
+      lastKey = key;
+      list = [];
+      const cutoff = house * cap / seats.length;
+      for (let i = 0; i < seats.length && list.length < cap; i++) {
+        if (luck[i] < cutoff) list.push({ m: mats[i], i: who[i] });
+      }
+      return list;
+    },
+  };
+}

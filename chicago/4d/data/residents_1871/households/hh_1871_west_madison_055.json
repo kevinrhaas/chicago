@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_055",
  "scene": "1871",
- "name": "The Russell household at 60 N. Halsted",
+ "name": "The Moore household at 324 W. Monroe",
  "head": "hh_1871_west_madison_055_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0138_011_s_03",
+   "place_or_structure_id": "context1871_core_0663_005_n_18",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Benjamin F. Russell at 60 N. Halsted (p. 775); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Silas M. Moore at 324 W. Monroe (p. 640); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 775",
-   "claim": "The head of the household as the alphabetical directory prints them: Russell Benjamin F., (Russell & Simmons), r. 60 N. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 640",
+   "claim": "The head of the household as the alphabetical directory prints them: Moore Silas M., (S. M. Moore & Co., Moore & Stearns, and J. M. Stead & Co.), r. 324 W. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_055_1",
-   "name": "Benjamin F. Russell",
+   "name": "Silas M. Moore",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 775: printed 'Russell Benjamin F.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 640: printed 'Moore Silas M.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 775)",
+     "value": "As Edwards' 1871 directory prints it (p. 640)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "60 N. Halsted",
+     "value": "324 W. Monroe",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 17 N. Peoria",
+     "value": "An office at 10 Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 775",
-     "claim": "Russell Benjamin F., (Russell & Simmons), r. 60 N. Halsted"
+     "locator": "p. 640",
+     "claim": "Moore Silas M., (S. M. Moore & Co., Moore & Stearns, and J. M. Stead & Co.), r. 324 W. Monroe"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Benjamin F. Russell living at 60 N. Halsted (p. 775). He was born about 1826 in Ohio and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 17 N. Peoria. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Silas M. Moore living at 324 W. Monroe (p. 640). He was born about 1826 in Ohio and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_055_2",
-   "name": "Lucy Russell",
+   "name": "Lucy Moore",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Ohio and came to Chicago about 1858. She keeps house for her husband Benjamin and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1827 in Ohio and came to Chicago about 1858. She keeps house for her husband Silas and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

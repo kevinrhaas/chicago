@@ -35,6 +35,20 @@ function doors({panel},x,w,low,high,light) {
 
 const galleryDeck=3.91;
 
+// T-4420. The guide's material lines name plaster board and Transite sheet walls
+// (pp. 209, 221). A windowless wall shows its joints: narrow battens about 8 ft apart
+// and a joint at sheet height. Spacing and relief are reconstructed (L-1933-wall-joints-4420).
+function boardJoints({panel},x0,x1,y0,y1,light) {
+  if (x1-x0<3 || y1-y0<1) return;
+  // On a phone (light) every other joint and no courses, so the wall still reads as sheets.
+  const n=Math.max(1,Math.round((x1-x0)/(light?4.88:2.44)));
+  for (let k=1;k<n;k++) {
+    const x=x0+(x1-x0)*k/n;
+    panel(x-.04,x+.04,y0,y1,ash,.03);
+  }
+  if (!light) for (let y=y0+2.44;y<y1-.6;y+=2.44) panel(x0,x1,y-.025,y+.025,'#d9cdb2',.02);
+}
+
 // General Exhibits. See GENERAL-EXHIBITS.md. The view along the street (Guide p. 99) puts the
 // fluting at the left of each tall blade. From the south (p. 97) it is
 // at the right. Both faces meet the narrow dark eastern return.
@@ -497,8 +511,12 @@ function general(record,datum,bottom,api,frame) {
       tower(part,datum,bottom,api,frame,1+(i-5)/5);
       continue;
     }
+    // T-4402. The long galleries were a flat mid grey that read as a black
+    // slab in shade. The guide (p. 204) lists orange (twice), turquoise
+    // blue, yellow, black and white. The panorama prints the rear dark,
+    // as a strong orange prints on the period's film. Orange, black base.
     const wall=i===end ? ivory : role===0 ? '#eacca3' :
-      role===1 ? '#bc4e34' : role===2 ? '#bad1cd' : '#62646a';
+      role===1 ? '#bc4e34' : role===2 ? '#bad1cd' : i<2 ? '#cf6a35' : '#62646a';
     const roof=(role===0 || i===1) ? galleryDeck : h;
     api.slab(pts,datum+roof,part.roof);
     faces(pts,frame,(face,j)=>{
@@ -572,6 +590,20 @@ function general(record,datum,bottom,api,frame) {
       } else if (role===4 && j===3) {
         panel(0,w,h-1.45,h-.86,ash,.04);
         doors(face,w/2,2.86,0,3.1,light);
+      } else if (i===0 && w>15) {
+        // The long rear wall over the railroad. Kaufmann & Fabry's panorama
+        // shows broad dark surfaces divided by upright seams under an
+        // unbroken roof line. The orange field, turquoise coping, yellow line
+        // and black base are the guide's colours placed by us (a liberty).
+        panel(0,w,0,.62,'#26272b',.03);
+        panel(0,w,h-.78,h,'#3f9aa6',.06);
+        panel(0,w,h-.9,h-.78,gold,.065);
+        const seams=Math.max(2,Math.round(w/6.2));
+        for (let k=1;k<seams;k++) {
+          const x=w*k/seams;
+          if (light) panel(x-.07,x+.07,.62,h-.9,'#9c4422',.05);
+          else ledge(x-.07,x+.07,.62,h-.9,'#b8582b',.12,'#8e3e1f');
+        }
       }
     });
   }
@@ -875,10 +907,19 @@ function states(record,datum,bottom,api,frame) {
         frame(xy(0,-.81),xy(w,-.81)).ledge(0,w,roof,h,ivory,.81,ash);
         api.strip(xy(w,-.81),xy(0,-.81),datum+roof,datum+h,'#dfd4ba');
         ledge(0,w,h-.38,h,gold,.32,'#b07930');
+        // T-4420. The back of the 65-foot screen, seen over the roofs from the lake and
+        // the drive: its sheets' joints and the gold coping turned over the top.
+        const back=frame(xy(w,-.81),xy(0,-.81));
+        boardJoints(back,0,w,roof,h-.38,api.light);
+        back.ledge(0,w,h-.38,h,gold,.12,'#b07930');
+        back.panel(0,w,roof,roof+.32,ash,.03);
       }
       panel(0,w,0,.28,ash,.025);
       if (!count) {
         panel(0,w,roof-.26,roof,ash,.037);
+        // T-4420. The outer walls (guide p. 210: walls white): jointed sheets under a gold line.
+        boardJoints(face,0,w,.28,roof-.26,api.light);
+        panel(0,w,roof-.4,roof-.3,gold,.03);
         if (w>25) {
           doors(face,w/2,3.2,0,3.3,api.light);
           ledge(w/2-2.45,w/2+2.45,3.3,3.53,ivory,1.12,ash);

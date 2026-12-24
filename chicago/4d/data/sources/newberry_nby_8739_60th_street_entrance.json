@@ -1,0 +1,25 @@
+{
+  "id": "newberry_nby_8739_60th_street_entrance",
+  "type": "photograph",
+  "citation": "Sixtieth Street entrance, World's Columbian Exposition, 1893. Lantern slide NBY 8739, World's Columbian Exposition lantern slides, Newberry Library, Chicago.",
+  "author": "Unknown photographer",
+  "date": "1893",
+  "repository": "Newberry Library",
+  "url": "https://collections.newberry.org/archive/World-s-Columbian-Exposition-lantern-slides--1893-2KXJ8Z6ORJZ7.html",
+  "locator": "Slide NBY 8739, looking east into the grounds at 60th Street and Stony Island Avenue.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Photograph of 1893. Used as a reference for form and colour only; no image is copied into the scene.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Square ticket booths with a paneled base, a glazed upper band, a low hipped roof and a small lantern, standing on the street side of the gate.",
+    "A long row of glazed turnstile pavilions behind the booths, under the Intramural Railway's trestle.",
+    "An unpaved road running right up to the booths, with gas and arc lamp standards."
+  ],
+  "what_it_does_not_supply": [
+    "Measured sizes, the number of lanes, or the colours of paint.",
+    "The lettering on the gate.",
+    "Any other entrance."
+  ]
+}

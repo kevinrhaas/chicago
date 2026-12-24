@@ -539,6 +539,7 @@ export function drawStalls(record,datum,bottom,api) {
   for (const [i,{pts:p,height_m:h,wall,roof}] of record.parts.entries()) {
     if(record.id==='ride_booths'&&i===2) { driveStand(p,h); continue; }
     if(lincoln&&i===4) { stockade(p); continue; }
+    // T-4411: the stands, arena, tank and alligators behind the front.
     if(lincoln&&i===0) { florida(p); continue; }
     const tint=(games?[red,blue,'#9d3a33']:[blue,red,'#337262',red])[i];
     slab(p,y(h),roof);

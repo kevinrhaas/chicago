@@ -85,18 +85,19 @@ export function withinHours(hour, [from, to]) {
  * `held(actor)`: a man taken out of his duty for now — asked for at his quarters' door
  * (human-days.js, T-3463) — whom this layer neither walks nor sends in or out.
  */
-export function createHumanDuties({ humans, three = null, hour = () => null, held = () => false } = {}) {
+export function createHumanDuties({ humans, three = null, hour = () => null, held = () => false, groupTalk = null } = {}) {
   let groups = [];
   let timed = [];
   let seen = -1;
   const Vec = three?.Vector3;
 
   function headOf(actor) {
-    // The life layer reads a world point; the root's world position is the feet.
-    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); v.y += HEAD_M; return v; }
+    // The life layer reads a world point; the root's world position is the feet. T-4299: the eyes
+    // themselves where the body can say (human-life.js eyePoint), kept on them as they move.
+    if (Vec && actor.root?.getWorldPosition) { const v = actor.root.getWorldPosition(new Vec()); if (actor.life?.eyePoint?.(v)) return v; v.y += HEAD_M; return v; }
     return null;
   }
-  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds); };
+  const look = (actor, at, seconds) => { const p = headOf(at); if (p) actor.life?.attend?.(p, seconds, at.life); };
   const talk = (actor, on) => actor.actions?.setTalk?.(on);
 
   /**
@@ -178,12 +179,36 @@ export function createHumanDuties({ humans, three = null, hour = () => null, hel
     return g;
   }
 
+  /** T-4322 (H37): the knot's talk played by group-talk.js (main.js passes its createGroupTalk as
+   *  `groupTalk`): addressees, pauses, cut-ins, glances and nods one at a time. `g.speaker` is
+   *  one of those speaking now (for the snapshot and for one who walks off mid-turn). */
+  function stepKnotTalk(g, here, dt) {
+    g.gt ??= { talk: groupTalk(`duty:${g.key}`), set: '', order: [], by: new Map() };
+    const t = g.gt, set = here.map((m) => String(m.actor.id)).sort().join('|');
+    if (set !== t.set) {
+      const ce = here.reduce((s, m) => s + m.actor.e, 0) / (here.length || 1), cn = here.reduce((s, m) => s + m.actor.n, 0) / (here.length || 1);
+      const ring = here.map((m) => ({ m, b: Math.atan2(m.actor.e - ce, m.actor.n - cn) })).sort((x, y) => x.b - y.b || String(x.m.actor.id).localeCompare(String(y.m.actor.id)));
+      for (const sid of t.talk.talking()) if (!here.some((m) => String(m.actor.id) === sid)) { const gone = t.by.get(sid); if (gone) talk(gone.actor, false); }
+      t.set = set; t.order = ring.map((r) => String(r.m.actor.id)); t.by = new Map(here.map((m) => [String(m.actor.id), m]));
+    }
+    t.talk.update(dt, t.order, (kind, who, a, b) => {
+      const m = t.by.get(who);
+      if (!m) return;
+      if (kind === 'talk') talk(m.actor, a);
+      else if (kind === 'nod') m.actor.life?.nod?.();
+      else if (kind === 'look') { const at = a === null ? null : t.by.get(a); if (at) look(m.actor, at.actor, b); else if (a === null) m.actor.life?.attend?.(null); }
+    });
+    const now = t.talk.talking();
+    g.speaker = now.length ? t.by.get(now[0]) ?? null : null;
+  }
+
   function stepKnot(g, dt) {
     const here = g.members.filter((m) => m.mode === 'here');
     // Whoever is together talks; one man alone does not.
     g.speakT -= dt;
     if (g.speaker && g.speaker.mode !== 'here') { talk(g.speaker.actor, false); g.speaker = null; g.speakT = 0; }
-    if (g.speakT <= 0) {
+    if (groupTalk) stepKnotTalk(g, here, dt);
+    else if (g.speakT <= 0) {
       if (g.speaker) talk(g.speaker.actor, false);
       if (here.length >= 2) {
         const others = here.filter((m) => m !== g.speaker);

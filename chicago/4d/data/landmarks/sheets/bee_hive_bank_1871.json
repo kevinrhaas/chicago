@@ -1,0 +1,34 @@
+{
+ "_doc": "T-4474. Sign lettering read from the linked Andreas engraving.",
+ "structure_id": "bee_hive_bank_1871",
+ "px_per_m": 64,
+ "sheet_px": [
+  1024,
+  512
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-downtown-4192",
+ "note": "Readings and uncertainties accompany each board. Fonts, dimensions and colours reconstructed.",
+ "boards": {
+  "savings_institution": {
+   "kind": "composed",
+   "w_m": 5.22,
+   "h_m": 0.64,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "SAVINGS  INSTITUTION",
+     "x_m": 2.61,
+     "y_m": 0.32,
+     "cap_m": 0.435,
+     "cap_ratio": 0.86,
+     "max_w_m": 4.959,
+     "track_m": 0.109
+    }
+   ]
+  }
+ }
+}

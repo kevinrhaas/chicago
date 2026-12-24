@@ -11,7 +11,7 @@ export const launchBoardingOffset=length=>length*.69/12;
 
 // Both the lake study and the inland register use this hull. Local -Z is
 // forward. Map through world for the two different scene conventions.
-export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubleSided=false}) {
+export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubleSided=false,working=false}) {
   const face=(color,...pts)=>g.quad(...pts.reverse().map(world),color);
   const box=(x,z,w,d,b,t,color)=>g.box(world([x,(b+t)/2,z]),[w,t-b,d],color,yaw);
   const rod=(a,b,r0,r1,color)=>g.rod(world(a),world(b),r0,r1,color,light?4:6,false);
@@ -143,19 +143,21 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
     const foot=row(side,.58*side,.95,h+.03);
     const rest=[foot[0],water+.85,foot[2]];
     rod(foot,rest,.05,.034,oak);
+    // T-4434: a worked gondola's after oar is her gondolier's (fair-boats-1893.js), not laid in its rest.
+    if(working&&side>0)continue;
     const oar=(t,b=0)=>[rest[0]+side*1.56*t+b,rest[1]-.87*t,rest[2]+1.94*t-.8*side*b];
     rod(oar(-.52),oar(.78),.026,.042,wood);
     sheet(wood,oar(.72,-.035),oar(.72,.035),oar(1,.096),oar(1,-.096));
   }
 }
 
-// Slender glints and broken dark bands around the moored hulls. No
-// scripted departures or moving visitors. The terrain owns the water.
+// Slender glints and broken dark bands around the hulls. The terrain owns the water.
 export function waterGlints(at,boats,level,light) {
   const vertices=[], colors=[], motion=[];
   const slabs=light?5:11;
-  for (const {x,z,length,width,wake,moor} of boats) for (const side of [-1,1]) {
-    for (let i=0;i<slabs;i++) {
+  for (const {x,z,length,width,wake,moor,ripples=true} of boats) for (const side of [-1,1]) {
+    // T-4407: a launch under way draws its wake as a mesh of its own, shown only with way on.
+    if (ripples) for (let i=0;i<slabs;i++) {
       const t=i*1.84/slabs-.92;
       const r=.5*width*(1-t*t)+.37;
       for (let k=0;k<(moor?.side===side?1:3);k++) {
@@ -201,10 +203,13 @@ export function waterGlints(at,boats,level,light) {
   geometry.boundingSphere.radius+=.3;
   pos.setUsage(THREE.DynamicDrawUsage);
   let clock=0;
+  const near=new THREE.Vector3();
   function update(dt,camera) {
     if (!(dt>0)) return;
     clock+=dt;
-    if (camera?.position?.isVector3 && camera.position.distanceToSquared(geometry.boundingSphere.center)>220*220) return;
+    // T-4407: a boat that moves carries its ripples in its own frame; measure from where it is.
+    const centre=mesh.matrixWorld ? near.copy(geometry.boundingSphere.center).applyMatrix4(mesh.matrixWorld) : geometry.boundingSphere.center;
+    if (camera?.position?.isVector3 && camera.position.distanceToSquared(centre)>220*220) return;
     for (let i=0;i<pos.count;i+=6) {
       const drift=.18*Math.sin(motion[i]+1.6*clock);
       for (let j=i;j<i+6;j++) pos.setX(j,vertices[3*j]+drift);

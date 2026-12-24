@@ -2931,6 +2931,12 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/483323_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/483323/ | CC0-1.0 |
 | `audio/originals/intake/489515_9265419-hq.mp3` | vquesada — https://freesound.org/people/vquesada/sounds/489515/ | CC0-1.0 |
 | `audio/originals/intake/558413_5454234-hq.mp3` | guyburns — https://freesound.org/people/guyburns/sounds/558413/ | CC0-1.0 |
+| `audio/originals/intake/860786_485650-hq.mp3` | bowlingballout — https://freesound.org/people/bowlingballout/sounds/860786/ | CC0-1.0 |
+| `audio/originals/intake/445673_2689358-hq.mp3` | CrownieYT — https://freesound.org/people/CrownieYT/sounds/445673/ | CC0-1.0 |
+| `audio/originals/intake/625473_9341034-hq.mp3` | jcookvoice — https://freesound.org/people/jcookvoice/sounds/625473/ | CC0-1.0 |
+| `audio/originals/intake/675102_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675102/ | CC0-1.0 |
+| `audio/originals/intake/662258_4980667-hq.mp3` | jamesdrake89 — https://freesound.org/people/jamesdrake89/sounds/662258/ | CC0-1.0 |
+| `audio/originals/intake/637200_612689-hq.mp3` | kyles — https://freesound.org/people/kyles/sounds/637200/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2953,6 +2959,12 @@ audio/evidence/steamer-whistle-1871.json
 audio/evidence/fire-timber-1871.json
 audio/evidence/town-bell-1871.json
 audio/evidence/salvage-shovel-1871.json
+audio/evidence/ball-bat-1871.json
+audio/evidence/ball-catch-1871.json
+audio/evidence/ball-call-1871.json
+audio/evidence/ball-cheer-1871.json
+audio/evidence/ball-bounce-1871.json
+audio/evidence/ball-bat-down-1871.json
 ```
 
 Rain and thunder, every year (T-4161):
@@ -2985,6 +2997,121 @@ Project-authored evidence metadata:
 audio/evidence/room-clock-1871.json
 audio/evidence/room-stove-1871.json
 audio/evidence/room-stable-1871.json
+```
+
+1893 fair sounds and band concerts (T-4416):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/789609_15768996-hq.mp3` | ZackSoundLab — https://freesound.org/people/ZackSoundLab/sounds/789609/ | CC0-1.0 |
+| `audio/originals/intake/528569_2061858-hq.mp3` | Garuda1982 — https://freesound.org/people/Garuda1982/sounds/528569/ | CC0-1.0 |
+| `audio/originals/intake/511005_571436-hq.mp3` | 3bagbrew — https://freesound.org/people/3bagbrew/sounds/511005/ | CC0-1.0 |
+| `audio/originals/intake/520229_623488-hq.mp3` | blaukreuz — https://freesound.org/people/blaukreuz/sounds/520229/ | CC0-1.0 |
+| `audio/originals/intake/725184_4627405-hq.mp3` | egovind — https://freesound.org/people/egovind/sounds/725184/ | CC0-1.0 |
+| `audio/originals/intake/675012_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675012/ | CC0-1.0 |
+| `audio/originals/intake/marine-band-jps43-belle-of-chicago.mp3` | United States Marine Band, "The Belle of Chicago" (Sousa, 1892) — https://archive.org/details/InternetJukebox.JPS.43 | Public domain: a US Government work (17 U.S.C. 105), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/marine-band-jps45-on-parade.mp3` | United States Marine Band, "On Parade" (Sousa, 1892) — https://archive.org/details/InternetJukebox.JPS.45 | Public domain: a US Government work (17 U.S.C. 105), composition public domain by age; Public Domain Mark 1.0 on the item |
+
+The crowd (`crowd-walla-1893`) reuses the 1871 walla's original (`675047_2524442-hq.mp3`, listed above) and its hosted delivery byte for byte.
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/crowd-walla-1893.json
+audio/evidence/fair-footsteps-1893.json
+audio/evidence/launch-hum-1893.json
+audio/evidence/cairo-street-1893.json
+audio/evidence/algeria-music-1893.json
+audio/evidence/java-gamelan-1893.json
+audio/evidence/midway-calls-1893.json
+audio/evidence/band-belle-of-chicago-1893.json
+audio/evidence/band-on-parade-1893.json
+```
+
+1893 band programmes (T-4428): early recordings of pieces on the Chicago, Iowa State and Cincinnati bands' programmes of 4 July 1893.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/loc-jukebox-715020-american-republic-march-amerikai-k-zt-rsasagi-indul.mp3` | Columbia Band, "American Republic March" (Thiele) (Columbia Band, 1908) — https://archive.org/details/loc-jukebox-715020-american-republic-march-amerikai-k-zt-rsasagi-indul | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-241804-poet-and-peasant-overture.mp3` | Sousa's Band, Arthur Pryor conducting, "Poet and Peasant" overture (Suppé) (Sousa's Band, Arthur Pryor conducting, 1902) — https://archive.org/details/loc-jukebox-241804-poet-and-peasant-overture | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-3366-jolly-fellows-waltz.mp3` | Sousa's Band, Arthur Pryor conducting, "Jolly Fellows" waltz (Vollstedt) (Sousa's Band, Arthur Pryor conducting, 1902) — https://archive.org/details/loc-jukebox-3366-jolly-fellows-waltz | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-360485-nearer-my-god-to-thee.mp3` | Arthur Pryor, trombone, with Walter B. Rogers, "Nearer, My God, to Thee" (Mason) (Arthur Pryor, trombone, with Walter B. Rogers, 1901) — https://archive.org/details/loc-jukebox-360485-nearer-my-god-to-thee | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-5482-the-forge-in-the-forest.mp3` | Kendle's First Regiment Band, "The Forge in the Forest" (Michaelis) (Kendle's First Regiment Band, 1901) — https://archive.org/details/loc-jukebox-5482-the-forge-in-the-forest | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/InternetJukebox.JPS.40.mp3` | United States Marine Band, "The High School Cadets" (Sousa, 1890) — https://archive.org/details/InternetJukebox.JPS.40 | Public domain: a US Government work (17 U.S.C. 105), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-245953-espa-a.mp3` | Arthur Pryor's Band, "España" waltz (Waldteufel) (Arthur Pryor's Band, 1904) — https://archive.org/details/loc-jukebox-245953-espa-a | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-1767-zampa-overture.mp3` | Sousa's Band, Arthur Pryor conducting, "Zampa" overture (Hérold) (Sousa's Band, Arthur Pryor conducting, 1902) — https://archive.org/details/loc-jukebox-1767-zampa-overture | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-118928-the-awakening-of-the-lion.mp3` | Arthur Pryor's Band, "The Awakening of the Lion" (Kontski) (Arthur Pryor's Band, 1906) — https://archive.org/details/loc-jukebox-118928-the-awakening-of-the-lion | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-119720-william-tell-overture.mp3` | Arthur Pryor's Band, "William Tell" overture (Rossini) (Arthur Pryor's Band, 1907) — https://archive.org/details/loc-jukebox-119720-william-tell-overture | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/band-american-republic-1893.json
+audio/evidence/band-poet-and-peasant-1893.json
+audio/evidence/band-jolly-fellows-1893.json
+audio/evidence/band-nearer-my-god-1893.json
+audio/evidence/band-forge-in-the-forest-1893.json
+audio/evidence/band-high-school-cadets-1893.json
+audio/evidence/band-espana-1893.json
+audio/evidence/band-zampa-1893.json
+audio/evidence/band-awakening-of-the-lion-1893.json
+audio/evidence/band-william-tell-1893.json
+```
+
+1893 band repertoire (T-4431): three of Sousa's own marches, played by every band on the days the papers printed no programme.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/loc-jukebox-120914-semper-fidelis-march.mp3` | Sousa's Band, Arthur Pryor conducting, "Semper Fidelis" (Sousa) (1904) — https://archive.org/details/loc-jukebox-120914-semper-fidelis-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-4102-the-thunderer-march.mp3` | Sousa's Band, Arthur Pryor conducting, "The Thunderer" (Sousa) (1902) — https://archive.org/details/loc-jukebox-4102-the-thunderer-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-118166-washington-post-march.mp3` | Sousa's Band, "The Washington Post" (Sousa) (1912) — https://archive.org/details/loc-jukebox-118166-washington-post-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/band-semper-fidelis-1893.json
+audio/evidence/band-thunderer-1893.json
+audio/evidence/band-washington-post-1893.json
+```
+
+1893 fireworks (T-4428): the reports of a fireworks display, standing in for Pain's shows from the platform in the lake. Both excerpts (`fireworks-1893`, `fireworks-finale-1893`) come from one recording.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/136594_2115643-hq.mp3` | Bruce Burbank, "fireworks.aif" — https://freesound.org/people/Bruce%20Burbank/sounds/136594/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/fireworks-1893.json
+```
+
+1893 trains (T-4441): the fair's trains heard while they move, from three effects in an old film-studio library (Hollywood optical and mag effects of the 1930s-1960s, transferred by USC Cinema and digitized by the uploader).
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/438784_2524442-hq.mp3` | craigsmith, "G48-16-Riding Trolley.wav" — https://freesound.org/people/craigsmith/sounds/438784/ | CC0-1.0 |
+| `audio/originals/intake/675312_2524442-hq.mp3` | craigsmith, "S24-10 Steam train moving fast; steady.wav" — https://freesound.org/people/craigsmith/sounds/675312/ | CC0-1.0 |
+| `audio/originals/intake/675314_2524442-hq.mp3` | craigsmith, "S07-10 San Francisco cable car on turntable; then tracks.wav" — https://freesound.org/people/craigsmith/sounds/675314/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/train-intramural-1893.json
+audio/evidence/train-steam-1893.json
+audio/evidence/train-cable-1893.json
+```
+
+1893 Moving Sidewalk (T-4441): the pier's Moving Sidewalk heard while it runs, from a modern airport moving walkway.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/867851_7413715-hq.mp3` | jasonlee3071, "Moving walkway" — https://freesound.org/people/jasonlee3071/sounds/867851/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/sidewalk-1893.json
 ```
 
 
@@ -3523,6 +3650,10 @@ humans/web/photo_faces/children/review.json
 humans/web/photo_faces/children/runtime.json
 ```
 
+## Street face assignments — T-4304
+
+`assets/humans/web/photo_faces/streets.json` is project data generated by `node tools/street_faces.mjs --write` from the persons tables beside it, the placements in `data/humans/` and the pilot and children photo-face libraries' own `runtime.json` (their `review_sha256` is recorded). It holds only which already-licensed library face each listed generic resident wears instead of their seeded draw; it adds no picture, mesh or likeness and inherits the libraries' rights above. Repository licence.
+
 ## Named photographic faces and Stirling reference portraits — T-3762
 
 Twenty identified public-domain/no-known-restrictions archive portraits and five existing explicitly labelled staff stand-ins are reused under their original credited rights basis, recorded in `data/sources/historical_photo_textures_3762.json` and the source lineage in `authored/humans/historical_photo_faces/SOURCE.json`. No archival facial detail is generated. Texture blending/lighting reduction uses the existing CC0 MakeHuman/Toigo skin outside the observed face; scalp geometry is project procedural geometry under the repository licence. The two Stirling period portrait sheets are owner-requested image-generation edits of two distinct owner-supplied reference models, with modern clothing/backgrounds replaced. Sources: `owner_stirling_dorothy_reference_2026`, `owner_stirling_alice_may_reference_2026`; project reuse/derivation cleared by the owner's direct instruction. These are labelled reconstructed stand-ins, not historical photographs. Original modern uploads are not published. Cropped source/reference JPEGs and atlases inherit their respective source basis. Literal inventory:
@@ -3820,6 +3951,18 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 
 `textures/landmark_1871_sheets/great_central_depot_passenger_house_1871.jpg` / `textures/landmark_1871_sheets/great_central_depot_passenger_house_1871.json` (T-4166): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/great_central_depot_passenger_house_1871.json` (the GREAT CENTRAL DEPOT board on the passenger house). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Davis's bird's-eye view (Harper's Weekly, 21 October 1871); face and colours are reconstructed (L-1871-missing-buildings-4166).
 
+`textures/landmark_1871_sheets/lind_block_1871.jpg` / `textures/landmark_1871_sheets/lind_block_1871.json` (T-4192): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/lind_block_1871.json` (the tenants' boards on the Lind Block's two fronts). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from the engraving in Andreas's History of Chicago (vol. 2, p. 753); faces and colours are reconstructed (L-1871-downtown-4192).
+
+`textures/landmark_1871_sheets/exchange_bank_building_1871.jpg` / `textures/landmark_1871_sheets/exchange_bank_building_1871.json` (T-4192): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/exchange_bank_building_1871.json` (the Exchange Bank's and E. I. Tinkham & Co.'s names over the ground storey). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from the engraving in Andreas's History of Chicago (vol. 2, p. 619); faces and colours are reconstructed (L-1871-downtown-4192).
+
+`textures/landmark_1871_sheets/bee_hive_bank_1871.jpg` / `textures/landmark_1871_sheets/bee_hive_bank_1871.json` (T-4192): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/bee_hive_bank_1871.json` (SAVINGS INSTITUTION over the banking house's middle windows). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from the engraving in Andreas's History of Chicago (vol. 2, p. 628); faces and colours are reconstructed (L-1871-downtown-4192).
+
+`textures/landmark_1871_sheets/republic_life_building_1871.jpg` / `textures/landmark_1871_sheets/republic_life_building_1871.json` (T-4192): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/republic_life_building_1871.json` (the insurance companies' names over the Republic Life Building's ground storey). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from the engraving in Andreas's History of Chicago (vol. 2, p. 637); faces and colours are reconstructed (L-1871-downtown-4192).
+
+`textures/landmark_1871_sheets/culver_page_hoyne_building_1871.jpg` / `textures/landmark_1871_sheets/culver_page_hoyne_building_1871.json` (T-4192): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/culver_page_hoyne_building_1871.json` (the firm's and the American Insurance Company's names on the front). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from the engraving in Andreas's History of Chicago (vol. 2, p. 487); faces and colours are reconstructed (L-1871-downtown-4192).
+
+`textures/landmark_1871_sheets/hooleys_opera_house_1871.jpg` / `textures/landmark_1871_sheets/hooleys_opera_house_1871.json` (T-4192): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/hooleys_opera_house_1871.json` (HOOLEY'S OPERA HOUSE across the front). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The name is the house's own in Edwards' 1871 directory and Andreas (vol. 2, p. 609); where and how it was lettered is reconstructed, no picture of the front having been found; faces and colours are reconstructed (L-1871-downtown-4192).
+
 `textures/landmark_1871_sheets/briggs_house_1871.jpg` / `textures/landmark_1871_sheets/briggs_house_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/briggs_house_1871.json` (the Briggs House's name on its two fronts). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Kurz's lithograph (Chicago Illustrated, July 1866); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
 
 `textures/landmark_1871_sheets/mercy_hospital_1871.jpg` / `textures/landmark_1871_sheets/mercy_hospital_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/mercy_hospital_1871.json` (Mercy Hospital's name on two of its walls). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 537); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
@@ -3831,6 +3974,8 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 `textures/landmark_1871_sheets/booksellers_row_1871.jpg` / `textures/landmark_1871_sheets/booksellers_row_1871.json` (T-4159): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/booksellers_row_1871.json` (the Western News Company's name painted on Booksellers' Row's south wall, over brick courses drawn by the painter, and the four shop boards on its State Street front). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 484), the last board's from the directory; the faces and colours are reconstructed (L-1871-booksellers-row-signs-T-4159).
 
 `textures/landmark_1871_sheets/washington_street_block_east_of_field_leiter_1871.jpg` / `textures/landmark_1871_sheets/washington_street_block_east_of_field_leiter_1871.json` (T-4159): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/washington_street_block_east_of_field_leiter_1871.json` (the board over the block's Washington Street front). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The engraving's board is illegible, so the words are reconstructed from Edwards's 1871 directory (A. R. Wing, real estate, at No. 35) (L-1871-booksellers-row-signs-T-4159).
+
+`textures/landmark_1871_sheets/couch_tomb_1871.jpg` / `textures/landmark_1871_sheets/couch_tomb_1871.json` (T-4194): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/couch_tomb_1871.json` (the word COUCH as carved capitals in a sunk panel on the tomb's attic block, drawn as painted light and shadow). Lettering in a geometric sans standing in for the carver's letters and flat paint; no third-party image pixels are embedded or sampled. The word, its panel and its place are read from Paul R. Burley's photographs on Wikimedia Commons (`commons_burley_couch_tomb_2020`); when it was cut is reconstructed (L-1871-couch-lettering-4194).
 
 ## CC0 photo-scanned ground sets — `textures/cc0_ambientcg/`
 
@@ -4109,3 +4254,9 @@ textures/interiors_cc0/masters/wool_ingrain/wool_ingrain_roughness.jpg
 are original generated project geometry. The terrain spec credits the Sanborn
 plan, U.S. Lake Survey chart, topographic readings and lake gage. The panorama
 is cited for comparison.
+
+`textures/landmark_1871_sheets/union_national_bank_building_1871.jpg` and its JSON layout `textures/landmark_1871_sheets/union_national_bank_building_1871.json` (T-4474) are original project work under the project license. The project sign fonts and tools/paint_landmark_sheets.py turn the text in data/landmarks/sheets/union_national_bank_building_1871.json into painted boards. Andreas, volume 2, p. 620, supplies the lettering guide. Letterforms and colours are reconstructed. No third-party image pixels are used.
+
+`textures/landmark_1871_sheets/first_national_bank_1871.jpg` / `textures/landmark_1871_sheets/first_national_bank_1871.json` (T-4473) are original work under the project’s license. `tools/paint_landmark_sheets.py` painted the six boards from `data/landmarks/sheets/first_national_bank_1871.json` in the project’s period sign fonts. The words are read from Andreas vol. 2 p. 626. Type, colours and the repeated entrance name are reconstructed (L-1871-pictures-4473). The boards contain no third-party image pixels.
+
+Carbutt data/sources/assets/landmarks_1871_t4473/carbutt_booksellers_right.png is a reference only. Source nypl_carbutt_booksellers_row_state_street_stereo, John Carbutt, Book Seller's Row, State Street, NYPL G90F169_004F, public domain. https://images.nypl.org/index.php?id=G90F169_004F&t=w, crop from (378,24) to (694,341) in the 759 × 388 image. No pixels enter the GLB.

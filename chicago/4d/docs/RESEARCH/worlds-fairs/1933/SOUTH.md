@@ -91,3 +91,8 @@ The daylight comparison looks northeast from E 2492, N −5422.9 m at an eye hei
 ## Home and Industrial Arts
 
 See [Model homes and building exhibits](MODEL-HOMES.md) for the guide photographs, other period views, uncertainties and camera positions. Two tall evergreens at the entrance of Home Planning Hall follow the photograph on printed page 67. Their offsets are estimated outside the mapped building and entrance steps.
+
+
+## The open field south of Travel and Transport (T-4435)
+
+The round-4 audit asked to fill the bare field between the Illinois Central and Leif Eriksen Drive, south of Travel and Transport, only with what the April Sanborn plan shows. Image 5 (x 0-5200, y 4000-7605) draws there only dashed allotments, lettered NATIONAL POULTRY COUNCIL, DAYS OF '49 and MACHINERY DEMONSTRATION FIELD, with no building outline in them. Everything it does draw is already in the model: the toilets and transformer house, the Domestic Animals hall and the concession row. So the field is left open: nothing on the plan places a structure, and filling the allotments would be invention.

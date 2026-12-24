@@ -1,0 +1,1155 @@
+{
+  "schema_version": 1,
+  "scene": "1893",
+  "ticket": "T-4410",
+  "liberty": "L-1893-treks-4410",
+  "gate": {
+    "id": "midway-gate",
+    "at": [
+      4176.0,
+      -11098.0
+    ],
+    "label": "The Midway gate at Stony Island Avenue"
+  },
+  "doc": "Treks at the World's Columbian Exposition (Kevin, 2026-12-18): every trek starts at the Midway gate on Stony Island Avenue. Goal kinds as data/treks/1871.json; the Ferris Wheel is the board goal ferris_wheel (ferris-ride-1893.js). The Court of Honor trek rides the Intramural, the board goal intramural (intramural-run-1893.js), to its Administration station: the board goal's `ride_to` names the stop to get off at (the banner says so while you ride), and the board and dome goals carry a `way` up the Midway station's stairs and down the Administration perron's. Every fact a goal tells is in the trek's evidence, cited; the goals, their order, the choices, the clocks and the stars are ours (L-1893-treks-4410).",
+  "treks": [
+    {
+      "id": "up-the-ferris-wheel",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 270,
+      "title": "Up the Ferris Wheel",
+      "premise": "Walk the whole Midway from the Stony Island gate to the great wheel, with a souvenir in your pocket.",
+      "start": {
+        "at": [
+          4176.0,
+          -11098.0
+        ],
+        "yaw_deg": 270,
+        "label": "The Midway gate at Stony Island Avenue",
+        "how": "Walk in at the Midway gate on Stony Island Avenue, where the Plaisance meets Jackson Park.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "libbey",
+          "kind": "reach",
+          "at": [
+            3881.0,
+            -11084.0
+          ],
+          "r": 20,
+          "label": "The Libbey Glass Works",
+          "task": "Find the Libbey glass works",
+          "moment": {
+            "kind": "collect",
+            "item": "A spun-glass souvenir",
+            "text": "Ten cents to see the works, and a glass souvenir to take away."
+          },
+          "text": "The Libbey Glass Company's works on the Midway.",
+          "evidence": [
+            "libbey"
+          ]
+        },
+        {
+          "id": "german-village",
+          "kind": "reach",
+          "at": [
+            3478.0,
+            -11084.0
+          ],
+          "r": 22,
+          "label": "The German Village",
+          "task": "Go in at the German Village gate",
+          "moment": {
+            "kind": "choose",
+            "prompt": "The village's east half is free. A quarter more buys the museum or the concert garden.",
+            "choices": [
+              {
+                "id": "concert",
+                "label": "A quarter for the concert garden",
+                "seconds": 20,
+                "text": "A German band plays while you rest your feet."
+              },
+              {
+                "id": "free",
+                "label": "Walk the free half",
+                "text": "You stroll the village street and keep your quarter."
+              }
+            ]
+          },
+          "text": "The German Village, its castle and houses off the Midway.",
+          "evidence": [
+            "german-village"
+          ]
+        },
+        {
+          "id": "cairo",
+          "kind": "look",
+          "at": [
+            3264.0,
+            -11090.0
+          ],
+          "r": 18,
+          "look_at": [
+            3264.0,
+            -11050.0
+          ],
+          "within_deg": 40,
+          "label": "The Street in Cairo",
+          "task": "Find the Street in Cairo",
+          "moment": {
+            "kind": "learn",
+            "text": "The Egyptian temple opens right off the street. Another dime shows the tombs behind it.",
+            "evidence": [
+              "cairo"
+            ]
+          },
+          "text": "The Street in Cairo.",
+          "evidence": [
+            "cairo"
+          ]
+        },
+        {
+          "id": "wheel",
+          "kind": "board",
+          "vehicle": "ferris_wheel",
+          "at": [
+            3202.0,
+            -11090.0
+          ],
+          "r": 20,
+          "label": "The Ferris Wheel",
+          "task": "Buy a ticket and board the Ferris Wheel",
+          "moment": {
+            "kind": "give",
+            "item": "A spun-glass souvenir",
+            "text": "You hold the Libbey glass up to the car's window as the wheel lifts you over the Midway.",
+            "without": "Your hands are free for the window rail as the wheel lifts you."
+          },
+          "text": "Aboard one of the wheel's 36 cars, with swivel chairs and five broad windows a side.",
+          "evidence": [
+            "ferris"
+          ]
+        }
+      ],
+      "complete": "Up over the Midway, the whole fair at your feet.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-up-the-ferris-wheel",
+        "title": "Up the Ferris Wheel",
+        "text": "Walked the Midway from Stony Island past Libbey's glass works, the German Village and the Street in Cairo, and rode the Ferris Wheel."
+      },
+      "evidence": [
+        {
+          "id": "libbey",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Admission to the Libbey glass works was ten cents, and each visitor could take home a glass souvenir.",
+          "locator": "Flinn, p. 23."
+        },
+        {
+          "id": "german-village",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "The eastern half of the German Village was free; a quarter admitted to the museum or the concert garden.",
+          "locator": "Flinn, p. 23."
+        },
+        {
+          "id": "cairo",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "The Egyptian temple in the Street in Cairo could be entered from the street; another dime admitted to the tombs behind it.",
+          "locator": "Flinn, p. 23."
+        },
+        {
+          "id": "ferris",
+          "confidence": "attested",
+          "sources": [
+            "tribune_ferris_wheel_1893"
+          ],
+          "text": "The wheel carried 36 enclosed cars; riders sat in swivel chairs and looked out through five broad windows on each side.",
+          "locator": "Chicago Tribune, 18 June 1893, \"How Passengers Are Carried\"."
+        }
+      ]
+    },
+    {
+      "id": "avenue-of-the-states",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 270,
+      "title": "Avenue of the States",
+      "premise": "North of the Midway gate the states built their own houses. Find the five that copied something famous or hid something rare.",
+      "start": {
+        "at": [
+          4176.0,
+          -11098.0
+        ],
+        "yaw_deg": 20,
+        "label": "The Midway gate at Stony Island Avenue",
+        "how": "Walk in at the Midway gate on Stony Island Avenue, where the Plaisance meets Jackson Park.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "illinois",
+          "kind": "look",
+          "at": [
+            4330.0,
+            -10960.0
+          ],
+          "r": 28,
+          "look_at": [
+            4388.0,
+            -10921.0
+          ],
+          "within_deg": 40,
+          "label": "The Illinois Building",
+          "task": "Find the Illinois Building and its dome",
+          "moment": {
+            "kind": "learn",
+            "text": "Illinois ran its own aquarium inside: live fish, a hatchery, and models of fishways that let fish climb upstream.",
+            "evidence": [
+              "illinois"
+            ]
+          },
+          "text": "The Illinois Building.",
+          "evidence": [
+            "illinois"
+          ]
+        },
+        {
+          "id": "independence-hall",
+          "kind": "reach",
+          "at": [
+            4461.0,
+            -10600.0
+          ],
+          "r": 24,
+          "label": "Pennsylvania's Independence Hall",
+          "task": "Find the copy of Independence Hall",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Just to the right of the main entrance hangs the Liberty Bell.",
+            "choices": [
+              {
+                "id": "bell",
+                "label": "Step in to see the Bell",
+                "seconds": 20,
+                "item": "A glimpse of the Liberty Bell",
+                "text": "The Liberty Bell itself, by the main door."
+              },
+              {
+                "id": "on",
+                "label": "Press on",
+                "text": "You leave the Bell to the crowd round the door."
+              }
+            ]
+          },
+          "text": "Pennsylvania's building, a copy of Independence Hall.",
+          "evidence": [
+            "pennsylvania"
+          ]
+        },
+        {
+          "id": "hancock-house",
+          "kind": "look",
+          "at": [
+            4580.0,
+            -10585.0
+          ],
+          "r": 24,
+          "look_at": [
+            4607.0,
+            -10555.0
+          ],
+          "within_deg": 40,
+          "label": "Massachusetts' Hancock House",
+          "task": "Find the copy of Boston's Hancock House",
+          "moment": {
+            "kind": "learn",
+            "text": "A fenced flower garden greets you at the door of John Hancock's Boston house, rebuilt.",
+            "evidence": [
+              "massachusetts"
+            ]
+          },
+          "text": "The Massachusetts Building, a copy of the Hancock House.",
+          "evidence": [
+            "massachusetts"
+          ]
+        },
+        {
+          "id": "mount-vernon",
+          "kind": "look",
+          "at": [
+            4595.0,
+            -10470.0
+          ],
+          "r": 24,
+          "look_at": [
+            4564.0,
+            -10444.0
+          ],
+          "within_deg": 40,
+          "label": "Virginia's Mount Vernon",
+          "task": "Find the copy of George Washington's home",
+          "moment": {
+            "kind": "learn",
+            "text": "Families all over Virginia lent their silver for its dining room.",
+            "evidence": [
+              "virginia"
+            ]
+          },
+          "text": "The Virginia Building, a copy of Mount Vernon.",
+          "evidence": [
+            "virginia"
+          ]
+        },
+        {
+          "id": "eagle-gate",
+          "kind": "reach",
+          "at": [
+            4458.0,
+            -10455.0
+          ],
+          "r": 22,
+          "label": "Utah's Eagle Gate",
+          "task": "Walk through Utah's Eagle Gate",
+          "moment": {
+            "kind": "learn",
+            "text": "Inside Utah's building is a miniature Great Salt Lake.",
+            "evidence": [
+              "utah"
+            ]
+          },
+          "text": "Utah's building, behind a copy of Salt Lake City's Eagle Gate.",
+          "evidence": [
+            "utah"
+          ]
+        }
+      ],
+      "complete": "Five states and five famous houses, in five minutes.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-avenue-of-the-states",
+        "title": "Avenue of the States",
+        "text": "Found Illinois, Independence Hall and the Liberty Bell, the Hancock House, Mount Vernon and Utah's Eagle Gate."
+      },
+      "evidence": [
+        {
+          "id": "illinois",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Illinois ran its own aquarium: live fish, a hatchery and models of fishways.",
+          "locator": "Flinn, p. 151."
+        },
+        {
+          "id": "pennsylvania",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Pennsylvania recreated Independence Hall; the Liberty Bell stood just to the right of the main entrance.",
+          "locator": "Flinn, pp. 159–160."
+        },
+        {
+          "id": "massachusetts",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "A fenced flower garden fronted the reconstruction of Boston's Hancock House.",
+          "locator": "Flinn, pp. 155 and 157."
+        },
+        {
+          "id": "virginia",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Virginia recreated Mount Vernon; families across the state lent silver for the dining room.",
+          "locator": "Flinn, p. 161."
+        },
+        {
+          "id": "utah",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "A replica of Salt Lake City's Eagle Gate stood at Utah's entrance; inside was a miniature Great Salt Lake.",
+          "locator": "Flinn, p. 161."
+        }
+      ]
+    },
+    {
+      "id": "flags-by-the-lake",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 270,
+      "title": "Flags by the Lake",
+      "premise": "Along the North Inlet and the lake, the nations built their pavilions. Visit five of them.",
+      "start": {
+        "at": [
+          4176.0,
+          -11098.0
+        ],
+        "yaw_deg": 40,
+        "label": "The Midway gate at Stony Island Avenue",
+        "how": "Walk in at the Midway gate on Stony Island Avenue, where the Plaisance meets Jackson Park.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "brazil",
+          "kind": "reach",
+          "at": [
+            4560.0,
+            -10950.0
+          ],
+          "r": 28,
+          "label": "Brazil's pavilion",
+          "task": "Find Brazil's pavilion",
+          "moment": {
+            "kind": "learn",
+            "text": "In one courtyard a pyramid stands for a century of Brazil's gold, mined from 1720 to 1820.",
+            "evidence": [
+              "brazil"
+            ]
+          },
+          "text": "The Brazilian Building.",
+          "evidence": [
+            "brazil"
+          ]
+        },
+        {
+          "id": "haiti",
+          "kind": "look",
+          "at": [
+            4780.0,
+            -10920.0
+          ],
+          "r": 24,
+          "look_at": [
+            4806.0,
+            -10895.0
+          ],
+          "within_deg": 40,
+          "label": "The Haitian Pavilion",
+          "task": "Find the Haitian Pavilion and its flag",
+          "moment": {
+            "kind": "learn",
+            "text": "Steps climb to a porch of tall columns, with Haiti's flag over the little dome.",
+            "evidence": [
+              "haiti"
+            ]
+          },
+          "text": "Haiti's pavilion.",
+          "evidence": [
+            "haiti"
+          ]
+        },
+        {
+          "id": "spain",
+          "kind": "look",
+          "at": [
+            4850.0,
+            -10900.0
+          ],
+          "r": 22,
+          "look_at": [
+            4869.0,
+            -10872.0
+          ],
+          "within_deg": 40,
+          "label": "Spain's pavilion",
+          "task": "Find the building with battlements and a square tower",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Spain copied a famous building of Valencia for this one. Which?",
+            "choices": [
+              {
+                "id": "silk",
+                "label": "Its Silk Exchange",
+                "text": "Right: Valencia's Silk Exchange."
+              },
+              {
+                "id": "palace",
+                "label": "A royal palace",
+                "seconds": 10,
+                "text": "Not a palace: it is Valencia's Silk Exchange."
+              },
+              {
+                "id": "cathedral",
+                "label": "Its cathedral",
+                "seconds": 10,
+                "text": "Not the cathedral: it is Valencia's Silk Exchange."
+              }
+            ]
+          },
+          "text": "Spain's pavilion, adapted from the Silk Exchange of Valencia.",
+          "evidence": [
+            "spain"
+          ]
+        },
+        {
+          "id": "germany",
+          "kind": "look",
+          "at": [
+            4790.0,
+            -10860.0
+          ],
+          "r": 20,
+          "look_at": [
+            4819.0,
+            -10843.0
+          ],
+          "within_deg": 40,
+          "label": "Germany's pavilion",
+          "task": "Climb an entrance of Germany's house and look up",
+          "moment": {
+            "kind": "learn",
+            "text": "Germany's national pavilion, with three entrances under its tower. Its German Village is out on the Midway.",
+            "evidence": [
+              "germany"
+            ]
+          },
+          "text": "The German Building, by the lake.",
+          "evidence": [
+            "germany"
+          ]
+        },
+        {
+          "id": "france",
+          "kind": "reach",
+          "at": [
+            4714.0,
+            -10680.0
+          ],
+          "r": 26,
+          "label": "The French Pavilion",
+          "task": "Reach the French Pavilion's courtyard",
+          "moment": {
+            "kind": "learn",
+            "text": "Here France received its guests, behind curving colonnades that join two pavilions.",
+            "evidence": [
+              "france"
+            ]
+          },
+          "text": "The French Government Building and its courtyard.",
+          "evidence": [
+            "france"
+          ]
+        }
+      ],
+      "complete": "Five flags along the lake.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-flags-by-the-lake",
+        "title": "Flags by the Lake",
+        "text": "Visited the pavilions of Brazil, Haiti, Spain, Germany and France along the lake."
+      },
+      "evidence": [
+        {
+          "id": "brazil",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "In one courtyard of Brazil's building a pyramid represented a century of gold mining, 1720 to 1820.",
+          "locator": "Flinn, p. 131."
+        },
+        {
+          "id": "haiti",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Steps led up to a porch with tall columns; the guide shows a flag over a small central dome.",
+          "locator": "Flinn, p. 136, illustration."
+        },
+        {
+          "id": "spain",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Spain adapted the Silk Exchange of Valencia for its building.",
+          "locator": "Flinn, pp. 143 and 145."
+        },
+        {
+          "id": "germany",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Germany's national pavilion had three entrances and a tower; the German Village stood on the Midway.",
+          "locator": "Flinn, p. 136, illustration."
+        },
+        {
+          "id": "france",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "The French commission received guests here; curving colonnades linked two pavilions behind a courtyard.",
+          "locator": "Flinn, p. 135."
+        }
+      ]
+    },
+    {
+      "id": "wonders-of-the-midway",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 300,
+      "title": "Wonders of the Midway",
+      "premise": "The Midway sold wonders at a quarter apiece. Find six of the strangest between the gate and the balloon.",
+      "start": {
+        "at": [
+          4176.0,
+          -11098.0
+        ],
+        "yaw_deg": 260,
+        "label": "The Midway gate at Stony Island Avenue",
+        "how": "Walk in at the Midway gate on Stony Island Avenue, where the Plaisance meets Jackson Park.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "hagenbeck",
+          "kind": "reach",
+          "at": [
+            3814.0,
+            -11112.0
+          ],
+          "r": 22,
+          "label": "Hagenbeck's Animal Show",
+          "task": "Find Hagenbeck's Animal Show",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Hagenbeck's circus: seats from a quarter to a dollar.",
+            "choices": [
+              {
+                "id": "seat",
+                "label": "Buy a circus seat",
+                "seconds": 20,
+                "item": "A Hagenbeck circus ticket",
+                "text": "You take your seat in the circus ring's stands with the crowd."
+              },
+              {
+                "id": "on",
+                "label": "Walk on",
+                "text": "You hear the lions roar behind you."
+              }
+            ]
+          },
+          "text": "Carl Hagenbeck's museum, menagerie and circus.",
+          "evidence": [
+            "hagenbeck"
+          ]
+        },
+        {
+          "id": "moorish-palace",
+          "kind": "reach",
+          "at": [
+            3289.0,
+            -11124.0
+          ],
+          "r": 18,
+          "label": "The Moorish Palace",
+          "task": "Find the Moorish Palace",
+          "moment": {
+            "kind": "learn",
+            "text": "One ticket covers the museum and a theatre. Every other show inside costs a dime.",
+            "evidence": [
+              "moorish"
+            ]
+          },
+          "text": "The Moorish Palace, its museum and theatres.",
+          "evidence": [
+            "moorish"
+          ]
+        },
+        {
+          "id": "st-peters",
+          "kind": "look",
+          "at": [
+            3194.0,
+            -11122.0
+          ],
+          "r": 18,
+          "look_at": [
+            3194.0,
+            -11154.0
+          ],
+          "within_deg": 40,
+          "label": "St. Peter's, in miniature",
+          "task": "Find St. Peter's in Rome, shrunk to fit",
+          "moment": {
+            "kind": "learn",
+            "text": "A miniature of St. Peter's Basilica, a quarter to see.",
+            "evidence": [
+              "st-peters"
+            ]
+          },
+          "text": "The model of St. Peter's, Rome.",
+          "evidence": [
+            "st-peters"
+          ]
+        },
+        {
+          "id": "ice-railway",
+          "kind": "reach",
+          "at": [
+            3144.0,
+            -11153.0
+          ],
+          "r": 9,
+          "label": "The Ice Railway",
+          "task": "Find a sleigh ride in July",
+          "moment": {
+            "kind": "choose",
+            "prompt": "The Ice Railway: two trips on the ice for a dime.",
+            "choices": [
+              {
+                "id": "ride",
+                "label": "Take a sleigh ride",
+                "seconds": 25,
+                "item": "An Ice Railway ticket, two trips for a dime",
+                "text": "Your sled is hauled up the cable and runs down the ice in the July heat."
+              },
+              {
+                "id": "on",
+                "label": "Walk on",
+                "text": "You hear the sleds rattle down the ice behind the buildings."
+              }
+            ]
+          },
+          "text": "The Ice Railway, behind St. Peter's model: an iced loop with one high point, and sleds hauled up by cable.",
+          "evidence": [
+            "ice-railway"
+          ]
+        },
+        {
+          "id": "volcano",
+          "kind": "reach",
+          "at": [
+            3068.0,
+            -11096.0
+          ],
+          "r": 22,
+          "label": "The Volcano of Kīlauea",
+          "task": "Find the volcano on the Midway",
+          "moment": {
+            "kind": "learn",
+            "text": "A panorama brings Hawaii's volcano Kīlauea to Chicago, for fifty cents.",
+            "evidence": [
+              "kilauea"
+            ]
+          },
+          "text": "The Kīlauea panorama, west of the wheel.",
+          "evidence": [
+            "kilauea"
+          ]
+        },
+        {
+          "id": "captive-balloon",
+          "kind": "look",
+          "at": [
+            2958.0,
+            -11106.0
+          ],
+          "r": 20,
+          "look_at": [
+            2922.5,
+            -11062.0
+          ],
+          "within_deg": 40,
+          "label": "The Captive Balloon",
+          "task": "Find the balloon that goes up 1,500 feet",
+          "moment": {
+            "kind": "learn",
+            "text": "A copy of the Paris balloon of 1889 rises 1,493 feet on its cable, three times an hour, sixteen to twenty in its car, for two dollars.",
+            "evidence": [
+              "balloon"
+            ]
+          },
+          "text": "The Captive Balloon's park, beside the Chinese Village.",
+          "evidence": [
+            "balloon"
+          ]
+        }
+      ],
+      "complete": "Lions, a palace, a church, ice in July, a volcano and a balloon, all on one street.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-wonders-of-the-midway",
+        "title": "Wonders of the Midway",
+        "text": "Found Hagenbeck's circus, the Moorish Palace, St. Peter's in miniature, the Ice Railway, the volcano and the Captive Balloon."
+      },
+      "evidence": [
+        {
+          "id": "hagenbeck",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Hagenbeck combined a museum, a menagerie and a circus; a circus seat cost from a quarter to a dollar.",
+          "locator": "Flinn, p. 24."
+        },
+        {
+          "id": "moorish",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "One ticket covered the Moorish Palace's museum and a theatre; other performances inside cost a dime each.",
+          "locator": "Flinn, p. 24."
+        },
+        {
+          "id": "st-peters",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Visitors could see a miniature of St. Peter's Basilica in Rome for a quarter.",
+          "locator": "Flinn, p. 24."
+        },
+        {
+          "id": "kilauea",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "A panorama brought the Hawaiian volcano Kīlauea to Chicago; admission was 50 cents.",
+          "locator": "Flinn, p. 23."
+        },
+        {
+          "id": "ice-railway",
+          "confidence": "attested",
+          "sources": [
+            "wade_rand_mcnally_handbook_wce_1893",
+            "flinn_1893_official_guide",
+            "chicago_dispatch_ice_railway_1893_07_08"
+          ],
+          "text": "Past St. Peter's model the visitor turned south into the Ice Railway, open by 8 July; a trip cost ten cents.",
+          "locator": "Wade, pp. 214-215; Flinn, p. 24; Chicago Dispatch, 8 July 1893."
+        },
+        {
+          "id": "balloon",
+          "confidence": "attested",
+          "sources": [
+            "wade_rand_mcnally_handbook_wce_1893",
+            "flinn_1893_official_guide"
+          ],
+          "text": "The balloon, a copy of the Paris balloon of 1889, carried sixteen to twenty up 1,493 feet three times an hour, for $2.",
+          "locator": "Wade, pp. 212-213; Flinn, p. 24."
+        }
+      ]
+    },
+    {
+      "id": "court-of-honor",
+      "kind": "trek",
+      "length": "medium",
+      "minutes": 8,
+      "par_s": 480,
+      "title": "The Court of Honor",
+      "premise": "Ride the Intramural from the Midway to the Terminal Station, then walk the Grand Basin from the gilded dome to the Peristyle.",
+      "start": {
+        "at": [
+          4176.0,
+          -11098.0
+        ],
+        "yaw_deg": 0,
+        "label": "The Midway gate at Stony Island Avenue",
+        "how": "Walk in at the Midway gate on Stony Island Avenue, where the Plaisance meets Jackson Park.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "intramural",
+          "kind": "board",
+          "vehicle": "intramural",
+          "at": [
+            4197.7,
+            -11065.8
+          ],
+          "r": 20,
+          "ride_to": {
+            "label": "Administration",
+            "at": [
+              4496.6,
+              -12096.3
+            ]
+          },
+          "way": [
+            [
+              4176.0,
+              -11098.0
+            ],
+            [
+              4206.0,
+              -11092.0
+            ],
+            [
+              4206.0,
+              -11008.0
+            ],
+            [
+              4198.1,
+              -11009.0
+            ],
+            [
+              4198.1,
+              -11013.5
+            ],
+            [
+              4197.4,
+              -11031.0
+            ],
+            [
+              4197.7,
+              -11065.8
+            ]
+          ],
+          "label": "The Intramural Railway's Midway station",
+          "task": "Climb to the Intramural platform and board a southbound train",
+          "moment": {
+            "kind": "learn",
+            "text": "Ten cents rides any distance on the first elevated electric railway ever built.",
+            "evidence": [
+              "intramural"
+            ]
+          },
+          "text": "An Intramural train, southbound for the Terminal Station and the Administration Building.",
+          "evidence": [
+            "intramural"
+          ]
+        },
+        {
+          "id": "dome",
+          "kind": "look",
+          "at": [
+            4650.0,
+            -12075.0
+          ],
+          "r": 24,
+          "way": [
+            [
+              4498.5,
+              -12099.0
+            ],
+            [
+              4483.4,
+              -12066.5
+            ],
+            [
+              4484.3,
+              -12064.8
+            ],
+            [
+              4525.5,
+              -12046.6
+            ],
+            [
+              4556.5,
+              -12032.8
+            ],
+            [
+              4570.0,
+              -12030.0
+            ],
+            [
+              4650.0,
+              -12075.0
+            ]
+          ],
+          "look_at": [
+            4716.8,
+            -12043.2
+          ],
+          "within_deg": 35,
+          "label": "The Administration Building",
+          "task": "Get off at Administration and look up at the gilded dome",
+          "moment": {
+            "kind": "learn",
+            "text": "The gilded dome rises 250 feet. Out on the lake, miles away, you can still see it shine.",
+            "evidence": [
+              "administration"
+            ]
+          },
+          "text": "Richard M. Hunt's Administration Building, at the head of the Court of Honor.",
+          "evidence": [
+            "administration"
+          ]
+        },
+        {
+          "id": "fountain",
+          "kind": "look",
+          "at": [
+            4800.0,
+            -12025.0
+          ],
+          "r": 22,
+          "look_at": [
+            4836.3,
+            -11993.3
+          ],
+          "within_deg": 35,
+          "label": "The Columbia Fountain",
+          "task": "Walk round the dome and find MacMonnies' fountain",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Columbia rides her barge, rowed by eight standing figures. The electric fountains beside her play only at night.",
+            "choices": [
+              {
+                "id": "night",
+                "label": "Wait for the night fountains",
+                "seconds": 30,
+                "text": "At dark, hundreds of jets in two rings shoot 150 feet high, lit in colours."
+              },
+              {
+                "id": "on",
+                "label": "Walk on down the Basin",
+                "text": "By day the electric fountains are only pipes in a round bed. You walk on."
+              }
+            ]
+          },
+          "text": "The Columbia Fountain, by Frederick MacMonnies, at the west end of the Grand Basin.",
+          "evidence": [
+            "fountain",
+            "electric-fountains"
+          ]
+        },
+        {
+          "id": "republic",
+          "kind": "look",
+          "at": [
+            5190.0,
+            -11905.0
+          ],
+          "r": 22,
+          "look_at": [
+            5187.1,
+            -11846.8
+          ],
+          "within_deg": 35,
+          "label": "The Statue of the Republic",
+          "task": "Follow the Basin east and face the golden statue",
+          "moment": {
+            "kind": "learn",
+            "text": "She stands 65 feet tall. Four men could sit on one of her hands.",
+            "evidence": [
+              "republic"
+            ]
+          },
+          "text": "Daniel C. French's Republic, facing the Administration Building from the east end of the Basin.",
+          "evidence": [
+            "republic"
+          ]
+        },
+        {
+          "id": "peristyle",
+          "kind": "look",
+          "at": [
+            5232.0,
+            -11866.0
+          ],
+          "r": 20,
+          "look_at": [
+            5262.0,
+            -11816.0
+          ],
+          "within_deg": 35,
+          "label": "The Peristyle and the Columbus Quadriga",
+          "task": "Find the arch in the colonnade, and Columbus above it",
+          "moment": {
+            "kind": "learn",
+            "text": "Columbus rides a four-horse chariot over the arch, high above a colonnade 500 feet long.",
+            "evidence": [
+              "peristyle"
+            ]
+          },
+          "text": "The Peristyle, between the Casino and the Music Hall, with the Columbus Quadriga on its central arch.",
+          "evidence": [
+            "peristyle"
+          ]
+        }
+      ],
+      "complete": "From the dome to the lake, the whole Court of Honor behind you.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-court-of-honor",
+        "title": "The Court of Honor",
+        "text": "Rode the Intramural to the Terminal Station and walked the Grand Basin from the Administration dome past the Columbia Fountain and the Republic to the Peristyle."
+      },
+      "evidence": [
+        {
+          "id": "intramural",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "The Intramural Railway ran round the outside of the grounds; the fare from any point was 10 cents. It was called the first elevated electric railway ever built, and made the whole circuit in twenty minutes.",
+          "locator": "Flinn, pp. 21 and 171."
+        },
+        {
+          "id": "administration",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Richard M. Hunt designed the Administration Building. Its gilded dome, 120 feet across and 250 feet high, could be seen shimmering many miles out on the lake.",
+          "locator": "Flinn, pp. 37 and 43–44."
+        },
+        {
+          "id": "fountain",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Frederick MacMonnies' Columbia Fountain stood in front of the Administration Building at the west end of the Grand Basin: Columbia enthroned on a barge guided by Time, heralded by Fame, and rowed by eight standing figures.",
+          "locator": "Flinn, pp. 38–39."
+        },
+        {
+          "id": "electric-fountains",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "An electric fountain stood on each side of the MacMonnies fountain. They threw water 150 feet high from several hundred jets in two circles; by day only the pipes in their circular beds could be seen.",
+          "locator": "Flinn, p. 40."
+        },
+        {
+          "id": "republic",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Daniel C. French's Statue of the Republic, sixty-five feet tall, faced the Administration Building from the eastern end of the waterway. Four men could find sitting room on one of its hands.",
+          "locator": "Flinn, pp. 40–41."
+        },
+        {
+          "id": "peristyle",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "The Peristyle, 500 feet long, connected the Casino and Music Hall at the end of the Grand Basin. A triumphal arch at its centre carried the Columbus Quadriga, Columbus standing in a four-horse chariot, by D. C. French and E. C. Potter.",
+          "locator": "Flinn, pp. 41–42."
+        }
+      ]
+    }
+  ]
+}

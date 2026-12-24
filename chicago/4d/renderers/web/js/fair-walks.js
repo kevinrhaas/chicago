@@ -4,9 +4,13 @@ import { pavingData } from './paving-data.js';
 import { finish1893 } from './fair-paving-1893.js';
 import { closeWalkEdge } from './fair-curbs.js';
 import * as THREE from 'three';
+import { applySurface1933, ASPHALT, CONCRETE, GRAVEL, CLAY } from './ground-materials-1933.js';
 
 const palette = {
-  '1893': { edging:'#95785e', court:'#e4d6bb', terrace:'#cfb891', promenade:'#dbc39c', path:'#c4aa80' },
+  // T-4417: asphalt, macadam, gravel, brick gutter, plank and trodden earth.
+  '1893': { edging:'#a26a52', court:'#e4d6bb', terrace:'#cfb891', promenade:'#dbc39c', path:'#c4aa80',
+    asphalt:'#c9c3b7', macadam:'#dcccae', gravel:'#d2b98f', plank_ns:'#b39f84', plank_ew:'#b39f84',
+    worn:'#a48d6c' },
   '1933': { edging:'#ac6240', court:'#e2d2b8', terrace:'#dcc5a3', promenade:'#c7bcaa', path:'#c2ad90' }
 };
 
@@ -75,6 +79,9 @@ function finish1933(finish, light, material) {
   material.addEventListener('dispose', () => map.dispose());
 }
 
+/** How far the fair's walks are laid above the ground they follow (their top, where feet and wheels go). */
+export const WALK_LIFT = 0.082;
+
 export function fairWalks(doc, ground, confidence, detail) {
   const year = doc.date.slice(0,4);
   const a = (year === '1893' ? -1 : 2) * Math.PI / 180;
@@ -85,7 +92,7 @@ export function fairWalks(doc, ground, confidence, detail) {
     const positions = [], uv = [], normals = [], flags = [];
     for (let i=0; i<coords.length; i+=2) {
       const e = coords[i]/100, n = coords[i+1]/100;
-      positions.push(e, ground(e,n) + .082, -n);
+      positions.push(e, ground(e,n) + WALK_LIFT, -n);
       normals.push(0,1,0);
       uv.push(c*e - s*n, s*e + c*n);
       flags.push(1);
@@ -95,6 +102,7 @@ export function fairWalks(doc, ground, confidence, detail) {
       const colors=closeWalkEdge(layers,{coords,indices,positions,normals,uv,flags});
       geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
     }
+    if (finish === 'worn') geometry.setAttribute('fairEdge', new THREE.Float32BufferAttribute(rimFlags(indices,coords.length/2),1));
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -114,6 +122,21 @@ export function fairWalks(doc, ground, confidence, detail) {
     mesh.name = 'context:fair:walk:' + finish;
     return mesh;
   });
+}
+
+// Trodden ground fades to turf at its outer boundary: an edge used by one
+// triangle only. fair_walks.py splits each patch into a rim and a core.
+function rimFlags(indices,count) {
+  const sides=new Map(), edge=new Float32Array(count).fill(1);
+  for (let t=0; t<indices.length; t+=3) for (let k=0; k<3; k++) {
+    const a=indices[t+k], b=indices[t+(k+1)%3], key=Math.min(a,b)*count+Math.max(a,b);
+    sides.set(key,(sides.get(key)??0)+1);
+  }
+  for (const [key,used] of sides) if (used===1) {
+    edge[Math.floor(key/count)]=0;
+    edge[key%count]=0;
+  }
+  return edge;
 }
 
 // The existing eight-metre tiles carry the joints. Vary wear on a much
@@ -168,8 +191,11 @@ function wear1933() {
 // Dimensions in metres, stagger in courses and contrast. Match the tile
 // courses in both atlases, using less contrast over the 1893 relief map.
 // The photographs do not resolve exact dimensions or individual joints.
+// T-4417: the gutter border is brick, 8/36 m by 8/72 m in running bond.
+// Asphalt, macadam, gravel and earth have no joints; the plank texture
+// draws its own board gaps.
 const bond1893={
-  edging:[8/12,8/12,.5,.28], terrace:[1,8/12,.5,.28],
+  edging:[8/36,8/72,.5,.42], terrace:[1,8/12,.5,.28],
   court:[1,1,.5,.28], promenade:[1,8/12,.5,.28]
 };
 const bond1933={
@@ -359,6 +385,16 @@ export async function finish1933Paving(meshes,detail) {
       if (!walk) roadWear1933(geometry);
       detail1933(m,wear,grit,walk?.76:.84,walk?.61:.8,walk?'sidewalk':'road',name.split(':').at(-1));
     }
+    // T-4451: the material's own grain underfoot — asphalt aggregate, repairs and
+    // cracks on the carriageways, sand and bug holes in the cement, brick in the
+    // gutter border, rolled stone on the loose paths. The kind of each finish is
+    // a reconstruction (LIBERTIES).
+    const finish=name.split(':').at(-1);
+    const kind=/streets$|leif_eriksen$/.test(name)?ASPHALT:finish==='sidewalks'||name.endsWith('sidewalks')?CONCRETE
+      :finish==='edging'?CLAY:finish==='path'||finish==='worn'?GRAVEL:CONCRETE;
+    applySurface1933(m,{layer:kind,light,wear:kind===ASPHALT||kind===CONCRETE,
+      strength:kind===ASPHALT?1:.85,relief:kind===ASPHALT?1.1:.8,rough:.6,
+      crack:kind===ASPHALT?.5:.32,oil:kind===ASPHALT?.22:.1,seam:kind===ASPHALT?.38:.2});
   }
   // These maps belong to one context, shared across all eight materials.
   ground[0].material.addEventListener('dispose',()=>owned.forEach(map=>map.dispose()));

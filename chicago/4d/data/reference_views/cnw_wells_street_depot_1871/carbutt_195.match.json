@@ -2,7 +2,7 @@
   "structure_id": "cnw_wells_street_depot_1871",
   "view": "carbutt_195",
   "glb": "assets/gltf/cnw_wells_street_depot_1871__depot_1865_1871.glb",
-  "glb_sha256": "78567020073c677ae0a2cdcf46f886e183861840f6c8414030ebfd26426ec4cc",
+  "glb_sha256": "07fca1d660612280381a0c9668a3524ff60ac3311e8ad845be1cbe687e18ecb0",
   "camera_sha256": "1bb59316a85b5b5d75f972c34b74d54c1615c61e30d65dc4834f9b46d296b544",
   "photo_sha256": "f3ed4c0c31f38b9b396609f609291684e0f13ef0aae1490f80f44be9790df09a",
   "side_by_side": "docs/RESEARCH/photo-match/cnw_wells_street_depot_1871/carbutt_195-side-by-side.jpg",
@@ -17,8 +17,8 @@
       "status": "within tolerance"
     },
     {
-      "what": "The lamp on its fluted pedestal beside the track, its lantern and cap; the picture's lantern tapers below, the build's is square.",
-      "status": "within tolerance"
+      "what": "The foreground lamp tapers to the base of its glass. Fluting, metal ribs and the finial follow the photograph. (T-4473)",
+      "status": "fixed"
     },
     {
       "what": "The signal posts with their disc boards and the ground frame, moved 1.4 m south and the discs made smaller and lower to the picture.",

@@ -24,6 +24,8 @@
  * them. A place with no walk near it is let go and its people keep their day at home.
  */
 
+import { surfaceIndex } from './surface-index-1871.js';
+
 const CELL_M = 64;
 const FIND_M = 260;
 const DOOR_SEARCH_M = 9;
@@ -541,33 +543,5 @@ export function placeTown1871(inside, city, river = null) {
  * team reads the roadway it is drawn on, not the crossing walk over it.
  */
 export function roadHeightOf(surfaces = [], cellM = 64) {
-  const cells = new Map();
-  for (const s of surfaces) {
-    if (s?.kind !== 'road' || !Array.isArray(s.a) || !Array.isArray(s.b) || !(s.width_m > 0) || !Number.isFinite(s.y)) continue;
-    const de = s.b[0] - s.a[0], dn = s.b[1] - s.a[1], length = Math.hypot(de, dn);
-    if (!(length > 0)) continue;
-    const row = { a: s.a, ue: de / length, un: dn / length, length, half: s.width_m / 2, y: s.y };
-    const pad = row.half;
-    for (let i = Math.floor((Math.min(s.a[0], s.b[0]) - pad) / cellM); i <= Math.floor((Math.max(s.a[0], s.b[0]) + pad) / cellM); i += 1) {
-      for (let j = Math.floor((Math.min(s.a[1], s.b[1]) - pad) / cellM); j <= Math.floor((Math.max(s.a[1], s.b[1]) + pad) / cellM); j += 1) {
-        // Only the cells the ribbon passes near (a long diagonal ribbon's box is not filled).
-        const ce = (i + .5) * cellM, cn = (j + .5) * cellM;
-        const along = Math.min(length, Math.max(0, (ce - s.a[0]) * row.ue + (cn - s.a[1]) * row.un));
-        if (Math.hypot(ce - (s.a[0] + row.ue * along), cn - (s.a[1] + row.un * along)) > cellM + pad) continue;
-        const key = `${i},${j}`;
-        if (!cells.has(key)) cells.set(key, []);
-        cells.get(key).push(row);
-      }
-    }
-  }
-  return (e, n) => {
-    let y = null;
-    for (const r of cells.get(`${Math.floor(e / cellM)},${Math.floor(n / cellM)}`) ?? []) {
-      const de = e - r.a[0], dn = n - r.a[1];
-      const along = de * r.ue + dn * r.un, across = -de * r.un + dn * r.ue;
-      if (along < 0 || along > r.length || Math.abs(across) > r.half) continue;
-      if (y === null || r.y > y) y = r.y;
-    }
-    return y;
-  };
+  return surfaceIndex(surfaces, cellM, true).heightAt;
 }

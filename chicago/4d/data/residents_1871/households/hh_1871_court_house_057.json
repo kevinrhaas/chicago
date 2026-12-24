@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_009_s_r03",
+   "place_or_structure_id": "context1871_core_0052_040_n_r10",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jennie Keyes at 119 Lake (p. 503); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jennie Keyes at 119 Lake (p. 503); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -90,8 +90,8 @@
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Work",
@@ -115,7 +115,7 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "An office at 10 Madison",
      "grade": "reconstructed"
     }
    ],
@@ -132,7 +132,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jennie Keyes living at 119 Lake (p. 503). She was born about 1811 in Mecklenburg and came to Chicago about 1859. On a working day she leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jennie Keyes living at 119 Lake (p. 503). She was born about 1811 in Mecklenburg and came to Chicago about 1859. On a working day she leaves home in the morning for work at an office at 10 Madison. The family's church is St. Michael's."
     ]
    }
   },

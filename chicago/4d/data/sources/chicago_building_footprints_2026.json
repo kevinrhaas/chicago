@@ -1,0 +1,18 @@
+{
+  "id": "chicago_building_footprints_2026",
+  "type": "dataset",
+  "citation": "City of Chicago Data Portal, Building Footprints (syp8-uezg), read 2026-12-18.",
+  "url": "https://data.cityofchicago.org/resource/syp8-uezg.json",
+  "locator": "bldg_id 838359 (350 E. Cermak), 417715 (3517–33 S. Giles), 419128 (3615–27 S. State), 420309 (3647–57 S. State, 'CHICAGO BEE'), 882027 (2401 S. Wabash), 855875 (3101 S. King Dr).",
+  "tier": 3,
+  "rights_status": "no_known_restrictions",
+  "asset_use": "geometry",
+  "note": "Outlines projected to EPSG:26916 and shifted by (447072.7, 4637395.8) to local metres, as in MIDCITY.md. Modern outlines of surviving buildings; small shifts register them to the project's drawn streets.",
+  "what_it_supplies": [
+    "Plan outlines of the surviving landmarks."
+  ],
+  "what_it_does_not_supply": [
+    "1933 extents where later additions exist."
+  ],
+  "verified": true
+}

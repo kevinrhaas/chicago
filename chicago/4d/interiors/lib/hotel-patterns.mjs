@@ -9,15 +9,26 @@ const schemes = {
   palmer_house_1871:  { ground: [105, 8, 21], ink: [123, 49, 31], tile: [28, 43, 37], cuts: 4, petals: 8, lozenge: true },
   sherman_house_1871: { ground: [8, 44, 74], ink: [32, 75, 88], tile: [24, 29, 41], cuts: 2, petals: 6 },
   tremont_house_1871: { ground: [8, 59, 43], ink: [41, 78, 46], tile: [60, 40, 36], cuts: 4, petals: 4 },
+  // T-4091: the First National Bank's banking room had a marble floor (Chicago Tribune, 18 August
+  // 1868; its basement offices' were white and black tile). The black squares are reconstructed.
+  first_national_bank_1871: { ground: [60, 52, 40], ink: [90, 70, 44], tile: [40, 30, 20], cuts: 2, petals: 4 },
 };
+
+// A guest chamber's window: the blind half down behind drapes hung in over the glass (T-4089).
+const CHAMBER_WINDOWS = { blind: [0.15, 0.35], curtains: true, drapes: 0.2, drape_tint: [128, 44, 46] };
 
 export function hotelFinish(room) {
   const wall = { panel: P.panel, wall: P.paper };
+  // T-4089: the guest floors keep the house's paper and dado. Chambers are carpeted wall to wall;
+  // corridors and stair halls stay boarded under a runner.
+  if (room.id?.startsWith('guest_')) return room.kind === 'chamber'
+    ? { ...wall, floor: P.carpet, floorClass: 'textile', windows: CHAMBER_WINDOWS } : wall;
   switch (room.kind) {
     case 'hotel_hall':
     case 'hotel_lobby':
       // The kit has no marble. Use its pale mineral ground and add veins and joints.
       return { ...wall, floor: P.marble, floorClass: 'lime_plaster' };
+    case 'banking_room': return { floor: P.marble, floorClass: 'lime_plaster' };
     case 'hotel_parlor': return { ...wall, floor: P.carpet, floorClass: 'textile' };
     case 'hotel_dining': return { ...wall, floor: P.parquet, floorClass: 'pine_boards' };
     default: return null;

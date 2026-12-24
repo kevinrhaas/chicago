@@ -153,6 +153,13 @@
     "coach_share": 0.25,
     "fill": 0.55,
     "clear_of_running_m": 3.6,
+    "turnout_clearance": {
+      "ic_east_3": {
+        "through": "ic_main_e",
+        "spacing_m": 4.6,
+        "note": "T-4478. Allow standing cars past this turnout only once the whole car clears the through line by the nominal main-track spacing (two 2.3 m offsets in data/railway/1871_spec.json). Reconstructed. The timetable uses the west main at this turnout, leaving the east main outside its running-way test."
+      }
+    },
     "by_line": {
       "illinois_central": {"fill": 0.93, "between_m": [3, 12], "cars": [6, 14], "seed": 4005,
         "note": "T-4005: Davis 1871 and Flint 1872 draw nearly every track of the Illinois Central's depot yard full of standing cars, so its yard and siding tracks are filled fuller than the others, in longer strings with short gaps. How many cars stood there on 8 October 1871 is not recorded. Reconstructed (L-1871-birdseye-match-4005)."}

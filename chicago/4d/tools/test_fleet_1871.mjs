@@ -33,6 +33,7 @@ register(`data:text/javascript,${encodeURIComponent(`export async function resol
 const THREE = await import('three');
 const { FLEET_KINDS, TEMPLATE_KEYS, buildFleetTemplate } = await import('../renderers/web/js/fleet-model.js');
 const { createVessels } = await import('../renderers/web/js/vessels.js');
+const { prepareStaticTemplate } = await import('../renderers/web/js/upload-release.js');
 
 const ROOT = new URL('../', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
@@ -72,6 +73,16 @@ for (const key of TEMPLATE_KEYS) {
       }
       ok(spars >= 2, `${key}: no line down her spars (a mast thinner than a pixel would vanish)`);
     }
+    // T-4009: expand each indexed hull into its original draw order. Every attribute of
+    // every corner, including the surface and paint mask, must have the original bits.
+    const original = { ...g.attributes };
+    prepareStaticTemplate(g);
+    ok(g.index?.count === tris * 3 && g.attributes.position.count < tris * 3, key + ' did not share corners');
+    const expanded = g.toNonIndexed();
+    for (const [name, a] of Object.entries(original)) {
+      assert.deepEqual(Buffer.from(expanded.attributes[name].array.buffer), Buffer.from(a.array.buffer), key + ' ' + name);
+    }
+    expanded.dispose();
     g.dispose();
   }
 }
@@ -107,18 +118,37 @@ globalThis.fetch = async (u) => (String(u).endsWith('boats/vessels_1871.json')
   ? { ok: true, status: 200, json: async () => doc } : realFetch(u));
 const problems = [];
 const terrain = { groundHeight: () => -3, surfaceHeight: () => 0, isWater: () => true };
-const layer = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems,
+const layer = await createVessels({ lowMem: true, dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems,
   hour: () => h, season: () => sea, fire: () => fireApi });
 ok(problems.length === 0, `problems: ${problems.join('; ')}`);
 ok(layer.fleet && layer.vessels.length === doc.vessels.length, 'the layer did not take the fleet');
 const cam = new THREE.PerspectiveCamera(50, 16 / 9, 1, 8000);
 cam.position.set(900, 60, -60); cam.lookAt(600, 0, -60); cam.updateMatrixWorld();
-const tick = (n = 4, dt = 0.25) => { for (let i = 0; i < n; i++) layer.update(dt, cam); };
+// Simulate each hull's first upload before exercising tier changes, the fire and a pick.
+const uploaded = new Set();
+const tick = (n = 4, dt = 0.25) => {
+  for (let i = 0; i < n; i++) {
+    layer.update(dt, cam);
+    for (const slot of layer.fleet.meshes.values()) {
+      if (!slot?.used || uploaded.has(slot)) continue;
+      const { mesh, aFleet, aSeed } = slot;
+      const g = mesh.geometry;
+      ok(g.userData.uploadReleased && g.boundingBox && g.boundingSphere, mesh.name + ' has no upload marks or bounds');
+      for (const a of [...Object.values(g.attributes), g.index]) {
+        a.onUploadCallback();
+        if (!a.isInstancedBufferAttribute) assert.equal(a.array, null, mesh.name);
+      }
+      ok(mesh.instanceMatrix.array && mesh.instanceColor.array && aFleet.array && aSeed.array, mesh.name + ' lost instance data');
+      uploaded.add(slot);
+    }
+  }
+};
 const at = (id) => layer.vessels.find((v) => v.id === id);
 tick();
 ok(layer.census.drawn === doc.vessels.length, `summer afternoon: ${layer.census.drawn} of ${doc.vessels.length} drawn`);
 ok(layer.census.sailing >= 3, `summer afternoon: ${layer.census.sailing} under canvas`);
 ok(layer.census.near > 0, 'no near hulls in the full template');
+ok(uploaded.size > 0, 'no phone hulls were uploaded');
 const fullNear = layer.census.near;
 // T-4187: a Detail change re-tiers the fleet live, without a reload, and eases it: at the switch
 // nothing moves, then every hull's share of the near template and of being drawn changes by a
@@ -482,6 +512,8 @@ for (const detail of ['full', 'balanced', 'light']) {
   ok(worstNear < 0.2, `${detail}: a hull's share of the near template jumped ${worstNear.toFixed(2)} in one 2 m step (a pop)`);
   ok(worstFar < 0.05, `${detail}: a hull's fade far off jumped ${worstFar.toFixed(2)} in one 2 m step (a pop)`);
   ok(linesMin >= 8, `${detail}: only ${linesMin.toFixed(1)} line ends per drawn rigged hull (masts and rigging would be missing far off)`);
+  ok([...f.fleet.meshes.values()].every(m => !m.mesh.geometry.userData.uploadReleased),
+    detail + ': detail alone must not release hulls');
   f.dispose();
 }
 

@@ -34,9 +34,10 @@ const down=new T.Vector3(0,-1,0);
 const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
 // Use the actual world-space bounds, including the whole float and wakes.
 // The enclosing circle overestimates the clearance required at oblique angles.
-function envelope(mesh, ripples) {
+function envelope(mesh, ripples, float) {
   const box=new T.Box3().setFromObject(mesh,true);
   if(ripples) box.expandByObject(ripples,true);
+  if(float) box.expandByObject(float,true);
   const center=box.getCenter(new T.Vector3());
   const size=box.getSize(new T.Vector3());
   return {name:mesh.name, center:center.setY(0), radius:.5*Math.hypot(size.x,size.z)+.25};
@@ -57,9 +58,10 @@ for(const detail of ['full','light']) {
   const walker=createWalker({camera,terrain,decks:city.decks});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
   const others=city.group.children.filter(m=>/^context:fair:lake:(lagoon_|christopher_columbus)/.test(m.name));
-  assert.equal(others.length,7,'six lagoon boats and the lake steamer');
-  assert.equal(crossings.length,12);
-  // The pier study holds the other four launches and gondolas in local
+  // T-4407: the study's two parked lagoon launches were taken out; the register's five run the circuit
+  assert.equal(others.length,5,'four lagoon boats and the lake steamer');
+  assert.equal(crossings.length,13); // T-4406 adds the South Inlet bridge
+  // The pier study holds the other gondolas, the sailing boat and the Japanese boat in local
   // coordinates with the bow on -X. Test both drawing conventions.
   for(const boat of others) {
     function localTop(x,y,z) {
@@ -84,11 +86,17 @@ for(const detail of ['full','light']) {
   const occupied=others.map(m=>envelope(m));
   let triangles=0,minBridge=Infinity,minBoat=Infinity;
   for(const site of sites) {
-    const {e,n,id,landing}=site;
+    const {id,landing}=site;
     const mesh=city.group.getObjectByName('context:fair:boat:'+id);
+    // T-4407: a boat in service is placed by her service (a gondola starts alongside her
+    // stage, not where the pier study drew her), so measure her where her mesh lies.
+    const e=mesh.position.x,n=-mesh.position.z,heading=-mesh.rotation.y*180/Math.PI;
     assert.equal(city.fairRecord(id)?.sidecar.name,site.label,id+' in Inspect');
     const glints=city.group.getObjectByName(mesh.name+':ripples');
-    const area=envelope(mesh,glints);
+    // T-4407: a hull is placed by its mesh; a landing's float and piles are a mesh of their own.
+    const float=city.group.getObjectByName('context:fair:landing:'+id);
+    assert.equal(!!float,!!landing,id+' landing mesh');
+    const area=envelope(mesh,glints,float);
     for(const other of occupied) {
       const gap=area.center.distanceTo(other.center)-area.radius-other.radius;
       assert.ok(gap>5,id+' too near '+other.name);
@@ -106,11 +114,11 @@ for(const detail of ['full','light']) {
     assert.ok(mesh.geometry.attributes._confidence.array.every(c=>c===1));
     assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
     assert.ok(terrain.isWater(e,n),id);
-    const ray=(x,y,z)=>new T.Raycaster(new T.Vector3(x,y,-z),down).intersectObject(mesh)[0]?.point.y;
+    const ray=(x,y,z)=>new T.Raycaster(new T.Vector3(x,y,-z),down).intersectObjects(float?[mesh,float]:[mesh])[0]?.point.y;
     const canopy=site.kind==='launch'?2.77:1.76;
     assert.ok(Math.abs(ray(e,10,n)-lake-canopy)<.01,'passenger shelter '+id);
     assert.ok(Math.abs(ray(e,lake+.7,n)-lake-.16)<.01,'inset floor '+id);
-    const angle=site.heading*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+    const angle=heading*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
     const at=(x,z)=>[e+x*cos-z*sin,n-x*sin-z*cos];
     const height=(x,z,y=1.4)=>{
       const [u,v]=at(x,z);
@@ -139,9 +147,11 @@ for(const detail of ['full','light']) {
     camera.position.set(e,2,-n);
     city.update(.5,camera);
     assert.notDeepEqual(a.array,original);
+    const v=new T.Vector3();
     for(let i=0;i<a.count;i++) {
-      assert.ok(terrain.isWater(a.getX(i),-a.getZ(i)),id+' bank');
-      assert.ok(a.getY(i)>lake&&a.getY(i)<lake+.03,id+' surface');
+      v.fromBufferAttribute(a,i).applyMatrix4(glints.matrixWorld);
+      assert.ok(terrain.isWater(v.x,-v.z),id+' bank');
+      assert.ok(v.y>lake&&v.y<lake+.03,id+' surface');
     }
     if(!landing) continue;
     for(const z of [.38,.85,1.32]) {

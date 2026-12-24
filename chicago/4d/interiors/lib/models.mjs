@@ -45,6 +45,8 @@ export const DRAWS_INSIDE_BY_TIER = Object.freeze({ light: 60, balanced: 100, fu
 export const drawsInsideFor = (tier) => DRAWS_INSIDE_BY_TIER[tier] ?? DRAWS_INSIDE;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
 const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };
+// The hotel's four contact masks share one RGBA texture, in this channel order.
+export const CONTACT_SHAPE = { chair: 0, solid: 1, table: 2, stair: 3 };
 /** T-4075: the soft patch under a piece that stands on the floor: how far it reaches past the
  *  piece's footprint, how high over the floor it lies (over a rug's textile, 0.007 + its steps),
  *  and how dark it is at its middle (critic 4, 2026-12-12: "nothing casts a shadow ... the barrel,
@@ -150,6 +152,29 @@ class Builder {
     const yaw = Math.atan2(d[0], d[2]), pitch = -Math.asin(Math.max(-1, Math.min(1, d[1] / L)));
     this.at(a, () => this.box(-t / 2, -t / 2, 0, t / 2, t / 2, L), yaw, pitch);
   }
+  /**
+   * A soft stuffed shape (a mattress, a pillow, a tick): a superellipsoid about (cx, cy, cz) with
+   * half sizes hx, hy, hz. e1 rounds it top to bottom and e2 round its plan (near 0 a box, 1 an
+   * ellipsoid), so a mattress keeps flat faces with rolled edges and a pillow puffs to thin edges.
+   * `upper`: only its top half (nv even), as the roll of a cloth over what it covers.
+   */
+  cushion(cx, cy, cz, hx, hy, hz, e1 = 0.3, e2 = 0.2, nu = 28, nv = 10, upper = false) {
+    const f = (x, m) => Math.sign(x) * Math.abs(x) ** m;
+    const P = (u, v) => [cx + hx * f(Math.cos(v), e1) * f(Math.cos(u), e2), cy + hy * f(Math.sin(v), e1),
+      cz + hz * f(Math.cos(v), e1) * f(Math.sin(u), e2)];
+    const UV = (q) => [q[0] + q[2], q[1]];
+    // outward when the face's normal points away from the centre
+    const out = (a, b, c) => { const n = cross(sub(b, a), sub(c, a)); return n[0] * (a[0] - cx) + n[1] * (a[1] - cy) + n[2] * (a[2] - cz) >= 0; };
+    for (let i = 0; i < nu; i++) for (let j = upper ? nv / 2 : 0; j < nv; j++) {
+      const u0 = (i / nu) * 2 * Math.PI, u1 = ((i + 1) / nu) * 2 * Math.PI;
+      const v0 = -Math.PI / 2 + (j / nv) * Math.PI, v1 = -Math.PI / 2 + ((j + 1) / nv) * Math.PI;
+      const a = P(u0, v0), b = P(u1, v0), c = P(u1, v1), d = P(u0, v1);
+      if (j === 0) { if (out(a, c, d)) this.tri(a, c, d, [UV(a), UV(c), UV(d)]); else this.tri(a, d, c, [UV(a), UV(d), UV(c)]); continue; }
+      if (j === nv - 1) { if (out(a, b, c)) this.tri(a, b, c, [UV(a), UV(b), UV(c)]); else this.tri(a, c, b, [UV(a), UV(c), UV(b)]); continue; }
+      if (out(a, b, c)) this.quad(a, b, c, d, [UV(a), UV(b), UV(c), UV(d)]);
+      else this.quad(d, c, b, a, [UV(d), UV(c), UV(b), UV(a)]);
+    }
+  }
   /** A flat rectangle facing up at height y. */
   flat(x0, z0, x1, z1, y) { this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]]); }
 }
@@ -224,6 +249,25 @@ function paddedPanel(B, outline, rings, button = false) {
       B.tri(centre, a, b, [centre, a, b]);
     }
   });
+}
+
+
+/**
+ * A bed's mattress and pillows, stuffed and rounded (owner 2026-12-19: "those mattresses and
+ * pillows are absurdly square"): the mattress w x d from y0, `mat` thick, centred at zc (the
+ * plan's centre by default), its edges rolled; pillows (two side by side on a bed over 1.1 m
+ * wide, else one) puffed to thin edges, leaning a little back toward the head (-z).
+ */
+function bedding(B, w, d, y0, mat, p, zc = 0) {
+  if (w < 0.05 || d < 0.05 || mat < 0.01) return;
+  B.cushion(0, y0 + mat / 2, zc, w / 2, mat / 2, d / 2, 0.22, 0.22, 24, 6);
+  if (p.pillow === false) return;
+  const n = w > 1.1 ? 2 : 1, gap = 0.04, pw = Math.min(0.7, (w - 0.08 - gap * (n - 1)) / n), ph = Math.min(0.16, 0.08 + mat * 0.4), pd = Math.min(0.4, d * 0.22);
+  const z = zc - d / 2 + 0.05 + pd / 2;
+  for (let k = 0; k < n; k++) {
+    const x = (k - (n - 1) / 2) * (pw + gap);
+    B.at([x, y0 + mat + ph * 0.38, z], () => B.cushion(0, 0, 0, pw / 2, ph / 2, pd / 2, 0.7, 0.35, 12, 6), 0, -0.22);
+  }
 }
 
 export const FAMILIES = {
@@ -518,7 +562,10 @@ export const FAMILIES = {
   /** A bed: posts, rails, head and foot boards, a tick or mattress and its bedding (or a cot, bunk, crib, guard bed). */
   bed(B, [w, h, d], p) {
     const style = p.style ?? 'post', railH = p.rail_h ?? 0.35, mat = p.mattress ?? 0.18, z0 = -d / 2, z1 = d / 2;
-    if (style === 'tick') { B.as('cloth', () => B.box(-w / 2, 0, z0, w / 2, h, z1, '-y')); return; }
+    if (style === 'tick') { B.as('cloth', () => B.cushion(0, h / 2, 0, w / 2, h / 2, d / 2, 0.45, 0.25, 16, 6)); return; }
+    // only the mattress, its underside just under the side rails' top (rail_h): drawn with a
+    // generated bedstead (models.json glb.with), whose image-to-3D frame comes without one
+    if (style === 'mattress') { B.as('cloth', () => bedding(B, w, d, railH - 0.05, mat + 0.05, p)); return; }
     if (style === 'guard') {
       // a guard-room's sloping plank bed: a platform raised at the wall
       B.as('frame', () => {
@@ -533,14 +580,35 @@ export const FAMILIES = {
       const round = style === 'iron' || style === 'crib' || style === 'post';
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         const x = sx * (w / 2 - postT / 2), z = sz * (d / 2 - postT / 2);
-        const top = style === 'post' ? h : sz < 0 ? h : style === 'headboard' || style === 'panel' ? Math.min(h, railH + 0.55) : style === 'iron' ? h * 0.75 : h;
+        const top = style === 'post' ? h : sz < 0 ? (p.crest ? h - 0.34 : h) : style === 'headboard' || style === 'panel' ? Math.min(h, railH + 0.55) : style === 'iron' ? h * 0.75 : h;
         if (round) B.rod([x, 0, z], [x, top, z], postT / 2, 6); else B.box(x - postT / 2, 0, z - postT / 2, x + postT / 2, top, z + postT / 2, '-y');
       }
       for (const y of tiers) {
         for (const sx of [-1, 1]) B.box(sx * (w / 2 - 0.03) - 0.02, y - 0.12, z0, sx * (w / 2 - 0.03) + 0.02, y, z1);
         for (const sz of [-1, 1]) B.box(-w / 2, y - 0.12, sz * (d / 2 - 0.03) - 0.02, w / 2, y, sz * (d / 2 - 0.03) + 0.02);
       }
-      if (style === 'headboard' || style === 'panel') {
+      if ((style === 'headboard' || style === 'panel') && p.crest) {
+        // T-4089: a first-class house's walnut bedstead of the 1860s, its headboard rising in a
+        // moulded cap to a carved crest, with sunk panels; the foot board panelled to match
+        const cap = h - 0.42;
+        B.box(-w / 2, railH, z0, w / 2, cap, z0 + 0.05, '-y');
+        B.box(-w / 2 - 0.03, cap, z0 - 0.02, w / 2 + 0.03, cap + 0.08, z0 + 0.08);
+        B.box(-w * 0.34, cap + 0.08, z0, w * 0.34, cap + 0.22, z0 + 0.05);
+        B.box(-w * 0.2, cap + 0.22, z0, w * 0.2, h - 0.08, z0 + 0.05);
+        B.box(-w * 0.24, h - 0.08, z0 - 0.01, w * 0.24, h, z0 + 0.06);
+        for (const sx of [-1, 1]) {
+          B.box(sx * w * 0.34 - (sx > 0 ? 0 : 0.06), cap + 0.08, z0 - 0.005, sx * w * 0.34 + (sx > 0 ? 0.06 : 0), cap + 0.3, z0 + 0.055);
+          // the two sunk panels of the headboard, framed by a raised moulding
+          const a = sx < 0 ? -w / 2 + 0.1 : 0.05, b = sx < 0 ? -0.05 : w / 2 - 0.1;
+          B.box(a, railH + 0.62, z0 + 0.05, b, railH + 0.66, z0 + 0.07);
+          B.box(a, cap - 0.12, z0 + 0.05, b, cap - 0.08, z0 + 0.07);
+          B.box(a, railH + 0.66, z0 + 0.05, a + 0.04, cap - 0.12, z0 + 0.07);
+          B.box(b - 0.04, railH + 0.66, z0 + 0.05, b, cap - 0.12, z0 + 0.07);
+        }
+        const foot = railH + 0.62;
+        B.box(-w / 2, railH, z1 - 0.05, w / 2, foot, z1, '-y');
+        B.box(-w / 2 - 0.02, foot, z1 - 0.07, w / 2 + 0.02, foot + 0.06, z1 + 0.01);
+      } else if (style === 'headboard' || style === 'panel') {
         B.box(-w / 2, railH, z0, w / 2, h - 0.05, z0 + 0.04, '-y');
         B.box(-w / 2 - 0.02, h - 0.1, z0 - 0.02, w / 2 + 0.02, h, z0 + 0.06);
         B.box(-w / 2, railH, z1 - 0.04, w / 2, Math.min(h, railH + 0.5), z1, '-y');
@@ -558,17 +626,17 @@ export const FAMILIES = {
       }
       if (style === 'post' && p.tester) for (const sx of [-1, 1]) B.box(sx * (w / 2) - 0.02, h - 0.05, z0, sx * (w / 2) + 0.02, h, z1);
     });
-    B.as('cloth', () => {
-      for (const y of tiers) B.box(-w / 2 + 0.05, y, z0 + 0.06, w / 2 - 0.05, y + mat, z1 - 0.05);
-      if (p.pillow !== false) for (const y of tiers) B.box(-w / 2 + 0.12, y + mat, z0 + 0.08, w / 2 - 0.12, y + mat + 0.1, z0 + 0.4);
-    });
+    B.as('cloth', () => { for (const y of tiers) bedding(B, w - 0.16, d - 0.15, y, mat, p, 0); });
   },
 
   /** A stove: a box stove, a parlour stove, a cook stove, a range, a laundry stove, a furnace; legs, hearth plate and pipe. */
   stove(B, [w, h, d], p) {
     const style = p.style ?? 'box', legH = p.legs ?? 0.18, pipe = p.pipe ?? 0.9, pr = p.pipe_r ?? 0.065;
     B.as('iron', () => {
-      if (style === 'parlour' || style === 'laundry' || style === 'furnace_round') {
+      if (style === 'fittings') {
+        // only its pipe: drawn with a generated stove (models.json glb.with), whose own body comes
+        // from its GLB (furniture-draw.mjs sets the pipe on the GLB's top)
+      } else if (style === 'parlour' || style === 'laundry' || style === 'furnace_round') {
         const r = Math.min(w, d) / 2 * 0.85, base = style === 'furnace_round' ? 0 : legH;
         if (base) for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; B.rod([Math.sin(a) * r * 0.8, 0, Math.cos(a) * r * 0.8], [Math.sin(a) * r * 0.7, base, Math.cos(a) * r * 0.7], 0.02, 4); }
         const top = style === 'furnace_round' ? h * 0.8 : h * 0.86;
@@ -1083,6 +1151,24 @@ export const FAMILIES = {
   /** A cloth over a piece: a cover, coverlet, blanket, towel or sacking (a top and a skirt falling `drop` m at its sides). */
   drape(B, [w, h, d], p) {
     const drop = p.drop ?? 0.15, t = Math.max(h, 0.008);
+    // soft (owner 2026-12-19, of the beds: "absurdly square"): the cloth rolls over the edges and
+    // corners of what it covers and falls `drop` m, one soft shape, not a lid and four boards
+    if (p.soft) {
+      const r = Math.min(0.05, drop / 2);
+      B.as('body', () => {
+        // the top: the upper half of a soft shape, rolling down r m at the edges ...
+        B.cushion(0, t - r, 0, w / 2, r, d / 2, 0.45, 0.3, 24, 6, true);
+        // ... and the skirt, straight down from the roll to `drop` under the top
+        const f = (x, m) => Math.sign(x) * Math.abs(x) ** m, nu = 24;
+        for (let i = 0; i < nu; i++) {
+          const a0 = (i / nu) * 2 * Math.PI, a1 = ((i + 1) / nu) * 2 * Math.PI;
+          const P = (a, y) => [w / 2 * f(Math.cos(a), 0.3), y, d / 2 * f(Math.sin(a), 0.3)];
+          const q0 = P(a0, t - r), q1 = P(a1, t - r), q2 = P(a1, -drop), q3 = P(a0, -drop);
+          B.quad(q0, q1, q2, q3, [[q0[0] + q0[2], q0[1]], [q1[0] + q1[2], q1[1]], [q2[0] + q2[2], q2[1]], [q3[0] + q3[2], q3[1]]]);
+        }
+      });
+      return;
+    }
     B.as('body', () => {
       B.box(-w / 2, 0, -d / 2, w / 2, t, d / 2, '-y');
       if (drop > 0) {
@@ -1323,6 +1409,20 @@ export function tintOf(kit, model, cls, roles, entry) {
 }
 
 /**
+ * A generated piece's tint on its colour region (models.json glb.regions[0]: { role, alpha, mean
+ * (the photo's sRGB mean there) }), linear: the colour the kind's entry wants for that role over
+ * the photo's own, or 1 (the piece as photographed) when the entry leaves the role alone.
+ */
+export function regionTintOf(kit, model, entry) {
+  const r = kit.models[model]?.glb?.regions?.[0];
+  if (!r || !entry?.materials?.[r.role]) return [1, 1, 1];
+  const m = partMaterial(kit, model, r.role, entry);
+  const c = m?.colour ?? (m?.tint ? null : null);
+  if (!c) return [1, 1, 1];
+  return c.map((v, k) => Math.min(8, lin(v) / Math.max(0.02, lin(r.mean[k]))));
+}
+
+/**
  * The instances a furnished and dressed plan draws. Answers { year, models: [model ids],
  * draws: [{ model, cls, stand_in, instances: Uint32Array, tints: Float32Array (rgb, one an
  * instance) }], instances: { model: Uint16Array, room: Uint16Array (plan.rooms index, 0xffff for
@@ -1331,7 +1431,7 @@ export function tintOf(kit, model, cls, roles, entry) {
  * small or wall layers), kind: [piece ids] }, missing: [kinds with no model] }.
  * A draw is one model's part in one class: one instanced draw on the page.
  */
-export function instancesOf(plan, kit) {
+export function instancesOf(plan, kit, flights = []) {
   const year = plan.year;
   const rooms = new Map((plan.rooms ?? []).map((r, i) => [r.id, i]));
   const parts = new Map((plan.parts ?? []).map((p) => [p.id, p]));
@@ -1341,6 +1441,23 @@ export function instancesOf(plan, kit) {
   const models = [], modelIx = new Map(), list = [], missing = new Set();
   // T-4075: a thing set on shelving stands on one of its boards: the highest board top at or
   // under the height the dressing asked (dress.mjs SHELF_ROWS_M), where it floated between them
+  // owner 2026-12-19 (the beds "absurdly square"): a coverlet or blanket lies on the bed's
+  // mattress, its top just over the mattress's as the bed is drawn (the model squashed to the
+  // piece's height, or a generated bedstead's mattress companion), where it floated a fixed
+  // 0.6 m up, over a squashed bed's mattress like a second one
+  const onBed = (thing) => {
+    const host = thing.on ? slotById.get(thing.on) : null;
+    const hm = host ? modelFor(kit, host.piece, year, byRoom.get(host.room)?.kind) : null, hs = hm ? kit.models[hm.id] : null;
+    if (!hs || hs.family !== 'bed') return null;
+    const comp = hs.glb?.with ? kit.models[hs.glb.with] : null;
+    if (hs.glb && !(comp?.params?.style === 'mattress')) return null;
+    const p = (comp ?? hs).params ?? {}, Hn = hs.size[1];
+    if (p.style === 'tick') return Hn * (host.height_m > 0 && hs.scale !== 'xz' ? host.height_m / Hn : 1) + 0.005;
+    if (p.style === 'guard') return null;
+    const top = (p.rail_h ?? 0.35) + (p.mattress ?? 0.18);
+    const sy = !comp && host.height_m > 0 && hs.scale !== 'xz' ? host.height_m / Hn : 1;
+    return top * sy + 0.005;
+  };
   const onShelf = (thing, h) => {
     const host = thing.on ? slotById.get(thing.on) : null;
     const hm = host ? modelFor(kit, host.piece, year, byRoom.get(host.room)?.kind) : null, hs = hm ? kit.models[hm.id] : null;
@@ -1352,10 +1469,12 @@ export function instancesOf(plan, kit) {
     const ok = tops.filter((y, k) => y <= thing.base_m + 0.05 && (k === n - 1 || y + h <= tops[k + 1] - 0.022 * sy));
     return ok.length ? ok[ok.length - 1] : null;
   };
+  const hotel = year === 1871 && plan.rooms?.some(r => r.kind === 'hotel_lobby');
   const flats = new Map(), contacts = [];
   const take = (thing, layer) => {
     const r = byRoom.get(thing.room);
-    const m = modelFor(kit, thing.piece, year, r?.kind);
+    // T-4089: a hotel's guest chamber takes the house's own furniture where the kit has it
+    const m = modelFor(kit, thing.piece, year, r?.kind === 'chamber' && r.id?.startsWith('guest_') ? 'hotel_chamber' : r?.kind);
     if (!m) { missing.add(thing.piece); return; }
     if (!modelIx.has(m.id)) { modelIx.set(m.id, models.length); models.push(m.id); }
     const spec = kit.models[m.id], [nw, nh, nd] = spec.size;
@@ -1372,6 +1491,7 @@ export function instancesOf(plan, kit) {
     const w = thing.footprint[0], d = thing.footprint[1];
     const h = spec.scale === 'xz' || flat ? nh : (thing.height_m > 0 ? thing.height_m : nh);
     if (!flat && layer !== 'furniture') { const board = onShelf(thing, h); if (board !== null) y = floor + board; }
+    if (thing.place === 'cover') { const top = onBed(thing); if (top !== null) y = floor + top; }
     const sx = w / nw, sy = nh > 0 ? h / nh : 1, sz = d / nd;
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
@@ -1380,7 +1500,10 @@ export function instancesOf(plan, kit) {
     // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
     if (!flat && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
       const gw = w + 2 * CONTACT.grow_m, gd = d + 2 * CONTACT.grow_m;
-      contacts.push({ room: rooms.get(thing.room),
+      const shape = spec.family === 'chair' ? CONTACT_SHAPE.chair
+        : spec.family === 'table' && !spec.params?.round && !['trestle', 'pedestal'].includes(spec.params?.legs)
+          ? CONTACT_SHAPE.table : CONTACT_SHAPE.solid;
+      contacts.push({ room: rooms.get(thing.room), owner: list.length, shape,
         matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
     }
     list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry,
@@ -1399,7 +1522,27 @@ export function instancesOf(plan, kit) {
     kind: list.map((x) => x.kind),
   };
   list.forEach((x, i) => { instances.matrix.set(x.matrix, i * 16); instances.centre.set(x.centre, i * 3); });
+  // Reuse the walk's signed flight direction. The well can be longer than the steps.
+  // Local +z runs uphill, so the plane's high-v edge is on the lower landing.
+  if (hotel) for (const { id, below, profile, y0 } of flights) {
+    const stair = plan.stairs.find(s => s.id === id);
+    const { alongX, dir, foot, risers, tread } = profile;
+    const run = (risers - 1) * tread, across = stair.polygon.map(p => p[alongX ? 1 : 0]);
+    // The Palmer guest stair runs flush against the reception room's outside wall.
+    const wall = byRoom.get(below).polygon.map(p => p[alongX ? 1 : 0]);
+    const lo = Math.max(Math.min(...wall), Math.min(...across) - CONTACT.grow_m);
+    const hi = Math.min(Math.max(...wall), Math.max(...across) + CONTACT.grow_m);
+    const mid = (lo + hi) / 2, width = hi - lo, depth = run + 0.5;
+    const dx = alongX ? dir : 0, dz = alongX ? 0 : dir, centre = foot + dir * run / 2;
+    contacts.push({ room: rooms.get(below), owner: -1, shape: CONTACT_SHAPE.stair,
+      matrix: [dz * width, 0, -dx * width, 0, 0, 1, 0, 0, dx * depth, 0, dz * depth, 0,
+        alongX ? centre : mid, y0 + CONTACT.lift_m, alongX ? mid : centre, 1] });
+  }
   const contact = { room: Uint16Array.from(contacts, (x) => x.room ?? 0xffff), matrix: new Float32Array(contacts.length * 16) };
+  if (hotel) {
+    contact.shape = Uint8Array.from(contacts, x => x.shape);
+    contact.owner = Int32Array.from(contacts, x => x.owner);
+  }
   contacts.forEach((x, i) => contact.matrix.set(x.matrix, i * 16));
   const draws = [];
   models.forEach((id, mi) => {
@@ -1410,7 +1553,11 @@ export function instancesOf(plan, kit) {
         ix.push(i);
         tints.push(...tintOf(kit, id, cls, roles, x.entry));
       });
-      draws.push({ model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) });
+      const draw = { model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) };
+      // a generated piece's own instance colours (furniture-draw.mjs draws them on its region, not
+      // the procedural fallback's): 1 unless the kind's entry re-colours the region's role
+      if (kit.models[id]?.glb?.regions?.length) draw.gtints = Float32Array.from(ix.flatMap((i) => regionTintOf(kit, id, list[i].entry)));
+      draws.push(draw);
     }
   });
   return { year, models, draws, instances, contact, missing: [...missing] };

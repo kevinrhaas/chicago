@@ -187,7 +187,7 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     // station is also one of Go to's Stops.
     const stop = isStop(p);
     targets.push({ ...p, kind: 'place', group: 'landmarks', local_e: p.e, local_n: p.n, presence: null, ...(stop ? { stop } : {}),
-      search: normal([p.id.replace(/[_:]/g, ' '), p.label, p.title, p.sub, 'place landmark', stop && 'stop transit'].filter(Boolean).join(' ')) });
+      search: normal([p.id.replace(/[_:]/g, ' '), p.label, p.title, p.sub, p.keywords, 'place landmark', stop && 'stop transit'].filter(Boolean).join(' ')) });
   }
   for (const i of index?.intersections ?? []) {
     targets.push({ ...i, kind: 'intersection', group: 'corners', label: i.label || i.id,
@@ -341,7 +341,7 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     }
     if (t.kind === 'place' || t.directory) {
       if (t.directory && !router?.blockedAt) return null;
-      if (t.from === 'transit:1933' && Number.isFinite(t.platformY)) {
+      if (/^transit:(1893|1933)$/.test(t.from ?? '') && Number.isFinite(t.platformY)) {
         return { ...t, standOff:{e:t.e,n:t.n,y:t.platformY}, structureId:null, limit:null };
       }
       const open = openNear(t.e, t.n, !!t.directory || t.from?.startsWith('fair:'));

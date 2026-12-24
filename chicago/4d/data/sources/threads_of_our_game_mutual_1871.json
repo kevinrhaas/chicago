@@ -1,0 +1,23 @@
+{
+  "id": "threads_of_our_game_mutual_1871",
+  "type": "website",
+  "citation": "\"1871 Mutual, New York\", Threads of Our Game (threadsofourgame.com).",
+  "author": "Craig Brown",
+  "date": "undated",
+  "describes_date": "1871",
+  "repository": "threadsofourgame.com",
+  "url": "https://www.threadsofourgame.com/?p=10547",
+  "locator": "Spirit of the Times, 18 March 1871: 'white flannel shirt and pants', an 'M' on the breast, a white cap and green stockings; the letter 'M' 'worked in German text on the breast', green in Peck & Snyder's 1873 illustration.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read in T-4175 (December 2026). The page quotes the newspapers named in `locator`; the drawings on it are the site's own and are not used.",
+  "what_it_supplies": [
+    "The Mutuals' green stockings over white flannel",
+    "The green German-text 'M' on the breast"
+  ],
+  "what_it_does_not_supply": [
+    "The 'M''s exact letterform and size"
+  ]
+}

@@ -1,0 +1,96 @@
+# South Side landmarks, July 1933 (T-4401)
+
+Seven named buildings now stand on the South Side around the fair. Each is
+drawn from photographs, and its plan comes from the City of Chicago Building
+Footprints. Data: `tools/south_landmarks_1933.py` (installed through
+`care_1933.install`, so the block fill leaves its ground free). Drawing:
+`renderers/web/js/south-landmarks-1933.js`. Check: `tools/test_south_landmarks_1933.py`.
+Each one can be clicked. Its card shows the history and sources, and the
+photographs are listed on the Images tab.
+
+## Registration
+
+The plans are City of Chicago Building Footprints (`syp8-uezg`), projected to
+EPSG:26916 and shifted by (447072.7, 4637395.8), as in MIDCITY.md. Checked on
+the Old Colony Building, the recipe puts 362038 at (735.7, −1127.3) against
+MIDCITY's (736, −1127). The project's South Side streets were traced from the
+1926 USGS sheet and sit a few metres off the modern grid. Where a footprint
+crossed a drawn street plus its 2.2 m margin, the building was moved, never
+cut:
+
+| Building | Footprint | Adjustment |
+| --- | --- | --- |
+| Lakeside Press | 838359 | Clipped to the drawn block: the nub north of the drawn 21st Street and the small Calumet annex are dropped |
+| Quinn Chapel | 882027 | 2 m east of the drawn Wabash ribbon |
+| Overton Hygienic | 419128 | 3.5 m north of the drawn 36th Place |
+| Chicago Bee | 420309 | none |
+| Eighth Regiment Armory | 417715 | none |
+| Olivet Baptist | 855875 | none (simplified to three rectangles) |
+| Victory Monument | none (an object, not a building) | Placed in the boulevard parkway just south of 35th. The NR form puts it on the median. The real centreline is about e 1683; the project draws South Park as one 10.5 m ribbon at e 1707, so the monument stands 17 m west of that ribbon |
+
+## The buildings and their pictures
+
+| id | Stood on 1 July 1933 | Pictures read (data/sources) | What is estimated |
+| --- | --- | --- | --- |
+| `lakeside_press_1933` | Built 1912–29. NR form: it "retains its 1929 appearance" | `commons_calumet_plant_photos_2008` (A tower, B tower and long front, C tower base, D piers and spandrels). Text: `nrhp_calumet_plant_donnelley_1983` | Storey heights (ground 5.8 m, then 7 floors to a 37.5 m parapet; tower 62 m to its roof), bay width 6.1 m, sash colour (photographed green, kept), the court, and the omitted lettering |
+| `eighth_regiment_armory_1933` | Built 1914–15 | `commons_eighth_regiment_armory_1915` (Chicago Daily News, 25 June 1915: front with crenellated towers, drill hall wall). Text: `nrhp_eighth_regiment_armory_1986` | The plan inside the footprint: the photo shows the pale drill-hall gable end facing south close behind the brick front, and the NR text says the hall spans nearly the full depth, so the hall is drawn in the south 30.4 m behind a 4.2 m brick range on Giles, with three-storey offices to the north; that split, the ridge direction (north–south, from the gable), the south extent (the modern footprint is used whole and may include later work) and the heights are estimates |
+| `overton_hygienic_1933` | Built 1922–23 | `commons_overton_hygienic_2008` (State Street front and 36th Place side). Text: `nrhp_overton_hygienic_1986` | Shopfront divisions; window groups simplified to 2-2-3-3-3-2-2 on State Street; brick colour taken from the restored photograph, though the NR calls it yellow-brown wire-cut |
+| `chicago_bee_1933` | Built 1929–31 | `commons_chicago_bee_2007` (file 3: the whole State Street front; file 1: the black and gold doorway). Text: `nrhp_chicago_bee_1986` | 8 bays of paired windows (the photo shows about 15 to 16 windows a floor). Brick annex at the south end: its 1933 state is unknown |
+| `quinn_chapel_1933` | Built 1891–92, "virtually unchanged" (NR 1979) | `commons_quinn_chapel_2013` (from 24th and Wabash). Text: `nrhp_quinn_chapel_1979` | Eave 10.5 m, ridge 19.5 m, NW tower 26.5 m plus roof to 34 m, SW tower 19 m plus roof to 24 m; dormers and buttresses as simple blocks |
+| `olivet_baptist_1933` | Built 1874–76; Olivet's from 1918 | `negro_in_chicago_1922_olivet` (1922 plate, from the north-west). Text: `preservation_chicago_olivet` (steeple about 160 ft) | The spire's survival to 1933 (no removal date found); eave 13 m, ridge 25 m, belfry and SW tower heights |
+| `victory_monument_1933` | Dedicated 1928. The doughboy on top was added in **1936**, so it is left off | `commons_victory_monument_2007`. Text: `nrhp_victory_sculpture_1986` | Height 8.8 m; the rest scaled from the photograph (T-4437): a plain base 4.6 m across and 1.7 m high, a moulded step, the drum 3.1 m across, four niches 2.2 m wide and 4 m high, fluted pilasters between, a frieze of carved panels and a moulded cornice. Granite and bronze take the fair's stone and metal finishes. **The relief figures (a soldier, a mother, Columbia) and the eagle are not modelled**: each niche shows its bronze ground. No figure in this project is made of boxes, and none is ready for a bronze relief |
+| `chicago_coliseum_1933` (T-4421) | Built 1899–1900; in use to 1971 | Plan and heights: `sanborn_1911_chicago_v3_sheet_12` (hall "65' to top", annex 40 ft, storage 20 ft, tower 60 ft, the front on Wabash). Picture: `commons_chicago_coliseum_lawrence_c1906` (the Wabash front from the north-west). Text: `wikipedia_chicago_coliseum` | The plan is registered to the drawn 100 ft Wabash Avenue (front on its east line) and to 14th Street (the hall's north wall 146.5 m south of 14th's south line). Estimated: eave 12.5 m and the roof's curve, the stone front 6.8 m, the towers' radii and heights (only the 60 ft tower is on the sheet), the arched windows and gables, the colours (the photograph is black and white), and its 1933 state (the photograph is c. 1906). A paved forecourt meets the walk, as in the photograph |
+| `binga_arcade_1933` (T-4426) | Bank 1924, arcade 1929 (IIT; the 1950 sheet says built 1928); the arcade was demolished in 1965 | Plan: `sanborn_1950_chicago_v4_sheet_76` (the 35th St. Arcade Bldg., about 125 by 52 ft, five storeys and basement; the bank north of it, 23 ft wide, two storeys at the front). Pictures: `iit_binga_arcade_arf_offices` (IIT Archives 1998.199_BB-01, 1946, the corner from the south-east; 1998_199_SS3-01, the bank front from above) | Drawn by eye to the photographs (gaps-3b) and graded attested. Estimated: the colours (black-and-white photographs), the storey heights (21 m to the parapet), the flattened ornament, and the 1933 state (the photographs are from 1946 and later). No camera has been solved yet. T-4437: its plain brick side and rear walls take the South Side's brick courses (south-walls-1933.js), and Go to stands on the State Street walk facing its front, not on the lawn behind it |
+
+The photographs were read at 1280 px. No camera was solved into
+`data/reference_views/` this round, and no `photo_match.mjs` comparison was
+run. Each model was checked by eye against its picture in the T-4401 shots
+(`/mnt/project-files/1933-round/T-4401/`). The image gate is still open for
+all seven (see leftovers). The Coliseum (T-4421) was checked by eye against the
+Lawrence photograph in `/mnt/project-files/1933-round2/T-4421/`; no camera was solved. T-4426 solved a camera on that photograph
+(`data/reference_views/chicago_coliseum_1933/lawrence_c1906.json`, rms 4.2 px). The building is
+drawn by `south-landmarks-1933.js` and has no committed GLB, so
+`tools/export_landmark_review_1933.mjs` writes a review GLB into the untracked
+`.landmark-review/` for `photo_match.mjs --glb`. The Coliseum was rebuilt until the side-by-side
+showed nothing a visitor would notice (`docs/RESEARCH/photo-match/chicago_coliseum_1933/`).
+Through the camera the photograph puts the clerestory's top at 24.9 m, about 5 m above the
+sheet's "65' to top" plus its 6 ft raise. The photograph is followed and the disagreement is
+written in the camera's solve. `image_gate.mjs` still reports "no GLB in assets/manifest.json"
+for it, because the gate looks for a manifest GLB.
+
+## Michael Reese Hospital, 1 July 1933 (gaps-3b)
+
+Eight records, from the Sanborn vol. 3 sheet 128 in its 1911 edition (`sanborn_1911_chicago_v3_sheet_128`) and as corrected to 1950 (`sanborn_1950_chicago_v3_sheet_128`). The 1950 sheet prints most buildings' dates. Anything it dates after July 1933 is left off; what it leaves undated is taken from the 1911 sheet.
+
+| id | Date (sheet) | Storeys | Notes |
+| --- | --- | --- | --- |
+| `michael_reese_hospital_1933` | built 1905–06 (1950); traced on the 1911 sheet | 6½ | Brick and tile fireproof. The 1943 north wing on Ellis, the 1950 cold storage and the 1941 east block are later and left off |
+| `reese_surgical_building_1933` | built 1925–27 | 3 | Concrete frame, brick walls. Clipped where it meets the main building |
+| `reese_nurses_school_1933` | 1923 (7 storeys); wing to 28th St 1930 (8); auditorium (1) | 7, 8, 1 | The 1945 nurses' home on Cottage Grove is left off |
+| `reese_dispensary_1933` | 1st and 2nd storeys 1928; 3rd–4th 1939; 5th–6th 1948 | 2 | |
+| `reese_hahnemann_home_1933` | on both sheets | 3½, 2 | Nurses' home of the Hahnemann Hospital |
+| `reese_power_house_1933` | 1911 sheet | 4, 3, 2 | A nurses' home, the shops and the dynamo room with a 165 ft concrete chimney. By 1950 a boiler room with a 200 ft brick chimney stood here, undated; the 1911 range is shown |
+| `sarah_morris_hospital_1933` | built 1911 | 5 (lecture hall 2) | |
+| `meyer_house_1933` | (1925) | 5 | |
+
+**Registration.** Each scan is laid on the model by the north-east corner of the drawn Cottage Grove Avenue and 29th Street (their 66 ft building lines). It is turned so 29th Street runs east-west (1950 −0.38°, 1911 +0.32°) and scaled by the sheet's own bar (6 scan pixels a foot). The two tracings agree within 1.5 m at the main building's south-east corner. The sheet's Lake Park Avenue falls within 7 m of the drawn one at 29th Street.
+
+The 1926 ink drew a straight avenue through the hospital (`south_side_08`). From 28th to about 31st Street it now follows the sheet's line of Ellis Avenue. Lake Park Avenue (`south_side_37`) now follows the sheet from 27th to 29th Street. Both are redrawn through the `streets` table in `south_landmark_sites.json`, which `fair_mainland_1933.streets()` reads, and now carry their names.
+
+**What is estimated.** No photograph earlier than 1933 was reached: the Commons API refused this environment, the LoC photo search was behind a challenge page, and a web search found only a 1951 postcard. So every Reese record is graded inferred. Estimated: the storey heights, every front (brick, a stone band, a coped parapet and a sash window to each 3.3 m bay), the colours and the chimney's size. 28th Street is not drawn.
+
+## Giles Avenue (T-4421)
+
+Giles (Forest until 1922) Avenue is drawn from 35th to 39th Street, from the Sanborn 1912
+vol. 4 sheets 79 and 118 (`south_side_giles`, in
+`data/traces/century_progress_1933/giles_avenue_1933.json`): the armory's front on its east
+line, carried south parallel to Prairie. There is no 36th Street on those blocks (35th to 37th
+is one block). The generated lots now face it, clear of its line.
+
+## Left for later
+
+- **Victory Monument reliefs.** The bronze figures in the four niches wait for a figure made
+  for a relief; until then the niches show their bronze ground only.
+- **Binga Arcade camera.** The 1946 photograph (IIT 1998.199_BB-01) has no solved camera yet. It shows the corner whole, so a solve and a `photo_match.mjs` comparison would close the image gate.
+- **Olivet's later spire.** If a source dates the steeple's removal before July 1933, drop the
+  spire.

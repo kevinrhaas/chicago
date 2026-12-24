@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_010",
  "scene": "1871",
- "name": "The Weber household at 12th, cor. Canal",
+ "name": "The Albertz household at S. Jefferson",
  "head": "hh_1871_dekoven_010_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0241_006_s_08",
+   "place_or_structure_id": "context1871_core_0184_018_s_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jacob Weber at 12th, cor. Canal (p. 930); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles H. Albertz at S. Jefferson (p. 71); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 930",
-   "claim": "The head of the household as the alphabetical directory prints them: Weber Jacob, tailor, C. Schwetzer, r. 12th, cor. Canal. The rest of the household is reconstructed."
+   "locator": "p. 71",
+   "claim": "The head of the household as the alphabetical directory prints them: Albertz Charles H., carpenter, S. Simons & Co, r. S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_010_1",
-   "name": "Jacob Weber",
+   "name": "Charles H. Albertz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "tailor",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 930."
+    "note": "As Edwards' 1871 directory prints the calling, p. 71."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Weber Jacob', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 71: printed 'Albertz Charles H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 930)",
+     "value": "As Edwards' 1871 directory prints it (p. 71)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "12th, cor. Canal",
+     "value": "S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Tailor",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 20 State",
+     "value": "A frame building going up on the West Side near DeKoven Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 930",
-     "claim": "Weber Jacob, tailor, C. Schwetzer, r. 12th, cor. Canal"
+     "locator": "p. 71",
+     "claim": "Albertz Charles H., carpenter, S. Simons & Co, r. S. Jefferson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jacob Weber, tailor, living at 12th, cor. Canal (p. 930). He was born about 1834 in Bavaria and came to Chicago about 1864. He works as a tailor, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a manufacturer's shop at 20 State. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles H. Albertz, carpenter, living at S. Jefferson (p. 71). He was born about 1834 in Bavaria and came to Chicago about 1864. He works as a carpenter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a frame building going up on the West Side near DeKoven Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_010_2",
-   "name": "Caroline Weber",
+   "name": "Caroline Albertz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Bavaria and came to Chicago about 1864. She keeps house for her husband Jacob and their family on the West Side near DeKoven Street. The family's church is St. Michael's."
+     "She was born about 1841 in Bavaria and came to Chicago about 1864. She keeps house for her husband Charles and their family on the West Side near DeKoven Street. The family's church is St. Michael's."
     ]
    }
   }

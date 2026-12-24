@@ -94,6 +94,53 @@ assert.equal(wool.customProgramCacheKey(), 'chicago4d-confidence|chicago-fabric-
 for (const anchor of ['#include <begin_vertex>']) assert(shader.vertexShader.includes(anchor));
 for (const anchor of ['#include <color_fragment>', '#include <clipping_planes_fragment>', '#include <opaque_fragment>']) assert(shader.fragmentShader.includes(anchor), anchor);
 
+const { foldMaterial } = await import(new URL('renderers/web/js/human-folds.js', here));
+// T-4543. Only hanging cloth gets fold relief. Lower garments and shirts
+// have different directions of fall. The upper garment follows arms in bind.
+for (const [name, kind] of [
+  ['garment_lower__errand_skirt_navy', 1], ['garment_outer__plain_apron', 1],
+  ['garment_lower__highwaist_pantaloons', 2], ['garment_upper__shirt_linen', 3],
+  ['garment_outer__livery_coat_green_1904', 0], ['headwear__derby_felt', 0], ['garment_outer__waistcoat_wool', 0],
+]) {
+  const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
+  patchFabric(m);
+  const base = m.customProgramCacheKey();
+  foldMaterial(m); foldMaterial(m);
+  const result = compile(m);
+  assert.equal(result.uniforms.chiFolds?.value ?? 0, kind, name);
+  assert.equal(result.fragmentShader.split('float valley =').length, kind ? 2 : 1);
+  assert.equal(m.customProgramCacheKey() === base, !kind, name);
+  assert.equal(result.fragmentShader.includes('min( d - foot, 1.0 - d )'), !!kind, 'flounce relief fades at both edges on ' + name);
+}
+
+// T-4553. The work cuts share the fold program. The cuff limit differs
+// by garment, and inserts, short trousers and skirts keep the old relief.
+const workPrograms = new Set();
+for (const [asset, shirt, trousers, end] of [
+  ['settler_1812', 'shirt_tow_linen_1810', 'trousers_linen_1810', .51],
+  ['mahoney_patrick_1835', 'shirt_unbleached_1835', 'trousers_brown_1835', .51],
+  ['bardwell_otis_1835', 'shirt_linen', 'highwaist_pantaloons', .40],
+  ['billings_august_1904_stable_helper', 'shirt_striped_1904', 'trousers_dark_1904', .51],
+]) {
+  const names = await materialNames(asset + '.lod1');
+  for (const [name, value] of [['garment_upper__' + shirt, .23], ['garment_lower__' + trousers, end]]) {
+    assert(names.includes(name), asset + ' wears ' + name);
+    const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
+    patchFabric(m); foldMaterial(m);
+    const shader = compile(m);
+    assert.equal(shader.uniforms.chiFoldEnd.value, value, name + ' reaches its own cuff');
+    assert(shader.vertexShader.includes('vChiFabricP = position;'), 'bind coordinates before skinning');
+    assert(shader.fragmentShader.includes('chiFabricH -= 0.0023 * furrow;'), 'fine relief reaches normal perturbation');
+    workPrograms.add(m.customProgramCacheKey() + shader.fragmentShader);
+  }
+}
+assert.equal(workPrograms.size, 1, 'one program for work shirts and trousers');
+for (const name of ['garment_upper__shirt_linen_1904', 'garment_lower__child_trousers_1904', 'garment_lower__errand_skirt_navy']) {
+  const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
+  patchFabric(m); foldMaterial(m);
+  assert.equal(compile(m).uniforms.chiFoldEnd.value, 0, name);
+}
+
 // Cloths differ by uniforms, never code: one program for all three.
 const texts = Object.keys(CLOTHS).map(k => {
   const m = Object.assign(new THREE.MeshStandardMaterial(), { name: { wool: 'garment_outer__waistcoat_wool', cotton_twill: 'garment_lower__trousers', linen: 'garment_upper__shirt_linen' }[k] });

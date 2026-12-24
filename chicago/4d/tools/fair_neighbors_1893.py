@@ -1,10 +1,11 @@
 """Deterministic frontage reconstruction on the 1893 street survey."""
 from hashlib import sha256
-from math import atan2, degrees, hypot
+from math import atan2, cos, degrees, hypot, radians, sin
 from random import Random
 from shapely import STRtree
 from shapely.affinity import rotate
 from shapely.geometry import LineString, Point, Polygon, box, shape
+from shapely.ops import unary_union
 from fair_districts import ROOT, read
 from fair_planting import outline
 from woodlawn_addresses_1893 import address_checks
@@ -91,6 +92,127 @@ def lot(rng, span):
     return kind, w, d, h, setback
 
 
+# T-4417. Kevin 2026-12-18: "Woodlawn is box houses standing on open grass."
+# The 1895 Sanborn sheets show lot lines but no fences; period photographs of
+# Hyde Park and Woodlawn streets show picket fences at the sidewalk, board
+# fences between back yards and bare kitchen dooryards. Every fence, gate gap,
+# dooryard, back-yard tree and shrub below is a reconstruction
+# (L-1893-woodlawn-lots-4417), seeded from the lot key so it never moves.
+FENCE_STYLES = {'house': 'picket', 'cottage': 'picket', 'flat': 'iron'}
+
+
+def lot_dressing(homes, walls, sidewalks, lanes, trees, fixed, free, occupied):
+    blocks = STRtree([w.buffer(.35, join_style='mitre') for w in walls] +
+                     [s.buffer(.08, join_style='mitre') for s in sidewalks] +
+                     [l.buffer(.2) for l in lanes] +
+                     [Point(t[1], t[2]).buffer(.7) for t in trees])
+    shapes = blocks.geometries
+    fences, dooryards, drawn = [], [], []
+
+    def run(line, style):
+        cut = line
+        for i in blocks.query(line, predicate='intersects'):
+            cut = cut.difference(shapes[i])
+        if fixed.query(cut, predicate='intersects').size:
+            for i in fixed.query(cut, predicate='intersects'):
+                cut = cut.difference(fixed.geometries[i].buffer(.2))
+        for part in getattr(cut, 'geoms', [cut]):
+            if part.geom_type != 'LineString' or part.length < 1.2:
+                continue
+            if any(part.buffer(.45).intersection(other).length > .5*part.length for other in drawn):
+                continue
+            (e0, n0), (e1, n1) = part.coords[0], part.coords[-1]
+            fences.append([round(e0, 2), round(n0, 2), round(e1, 2), round(n1, 2), style])
+            drawn.append(part)
+
+    for key, e, n, bearing, w, d, setback, kind in homes:
+        rng = Random(sha256(('lot/'+key).encode()).digest())
+        b = radians(bearing)
+        fx, fy = sin(b), cos(b)      # toward the street
+        ax, ay = fy, -fx             # along the street
+
+        def pt(along, out):
+            return (e+ax*along+fx*out, n+ay*along+fy*out)
+        half = max(w/2+1.0, 3.81)
+        front = d/2+setback-.15
+        rear = -(d/2+rng.uniform(8, 12))
+        if setback >= 1.2:
+            run(LineString([pt(-half, front), pt(half, front)]), FENCE_STYLES.get(kind, 'picket'))
+            run(LineString([pt(-half, front), pt(-half, d/2)]), FENCE_STYLES.get(kind, 'picket'))
+        run(LineString([pt(-half, min(front, d/2)), pt(-half, rear)]), 'board')
+        # The kitchen dooryard behind the house is bare, trodden earth.
+        yard = Polygon([pt(-w*.42, -d/2-.05), pt(w*.42, -d/2-.05),
+                        pt(w*.42, -d/2-rng.uniform(3, 4.6)), pt(-w*.42, -d/2-rng.uniform(3, 4.6))])
+        yard = yard.difference(unary_union([shapes[i] for i in blocks.query(yard, predicate='intersects')
+                                            if shapes[i].geom_type == 'Polygon' and i < len(walls)]))
+        if yard.area > 4:
+            dooryards.append(yard)
+        if rng.random() < .58:
+            te, tn = pt(rng.uniform(-.4, .4)*w, -d/2-rng.uniform(5.5, 8.5))
+            patch = Point(te, tn).buffer(1.35)
+            if free(patch) and not blocks.query(patch, predicate='intersects').size and \
+                    all(f.distance(Point(te, tn)) > .9 for f in drawn):
+                trees.append(['deciduous', round(te, 2), round(tn, 2), round(rng.uniform(6.5, 11.5), 2), 0, None, 0, 0])
+                occupied.setdefault((int(te//40), int(tn//40)), []).append(patch)
+        if setback >= 2.6:
+            for side in (-1, 1):
+                if rng.random() > .5:
+                    continue
+                se, sn = pt(side*(half-.9), front-.8)
+                h = round(rng.uniform(.9, 1.9), 2)
+                patch = Point(se, sn).buffer(.5*h)
+                if free(patch) and not blocks.query(patch, predicate='intersects').size:
+                    trees.append(['shrub', round(se, 2), round(sn, 2), h, rng.randrange(360), None, 0, 0])
+                    occupied.setdefault((int(se//40), int(sn//40)), []).append(patch)
+    return fences, dooryards
+
+
+# T-4443: Official Views plate 4 (looking northwest from the Liberal Arts
+# roof) shows the houses beyond the fair standing under a continuous canopy,
+# and plate 98 (east from the Ferris Wheel) shows trees along the Woodlawn
+# streets beside the Illinois Central. The lots alone left the streets bare.
+# Each dwelling's front yard gets a street tree a little inside its front
+# fence, at the lot line, so the trees read as a row along the walk. North
+# of the Midway the Hyde Park streets are older and their trees taller.
+MIDWAY_NORTH_N = -11060
+
+def street_rows(homes, sidewalks, trees, free, occupied):
+    walks = STRtree(sidewalks)
+    near = {}
+    for t in trees:
+        near.setdefault((int(t[1]//20), int(t[2]//20)), []).append((t[1], t[2], t[3]))
+    def crowded(e, n, h):
+        return any(hypot(e-a, n-b) < .32*(h+c)
+                   for i in range(int(e//20)-1, int(e//20)+2)
+                   for j in range(int(n//20)-1, int(n//20)+2)
+                   for a, b, c in near.get((i, j), ()))
+    added = []
+    for key, e, n, bearing, w, d, setback, kind in homes:
+        if setback < 2.2:
+            continue
+        rng = Random(sha256(('street-tree/'+key).encode()).digest())
+        if rng.random() < .12:
+            continue
+        b = radians(bearing)
+        fx, fy = sin(b), cos(b)
+        ax, ay = fy, -fx
+        old = n > MIDWAY_NORTH_N
+        h = round(rng.uniform(10.5, 16.5) if old else rng.uniform(7.0, 11.5), 2)
+        out = d/2 + setback - rng.uniform(1.0, 1.3)
+        for along in (w/2 + .7, -(w/2 + .7)):
+            te, tn = round(e+ax*along+fx*out, 2), round(n+ay*along+fy*out, 2)
+            patch = Point(te, tn).buffer(.9)
+            if crowded(te, tn, h) or not free(patch) or walks.query(patch, predicate='intersects').size:
+                continue
+            tree = ['deciduous' if old and rng.random() < .35 else 'elm', te, tn, h, 0, None, 0, 0]
+            added.append(tree)
+            near.setdefault((int(te//20), int(tn//20)), []).append((te, tn, h))
+            occupied.setdefault((int(te//40), int(tn//40)), []).append(patch)
+            break
+    trees.extend(added)
+    return len(added)
+
+
 def compile_neighbors(doc, water, field):
     survey = read(TRACES / 'neighborhood.json')
     layers = doc['batches']
@@ -124,6 +246,8 @@ def compile_neighbors(doc, water, field):
     reserve.append(box(3592, -11654, 3645, -11621))
     fixed = STRtree(reserve)
     sidewalks, walls, trees, rows, faces = [], [], [], [], []
+    # T-4417: every dwelling's own lot (centre, bearing, size, front yard depth).
+    homes = []
     # Bucket accepted rectangles. A corner lot can be offered on two streets.
     occupied = {}
 
@@ -186,6 +310,7 @@ def compile_neighbors(doc, water, field):
         occupied.setdefault((int(a//40),int(b//40)),[]).append(wall)
         shift = (-1 if i%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
         garden(f'oglesby_south/{address}', lambda r,t: at(south+t,r), w, east-d/2-half-2.8, shift)
+        homes.append((f'oglesby_south/{address}', a, b, bearing, w, d, east-d/2-half-2.8, kind))
         sidewalks.append(LineString([at(south+shift,half+2),at(south+shift,east-d/2)]).buffer(.65))
     indices = {}
     conflicts = []
@@ -218,6 +343,7 @@ def compile_neighbors(doc, water, field):
             shift = (0, -1, 0, 1)[variant]*((7.5-.012)/2-.886)*w/7.5
         else:
             garden(f'{route}/{number}',position,w,setback,shift)
+            homes.append((f'{route}/{number}', e, n, bearing, w, d, setback, kind))
         sidewalks.append(rectangle(*position(half+2.8+setback/2, shift),
                                    1.22,setback+.1,bearing))
     if conflicts:
@@ -227,8 +353,7 @@ def compile_neighbors(doc, water, field):
         raise ValueError(f'Unplaced directory readings: {checks.keys()}')
     yards = list(rear_lots(grid))
     lanes = [LineString(points).buffer(2.2,cap_style='flat') for points in service_lanes(grid)]
-    sidewalks.extend(lanes)
-    measured_walks = STRtree(sidewalks)
+    measured_walks = STRtree(sidewalks + lanes)
     for e,n,a,w,d,*rest in yards:
         wall = rectangle(e,n,w,d,a)
         if not free(wall) or measured_walks.query(wall,predicate='intersects').size:
@@ -285,6 +410,8 @@ def compile_neighbors(doc, water, field):
                     shift = (-1 if variant%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
                     entry = center+shift*(u*y-v*x)
                     sidewalks.append(rectangle(*point(entry,offset-setback/2),1.22,setback+.1,bearing))
+                    if kind != 'hotel':
+                        homes.append((f'{key}/{round(center,2)}', a, b, bearing, w, d, setback, kind))
                     if setback>2.8 and rng.random()<.54:
                         te,tn = point(center+(.36 if entry<center else -.36)*w,offset-setback*.55)
                         patch = Point(te,tn).buffer(1.35)
@@ -299,11 +426,14 @@ def compile_neighbors(doc, water, field):
             occupied.setdefault((int(te//40),int(tn//40)),[]).append(patch)
     # The measured hotels sit on their own plans.
     sidewalks.extend(p.buffer(2.6, join_style='mitre') for p in hotel_walls)
+    street_rows(homes, sidewalks, trees, free, occupied)
+    fences, dooryards = lot_dressing(homes, walls, sidewalks, lanes, trees, fixed, free, occupied)
     doc['fair_furnishings'].extend(trees)
     doc['neighborhood'] = dict(source_ids=survey['source_ids'], hotel=hotel, epworth=survey['epworth'],
         worlds_inn=survey['worlds_inn'], ingram=survey['ingram'], thomas=survey['thomas'],
         columns=['e','n','bearing','type','variant','width','depth','eave','face','period_number','stories','profile','map_number','directory_citation'],
         directory=dict(source_ids=sorted({r[13][0] for r in rows if len(r)>13})),
         yard_columns=['e','n','bearing','width','depth','levels','kind','sheet','street'],
-        faces=faces, rows=rows, trees=len(trees), yards=yards)
-    return walls+hotel_walls, sidewalks
+        faces=faces, rows=rows, trees=len(trees), yards=yards,
+        fence_columns=['e0','n0','e1','n1','style'], fences=fences)
+    return walls+hotel_walls, sidewalks, lanes+dooryards

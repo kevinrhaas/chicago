@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * T-4086/T-4087/T-4088: the authored interiors of the 1871 landmarks, written as interior plans
+ * T-4086/T-4087/T-4088/T-4090: the authored interiors of the 1871 landmarks, written as interior plans
  * (interior-plan/1, docs/INTERIORS.md) into interiors/landmarks/, with the register
  * interiors/landmarks/1871.json that the page reads (interior-entry.js landmark rows).
  *
@@ -20,6 +20,10 @@ import { palmerHouse } from '../interiors/lib/palmer-house.mjs';
 import { shermanHouse } from '../interiors/lib/sherman-house.mjs';
 import { tremontHouse } from '../interiors/lib/tremont-house.mjs';
 import { crosbyLamps } from '../interiors/lib/crosby-decor.mjs';
+import { courtHouse, chamberOfCommerce } from '../interiors/lib/civic-1871.mjs';
+import { pumpingStation, galenaElevator, olearyCottage, olearyBarn } from '../interiors/lib/works-1871.mjs';
+import { firstNationalBank, fieldLeiter } from '../interiors/lib/commerce-1871.mjs';
+import { secondPresbyterian, stMichaels } from '../interiors/lib/church-1871.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -117,19 +121,39 @@ function crosbys() {
   room('dress_circle', 1, 'theatre_tier', tierPoly, { height_m: CEIL[1] }, { label: 'Balcony circle', ...src('inferred', [LESLIE]) });
   room('family_circle', 2, 'theatre_tier', tierPoly, { height_m: CEIL[2] }, { label: 'Family circle', ...src('inferred', [LESLIE]) });
   room('saloon', 1, 'theatre_saloon', frontL, { form: 'coved', height_m: CEIL[1], cove_m: 0.35 });
-  room('front_offices', 2, 'office', frontL, { form: 'coved', height_m: CEIL[2], cove_m: 0.35 }, src('inferred', [SHEAHAN]));
-  // --- level 3: the art gallery over the front, the studios either side
-  room('art_gallery', 3, 'picture_gallery', frontL, { form: 'coved', height_m: CEIL[3], cove_m: 0.5 }, src('inferred', [ANDREAS]));
+  // T-4087: the offices over the saloon, off a hall behind them; the partitions stand between the
+  // Washington Street windows
+  const HALL2 = -14.2, OFF2 = 5.32;
+  room('office_hall', 2, 'theatre_passage', [[-12.41, HALL2], [12.41, HALL2], [12.41, -12], [14, -12], [14, -8], [-14, -8], [-14, -12], [-12.41, -12]],
+    { height_m: CEIL[2] }, { label: 'Office hall' });
+  for (const [rid, x0, x1, label] of [['office_f1', OFF2, 12.41, 'Offices'], ['office_f2', -OFF2, OFF2, 'Opera House offices'], ['office_f3', -12.41, -OFF2, 'Offices']]) {
+    room(rid, 2, 'let_office', rect(x0, F, x1, HALL2), { form: 'coved', height_m: CEIL[2], cove_m: 0.3 }, { label, ...src('inferred', [SHEAHAN]) });
+  }
+  // --- level 3: the art gallery over the front, the studios either side. Andreas (vol. 2, p. 559):
+  // "Mr. Atkins opened a gallery for the exhibition and sale of paintings in Crosby's Opera House,
+  // which continued in successful operation until the time of the fire"
+  // Sheahan (March 1866) gives "studios and a 30 by 60 foot gallery" on the fourth floor: the gallery
+  // is drawn 60 feet along the front and 30 deep, behind a hall from the stairs
+  const GX = r3(30 * 0.3048), GZ = r3(F + 30 * 0.3048);
+  room('art_gallery', 3, 'picture_gallery', rect(-GX, F, GX, GZ), { form: 'coved', height_m: CEIL[3], cove_m: 0.5 },
+    { label: "Atkins's art gallery", ...src('inferred', [SHEAHAN, ANDREAS]) });
+  room('gallery_hall', 3, 'theatre_passage', [[-SPLIT, GZ], [SPLIT, GZ], [SPLIT, Z_SHOP], [SIDE, Z_SHOP], [SIDE, Z_FOYER], [-SIDE, Z_FOYER], [-SIDE, Z_SHOP], [-SPLIT, Z_SHOP]],
+    { height_m: CEIL[3] }, { label: 'Gallery hall' });
   for (const side of [1, -1]) {
     const w = side > 0 ? 'w' : 'e', P = (poly) => (side > 0 ? poly : mirror(poly));
-    room(`office_${w}1`, 1, 'office', P(rect(SPLIT, F, X, Z_SHOP)), { height_m: CEIL[1] });
-    room(`office_${w}2`, 2, 'office', P(rect(SPLIT, F, X, Z_SHOP)), { height_m: CEIL[2] });
-    room(`studio_${w}3`, 3, 'studio', P(rect(SPLIT, F, X, Z_SHOP)), { height_m: CEIL[3] });
+    room(`office_${w}1`, 1, 'let_office', P(rect(SPLIT, F, X, Z_SHOP)), { height_m: CEIL[1] }, { label: 'Offices' });
+    room(`office_${w}2`, 2, 'let_office', P(rect(SPLIT, F, X, Z_SHOP)), { height_m: CEIL[2] }, { label: 'Offices' });
+    // Andreas (vol. 2, pp. 560-561): J. F. Gookins's studio was in the Opera House "where the great
+    // fire found him"; C. Highwood's was the second opened there
+    room(`studio_${w}3`, 3, 'studio', P([[GX, F], [X, F], [X, Z_SHOP], [SPLIT, Z_SHOP], [SPLIT, GZ], [GX, GZ]]), { height_m: CEIL[3] },
+      { label: side > 0 ? "J. F. Gookins's studio" : "C. Highwood's studio", ...src(side > 0 ? 'attested' : 'inferred', [ANDREAS]) });
   }
 
   // --- the way in, and the doors between
   const door = (a, b, edge, kind = 'doorway', head = 2.6) => portal(kind, a, b, edge, { head_m: head });
-  portal('street_door', 'entrance_hall', 'outside', [[-1.7, F], [1.7, F]], { head_m: 3.7, state: 'closed', ...src('inferred', [STEREO]) });
+  const faceS = block.faces.S, arch = faceS.portal;
+  const centre = xOf(arch.s);
+  portal('street_door', 'entrance_hall', 'outside', [[centre - arch.w / 2, F], [centre + arch.w / 2, F]], { head_m: arch.door_h, state: 'closed', ...src('inferred', [STEREO]) });
   door('entrance_hall', 'foyer', [[-HALL, Z_SHOP], [HALL, Z_SHOP]], 'archway', 3.6);
   door('shop_root_cady', 'foyer', [[6, Z_SHOP], [7.2, Z_SHOP]]);
   door('shop_kimball_pianos', 'foyer', [[-7.2, Z_SHOP], [-6, Z_SHOP]]);
@@ -139,19 +163,22 @@ function crosbys() {
   // the proscenium: the stage seen over the footlights, not walked onto from the house
   portal('void', 'parquet', 'stage', [[-WELL, Z_PROSC], [WELL, Z_PROSC]], { sill_m: 0, head_m: 11.0, ...src('inferred', [LESLIE]) });
   for (let L = 1; L <= 2; L++) {
-    const tier = L === 1 ? 'dress_circle' : 'family_circle', below = L === 1 ? 'saloon' : 'front_offices';
+    const tier = L === 1 ? 'dress_circle' : 'family_circle', below = L === 1 ? 'saloon' : 'office_hall';
     // the circle's front: a balustrade over the parquet
     for (let i = 0; i < front.length - 1; i++) portal('void', tier, 'parquet', [front[i], front[i + 1]], { sill_m: 0.95, head_m: CEIL[L], ...src('inferred', [LESLIE]) });
     door(below, tier, [[4.4, Z_FOYER], [6, Z_FOYER]]);
     door(below, tier, [[-6, Z_FOYER], [-4.4, Z_FOYER]]);
   }
+  door('gallery_hall', 'art_gallery', [[-1.2, GZ], [1.2, GZ]], 'archway', 3.0);
+  for (const x of [8.9, -0.6, -8.9]) door(x > 5 ? 'office_f1' : x < -5 ? 'office_f3' : 'office_f2', 'office_hall', [[x - 0.6, HALL2], [x + 0.6, HALL2]]);
   for (const side of [1, -1]) {
     const w = side > 0 ? 'w' : 'e', S = (edge) => (side > 0 ? edge : edge.map(([x, z]) => [-x, z]).reverse());
     door(`stair_${w}0`, 'foyer', S([[SIDE, -9.2], [SIDE, -10.8]]), 'archway', 3.4);
     door(side > 0 ? 'shop_bauer' : 'shop_kimball', `stair_${w}0`, S([[16, Z_SHOP], [17.2, Z_SHOP]]));
     door(side > 0 ? 'stair_w1' : 'stair_e1', 'saloon', S([[SIDE, -9.2], [SIDE, -10.8]]), 'archway', 3.0);
-    door(`stair_${w}2`, 'front_offices', S([[SIDE, -9.2], [SIDE, -10.8]]), 'archway', 3.0);
-    door(`stair_${w}3`, 'art_gallery', S([[SIDE, -9.2], [SIDE, -10.8]]), 'archway', 3.0);
+    door(`stair_${w}2`, 'office_hall', S([[SIDE, -9.2], [SIDE, -10.8]]), 'archway', 3.0);
+    door(`stair_${w}3`, 'gallery_hall', S([[SIDE, -9.2], [SIDE, -10.8]]), 'archway', 3.0);
+    door(`studio_${w}3`, 'gallery_hall', S([[10.3, GZ], [11.3, GZ]]));
     door(`office_${w}1`, `stair_${w}1`, S([[17.8, Z_SHOP], [19, Z_SHOP]]));
     door(`office_${w}2`, `stair_${w}2`, S([[17.8, Z_SHOP], [19, Z_SHOP]]));
     door(`studio_${w}3`, `stair_${w}3`, S([[17.8, Z_SHOP], [19, Z_SHOP]]));
@@ -174,7 +201,7 @@ function crosbys() {
 
   // --- the windows: every bay of the Washington Street front, storey by storey, where the
   // exterior draws it (its sidecar's faces.S); bay 6's ground storey is the great door
-  const faceS = block.faces.S, bays = faceS.bays.at;
+  const bays = faceS.bays.at;
   const owner = (level, x) => {
     const inPoly = (poly) => { const xs = poly.map((p) => p[0]); return x >= Math.min(...xs) - 1e-6 && x <= Math.max(...xs) + 1e-6; };
     for (const r of rooms) if (r.level === level && r.polygon.some((p) => Math.abs(p[1] - F) < 1e-6) && inPoly(r.polygon.filter((p) => Math.abs(p[1] - F) < 1e-6))) return r.id;
@@ -183,8 +210,16 @@ function crosbys() {
   bays.forEach((s, b) => storeys.forEach((_, L) => {
     const ov = (faceS.override ?? []).find((o) => o.bays.includes(b) && o.storeys.includes(L));
     const o = { ...faceS.storeys[L], ...(ov ?? {}) };
-    if (o.kind.startsWith('door')) return;
-    const x = xOf(s), a = x + o.w / 2, c = x - o.w / 2;
+    const inArch = faceS.skip.some(([bay, level]) => bay === b && level === L);
+    if ((inArch && L === 0) || o.kind.startsWith('door')) return;
+    if (inArch) {
+      // One glazed arch over the leaves. Keep the saloon's 0.9 m sill.
+      o.w = arch.w;
+      o.sill = 0.9;
+      o.h = arch.h - floors[L] - o.sill;
+    }
+    const x = inArch ? centre : xOf(faceS.storeys[L].bays?.at[b] ?? s);
+    const a = x + o.w / 2, c = x - o.w / 2;
     const rid = owner(L, a) === owner(L, c) ? owner(L, x) : null;
     if (!rid) throw Error(`crosbys: bay ${b} storey ${L} (x ${x}) falls across a party wall`);
     portal('window', rid, 'outside', [[a, F], [c, F]], { sill_m: o.sill, head_m: r3(o.sill + o.h), ...src('inferred', [STEREO]) });
@@ -231,6 +266,49 @@ function crosbys() {
   tierRows('dress_circle', levels[1].floor_m, 4);
   tierRows('family_circle', levels[2].floor_m, 4);
 
+  // T-4087: the gallery, the studios and the offices. Settees down the gallery's middle and the
+  // dealer's desk by its door; the studios' couches and shelves (their easels and model stands are
+  // drawn by crosby-rooms-decor.mjs); the offices' desks, safes and presses. All reconstructed.
+  const put = (rid, sid, piece, at, facing_deg, footprint, height_m, tags = []) => seats.push({ id: `${rid}_${sid}`, room: rid, group: 'authored',
+    piece, anchor: 'centre', at: at.map(r3), floor_m: levels[rooms.find((r) => r.id === rid).level].floor_m, facing_deg, footprint, height_m,
+    blocks: true, tags, grade: 'reconstructed', sources: [], basis: 'reconstructed' });
+  put('art_gallery', 'settee_w', 'settee', [-0.45, -22.6], 180, [2.4, 0.7], 0.9, ['settee']);
+  put('art_gallery', 'settee_e', 'settee', [0.45, -22.6], 0, [2.4, 0.7], 0.9, ['settee']);
+  put('gallery_hall', 'dealer_desk', 'writing_desk', [11.2, -9.0], 270, [1.2, 0.6], 1.1, ['desk']);
+  put('gallery_hall', 'dealer_chair', 'chair', [11.2, -8.45], 270, [0.45, 0.45], 0.9, ['chair']);
+  for (const x of [-6, 6]) put('gallery_hall', `bench_${x < 0 ? 'e' : 'w'}`, 'settee', [x, -8.5], 90, [2.0, 0.6], 0.9, ['settee']);
+  for (const side of [1, -1]) {
+    const w = side > 0 ? 'w' : 'e', sx = (x) => side * x;
+    put(`studio_${w}3`, 'couch', 'sofa', [sx(21.9), -16.0], side > 0 ? 180 : 0, [2.0, 0.8], 0.9, ['sofa']);
+    put(`studio_${w}3`, 'shelves', 'bookcase', [sx(15.0), -12.35], 270, [1.6, 0.45], 2.1, ['bookcase']);
+    put(`studio_${w}3`, 'paint_table', 'work_table', [sx(15.6), -25.6], 270, [1.4, 0.7], 0.8, ['table']);
+    put(`studio_${w}3`, 'stool', 'high_stool', [sx(18.0), -21.2], 270, [0.4, 0.4], 0.75, ['stool']);
+    for (const [rid, L] of [[`office_${w}1`, 1], [`office_${w}2`, 2]]) {
+      put(rid, 'desk_a', 'office_desk', [sx(15.2), -23.5], 270, [1.5, 0.8], 1.0, ['desk']);
+      put(rid, 'desk_b', 'office_desk', [sx(19.8), -23.5], 270, [1.5, 0.8], 1.0, ['desk']);
+      put(rid, 'chair_a', 'chair', [sx(15.2), -22.75], 270, [0.45, 0.45], 0.9, ['chair']);
+      put(rid, 'chair_b', 'chair', [sx(19.8), -22.75], 270, [0.45, 0.45], 0.9, ['chair']);
+      put(rid, 'hats', 'hat_stand', [sx(21.9), -12.6], 270, [0.5, 0.5], 1.9, ['stand']);
+      put(rid, 'standing_desk', 'standing_desk', [sx(17.5), -19.0], 270, [1.4, 0.7], 1.3, ['desk']);
+      put(rid, 'safe', 'safe', [sx(22.2), -13.0], side > 0 ? 180 : 0, [0.9, 0.8], 1.5, ['safe']);
+      put(rid, 'press', 'letter_press', [sx(13.0), -13.0], 270, [0.6, 0.5], 1.1, ['press']);
+      put(rid, 'bookcase', 'bookcase', [sx(15.5), -12.35], 270, [1.6, 0.45], 2.1, ['bookcase']);
+      put(rid, 'settee', 'settee', [sx(20.6), -12.5], 270, [1.8, 0.7], 0.9, ['settee']);
+    }
+  }
+  for (const [rid, x0, x1] of [['office_f1', OFF2, 12.41], ['office_f2', -OFF2, OFF2], ['office_f3', -12.41, -OFF2]]) {
+    const xm = (x0 + x1) / 2, n = x1 - x0 > 8 ? 3 : 2;
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (x1 - x0) * (i + 0.5) / n;
+      put(rid, `desk_${i}`, 'office_desk', [x, -24.2], 270, [1.5, 0.8], 1.0, ['desk']);
+      put(rid, `chair_${i}`, 'chair', [x, -23.45], 270, [0.45, 0.45], 0.9, ['chair']);
+    }
+    put(rid, 'safe', 'safe', [x0 + 0.65, -15.0], 0, [0.9, 0.8], 1.5, ['safe']);
+    put(rid, 'bookcase', 'bookcase', [x1 - 1.2, -14.65], 270, [1.6, 0.45], 2.1, ['bookcase']);
+    put(rid, 'press', 'letter_press', [xm + 1.6, -14.8], 270, [0.6, 0.5], 1.1, ['press']);
+    put(rid, 'table', 'center_table', [xm, -19.5], 0, [1.6, 1.0], 0.76, ['table']);
+  }
+
   // the house's rooms one after another (the parquet, its circle, the two circles, the boxes, the
   // stage): what is seen from the parquet is then one run of rooms a class, a draw each
   // (batched.mjs drawRuns), not a draw for every room
@@ -242,7 +320,7 @@ function crosbys() {
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id,
     label: "Crosby's Opera House",
-    note: "Washington Street front from Carbutt. The auditorium follows the arrangement in Leslie's engraving and Sheahan's description, with the renewed finishes reported on 29 September 1871. Room positions, stairways and seat rows are reconstructed. The State Street concert wing is outside this footprint. See L-1871-crosbys-interior-4086.",
+    note: "The Washington Street shop bays and two-storey entrance follow Carbutt and Clark. The saloon window records the upper arch’s bounding box above a reconstructed sill. The auditorium follows the arrangement in Leslie's engraving and Sheahan's description, with the renewed finishes reported on 29 September 1871. Room positions, stairways and seat rows are reconstructed. The State Street concert wing is outside this footprint. See L-1871-crosbys-interior-4086.",
     grade: 'reconstructed', sources: [STEREO, ANDREAS, LESLIE, SHEAHAN, TRIBUNE],
     footprint: { width_m: W, depth_m: D, eave_m: r3(floors[floors.length - 1]) },
     walk_cell_m: 0.1,
@@ -256,11 +334,11 @@ function crosbys() {
 // --- writing --------------------------------------------------------------------------------------
 
 const hotels = [palmerHouse, shermanHouse, tremontHouse];
-const built = [crosbys(), ...hotels.map(build => build({ sidecarOf, library, trades, WALL_M, SCHEMA }))];
+const built = [crosbys(), ...[...hotels, courtHouse, chamberOfCommerce, pumpingStation, galenaElevator, olearyCottage, olearyBarn, firstNationalBank, fieldLeiter, secondPresbyterian, stMichaels].map(build => build({ sidecarOf, library, trades, WALL_M, SCHEMA }))];
 const register = {
   schema: 'interior-landmarks/1', year: 1871,
   note: 'The 1871 landmarks a visitor can walk into: each its structure id, the side its plan fronts (S, N, E or W of its footprint), how far inside the exterior its rooms stand, and its plan (interiors/landmarks/<file>). Written by tools/build_landmark_interiors_1871.mjs.',
-  landmarks: built.map(({ id, front, wall_m }) => ({ id, front, wall_m, plan: `${id}.plan.json` })),
+  landmarks: built.map(({ id, front, wall_m, box }) => ({ id, front, wall_m, ...(box ? { box } : {}), plan: `${id}.plan.json` })),
 };
 let bad = 0;
 const files = [[path.join(OUT, '1871.json'), register]];

@@ -360,6 +360,20 @@
       "finding": "Reproduces: run bare on a clean tree it rewrote its one output, data/context/1904.json, byte for byte and moved nothing else; --check and --self-test write nothing in-tree (tools/measure_step_isolation.mjs --tool).",
       "placed": "not yet — measured to reproduce. It reads the committed Sanborn rasters, Robinson's 1886 plate 10 (T-2491) and their GCP fits, the school section's corner GCPs, data/street_grid/1904.json (tools/trace_prairie_1904_grid.py) and the e1871 heightfield, and nothing reads its output but the renderer, so it belongs after the grid; the manifest's order is its own measured pass, so it is not appended blind (T-2477)."
     },
+    "lay_launch_circuit_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/launch-circuit-1893-route.js with the same SHA-256 (cd63a59b73f1c3aaf75edc8e3698abfa857e9c89599ced8b4d21fd95d4b3f1bc) and left the working tree unchanged against the index (T-4407).",
+      "placed": "Reads data/context/1893.json (fair_boats, landings), the 1893 heightfield and the lagoon water mask, so it must follow build_fair_context_1893.py; nothing reads its output but the browser, so its slot after that stage is still to be settled."
+    },
+    "lay_gondola_loops_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/gondola-loops-1893-route.js with the same SHA-256 (15ce3025308b46a86a0ff511b564c18cd2899b5f6ec8da4eb4cea69c0acdb587) and left the working tree unchanged against the index (T-4407).",
+      "placed": "Reads data/context/1893.json (fair_boats), the 1893 heightfield, the lagoon water mask and renderers/web/js/launch-circuit-1893-route.js, so it must follow lay_launch_circuit_1893.py; nothing reads its output but the browser, so its slot after that stage is still to be settled."
+    },
     "build_fair_context_1893.py": {
       "placement": "manifest",
       "write_mode": "(bare)",
@@ -2564,6 +2578,13 @@
       "finding": "Reproduces: two bare runs on the working tree wrote data/lots/1871.json byte for byte and changed no other byte; --check writes nothing and fails when the file is stale (T-3895). Re-measured 2026-12-04 (T-4007, rear cottages, shanties, summer kitchens, glass, privies): still writes only that file.",
       "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/detail-rings.json, data/landmarks/1871.json, data/sidecars/1871 footprints, data/residents_1871/households, data/humans/inside_1871.json, data/scenes/1871.json, data/context/1871/plan.json (the river lines and the shore, T-4007) and, when present, data/street_trees/1871.json's yard trees. Its slot is after city_1871_emit.py and tools/lay_1871_street_furniture.py; placing it waits on the 1871 city writer's own placement."
     },
+    "lay_1871_animals.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: a bare run on the working tree rewrote data/lots/1871.animals.json byte for byte (sha256 d0a2732c before and after) and changed no other byte (git status identical); with a byte appended to the output --check exited 1, and a bare run restored the same bytes; --check writes nothing (T-3553 P11).",
+      "placed": "Reads data/lots/1871.json (tools/lay_1871_lots.py's output, and that tool's landmark and yard-tree readers), data/context/1871.json (generators/city_1871_emit.py's), data/street_trees/1871.json (tools/lay_1871_street_furniture.py's), the data/sidecars/1871 footprints and data/sources/. Its slot is after lay_1871_lots.py and lay_1871_street_furniture.py; placing it waits on theirs."
+    },
     "lay_1871_street_furniture.py": {
       "placement": "pending",
       "write_mode": "(bare)",
@@ -2665,7 +2686,7 @@
       "write_mode": "--ocr <djvu.txt>",
       "measured": "2026-12-07",
       "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic (sha256 411b1058) rewrote data/context/1871/block_names.json byte for byte (sha256 27d87f02 both runs) and changed no other committed byte; run bare it refuses with a usage error (exit 2) and writes nothing; --check writes nothing (Kevin's Dearborn Street photograph, 2026-12-07).",
-      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json and data/landmarks/1871.json, so its slot follows both once the OCR is available to the manifest."
+      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json, data/landmarks/1871.json and (since T-4192's lettering faces) data/context/1871.json, so its slot follows all three once the OCR is available to the manifest."
     },
     "build_1871_storefront_names.py": {
       "placement": "pending",
@@ -2734,7 +2755,7 @@
       "write_mode": "--build (and --ocr <djvu.txt>)",
       "measured": "2026-12-04",
       "finding": "Reproduces: two --build runs on the working tree rewrote data/context/1871/occupancy.json with identical bytes (sha256 92f5ce50 both runs) from the committed extraction data/context/1871/occupancy_listings.json and changed no other file; one filler's worker count raised by 1 made --check exit 1 ('not what --build writes'), and --build restored the exact bytes (--check then passed). --check and --self-test write nothing in-tree (measure_step_isolation.mjs). --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic rewrote the extraction byte for byte (sha256 50d3ff32) and the occupancy unchanged (T-4007).",
-      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/street_walls.json (tools/build_1871_street_walls.py), data/context/1871/directory_fronts.json (tools/build_1871_directory_fronts.py) and its own committed extraction; writes data/context/1871/occupancy.json, which only the renderer reads. Its slot is after those three writers and before publish; settle that order before it joins the manifest (T-4007)."
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/street_walls.json (tools/build_1871_street_walls.py), data/context/1871/directory_fronts.json (tools/build_1871_directory_fronts.py), data/landmarks/1871.json (tools/build_landmarks.py; T-4196, a reviewed alphabetical line placed opposite a landmark) and its own committed extraction; writes data/context/1871/occupancy.json, which only the renderer reads. Its slot is after those three writers and before publish; settle that order before it joins the manifest (T-4007)."
     },
     "count_1871_housing.py": {
       "placement": "pending",
@@ -2804,6 +2825,40 @@
       "measured": "2026-12-17",
       "finding": "Reproduces: a bare write on the working tree rewrote data/transport/parked/placements.json with identical bytes (sha256 ffba4949 both runs) and changed no other committed byte; a deliberately perturbed output (alley_stand_1871_01 bearing 89.9 -> 12.3) failed --check, and the bare write repaired it byte-exact.",
       "placed": "Reads data/transport/parked/placements.json's own 1871 hack-stand team (written by town_people_1871.py's chain) and the 1871 alley lines; it rewrites only its alley_stand_1871_* rows in the same file, so it must follow every other writer of placements.json. Ordering against those writers is its own measured pass."
+    },
+    "check_1871_sanborn_names.py": {
+      "placement": "pending",
+      "write_mode": "--write",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: two --write runs wrote data/traces/sanborn_1868_9/names_1871.json with identical bytes and changed no other committed byte; --check writes nothing and exits 1 on a stale file (T-4183).",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's sanborn_name) and data/context/1871/occupancy.json (tools/build_1871_occupancy.py --build), so it sits after build_1871_occupancy in the 1871 chain; not placed in the manifest's order until the emitter's own chain is (T-4183)."
+    },
+    "edges_1933.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: a bare run rewrote renderers/web/js/edges-1933-data.js byte for byte (same md5) and changed no other file. The --check gate wrote nothing.",
+      "placed": "Reads data/context/1933.json (build_fair_context_1933.py) and data/traces/century_progress_1933/edges_inputs.json; it must follow the 1933 context build. Its slot in the manifest order is not yet measured (T-4399)."
+    },
+    "edges_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-19",
+      "finding": "Reproduces: a bare run rewrote renderers/web/js/edges-1893-data.js byte for byte (same md5) and changed no other file. The --check gate wrote nothing.",
+      "placed": "Reads data/context/1893.json, data/period_context.geojson, the 1893 water mask and data/traces/fairgrounds/1893/north-walks.json; it must follow the 1893 context build and the fair walk joins. Its slot in the manifest order is not yet measured (T-4408)."
+    },
+    "lay_island_lamps_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-19",
+      "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/island-lamps-1893-data.js with the same md5 (025b04db) and changed no other committed byte; a perturbed output (first post's easting set to 1.0) failed --check, and the bare write repaired it byte-exact.",
+      "placed": "Reads data/traces/fairgrounds/1893/north-walks.json (the fair walk traces) only, so it must follow whatever writes those walks; its slot in the manifest order is not yet measured (T-4441)."
+    },
+    "motion_library.py": {
+      "placement": "not_a_writer",
+      "write_mode": null,
+      "measured": "2026-12-20",
+      "finding": "Run bare it prints the library's summary; --check validates data/humans/motion_library/manifest.json against its schema and re-reads the embedded clips' accessor bounds and extras in assets/humans/web; --self-test mutates in-memory copies. All three write nothing (git status --porcelain identical before and after). It declares no write mode: the comparison it reads is written by tools/motion_reference_compare.mjs --write (T-4312)."
     }
   }
 }

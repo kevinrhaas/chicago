@@ -1,0 +1,23 @@
+{
+  "id": "uchicago_60th_street_fence_1893",
+  "type": "photograph",
+  "citation": "60th Street looking east, 1893, before the World's Columbian Exposition opened. University of Chicago Photographic Archive, Special Collections Research Center, as reproduced by Patricia Morse, 'Stony Island Avenue Part II'.",
+  "author": "Unknown photographer",
+  "date": "1893",
+  "repository": "University of Chicago Library, Special Collections Research Center",
+  "url": "https://patriciamorse.substack.com/p/stony-island-avenue-part-ii",
+  "locator": "Photograph captioned 'The high fence surrounded the whole fair.'",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Seen only as reproduced in a blog post. Cited for the fence's form; no image is copied into the scene.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "A high fence of plain vertical boards along the Midway side of 60th Street, about two and a half to three metres tall.",
+    "Large billboards on posts across the street."
+  ],
+  "what_it_does_not_supply": [
+    "The fence's line on any other street, its exact height, post spacing or colour.",
+    "The gates."
+  ]
+}

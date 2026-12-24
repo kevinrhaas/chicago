@@ -1,0 +1,274 @@
+{
+ "_doc": "T-4474. Sign lettering read from the linked Andreas engraving.",
+ "structure_id": "lind_block_1871",
+ "px_per_m": 64,
+ "sheet_px": [
+  1024,
+  512
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-downtown-4192",
+ "note": "Readings and uncertainties accompany each board. Fonts, dimensions and colours reconstructed.",
+ "boards": {
+  "hall_pavilion": {
+   "kind": "composed",
+   "w_m": 4.06,
+   "h_m": 0.84,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "Z. M. HALL",
+     "x_m": 2.03,
+     "y_m": 0.42,
+     "cap_m": 0.571,
+     "cap_ratio": 0.86,
+     "max_w_m": 3.8569999999999993,
+     "track_m": 0.143
+    }
+   ]
+  },
+  "wholesale_s": {
+   "kind": "composed",
+   "w_m": 6.95,
+   "h_m": 0.85,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "WHOLESALE",
+     "x_m": 3.475,
+     "y_m": 0.425,
+     "cap_m": 0.578,
+     "cap_ratio": 0.86,
+     "max_w_m": 6.6025,
+     "track_m": 0.145
+    }
+   ]
+  },
+  "grocery_s": {
+   "kind": "composed",
+   "w_m": 6.95,
+   "h_m": 0.85,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "GROCERY.",
+     "x_m": 3.475,
+     "y_m": 0.425,
+     "cap_m": 0.578,
+     "cap_ratio": 0.86,
+     "max_w_m": 6.6025,
+     "track_m": 0.145
+    }
+   ]
+  },
+  "wholesale_grocery_e": {
+   "kind": "composed",
+   "w_m": 9.8,
+   "h_m": 0.85,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "WHOLESALE  GROCERY",
+     "x_m": 4.9,
+     "y_m": 0.425,
+     "cap_m": 0.578,
+     "cap_ratio": 0.86,
+     "max_w_m": 9.31,
+     "track_m": 0.145
+    }
+   ]
+  },
+  "hall_s": {
+   "kind": "composed",
+   "w_m": 7.55,
+   "h_m": 0.69,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "Z. M. HALL.    259",
+     "x_m": 3.775,
+     "y_m": 0.345,
+     "cap_m": 0.469,
+     "cap_ratio": 0.86,
+     "max_w_m": 7.172499999999999,
+     "track_m": 0.117
+    }
+   ]
+  },
+  "number_s": {
+   "kind": "composed",
+   "w_m": 1.46,
+   "h_m": 0.69,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "261",
+     "x_m": 0.73,
+     "y_m": 0.345,
+     "cap_m": 0.469,
+     "cap_ratio": 0.86,
+     "max_w_m": 1.387,
+     "track_m": 0.117
+    }
+   ]
+  },
+  "coffees_e": {
+   "kind": "composed",
+   "w_m": 10.41,
+   "h_m": 0.69,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "COFFEES, TEAS & GROCERIES",
+     "x_m": 5.205,
+     "y_m": 0.345,
+     "cap_m": 0.469,
+     "cap_ratio": 0.86,
+     "max_w_m": 9.8895,
+     "track_m": 0.117
+    }
+   ]
+  },
+  "piano_s": {
+   "kind": "composed",
+   "w_m": 4.84,
+   "h_m": 0.69,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "PIANO FACTORY",
+     "x_m": 2.42,
+     "y_m": 0.345,
+     "cap_m": 0.469,
+     "cap_ratio": 0.86,
+     "max_w_m": 4.598,
+     "track_m": 0.117
+    }
+   ]
+  },
+  "job_printing": {
+   "kind": "composed",
+   "w_m": 5.15,
+   "h_m": 0.42,
+   "ground": "#ebdfc6",
+   "letter": "#180f09",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "JOB PRINTING OFFICE",
+     "x_m": 2.575,
+     "y_m": 0.21,
+     "cap_m": 0.286,
+     "cap_ratio": 0.86,
+     "max_w_m": 4.8925,
+     "track_m": 0.071
+    }
+   ]
+  },
+  "pianos_e": {
+   "kind": "composed",
+   "w_m": 9.75,
+   "h_m": 0.62,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "PIANO FORTE MANUFACTORY",
+     "x_m": 4.875,
+     "y_m": 0.31,
+     "cap_m": 0.422,
+     "cap_ratio": 0.86,
+     "max_w_m": 9.2625,
+     "track_m": 0.105
+    }
+   ]
+  },
+  "pianos_left": {
+   "kind": "composed",
+   "w_m": 3.4,
+   "h_m": 0.62,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "PIANOS",
+     "x_m": 1.7,
+     "y_m": 0.31,
+     "cap_m": 0.422,
+     "cap_ratio": 0.86,
+     "max_w_m": 3.23,
+     "track_m": 0.105
+    }
+   ]
+  },
+  "pianos_right": {
+   "kind": "composed",
+   "w_m": 3.4,
+   "h_m": 0.62,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "PIANOS",
+     "x_m": 1.7,
+     "y_m": 0.31,
+     "cap_m": 0.422,
+     "cap_ratio": 0.86,
+     "max_w_m": 3.23,
+     "track_m": 0.105
+    }
+   ]
+  },
+  "flour_e": {
+   "kind": "composed",
+   "w_m": 4.2,
+   "h_m": 0.66,
+   "ground": "#251e19",
+   "letter": "#fff4da",
+   "items": [
+    {
+     "type": "text",
+     "face": "condensed",
+     "text": "FLOUR",
+     "x_m": 2.1,
+     "y_m": 0.33,
+     "cap_m": 0.449,
+     "cap_ratio": 0.86,
+     "max_w_m": 3.9899999999999998,
+     "track_m": 0.112
+    }
+   ]
+  }
+ }
+}

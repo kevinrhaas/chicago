@@ -1,4 +1,4 @@
-import { BUTTON_ACTIONS, LAYOUTS, controller, controlRows } from './controller-profile.js';
+import { BUTTON, BUTTON_ACTIONS, LAYOUTS, controller, controlRows } from './controller-profile.js';
 
 function element(doc, tag, text) {
   const el = doc.createElement(tag);
@@ -30,7 +30,13 @@ export function mountControllerSetup(host, p = controller) {
   }
   const remap = element(doc, 'details'); remap.className = 'pad-remap';
   remap.append(element(doc, 'summary', 'Button assignments')); host.append(remap);
-  const action = select(doc, BUTTON_ACTIONS.map((title, i) => [i, title])); row(remap, 'Action', action);
+  const cameraActions = {
+    [BUTTON.RIGHT]: 'Camera mode', [BUTTON.LEFT]: 'Recenter camera',
+    [BUTTON.LB]: 'Camera closer', [BUTTON.RB]: 'Camera farther', [BUTTON.LT]: 'Focus',
+  };
+  const action = select(doc, BUTTON_ACTIONS.map((title, i) =>
+    [i, p.cameraAvailable && cameraActions[i] ? cameraActions[i] + ' / ' + title : title]));
+  row(remap, 'Action', action);
   const assign = element(doc, 'button'), reset = element(doc, 'button', 'Reset buttons');
   assign.type = reset.type = 'button';
   assign.onclick = () => p.capture === null ? p.listenFor(Number(action.value)) : p.cancel();

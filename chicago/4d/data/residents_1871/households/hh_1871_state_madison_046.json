@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_046",
  "scene": "1871",
- "name": "The Taylor household at 72 Randolph",
+ "name": "The Tavlor household at 100 Randolph",
  "head": "hh_1871_state_madison_046_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_009_s_r05",
+   "place_or_structure_id": "context1871_core_0059_010_s_r03",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Luke A. Taylor at 72 Randolph (p. 878); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Tavlor at 100 Randolph (p. 877); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 878",
-   "claim": "The head of the household as the alphabetical directory prints them: Taylor Luke A., saloman, F. B. Curtis, r. 72 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 877",
+   "claim": "The head of the household as the alphabetical directory prints them: Tavlor Henry, port(!r, J, We^t, r. 100 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_046_1",
-   "name": "Luke A. Taylor",
+   "name": "Henry Tavlor",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 878: printed 'Taylor Luke A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 877: printed 'Tavlor Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 878)",
+     "value": "As Edwards' 1871 directory prints it (p. 877)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "72 Randolph",
+     "value": "100 Randolph",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "F. B. Curtis, 72 Randolph",
-     "grade": "inferred"
+     "value": "A bank at 162 LaSalle",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 878",
-     "claim": "Taylor Luke A., saloman, F. B. Curtis, r. 72 Randolph"
+     "locator": "p. 877",
+     "claim": "Tavlor Henry, port(!r, J, We^t, r. 100 Randolph"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Luke A. Taylor living at 72 Randolph (p. 878). He was born about 1838 in Michigan and came to Chicago about 1863. On a working day he leaves home in the morning for work at F. B. Curtis, 72 Randolph (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Henry Tavlor living at 100 Randolph (p. 877). He was born about 1838 in Michigan and came to Chicago about 1863. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_046_2",
-   "name": "Emily Taylor",
+   "name": "Emily Tavlor",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Michigan and came to Chicago about 1863. She keeps house for her husband Luke and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1846 in Michigan and came to Chicago about 1863. She keeps house for her husband Henry and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_046_3",
-   "name": "Frederick Taylor",
+   "name": "Frederick Tavlor",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_state_madison_046_4",
-   "name": "John Taylor",
+   "name": "John Tavlor",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_state_madison_046_5",
-   "name": "Martha Taylor",
+   "name": "Martha Tavlor",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

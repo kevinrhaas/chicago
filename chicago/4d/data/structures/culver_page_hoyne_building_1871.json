@@ -1,0 +1,552 @@
+{
+ "id": "culver_page_hoyne_building_1871",
+ "name": "Culver, Page, Hoyne & Co.'s building, 118-120 Monroe Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "store",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2_culver_page_hoyne_building_plate"
+  ],
+  "note": "Stationers, printers and blank-book makers (Edwards 1871, classified)."
+ },
+ "built": {
+  "value": 1868,
+  "confidence": "reconstructed",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Its year is not read; standing by 1871."
+ },
+ "research_note": "CULVER, PAGE, HOYNE & CO.'S BUILDING, built by T-4192 for the 1871 scene: the stationers' and printers' house at 118 and 120 Monroe Street (Edwards 1871). Andreas engraves it 'from a lithograph' (vol. 2, p. 487): a narrow five-storey stone front of arched windows in pairs flanking a single light, the firm's name above the shop and the insurer's across the first upper floor. It burned in the fire.",
+ "phases": [
+  {
+   "id": "building_by_1871",
+   "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing in Edwards' 1871 directory; burned in the fire. When the firm moved in is not read."
+   },
+   "build_note": "Built T-4192 (2026-12-18) on the landmark_1871 archetype from Andreas's engraving.",
+   "history": "Culver, Page, Hoyne & Co. were stationers, printers and blank-book makers, and the American Insurance Company kept rooms upstairs. Their narrow stone front burned in the Great Fire.",
+   "position": {
+    "utm_e": 447703.798,
+    "utm_n": 4636686.977,
+    "rotation_deg": 0.0,
+    "symbolic_location": "118 and 120 Monroe Street, between Dearborn and Clark.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'CULVER, PAGE, HOYNE & CO. 118 and 120 Monroe' (Edwards 1871, classified). Monroe Street's old numbers have no anchor in the directory signs' numbering; they are spaced as Madison Street's (Dearborn at 90, Clark at 125), the even numbers on the south side as on Madison, Washington and Randolph, so the side and the place along the face are inferred. The footprint's origin is local E 631.10 N -708.82.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      10.0,
+      0
+     ],
+     [
+      10.0,
+      26.0
+     ],
+     [
+      0,
+      26.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_culver_page_hoyne_building_plate"
+    ],
+    "note": "10.0 m on Monroe Street (two of the directory's numbers) by 26.0 m deep, reconstructed (L-1871-downtown-4192)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Monroe Street between Dearborn and Clark burned; that its walls stood is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the building",
+        "box": [
+         0.0,
+         0.0,
+         10.0,
+         26.0
+        ],
+        "storeys": [
+         4.6,
+         3.8,
+         3.6,
+         3.5,
+         3.3
+        ],
+        "wall": "limestone_pale",
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.69,
+         "brackets": 0.47,
+         "sides": [
+          "N"
+         ]
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            1.17,
+            2.77,
+            5.0,
+            7.23,
+            8.83
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 1.78,
+            "h": 3.53,
+            "sill": 0.3,
+            "hood": "none",
+            "bays": {
+             "at": [
+              1.28,
+              3.22,
+              5.06,
+              6.84,
+              8.77
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 1.25,
+            "h": 2.68,
+            "sill": 0.35,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.31,
+            "sill": 0.46,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.31,
+            "sill": 0.46,
+            "hood": "segment"
+           },
+           {
+            "kind": "round",
+            "w": 1.19,
+            "h": 2.05,
+            "sill": 0.32,
+            "hood": "arch"
+           }
+          ],
+          "belts": [
+           1,
+           2,
+           3,
+           4
+          ],
+          "override": [
+           {
+            "storeys": [
+             0
+            ],
+            "bays": [
+             0,
+             2
+            ],
+            "w": 1.6,
+            "depth": 0.76,
+            "sill": 0.02,
+            "h": 3.81,
+            "kind": "flat",
+            "pane_grid": [
+             2,
+             1
+            ],
+            "transom": 2.84,
+            "paint": "iron_stone"
+           },
+           {
+            "storeys": [
+             0
+            ],
+            "bays": [
+             1,
+             3,
+             4
+            ],
+            "depth": 0.15
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.19,
+            "w": 0.36,
+            "proj": 0.17
+           },
+           {
+            "s": 3.88,
+            "w": 0.36,
+            "proj": 0.17
+           },
+           {
+            "s": 6.12,
+            "w": 0.36,
+            "proj": 0.17
+           },
+           {
+            "s": 9.81,
+            "w": 0.36,
+            "proj": 0.17
+           }
+          ]
+         },
+         "E": "blank",
+         "W": "blank",
+         "S": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "Andreas's engraving from a lithograph (vol. 2, p. 487) shows a narrow front of five storeys. A single light between two pairs on each upper floor, round-headed on the second and fifth floors and segmental between. The iron shop front has recessed entries. Depths and the colour of the stone are reconstructed."
+       }
+      ],
+      "classical_trim": [
+       {
+        "kind": "piers",
+        "block": 0,
+        "face": "N",
+        "drop": 0.76,
+        "base": 4.65,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "Narrow strips and brackets simplified from the lithograph."
+       }
+      ],
+      "timbers": [
+       {
+        "box": [
+         9.545,
+         26.0,
+         9.735000000000001,
+         26.21
+        ],
+        "z": [
+         0.02,
+         3.97
+        ],
+        "material": "iron_stone",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+       },
+       {
+        "box": [
+         7.705,
+         26.0,
+         7.895,
+         26.21
+        ],
+        "z": [
+         0.02,
+         3.97
+        ],
+        "material": "iron_stone",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+       },
+       {
+        "box": [
+         5.7250000000000005,
+         26.0,
+         5.915,
+         26.21
+        ],
+        "z": [
+         0.02,
+         3.97
+        ],
+        "material": "iron_stone",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+       },
+       {
+        "box": [
+         3.9649999999999994,
+         26.0,
+         4.154999999999999,
+         26.21
+        ],
+        "z": [
+         0.02,
+         3.97
+        ],
+        "material": "iron_stone",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+       },
+       {
+        "box": [
+         2.105,
+         26.0,
+         2.2950000000000004,
+         26.21
+        ],
+        "z": [
+         0.02,
+         3.97
+        ],
+        "material": "iron_stone",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+       },
+       {
+        "box": [
+         0.19499999999999915,
+         26.0,
+         0.3849999999999991,
+         26.21
+        ],
+        "z": [
+         0.02,
+         3.97
+        ],
+        "material": "iron_stone",
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The shop lights are divided by narrow iron columns. Their cast profiles and paint are approximated."
+       }
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "N",
+        "kind": "scroll",
+        "s": 5,
+        "w": 3.64,
+        "h": 1.47,
+        "depth": 0.44,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The raised central crest in the engraving, reconstructed as a scroll with a carved panel under the finial."
+       }
+      ],
+      "medallions": [
+       {
+        "at": [
+         4.46,
+         26.0
+        ],
+        "normal": [
+         0,
+         1
+        ],
+        "z": 19.46,
+        "r": 0.39,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The scrolls of the crest represented as raised roundels."
+       },
+       {
+        "at": [
+         5.54,
+         26.0
+        ],
+        "normal": [
+         0,
+         1
+        ],
+        "z": 19.46,
+        "r": 0.39,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The scrolls of the crest represented as raised roundels."
+       }
+      ],
+      "finials": [
+       {
+        "at": [
+         5,
+         25.83,
+         20.31
+        ],
+        "h": 0.59,
+        "w": 0.34,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "The crest's central knob above a short stem, profile reconstructed."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         0.45,
+         9.5
+        ],
+        "w": 0.55,
+        "d": 0.72,
+        "z0": 18.8,
+        "h": 1.89,
+        "material": "brick_cream",
+        "cap": true,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "Three stacks above the west wall in the engraving. Their depths, spacing and finish are reconstructed."
+       },
+       {
+        "at": [
+         0.45,
+         16.6
+        ],
+        "w": 0.55,
+        "d": 0.72,
+        "z0": 18.8,
+        "h": 1.89,
+        "material": "brick_cream",
+        "cap": true,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "Three stacks above the west wall in the engraving. Their depths, spacing and finish are reconstructed."
+       },
+       {
+        "at": [
+         0.45,
+         21.8
+        ],
+        "w": 0.55,
+        "d": 0.72,
+        "z0": 18.8,
+        "h": 1.89,
+        "material": "brick_cream",
+        "cap": true,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "Three stacks above the west wall in the engraving. Their depths, spacing and finish are reconstructed."
+       }
+      ],
+      "sheet": "culver_page_hoyne_building_1871",
+      "lettered": [
+       {
+        "board": "culver",
+        "block": 0,
+        "face": "N",
+        "s0": 0.4,
+        "s1": 9.6,
+        "z": [
+         3.95,
+         4.62
+        ],
+        "d": 0.27,
+        "back": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "'CULVER, PAGE, HOYNE & CO.' over the shop storey, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+       },
+       {
+        "board": "american",
+        "block": 0,
+        "face": "N",
+        "s0": 0.4,
+        "s1": 9.6,
+        "z": [
+         8.05,
+         8.62
+        ],
+        "d": 0.27,
+        "back": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_culver_page_hoyne_building_plate"
+        ],
+        "note": "'AMERICAN INSURANCE COMPANY' across the front between the first and second upper storeys, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+       }
+      ],
+      "note": "Built to Andreas's engraving of Culver, Page, Hoyne & Co.'s building (vol. 2, p. 487), the stationers, printers and blank-book makers at 118 and 120 Monroe Street (Edwards 1871).",
+      "sources": [
+       "andreas_1885_v2_culver_page_hoyne_building_plate",
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_culver_page_hoyne_building_plate",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to Andreas's engraving of Culver, Page, Hoyne & Co.'s building (vol. 2, p. 487), the stationers, printers and blank-book makers at 118 and 120 Monroe Street (Edwards 1871)."
+    }
+   }
+  }
+ ]
+}

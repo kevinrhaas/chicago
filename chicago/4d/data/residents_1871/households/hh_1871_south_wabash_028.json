@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_028",
  "scene": "1871",
- "name": "The Hill household at 401 Clark",
+ "name": "The Jewett household at 12 Peck ct.",
  "head": "hh_1871_south_wabash_028_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_023_n_r04",
+   "place_or_structure_id": "context1871_core_0159_001_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Lewis Hill at 401 Clark (p. 430); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas E. Jewett at 12 Peck ct. (p. 471); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 430",
-   "claim": "The head of the household as the alphabetical directory prints them: Hill Lewis, hakcr, r. 401 Clark. The rest of the household is reconstructed."
+   "locator": "p. 471",
+   "claim": "The head of the household as the alphabetical directory prints them: Jewett Thomas E, no calling printed, r. 12 Peck ct.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_028_1",
-   "name": "Lewis Hill",
+   "name": "Thomas E. Jewett",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 430: printed 'Hill Lewis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 471: printed 'Jewett Thomas E', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 430)",
+     "value": "As Edwards' 1871 directory prints it (p. 471)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "401 Clark",
+     "value": "12 Peck ct.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 430",
-     "claim": "Hill Lewis, hakcr, r. 401 Clark"
+     "locator": "p. 471",
+     "claim": "Jewett Thomas E, no calling printed, r. 12 Peck ct."
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Lewis Hill living at 401 Clark (p. 430). He was born about 1821 in New Hampshire. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas E. Jewett living at 12 Peck ct. (p. 471). He was born about 1821 in New Hampshire. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_028_2",
-   "name": "Lucy Hill",
+   "name": "Lucy Jewett",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in New Hampshire. She keeps house for her husband Lewis and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1828 in New Hampshire. She keeps house for her husband Thomas and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_028_3",
-   "name": "Frances Hill",
+   "name": "Frances Jewett",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

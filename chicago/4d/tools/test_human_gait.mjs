@@ -215,6 +215,40 @@ function judge(name, run, { lodSwap = false, swingMax = 72, size = 1 } = {}) {
   console.log(`${name}: ${P.speed.toFixed(2)} m/s, stride ${stride.toFixed(2)} m (${(P.cadence * 60).toFixed(0)} steps/min), foot slide ${(flatSlide * 1000).toFixed(1)} mm flat / ${(ballSlide * 1000).toFixed(1)} on the ball, soles ${(sink * 1000).toFixed(1)}..${(float * 1000).toFixed(1)} mm, knee ${loading.toFixed(0)} deg loading / ${swing.toFixed(0)} in swing, bob ${(bob * 100).toFixed(1)} cm, stop ${((idleAt - lastWalk) / 60).toFixed(2)} s${lodSwap ? ', through a LOD swap' : ''}: PASS`);
 }
 
+// T-4314: a model swap can fall inside the 150 ms blend out of a closing step.
+{
+  const asset = 'bardwell_otis_1835', dt = 1 / 60;
+  const root = new THREE.Group();
+  let { scene } = await load(asset, 0);
+  root.add(scene);
+  const gait = createHumanGait({ id: asset, scene, profile: { sex: 'male', age: 30 } });
+  const advance = (state) => {
+    const moved = state === 'walking' ? gait.speed * dt : 0;
+    root.position.z += moved;
+    root.updateMatrixWorld(true);
+    gait.apply(dt, { state, moved });
+  };
+  for (let i = 0; i < 60; i++) advance('walking');
+  advance('standing');
+  assert.equal(gait.mode, 'close');
+  advance('walking');
+  const phase = gait.phase;
+  root.remove(scene);
+  ({ scene } = await load(asset, 1));
+  root.add(scene);
+  root.updateMatrixWorld(true);
+  assert.ok(gait.bind(scene));
+  assert.equal(gait.phase, phase);
+  for (let i = 0; i < 12; i++) {
+    advance('walking');
+    scene.traverse(b => {
+      if (b.isBone) assert.ok([...b.position, ...b.quaternion].every(Number.isFinite), b.name);
+    });
+  }
+  assert.equal(gait.mode, 'walk');
+  console.log('Walk restart through a LOD swap: PASS');
+}
+
 judge('Frances Glessner (skirt, 56)', await walk('glessner_frances_m_1904', { profile: { sex: 'female', age: 56, skirt: true } }));
 judge('John J. Glessner (61)', await walk('glessner_john_j_1904', { profile: { sex: 'male', age: 61 } }));
 judge('Otis Bardwell', await walk('bardwell_otis_1835', { profile: { sex: 'male', age: 30 } }));

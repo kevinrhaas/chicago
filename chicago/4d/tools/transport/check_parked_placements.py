@@ -39,11 +39,15 @@ def validate(record):
             yard = year == '1871' and row['id'].startswith('rail_yard_wagon_1871_')
             # Kevin 2026-12-17: the wagons standing down the 1871 alleys (lay_alley_stands_1871.py)
             alley = year == '1871' and row['id'].startswith('alley_stand_1871_')
-            assert row['liberty'] == ('L-1871-streetscape' if stand_in else 'L-1871-alley-stands' if alley else 'L-union-depot-dress-3879' if depot else 'L-1871-people-at-work-4023' if dray else 'L-1871-rail-yards-4139' if yard else 'L-brougham-parked-2794' if row['model'] == 'studebaker_brougham_1893' else 'L-covered-wagons-2980' if row['model'] in COVERED_MODELS
+            # T-4194: the farmers' wagons in the Haymarket, West Randolph Street (markets-parks-1871-4194/build.py)
+            haymarket = year == '1871' and row['id'].startswith('haymarket_stand_1871_')
+            assert row['liberty'] == ('L-1871-streetscape' if stand_in else 'L-1871-alley-stands' if alley else 'L-1871-markets-parks-4194' if haymarket else 'L-union-depot-dress-3879' if depot else 'L-1871-people-at-work-4023' if dray else 'L-1871-rail-yards-4139' if yard else 'L-brougham-parked-2794' if row['model'] == 'studebaker_brougham_1893' else 'L-covered-wagons-2980' if row['model'] in COVERED_MODELS
                                       else 'L-1835-parked-farm-box' if row['model'] == FARM_BOX else 'L-parked-vehicles-2979')
             assert row['note'] and row['location']
             for source in row['source_ids']:
                 assert (ROOT/f'data/sources/{source}.json').is_file(), ('Missing source', source)
+            if row.get('load') is not None:
+                assert haymarket, 'Only the Haymarket wagons carry a load (parked-transport.js draws it on the farm-box bed)'
             if depot:
                 assert row['model'] == FARM_BOX, 'The depot\'s wagons are the photographic farm-box type'
                 assert row.get('belongs_to') is None and not row.get('replaces'), 'A stand-in at the depot has no owner claim'
@@ -60,6 +64,18 @@ def validate(record):
                 assert row.get('belongs_to') is None and not row.get('replaces'), 'A wagon at a back door has no owner claim'
                 assert 'stand-in' in row['name'] and 'reconstructed' in row['note'], 'The stand-in says so on its card'
                 assert row.get('stationary_team'), 'An alley wagon stands with its team hitched'
+            elif haymarket:
+                assert row['model'] == FARM_BOX, 'A Haymarket wagon is the photographic farm-box type'
+                assert row.get('belongs_to') is None and not row.get('replaces'), 'A farmer in the Haymarket has no owner claim'
+                assert 'stand-in' in row['name'] and 'reconstructed' in row['note'], 'The stand-in says so on its card'
+                assert row.get('stationary_team'), 'A Haymarket wagon stands with its team hitched'
+                e, n = row['at_local_enu_m']
+                assert -790 < e < -520 and -270 < n < -232, 'West Randolph Street, in the widened Haymarket'
+                # T-4194: each stands loaded with hay (stage-props.js load_hay), its make reconstructed
+                load = row.get('load') or {}
+                assert load.get('kind') == 'load_hay', 'A Haymarket wagon stands loaded with hay'
+                assert load.get('grade') == 'reconstructed' and load.get('liberty') == 'L-1871-markets-parks-4194' and load.get('note'), 'The load says it is reconstructed'
+                assert all((ROOT/f'data/sources/{x}.json').is_file() for x in load.get('sources', [])) and load.get('sources'), 'The load cites the hay market'
             elif dray:
                 assert row['model'] == FARM_BOX, 'A dray stand is the photographic farm-box type'
                 assert row.get('belongs_to') is None and not row.get('replaces'), 'A dray at a door has no owner claim'

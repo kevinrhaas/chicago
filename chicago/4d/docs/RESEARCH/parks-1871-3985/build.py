@@ -618,6 +618,134 @@ GROUNDS.append({"park": "lincoln_park", "polys":
                 + [{"kind": "pond", "pts": rp(q)} for q in lp_lakes],
                 "surface": "grass, gravel drives and walks, lakes"})
 
+# ---- T-4194 (owner, 2026-12-14, the missing 1871 places): the old Catholic Cemetery, 'On North side,
+# bet. Schiller and North av.' (Edwards 1871), Mitchell's CATHOLIC CEMETERY from Dearborn Street to the
+# lake. Laid here as ground (it refuses the context city's lots, as a park does); a patch of its graves
+# is a structure (docs/RESEARCH/markets-parks-1871-4194/build.py, catholic_cemetery_1871). Its edges: the
+# east walk line of North Dearborn Street, the north walk line of Schiller Street, the shore (3 m in)
+# and North Avenue's line, leaving out the Lake Hospital's ground at its north-east corner.
+TICKET_4194, LIBERTY_4194 = 'T-4194', 'L-1871-markets-parks-4194'
+S['edwards_cemeteries'] = {"id": "edwards_chicago_directory_1871",
+                           "locator": "City and County Record, Cemeteries: 'CATHOLIC — On North side, bet. Schiller and North av. Office, 15 East Madison. T. D. Guinea, supt.'"}
+S['mitchell_catholic'] = {"id": "mitchell_1870_chicago_map", "locator": "CATHOLIC CEMETERY lettered between Schiller Street and North Avenue, Dearborn Street to the lake"}
+S['andreas_clarke'] = {"id": "andreas_1885_v2",
+                       "locator": "the fire narrative: William H. Clarke's residence 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and about two blocks south of the old Chicago Cemetery'"}
+cc = [(678.6, 2346.3), (910.0, 2346.3), (851.0, 2655.0), (804.0, 2662.0), (804.0, 2699.5), (673.1, 2699.5), (675.9, 2519.7)]
+cc_graves = [(686.0, 2462.0), (728.0, 2462.0), (728.0, 2526.0), (686.0, 2526.0)]   # catholic_cemetery_1871's patch
+cc_path = stroke([(674.5, 2600.0), (760.0, 2600.0), (800.0, 2560.0)], 2.0)
+cc_trees = scatter('catholic_cemetery', cc, 26, 16.0, [(cc_graves, 3.0)] + [(q, 2.0) for q in cc_path], edge=4.0, young=0.25)
+PARKS.append({
+    "id": "catholic_cemetery", "name": "The Catholic Cemetery", "polygon": rp(cc),
+    "placed_by": "between North Dearborn Street's east walk, Schiller Street's north walk, the 1870 plan's shore and North Avenue's "
+                 "line, the Lake Hospital's ground at the north-east corner left out",
+    "state": "the old Catholic burial ground, burials stopped and the removals to Calvary begun, grass-grown behind a board fence",
+    "sources": [S['edwards_cemeteries'], S['mitchell_catholic'], S['andreas_clarke']],
+    "says": "The old Catholic Cemetery on the lake shore, between Schiller Street and North Avenue from Dearborn Street to the lake, "
+            "south of the City Cemetery. Burials there had stopped and its dead were being moved to Calvary; houses on Dearborn "
+            "Street faced it across the street.",
+    "trees": [[r1(e), r1(n), k] for e, n, k in cc_trees],
+    "tree_note": "No source read counts the cemetery's trees; a few are set about the ground, each spot this project's.",
+    "ticket": TICKET_4194, "liberty": LIBERTY_4194,
+    "fence_note": "A board fence along the cemetery's street fronts, posts eight feet apart with two boards, a gate where the path "
+                  "goes in; no source read describes it, so it is this project's (L-1871-markets-parks-4194).",
+})
+GROUNDS.append({"park": "catholic_cemetery", "polys": [{"kind": "park_grass", "pts": rp(cc)}] + [{"kind": "park_path", "pts": rp(q)} for q in cc_path],
+                "surface": "rough grass over the graves, a path trodden in from Dearborn Street"})
+g3 = 1.6
+FENCES += [
+    ("catholic_cemetery", "west", "North Dearborn Street",
+     [[(678.3, 2347.0), (675.9, 2519.7), (674.7, 2598.4)], [(674.7, 2601.6), (673.4, 2698.8)]], BOARD),
+    ("catholic_cemetery", "south", "Schiller Street", [[(678.9 + g3, 2346.6), (905.0, 2346.6)]], BOARD),
+]
+
+# ---- T-4194 round 4 (M4): Ogden's Grove, the German picnic grove on Clybourn Avenue. Edwards (1871) lists
+# 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'; the same keeper at 415 Clybourn
+# in 1888 (Hollister); 'Ogden's Grove on Willow street' (1885, the Spies abstract); 'Clybourn u. Willow',
+# 'Ecke Willow und Clybourn Aves.' (Abendpost, 1891-1903). The fire 'reached Wright's Grove and Ogden's
+# Grove, where its progress was impeded by the dampness of the timber' (1871; Andreas). Laid on the north-
+# east side of Clybourn Avenue south-east from Willow Street and Sheffield Avenue, back to Bissell Street, cut off
+# 165 m down Clybourn: the corner is the sources', the side, the bounds and the size are this project's
+# (L-1871-ogdens-grove-4194). The hall and saloon stand on its Clybourn front (ogdens_grove_hall_1871,
+# docs/RESEARCH/markets-parks-1871-4194/build.py).
+LIBERTY_OGDEN = 'L-1871-ogdens-grove-4194'
+S['edwards_rinderer'] = {"id": "edwards_chicago_directory_1871",
+                         "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"}
+S['hollister_ogden'] = {"id": "hollister_1888_picnic_grounds_guide",
+                        "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"}
+S['spies_ogden'] = {"id": "spies_trial_abstract_1887_ogdens_grove",
+                    "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"}
+S['abendpost_ogden'] = {"id": "abendpost_1891_1903_ogdens_grove_notices",
+                        "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"}
+S['tribune_ogden'] = {"id": "chicago_tribune_1875_1876_ogdens_grove",
+                      "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"}
+S['fire_ogden'] = {"id": "great_fire_leading_newspaper_accounts_1871",
+                   "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"}
+S['andreas_ogden'] = {"id": "andreas_1885_v2",
+                      "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"}
+# The block the drawn streets leave (each street's walk plus 0.3 m kept clear), from its Clybourn Avenue tip at
+# Sheffield Avenue: Sheffield, Willow and Bissell, cut square across 165 m down Clybourn Avenue.
+og = [(-1232.7, 2993.8), (-1232.8, 3000.2), (-1225.9, 3000.8), (-1146.5, 3001.7), (-1142.8, 2995.8), (-1138.4, 2990.6),
+      (-1069.8, 2924.5), (-1114.6, 2878.6)]
+og_hall = [(-1195.7, 2988.3), (-1203.1, 2995.6), (-1218.0, 2980.3), (-1210.5, 2973.1)]   # ogdens_grove_hall_1871's hall
+og_saloon = [(-1209.4, 2989.1), (-1213.8, 2993.3), (-1222.3, 2984.6), (-1218.0, 2980.3)]  # and its saloon
+OG_GATE = (-1205.58, 2967.39)                    # the gate in the Clybourn Avenue fence, 38 m down from the tip
+og_path = stroke([OG_GATE, (-1194.4, 2978.8), (-1184.7, 2988.9)], 2.2)
+og_trees = scatter('ogdens_grove', og, 92, 7.0, [(og_hall, 3.0), (og_saloon, 3.0)] + [(q, 1.5) for q in og_path],
+                   edge=3.0, young=0.12)
+PARKS.append({
+    "id": "ogdens_grove", "name": "Ogden's Grove", "polygon": rp(og),
+    "placed_by": "on the north-east side of Clybourn Avenue at Willow Street, the corner the directories and notices name, between "
+                 "the walks of Clybourn Avenue, Sheffield Avenue, Willow Street and Bissell Street, cut off 165 m down Clybourn Avenue",
+    "state": "a wooded picnic and beer grove, its hall and saloon on Clybourn Avenue, open on summer Sundays",
+    "sources": [S['edwards_rinderer'], S['abendpost_ogden'], S['spies_ogden'], S['tribune_ogden'], S['hollister_ogden'],
+                S['fire_ogden'], S['andreas_ogden']],
+    "says": "Ogden's Grove, a German picnic and beer grove on Clybourn Avenue at Willow Street, kept by Peter Rinderer, with a hall and "
+            "saloon on the avenue. Societies marched out to it for summer festivals. On the night of the fire its wet timber slowed "
+            "the flames at the north edge, and the grove was not burned.",
+    "trees": [[r1(e), r1(n), k] for e, n, k in og_trees],
+    "tree_note": "The grove was wooded ('the wet timber', 1871); no source read counts or names its trees, so every tree's place is "
+                 "this project's (L-1871-ogdens-grove-4194).",
+    "ticket": TICKET_4194, "liberty": LIBERTY_OGDEN,
+    "fence_note": "A board fence round the grove, posts eight feet apart with two boards, a gate on Clybourn Avenue; the grove charged "
+                  "admission (1875), but no source read describes its fence, so the fence is this project's (L-1871-ogdens-grove-4194).",
+})
+GROUNDS.append({"park": "ogdens_grove", "polys": [{"kind": "park_grass", "pts": rp(og)}] + [{"kind": "park_path", "pts": rp(q)} for q in og_path],
+                "surface": "grass under the trees, a path trodden in from the gate on Clybourn Avenue"})
+
+
+def _along(a, b, t0, t1):
+    """The piece of a-b from t0 to t1 metres along it."""
+    L = math.dist(a, b)
+    ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    return [(a[0] + ux * t0, a[1] + uy * t0), (a[0] + ux * t1, a[1] + uy * t1)]
+
+
+def _bearing(a, b):
+    """The compass bearing from a to b, degrees clockwise from north."""
+    return math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360.0
+
+
+_cly = math.dist(og[0], og[7])
+FENCES += [
+    # Clybourn Avenue, from the tip at Sheffield Avenue: to the saloon, then from the hall to the gate and from the gate to
+    # the grove's south-east end.
+    ("ogdens_grove", "clybourn", "Clybourn Avenue",
+     [_along(og[0], og[7], g3, 13.9), _along(og[0], og[7], 30.4, 36.4), _along(og[0], og[7], 39.4, _cly - g3)], BOARD,
+     _bearing(og[0], og[7])),
+    ("ogdens_grove", "sheffield", "Sheffield Avenue", [_along(og[0], og[1], g3, math.dist(og[0], og[1]) - g3)], BOARD,
+     _bearing(og[0], og[1])),
+    ("ogdens_grove", "willow", "Willow Street", [_along(og[1], og[3], g3, math.dist(og[1], og[3]) - g3)], BOARD,
+     _bearing(og[1], og[3])),
+    ("ogdens_grove", "bissell_corner", "Bissell Street", [_along(og[3], og[4], g3, math.dist(og[3], og[4]))], BOARD,
+     _bearing(og[3], og[4])),
+    ("ogdens_grove", "bissell_bend", "Bissell Street", [_along(og[4], og[5], 0.6, math.dist(og[4], og[5]))], BOARD,
+     _bearing(og[4], og[5])),
+    ("ogdens_grove", "bissell", "Bissell Street", [_along(og[5], og[6], 0.6, math.dist(og[5], og[6]) - g3)], BOARD,
+     _bearing(og[5], og[6])),
+    ("ogdens_grove", "southeast", "south-east", [_along(og[6], og[7], g3, math.dist(og[6], og[7]) - g3)], BOARD,
+     _bearing(og[6], og[7])),
+]
+
 KINDS = {
     "drive": {"hex": "#958771", "jitter": 0.08, "layer": 1, "what": "a park's carriage drive, gravelled"},
     "concrete_walk": {"hex": "#a9a397", "jitter": 0.05, "layer": 1, "what": "a park walk laid with concrete"},
@@ -627,6 +755,7 @@ KINDS = {
 }
 
 NAMES = {p['id']: p['name'] for p in PARKS}
+PK = {p['id']: p for p in PARKS}
 
 
 def ground_record(g):
@@ -642,25 +771,37 @@ def ground_record(g):
     }
 
 
-def fence_landmark(park, side, street, lines, spec):
+def fence_landmark(park, side, street, lines, spec, bearing=0.0):
+    """`bearing` (T-4194, Ogden's Grove): a fence on a slanting street is set in a frame turned to run
+    along it (z along the bearing, x across it, as tools/build_landmarks.py reads a landmark's parts), so
+    its footprint is the fence's own strip and not the box round it, which would reach into the street."""
     pad = spec['post'][0] / 2
+    t = math.radians(bearing)
+    u, v = (math.sin(t), math.cos(t)), (math.cos(t), -math.sin(t))
     x0 = min(p[0] for L in lines for p in L) - pad; x1 = max(p[0] for L in lines for p in L) + pad
     z0 = min(p[1] for L in lines for p in L) - pad; z1 = max(p[1] for L in lines for p in L) + pad
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    if bearing:
+        pts = [p for L in lines for p in L]
+        cx, cz = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2, (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
+
+    def own(p):
+        de, dn = p[0] - cx, p[1] - cz
+        return [round(de * v[0] + dn * v[1], 2), round(de * u[0] + dn * u[1], 2)]
     iron = spec['mat'] == 'iron_dark'
     return {
         "id": f"{park}_fence_{side}_1871", "name": f"{NAMES[park]}'s {'railing' if iron else 'fence'}, {street} side",
         "kind": "massing", "kind_words": "A park's iron railing" if iron else "A park's board fence",
-        "years": ["1871"], "ticket": TICKET, "liberty": LIBERTY,
-        "at": {"local": [round(cx, 2), round(cz, 2)], "bearing": 0.0,
+        "years": ["1871"], "ticket": PK[park].get("ticket", TICKET), "liberty": PK[park].get("liberty", LIBERTY),
+        "at": {"local": [round(cx, 2), round(cz, 2)], "bearing": round(bearing, 2),
                "basis": "on the park's edge inside the street's walk, open at the corners"},
         "where": f"along the {street} side of {NAMES[park]}",
-        "form": {"rail_fences": [{"line": [[round(p[0] - cx, 2), round(p[1] - cz, 2)] for p in L], "post_m": spec['post_m'],
+        "form": {"rail_fences": [{"line": [own(p) for p in L], "post_m": spec['post_m'],
                                   "post": spec['post'], "boards": spec['boards'], "board_t": spec['board_t'], "mat": spec['mat']}
                                  for L in lines]},
         "sources": next(x for x in PARKS if x['id'] == park)['sources'],
         "grade": "documented", "position_grade": "inferred", "form_grade": "reconstructed",
-        "form_note": ("An iron railing, as the guides of 1866 and 1868 say; its posts, rails and height are this project's, the gates at the corners where the park was cut across."
+        "form_note": PK[park].get("fence_note") or ("An iron railing, as the guides of 1866 and 1868 say; its posts, rails and height are this project's, the gates at the corners where the park was cut across."
                       if iron else "'A simple board fence' (1869); posts eight feet apart with two boards, painted pale like Lake Park's, the gates at the corners where the diagonal walks begin."),
     }
 
@@ -678,7 +819,7 @@ if __name__ == '__main__':
              "parks": [{"id": p["id"], "name": p["name"], "sources": p["sources"], "tree_note": p["tree_note"], "trees": p["trees"],
                         **({"liberty": p["liberty"]} if p.get("liberty") else {})} for p in PARKS]}
     for p in PARKS:
-        rec = {k: v for k, v in p.items() if k not in ("trees", "tree_note")}
+        rec = {k: v for k, v in p.items() if k not in ("trees", "tree_note", "fence_note")}
         if p.get('cut_streets'):
             rec['cut_polygon'] = rp(inset([tuple(q) for q in p['polygon']], 1.5))
         doc['parks'].append(rec)
@@ -700,5 +841,5 @@ if __name__ == '__main__':
     if '--write' in sys.argv:
         OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=True) + '\n')
         TREES.write_text(json.dumps(trees, indent=1, ensure_ascii=True) + '\n')
-        RES.write_text(json.dumps(R, indent=1, ensure_ascii=True) + '\n')
+        RES.write_text(json.dumps(R, indent=1, ensure_ascii=False) + '\n')
         print('wrote', OUT, TREES, RES)

@@ -1,6 +1,7 @@
 // Sanborn 3 and the steel coaster in the Koss panorama. See CYCLONE.md
 // for the offset from the April plan and the inferred sequence of hills.
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { coasterTrain } from './turns-service-1933.js';
@@ -64,6 +65,7 @@ function model(light){
     g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
     g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(xyz.length/3).fill(1),1));
     g.computeVertexNormals();
+    smoothRuns(g,[[0,g.getAttribute('position').count,32]]); // T-4447: round parts shade smooth
     return g;
   }
   return {beam,box,face,word:signWriter(0,{vertex,light}),finish};

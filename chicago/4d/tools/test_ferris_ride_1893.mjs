@@ -137,6 +137,29 @@ for(const tier of ['light','full']){
  const idle={forward:0,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
  const s=walker.state;
  const api=createFerrisRide({walker,wheel:()=>w,hour:()=>9.25});
+ // T-4563: follow the real menu actions from the matching booth at the
+ // south exit, without going through a gate or paying from the wrong side.
+ walker.teleport({local_e:3207.12,local_n:-11131,yaw_deg:31});
+ assert.equal(api.prompt().action,'booth');
+ assert.ok(!api.act('board') && !api.act('pay'));
+ const windowAt=api.waypoint();
+ assert.ok(api.act('booth'));
+ assert.deepEqual([s.e,s.n],windowAt);
+ assert.equal(api.prompt().action,'pay');
+ assert.ok(!api.act('booth') && api.act('pay') && !api.act('pay'));
+ assert.equal(api.prompt().action,'gate');
+ const landing=api.waypoint();
+ assert.ok(api.act('gate'));
+ assert.deepEqual([s.e,s.n],landing);
+ assert.ok(!api.act('board') && !api.act('gate') && !api.active);
+ api.update(6);
+ assert.ok(api.act('board') && api.active && !api.act('pay'));
+ api.cancel();
+ // The original last goal, east of the ticket seller, is also in reach.
+ walker.teleport({local_e:3202,local_n:-11090,yaw_deg:180});
+ assert.equal(api.prompt().action,'pay');
+ walker.teleport({local_e:w.platforms[3].e,local_n:w.platforms[3].n,platformY:w.platforms[3].y});
+ assert.equal(api.prompt().action,'booth');
  for(const [i,p] of w.platforms.entries()){
   walker.teleport({local_e:3199,local_n:-11090,yaw_deg:180});
   station.userData.advanceRide(110.4);

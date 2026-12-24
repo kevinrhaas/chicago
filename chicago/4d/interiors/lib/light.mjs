@@ -370,6 +370,26 @@ export function probeLayout(plan) {
       if (strictlyInside([p[0], p[2]], q.r.polygon, 0.02)) { room[k] = q.i; break; }
     }
   }
+  // T-4093: a room narrower than a large building's spacing (an aisle under a gallery, a stair
+  // between an elevator's bins) can fall between the probes; it takes the probe nearest a point
+  // inside it that stands in a wall, or in a room that keeps another, so every room has a reading.
+  const held = new Int32Array(rooms.length);
+  for (let k = 0; k < count; k++) if (room[k] >= 0) held[room[k]]++;
+  for (const q of rooms) {
+    if (held[q.i]) continue;
+    const [px, pz] = interiorPoint(q.r.polygon);
+    const py = Math.min(Math.max(q.y0 + 1.2, min[1]), max[1]);
+    let best = -1, bestD = Infinity;
+    for (let k = 0; k < count; k++) {
+      if (room[k] >= 0 && held[room[k]] < 2) continue;
+      const d = (pos[k * 3] - px) ** 2 + 0.25 * (pos[k * 3 + 1] - py) ** 2 + (pos[k * 3 + 2] - pz) ** 2;
+      if (d < bestD) { bestD = d; best = k; }
+    }
+    if (best < 0) continue;
+    if (room[best] >= 0) held[room[best]]--;
+    room[best] = q.i; held[q.i] = 1;
+    pos[best * 3] = px; pos[best * 3 + 2] = pz;   // read where the room is
+  }
   return { schema: LIGHT, res, min, max, count, room, pos };
 }
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -387,7 +407,7 @@ const index = (res, ix, iy, iz) => ix + res[0] * (iy + res[1] * iz);
  * Answers { layout, lamps, step(ms) -> done, done, progress, compose(daylight, patches) }.
  * step() does the probes' transfer a slice at a time, up to `ms` of work (at least one probe).
  */
-export function createLightBake({ plan, panes = [], kit, finishes = {}, now = defaultNow }) {
+export function createLightBake({ plan, panes = [], kit, finishes = {}, now = defaultNow, prepared = null }) {
   const layout = probeLayout(plan);
   const lamps = lampsOf(plan, kit);
   const rooms = plan.rooms;
@@ -477,11 +497,13 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   }
   const N = layout.count;
   // per probe: lamps' SH at full (27), the sky's and the street's transfer (9 each)
-  const lampSH = new Float32Array(N * 27), skyT = new Float32Array(N * 9), groundT = new Float32Array(N * 9);
+  const lampSH = prepared?.lampSH ?? new Float32Array(N * 27);
+  const skyT = prepared?.skyT ?? new Float32Array(N * 9);
+  const groundT = prepared?.groundT ?? new Float32Array(N * 9);
   // T-4075: each probe's view of its room's windows and openings (solid angle, sr), for the bounce's falloff
-  const view = new Float64Array(N);
+  const view = prepared?.view ?? new Float64Array(N);
   const Y = new Float64Array(9);
-  let next = 0, msSpent = 0, slices = 0;
+  let next = prepared ? N : 0, msSpent = prepared?.ms ?? 0, slices = prepared?.slices ?? 0;
 
   function transfer(k) {
     const ri = layout.room[k];
@@ -491,7 +513,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
     for (const l of lampsIn[ri]) {
       if (!convex[ri] && !seen(r.polygon, p, l.at)) continue;
       const dx = l.at[0] - p[0], dy = l.at[1] - p[1], dz = l.at[2] - p[2];
-      const d = Math.max(NEAR_LAMP_M, Math.hypot(dx, dy, dz)), L = Math.hypot(dx, dy, dz) || 1;
+      const distance = Math.hypot(dx, dy, dz), d = Math.max(NEAR_LAMP_M, distance), L = distance || 1;
       const E = l.candela / (d * d);
       shBasis(dx / L, dy / L, dz / L, Y); dering(Y);
       for (let i = 0; i < 9; i++) for (let c = 0; c < 3; c++) lampSH[k * 27 + i * 3 + c] += E * l.rgb[c] * Y[i];
@@ -509,10 +531,6 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   function sample(k, p, r, ri, s) {
     const dx = s.c[0] - p[0], dy = s.c[1] - p[1], dz = s.c[2] - p[2];
     if (s.parts && dx * dx + dy * dy + dz * dz < FAR_PANE * FAR_PANE * s.size2) { for (const q of s.parts) sample(k, p, r, ri, q); return; }
-    pane(k, p, r, ri, s);
-  }
-  function pane(k, p, r, ri, s) {
-    const dx = s.c[0] - p[0], dy = s.c[1] - p[1], dz = s.c[2] - p[2];
     const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
     if (d < 1e-3) return;
     const w0 = dx / d, w1 = dy / d, w2 = dz / d;
@@ -529,6 +547,12 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
 
   const bake = {
     layout, lamps, surface, paneArea,
+    // Only the transfer is independent of the hour. The entry worker gives
+    // up ownership of these four buffers when it posts the finished mesh.
+    transferData() {
+      if (next < N) throw new Error('unfinished light transfer');
+      return { lampSH, skyT, groundT, view, ms: msSpent, slices };
+    },
     get done() { return next >= N; },
     /** T-4096: per room id, true (lit) or false (out) by the visitor's hand; unset, the lamplighter's rule. */
     lampsSet: new Map(),
@@ -609,12 +633,9 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
         const ri = layout.room[k];
         if (ri < 0) continue;
         have[k] = 1;
-        const o = k * 27, ls = lit[ri] ? scale : 0;
-        for (let i = 0; i < 9; i++) for (let c = 0; c < 3; c++) {
-          sh[o + i * 3 + c] = lampSH[o + i * 3 + c] * ls + skyT[k * 9 + i] * sky[c] + groundT[k * 9 + i] * ground[c];
-        }
+        composeProbe(sh, k, lampSH, lit[ri] ? scale : 0, skyT, sky, groundT, ground);
         for (let c = 0; c < 3; c++) {
-          sh[o + c] += (diffuse[ri][c] * weight[k] + Math.max(0, bounce[ri][c] - dayOnly[ri][c])) * SH_ISO;
+          sh[k * 27 + c] += (diffuse[ri][c] * weight[k] + Math.max(0, bounce[ri][c] - dayOnly[ri][c])) * SH_ISO;
         }
       }
       yield;
@@ -639,8 +660,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
           if (ri < 0 || !(lift[ri] > 0)) continue;
           const T = toe[ri];
           for (let j = 0; j < 9; j++) lum[j] = 0.2126 * sh[k * 27 + j * 3] + 0.7152 * sh[k * 27 + j * 3 + 1] + 0.0722 * sh[k * 27 + j * 3 + 2];
-          let m = Infinity;
-          for (const n of AXES) m = Math.min(m, shIrradianceScalar(lum, n));
+          const m = leastAxisLight(lum);
           // a room with no window of its own is all toe: lifted as T-4075 lifted every room
           const w = (paneArea[ri] > 0 ? T * Math.exp(-m / T) : lift[ri] * u[k]) / 0.886227;
           for (let c = 0; c < 3; c++) sh[k * 27 + c] += w;
@@ -737,7 +757,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
           if (y < 0.2 || y > 2.8) continue;
           for (let j = 0; j < 9; j++) lum[j] = 0.2126 * sh[k * 27 + j * 3] + 0.7152 * sh[k * 27 + j * 3 + 1] + 0.0722 * sh[k * 27 + j * 3 + 2];
           sum[i] += Math.max(0, lum[0]) * 0.886227; cnt[i]++;
-          for (const n of AXES) low[i] = Math.min(low[i], shIrradianceScalar(lum, n));
+          low[i] = Math.min(low[i], leastAxisLight(lum));
         }
         return rooms.map((_, i) => ({
           key: cnt[i] ? (sum[i] / cnt[i]) * luminance(surface[i].rho) / Math.PI : 0,
@@ -749,7 +769,27 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   };
   return bake;
 }
-const AXES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+// Keep the per-probe arithmetic in ordinary functions so it can run at
+// full speed even while the generator is still on its first building.
+function composeProbe(sh, k, lampSH, ls, skyT, sky, groundT, ground) {
+  const start = k * 9;
+  for (let i = start; i < start + 9; i++) {
+    const s = skyT[i], g = groundT[i], j = 3 * i;
+    sh[j] = lampSH[j] * ls + s * sky[0] + g * ground[0];
+    sh[j + 1] = lampSH[j + 1] * ls + s * sky[1] + g * ground[1];
+    sh[j + 2] = lampSH[j + 2] * ls + s * sky[2] + g * ground[2];
+  }
+}
+
+// T-4490. For each opposite pair of axis normals only the linear term
+// changes sign. Evaluate the darker direction directly, in shader order.
+function leastAxisLight(k) {
+  const base = k[0] * 0.886227, xy = k[6] * -0.247708, difference = k[8] * 0.429043;
+  return Math.max(0, Math.min(
+    base - Math.abs(k[3]) * 2 * 0.511664 + xy + difference,
+    base - Math.abs(k[1]) * 2 * 0.511664 + xy - difference,
+    base - Math.abs(k[2]) * 2 * 0.511664 + k[6] * (0.743125 - 0.247708)));
+}
 const defaultNow = () => (globalThis.performance?.now ? performance.now() : Date.now());
 const norm = (v) => { const L = Math.hypot(...v) || 1; return v.map((x) => x / L); };
 function polyArea(poly) { return Math.abs(signedArea(poly)); }
@@ -758,24 +798,34 @@ function polyArea(poly) { return Math.abs(signedArea(poly)); }
 function* dilate(layout, sh, have) {
   const [nx, ny, nz] = layout.res, sx = 1, sy = nx, sz = nx * ny;
   const acc = new Float64Array(27);
+  let n;
+  function take(q) {
+    if (have[q] !== 1) return;
+    for (let i = 0; i < 27; i++) acc[i] += sh[q * 27 + i];
+    n++;
+  }
   for (let pass = 0; pass < 3; pass++) {
     const add = [];
-    for (let iz = 0; iz < nz; iz++) for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
-      if (ix === 0 && iy === 0) yield;
-      const k = ix + nx * (iy + ny * iz);
-      if (have[k]) continue;
-      acc.fill(0);
-      let n = 0;
-      const take = (q) => { if (have[q] !== 1) return; for (let i = 0; i < 27; i++) acc[i] += sh[q * 27 + i]; n++; };
-      if (ix > 0) take(k - sx); if (ix < nx - 1) take(k + sx);
-      if (iy > 0) take(k - sy); if (iy < ny - 1) take(k + sy);
-      if (iz > 0) take(k - sz); if (iz < nz - 1) take(k + sz);
-      if (n) { const v = new Float32Array(27); for (let i = 0; i < 27; i++) v[i] = acc[i] / n; add.push(k, v); }
+    for (let iz = 0; iz < nz; iz++) for (let iy = 0; iy < ny; iy++) {
+      if (iy % 4 === 0) yield;
+      for (let ix = 0; ix < nx; ix++) {
+        const k = ix + nx * (iy + ny * iz);
+        if (have[k]) continue;
+        acc.fill(0);
+        n = 0;
+        if (ix > 0) take(k - sx); if (ix < nx - 1) take(k + sx);
+        if (iy > 0) take(k - sy); if (iy < ny - 1) take(k + sy);
+        if (iz > 0) take(k - sz); if (iz < nz - 1) take(k + sz);
+        // Write straight into the grid. Only previously completed rings
+        // contribute to take(), so a new probe cannot feed its neighbours yet.
+        if (!n) continue;
+        for (let i = 0; i < 27; i++) sh[k * 27 + i] = acc[i] / n;
+        add.push(k);
+      }
     }
-    yield;
-    for (let j = 0; j < add.length; j += 2) { sh.set(add[j + 1], add[j] * 27); have[add[j]] = 2; }
-    for (let j = 0; j < add.length; j += 2) have[add[j]] = 1;
     if (!add.length) break;
+    yield;
+    for (const k of add) have[k] = 1;
   }
 }
 
@@ -833,14 +883,25 @@ export function openings(plan, roomIndex) {
 export function bounceOf(links, surface, flux) {
   const n = surface.length, ports = new Float64Array(n);
   for (const l of links) { ports[l.a] += l.area; ports[l.b] += l.area; }
-  let L = surface.map(() => [0, 0, 0]);
-  for (let round = 0; round < 12; round++) {
-    const inflow = surface.map(() => [0, 0, 0]);
-    for (const l of links) for (let c = 0; c < 3; c++) { inflow[l.a][c] += Math.PI * l.area * L[l.b][c]; inflow[l.b][c] += Math.PI * l.area * L[l.a][c]; }
-    L = surface.map((s, i) => [0, 1, 2].map((c) => {
-      const rho = Math.min(0.9, s.rho[c]), f = s.area / (s.area + ports[i]);
-      return (rho * (flux[i][c] + inflow[i][c])) / (Math.PI * s.area * (1 - rho * f));
-    }));
+  // With no openings (lampOnly), the first round is already the fixed
+  // point. Otherwise finish collecting the inflow before replacing L.
+  const L = surface.map(() => [0, 0, 0]), inflow = new Float64Array(3 * n);
+  for (let round = 0; round < (links.length ? 12 : 1); round++) {
+    inflow.fill(0);
+    for (const { a, b, area } of links) {
+      const w = Math.PI * area;
+      for (let c = 0; c < 3; c++) {
+        inflow[3 * a + c] += w * L[b][c];
+        inflow[3 * b + c] += w * L[a][c];
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const s = surface[i], f = s.area / (s.area + ports[i]);
+      for (let c = 0; c < 3; c++) {
+        const rho = Math.min(0.9, s.rho[c]);
+        L[i][c] = (rho * (flux[i][c] + inflow[3 * i + c])) / (Math.PI * s.area * (1 - rho * f));
+      }
+    }
   }
   return L;
 }
@@ -939,46 +1000,88 @@ export const packGrid = (layout, sh) => drain(packing(layout, sh));
 export function* packing(layout, sh) {
   const [nx, ny, nz] = layout.res, pz = nz + 2;
   const data = new Uint16Array(nx * ny * 7 * pz * 4);
-  const room = layout.nearest ??= nearestRooms(layout);
-  for (let iz = -1; iz <= nz; iz++) for (let iy = 0; iy < ny; iy++) {
+  const room = layout.nearest ??= yield* nearestRooms(layout);
+  const plane = nx * ny * 4;
+  for (let iz = 0; iz < nz; iz++) for (let iy = 0; iy < ny; iy++) {
     yield;
-    for (let ix = 0; ix < nx; ix++) {
-      const k = index(layout.res, ix, iy, Math.min(nz - 1, Math.max(0, iz)));
-      for (let s = 0; s < 7; s++) {
-        const z = s * pz + iz + 1;
-        const o = ((z * ny + iy) * nx + ix) * 4;
-        for (let c = 0; c < 4; c++) {
-          const j = s * 4 + c;
-          data[o + c] = toHalf(j < 27 ? sh[k * 27 + j] : room[k] + 1);
-        }
+    const first = (iz * ny + iy) * nx;
+    for (let band = 0; band < 7; band++) {
+      let o = (band * pz + iz + 1) * plane + iy * nx * 4;
+      let j = first * 27 + band * 4;
+      for (let k = first; k < first + nx; k++, j += 27) {
+        data[o++] = toHalf(sh[j]);
+        data[o++] = toHalf(sh[j + 1]);
+        data[o++] = toHalf(sh[j + 2]);
+        data[o++] = toHalf(band === 6 ? room[k] + 1 : sh[j + 3]);
       }
     }
+  }
+  // The texture's guard planes are exact copies, including the room index.
+  for (let band = 0; band < 7; band++) {
+    const at = band * pz * plane;
+    data.copyWithin(at, at + plane, at + 2 * plane);
+    data.copyWithin(at + (nz + 1) * plane, at + nz * plane, at + (nz + 1) * plane);
   }
   return { data, width: nx, height: ny, depth: 7 * pz, bytes: data.byteLength };
 }
 /** Each probe's room, a probe in none taking its nearest neighbour's (for the reflection lookup). */
-function nearestRooms(layout) {
+function* nearestRooms(layout) {
   const room = Int16Array.from(layout.room);
   const [nx, ny, nz] = layout.res;
   for (let pass = 0; pass < 4; pass++) {
-    const set = [];
-    for (let iz = 0; iz < nz; iz++) for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
-      const k = index(layout.res, ix, iy, iz);
-      if (room[k] >= 0) continue;
-      for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, 1, 0]]) {
-        const x = ix + dx, y = iy + dy, z = iz + dz;
-        if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) continue;
-        const q = index(layout.res, x, y, z);
-        if (room[q] >= 0) { set.push([k, room[q]]); break; }
+    const set = [], plane = nx * ny;
+    for (let iz = 0; iz < nz; iz++) for (let iy = 0; iy < ny; iy++) {
+      if (iy % 4 === 0) yield;
+      for (let ix = 0; ix < nx; ix++) {
+        const k = index(layout.res, ix, iy, iz);
+        if (room[k] >= 0) continue;
+        // Keep the same tie order: east, west, +z, -z, below, above.
+        const q = ix + 1 < nx && room[k + 1] >= 0 ? k + 1
+          : ix > 0 && room[k - 1] >= 0 ? k - 1
+          : iz + 1 < nz && room[k + plane] >= 0 ? k + plane
+          : iz > 0 && room[k - plane] >= 0 ? k - plane
+          : iy > 0 && room[k - nx] >= 0 ? k - nx
+          : iy + 1 < ny && room[k + nx] >= 0 ? k + nx : -1;
+        if (q >= 0) set.push(k, room[q]);
       }
     }
-    for (const [k, v] of set) room[k] = v;
+    for (let i = 0; i < set.length; i += 2) room[set[i]] = set[i + 1];
     if (!set.length) break;
   }
   return room;
 }
 
 // --- reflection probes --------------------------------------------------------------------------------
+
+// A reflection face looks exactly along an axis. The cross terms in
+// shIrradiance vanish there. Interpolate just the contributing RGB bands
+// in irradianceAt's corner order, and clamp only after interpolation.
+const LINEAR_BAND = [3, 1, 2];
+function faceLight(layout, sh, p, axis, sign, rgb) {
+  const i0 = IA_I, f = IA_F, res = layout.res;
+  for (let i = 0; i < 3; i++) {
+    const sp = (layout.max[i] - layout.min[i]) / (res[i] - 1);
+    const g = Math.min(res[i] - 1, Math.max(0, (p[i] + (i === axis ? sign * sp * 0.5 : 0) - layout.min[i]) / sp));
+    i0[i] = Math.min(res[i] - 2, Math.floor(g));
+    f[i] = g - i0[i];
+  }
+  const first = index(res, i0[0], i0[1], i0[2]), band = 3 * LINEAR_BAND[axis];
+  const zFactor = axis === 2 ? 0.743125 - 0.247708 : -0.247708;
+  const difference = axis === 0 ? 0.429043 : axis === 1 ? -0.429043 : 0;
+  for (let c = 0; c < 3; c++) {
+    let base = 0, linear = 0, z2 = 0, xy = 0;
+    for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const w = (dx ? f[0] : 1 - f[0]) * (dy ? f[1] : 1 - f[1]) * (dz ? f[2] : 1 - f[2]);
+      if (!w) continue;
+      const j = (first + dx + res[0] * (dy + res[1] * dz)) * 27 + c;
+      base += w * sh[j];
+      linear += w * sh[j + band];
+      z2 += w * sh[j + 18];
+      if (difference) xy += w * sh[j + 24];
+    }
+    rgb[c] = Math.max(0, base * 0.886227 + linear * 2 * 0.511664 * sign + z2 * zFactor + xy * difference);
+  }
+}
 
 /**
  * One box-projected reflection probe a room. Answers { boxes: Float32Array (6 a room: min xyz, max
@@ -997,6 +1100,11 @@ export function* reflecting(plan, layout, sh, { finishes = {}, panes = [], dayli
   const boxes = new Float32Array(R * 6);
   if (daylight) daylight = asDaylight(daylight);
   const outside = daylight ? [0, 1, 2].map((c) => (0.5 * (daylight.sky[c] + daylight.ground[c])) * GLASS_T) : [0, 0, 0];
+  const byRoom = new Map(), p = [0, 0, 0], rgb = [0, 0, 0];
+  for (const pane of panes ?? []) {
+    if (!byRoom.has(pane.room)) byRoom.set(pane.room, []);
+    byRoom.get(pane.room).push(paneBox(pane));
+  }
   for (let ri = 0; ri < R; ri++) {
     yield;
     const r = plan.rooms[ri];
@@ -1004,23 +1112,24 @@ export function* reflecting(plan, layout, sh, { finishes = {}, panes = [], dayli
     const xs = r.polygon.map((p) => p[0]), zs = r.polygon.map((p) => p[1]);
     const min = [Math.min(...xs), floorY(plan, r), Math.min(...zs)], max = [Math.max(...xs), ceilingY(plan, r), Math.max(...zs)];
     boxes.set([...min, ...max], ri * 6);
-    const mine = (panes ?? []).filter((p) => p.room === r.id).map(paneBox);
+    const mine = byRoom.get(r.id);
     for (let f = 0; f < 6; f++) {
       yield;
       const axis = f >> 1, hi = f & 1;
       const ua = axis === 0 ? 2 : 0, va = axis === 1 ? 2 : 1;
-      const nrm = [0, 0, 0]; nrm[axis] = hi ? -1 : 1;       // the face looks into the room
+      const sign = hi ? -1 : 1;       // the face looks into the room
       const rho = axis === 1 ? (hi ? s.ceiling : s.floor) : s.wall;
       for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) {
-        const p = [0, 0, 0];
         p[axis] = hi ? max[axis] : min[axis];
         p[ua] = lerp(min[ua], max[ua], (i + 0.5) / F);
         p[va] = lerp(min[va], max[va], (j + 0.5) / F);
-        let L = irradianceAt(layout, sh, p, nrm).map((e, c) => (rho[c] * e) / Math.PI);
-        const win = mine.find((q) => nearPane(q, p, axis));
-        if (win) L = outside;
+        let win = false;
+        if (mine && axis !== 1) for (const box of mine) {
+          if (nearPane(box, p, axis)) { win = true; break; }
+        }
+        if (!win) faceLight(layout, sh, p, axis, sign, rgb);
         const o = (((ri * F + j) * width) + f * F + i) * 4;
-        for (let c = 0; c < 3; c++) data[o + c] = toHalf(L[c]);
+        for (let c = 0; c < 3; c++) data[o + c] = toHalf(win ? outside[c] : rho[c] * rgb[c] / Math.PI);
         data[o + 3] = toHalf(1);
       }
     }

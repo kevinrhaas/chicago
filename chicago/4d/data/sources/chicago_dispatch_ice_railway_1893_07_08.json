@@ -1,0 +1,21 @@
+{
+  "id": "chicago_dispatch_ice_railway_1893_07_08",
+  "type": "newspaper",
+  "citation": "Chicago Dispatch, 8 July 1893, on the Ice Railway, as transcribed by worldsfairchicago1893.com (1 February 2019).",
+  "date": "1893-07-08",
+  "describes_date": "1893-07",
+  "repository": "worldsfairchicago1893.com",
+  "url": "https://worldsfairchicago1893.com/2019/02/01/ice-railway/",
+  "locator": "Transcribed text: 'It is on Midway, just south of the Ferris Wheel'; 'Since the opening of this new Ice Railway a few days since'; 'a genuine sleigh ride on pure white snow'; an exhibit of the De La Vergne Refrigerating Machine Company of New York.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "An 1893 newspaper, read in a modern transcription. Quoted in text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "that the Ice Railway was open by 8 July 1893, the fair day the 1893 scene opens on, just south of the Ferris Wheel, iced by De La Vergne machinery"
+  ],
+  "what_it_does_not_supply": [
+    "its plan, its height or its trains"
+  ]
+}

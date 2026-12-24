@@ -610,8 +610,44 @@
           -12006.083
         ],
         [
-          4522.087,
-          -11980.326
+          4540.51,
+          -11995.827
+        ],
+        [
+          4532.894,
+          -11995.801
+        ],
+        [
+          4524.116,
+          -11982.851
+        ],
+        [
+          4531.821,
+          -11979.581
+        ],
+        [
+          4527.797,
+          -11970.099
+        ],
+        [
+          4518.73,
+          -11973.948
+        ],
+        [
+          4514.545,
+          -11965.241
+        ],
+        [
+          4516.064,
+          -11964.596
+        ],
+        [
+          4515.321,
+          -11962.847
+        ],
+        [
+          4512.652,
+          -11963.981
         ],
         [
           4494.001,
@@ -1196,8 +1232,20 @@
           -12088
         ],
         [
-          5249,
-          -12060
+          5249.204,
+          -12065.161
+        ],
+        [
+          5247.829,
+          -12061.808
+        ],
+        [
+          5246.495,
+          -12058.339
+        ],
+        [
+          5244.806,
+          -12052.27
         ],
         [
           5224.991,
@@ -1387,8 +1435,16 @@
           -11949.599
         ],
         [
-          5248,
-          -11947
+          5244.6,
+          -11947.55
+        ],
+        [
+          5247.6,
+          -11947.3
+        ],
+        [
+          5250.4,
+          -11946.68
         ],
         [
           5252.638,
@@ -1966,6 +2022,10 @@
         [
           5554.899,
           -12267.463
+        ],
+        [
+          5559.99,
+          -12274.08
         ]
       ]
     },
@@ -1981,8 +2041,13 @@
         [
           5421.531,
           -12140.176
+        ],
+        [
+          5417.336,
+          -12135.139
         ]
-      ]
+      ],
+      "end_at": "krupp_exhibit:1"
     },
     {
       "name": "School grounds",
@@ -2205,16 +2270,28 @@
           -12064.306
         ],
         [
-          5282.2,
-          -12056.6
+          5287.446,
+          -12057.465
         ],
         [
-          5278.6,
-          -12054.1
+          5287.476,
+          -12054.238
         ],
         [
-          5272.7,
-          -12056.1
+          5286.716,
+          -12052.633
+        ],
+        [
+          5285.734,
+          -12051.724
+        ],
+        [
+          5284.826,
+          -12051.449
+        ],
+        [
+          5283.333,
+          -12051.867
         ]
       ],
       "bank_clearance_m": 2.5
@@ -2264,6 +2341,43 @@
           -11919.214
         ]
       ]
+    },
+    {
+      "name": "Intramural South Loop station stair path, first platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          5419.78,
+          -12226.62
+        ],
+        [
+          5425.06,
+          -12221.11
+        ]
+      ]
+    },
+    {
+      "name": "Casino rolling chair apron",
+      "kind": "terrace",
+      "polygon": [
+        [
+          5243.2,
+          -11947.75
+        ],
+        [
+          5252.8,
+          -11947.75
+        ],
+        [
+          5252.8,
+          -11939.75
+        ],
+        [
+          5243.2,
+          -11939.75
+        ]
+      ]
     }
   ],
   "notes": [
@@ -2273,6 +2387,8 @@
     "The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade.",
     "The public approach to the Elevated follows the west and south walks around the Annex to the center stair. The narrower walk between the Annex buildings ends before the back of the raised concourse. The detour and clearances around the station booths are estimates for the reconstructed walking surface.",
     "The two north canal walks turn behind the restored bridge rail ends. The east landing skirts the South Canal stair. On South Pond the eastern walk rounds Agriculture’s restored corner, the Casino terrace joins the timber apron by a short stair and the La Rábida branch follows the head of the inlet. These offsets and the width of the exposed paving are reconstruction estimates for the present shoreline.",
-    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md."
+    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
+    "At the Casino the terrace passes south of the four waiting chairs and turns toward the pier stair. The reconstructed chair stand occupies a level apron beside the path. The Leather crossing meets the southeast wall of the Krupp Pavilion. The apron, bend and wall clearance are estimates.",
+    "T-4505. Official Views, plate 38, lower right. The Terminal court follows the two lawns, with a paved spur to the three-bay refreshment stand and an open return around its west side. Limits, widths and surface are estimated."
   ]
 }

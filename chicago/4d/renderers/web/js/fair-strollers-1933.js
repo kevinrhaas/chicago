@@ -74,7 +74,7 @@ const outings = [
   ["Midway frontage from Paris to the rides","m",0.466,1.0,[[2118.61,-4181.94],[2127.61,-4201.94],[2136.43,-4222.01],[2144.67,-4242.32]]],
   ["Midway frontage from Paris to the rides","fm",0.305,1.04,[[2143.24,-4284.39],[2151.29,-4305.2],[2153.82,-4312.19],[2159.09,-4326.1]]],
   ["Ride arcade to the fort","mf",0.529,1.13,[[2166.83,-4360.39],[2170.11,-4371.09],[2171.87,-4376.4],[2173.73,-4381.67],[2175.69,-4386.9],[2178.14,-4391.95]]],
-  ["Ride arcade to the fort","m",0.394,1.29,[[2190.89,-4414.79],[2193.93,-4420.72],[2214.62,-4446.97]]],
+  ["Ride arcade to the fort","m",0.394,1.29,[[2190.89,-4414.79],[2186.6,-4423.5],[2191.2,-4429.5],[2208.7,-4451.8]]],
   ["Flying Turns and Lindy Loop bypass","f",0.699,1.14,[[2203.01,-4348.74],[2211.18,-4369.34],[2215.19,-4379.67],[2227.9,-4410.39]]],
   ["Midway frontage by the historical groups","mf",0.467,1.23,[[2247.41,-4512.21],[2255.17,-4531.07],[2262.68,-4550.03],[2266.21,-4559.6],[2269.53,-4569.24]]],
   ["Midway frontage by the historical groups","f",0.142,1.21,[[2273.53,-4583.18],[2280.26,-4600.78],[2283.51,-4609.62],[2286.68,-4618.5],[2292.8,-4636.32]]],
@@ -202,6 +202,16 @@ const posts = [
   ["North Bridge island coach approach","idle","m",2049.73,-2279.54,206],
   ["Midway show fronts","idle","m",2225.15,-4501.37,277],
   ["Midway show fronts","idle","f",2228.82,-4510.41,275],
+  // Twenty-third Street Plaza. Keep the diagonal doorway and the drive clear.
+  ["Infant Incubators","idle","f",2149.5,-3808,138],
+  ["Infant Incubators","idle","m",2148.5,-3809.5,97],
+  ["Infant Incubators","guide","m",2148.5,-3810.5,309],
+  ["Infant Incubators","idle","f",2147,-3811.5,118],
+  ["Infant Incubators","idle","m",2146,-3811.5,111],
+  ["Infant Incubators","idle","f",2145.5,-3812.5,69],
+  ["Infant Incubators","idle","m",2143.5,-3806,107],
+  ["Infant Incubators","idle","f",2144,-3807,76],
+  ["Infant Incubators","idle","f",2145,-3806.5,257],
 ];
 
 // Waiting along the outside of a platform or on the wings of a landing.
@@ -270,7 +280,8 @@ const waiting = [
   ["lagoon_gate","Electrical Building Water Gate","f",2293.25,-3130.02,311,3.3163],
 ];
 
-export function fairStrollers1933() {
+// Pass {saturday:false} for the surveyed outings alone (tools/fair_crowd_1933.mjs).
+export function fairStrollers1933(options) {
   const people=[];
   for(const [i,[site,party,phase,speed,lane]] of outings.entries()){
     const [e,n]=lane[0], [x,y]=lane.at(-1);
@@ -293,5 +304,5 @@ export function fairStrollers1933() {
   for(const [i,[stop,site,sex,e,n,yaw,dy]] of waiting.entries()){
     people.push({id:'waiting_1933_'+i,site,stop,action:'idle',role:'visitor',sex,e,n,yaw,dy});
   }
-  return people.concat(fairCircuits1933());
+  return people.concat(fairCircuits1933({saturday:options?.saturday!==false}));
 }

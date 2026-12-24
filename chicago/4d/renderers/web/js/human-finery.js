@@ -139,3 +139,52 @@ export function dressFinery(root, finery, owned = []) {
   }
   return made;
 }
+
+// A separate hook over the standard cloth finish. Only the two shortened adult
+// day skirts and matching jacket need it. The walking skirt's axis is displaced
+// by the basket in its export. Multiplying the angle by the radius of each
+// fragment there turns dots into streaks at the back and along the sides.
+const printed = new WeakSet();
+export function fitPrints(root) {
+  let skirt;
+  root.traverse((m) => {
+    if (m.isMesh && m.userData.hem && /_(gored|walking)_skirt_lod\d+$/.test(m.name)) skirt = m;
+  });
+  if (!skirt) return;
+  const geometry = skirt.geometry;
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox;
+  const x = (min.x + max.x) / 2, z = (min.z + max.z) / 2;
+  // One whole number of repeats around the middle of the flare. Scale the
+  // width of a dot by the local radius, keeping its size as the skirt widens.
+  const radius = (max.x - min.x + max.z - min.z) * 0.21;
+  root.traverse((m) => {
+    if (!m.isMesh || (m !== skirt && !/_lady_jacket_body_lod\d+$/.test(m.name))) return;
+    const mat = m.material, f = mat?.userData?.chiFinery;
+    if (!f?.pat?.[0] || printed.has(mat)) return;
+    const jacket = m !== skirt;
+    const repeats = Math.max(1, Math.round(2 * Math.PI * (jacket ? 0.15 * f.fin[2] : radius) / f.pat[1]));
+    const wrap = new THREE.Vector4(x, z, repeats / (2 * Math.PI), jacket ? 1 : 0);
+    const prior = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+    mat.onBeforeCompile = function(shader, renderer) {
+      prior.call(this, shader, renderer);
+      shader.uniforms.chiPrintWrap = { value: wrap };
+      shader.fragmentShader = 'uniform vec4 chiPrintWrap;\n' + shader.fragmentShader
+        .replace('vec2 q = ru / max( chiFinPat.y, 1e-4 );', `
+          vec2 axis = p.xz - chiPrintWrap.xy;
+          vec2 q = vec2( atan( axis.x, axis.y ) * chiPrintWrap.z, p.y / chiFinPat.y );
+          float stretch = length( axis ) / ( chiPrintWrap.z * chiFinPat.y );
+          // The sleeves run along X at bind. Project across them separately.
+          if ( chiPrintWrap.w > 0.5 && abs( axis.x ) > 0.2 * upm ) {
+            q = vec2( axis.x, p.y + axis.y ) / chiFinPat.y;
+            stretch = 1.0;
+          }
+        `)
+        .replace('length( fract( q + vec2( 0.5 * floor( q.y ), 0.0 ) ) - 0.5 )',
+          'length( ( fract( q + vec2( 0.5 * floor( q.y ), 0.0 ) ) - 0.5 ) * vec2( stretch, 1.0 ) )');
+    };
+    mat.customProgramCacheKey = () => key + '|day-print-v1';
+    mat.needsUpdate = true;
+    printed.add(mat);
+  });
+}

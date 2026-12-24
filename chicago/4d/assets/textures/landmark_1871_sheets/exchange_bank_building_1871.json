@@ -1,0 +1,64 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/exchange_bank_building_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "exchange_bank_building_1871.jpg",
+ "px": [
+  1024,
+  512
+ ],
+ "boards": {
+  "agency": [
+   0.004395,
+   0.557617,
+   0.499512,
+   0.606445
+  ],
+  "cutler": [
+   0.004395,
+   0.331055,
+   0.410645,
+   0.391602
+  ],
+  "exchange_bank": [
+   0.004395,
+   0.008789,
+   0.812988,
+   0.098633
+  ],
+  "exchange_lake": [
+   0.004395,
+   0.116211,
+   0.736816,
+   0.206055
+  ],
+  "huntington": [
+   0.419434,
+   0.331055,
+   0.825684,
+   0.391602
+  ],
+  "morford": [
+   0.004395,
+   0.40918,
+   0.405762,
+   0.469727
+  ],
+  "ogden": [
+   0.004395,
+   0.487305,
+   0.658691,
+   0.540039
+  ],
+  "tinkham": [
+   0.004395,
+   0.223633,
+   0.812988,
+   0.313477
+  ],
+  "whitney": [
+   0.414551,
+   0.40918,
+   0.815918,
+   0.469727
+  ]
+ }
+}

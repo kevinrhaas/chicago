@@ -72,8 +72,18 @@ const streetDoc=read('data/street_trees/1871.json');
 // T-4167: Pine Street drawn through the works and named buildings set back off the walks re-lay the
 // town, so the context planting reads 3390 and the walks 9522 (the probe pair keep their places as
 // .01973/.01974).
-assert.equal(doc.trees.length,3390,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,9522,'the current street planting is preserved');
+// T-4192..T-4195: the Haymarket widening of Randolph and the new landmarks' grounds re-lay the town,
+// so the context planting reads 3387 and the walks 9559 (the probe pair keep their places as
+// .01977/.01978).
+// T-4183: the town drawn to the 1868-9 Sanborn sheets takes the context tree an added building
+// stands on, and the walks before its redrawn and added fronts are planted by the same rule:
+// 3386 and 9556 (the probe pair keep their places as .01984/.01985).
+// T-4422: more blocks fitted to the sheets, their rows pushed back, re-plant the walks: 9567 (the
+// probe pair keep their places as .01974/.01975).
+// T-4092: a walk tree's crown keeps wholly clear of a landmark a visitor walks into; the one too
+// near the O'Leary cottage goes: 9566 (the probe pair keep their places as .01973/.01974).
+assert.equal(doc.trees.length,3386,'the current context planting is preserved');
+assert.equal(streetDoc.trees.length,9566,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.

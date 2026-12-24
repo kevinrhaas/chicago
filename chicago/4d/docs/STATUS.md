@@ -1,3 +1,255 @@
+## Inside the Intramural cars (T-4566)
+
+The nearest riders use articulated seated figures. Their hands rest over their clothes and their feet stay near the floor. The errand basket stays off the bench. Full detail can show up to eight of these riders and Light up to four. More distant passengers still share poses. Close seats can be empty while figures load.
+
+## Intramural platforms (T-4565)
+
+Board from either raised platform at Mount Vernon and the other ten stations. The direction follows the platform. Choose Wait and board between trains, or Board when one stops. Both the quick button and Interact use the same ride.
+
+## Looking east from the Captive Balloon (T-4564)
+
+The wicker ends under a bevelled handrail. Hotel Epworth and the World’s Inn keep their roof heights with the covered surfaces removed. Check both hotels looking east along 59th Street as the car rises.
+
+## Boarding from the Midway (T-4563)
+
+Inspect the Wild West grandstand for both daily performances and season dates. The lakefront, Grand Basin and three Midway music sites list the reconstructed hours for their shows or sound. Special fireworks nights have their own times.
+
+In 1893 the Ferris Wheel trek now points first to the north ticket booth and then to a boarding platform. The exit attendant on the south side offers a shortcut to the ticket window. The ride action is available in Interact and on the wheel's menu. Only the ticket holder can use the optional jump to a north landing. The six stair approaches still work. The clock and fare checks also apply to the shortcuts.
+
+## Walking through the 1893 fair (T-4562)
+
+Face west by Libbey Glass or walk toward the wheel under Woodlawn Avenue. The ambient crowd keeps its existing allowance of detailed actors. Surplus simplified bodies and cards dissolve farther away, staggered by walking phase. On foot they are excluded inside 14 m in Full, 16 m in Balanced and 18 m in Light. Service posts and attendance data stay in place. Walkers on open two-way paths can keep their detailed figure through the turn. The Woodlawn roadway remains available to the visitor from the ramps. People on the Midway use the pavement through the three lower bays.
+
+## Furnishing a Place
+
+In a prepared Place, Room views → Furnish opens a library of 17 pieces. Twelve come from the historical Interiors collection. The arrangement belongs to the visitor and stays in the browser. It makes no claim about the original contents of the scan. Start empty removes editable objects throughout the Place. Furniture embedded in the scan can remain visible. Mouse and emulated touch tests cover Wine Store and Aon Lobby. Physical phones remain unverified.
+
+## Ultra lighting in all seven scenes (T-4532, T-4536, T-4537, T-4538)
+
+The Prairie Avenue treatment now follows the existing desktop Ultra setting at Full detail. The two 1893 scenes have separate switches. Close and district shadows use the same silhouette for nearby woodland and street trees. The fort gates and the separate city and fair meshes receive the close shadows. Detailed 1871 shop fronts can reflect the street where their material identifies solid panes. The treatment leaves water, transparent glazing, mixed painted facades and confidence colors on their existing paths.
+
+Compare the same view with `prairieLight=0`, `prairieLight=shadows` or the default combined effect. Use `prairieLightOff=1893` to omit just the fair or `prairieLightOff=1893_downtown` to omit just the city. These URL switches leave saved preferences alone. Unknown scenes use the original lighting. The close target adds about 20 MiB at 2048 square. This estimate excludes driver overhead. See the four tickets for the Mac measurements and review. Slower GPUs and physical headset performance remain unverified.
+
+## Prairie Avenue light in Ultra (T-4507)
+
+In the 1904 walkthrough, Ultra blends a 48 m shadow map into the district map on building surfaces. Opaque panes can reflect visible street geometry. The Glessner photograph tool now applies the same granite tint as the walkthrough. When a nearby street tree gains finer leaves, both shadow maps keep its mid-distance shape so the shade on the wall and pavement stays in place. This approximation can leave a difference between individual leaves and their shadows. See T-4507 for Mac timings and visual findings. The lighting is illustrative. Comparison with a dated photograph remains open.
+
+## Furniture at the Chicago world’s fairs
+
+The Architecture library includes 58 studies for 1893 and 14 for 1933. Their 741 selected rooms use the 39 detailed furniture models for these years. The displays are conjectural and separate from the walk. See [the liberties](LIBERTIES.md#l-fair-era-interiors--furnished-room-studies-for-1893-and-1933).
+
+## Hydrants and fire alarms in 1871
+
+[T-4509](RESEARCH/street-corners-1871-4509/README.md) · Five hydrants stand at documented T junctions. The hydrant at Lake and Market moved to the northeast corner. Station 272 is on West Madison at Southwestern Avenue.
+
+## Court House Square and the Water Works in 1871
+
+[T-4476](RESEARCH/grounds-1871/README.md) · A diagonal walk runs between two lamps at Clark and Randolph. Paths reach the west flight at the Water Tower and the pumping station’s pavilion. The Court House camera still misses the gate.
+
+## Chicago before the fire in 26 views
+
+[T-4473](RESEARCH/city-pictures-1871/README.md) · The Court House has separate clock dials and an open belfry. The Tremont’s porch lines up with the ninth bay from Lake. Carbutt supplies a second view of Booksellers’ Row.
+
+## Seven 1871 buildings in eight pictures
+
+[T-4474](RESEARCH/leads-1871/README.md) · The Bee Hive now faces LaSalle with its short side, Union National has a diagonal stair, and Clarke House has a plain west pediment. The comparison classifies 21 leads. The later Clarke survey cannot establish its original east portico.
+
+## 1871 detail changes and downtown memory
+
+[T-4488](RESEARCH/tiers-1871/README.md) · Two cold loads restored Full coverage for all six 1871 sites at both sizes. The downtown phone diagnostic peaked at 1,000.3 MiB on a45c420c17, above the 900 MiB target.
+
+## Wind at the train shed · 8 October 1871 (T-4486)
+
+Smoke and steam follow the wind moving the trees. A change in wind turns the trail from its current position. Pausing the clock holds it still. The [moving circuit](RESEARCH/T-4486/README.md) checks State and Madison, Haymarket, DeKoven and the State Street bridge at noon and dusk in Full and Light.
+
+## Rear buildings near State, Clark and Centre Place in 1871 (T-4483, 20 December 2026)
+
+The [yard sample](RESEARCH/sanborn-yards-1871/README.md) finds five stables
+inside twenty apparent small outlines. Two modeled buildings cover the
+State stable. The Centre Place row crosses a walk to a house door. None of
+441 nearby placements at either site clears the existing obstacles. The
+October 8 scene keeps its current yards.
+
+## Sanborn conflicts on the 1871 blocks (T-4482, 20 December 2026)
+
+The [Sanborn comparison](RESEARCH/sanborn-1871/README.md) separates 401
+outlines in 30 unfitted groups, 58 off-block row members and 128 outlines
+with no nearby block. Moving groups by a metre adds no candidate that
+clears the individual checks. Seven traces follow printing or rail lines.
+The atlas and October 8 scene remain unchanged.
+
+## West Division paving and alarm boxes · 8 October 1871
+
+[T-4484](RESEARCH/paving-hardware-1871-4484/README.md) places six directory alarm stations. Three assessments identify wood paving on West Randolph, West Adams and West Washington. The latter two gain 2,035.5 m of wood block within the existing West Division allowance. Thirty paving descriptions, 51 alarms and eight sampled hydrants remain unplaced.
+
+## Great Central Depot and the lagoon · 8 October 1871
+
+[T-4478](RESEARCH/great-central-1871/README.md) opens the narrow arch visible between two train portals in Corlies’s 1863 stereograph. Two reconstructed bends south of the depot keep the main lines apart. Six tracks pass through the three train portals. A second inspection angle clears the coal stage, which obstructs the original fitted camera.
+
+## The Wild West riding show in 1893 (20 December 2026)
+
+T-4489 stages the [mounted review and race](RESEARCH/worlds-fairs/1893/WEST-GROUNDS.md)
+at the afternoon and evening performances. The Tribune reported both acts in May.
+The sequence, timing and closing salute are reconstructed.
+
+## Where people stand as the fire reaches the Sands (T-4487, 20 December 2026)
+
+[Four dated sections](RESEARCH/fire-sections-1871.md) compare the front,
+survivors and ruins from DeKoven to Fullerton. At 03:30 Monday the old
+refuge layout placed people within the reach of yard fires at the Sands.
+The new layout keeps people and their walks clear of those corners and
+checks the path to the water's edge before moving anyone there.
+
+## The four unresolved 1871 crossings (T-4485, 20 December 2026)
+
+The [crossing study](RESEARCH/crossings-1871/README.md) keeps the four omissions.
+The March count and April engineering reports leave the October road openings
+or approach locations unresolved. All nine search areas have dry public strips.
+In five areas, the two road ends stop on opposite sides of water.
+
+## Lake Street signs and addresses (T-4481, 20 December 2026)
+
+The [comparison of Lake Street from Clark](RESEARCH/streets-1871/LAKE.md)
+uses both exposures of Carbutt's view, Sanborn's insurance sheet and Edwards's
+1871 listings. A. B. Van Cott now trades at 107 and H. M. Wilmarth at 167
+and 169. The records for Alonzo Burgess and F. A. Pierce also follow the
+printed addresses. On Light, canvas heads clear the deeper signboards.
+
+## Residential gates and blinds · 8 October 1871 (T-4480)
+
+The [four residential runs](RESEARCH/streets-1871/RESIDENTIAL-RUNS.md) compare neighbouring houses at DeKoven, on the North and South sides and near the Seminary. Similar houses use different arrangements of blinds. Regular posts leave the yard gates open. The comparison isolates the houses and their lots.
+
+## Rush Street to the lake · 8 October 1871 (T-4479)
+
+On the [Rush Street passage](RESEARCH/streets-1871/PASSAGE.md), all 18 mapped gangways now land on timber. The tug clears the swing and moving vessels at 10 a.m. Stacked casks meet on their widest rings. The cargo views isolate mesh contacts. Other departure times have not been checked.
+
+## The Couch tomb and the two north cemeteries in 1871
+
+[T-4477](RESEARCH/cemeteries-1871-4477/README.md) · Sixty small oaks stand in groups in the old City Cemetery on 8 October 1871. The location and count of the graves are unchanged. The comparison distinguishes the open ground near the Couch tomb from the separate Catholic Cemetery to the south.
+
+## Grace, Haven and Centenary from the street in 1871
+
+[T-4475](RESEARCH/T-4475/README.md) · Grace Episcopal has a recessed pointed entrance and a pierced rose. A hood shelters the doors at Haven School. Four lights divide the large window at Centenary Methodist.
+
+## First Congregational Church on Washington Street in 1871
+
+[T-4472](RESEARCH/T-4472/README.md) · Three dormers rise above each side and one above the rear cross-gable. Three gabled porches stand on paired columns. The rose tracery, star window, wider west lancets and paired basement openings follow the print.
+
+## St. Paul’s Universalist Church on Wabash Avenue in 1871
+
+[T-4471](RESEARCH/T-4471/README.md) · Raising the belfry cornice by 0.35 m seats the central spire and all four corner pinnacles at 29.60 m. The tip stays at 53.50 m.
+
+## North Presbyterian Church on Cass Street in 1871
+
+[T-4470](RESEARCH/T-4470/README.md) · The octagonal spire sits on the belfry at 31.624 m. Bringing the cornice up by 0.476 m closes the gap and keeps the tip at 59.13 m.
+
+## Wright’s Stable at State and Kinzie in 1871
+
+[T-4469](RESEARCH/T-4469/README.md) · The arched sign and its two uprights meet the cornice at 14.50 m. The former 0.88 m gap is closed. The lettering is centred on the board.
+
+## 1871 interior lighting (20 December 2026)
+
+T-4490 keeps the original grid resolution and number of reflections.
+The renderer now computes sun-facing surfaces once per building and
+reuses them as it projects light through each window. The texture
+checks compare all six reflection faces with the general lighting
+calculation and check the padding on all seven bands.
+
+## Paris cafés and Time-Fortune terraces (T-4506, 22 December 2026)
+
+Go to finds the Time-Fortune lagoon terraces and twelve additional dining locations. The two decks seat up to fourteen visitors at seven tables. Both detail modes show the folding chairs, striped parasols and bottles in the [Streets of Paris](RESEARCH/worlds-fairs/1933/PARIS.md). The [terrace study](RESEARCH/worlds-fairs/1933/TIME-FORTUNE.md#finding-a-seat) explains the inferred refreshments.
+
+## Meals and comfort stations at the 1933 fair (T-4502, 21 December 2026)
+
+Go to now finds the free picnic grounds, five drinking fountains, nine comfort station sites and food stops by everyday search words. The nine sites include two buildings at the North Entrance. Interiors remain closed. The extra arrows, entrance boards and lunches are reconstructions. See [visitor services](RESEARCH/worlds-fairs/1933/WAYFINDING.md#finding-lunch-water-and-comfort-stations).
+
+## Drinking fountains at the 1933 fair (T-4500, 21 December 2026)
+
+The 1933 scene shows thirty circular drinking fountains with fifteen spouts each on Full and Light. Nine retain their lawn sites and twenty-one stand beside the approaches to the halls. The spouts are static. The exact locations and July 1 inventory are unknown. See [the lawn study](RESEARCH/worlds-fairs/1933/LAWNS.md).
+
+## 1893 · Midway subway entrances (20 December 2026)
+
+T-4463 restores the west approaches from 59th and 60th streets through the
+fair fence. Both openings follow the existing walks. Their exact trim and
+width are estimates. See [the fence study](RESEARCH/worlds-fairs/1893/EDGES.md).
+The full route test still finds 17 stops elsewhere.
+
+## Preparing people before the camera arrives (T-4293, 20 December 2026)
+
+The figures' build queue now ranks each figure by the camera's predicted path
+(`human-approach.js`): people in view come before people behind, a person the
+camera is about to meet comes sooner than their distance says, and a selected
+tour host is brought forward. On Full and Balanced, a nearer level is prepared
+ahead, up to three at once and only while the queue is quiet. It is parked for
+the band crossing or taken over while it is still building. A build that nobody
+wants any more is let go before its first step, and a stale build that is
+already running gives up its turn. Light prepares nothing extra.
+
+`tools/test_people_approach.mjs` measures a scripted walk with a model clock in
+Node. Cold-lap requested detail inside 20 m rose from 98.83% to 99.69% at 60 Hz
+and from 94.38% to 97.30% with three times the build cost. Stand-in time inside
+10 m and first all-ready times did not change. Every tier settled to the same
+people, levels and sources. These are model numbers, not device numbers. Real
+speech timing on tours, the in-world timeout, readiness on target hardware and
+the memory used by levels prepared ahead still need measuring. The predictor
+can take a tour route (`humans.approach.setRoute`), but no tour supplies one yet.
+H36 owns door occlusion.
+
+## Meals and visitor services at the 1893 fair (21 December 2026)
+
+T-4505 follows the view north from the Terminal in Official Views 38. The paving now runs between two corded lawns to the popcorn window. Three lamps, a pale slatted bench and a plank box line the promenade. The box’s purpose and exact positions of the fixtures are uncertain.
+
+T-4503 adds 22 signs and visitor information to 79 Inspect cards. Look north from the Woman’s Building for the Public Comfort lunch and parcel counters, and north from the Terminal for the popcorn window. Two apron attendants work behind the counters. The signs point to host buildings. Interior directions describe the historic rooms. [Sources and limits](RESEARCH/worlds-fairs/1893/VISITOR-SERVICES.md).
+
+## Finding the way at the 1893 fair (20 December 2026)
+
+T-4498 adds 57 reconstructed directions beside the walks. Look for the two Ceylon tea boards, a trilingual notice on the Midway, the Donegal Castle lawn sign, the Algerian Bazaar awnings and the tilted sign across the basin from Electricity. Kilauea, Haiti, Costa Rica and the Irish Village have individual painted signs. The cask and two boxes on the Midway have no assigned use. Forty-five unlettered pails near food stands and services are inferred from cleaning records. The 503 regular walk lamps follow the Anthropology photograph. Three stretches of overhead wire on 20 poles show part of the south grounds supply. [Photographic evidence and limits](RESEARCH/worlds-fairs/1893/FAIR-DIRECTIONS.md).
+
+## Walking the 1893 fair from the gates (20 December 2026)
+
+T-4491 through T-4495 cover the seventeen routes that stopped short in the December 20 walk test. Start at the [Midway gates](RESEARCH/worlds-fairs/1893/MIDWAY-GATE-WALKS.md) or [Cornell Avenue](RESEARCH/worlds-fairs/1893/NORTH-GATE-WALKS.md). Both [62nd Street station stairs](RESEARCH/worlds-fairs/1893/SIXTY-SECOND.md) now land inside the fence. The [South Inlet bank walks](RESEARCH/worlds-fairs/1893/SOUTH-INLET-WALKS.md) meet the bridge at its ends. [Five shorter repairs](RESEARCH/worlds-fairs/1893/FIVE-WALKS.md) include the Casino chair stand and the pier steps. The service fence stays closed.
+
+Run `node tools/test_fair_routes_1893.mjs --audit` for these seventeen walks or omit the flag for the full set. Each line runs both ways in Full and Light.
+
+## Rolling chairs at the 1893 fair (19 December 2026)
+
+T-4415 adds 18 rolling chairs on a 1,046 m round of the Court of Honor,
+out along the north terrace and back past the Administration Building,
+with ten calls at building entrances. Each light-blue attendant walks at
+the push bar. A visitor may ride with an attendant, or push the chair
+themselves while the attendant walks beside. On a day the gates are shut
+the chairs stand at their stations. The round is a reconstruction (the
+company had 22 stations and 2,200 chairs). Unverified: phone memory on a
+real handset. [Sources](RESEARCH/worlds-fairs/1893/ATTENDANCE.md)
+
+## 1893 · Five fairground views (20 December 2026)
+
+The view east to the wheel now includes [Vienna Café and Kilauea](RESEARCH/worlds-fairs/1893/WEST-FORK.md)
+(T-4464). [Lowney’s pavilion](RESEARCH/worlds-fairs/1893/LOWNEY.md) has its own
+lettered colonnade (T-4465). The waterfront studies cover [Choral Hall](RESEARCH/worlds-fairs/1893/CHORAL-HALL.md)
+(T-4466) and [Merchant Tailors](RESEARCH/worlds-fairs/1893/MERCHANT-TAILORS.md)
+(T-4467). The [glasshouse](RESEARCH/worlds-fairs/1893/HORTICULTURE-VIEWS.md)
+has deeper glazing and framing (T-4468). The photographs constrain visible
+features. Colors, setbacks, hidden walls and the exact July arrangement
+remain uncertain.
+
+## Looking across the lagoon from Wooded Island (20 December 2026)
+
+T-4496 opens two views of Horticulture and clears the approach to Hō-ō-den. The veranda garden has low shrubs, three slatted seats and two runs of hanging chain. `node tools/test_wooded_island_1893.mjs` checks the views and keeps the island walks clear in both detail settings.
+
+## A crowd at the 1893 fair (18 December 2026)
+
+T-4415 sizes the fair's crowd to the picked day from the report's gate
+receipts and named days, with free admissions added. At 11 on 8 July
+about 24,000 people are out of doors; the Fourth and Chicago Day are
+far busier; the gates are shut on 23 July. Visitors walk and stand on
+the paving, thickest at the Court of Honor, the Midway and the Wooded
+Island, with Columbian Guards at posts and on rounds. Women wear 1893
+skirts and small hats; the bodies are still 1904 cut. Far from the
+visitor fewer are drawn than were there, to keep within each detail's
+limit. Unverified: phone memory on a
+real handset. [Sources](RESEARCH/worlds-fairs/1893/ATTENDANCE.md)
+
 ## Riding at the 1933 fair (16 December 2026)
 
 T-4382 offers both Sky Ride decks at both entrances. The cars carry

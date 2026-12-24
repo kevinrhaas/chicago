@@ -263,7 +263,10 @@ function standFor(place, { free, walksNear, obstacles }) {
     if (back) return back;
   }
   let best = null;
-  const consider = (p, how) => {
+  const consider = (q, how) => {
+    // T-4183: the point the row will carry (to the centimetre), so rounding never sets it inside
+    // a footprint's clearance
+    const p = [r2(q[0]), r2(q[1])];
     if (place.inside === false && place.poly && inPolygon(p, place.poly)) return;
     if (!free.ok(p)) return;
     const d = placeDist(p, place);
@@ -676,6 +679,10 @@ async function places1933(ground) {
     e18th_flats_1933: 'East 18th Street', mercy_hospital_1933: 'Prairie Avenue at 26th Street',
     soldiers_home_1933: 'East 35th Street', calumet_factory_1933: 'Calumet Avenue at 21st Street',
     cullerton_block_1933: 'Prairie Avenue and Cullerton Street',
+    lakeside_press_1933: 'Calumet Avenue at 22nd Street', quinn_chapel_1933: 'Wabash Avenue at 24th Street',
+    olivet_baptist_1933: 'South Park Way at 31st Street', eighth_regiment_armory_1933: 'Giles Avenue at 35th Street',
+    victory_monument_1933: 'South Park Way at 35th Street', overton_hygienic_1933: 'State Street at 36th Street',
+    chicago_bee_1933: 'State Street at 36th Place', binga_arcade_1933: 'State Street at 35th Street',
   };
   const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: district[b.id] ?? d.label })));
   // The adopted houses have a single ground plan. Edge 1 is the +X
@@ -781,7 +788,36 @@ async function places1933(ground) {
     const q = poly[(i + 1) % poly.length];
     return s + x * q[1] - y * q[0];
   }, 0));
+  // T-4437: a stand chosen by hand, on the State Street walk across from the arcade's front. The search set
+  // the visitor on the lawn behind the Binga Arcade, facing its blank rear wall.
+  // T-4445 (round-5 audit item 15): four more, each set back on a walk or lawn with the front, or
+  // Firestone's fountain garden, in view (`look`, the point faced) instead of a wall 2-3 m off.
+  const fixed = { binga_arcade_1933: { part: 0, stand: [907.3, -6166.0] },
+    // T-4502. Face the TOILETS board from the existing approach. Facing
+    // the closest spot on the wall left the doorway outside the view.
+    foods_agriculture_toilet: { part: 0, stand: [2497.79, -2609.48], look: [2485.45, -2600.79] },
+    north_entrance_comfort_rooms: { part: 0, stand: [2019.34, -2293.79], look: [2023.89, -2303.79] },
+    planning_toilets: { part: 0, stand: [2324.10, -5065.73], look: [2313.32, -5062.43] },
+    pageant_toilets_north: { part: 0, stand: [2577.52, -5670.92], look: [2585.72, -5669.45] },
+    rail_display_toilets: { part: 0, stand: [2661.86, -6002.91], look: [2643.70, -6004.14] },
+    south_gate_services: { part: 0, stand: [2888.35, -6397.76], look: [2900.41, -6387.44] },
+    infant_incubators_1933: { part: 0, stand: [2134.2, -3790.22], look: [2148.0, -3814.0] },
+    firestone_1933: { part: 0, stand: [1972.0, -3700.0], look: [1991.3, -3696.3] },
+    federal_building: { part: 3, stand: [2320.0, -2745.0], look: [2366.0, -2742.0] },
+    house_of_tomorrow: { part: 0, stand: [2342.0, -4850.0], look: [2365.0, -4851.0] },
+    time_fortune_1933: { part: 0, stand: [1993.0, -3211.0], look: [2011.0, -3209.0] } };
   for (const site of entries) {
+    if (fixed[site.id]) {
+      const { part, stand, look } = fixed[site.id], poly = shape(site.parts[part]);
+      const at = poly.map((a, i) => closestOnSeg(stand, a, poly[(i + 1) % poly.length]))
+        .sort((a, b) => dist(stand, a) - dist(stand, b))[0];
+      const place = { id: site.id, label: site.label, sub: site.sub, glyph: site.glyph ?? 'arch',
+        own: site.id, poly, top: site.parts[part].height_m, at: look ?? at, from: 'fair:' + site.id };
+      if (!dry(stand) || !clearTo(stand, at, place, obstacles) || (look && !clearTo(stand, look, place, obstacles)))
+        throw new Error(site.id + ': the given stand is not clear');
+      out.push(row(place, stand));
+      continue;
+    }
     const [primary, edge] = site.entry ?? entry[site.id] ?? [];
     const parts = site.parts.filter(p => !p.base_m && !p.walkable).map(part => ({
       poly: shape(part), top: part.height_m, preferred: part === site.parts[primary],
@@ -821,6 +857,25 @@ async function places1933(ground) {
     if (site.id in aim) best.target.pitch_deg = aim[site.id];
     out.push(best.target);
   }
+  // The picnic grounds and water stops have no building outline. Bind each
+  // view to a real piece of furniture and apply the same arrival checks.
+  const survey = await readJson('data/traces/fairgrounds/1933/wayfinding.json');
+  for (const { id, label, sub, kind, at, stand } of survey.visits) {
+    const item = ctx.fair_furnishings.find(([k,e,n]) => k === kind && e === at[0] && n === at[1]);
+    const place = { id, label, sub, at, glyph: 'park', from: 'fair:' + id,
+      poly: rect1904(...at, 1, 1, item?.[4] ?? 0) };
+    if (!item || !dry(stand) || !clearTo(stand, at, place, obstacles))
+      throw new Error(id + ': expected a clear view of the mapped ' + kind);
+    out.push({ ...row(place, stand), pitch_deg: kind === 'table' ? -3 : -10 });
+  }
+  const byId = new Map(out.map(p => [p.id, p]));
+  for (const { terms, sites } of survey.search_groups) {
+    for (const id of sites) {
+      const place = byId.get(id);
+      if (!place) throw new Error('Unknown visitor service ' + id);
+      place.keywords = [place.keywords, terms].filter(Boolean).join(' ');
+    }
+  }
   return out;
 }
 
@@ -831,7 +886,7 @@ const INPUTS = {
   1871: ['data/scenes/1871.json', 'data/context/1871.json', 'data/context/1871/plan.json', 'data/context/1871/street_walls.json',
     'data/landmarks/1871.json', 'data/tunnels/1871.json', 'data/boats/vessels_1871.json', 'data/railway/1871.json',
     'data/transport/horse_railways_1871.json', 'renderers/web/js/tunnels-1871-walk.js'],
-  1933: ['data/scenes/1933.json', 'data/context/1933.json', 'renderers/web/js/paving-data.js'],
+  1933: ['data/scenes/1933.json', 'data/context/1933.json', 'data/traces/fairgrounds/1933/wayfinding.json', 'renderers/web/js/paving-data.js'],
   1904: ['data/scenes/1904.json', 'data/context/1904.json', 'data/landmarks/1904.json'],
 };
 

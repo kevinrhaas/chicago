@@ -1,5 +1,7 @@
 import { signWriter } from './exhibition-signs-1933.js';
-import { facadeFrame, displayCar } from './exhibition-facades-1933.js';
+import { facadeFrame } from './exhibition-facades-1933.js';
+import { SHOWROOM, showroomRoom, showroomCar, orientedFace, showroomPaint } from './showrooms-1933.js';
+import { chryslerTrack } from './chrysler-track-1933.js';
 /** Chrysler Motors, April plan and Official Guide p. 52. The four 100-foot
  * blades carry the names. The shorter transverse blades rise to 116 feet.
  * See CHRYSLER-VIEWS.md for the June 20 stereograph and estimated returns.
@@ -8,8 +10,17 @@ const porcelain = '#f7ebcd', ivory = '#fff6e0', warm = '#deccaf';
 const aluminum = '#bfc6ba', roof = '#8b9289', shadow = '#314552';
 const bronze = '#443b36', enamel = '#253439', blue = '#638699';
 
-export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex, slab}) {
+export function drawChrysler(record, datum, bottom, api) {
+  const {light, draw, strip, vertex, slab} = api;
   const parts = record.parts;
+  // T-4411: the demonstration field the terrace overlooks, and its cars.
+  chryslerTrack(record, datum, api);
+  // T-4446. Clear panes go to the fair's one transparent mesh; the rooms and
+  // cars behind them are lit as showrooms (showrooms-1933.js, LIBERTIES).
+  const panes = api.glazing ? facadeFrame(datum, api.glazing) : null;
+  const region = id => api.region?.(id);
+  // The marques' paints already used for these displays (Plymouth, Dodge, De Soto, Chrysler).
+  const paints = ['#493835','#204849','#70422e','#293942'];
   const at = dy => datum + dy;
 
   const frame = facadeFrame(datum, {strip,vertex,slab});
@@ -18,8 +29,10 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
 
   // The north showroom and the long viewing terrace retain their April
   // outlines. A two-rail parapet on the gallery faces the demonstration field.
+  // T-4402. Guide p. 223 gives Chrysler "white and yellow": the cornice
+  // and pilasters of the low halls take the yellow. The shade is estimated.
   for (const part of [parts[0], parts[1], parts[3]]) {
-    draw({...part, wall:porcelain, roof, accent:warm},datum,bottom);
+    draw({...part, wall:porcelain, roof, accent:'#e6c45a'},datum,bottom);
   }
   // The Maya Temple view shows names wrapped around the northern drum.
   // Lay the strokes along its traced facets, including letters across a seam.
@@ -57,7 +70,8 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
     const {w,ledge,xy}=frame(a,b);
     const h=terrace.height_m;
     if(i===0 || i===4){
-      const inset=.86;
+      // T-4446: deep enough for a car standing along the bay (was 0.86 m).
+      const inset=3.1;
       const inner=frame(xy(0,-inset),xy(w,-inset));
       const bays=Math.round(w/6.35);
       strip(a,xy(0,-inset),bottom,at(deck),warm);
@@ -67,11 +81,15 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
       strip(a,b,at(deck-.17),at(deck-.17),warm,xy(w,-inset),xy(0,-inset));
       for(let j=0;j<bays;j++){
         const l=w*j/bays,r=w*(j+1)/bays;
-        inner.ledge(l,l+.23,0,deck-.16,porcelain,.932,aluminum);
-        inner.ledge(l+.23,r,.03,.225,aluminum,.86);
+        inner.ledge(l,l+.23,0,deck-.16,porcelain,inset+.072,aluminum);
+        inner.ledge(l+.23,r,.03,.225,aluminum,inset);
         inner.panel(l+.23,r,.225,deck-.23,blue,.075);
-        if(j%3!==1)displayCar(inner,vertex,light,datum,(l+r)/2,.24,.23,
-          ['#493835','#204849','#70422e','#293942'][j%4]);
+        // A car along every bay but each third (on Light, one bay in three).
+        if(light ? j%3===0 : j%3!==1){
+          region(SHOWROOM);
+          showroomCar(api,datum,inner,(l+r)/2+.1,1.55,.225,j%2 ? 0 : Math.PI,paints[j%4],{dais:false});
+          region(null);
+        }
         if(!light){
           inner.panel(l+.22,r,2.07,2.13,aluminum,.74);
           inner.panel(r-.08,r,.22,deck-.23,ivory,.74);
@@ -128,7 +146,8 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
       if (j===0) continue;
       const a=pane(j-1)+(j===1 ? .07 : .044), b=left;
       const door=doors && (j===6 || j===7);
-      inner.panel(a,b,sill,top,'#456271');
+      if (panes) panes(xy(0,-depth),xy(w,-depth)).panel(a,b,sill,top,null);
+      else inner.panel(a,b,sill,top,'#456271');
       band(a,b,4.29,4.37,aluminum);
       if (door) {
         cap(a,b,.055,warm);
@@ -142,9 +161,48 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
       } else {
         panel(a,b,.055,low,porcelain);
         cap(a,b,low,aluminum);
-        inner.panel(a,b,low,head,'#39474b');
+        if (panes) panes(xy(0,-depth),xy(w,-depth)).panel(a,b,low,head,null);
+        else inner.panel(a,b,low,head,'#39474b');
       }
     }
+  }
+
+  // T-4446. Behind the round showroom's glass, one lit room around the drum,
+  // about 9 m deep, with a car on a dais in each bay between the doors (on
+  // Light, every other one). The depth and the cars' places are reconstructed.
+  const quad=orientedFace(vertex), ringDepth=9, ringFloor=.3;
+  function clearOfPylons([e,n],r) {
+    return parts.slice(20,28).every(({pts})=>pts.every((p,k)=>{
+      const q=pts[(k+1)%pts.length], dx=q[0]-p[0], dy=q[1]-p[1];
+      const t=Math.max(0,Math.min(1,((e-p[0])*dx+(n-p[1])*dy)/(dx*dx+dy*dy)));
+      return Math.hypot(e-p[0]-t*dx,n-p[1]-t*dy)>r;
+    }) && !pts.reduce((c,[x0,y0],k)=>{const [x1,y1]=pts[(k+1)%pts.length];
+      return (y0>n)!==(y1>n) && e<x0+(n-y0)*(x1-x0)/(y1-y0) ? !c : c;},false));
+  }
+  function showroomRing(part,i,h) {
+    const [a,b,c,d]=part.pts, face=frame(a,b), top=h-.31;
+    const back=(p,q)=>{
+      const t=ringDepth/Math.hypot(q[0]-p[0],q[1]-p[1]);
+      return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+    };
+    const fa=face.xy(0,-.22), fb=face.xy(face.w,-.22), ba=back(a,d), bb=back(b,c);
+    const out=[(a[0]+b[0]-ba[0]-bb[0])/2,(a[1]+b[1]-ba[1]-bb[1])/2];
+    const P=(p,y)=>[...p,at(y)];
+    region(SHOWROOM);
+    quad([P(fa,ringFloor),P(fb,ringFloor),P(bb,ringFloor),P(ba,ringFloor)],[0,0,1],showroomPaint.floor);
+    quad([P(fa,top),P(fb,top),P(bb,top),P(ba,top)],[0,0,-1],showroomPaint.ceiling);
+    quad([P(ba,ringFloor),P(bb,ringFloor),P(bb,top),P(ba,top)],[out[0],out[1],0],showroomPaint.wall);
+    const mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+    // A ceiling light across the bay, one or two rows deep.
+    const lamp=(u,t)=>P(mid(mid(fa,ba,t),mid(fb,bb,t),u),top-.03);
+    for (const t of light ? [.5] : [.3,.7]) {
+      quad([lamp(.3,t-.03),lamp(.7,t-.03),lamp(.7,t+.03),lamp(.3,t+.03)],[0,0,-1],showroomPaint.lamp);
+    }
+    // Where a pylon blade crosses the room, the dais moves along it to stand clear.
+    const spot=[.5,.38,.62,.3,.7].map(u=>face.w*u).find(x=>clearOfPylons(face.xy(x,-4.4),2.75));
+    if (i%4 && (!light || i%2) && spot!==undefined)
+      showroomCar(api,datum,face,spot,-4.4,ringFloor,i%2 ? .45 : Math.PI-.45,paints[i%4]);
+    region(null);
   }
 
   // These sixteen wedges form a single annulus. Leave out radial walls,
@@ -155,19 +213,33 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
     const [a,b,c,d]=part.pts;
     const h=part.height_m;
     slab(part.pts,at(h),roof);
-    strip(c,d,bottom,at(h),warm);
     const inside=frame(c,d);
-    inside.panel(0,inside.w,.54,3.1,shadow,.035);
-    inside.panel(0,inside.w,4.1,h-.42,blue,.035);
-    if (!light) inside.ledge(0,inside.w,3.3,3.54,ivory,.29);
     // The two opposing views of the inner court show cars in the
     // glazed strip above the passages. Their exact bays are uncertain.
-    if (i===0||i===8) {
-      displayCar(inside,vertex,light,datum,inside.w/2,4.16,.072,'#343739');
+    // T-4446: the second is the bay whose window room clears the pylons'
+    // feet (the 0 and 12 bays; the 8 bay's room would run into a blade).
+    const shown=i===0||i===(panes ? 12 : 8), court=shown && panes;
+    if (court) {
+      strip(c,d,bottom,at(4.16),warm);
+      strip(c,d,at(6.4),at(h),warm);
+    } else strip(c,d,bottom,at(h),warm);
+    inside.panel(0,inside.w,.54,3.1,shadow,.035);
+    inside.panel(0,inside.w,court ? 6.4 : 4.1,h-.42,blue,.035);
+    if (!light) inside.ledge(0,inside.w,3.3,3.54,ivory,.29);
+    if (shown) {
+      if (court) {
+        // T-4446: a shallow lit window room, one car standing along it.
+        panes(c,d).panel(0,inside.w,4.16,6.4,null,.03);
+        region(SHOWROOM);
+        showroomRoom(api,datum,inside,{front:.03,depth:2.5,floor:4.16,ceiling:6.4,lamps:!light});
+        showroomCar(api,datum,inside,inside.w/2,-1.3,4.16,i ? 0 : Math.PI,'#343739',{dais:false});
+        region(null);
+      }
       inside.ledge(0,inside.w,4.07,4.16,aluminum,.18);
       for(const f of [.17,.42,.67,.92]) inside.panel(inside.w*f-.035,inside.w*f+.035,4.16,6.4,aluminum,.154);
     }
     showroom(frame(a,b),i,h);
+    if (panes) showroomRing(part,i,h);
     // Radial ends let the white lines meet even on the corners of the drum.
     function ribbon(low,high,depth,tint) {
       const p=radial(center,a,depth), q=radial(center,b,depth);

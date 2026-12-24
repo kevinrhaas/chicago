@@ -88,6 +88,7 @@ export function roofTooLow(t, dims, topStorey_m) {
  * itself has no room to stand.
  */
 const GRID_M = 0.1;
+const WELL_PASSAGE_M = 0.6;    // T-4183: the passage kept beside the stair well of the flight below
 // a polygon's box [x0, z0, x1, z1] when it is an axis-aligned rectangle, else null
 function boxOf(poly) {
   if (poly.length !== 4) return null;
@@ -117,17 +118,24 @@ function roomGrid(poly, passage) {
   return out;
 }
 
-function reachedFrom(poly, flight, foot, doors, passage = 0.6) {
+// T-4183: `wells` are the flights from the storey below that open into the room; their stair
+// wells are no floor either, so a garret flight laid beside one must leave the passage past both
+// (a 7.9 m house had its back chambers cut off by 0.4 m between the two).
+function reachedFrom(poly, flight, foot, doors, passage = 0.6, wells = []) {
   const { x0, z0, nx, nz, m, base } = roomGrid(poly, passage);
   const g = GRID_M;
-  const fx = [Math.min(...flight.map((p) => p[0])) - m, Math.max(...flight.map((p) => p[0])) + m];
-  const fz = [Math.min(...flight.map((p) => p[1])) - m, Math.max(...flight.map((p) => p[1])) + m];
   const ok = base.slice();
-  for (let i = Math.max(0, Math.floor((fx[0] - x0) / g)); i < nx && x0 + (i + 0.5) * g < fx[1]; i++) {
-    const x = x0 + (i + 0.5) * g;
-    if (x <= fx[0]) continue;
-    for (let j = Math.max(0, Math.floor((fz[0] - z0) / g)); j < nz && z0 + (j + 0.5) * g < fz[1]; j++) {
-      if (z0 + (j + 0.5) * g > fz[0]) ok[i * nz + j] = 0;
+  // a well needs only a walker's passage beside it (WELL_PASSAGE_M), not the room's
+  const mw = Math.min(m, (WELL_PASSAGE_M - g) / 2);
+  for (const [fl, mm] of [[flight, m], ...wells.map((w) => [w, mw])]) {
+    const fx = [Math.min(...fl.map((p) => p[0])) - mm, Math.max(...fl.map((p) => p[0])) + mm];
+    const fz = [Math.min(...fl.map((p) => p[1])) - mm, Math.max(...fl.map((p) => p[1])) + mm];
+    for (let i = Math.max(0, Math.floor((fx[0] - x0) / g)); i < nx && x0 + (i + 0.5) * g < fx[1]; i++) {
+      const x = x0 + (i + 0.5) * g;
+      if (x <= fx[0]) continue;
+      for (let j = Math.max(0, Math.floor((fz[0] - z0) / g)); j < nz && z0 + (j + 0.5) * g < fz[1]; j++) {
+        if (z0 + (j + 0.5) * g > fz[0]) ok[i * nz + j] = 0;
+      }
     }
   }
   // the free cells within 0.6 m of a point
@@ -278,13 +286,14 @@ export function layoutRoof(ctx) {
     if (landing && c.lands.some((l) => !contains(c.host.polygon, l) || below.some((g) => overlap(l, g)))) return null;
     for (const foot of c.ends) {
       if (!insideOrOn(foot, c.host.polygon, 1e-6)) continue;
-      const got = reachedFrom(c.host.polygon, c.poly, foot, c.doors, c.margin);
+      const wells = keepWells ? below.filter((g) => overlap(g, c.host.polygon)) : [];
+      const got = reachedFrom(c.host.polygon, c.poly, foot, c.doors, c.margin, wells);
       if (!got || !got.some(Boolean)) continue;
       const moved = new Map();
       for (let i = 0; i < c.doors.length; i++) {
         if (got[i] || !c.doors[i].id) continue;
         for (const e of slides(byId.get(c.doors[i].id))) {
-          if (reachedFrom(c.host.polygon, c.poly, foot, [{ at: mid(e) }], c.margin)?.[0]) { moved.set(c.doors[i].id, e); got[i] = true; break; }
+          if (reachedFrom(c.host.polygon, c.poly, foot, [{ at: mid(e) }], c.margin, wells)?.[0]) { moved.set(c.doors[i].id, e); got[i] = true; break; }
         }
       }
       const shut = c.doors.filter((dr, i) => !got[i]);
@@ -296,8 +305,12 @@ export function layoutRoof(ctx) {
     return null;
   };
 
+  // T-4183: first only where the passage stays open past the stair well of the flight below
+  // too; a roof with no such place takes the first that clears its own flight, as before
   let chosen = null;
-  for (const landing of [true, false]) for (const combo of combos) {
+  let keepWells = true;
+  for (const wellsFirst of [true, false]) for (const landing of [true, false]) for (const combo of combos) {
+    keepWells = wellsFirst;
     if (chosen) break;
     const cands = [];
     for (const sh of shapesOf(combo)) {

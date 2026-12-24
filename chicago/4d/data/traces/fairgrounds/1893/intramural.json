@@ -9,7 +9,7 @@
     "official_directory_columbian_1893",
     "higinbotham_1898_fair_report"
   ],
-  "note": "Electric trains ran from opening day. Union News gives the route and selected station sites. The profiles, station lengths, stairs, finishes and train positions are reconstructed. See INTRAMURAL.md.",
+  "note": "Electric trains ran from opening day. Union News gives the route and selected station sites. The profiles, station lengths, stairs, finishes and train positions are reconstructed. The railway beside 62nd Street is fitted within the printed band to clear the boundary and ticket pavilion. See INTRAMURAL.md and SIXTY-SECOND.md.",
   "main_px": [
     [4056, 1365],
     [4047, 1313],
@@ -30,7 +30,9 @@
     [3085, 384],
     [3060, 949],
     [3057, 1370],
-    [3069, 2296],
+    [3064.581, 1955],
+    [3072.226, 2025],
+    [3076.25, 2296],
     [3077, 2410],
     [3084, 2442],
     [3135, 2493],
@@ -124,8 +126,8 @@
     },
     {
       "site": "62nd Street",
-      "at_px": [3068.021, 2220.458],
-      "chainage_m": 2132,
+      "at_px": [3075.023, 2213.387],
+      "chainage_m": 2128,
       "stair_side": -1,
       "caption": "SIXTY SECOND ST."
     },

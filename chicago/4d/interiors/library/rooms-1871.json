@@ -137,7 +137,7 @@
       "ceiling": { "form": "flat", "drop_m": 0 },
       "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.35, 0.75], "curtains": true },
-      "furnishing": ["parlor_suite", "center_table", "whatnot", "parlor_stove"],
+      "furnishing": ["parlor_suite", "center_table", "whatnot", "parlor_stove", "loveseat", "parlor_organ", "footstool"],
       "lamps": [
         { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
         { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
@@ -154,7 +154,7 @@
       "ceiling": { "form": "flat", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.2, 0.6], "curtains": true },
-      "furnishing": ["rocking_chair", "work_table", "settee", "parlor_stove"],
+      "furnishing": ["rocking_chair", "work_table", "settee", "parlor_stove", "footstool"],
       "lamps": [
         { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
         { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
@@ -171,7 +171,7 @@
       "ceiling": { "form": "flat", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.25, 0.6], "curtains": true },
-      "furnishing": ["dining_table", "chairs", "sideboard"],
+      "furnishing": ["dining_table", "chairs", "sideboard", "high_chair"],
       "lamps": [
         { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
         { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
@@ -202,7 +202,7 @@
       "ceiling": { "form": "flat", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
       "windows": { "blind": [0.3, 0.8], "curtains": true },
-      "furnishing": ["bedstead", "washstand", "bureau", "chair"],
+      "furnishing": ["bedstead", "washstand", "bureau", "chair", "cradle"],
       "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
       "grade": "reconstructed",
       "sources": [],
@@ -683,6 +683,21 @@
       "sources": [],
       "note": "T-4087: Crosby's art gallery, its pictures hung close on the walls; benches down the middle."
     },
+    "let_office": {
+      "landmark_only": true,
+      "label": "Offices",
+      "levels": "upper",
+      "area_m2": [6, 200],
+      "min_width_m": 2.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.2, 0.6] },
+      "furnishing": ["stove"],
+      "lamps": [{ "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4087: offices let over a landmark's front; desks, safes and presses are placed by the authored plan."
+    },
     "studio": {
       "landmark_only": true,
       "label": "Studio",
@@ -699,6 +714,414 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "T-4087: an artist's or music teacher's studio over the front."
+    },
+    "public_corridor": {
+      "landmark_only": true,
+      "label": "Corridor",
+      "levels": "any",
+      "area_m2": [8, 900],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_chair", "umbrella_stand"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a public building's hall or corridor: the Court House halls and the Chamber of Commerce's ground-floor corridor."
+    },
+    "court_room": {
+      "landmark_only": true,
+      "label": "Court room",
+      "levels": "any",
+      "area_m2": [40, 900],
+      "min_width_m": 6.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hat_stand"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a court room; its bench, bar, jury box and spectators' seats are the plan's own (interiors/landmarks/, `seats`)."
+    },
+    "judges_room": {
+      "landmark_only": true,
+      "label": "Judge's room",
+      "levels": "any",
+      "area_m2": [8, 120],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["writing_desk", "leather_chairs", "letter_files", "parlor_stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a judge's chambers or retiring room."
+    },
+    "jury_room": {
+      "landmark_only": true,
+      "label": "Jury room",
+      "levels": "any",
+      "area_m2": [8, 120],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["work_table", "chairs", "stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a petit or grand jury's room off a court room."
+    },
+    "public_office": {
+      "landmark_only": true,
+      "label": "Public office",
+      "levels": "any",
+      "area_m2": [10, 500],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["counter_run", "office_desk", "standing_desk", "letter_files", "safe", "stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.035 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a city or county office, its counter between the public and the clerks."
+    },
+    "exchange_hall": {
+      "landmark_only": true,
+      "label": "Exchange hall",
+      "levels": "any",
+      "area_m2": [200, 2000],
+      "min_width_m": 10.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_settle"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.01 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: the Board of Trade's hall in the Chamber of Commerce; its dais, sample tables and settees are the plan's own (`seats`)."
+    },
+    "exchange_gallery": {
+      "landmark_only": true,
+      "label": "Gallery",
+      "levels": "upper",
+      "area_m2": [20, 600],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_chair"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: the spectators' gallery across the south end of the Board of Trade's hall."
+    },
+    "engine_room": {
+      "landmark_only": true,
+      "label": "Engine room",
+      "levels": "any",
+      "area_m2": [8, 1500],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "brick_paving", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["workbench"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.01 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4093: the Water Works' engine room and the aisles round it under the gallery; its engines are drawn from the plan's `engines` (works-decor.mjs)."
+    },
+    "engine_gallery": {
+      "landmark_only": true,
+      "label": "Gallery",
+      "levels": "upper",
+      "area_m2": [8, 600],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["hall_chair"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4093: the gallery round the Water Works' engine room, from which the engines were watched."
+    },
+    "elevator_floor": {
+      "landmark_only": true,
+      "label": "Working floor",
+      "levels": "ground",
+      "area_m2": [20, 2500],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["platform_scale", "hand_truck"],
+      "lamps": [
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.004 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4093: a grain elevator's floor under its bins, the cars emptied at the track doors into the legs' boots."
+    },
+    "elevator_stair": {
+      "landmark_only": true,
+      "label": "Stair between the bins",
+      "levels": "upper",
+      "area_m2": [4, 60],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["water_pail"],
+      "lamps": [
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4093: the stair that climbs between an elevator's bins to its cupola."
+    },
+    "scale_floor": {
+      "landmark_only": true,
+      "label": "Scale floor",
+      "levels": "upper",
+      "area_m2": [20, 1500],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["platform_scale"],
+      "lamps": [
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.005 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4093: an elevator's cupola floor of hopper scales under the garners (Trollope's forty-bushel measures)."
+    },
+    "garner_floor": {
+      "landmark_only": true,
+      "label": "Garner floor",
+      "levels": "upper",
+      "area_m2": [20, 1500],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["hoist_tackle"],
+      "lamps": [
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.005 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4093: the top of an elevator's cupola, the legs' heads and the garners they spout into."
+    },
+    "banking_room": {
+      "landmark_only": true,
+      "label": "Banking room",
+      "levels": "any",
+      "area_m2": [40, 800],
+      "min_width_m": 5.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_settle"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: the First National Bank's banking room; its marble floor is the plan's (hotel-patterns.mjs), its counter, desks and settle the plan's own (`seats`)."
+    },
+    "bank_vault": {
+      "landmark_only": true,
+      "label": "Vault",
+      "levels": "any",
+      "area_m2": [3, 60],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "brick_paving", "walls": "brick_limewashed", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["safe"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: a bank's vault; its safe and shelves are the plan's own (`seats`)."
+    },
+    "bank_office": {
+      "landmark_only": true,
+      "label": "Private room",
+      "levels": "any",
+      "area_m2": [6, 80],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["writing_desk", "leather_chairs", "letter_files"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: a bank officer's or a merchant's private room."
+    },
+    "sales_floor": {
+      "landmark_only": true,
+      "label": "Salesroom",
+      "levels": "any",
+      "area_m2": [100, 2000],
+      "min_width_m": 8.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["stool"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: a great store's sales floor; its counters, shelving, cases and columns are the plan's own (`seats`)."
+    },
+    "cloak_room": {
+      "landmark_only": true,
+      "label": "Cloak room",
+      "levels": "any",
+      "area_m2": [10, 200],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["settee"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: Field, Leiter & Co.'s carpeted cloak room behind its railing; its glasses, sofa and cases are the plan's own (`seats`)."
+    },
+    "church_nave": {
+      "landmark_only": true,
+      "label": "Church",
+      "levels": "any",
+      "area_m2": [20, 3000],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["name_board"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: the body of a church, its aisles and the space under its galleries; the pews, pulpit and altars are the plan's own (`seats`)."
+    },
+    "church_gallery": {
+      "landmark_only": true,
+      "label": "Gallery",
+      "levels": "upper",
+      "area_m2": [8, 600],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["name_board"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's side or organ gallery over the body of the church; its pews are the plan's own."
+    },
+    "church_vestibule": {
+      "landmark_only": true,
+      "label": "Vestibule",
+      "levels": "any",
+      "area_m2": [4, 400],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["hat_stand"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's vestibule inside its street doors, or its tower's base."
+    },
+    "sanctuary": {
+      "landmark_only": true,
+      "label": "Sanctuary",
+      "levels": "any",
+      "area_m2": [10, 400],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["name_board"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: the sanctuary round a Catholic church's high altar; the altar and its rail are the plan's own."
+    },
+    "sacristy": {
+      "landmark_only": true,
+      "label": "Sacristy",
+      "levels": "any",
+      "area_m2": [6, 200],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["hat_stand"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's sacristy, its vestment presses the plan's own."
+    },
+    "lecture_room": {
+      "landmark_only": true,
+      "label": "Lecture room",
+      "levels": "any",
+      "area_m2": [20, 600],
+      "min_width_m": 4.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's lecture room; its benches are the plan's own."
     }
   }
 }

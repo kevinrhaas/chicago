@@ -1,0 +1,14 @@
+{
+ "structure_id": "clarke_house_1871",
+ "scene": "1871",
+ "source_id": "habs_clarke_house_il_135_drawings",
+ "photo": "../../sources/assets/clarke_house_1871/habs_il135_sheet2_east.jpg",
+ "image_px": [1200, 1121],
+ "principal_px": [630, 1055],
+ "focal_px": 23669,
+ "eye": [420.95, 13.4, 0],
+ "yaw_deg": 270,
+ "near_m": 350,
+ "sky": "overcast",
+ "solve": "T-4474. HABS IL-135 sheet 2, east elevation after the 1872 move, drawn 1934–35. The 47 ft 7 in plan dimension (14.5 m in the model) between outer basement lines x=201 and 1059 gives 59.17 px/m. Simulate an elevation at 400 m from the wall, near plane 350 m to retain depth precision. Axis at x=630, grade y=1055. Eaves project at y=618 versus 601 drawn. The 1.98 m basement projects to 117 px versus 141 drawn to the floor, so vertical lines on the sheet cannot all use this horizontal scale. No cast shadows in a measured drawing. Compare the wall and roof only where visible. The reconstructed east porch obscures the centre of this later bare wall."
+}

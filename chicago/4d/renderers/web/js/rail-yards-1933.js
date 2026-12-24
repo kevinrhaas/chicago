@@ -3,6 +3,7 @@
  * on the east road. See approaches-1933.js for the stationary coaches. */
 import * as THREE from 'three';
 import {electricService} from './rail-service-1933.js';
+import {applySurface1933,GRAVEL} from './ground-materials-1933.js';
 
 function bedTexture(spec) {
   const width=256, height=128, pixels=new Uint8Array(width*height*4);
@@ -238,6 +239,8 @@ export function railYards(spec,ground,confidence,detail) {
     });
     if (material.map) material.addEventListener('dispose',()=>material.map.dispose());
     confidence?.patch(material);
+    // T-4451: the cinder bed between and beside the tracks, as loose stone.
+    if (name==='cinders') applySurface1933(material,{layer:GRAVEL,light:detail==='light',wear:true,strength:.9,crack:0,seam:0,oil:.25});
     const piece=new THREE.Mesh(geo,material);
     piece.name='context:fair:railway:'+name;
     piece.receiveShadow=true;

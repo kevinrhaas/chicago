@@ -177,7 +177,8 @@ def steps(text: str | None = None) -> list[tuple[str, str]]:
     lines = text.splitlines()
     out: list[tuple[str, str]] = []
     for i, line in enumerate(lines):
-        m = re.match(r'\s*(?:step|selftest)\s+"((?:[^"\\]|\\.)*)"\s*(.*)$', line)
+        # `starts_first` (2026-12-19) only changes when the pool launches the step; it is still a step
+        m = re.match(r'\s*(?:starts_first\s+)?(?:step|selftest)\s+"((?:[^"\\]|\\.)*)"\s*(.*)$', line)
         if not m:
             continue
         label, rest = m.group(1), m.group(2).strip()
@@ -384,6 +385,9 @@ def self_test() -> int:
     # …and the continuation the parser has to join to see the command at all.
     expect("a step's command is read off its continuation line",
            steps('step "a label" \\\n  python3 tools/x.py --check\n'),
+           [("a label", "python3 tools/x.py --check")])
+    expect("a step the pool starts first is read too",
+           steps('starts_first step "a label" \\\n  python3 tools/x.py --check\n'),
            [("a label", "python3 tools/x.py --check")])
     expect("a step written on one line is read too",
            steps('step "data JSON parses" check_json\n'),

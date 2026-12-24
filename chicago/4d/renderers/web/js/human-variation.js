@@ -89,6 +89,11 @@ export async function loadVariationKit(base, fetchImpl = fetch) {
         const url=new URL('photo_faces/children/runtime.json',jsonURL),r=await fetchImpl(url);
         if(r.ok)attachChildPhotoLibrary(kit,await r.json(),url);
       }catch{/* Keep the child's existing appearance if its own source library fails. */}
+      try{
+        // T-4304: who on a street moves off a neighbour's face (tools/street_faces.mjs).
+        const url=new URL(STREET_FACES_JSON,jsonURL),r=await fetchImpl(url);
+        if(r.ok)attachStreetFaces(kit,await r.json());
+      }catch{/* Without it every generic resident keeps the seeded draw, as before. */}
       const portraitsOff=typeof location!=='undefined'&&new URLSearchParams(location.search).get('personPhotos')==='off';
       if(!portraitsOff)try{
         // T-3872: the portraits' runtime.json too (photo_face_runtime.mjs); the card keeps the review.
@@ -134,11 +139,14 @@ export function attachPhotoPortraits(kit,library,manifestURL){
   kit.photoPortraits=checked.photoFaces;return true;
 }
 
-/** Stable age-compatible assignment. Personal portraits and visitor-selected faces win. */
-export function photoFaceFor(kit, { key, sex, age, own = false, pick = null, complexion = null, pool = null, visitor = false, faceOf = null }) {
+/**
+ * The library faces a person may wear, each with the weight of the seeded draw and how far it is
+ * from them in age (years) and tone (doublings of light), plus the bell widths those weights use.
+ * photoFaceFor draws from it; tools/street_faces.mjs reads it to widen a street (T-4304).
+ */
+export function photoFaceCandidates(kit, { sex, age, pool = null, visitor = false, faceOf = null, complexion = null }) {
   const child=Number.isFinite(age)&&age<18,P=child?kit?.photoChildren:kit?.photoFaces;
-  if (!P || own || !Number.isFinite(age)) return null;
-  if (pick) return visitor ? P.faces.find(f=>f.id===pick)??null : null;
+  if (!P || !Number.isFinite(age)) return null;
   const wears = !child && (faceOf === 'male' || faceOf === 'female') ? faceOf : sex;
   let candidates = P.faces.filter(f => (f.sex===wears||child&&sex==='either')
     &&(child?f.population==='child'&&f.age>=2&&f.age<18&&f.age>=age-4&&f.age<=age+3:f.age>=18));
@@ -149,17 +157,72 @@ export function photoFaceFor(kit, { key, sex, age, own = false, pick = null, com
     const grouped=candidates.filter(f=>f.reference_pool===pool);
     if(grouped.length)candidates=grouped;
   }
-  if (!candidates.length) return null;
   const tint = kit.header.faces?.complexions?.[complexion] ?? [1, 1, 1];
   const body = kit.header.faces?.person_tone_rgb?.[sex] ?? [.6, .3, .15];
   const target = body.reduce((sum, v, i) => sum + v * tint[i] * [0.2126, 0.7152, 0.0722][i], 0);
+  const ageBell = child ? 3 : 12, toneBell = .8;
   const weighted = candidates.map(f => {
     const tone = (f.selection_tone_rgb ?? f.tone_rgb).reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
-    return [f, Math.exp(-.5*((f.age-age)/(child?3:12))**2) * Math.exp(-.5*(Math.log2(tone/target)/.8)**2)];
+    const dAge = Math.abs(f.age - age), dTone = Math.abs(Math.log2(tone / target));
+    return { f, w: Math.exp(-.5*(dAge/ageBell)**2) * Math.exp(-.5*(dTone/toneBell)**2), dAge, dTone };
   });
-  let at = seededRandom(`photo-face-pilot:${key}`)() * weighted.reduce((sum,[,w])=>sum+w,0);
-  for (const [f,w] of weighted) if ((at -= w) <= 0) return f;
-  return weighted.at(-1)[0];
+  return { P, child, ageBell, toneBell, weighted };
+}
+
+/**
+ * T-4304: whether a street's alternative `c` may replace the face `seeded` the person's own draw
+ * gave them. It must already be one of their candidates (same sex or the face they chose to wear,
+ * adult or child library, their reference pool), of the seeded face's own sex and pool (a child of
+ * no recorded sex keeps the kind of face the draw gave), and be no further from them in age and tone than
+ * the seeded face was, or than one width of the draw's own bell. So a street never hands a
+ * 70-year-old a face of 25 to avoid a repeat.
+ */
+export function streetCompatible(c, seeded, { ageBell, toneBell }) {
+  return !!c && !!seeded && c.f.sex === seeded.f.sex && (c.f.reference_pool ?? null) === (seeded.f.reference_pool ?? null)
+    && c.dAge <= Math.max(ageBell, seeded.dAge) + 1e-9 && c.dTone <= Math.max(toneBell, seeded.dTone) + 1e-9;
+}
+
+/** Stable age-compatible assignment. Personal portraits and visitor-selected faces win. */
+export function photoFaceFor(kit, { key, sex, age, own = false, pick = null, complexion = null, pool = null, visitor = false, faceOf = null }) {
+  const child=Number.isFinite(age)&&age<18,P=child?kit?.photoChildren:kit?.photoFaces;
+  if (!P || own || !Number.isFinite(age)) return null;
+  if (pick) return visitor ? P.faces.find(f=>f.id===pick)??null : null;
+  const C = photoFaceCandidates(kit, { sex, age, pool, visitor, faceOf, complexion });
+  const weighted = C.weighted;
+  if (!weighted.length) return null;
+  let at = seededRandom(`photo-face-pilot:${key}`)() * weighted.reduce((sum,{w})=>sum+w,0);
+  let seeded = weighted.at(-1);
+  for (const c of weighted) if ((at -= c.w) <= 0) { seeded = c; break; }
+  // T-4304: a stored street assignment (tools/street_faces.mjs, photo_faces/streets.json) moves a
+  // generic resident off a face a neighbour within 15 m already wears, onto another compatible
+  // one. Never for a visitor's own person; never outside this person's own candidates.
+  const street = !visitor && P.streets?.get(key);
+  if (street && street !== seeded.f.id) {
+    const c = weighted.find(x => x.f.id === street);
+    if (streetCompatible(c, seeded, C)) return c.f;
+  }
+  return seeded.f;
+}
+
+/**
+ * T-4304: attach the street assignments (assets/humans/web/photo_faces/streets.json, written by
+ * tools/street_faces.mjs) to the libraries they were made against. A library rebuilt since (another
+ * review_sha256), or an id the library does not hold, refuses that library's table whole, and its
+ * people keep their seeded draws. Returns the number of people moved.
+ */
+export const STREET_FACES_JSON = 'photo_faces/streets.json';
+export function attachStreetFaces(kit, streets) {
+  if (streets?.format !== 'chicago4d_photo_face_streets_v1' || typeof streets.libraries !== 'object') return 0;
+  let n = 0;
+  for (const [name, P] of [['pilot', kit?.photoFaces], ['children', kit?.photoChildren]]) {
+    const L = streets.libraries[name];
+    if (!P || !L || L.review_sha256 !== P.review_sha256 || typeof L.assign !== 'object') continue;
+    const ids = new Set(P.faces.map(f => f.id)), map = new Map();
+    let ok = true;
+    for (const [key, id] of Object.entries(L.assign)) { if (!ids.has(id)) { ok = false; break; } map.set(key, id); }
+    if (ok) { P.streets = map; n += map.size; }
+  }
+  return n;
 }
 
 /**
@@ -406,9 +469,10 @@ export function personVariation({ kit, key, record = null, assetId = null, scene
   }
   const portrait=!childBody&&age>=18&&!record?.skin&&!record?.looks?.face_pick?kit.photoPortraits?.faces.find(f=>
     f.id===key&&f.historical.scene===String(sceneYear??record?.scene)&&f.sex===(record?.sex??asset.sex??'male')):null;
-  const photo = portrait??photoFaceFor(kit, { key, sex: record?.sex ?? asset.sex ?? 'male', age: childBody||age<18?age:record?.age?age:35,
+  const photoQuery = { key, sex: record?.sex ?? asset.sex ?? 'male', age: childBody||age<18?age:record?.age?age:35,
     own: !!face?.values || !!record?.skin, pick: record?.looks?.face_pick, complexion: record?.looks?.complexion?.drawn,
-    pool:record?.photo_pool??null,visitor:!!record?.visitor,faceOf:record?.looks?.face_of??null });
+    pool:record?.photo_pool??null,visitor:!!record?.visitor,faceOf:record?.looks?.face_of??null };
+  const photo = portrait??photoFaceFor(kit, photoQuery);
   if (photo&&!photo.texture_only) for (const [k,v] of Object.entries(photo.values)) {
     if (k.endsWith('.option')) option[k.slice(0,-7)] = v;
     else values[k] = v;
@@ -445,6 +509,8 @@ export function personVariation({ kit, key, record = null, assetId = null, scene
   // draw above on the original identity; never reuse an older uploaded head's fit.
   return { key: photoTemplate ? `${key}|photo:${photoTemplate}:${record.photo_template_tier ?? 'light'}` : key,
     photoTemplate, assetId, sex: record?.sex ?? asset.sex ?? 'male', age, height, values, option,
+    // T-4304: what the generic draw was asked (tools/street_faces.mjs reads it); null for a portrait.
+    photoQuery: portrait ? null : photoQuery,
     photoFace: photoLib ? { ...photo, customize_colour:!!record?.visitor } : null,
     trace: face?.trace ?? null, grade: face?.grade ?? 'reconstructed', sceneYear,
     // T-3553: a standing collar worn lower on the neck than the body's own (`dress.collar`).

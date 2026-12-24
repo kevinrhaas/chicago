@@ -30,8 +30,10 @@ function accumulator(renderer) {
     seenGeo.add(data);
     // T-4009: an array read back off the GPU on demand is not read back to be measured.
     if (data.userData?.readBack) return data.userData.readBack.bytes;
-    if (data.array?.byteLength) return data.array.byteLength;
+    // T-4525: the layout is already recorded. Reading a cold attribute here
+    // would unpack the whole city during the black box's first sweep.
     if (data.userData?.uploadBytes) return data.userData.uploadBytes;
+    if (data.array?.byteLength) return data.array.byteLength;
     const count = data.count ?? attr.count ?? 0;
     const item = data.stride ?? attr.itemSize ?? 1;
     return count * item * (isIndex ? (count > 65535 ? 4 : 2) : 4);

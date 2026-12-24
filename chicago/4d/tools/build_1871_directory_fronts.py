@@ -27,10 +27,9 @@ evidence):
     numbers at Clark and LaSalle on Randolph and Washington, and at Randolph and
     Washington on Clark and LaSalle, and says which side is odd;
   * Carbutt's stereograph "Lake street, East from Clark" (nypl_carbutt_lake_street_east_
-    from_clark_stereo) shows painted wall signs numbered 124, 120 and 118 on the first
-    buildings east of Clark on the NORTH side; the 1871 directory has Bassett & Hammond,
-    hats, caps and furs, at 124 Lake and Cogswell & Co., jewelry, at 120 Lake, which are
-    the firms those signs name. Lake is even on the north, unlike Randolph;
+    from_clark_stereo) shows 124 over a fur advertisement and 118 farther east on the
+    north side. The lower watch advertisement is ambiguous. Edwards lists Bassett &
+    Hammond at 124 and Cogswell & Co. at 120. Neither entrance is resolved.
   * corner listings ("90, 92 and 94 Lake, cor. Dearborn"; "123 Lake and 35 Clark" with the
     Saloon Building at Lake and Clark; "192 Lake and 20 5th av."), named blocks with a
     number, and Andreas's "nearly midway between State and Dearborn" for Crosby's Opera
@@ -63,7 +62,7 @@ NUMBERING = {
         "at": {"Wabash Avenue": 22, "State Street": 56, "Dearborn Street": 90, "Clark Street": 125,
                "LaSalle Street": 157, "Fifth Avenue": 191},
         "evidence": [
-            "Carbutt's 'Lake street, East from Clark' shows wall signs numbered 124 (Bassett & Hammond, hats, caps and furs: 124 Lake in the directory), 120 (watches and jewelry: Cogswell & Co., 120 Lake) and 118 on the first fronts east of Clark on the north side: even north, Clark at about 125",
+            "Carbutt's 'Lake street, East from Clark' shows 124 over a fur advertisement and 118 farther east on the north side. Edwards lists Bassett & Hammond at 124 Lake. The smaller watch advertisement cannot identify Cogswell & Co. at 120. Even north, Clark at about 125. No doorway is fixed by the view.",
             "'Norris B. F. & Co. watches and jewelry, 123 Lake, and 35 Clark' and the Saloon Building, 'Lake, cor. Clark' (its janitor at 123 Lake): odd south, 123 at the Clark corner",
             "'VanSchaack, Stevenson & Reid ... 90, 92 and 94 Lake, cor. Dearborn': Dearborn at about 90",
             "'Rockwood & Blocki, drugs, whol. 192 Lake and 20 5th av.': Fifth Avenue at about 191",
@@ -623,9 +622,19 @@ def observed_citywide_shops(lines, start, pages, ctx, vocab):
     return Counter(k[0] for k in observations), examples, len({k[1] for k in observations})
 
 
+def reviewed_lines(raw):
+    """T-4481. Read addresses from the scans of Edwards, pp. 1019, 1070 and 1092."""
+    lines = [re.sub(r"[ \t]+", " ", l) for l in raw.split("\n")]
+    if len(lines) >= 269453 and lines[269452].strip() == "Wilmarth H. M. & Bro. 107 and 109 Lake":
+        lines[269452] = lines[269452].replace("107 and 109", "167 and 169")
+    if len(lines) >= 280617 and lines[280614].strip() == "PIERCE F. A. & CO." and lines[280616].strip() == "324 Lake":
+        lines[280616] = "124 Lake"
+    return lines
+
+
 def extract(ocr):
     raw = Path(ocr).read_text(encoding="utf-8", errors="replace")
-    lines = [re.sub(r"[ \t]+", " ", l) for l in raw.split("\n")]
+    lines = reviewed_lines(raw)
     pages = page_index(lines)
     vocab = Counter(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'\-]{2,}", raw))
     cls_start = next(i for i, l in enumerate(lines) if "Classified List of all Trades" in l)
@@ -810,7 +819,7 @@ DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on
        "the sign's form, colours, lettering and the words beyond the listing are RECONSTRUCTED "
        "(docs/LIBERTIES.md L-1871-directory-signs). Listing pages are the book's printed page numbers as the OCR "
        "carries them, +-1; `line` is the line in the archive.org djvu text. Names are as the OCR reads them; a name "
-       "with a word the book prints only once is left out as a likely misreading.")
+       "with a word the book prints only once is left out as a likely misreading. Entries marked scan use the printed page image.")
 
 
 # T-4175 (Kevin, 2026-12-14: the places the 1871 story campaigns need). Firms read off the
@@ -821,6 +830,21 @@ DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on
 # number of that block's front on the face (`number_note` says how it was found); its address
 # stays the printed one.
 SCAN_READINGS = [
+    # T-4481. OCR line 288441 reads "Luke". Page 1109 gives Lake in print.
+    {"face": "lake_s_dearborn_clark", "name": "A. B. Van Cott & Co.", "trade": "Watches and Jewelry",
+     "numbers": [107], "street": "Lake", "floor": "street",
+     "listings": [{"section": "classified", "page": 1109, "line": 288439, "end_line": 288441,
+                   "scan_image": 1110, "reading": "scan", "text": "VAN COTT A. B. & CO. 107 Lake"}]},
+    # T-4481. In Edwards the classified line and the illustrated advertisement on
+    # the same page agree. Two captions for the firm's goods also passed as names.
+    {"face": "lake_s_lasalle_fifth", "name": "H. M. Wilmarth & Bro.", "trade": "Gas Fixtures",
+     "numbers": [167, 169], "street": "Lake", "floor": "street",
+     "listings": [{"section": "classified", "page": 1019, "line": 269453, "scan_image": 1016,
+                   "reading": "scan", "text": "Wilmarth H. M. & Bro. 167 and 169 Lake"}]},
+    {"face": "lake_s_dearborn_clark", "name": "Alonzo Burgess", "trade": "guns and pistols",
+     "numbers": [101], "street": "Lake", "floor": "street",
+     "listings": [{"section": "alphabetical", "page": 164, "line": 37423, "scan_image": 155,
+                   "reading": "scan", "text": "Burgess Alonzo, guns and pistols, 101 Lake"}]},
     {"face": "washington_s_dearborn_clark", "name": "Pinkerton's National Detective Agency",
      "trade": "Detective Agency", "heading": "Detective Agencies", "numbers": [92, 94], "street": "Washington",
      "floor": "upstairs",
@@ -987,10 +1011,19 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--ocr")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--refresh-scans", action="store_true",
+                    help="Reapply printed readings to the checked-in faces without changing geometry or trade weights")
     ap.add_argument("--preserve-face-geometry", action="store_true",
                     help="Refresh OCR trades without moving established face endpoints; requires existing dataset")
     a = ap.parse_args()
     if a.check:
+        sys.exit(check())
+    if a.refresh_scans:
+        doc = json.loads(OUT.read_text())
+        doc["_doc"] = DOC
+        doc["numbering"]["streets"]["Lake"]["evidence"] = NUMBERING["Lake"]["evidence"]
+        doc["firms"] = apply_scan_readings(doc["faces"], doc["firms"])
+        OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).replace('{"id"', '\n{"id"') + "\n")
         sys.exit(check())
     if not a.ocr:
         ap.error("--ocr <djvu.txt> or --check")

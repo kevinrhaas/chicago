@@ -124,27 +124,52 @@ export function layGrounds(doc) {
  * hour (0-24), `people` the town's carded people whose dresses the crowd wears, `tier()` the crowd's
  * detail, `off()` true while the fire or its days after have the city.
  */
-export function createBallCrowd({ doc, date = () => null, hour = () => null, people = [], tier = () => 'full', off = () => false } = {}) {
+/**
+ * T-4175 (Kevin 2026-12-18: the spectators "don't react"): how high one of the crowd is off their
+ * place `ms` after a cheer began, a cheer of `s` seconds: up on their toes and down, two or three
+ * times, each a little lower, begun a moment after the hit as the crowd takes it in, by their own
+ * `seed` (0..1). Some only watch (`seed` under QUIET). Metres.
+ */
+export const BOUNCE = Object.freeze({ up_m: 0.075, hz: 1.7, lag_s: 0.6, quiet: 0.3 });
+export function bounceAt(seed, ms, s) {
+  if (!(seed >= BOUNCE.quiet) || !Number.isFinite(ms) || !(s > 0)) return 0;
+  const t = ms / 1000 - BOUNCE.lag_s * ((seed - BOUNCE.quiet) / (1 - BOUNCE.quiet));
+  if (t <= 0 || t >= s) return 0;
+  return BOUNCE.up_m * (0.7 + 0.3 * seed) * Math.abs(Math.sin(Math.PI * BOUNCE.hz * t)) * (1 - t / s);
+}
+
+export function createBallCrowd({ doc, date = () => null, hour = () => null, people = [], tier = () => 'full', off = () => false,
+  cheer = () => null, now = () => (globalThis.performance?.now?.() ?? Date.now()) } = {}) {
+  // T-4175: the crowd's cheer, read as it is drawn (cheer(): { at, s } in now()'s milliseconds, or null).
+  const seeds = new Map();
+  const bounce = (key) => {
+    const c = cheer();
+    if (!c) return 0;
+    let seed = seeds.get(key);
+    if (seed === undefined) { seed = hash01(`ball:hop:${key}`); seeds.set(key, seed); }
+    return bounceAt(seed, now() - c.at, c.s);
+  };
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const grown = wearers.filter((p) => !CHILD.test(p.asset_id));
   let laid = null, box = null;
   const stats = { laid: 0, out: 0, game: null };
 
-  function outdoors(v, within = 600, limit = 1500) {
+  function outdoors(v, within = 600, limit = 1500, dedicated = false) {
     stats.out = 0;
     const g = gameOn(doc, date());
     stats.game = g?.date ?? null;
     const h = hour();
     if (!g || !v || off() || !Number.isFinite(h) || !wearers.length) return [];
     const m = h * 60;
-    if (!laid) {
-      laid = layGrounds(doc); stats.laid = laid.length;
+    if (!box) {
+      laid ??= layGrounds(doc); stats.laid = laid.length;
       box = laid.reduce((b, p) => [Math.min(b[0], p.e), Math.min(b[1], p.n), Math.max(b[2], p.e), Math.max(b[3], p.n)], [Infinity, Infinity, -Infinity, -Infinity]);
     }
     if (!laid.length || v.e < box[0] - within || v.e > box[2] + within || v.n < box[1] - within || v.n > box[3] + within) return [];
     const share = (g.share ?? 0.6) * (TIER_SHARE[tier()] ?? 1);
     const out = [];
     for (const p of laid) {
+      if (dedicated && /^t\d+:/.test(p.k)) continue;
       if (p.fill >= share || m < p.come || m >= p.go + 1) continue;
       const atGate = p.gate && (m < p.come + 1 || m >= p.go);
       const place = atGate ? p.gate : p;
@@ -154,12 +179,35 @@ export function createBallCrowd({ doc, date = () => null, hour = () => null, peo
       const pool = p.who < 0.92 && grown.length ? grown : wearers;
       const who = pool[Math.floor(hash01(`ball:who:${p.k}`) * pool.length)];
       out.push({ person: `ball:${p.k}`, asset_id: who.asset_id, dress_of: who.person, d, far: true, kind: 'spectator',
-        activity: 'stand', at: { e: place.e, n: place.n, heading_deg: atGate ? deg(p.e - place.e, p.n - place.n) : p.heading } });
+        activity: 'stand', at: { e: place.e, n: place.n, heading_deg: atGate ? deg(p.e - place.e, p.n - place.n) : p.heading },
+        ...(atGate ? {} : { bounce }) });
     }
     out.sort((a, b) => a.d - b.d);
     if (out.length > limit) out.length = limit;
     stats.out = out.length;
     return out;
   }
-  return { outdoors, stats, laid: () => laid };
+  // T-4175 (round four): the spectators present, for the stands' talk heard between the plays
+  // (city-audio.js standsHum): how many, all of them whatever the device draws, and the nearest
+  // to (e, n). Read again at most every half second.
+  let heardAt = -Infinity, heardKey = '', heardLast = null;
+  function heard(e, n) {
+    const g = gameOn(doc, date()), h = hour();
+    if (!g || off() || !Number.isFinite(h) || !Number.isFinite(e) || !Number.isFinite(n)) return null;
+    const t = now(), key = `${g.date}:${Math.round(e)}:${Math.round(n)}`;
+    if (t - heardAt < 500 && key === heardKey) return heardLast;
+    heardAt = t; heardKey = key;
+    laid ??= layGrounds(doc);
+    const m = h * 60, share = g.share ?? 0.6;
+    let people = 0, best = Infinity, near = null;
+    for (const p of laid) {
+      if (p.fill >= share || m < p.come || m >= p.go + 1) continue;
+      people += 1;
+      const d = Math.hypot(p.e - e, p.n - n);
+      if (d < best) { best = d; near = p; }
+    }
+    heardLast = people ? { people, d: best, e: near.e, n: near.n } : null;
+    return heardLast;
+  }
+  return { outdoors, heard, stats, doc, off, cheer, laid: () => laid };
 }

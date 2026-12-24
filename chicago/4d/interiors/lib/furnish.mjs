@@ -32,7 +32,7 @@
 
 import { bakeWalk, reach, CLEAR_M } from './walk.mjs';
 import { PORTALS } from './plan.mjs';
-import { wallFaceInset, SKIRTING } from './assemble.mjs';
+import { wallFaceInset, SKIRTING, CASING, CASED } from './assemble.mjs';
 import { area, signedArea, onSegment, strictlyInside, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng } from './generate.mjs';
 
@@ -189,6 +189,27 @@ export function furnishPlan(plan, opts) {
         free = free.flatMap(([f0, f1]) => [[f0, Math.min(f1, lo)], [Math.max(f0, hi), f1]]).filter(([f0, f1]) => f1 - f0 > 0.05);
       }
       const n = inward(r, a, b);
+      // T-4183: a door on a neighbouring wall wears a casing (assemble.mjs CASING) that stands
+      // a hand's width past its opening and a little proud into this room; in a narrow hall it
+      // reaches the corner, and a piece hung along this wall (a stair rail) must stop short of it
+      const reach = offset + (piece.footprint?.[1] ?? 0.3);
+      for (const p of piece.anchor === 'hung' ? portals : []) {
+        if (!CASED.has(p.kind) || !p.rooms.includes(r.id)) continue;
+        if (onSegment(p.edge[0], a, b, 0.02) && onSegment(p.edge[1], a, b, 0.02)) continue;
+        const [pa, pb] = p.edge, pl = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+        if (pl < 1e-6) continue;
+        const pu = [(pb[0] - pa[0]) / pl, (pb[1] - pa[1]) / pl], pn = inward(r, ...(edgeOf(r, p.edge) ?? [pa, pb]));
+        const cs = [], cw = [];
+        for (const [t, k] of [[-CASING.w_m, 0], [pl + CASING.w_m, 0], [-CASING.w_m, CASING.proud_m], [pl + CASING.w_m, CASING.proud_m]]) {
+          const x = pa[0] + pu[0] * t + pn[0] * k, z = pa[1] + pu[1] * t + pn[1] * k;
+          cs.push((x - a[0]) * u[0] + (z - a[1]) * u[1]);
+          cw.push((x - a[0]) * n[0] + (z - a[1]) * n[1]);
+        }
+        if (Math.min(...cw) >= reach || Math.max(...cw) <= 0) continue;
+        const lo = Math.min(...cs) - 0.02, hi = Math.max(...cs) + 0.02;
+        if (hi <= 0 || lo >= len) continue;
+        free = free.flatMap(([f0, f1]) => [[f0, Math.min(f1, lo)], [Math.max(f0, hi), f1]]).filter(([f0, f1]) => f1 - f0 > 0.05);
+      }
       for (const [s0, s1] of free) runs.push({ edge: i, a, u, n, s0, s1, len, atStart: s0 < 1e-6, atEnd: s1 > len - 1e-6 });
     }
     return runs;
@@ -467,6 +488,9 @@ export function furnishPlan(plan, opts) {
       const entries = groupOf(kit, plan.year, r.use ? null : r.kind, g);
       if (!entries) { missing.add(g); continue; }
       for (const e of entries) {
+        // T-4449 (2026-12-20): a piece only some households had (`chance`, a share of the rooms of its
+        // kind), drawn per building and room so a house keeps it from one visit to the next
+        if (e.chance != null && rng(hashSeed(`${plan.building}:${r.id}:${e.piece}`)).next() >= e.chance) continue;
         const count = e.n ?? Math.max(e.min ?? 1, Math.min(e.max ?? 99, Math.round(area_m2 * e.per_m2)));
         for (let i = 0; i < count; i++) {
           const s = place(r, li, g, e, own.get(r.id).filter((x) => x.piece === e.piece).length);

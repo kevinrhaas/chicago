@@ -193,6 +193,14 @@
       "sole_support": true,
       "confidence": "inferred"
     },
+    "bellinger_cottage_1871/cottage_by_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "greatchicagofire_org_bellinger_cottage"
+      ],
+      "sole_support": false,
+      "confidence": "inferred"
+    },
     "buckingham_house_2036_prairie/as_mapped_1904/form.basement_lights": {
       "kind": "structure",
       "blocked_sources": [
@@ -321,6 +329,14 @@
       "sole_support": true,
       "confidence": "inferred"
     },
+    "catholic_cemetery_1871/graves_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "northwestern_hidden_truths_catholic_cemetery"
+      ],
+      "sole_support": false,
+      "confidence": "reconstructed"
+    },
     "chicago_lighthouse_1832/tower_1832/form.kind": {
       "kind": "structure",
       "blocked_sources": [
@@ -376,6 +392,26 @@
       ],
       "sole_support": false,
       "confidence": "reconstructed"
+    },
+    "couch_tomb_1871/tomb_1858_1871/footprint": {
+      "kind": "structure",
+      "blocked_sources": [
+        "chicago_park_district_couch_tomb",
+        "hmdb_10664_couch_tomb",
+        "northwestern_hidden_truths_couch_tomb"
+      ],
+      "sole_support": true,
+      "confidence": "reconstructed"
+    },
+    "couch_tomb_1871/tomb_1858_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "chicago_park_district_couch_tomb",
+        "hmdb_10664_couch_tomb",
+        "northwestern_hidden_truths_couch_tomb"
+      ],
+      "sole_support": true,
+      "confidence": "inferred"
     },
     "dearborn_street_drawbridge/draw_1834/form.draw_span_m": {
       "kind": "structure",

@@ -1,0 +1,28 @@
+{
+ "id": "getty_carbutt_unitarian_church_wabash",
+ "type": "photograph",
+ "citation": "John Carbutt, stereograph '179.—Unitarian Church, Wabash Avenue', albumen silver prints, about 1865-1875. J. Paul Getty Museum, 84.XC.979.2761.",
+ "author": "John Carbutt (Chicago photographer), stereograph series of Chicago views",
+ "date": "about 1865-1875 (the museum's dating)",
+ "describes_date": "before October 1871: the First Unitarian Society's Church of the Messiah, Wabash Avenue north of Hubbard Court, built 1863 and standing through the fire",
+ "repository": "J. Paul Getty Museum, Los Angeles; Gift of Weston J. and Mary M. Naef",
+ "url": "https://www.getty.edu/art/collection/object/03527052-fcb4-49bb-b372-8581fd1fa76c",
+ "locator": "The left frame of the stereo pair: the stone front to Wabash Avenue seen from the north-west across the avenue, the nave's gable between two buttress-towers with octagonal spirelets, the rose window, the tall central window, the round-arched doorway up a flight of steps, and the lower aisle fronts with their corner pinnacles.",
+ "tier": 3,
+ "rights_status": "public_domain",
+ "rights_note": "A photograph made before 1876 in the United States; the Getty releases its image under its Open Content Program as public domain / no copyright, its metadata CC0.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-19 (T-4193) from the museum's IIIF image (media.getty.edu/iiif/image/0c8c607e-c841-4770-ba7a-324a21f9c4c7, 6309 x 3188 px); the left frame cropped and committed at half size as data/sources/assets/landmarks_1871_t4193/carbutt_179_unitarian_church_wabash.jpg. A camera is solved on it in data/reference_views/church_of_the_messiah_wabash_1871/.",
+ "note": "The card's title names it the Unitarian church on Wabash Avenue; Andreas (vol. 2, p. 439) puts the First Unitarian Society's Church of the Messiah there, built 1863 and saved in the fire. The museum dates the card about 1865-1875; the building it shows stood unchanged from 1863 to after 1871.",
+ "what_it_supplies": [
+  "the front's form: nave gable, buttress-towers and spirelets, aisle fronts and corner pinnacles",
+  "the rose window, the central window, the doorway and the steps",
+  "the stone's pale colour (a black-and-white print)"
+ ],
+ "what_it_does_not_supply": [
+  "dimensions (the scale rests on the reconstructed front width)",
+  "the side walls and the east end",
+  "the precise colour"
+ ]
+}

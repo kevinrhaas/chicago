@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/675102/",
+  "creator": "craigsmith",
+  "description": "S11-28 Outdoor crowd reactions; cheering; very happy (35 mm optical, vintage)",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "3c627fecd5d2fd47b3d82b4b118aa3bbe2c3db06214bc4174dff096f618c1ad1",
+  "download_url": "https://cdn.freesound.org/previews/675/675102_2524442-hq.mp3",
+  "file_sha256": "0357b10b698f285360f492959ea746fee4d5ddafc4aee6bdd86b97c9b75df9c3",
+  "file_bytes": 1133472,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

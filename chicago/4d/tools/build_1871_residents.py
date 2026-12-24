@@ -314,12 +314,17 @@ def load_extraction():
 def homes_of(ctx):
     """Building id -> named grown people it can hold, from tools/count_1871_housing.py's families."""
     import count_1871_housing as H
-    occ = {}
+    occ, by_sources = {}, set()
     if OCCUPANCY.exists():
         d = json.loads(OCCUPANCY.read_text())
         trades = list((d.get("trades") or {}).keys())
+        alpha = set(d.get("alphabetical") or {})
         for row in d.get("fillers", []):
             occ[row[0]] = trades[row[1]] if isinstance(row[1], int) and 0 <= row[1] < len(trades) else None
+            # T-4196: a building set on its block face by its sources, against the street's numbering,
+            # takes no residence by number: its card would print two addresses that disagree.
+            if any(str(i) in alpha for i in row[3]):
+                by_sources.add(row[0])
     ten = {}
     if HOUSING.exists():
         hc = json.loads(HOUSING.read_text())
@@ -328,6 +333,8 @@ def homes_of(ctx):
     rivers, south = H.load_rivers(), H.SouthWards()
     for b in ctx["buildings"]:
         kit = b["kit"]
+        if b["id"] in by_sources:
+            continue
         lodge = occ.get(b["id"])
         if lodge in LODGING_HEADS:
             cap[b["id"]] = LODGING_HEADS[lodge]

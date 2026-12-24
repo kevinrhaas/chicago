@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0758_003_s_01",
+   "place_or_structure_id": "context1871_core_0758_003_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew Bock at 1030 S. Halsted (p. 132); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Andrew Bock at 1030 S. Halsted (p. 132); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -96,7 +96,7 @@
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 217 S. Halsted",
+     "value": "A meat market at 359 S. Canal",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew Bock, butcher, living at 1030 S. Halsted (p. 132). He was born about 1842 in Saxony and came to Chicago about 1851. He works as a butcher, and the household lives on the South Branch near Archer Road. On a working day he leaves home in the morning for work at a meat market at 217 S. Halsted. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Andrew Bock, butcher, living at 1030 S. Halsted (p. 132). He was born about 1842 in Saxony and came to Chicago about 1851. He works as a butcher, and the household lives on the South Branch near Archer Road. On a working day he leaves home in the morning for work at a meat market at 359 S. Canal. The family's church is St. Michael's."
     ]
    }
   },

@@ -7,18 +7,19 @@ const degrees = 180 / Math.PI;
 const transfer = (car,stop) => Math.abs(car.y - (stop.y ?? car.y)) > 3
   || Math.hypot(car.e - stop.e, car.n - stop.n) > 8;
 
-export function fairTransit1933(services, reduce = reducedMotion) {
+// T-4407: the 1893 fair's electric launches ride the same way, under their own year's stop ids.
+export function fairTransit1933(services, reduce = reducedMotion, { year = '1933', base = null } = {}) {
   const stations = [], places = [];
   let active = null;
   for (const line of services) {
     const cars = line.cars();
     for (const stop of line.stops) {
       const car = cars.find(c => parked(c,stop)) ?? cars.find(c=>c.nextStop?.id===stop.id) ?? cars[0];
-      const id = 'stop:1933:' + stop.id;
+      const id = 'stop:'+year+':' + stop.id;
       const yaw = parked(car,stop) ? Math.atan2(car.e-stop.e,car.n-stop.n)*degrees : 0;
       stations.push({id,line,stop,word:car.word});
-      places.push({id,platformY:car.word==='elevated train'?stop.y:undefined,e:stop.e,n:stop.n,yaw_deg:stop.yaw_deg ?? yaw,label:stop.name,
-        sub:car.word+' · Interact to board',from:'transit:1933'});
+      places.push({id,platformY:car.word==='elevated train'||stop.raised?stop.y:undefined,e:stop.e,n:stop.n,yaw_deg:stop.yaw_deg ?? yaw,label:stop.name,
+        sub:car.word+' · Interact to board',from:'transit:'+year});
     }
   }
 
@@ -29,16 +30,19 @@ export function fairTransit1933(services, reduce = reducedMotion) {
     const offers = [];
     for (const point of stations) {
       const {id, stop, word} = point;
-      if (Math.hypot(e-stop.e,n-stop.n)>reach) continue;
-      if (word==='elevated train' && Number.isFinite(groundY) && Math.abs(groundY-stop.y)>1) continue;
+      // A line with long platforms supplies its local point of access.
+      // All other stops keep their fixed mark.
+      const access=point.line.boardAt ? point.line.boardAt(stop,e,n,groundY) : stop;
+      if (!access || Math.hypot(e-access.e,n-access.n)>reach) continue;
+      if ((word==='elevated train'||stop.raised) && Number.isFinite(groundY) && Math.abs(groundY-stop.y)>1) continue;
       const car=at(point);
       // Offer the fixed stop even when the car is away. The ray for a
       // click can also hit the actual car alongside it.
       offers.push({id,kind:'fair',word:car?.word ?? word,name:stop.name,station:point,waiting:!car,upperDeck:!!point.line.upperDeck,
-        e:stop.e,n:stop.n,y:stop.y ?? car?.y ?? 0,length:1,width:0,height:2,yaw:0,speed:0,
-        hit:car && {e:car.body?.e ?? car.e,n:car.body?.n ?? car.n,y:car.y,
+        e:access.e,n:access.n,boardFrom:access.from,y:stop.y ?? car?.y ?? 0,length:1,width:0,height:2,yaw:0,speed:0,
+        hit:car && (access.hit ?? {e:car.body?.e ?? car.e,n:car.body?.n ?? car.n,y:car.y,
           yaw:Math.PI-(car.travel ?? car.heading)/degrees, height:car.height ?? 3,
-          width:2*car.halfWidth,length:car.body?.length ?? 5}});
+          width:2*car.halfWidth,length:car.body?.length ?? 5})});
     }
     return offers;
   }
@@ -60,18 +64,45 @@ export function fairTransit1933(services, reduce = reducedMotion) {
     line.hold(car.id,true);
     line.riding?.(car.id,true);
     const name=line.upperDeck ? car.name+(active.rise?' · Upper deck':' · Lower deck') : car.name;
-    return {...car,name,kind:'fair',transfer:transfer(car,stop)};
+    // Transfer from the visitor's actual position. A long walk down the
+    // platform must not be animated diagonally through several carriages.
+    return {...car,name,kind:'fair',transfer:transfer(car,offer.boardFrom ?? stop)};
   }
   function seat(id) {
     if (id !== active?.id) return null;
     const car=active.line.cars().find(c=>c.id===id);
     if (!car) return null;
     const stop=car.stop && parked(car,car.stop) ? car.stop : null;
-    return {...car,stop,y:car.y+active.rise,transfer:stop && transfer(car,stop),
+    // T-4413 land: from the driver's place the visitor walks off; never a cut
+    return {...car,stop,y:car.y+(active.driven?0:active.rise),transfer:!active.driven && stop && transfer(car,stop),
       body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
+  }
+  // T-4407: a passenger where they stand: the visitor handed a launch's wheel back to her pilot.
+  function seatAboard(car) {
+    const line = services.find(l => l.owns ? l.owns(car.id) : l.cars().some(c => c.id === car.id));
+    if (!line) return null;
+    active = {line,id:car.id,rise:0};
+    line.riding?.(car.id,true);
+    return {...car,kind:'fair',transfer:false};
+  }
+  // T-4413 land: a line with a driver's place (`line.driver`, land-drive-1933.js) can be driven
+  // by its passenger: handed over at the passenger's ask, taken back on getting off.
+  const driverOf = id => id === active?.id ? active.line.driver ?? null : null;
+  function controls(id) { return driverOf(id)?.controls?.(id) ?? null; }
+  function take(id) {
+    const d=driverOf(id);
+    if (!d?.take) return false;
+    active.line.hold(id,false);
+    active.driven=d.take(id)!==false;
+    return active.driven;
+  }
+  function give(id) {
+    const d=driverOf(id);
+    if (d && active.driven) { active.driven=false; d.give?.(id); }
   }
   function release(id) {
     if (id !== active?.id) return;
+    give(id);
     active.line.hold(id,false);
     active.line.riding?.(id,false);
     active=null;
@@ -81,13 +112,15 @@ export function fairTransit1933(services, reduce = reducedMotion) {
     const quiet=reduce();
     for (const line of services) if (!quiet || active?.line===line) line.update(Math.min(dt,1));
   }
-  const map=transitMap(services,stations);
+  let map=null;
   function movers(){
-    return services.flatMap(line=>line.cars()).filter(c=>linesByMode[c.word]).map(c=>({
+    return services.flatMap(line=>line.cars()).filter(c=>linesByMode[c.word] && !c.still).map(c=>({
       e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
     }));
   }
-  return {services,places,boardable,prepare,seat,release,update,map,movers,
+  return {services,places,boardable,prepare,seat,seatAboard,release,update,movers,controls,take,give,
+    drive(id,ctl,dt) { return driverOf(id)?.drive?.(id,ctl,dt) ?? null; },
+    get map() { return map ??= transitMap(services,stations,typeof base==='function' ? base() : base); },
     hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};
 }
 
@@ -95,19 +128,27 @@ export function fairTransit1933(services, reduce = reducedMotion) {
 // with an actual path. The Midway symbols mark their entrance gates.
 const linesByMode = {
   'elevated train': ['South Side Elevated', '#8cc0ff'],
+  // 1893 (T-4414): the drawn lines keep context.js's colours.
+  'Intramural train': ['Intramural Railway', '#ad663b'],
+  'Alley L train': ['South Side Rapid Transit', '#8cc0ff'],
+  'Illinois Central train': ['Illinois Central', '#c9a8f7'],
+  'moving sidewalk': ['Moving Sidewalk', '#e3c770'],
   'miniature train': ['Miniature railroad', '#9cdc87'],
   'electric train': ['Illinois Central', '#c9a8f7'],
   'bus': ['Greyhound', '#ffc650'],
   'transfer bus': ['Cermak transfer', '#ffae84'],
   'launch': ['Lagoon shuttle', '#77daf5'],
+  'electric launch': ['Electric launches', '#77daf5'],
   'gondola': ['Gondola', '#deb583'],
   'roller chair': ['Roller chair', '#eba4c6'],
   'rickshaw': ['Rickshaw', '#d0dd8a'],
   'Sky Ride car': ['Sky Ride', '#fa7869'],
 };
 const midway = ['Midway rides','#97df9d'];
-function transitMap(services,stations) {
+function transitMap(services,stations,base) {
   const keys=new Map();
+  // T-4414: 1893 keeps its drawn railway lines (context.js transitMap) and adds the stops.
+  for (const k of base?.key ?? []) keys.set(k.label,k);
   function style(word) {
     const [label,colour]=linesByMode[word] ?? midway;
     keys.set(label,{label,colour,stop:label===midway[0]});
@@ -117,9 +158,9 @@ function transitMap(services,stations) {
     at:[stop.e,stop.n],name:stop.name,colour:style(word),
     shape:word.endsWith('train')?'square':'ring',
   }));
-  const lines=services.flatMap(line=>line.routes ?? []).map(({pts,word,name})=>({
+  const lines=[...(base?.lines ?? []),...services.flatMap(line=>line.routes ?? []).map(({pts,word,name})=>({
     name,pts,colour:style(word),weight:1.05,
-  }));
+  }))];
   const towers=stations.filter(s=>s.word==='Sky Ride car');
   if (towers.length===2) {
     lines.push({name:'Sky Ride',colour:style('Sky Ride car'),weight:1.1,

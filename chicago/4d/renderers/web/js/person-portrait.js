@@ -81,6 +81,16 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
       actor.body.mixer?.update(0);
       for (const m of actor.body.meshes ?? []) m.frustumCulled = false;
       actor.root.position.set(0, 0, 0);
+      // T-4560. Pose once in the same order as a standing visitor. Keep
+      // this instant through every turn and close-up. A full actor update
+      // here would also advance town logic and reserve crowd resources.
+      const pose = { root: actor.root, state: 'standing', naturalStanding: actor.clipName === 'idle_natural_v1',
+        busy: !!actor.actions?.carrying && !actor.actions.basket, basket: !!actor.actions?.basket,
+        cloth: actor.skirt?.bound ? actor.skirt.depth : null };
+      if (actor.life?.bound) actor.life.apply(0, pose);
+      if (actor.actions?.bound) actor.actions.apply(0, pose);
+      if (actor.skirt?.bound) actor.skirt.apply(0, pose);
+      if (actor.joints?.bound) actor.joints.apply();
       builds.count++; builds.ms += performance.now() - t0;
       kept = true;
       return actor;
@@ -219,14 +229,15 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
 
   /** Render the stage into this size's own target and lay its pixels on `canvas`. */
   async function paintReady(canvas, current) {
-    const page = photoFaceTextureStats().page;
+    // T-4292: any page arriving or leaving (a capable computer holds several) asks for a repaint.
+    const page = photoFaceTextureStats().generation;
     const painted = await paint(canvas, current);
     if (!painted) return false;
     // A library face requests its sharp page from onBeforeRender. Imported face maps already
     // started during the build; both paths finish before a completed preview is returned.
     await ready();
     if (!current() || closed) return false;
-    return photoFaceTextureStats().page !== page ? paint(canvas, current) : true;
+    return photoFaceTextureStats().generation !== page ? paint(canvas, current) : true;
   }
   async function paint(canvas, current = () => true) {
     let finish;

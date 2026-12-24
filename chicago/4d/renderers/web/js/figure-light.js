@@ -81,6 +81,44 @@ export const FIRE = Object.freeze({ gain: 2.4, ember: 0.25, colour: Object.freez
 /** How long the fire's map stands before it is baked again (s). */
 export const FIRE_EVERY_S = 0.75;
 
+// T-4444: lamps a scene module lays out itself (the 1933 fair's standards and globes,
+// fair-lighting-1933.js), each { x, z, colour, s }: baked as the street lamps are. Empty in
+// every other scene, so their maps and frames are the ones drawn before.
+const EXTRA_LAMPS = new Set();
+/** Add a list of lamps to every figure-light map; returns the function that takes it away. */
+export function addFigureLamps(list) {
+  const entry = Object.freeze([...(list ?? [])]);
+  EXTRA_LAMPS.add(entry);
+  return () => { EXTRA_LAMPS.delete(entry); };
+}
+// T-4444: and a soft light over a whole area, { x0, z0, x1, z1, edge, rgb } in world metres,
+// ramping in over `edge` metres: the 1933 fair's general glow of lamps and lit walls.
+const EXTRA_GLOW = new Set();
+/** Add one area of even light; returns the function that takes it away. */
+export function addFigureGlow(area) {
+  const entry = Object.freeze({ ...area });
+  EXTRA_GLOW.add(entry);
+  return () => { EXTRA_GLOW.delete(entry); };
+}
+const extraCount = () => { let n = EXTRA_GLOW.size * 100000; for (const l of EXTRA_LAMPS) n += l.length; return n; };
+
+/** Add an even area light into `acc`, ramping in over `edge` metres from its sides. */
+export function splatArea(acc, W, H, x0, z0, t, { x0: a0, z0: b0, x1: a1, z1: b1, edge = 1, rgb }) {
+  const i0 = Math.max(1, Math.floor((a0 - x0) / t)), i1 = Math.min(W - 2, Math.ceil((a1 - x0) / t));
+  const j0 = Math.max(1, Math.floor((b0 - z0) / t)), j1 = Math.min(H - 2, Math.ceil((b1 - z0) / t));
+  if (i0 > i1 || j0 > j1) return 0;
+  const [r, g, b] = rgb, e = Math.max(edge, 1e-3);
+  for (let j = j0; j <= j1; j++) {
+    const pz = z0 + (j + 0.5) * t, v = Math.min(1, Math.max(0, Math.min(pz - b0, b1 - pz) / e));
+    for (let i = i0; i <= i1; i++) {
+      const px = x0 + (i + 0.5) * t, u = Math.min(1, Math.max(0, Math.min(px - a0, a1 - px) / e));
+      const f = u * u * (3 - 2 * u) * v * v * (3 - 2 * v), k = (j * W + i) * 3;
+      acc[k] += r * f; acc[k + 1] += g * f; acc[k + 2] += b * f;
+    }
+  }
+  return 1;
+}
+
 const lit = new WeakSet();
 const LIT_TYPES = new Set(['MeshStandardMaterial', 'MeshPhysicalMaterial', 'MeshLambertMaterial', 'MeshPhongMaterial', 'MeshToonMaterial']);
 
@@ -254,6 +292,8 @@ export function createFigureLight({ buildings = () => null, nightLights = () => 
     const points = [];
     for (const L of nl?.lights ?? []) if (L.poolM > 0 && L.colour) points.push({ x: L.e, z: -L.n, c: L.colour, s: L.poolM / 4.5 });
     for (const L of streetLamps()?.lamps ?? []) points.push({ x: L.x, z: L.z, c: L.colour, s: 1 });
+    for (const list of EXTRA_LAMPS) for (const L of list) points.push({ x: L.x, z: L.z, c: L.colour, s: L.s ?? 1 });
+    for (const area of EXTRA_GLOW) lamps += splatArea(base, px, px, x0, z0, texel, area);
     for (const p of points) {
       const g = LAMP.gain * p.s;
       lamps += splat(base, px, px, x0, z0, texel, { cx: p.x, cz: p.z, rgb: [p.c[0] * g, p.c[1] * g, p.c[2] * g],
@@ -348,7 +388,7 @@ export function createFigureLight({ buildings = () => null, nightLights = () => 
         FIGURE_LIGHT.uFigBox.value.splice(0, 4, corner[0], corner[1], 1 / SPAN_M, 1 / SPAN_M);
       }
       const nl = nightLights(), b = buildings();
-      const key = `${corner}|${nl?.state?.share ?? 0}|${b?.datedHidden?.length ?? 0}|${streetLamps()?.lamps?.length ?? 0}|${nl?.lights?.length ?? 0}`;
+      const key = `${corner}|${nl?.state?.share ?? 0}|${b?.datedHidden?.length ?? 0}|${streetLamps()?.lamps?.length ?? 0}|${nl?.lights?.length ?? 0}|${extraCount()}`;
       let dirty = false;
       if (key !== baseKey) { baseKey = key; bakeBase(); dirty = true; }
       const burning = engine && engine.minute !== null && engine.minute !== undefined;

@@ -41,7 +41,8 @@ export async function mountTreks({
   const where = () => ({ e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg, flying: !!walker.state.flying,
     groundY: walker.state.groundY });
   const dist = (m) => formatDistance(m, units());
-  let run = null, tick = 0, listView = null, lastGoalSaid = null;
+  let run = null, tick = 0, lastGoalSaid = null;
+  const listViews = new Set();
   // The trek's clock is the town's own: it runs with the frames (a hidden tab, a held frame or a
   // stall stops it, a long frame counts a quarter second at most), never with the wall clock.
   let gameT = 0;
@@ -88,8 +89,20 @@ export async function mountTreks({
     if (g.kind === 'board') return vehicleAt(g.vehicle) ?? g.at;
     return g.at;
   }
+  /** T-4410: riding on after a board goal that names where to get off (`ride_to`: the Court of
+   *  Honor's Intramural to Administration). The walking guide waits; the light marks the stop. */
+  const RIDE_OFF_M = 80;
+  function ride() {
+    if (!run || run.phase !== 'running' || run.index < 1) return null;
+    const b = run.trek.goals[run.index - 1];
+    if (b?.kind !== 'board' || !b.ride_to?.at || !vehicles()[b.vehicle]) return null;
+    return b.ride_to;
+  }
+  let riding = null;
   function aim() {
     const g = run?.goal;
+    riding = ride();
+    if (riding) { beacon.set(riding.at); guide.cancel('replaced'); setRoute(null); return; }
     if (!g) { beacon.set(null); guide.cancel('replaced'); return; }
     beacon.set(goalPoint(g));
     guide.start({ e: g.at[0], n: g.at[1], label: g.label });
@@ -108,7 +121,12 @@ export async function mountTreks({
     const goalsDone = there ? [] : run.done.map((d) => ({ task: goalById.get(d.id)?.task ?? goalById.get(d.id)?.label ?? d.id, took: clockText(d.took_s) }));
     let direction = '', turn = 0, left = '', arrived = false;
     const target = goalPoint(g);
-    if (guide.active) {
+    if (riding) {
+      const m = Math.hypot(riding.at[0] - p.e, riding.at[1] - p.n);
+      direction = t(m < RIDE_OFF_M ? 'trek.ride.off' : 'trek.ride', { stop: riding.label });
+      turn = turnOf(p.bearingDeg ?? 0, bearingOf([p.e, p.n], riding.at));
+      left = t('trek.left', { distance: dist(m) });
+    } else if (guide.active) {
       const view = guide.view;
       direction = directionLine(directions(guide.routeAhead(), streetLines), dist);
       turn = view?.turn ?? 0;
@@ -134,6 +152,7 @@ export async function mountTreks({
   }
 
   function stop() {
+    riding = null;
     guide.cancel('replaced');
     beacon.set(null);
     banner.paint(null);
@@ -148,9 +167,9 @@ export async function mountTreks({
     }
     // T-4153: the last goal's moment on the card first, then the screen.
     if (holdMs > 0) await new Promise((r) => setTimeout(r, holdMs));
-    if (!run || run.trek !== trek || run.phase !== 'complete') { listView?.refresh(); return; }
+    if (!run || run.trek !== trek || run.phase !== 'complete') { for (const v of listViews) v.refresh(); return; }
     stop();
-    listView?.refresh();
+    for (const v of listViews) v.refresh();
     const i = treks.indexOf(trek), next = treks[(i + 1) % treks.length];
     const pick = await showTrekResult({ doc, kind: 'complete', trek, result, newBest, hasNext: treks.length > 1 });
     run = null;
@@ -165,7 +184,7 @@ export async function mountTreks({
     const trek = run.trek, result = run.end();
     stop();
     run = null;
-    listView?.refresh();
+    for (const v of listViews) v.refresh();
     if (quiet) return true;
     const pick = await showTrekResult({ doc, kind: 'ended', trek, result });
     if (pick === 'again') void start(trek.id);
@@ -215,7 +234,7 @@ export async function mountTreks({
     else say(t('trek.start.far', { title: trek.title, place: trek.start?.label ?? '', distance: dist(Math.hypot(s[0] - p.e, s[1] - p.n)) }));
     aim();
     paint();
-    listView?.refresh();
+    for (const v of listViews) v.refresh();
     return true;
   }
 
@@ -240,24 +259,28 @@ export async function mountTreks({
     get active() { return !!run; },
     get light() { return lightOn; },
     setLight,
-    mountList(host) {
-      listView = mountTrekList(host, { treks, records: () => readRecords(storage), active: () => run?.trek.id ?? null,
-        onStart: (id) => { void start(id); } });
-      return listView;
+    // T-4409: Home's Treks lists them too, and its pick goes into the town first (`onStart`).
+    mountList(host, { onStart = null } = {}) {
+      const view = mountTrekList(host, { treks, records: () => readRecords(storage), active: () => run?.trek.id ?? null,
+        onStart: onStart ?? ((id) => { void start(id); }) });
+      listViews.add(view);
+      return view;
     },
-    refreshList() { listView?.refresh(); },
+    refreshList() { for (const v of listViews) v.refresh(); },
     /** Each frame. */
     update(dt, camera, { hideEdge = false } = {}) {
       if (!run) return;
       gameT += Math.min(Math.max(Number(dt) || 0, 0), 0.25);
       const paused = busy();
-      if (!paused) guide.update(dt);
+      if (!paused && !riding) guide.update(dt);
       beacon.update(dt, camera, { hideEdge });
       tick += dt;
       if (tick < TICK_S) return;
       tick = 0;
       // A vehicle goal's light goes with the vehicle (read four times a second).
       if (run.goal?.kind === 'board') beacon.set(goalPoint(run.goal));
+      // Aboard and off again: the stop's light and the ride line, then the walk planned afresh.
+      if (!!ride() !== !!riding) aim();
       if (!paused) {
         onEvent(run.sense(where(), vehicles()));
       }

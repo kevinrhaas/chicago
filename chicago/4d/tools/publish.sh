@@ -136,14 +136,19 @@ fi
 # finds them beside data/ (main.js: new URL('../interiors/', dataBase)), so the code and data the
 # page fetches go to interiors/ and the materials library's textures to data/textures/, where the
 # asset base finds them in this layout. Only what interior-entry.js loads ships: the modules, the
-# room library, the lamps and the furniture kits (the generators' shells and exteriors stay home).
+# room library, the lamps and the furniture kits (the generators' shells and exteriors stay home,
+# but T-4440: 1904's house shells ship, since its Prairie Avenue houses are planned in the page).
 rm -rf "$SITE/interiors"
-for part in lib library light furniture landmarks; do
+for part in lib library light furniture landmarks shells; do
   if [ -d "interiors/$part" ]; then
     mkdir -p "$SITE/interiors/$part"
     cp -a "interiors/$part/." "$SITE/interiors/$part/"
   fi
 done
+# The period-furniture collection's GLBs (interiors/furniture/generated, about 65 MB) are fetched from
+# the media host (models.json hosting + glb.media, put there by chicago-4d-furniture-host.yml), so they
+# stay out of the site and its size budget (docs/SITE-BUDGET.md); the repo keeps them for local tools.
+rm -rf "$SITE/interiors/furniture/generated"
 # T-4076/T-4077: the rooms behind the 1871 town's windows, baked from the library and its planner
 # (tools/bake_fake_rooms.mjs: an atlas of every room kind, day and lamplit, and each form's table of
 # which kind stands behind which window); renderers/web/js/fake-rooms-1871.js reads them.
@@ -959,7 +964,8 @@ rm -f "$SITE"/data/humans/*.measure.json
 # compiled values from web/hm08_variation_persons.json and web/hm08_variation_kit.*.
 # Portrait/model pictures remain in web/portraits; no evidence is removed there.
 rm -rf "$SITE/data/humans/variation"
-rm -f "$SITE/data/humans/prairie_1904.json"
+# T-4440: data/humans/prairie_1904.json stays: the page reads its roles and ages to give each
+# 1904 household its rooms (staff to the servants' floor) when a Prairie Avenue house is entered.
 # T-3463: the people's instance records ship minified, as the residents do: the 1812 town's
 # 158 records are 0.86 MB of indentation a visitor never reads (humans.js fetches them with
 # response.json()). tools/check_published.mjs holds each to its source, value for value.
@@ -1023,7 +1029,7 @@ fi
 python3 - "$SITE/data/street/"*.json "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
   "$SITE/data/businesses" "$SITE/data/reading" "$SITE/data/signage" "$SITE/data/street_grid" "$SITE/data/back_yards" \
   "$SITE/data/context/1871/residents.json" "$SITE/data/context/1871/occupancy.json" \
-  "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" \
+  "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" "$SITE/interiors/shells" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
   "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'

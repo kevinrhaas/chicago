@@ -130,7 +130,7 @@ self.onmessage = async ({ data }) => {
         const { packCrowdBody } = await load(new URL('./crowd-body.js', self.location.href).href);
         k.menswear.splitLapelSilk(gltf.scene);
         k.menswear.cutSackSkirts(gltf.scene);
-        const result = packCrowdBody(gltf, data.crowdRun);
+        const result = packCrowdBody(gltf, data.crowdRun, data.crowdSeat === true); // T-4319: and the seated frame
         if (result) {
           baked = { packet: result.packet, ms: performance.now() - start };
           transfer.push(...result.transfer);

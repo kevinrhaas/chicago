@@ -1,0 +1,28 @@
+{
+ "structure_id": "clarke_house_1871",
+ "scene": "1871",
+ "source_id": "habs_clarke_house_il_135_photo_1",
+ "photo": "../../sources/assets/clarke_house_1871/061183pv.jpg",
+ "image_px": [
+  1024,
+  784
+ ],
+ "principal_px": [
+  512.0,
+  254.23
+ ],
+ "focal_px": 2200.04,
+ "eye": [
+  -43.6318,
+  -21.1047,
+  10.0
+ ],
+ "yaw_deg": 59.37079,
+ "sky": "overcast",
+ "solve": "T-4474. HABS IL-135-1, before the 1872 move, published 1902 and copied in 1934–35. Looking north-east at the west portico and south gable. Apply the 12.95 by 14.5 m surveyed house, 7.39 m eaves and inferred 8.9 m portico width. Fit the porch corners at deck and eaves, its peak, both south eaves and their gable peak, and the centre of the cupola cornice. The porch projection and cupola height remain uncertain. Least squares with a level camera and principal point on the crop's centre column. Across 9 points RMS 21.7 px, maximum 54.2 px. Overcast key from the brighter face as a tonal approximation. Cast shadows give no reliable solar angle.",
+ "sun_uvy": [
+  -0.25,
+  -1,
+  1
+ ]
+}

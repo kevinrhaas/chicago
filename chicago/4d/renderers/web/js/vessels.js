@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 import { buildVessel, vesselLight } from './vessel-model.js';
 import { resolveHumanIdentity } from './human-identity.js';
+import { loopPlan, outAndBackPlan, offerWhen } from './boat-captain.js';
 
 const DEG = Math.PI / 180;
 const WATER_Y = 0;
@@ -150,13 +151,13 @@ function cardRecordFor(v, ctx) {
 
 /**
  * @param {object} o
- *   dataBase · sceneId · terrain · confidence · problems · detail · coarse · humans (the people
+ *   dataBase · sceneId · terrain · confidence · problems · detail · coarse · lowMem · humans (the people
  *   layer, for crews) · getPeople () => Promise<{people}> · hour () => number|null · season () =>
  *   'summer'|'spring'|'fall'|'winter' · pilot () => the boat pilot (boat-pilot.js), once made ·
  *   city () => the context city (1871: its quays and swing bridges) · people () => { humans, hands, decks }
  */
 export async function createVessels({
-  dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', coarse = false,
+  dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', coarse = false, lowMem = false,
   humans = null, getPeople = null, hour = () => null, season = () => 'summer', pilot = () => null,
   date = () => null, fire = () => null, city = () => null, people = () => null, rail = () => null, horse = () => null,
 } = {}) {
@@ -181,7 +182,7 @@ export async function createVessels({
   // T-3877: the 1871 port's crowd of hulls is a fleet, drawn as instances (fleet.js).
   if (doc.kind === 'fleet') {
     const { createFleet } = await import('./fleet.js');
-    return createFleet({ doc, terrain, confidence, problems, detail, coarse, hour, season, fire, city, people, pilot, rail, horse }, out);
+    return createFleet({ doc, terrain, confidence, problems, detail, coarse, lowMem, hour, season, fire, city, people, pilot, rail, horse }, out);
   }
   out.nav = doc.navigation ?? null;
   const route = doc.routes?.harbour_loop ?? null;
@@ -234,7 +235,7 @@ export async function createVessels({
         out.keepOut.push({ id: `${rec.id}__berth${k ? `_${k}` : ''}`, pts });
       }
     }
-    v.thing = thingFor(v);
+    v.thing = offerWhen(thingFor(v));
     out.things.push(v.thing);
   }
 
@@ -314,9 +315,27 @@ export async function createVessels({
     return best;
   }
 
+  /**
+   * T-4413 (Kevin, 2026-12-18: "Or just ride if there is a captain also"): a vessel with a crew
+   * aboard by day can be ridden while her master sails her (boat-captain.js): one on the harbour
+   * loop goes on round it; one at her berth or at anchor makes a short trip out and back
+   * (L-captain-ride-4413). Null when nobody aboard could sail her now.
+   */
+  function captainRefuse(v) {
+    if (!(v.rec.crew?.day > 0)) return 'Nobody aboard to sail her: take the helm yourself';
+    const h = hour();
+    if (Number.isFinite(h) && (h < sailFrom || h > sailTo)) return 'Her crew does not sail at night';
+    return null;
+  }
+  function captainPlan(v) {
+    if (v.rec.mode === 'circuit' && route) return loopPlan(route.points, v.pose.e, v.pose.n, { cruise: 0.7 });
+    return outAndBackPlan(craftOf(v), { nav: out.nav, ground: out.bed, hulls: () => out.hulls() });
+  }
+
   function thingFor(v) {
     const rec = v.rec;
     const schooner = rec.kind === 'topsail_schooner';
+    const helmLabel = PILOT_LABEL[rec.kind] ?? 'Take her';
     return {
       id: `vessel:${rec.id}`,
       name: rec.name ?? rec.title ?? rec.rig_words,
@@ -344,12 +363,43 @@ export async function createVessels({
             // T-3553: the step lasts while the eye goes aboard to her helm (boat-pilot.js, board-way.js)
             { label: schooner ? 'Hailing her: a boat puts you aboard' : 'Stepping in', run: (t) => { if (t === 0) pilot()?.take(craftOf(v)); }, until: () => !pilot()?.stepping, timeout: 8 },
           ],
+        }, {
+          // T-4413: or ride, her master at the helm
+          id: 'ride',
+          label: 'Ride aboard: her crew sails her',
+          when: () => v.rec.crew?.day > 0,
+          said: () => `Aboard ${displayName(v, season())}: her crew sails her`,
+          refuse: () => {
+            if (!v.present) return 'Not here at this season';
+            if (v.state === 'laid_up') return 'Laid up for the winter: the river is frozen';
+            const why = captainRefuse(v);
+            if (why) return why;
+            const p = pilot();
+            if (!p?.ride) return 'Nobody can take a boat here';
+            if (p.active) return 'Already aboard a boat';
+            // Her master's way out and home (boat-captain.js); none clear of her berth now, no trip.
+            v.plan = captainPlan(v);
+            return v.plan ? null : 'Her master cannot get her clear of her berth just now';
+          },
+          steps: [
+            { label: schooner ? 'Hailing her: a boat puts you aboard' : 'Stepping in', run: (t) => {
+              if (t !== 0) return;
+              const plan = v.plan ?? captainPlan(v);
+              v.plan = null;
+              if (plan) pilot()?.ride(craftOf(v), plan);
+            }, until: () => !pilot()?.stepping, timeout: 8 },
+          ],
         }],
         // At her helm, the key puts the visitor ashore (the travel bar's Go ashore does the same).
         aboard: [{
           id: 'ashore', label: 'Go ashore', said: () => 'Ashore',
           refuse: () => (pilot()?.craft?.id === v.id ? null : 'Not aboard'),
           steps: [{ label: 'Going ashore', run: (t) => { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }],
+        }, {
+          // T-4413: riding, the visitor may ask for the helm
+          id: 'helm', label: helmLabel, when: () => !!pilot()?.captained, said: () => `At the helm of ${displayName(v, season())}`,
+          refuse: () => (pilot()?.craft?.id === v.id && pilot()?.captained ? null : 'Already at the helm'),
+          steps: [{ label: 'Taking the helm', run: (t) => { if (t === 0) pilot()?.takeHelm(); }, until: () => !pilot()?.stepping, timeout: 6 }],
         }],
       },
     };

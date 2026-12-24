@@ -1,0 +1,21 @@
+{
+  "id": "nrhp_victory_sculpture_1986",
+  "type": "legal",
+  "citation": "National Register of Historic Places Inventory–Nomination Form, Victory Sculpture, 35th Street at Martin Luther King Jr. Drive (Black Metropolis Thematic Resources).",
+  "author": "National Park Service / Illinois Historic Preservation Agency",
+  "date": "1986",
+  "describes_date": "1927–1986",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/VictorySculptureNrNom_djvu.txt",
+  "locator": "Description and continuation sheet.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "note": "Granite pylon on a concrete base inset with four bronze relief plaques (Leonard Crunelle, sculptor; John A. Nyden, architect), centred on the median parkway of the boulevard immediately south of 35th Street; dedicated 1928. The bronze doughboy on top was added in 1936, so it is absent on 1 July 1933.",
+  "what_it_supplies": [
+    "Position, form, materials, and the 1936 date of the top figure."
+  ],
+  "what_it_does_not_supply": [
+    "Dimensions."
+  ],
+  "verified": true
+}

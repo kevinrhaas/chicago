@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_028",
  "scene": "1871",
- "name": "John Weber's lodging at Hurlbut",
+ "name": "Frank Drier's lodging at North av.",
  "head": "hh_1871_lincoln_park_028_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0313_001_n_11",
+   "place_or_structure_id": "context1871_core_0325_011_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Weber at Hurlbut (p. 930); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Drier at North av. (p. 276); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 930",
-   "claim": "The head of the household as the alphabetical directory prints them: Weber John, stonecutter, r. Hurlbut. The rest of the household is reconstructed."
+   "locator": "p. 276",
+   "claim": "The head of the household as the alphabetical directory prints them: Drier Frank, laborer, r. North av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_028_1",
-   "name": "John Weber",
+   "name": "Frank Drier",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "stonecutter",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 930."
+    "note": "As Edwards' 1871 directory prints the calling, p. 276."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Weber John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Drier Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 930)",
+     "value": "As Edwards' 1871 directory prints it (p. 276)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Hurlbut",
+     "value": "North av.",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Stonecutter",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 173 Michigan",
+     "value": "The yard of North Chicago Rolling Mill",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 930",
-     "claim": "Weber John, stonecutter, r. Hurlbut"
+     "locator": "p. 276",
+     "claim": "Drier Frank, laborer, r. North av."
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Weber, stonecutter, living at Hurlbut (p. 930). He was born about 1847 in Württemberg and came to Chicago about 1853. He works as a stonecutter, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at works at 173 Michigan. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frank Drier, laborer, living at North av. (p. 276). He was born about 1847 in Württemberg and came to Chicago about 1853. He works as a laborer, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at the yard of North Chicago Rolling Mill. The family's church is St. Michael's."
     ]
    }
   }

@@ -1,0 +1,30 @@
+{
+ "_doc": "T-4192. The lettering on Hooley's Opera House (the old Bryan Hall), Clark Street: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/hooleys_opera_house_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "hooleys_opera_house_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "reconstructed",
+ "liberty": "L-1871-downtown-4192",
+ "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "boards": {
+  "hooleys": {
+   "w_m": 15.0,
+   "h_m": 0.7,
+   "ground": "#2b2620",
+   "letter": "#efe4cc",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "HOOLEY'S  OPERA  HOUSE",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  }
+ }
+}

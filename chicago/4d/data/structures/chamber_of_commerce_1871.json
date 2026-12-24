@@ -187,29 +187,42 @@
             24.75
            ]
           },
-          "levels": [
-           1.5,
-           7.6,
-           15.0
-          ],
-          "belts": [
-           2
-          ],
           "storeys": [
-           null,
+           {
+            "kind": "flat",
+            "w": 2.22,
+            "h": 1.62,
+            "sill": 0.68
+           },
            {
             "kind": "pair_round",
-            "w": 1.9,
-            "h": 6.3,
-            "sill": 0.6,
-            "hood": "arch"
+            "w": 1.94,
+            "h": 3.8,
+            "sill": 1.22,
+            "hood": "arch",
+            "tracery": {
+             "lights": 2,
+             "radius": 0.38,
+             "above_spring": 0.3,
+             "roundels": [
+              0.0
+             ]
+            }
            },
            {
             "kind": "pair_round",
             "w": 1.9,
             "h": 8.85,
             "sill": 1.15,
-            "hood": "crown"
+            "hood": "crown",
+            "tracery": {
+             "lights": 2,
+             "radius": 0.85,
+             "above_spring": 0.015,
+             "roundels": [
+              0.0
+             ]
+            }
            }
           ],
           "pilasters": [
@@ -387,7 +400,12 @@
          },
          "S": "blank"
         },
-        "note": "The three storeys under the mansard and the wall head 22 m above the street, scaled off Carbutt's stereograph on the front's 93 feet; the hall's 44 feet floor to ceiling from Andreas (vol. 2, p. 358)."
+        "note": "The three storeys under the mansard and the wall head 22 m above the street, scaled off Carbutt's stereograph on the front's 93 feet; the hall's 44 feet floor to ceiling from Andreas (vol. 2, p. 358). On Washington Street both Carbutt No. 140 and Chicago Illustrated show two lights under a roundel in each outer bay. The deep sill and basement openings continue from LaSalle Street. Dimensions are inferred, with the east basement reconstructed by symmetry where obscured.",
+        "sources": [
+         "nypl_carbutt_140_chamber_of_commerce",
+         "jevne_almini_1866_chicago_illustrated",
+         "andreas_1885_v2_buildings"
+        ]
        },
        {
         "name": "centre bay",
@@ -444,7 +462,17 @@
             "sill": 1.5,
             "hood": "crown",
             "depth": 0.25,
-            "back": 0.25
+            "back": 0.25,
+            "tracery": {
+             "lights": 3,
+             "radius": 0.76,
+             "above_spring": 0.46,
+             "roundels": [
+              -0.76,
+              0.76
+             ],
+             "medallion": 0.44
+            }
            }
           ]
          },
@@ -456,7 +484,7 @@
          "andreas_1885_v2_buildings",
          "nypl_carbutt_140_chamber_of_commerce"
         ],
-        "note": "Andreas (vol. 2, p. 358): the facade above the first storey divided in three by bold quoins, the middle a circular-topped triple window thirty feet high and twelve wide; the projecting bay and its triple-arched entrance are in Carbutt's stereograph and Jevne & Almini's lithograph."
+        "note": "Andreas (vol. 2, p. 358): the facade above the first storey divided in three by bold quoins, the middle a circular-topped triple window thirty feet high and twelve wide; the projecting bay and its triple-arched entrance are in Carbutt's stereograph and Jevne & Almini's lithograph. In Carbutt No. 140 the middle of the three lights rises a little higher under the two roundels. The smaller pale disc above them is shown as a plain medallion. The widths of the mullions and roundel frames are inferred."
        }
       ],
       "pediments": [
@@ -691,6 +719,40 @@
         "back": "wood_trim",
         "confidence": "inferred",
         "note": "The long board along the LaSalle Street side by the corner, as Carbutt's stereograph No. 140 and Jevne and Almini's 1866 lithograph both place it; lettered for the Northwestern National Bank as the front's (reconstructed wording)."
+       }
+      ],
+      "face_boxes": [
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 0,
+        "s1": 9.675,
+        "z0": 2.58,
+        "z1": 3.06,
+        "d1": 0.32,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "nypl_carbutt_140_chamber_of_commerce",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "The projecting course above the basement in Carbutt No. 140 and Chicago Illustrated. Its projection is inferred."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 18.675,
+        "s1": 28.35,
+        "z0": 2.58,
+        "z1": 3.06,
+        "d1": 0.32,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "nypl_carbutt_140_chamber_of_commerce",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "The projecting course above the basement in Carbutt No. 140 and Chicago Illustrated. Its projection is inferred."
        }
       ]
      },

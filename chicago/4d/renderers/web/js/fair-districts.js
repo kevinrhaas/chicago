@@ -3,6 +3,7 @@
  * pavilion. The same plan drives both detail levels and the walking map. */
 import * as THREE from 'three';
 import { applyFairFinish } from './fair-materials-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
@@ -19,6 +20,7 @@ import { drawHorticulture } from './horticulture-1933.js';
 import { drawPageant } from './pageant-1933.js';
 import { drawRailDisplay } from './rail-display-1933.js';
 import { drawParis } from './paris-1933.js';
+import { drawIncubators } from './incubators-1933.js';
 import { drawInternational } from './international-pavilions-1933.js';
 
 import { drawStalls } from './stalls-1933.js';
@@ -28,7 +30,7 @@ import { drawMidwayRide } from './midway-rides-1933.js';
 import { drawLincolnCabins } from './lincoln-cabins-1933.js';
 import { drawShows } from './show-fronts-1933.js';
 import { drawCarter } from './carter-1933.js';
-import { drawEntrance } from './entrances-1933.js';
+import { comfortSigns, drawEntrance } from './entrances-1933.js';
 import { drawVillage } from './village-1933.js';
 import { drawLincoln } from './lincoln-1933.js';
 import { drawSinclair } from './sinclair-1933.js';
@@ -36,6 +38,12 @@ import { drawMiniature } from './miniature-1933.js';
 import { drawDanceShip } from './dance-ship-1933.js';
 import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
+import { urbanColours } from './fair-colours-1933.js';
+import { drawPabst } from './island-south-1933.js';
+import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
+import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
+import { drawPergola } from './cactus-pergola-1933.js';
+import { drawSeminole } from './seminole-village-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -104,6 +112,7 @@ const facades = new Map([
   ['pageant_stage_south', drawPageant],
   ['pageant_grandstand', drawPageant],
   ['streets_paris', drawParis],
+  ['infant_incubators_1933', drawIncubators],
   ['horticultural_1933', drawHorticulture],
   ['heidelberg_1933', drawConcession],
   ['time_fortune_1933', drawConcession],
@@ -123,6 +132,18 @@ const facades = new Map([
   ['maya_temple', drawMaya],
   ['chrysler_motors', drawChrysler],
   ['air_show', drawAirShow],
+  ['pabst_casino_1933', drawPabst],
+  ['hollywood_1933', drawHollywoodStudios],
+  ['hollywood_beach_1933', drawHollywoodBeach],
+  ['hollywood_shops_1933', drawHollywoodShops],
+  ['egyptian_temple_1933', drawEgyptian],
+  ['pabst_garden_1933', drawPabstGarden],
+  ['scout_camp_1933', drawScoutCamp],
+  ['leif_eriksen_concession', drawPergola],
+  ['seminole_village_1933', drawSeminole],
+  ['heydey_1933', drawHeydey],
+  ['rapids_1933', drawRapids],
+  ['seminole_grounds_1933', drawSeminoleGrounds],
 ]);
 
 const TILE = 300;
@@ -134,6 +155,33 @@ const area = pts => THREE.ShapeUtils.area(pts.map(([x, y]) => new V(x, y)));
 // Distinct palettes for the White City and the polychrome 1933 exhibition.
 const cream = '#eee5cf', limestone = '#c6bca5', gold = '#b38442';
 const lowRoof = '#727a74', oxidized = '#557772', red = '#b6452c';
+// Door paints (T-4436): bottle green, oxblood, a brown grained finish and a steel grey.
+const DOOR_PAINT = ['#4b6a52', '#7a4233', '#7a5a3a', '#5e6460', '#41604b'];
+
+// T-4436: the 1933 door leaf. Not the aluminium-and-plate-glass door it used to be (that
+// reads as a 1990s strip office), but the painted wood or pressed-steel pair the fair's
+// minor buildings show in the 1933 views: stiles and rails, two sunk panels below a lock
+// rail and six small lights above it in each leaf. A value multiplies the door's paint,
+// so the stiles carry it nearly whole and the lights go dark. Reconstructed (LIBERTIES).
+function periodDoor(u,y,pane) {
+  if (u<4 || u>=108 || y>=250) return 92;                // the frame
+  if (Math.abs(u-56)<2) return 70;                        // the meeting stiles
+  const leaf=u<56 ? u-4 : u-58, wide=50;                  // 0..50 across a leaf
+  const stile=leaf<7 || leaf>=wide-7;
+  if (stile || y<22 || (y>=98 && y<122) || y>=238) return 206;   // stiles and rails
+  if (y<98) {                                             // two sunk panels
+    const mid=leaf>=wide/2-3 && leaf<wide/2+3;
+    if (mid) return 206;
+    const l=leaf<wide/2 ? leaf-7 : leaf-wide/2-3, r=(wide/2-10)-l, b=y-22, t=97-y;
+    const edge=Math.min(l,r,b,t);
+    if (edge<3) return t<3||r<3 ? 156 : 228;              // the bevel: shade and light
+    return 188;
+  }
+  // Six lights in three courses, a bar of paint between them.
+  const col=(leaf-7)/(wide-14)*2, row=(y-122)/(238-122)*3;
+  const bar=Math.abs(col-Math.round(col))*(wide-14)/2<1.6 || Math.abs(row-Math.round(row))*(238-122)/3<1.6;
+  return bar ? 196 : Math.min(120,pane*.55+18);
+}
 
 // A shared strip of sash, glazing bars and paneled doors. The module spacing
 // and colours are reconstructions, not a measured schedule for each facade.
@@ -157,7 +205,7 @@ async function openingAtlas(modern,portrait,covers,light) {
     const panel=!glass&&y<62;
     const pane=38+y*.46+12*Math.sin(13*Math.floor(col)+.04*y)+Math.sin(u*.24)*3;
     const v=frame?92:panel?(bar<4||y>56||y<10)?62:101:muntin?modern?53:186:pane;
-    put(x,y,v);
+    put(x,y,!glass&&modern?periodDoor(u,y,pane):v);
   }
   // The original windows and doors occupy the lower left 256 x 256.
   // Keep their UVs stable. Pack painted scenery beside them with padding
@@ -219,8 +267,11 @@ function coverSlots(light) {
   return [[452,8,748,1008],[1216,8,824,1008],[452,1032,748,1008],[1216,1032,824,1008]];
 }
 
-function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth, services) {
+function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth, services, glazing) {
   const vertices = [], colors = [], ranges = [], uv = [], cloth = [];
+  // T-4446: a facade may mark a run of its triangles as a finish region (a lit
+  // showroom); picking still answers with the record.
+  let region = null;
   const palette = new Map();
   function vertex(p, y, tint, u=.94, v=.5, wind) {
     if (tagFairCloth && wind) cloth[vertices.length / 3] = wind;
@@ -232,6 +283,14 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
   function strip(a, b, bottom, top, tint, c = b, d = a) {
     vertex(a, bottom, tint); vertex(b, bottom, tint); vertex(c, top, tint);
     vertex(a, bottom, tint); vertex(c, top, tint); vertex(d, top, tint);
+  }
+  // T-4447: shade the triangles fn draws as one curved surface
+  // (smooth-normals.js); creases sharper than `crease` degrees stay sharp.
+  const rounds = [];
+  function round(fn, crease = 40, swing = crease) {
+    const start = vertices.length / 3;
+    fn();
+    rounds.push([start, vertices.length / 3, crease, swing]);
   }
   function slab(pts, y, tint) {
     for (const tri of THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new V(x, z)), [])) {
@@ -247,14 +306,23 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     if (high === y) return slab(pts, y, roof);
     const center = pts.reduce(([x,z], p) => [x+p[0]/pts.length,z+p[1]/pts.length], [0,0]);
     if (kind === 'dome' || kind === 'rotunda') {
-      const courses = light ? 3 : 6;
-      let row = pts, level = y;
+      const courses = modern ? (light ? 5 : 8) : light ? 3 : 6; // T-4447: rounder 1933 domes
+      let row = pts, level = y, arc = pts;
+      if (modern && pts.length >= 8) {
+        // T-4447: halve each traced side above the eave. The first row keeps
+        // the midpoints on the wall's own chords; the rows above swing them
+        // out onto the circle, so the dome's outline loses its corners.
+        const reach = q => Math.hypot(q[0] - center[0], q[1] - center[1]);
+        row = pts.flatMap((p, i) => [p, blend(p, pts[(i + 1) % pts.length], .5)]);
+        arc = row.map((q, i) => i % 2 ? blend(center, q,
+          (reach(row[i - 1]) + reach(row[(i + 1) % row.length])) / (2 * reach(q))) : q);
+      }
       for (let j = 1; j < courses; j++) {
         const theta = j * Math.PI / (2 * courses);
-        const ring = pts.map(p => blend(center, p, Math.cos(theta)));
+        const ring = arc.map(p => blend(center, p, Math.cos(theta)));
         const h = y + (high - y) * Math.sin(theta);
         row.forEach((p,i) => {
-          const k = (i + 1) % pts.length;
+          const k = (i + 1) % row.length;
           strip(p, row[k], level, h, roof, ring[k], ring[i]);
         });
         row = ring; level = h;
@@ -290,7 +358,115 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       }
     } else peak(pts,y,center,high,roof);
   }
+  // T-4402. The guide calls the 1933 halls windowless, lit and ventilated
+  // by machinery (Official Guide p. 23; Sears "has a circulating air
+  // plant", p. 101). Their flat roofs carry ventilator hoods and a fan
+  // housing. Form, count and placement are reconstructed (a liberty).
+  function inside(p, ring) {
+    let hit = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  }
+  function clearance(p, ring) {
+    let best = Infinity;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l));
+      best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy));
+    }
+    return best;
+  }
+  const galvanised = '#bfc8c5', housing = '#9da3a0', louvre = '#4c5657';
+  function ring(c, r, sides) {
+    return Array.from({length: sides}, (_, i) => {
+      const a = i * 2 * Math.PI / sides;
+      return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+    });
+  }
+  function ventilator(c, y) {
+    const sides = 8, stem = ring(c, .3, sides), hood = ring(c, .58, sides), top = ring(c, .16, sides);
+    for (let i = 0; i < sides; i++) {
+      const k = (i + 1) % sides;
+      strip(stem[i], stem[k], y, y + .78, galvanised);
+      strip(hood[i], hood[k], y + .78, y + .9, galvanised);
+      strip(hood[i], hood[k], y + .9, y + 1.16, galvanised, top[k], top[i]);
+    }
+    slab(top, y + 1.16, galvanised);
+    // Close the underside of the hood so it reads from the street below.
+    for (let i = 0; i < sides; i++) {
+      const k = (i + 1) % sides;
+      vertex(stem[i], y + .78, louvre); vertex(hood[k], y + .78, louvre); vertex(stem[k], y + .78, louvre);
+      vertex(stem[i], y + .78, louvre); vertex(hood[i], y + .78, louvre); vertex(hood[k], y + .78, louvre);
+    }
+  }
+  function fanHouse(c, angle, y) {
+    const [u, v] = [Math.cos(angle), Math.sin(angle)];
+    const at = (x, d) => [c[0] + x * u - d * v, c[1] + x * v + d * u];
+    const box = [at(-1.7, -1.15), at(1.7, -1.15), at(1.7, 1.15), at(-1.7, 1.15)];
+    for (let i = 0; i < 4; i++) strip(box[i], box[(i + 1) % 4], y, y + 1.9, housing);
+    slab(box, y + 1.9, housing);
+    // Louvred intakes on the two long sides.
+    for (const d of [-1.16, 1.16]) {
+      const a = at(d < 0 ? -1.3 : 1.3, d), b = at(d < 0 ? 1.3 : -1.3, d);
+      strip(a, b, y + .45, y + 1.5, louvre);
+    }
+  }
+  function roofKit(pts, y) {
+    const size = Math.abs(area(pts));
+    if (size < 320) return;
+    let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+    for (const [e, n] of pts) { e0 = Math.min(e0, e); e1 = Math.max(e1, e); n0 = Math.min(n0, n); n1 = Math.max(n1, n); }
+    const pitch = size > 4000 ? 19 : 15;
+    // The longest wall sets the grid's direction so rows follow the hall.
+    let angle = 0, longest = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], l = distance(a, b);
+      if (l > longest) { longest = l; angle = Math.atan2(b[1] - a[1], b[0] - a[0]); }
+    }
+    const c = pts.reduce(([x, z], p) => [x + p[0] / pts.length, z + p[1] / pts.length], [0, 0]);
+    const [u, v] = [Math.cos(angle), Math.sin(angle)];
+    const reach = Math.hypot(e1 - e0, n1 - n0) / 2 + pitch;
+    const seed = Math.abs(Math.round(pts[0][0] * 7 + pts[0][1] * 13)) % 97 / 97;
+    let placed = 0;
+    const house = size > 1500 && inside(c, pts) && clearance(c, pts) > 3.2;
+    if (house) fanHouse(c, angle, y);
+    for (let x = -reach + seed * pitch; x < reach && placed < 16; x += pitch) {
+      for (let d = -reach + pitch / 2; d < reach && placed < 16; d += pitch * .8) {
+        const p = [c[0] + x * u - d * v, c[1] + x * v + d * u];
+        if (!inside(p, pts) || clearance(p, pts) < 2.4) continue;
+        if (house && distance(p, c) < 4.5) continue;
+        ventilator(p, y);
+        placed++;
+      }
+    }
+  }
+  // T-4447: a traced drum (eight or more sides, every turn under 50 degrees,
+  // all one way) or a part styled round is shaded as a curved wall.
+  function rounded(part) {
+    if (['cylinder','rotunda','dome'].includes(part.style)) return true;
+    const pts = part.pts, n = pts.length;
+    if (n < 8) return false;
+    let sign = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      const turn = Math.atan2((b[0]-a[0])*(c[1]-b[1]) - (b[1]-a[1])*(c[0]-b[0]),
+        (b[0]-a[0])*(c[0]-b[0]) + (b[1]-a[1])*(c[1]-b[1]));
+      if (Math.abs(turn) > 50 * Math.PI / 180) return false;
+      if (Math.abs(turn) < 1e-3) continue;
+      if (sign && Math.sign(turn) !== sign) return false;
+      sign = Math.sign(turn);
+    }
+    return true;
+  }
   function draw(part, groundY, bottom) {
+    if (rounded(part)) return round(() => drawPart(part, groundY, bottom));
+    drawPart(part, groundY, bottom);
+  }
+  function drawPart(part, groundY, bottom) {
     const kind = part.style;
     const wall = part.wall ?? (modern ? '#f2dfbc' : cream);
     const roof = part.roof ?? (kind === 'glass' ? '#839eaa' : modern ? lowRoof : oxidized);
@@ -310,6 +486,8 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     const accent = modern ? (part.accent ?? (kind==='artdeco' ? red : roof)) : limestone;
     const frame = modern ? '#81969e' : '#fff5de';
     const trim = modern ? '#bfc8c5' : limestone;
+    // T-4436: each building's doors in one of the period's door paints, its hardware bronze.
+    const doorPaint = DOOR_PAINT[Math.abs(Math.round(pts[0][0]*7+pts[0][1]*3))%DOOR_PAINT.length];
     for (let j=0; j<pts.length; j++) {
       const a=pts[j], b=pts[(j+1)%pts.length], len=distance(a,b);
       if (len < 3.5 || eave - base < 2.3 || kind === 'tent') {
@@ -338,7 +516,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       const bay = len/bays;
       const cornice = eave - band;
       const windowTop = eave - 1.55 * band;
-      const windowBase = base + Math.max(sill,(eave-base)*.22);
+      // Privacy glazing at the 1933 comfort stations. The high sill is
+      // inferred from use, like the louvers at the Midway washrooms.
+      const windowBase = part.washroom ? windowTop-.59 : base + Math.max(sill,(eave-base)*.22);
       const entry = Math.floor(bays / 2);
       const door = !part.base_m && len > 6 && kind !== 'tower';
       if (light) panel(0,len,cornice,eave,accent);
@@ -350,7 +530,8 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       let pier = 0;
       for (let i=0; i<bays; i++) {
         const open = door && i===entry;
-        const x = (i+.5)*bay, w=bay*(modernBands ? .445 : open ? .37 : .295);
+        const x = (i+.5)*bay, w=part.washroom && open ? Math.min(1.02,bay*.41) :
+          bay*(modernBands ? .445 : open ? .37 : .295);
         const l=x-w, r=x+w;
         const y = open ? base+.035 : windowBase; // Keep the threshold clear of the terrain.
         const arch = classical && !light;
@@ -381,7 +562,7 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         const transom = leaf < upper;
         const pane = modern ? '#638698' : '#789198';
         const fill = (left,right,lo,hi,isDoor,v) => {
-          const tint=isDoor ? (modern ? '#344e58' : '#574b38') : pane;
+          const tint=isDoor ? (modern ? doorPaint : '#574b38') : pane;
           const u0=(isDoor?113:1)/256, u1=u0+109/256;
           vertex(left,lo,tint,u0,0); vertex(right,lo,tint,u1,0); vertex(right,hi,tint,u1,v);
           vertex(left,lo,tint,u0,0); vertex(right,hi,tint,u1,v); vertex(left,hi,tint,u0,v);
@@ -426,9 +607,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         }
         if (light) continue;
         if (open) {
-          const metal = modern ? trim : gold;
-          panel(l,r,leaf-.115,leaf,metal,back+.05);
-          rib(x-.035,x+.035,y,leaf-.115,back,back+.035,frame);
+          const metal = modern ? '#8a6b3f' : gold;
+          panel(l,r,leaf-.115,leaf,modern ? doorPaint : metal,back+.05);
+          rib(x-.035,x+.035,y,leaf-.115,back,back+.035,modern ? doorPaint : frame);
           if (transom) {
             panel(l,r,upper-.075,upper,frame,back+.045);
             panel(x-.025,x+.025,leaf,upper-.075,frame,back+.035);
@@ -458,14 +639,24 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       if (!door && !light) plinth(0,len);
     }
     topOf(pts,eave,high,roof,wall,kind);
+    if (modern && !light && !pitched && kind !== 'cylinder' && part.walkable !== true && part.height_m >= 4.5) {
+      roofKit(pts, high);
+    }
   }
   return {
     add(record, datum, bottom, stair, ground) {
       const facade = halls?.get(record.id) ?? facades.get(record.id);
-      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary, stair, ground,
-        addService: (service, meshes) => services.push({service, meshes, record})});
-      else for (const part of record.parts) draw(part,datum,bottom);
-      ranges.push({ end: vertices.length / 9, record, datum });
+      const cut = () => ranges.push({ end: vertices.length / 9, record, datum, region });
+      region = null;
+      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, round, decks, flags, walkEdges, topiary, stair, ground,
+        addService: (service, meshes) => services.push({service, meshes, record}),
+        glazing: glazing?.writer(record), region(id) { cut(); region = id ?? null; }});
+      else for (const part of record.parts) {
+        draw(modern && record.comfort_front!=null ? {...part,washroom:true} : part,datum,bottom);
+      }
+      if (modern && record.comfort_front!=null) comfortSigns(record,datum,{light,strip,vertex,slab});
+      cut();
+      region = null;
     },
     finish(key) {
       const geo = new THREE.BufferGeometry();
@@ -474,6 +665,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(vertices.length / 3).fill(1),1));
       geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       geo.computeVertexNormals();
+      // T-4447: every twelve-sided or finer surface in the tile shades round;
+      // the parts marked round() turn up to forty degrees a facet.
+      if (modern) smoothRuns(geo, [[0, vertices.length / 3, 32], ...rounds]);
       if (modern) applyFairFinish(geo,material,ranges);
       if (modern && ranges.some(r=>r.record.id==='time_fortune_1933')) {
         const slots=coverSlots(light), coords=geo.getAttribute('uv');
@@ -501,9 +695,15 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
 const specialists = {
   peristyle: () => import('./peristyle-1893.js'),
   ferris_wheel: () => import('./ferris-wheel-1893.js'),
+  eiffel_model: () => import('./fair-attractions-1893.js'),
+  siam_pavilion: () => import('./fair-attractions-1893.js'),
+  squatters_hut: () => import('./fair-attractions-1893.js'),
+  ferris_power_house: () => import('./fair-attractions-1893.js'),
+  rolling_chair_office: () => import('./fair-attractions-1893.js'),
   soldier_field: () => import('./soldier-field-1933.js'),
   sky_ride: () => import('./sky-ride-1933.js'),
   southern_landmark: () => import('./southern-landmarks-1933.js'),
+  south_side_landmark: () => import('./south-landmarks-1933.js'),
 };
 
 export async function createFairDistricts(districts, ground, confidence, detail, flags, topiary) {
@@ -528,10 +728,15 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
   const covers=modern && districts.some(d=>d.buildings.some(b=>b.id==='time_fortune_1933'));
   const map=await openingAtlas(modern,portrait,covers,detail==='light');
+  // T-4445: the eye held off a tall 1933 front (fair-doors-1933.js).
+  const {facadeStandoff:standoff,holdsOff}=modern ? await import('./fair-doors-1933.js') : {};
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
+  // T-4446: every showroom pane of the fair in one transparent mesh.
+  const glazing=modern ? (await import('./showrooms-1933.js')).showroomGlazing() : null;
   material.addEventListener('dispose',()=>map.dispose());
   for (const district of districts) {
     for (const record of district.buildings) {
+      if (modern) urbanColours(record);
       const pts = record.parts.flatMap(part => part.pts);
       const heights = pts.map(([e,n]) => ground(e,n));
       const datum = Math.max(...heights);
@@ -539,6 +744,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
       for (const [i,part] of record.parts.entries()) {
         if (!part.base_m && part.walkable !== true) {
           const fp = {id: record.id + ':' + (i + 1), pts:part.pts, top:datum + part.height_m};
+          if (standoff?.(part.height_m) && holdsOff(record)) fp.standoff = standoff(part.height_m);
           footprints.push(fp);
           byPart.set(part,fp);
         }
@@ -552,13 +758,15 @@ export async function createFairDistricts(districts, ground, confidence, detail,
         }
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
-        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth,services));
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth,services,glazing));
         chunks.get(key).add(record, datum, bottom, stair, ground);
       }
       buildings++;
     }
   }
   for (const [key, chunk] of chunks) pieces.push(chunk.finish(key));
+  const glass = glazing?.finish(confidence);
+  if (glass) pieces.push(glass);
   // A detached enclosure (Jehol) can reach beyond the roof polygon.
   // The route planner indexes nearby walls by bbox for capsule checks.
   // Keep the traced outline for the map and include the walls in that index.

@@ -85,7 +85,8 @@
     "Locations use the Union News plan in the registered Jackson Park frame. The photographs guide shapes, groupings, sight lines and relative abundance. Object counts, spacing, dimensions, species, cloth colors and exact sides of individual walks are estimates. The views do not all record the same day.",
     "The open basin lawns and arrival square are deliberate. Tall leafy planting belongs along the lagoon, away from the formal courts. Tub palms and upright urn plants stand in for the photographed foliage. Most lanterns and benches follow the basin. The food booth and café awnings are inferred along the terminal approach from plate 38.",
     "Balustrades trace the reconstructed banks except at landings, possible bridge approaches and the water monuments. Around the fountains, fifteen straight rail sections would have crossed the pools or aprons. The new rims take their place. Paired seating, flags, urns and lamps follow the open forecourt arrangement in plate 115. The seating rows leave a broad aisle down the middle.",
-    "Plates 26 and 28 show a raised bandstand on the Administration forecourt and its relation to the Electricity Building. Compare the two round symbols with short approaches inland on Drawing 489. The round marks nearest the water on Union News correspond to electric fountains on the Raymond plan. The two octagonal bandstands now face Administration, 71 m along the court from its center and 76 m to either side. These offsets and the 10.5 m height are estimates."
+    "Plates 26 and 28 show a raised bandstand on the Administration forecourt and its relation to the Electricity Building. Compare the two round symbols with short approaches inland on Drawing 489. The round marks nearest the water on Union News correspond to electric fountains on the Raymond plan. The two octagonal bandstands now face Administration, 71 m along the court from its center and 76 m to either side. These offsets and the 10.5 m height are estimates.",
+    "T-4505. Plate 38 shows three single lights along the east verge of the promenade. Spacing and height are estimated from the booth and the other court standards. The nearest light shares its verge with a plank box."
   ],
   "sites": [
     {
@@ -5114,6 +5115,30 @@
       "height": 1.58,
       "yaw": 15,
       "ref": 11
+    },
+    {
+      "kind": "lantern",
+      "e": 4528.094,
+      "n": -11991.863,
+      "height": 6.2,
+      "yaw": 337,
+      "ref": 6
+    },
+    {
+      "kind": "lantern",
+      "e": 4521.098,
+      "n": -11980.167,
+      "height": 6.2,
+      "yaw": 337,
+      "ref": 6
+    },
+    {
+      "kind": "lantern",
+      "e": 4514.997,
+      "n": -11967.765,
+      "height": 6.2,
+      "yaw": 337,
+      "ref": 6
     }
   ],
   "views": [

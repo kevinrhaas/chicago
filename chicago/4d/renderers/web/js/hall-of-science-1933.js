@@ -1,4 +1,5 @@
 import { signWriter } from './exhibition-signs-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 /** Paul Cret's Hall of Science. The plan and heights come from the fair context
  * compiler. See docs/RESEARCH/worlds-fairs/1933/HALL-OF-SCIENCE.md for the
@@ -327,6 +328,31 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
   }
 
   const stepHeight = spec.footprints.find(p => p.id === 'west').height_m;
+  const apronTop = spec.footprints.find(p => p.id === 'terrace_base')?.height_m ?? 7.315;
+
+  // T-4445: the west apron and ramps, a plain stone mass in the Sanborn trace, dressed on their
+  // drive side with the circular terrace's own motif (sky reveals under an ivory parapet with a
+  // dark coping, a shade plinth) and pale pilasters under the relief bays of the hall above.
+  function apron(part, base, top) {
+    const { pts } = part;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[(i + 1) % pts.length], b = pts[i];
+      const face = facade(a, b);
+      const { length, block, panel, xy } = face;
+      // Only the faces that look out west over the drive; the rest stand inside the hall's masses.
+      const out = xy(0, 1), mid = xy(0, 0);
+      if (length < 6 || out[0] - mid[0] > -.6) continue;
+      for (const rise of [.6, 1.6, 2.6]) panel(0, length, .03, top - rise, top - rise + .18, sky);
+      block(0, length + .025, 0, .27, top, top + .86, ivory);
+      block(0, length + .044, .04, .35, top + .86, top + .955, dark);
+      panel(0, length, .033, base, base + .23, shade);
+      for (let k = 0; k < 14; k++) {
+        const n = -3078 + k * 5.97, x = ((n - a[1]) / (b[1] - a[1]) - .5) * length;
+        if (Math.abs(x) > length / 2 - .6) continue;
+        panel(x, .62, .05, base + .23, top - 2.95, ivory);
+      }
+    }
+  }
   function sides(part, base, top, recess) {
     const { id, pts } = part;
     for (let i = 0; i < pts.length; i++) {
@@ -400,6 +426,12 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       if (hall) {
         // The long outer face has a thin horizontal band above the ramp.
         panel(0, length, .09, top - 1.07, top - .73, shade);
+        // T-4445: the west (drive) face, which no picture on file shows, carries the court
+        // face's own forked relief (guide p. 21) over the apron, its bays on the same northings.
+        if (i === 2) {
+          const upper = id === 'great_hall';
+          flutedWall(face, a, b, base + (upper ? stepHeight : apronTop + .3), top - 1.2, upper ? 1 : 2);
+        }
         continue;
       }
       const count = Math.max(1, Math.floor(length / 17));
@@ -1009,6 +1041,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       const recess = setBack(part);
       prism(recess?.outline ?? pts, base - 1, top, ramp ? stone : ivory, roof);
       if (!ramp) sides(part, base, top, recess);
+      else apron(part, base, top);
       if (id === 'rostrum') arcturus(pts, top);
     }
   }
@@ -1019,6 +1052,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
       new Float32Array(positions.length / 3).fill(1), 1));
     geometry.computeVertexNormals();
+    smoothRuns(geometry,[[0,geometry.getAttribute('position').count,32]]); // T-4447: round parts shade smooth
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
     applyFairFinish(geometry, material, spec.id);
     confidence?.patch(material);

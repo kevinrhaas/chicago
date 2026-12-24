@@ -2,6 +2,7 @@
 // confirms the remodelling, not the positions of rooms. Only the two public
 // storeys are planned here. Leave the untraced service ranges unplanned.
 import { segmentOnEdge } from './geometry.mjs';
+import { guestFloor, guestLampTags } from './hotel-guest-floor.mjs';
 
 const WORKS = 'chicago_tribune_1861_01_22_tremont_house';
 const PHOTO = 'loc_stereo_1s47905_tremont_house';
@@ -16,7 +17,8 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // Looking in from Dearborn: +x towards Lake Street, +z east into the hotel.
   const across = (box[3] - box[1]) / 2, deep = (box[2] - box[0]) / 2;
   const X = r3(across - WALL_M), Z = r3(deep - WALL_M), F = -Z;
-  const levels = storeys.slice(0, 2).map((height_m, index) => ({ index, floor_m: index ? storeys[0] : 0, height_m }));
+  // T-4089: the public floors and one guest floor above them
+  const levels = storeys.slice(0, 3).map((height_m, index) => ({ index, floor_m: r3(storeys.slice(0, index).reduce((a, b) => a + b, 0)), height_m }));
   const rooms = [], portals = [], lamps = [];
   function room(id, level, kind, label, polygon, sources = []) {
     const height_m = r3(levels[level].height_m - 0.3);
@@ -28,7 +30,7 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x = a + (i + 0.5) * (c - a) / nx, z = b + (j + 0.5) * (d - b) / nz;
       lamps.push({ id: 'gas_' + (lamps.length + 1), room: id, kind: 'gas_pendant', fixed: true,
-        at: [x, levels[level].floor_m + height_m - 0.7, z].map(r3), tags: ['gas'], ...rec });
+        at: [x, levels[level].floor_m + height_m - 0.7, z].map(r3), tags: guestLampTags(id), ...rec });
     }
   }
   function join(a, b, edge, kind = 'doorway') {
@@ -39,19 +41,22 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // The shop divisions follow the narrow piers of the iron shop fronts. The
   // doors to their back stores and the lobby are conjectural. Beers and
   // Emerson stand under the boards the exterior draws on Lake Street.
-  room('rotunda', 0, 'hotel_lobby', 'Rotunda', rect(-8.23, F, 0, 2.5), [WORKS, PHOTO]);
+  // Keep the corrected Dearborn door inside the lobby and divide the shop
+  // on the next pier toward Lake. The stair still rises to the exchange.
+  const lobbyEnd = 5.486;
+  room('rotunda', 0, 'hotel_lobby', 'Rotunda', rect(-8.23, F, lobbyEnd, 2.5), [WORKS, PHOTO]);
   room('south_store', 0, 'sales_room', 'Dearborn Street shop', rect(-X, F, -16.458, -9.956), [PRINT]);
   room('south_office', 0, 'office', 'Dearborn Street office', rect(-16.458, F, -8.23, -9.956));
   room('south_passage', 0, 'back_store', 'South stores', rect(-X, -9.956, -8.23, -6.5));
-  room('north_store', 0, 'sales_room', 'Dearborn Street shop', rect(0, F, 10.972, -9.956), [PRINT]);
+  room('north_store', 0, 'sales_room', 'Dearborn Street shop', rect(lobbyEnd, F, 10.972, -9.956), [PRINT]);
   room('corner', 0, 'office', 'Corner office', rect(10.972, F, X, -9.956), [PRINT]);
-  room('north_passage', 0, 'back_store', 'North stores', rect(0, -9.956, 16.458, -5.69));
+  room('north_passage', 0, 'back_store', 'North stores', rect(lobbyEnd, -9.956, 16.458, -5.69));
   room('lake_passage', 0, 'back_store', 'Lake Street stores', rect(13.5, -5.69, 16.458, Z));
   join('rotunda', 'south_passage', [[-8.23, -9], [-8.23, -7.6]]);
-  join('rotunda', 'north_passage', [[0, -9], [0, -7.6]]);
+  join('rotunda', 'north_passage', [[lobbyEnd, -9], [lobbyEnd, -7.6]]);
   join('south_passage', 'south_store', [[-22, -9.956], [-20.6, -9.956]]);
   join('south_passage', 'south_office', [[-13, -9.956], [-11.6, -9.956]]);
-  join('north_passage', 'north_store', [[4, -9.956], [5.4, -9.956]]);
+  join('north_passage', 'north_store', [[7, -9.956], [8.4, -9.956]]);
   join('north_passage', 'corner', [[12, -9.956], [13.4, -9.956]]);
   join('north_passage', 'lake_passage', [[13.8, -5.69], [16, -5.69]], 'archway');
   for (const [shop, label, start, end, door] of [
@@ -82,7 +87,7 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   };
   for (const r of rooms) if (displays[r.id]) r.use = displays[r.id];
 
-  // The reported 40 by 60 foot exchange, its long axis on the Dearborn door.
+  // The reported 40 by 60 foot exchange, its long axis on the grand stair.
   // The stair rises away from the street. Both landings are clear of doors.
   room('exchange', 1, 'hotel_hall', 'Exchange', rect(-10.21, -8.788, 1.982, 9.5), [WORKS]);
   const stairs = [{ id: 'grand_stair', from: { level: 0, room: 'rotunda' }, to: { level: 1, room: 'exchange' },
@@ -118,6 +123,23 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   join('exchange', 'writing', [[1.982, 5], [1.982, 7]]);
   join('reading', 'ordinary', [[22, -9.5], [24, -9.5]]);
 
+  // T-4089. The guest floor over the parlors: chambers of two windows each along Dearborn and Lake
+  // Streets, a corridor behind each range, and a stair up from the exchange's west side to a stair
+  // hall off the Dearborn corridor. The proposals give the house's rooms, not this plan.
+  const G = guestFloor({
+    level: 2, F, X, x0: -X, z1: Z, corridor: 2, depth: 5.2, perFront: 2, perSide: 2,
+    front: faces.W.bays.at.map(at => r3(across - at)), side: faces.N.bays.at.map(at => r3(deep - at)),
+    room: (rid, kind, label, polygon, use) => {
+      room(rid, 2, kind, label, polygon);
+      rooms.at(-1).use = use;
+    },
+    door: (a, b, edge, kind) => join(a, b, edge, kind),
+  });
+  room('guest_stairs', 2, 'stair_hall', 'Guest stair hall', rect(-10.21, G.hallZ, -6, -1.4));
+  join('guest_stairs', G.hall, [[-9.8, G.hallZ], [-6.4, G.hallZ]], 'archway');
+  stairs.push({ id: 'guest_stair', from: { level: 1, room: 'exchange' }, to: { level: 2, room: 'guest_stairs' },
+    polygon: rect(-9.9, -7.6, -7.9, -2), width_m: 2, risers: 21, tread_m: 0.267, ...rec });
+
   // Both facade runs count downwards in plan coordinates. The four end
   // panes of the shop fronts reach past the wall inset. Keep a 4 cm jamb.
   for (const [face, centre, limit, point] of [
@@ -134,7 +156,7 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   }
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'Tremont House',
-    note: 'Dearborn entrance and Lake Street shops from Carbutt and Jevne & Almini. The Tribune reported proposals in January 1861. Sheahan confirms the remodelling in 1866, not this layout. Storeys, partitions, stairs and furnishings are reconstructed. The dining hall follows the ceiling height of the existing building model. Guest floors and most service rooms are omitted.',
+    note: 'Dearborn entrance and Lake Street shops from Carbutt and Jevne & Almini. The Tribune reported proposals in January 1861. Sheahan confirms the remodelling in 1866, not this layout. Storeys, partitions, stairs and furnishings are reconstructed. The dining hall follows the ceiling height of the existing building model. One guest floor is drawn over the parlors, reached by a flight from the exchange; the other guest floors and most service rooms are omitted.',
     grade: 'reconstructed', sources: [WORKS, PHOTO, PRINT, 'andreas_1885_v2_buildings', 'chicagology_prefire021', 'edwards_chicago_directory_1871'],
     footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
     walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],

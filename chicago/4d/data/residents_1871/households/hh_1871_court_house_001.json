@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_001",
  "scene": "1871",
- "name": "The Berg household at 176 Madison",
+ "name": "The Ehrhardt household at 10 S. Clark",
  "head": "hh_1871_court_house_001_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_009_s_r04",
+   "place_or_structure_id": "context1871_core_0052_041_s_r02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Paul Berg at 176 Madison (p. 117); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Ehrhardt at 10 S. Clark (p. 291); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 117",
-   "claim": "The head of the household as the alphabetical directory prints them: Berg Paul, canvasser, r. 176 Madison. The rest of the household is reconstructed."
+   "locator": "p. 291",
+   "claim": "The head of the household as the alphabetical directory prints them: Ehrhardt Charles, rL-staurant, r. 10 S. Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_001_1",
-   "name": "Paul Berg",
+   "name": "Charles Ehrhardt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 31,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "canvasser",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 117."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 117: printed 'Berg Paul', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 291: printed 'Ehrhardt Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 117)",
+     "value": "As Edwards' 1871 directory prints it (p. 291)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "176 Madison",
+     "value": "10 S. Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
-    },
-    {
-     "label": "Calling",
-     "value": "Canvasser",
-     "grade": "attested"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 117",
-     "claim": "Berg Paul, canvasser, r. 176 Madison"
+     "locator": "p. 291",
+     "claim": "Ehrhardt Charles, rL-staurant, r. 10 S. Clark"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Paul Berg, canvasser, living at 176 Madison (p. 117). He was born about 1840 in Westphalia and came to Chicago about 1853. He works as a canvasser, and the household lives near the Court House square. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles Ehrhardt living at 10 S. Clark (p. 291). He was born about 1840 in Westphalia and came to Chicago about 1853. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_001_2",
-   "name": "Christina Berg",
+   "name": "Christina Ehrhardt",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Westphalia and came to Chicago about 1853. She keeps house for her husband Paul and their family near the Court House square. The family's church is St. Michael's."
+     "She was born about 1843 in Westphalia and came to Chicago about 1853. She keeps house for her husband Charles and their family near the Court House square. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_001_3",
-   "name": "Maria Berg",
+   "name": "Maria Ehrhardt",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +276,7 @@
   },
   {
    "id": "hh_1871_court_house_001_4",
-   "name": "Christina Berg",
+   "name": "Christina Ehrhardt",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,7 +350,7 @@
   },
   {
    "id": "hh_1871_court_house_001_5",
-   "name": "Caroline Berg",
+   "name": "Caroline Ehrhardt",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

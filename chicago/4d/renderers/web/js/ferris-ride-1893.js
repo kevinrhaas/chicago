@@ -16,7 +16,7 @@ function platform(w, s) {
     const x = Math.abs(s.e-w.e);
     const central = i===2 || i===3;
     const sameSide = (s.e-w.e)*(p.e-w.e)>0;
-    if (Math.abs(p.y-s.groundY)<.1 && Math.abs(s.n-p.n)<=1.18 &&
+    if (Math.abs(p.y-s.groundY)<.1 && Math.abs(s.n-p.n)<=1.5 &&
         (central ? sameSide && x>=.36 && x<=4.8 : Math.abs(s.e-p.e)<=1.2)) return i;
   }
   return -1;
@@ -31,6 +31,22 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
   const active = () => phase!=='idle' && phase!=='ticket';
   const near = w => Math.abs(s.e-w.e)<24 && s.n-w.n>=5 && s.n-w.n<30;
 
+  // The matching booths on the south side are exits. A visitor can walk
+  // around, or explicitly choose the same safe points the trek marks.
+  function destination(w) {
+    if (phase==='ticket') {
+      const i=platform(w,s);
+      return w.platforms[i<0 ? 2 : i];
+    }
+    return {e:w.e-3.36, n:w.n+20.866};
+  }
+  function waypoint() {
+    const w=wheel();
+    if (!w || active()) return null;
+    const p=destination(w);
+    return [p.e,p.n];
+  }
+
   function prompt() {
     if (phase==='boarding') return hint('Stepping aboard…');
     if (phase==='leaving') return hint('Stepping off…');
@@ -40,23 +56,22 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
     if (phase==='arrived') return {label:'Step off',action:'exit'};
     if (s.flying) return null;
     const w=wheel();
-    if (!w || !near(w)) return null;
+    if (!w || Math.abs(s.e-w.e)>=24 || Math.abs(s.n-w.n)>=30) return null;
     const h=hour() ?? 9.25;
     if (phase==='ticket') {
       if (h<7.5 || h>=23) return null;
-      if (platform(w,s)<0) return hint('Ticket in hand · Climb the north stairs');
+      if (!near(w) || platform(w,s)<0) return {label:'Ticket in hand · Go to boarding gate',action:'gate'};
       if (held!==w || dock<1) return hint('Ticket in hand · The car is stopping');
       return {label:reduce() ? 'Board · View from the top' : 'Board · Two turns',action:'board'};
     }
     // The posted 50¢ and two turns are historical. Staffing hours are
     // the daytime concession sample used for this visit.
-    if (h<9 || h>=18) return null;
+    if (h<9 || h>=18) return hint('Ferris Wheel tickets · 9 am to 6 pm');
     const x=s.e-w.e, north=s.n-w.n;
-    if (north>=18.1 && Math.hypot(x+4.76,north-19.066)<=4) {
+    if (north>=18.1 && Math.hypot(x+4.76,north-19.066)<=6) {
       return {label:'Pay 50¢ · Ferris Wheel',action:'pay'};
     }
-    return north>=17 && north<=23 && Math.abs(x)<6
-      ? hint('Tickets · West booth at the north entrance') : null;
+    return {label:north<0 ? 'South exit · Go to north ticket booth' : 'Go to Ferris Wheel tickets',action:'booth'};
   }
 
   function release() {
@@ -95,7 +110,11 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
     // Test again on activation. A stale menu entry cannot buy or board
     // from the other side of the grounds or use a ticket twice.
     if (!action || action!==prompt()?.action) return false;
-    if (action==='pay') {
+    if (action==='booth' || action==='gate') {
+      const p=destination(wheel());
+      walker.teleport({local_e:p.e,local_n:p.n,platformY:p.y,yaw_deg:180,pitch_deg:0});
+      update(0);
+    } else if (action==='pay') {
       phase='ticket';
       update(0);
     } else if (action==='board') {
@@ -160,7 +179,7 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
   }
 
   const nearWheel = () => held && Math.hypot(s.e-held.e,s.n-held.n)<50;
-  return { nearWheel, get active() {return active();}, get phase() {return phase;}, prompt, act, update, cancel };
+  return { nearWheel, waypoint, get active() {return active();}, get phase() {return phase;}, prompt, act, update, cancel };
 }
 // A nearby action in the same quick column as Interact. The ticket is
 // simulated and stays with this visit. No account or payment service.
@@ -168,8 +187,7 @@ export function mountFerris({ ride, canUse, hud, column, menuOpen }) {
   const button = document.createElement('button');
   button.id = 'ferris-action';
   button.type = 'button';
-  button.className = 'chip';
-  button.style.cssText = 'max-width:min(16rem,62vw);white-space:normal;pointer-events:auto;line-height:1.35;height:auto;padding:9px 12px;color:var(--accent)';
+  button.className = 'chip ride-action';
   button.hidden = true;
   button.setAttribute('aria-live','polite');
   column?.prepend(button);
@@ -185,7 +203,9 @@ export function mountFerris({ ride, canUse, hud, column, menuOpen }) {
   }
   function choose(action) {
     if (!action || prompt()?.action !== action || !ride.act(action)) return false;
-    if (action === 'pay') hud.say('Ticket in hand. Climb the north stairs and choose Board at the gate.');
+    if (action === 'booth') hud.say('North entrance. Choose Pay 50¢ to buy a ticket for two turns.');
+    if (action === 'pay') hud.say('Climb any north staircase or choose Go to boarding gate.');
+    if (action === 'gate') hud.say('Choose Board when the car stops.');
     if (action === 'board') hud.say('Look around as you ride. Step off on the south side.');
     paint();
     return 'close';

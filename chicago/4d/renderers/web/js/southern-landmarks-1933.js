@@ -1,4 +1,5 @@
 import { applyFairFinish } from './fair-materials-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 /** Southern fair exteriors. All coordinates use the registered Sanborn parts.
  * The guide shows the steel masts over the Travel and Transport drum on
  * printed p. 45 and the House of Tomorrow's terrace and solarium on p. 72.
@@ -16,6 +17,13 @@ export function createCustom(building, ground, confidence, detail, access) {
   const [main] = parts;
   const center = main.pts.reduce(([x, y], [e, n]) =>
     [x + e / main.pts.length, y + n / main.pts.length], [0, 0]);
+  // T-4447: runs of triangles shaded as one curved surface (smooth-normals.js).
+  const rounds = [];
+  function round(fn, crease = 40, swing = crease) {
+    const start = positions.length / 3;
+    fn();
+    rounds.push([start, positions.length / 3, crease, swing]);
+  }
   function vertex([e, n], y, tint) {
     positions.push(e, base + y, -n);
     color.setHex(tint).toArray(colors, colors.length);
@@ -257,11 +265,44 @@ export function createCustom(building, ground, confidence, detail, access) {
     // The color schedule on p. 221 of the 1933 guide gives the families.
     // Hues and the division of red and blue between panels are estimates.
     const green=0x76a69a, gold=0xd2a65a, silver=0xd4d6d2, blue=0x466983;
+    // T-4420. The guide's material line (p. 221: "Transite with steel frame") and the
+    // Agricultural Building's (p. 209: "plaster board walls") make the fair's blank walls
+    // jointed sheets. The joints, the courses carried round the wing ends and the Great
+    // Hall's clerestory are reconstructed (L-1933-tt-ends-4420); p. 47 shows the dark band
+    // of narrow uprights and the pale courses turning the corner.
+    const sheet = light ? 4.88 : 2.44;   // a phone (light) draws every other joint
+    function joints(w, band, low, high, tint, from = 0, to = w) {
+      if (!sheet) return;
+      const n = Math.max(1, Math.round((to - from) / sheet));
+      for (let k = 1; k < n; k++) {
+        const t = from + (to - from) * k / n;
+        band(t - .045, t + .045, 0, .05, low, high, tint);
+      }
+    }
+    function coping(w, band, top, tint = silver) {
+      band(-.05, w + .05, -.05, .32, top - .38, top, tint);
+      band(-.05, w + .05, -.05, .36, top - .46, top - .38, trim);
+    }
+    // The wing ends: the public side's two pale courses and red line turn the corner
+    // (p. 46 shows them carried round the rounded ends) over a jointed blue wall.
+    function wingEnd(w, band, h) {
+      band(0, w, -.02, .16, -.55, .62, trim);
+      joints(w, band, .62, h - .46, 0x5a7c95);
+      for (const level of [0, h * .5]) {
+        band(-.05, w + .05, -.05, .65, level + 4.3, level + 4.8, cream);
+        if (!light) band(-.05, w + .05, .57, .12, level + 4.43, level + 4.56, red);
+      }
+      coping(w, band, h);
+    }
     for (const wing of [north, south]) {
       const h = wing.height_m;
       prism(wing.pts, -1, h, blue, silver);
       sides(wing.pts, (w, band, edge, xy) => {
-        if (w < 49) return;
+        if (w < 49) {
+          // The far end of each wing (the other short side is their shared seam).
+          if ((wing === north && edge === 1) || (wing === south && edge === 3)) wingEnd(w, band, h);
+          return;
+        }
         // Guide p. 46 does not identify the side. Keep the old rear
         // elevation and use the photographed treatment on the public side.
         const count=Math.ceil(w/(edge===0 || !light ? 7 : 13));
@@ -321,7 +362,34 @@ export function createCustom(building, ground, confidence, detail, access) {
       });
     }
     prism(high.pts, -1, high.height_m * 2 / 3, red, silver);
+    {
+      // The Great Hall (guide p. 221 plan) rises above the wing roof. Its clerestory is a
+      // dark band of narrow uprights between pale courses (as p. 47's detail); where it
+      // stands out of the west wall to the ground its red sheets are jointed.
+      const eaves = high.height_m * 2 / 3, roof = north.height_m;
+      sides(high.pts, (w, band, edge) => {
+        band(0, w, -.02, .14, -.4, .5, trim);
+        joints(w, band, .5, roof, 0x8e3327);
+        band(-.05, w + .05, -.05, .42, roof + .05, roof + .55, cream);
+        band(.6, w - .6, -.03, .07, roof + .9, eaves - .95, glass);
+        const bars = Math.round((w - 1.2) / (light ? 2.4 : .8));
+        for (let k = 1; k < bars; k++) {
+          const t = .6 + (w - 1.2) * k / bars;
+          band(t - .07, t + .07, .02, .1, roof + .9, eaves - .95, cream);
+        }
+        band(.5, w - .5, -.05, .3, roof + .75, roof + .9, silver);
+        band(.5, w - .5, -.05, .3, eaves - .95, eaves - .8, silver);
+        coping(w, band, eaves);
+      });
+    }
     prism(link.pts, -.6, link.height_m, blue, silver);
+    sides(link.pts, (w, band) => {
+      if (w < 6) return;
+      band(0, w, -.02, .16, -.55, .62, trim);
+      joints(w, band, .62, link.height_m - .46, 0x5a7c95);
+      band(-.05, w + .05, -.05, .5, 4.3, 4.8, cream);
+      coping(w, band, link.height_m);
+    });
     const [a, b, c, d] = high.pts;
     const mid = (p, q) => [(p[0] + q[0]) * .5, (p[1] + q[1]) * .5];
     const ridge = [mid(a, d), mid(b, c)];
@@ -336,29 +404,38 @@ export function createCustom(building, ground, confidence, detail, access) {
     // Twelve double-fin supports and cables frame the suspended, shallow roof.
     const h = drum.height_m;
     const ring = r => drum.pts.map(p => scale(p, r));
-    prism(drum.pts, -1, h * .15, gold, silver);
-    prism(ring(.93), h * .14, h * .82, green, silver);
-    prism(ring(.92), h * .81, h * .87, glass, silver);
-    prism(ring(.91), h * .865, h * .89, green, silver);
-    for (let i = 0; i < drum.pts.length; i++) {
-      vertex(scale(drum.pts[i], .91), h * .89, silver);
-      vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, silver);
-      vertex(center, h, silver);
-    }
+    // T-4447: the thirty-six traced sides shade as one round drum.
+    round(() => {
+      prism(drum.pts, -1, h * .15, gold, silver);
+      prism(ring(.93), h * .14, h * .82, green, silver);
+      prism(ring(.92), h * .81, h * .87, glass, silver);
+      prism(ring(.91), h * .865, h * .89, green, silver);
+    });
+    round(() => {
+      for (let i = 0; i < drum.pts.length; i++) {
+        vertex(scale(drum.pts[i], .91), h * .89, silver);
+        vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, silver);
+        vertex(center, h, silver);
+      }
+    }, 20);
+    // T-4447: round steel rods (six sides, shaded smooth), no longer square bars.
+    const rod = 6;
     function cable(p, y, q, z, radius=.13, tint=trim) {
       const start = new THREE.Vector3(p[0], y, -p[1]), end = new THREE.Vector3(q[0], z, -q[1]);
       const direction = end.clone().sub(start).normalize();
       const u = new THREE.Vector3(-direction.z, 0, direction.x).normalize();
       const v = new THREE.Vector3().crossVectors(direction, u);
-      const offsets = [u, v, u.clone().negate(), v.clone().negate()];
       function endpoint(point, i) {
-        const s = point.clone().addScaledVector(offsets[i % 4], radius);
+        const a = i * 2 * Math.PI / rod;
+        const s = point.clone().addScaledVector(u, radius * Math.cos(a)).addScaledVector(v, radius * Math.sin(a));
         vertex([s.x, -s.z], s.y, tint);
       }
-      for (let i = 0; i < 4; i++) {
-        endpoint(start, i); endpoint(start, i + 1); endpoint(end, i + 1);
-        endpoint(start, i); endpoint(end, i + 1); endpoint(end, i);
-      }
+      round(() => {
+        for (let i = 0; i < rod; i++) {
+          endpoint(start, i); endpoint(start, i + 1); endpoint(end, i + 1);
+          endpoint(start, i); endpoint(end, i + 1); endpoint(end, i);
+        }
+      }, 70, 180);
     }
     sides(drum.pts, (w, band, i, xy) => {
       if (i % 3 !== 0) {
@@ -512,6 +589,7 @@ export function createCustom(building, ground, confidence, detail, access) {
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
     new Float32Array(positions.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
+  smoothRuns(geometry, rounds);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
   applyFairFinish(geometry, material, building.id);
   confidence?.patch(material);

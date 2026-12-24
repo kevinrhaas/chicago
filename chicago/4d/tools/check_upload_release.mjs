@@ -501,6 +501,11 @@ if (part('desktop')) {
     ]) && released.woodland.every(o => o.released)
       && released.other.length === 0 && census?.attributes > 0 && census.sources === 0
       && census.images === 0, JSON.stringify(released));
+  // The desktop comparisons aim at fixed faces in the scene we just checked.
+  // Keep those faces still while the synchronous and deferred picks render
+  // their own GPU passes. A full software-rendered city frame between each
+  // pair of taps can exhaust the job's 25 minutes before the 1904 check.
+  await page.evaluate(() => window.__chicago4d.renderer.setAnimationLoop(null));
   for (const [layer, api] of [['frontage', 'frontage'], ['enclosures', 'enclosures'], ['yard', 'yard']]) {
     const r = await page.evaluate(gpuAgainstRaycast, { layer, api });
     check(`desktop: the GPU pick answers ${r.compared} fixed taps on ${layer} as the raycast does`,

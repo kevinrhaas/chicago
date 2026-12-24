@@ -441,7 +441,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         ['midway_30',4107.96,-11078,4107.93,-11052,true],
         ['midway_16',3142.22,-11084,3142.18,-11052.7,true],
         ['midway_37',3825.87,-11101,3825.74,-11061,true],
-        ['midway_34',4119,-11117,4119.21,-11154,true],
+        ['midway_34',4141.08,-11117,4141.2,-11153.79,true],
         ['midway_26',3814.37,-11113,3814.39,-11128,true],
         ['midway_5',2900.17,-11116,2900.24,-11145,true],
         ['midway_11',2862.64,-11116,2862.74,-11147,true],
@@ -476,8 +476,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       // New courts have their own floor finishes inside the building tile.
       // Start on the public walk. The Irish gates lead to paths with turns.
       const courts = [
-        ['Donegal', [[3824,-11100],[3824,-11086],[3825.8,-11082],[3825.7,-11053],[3837.6,-11053],[3837.6,-11063],[3836.3,-11065],[3836.3,-11070]]],
-        ['Blarney', [[4119,-11103],[4119.21,-11154],[4119.21,-11169],[4142,-11169],[4142,-11155],[4138,-11155],[4119.21,-11154]]],
+        ['Donegal', [[3824,-11100],[3824,-11086],[3825.8,-11082],[3825.81,-11068.92],[3831.51,-11068.88],[3825.81,-11068.92],[3825.74,-11053.02],[3837.36,-11052.94],[3837.4,-11063.24]]],
+        ['Blarney', [[4141.1,-11103],[4141.23,-11159.79],[4141.27,-11168.79],[4118,-11168.95],[4117.94,-11154.95]]],
         ['Japanese Bazaar', [[3799.92,-11103.19],[3799.82,-11054]]],
         ['Turkish street', [[3484.72,-11116],[3484.72,-11151.42]]],
         ['Mosque approach', [[3453.75,-11121.55],[3453.75,-11144.47]]],
@@ -608,7 +608,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
           visits++;
         }
-        assert.equal(visits,140,'133 previous approaches, three Grand entrances, two Thomas and two Ingram stairs');
+        assert.equal(visits,142,'140 existing approaches and the two Merchant Tailors stairs');
         assert.equal(decks.filter(d=>d.id.startsWith('midway_18:2:stairs:')).length,4,
           'the temple apron and all three steps at the ticket office');
       }

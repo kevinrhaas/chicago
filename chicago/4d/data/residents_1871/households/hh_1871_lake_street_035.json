@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_005_n_r02",
+   "place_or_structure_id": "context1871_core_0108_005_s_r08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -116,7 +116,7 @@
     },
     {
      "label": "Works at",
-     "value": "A grocery at 102 Michigan av.",
+     "value": "A commission house at 1 Washington",
      "grade": "reconstructed"
     }
    ],
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Whitney, commission merchant, living at Lake av. (p. 946). He was born about 1817 in Connecticut. He works as a commission merchant, and the household lives near Lake Street and the river. On a working day he leaves home in the morning for work at a grocery at 102 Michigan av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas Whitney, commission merchant, living at Lake av. (p. 946). He was born about 1817 in Connecticut. He works as a commission merchant, and the household lives near Lake Street and the river. On a working day he leaves home in the morning for work at a commission house at 1 Washington. The family's church is Second Presbyterian."
     ]
    }
   },

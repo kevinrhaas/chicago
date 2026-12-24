@@ -1,0 +1,25 @@
+{
+  "id": "asbury_1940_gem_of_the_prairie",
+  "type": "book",
+  "citation": "Asbury, Herbert. Gem of the Prairie: An Informal History of the Chicago Underworld. New York and London: Alfred A. Knopf, 1940.",
+  "author": "Herbert Asbury",
+  "date": "1940",
+  "describes_date": "1830s-1930s; for this use, 1868-1894",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/gemofprairieinfo00asbu",
+  "locator": "p. 136: 'Carrie Watson took over the lease of the brothel at No. 441 South Clark Street, between Polk and Taylor' in 1868, and the house 'was almost two blocks south of the burned district and was not damaged'.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Published 1940 in the United States; renewal not checked. Cited in text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4196) on the Internet Archive's page image of p. 136 (page/136 of this item) and in its OCR text.",
+  "note": "A popular history written seventy years after the events, without notes; it gives no source for its cross streets. Used only beside a period source, never alone.",
+  "what_it_supplies": [
+    "a block for No. 441 South Clark Street: between Polk and Taylor Streets"
+  ],
+  "what_it_does_not_supply": [
+    "a period source for that block, or for the year 1868",
+    "the house's form or lot"
+  ]
+}

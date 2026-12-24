@@ -185,10 +185,57 @@ try {
       assert.equal(await level.inputValue(),'gentle');
       await press(mode('Emptied'));
       assert(!await panel.locator('.place-edit-main').isVisible());
-      await press(mode('Restored'));
-      await panel.getByRole('button',{name:'Blank arrangement',exact:true}).click();
-      await panel.locator('.place-edit-workspace[aria-busy="false"]').waitFor();
-      await panel.locator('[data-kind="library"]').click();
+      const button = name => panel.getByRole('button',{name,exact:true});
+      const furnish = async choice => {
+        await press(button('Furnish'));
+        await press(button(choice));
+        await settle();
+        assert.equal(await mode('Restored').getAttribute('aria-pressed'),'true');
+        assert.equal(await button('Furniture library').getAttribute('aria-pressed'),'true');
+      };
+      await furnish('Start empty');
+      const catalog = await (await page.request.get(origin+'/4d/places/_furniture/catalog.json')).json();
+      const bench = catalog.pieces.find(p => p.id === 'period-bench');
+      let loads = 0;
+      await page.route(bench.mediaUrl, async route => {
+        loads++;
+        await route.fulfill({path:fileURLToPath(new URL('../../interiors/furniture/generated/'+bench.provenance.file,import.meta.url)),
+          contentType:'model/gltf-binary',headers:{'Access-Control-Allow-Origin':'*'}});
+      });
+      await press(button('Add Bench to room'));
+      await settle();
+      assert.equal(loads,1);
+      const placements = () => page.evaluate(() => JSON.parse(localStorage.getItem(
+        Object.keys(localStorage).find(k => k.startsWith('chicago4d.place-draft.v1.' + window.__chicago4d.record.slug + '.')))).placements ?? []);
+      const placed = await placements();
+      assert.equal(placed[0].catalogId,bench.id);
+      const fit = await page.evaluate(async id => {
+        const { Box3, Vector3 } = await import('three');
+        let found;
+        window.placeTestFrame.scene.traverseVisible(obj => {
+          if (obj.userData.placeObject===id && obj.children.some(c=>c.userData.placeContactShadow)) found=obj;
+        });
+        const model = found.children.find(c=>!c.userData.placeContactShadow);
+        const bounds = new Box3().setFromObject(model,true);
+        return {size:bounds.getSize(new Vector3()).toArray(), floor:bounds.min.y-found.position.y};
+      },placed[0].id);
+      assert(Math.abs(fit.floor)<.001, 'historical piece rests on shell floor');
+      const expected = [bench.footprint[0],bench.height,bench.footprint[1]];
+      assert(fit.size.every((n,i)=>Math.abs(n-expected[i])<.001), 'turned model matches catalog bounds');
+      await press(button('Edit placement · Bench'));
+      await settle();
+      await button('Remove furniture').waitFor();
+      await press(mode('Emptied'));
+      await furnish('Keep existing furniture');
+      assert.deepEqual(await placements(),placed);
+      await furnish('Start empty');
+      assert.deepEqual(await placements(),[]);
+      await press(button('Undo'));
+      await settle();
+      assert.deepEqual(await placements(),placed);
+      await press(button('Undo'));
+      await settle();
+      assert.deepEqual(await placements(),[]);
       const tile=panel.locator('.place-gallery-item').filter({hasText:'Club armchair'});
       await tile.getByRole('button',{name:'Add Club armchair to room'}).waitFor();
       const last = panel.locator('.place-gallery-item:visible').last();
@@ -217,7 +264,7 @@ try {
       const panelBounds = await page.locator('#navigator').boundingBox();
       console.log('Gallery geometry',title,JSON.stringify(panelBounds),await page.locator('#navigator').evaluate(n=>[n.dataset.detent,n.hasAttribute('data-place-wide'),getComputedStyle(n).maxWidth]));
       assert(phone ? panelBounds.height < viewport.height*.85 : panelBounds.width > 610 && panelBounds.width < viewport.width*.64);
-      assert.equal(await panel.locator('.place-gallery-item:visible').count(),5);
+      assert.equal(await panel.locator('.place-gallery-item:visible').count(),17);
       await tile.getByRole('button',{name:'Add Club armchair to room'}).scrollIntoViewIfNeeded();
       await capture(phone ? 'touch-gallery' : 'wide-gallery');
       await press(tile.getByRole('button',{name:'Add Club armchair to room'}));

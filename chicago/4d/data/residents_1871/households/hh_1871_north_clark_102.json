@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_102",
  "scene": "1871",
- "name": "The Miller household at 214 N. State",
+ "name": "The Kohler household at 111 Indiana",
  "head": "hh_1871_north_clark_102_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0143_022_n_06",
+   "place_or_structure_id": "context1871_core_0098_005_n_13",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mngrtelene Miller at 214 N. State (p. 631); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Amanda Kohler at 111 Indiana (p. 517); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 631",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Mngrtelene Mrs, no calling printed, r. 214 N. State. The rest of the household is reconstructed."
+   "locator": "p. 517",
+   "claim": "The head of the household as the alphabetical directory prints them: Kohler Amanda Mrs, no calling printed, r. 111 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_102_1",
-   "name": "Mrs. Mngrtelene Miller",
+   "name": "Mrs. Amanda Kohler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 631: printed 'Miller Mngrtelene Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 517: printed 'Kohler Amanda Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 631)",
+     "value": "As Edwards' 1871 directory prints it (p. 517)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "214 N. State",
+     "value": "111 Indiana",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 631",
-     "claim": "Miller Mngrtelene Mrs, no calling printed, r. 214 N. State"
+     "locator": "p. 517",
+     "claim": "Kohler Amanda Mrs, no calling printed, r. 111 Indiana"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mngrtelene Miller living at 214 N. State (p. 631). She was born about 1812 in Hesse and came to Chicago about 1856. On a weekday afternoon she goes down town to the stores, to a store on Clark Street and along the street. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Mrs. Amanda Kohler living at 111 Indiana (p. 517). She was born about 1812 in Hesse and came to Chicago about 1856. On a weekday afternoon she goes down town to the stores, to a store on Clark Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_102_3",
-   "name": "Maria Miller",
+   "name": "Maria Kohler",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

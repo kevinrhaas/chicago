@@ -794,8 +794,26 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # Railway's car barns, two 1871 landmarks with their phone twins.
 # 1667 -> 1673 on 2026-12-14 (T-4175): Standard Hall, the Lull & Holmes planing mill
 # and the Union Rolling Mill, three 1871 landmarks with their phone twins.
+# 1673 -> 1687 on 2026-12-18 (T-4192): the Lind Block, Hooley's Opera House, the Exchange
+# Bank, the Union National Bank, the Bee Hive, Republic Life and Culver, Page & Hoyne's
+# building, seven 1871 landmarks with their phone twins.
+# 1687 -> 1701 on 2026-12-18 (T-4193): the Home for the Friendless, the Chicago and Baptist
+# theological seminaries, Dearborn Seminary, St. Agatha's and the Chicago Academy, and Grace
+# Church (Episcopal), seven 1871 landmarks with their phone twins.
+# 1701 -> 1709 on 2026-12-18 (T-4194): West Market Hall, the Couch tomb, the Catholic Cemetery's
+# graves and the Washington Skating Park hall, four 1871 landmarks with their phone twins.
+# 1709 -> 1713 on 2026-12-18 (T-4195): the Clarke house and Bellinger's cottage, two 1871
+# landmarks with their phone twins.
+# 1713 -> 1715 on 2026-12-19 (T-4194): the Haymarket's hay scales (the city weigher's
+# platform and scale house), one 1871 landmark with its phone twin.
+# 1715 -> 1721 on 2026-12-19 (T-4193): the Prairie Avenue Seminary, the Christian Brothers'
+# academy and the Academy of the Holy Name, three 1871 landmarks with their phone twins.
+# 1721 -> 1723 on 2026-12-19 (T-4193 round 4): the Church of the Messiah on Wabash Avenue,
+# one 1871 landmark with its phone twin.
+# 1723 -> 1725 on 2026-12-19 (T-4194 round 4): Ogden's Grove hall on Clybourn Avenue, one
+# 1871 landmark with its phone twin.
 STATED = {
-    "assets": 1673,
+    "assets": 1725,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

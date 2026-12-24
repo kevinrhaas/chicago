@@ -13,7 +13,7 @@ const {cos,sin,PI}=Math;
 
 function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
   const hart=id==='midway_37', ground=bottom-datum;
-  let part, base, xy;
+  let part, base, xy, ox=0, oz=0;
   // Coordinates from the left edge of each footprint as seen from the Plaisance, z inward.
   function frame(i,j) {
     part=parts[i];
@@ -27,7 +27,7 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
   }
   function turn(x=0,z=0,n=0) {
     const a=cos(n*PI/2), b=sin(n*PI/2);
-    xy=(u,v)=>base(x+u*a-v*b,z+u*b+v*a);
+    xy=(u,v)=>base(ox+x+u*a-v*b,oz+z+u*b+v*a);
   }
   function face(c,a,b,d,e) {
     const put=([x,y,z])=>vertex(xy(x,z),datum+y,c);
@@ -139,15 +139,24 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     }
     top(x-r,x+r,z,t,h,c);
   }
-  function teeth(l,r,z,y,count) {
+  // Plate 95: Mrs. Hart's gate carries Irish stepped merlons, a broad
+  // lower block under a narrower cap, where Cashel has plain teeth.
+  function teeth(l,r,z,y,count,stepped=false) {
     const w=(r-l)/(2*count-1);
     for(let i=0;i<count;i++) {
       const a=l+2*w*i;
+      if(stepped){
+        box(a,a+w,z,z+.44,y,y+.42,ash);
+        box(a+w*.24,a+w*.76,z+.04,z+.4,y+.42,y+.74,ash);
+        if(!light)for(const [u,v] of [[a-.03,a+w*.24+.03],[a+w*.76-.03,a+w+.03]])
+          box(u,v,z-.03,z+.47,y+.39,y+.46,sand);
+        continue;
+      }
       box(a,a+w,z,z+.44,y,y+.63,ash);
       if(!light)box(a-.045,a+w+.045,z-.04,z+.48,y+.58,y+.69,sand);
     }
   }
-  function drum(x,z,h,r) {
+  function drum(x,z,h,r,side) {
     const n=light?16:24;
     round(x,z,ground,h,r,r,ash,n);
     round(x,z,.09,.59,r+.18,r+.08,grey,n);
@@ -156,7 +165,15 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     for(let j=0;j<n;j++){
       const a=j*2*PI/n;
       turn(x+(r+.09)*sin(a),z-(r+.09)*cos(a),4*j/n);
-      if(j%(n/8)===0)box(-.46,.46,-.16,.31,h,h+.82,ash);
+      if(j%(n/8)===0){
+        box(-.46,.46,-.16,.31,h,h+.5,ash);
+        box(-.25,.25,-.12,.27,h+.5,h+.82,ash);
+      }
+      // Plate 95: a small square light low on each tower's outer side.
+      if(j===side){
+        wall(-.33,.33,.04,1.42,2.08,black);
+        box(-.42,.42,-.08,.1,1.3,1.42,grey);
+      }
       if(!light) {
         for(let i=2;i<h/.41-2;i++){
           const k=(i*31+i*j+j*7)%37;
@@ -215,7 +232,7 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     for(let i=0;i<2;i++) {
       const x=i?9.12:2.2;
       booth(i?7.97:3.35);
-      drum(x,3.23,12.33,1.93);
+      drum(x,3.23,12.33,1.93,(light?16:24)*(i?1:3)/4);
       standard(x,3.23,12.32,18.28,2.93,!i);
       const a=i?7.21:.18;
       box(a,a+3.91,4.81,8.87,ground,3.06,lime);
@@ -230,14 +247,46 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     arch(x,2.62,3.84,2.75,1.68,1.07,4.48,ash);
     arch(x,2.78,3.68,8.65,1.83,.85,11.57,ash);
     box(3.96,7.36,2.43,2.71,4.26,4.53,sand);
-    teeth(4.04,7.28,2.56,4.53,4);
-    teeth(3.98,7.34,2.78,11.57,5);
+    teeth(4.04,7.28,2.56,4.53,4,true);
+    teeth(3.98,7.34,2.78,11.57,5,true);
+    // Plate 95: the high recess is closed by a back wall with one small
+    // light; a corbel table carries the lower parapet.
+    box(3.83,7.49,3.5,3.68,4.53,9.5,ash);
+    wall(5.38,5.94,3.49,6.1,6.78,black);
+    if(!light)for(let i=0;i<6;i++)box(4.12+.6*i,4.34+.6*i,2.4,2.62,4.02,4.26,grey);
+    // The lantern hangs on an iron bracket over the lower opening.
+    box(4.96,5.02,2.02,2.62,4.98,5.04,black);
+    box(4.97,5.01,2.02,2.06,4.62,5.02,black);
+    round(4.99,2.04,4.08,4.36,.13,.13,'#f3ead2',light?6:10);
+    round(4.99,2.04,4.36,4.66,.3,.03,black,light?6:10);
+    // Sandwich boards at the tower feet (plate 95; Laird 188).
+    easel(.92,.42,['DONEGAL','CASTLE']);
+    easel(10.38,.42,['MRS. HART’S','IRISH VILLAGE']);
     for(let i=0;i<7;i++)box(4.15+.47*i,4.37+.47*i,2.13,2.85,9.84,10.14,grey);
     banner(x,2.21,10.09,3.68,1.12,'IRISH VILLAGE',chalk,black,'sans');
     if(!light)bannerBack(x,3.78,10.12,2.96,1,'IRISH VILLAGE');
   }
   function bannerBack(x,z,y,w,h,text){
     turn(x,z,2);banner(0,0,y,w,h,text);turn();
+  }
+  // A painted board with one or more lines, centred on x, facing the walk.
+  function board(x,z,y,w,lines,c=chalk,ink=black,line=.34) {
+    const n=lines.length, h=(n-1)*line*1.45+line+.2;
+    box(x-w/2,x+w/2,z,z+.06,y,y+h,c);
+    lines.forEach((text,i)=>{
+      const size=i?line*.8:line, width=Math.min(w*.9,text.length*size*.72);
+      lettering(face,text,x,y+.1+(n-1-i)*line*1.45+(line-size)/2,z-.012,width,size,ink,'sans');
+    });
+    return h;
+  }
+  function easel(x,z,lines) {
+    const lean=.22;
+    for(const s of [-1,1])box(x+s*.59-.03,x+s*.59+.03,z+.02,z+.08,ground,1.62,oak);
+    box(x-.03,x+.03,z+.72,z+.78,ground,1.4,oak);
+    // Lean the face back by shifting z with height.
+    const tilt=(c,...ps)=>face(c,...ps.map(([u,y,v])=>[u,y,v+(y-.5)*lean/1.1]));
+    tilt(chalk,[x-.55,.5,z],[x+.55,.5,z],[x+.55,1.6,z],[x-.55,1.6,z]);
+    lines.forEach((text,i)=>lettering(tilt,text,x,1.28-i*.32,z-.012,.92,.21,black,'sans'));
   }
   // Laird 165. Stepped pointed arch, shallow corner turrets on tapered
   // corbels and the rows of white and dark lettering above and below.
@@ -273,6 +322,11 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     banner(8.04,.41,9.79,8.91,1.17,'IRISH VILLAGE.');
     box(5,11.08,3,3.14,4.68,5.5,lime);
     lettering(face,'IRISH VILLAGE',8.04,4.8,2.98,5.54,.56,green);
+    // Plate 93: the welcome board under the hanging sign and Lady
+    // Aberdeen's own boards on the gate piers.
+    box(5.1,10.98,3.16,3.26,3.5,4.4,chalk);
+    lettering(face,'CEAD MILE FAILTE.',8.04,3.7,3.14,4.9,.48,black,'sans');
+    for(const x of [2.75,13.33])board(x,.5,3.35,1.6,['LADY ABERDEEN’S','IRISH VILLAGE.']);
     for(const x of [5.13,10.95])box(x-.024,x+.024,3.03,3.09,5.49,6.54,oak);
     for(let j=0;j<2;j++){
       turn(j?15.73:.35,j?.72:5.63,j?1:3);
@@ -398,8 +452,8 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
   }
   // The two faces in Shepp 487 have different inscriptions. A projecting
   // walk crowns the keep and an extra stair turret rises on the right.
-  function blarney(){
-    const x=12.17,z=11.73,w=10.83,d=8.16,h=14.58;
+  function blarney(x){
+    const z=11.73,w=10.83,d=8.16,h=14.58;
     box(x,x+w,z,z+d,ground,h,grey);
     box(x-.35,x+w+.35,z-.35,z+d+.35,h-.61,h,ash);
     for(let i=0;i<4;i++){
@@ -418,7 +472,11 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       }
       teeth(.03,W-.03,-.32,h,i%2?6:8);
       if(!i)banner(W/2,-.54,h-.34,W,.99,'BLARNEY CASTLE');
-      if(i===3&&!light)banner(W/2,-.55,h-.33,W,.95,'VILLAGE OF IRISH INDUSTRIES');
+      if(i===3&&!light){
+        box(.1,W-.1,-.55,-.44,h-.62,h+.42,chalk);
+        lettering(face,'VILLAGE OF THE IRISH',W/2,h-.04,-.562,W*.8,.36,black,'sans');
+        lettering(face,'INDUSTRIES ASSOCIATION',W/2,h-.5,-.562,W*.86,.36,black,'sans');
+      }
     }
     turn();
     box(x+w-.64,x+w+2.16,z+1.23,z+5.4,ground,h+1.34,grey);
@@ -436,9 +494,8 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
   }
   // A covered walk with paired colonnettes, open on the axis of the
   // portal. End openings lead towards the cottages in the outer range.
-  function cloister(){
-    const z=4.41,x=24.53;
-    paving(x-.35,x+13.95,.13,z+.52);
+  function cloister(x,z){
+    paving(x-.35,x+13.95,z-4.28,z+.52);
     box(x-.35,x+13.95,z-4.31,z+.61,3.55,3.86,slate);
     for(let j=0;j<=5;j++){
       const a=x+j*13.6/5;
@@ -448,18 +505,24 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       if(j<5)arch(a+13.6/10,z-.16,z+.16,2.63,13.6/10,.78,3.69,grey);
     }
   }
+  // Plate 93 and Laird 165, both taken from the Midway: the Cashel gate
+  // stands toward the east end, with the thatched range, Blarney Castle
+  // and the cigar and cider stands to its right (west).
   function aberdeen(){
     top(0,40.5,0,31.31,.09,'#c9b792');
+    ox=1.19;cashel();ox=0;
     for(let j=0;j<3;j++){
-      turn(.54+j*7.61,.4);
+      turn(32.84-j*7.61,.4);
       cottage(7.42,5.64,1,j===0?lime:chalk,j!==2);
     }
-    turn(.61,.28,0);
-    top(0,22.7,5.86,7.5,.103,sand);
-    for(let j=0;j<3;j++) {
-      turn(6,6.42+j*6.54,1);
+    turn();
+    top(17.19,34.3,6.14,7.78,.103,sand);
+    for(let j=0;j<3;j++){
+      turn(34.5,12.65+j*6.54,3);
       cottage(6.23,5.57,1,j%2?lime:sand);
-      turn(35.03,12.65+j*6.54,3);
+    }
+    for(let j=0;j<2;j++){
+      turn(5.47,11.4+j*6.54,1);
       cottage(6.23,5.1,1,j%2?sand:chalk);
     }
     for(let j=0;j<5;j++) {
@@ -467,14 +530,61 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       cottage(7.78,4.75,1,j%2?chalk:lime);
     }
     turn();
-    box(39.55,40.08,.2,6.29,ground,2.46,lime);
-    box(23.51,24.55,.25,4.82,ground,3.67,ash);
-    box(38.13,39.77,.19,4.82,ground,3.67,ash);
-    cloister();
-    top(11.11,26.31,10.89,20.8,.11,'#75824b');
-    top(15.02,16.3,10.83,11.79,.12,sand);
-    cross(9.64,13.07);
-    blarney();
+    box(.42,.95,.2,11.3,ground,2.46,lime);
+    box(15.95,16.99,6.05,10.62,ground,3.67,ash);
+    box(.95,2.37,5.99,10.62,ground,3.67,ash);
+    cloister(2.43,10.21);
+    // Plate 93: the association's board over the range behind the stands.
+    for(const x of [26.6,31.3])box(x-.05,x+.05,3.2,3.3,4.2,5.4,oak);
+    box(25.8,32.1,3.08,3.2,5.1,6.18,chalk);
+    lettering(face,'VILLAGE OF THE IRISH INDUSTRIES ASSOCIATION',28.95,5.67,3.068,5.9,.36,black,'sans');
+    lettering(face,'PRESIDENT COUNTESS OF ABERDEEN',28.95,5.22,3.068,3.9,.29,black,'sans');
+    const castle=17.2;
+    top(13.6,30.2,10.89,20.8,.11,'#75824b');
+    top(castle+2.85,castle+4.13,10.83,11.79,.12,sand);
+    cross(11.5,16.2);
+    blarney(castle);
+  }
+  // Plate 93; Laird 165. The plan's projection in front of the west half
+  // holds the pinnacled cigar and cider stands with striped awnings.
+  function kiosk(){
+    const L=16.08,f=1.2,b=5.45,eave=3.1,n=light?3:5;
+    top(.04,L-.04,.04,5.87,.1,'#b8a88c');
+    box(.3,L-.3,5.3,5.6,ground,eave,chalk);
+    for(const x of [.3,L-.45])box(x,x+.15,f,5.3,ground,eave,chalk);
+    for(let k=0;k<=n;k++){
+      const x=.45+k*(L-.9)/n;
+      for(const z of light?[f]:[f,b]){
+        box(x-.12,x+.12,z-.12,z+.12,ground,eave,chalk);
+        box(x-.17,x+.17,z-.17,z+.17,eave,eave+.34,chalk);
+        round(x,z,eave+.34,4.6,.11,.09,chalk,6);
+        round(x,z,4.6,4.72,.15,.15,sand,6);
+        round(x,z,4.72,6.4,.12,0,chalk,6);
+      }
+      if(k<n){
+        const a=x+.16,c=x+(L-.9)/n-.16;
+        box(a,c,f+.05,f+.62,ground,.98,oak);
+        box(a+.05,c-.05,f+.1,f+.57,.98,1.32,'#a9c3c4');
+        box(a,c,f+.05,f+.62,1.32,1.38,oak);
+      }
+    }
+    // A low hipped roof over a fascia; awnings hang from the eaves.
+    const r=4.35,l=.2,R=L-.2,z0=.55,z1=5.75,m=(z0+z1)/2,h=m-z0;
+    box(.15,L-.15,.5,.6,eave-.2,eave+.02,chalk);
+    face(grey,[l,eave,z0],[R,eave,z0],[R-h,r,m],[l+h,r,m]);
+    face(grey,[R,eave,z1],[l,eave,z1],[l+h,r,m],[R-h,r,m]);
+    face('#8f8e87',[l,eave,z1],[l,eave,z0],[l+h,r,m]);
+    face('#8f8e87',[R,eave,z0],[R,eave,z1],[R-h,r,m]);
+    top(R,l,z0,z1,eave,chalk);
+    const stripes=light?14:42;
+    for(let i=0;i<stripes;i++){
+      const a=l+(R-l)*i/stripes,c=l+(R-l)*(i+1)/stripes,shade=i%2?'#ab4238':chalk;
+      face(shade,[a,2.3,.08],[c,2.3,.08],[c,2.95,.55],[a,2.95,.55]);
+      face(shade,[c,2.3,.08],[a,2.3,.08],[a,2.95,.55],[c,2.95,.55]);
+      wall(a,c,.07,2.1,2.3,shade);
+    }
+    board(3.2,.44,3.12,2.6,['LEE GAHN','CIGARS & TOBACCO']);
+    board(12.6,.44,3.12,2.5,['FLORIDA ORANGE','CIDER']);
   }
   function keep(){
     // The keep and broken hall wall stand across the end of the court.
@@ -571,18 +681,163 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       }
     }
   }
+  // Official Views, plate 94. The lawn board is separate from the
+  // two-line signs against the tower in plate 95. See DONEGAL-BOARD.md.
+  function donegalBoard(){
+    const x=18.85,z=.2,l=x-1.28,r=x+1.28,b=.49,t=b+.75;
+    for(const u of [l,r])box(u-.019,u+.019,z-.038,z+.038,ground,t+.018,black);
+    box(l,r,z-.022,z+.022,b,t,chalk);
+    for(const y of [b,t])box(l,r,z-.031,z+.031,y-.009,y+.009,black);
+    walkEdges(part,[xy(l,z),xy(r,z)]);
+    // Hand-set condensed grotesque. Units from a 780 by 228 crop of
+    // the field, measured from the common baseline. D and C rise above
+    // the other capitals. The unphotographed reverse repeats the name.
+    for(const side of [-1,1]){
+      const at=([u,v],d)=>[x-side*(u-390)*2.56/780,b+(v+60)*.75/228,z+side*d];
+      function stroke(points,band=false){
+        face(black,...points.map(p=>at(p,.025)));
+        if(!light)points.forEach((p,i)=>{
+          if(band && i%2)return;
+          const q=points[(i+1)%points.length];
+          face(black,at(p,.022),at(q,.022),at(q,.025),at(p,.025));
+        });
+      }
+      function bar(a,c,y,h){stroke([[a,y],[c,y],[c,h],[a,h]]);}
+      function arc(u,v,rx,ry,a,d){
+        const n=Math.ceil((d-a)*(light?6:10));
+        const point=(i,w)=>{
+          const angle=PI*(a+(d-a)*i/n);
+          const c=cos(angle);
+          return [u+(rx-w)*Math.sign(c)*Math.pow(Math.abs(c),.65),v+(ry-w)*sin(angle)];
+        };
+        for(let i=0;i<n;i++)stroke([point(i,0),point(i+1,0),point(i+1,19),point(i,19)],true);
+      }
+      function A(u){
+        stroke([[u,0],[u+19,0],[u+32,116],[u+13,116]]);
+        stroke([[u+36,0],[u+55,0],[u+42,116],[u+23,116]]);
+        bar(u+13,u+42,23,42);
+      }
+      function E(u){
+        bar(u,u+19,0,116);bar(u+19,u+38,96,116);
+        bar(u+19,u+33,53,72);bar(u+19,u+40,0,21);
+      }
+      function L(u){bar(u,u+19,0,116);bar(u+19,u+40,0,23);}
+      // DONEGAL
+      bar(33,53,0,134);arc(53,67,38,67,-.5,.5);
+      arc(126,58,27,58,0,2);
+      bar(163,181,0,116);bar(192,210,0,116);
+      stroke([[197,0],[210,0],[176,116],[163,116]]);
+      E(222);
+      arc(290,58,27,58,.15,2);bar(293,322,51,69);
+      A(323);L(385);
+      // CASTLE
+      arc(470,69,31,69,.13,1.96);A(504);
+      arc(589,88,25,30,.15,1.34);
+      stroke([[597,43],[610,59],[585,79],[573,61]]);
+      arc(591,32,29,32,1.07,2.34);
+      bar(619,669,96,116);bar(635,654,0,96);
+      L(677);E(722);
+    }
+  }
+  // Official Views, plate 95. Coordinates in the 440 × 132 field under
+  // the second window. Taller initials, a raised o and paired flourishes.
+  function villageNotice(x,z){
+    const unit=.7/132, l=x-220*unit, r=x+220*unit, b=.8;
+    box(l,r,z-.042,z,b,b+.7,'#f3e8cd');
+    for(const y of [b,b+.665])box(l-.01,r+.01,z-.056,z,y,y+.035,black);
+    const point=([u,v],depth)=>[l+u*unit,b+v*unit,z-depth];
+    function paint(c,...ps){
+      const raised=ps[0][1]>84;
+      const front=ps.map(p=>point(p,raised?.047:.045));
+      face(c,...front);
+      if(raised&&!light)for(let i=0;i<ps.length;i++){
+        const j=(i+1)%ps.length;
+        face(c,point(ps[i],.042),point(ps[j],.042),front[j],front[i]);
+      }
+    }
+    const text=(s,a,w,y,h,font='sans')=>lettering(paint,s,a+w/2,y,0,w,h,black,font);
+    text('T',71,26,87,36,'roman');text('HE',96,39,87,26);
+    text('I',139,13,87,36,'roman');text('RISH',154,66,87,26);
+    text('V',222,37,87,36,'roman');text('ILLAGE',257,106,87,26);
+    text('SEE OFFICIAL PLAN N',105,181,65,14);
+    text('O',288,8,71,8);text('37',301,21,65,14);
+    paint(black,[288,67],[296,67],[296,68],[288,68]);
+    text('R',7,14,43,23);text('EPRESENTATIVE OF',22,182,43,17);
+    text('I',213,6,43,21);text('RISH',222,47,43,17);
+    text('I',276,6,43,21);text('NDUSTRIES',285,118,43,17);
+    text('H',91,24,15,26,'roman');text('ISTORY',117,98,15,19,'roman');
+    text('&',219,13,15,15,'roman');
+    text('A',234,24,15,24,'roman');text('RT',260,39,15,19,'roman');
+    for(const s of [-1,1]){
+      // A scrolling leaf either side of the name, waves under the text.
+      const p=(u,v)=>[220+s*u,v];
+      const ornament=(...ps)=>paint(black,...(s>0?ps:ps.reverse()));
+      const curl=(a,r)=>p(155+(9+r)*cos(a),96+(9+r)*sin(a));
+      for(let i=0;i<12;i++){
+        const a=(i-2)*PI/10,d=a+PI/10;
+        ornament(curl(a,1),curl(d,1),curl(d,-1),curl(a,-1));
+      }
+      for(const u of [155,174]){
+        ornament(p(u-4,96),p(u,91),p(u+5,96),p(u,101));
+      }
+      const wave=(i,h)=>[196+s*(109+i*3),25+2*sin(i*PI/3)+h];
+      for(let i=0;i<10;i++)ornament(wave(i,-1),wave(i+1,-1),wave(i+1,1),wave(i,1));
+    }
+  }
+  // Plate 95 and Laird 188: east of the gate, set back behind a lawn,
+  // a long whitewashed range with four curtained windows, end chimneys
+  // and a slate roof painted DONEGAL CASTLE / IRISH VILLAGE.
+  function restaurant(){
+    const l=12,r=25.7,z=2.05,t=5.95,h=2.9,o=.25,rise=2.2;
+    const L=l-o,R=r+o,Z=z-o,T=t+o,m=(Z+T)/2,y1=h-.1,y2=y1+rise;
+    top(8.9,26.1,0,1.95,.095,'#7d8a4c');
+    donegalBoard();
+    box(l,r,z,t,ground,h,chalk);
+    if(!light)box(l-.03,r+.03,z-.03,t+.03,ground,.32,'#d8d0bd');
+    for(const x of [14.05,17.3,20.6,23.85]){
+      const y=x===20.6?1.46:1.73;
+      pane(x,z,y,.84,.87);
+      if(!light){
+        for(const s of [-1,1])wall(x+s*.42-(s>0?.2:0),x+s*.42+(s<0?.2:0),z-.05,y+.04,y+.83,'#ece3cf');
+        box(x-.52,x+.52,z-.16,z,y-.13,y-.05,'#d8d0bd');
+      }
+    }
+    villageNotice(17.3,z);
+    turn(l,4,3);pane(0,0,.1,.96,2.05,true);turn();
+    box(l-.3,l,3.3,4.7,.09,.2,flint);
+    // A hipped slate roof; the painted letters lie on the Midway slope.
+    const k=rise/(m-Z);
+    const slope=(c,...ps)=>face(c,...ps.map(([x,y,v])=>[x,y+.025,Z+(y-y1)/k-.025]));
+    const bands=light?1:6;
+    for(let i=0;i<bands;i++){
+      const a=y1+rise*i/bands,b=y1+rise*(i+1)/bands,ia=(a-y1)/k,ib=(b-y1)/k;
+      const c=['#59605f','#505756','#5d6463'][i%3];
+      face(c,[L+ia,a,Z+ia],[R-ia,a,Z+ia],[R-ib,b,Z+ib],[L+ib,b,Z+ib]);
+    }
+    face(slate,[R,y1,T],[L,y1,T],[L+m-Z,y2,m],[R-m+Z,y2,m]);
+    face('#4e5453',[L,y1,T],[L,y1,Z],[L+m-Z,y2,m]);
+    face('#4e5453',[R,y1,Z],[R,y1,T],[R-m+Z,y2,m]);
+    top(R,L,Z,T,y1,chalk);
+    lettering(slope,'IRISH VILLAGE',18.85,y1+.22,0,10.6,.86,chalk,'block');
+    lettering(slope,'DONEGAL CASTLE',18.85,y1+1.32,0,7.4,.42,chalk,'block');
+    for(const x of [13.1,24.4]){
+      box(x-.38,x+.38,4.4,5.2,h,y2+.75,chalk);
+      if(!light)box(x-.44,x+.44,4.34,5.26,y2+.63,y2+.75,ash);
+    }
+    easel(11.62,.62,['RESTAURANT','IRISH STEW']);
+  }
   function garden(){
     top(0,26.18,-.55,32.47,.089,'#c6ae87');
     top(4.11,7.12,-.59,23.45,.102,sand);
     top(7.12,19.82,18.22,20.48,.102,sand);
-    top(8.16,17.67,2.32,4.82,.102,sand);
+    top(7.12,12.02,3.05,4.95,.102,sand);
     turn(3.25,.43,1);cottage(7.36,2.85);
     turn(3.25,8.22,1);cottage(7.44,2.85,1,chalk);
     turn(3.25,16.12,1);cottage(6.85,2.85);
-    turn(19.43,9.93,3);welcome();
-    turn(20.07,17.99,3);cottage(7.55,5.73);
+    turn(19.43,17.3,3);welcome();
     turn(20.07,25.67,3);cottage(7.36,5.73,1,sand);
     turn();
+    restaurant();
     for(let i=0;i<3;i++)dye(3.76,1.14+i*.89,['#915139','#97622c','#6b513a'][i]);
     cross(16.25,11.42);
     box(8.65,14.74,6.07,17.4,ground,.19,flint);
@@ -606,7 +861,7 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     keep();
   }
   frame(1,hart?0:2);
-  if(hart)drogheda(); else cashel();
+  if(hart)drogheda(); else kiosk();
   frame(0,hart?1:2);
   if(hart)garden(); else aberdeen();
 }

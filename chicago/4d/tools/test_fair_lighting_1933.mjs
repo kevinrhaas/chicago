@@ -17,7 +17,7 @@ const doc=JSON.parse(await readFile(new URL('../data/context/1933.json',import.m
 const {gradeAt,publishDaylight}=await import('../renderers/web/js/time-of-day.js');
 const {windowGlowFor}=await import('../renderers/web/js/night-lights.js');
 const {createHallOfScience}=await import('../renderers/web/js/hall-of-science-1933.js');
-const {nightSurfaces,fairSearchlights,fairSpray,fairLight,fountainPhase,stepFountain}=
+const {nightSurfaces,fairSearchlights,fairSpray,fairLight,fountainPhase,stepFountain,fairDusk,searchlightBattery}=
   await import('../renderers/web/js/fair-lighting-1933.js');
 const {applyFairFinish}=await import('../renderers/web/js/fair-materials-1933.js');
 const ground=()=>4;
@@ -27,10 +27,11 @@ const required={
   time_fortune_1933:[3,4], firestone_1933:[8,13,14], sky_ride_1933:[12],
   federal_building:[1,2,9,10], bozo_1933:[7], lindy_loop_1933:[7], dance_ship_1933:[],
   midway_show_fronts:[1,7,11], carters_mystery_show:[4,7],
-  general_motors:[9,10,11], havoline_thermometer:[6,10,11], hall_of_religion:[10],
+  oriental_village_1933:[2], flying_turns_entrance:[2], pabst_casino_1933:[2,9],
+  general_motors:[4,9,10,11], havoline_thermometer:[6,10,11], hall_of_religion:[10],
 };
 const sites=doc.fair_districts.flatMap(d=>d.buildings).filter(b=>b.id in required);
-const relight=el=>publishDaylight({grade:gradeAt(el)});
+const relight=el=>publishDaylight({grade:gradeAt(el),elevationDeg:el});
 assert.equal(sites.length,Object.keys(required).length);
 assert.equal(fairSearchlights([],ground),null);
 assert.equal(fairSpray([],ground,'light'),null);
@@ -71,7 +72,7 @@ for(const tier of ['light','full']){
       const byte=attr.getX(i);
       assert.equal(byte,attr.getX(i+1));
       assert.equal(byte,attr.getX(i+2));
-      assert.ok((byte&15)<10);
+      assert.ok((byte&15)<16); // T-4451: sixteen finishes
       if(!seen.has(id))seen.set(id,new Set());
       seen.get(id).add(byte>>4);
       if(id==='federal_building'){
@@ -88,6 +89,12 @@ for(const tier of ['light','full']){
         }
       }else if((byte>>4)===1)assert.equal(byte&15,3,'vertical wood retains its grain flag');
       if(id==='hall_of_religion'&&attr.getY(i)>=80)assert.equal(byte>>4,0,'pinnacle stays dark');
+      if(id==='sky_ride_1933'&&(byte>>4)===12){
+        // T-4444: no rope, stay or lattice member glows, only broad tower faces.
+        const p=mesh.geometry.attributes.position, v=[0,1,2].map(k=>[p.getX(i+k),p.getY(i+k),p.getZ(i+k)]);
+        const edge=Math.min(...[0,1,2].map(k=>Math.hypot(...v[k].map((x,j)=>x-v[(k+1)%3][j]))));
+        assert.ok(edge>=2,'Sky Ride glow on a member '+edge.toFixed(2)+' m across');
+      }
       if((byte>>4)===15){
         assert.equal(id,'electrical_court');
         const p=mesh.geometry.attributes.position;
@@ -101,7 +108,16 @@ for(const tier of ['light','full']){
     assert.equal(shader.uniforms.uFountain,fountainPhase);
     assert.match(shader.fragmentShader,/totalEmissiveRadiance/);
   }
-  for(const {piece,pick} of pack.pieces)inspect(piece,i=>pick(i).id);
+  for(const {piece,pick} of pack.pieces){
+    // T-4446: the showroom panes are one clear mesh, unlit and unfinished.
+    if(piece.name==='context:fair:showroom-glass'){
+      assert.ok(piece.material.transparent&&!piece.material.depthWrite&&!piece.geometry.getAttribute('aFairFinish'));
+      assert.equal(pick(0).id,'general_motors');
+      continue;
+    }
+    inspect(piece,i=>pick(i).id);
+  }
+  assert.equal(pack.pieces.filter(p=>p.piece.name==='context:fair:showroom-glass').length,1);
   assert.equal(pylons.length,3);
   for(const tower of pylons)assert.deepEqual(tower.faces,new Set(['gold','white']));
   assert.deepEqual(court,new Set(['stairs','water','jets','canopy']));
@@ -126,7 +142,9 @@ for(const tier of ['light','full']){
   const lamps=rows.filter(([kind,e,n,h])=>kind==='standard' && e>2320 && e<2499 &&
     n>-2290 && n<-2270 && h<2);
   assert.equal(lamps.length,24,'paired low lamps at the Adler basins');
-  assert.equal(search.count,28);
+  assert.equal(search.count,28+24,'five fans and the southern battery of 24');
+  const battery=Array.from({length:24},(_,i)=>search.instanceMatrix.array.slice(16*(28+i)+12,16*(28+i)+15));
+  assert.ok(battery.every(([x,,z])=>Math.hypot(x-searchlightBattery.e,-z-searchlightBattery.n)<20),'battery in one row');
   assert.equal(Array.from({length:search.count},(_,i)=>search.instanceMatrix.array[16*i+13])
     .filter(y=>y===4+13.5).length,6,'rays below the dark Religion pinnacle');
   assert.equal(new Set(Array.from({length:spray.count},(_,i)=>spray.instanceMatrix.array[i*16+14])).size,7);
@@ -137,9 +155,14 @@ for(const tier of ['light','full']){
     assert.equal(m.visible,m===spray);
     assert.doesNotThrow(()=>m.raycast());
   }
+  relight(3.5);
+  assert.equal(fairLight.value,windowGlowFor(gradeAt(3.5)),'the dusk ramp adds nothing while the sun is 3° up');
   relight(0);
   assert.ok(fairLight.value>0&&fairLight.value<1);
-  assert.equal(fairLight.value,windowGlowFor(gradeAt(0)));
+  assert.equal(fairLight.value,Math.max(windowGlowFor(gradeAt(0)),fairDusk(0)));
+  assert.ok(fairDusk(0)>windowGlowFor(gradeAt(0)),'the fair lights before the windows');
+  relight(-3);
+  assert.ok(fairLight.value>.8,'lit by twenty minutes after sunset');
   assert.ok(search.visible&&pools.visible);
   relight(-18);
   assert.equal(fairLight.value,1);

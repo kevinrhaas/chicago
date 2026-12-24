@@ -1,0 +1,349 @@
+/**
+ * fair-photo-1893.js — photographed surfaces for the 1893 pieces still drawn in flat colour (T-4450).
+ *
+ * The owner, 2026-12-20: "Do a sweep of the textures in 1893 anything that is solid color those
+ * things don't seem very real", and "any solid surface would have a texture". The White City's
+ * halls, Peristyle, Administration, Ferris Wheel and furnishings wear the 1893 finish coat
+ * (fair-materials-1893.js); an in-app inventory found about forty more groups that were one
+ * vertex colour per face: the Intramural Railway and its stations and trains, the hotels and the
+ * Woodlawn and Hyde Park houses and yards, the University halls, the island bridges, the Basin's
+ * statues and fountains, the lake pier, boats and landings, the Midway's smaller attractions,
+ * the rolling chairs, the cable cars, the edge stands and fences, the villages and the streets.
+ *
+ * Each of them now takes one of the CC0 photographed surfaces already shipped for 1871
+ * (photo-surfaces-1871.js, assets/textures/photo_1871_cc0: brick, ashlar, clapboard, boards,
+ * shingle, slate, painted iron, dirt), laid in the face's own plane at the surface's real size.
+ * The paint stays the record's own: the photograph is a mean-grey high-pass that modulates it,
+ * and its slope bends the light, so brick courses, laps, board joints and shingle butts read.
+ *
+ * Which surface a face wears is chosen in the fragment shader from what the piece IS (its
+ * family, one byte a vertex, `aFairFamily`, from the mesh's name: a frame house, a brick
+ * hotel, an iron bridge, a coach) and what the face is (its colour and which way it faces: a
+ * roof slope takes shingle or slate, a deck boards, a red wall brick). A geometry built later
+ * without the byte (a house's near copy) reads 0 and falls back to the colour rules alone, so
+ * nothing ever reads a wrong layer. Glass, foliage-green and glowing faces are left alone.
+ * Coordinates are the piece's own (object space), so a moving coach or boat carries its boards.
+ *
+ * Cost: no new draws or textures (the 1871 strip, 0.8 MB fetched once), one byte a vertex, one
+ * texture fetch and some ALU a fragment. `light` detail keeps the colour and drops the relief.
+ *
+ * What is ours: which surface each piece and face wears and its scale; the photographs are
+ * modern scans and evidence of nothing in 1893 (L-1893-photo-surfaces-4450).
+ */
+import * as THREE from 'three';
+import { photoStrip, PHOTO_LAYER as L, PHOTO_TILE_M, PHOTO_STRENGTH, PHOTO_RELIEF } from './photo-surfaces-1871.js';
+
+export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10 });
+
+/** Mesh name → family, first match wins. The record's own material where it states one
+ *  (data/context/1893.json: the Grand "buff brick", Hotel Ingram "brick", the Epworth "staff"),
+ *  the kind of thing otherwise. */
+const NAMED = [
+  [/^context:fair:(streets|midway)$|:grade$|^fair_1893_cottage_grove_cable_(north|south)$/, FAMILY.ground],
+  [/^context:fair:basin:|^context:fair:furnishing:urn/, FAMILY.staff],
+  [/crossing:iron|^context:fair:rail:intramural$|^context:fair:rail:intramural-gates|^context:fair:rail:structure|wheels|casters|windmill|fair_pails_1893|furnishing:lantern|eiffel_model|naval1893/, FAMILY.iron],
+  [/rail:intramural-train|rail:alley-train|rail:exhibit|cottage_grove_cable_(north|south):train|rolling-chairs$|ice-railway-sleds/, FAMILY.vehicle],
+  [/hotel_59th|hotel_ingram|yards:brick|neighbors:[^:]+:\d+:\d+:brick/, FAMILY.brick],
+  [/neighbors:[^:]+:\d+:\d+:frame|neighbors:cottage|yards:frame|worlds_inn/, FAMILY.frame],
+  [/cobb_lecture_hall|divinity_hall|graduate_hall|hotel_epworth/, FAMILY.stone],
+  [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893/, FAMILY.signpaint],
+  [/crossing:timber|context:fair:boat:|gondola|viking|landing|context:fair:lake:|edges1893:(stands|fence|gate)|yards:shed|villages1893|australian|rolling-chair-stations|rolling_chair_office|terminal-sheds|intramural-stations|wild_west|siam/, FAMILY.wood],
+  [/captive-balloon/, FAMILY.cloth],
+];
+/** Never patched: people, plants, cloth, flags, water, light and effects. */
+const SKIP = /(^|[:_-])(figures?|attendants?|people|crowd|visitors?|trees?|palms?|flowers?|hedges?|grass|lawns?|plants?|flags?|us_flag|bunting|banners?|rope|cloth|awnings?|water|ripples|wake|spray|jets?|glow|lamp-light|illumination|fireworks?|smoke|steam|shadows?|sky|name-cards)([:_-]|$)/i;
+
+export function familyOf(name) {
+  for (const [re, family] of NAMED) if (re.test(name)) return family;
+  return FAMILY.mixed;
+}
+
+const HALL_KEY = /fair-finish-1893-\d+:FAIR_HALL/;
+
+/** May this mesh's material take the patch? An untextured, lit, opaque standard material that
+ *  wears no other finish of its own. */
+function eligible(mesh) {
+  if (!mesh.isMesh || mesh.isSkinnedMesh || !mesh.geometry?.attributes?.position) return false;
+  const name = mesh.name || '';
+  if (!(name.startsWith('context:fair:') || name.startsWith('fair_1893')) || SKIP.test(name)) return false;
+  const m = mesh.material;
+  if (!m || Array.isArray(m) || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return false;
+  if (m.normalMap || m.transparent || m.userData?.photo1871 || m.userData?.fairPhoto1893) return false;
+  let key = '';
+  try { key = String(m.customProgramCacheKey?.() ?? ''); } catch { key = ''; }
+  // The district halls' coat draws staff joints, glazing, doors and gilt but leaves roofs and
+  // painted (non-staff) walls flat: those take a surface too, under the coat (HALL_KEY).
+  if (HALL_KEY.test(key)) return true;
+  if (m.map) return false;
+  return !/fair-finish-1893|livery-finish|vessel-v4|1933-finish|photo-3951/.test(key);
+}
+
+const floats = (a) => a.map((v) => v.toFixed(3)).join(', ');
+const N = PHOTO_TILE_M.length;
+
+const vertex = /* glsl */`
+attribute float aFairFamily;
+varying float vFairFamily;
+varying vec3 vFairP;
+varying vec3 vFairPN;
+varying vec3 vFairWN;
+`;
+const project = /* glsl */`
+  vFairFamily = aFairFamily;
+  vFairP = transformed;
+  // the face's own normal (the attribute): a lighting-only smoothed normal (round-normals-1893.js)
+  // would fold the plane's axes on a curve
+  vFairPN = normal;
+  {
+    vec3 fairN = normal;
+    #ifdef USE_BATCHING
+      fairN = mat3(batchingMatrix) * fairN;
+    #endif
+    #ifdef USE_INSTANCING
+      fairN = mat3(instanceMatrix) * fairN;
+    #endif
+    vFairWN = mat3(modelMatrix) * fairN;
+  }
+`;
+const fragmentHead = /* glsl */`
+precision highp sampler2DArray;
+uniform sampler2DArray uPhotoStrip;
+uniform float uPhotoOn;
+varying float vFairFamily;
+varying vec3 vFairP;
+varying vec3 vFairPN;
+varying vec3 vFairWN;
+const float FAIR_TILE[${N}] = float[${N}](${floats(PHOTO_TILE_M)});
+const float FAIR_STRENGTH[${N}] = float[${N}](${floats(PHOTO_STRENGTH)});
+const float FAIR_RELIEF[${N}] = float[${N}](${floats(PHOTO_RELIEF)});
+// How much each layer's tone wanders over metres (weathering, batches of brick, paint wear),
+// which is what still reads once the courses are too fine to resolve; and its rain streaks.
+const float FAIR_MOTTLE[${N}] = float[${N}](0.24, 0.2, 0.12, 0.26, 0.24, 0.16, 0.2, 0.26, 0.2, 0.16, 0.2);
+const float FAIR_STREAK[${N}] = float[${N}](0.2, 0.24, 0.12, 0.2, 0.0, 0.0, 0.22, 0.0, 0.0, 0.0, 0.0);
+// The photographs' joints vanish into the mip chain past a few tens of metres; a period surface
+// still reads there by its lines. Each is drawn as a groove whose width never goes under a
+// pixel: past that it fades to its true share of the face, so the wall's tone is unchanged.
+float fpRepeat(float p, float pitch) { return mod(p + pitch * 0.5, pitch) - pitch * 0.5; }
+float fpGroove(float d, float radius, float pixel) {
+  float width = max(pixel * 0.66, 1e-4);
+  return (1.0 - smoothstep(max(0.0, radius - width), radius + width, abs(d))) * min(1.0, radius / width);
+}
+float fpHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float fpNoise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(fpHash(i), fpHash(i + vec2(1.0, 0.0)), u.x), mix(fpHash(i + vec2(0.0, 1.0)), fpHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fairPhotoHeight = 0.5;
+float fairPhotoRelief = 0.0;
+// The face's own plane: u level along it, v up it (up the slope on a roof).
+vec2 fairPhotoPlane(vec3 p, vec3 n) {
+  vec3 t = abs(n.y) > 0.97 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
+  vec3 b = abs(n.y) > 0.97 ? vec3(0.0, 0.0, -1.0) : normalize(cross(n, t));
+  return vec2(dot(p, t), dot(p, b));
+}
+// Which photograph this face wears, and how strongly: -1 for none.
+int fairPhotoLayer(int family, vec3 c, float ny, out float k) {
+  k = 1.0;
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+  float sat = (hi - lo) / max(hi, 1e-4);
+  bool green = c.g > c.r * 1.12 && c.g > c.b * 1.12 && sat > 0.2;
+  bool glass = c.b > c.r * 1.12 && lum < 0.14;
+  bool dark = lum < 0.016;
+  bool brick = c.r > c.g * 1.45 && c.r > c.b * 1.7 && lum < 0.3;
+  bool brown = c.r > c.g * 1.08 && c.g >= c.b * 0.95 && lum < 0.26;
+  bool pale = lum > 0.3 && sat < 0.35;
+  bool roof = ny > 0.22 && ny < 0.96;
+  bool top = ny >= 0.96;
+  if (green) return -1;
+  if (family == 5) return ${L.dirt};
+  if (family == 4) {
+    k = 0.55;
+    if (c.r > 0.3 && c.b < c.r * 0.35) return ${L.metal};
+    return ${L.stone};
+  }
+  if (family == 2) {
+    if (top && brown) return ${L.boards};
+    return ${L.metal};
+  }
+  if (family == 10) {
+    // Smooth painted timber. Retain the faint surface variation of enamel
+    // without projecting clapboard joints or masonry courses through the type.
+    k = 0.14;
+    return ${L.metal};
+  }
+  if (family == 9) {
+    // varnished silk: a soft sheen and wander, no courses
+    if (top && brown) return ${L.boards};
+    k = 0.45;
+    return ${L.metal};
+  }
+  if (glass) return -1;
+  if (family == 6) {
+    if (dark) return ${L.metal};
+    k = 0.75;
+    return ${L.boards};
+  }
+  if (roof) return family == 3 || lum < 0.05 ? ${L.slate} : ${L.shingle};
+  if (family == 1) {
+    if (top) return ${L.boards};
+    if (dark) return ${L.metal};
+    return pale || sat > 0.45 ? ${L.clapboard} : ${L.boards};
+  }
+  if (family == 8) {
+    if (top) return ${L.boards};
+    if (brick) return ${L.brick};
+    if (dark) return ${L.metal};
+    return ${L.clapboard};
+  }
+  if (family == 7) {
+    if (top) return lum < 0.1 ? ${L.slate} : ${L.stone};
+    if (dark) return ${L.metal};
+    if (lum > 0.45 && sat < 0.25) return ${L.stone};
+    return ${L.brick};
+  }
+  if (family == 3) {
+    if (brick) return ${L.brick};
+    if (dark) return ${L.metal};
+    return ${L.stone};
+  }
+  // Mixed: the colour alone says.
+  if (top) return brown ? ${L.boards} : lum < 0.05 ? ${L.slate} : ${L.stone};
+  if (brick) return ${L.brick};
+  if (dark) return ${L.metal};
+  if (brown) return ${L.boards};
+  if (pale) return ${L.clapboard};
+  return ${L.stone};
+}
+`;
+const colour = /* glsl */`
+  {
+    // derivatives in uniform control flow, before any branch
+    vec3 fairN = normalize(vFairPN);
+    vec2 fairUv = fairPhotoPlane(vFairP, fairN);
+    vec2 fairGx = dFdx(fairUv), fairGy = dFdy(fairUv);
+    float fairK;
+    int fairLayer = fairPhotoLayer(int(vFairFamily + 0.5), diffuseColor.rgb, normalize(vFairWN).y, fairK);
+    #ifdef FAIR_HALL
+      // Under the halls' own coat: not its glazing, doors or gilt, and not its staff walls,
+      // which already carry their joints. Roofs, decks and painted walls take a surface.
+      {
+        float hallLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        float hallHi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+        float hallSat = (hallHi - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))) / max(hallHi, 1e-4);
+        bool hallWall = abs(normalize(vFairWN).y) <= 0.22;
+        fairK *= (1.0 - vFairFinish.y) * (1.0 - vFairFinish.z) * (1.0 - vFairFinish.w);
+        if (fairK < 0.05 || (hallWall && hallLum > 0.3 && hallSat < 0.35)) fairLayer = -1;
+        // a pale hall roof is painted tin, not shingle; a green one (no foliage under this
+        // coat) is painted or weathered metal too
+        else if (fairLayer == ${L.shingle} && hallLum > 0.3) fairLayer = ${L.metal};
+        else if (fairLayer < 0 && !hallWall && vFairFinish.y < 0.5 && diffuseColor.g > diffuseColor.r * 1.12) fairLayer = ${L.metal};
+      }
+    #endif
+    if (uPhotoOn > 0.5 && fairLayer >= 0) {
+      float tile = FAIR_TILE[fairLayer];
+      fairPhotoHeight = textureGrad(uPhotoStrip, vec3(fairUv / tile, float(fairLayer)), fairGx / tile, fairGy / tile).r;
+      diffuseColor.rgb *= clamp(1.0 + (fairPhotoHeight - 0.5) * 2.6 * FAIR_STRENGTH[fairLayer] * fairK, 0.3, 1.7);
+      vec2 fairPx = abs(fairGx) + abs(fairGy);
+      float fairLine = 0.0;
+      if (fairLayer == ${L.clapboard}) {
+        // the shadow under each lap, about 4.5 in to the weather
+        fairLine = 0.5 * fpGroove(fpRepeat(fairUv.y, 0.115) + 0.004, 0.009, fairPx.y);
+      } else if (fairLayer == ${L.boards}) {
+        float board = floor(fairUv.x / 0.19 + 0.5);
+        fairLine = 0.55 * fpGroove(fpRepeat(fairUv.x, 0.19), 0.006, fairPx.x);
+        diffuseColor.rgb *= 0.9 + 0.2 * fpHash(vec2(board, 7.0));
+      } else if (fairLayer == ${L.shingle} || fairLayer == ${L.slate}) {
+        float pitch = fairLayer == ${L.shingle} ? 0.14 : 0.16;
+        float course = floor(fairUv.y / pitch);
+        float u = fairUv.x + 0.5 * mod(course, 2.0) * (pitch * 1.6);
+        fairLine = 0.45 * fpGroove(fpRepeat(fairUv.y, pitch), 0.008, fairPx.y)
+          + 0.3 * fpGroove(fpRepeat(u, pitch * 1.6), 0.005, fairPx.x);
+        diffuseColor.rgb *= 0.88 + 0.24 * fpHash(vec2(floor(u / (pitch * 1.6)), course));
+      } else if (fairLayer == ${L.stone}) {
+        float course = floor(fairUv.y / 0.56);
+        float u = fairUv.x + 0.55 * mod(course, 2.0);
+        fairLine = 0.4 * (fpGroove(fpRepeat(fairUv.y, 0.56), 0.006, fairPx.y) + fpGroove(fpRepeat(u, 1.1), 0.006, fairPx.x));
+        diffuseColor.rgb *= 0.92 + 0.16 * fpHash(vec2(floor(u / 1.1), course));
+      } else if (fairLayer == ${L.metal} && abs(fairN.y) > 0.22 && abs(fairN.y) < 0.96) {
+        // standing seams down a tin roof, about 20 in apart
+        fairLine = 0.35 * fpGroove(fpRepeat(fairUv.x, 0.5), 0.012, fairPx.x);
+      } else if (fairLayer == ${L.brick}) {
+        float course = floor(fairUv.y / 0.0762);
+        fairLine = 0.3 * fpGroove(fpRepeat(fairUv.y, 0.0762), 0.005, fairPx.y);
+        diffuseColor.rgb *= 0.9 + 0.2 * fpHash(vec2(floor((fairUv.x + 0.1 * mod(course, 2.0)) / 0.2), course));
+      }
+      diffuseColor.rgb *= 1.0 - clamp(fairLine, 0.0, 0.7) * fairK;
+      fairPhotoRelief = FAIR_RELIEF[fairLayer] * fairK;
+      // the broad wander, two octaves (about 6 m and 1.5 m), and on walls the runs of wash and
+      // grime down from sills and cornices: long up the face, narrow along it
+      float fairWander = fpNoise(fairUv * 0.17 + 3.1) * 0.6 + fpNoise(fairUv * 0.7 + 7.7) * 0.4;
+      diffuseColor.rgb *= 1.0 + (fairWander - 0.5) * 2.0 * FAIR_MOTTLE[fairLayer] * fairK;
+      if (abs(fairN.y) < 0.5 && FAIR_STREAK[fairLayer] > 0.0) {
+        float fairRun = fpNoise(vec2(fairUv.x * 1.7, fairUv.y * 0.09)) * 0.65 + fpNoise(vec2(fairUv.x * 5.3, fairUv.y * 0.31)) * 0.35;
+        diffuseColor.rgb *= 1.0 - FAIR_STREAK[fairLayer] * fairK * smoothstep(0.4, 0.85, fairRun);
+      }
+    }
+  }
+`;
+const relief = /* glsl */`
+  {
+    // the photograph's own slope bends the light, as a bump map would (three's perturbNormalArb)
+    vec2 fairDh = vec2(dFdx(fairPhotoHeight), dFdy(fairPhotoHeight));
+    vec3 fairSx = dFdx(-vViewPosition), fairSy = dFdy(-vViewPosition);
+    if (fairPhotoRelief > 0.0) {
+      vec2 fairD = fairDh * 0.035 * fairPhotoRelief;
+      vec3 fairR1 = cross(fairSy, normal), fairR2 = cross(normal, fairSx);
+      float fairDet = dot(fairSx, fairR1) * faceDirection;
+      vec3 fairGrad = sign(fairDet) * (fairD.x * fairR1 + fairD.y * fairR2);
+      normal = normalize(abs(fairDet) * normal - fairGrad);
+    }
+  }
+`;
+
+function patch(material, uniforms, bump) {
+  material.userData.fairPhoto1893 = true;
+  const prior = material.onBeforeCompile;
+  let priorKey = '';
+  try { priorKey = String(material.customProgramCacheKey()); } catch { priorKey = ''; }
+  material.onBeforeCompile = function (shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.uniforms.uPhotoStrip = uniforms.uPhotoStrip;
+    shader.uniforms.uPhotoOn = uniforms.uPhotoOn;
+    shader.vertexShader = vertex + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + project);
+    let frag = fragmentHead + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + colour);
+    if (bump) frag = frag.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + relief);
+    shader.fragmentShader = frag;
+  };
+  material.customProgramCacheKey = () => `${priorKey}|fair-photo-1893-1:${bump ? 1 : 0}`;
+  material.needsUpdate = true;
+}
+
+/**
+ * Lay the photographed surfaces over every eligible 1893 piece under `root`. Call once the
+ * fair's pieces are assembled (context.js addFairMassing). Returns what it did, for a test.
+ */
+export function finishPhotoSurfaces1893(root, { assetBase = null, detail = 'full' } = {}) {
+  const uniforms = photoStrip(assetBase);
+  const bump = detail !== 'light';
+  const materials = new Set();
+  const counts = {};
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const material = mesh.material;
+    if (!materials.has(material) && !material?.userData?.fairPhoto1893) {
+      if (!eligible(mesh)) return;
+      materials.add(material);
+      patch(material, uniforms, bump);
+    }
+    // A geometry without the byte reads 0: the colour rules alone.
+    const family = familyOf(mesh.name || '');
+    counts[family] = (counts[family] ?? 0) + 1;
+    const geometry = mesh.geometry;
+    if (family && !geometry.attributes.aFairFamily) {
+      const n = geometry.attributes.position.count;
+      geometry.setAttribute('aFairFamily', new THREE.BufferAttribute(new Uint8Array(n).fill(family), 1));
+    }
+  });
+  return { materials: materials.size, meshes: counts };
+}

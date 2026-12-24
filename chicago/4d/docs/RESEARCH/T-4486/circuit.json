@@ -1,0 +1,3549 @@
+{
+  "date": "1871-10-08",
+  "results": [
+    {
+      "site": "state-madison",
+      "hhmm": "12:00",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "express_wagon_state_madison_1871",
+      "nearestMetres": 10.47961,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.55864,
+        0.88797
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 3,
+      "left": 2,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": 832.2,
+          "y": -526,
+          "lanes": 164,
+          "lanesWithPointInView": 81,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.88639,
+          "wagon": [
+            848.1490356394554,
+            -528.3756462156734
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": 833.65,
+          "y": -526,
+          "lanes": 164,
+          "lanesWithPointInView": 77,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.88591,
+          "wagon": [
+            849.425559160345,
+            -527.6618184754451
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": 835.1,
+          "y": -526,
+          "lanes": 164,
+          "lanesWithPointInView": 77,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.87053,
+          "wagon": [
+            850.7528857450147,
+            -527.0475982545688
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": 836.55,
+          "y": -526,
+          "lanes": 165,
+          "lanesWithPointInView": 80,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.84033,
+          "wagon": [
+            852.1232573000029,
+            -526.5365756098814
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": 838,
+          "y": -526,
+          "lanes": 165,
+          "lanesWithPointInView": 80,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.79685,
+          "wagon": [
+            853.5286641382263,
+            -526.131737418527
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": 839.45,
+          "y": -526,
+          "lanes": 165,
+          "lanesWithPointInView": 80,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.74292,
+          "wagon": [
+            854.9608917948135,
+            -525.8354499199537
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": 840.9,
+          "y": -526,
+          "lanes": 165,
+          "lanesWithPointInView": 79,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.68237,
+          "wagon": [
+            856.4115690398453,
+            -525.6494448854766
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": 842.35,
+          "y": -526,
+          "lanes": 165,
+          "lanesWithPointInView": 79,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.61951,
+          "wagon": [
+            857.8722168073713,
+            -525.5748094962455
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": 843.8,
+          "y": -526,
+          "lanes": 165,
+          "lanesWithPointInView": 78,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.55864,
+          "wagon": [
+            859.3342977547162,
+            -525.6119799887762
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "haymarket",
+      "hhmm": "12:00",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "livery_wagon_west_lake_1871",
+      "nearestMetres": 2.50322,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.5006,
+        0.59028
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 0,
+      "left": 2,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -634.2,
+          "y": -251,
+          "lanes": 32,
+          "lanesWithPointInView": 25,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.53281,
+          "wagon": [
+            -645.4481599160071,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -635.65,
+          "y": -251,
+          "lanes": 32,
+          "lanesWithPointInView": 25,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.56333,
+          "wagon": [
+            -646.7481599160059,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -637.1,
+          "y": -251,
+          "lanes": 32,
+          "lanesWithPointInView": 25,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.58334,
+          "wagon": [
+            -648.0481599160047,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -638.55,
+          "y": -251,
+          "lanes": 32,
+          "lanesWithPointInView": 25,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.59028,
+          "wagon": [
+            -649.3481599160035,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -640,
+          "y": -251,
+          "lanes": 32,
+          "lanesWithPointInView": 25,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.58428,
+          "wagon": [
+            -650.6481599160023,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -641.45,
+          "y": -251,
+          "lanes": 32,
+          "lanesWithPointInView": 24,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.56794,
+          "wagon": [
+            -651.948159916001,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -642.9,
+          "y": -251,
+          "lanes": 32,
+          "lanesWithPointInView": 24,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.54549,
+          "wagon": [
+            -653.2481599159998,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -644.35,
+          "y": -251,
+          "lanes": 30,
+          "lanesWithPointInView": 24,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.52167,
+          "wagon": [
+            -654.5481599159987,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -645.8,
+          "y": -251,
+          "lanes": 30,
+          "lanesWithPointInView": 24,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.5006,
+          "wagon": [
+            -655.8481599159975,
+            -249.8
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "dekoven",
+      "hhmm": "12:00",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_dekoven_1871",
+      "nearestMetres": 53.17968,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.42621,
+        0.54369
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 2,
+      "left": 1,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -322.8,
+          "y": -1965,
+          "lanes": 46,
+          "lanesWithPointInView": 20,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.42621,
+          "wagon": [
+            -371.57468902459067,
+            -1960.0432547510393
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -321.35,
+          "y": -1965,
+          "lanes": 46,
+          "lanesWithPointInView": 20,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.44639,
+          "wagon": [
+            -371.5976657125549,
+            -1958.743457816204
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -319.9,
+          "y": -1965,
+          "lanes": 46,
+          "lanesWithPointInView": 20,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.46643,
+          "wagon": [
+            -371.6206424005191,
+            -1957.443660881369
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -318.45,
+          "y": -1965,
+          "lanes": 46,
+          "lanesWithPointInView": 20,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.48521,
+          "wagon": [
+            -371.6436190884833,
+            -1956.1438639465337
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -317,
+          "y": -1965,
+          "lanes": 46,
+          "lanesWithPointInView": 20,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.50188,
+          "wagon": [
+            -371.66659577644754,
+            -1954.8440670116984
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -315.55,
+          "y": -1965,
+          "lanes": 47,
+          "lanesWithPointInView": 20,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.51594,
+          "wagon": [
+            -371.68957246441175,
+            -1953.544270076863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -314.1,
+          "y": -1965,
+          "lanes": 47,
+          "lanesWithPointInView": 20,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.52734,
+          "wagon": [
+            -371.71254915237597,
+            -1952.2444731420278
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -312.65,
+          "y": -1965,
+          "lanes": 47,
+          "lanesWithPointInView": 20,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.53639,
+          "wagon": [
+            -371.7355258403402,
+            -1950.9446762071925
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -311.2,
+          "y": -1965,
+          "lanes": 47,
+          "lanesWithPointInView": 20,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.54369,
+          "wagon": [
+            -371.7585025283044,
+            -1949.6448792723572
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "state-bridge",
+      "hhmm": "12:00",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_court_house_1871",
+      "nearestMetres": 325.06144,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.70587,
+        0.92989
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 1,
+      "left": 2,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 62.75,
+          "lanes": 97,
+          "lanesWithPointInView": 10,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.89398,
+          "wagon": [
+            818.8579955959942,
+            -255.34905634232703
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 64.2,
+          "lanes": 97,
+          "lanesWithPointInView": 10,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.92017,
+          "wagon": [
+            820.2027614784478,
+            -255.92409291810964
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 65.65,
+          "lanes": 97,
+          "lanesWithPointInView": 10,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.92985,
+          "wagon": [
+            821.4996668085101,
+            -256.60018381950835
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 67.1,
+          "lanes": 97,
+          "lanesWithPointInView": 10,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.92247,
+          "wagon": [
+            822.741131301964,
+            -257.37337736163863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 68.55,
+          "lanes": 96,
+          "lanesWithPointInView": 11,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.89903,
+          "wagon": [
+            823.9198987208338,
+            -258.2391543042222
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 70,
+          "lanes": 96,
+          "lanesWithPointInView": 11,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.86195,
+          "wagon": [
+            825.0290792853845,
+            -259.19245426610286
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 71.45,
+          "lanes": 96,
+          "lanesWithPointInView": 11,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.8147,
+          "wagon": [
+            826.0621899442066,
+            -260.2277053026765
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 72.9,
+          "lanes": 96,
+          "lanesWithPointInView": 11,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.76131,
+          "wagon": [
+            827.0131922670147,
+            -261.33885647336024
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 74.35,
+          "lanes": 96,
+          "lanesWithPointInView": 11,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.70587,
+          "wagon": [
+            827.8765277386797,
+            -262.51941320874545
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "state-madison",
+      "hhmm": "12:00",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "express_wagon_state_madison_1871",
+      "nearestMetres": 10.47961,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.55864,
+        0.88797
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 2,
+      "left": 2,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": 832.2,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 43,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.88639,
+          "wagon": [
+            848.1490356394554,
+            -528.3756462156734
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": 833.65,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 42,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.88591,
+          "wagon": [
+            849.425559160345,
+            -527.6618184754451
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": 835.1,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 42,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.87053,
+          "wagon": [
+            850.7528857450147,
+            -527.0475982545688
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": 836.55,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 44,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.84033,
+          "wagon": [
+            852.1232573000029,
+            -526.5365756098814
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": 838,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 44,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.79685,
+          "wagon": [
+            853.5286641382263,
+            -526.131737418527
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": 839.45,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 44,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.74292,
+          "wagon": [
+            854.9608917948135,
+            -525.8354499199537
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": 840.9,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 44,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.68237,
+          "wagon": [
+            856.4115690398453,
+            -525.6494448854766
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": 842.35,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 44,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.61951,
+          "wagon": [
+            857.8722168073713,
+            -525.5748094962455
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": 843.8,
+          "y": -526,
+          "lanes": 103,
+          "lanesWithPointInView": 44,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.55864,
+          "wagon": [
+            859.3342977547162,
+            -525.6119799887762
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "haymarket",
+      "hhmm": "12:00",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "livery_wagon_west_lake_1871",
+      "nearestMetres": 2.50322,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.5006,
+        0.59028
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 0,
+      "left": 1,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -634.2,
+          "y": -251,
+          "lanes": 19,
+          "lanesWithPointInView": 5,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.53281,
+          "wagon": [
+            -645.4481599160071,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -635.65,
+          "y": -251,
+          "lanes": 19,
+          "lanesWithPointInView": 5,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.56333,
+          "wagon": [
+            -646.7481599160059,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -637.1,
+          "y": -251,
+          "lanes": 19,
+          "lanesWithPointInView": 4,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.58334,
+          "wagon": [
+            -648.0481599160047,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -638.55,
+          "y": -251,
+          "lanes": 19,
+          "lanesWithPointInView": 4,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.59028,
+          "wagon": [
+            -649.3481599160035,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -640,
+          "y": -251,
+          "lanes": 19,
+          "lanesWithPointInView": 4,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.58428,
+          "wagon": [
+            -650.6481599160023,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -641.45,
+          "y": -251,
+          "lanes": 19,
+          "lanesWithPointInView": 3,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.56794,
+          "wagon": [
+            -651.948159916001,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -642.9,
+          "y": -251,
+          "lanes": 19,
+          "lanesWithPointInView": 2,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.54549,
+          "wagon": [
+            -653.2481599159998,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -644.35,
+          "y": -251,
+          "lanes": 18,
+          "lanesWithPointInView": 2,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.52167,
+          "wagon": [
+            -654.5481599159987,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -645.8,
+          "y": -251,
+          "lanes": 18,
+          "lanesWithPointInView": 2,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.5006,
+          "wagon": [
+            -655.8481599159975,
+            -249.8
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "dekoven",
+      "hhmm": "12:00",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_dekoven_1871",
+      "nearestMetres": 53.17968,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.42621,
+        0.54369
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 1,
+      "left": 1,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -322.8,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.42621,
+          "wagon": [
+            -371.57468902459067,
+            -1960.0432547510393
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -321.35,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.44639,
+          "wagon": [
+            -371.5976657125549,
+            -1958.743457816204
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -319.9,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.46643,
+          "wagon": [
+            -371.6206424005191,
+            -1957.443660881369
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -318.45,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.48521,
+          "wagon": [
+            -371.6436190884833,
+            -1956.1438639465337
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -317,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.50188,
+          "wagon": [
+            -371.66659577644754,
+            -1954.8440670116984
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -315.55,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.51594,
+          "wagon": [
+            -371.68957246441175,
+            -1953.544270076863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -314.1,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.52734,
+          "wagon": [
+            -371.71254915237597,
+            -1952.2444731420278
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -312.65,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.53639,
+          "wagon": [
+            -371.7355258403402,
+            -1950.9446762071925
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -311.2,
+          "y": -1965,
+          "lanes": 23,
+          "lanesWithPointInView": 6,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.54369,
+          "wagon": [
+            -371.7585025283044,
+            -1949.6448792723572
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "state-bridge",
+      "hhmm": "12:00",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_court_house_1871",
+      "nearestMetres": 325.06144,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.70587,
+        0.92989
+      ],
+      "elevation": 42.11492,
+      "azimuth": 184.16326,
+      "oneMetreShadowEN": [
+        0.0803,
+        1.10322
+      ],
+      "entered": 1,
+      "left": 2,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 62.75,
+          "lanes": 57,
+          "lanesWithPointInView": 4,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.89398,
+          "wagon": [
+            818.8579955959942,
+            -255.34905634232703
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 64.2,
+          "lanes": 57,
+          "lanesWithPointInView": 4,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.92017,
+          "wagon": [
+            820.2027614784478,
+            -255.92409291810964
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 65.65,
+          "lanes": 57,
+          "lanesWithPointInView": 4,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.92985,
+          "wagon": [
+            821.4996668085101,
+            -256.60018381950835
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 67.1,
+          "lanes": 57,
+          "lanesWithPointInView": 4,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.92247,
+          "wagon": [
+            822.741131301964,
+            -257.37337736163863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 68.55,
+          "lanes": 56,
+          "lanesWithPointInView": 5,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.89903,
+          "wagon": [
+            823.9198987208338,
+            -258.2391543042222
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 70,
+          "lanes": 56,
+          "lanesWithPointInView": 5,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.86195,
+          "wagon": [
+            825.0290792853845,
+            -259.19245426610286
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 71.45,
+          "lanes": 56,
+          "lanesWithPointInView": 5,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.8147,
+          "wagon": [
+            826.0621899442066,
+            -260.2277053026765
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 72.9,
+          "lanes": 56,
+          "lanesWithPointInView": 5,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.76131,
+          "wagon": [
+            827.0131922670147,
+            -261.33885647336024
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 74.35,
+          "lanes": 56,
+          "lanesWithPointInView": 5,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.70587,
+          "wagon": [
+            827.8765277386797,
+            -262.51941320874545
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "state-madison",
+      "hhmm": "17:45",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "express_wagon_state_madison_1871",
+      "nearestMetres": 10.47961,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.55864,
+        0.88797
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 5,
+      "left": 2,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": 832.2,
+          "y": -526,
+          "lanes": 221,
+          "lanesWithPointInView": 110,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.88639,
+          "wagon": [
+            848.1490356394554,
+            -528.3756462156734
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": 833.65,
+          "y": -526,
+          "lanes": 221,
+          "lanesWithPointInView": 103,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.88591,
+          "wagon": [
+            849.425559160345,
+            -527.6618184754451
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": 835.1,
+          "y": -526,
+          "lanes": 221,
+          "lanesWithPointInView": 102,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.87053,
+          "wagon": [
+            850.7528857450147,
+            -527.0475982545688
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": 836.55,
+          "y": -526,
+          "lanes": 224,
+          "lanesWithPointInView": 106,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.84033,
+          "wagon": [
+            852.1232573000029,
+            -526.5365756098814
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": 838,
+          "y": -526,
+          "lanes": 224,
+          "lanesWithPointInView": 106,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.79685,
+          "wagon": [
+            853.5286641382263,
+            -526.131737418527
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": 839.45,
+          "y": -526,
+          "lanes": 224,
+          "lanesWithPointInView": 106,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.74292,
+          "wagon": [
+            854.9608917948135,
+            -525.8354499199537
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": 840.9,
+          "y": -526,
+          "lanes": 224,
+          "lanesWithPointInView": 105,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.68237,
+          "wagon": [
+            856.4115690398453,
+            -525.6494448854766
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": 842.35,
+          "y": -526,
+          "lanes": 224,
+          "lanesWithPointInView": 105,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.61951,
+          "wagon": [
+            857.8722168073713,
+            -525.5748094962455
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": 843.8,
+          "y": -526,
+          "lanes": 224,
+          "lanesWithPointInView": 104,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.55864,
+          "wagon": [
+            859.3342977547162,
+            -525.6119799887762
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "haymarket",
+      "hhmm": "17:45",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "livery_wagon_west_lake_1871",
+      "nearestMetres": 2.50322,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.5006,
+        0.59028
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 1,
+      "left": 2,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -634.2,
+          "y": -251,
+          "lanes": 43,
+          "lanesWithPointInView": 30,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.53281,
+          "wagon": [
+            -645.4481599160071,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -635.65,
+          "y": -251,
+          "lanes": 43,
+          "lanesWithPointInView": 30,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.56333,
+          "wagon": [
+            -646.7481599160059,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -637.1,
+          "y": -251,
+          "lanes": 44,
+          "lanesWithPointInView": 31,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.58334,
+          "wagon": [
+            -648.0481599160047,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -638.55,
+          "y": -251,
+          "lanes": 44,
+          "lanesWithPointInView": 31,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.59028,
+          "wagon": [
+            -649.3481599160035,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -640,
+          "y": -251,
+          "lanes": 44,
+          "lanesWithPointInView": 31,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.58428,
+          "wagon": [
+            -650.6481599160023,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -641.45,
+          "y": -251,
+          "lanes": 44,
+          "lanesWithPointInView": 30,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.56794,
+          "wagon": [
+            -651.948159916001,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -642.9,
+          "y": -251,
+          "lanes": 44,
+          "lanesWithPointInView": 30,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.54549,
+          "wagon": [
+            -653.2481599159998,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -644.35,
+          "y": -251,
+          "lanes": 42,
+          "lanesWithPointInView": 30,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.52167,
+          "wagon": [
+            -654.5481599159987,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -645.8,
+          "y": -251,
+          "lanes": 42,
+          "lanesWithPointInView": 30,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.5006,
+          "wagon": [
+            -655.8481599159975,
+            -249.8
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "dekoven",
+      "hhmm": "17:45",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_dekoven_1871",
+      "nearestMetres": 53.17968,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.42621,
+        0.54369
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 2,
+      "left": 2,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -322.8,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 31,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.42621,
+          "wagon": [
+            -371.57468902459067,
+            -1960.0432547510393
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -321.35,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 31,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.44639,
+          "wagon": [
+            -371.5976657125549,
+            -1958.743457816204
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -319.9,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 31,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.46643,
+          "wagon": [
+            -371.6206424005191,
+            -1957.443660881369
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -318.45,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 31,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.48521,
+          "wagon": [
+            -371.6436190884833,
+            -1956.1438639465337
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -317,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 31,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.50188,
+          "wagon": [
+            -371.66659577644754,
+            -1954.8440670116984
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -315.55,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 30,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.51594,
+          "wagon": [
+            -371.68957246441175,
+            -1953.544270076863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -314.1,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 29,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.52734,
+          "wagon": [
+            -371.71254915237597,
+            -1952.2444731420278
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -312.65,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 29,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.53639,
+          "wagon": [
+            -371.7355258403402,
+            -1950.9446762071925
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -311.2,
+          "y": -1965,
+          "lanes": 69,
+          "lanesWithPointInView": 29,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.54369,
+          "wagon": [
+            -371.7585025283044,
+            -1949.6448792723572
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "state-bridge",
+      "hhmm": "17:45",
+      "tier": "full",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_court_house_1871",
+      "nearestMetres": 325.06144,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.70587,
+        0.92989
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 1,
+      "left": 4,
+      "swaps": [
+        [
+          102,
+          1,
+          0
+        ],
+        [
+          108,
+          1,
+          0
+        ],
+        [
+          111,
+          1,
+          0
+        ],
+        [
+          114,
+          1,
+          1
+        ],
+        [
+          111,
+          1,
+          1
+        ],
+        [
+          109,
+          1,
+          1
+        ],
+        [
+          106,
+          1,
+          0
+        ],
+        [
+          102,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 62.75,
+          "lanes": 142,
+          "lanesWithPointInView": 12,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.89398,
+          "wagon": [
+            818.8579955959942,
+            -255.34905634232703
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 64.2,
+          "lanes": 142,
+          "lanesWithPointInView": 12,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.92017,
+          "wagon": [
+            820.2027614784478,
+            -255.92409291810964
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 65.65,
+          "lanes": 142,
+          "lanesWithPointInView": 12,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.92985,
+          "wagon": [
+            821.4996668085101,
+            -256.60018381950835
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 67.1,
+          "lanes": 142,
+          "lanesWithPointInView": 12,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.92247,
+          "wagon": [
+            822.741131301964,
+            -257.37337736163863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 68.55,
+          "lanes": 139,
+          "lanesWithPointInView": 13,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.89903,
+          "wagon": [
+            823.9198987208338,
+            -258.2391543042222
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 70,
+          "lanes": 139,
+          "lanesWithPointInView": 13,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.86195,
+          "wagon": [
+            825.0290792853845,
+            -259.19245426610286
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 71.45,
+          "lanes": 139,
+          "lanesWithPointInView": 13,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.8147,
+          "wagon": [
+            826.0621899442066,
+            -260.2277053026765
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 72.9,
+          "lanes": 139,
+          "lanesWithPointInView": 13,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.76131,
+          "wagon": [
+            827.0131922670147,
+            -261.33885647336024
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 74.35,
+          "lanes": 139,
+          "lanesWithPointInView": 13,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.70587,
+          "wagon": [
+            827.8765277386797,
+            -262.51941320874545
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "state-madison",
+      "hhmm": "17:45",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "express_wagon_state_madison_1871",
+      "nearestMetres": 10.47961,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.55864,
+        0.88797
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 3,
+      "left": 2,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": 832.2,
+          "y": -526,
+          "lanes": 145,
+          "lanesWithPointInView": 63,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.88639,
+          "wagon": [
+            848.1490356394554,
+            -528.3756462156734
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": 833.65,
+          "y": -526,
+          "lanes": 145,
+          "lanesWithPointInView": 62,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.88591,
+          "wagon": [
+            849.425559160345,
+            -527.6618184754451
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": 835.1,
+          "y": -526,
+          "lanes": 145,
+          "lanesWithPointInView": 62,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.87053,
+          "wagon": [
+            850.7528857450147,
+            -527.0475982545688
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": 836.55,
+          "y": -526,
+          "lanes": 146,
+          "lanesWithPointInView": 64,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.84033,
+          "wagon": [
+            852.1232573000029,
+            -526.5365756098814
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": 838,
+          "y": -526,
+          "lanes": 146,
+          "lanesWithPointInView": 64,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.79685,
+          "wagon": [
+            853.5286641382263,
+            -526.131737418527
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": 839.45,
+          "y": -526,
+          "lanes": 146,
+          "lanesWithPointInView": 64,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.74292,
+          "wagon": [
+            854.9608917948135,
+            -525.8354499199537
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": 840.9,
+          "y": -526,
+          "lanes": 146,
+          "lanesWithPointInView": 64,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.68237,
+          "wagon": [
+            856.4115690398453,
+            -525.6494448854766
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": 842.35,
+          "y": -526,
+          "lanes": 146,
+          "lanesWithPointInView": 64,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.61951,
+          "wagon": [
+            857.8722168073713,
+            -525.5748094962455
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": 843.8,
+          "y": -526,
+          "lanes": 146,
+          "lanesWithPointInView": 64,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.55864,
+          "wagon": [
+            859.3342977547162,
+            -525.6119799887762
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "haymarket",
+      "hhmm": "17:45",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "livery_wagon_west_lake_1871",
+      "nearestMetres": 2.50322,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.5006,
+        0.59028
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 0,
+      "left": 1,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -634.2,
+          "y": -251,
+          "lanes": 29,
+          "lanesWithPointInView": 10,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.53281,
+          "wagon": [
+            -645.4481599160071,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -635.65,
+          "y": -251,
+          "lanes": 29,
+          "lanesWithPointInView": 10,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.56333,
+          "wagon": [
+            -646.7481599160059,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -637.1,
+          "y": -251,
+          "lanes": 29,
+          "lanesWithPointInView": 9,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.58334,
+          "wagon": [
+            -648.0481599160047,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -638.55,
+          "y": -251,
+          "lanes": 29,
+          "lanesWithPointInView": 8,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.59028,
+          "wagon": [
+            -649.3481599160035,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -640,
+          "y": -251,
+          "lanes": 29,
+          "lanesWithPointInView": 8,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.58428,
+          "wagon": [
+            -650.6481599160023,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -641.45,
+          "y": -251,
+          "lanes": 29,
+          "lanesWithPointInView": 6,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.56794,
+          "wagon": [
+            -651.948159916001,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -642.9,
+          "y": -251,
+          "lanes": 29,
+          "lanesWithPointInView": 5,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.54549,
+          "wagon": [
+            -653.2481599159998,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -644.35,
+          "y": -251,
+          "lanes": 28,
+          "lanesWithPointInView": 5,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.52167,
+          "wagon": [
+            -654.5481599159987,
+            -249.8
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -645.8,
+          "y": -251,
+          "lanes": 28,
+          "lanesWithPointInView": 5,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.5006,
+          "wagon": [
+            -655.8481599159975,
+            -249.8
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "dekoven",
+      "hhmm": "17:45",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_dekoven_1871",
+      "nearestMetres": 53.17968,
+      "poses": 241,
+      "straight": 120,
+      "curved": 0,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.42621,
+        0.54369
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 1,
+      "left": 1,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.23,
+          "x": -322.8,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.42621,
+          "wagon": [
+            -371.57468902459067,
+            -1960.0432547510393
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.23,
+          "x": -321.35,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 1.3,
+          "wheel": 1.89781,
+          "gust": 0.44639,
+          "wagon": [
+            -371.5976657125549,
+            -1958.743457816204
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.23,
+          "x": -319.9,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 2.6,
+          "wheel": 3.79562,
+          "gust": 0.46643,
+          "wagon": [
+            -371.6206424005191,
+            -1957.443660881369
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.23,
+          "x": -318.45,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 3.9,
+          "wheel": 5.69343,
+          "gust": 0.48521,
+          "wagon": [
+            -371.6436190884833,
+            -1956.1438639465337
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.23,
+          "x": -317,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 5.2,
+          "wheel": 1.30806,
+          "gust": 0.50188,
+          "wagon": [
+            -371.66659577644754,
+            -1954.8440670116984
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.23,
+          "x": -315.55,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 6.5,
+          "wheel": 3.20587,
+          "gust": 0.51594,
+          "wagon": [
+            -371.68957246441175,
+            -1953.544270076863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.23,
+          "x": -314.1,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 7.8,
+          "wheel": 5.10368,
+          "gust": 0.52734,
+          "wagon": [
+            -371.71254915237597,
+            -1952.2444731420278
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.23,
+          "x": -312.65,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 9.1,
+          "wheel": 0.7183,
+          "gust": 0.53639,
+          "wagon": [
+            -371.7355258403402,
+            -1950.9446762071925
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.23,
+          "x": -311.2,
+          "y": -1965,
+          "lanes": 34,
+          "lanesWithPointInView": 11,
+          "metres": 10.4,
+          "wheel": 2.61611,
+          "gust": 0.54369,
+          "wagon": [
+            -371.7585025283044,
+            -1949.6448792723572
+          ],
+          "wheelGap": 0
+        }
+      ]
+    },
+    {
+      "site": "state-bridge",
+      "hhmm": "17:45",
+      "tier": "light",
+      "roadHeightFallbacks": 0,
+      "route": "milk_wagon_court_house_1871",
+      "nearestMetres": 325.06144,
+      "poses": 241,
+      "straight": 0,
+      "curved": 120,
+      "split": 0,
+      "maxWheelStepErrorMetres": 0,
+      "windFrom": 225,
+      "mps": 12,
+      "windDir": [
+        0.7071067811865467,
+        0.7071067811865483
+      ],
+      "windShader": [
+        0.7071067811865467,
+        -0.7071067811865483
+      ],
+      "gust": [
+        0.70587,
+        0.92989
+      ],
+      "elevation": -3.53861,
+      "azimuth": 265.10355,
+      "oneMetreShadowEN": null,
+      "entered": 1,
+      "left": 2,
+      "swaps": [
+        [
+          62,
+          1,
+          0
+        ],
+        [
+          68,
+          1,
+          0
+        ],
+        [
+          71,
+          1,
+          0
+        ],
+        [
+          74,
+          1,
+          1
+        ],
+        [
+          71,
+          1,
+          1
+        ],
+        [
+          69,
+          1,
+          1
+        ],
+        [
+          66,
+          1,
+          0
+        ],
+        [
+          62,
+          1,
+          0
+        ]
+      ],
+      "trace": [
+        {
+          "t": 0,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 62.75,
+          "lanes": 83,
+          "lanesWithPointInView": 9,
+          "metres": 0,
+          "wheel": 0,
+          "gust": 0.89398,
+          "wagon": [
+            818.8579955959942,
+            -255.34905634232703
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 1,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 64.2,
+          "lanes": 83,
+          "lanesWithPointInView": 9,
+          "metres": 1.3,
+          "wheel": 1.96535,
+          "gust": 0.92017,
+          "wagon": [
+            820.2027614784478,
+            -255.92409291810964
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 2,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 65.65,
+          "lanes": 83,
+          "lanesWithPointInView": 9,
+          "metres": 2.6,
+          "wheel": 3.9307,
+          "gust": 0.92985,
+          "wagon": [
+            821.4996668085101,
+            -256.60018381950835
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 3,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 67.1,
+          "lanes": 83,
+          "lanesWithPointInView": 9,
+          "metres": 3.9,
+          "wheel": 5.89605,
+          "gust": 0.92247,
+          "wagon": [
+            822.741131301964,
+            -257.37337736163863
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 4,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 68.55,
+          "lanes": 82,
+          "lanesWithPointInView": 10,
+          "metres": 5.2,
+          "wheel": 1.57821,
+          "gust": 0.89903,
+          "wagon": [
+            823.9198987208338,
+            -258.2391543042222
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 5,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 70,
+          "lanes": 82,
+          "lanesWithPointInView": 10,
+          "metres": 6.5,
+          "wheel": 3.54356,
+          "gust": 0.86195,
+          "wagon": [
+            825.0290792853845,
+            -259.19245426610286
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 6,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 71.45,
+          "lanes": 82,
+          "lanesWithPointInView": 10,
+          "metres": 7.8,
+          "wheel": 5.50891,
+          "gust": 0.8147,
+          "wagon": [
+            826.0621899442066,
+            -260.2277053026765
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 7,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 72.9,
+          "lanes": 82,
+          "lanesWithPointInView": 10,
+          "metres": 9.1,
+          "wheel": 1.19108,
+          "gust": 0.76131,
+          "wagon": [
+            827.0131922670147,
+            -261.33885647336024
+          ],
+          "wheelGap": 0
+        },
+        {
+          "t": 8,
+          "surface": 3.27,
+          "x": 826.11,
+          "y": 74.35,
+          "lanes": 82,
+          "lanesWithPointInView": 10,
+          "metres": 10.4,
+          "wheel": 3.15643,
+          "gust": 0.70587,
+          "wagon": [
+            827.8765277386797,
+            -262.51941320874545
+          ],
+          "wheelGap": 0
+        }
+      ]
+    }
+  ]
+}

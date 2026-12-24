@@ -1,0 +1,4971 @@
+{
+  "id": "union_national_bank_building_1871",
+  "phase": "bank_building_by_1871",
+  "name": "The Union National Bank Building, LaSalle and Washington Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/union_national_bank_building_1871__bank_building_by_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_union_national_bank_building_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1867-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "The bank was at Lake and LaSalle in 1865-66 (Andreas vol. 2, p. 630) and at LaSalle and Washington in Edwards' 1871 directory; when it moved is not read. Burned in the fire."
+  },
+  "change_note": "",
+  "history": "The Union National Bank, W. F. Coolbaugh's bank, kept the corner across LaSalle Street from the Court House square, with printers and insurance offices on the floors above. It burned in the Great Fire.",
+  "placement": {
+    "local_e": 405.993,
+    "local_n": -425.494,
+    "rotation_deg": 358.46,
+    "position_confidence": "attested",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2_union_national_bank_building_plate",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'Union National Bank ... LaSalle, cor. Washington' (Edwards 1871, banks); 'UNION BUILDING— LaSalle, sw. cor. Washington' (public halls, blocks and buildings); the engraving's caption names the corner. Set on the corner's building lines, its long front on Washington Street. IT LAPS THE 1835 PLAT'S LASALLE STREET BY ABOUT 10.2 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-4192; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose LaSalle Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's building line; the 1871 scene draws the plan's street, and moving the building 10.2 m west to clear the older line would take it off the corner and leave its Washington Street front ten metres short of the walk. The footprint's origin is local E 405.99 N -425.49.",
+    "symbolic_location": "South-west corner of LaSalle and Washington Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        42.0,
+        0
+      ],
+      [
+        42.0,
+        18.100505063388333
+      ],
+      [
+        39.10050506338833,
+        21.0
+      ],
+      [
+        0,
+        21.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_union_national_bank_building_plate"
+    ],
+    "note": "42.0 m on Washington Street by 21.0 m on LaSalle Street with a diagonal entry. Dimensions inferred from the engraving's bays (L-1871-downtown-4192)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "In the burnt district at LaSalle and Washington Streets; that its walls stood is reconstructed."
+        },
+        "blocks": [
+          {
+            "name": "Washington Street wing",
+            "box": [
+              0.0,
+              0.0,
+              35.0,
+              21.0
+            ],
+            "storeys": [
+              1.93,
+              4.52,
+              4.92,
+              4.55,
+              4.28
+            ],
+            "wall": "brick_cream",
+            "belts": [
+              1,
+              2,
+              4
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.64,
+              "brackets": 0.46
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.65,
+                    4.25,
+                    6.85,
+                    9.45,
+                    12.05,
+                    14.65,
+                    17.5,
+                    20.35,
+                    22.95,
+                    25.55,
+                    28.15,
+                    30.75,
+                    33.35
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 1.48,
+                    "h": 1.46,
+                    "sill": 0.11,
+                    "hood": "none",
+                    "depth": 0.16
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.52,
+                    "h": 3.53,
+                    "sill": 0.33,
+                    "hood": "arch",
+                    "depth": 0.2
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.22,
+                    "h": 3.49,
+                    "sill": 0.47,
+                    "hood": "arch",
+                    "depth": 0.19
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.18,
+                    "h": 3.04,
+                    "sill": 0.4,
+                    "hood": "arch",
+                    "depth": 0.18
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.22,
+                    "h": 2.72,
+                    "sill": 0.32,
+                    "hood": "arch",
+                    "depth": 0.18
+                  }
+                ]
+              },
+              "E": "none",
+              "S": "blank",
+              "W": "blank"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Washington wing, grouped arched lights over a low basement. Far bays and brick tone reconstructed."
+          },
+          {
+            "name": "LaSalle Street wing",
+            "box": [
+              35.0,
+              0.0,
+              42.0,
+              14.0
+            ],
+            "storeys": [
+              1.93,
+              4.52,
+              4.92,
+              4.55,
+              4.28
+            ],
+            "wall": "brick_cream",
+            "belts": [
+              1,
+              2,
+              4
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.64,
+              "brackets": 0.46
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": "none",
+              "E": {
+                "bays": {
+                  "at": [
+                    1.13,
+                    3.08,
+                    5.18,
+                    7.0,
+                    8.82,
+                    10.92,
+                    12.87
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 1.48,
+                    "h": 1.46,
+                    "sill": 0.11,
+                    "hood": "none",
+                    "depth": 0.16
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.52,
+                    "h": 3.53,
+                    "sill": 0.33,
+                    "hood": "arch",
+                    "depth": 0.2
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.22,
+                    "h": 3.49,
+                    "sill": 0.47,
+                    "hood": "arch",
+                    "depth": 0.19
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.18,
+                    "h": 3.04,
+                    "sill": 0.4,
+                    "hood": "arch",
+                    "depth": 0.18
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.22,
+                    "h": 2.72,
+                    "sill": 0.32,
+                    "hood": "arch",
+                    "depth": 0.18
+                  }
+                ]
+              },
+              "S": "blank",
+              "W": "none"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "LaSalle wing, paired ends flanking three lights between projecting piers. Bay widths inferred."
+          }
+        ],
+        "towers": [
+          {
+            "at": [
+              37.05025253169417,
+              16.050252531694166
+            ],
+            "plan": "octagon",
+            "stages": [
+              {
+                "w": 9.899494936611665,
+                "h": 1.93,
+                "cornice": false,
+                "cornice_proj": 0.23,
+                "openings": [
+                  {
+                    "kind": "flat",
+                    "w": 2.18,
+                    "h": 1.48,
+                    "sill": 0.12,
+                    "hood": "arch",
+                    "count": 1,
+                    "faces": [
+                      0
+                    ],
+                    "depth": 0.33
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.06,
+                    "h": 1.48,
+                    "sill": 0.12,
+                    "hood": "arch",
+                    "count": 2,
+                    "faces": [
+                      1,
+                      7
+                    ],
+                    "depth": 0.17
+                  }
+                ]
+              },
+              {
+                "w": 9.899494936611665,
+                "h": 4.22,
+                "cornice": true,
+                "cornice_proj": 0.23,
+                "openings": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.08,
+                    "h": 3.58,
+                    "sill": 0.23,
+                    "hood": "arch",
+                    "count": 1,
+                    "faces": [
+                      0
+                    ],
+                    "depth": 0.33
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.06,
+                    "h": 3.58,
+                    "sill": 0.23,
+                    "hood": "arch",
+                    "count": 2,
+                    "faces": [
+                      1,
+                      7
+                    ],
+                    "depth": 0.17
+                  }
+                ]
+              },
+              {
+                "w": 9.899494936611665,
+                "h": 4.92,
+                "cornice": false,
+                "cornice_proj": 0.23,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 1.16,
+                    "h": 3.37,
+                    "sill": 0.4,
+                    "hood": "arch",
+                    "count": 2,
+                    "faces": [
+                      0
+                    ],
+                    "depth": 0.33
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.06,
+                    "h": 3.37,
+                    "sill": 0.4,
+                    "hood": "arch",
+                    "count": 2,
+                    "faces": [
+                      1,
+                      7
+                    ],
+                    "depth": 0.17
+                  }
+                ]
+              },
+              {
+                "w": 9.899494936611665,
+                "h": 4.25,
+                "cornice": true,
+                "cornice_proj": 0.23,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 1.16,
+                    "h": 2.97,
+                    "sill": 0.43,
+                    "hood": "arch",
+                    "count": 2,
+                    "faces": [
+                      0
+                    ],
+                    "depth": 0.33
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.06,
+                    "h": 2.97,
+                    "sill": 0.43,
+                    "hood": "arch",
+                    "count": 2,
+                    "faces": [
+                      1,
+                      7
+                    ],
+                    "depth": 0.17
+                  }
+                ]
+              },
+              {
+                "w": 9.899494936611665,
+                "h": 4.68,
+                "cornice": true,
+                "cornice_proj": 0.23,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 0.83,
+                    "h": 2.85,
+                    "sill": 0.42,
+                    "hood": "arch",
+                    "count": 3,
+                    "faces": [
+                      0
+                    ],
+                    "depth": 0.33
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.83,
+                    "h": 2.85,
+                    "sill": 0.42,
+                    "hood": "arch",
+                    "count": 3,
+                    "faces": [
+                      1,
+                      7
+                    ],
+                    "depth": 0.17
+                  }
+                ]
+              },
+              {
+                "w": 9.899494936611665,
+                "h": 1.21,
+                "cornice": false
+              }
+            ],
+            "wall": "limestone",
+            "cap": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Three visible facets, with a door, two pairs of arches and three attic lights on the cut corner. Regular octagon behind the fronts and stone tone reconstructed."
+          }
+        ],
+        "face_boxes": [
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              0.27,
+              8.15,
+              16.08,
+              18.92,
+              26.85,
+              34.73
+            ],
+            "w": 0.34,
+            "z0": 1.8,
+            "z1": 19.38,
+            "d0": 0,
+            "d1": 0.24,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              0.27,
+              8.15,
+              16.08,
+              18.92,
+              26.85,
+              34.73
+            ],
+            "w": 0.52,
+            "z0": 6.14,
+            "z1": 6.6,
+            "d0": 0,
+            "d1": 0.32,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              0.27,
+              8.15,
+              16.08,
+              18.92,
+              26.85,
+              34.73
+            ],
+            "w": 0.49,
+            "z0": 15.52,
+            "z1": 15.96,
+            "d0": 0,
+            "d1": 0.32,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              17.5
+            ],
+            "w": 35.0,
+            "z0": 20.26,
+            "z1": 20.76,
+            "d0": -0.3,
+            "d1": 0.02,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              1.65,
+              4.25,
+              6.85,
+              9.45,
+              12.05,
+              14.65,
+              17.5,
+              20.35,
+              22.95,
+              25.55,
+              28.15,
+              30.75,
+              33.35
+            ],
+            "w": 1.42,
+            "z0": 20.36,
+            "z1": 20.64,
+            "d0": 0,
+            "d1": 0.05,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              17.5
+            ],
+            "w": 35.0,
+            "z0": 20.76,
+            "z1": 20.88,
+            "d0": -0.39,
+            "d1": 0.11,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              0.82,
+              2.48,
+              3.42,
+              5.08,
+              6.02,
+              7.68,
+              8.62,
+              10.28,
+              11.22,
+              12.88,
+              13.82,
+              15.48,
+              16.67,
+              18.33,
+              19.52,
+              21.18,
+              22.12,
+              23.78,
+              24.72,
+              26.38,
+              27.32,
+              28.98,
+              29.92,
+              31.58,
+              32.52,
+              34.18
+            ],
+            "w": 0.12,
+            "z0": 2.26,
+            "z1": 5.029999999999999,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              0.97,
+              2.33,
+              3.57,
+              4.93,
+              6.17,
+              7.53,
+              8.77,
+              10.13,
+              11.37,
+              12.73,
+              13.97,
+              15.33,
+              16.82,
+              18.18,
+              19.67,
+              21.03,
+              22.27,
+              23.63,
+              24.87,
+              26.23,
+              27.47,
+              28.83,
+              30.07,
+              31.43,
+              32.67,
+              34.03
+            ],
+            "w": 0.12,
+            "z0": 6.92,
+            "z1": 9.8,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              0.99,
+              2.31,
+              3.59,
+              4.91,
+              6.19,
+              7.51,
+              8.79,
+              10.11,
+              11.39,
+              12.71,
+              13.99,
+              15.31,
+              16.84,
+              18.16,
+              19.69,
+              21.01,
+              22.29,
+              23.61,
+              24.89,
+              26.21,
+              27.49,
+              28.81,
+              30.09,
+              31.41,
+              32.69,
+              34.01
+            ],
+            "w": 0.12,
+            "z0": 11.77,
+            "z1": 14.219999999999999,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "at": [
+              0.97,
+              2.33,
+              3.57,
+              4.93,
+              6.17,
+              7.53,
+              8.77,
+              10.13,
+              11.37,
+              12.73,
+              13.97,
+              15.33,
+              16.82,
+              18.18,
+              19.67,
+              21.03,
+              22.27,
+              23.63,
+              24.87,
+              26.23,
+              27.47,
+              28.83,
+              30.07,
+              31.43,
+              32.67,
+              34.03
+            ],
+            "w": 0.12,
+            "z0": 16.24,
+            "z1": 18.349999999999998,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              0.18,
+              4.13,
+              9.87,
+              13.82
+            ],
+            "w": 0.34,
+            "z0": 1.8,
+            "z1": 19.38,
+            "d0": 0,
+            "d1": 0.24,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              0.18,
+              4.13,
+              9.87,
+              13.82
+            ],
+            "w": 0.52,
+            "z0": 6.14,
+            "z1": 6.6,
+            "d0": 0,
+            "d1": 0.32,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              0.18,
+              4.13,
+              9.87,
+              13.82
+            ],
+            "w": 0.49,
+            "z0": 15.52,
+            "z1": 15.96,
+            "d0": 0,
+            "d1": 0.32,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              7.0
+            ],
+            "w": 14.0,
+            "z0": 20.26,
+            "z1": 20.76,
+            "d0": -0.3,
+            "d1": 0.02,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              1.13,
+              3.08,
+              5.18,
+              7.0,
+              8.82,
+              10.92,
+              12.87
+            ],
+            "w": 1.42,
+            "z0": 20.36,
+            "z1": 20.64,
+            "d0": 0,
+            "d1": 0.05,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              7.0
+            ],
+            "w": 14.0,
+            "z0": 20.76,
+            "z1": 20.88,
+            "d0": -0.39,
+            "d1": 0.11,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              0.3,
+              1.96,
+              2.25,
+              3.91,
+              4.35,
+              6.01,
+              6.17,
+              7.83,
+              7.99,
+              9.65,
+              10.09,
+              11.75,
+              12.04,
+              13.7
+            ],
+            "w": 0.12,
+            "z0": 2.26,
+            "z1": 5.029999999999999,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              0.45,
+              1.81,
+              2.4,
+              3.76,
+              4.5,
+              5.86,
+              6.32,
+              7.68,
+              8.14,
+              9.5,
+              10.24,
+              11.6,
+              12.19,
+              13.55
+            ],
+            "w": 0.12,
+            "z0": 6.92,
+            "z1": 9.8,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              0.47,
+              1.79,
+              2.42,
+              3.74,
+              4.52,
+              5.84,
+              6.34,
+              7.66,
+              8.16,
+              9.48,
+              10.26,
+              11.58,
+              12.21,
+              13.53
+            ],
+            "w": 0.12,
+            "z0": 11.77,
+            "z1": 14.219999999999999,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          },
+          {
+            "block": 1,
+            "face": "E",
+            "at": [
+              0.45,
+              1.81,
+              2.4,
+              3.76,
+              4.5,
+              5.86,
+              6.32,
+              7.68,
+              8.14,
+              9.5,
+              10.24,
+              11.6,
+              12.19,
+              13.55
+            ],
+            "w": 0.12,
+            "z0": 16.24,
+            "z1": 18.349999999999998,
+            "d0": 0,
+            "d1": 0.09,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Relief scaled from the engraving against the openings. Depth and finish reconstructed."
+          }
+        ],
+        "timbers": [
+          {
+            "line": [
+              [
+                42.0,
+                18.10051
+              ],
+              [
+                39.10051,
+                21.0
+              ]
+            ],
+            "z": [
+              19.96,
+              20.17
+            ],
+            "d": 0.18,
+            "depth": 0.37,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                42.0,
+                18.10051
+              ],
+              [
+                39.10051,
+                21.0
+              ]
+            ],
+            "z": [
+              20.88,
+              21.02
+            ],
+            "d": 0.18,
+            "depth": 0.37,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                42.0,
+                18.10051
+              ],
+              [
+                39.10051,
+                21.0
+              ]
+            ],
+            "z": [
+              22.11,
+              22.26
+            ],
+            "d": 0.01,
+            "depth": 0.45,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.99275,
+                18.10775
+              ],
+              [
+                41.82304,
+                18.27746
+              ]
+            ],
+            "z": [
+              0.1,
+              22.55
+            ],
+            "d": 0.08,
+            "depth": 0.27,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                42.04932,
+                18.05119
+              ],
+              [
+                41.76648,
+                18.33403
+              ]
+            ],
+            "z": [
+              19.82,
+              20.14
+            ],
+            "d": 0.14,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                39.27746,
+                20.82304
+              ],
+              [
+                39.10775,
+                20.99275
+              ]
+            ],
+            "z": [
+              0.1,
+              22.55
+            ],
+            "d": 0.08,
+            "depth": 0.27,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                39.33403,
+                20.76648
+              ],
+              [
+                39.05119,
+                21.04932
+              ]
+            ],
+            "z": [
+              19.82,
+              20.14
+            ],
+            "d": 0.14,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.84426,
+                18.25625
+              ],
+              [
+                41.73112,
+                18.36938
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.59677,
+                18.50373
+              ],
+              [
+                41.48363,
+                18.61687
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.34928,
+                18.75122
+              ],
+              [
+                41.23615,
+                18.86436
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.1018,
+                18.99871
+              ],
+              [
+                40.98866,
+                19.11185
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.85431,
+                19.2462
+              ],
+              [
+                40.74117,
+                19.35933
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.60682,
+                19.49368
+              ],
+              [
+                40.49368,
+                19.60682
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.35933,
+                19.74117
+              ],
+              [
+                40.2462,
+                19.85431
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.11185,
+                19.98866
+              ],
+              [
+                39.99871,
+                20.1018
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                39.86436,
+                20.23615
+              ],
+              [
+                39.75122,
+                20.34928
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                39.61687,
+                20.48363
+              ],
+              [
+                39.50373,
+                20.59677
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                39.36938,
+                20.73112
+              ],
+              [
+                39.25625,
+                20.84426
+              ]
+            ],
+            "z": [
+              20.17,
+              20.62
+            ],
+            "d": 0.15,
+            "depth": 0.38,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                39.52495,
+                20.53313
+              ],
+              [
+                39.91386,
+                20.92204
+              ]
+            ],
+            "z": [
+              13.26,
+              13.34
+            ],
+            "depth": 0.08,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Bracket behind the projecting sign, depth reconstructed."
+          },
+          {
+            "line": [
+              [
+                38.84613,
+                21.21195
+              ],
+              [
+                39.23503,
+                21.60086
+              ]
+            ],
+            "z": [
+              13.26,
+              13.34
+            ],
+            "depth": 0.08,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Bracket behind the projecting sign, depth reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.16897,
+                18.93153
+              ],
+              [
+                41.08058,
+                19.01992
+              ]
+            ],
+            "z": [
+              22.2,
+              22.4538268590218
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.16897,
+                18.93153
+              ],
+              [
+                41.08058,
+                19.01992
+              ]
+            ],
+            "z": [
+              22.4538268590218,
+              22.5238268590218
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.08058,
+                19.01992
+              ],
+              [
+                40.99219,
+                19.10831
+              ]
+            ],
+            "z": [
+              22.2,
+              22.609711431702998
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.08058,
+                19.01992
+              ],
+              [
+                40.99219,
+                19.10831
+              ]
+            ],
+            "z": [
+              22.609711431702998,
+              22.679711431702998
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.99219,
+                19.10831
+              ],
+              [
+                40.90381,
+                19.1967
+              ]
+            ],
+            "z": [
+              22.2,
+              22.702571238264362
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.99219,
+                19.10831
+              ],
+              [
+                40.90381,
+                19.1967
+              ]
+            ],
+            "z": [
+              22.702571238264362,
+              22.772571238264362
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.90381,
+                19.1967
+              ],
+              [
+                40.81542,
+                19.28509
+              ]
+            ],
+            "z": [
+              22.2,
+              22.765596004384197
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.90381,
+                19.1967
+              ],
+              [
+                40.81542,
+                19.28509
+              ]
+            ],
+            "z": [
+              22.765596004384197,
+              22.835596004384197
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.81542,
+                19.28509
+              ],
+              [
+                40.72703,
+                19.37348
+              ]
+            ],
+            "z": [
+              22.2,
+              22.80845135737799
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.81542,
+                19.28509
+              ],
+              [
+                40.72703,
+                19.37348
+              ]
+            ],
+            "z": [
+              22.80845135737799,
+              22.87845135737799
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.72703,
+                19.37348
+              ],
+              [
+                40.63864,
+                19.46186
+              ]
+            ],
+            "z": [
+              22.2,
+              22.83536574490298
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.72703,
+                19.37348
+              ],
+              [
+                40.63864,
+                19.46186
+              ]
+            ],
+            "z": [
+              22.83536574490298,
+              22.90536574490298
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.63864,
+                19.46186
+              ],
+              [
+                40.55025,
+                19.55025
+              ]
+            ],
+            "z": [
+              22.2,
+              22.8483908019696
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.63864,
+                19.46186
+              ],
+              [
+                40.55025,
+                19.55025
+              ]
+            ],
+            "z": [
+              22.8483908019696,
+              22.9183908019696
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.55025,
+                19.55025
+              ],
+              [
+                40.46186,
+                19.63864
+              ]
+            ],
+            "z": [
+              22.2,
+              22.8483908019696
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.55025,
+                19.55025
+              ],
+              [
+                40.46186,
+                19.63864
+              ]
+            ],
+            "z": [
+              22.8483908019696,
+              22.9183908019696
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.46186,
+                19.63864
+              ],
+              [
+                40.37348,
+                19.72703
+              ]
+            ],
+            "z": [
+              22.2,
+              22.83536574490298
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.46186,
+                19.63864
+              ],
+              [
+                40.37348,
+                19.72703
+              ]
+            ],
+            "z": [
+              22.83536574490298,
+              22.90536574490298
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.37348,
+                19.72703
+              ],
+              [
+                40.28509,
+                19.81542
+              ]
+            ],
+            "z": [
+              22.2,
+              22.80845135737799
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.37348,
+                19.72703
+              ],
+              [
+                40.28509,
+                19.81542
+              ]
+            ],
+            "z": [
+              22.80845135737799,
+              22.87845135737799
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.28509,
+                19.81542
+              ],
+              [
+                40.1967,
+                19.90381
+              ]
+            ],
+            "z": [
+              22.2,
+              22.765596004384197
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.28509,
+                19.81542
+              ],
+              [
+                40.1967,
+                19.90381
+              ]
+            ],
+            "z": [
+              22.765596004384197,
+              22.835596004384197
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.1967,
+                19.90381
+              ],
+              [
+                40.10831,
+                19.99219
+              ]
+            ],
+            "z": [
+              22.2,
+              22.702571238264362
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.1967,
+                19.90381
+              ],
+              [
+                40.10831,
+                19.99219
+              ]
+            ],
+            "z": [
+              22.702571238264362,
+              22.772571238264362
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.10831,
+                19.99219
+              ],
+              [
+                40.01992,
+                20.08058
+              ]
+            ],
+            "z": [
+              22.2,
+              22.609711431702998
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.10831,
+                19.99219
+              ],
+              [
+                40.01992,
+                20.08058
+              ]
+            ],
+            "z": [
+              22.609711431702998,
+              22.679711431702998
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.01992,
+                20.08058
+              ],
+              [
+                39.93153,
+                20.16897
+              ]
+            ],
+            "z": [
+              22.2,
+              22.4538268590218
+            ],
+            "d": 0.01,
+            "depth": 0.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                40.01992,
+                20.08058
+              ],
+              [
+                39.93153,
+                20.16897
+              ]
+            ],
+            "z": [
+              22.4538268590218,
+              22.5238268590218
+            ],
+            "d": 0.03,
+            "depth": 0.54,
+            "material": "iron_stone",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Corner moulding scaled to the drawing. Depth and profile reconstructed."
+          },
+          {
+            "line": [
+              [
+                42.65036,
+                19.7836
+              ],
+              [
+                42.4453,
+                20.20079
+              ]
+            ],
+            "z": [
+              2.49,
+              2.55
+            ],
+            "depth": 0.06,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Landing guard. Iron and height reconstructed."
+          },
+          {
+            "line": [
+              [
+                42.65036,
+                19.7836
+              ],
+              [
+                42.4453,
+                20.20079
+              ]
+            ],
+            "z": [
+              2.16,
+              2.5
+            ],
+            "w": 0.04,
+            "every": 0.35,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Short uprights below the guard."
+          },
+          {
+            "line": [
+              [
+                42.4453,
+                20.20079
+              ],
+              [
+                42.19781,
+                20.57556
+              ]
+            ],
+            "z": [
+              2.49,
+              2.55
+            ],
+            "depth": 0.06,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Landing guard. Iron and height reconstructed."
+          },
+          {
+            "line": [
+              [
+                42.4453,
+                20.20079
+              ],
+              [
+                42.19781,
+                20.57556
+              ]
+            ],
+            "z": [
+              2.16,
+              2.5
+            ],
+            "w": 0.04,
+            "every": 0.35,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Short uprights below the guard."
+          },
+          {
+            "line": [
+              [
+                42.19781,
+                20.57556
+              ],
+              [
+                41.9079,
+                20.9079
+              ]
+            ],
+            "z": [
+              2.49,
+              2.55
+            ],
+            "depth": 0.06,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Landing guard. Iron and height reconstructed."
+          },
+          {
+            "line": [
+              [
+                42.19781,
+                20.57556
+              ],
+              [
+                41.9079,
+                20.9079
+              ]
+            ],
+            "z": [
+              2.16,
+              2.5
+            ],
+            "w": 0.04,
+            "every": 0.35,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Short uprights below the guard."
+          },
+          {
+            "line": [
+              [
+                41.9079,
+                20.9079
+              ],
+              [
+                41.57556,
+                21.19781
+              ]
+            ],
+            "z": [
+              2.49,
+              2.55
+            ],
+            "depth": 0.06,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Landing guard. Iron and height reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.9079,
+                20.9079
+              ],
+              [
+                41.57556,
+                21.19781
+              ]
+            ],
+            "z": [
+              2.16,
+              2.5
+            ],
+            "w": 0.04,
+            "every": 0.35,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Short uprights below the guard."
+          },
+          {
+            "line": [
+              [
+                41.57556,
+                21.19781
+              ],
+              [
+                41.20079,
+                21.4453
+              ]
+            ],
+            "z": [
+              2.49,
+              2.55
+            ],
+            "depth": 0.06,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Landing guard. Iron and height reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.57556,
+                21.19781
+              ],
+              [
+                41.20079,
+                21.4453
+              ]
+            ],
+            "z": [
+              2.16,
+              2.5
+            ],
+            "w": 0.04,
+            "every": 0.35,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Short uprights below the guard."
+          },
+          {
+            "line": [
+              [
+                41.20079,
+                21.4453
+              ],
+              [
+                40.7836,
+                21.65036
+              ]
+            ],
+            "z": [
+              2.49,
+              2.55
+            ],
+            "depth": 0.06,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Landing guard. Iron and height reconstructed."
+          },
+          {
+            "line": [
+              [
+                41.20079,
+                21.4453
+              ],
+              [
+                40.7836,
+                21.65036
+              ]
+            ],
+            "z": [
+              2.16,
+              2.5
+            ],
+            "w": 0.04,
+            "every": 0.35,
+            "material": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Short uprights below the guard."
+          }
+        ],
+        "slabs": [
+          {
+            "pts": [
+              [
+                41.48363,
+                18.61687,
+                2.16
+              ],
+              [
+                41.32807,
+                18.77244,
+                2.16
+              ],
+              [
+                42.55313,
+                19.9975,
+                2.16
+              ],
+              [
+                42.65036,
+                19.7836,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.48363,
+                18.61687,
+                1.93
+              ],
+              [
+                41.32807,
+                18.77244,
+                1.93
+              ],
+              [
+                42.55313,
+                19.9975,
+                1.93
+              ],
+              [
+                42.65036,
+                19.7836,
+                1.93
+              ]
+            ],
+            "t": 0.6799999999999999,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.54727,
+                18.68051,
+                1.25
+              ],
+              [
+                41.39171,
+                18.83607,
+                1.4577777777777776
+              ],
+              [
+                42.55313,
+                19.9975,
+                1.4577777777777776
+              ],
+              [
+                42.65036,
+                19.7836,
+                1.25
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                41.32807,
+                18.77244,
+                2.16
+              ],
+              [
+                41.17251,
+                18.928,
+                2.16
+              ],
+              [
+                42.4453,
+                20.20079,
+                2.16
+              ],
+              [
+                42.55313,
+                19.9975,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.32807,
+                18.77244,
+                1.93
+              ],
+              [
+                41.17251,
+                18.928,
+                1.93
+              ],
+              [
+                42.4453,
+                20.20079,
+                1.93
+              ],
+              [
+                42.55313,
+                19.9975,
+                1.93
+              ]
+            ],
+            "t": 0.4722222222222223,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.39171,
+                18.83607,
+                1.4577777777777776
+              ],
+              [
+                41.23615,
+                18.99164,
+                1.6277777777777778
+              ],
+              [
+                42.4453,
+                20.20079,
+                1.6277777777777778
+              ],
+              [
+                42.55313,
+                19.9975,
+                1.4577777777777776
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                41.17251,
+                18.928,
+                2.16
+              ],
+              [
+                41.01694,
+                19.08356,
+                2.16
+              ],
+              [
+                42.32686,
+                20.39348,
+                2.16
+              ],
+              [
+                42.4453,
+                20.20079,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.17251,
+                18.928,
+                1.93
+              ],
+              [
+                41.01694,
+                19.08356,
+                1.93
+              ],
+              [
+                42.32686,
+                20.39348,
+                1.93
+              ],
+              [
+                42.4453,
+                20.20079,
+                1.93
+              ]
+            ],
+            "t": 0.30222222222222217,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.23615,
+                18.99164,
+                1.6277777777777778
+              ],
+              [
+                41.08058,
+                19.1472,
+                1.76
+              ],
+              [
+                42.32686,
+                20.39348,
+                1.76
+              ],
+              [
+                42.4453,
+                20.20079,
+                1.6277777777777778
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                41.01694,
+                19.08356,
+                2.16
+              ],
+              [
+                40.86138,
+                19.23913,
+                2.16
+              ],
+              [
+                42.19781,
+                20.57556,
+                2.16
+              ],
+              [
+                42.32686,
+                20.39348,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.01694,
+                19.08356,
+                1.93
+              ],
+              [
+                40.86138,
+                19.23913,
+                1.93
+              ],
+              [
+                42.19781,
+                20.57556,
+                1.93
+              ],
+              [
+                42.32686,
+                20.39348,
+                1.93
+              ]
+            ],
+            "t": 0.16999999999999993,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                41.08058,
+                19.1472,
+                1.76
+              ],
+              [
+                40.92502,
+                19.30277,
+                1.8544444444444443
+              ],
+              [
+                42.19781,
+                20.57556,
+                1.8544444444444443
+              ],
+              [
+                42.32686,
+                20.39348,
+                1.76
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.86138,
+                19.23913,
+                2.16
+              ],
+              [
+                40.70582,
+                19.39469,
+                2.16
+              ],
+              [
+                42.05816,
+                20.74703,
+                2.16
+              ],
+              [
+                42.19781,
+                20.57556,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.86138,
+                19.23913,
+                1.93
+              ],
+              [
+                40.70582,
+                19.39469,
+                1.93
+              ],
+              [
+                42.05816,
+                20.74703,
+                1.93
+              ],
+              [
+                42.19781,
+                20.57556,
+                1.93
+              ]
+            ],
+            "t": 0.0755555555555556,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.92502,
+                19.30277,
+                1.8544444444444443
+              ],
+              [
+                40.76946,
+                19.45833,
+                1.911111111111111
+              ],
+              [
+                42.05816,
+                20.74703,
+                1.911111111111111
+              ],
+              [
+                42.19781,
+                20.57556,
+                1.8544444444444443
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.70582,
+                19.39469,
+                2.16
+              ],
+              [
+                40.55025,
+                19.55025,
+                2.16
+              ],
+              [
+                41.9079,
+                20.9079,
+                2.16
+              ],
+              [
+                42.05816,
+                20.74703,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.76946,
+                19.45833,
+                1.911111111111111
+              ],
+              [
+                40.61389,
+                19.61389,
+                1.93
+              ],
+              [
+                41.9079,
+                20.9079,
+                1.93
+              ],
+              [
+                42.05816,
+                20.74703,
+                1.911111111111111
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.55025,
+                19.55025,
+                2.16
+              ],
+              [
+                40.39469,
+                19.70582,
+                2.16
+              ],
+              [
+                41.74703,
+                21.05816,
+                2.16
+              ],
+              [
+                41.9079,
+                20.9079,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.61389,
+                19.61389,
+                1.93
+              ],
+              [
+                40.45833,
+                19.76946,
+                1.911111111111111
+              ],
+              [
+                41.74703,
+                21.05816,
+                1.911111111111111
+              ],
+              [
+                41.9079,
+                20.9079,
+                1.93
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.39469,
+                19.70582,
+                2.16
+              ],
+              [
+                40.23913,
+                19.86138,
+                2.16
+              ],
+              [
+                41.57556,
+                21.19781,
+                2.16
+              ],
+              [
+                41.74703,
+                21.05816,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.39469,
+                19.70582,
+                1.93
+              ],
+              [
+                40.23913,
+                19.86138,
+                1.93
+              ],
+              [
+                41.57556,
+                21.19781,
+                1.93
+              ],
+              [
+                41.74703,
+                21.05816,
+                1.93
+              ]
+            ],
+            "t": 0.0755555555555556,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.45833,
+                19.76946,
+                1.911111111111111
+              ],
+              [
+                40.30277,
+                19.92502,
+                1.8544444444444443
+              ],
+              [
+                41.57556,
+                21.19781,
+                1.8544444444444443
+              ],
+              [
+                41.74703,
+                21.05816,
+                1.911111111111111
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.23913,
+                19.86138,
+                2.16
+              ],
+              [
+                40.08356,
+                20.01694,
+                2.16
+              ],
+              [
+                41.39348,
+                21.32686,
+                2.16
+              ],
+              [
+                41.57556,
+                21.19781,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.23913,
+                19.86138,
+                1.93
+              ],
+              [
+                40.08356,
+                20.01694,
+                1.93
+              ],
+              [
+                41.39348,
+                21.32686,
+                1.93
+              ],
+              [
+                41.57556,
+                21.19781,
+                1.93
+              ]
+            ],
+            "t": 0.16999999999999993,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.30277,
+                19.92502,
+                1.8544444444444443
+              ],
+              [
+                40.1472,
+                20.08058,
+                1.76
+              ],
+              [
+                41.39348,
+                21.32686,
+                1.76
+              ],
+              [
+                41.57556,
+                21.19781,
+                1.8544444444444443
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.08356,
+                20.01694,
+                2.16
+              ],
+              [
+                39.928,
+                20.17251,
+                2.16
+              ],
+              [
+                41.20079,
+                21.4453,
+                2.16
+              ],
+              [
+                41.39348,
+                21.32686,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.08356,
+                20.01694,
+                1.93
+              ],
+              [
+                39.928,
+                20.17251,
+                1.93
+              ],
+              [
+                41.20079,
+                21.4453,
+                1.93
+              ],
+              [
+                41.39348,
+                21.32686,
+                1.93
+              ]
+            ],
+            "t": 0.30222222222222217,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.1472,
+                20.08058,
+                1.76
+              ],
+              [
+                39.99164,
+                20.23615,
+                1.6277777777777778
+              ],
+              [
+                41.20079,
+                21.4453,
+                1.6277777777777778
+              ],
+              [
+                41.39348,
+                21.32686,
+                1.76
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                39.928,
+                20.17251,
+                2.16
+              ],
+              [
+                39.77244,
+                20.32807,
+                2.16
+              ],
+              [
+                40.9975,
+                21.55313,
+                2.16
+              ],
+              [
+                41.20079,
+                21.4453,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                39.928,
+                20.17251,
+                1.93
+              ],
+              [
+                39.77244,
+                20.32807,
+                1.93
+              ],
+              [
+                40.9975,
+                21.55313,
+                1.93
+              ],
+              [
+                41.20079,
+                21.4453,
+                1.93
+              ]
+            ],
+            "t": 0.4722222222222223,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                39.99164,
+                20.23615,
+                1.6277777777777778
+              ],
+              [
+                39.83607,
+                20.39171,
+                1.4577777777777776
+              ],
+              [
+                40.9975,
+                21.55313,
+                1.4577777777777776
+              ],
+              [
+                41.20079,
+                21.4453,
+                1.6277777777777778
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                39.77244,
+                20.32807,
+                2.16
+              ],
+              [
+                39.61687,
+                20.48363,
+                2.16
+              ],
+              [
+                40.7836,
+                21.65036,
+                2.16
+              ],
+              [
+                40.9975,
+                21.55313,
+                2.16
+              ]
+            ],
+            "t": 0.23,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                39.77244,
+                20.32807,
+                1.93
+              ],
+              [
+                39.61687,
+                20.48363,
+                1.93
+              ],
+              [
+                40.7836,
+                21.65036,
+                1.93
+              ],
+              [
+                40.9975,
+                21.55313,
+                1.93
+              ]
+            ],
+            "t": 0.6799999999999999,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                39.83607,
+                20.39171,
+                1.4577777777777776
+              ],
+              [
+                39.68051,
+                20.54727,
+                1.25
+              ],
+              [
+                40.7836,
+                21.65036,
+                1.25
+              ],
+              [
+                40.9975,
+                21.55313,
+                1.4577777777777776
+              ]
+            ],
+            "t": 0.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Segmental arch beneath the landing. Curvature reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.41525,
+                19.45999,
+                1.964
+              ],
+              [
+                41.68051,
+                18.44872,
+                1.964
+              ],
+              [
+                41.48363,
+                18.61687,
+                1.964
+              ],
+              [
+                42.36752,
+                19.50076,
+                1.964
+              ]
+            ],
+            "t": 1.964,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.36752,
+                19.50076,
+                1.974
+              ],
+              [
+                41.48363,
+                18.61687,
+                1.974
+              ],
+              [
+                41.68051,
+                18.44872,
+                1.974
+              ],
+              [
+                42.41525,
+                19.45999,
+                1.974
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.46876,
+                19.4272,
+                1.768
+              ],
+              [
+                41.90128,
+                18.31344,
+                1.768
+              ],
+              [
+                41.68051,
+                18.44872,
+                1.768
+              ],
+              [
+                42.41525,
+                19.45999,
+                1.768
+              ]
+            ],
+            "t": 1.768,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.41525,
+                19.45999,
+                1.778
+              ],
+              [
+                41.68051,
+                18.44872,
+                1.778
+              ],
+              [
+                41.90128,
+                18.31344,
+                1.778
+              ],
+              [
+                42.46876,
+                19.4272,
+                1.778
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.52675,
+                19.40318,
+                1.572
+              ],
+              [
+                42.14048,
+                18.21435,
+                1.572
+              ],
+              [
+                41.90128,
+                18.31344,
+                1.572
+              ],
+              [
+                42.46876,
+                19.4272,
+                1.572
+              ]
+            ],
+            "t": 1.572,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.46876,
+                19.4272,
+                1.582
+              ],
+              [
+                41.90128,
+                18.31344,
+                1.582
+              ],
+              [
+                42.14048,
+                18.21435,
+                1.582
+              ],
+              [
+                42.52675,
+                19.40318,
+                1.582
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.58779,
+                19.38852,
+                1.376
+              ],
+              [
+                42.39224,
+                18.15391,
+                1.376
+              ],
+              [
+                42.14048,
+                18.21435,
+                1.376
+              ],
+              [
+                42.52675,
+                19.40318,
+                1.376
+              ]
+            ],
+            "t": 1.376,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.52675,
+                19.40318,
+                1.386
+              ],
+              [
+                42.14048,
+                18.21435,
+                1.386
+              ],
+              [
+                42.39224,
+                18.15391,
+                1.386
+              ],
+              [
+                42.58779,
+                19.38852,
+                1.386
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.65036,
+                19.3836,
+                1.18
+              ],
+              [
+                42.65036,
+                18.1336,
+                1.18
+              ],
+              [
+                42.39224,
+                18.15391,
+                1.18
+              ],
+              [
+                42.58779,
+                19.38852,
+                1.18
+              ]
+            ],
+            "t": 1.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.58779,
+                19.38852,
+                1.19
+              ],
+              [
+                42.39224,
+                18.15391,
+                1.19
+              ],
+              [
+                42.65036,
+                18.1336,
+                1.19
+              ],
+              [
+                42.65036,
+                19.3836,
+                1.19
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.71293,
+                19.38852,
+                0.984
+              ],
+              [
+                42.90848,
+                18.15391,
+                0.984
+              ],
+              [
+                42.65036,
+                18.1336,
+                0.984
+              ],
+              [
+                42.65036,
+                19.3836,
+                0.984
+              ]
+            ],
+            "t": 0.984,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.65036,
+                19.3836,
+                0.994
+              ],
+              [
+                42.65036,
+                18.1336,
+                0.994
+              ],
+              [
+                42.90848,
+                18.15391,
+                0.994
+              ],
+              [
+                42.71293,
+                19.38852,
+                0.994
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.77397,
+                19.40318,
+                0.788
+              ],
+              [
+                43.16024,
+                18.21435,
+                0.788
+              ],
+              [
+                42.90848,
+                18.15391,
+                0.788
+              ],
+              [
+                42.71293,
+                19.38852,
+                0.788
+              ]
+            ],
+            "t": 0.788,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.71293,
+                19.38852,
+                0.798
+              ],
+              [
+                42.90848,
+                18.15391,
+                0.798
+              ],
+              [
+                43.16024,
+                18.21435,
+                0.798
+              ],
+              [
+                42.77397,
+                19.40318,
+                0.798
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.83196,
+                19.4272,
+                0.592
+              ],
+              [
+                43.39944,
+                18.31344,
+                0.592
+              ],
+              [
+                43.16024,
+                18.21435,
+                0.592
+              ],
+              [
+                42.77397,
+                19.40318,
+                0.592
+              ]
+            ],
+            "t": 0.592,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.77397,
+                19.40318,
+                0.602
+              ],
+              [
+                43.16024,
+                18.21435,
+                0.602
+              ],
+              [
+                43.39944,
+                18.31344,
+                0.602
+              ],
+              [
+                42.83196,
+                19.4272,
+                0.602
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.88547,
+                19.45999,
+                0.396
+              ],
+              [
+                43.62021,
+                18.44872,
+                0.396
+              ],
+              [
+                43.39944,
+                18.31344,
+                0.396
+              ],
+              [
+                42.83196,
+                19.4272,
+                0.396
+              ]
+            ],
+            "t": 0.396,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.83196,
+                19.4272,
+                0.406
+              ],
+              [
+                43.39944,
+                18.31344,
+                0.406
+              ],
+              [
+                43.62021,
+                18.44872,
+                0.406
+              ],
+              [
+                42.88547,
+                19.45999,
+                0.406
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                42.9332,
+                19.50076,
+                0.2
+              ],
+              [
+                43.81709,
+                18.61687,
+                0.2
+              ],
+              [
+                43.62021,
+                18.44872,
+                0.2
+              ],
+              [
+                42.88547,
+                19.45999,
+                0.2
+              ]
+            ],
+            "t": 0.2,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                42.88547,
+                19.45999,
+                0.21000000000000002
+              ],
+              [
+                43.62021,
+                18.44872,
+                0.21000000000000002
+              ],
+              [
+                43.81709,
+                18.61687,
+                0.21000000000000002
+              ],
+              [
+                42.9332,
+                19.50076,
+                0.21000000000000002
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.50076,
+                21.36752,
+                1.964
+              ],
+              [
+                39.61687,
+                20.48363,
+                1.964
+              ],
+              [
+                39.44872,
+                20.68051,
+                1.964
+              ],
+              [
+                40.45999,
+                21.41525,
+                1.964
+              ]
+            ],
+            "t": 1.964,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.50076,
+                21.36752,
+                1.974
+              ],
+              [
+                39.61687,
+                20.48363,
+                1.974
+              ],
+              [
+                39.44872,
+                20.68051,
+                1.974
+              ],
+              [
+                40.45999,
+                21.41525,
+                1.974
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.45999,
+                21.41525,
+                1.768
+              ],
+              [
+                39.44872,
+                20.68051,
+                1.768
+              ],
+              [
+                39.31344,
+                20.90128,
+                1.768
+              ],
+              [
+                40.4272,
+                21.46876,
+                1.768
+              ]
+            ],
+            "t": 1.768,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.45999,
+                21.41525,
+                1.778
+              ],
+              [
+                39.44872,
+                20.68051,
+                1.778
+              ],
+              [
+                39.31344,
+                20.90128,
+                1.778
+              ],
+              [
+                40.4272,
+                21.46876,
+                1.778
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.4272,
+                21.46876,
+                1.572
+              ],
+              [
+                39.31344,
+                20.90128,
+                1.572
+              ],
+              [
+                39.21435,
+                21.14048,
+                1.572
+              ],
+              [
+                40.40318,
+                21.52675,
+                1.572
+              ]
+            ],
+            "t": 1.572,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.4272,
+                21.46876,
+                1.582
+              ],
+              [
+                39.31344,
+                20.90128,
+                1.582
+              ],
+              [
+                39.21435,
+                21.14048,
+                1.582
+              ],
+              [
+                40.40318,
+                21.52675,
+                1.582
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.40318,
+                21.52675,
+                1.376
+              ],
+              [
+                39.21435,
+                21.14048,
+                1.376
+              ],
+              [
+                39.15391,
+                21.39224,
+                1.376
+              ],
+              [
+                40.38852,
+                21.58779,
+                1.376
+              ]
+            ],
+            "t": 1.376,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.40318,
+                21.52675,
+                1.386
+              ],
+              [
+                39.21435,
+                21.14048,
+                1.386
+              ],
+              [
+                39.15391,
+                21.39224,
+                1.386
+              ],
+              [
+                40.38852,
+                21.58779,
+                1.386
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.38852,
+                21.58779,
+                1.18
+              ],
+              [
+                39.15391,
+                21.39224,
+                1.18
+              ],
+              [
+                39.1336,
+                21.65036,
+                1.18
+              ],
+              [
+                40.3836,
+                21.65036,
+                1.18
+              ]
+            ],
+            "t": 1.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.38852,
+                21.58779,
+                1.19
+              ],
+              [
+                39.15391,
+                21.39224,
+                1.19
+              ],
+              [
+                39.1336,
+                21.65036,
+                1.19
+              ],
+              [
+                40.3836,
+                21.65036,
+                1.19
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.3836,
+                21.65036,
+                0.984
+              ],
+              [
+                39.1336,
+                21.65036,
+                0.984
+              ],
+              [
+                39.15391,
+                21.90848,
+                0.984
+              ],
+              [
+                40.38852,
+                21.71293,
+                0.984
+              ]
+            ],
+            "t": 0.984,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.3836,
+                21.65036,
+                0.994
+              ],
+              [
+                39.1336,
+                21.65036,
+                0.994
+              ],
+              [
+                39.15391,
+                21.90848,
+                0.994
+              ],
+              [
+                40.38852,
+                21.71293,
+                0.994
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.38852,
+                21.71293,
+                0.788
+              ],
+              [
+                39.15391,
+                21.90848,
+                0.788
+              ],
+              [
+                39.21435,
+                22.16024,
+                0.788
+              ],
+              [
+                40.40318,
+                21.77397,
+                0.788
+              ]
+            ],
+            "t": 0.788,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.38852,
+                21.71293,
+                0.798
+              ],
+              [
+                39.15391,
+                21.90848,
+                0.798
+              ],
+              [
+                39.21435,
+                22.16024,
+                0.798
+              ],
+              [
+                40.40318,
+                21.77397,
+                0.798
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.40318,
+                21.77397,
+                0.592
+              ],
+              [
+                39.21435,
+                22.16024,
+                0.592
+              ],
+              [
+                39.31344,
+                22.39944,
+                0.592
+              ],
+              [
+                40.4272,
+                21.83196,
+                0.592
+              ]
+            ],
+            "t": 0.592,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.40318,
+                21.77397,
+                0.602
+              ],
+              [
+                39.21435,
+                22.16024,
+                0.602
+              ],
+              [
+                39.31344,
+                22.39944,
+                0.602
+              ],
+              [
+                40.4272,
+                21.83196,
+                0.602
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.4272,
+                21.83196,
+                0.396
+              ],
+              [
+                39.31344,
+                22.39944,
+                0.396
+              ],
+              [
+                39.44872,
+                22.62021,
+                0.396
+              ],
+              [
+                40.45999,
+                21.88547,
+                0.396
+              ]
+            ],
+            "t": 0.396,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.4272,
+                21.83196,
+                0.406
+              ],
+              [
+                39.31344,
+                22.39944,
+                0.406
+              ],
+              [
+                39.44872,
+                22.62021,
+                0.406
+              ],
+              [
+                40.45999,
+                21.88547,
+                0.406
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          },
+          {
+            "pts": [
+              [
+                40.45999,
+                21.88547,
+                0.2
+              ],
+              [
+                39.44872,
+                22.62021,
+                0.2
+              ],
+              [
+                39.61687,
+                22.81709,
+                0.2
+              ],
+              [
+                40.50076,
+                21.9332,
+                0.2
+              ]
+            ],
+            "t": 0.2,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Reconstructed curve, risers and span from the frontal silhouettes."
+          },
+          {
+            "pts": [
+              [
+                40.45999,
+                21.88547,
+                0.21000000000000002
+              ],
+              [
+                39.44872,
+                22.62021,
+                0.21000000000000002
+              ],
+              [
+                39.61687,
+                22.81709,
+                0.21000000000000002
+              ],
+              [
+                40.50076,
+                21.9332,
+                0.21000000000000002
+              ]
+            ],
+            "t": 0.04,
+            "material": "stone_weathered",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Stone nosing, dimensions reconstructed."
+          }
+        ],
+        "sheet": "union_national_bank_building_1871",
+        "lettered": [
+          {
+            "board": "life",
+            "text": "LIFE",
+            "dark": true,
+            "z": [
+              12.82,
+              13.72
+            ],
+            "d": 0.56,
+            "back": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "The large word LIFE. Smaller lettering indistinct and omitted. Size, face and colours reconstructed (L-1871-downtown-4192).",
+            "line": [
+              [
+                39.62394,
+                20.47656
+              ],
+              [
+                38.7542,
+                21.3463
+              ]
+            ]
+          },
+          {
+            "board": "crown",
+            "text": "YUNKERS",
+            "dark": false,
+            "z": [
+              21.12,
+              22.08
+            ],
+            "d": 0.12,
+            "back": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Tentative reading of the large letters on the crown, without an attribution. Size, face and colours reconstructed (L-1871-downtown-4192).",
+            "line": [
+              [
+                41.82304,
+                18.27746
+              ],
+              [
+                39.27746,
+                20.82304
+              ]
+            ]
+          },
+          {
+            "board": "printers",
+            "text": "P. L. HANSCOM & CO.   FINE JOB PRINTERS",
+            "dark": true,
+            "z": [
+              15.06,
+              15.64
+            ],
+            "d": 0.43,
+            "back": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate",
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "Printer band on the right. Edwards lists P. L. Hanscom & Co., printers, at 108 LaSalle. Size, face and colours reconstructed (L-1871-downtown-4192).",
+            "block": 0,
+            "face": "N",
+            "s0": 0.33,
+            "s1": 13.0
+          },
+          {
+            "board": "printers_low",
+            "text": "FINE JOB PRINTING",
+            "dark": true,
+            "z": [
+              10.76,
+              11.28
+            ],
+            "d": 0.4,
+            "back": "iron",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate",
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "Lower shaded band reconstructed from the printer wording above. Size, face and colours reconstructed (L-1871-downtown-4192).",
+            "block": 0,
+            "face": "N",
+            "s0": 6.95,
+            "s1": 15.86
+          }
+        ],
+        "note": "Built to Andreas's engraving of the Union National Bank Building (vol. 2, p. 620). The print shows the door facing the intersection. Landing geometry, signs, tones and bay spacing are inferred.",
+        "sources": [
+          "andreas_1885_v2_union_national_bank_building_plate",
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_union_national_bank_building_plate",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Built to Andreas's engraving of the Union National Bank Building (vol. 2, p. 620). The print shows the door facing the intersection. Landing geometry, signs, tones and bay spacing are inferred."
+    },
+    "function": {
+      "value": "bank",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2_union_national_bank_building_plate"
+      ],
+      "note": "'Union National Bank, W. F. Coolbaugh, pres. ... LaSalle, cor. Washington' (Edwards 1871)."
+    },
+    "built": {
+      "value": 1867,
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "After 1866, when the bank was still at Lake and LaSalle (Andreas vol. 2, p. 630); the year is not read."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_union_national_bank_building_plate",
+      "citation": "Wood engraving 'UNION NATIONAL BANK BUILDING, CORNER OF LA SALLE AND WASHINGTON STREETS.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 620.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the fronts, storeys and bays",
+        "the corner pavilion and door"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805).",
+        "The newspaper and publication offices and the hotels of 1871 by name and printed address (classified pp. 1030-1031 and 1053-1054; T-4192 round 4)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing.",
+        "Which building on its block face, or which floor, a listed office or hotel occupied."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE UNION NATIONAL BANK BUILDING, built by T-4192 for the 1871 scene: the Union National Bank at 'LaSalle, cor. Washington' and the Union Building at 'LaSalle, sw. cor. Washington' (Edwards 1871). Andreas engraves it (vol. 2, p. 620): a low basement with four storeys of arched openings above, the bank's corner door up a flight of steps, a long Washington Street front. It burned in the fire.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/union_national_bank_building_1871__bank_building_by_1871.light.glb"
+  }
+}

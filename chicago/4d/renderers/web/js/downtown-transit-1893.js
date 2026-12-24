@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { lettering } from './fair-signs-1893.js';
 import { sculpture } from './basin-mesh.js';
+import { cableRuns } from './cable-run-1893.js';
 
 const iron=0x3f4642, timber=0x6d4933, steel=0x898b83, glass=0x40545b;
 const rect=(x,a,b,w)=>[[x-w,a],[x+w,a],[x+w,b],[x-w,b]];
@@ -196,7 +197,7 @@ function market(g,s,ground,out,full) {
 
 const mix=(p,q,t)=>p.map((a,j)=>a+(q[j]-a)*t);
 const len=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
-function offset(path,d) {
+export function offset(path,d) {
   const normals=path.slice(1).map((p,i)=>{
     const q=path[i], l=len(p,q);
     return [(p[1]-q[1])/l,(q[0]-p[0])/l];
@@ -207,7 +208,7 @@ function offset(path,d) {
     return [e+k*(a[0]+b[0]),n+k*(a[1]+b[1])];
   });
 }
-function turnout(path) {
+export function turnout(path) {
   const curve=[];
   path.forEach((p,i)=>{
     const a=path[i-1],b=path[i+1];
@@ -221,13 +222,16 @@ function turnout(path) {
   return curve;
 }
 
-function cableTrain(g,s,p,q,ground,out,lift,full) {
+/** T-4414: `wheels:false` leaves the wheels to cable-run-1893.js, which turns them; `only` draws that car alone. */
+export function cableTrain(g,s,p,q,ground,out,lift,full,{wheels=true,only=null}={}) {
   const state=s.id.endsWith('state_cable');
   const paint=state?0x792d22:0x255048, brass=0xd4a34a;
   const angle=Math.atan2(q[0]-p[0],p[1]-q[1]), cos=Math.cos(angle), sin=Math.sin(angle);
-  const destinations=[state?'SIXTY-THIRD ST.':'JACKSON PARK',...Array(s.trailer_count ?? 0).fill(s.trailer_destination)];
+  // (a line may sign its own grip car: the Cottage Grove cars by the fair, cottage-cable-1893.js)
+  const destinations=[s.destination ?? (state?'SIXTY-THIRD ST.':'JACKSON PARK'),...Array(s.trailer_count ?? 0).fill(s.trailer_destination)];
   const spacing=8.16;
   for(const [i,destination] of destinations.entries()) {
+    if(only!==null && i!==only) continue;
     const [e,n]=mix(p,q,.5-i*spacing/len(p,q)), y=ground(e,n)+lift;
     const pos=(x,h,z)=>[e+x*cos+z*sin,y+h,-n+z*cos-x*sin];
     const box=(x,h,z,w,b,d,c)=>g.box(pos(x,h,z),[w,b,d],c,angle);
@@ -252,7 +256,7 @@ function cableTrain(g,s,p,q,ground,out,lift,full) {
     for(const sign of [-1,1]) {
       box(sign*.83,.42,0,.105,.19,4.56,iron);
       for(const z of [-2,2]) {
-        g.rod(pos(sign*.67,.33,z),pos(sign*.83,.33,z),.33,.33,iron,12);
+        if(wheels) g.rod(pos(sign*.67,.33,z),pos(sign*.83,.33,z),.33,.33,iron,12);
         box(sign*.92,.34,z,.13,.18,.18,steel);
       }
       for(const z of [-3,-1,1,3])box(sign*1.1,.52,z,.15,.19,.086,iron);
@@ -299,12 +303,37 @@ function cableTrain(g,s,p,q,ground,out,lift,full) {
 
 // From the northern turn to Van Buren, use the southbound street axes
 // once, regardless of which carrier also uses the opposite side of the street.
-function sidewalks(g,s,ground,full) {
-  const axis=s.path.slice((s.path.length+1)/2,-1);
-  const width=s.id.endsWith('state_cable')?12.87:10.87;
-  for(let i=1;i<axis.length;i++) {
-    const a=axis[i-1], b=axis[i], length=len(a,b);
-    const count=Math.ceil((length-13)/(full?2.1:7));
+// T-4414: and the northbound legs no southbound axis runs along (Wabash north of Randolph,
+// Michigan), so every street a cable car stops in has its walks.
+export function walkAxes(s,transit=[s]) {
+  const south=c=>c.path.slice((c.path.length+1)/2,-1);
+  const segs=c=>south(c).slice(1).map((b,i)=>[south(c)[i],b]);
+  const own=segs(s).map(([a,b])=>({a,b,width:s.id.endsWith('state_cable')?12.87:10.87}));
+  const drawn=transit.filter(c=>c.kind==='cable').flatMap(segs);
+  const near=(p,[a,b])=>{
+    const l=len(a,b), t=((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/(l*l);
+    return t>-.05 && t<1.05 && Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))/l<8;
+  };
+  const north=s.path.slice(0,(s.path.length+1)/2);
+  const more=north.slice(1).map((b,i)=>[north[i],b]).filter(([a,b])=>
+    len(a,b)>=60 && Math.abs(b[1]-a[1])>2*Math.abs(b[0]-a[0]) && !drawn.some(d=>near(a,d) && near(b,d)))
+    .map(([a,b])=>{
+      // the line's own street further on (State below Van Buren) keeps its width
+      const along=([p,q],x)=>Math.abs((x[0]-p[0])*(q[1]-p[1])-(x[1]-p[1])*(q[0]-p[0]))/len(p,q)<8;
+      return {a,b,width:own.some(({a:p,b:q})=>along([p,q],a) && along([p,q],b)) ? own[0].width : 10.87};
+    });
+  // And the cross streets a line turns along (Madison, Randolph, Lake): fronts stand 10.9-11 m
+  // from these axes, and the walks stop short of the north-south walks at each end (`inset`), which
+  // already cover the corners.
+  const cross=s.path.slice(1).map((b,i)=>[s.path[i],b]).filter(([a,b])=>
+    len(a,b)>=60 && Math.abs(b[0]-a[0])>2*Math.abs(b[1]-a[1]))
+    .map(([a,b])=>({a,b,width:10.87,inset:13.5}));
+  return [...own,...more,...cross];
+}
+function sidewalks(g,s,ground,full,transit) {
+  for(const {a,b,width,inset=6.5} of walkAxes(s,transit)) {
+    const length=len(a,b);
+    const count=Math.ceil((length-2*inset)/(full?2.1:7));
     const tangent=[(b[0]-a[0])/length,(b[1]-a[1])/length];
     function point(t,d,h=.085) {
       const e=a[0]+t*tangent[0]+d*tangent[1];
@@ -312,7 +341,7 @@ function sidewalks(g,s,ground,full) {
       return [e,ground(e,n)+h,-n];
     }
     for(let j=0;j<count;j++)for(const sign of [-1,1]) {
-      const start=6.5+j*(length-13)/count, end=6.5+(j+1)*(length-13)/count;
+      const start=inset+j*(length-2*inset)/count, end=inset+(j+1)*(length-2*inset)/count;
       const p=(t,d,h)=>point(t,sign*d,h);
       g.quad(p(start,6.34),p(end,6.34),p(end,width),p(start,width),[0xb1a695,0xb5ab98,0xada393][j%3]);
       g.quad(p(start,6),p(end,6),p(end,6.34),p(start,6.34),0x948a79);
@@ -329,9 +358,9 @@ function tracks(g,s,ground,out,full) {
   for(const shift of cable?[1.76]:[-2.12,2.12]) {
     let path=offset(s.path,shift);
     if(cable) {
-      sidewalks(g,s,ground,full);
-      // Both grips face south in the return tracks between Adams and Monroe.
-      cableTrain(g,s,path.at(-5),path.at(-4),ground,out,lift,full);
+      // (a line laid where the scene draws its own walks, or none, draws none: `walks: false`)
+      if(s.walks!==false) sidewalks(g,s,ground,full,out.transit);
+      // T-4414: the trains run now (cable-run-1893.js), so none stands parked on the return track.
       path=turnout(path);
     }
     const points=[path[0]];
@@ -366,10 +395,16 @@ function tracks(g,s,ground,out,full) {
   }
 }
 
-export function createDowntownTransit(transit,ground,confidence,detail) {
-  const out={pieces:[],footprints:[],decks:[],buildings:0};
+export function createDowntownTransit(transit,ground,confidence,detail,streets=[]) {
+  const out={pieces:[],footprints:[],decks:[],buildings:0,transit:transit ?? []};
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side:THREE.DoubleSide});
   confidence?.patch(material);
+  // T-4414: the cable trains run (cable-run-1893.js), riders aboard.
+  if((transit ?? []).some(s=>s.kind==='cable')) {
+    out.cable=cableRuns({transit,streets,ground,material,full:detail==='full'});
+    const site=transit.find(s=>s.kind==='cable');
+    for(const piece of out.cable.meshes) out.pieces.push({piece,pick:()=>transit.find(s=>piece.name.startsWith(s.id)) ?? site});
+  }
   for(const site of transit ?? []) {
     const g=sculpture();
     const draw=site.kind==='bridge'?bridge:site.kind==='quay'?market:tracks;

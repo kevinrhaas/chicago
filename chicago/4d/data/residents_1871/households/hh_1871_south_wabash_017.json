@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_017",
  "scene": "1871",
- "name": "Thomas Cain's lodging at 20 Harmon ct.",
+ "name": "Mark T. Green's lodging at 42 Harrison",
  "head": "hh_1871_south_wabash_017_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0086_001_n_03",
+   "place_or_structure_id": "context1871_core_0088_001_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Cain at 20 Harmon ct. (p. 176); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mark T. Green at 42 Harrison (p. 373); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 176",
-   "claim": "The head of the household as the alphabetical directory prints them: Cain Thomas, conductor, r. 20 Harmon ct.. The rest of the household is reconstructed."
+   "locator": "p. 373",
+   "claim": "The head of the household as the alphabetical directory prints them: Green Mark T, no calling printed, r. 42 Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_017_1",
-   "name": "Thomas Cain",
+   "name": "Mark T. Green",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 33,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "conductor",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 176."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 176: printed 'Cain Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 373: printed 'Green Mark T', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 176)",
+     "value": "As Edwards' 1871 directory prints it (p. 373)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "20 Harmon ct.",
+     "value": "42 Harrison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Conductor",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 176",
-     "claim": "Cain Thomas, conductor, r. 20 Harmon ct."
+     "locator": "p. 373",
+     "claim": "Green Mark T, no calling printed, r. 42 Harrison"
     }
    ],
    "history": {
@@ -133,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Cain, conductor, living at 20 Harmon ct. (p. 176). He was born about 1838 in Vermont and came to Chicago about 1862. He works as a conductor, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mark T. Green living at 42 Harrison (p. 373). He was born about 1838 in Vermont and came to Chicago about 1862. The family's church is Second Presbyterian."
     ]
    }
   }

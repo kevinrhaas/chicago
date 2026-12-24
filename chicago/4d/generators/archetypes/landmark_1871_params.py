@@ -42,7 +42,10 @@ OPENINGS = ("flat", "segment", "round", "pair_round", "store", "door_round", "do
 HOODS = ("none", "cornice", "arch", "pediment", "segment", "crown")
 CAPS = ("dome", "bell", "pyramid", "flat", "lantern_dome")
 FACES = ("S", "N", "E", "W")
-MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb")   # T-4147
+MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb", "cross")   # T-4147; T-4194 the cross
+CROSS_STYLES = ("wood", "stone", "monument")   # T-4194
+CROSS_PAINTS = ("black", "white", "blue", "red", "bare")
+CROSS_ENDS = ("plain", "pointed")
 MARKER_TOPS = ("round", "segmental", "shouldered", "pointed", "flat")
 
 
@@ -91,6 +94,11 @@ class LandmarkParams:
                     raise ParamError(f"{where}: a marker's lettered front faces one of {FACES}")
                 if not (-90.0 <= mk.get("lean", 0.0) <= 90.0) or not (0.03 <= mk.get("thick", 0.08) <= 0.3):
                     raise ParamError(f"{where}: a marker leans -90 to 90 degrees and is 0.03-0.3 m thick")
+                if mk.get("kind") == "cross" and (mk.get("style", "wood") not in CROSS_STYLES
+                                                  or mk.get("paint", "black") not in CROSS_PAINTS
+                                                  or mk.get("ends", "plain") not in CROSS_ENDS):
+                    raise ParamError(f"{where}: a cross's style is one of {CROSS_STYLES}, its paint one of "
+                                     f"{CROSS_PAINTS} and its ends one of {CROSS_ENDS}")
             roof = b.get("roof") or {"kind": "flat"}
             if roof.get("kind") not in ("flat", "mansard", "hip", "gable"):
                 raise ParamError(f"{where}: roof kind must be flat, mansard, hip or gable")

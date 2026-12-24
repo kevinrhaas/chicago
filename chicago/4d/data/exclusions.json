@@ -366,6 +366,48 @@
         "nrhp_2003_reid_house_nomination",
         "sanborn_1911_chicago_v3_sheet_35"
       ]
+    },
+    {
+      "id": "mccormick_house_1871",
+      "name": "Cyrus H. McCormick's house",
+      "scenes": [
+        "1871"
+      ],
+      "reason": "NO SEAT — Andreas engraves its ruins, but no source read gives where it stood, so it is not drawn.",
+      "detail": "T-4195: Andreas's History of Chicago (vol. 2, p. 747) prints the engraving 'Ruins, C. H. McCormick's residence', and Colbert and Chamberlin name McCormick among the heaviest losers. Neither gives the house's street. Edwards' 1871 directory has 'McCormick C. H. (C. H. McCormick & Co.), r. N. Y.', a New York residence; Leander J. McCormick, his brother, is 'r. 78 Rush'. Without a period street or block, choosing one would invent the house's place. A directory, deed or newspaper notice naming the street would let it be built to the engraving. Round 4 (2026-12-19) searched again: the engraving is Cyrus H. McCormick's (Andreas's caption 'Ruins, C. H. McCormick's residence', in the North Division narrative; index 'McCormick's residence, ruins . 747'), and Colbert and Chamberlin put 'Mr. McCormick, the millionaire of the reaper trade, and other north-side nabobs' among the fugitives on the prairie and say 'each of the McCormicks owned many stores and houses', so the house was on the North Side but may have been one he owned rather than lived in. No street was found in Andreas's fire chapter, Sheahan and Upton (1871), Colbert and Chamberlin's lists of losses (which name only McCormick's blocks at Lake and Michigan Avenue and at Randolph and Dearborn, and the reaper works), the Internet Archive's full-text search for the residence by name, or the Wisconsin Historical Society's McCormick pages (which give only the house built at 675 Rush Street after the fire). Still not built.",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871",
+        "colbert_chamberlin_1871_great_conflagration"
+      ]
+    },
+    {
+      "id": "the_sands_1871",
+      "name": "The Sands (the shore north of the river's mouth)",
+      "scenes": [
+        "1871"
+      ],
+      "reason": "GONE BY 1871 — the shanties on the Sands were torn down and burned in April 1857, so nothing of them is drawn in 1871.",
+      "detail": "T-4196: Andreas (vol. 1, p. 158, under 1857): 'April 20, in a moral spasm a mob tore down nine buildings, and burned six others, thereby breaking up, what were termed in the papers the \"Dens on the Sands.\"' Colbert and Chamberlin (1871, about p. 223), describing the shore in October 1871: the Sands had been 'famous, or, rather, infamous, in years agone' until the mayor let the buildings burn, and 'Their place had never been fully occupied'. Whatever stood on the strip in 1871 is not drawn as the Sands' houses. This is not lake_shore_sands_1871, the open beach by the old City Cemetery where people fled the fire, which stands.",
+      "sources": [
+        "andreas_1884_v1",
+        "colbert_chamberlin_1871_great_conflagration"
+      ]
+    },
+    {
+      "id": "washington_skating_park_ice_ground_1871",
+      "name": "Washington Skating Park's ice ground (Randolph, Sheldon, Washington and Ada streets)",
+      "scenes": [
+        "1871"
+      ],
+      "reason": "NOT KNOWN TO BE KEPT IN 1871 — the park's ground is sourced (the whole block south of its hall), but no notice of the park after February 1867 was found, so its ice is not drawn in winter or summer.",
+      "detail": "T-4194: the Chicago Tribune of 11 November 1862 reports the West Side skating park's ground as the block 'bounded by Washington, Sheldon, Randolph, and Ada streets, some 488 feet square, covering nearly five acres', to be enclosed, piped, given fire plugs and ditched. Its notices (open afternoons and evenings, bands, moonlight, masquerades, skates to rent, a balloon ascension in July 1864, a floral festival in May 1866) run from January 1863 to January 1867; Andreas has curling there on 17 January 1867 and a tournament was advertised for 11-12 February 1867. The covered West Side Rink opened at Randolph and Ada in August 1866 (Andreas; Edwards 1871, 'Randolph, se. cor. Ada'). The Internet Archive's full-text search finds no Chicago notice of the Washington Skating Park after February 1867, and the Tribune's skating columns of December 1867 to February 1871 (about 340 issues scanned) advertise the other parks and rinks and never this one. Edwards's 1871 directory still lists WASHINGTON SKATING PARK HALL, which stands, but not the park. Drawing the block as a flooded rink in 1871 would assert a use no source of 1868-71 gives; what the ground was in 1871 (kept, let, sold, built on) is unknown, and the scene's reconstructed houses stand on it as on any West Side block. A notice, atlas or deed of 1868-71 showing the park still kept would let the ice be laid on the block.",
+      "sources": [
+        "chicago_tribune_1862_11_11_washington_skating_park",
+        "chicago_tribune_1863_1867_washington_skating_park_notices",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ]
     }
   ],
   "watch_list_doc": "Structures whose 1835 status is genuinely uncertain rather than excluded — the third category, between a building that stands and one that was researched and left out. They belong in the dataset with honest confidence, and they are listed here so nobody promotes them to documented without new evidence. That last sentence was unenforced prose until 2026-08-10: `original` on each entry is the free-text line it was written as, kept verbatim because this file's rule is that a finding is added to and not rewritten. Entries opened since carry `opened` instead, because there is no scaffold line to keep.",

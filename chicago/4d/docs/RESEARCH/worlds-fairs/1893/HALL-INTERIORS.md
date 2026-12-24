@@ -1,6 +1,6 @@
 # Looking through the doors of five exhibition halls
 
-At the Golden Door, look through the right opening for a carriage and a model ship. Follow the lagoon to the Palace of Fine Arts and look between the columns, just off the centre of the stair. In Manufactures the broad aisle leads the eye towards a clock. Entering the buildings on foot remains outside this reconstruction.
+At the Golden Door, look through the right opening for a carriage and a model ship. Follow the lagoon to the Palace of Fine Arts and look between the columns, just off the centre of the stair. In Manufactures the broad aisle leads the eye towards a clock. Entering the buildings on foot remains outside this reconstruction. Visitors stand at the exhibits and come and go through the far openings, as many as the day's crowd indoors at the hour gives (liberty L-1893-hall-visitors-4430, T-4430).
 
 ## Evidence and liberties · T-4264
 
@@ -35,10 +35,10 @@ This is a review of the current geometry and existing photographic controls. Sev
 | Fisheries | Plate 53 supports the waterfront group and curved ranges. The conical roofs and supports need additional views at the waterline. |
 | Illinois | Plate 47 and Arnold’s view support the dome and pediments. The lantern reads low and the east shore needs its own registration check. |
 | Government | Plate 54 and Flinn p. 115 constrain the rectangular iron and glass hall. Flag arrangements, drum openings and landscape colours need further comparison. |
-| Choral Hall | Plate 42 shows a temple front. The current dome and projecting masses still lack a complete order, pediment and approach. |
+| Choral Hall | [Plate 42 and the lagoon portico](CHORAL-HALL.md) show five recessed bays below a level cornice. The doors stay closed. |
 | Forestry | The [bark-column veranda](FORESTRY-VIEWS.md) is open on all four sides. The timber hall behind it remains closed. |
 | Peristyle | Plates 12–14 and Flinn pp. 41–42 support the colonnade and chariot. The existing lettering, arch soffits and sculptural silhouettes remain interpretations. |
-| Merchant Tailors | The portico mass is registered near Fisheries. The classical porch and stair proportions remain unresolved. |
+| Merchant Tailors | [Plate 58 and the private landing](MERCHANT-TAILORS.md) give the six-column porch and waterside stair. The west approach is reconstructed. |
 
 ## Verification
 

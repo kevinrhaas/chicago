@@ -284,6 +284,17 @@ AMBIGUOUS_LEAVES = frozenset({
     # above: qualified by its data parent, so the day a card prints a soldier's company it
     # declares the expression and never reaches here.
     "company",
+    # The flora palette's `lod.near_m` / `lod.far_m` (banked unread) share their names with
+    # the 1871 ball game's stands hum (`city-audio.js` reads `stands.near_m` / `.far_m` off
+    # the audio placement, T-4175 round four), and a bare-name scan handed that read to the
+    # palette. Qualified by `lod`, as `company` above is.
+    "near_m", "far_m",
+    # T-4293's build order for people (`human-approach.js` writes and `humans.js` reads
+    # `a.approach.rank`, a figure's place in the build queue in metres) shares its name
+    # with `persons[].reconstruction.rank`, which no card prints. A bare-name scan handed
+    # the queue's read to the reconstruction. Qualified by `reconstruction`, as `company`
+    # above is, so the day a card prints a person's rank it declares the expression.
+    "rank",
 })
 
 # Unread leaves the reverse scan of assertion 3 cannot attribute, STATED rather

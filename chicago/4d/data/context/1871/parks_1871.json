@@ -793,6 +793,132 @@
     }
    ],
    "says": "Sixty acres on the lake shore north of the old City Cemetery, 'the only park in the city which presents any variety of surface'. By 1868 its drives and gravel walks were laid, small lakes dug and its ground planted; the plan of 1870 shows two lakes and a pond among looping drives and walks between Webster Avenue and the Milliman tract."
+  },
+  {
+   "id": "catholic_cemetery",
+   "name": "The Catholic Cemetery",
+   "polygon": [
+    [
+     678.6,
+     2346.3
+    ],
+    [
+     910.0,
+     2346.3
+    ],
+    [
+     851.0,
+     2655.0
+    ],
+    [
+     804.0,
+     2662.0
+    ],
+    [
+     804.0,
+     2699.5
+    ],
+    [
+     673.1,
+     2699.5
+    ],
+    [
+     675.9,
+     2519.7
+    ]
+   ],
+   "placed_by": "between North Dearborn Street's east walk, Schiller Street's north walk, the 1870 plan's shore and North Avenue's line, the Lake Hospital's ground at the north-east corner left out",
+   "state": "the old Catholic burial ground, burials stopped and the removals to Calvary begun, grass-grown behind a board fence",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City and County Record, Cemeteries: 'CATHOLIC \u2014 On North side, bet. Schiller and North av. Office, 15 East Madison. T. D. Guinea, supt.'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "CATHOLIC CEMETERY lettered between Schiller Street and North Avenue, Dearborn Street to the lake"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative: William H. Clarke's residence 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and about two blocks south of the old Chicago Cemetery'"
+    }
+   ],
+   "says": "The old Catholic Cemetery on the lake shore, between Schiller Street and North Avenue from Dearborn Street to the lake, south of the City Cemetery. Burials there had stopped and its dead were being moved to Calvary; houses on Dearborn Street faced it across the street.",
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194"
+  },
+  {
+   "id": "ogdens_grove",
+   "name": "Ogden's Grove",
+   "polygon": [
+    [
+     -1232.7,
+     2993.8
+    ],
+    [
+     -1232.8,
+     3000.2
+    ],
+    [
+     -1225.9,
+     3000.8
+    ],
+    [
+     -1146.5,
+     3001.7
+    ],
+    [
+     -1142.8,
+     2995.8
+    ],
+    [
+     -1138.4,
+     2990.6
+    ],
+    [
+     -1069.8,
+     2924.5
+    ],
+    [
+     -1114.6,
+     2878.6
+    ]
+   ],
+   "placed_by": "on the north-east side of Clybourn Avenue at Willow Street, the corner the directories and notices name, between the walks of Clybourn Avenue, Sheffield Avenue, Willow Street and Bissell Street, cut off 165 m down Clybourn Avenue",
+   "state": "a wooded picnic and beer grove, its hall and saloon on Clybourn Avenue, open on summer Sundays",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "alphabetical list: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'"
+    },
+    {
+     "id": "abendpost_1891_1903_ogdens_grove_notices",
+     "locator": "'OGDEN'S GROVE, Clybourn u. Willow' (1891); 'Ecke Willow und Clybourn Aves.' (1892); 'Clybourn Avenue und Willow Strasse' (1903)"
+    },
+    {
+     "id": "spies_trial_abstract_1887_ogdens_grove",
+     "locator": "'a picnic at Ogden's Grove on Willow street, on the north side' (1885); 'the prairie, about Clybourn avenue, behind Ogden's Grove'"
+    },
+    {
+     "id": "chicago_tribune_1875_1876_ogdens_grove",
+     "locator": "'Ogden's Grove on Clybourn avenue' (3 July 1876), reached 'west on North avenue'; 'Clybourn A. cars run to the Grove' (1 August 1875)"
+    },
+    {
+     "id": "hollister_1888_picnic_grounds_guide",
+     "locator": "'Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove, should be seen for dates.'"
+    },
+    {
+     "id": "great_fire_leading_newspaper_accounts_1871",
+     "locator": "'till it reached Wright's grove, and Ogden's grove, where it did not progress so easily amid the wet timber'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative, North Division: 'until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber'"
+    }
+   ],
+   "says": "Ogden's Grove, a German picnic and beer grove on Clybourn Avenue at Willow Street, kept by Peter Rinderer, with a hall and saloon on the avenue. Societies marched out to it for summer festivals. On the night of the fire its wet timber slowed the flames at the north edge, and the grove was not burned.",
+   "ticket": "T-4194",
+   "liberty": "L-1871-ogdens-grove-4194"
   }
  ]
 }

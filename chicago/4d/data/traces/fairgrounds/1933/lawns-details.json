@@ -1,0 +1,4964 @@
+{
+ "references": [
+  {
+   "title": "1933 Official Guide, Places to Rest and Picnic Grounds",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n156/mode/1up",
+   "reading": "Printed p. 145: thousands of gayly colored chairs and benches are scattered throughout the grounds, and a large area south and east of the U.S. Government Building on the lake front is set aside as picnic grounds with free conveniences, beside the Boy Scouts' camp. The guide gives no plan, colours or number of tables; positions, colours and furniture forms are estimates."
+  },
+  {
+   "title": "1933 Official Guide, picnic grounds lakeward of the Government Building",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n147/mode/1up",
+   "reading": "Printed p. 136 repeats that picnic grounds lie lakeward from the Government building on Northerly Island, where visitors may take their own lunches. The tables, their grouping and number are reconstructed."
+  },
+  {
+   "title": "1933 Official Guide, dining: sandwich shops and hot dog stands",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n147/mode/1up",
+   "reading": "Printed p. 136: innumerable sandwich shops, hot dog stands and specialty concessions are scattered through the grounds. The concession register on p. 185 lists Century Griddles with 47 sandwich shops; neither page places them."
+  },
+  {
+   "title": "Lohr, Fair Management, giant umbrellas",
+   "url": "https://archive.org/details/fairmanagement00lohrrich/page/94/mode/1up",
+   "reading": "P. 94: giant umbrellas with gay coloured covers were spotted about the grounds, a pipe ring suspended from a centre column and guyed carrying the canvas, each large enough to accommodate eight benches. Height, diameter, colours and sites are estimates."
+  },
+  {
+   "title": "Lohr, Fair Management, food and drink stands",
+   "url": "https://archive.org/details/fairmanagement00lohrrich/page/166/mode/1up",
+   "reading": "Pp. 165-166 count the stands: Crown Food fifty for hot dogs and sandwiches, Coca Cola forty, Orange Crush sixty, ice cream thirty-three, popcorn forty, candies fifty and fifty souvenir stands among others, well distributed over the grounds and usually in grouped shopping centres. No stand plan or address is given; each group's site and colours are reconstructed."
+  },
+  {
+   "title": "Lohr, Fair Management, drinking fountains",
+   "url": "https://archive.org/details/fairmanagement00lohrrich/page/249/mode/1up",
+   "reading": "Printed p. 249 records thirty circular drinking fountains with fifteen fixtures each. The retrospective account does not list sites or dates of installation. The dimensions, materials, spout mechanism and drain are inferred."
+  },
+  {
+   "title": "Lohr, Fair Management, waste paper containers; Bartley's visitor instructions",
+   "url": "https://archive.org/details/fairmanagement00lohrrich/page/263/mode/1up",
+   "reading": "P. 263 lists folding chairs, benches, mushroom lamps and waste paper containers among the articles sold off after the fair; E. Ross Bartley's June 1933 instructions ask visitors to use the waste cans distributed around the grounds. The can's form and green paint are estimates."
+  },
+  {
+   "title": "Kaufmann & Fabry, A Century of Progress Exposition, Chicago, 1933 (panorama)",
+   "url": "https://www.loc.gov/pictures/item/2007663370/",
+   "reading": "The panorama from the west shows the grounds inside the fence thick with small structures, trees and people between the large halls, rather than open lawn. At the print's resolution individual stands and seats cannot be counted or placed."
+  },
+  {
+   "title": "Chicago Sunday Tribune, 4 June 1933, p. 12: Pabst Blue Ribbon Casino advertisement",
+   "url": "https://lib.msu.edu/branches/dmc/tribune/detail.jsp?id=14110",
+   "reading": "Open-air gardens for 2,500 round the casino, drawn with tables under small umbrellas, and a canopy-covered dance floor. The advertisement gives no plan; the table positions, count and parasol colours here are estimates."
+  },
+  {
+   "title": "The Billboard, 3 June 1933, p. 61: Seminole Indian Village and Alligator Farm",
+   "url": "https://archive.org/details/sim_billboard_1933-06-03_45_22/page/n60/mode/1up",
+   "reading": "Names the Midway show and describes its grass huts, palmetto trees and coconut palms. Their number, size and places, and the tubs they are drawn in, are estimates."
+  },
+  {
+   "title": "Bartley, Helpful Information for Visitors to Century of Progress, June 1933",
+   "url": "https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=9",
+   "reading": "Printed p. 8 places drinking fountains inside nearly every large building. The leaflet does not specify their shape or whether these were among the thirty units in Lohr."
+  }
+ ],
+ "notes": [
+  "T-4403. The guide and Lohr's account record seats, picnic grounds, umbrellas, stands, fountains and waste cans across the grounds but give no plan for them. Each group here is placed on a lawn that is open in the model, clear of the mapped walks, buildings, water and the walking parties.",
+  "Only the Northerly Island picnic grounds have a stated place. Every other site, the grouping of stands into small shopping rows, all colours and every count are reconstructed and recorded as a liberty.",
+  "The lawn south of the Horticultural Building is left open on purpose: the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, which are not yet built.",
+  "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed.",
+  "T-4435. The Midway’s end lawns (the two south of the Oriental Village gate, the one north of the amusement court, the long lawn beside it and the triangle at the south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed.",
+  "T-4445. The April Sanborn marks the lawn south of the Streets of Paris only as the dashed India parcel, with nothing built on it; there the model sets a giant umbrella ringed with benches, a short row of food stands, a drinking fountain, waste cans and folding chairs. Every position, count and colour is reconstructed.",
+  "T-4500. The nine lawn fountains and twenty-one on hall approaches represent Lohr’s thirty as a July 1 estimate. The last reference supports giving priority to large halls. Since their interiors are closed, the outdoor placements stand in for service at those buildings. No particular spot or exterior installation is attested.",
+  "T-4502. The guide allows visitors to bring lunch. At twelve reconstructed tables, lunch_diagonal selects two occupied places across the table, positive for the left near and right far seats in table space and negative for the other pair. Wrapped sandwiches, paper sacks, cups, board joints and iron fixings are inferred."
+ ],
+ "sites": [
+  {
+   "kind": "table",
+   "e": 2604.52,
+   "n": -2895.14,
+   "height": 0.76,
+   "yaw": 77.98,
+   "ref": 1,
+   "lunch_diagonal": 1
+  },
+  {
+   "kind": "table",
+   "e": 2605.3,
+   "n": -2897.86,
+   "height": 0.76,
+   "yaw": 72.7,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2579.6,
+   "n": -2832.84,
+   "height": 0.76,
+   "yaw": 354.21,
+   "ref": 1,
+   "lunch_diagonal": 1
+  },
+  {
+   "kind": "table",
+   "e": 2582.57,
+   "n": -2832.5,
+   "height": 0.76,
+   "yaw": 356.72,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2587.13,
+   "n": -2831.96,
+   "height": 0.76,
+   "yaw": 358.99,
+   "ref": 1,
+   "lunch_diagonal": -1
+  },
+  {
+   "kind": "table",
+   "e": 2587.91,
+   "n": -2926.66,
+   "height": 0.76,
+   "yaw": 68.44,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2598.74,
+   "n": -2825.71,
+   "height": 0.76,
+   "yaw": 85.83,
+   "ref": 1,
+   "lunch_diagonal": 1
+  },
+  {
+   "kind": "table",
+   "e": 2598.72,
+   "n": -2828.66,
+   "height": 0.76,
+   "yaw": 82.24,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2600.66,
+   "n": -2908.55,
+   "height": 0.76,
+   "yaw": 343.11,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2603.5,
+   "n": -2907.86,
+   "height": 0.76,
+   "yaw": 346.83,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2606.85,
+   "n": -2811.77,
+   "height": 0.76,
+   "yaw": 16.84,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2611.67,
+   "n": -2812.69,
+   "height": 0.76,
+   "yaw": 10.34,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2611.25,
+   "n": -2809.91,
+   "height": 0.76,
+   "yaw": 357.23,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2614.92,
+   "n": -2834.25,
+   "height": 0.76,
+   "yaw": 333.39,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2617.67,
+   "n": -2833.26,
+   "height": 0.76,
+   "yaw": 333.27,
+   "ref": 1,
+   "lunch_diagonal": -1
+  },
+  {
+   "kind": "table",
+   "e": 2598.36,
+   "n": -2918.86,
+   "height": 0.76,
+   "yaw": 16.24,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2601.16,
+   "n": -2919.8,
+   "height": 0.76,
+   "yaw": 19.86,
+   "ref": 1,
+   "lunch_diagonal": -1
+  },
+  {
+   "kind": "table",
+   "e": 2608.71,
+   "n": -2852.34,
+   "height": 0.76,
+   "yaw": 91.46,
+   "ref": 1,
+   "lunch_diagonal": -1
+  },
+  {
+   "kind": "table",
+   "e": 2608.17,
+   "n": -2855.35,
+   "height": 0.76,
+   "yaw": 88.91,
+   "ref": 1,
+   "lunch_diagonal": 1
+  },
+  {
+   "kind": "table",
+   "e": 2615.18,
+   "n": -2852.81,
+   "height": 0.76,
+   "yaw": 343.21,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2587.34,
+   "n": -2858.76,
+   "height": 0.76,
+   "yaw": 82.6,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2586.99,
+   "n": -2861.79,
+   "height": 0.76,
+   "yaw": 88.64,
+   "ref": 1,
+   "lunch_diagonal": 1
+  },
+  {
+   "kind": "table",
+   "e": 2587.21,
+   "n": -2840.86,
+   "height": 0.76,
+   "yaw": 104.67,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2586.09,
+   "n": -2843.66,
+   "height": 0.76,
+   "yaw": 104.94,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2585.48,
+   "n": -2847.92,
+   "height": 0.76,
+   "yaw": 103.47,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2589.99,
+   "n": -2825.44,
+   "height": 0.76,
+   "yaw": 72.72,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2591.39,
+   "n": -2827.91,
+   "height": 0.76,
+   "yaw": 73.15,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2579.85,
+   "n": -2849.43,
+   "height": 0.76,
+   "yaw": 17.71,
+   "ref": 1,
+   "lunch_diagonal": -1
+  },
+  {
+   "kind": "table",
+   "e": 2582.41,
+   "n": -2850.63,
+   "height": 0.76,
+   "yaw": 12.11,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2585.35,
+   "n": -2851.13,
+   "height": 0.76,
+   "yaw": 12.64,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2595.6,
+   "n": -2826.53,
+   "height": 0.76,
+   "yaw": 61.73,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2599.0,
+   "n": -2832.73,
+   "height": 0.76,
+   "yaw": 60.37,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2587.12,
+   "n": -2917.57,
+   "height": 0.76,
+   "yaw": 103.66,
+   "ref": 1,
+   "lunch_diagonal": -1
+  },
+  {
+   "kind": "table",
+   "e": 2586.06,
+   "n": -2920.17,
+   "height": 0.76,
+   "yaw": 109.62,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2592.95,
+   "n": -2888.59,
+   "height": 0.76,
+   "yaw": 9.54,
+   "ref": 1,
+   "lunch_diagonal": 1
+  },
+  {
+   "kind": "table",
+   "e": 2595.99,
+   "n": -2889.15,
+   "height": 0.76,
+   "yaw": 12.83,
+   "ref": 1
+  },
+  {
+   "kind": "table",
+   "e": 2614.07,
+   "n": -2857.39,
+   "height": 0.76,
+   "yaw": 338.71,
+   "ref": 1
+  },
+  {
+   "kind": "umbrella",
+   "e": 2598.0,
+   "n": -2812.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "bench",
+   "e": 2599.19,
+   "n": -2809.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2600.86,
+   "n": -2810.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2600.86,
+   "n": -2813.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2599.19,
+   "n": -2814.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2596.81,
+   "n": -2814.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2595.14,
+   "n": -2813.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2595.14,
+   "n": -2810.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2596.81,
+   "n": -2809.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2600.0,
+   "n": -2880.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "bench",
+   "e": 2601.19,
+   "n": -2877.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2602.86,
+   "n": -2878.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2602.86,
+   "n": -2881.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2601.19,
+   "n": -2882.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2598.81,
+   "n": -2882.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2597.14,
+   "n": -2881.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2597.14,
+   "n": -2878.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2598.81,
+   "n": -2877.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2596.0,
+   "n": -2935.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "bench",
+   "e": 2597.19,
+   "n": -2932.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2598.86,
+   "n": -2933.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2598.86,
+   "n": -2936.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2597.19,
+   "n": -2937.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2594.81,
+   "n": -2937.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2593.14,
+   "n": -2936.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2593.14,
+   "n": -2933.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2594.81,
+   "n": -2932.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "drinking",
+   "e": 2580.0,
+   "n": -2862.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2582.0,
+   "n": -2920.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "can",
+   "e": 2590.0,
+   "n": -2830.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2610.0,
+   "n": -2860.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2588.0,
+   "n": -2895.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2612.0,
+   "n": -2915.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2600.0,
+   "n": -2945.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "kiosk",
+   "e": 2568.31,
+   "n": -2849.6,
+   "height": 3.0,
+   "yaw": 272.31,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "awning",
+   "e": 2568.5,
+   "n": -2845.0,
+   "height": 3.0,
+   "yaw": 272.31,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2568.69,
+   "n": -2840.4,
+   "height": 3.0,
+   "yaw": 272.31,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "can",
+   "e": 2568.81,
+   "n": -2837.21,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2568.19,
+   "n": -2852.79,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "umbrella",
+   "e": 2468.0,
+   "n": -2470.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#438885"
+  },
+  {
+   "kind": "bench",
+   "e": 2469.19,
+   "n": -2467.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2470.86,
+   "n": -2468.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2470.86,
+   "n": -2471.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2469.19,
+   "n": -2472.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2466.81,
+   "n": -2472.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2465.14,
+   "n": -2471.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2465.14,
+   "n": -2468.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2466.81,
+   "n": -2467.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2470.0,
+   "n": -2560.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "bench",
+   "e": 2471.19,
+   "n": -2557.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2472.86,
+   "n": -2558.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2472.86,
+   "n": -2561.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2471.19,
+   "n": -2562.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2468.81,
+   "n": -2562.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2467.14,
+   "n": -2561.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2467.14,
+   "n": -2558.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2468.81,
+   "n": -2557.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2479.3,
+   "n": -2506.73,
+   "height": 0.84,
+   "yaw": 85.93,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2481.54,
+   "n": -2513.53,
+   "height": 0.84,
+   "yaw": 78.83,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2476.13,
+   "n": -2511.56,
+   "height": 0.84,
+   "yaw": 104.67,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2481.65,
+   "n": -2510.68,
+   "height": 0.84,
+   "yaw": 111.86,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2475.71,
+   "n": -2514.14,
+   "height": 0.84,
+   "yaw": 119.28,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2480.05,
+   "n": -2511.34,
+   "height": 0.84,
+   "yaw": 72.41,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2482.04,
+   "n": -2508.56,
+   "height": 0.84,
+   "yaw": 96.54,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2473.52,
+   "n": -2505.84,
+   "height": 0.84,
+   "yaw": 68.59,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2482.25,
+   "n": -2512.43,
+   "height": 0.84,
+   "yaw": 58.86,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2475.27,
+   "n": -2507.6,
+   "height": 0.84,
+   "yaw": 115.69,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2470.48,
+   "n": -2599.56,
+   "height": 0.84,
+   "yaw": 77.78,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2470.37,
+   "n": -2602.07,
+   "height": 0.84,
+   "yaw": 70.27,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2470.11,
+   "n": -2604.26,
+   "height": 0.84,
+   "yaw": 66.18,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2470.29,
+   "n": -2603.13,
+   "height": 0.84,
+   "yaw": 118.58,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2470.43,
+   "n": -2597.99,
+   "height": 0.84,
+   "yaw": 77.2,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2469.57,
+   "n": -2598.88,
+   "height": 0.84,
+   "yaw": 55.36,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2445.62,
+   "n": -2434.56,
+   "height": 3.0,
+   "yaw": 238.91,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "awning",
+   "e": 2445.25,
+   "n": -2429.57,
+   "height": 3.0,
+   "yaw": 262.28,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2444.63,
+   "n": -2425.01,
+   "height": 3.0,
+   "yaw": 258.63,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "can",
+   "e": 2444.2,
+   "n": -2421.84,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2446.05,
+   "n": -2437.73,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "umbrella",
+   "e": 2400.0,
+   "n": -2335.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "bench",
+   "e": 2401.19,
+   "n": -2332.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2402.86,
+   "n": -2333.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2402.86,
+   "n": -2336.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2401.19,
+   "n": -2337.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2398.81,
+   "n": -2337.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2397.14,
+   "n": -2336.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2397.14,
+   "n": -2333.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2398.81,
+   "n": -2332.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2428.67,
+   "n": -2323.24,
+   "height": 0.84,
+   "yaw": 304.53,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2421.87,
+   "n": -2320.86,
+   "height": 0.84,
+   "yaw": 290.4,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2424.22,
+   "n": -2326.27,
+   "height": 0.84,
+   "yaw": 334.68,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2425.36,
+   "n": -2326.77,
+   "height": 0.84,
+   "yaw": 289.66,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2421.74,
+   "n": -2322.39,
+   "height": 0.84,
+   "yaw": 196.45,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2429.15,
+   "n": -2322.22,
+   "height": 0.84,
+   "yaw": 103.58,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2420.55,
+   "n": -2327.41,
+   "height": 0.84,
+   "yaw": 37.69,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2420.66,
+   "n": -2325.25,
+   "height": 0.84,
+   "yaw": 15.83,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2379.76,
+   "n": -2348.69,
+   "height": 0.84,
+   "yaw": 167.59,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2381.14,
+   "n": -2349.4,
+   "height": 0.84,
+   "yaw": 231.08,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2380.84,
+   "n": -2350.88,
+   "height": 0.84,
+   "yaw": 307.64,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2379.31,
+   "n": -2351.26,
+   "height": 0.84,
+   "yaw": 10.81,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2378.79,
+   "n": -2349.58,
+   "height": 0.84,
+   "yaw": 104.89,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "drinking",
+   "e": 2440.0,
+   "n": -2345.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "umbrella",
+   "e": 2018.79,
+   "n": -2559.12,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "bench",
+   "e": 2019.97,
+   "n": -2556.25,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2021.65,
+   "n": -2557.93,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2021.65,
+   "n": -2560.3,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2019.97,
+   "n": -2561.98,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2017.6,
+   "n": -2561.98,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2015.92,
+   "n": -2560.3,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2015.92,
+   "n": -2557.93,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2017.6,
+   "n": -2556.25,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2045.0,
+   "n": -3220.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#438885"
+  },
+  {
+   "kind": "bench",
+   "e": 2046.19,
+   "n": -3217.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2047.86,
+   "n": -3218.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2047.86,
+   "n": -3221.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2046.19,
+   "n": -3222.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2043.81,
+   "n": -3222.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2042.14,
+   "n": -3221.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2042.14,
+   "n": -3218.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2043.81,
+   "n": -3217.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2047.72,
+   "n": -3454.71,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "bench",
+   "e": 2048.91,
+   "n": -3451.85,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2050.58,
+   "n": -3453.52,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2050.58,
+   "n": -3455.9,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2048.91,
+   "n": -3457.57,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2046.53,
+   "n": -3457.57,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2044.85,
+   "n": -3455.9,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2044.85,
+   "n": -3453.52,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2046.53,
+   "n": -3451.85,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "kiosk",
+   "e": 2033.01,
+   "n": -3304.6,
+   "height": 3.0,
+   "yaw": 269.86,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "awning",
+   "e": 2033.0,
+   "n": -3300.0,
+   "height": 3.0,
+   "yaw": 269.86,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2032.99,
+   "n": -3295.4,
+   "height": 3.0,
+   "yaw": 269.86,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "can",
+   "e": 2032.98,
+   "n": -3292.2,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2033.02,
+   "n": -3307.8,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "umbrella",
+   "e": 2045.0,
+   "n": -3600.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "bench",
+   "e": 2046.19,
+   "n": -3597.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2047.86,
+   "n": -3598.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2047.86,
+   "n": -3601.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2046.19,
+   "n": -3602.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2043.81,
+   "n": -3602.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2042.14,
+   "n": -3601.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2042.14,
+   "n": -3598.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2043.81,
+   "n": -3597.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2059.88,
+   "n": -3637.2,
+   "height": 0.84,
+   "yaw": 92.01,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2064.2,
+   "n": -3639.55,
+   "height": 0.84,
+   "yaw": 69.27,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2056.78,
+   "n": -3642.28,
+   "height": 0.84,
+   "yaw": 62.0,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2057.38,
+   "n": -3636.87,
+   "height": 0.84,
+   "yaw": 29.38,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2063.48,
+   "n": -3641.56,
+   "height": 0.84,
+   "yaw": 75.04,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2058.98,
+   "n": -3636.56,
+   "height": 0.84,
+   "yaw": 63.96,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2059.21,
+   "n": -3641.55,
+   "height": 0.84,
+   "yaw": 71.02,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2055.59,
+   "n": -3639.81,
+   "height": 0.84,
+   "yaw": 55.53,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "drinking",
+   "e": 2040.0,
+   "n": -3570.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "kiosk",
+   "e": 2125.5,
+   "n": -3979.35,
+   "height": 3.0,
+   "yaw": 191.37,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "awning",
+   "e": 2127.0,
+   "n": -3975.0,
+   "height": 3.0,
+   "yaw": 289.1,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2128.5,
+   "n": -3970.65,
+   "height": 3.0,
+   "yaw": 289.1,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "can",
+   "e": 2129.55,
+   "n": -3967.63,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2124.45,
+   "n": -3982.37,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "kiosk",
+   "e": 2123.42,
+   "n": -4074.61,
+   "height": 3.0,
+   "yaw": 4.86,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "awning",
+   "e": 2128.0,
+   "n": -4075.0,
+   "height": 3.0,
+   "yaw": 4.86,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2132.58,
+   "n": -4075.39,
+   "height": 3.0,
+   "yaw": 1.62,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "can",
+   "e": 2135.77,
+   "n": -4075.66,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2120.23,
+   "n": -4074.34,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "umbrella",
+   "e": 2140.0,
+   "n": -4150.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "bench",
+   "e": 2141.19,
+   "n": -4147.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2142.86,
+   "n": -4148.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2142.86,
+   "n": -4151.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2141.19,
+   "n": -4152.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2138.81,
+   "n": -4152.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2137.14,
+   "n": -4151.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2137.14,
+   "n": -4148.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2138.81,
+   "n": -4147.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2164.42,
+   "n": -4128.5,
+   "height": 0.84,
+   "yaw": 276.28,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2160.95,
+   "n": -4134.46,
+   "height": 0.84,
+   "yaw": 6.3,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2160.73,
+   "n": -4125.74,
+   "height": 0.84,
+   "yaw": 358.36,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2160.9,
+   "n": -4132.46,
+   "height": 0.84,
+   "yaw": 206.94,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2162.09,
+   "n": -4126.8,
+   "height": 0.84,
+   "yaw": 109.73,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2159.13,
+   "n": -4126.05,
+   "height": 0.84,
+   "yaw": 41.68,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2164.24,
+   "n": -4133.31,
+   "height": 0.84,
+   "yaw": 46.77,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2157.78,
+   "n": -4127.67,
+   "height": 0.84,
+   "yaw": 183.11,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2129.75,
+   "n": -4178.79,
+   "height": 0.84,
+   "yaw": 169.85,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2131.25,
+   "n": -4179.61,
+   "height": 0.84,
+   "yaw": 241.81,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2130.66,
+   "n": -4181.19,
+   "height": 0.84,
+   "yaw": 336.28,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2129.27,
+   "n": -4180.92,
+   "height": 0.84,
+   "yaw": 25.36,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2128.69,
+   "n": -4178.99,
+   "height": 0.84,
+   "yaw": 123.49,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2120.46,
+   "n": -4120.74,
+   "height": 3.0,
+   "yaw": 350.69,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "awning",
+   "e": 2125.0,
+   "n": -4120.0,
+   "height": 3.0,
+   "yaw": 350.69,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2129.54,
+   "n": -4119.26,
+   "height": 3.0,
+   "yaw": 342.62,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "can",
+   "e": 2132.7,
+   "n": -4118.74,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2117.3,
+   "n": -4121.26,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "drinking",
+   "e": 2150.0,
+   "n": -4175.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "umbrella",
+   "e": 2070.0,
+   "n": -3940.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#438885"
+  },
+  {
+   "kind": "bench",
+   "e": 2071.19,
+   "n": -3937.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2072.86,
+   "n": -3938.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2072.86,
+   "n": -3941.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2071.19,
+   "n": -3942.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2068.81,
+   "n": -3942.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2067.14,
+   "n": -3941.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2067.14,
+   "n": -3938.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2068.81,
+   "n": -3937.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2063.19,
+   "n": -3962.97,
+   "height": 0.84,
+   "yaw": 84.76,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2059.29,
+   "n": -3960.63,
+   "height": 0.84,
+   "yaw": 120.63,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2064.46,
+   "n": -3963.13,
+   "height": 0.84,
+   "yaw": 323.01,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2060.3,
+   "n": -3968.25,
+   "height": 0.84,
+   "yaw": 70.96,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2060.04,
+   "n": -3966.01,
+   "height": 0.84,
+   "yaw": 76.01,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2058.1,
+   "n": -3961.04,
+   "height": 0.84,
+   "yaw": 32.06,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "umbrella",
+   "e": 2320.0,
+   "n": -4960.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "bench",
+   "e": 2321.19,
+   "n": -4957.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2322.86,
+   "n": -4958.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2322.86,
+   "n": -4961.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2321.19,
+   "n": -4962.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2318.81,
+   "n": -4962.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2317.14,
+   "n": -4961.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2317.14,
+   "n": -4958.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2318.81,
+   "n": -4957.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2335.0,
+   "n": -5010.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "bench",
+   "e": 2336.19,
+   "n": -5007.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2337.86,
+   "n": -5008.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2337.86,
+   "n": -5011.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2336.19,
+   "n": -5012.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2333.81,
+   "n": -5012.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2332.14,
+   "n": -5011.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2332.14,
+   "n": -5008.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2333.81,
+   "n": -5007.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2318.09,
+   "n": -4934.16,
+   "height": 0.84,
+   "yaw": 256.39,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2319.93,
+   "n": -4934.25,
+   "height": 0.84,
+   "yaw": 289.3,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2320.43,
+   "n": -4928.43,
+   "height": 0.84,
+   "yaw": 62.04,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2321.27,
+   "n": -4929.68,
+   "height": 0.84,
+   "yaw": 42.27,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2317.4,
+   "n": -4932.84,
+   "height": 0.84,
+   "yaw": 120.18,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2314.27,
+   "n": -4932.07,
+   "height": 0.84,
+   "yaw": 202.04,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2320.7,
+   "n": -4931.4,
+   "height": 0.84,
+   "yaw": 331.82,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2319.55,
+   "n": -4931.52,
+   "height": 0.84,
+   "yaw": 332.27,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2314.68,
+   "n": -4929.07,
+   "height": 0.84,
+   "yaw": 334.41,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2315.2,
+   "n": -4928.06,
+   "height": 0.84,
+   "yaw": 9.9,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2345.04,
+   "n": -4983.75,
+   "height": 0.84,
+   "yaw": 167.37,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2346.07,
+   "n": -4984.09,
+   "height": 0.84,
+   "yaw": 241.14,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2346.07,
+   "n": -4985.78,
+   "height": 0.84,
+   "yaw": 295.71,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2345.16,
+   "n": -4986.31,
+   "height": 0.84,
+   "yaw": 338.2,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2343.85,
+   "n": -4985.88,
+   "height": 0.84,
+   "yaw": 37.9,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2344.0,
+   "n": -4984.32,
+   "height": 0.84,
+   "yaw": 140.52,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2348.1,
+   "n": -4955.0,
+   "height": 3.0,
+   "yaw": 76.92,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "can",
+   "e": 2344.9,
+   "n": -4955.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "drinking",
+   "e": 2330.0,
+   "n": -5040.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "umbrella",
+   "e": 2340.5,
+   "n": -5100.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "bench",
+   "e": 2341.69,
+   "n": -5097.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2343.36,
+   "n": -5101.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2341.69,
+   "n": -5102.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2339.31,
+   "n": -5102.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2337.64,
+   "n": -5101.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2337.64,
+   "n": -5098.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2339.31,
+   "n": -5097.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2327.64,
+   "n": -5126.32,
+   "height": 0.84,
+   "yaw": 44.59,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2330.52,
+   "n": -5122.5,
+   "height": 0.84,
+   "yaw": 141.14,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2331.42,
+   "n": -5126.34,
+   "height": 0.84,
+   "yaw": 46.63,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2331.35,
+   "n": -5123.23,
+   "height": 0.84,
+   "yaw": 122.99,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2325.72,
+   "n": -5121.91,
+   "height": 0.84,
+   "yaw": 229.29,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2326.86,
+   "n": -5125.39,
+   "height": 0.84,
+   "yaw": 267.27,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2326.03,
+   "n": -5120.86,
+   "height": 0.84,
+   "yaw": 226.25,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2325.79,
+   "n": -5124.04,
+   "height": 0.84,
+   "yaw": 322.89,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2368.92,
+   "n": -5080.53,
+   "height": 3.0,
+   "yaw": 76.41,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "awning",
+   "e": 2370.0,
+   "n": -5085.0,
+   "height": 3.0,
+   "yaw": 76.41,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2371.08,
+   "n": -5089.47,
+   "height": 3.0,
+   "yaw": 76.41,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "can",
+   "e": 2371.83,
+   "n": -5092.58,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2368.17,
+   "n": -5077.42,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "umbrella",
+   "e": 2470.0,
+   "n": -5180.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#438885"
+  },
+  {
+   "kind": "bench",
+   "e": 2471.19,
+   "n": -5177.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2472.86,
+   "n": -5178.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2472.86,
+   "n": -5181.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2471.19,
+   "n": -5182.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2468.81,
+   "n": -5182.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2467.14,
+   "n": -5181.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2467.14,
+   "n": -5178.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2468.81,
+   "n": -5177.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2455.0,
+   "n": -5080.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "bench",
+   "e": 2456.19,
+   "n": -5077.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2457.86,
+   "n": -5078.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2457.86,
+   "n": -5081.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2456.19,
+   "n": -5082.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2453.81,
+   "n": -5082.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2452.14,
+   "n": -5081.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2452.14,
+   "n": -5078.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2453.81,
+   "n": -5077.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2483.17,
+   "n": -5145.73,
+   "height": 0.84,
+   "yaw": 25.78,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2486.18,
+   "n": -5150.68,
+   "height": 0.84,
+   "yaw": 27.76,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2484.21,
+   "n": -5146.69,
+   "height": 0.84,
+   "yaw": 57.93,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2486.06,
+   "n": -5152.95,
+   "height": 0.84,
+   "yaw": 39.04,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2479.59,
+   "n": -5152.99,
+   "height": 0.84,
+   "yaw": 33.33,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2477.89,
+   "n": -5147.96,
+   "height": 0.84,
+   "yaw": 34.26,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2483.04,
+   "n": -5151.02,
+   "height": 0.84,
+   "yaw": 40.11,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2484.23,
+   "n": -5154.23,
+   "height": 0.84,
+   "yaw": 68.91,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2479.44,
+   "n": -5146.97,
+   "height": 0.84,
+   "yaw": 28.39,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2482.57,
+   "n": -5152.95,
+   "height": 0.84,
+   "yaw": 64.28,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2485.04,
+   "n": -5145.78,
+   "height": 0.84,
+   "yaw": 29.59,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2485.98,
+   "n": -5154.16,
+   "height": 0.84,
+   "yaw": 70.84,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2463.17,
+   "n": -5113.67,
+   "height": 0.84,
+   "yaw": 87.9,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2462.01,
+   "n": -5117.79,
+   "height": 0.84,
+   "yaw": 47.56,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2463.42,
+   "n": -5112.61,
+   "height": 0.84,
+   "yaw": 40.62,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2465.06,
+   "n": -5117.45,
+   "height": 0.84,
+   "yaw": 81.09,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2465.39,
+   "n": -5115.24,
+   "height": 0.84,
+   "yaw": 81.63,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2465.34,
+   "n": -5116.32,
+   "height": 0.84,
+   "yaw": 92.87,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2459.44,
+   "n": -5111.03,
+   "height": 0.84,
+   "yaw": 25.17,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2461.16,
+   "n": -5114.79,
+   "height": 0.84,
+   "yaw": 44.71,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2425.45,
+   "n": -5009.58,
+   "height": 3.0,
+   "yaw": 264.39,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "awning",
+   "e": 2425.0,
+   "n": -5005.0,
+   "height": 3.0,
+   "yaw": 264.39,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2424.55,
+   "n": -5000.42,
+   "height": 3.0,
+   "yaw": 264.39,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "can",
+   "e": 2424.24,
+   "n": -4997.24,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2425.76,
+   "n": -5012.76,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "kiosk",
+   "e": 2447.6,
+   "n": -5215.0,
+   "height": 3.0,
+   "yaw": 0.0,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "can",
+   "e": 2450.8,
+   "n": -5215.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "drinking",
+   "e": 2445.0,
+   "n": -5150.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "umbrella",
+   "e": 2421.5,
+   "n": -5250.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "bench",
+   "e": 2422.69,
+   "n": -5247.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2424.36,
+   "n": -5248.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2424.36,
+   "n": -5251.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2422.69,
+   "n": -5252.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2420.31,
+   "n": -5252.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2418.64,
+   "n": -5248.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2420.31,
+   "n": -5247.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2412.09,
+   "n": -5234.41,
+   "height": 0.84,
+   "yaw": 44.97,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2409.16,
+   "n": -5227.28,
+   "height": 0.84,
+   "yaw": 341.35,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2408.24,
+   "n": -5233.67,
+   "height": 0.84,
+   "yaw": 59.64,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2406.37,
+   "n": -5231.0,
+   "height": 0.84,
+   "yaw": 42.05,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2405.94,
+   "n": -5234.34,
+   "height": 0.84,
+   "yaw": 204.83,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2407.9,
+   "n": -5227.68,
+   "height": 0.84,
+   "yaw": 50.28,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2407.17,
+   "n": -5228.71,
+   "height": 0.84,
+   "yaw": 320.59,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2407.65,
+   "n": -5226.45,
+   "height": 0.84,
+   "yaw": 79.33,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "umbrella",
+   "e": 2470.0,
+   "n": -5600.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "bench",
+   "e": 2471.19,
+   "n": -5597.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2472.86,
+   "n": -5598.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2472.86,
+   "n": -5601.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2471.19,
+   "n": -5602.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2468.81,
+   "n": -5602.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2467.14,
+   "n": -5601.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2467.14,
+   "n": -5598.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2468.81,
+   "n": -5597.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2480.78,
+   "n": -5577.6,
+   "height": 0.84,
+   "yaw": 60.42,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2476.36,
+   "n": -5583.21,
+   "height": 0.84,
+   "yaw": 354.89,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2482.18,
+   "n": -5577.95,
+   "height": 0.84,
+   "yaw": 91.19,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2480.48,
+   "n": -5584.44,
+   "height": 0.84,
+   "yaw": 53.93,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2476.18,
+   "n": -5577.74,
+   "height": 0.84,
+   "yaw": 146.04,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2476.04,
+   "n": -5580.81,
+   "height": 0.84,
+   "yaw": 306.88,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2477.93,
+   "n": -5582.38,
+   "height": 0.84,
+   "yaw": 71.25,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2481.23,
+   "n": -5582.26,
+   "height": 0.84,
+   "yaw": 49.89,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2461.39,
+   "n": -5629.38,
+   "height": 3.0,
+   "yaw": 252.38,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "awning",
+   "e": 2460.0,
+   "n": -5625.0,
+   "height": 3.0,
+   "yaw": 252.38,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2458.61,
+   "n": -5620.62,
+   "height": 3.0,
+   "yaw": 252.38,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "can",
+   "e": 2457.64,
+   "n": -5617.57,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2462.36,
+   "n": -5632.43,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "umbrella",
+   "e": 2610.0,
+   "n": -5910.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#438885"
+  },
+  {
+   "kind": "bench",
+   "e": 2611.19,
+   "n": -5907.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2612.86,
+   "n": -5908.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2612.86,
+   "n": -5911.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2611.19,
+   "n": -5912.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2608.81,
+   "n": -5912.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2607.14,
+   "n": -5911.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2607.14,
+   "n": -5908.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2608.81,
+   "n": -5907.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "umbrella",
+   "e": 2625.0,
+   "n": -5960.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "bench",
+   "e": 2626.19,
+   "n": -5957.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2627.86,
+   "n": -5958.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2627.86,
+   "n": -5961.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2626.19,
+   "n": -5962.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2623.81,
+   "n": -5962.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2622.14,
+   "n": -5961.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2622.14,
+   "n": -5958.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2623.81,
+   "n": -5957.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "chair",
+   "e": 2598.73,
+   "n": -5937.14,
+   "height": 0.84,
+   "yaw": 215.55,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2598.68,
+   "n": -5940.99,
+   "height": 0.84,
+   "yaw": 83.52,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2598.83,
+   "n": -5935.82,
+   "height": 0.84,
+   "yaw": 65.5,
+   "ref": 0,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2604.1,
+   "n": -5936.87,
+   "height": 0.84,
+   "yaw": 18.14,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2601.26,
+   "n": -5940.42,
+   "height": 0.84,
+   "yaw": 250.82,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2597.54,
+   "n": -5936.69,
+   "height": 0.84,
+   "yaw": 206.79,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2600.71,
+   "n": -5937.06,
+   "height": 0.84,
+   "yaw": 264.0,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2603.11,
+   "n": -5940.7,
+   "height": 0.84,
+   "yaw": 163.89,
+   "ref": 0,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2600.38,
+   "n": -5943.18,
+   "height": 0.84,
+   "yaw": 326.69,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2601.57,
+   "n": -5939.22,
+   "height": 0.84,
+   "yaw": 52.71,
+   "ref": 0,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2591.27,
+   "n": -5889.42,
+   "height": 3.0,
+   "yaw": 254.03,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "awning",
+   "e": 2590.0,
+   "n": -5885.0,
+   "height": 3.0,
+   "yaw": 254.03,
+   "ref": 4,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2588.73,
+   "n": -5880.58,
+   "height": 3.0,
+   "yaw": 254.03,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "can",
+   "e": 2587.85,
+   "n": -5877.5,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2592.15,
+   "n": -5892.5,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2591.4,
+   "n": -2812.0,
+   "height": 0.45,
+   "yaw": 0.0,
+   "ref": 0,
+   "color": "#c04630",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2604.1,
+   "n": -2811.13,
+   "height": 0.45,
+   "yaw": 180.0,
+   "ref": 0,
+   "color": "#c04630",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2461.8,
+   "n": -2467.74,
+   "height": 0.45,
+   "yaw": 20.0,
+   "ref": 0,
+   "color": "#efb639",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2474.2,
+   "n": -2472.26,
+   "height": 0.45,
+   "yaw": 200.0,
+   "ref": 0,
+   "color": "#efb639",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2013.73,
+   "n": -2554.88,
+   "height": 0.45,
+   "yaw": 40.0,
+   "ref": 0,
+   "color": "#bf4c63",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2041.7,
+   "n": -3594.28,
+   "height": 0.45,
+   "yaw": 60.0,
+   "ref": 0,
+   "color": "#d75936",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2048.3,
+   "n": -3605.72,
+   "height": 0.45,
+   "yaw": 240.0,
+   "ref": 0,
+   "color": "#d75936",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2318.85,
+   "n": -4953.5,
+   "height": 0.45,
+   "yaw": 80.0,
+   "ref": 0,
+   "color": "#c04630",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2321.15,
+   "n": -4966.5,
+   "height": 0.45,
+   "yaw": 260.0,
+   "ref": 0,
+   "color": "#c04630",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2470.15,
+   "n": -5173.5,
+   "height": 0.45,
+   "yaw": 100.0,
+   "ref": 0,
+   "color": "#efb639",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2468.85,
+   "n": -5186.5,
+   "height": 0.45,
+   "yaw": 280.0,
+   "ref": 0,
+   "color": "#efb639",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2473.3,
+   "n": -5594.28,
+   "height": 0.45,
+   "yaw": 120.0,
+   "ref": 0,
+   "color": "#bf4c63",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2466.7,
+   "n": -5605.72,
+   "height": 0.45,
+   "yaw": 300.0,
+   "ref": 0,
+   "color": "#bf4c63",
+   "width": 5.2,
+   "depth": 1.1
+  },
+  {
+   "kind": "table",
+   "e": 2376.5,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2376.5,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2381.0,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2381.0,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2385.5,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2385.5,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2390.0,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2390.0,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#d5ab42",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2394.5,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2394.5,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2399.0,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2399.0,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2366.5,
+   "n": -3659.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2366.5,
+   "n": -3659.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2366.5,
+   "n": -3664.5,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2366.5,
+   "n": -3664.5,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#d5ab42",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2366.5,
+   "n": -3670.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2366.5,
+   "n": -3670.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2371.5,
+   "n": -3659.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2371.5,
+   "n": -3659.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2371.5,
+   "n": -3664.5,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2371.5,
+   "n": -3664.5,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2371.5,
+   "n": -3670.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2371.5,
+   "n": -3670.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#d5ab42",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2404.0,
+   "n": -3651.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2404.0,
+   "n": -3651.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2404.0,
+   "n": -3656.5,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2404.0,
+   "n": -3656.5,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2404.0,
+   "n": -3662.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2404.0,
+   "n": -3662.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "palm",
+   "e": 2245.72,
+   "n": -4579.15,
+   "height": 5.2,
+   "yaw": 0,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2254.95,
+   "n": -4606.65,
+   "height": 4.6,
+   "yaw": 47,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2253.43,
+   "n": -4613.42,
+   "height": 5.6,
+   "yaw": 94,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2228.06,
+   "n": -4584.27,
+   "height": 4.8,
+   "yaw": 141,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2237.12,
+   "n": -4617.2,
+   "height": 5.0,
+   "yaw": 188,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2221.0,
+   "n": -4611.8,
+   "height": 5.8,
+   "yaw": 235,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2213.51,
+   "n": -4596.7,
+   "height": 4.4,
+   "yaw": 282,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2218.07,
+   "n": -4609.42,
+   "height": 5.4,
+   "yaw": 329,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2221.61,
+   "n": -4584.17,
+   "height": 4.6,
+   "yaw": 16,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2226.41,
+   "n": -4622.51,
+   "height": 5.0,
+   "yaw": 63,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2211.73,
+   "n": -4620.86,
+   "height": 4.8,
+   "yaw": 110,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2203.05,
+   "n": -4598.44,
+   "height": 5.2,
+   "yaw": 157,
+   "ref": 9
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2116,
+   "n": -4089,
+   "height": 0.5,
+   "yaw": 347,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 7,
+   "depth": 1.5
+  },
+  {
+   "kind": "bench",
+   "e": 2115.35,
+   "n": -4086.17,
+   "height": 0.93,
+   "yaw": 167,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2116.65,
+   "n": -4091.83,
+   "height": 0.93,
+   "yaw": 347,
+   "ref": 0
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2132,
+   "n": -4092,
+   "height": 0.5,
+   "yaw": 347,
+   "ref": 7,
+   "color": "#d8a52e",
+   "width": 7,
+   "depth": 1.5
+  },
+  {
+   "kind": "bench",
+   "e": 2131.35,
+   "n": -4089.17,
+   "height": 0.93,
+   "yaw": 167,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2132.65,
+   "n": -4094.83,
+   "height": 0.93,
+   "yaw": 347,
+   "ref": 0
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2148,
+   "n": -4088,
+   "height": 0.5,
+   "yaw": 347,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 7,
+   "depth": 1.5
+  },
+  {
+   "kind": "bench",
+   "e": 2147.35,
+   "n": -4085.17,
+   "height": 0.93,
+   "yaw": 167,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2148.65,
+   "n": -4090.83,
+   "height": 0.93,
+   "yaw": 347,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2107,
+   "n": -4070,
+   "height": 8.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2107,
+   "n": -4082,
+   "height": 9.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2107,
+   "n": -4095,
+   "height": 8.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2152,
+   "n": -4068,
+   "height": 9.0,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2158,
+   "n": -4079,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "can",
+   "e": 2124,
+   "n": -4094,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "drinking",
+   "e": 2140,
+   "n": -4095.5,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "deciduous",
+   "e": 2117,
+   "n": -4134,
+   "height": 9.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2120,
+   "n": -4147,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2123,
+   "n": -4160,
+   "height": 9.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2127,
+   "n": -4172,
+   "height": 8.8,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2133,
+   "n": -4189,
+   "height": 9.0,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2178,
+   "n": -4128,
+   "height": 8.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2181,
+   "n": -4141,
+   "height": 9.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2166,
+   "n": -4152,
+   "height": 0.5,
+   "yaw": 74,
+   "ref": 7,
+   "color": "#d8a52e",
+   "width": 8,
+   "depth": 1.6
+  },
+  {
+   "kind": "bench",
+   "e": 2168.79,
+   "n": -4151.2,
+   "height": 0.93,
+   "yaw": 254,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2163.21,
+   "n": -4152.8,
+   "height": 0.93,
+   "yaw": 74,
+   "ref": 0
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2171,
+   "n": -4172,
+   "height": 0.5,
+   "yaw": 74,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 8,
+   "depth": 1.6
+  },
+  {
+   "kind": "bench",
+   "e": 2173.79,
+   "n": -4171.2,
+   "height": 0.93,
+   "yaw": 254,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2168.21,
+   "n": -4172.8,
+   "height": 0.93,
+   "yaw": 74,
+   "ref": 0
+  },
+  {
+   "kind": "shrub",
+   "e": 2163,
+   "n": -4144,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2169,
+   "n": -4163,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2175,
+   "n": -4183,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "kiosk",
+   "e": 2181.76,
+   "n": -4157.6,
+   "height": 3.0,
+   "yaw": 74,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "awning",
+   "e": 2183.0,
+   "n": -4162.0,
+   "height": 3.0,
+   "yaw": 74,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2184.23,
+   "n": -4166.39,
+   "height": 3.0,
+   "yaw": 74,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "can",
+   "e": 2180.6,
+   "n": -4153.8,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2185.3,
+   "n": -4170.4,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2255,
+   "n": -4675,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 7,
+   "depth": 1.4
+  },
+  {
+   "kind": "bench",
+   "e": 2255.0,
+   "n": -4672.4,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2255.0,
+   "n": -4677.6,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2246,
+   "n": -4673,
+   "height": 7.8,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2265,
+   "n": -4676,
+   "height": 8.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2250,
+   "n": -4679,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2260,
+   "n": -4679,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2155,
+   "n": -3917.5,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 9,
+   "depth": 1.4
+  },
+  {
+   "kind": "bench",
+   "e": 2155.0,
+   "n": -3915.1,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2155.0,
+   "n": -3919.9,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2144.5,
+   "n": -3917.5,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2165.5,
+   "n": -3917.5,
+   "height": 8.8,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2148,
+   "n": -3947,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#d8a52e",
+   "width": 9,
+   "depth": 1.6
+  },
+  {
+   "kind": "bench",
+   "e": 2148.0,
+   "n": -3944.4,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2148.0,
+   "n": -3949.6,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2136,
+   "n": -3941,
+   "height": 9.0,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2136,
+   "n": -3954,
+   "height": 8.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2160,
+   "n": -3941,
+   "height": 9.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2160,
+   "n": -3954,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "can",
+   "e": 2153,
+   "n": -3953,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "shrub",
+   "e": 2142,
+   "n": -3952,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2154,
+   "n": -3941,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "umbrella",
+   "e": 2147.0,
+   "n": -3970.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#d8a52e"
+  },
+  {
+   "kind": "bench",
+   "e": 2148.19,
+   "n": -3967.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2149.86,
+   "n": -3968.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2149.86,
+   "n": -3971.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2148.19,
+   "n": -3972.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2145.81,
+   "n": -3972.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2144.14,
+   "n": -3971.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2144.14,
+   "n": -3968.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2145.81,
+   "n": -3967.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "kiosk",
+   "e": 2159.5,
+   "n": -3962.0,
+   "height": 3.0,
+   "yaw": 90,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "awning",
+   "e": 2159.5,
+   "n": -3966.6,
+   "height": 3.0,
+   "yaw": 90,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2159.5,
+   "n": -3971.2,
+   "height": 3.0,
+   "yaw": 90,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "drinking",
+   "e": 2141.0,
+   "n": -3962.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "can",
+   "e": 2139.0,
+   "n": -3967.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2156.0,
+   "n": -3976.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "chair",
+   "e": 2149.5,
+   "n": -3922.8,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2151.0,
+   "n": -3923.0,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#c04630"
+  },
+  {
+   "kind": "chair",
+   "e": 2159.5,
+   "n": -3922.6,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#d8a52e"
+  },
+  {
+   "kind": "chair",
+   "e": 2161.0,
+   "n": -3922.4,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2140.0,
+   "n": -3977.0,
+   "height": 0.84,
+   "yaw": 90,
+   "ref": 0,
+   "color": "#c04630"
+  },
+  {
+   "kind": "chair",
+   "e": 2140.0,
+   "n": -3978.6,
+   "height": 0.84,
+   "yaw": 90,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2141.5,
+   "n": -3979.8,
+   "height": 0.84,
+   "yaw": 45,
+   "ref": 0,
+   "color": "#d8a52e"
+  },
+  {
+   "kind": "drinking",
+   "e": 2025.03,
+   "n": -2462.53,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1912.62,
+   "n": -2538.59,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2424.96,
+   "n": -2647.15,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2316.65,
+   "n": -2753.1,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2400.04,
+   "n": -2481.8,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2027.44,
+   "n": -2811.87,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1917.76,
+   "n": -3146.1,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2341.12,
+   "n": -3142.88,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2361.91,
+   "n": -2939.06,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1893.12,
+   "n": -3452.87,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2432.24,
+   "n": -3449.63,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2370.37,
+   "n": -3633.25,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 1973.43,
+   "n": -3714.41,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2265.18,
+   "n": -4841.17,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2498.01,
+   "n": -5398.89,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2417.63,
+   "n": -5423.94,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2543.72,
+   "n": -5676.6,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2735.52,
+   "n": -6164.63,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2539.0,
+   "n": -5916.43,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2582.21,
+   "n": -5573.25,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "drinking",
+   "e": 2374.6,
+   "n": -3292.97,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  }
+ ],
+ "views": [
+  {
+   "e": 2566.5,
+   "n": -2902.0,
+   "yaw": 40,
+   "pitch": -4,
+   "ref": 0,
+   "label": "Picnic grounds on the lake front"
+  },
+  {
+   "e": 2121.0,
+   "n": -4105.0,
+   "yaw": 160,
+   "pitch": -2,
+   "ref": 3,
+   "label": "Umbrella and stands beside the Midway"
+  },
+  {
+   "e": 2398.0,
+   "n": -5135.0,
+   "yaw": 110,
+   "pitch": -3,
+   "ref": 3,
+   "label": "Umbrellas on the lakeside lawn south of the model homes"
+  }
+ ]
+}

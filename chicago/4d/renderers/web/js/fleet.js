@@ -34,6 +34,7 @@
  * fire reached is gone before it comes ("escaped by being towed up the North Branch").
  */
 import * as THREE from 'three';
+import { prepareStaticTemplate } from './upload-release.js';
 import { vesselMaterial, vesselLight } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
 import { createFleetHelm, easeHeel } from './fleet-helm.js';
@@ -178,7 +179,7 @@ function toEnu(p, x, z) {
 }
 
 export function createFleet({
-  doc, terrain = null, confidence = null, problems = [], detail = 'full', coarse = false,
+  doc, terrain = null, confidence = null, problems = [], detail = 'full', coarse = false, lowMem = false,
   hour = () => null, season = () => 'summer', fire = () => null,
   city = () => null, people = () => null, pilot = () => null, rail = () => null, horse = () => null,
 } = {}, out) {
@@ -229,7 +230,9 @@ export function createFleet({
   /* ---------------------------------------------------------------- the helm (fleet-helm.js) */
   // routeAt is a hoisted function below.
   const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail, horse,
-    confidence, problems, season });
+    confidence, problems, season,
+    // T-4413 boats: riding with her master: her round's points, the hour and the sailing hours
+    routePoints: (id) => routes[id]?.points ?? null, hour, sailing: [sailFrom, sailTo] });
   helm.setPilot(pilot);
   group.add(helm.group);
   out.things.push(helm.thing);
@@ -245,6 +248,8 @@ export function createFleet({
     if (m !== undefined) return m;
     try {
       const t = buildFleetTemplate(key, { coarse: !near });
+      // A pick tests the hull's box. The fire writes aFleet, and the rigging has its own buffers.
+      if (lowMem) prepareStaticTemplate(t.geometry);
       const cap = Math.max(1, near ? Math.min(capFor(key), coarse ? NEAR_CAP.light : NEAR_CAP.full) : capFor(key));
       const aFleet = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
       aFleet.setUsage(THREE.DynamicDrawUsage);

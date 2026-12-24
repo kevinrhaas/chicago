@@ -34,6 +34,7 @@ import * as THREE from 'three';
 import { FLEET_KINDS, fleetDeckPlan } from './fleet-model.js';
 import { createSwingBridges } from './swing-bridges-1871.js';
 import { blockedAt } from './boat-pilot.js';
+import { loopPlan, outAndBackPlan, offerWhen } from './boat-captain.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -100,6 +101,20 @@ export function helmOf(kind) {
   return { x, y: plan.deckAt(x) + eye, z: 0.6 };
 }
 
+/** T-4413 boats: where a visitor riding with her master stands, in her frame: a tug's foredeck before
+ * her pilot house, a steamer's hurricane deck, a sailing vessel's quarterdeck by the helm (her own
+ * hands' places, fleet-model.js `places`). */
+export function seatOf(kind) {
+  const plan = fleetDeckPlan(kind);
+  if (!plan) return null;
+  const at = { tug: 'bow', propeller: 'roof', sidewheeler: 'roof', canal_boat: 'roof' }[kind] ?? 'deck_end';
+  const [x, z0] = plan.places[at] ?? [0, 0];
+  // A tug's light pole mast stands on her centreline just ahead of the bow place: sit to starboard of it.
+  const z = kind === 'tug' ? z0 + FLEET_KINDS.tug.hull.B * 0.22 : z0;
+  const y = plan.floor(x, z) ?? plan.deckAt(x);
+  return { x, y: y + 1.65, z };
+}
+
 const insidePoly = (e, n, pts) => {
   let hit = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -116,7 +131,8 @@ const insidePoly = (e, n, pts) => {
  *   fire () → minutes or null
  */
 export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city = () => null, people = () => null,
-  rail = () => null, horse = () => null, confidence = null, problems = [], season = () => 'summer' } = {}) {
+  rail = () => null, horse = () => null, confidence = null, problems = [], season = () => 'summer',
+  routePoints = () => null, hour = () => null, sailing = [6, 19] } = {}) {
   // The street bridges and (T-4117) the railways' river crossings, which swing for her as the streets' do.
   // T-4170: and the horse railways' rails on the street spans, and their cars, which wait for an open one
   const bridges = createSwingBridges({ city, rail, horse, bed: (e, n) => bed(e, n), confidence, problems });
@@ -282,7 +298,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
           const [e, n] = poseWorld({ e: v.rec.e, n: v.rec.n, bearing: v.rec.bearing ?? 0 }, h.x, h.z);
           h.actor.e = e; h.actor.n = n; h.actor.standY = h.y;
           h.actor.heading = ((v.rec.bearing ?? 0) + h.heading) % 360;
-          h.actor.carried = null;
+          h.actor.carried = null; h.actor.deck = null;
           h.actor.place?.();
         }
         h.release?.();
@@ -329,6 +345,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
       h.actor.e = e; h.actor.n = n;
       h.actor.heading = (v.pose.bearing + h.heading) % 360;
       h.actor.standY = y;
+      h.actor.deck = m;   // T-4315: her deck's plane, for where his standing feet lie (humans.js deckGround)
       try {
         h.actor.place?.();
         if (moved) h.actor.carry?.(moved);
@@ -348,7 +365,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
     v.craft = {
       id: v.id, layer: 'fleet', kind: v.kind, masted: !!k.masted,
       length: k.hull.L, beam: k.hull.B, draft: NAV_DRAFT_M, airDraft: 0,
-      helm: helmOf(v.kind),
+      helm: helmOf(v.kind), seat: seatOf(v.kind) ?? undefined,
       get name() { return displayName(v); },
       get pose() { return v.pose; },
       begin() {
@@ -362,9 +379,31 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
     return v.craft;
   }
 
+  /* ------------------------------------------------------------ riding with her master (T-4413) */
+  /**
+   * Kevin, 2026-12-18: "Or just ride if there is a captain also". A hull her people work can be
+   * ridden while her master takes her out (boat-captain.js): one on a round goes on round it, one
+   * at her quay or at anchor makes a short trip out and back (L-captain-ride-4413). A canal boat
+   * has no way of her own in the river, so she is only taken at the helm.
+   */
+  function captainRefuse(v) {
+    if (v.kind === 'canal_boat') return 'A canal boat has no power of her own: take her tiller yourself';
+    const h = hour();
+    if (Number.isFinite(h) && (h < sailing[0] || h > sailing[1])) return 'Her people do not take her out at night';
+    return null;
+  }
+  function captainPlan(v) {
+    const pts = v.rec.route ? routePoints(v.rec.route) : null;
+    if (pts) return loopPlan(pts, v.pose.e, v.pose.n, { cruise: 0.6 });
+    const p = v.pose;
+    const lying = vessels.filter((o) => o !== v && o.present && !o.rec.route && Math.hypot(o.pose.e - p.e, o.pose.n - p.n) < 400)
+      .map((o) => ({ id: o.id, e: o.pose.e, n: o.pose.n, bearing: o.pose.bearing, length: o.L, beam: o.B }));
+    return outAndBackPlan(craftOf(v), { nav: { ...nav, obstacles: fixedIndex() ? obstaclesNearRaw(p.e, p.n, 320) : [] }, ground: bed, hulls: () => lying, reach: 220 });
+  }
+
   /* ------------------------------------------------------------ the one Interact thing */
   let near = null;
-  const thing = {
+  const thing = offerWhen({
     id: 'fleet:helm', kind: 'boat', states: ['here', 'aboard'], state: 'here',
     at: [0, 0], reach: 0,
     get name() { return near ? displayName(near) : 'a vessel'; },
@@ -384,14 +423,45 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
         },
         // T-3553: the step lasts while the eye goes aboard to her helm (boat-pilot.js, board-way.js)
         steps: [{ label: 'Going aboard', run: (t) => { if (t === 0 && near) pilot()?.take(craftOf(near)); }, until: () => !pilot()?.stepping, timeout: 8 }],
+      }, {
+        // T-4413: or ride, her master at the helm
+        id: 'ride', label: 'Ride aboard: her master takes her out',
+        when: () => !!near && near.kind !== 'canal_boat',
+        said: () => `Aboard ${near ? displayName(near) : 'her'}: her master takes her out`,
+        refuse: () => {
+          if (!near) return 'No vessel near';
+          if (!near.present) return 'Not here at this season';
+          if (season() === 'winter') return 'Laid up for the winter: the river is frozen';
+          if (near.char > 0.05) return 'She is burning';
+          const why = captainRefuse(near);
+          if (why) return why;
+          const p = pilot();
+          if (!p?.ride) return 'Nobody can take a vessel here';
+          if (p.active) return 'Already aboard';
+          // Her master's way out and home (boat-captain.js); none clear of her quay now, no trip.
+          near.plan = captainPlan(near);
+          return near.plan ? null : 'Her master cannot get her clear of her quay just now';
+        },
+        steps: [{ label: 'Going aboard', run: (t) => {
+          if (t !== 0 || !near) return;
+          const plan = near.plan ?? captainPlan(near);
+          near.plan = null;
+          if (plan) pilot()?.ride(craftOf(near), plan);
+        }, until: () => !pilot()?.stepping, timeout: 8 }],
       }],
       aboard: [{
         id: 'ashore', label: 'Go ashore', said: () => 'Ashore',
         refuse: () => (held ? null : 'Not aboard'),
         steps: [{ label: 'Going ashore', run: (t) => { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }],
+      }, {
+        // T-4413: riding, the visitor may ask her master for the helm
+        id: 'helm', label: 'Take the helm', when: () => !!pilot()?.captained,
+        said: () => `At the helm of ${held ? displayName(held) : 'her'}`,
+        refuse: () => (held && pilot()?.captained ? null : 'Already at the helm'),
+        steps: [{ label: 'Taking the helm', run: (t) => { if (t === 0) pilot()?.takeHelm(); }, until: () => !pilot()?.stepping, timeout: 6 }],
       }],
     },
-  };
+  });
   let pilot = () => null;
 
   /* ------------------------------------------------------------ each frame */
@@ -475,7 +545,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
   }
 
   return {
-    group, bridges, census, thing, craftOf, hulls, bed, update, steers, placeAll, dispose,
+    group, bridges, census, thing, craftOf, hulls, bed, update, steers, placeAll, dispose, captainPlan,
     get nav() { return navNow(); },
     get held() { return held; },
     setPilot(fn) { pilot = fn; },

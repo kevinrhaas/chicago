@@ -100,6 +100,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
+import {tintGlessnerGranite} from '/renderers/web/js/glessner-stone.js';
 import {tintKeithStone} from '/renderers/web/js/keith-stone.js';
 const c=${JSON.stringify({W, H, cx, cy, f, aspect: cam.pixel_aspect ?? 1, eye: cam.eye, yaw: cam.yaw_deg, basis: cam.basis_right_up_forward || null, near: cam.near_m ?? 0.1, sun: cam.sun_uvy || null, overcast: cam.sky === 'overcast', clips: cam.clip_planes || [], enclosures: enclosures ? {anchor: enclosures.anchor, ids: cam.enclosures} : null, flora: flora ? {anchor: flora.anchor, scene: cam.scene, season: flora.season, creeperInLeaf: flora.creeperInLeaf, yards: !!flora.docs.front_yards, street: !!flora.docs.street_trees, furniture: !!flora.docs.street_furniture} : null, members: members.map(m => ({...m, glb: '/' + m.glb.replace(/\\/g, '/')}))})};
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(c.W,c.H);
@@ -133,7 +134,14 @@ const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);
 l.setKTX2Loader(new KTX2Loader().detectSupport(r));
 Promise.all(c.members.map(async member=>{
  const x=await l.loadAsync(member.glb);
- x.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;for(const m of (Array.isArray(o.material)?o.material:[o.material]))tintKeithStone(m,{id:member.structure_id});}});
+ x.scene.traverse(o=>{
+   if(!o.isMesh)return;
+   o.castShadow=o.receiveShadow=true;
+   for(const m of (Array.isArray(o.material)?o.material:[o.material])){
+     tintGlessnerGranite(m,{id:member.structure_id});
+     tintKeithStone(m,{id:member.structure_id});
+   }
+ });
  const placed=new THREE.Group();placed.position.fromArray(member.position);placed.rotation.y=member.rotation_y;
  placed.add(x.scene);return placed;
 })).then(async placed=>{

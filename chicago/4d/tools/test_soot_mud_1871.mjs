@@ -153,6 +153,30 @@ test('the 1871 street trees keep every triangle and draw call while their wood s
   assert.ok(streetHabit1871(elm, 'fall').mottle.k > 0, 'an October crown is mottled');
 });
 
+// The smoothing sweep (Kevin, 2026-12-20): given the scene's detail, the 1871 street tree's bole is drawn
+// round (TRUNK_SIDES_1871; the phone's 8 at mid), its limbs and leaves as before; the fairs' trees,
+// which call the habit with no detail, are built exactly as before.
+test('the 1871 street trees draw a round bole, and only the bole changes', async () => {
+  const { buildTreeTemplate } = await import(new URL('renderers/web/js/tree-model.js', here).href);
+  const { SPECIES } = await import(new URL('renderers/web/js/trees.js', here).href);
+  const { streetHabit1871, TRUNK_SIDES_1871, TRUNK_SIDES_1871_LIGHT } = await import(new URL('renderers/web/js/street-trees-1871.js', here).href);
+  assert.equal(streetHabit1871({ speciesId: 'ulmus_americana' }, 'summer').trunkSides, undefined, 'no detail, no change (the fairs)');
+  assert.equal(streetHabit1871({ speciesId: 'ulmus_americana' }, 'summer', 'balanced').trunkSides, TRUNK_SIDES_1871);
+  assert.equal(streetHabit1871({ speciesId: 'ulmus_americana' }, 'summer', 'light').trunkSides, TRUNK_SIDES_1871_LIGHT);
+  const base = { ...SPECIES.acer_saccharinum, speciesId: 'acer_saccharinum', conf: 1, form: 'gallery', h: [19, 19] };
+  for (const [detail, want] of [['full', TRUNK_SIDES_1871], ['light', TRUNK_SIDES_1871_LIGHT]]) {
+    const plain = streetHabit1871(base, 'summer'), round = streetHabit1871(base, 'summer', detail);
+    for (const lod of ['near', 'mid', 'far']) {
+      const a = buildTreeTemplate(plain, 77, lod, { conf: 1 }), b = buildTreeTemplate(round, 77, lod, { conf: 1 });
+      assert.equal(b.leaves.index.count, a.leaves.index.count, `${detail} ${lod}: the leaves are as they were`);
+      if (!want[lod]) { assert.equal(b.wood.index.count, a.wood.index.count, `${detail} ${lod}: the wood is as it was`); continue; }
+      assert.ok(b.wood.index.count > a.wood.index.count, `${detail} ${lod}: the bole takes more sides`);
+      const more = (b.wood.index.count - a.wood.index.count) / 3;
+      assert.ok(more < 400, `${detail} ${lod}: and only the bole (${more} triangles)`);
+    }
+  }
+});
+
 // T-4180: the 1871 light and air: coal-smoke haze over the soot field (coal-smoke-1871.js, world.js),
 // contact darkening and the street in the glass (city-weather-1871.js).
 const C = await import(new URL('renderers/web/js/coal-smoke-1871.js', here).href);
@@ -236,6 +260,26 @@ test('walls darken where they meet the street and in recesses; glass mirrors the
   assert.ok(W.CW_AO.foot < W.CW_AO.reveal && W.CW_AO.door < 1 && W.CW_ACROSS_M > 10);
 });
 
+test('only opaque panes on detailed shop fronts write the Ultra reflection mask (T-4537)', () => {
+  const parts = W.weatherParts(new THREE.MeshStandardMaterial());
+  const full = THREE.ShaderLib.standard;
+  const compile = (material, numDirLightShadows) => {
+    const shader = { uniforms: {}, vertexShader: full.vertexShader, fragmentShader: full.fragmentShader, numDirLightShadows };
+    material.onBeforeCompile(shader, null);
+    return shader.fragmentShader;
+  };
+  const mask = 'if (cwGlass > 0.5) gl_FragColor.a = 0.5;';
+  const fragment = compile(parts, 2);
+  assert.ok(fragment.includes('cwGlass = cwPane;') && fragment.includes(mask));
+  assert.match(fragment, /#include <opaque_fragment>\s*#if .*USE_MAP.*!defined\(CHICAGO_GHOST_PASS\)/);
+  assert.ok(!compile(parts, 1).includes(mask));
+  const atlas = W.weatherCity(new THREE.MeshStandardMaterial());
+  assert.notEqual(atlas.customProgramCacheKey(), parts.customProgramCacheKey());
+  assert.ok(!compile(atlas, 2).includes(mask));
+  assert.ok(!compile(W.weatherParts(new THREE.MeshStandardMaterial({ transparent: true })), 2).includes(mask));
+  assert.ok(!compile(W.weatherParts(new THREE.MeshPhysicalMaterial({ transmission: 1 })), 2).includes(mask));
+});
+
 // T-4180 (visible). The 2026-12-14 rescore found the phone's 1871 frames pixel-identical before and
 // after #2904/#2907/#2909/#2911. Nothing was gated off on phones: the commit shot had merged a stale
 // origin/dev that held none of them, and nothing in the run said so. These hold both halves: each
@@ -262,8 +306,8 @@ test('the coal smoke reaches every 1871 street station the critic shoots, on eve
   assert.doesNotMatch(body, /detailLevel|lowSpec|tier|quality|season|isPhone|mobile/);
   const trees = read('renderers/web/js/street-trees.js');
   assert.match(trees, /const habit = String\(doc\.scene \?\? sceneId\) === '1871' \?/, 'the trees\' habit keys on the year alone');
-  assert.match(trees, /habit\(elmSpec\(wantMode, date\), wantMode\)/);
-  assert.match(trees, /habit\(outerSpec\(g\.id, wantMode, date\), wantMode\)/);
+  assert.match(trees, /habit\(elmSpec\(wantMode, date\), wantMode, wantDetail\)/);
+  assert.match(trees, /habit\(outerSpec\(g\.id, wantMode, date\), wantMode, wantDetail\)/);
 });
 
 test('the critic reads back whether the build it shot carries each 1871 look', () => {

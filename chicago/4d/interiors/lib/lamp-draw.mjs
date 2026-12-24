@@ -18,8 +18,12 @@ export const GLOBE_M = { stand: 0.06, wall: 0.065, hung: 0.085 };
 export const ROD = { r: 0.012, column: 0.24, foot_r: 0.06, foot_h: 0.02, drop: 0.14, arm_max: 0.45, canopy_r: 0.05 };
 /** A globe's shading toward its rim: its edge at `edge` of its face, by cos^k of the view. */
 export const GLOBE_SHADE = { edge: 0.4, k: 0.6 };
-/** Frosted glass by the room's light when the lamp is out (of the room's key radiance). */
-export const GLASS_OUT = 0.8;
+/** The shade's turned profile, [radius, height] in units of its belly radius about the flame. */
+export const SHADE_PROFILE = [[0.36, -0.98], [0.44, -0.88], [0.72, -0.66], [0.94, -0.34], [1.0, -0.05],
+  [0.95, 0.24], [0.82, 0.5], [0.7, 0.66], [0.74, 0.78], [0.9, 0.9]];
+/** Frosted glass by the room's light when the lamp is out (of the room's key radiance): milk glass
+ * scatters the whole room's light, so it reads paler than the ceiling beside it, not grey. */
+export const GLASS_OUT = 1.5;
 
 // T-4088. A larger frosted gas globe for a public room. Use its actual
 // area when computing radiance too, so it still gives the same light.
@@ -133,8 +137,14 @@ export function fittingOf(plan, room, lamp, mount, arms = null) {
         ring(y + 0.135, y + 0.18, 0.115), ring(y + 0.18, y + 0.235, 0.07),
         ring(y - 0.19, y - 0.145, 0.085), ring(y - 0.25, y - 0.19, 0.035)];
     }
-    return [{ a: [x, y + g * 0.8, z], b: [x, top, z], r: ROD.r },
-      { a: [x, top - 0.03, z], b: [x, top, z], r: ROD.canopy_r }];
+    // the stem threads the shade's open lip; under its neck the gallery that seats it, the burner's
+    // body and key, and a drop finial
+    return [{ a: [x, y - g * 1.3, z], b: [x, top, z], r: ROD.r },
+      { a: [x, top - 0.03, z], b: [x, top, z], r: ROD.canopy_r },
+      { a: [x, y - g * 1.04, z], b: [x, y - g * 0.92, z], r: g * 0.5 },
+      { a: [x, y - g * 1.3, z], b: [x, y - g * 1.04, z], r: ROD.r * 1.8 },
+      { a: [x - g * 0.45, y - g * 1.18, z], b: [x + g * 0.45, y - g * 1.18, z], r: ROD.r * 0.7 },
+      { a: [x, y - g * 1.55, z], b: [x, y - g * 1.3, z], r: ROD.r * 2.6 }];
   }
   if (mount === 'wall') {
     // the arm runs from the nearest wall to under the shade
@@ -148,7 +158,8 @@ export function fittingOf(plan, room, lamp, mount, arms = null) {
       if (!best || d < best.d) best = { w, d };
     }
     const yArm = y - ROD.drop;
-    const rods = [{ a: [x, yArm, z], b: [x, y - g * 0.8, z], r: ROD.r }];
+    const rods = [{ a: [x, yArm, z], b: [x, y - g * 0.92, z], r: ROD.r },
+      { a: [x, y - g * 1.04, z], b: [x, y - g * 0.92, z], r: g * 0.5 }];
     if (best && best.d > 0.02 && best.d <= ROD.arm_max) rods.push({ a: [best.w[0], yArm, best.w[1]], b: [x, yArm, z], r: ROD.r });
     return rods;
   }
@@ -207,7 +218,11 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0) 
   rodMat.name = 'interior_lamp_fitting';
   // Even a distant hall can show dozens of shades and hundreds of rods.
   // Give the slender arms an octagonal section and keep both batches shared.
-  const globeShape = glass ? new THREE.SphereGeometry(1, 12, 8) : new THREE.SphereGeometry(1, 14, 10);
+  // a gas shade, not a ball (critics on PRs 3044, 3047 and 3049): a frosted tulip turned on its
+  // axis, a narrow neck seated in its gallery, a full belly about the flame, a waist and an open
+  // flared lip; one unit across the belly, as the sphere was, so its radiance keeps its area
+  const globeShape = new THREE.LatheGeometry(SHADE_PROFILE.map(([r, h]) => new THREE.Vector2(r, h)), glass ? 12 : 14);
+  globeMat.side = THREE.DoubleSide;
   const globeMesh = new THREE.InstancedMesh(globeShape, globeMat, Math.max(1, globes.length));
   const pane = glass && new THREE.InstancedBufferAttribute(new Float32Array(globes.length * 4), 4);
   if (pane) globeMesh.geometry.setAttribute('ipGlass', pane.setUsage(THREE.DynamicDrawUsage));
