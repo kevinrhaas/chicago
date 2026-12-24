@@ -111,14 +111,15 @@ async function trial(run, cancel = false, turns = frameQueue) {
     );
     for (const [i, body] of output.entries()) {
       const id = expected[i];
-      const ref = buildCrowdBody(gltfs.get(id), { run });
+      // T-4319: Full's layer bakes each body's seated frame too.
+      const ref = buildCrowdBody(gltfs.get(id), { run, seat: true });
       assert.equal(body.reps, ref.reps, 'body ' + id + ' order ' + order);
       assert(Buffer.from(body.vat.image.data.buffer).equals(Buffer.from(ref.vat.image.data.buffer)), id + ' vat');
       assert.deepEqual(body.geometry.index.array, ref.geometry.index.array);
       for (const [key, a] of Object.entries(ref.geometry.attributes))
         assert.deepEqual(body.geometry.attributes[key].array, a.array);
       assert.deepEqual(body.slots, ref.slots);
-      for (const k of ['walkStride', 'walkOrigin', 'runStride', 'runFrames']) assert.equal(body[k], ref[k]);
+      for (const k of ['walkStride', 'walkOrigin', 'runStride', 'runFrames', 'seatFrame', 'hipY']) assert.equal(body[k], ref[k]);
       ref.geometry.dispose();
       ref.vat.dispose();
     }
@@ -171,10 +172,10 @@ try {
 }
 
 // Compare worker transfers with synchronous construction on real LOD3 meshes.
-for (const id of ids) transferred(gltfs.get(id), id !== ids[2]);
+for (const id of ids) transferred(gltfs.get(id), id !== ids[2], id !== ids[1]);
 
-function transferred(gltf, run) {
-  const { packet, transfer } = packCrowdBody(gltf, run);
+function transferred(gltf, run, seat) {
+  const { packet, transfer } = packCrowdBody(gltf, run, seat);
   const copy = structuredClone(packet, { transfer });
   assert(transfer.every((b) => !b.byteLength));
   assert.equal(restoreCrowdBody(gltf, new Map(), { ...copy, pieces: [] }), null);
@@ -187,7 +188,8 @@ function transferred(gltf, run) {
     measured.set(texture, [0.2 + 0.01 * measured.size, 0.6, 0.4]);
   });
   const a = restoreCrowdBody(gltf, measured, copy);
-  const b = buildCrowdBody(gltf, { measured, run });
+  const b = buildCrowdBody(gltf, { measured, run, seat });
+  assert.equal(a.seatFrame >= 0, seat, 'the worker bakes the seated frame only when asked (T-4319)');
   assert.deepEqual(a.geometry.index.array, b.geometry.index.array);
   for (const [key, attr] of Object.entries(b.geometry.attributes))
     assert.deepEqual(a.geometry.attributes[key].array, attr.array);
