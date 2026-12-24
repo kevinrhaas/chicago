@@ -151,15 +151,15 @@ export function drawMoroccan(record,datum,bottom,api) {
     k.cap(whole,h-.72,a.roof); battlement(whole,h-.72);
     for (const side of ['E','W']) {
       const f=k.face(whole,side), mid=f.w/2;
-      f.panel(mid-3.6,mid-1.9,k.low,6.1,paint.gate,.03); f.panel(mid+1.9,mid+3.6,k.low,6.1,paint.gate,.03);
-      for (const [x0,x1,y0,y1] of [[mid-3.72,mid-3.6,0,6.22],[mid+3.6,mid+3.72,0,6.22],[mid-3.72,mid+3.72,6.1,6.22]]) f.ledge(x0,x1,y0,y1,paint.trim,.09);
+      f.panel(mid-3.6,mid-1.9,k.low,6.4,paint.gate,.03); f.panel(mid+1.9,mid+3.6,k.low,6.4,paint.gate,.03);
+      for (const [x0,x1,y0,y1] of [[mid-3.72,mid-3.6,0,6.52],[mid+3.6,mid+3.72,0,6.52],[mid-3.72,mid+3.72,6.4,6.52]]) f.ledge(x0,x1,y0,y1,paint.trim,.09);
       for (const s of [-1,1]) { k.lancet(f,mid+s*4.35,1,.62,2.1,'shoe',dark,white,{band:.1}); grille(f,mid+s*4.35,4.1,.6,1.1); lantern(f.xy(mid+s*2.4,.6),3.3); }
-      f.ledge(0,f.w,6.45,6.62,white,.1);
+      f.ledge(0,f.w,6.52,6.68,white,.1);
     }
     // Doors folded back inside the passage.
     for (const [q,s] of [[17.18,1],[20.82,-1]]) { const p=S(q,84), r=S(q,86); const f=s>0 ? k.frame(p,r) : k.frame(r,p); f.ledge(0,2,.12,2.9,paint.door,.1); }
     const f=k.face(whole,'E'), text='MOROCCO', size=.5, span=size*((text.length-1)*1.07+.9);
-    word({xy:(x,d)=>f.xy(x,.03+d)},text,f.w/2-span/2,5.45,size,paint.trim,{depth:.05});
+    word({xy:(x,d)=>f.xy(x,.03+d)},text,f.w/2-span/2,5.8,size,paint.trim,{depth:.05});
   }
   // The battlemented block that stands over the roofs in the panorama.
   {

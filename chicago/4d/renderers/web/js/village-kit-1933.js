@@ -38,9 +38,9 @@ export function villageKit(datum,bottom,api) {
     sheet(P(b,-over,eave-drop),P(a,-over,eave-drop),P(a,.02,eave-.03),P(b,.02,eave-.03),soffit);
     sheet(P(a,wide+over,eave-drop),P(b,wide+over,eave-drop),P(b,wide-.02,eave-.03),P(a,wide-.02,eave-.03),soffit);
     if (!light) {
-      const cap=.13;
-      sheet(P(a,wide/2-cap,ridge-.02),P(b,wide/2-cap,ridge-.02),P(b,wide/2,ridge+.1),P(a,wide/2,ridge+.1),tint);
-      sheet(P(b,wide/2+cap,ridge-.02),P(a,wide/2+cap,ridge-.02),P(a,wide/2,ridge+.1),P(b,wide/2,ridge+.1),tint);
+      const cap=.13, low=ridge-cap*(ridge-eave)/(wide/2)+.012;  // laid on the slope, no gap under it
+      sheet(P(a,wide/2-cap,low),P(b,wide/2-cap,low),P(b,wide/2,ridge+.1),P(a,wide/2,ridge+.1),tint);
+      sheet(P(b,wide/2+cap,low),P(a,wide/2+cap,low),P(a,wide/2,ridge+.1),P(b,wide/2,ridge+.1),tint);
     }
   }
   const at3=(f,x,y,d=0)=>[...f.xy(x,d),y];

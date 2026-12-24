@@ -268,7 +268,12 @@ export function drawBelgian(record,datum,bottom,api) {
     k.window(N,N.w/2-.8,10,.9,1.5,{cols:1,stone:'#c9bda0'}); k.window(N,N.w/2+.8,10,.9,1.5,{cols:1,stone:'#c9bda0'});
     for (const side of ['W','E']) {
       const f=k.face(pts,side);
-      for (let y=.9;y<eave-.2;y+=light ? 1.6 : .8) f.panel(0,f.w,y,y+.17,stone,.02);
+      // Stone courses in the brick, stopping at the window and door frames.
+      for (let y=.9;y<eave-.3;y+=light ? 1.6 : .8) {
+        const gaps=[...([1.5,5.3].some(v=>y>v-.35 && y<v+2.3) ? [[1.42,2.98],[f.w-3.38,f.w-1.82]] : []), ...(side==='E' && y<3.6 ? [[4.1,5.9]] : [])].sort((p,q)=>p[0]-q[0]);
+        let x=0;
+        for (const [l,r] of [...gaps,[f.w,f.w]]) { if (l>x) f.panel(x,l,y,y+.17,stone,.02); x=Math.max(x,r); }
+      }
       for (const y of [1.5,5.3]) for (const x of [2.2,f.w-2.6]) k.window(f,x,y,1.25,2.1,{cols:2,stone:dressed});
       f.ledge(0,f.w,eave-.3,eave-.02,dressed,.18);
     }
@@ -471,11 +476,18 @@ export function drawBelgian(record,datum,bottom,api) {
   const seg=light ? 8 : 14;
   for (const [s,t] of [[70,25.5],[80.5,24],[84,33.5]]) {
     const c=S(s,t), y=4.9;
-    k.turned(c,seg,[[.17,k.low,oak],[.12,9.6,oak],[0,9.7,oak]]);
-    k.turned(c,seg,[[.3,y-1.1,beam],[1.25,y,beam],[1.25,y+.14,beam],[0,y+.15,beam]]);
-    for (let i=0;i<8;i++) {
-      const a=2*Math.PI*i/8, q=[c[0]+.95*Math.cos(a),c[1]+.95*Math.sin(a)];
-      k.turned(q,light ? 6 : 10,[[.2,y+.15,'#6b4d35'],[.25,y+.45,'#6b4d35'],[.21,y+.78,'#6b4d35'],[0,y+.78,oak]]);
+    k.turned(c,seg,[[.19,k.low,oak],[.13,10.6,oak],[0,10.65,oak]]);
+    // An open platform on slanted struts, the tubs standing round its edge.
+    k.turned(c,seg,[[.1,y-.01,beam],[1.3,y,beam],[1.3,y+.14,beam],[0,y+.15,beam]]);
+    for (let i=0;i<(light ? 6 : 8);i++) {
+      const a=2*Math.PI*(i+.5)/(light ? 6 : 8), u=[Math.cos(a),Math.sin(a)], w=[-u[1]*.045,u[0]*.045];
+      const P=(r,h,j)=>[c[0]+u[0]*r+w[0]*j,c[1]+u[1]*r+w[1]*j,h], y0=y-1.25;
+      k.two(P(.12,y0,-1),P(1.08,y,-1),P(1.08,y,1),P(.12,y0,1),beam);
+      for (const j of [-1,1]) k.two(P(.12,y0-.12,j),P(1.2,y,j),P(1.08,y,j),P(.12,y0,j),beam);
+    }
+    for (let i=0;i<9;i++) {
+      const a=2*Math.PI*i/9, q=[c[0]+.99*Math.cos(a),c[1]+.99*Math.sin(a)];
+      k.turned(q,light ? 6 : 10,[[.23,y+.15,'#6b4d35'],[.28,y+.5,'#6b4d35'],[.24,y+.88,'#6b4d35'],[0,y+.88,oak]]);
     }
   }
   const table=(s,t,turn)=>{

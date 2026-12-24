@@ -7,7 +7,7 @@ renderer names each part by its place in the list, so the order is kept.
 """
 from math import cos, hypot, pi, sin
 
-from shapely.geometry import LineString, Point, Polygon, shape
+from shapely.geometry import LineString, Polygon, shape
 from shapely.ops import unary_union
 
 from fair_districts import ROOT, read
@@ -77,11 +77,8 @@ def add_villages(runtime, water):
     return unary_union(ground)
 
 
-def clear_cans(runtime):
-    """The litter cans come from the wayfinding survey after the planting. Drop one
-    that a village wall now covers; the others stand on the walks beside it."""
-    walls = unary_union([Polygon(p['pts']) for d in runtime['fair_districts'] for b in d['buildings']
-                         if b['id'] in ('belgian_village_1933', 'moroccan_village_1933')
-                         for p in b['parts'] if not p.get('base_m')]).buffer(.45)
-    runtime['fair_furnishings'] = [f for f in runtime['fair_furnishings']
-                                   if f[0] != 'can' or not walls.covers(Point(f[1], f[2]))]
+def village_trees():
+    """The two trees the Guide's photograph shows on the square's terrace."""
+    doc = read(TRACE)
+    place = village_frame(doc)
+    return [['deciduous', *place(s, t), h, 0, None, 0, 0] for s, t, h in doc['trees']['at']]

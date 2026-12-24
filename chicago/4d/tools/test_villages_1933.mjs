@@ -78,6 +78,7 @@ for (const [name,line] of Object.entries(lanes)) {
 // The lawn's seats and trees gave way. Lamps and litter cans stand clear of the walls.
 for (const [kind,e,n] of doc.fair_furnishings) for (const plot of trace.plots) {
   if (!inside([e,n],plot.pts)) continue;
+  if (trace.trees.at.some(([s,t])=>Math.hypot(e-world(s,t)[0],n-world(s,t)[1])<.05)) continue;
   assert.ok(kind==='standard'||kind==='can',`${kind} at ${e},${n} stands in the ${plot.id} plot`);
   for (const wall of walls) assert.ok(gap([e,n],wall.pts)>.3,`${kind} at ${e},${n} stands in ${wall.name}`);
 }
