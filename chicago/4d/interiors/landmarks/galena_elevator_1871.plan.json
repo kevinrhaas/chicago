@@ -2443,6 +2443,1706 @@
    "basis": "reconstructed"
   },
   {
+   "id": "post_wear_0",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -23.88,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_1",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -23.88,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_2",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -23.88,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_3",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -23.88,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_4",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -23.88,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_5",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -20.22,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_6",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -20.22,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_7",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -20.22,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_8",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -20.22,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_9",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -20.22,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_10",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -16.56,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_11",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -16.56,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_12",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -16.56,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_13",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -16.56,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_14",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -16.56,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_15",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -12.9,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_16",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -12.9,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_17",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -12.9,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_18",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -12.9,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_19",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -12.9,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_20",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -9.24,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_21",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -9.24,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_22",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -9.24,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_23",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -9.24,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_24",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -9.24,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_25",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -5.58,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_26",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -5.58,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_27",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -5.58,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_28",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -5.58,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_29",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -5.58,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_30",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -1.92,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_31",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -1.92,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_32",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -1.92,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_33",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -1.92,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_34",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    -1.92,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_35",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    1.74,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_36",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    1.74,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_37",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    1.74,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_38",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    1.74,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_39",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    1.74,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_40",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    5.4,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_41",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    5.4,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_42",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    5.4,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_43",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    5.4,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_44",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    5.4,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_45",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    9.06,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_46",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    9.06,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_47",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    9.06,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_48",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    9.06,
+    3.71
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_49",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    9.06,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_50",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    12.72,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_51",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    12.72,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_52",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    12.72,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_53",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    12.72,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_54",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    16.38,
+    -7.27
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_55",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    16.38,
+    -3.61
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_56",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    16.38,
+    0.05
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "post_wear_57",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "stand_wear",
+   "anchor": "centre",
+   "at": [
+    16.38,
+    7.37
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_1_boot_wear",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    11.86,
+    -9.32
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    1.7
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_2_boot_wear",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    0.62,
+    -9.32
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    1.7
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_3_boot_wear",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    -10.62,
+    -9.32
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    1.7
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_4_boot_wear",
+   "room": "working_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    -21.86,
+    -9.32
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    1.7
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_1_scale_wear",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    11.685,
+    -7.72
+   ],
+   "floor_m": 21,
+   "facing_deg": 0,
+   "footprint": [
+    4,
+    2.75
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_1_garner_wear",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    11.91,
+    -7.845
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 0,
+   "footprint": [
+    3.85,
+    2.2
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_2_scale_wear",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    0.445,
+    -7.72
+   ],
+   "floor_m": 21,
+   "facing_deg": 0,
+   "footprint": [
+    4,
+    2.75
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_2_garner_wear",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    0.67,
+    -7.845
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 0,
+   "footprint": [
+    3.85,
+    2.2
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_3_scale_wear",
+   "room": "scale_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    -10.795,
+    -7.72
+   ],
+   "floor_m": 21,
+   "facing_deg": 0,
+   "footprint": [
+    4,
+    2.75
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "leg_3_garner_wear",
+   "room": "garner_floor",
+   "group": "authored",
+   "piece": "floor_wear",
+   "anchor": "centre",
+   "at": [
+    -10.57,
+    -7.845
+   ],
+   "floor_m": 25.2,
+   "facing_deg": 0,
+   "footprint": [
+    3.85,
+    2.2
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
    "id": "drive_shaft",
    "room": "garner_floor",
    "group": "authored",
