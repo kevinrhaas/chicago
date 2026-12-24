@@ -10635,5 +10635,12 @@ step "Hands on tools and baskets: every hand the work puts on a handle finds it,
 step "A jaunt feeds the people's build queue its leg's route and next speaker: the speaker is drawn at the nearest level before their words start, no less detail on the leg, Light prepares nothing (T-4293)" \
   node tools/test_tour_approach.mjs --quick
 
+# T-4323 (People H38): on the 1871 fire night the burning district's glow is one chunk and one
+# uniform pair (figure-glow.js) taken by the crowd and by every street figure alike, so a walker
+# keeps their brightness where crowd-walkers.js hands them to a whole figure and back (Node, about
+# 1 s). Added at the end to keep earlier steps in their --part k/N slots.
+step "A fire-night walker coming in to 2 m and out again keeps the same light at both crowd hand-overs: whole figures and the crowd take one glow from one uniform, the crowd's shaders unchanged (T-4323)" \
+  node tools/test_figure_glow_h38.mjs
+
 check_summary
 exit $CHECK_FAILED
