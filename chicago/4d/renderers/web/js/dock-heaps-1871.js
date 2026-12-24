@@ -21,6 +21,11 @@
  * a smooth lumpy mound with its spill fraying into the planks, the lumber a pile in lifts of boards
  * with the stickers showing between them under a pitch of boards, the cord wood ricks of split log
  * ends between their stakes, each face drawn as its goods (heap-surfaces-1871.js, L-1871-heaps-4136).
+ *
+ * The 1871 smooth sweep, round 3 (Kevin, 2026-12-20: "anything that's supposed to be rounded and is
+ * faceted blocky, please improve the fidelity of it"): on Full and Balanced a mound near the eye is
+ * turned finely enough that its crest is a curve (COAL_NEAR_M), and all of it is cut into tiles the
+ * view culls, where one mesh ten kilometres long was drawn whole at every stand.
  */
 import * as THREE from 'three';
 import { weather } from './weathering.js';
@@ -41,11 +46,23 @@ function rnd(seed) {
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h >>>= 0) % 100000) / 100000; };
 }
 
+const TILE_M = 500, COAL_TILE_M = 200;
+/** A tile's coal is turned fine while the eye is within this of the tile's edge (metres). */
+const COAL_NEAR_M = 60;
+
 export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = null } = {}) {
   const heaps = (doc?.grounds ?? []).filter((g) => /heaps/.test(g.id ?? ''));
   if (!heaps.length) return null;
   const light = detail === 'light';
-  const pos = [], nor = [], col = [], idx = [], hp = [];
+  // the goods by tile (Light: all in one, which landmarks.js cuts into its own cells)
+  const tiles = new Map();
+  let pos, nor, col, idx, hp;
+  const into = (kind, e, n, size) => {
+    const i = light ? 0 : Math.floor(e / size), j = light ? 0 : Math.floor(n / size), key = light ? 'all' : `${kind}:${i},${j}`;
+    let t = tiles.get(key);
+    if (!t) tiles.set(key, t = { kind, i, j, pos: [], nor: [], col: [], idx: [], hp: [] });
+    ({ pos, nor, col, idx, hp } = t);
+  };
   let code = HEAP.none;
   const tri = (a, b, c, colour) => {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -90,6 +107,34 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
     for (const s of [-1, 1]) { tri(P(-x, s * z, 0), P(x, s * z, 0), P(x, 0, rise), colour); tri(P(-x, s * z, 0), P(x, 0, rise), P(-x, 0, rise), colour); }
     code = HEAP.none;
   };
+  /** A heap of coal: its mound laid into its tile, and on Full and Balanced its near form beside it. */
+  const coal = (c) => {
+    const levels = light ? [['coal', [3, 10, 1]]] : [['coal', [4, 16, 2]], ['near', [9, 40, 3]]];
+    for (const [kind, [rings, segs, skirtRings]] of levels) mound(c, kind, rings, segs, skirtRings);
+  };
+  const mound = ({ mc, u, edge, H, ridge, seed, base, skirt }, kind, rings, segs, skirtRings) => {
+    into(kind, mc[0], mc[1], COAL_TILE_M);
+    const v = [-u[1], u[0]], r = rnd(`${seed}:tone`);
+    const m = coalMound({ R: edge, H, ridge, seed, rings, segs, skirtRings, skirt });
+    const v0 = pos.length / 3;
+    for (let i = 0; i < m.pos.length; i += 3) {
+      const a = m.pos[i], y = m.pos[i + 1], b = m.pos[i + 2];
+      const e = mc[0] + u[0] * a + v[0] * b, n = mc[1] + u[1] * a + v[1] * b;
+      // the skirt lies on the dock (the ground under it), the mound on its own foot
+      pos.push(e, (m.heap[(i / 3) * 2] === HEAP.spill ? groundH(e, n) : base + 0.03) + y, -n);
+      const na = m.nor[i], nb = m.nor[i + 2];
+      nor.push(u[0] * na + v[0] * nb, m.nor[i + 1], -(u[1] * na + v[1] * nb));
+      const shade = 0.85 + 0.3 * r();
+      col.push(COL.coal[0] * shade, COL.coal[1] * shade, COL.coal[2] * shade);
+      hp.push(m.heap[(i / 3) * 2], m.heap[(i / 3) * 2 + 1]);
+    }
+    // the frame (a, y, b) -> (e, up, -n) may mirror: wind each triangle to face up
+    for (let i = 0; i < m.idx.length; i += 3) {
+      const A = v0 + m.idx[i], B = v0 + m.idx[i + 1], C = v0 + m.idx[i + 2];
+      const ux = pos[B * 3] - pos[A * 3], uz = pos[B * 3 + 2] - pos[A * 3 + 2], vx = pos[C * 3] - pos[A * 3], vz = pos[C * 3 + 2] - pos[A * 3 + 2];
+      if (uz * vx - ux * vz >= 0) idx.push(A, B, C); else idx.push(A, C, B);
+    }
+  };
   let count = 0;
   for (const g of heaps) {
     for (const [k, poly] of (g.polys ?? []).entries()) {
@@ -128,27 +173,9 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
           return Math.max(0.8, p[1] + (q[1] - p[1]) * s);
         };
         const H = 1.8 + r() * 1.6;
-        const m = coalMound({ R: edge, H, ridge: Math.min(0.7, Math.max(0, 1 - wid / Math.max(len, 0.1))), seed: `${g.id}:${k}`,
-          rings: light ? 3 : 4, segs: light ? 10 : 16, skirtRings: light ? 1 : 2, skirt: 0.9 + r() * 0.6 });
-        const v0 = pos.length / 3;
-        for (let i = 0; i < m.pos.length; i += 3) {
-          const a = m.pos[i], y = m.pos[i + 1], b = m.pos[i + 2];
-          const e = mc[0] + u[0] * a + v[0] * b, n = mc[1] + u[1] * a + v[1] * b;
-          // the skirt lies on the dock (the ground under it), the mound on its own foot
-          pos.push(e, (m.heap[(i / 3) * 2] === HEAP.spill ? groundH(e, n) : y0 + 0.03) + y, -n);
-          const na = m.nor[i], nb = m.nor[i + 2];
-          nor.push(u[0] * na + v[0] * nb, m.nor[i + 1], -(u[1] * na + v[1] * nb));
-          const shade = 0.85 + 0.3 * r();
-          col.push(COL.coal[0] * shade, COL.coal[1] * shade, COL.coal[2] * shade);
-          hp.push(m.heap[(i / 3) * 2], m.heap[(i / 3) * 2 + 1]);
-        }
-        // the frame (a, y, b) -> (e, up, -n) may mirror: wind each triangle to face up
-        for (let i = 0; i < m.idx.length; i += 3) {
-          const A = v0 + m.idx[i], B = v0 + m.idx[i + 1], C = v0 + m.idx[i + 2];
-          const ux = pos[B * 3] - pos[A * 3], uz = pos[B * 3 + 2] - pos[A * 3 + 2], vx = pos[C * 3] - pos[A * 3], vz = pos[C * 3 + 2] - pos[A * 3 + 2];
-          if (uz * vx - ux * vz >= 0) idx.push(A, B, C); else idx.push(A, C, B);
-        }
+        coal({ mc, u, edge, H, ridge: Math.min(0.7, Math.max(0, 1 - wid / Math.max(len, 0.1))), seed: `${g.id}:${k}`, base: y0, skirt: 0.9 + r() * 0.6 });
       } else if (poly.kind === 'cordwood') {
+        into('goods', mc[0], mc[1], TILE_M);
         // ricks along the long axis, a passage between each pair: each rick a run of cords (eight
         // feet or so, a shade different in height), its faces the split logs' ends, a stake at each end
         const rows = Math.max(1, Math.floor(wid / 2.6));
@@ -174,6 +201,7 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
           }
         }
       } else if (poly.kind === 'lumber') {
+        into('goods', mc[0], mc[1], TILE_M);
         // T-4136: square piles of boards on their bunks, in lifts with the stickers between them,
         // a pile in three under a pitch of boards (the boards run along the pile, u)
         const piles = Math.max(1, Math.round(len / 5.5));
@@ -197,22 +225,41 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
       count++;
     }
   }
-  if (!pos.length) return null;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geometry.setAttribute('aHeap', new THREE.Float32BufferAttribute(hp, 2));
-  geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1));
-  geometry.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-  geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+  if (!tiles.size) return null;
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.96, metalness: 0, name: 'context-1871-dock-heaps' });
   weather(material, 'heap');      // the heaps' grime and soot, blotched (weathering.js)
   patchHeapSurface(material, { bump: !light });   // T-4136: the coal's lumps, the boards, the log ends
   confidence?.patch(material);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = `dock-heaps:${doc.scene}`;
-  mesh.castShadow = !light; mesh.receiveShadow = true;
-  mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: idx.length / 3, heaps: count, liberty: 'L-1871-river-front-3947' };
-  return { meshes: [mesh], census: { heaps: count, triangles: idx.length / 3 }, dispose: () => { geometry.dispose(); material.dispose(); } };
+  const geometries = [];
+  const lay = (t, name, [ox, oz] = [0, 0]) => {
+    if (ox || oz) for (let i = 0; i < t.pos.length; i += 3) { t.pos[i] -= ox; t.pos[i + 2] -= oz; }
+    const geometry = new THREE.BufferGeometry(), n = t.pos.length / 3;
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(t.pos, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(t.nor, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(t.col, 3));
+    geometry.setAttribute('aHeap', new THREE.Float32BufferAttribute(t.hp, 2));
+    geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1));
+    geometry.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(t.idx, 1) : new THREE.Uint16BufferAttribute(t.idx, 1));
+    geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+    geometries.push(geometry);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.castShadow = !light; mesh.receiveShadow = true;
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: t.idx.length / 3, liberty: 'L-1871-river-front-3947' };
+    return mesh;
+  };
+  const meshes = []; let triangles = 0;
+  for (const [key, t] of tiles) {
+    if (t.kind === 'near') continue;
+    triangles += t.idx.length / 3;
+    const name = `dock-heaps:${doc.scene}:${key}`;
+    if (light || t.kind === 'goods') { meshes.push(lay(t, name)); continue; }
+    // the coal: two forms of the one tile about its middle, three's LOD taking the one for the eye's distance
+    const at = [(t.i + 0.5) * COAL_TILE_M, -(t.j + 0.5) * COAL_TILE_M], lod = new THREE.LOD();
+    lod.name = name; lod.position.set(at[0], 0, at[1]);
+    lod.addLevel(lay(tiles.get(key.replace('coal', 'near')), `${name}:near`, at), 0);
+    lod.addLevel(lay(t, `${name}:far`, at), COAL_NEAR_M + COAL_TILE_M * Math.SQRT1_2, 0.04);
+    meshes.push(lod);
+  }
+  return { meshes, census: { heaps: count, triangles }, dispose: () => { for (const g of geometries) g.dispose(); material.dispose(); } };
 }

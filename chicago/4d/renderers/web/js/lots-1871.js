@@ -532,13 +532,22 @@ const COL = {
  * ceiling being nearly spent; setDetail swaps the item geometries when it crosses that line.
  */
 const ROUND = {
-  fine: { rim: 24, hub: 10, rainBarrel: 20, barrels: 18, hitch: 12, pipe: 10, pump: 12 },
+  // The sweep's third round (2026-12-24): what stands within CLOSE_M of the eye is drawn from
+  // `close`, so `fine` need only hold past 14 m; a barrel is bellied on every tier ([sides, steps
+  // up its staves]), its hoops bare bands, and costs fewer triangles than the straight one did.
+  close: { rim: 36, hub: 14, rainBarrel: [24, 6], barrels: [24, 6], hitch: 12, pipe: 10, pump: 16, log: 12, body: 6, head: true },
+  fine: { rim: 20, hub: 8, rainBarrel: [12, 3], barrels: [12, 3], hitch: 12, pipe: 10, pump: 10, log: 6, body: 3 },
   // pump 0: the phone keeps the pump's square stock and spout (the sweep's second round, 2026-12-24)
-  light: { rim: 14, hub: 6, rainBarrel: 12, barrels: 10, hitch: 8, pipe: 6, pump: 0 },
+  light: { rim: 14, hub: 6, rainBarrel: [12, 2], barrels: [10, 2], hitch: 8, pipe: 6, pump: 0, log: 6, body: 0 },
 };
+/** The near-only level: the kinds with `close` parts, drawn from them this near the eye (metres).
+ *  The dealing follows the eye in steps of REDEAL_M, so a thing is always close within 14 m on
+ *  Full. Light has none. */
+export const CLOSE_M = { full: 26, balanced: 22, light: 0 };
 
 // The item kinds that have round parts, whose geometry differs between ROUND's sets.
 const ROUND_KINDS = new Set([K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.hitching_post, K.barrels, K.shanty, K.pump]);
+const CLOSE_KINDS = [K.woodpile, K.pump, K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.barrels];
 
 class Parts {
   constructor(round = ROUND.fine) { this.list = []; this.round = round; }
@@ -571,6 +580,63 @@ class Parts {
       }
     }
     this.list.push(g);
+    return this;
+  }
+  /** A cask on its end at (x, z): `r` at the bilge, `end` at foot and head, `h` high, bellied staves
+   *  of [sides, steps], a bare iron band at each height of `hoops`. `sunk` lets the head down inside
+   *  the chime, as a cooper sets it. */
+  cask(x, z, { r, end, h, hoops, band }, [sides, steps], sunk) {
+    const at = (y) => end + (r - end) * Math.sin(Math.PI * y / h);
+    const turned = (profile, col) => {
+      const g = new THREE.LatheGeometry(profile.map(([a, y]) => new THREE.Vector2(a, y)), sides);
+      g.translate(x, 0, z); this.paint(g, col); this.list.push(g);
+    };
+    turned(Array.from({ length: steps + 1 }, (_, k) => [at(h * k / steps), h * k / steps]), COL.log);
+    if (sunk) { turned([[end, h], [end - .02, h]], COL.logEnd); turned([[end - .02, h], [end - .024, h - .03]], COL.boardDark); }
+    const g = new THREE.CircleGeometry(sunk ? end - .02 : end, sides).rotateX(-Math.PI / 2);
+    // the head's own corners fall under the staves' (LatheGeometry starts a quarter turn on)
+    g.rotateY(-Math.PI / 2).translate(x, sunk ? h - .03 : h, z);
+    this.paint(g, COL.log); this.list.push(g);
+    for (const y of hoops) turned([[at(y - band / 2) + .007, y - band / 2], [at(y + band / 2) + .007, y + band / 2]], COL.iron);
+    return this;
+  }
+  /** A panel bent round `path` ([z, y] points, its outer side on the left as it runs), `w` wide in
+   *  x and `t` thick, lit as a curve: a sheet, or `closed` a body with flat sides. */
+  bent(path, w, t, col, { closed = false } = {}) {
+    const n = path.length, out = path.map((p, i) => {
+      const a = path[closed ? (i + n - 1) % n : Math.max(0, i - 1)], b = path[closed ? (i + 1) % n : Math.min(n - 1, i + 1)];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+    });
+    const pos = [], nor = [], idx = [];
+    const quad = (a, b, c, d) => idx.push(a, b, c, a, c, d);
+    const row = (off, s) => { const v = pos.length / 3; path.forEach(([z, y], i) => { for (const x of [-w / 2, w / 2]) { pos.push(x, y + out[i][1] * off, z + out[i][0] * off); nor.push(0, s * out[i][1], s * out[i][0]); } }); return v; };
+    const last = closed ? n : n - 1;
+    const outer = row(t, 1);
+    for (let i = 0; i < last; i++) { const a = outer + i * 2, b = outer + ((i + 1) % n) * 2; quad(a, b, b + 1, a + 1); }
+    if (closed) {      // a body: its two sides, fanned
+      for (const x of [-w / 2, w / 2]) { const v = pos.length / 3; path.forEach(([z, y], i) => { pos.push(x, y + out[i][1] * t, z + out[i][0] * t); nor.push(Math.sign(x), 0, 0); });
+        for (let i = 1; i < n - 1; i++) if (x > 0) idx.push(v, v + i, v + i + 1); else idx.push(v, v + i + 1, v + i); }
+    } else {           // a sheet: its lining and its two edges
+      const inner = row(0, -1);
+      for (let i = 0; i < last; i++) { const a = inner + i * 2, b = a + 2; quad(a, a + 1, b + 1, b); }
+      for (const k of [0, 1]) for (let i = 0; i < last; i++) {   // the edges, each its own corners
+        const v = pos.length / 3;
+        for (const c of [outer + i * 2 + k, outer + i * 2 + 2 + k, inner + i * 2 + 2 + k, inner + i * 2 + k]) { pos.push(pos[c * 3], pos[c * 3 + 1], pos[c * 3 + 2]); nor.push(k ? 1 : -1, 0, 0); }
+        if (k) quad(v, v + 1, v + 2, v + 3); else quad(v, v + 3, v + 2, v + 1);
+      }
+      for (const [i, j, s] of [[0, 1, -1], [n - 1, n - 2, 1]]) {   // and its two hems
+        const v = pos.length / 3, dz = path[i][0] - path[j][0], dy = path[i][1] - path[j][1], l = Math.hypot(dz, dy);
+        for (const c of [outer + i * 2, outer + i * 2 + 1, inner + i * 2 + 1, inner + i * 2]) { pos.push(pos[c * 3], pos[c * 3 + 1], pos[c * 3 + 2]); nor.push(0, dy / l, dz / l); }
+        if (s > 0) quad(v, v + 3, v + 2, v + 1); else quad(v, v + 1, v + 2, v + 3);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2).fill(.09), 2));
+    g.setIndex(idx);
+    this.paint(g, col); this.list.push(g);
     return this;
   }
   /** A spoked wheel standing in the x = const plane, its rim and hub of ROUND[`fine`] sides. */
@@ -687,6 +753,12 @@ function gabled(p, w, d, h, rise, col) {
   p.box(0, h + rise + .01, 0, .12, .07, d + .25, COL.roof);
 }
 
+/** A quarter of a round corner as [z, y] points: centre, radius, from angle a to b in n steps. */
+const corner = (z, y, r, a, b, n) => Array.from({ length: n + 1 }, (_, k) => {
+  const t = a + (b - a) * k / n;
+  return [z + r * Math.cos(t), y + r * Math.sin(t)];
+});
+
 function itemModels(round = ROUND.fine) {
   const m = {};
   let p;
@@ -705,12 +777,12 @@ function itemModels(round = ROUND.fine) {
   // Coal shed: closed, a plank door.
   p = new Parts(); shed(p, 2.2, 1.8, 1.95, 1.6, COL.boardDark); m[K.coalshed] = p.geometry();
   // Woodpile: two ricks of stove wood, the ends showing (length 2.4, scaled per lot).
-  p = new Parts();
+  p = new Parts(round);
   seed = 41;
   for (let row = 0; row < 4; row++) for (let k = 0; k < 6 - (row === 3 ? 2 : 0); k++) {
     const r = .055 + rnd() * .035, v = .85 + rnd() * .3;
     p.cyl((rnd() - .5) * .12, .08 + row * .15, -.33 + k * .13 + (row % 2) * .065, r, 2.4 - rnd() * .15,
-      COL.bark.map((c) => c * v), { rz: Math.PI / 2, seg: 6, ends: COL.logEnd.map((c) => c * v) });
+      COL.bark.map((c) => c * v), { rz: Math.PI / 2, seg: round.log, ends: COL.logEnd.map((c) => c * v) });
   }
   p.box(-1.15, .5, 0, .08, 1.0, .08, COL.boardDark).box(1.15, .5, 0, .08, 1.0, .08, COL.boardDark);
   m[K.woodpile] = p.geometry();
@@ -734,7 +806,7 @@ function itemModels(round = ROUND.fine) {
   m[K.pump] = p.geometry();
   // Rain barrel.
   const rb = round.rainBarrel;
-  p = new Parts(); p.cyl(0, .45, 0, .28, .9, COL.log, { r2: .3, seg: rb }).cyl(0, .2, 0, .295, .04, COL.iron, { seg: rb }).cyl(0, .72, 0, .3, .04, COL.iron, { seg: rb });
+  p = new Parts(); p.cask(0, 0, { r: .3, end: .265, h: .9, hoops: [.2, .72], band: .04 }, rb, round.head);
   m[K.rain_barrel] = p.geometry();
   // Clothes post: a post with its cross arm (two to a line; the line is drawn apart).
   p = new Parts(); p.box(0, 1.1, 0, .1, 2.2, .1, COL.board).box(0, 2.1, 0, .06, .06, .7, COL.board); m.post = p.geometry();
@@ -752,13 +824,19 @@ function itemModels(round = ROUND.fine) {
   m[K.dray] = p.geometry();
   // Buggy: a light body, a black folding top, tall thin wheels, shafts down.
   p = new Parts(round);
-  p.box(0, 1.0, .2, .95, .3, 1.5, COL.black).box(0, 1.35, .45, .95, .12, .55, COL.seat).box(0, 1.65, .7, 1.0, .6, .05, COL.black)
-    .box(0, 1.95, .45, 1.0, .05, .6, COL.black);
+  p.box(0, 1.0, .2, .95, .3, 1.5, COL.black).box(0, 1.35, .45, .95, .12, .55, COL.seat);
+  if (round.body) p.bent([[.15, 1.92], ...corner(.415, 1.665, .285, Math.PI / 2, 0, round.body), [.675, 1.35]], 1, .03, COL.black);   // the leather over its bows
+  else p.box(0, 1.65, .7, 1.0, .6, .05, COL.black).box(0, 1.95, .45, 1.0, .05, .6, COL.black);
   for (const x of [-.6, .6]) { p.wheel(x, -.55, .5, COL.wheelY).wheel(x, .85, .55, COL.wheelY); p.box(x * .75, .35, -1.9, .04, .04, 2.6, COL.shaft, { rx: .27 }); }
   m[K.buggy] = p.geometry();
   // Carriage: a closed body, the driver's box before it, lamps.
   p = new Parts(round);
-  p.box(0, 1.35, .45, 1.25, 1.2, 1.7, COL.black).box(0, 1.55, -.55, 1.15, .7, .5, COL.black).box(0, 2.0, .45, 1.3, .05, 1.8, COL.black)
+  if (round.body) {     // the body sweeps up under both ends; the roof is a little crowned
+    p.bent([...corner(-.3, 1.85, .1, Math.PI, Math.PI / 2, 2), ...corner(1.2, 1.85, .1, Math.PI / 2, 0, 2),
+      ...corner(.95, 1.1, .35, 0, -Math.PI / 2, round.body), ...corner(-.05, 1.1, .35, -Math.PI / 2, -Math.PI, round.body)], 1.25, 0, COL.black, { closed: true });
+    p.bent([[-.45, 1.94], [-.15, 1.968], [.45, 1.98], [1.05, 1.968], [1.35, 1.94]], 1.3, .045, COL.black);
+  } else p.box(0, 1.35, .45, 1.25, 1.2, 1.7, COL.black).box(0, 2.0, .45, 1.3, .05, 1.8, COL.black);
+  p.box(0, 1.55, -.55, 1.15, .7, .5, COL.black)
     .box(0, 1.5, -.4, .02, .5, .4, COL.seat).box(-.66, 1.6, -.2, .06, .14, .06, COL.wheelY).box(.66, 1.6, -.2, .06, .14, .06, COL.wheelY);
   for (const x of [-.7, .7]) { p.wheel(x, -1.0, .45, COL.black).wheel(x, 1.1, .58, COL.black); p.box(x * .6, .35, -2.3, .05, .05, 2.4, COL.shaft, { rx: .28 }); }
   m[K.carriage] = p.geometry();
@@ -770,7 +848,7 @@ function itemModels(round = ROUND.fine) {
   p = new Parts(); p.box(0, .3, 0, .9, .6, .6, COL.boardDark).box(0, .66, .02, .95, .05, .66, COL.boardDark, { rx: -.12 }); m[K.ash_box] = p.geometry();
   p = new Parts(); p.cyl(0, .55, 0, .07, 1.1, COL.iron, { seg: round.hitch }).cyl(0, 1.12, 0, .1, .1, COL.iron, { seg: round.hitch }); m[K.hitching_post] = p.geometry();
   p = new Parts();
-  for (const [x, z] of [[-.45, .2], [.2, .3], [-.05, -.35]]) p.cyl(x, .42, z, .26, .84, COL.log, { r2: .28, seg: round.barrels }).cyl(x, .2, z, .285, .03, COL.iron, { seg: round.barrels }).cyl(x, .65, z, .285, .03, COL.iron, { seg: round.barrels });
+  for (const [x, z] of [[-.45, .2], [.2, .3], [-.05, -.35]]) p.cask(x, z, { r: .28, end: .245, h: .84, hoops: [.2, .65], band: .03 }, round.barrels, round.head);
   p.box(.55, .25, -.25, .55, .5, .5, COL.board); m[K.barrels] = p.geometry();
   p = new Parts(); p.box(0, .45, 0, 1.4, .05, .35, COL.white).box(0, .75, .17, 1.4, .3, .04, COL.white)
     .box(-.6, .22, 0, .05, .45, .3, COL.white).box(.6, .22, 0, .05, .45, .3, COL.white); m[K.bench] = p.geometry();
@@ -1042,10 +1120,12 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   const hedgeNearMat = keep(hedgeMaterial({ map: leafMap, alphaTest: .4 }, 'hedge-near'), .8);
   const hedgeNear = add(instanced(hedgeGeometry(), hedgeNearMat, 512, { rep: true }));
   hedgeNear.name = 'lots-hedge-near';
+  // a flower bed's oval, its rim round where a visitor stands over it (Light keeps its sixteen sides)
+  const bedOval = (d) => new THREE.CircleGeometry(.5, d === 'light' ? 16 : 32).rotateX(-Math.PI / 2);
   const groundMesh = {};
   for (const [code, gdef] of Object.entries(GROUND)) {
     const m = keep(repeatedMaterial({ map: groundPicture(gdef.tex), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 - +code }, `ground-${gdef.tex}`), 1);
-    const soil = +code === G.flower_bed ? new THREE.CircleGeometry(.5, 16).rotateX(-Math.PI / 2) : flat.clone();
+    const soil = +code === G.flower_bed ? bedOval(detail) : flat.clone();
     groundMesh[code] = add(instanced(soil, m, 2048, { rep: true }));
     groundMesh[code].name = `lots-ground-${gdef.tex}`;
     groundMesh[code].receiveShadow = true;
@@ -1072,6 +1152,19 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     itemMesh[code].castShadow = true;
     itemMesh[code].receiveShadow = true;
   }
+  // The near-only level (CLOSE_M): a second mesh for each kind with round parts, built when a tier
+  // that draws it is first asked for (a phone on Light never holds one).
+  const closeMesh = {};
+  const buildClose = (shadow) => {
+    const set = itemModels(ROUND.close);
+    for (const [code, geo] of Object.entries(set)) {
+      if (!CLOSE_KINDS.includes(+code)) { geo.dispose(); continue; }
+      const mesh = closeMesh[code] = add(instanced(geo, itemMat, 32, { rep: true }));
+      mesh.name = `lots-close-${code}`;
+      mesh.castShadow = shadow; mesh.receiveShadow = true;
+    }
+  };
+  if (CLOSE_M[detail] !== 0) buildClose(true);
   // Plants: garden rows, flower rows, bushes; their pictures follow the Season.
   const plantMat = {};
   const plantMesh = {};
@@ -1088,6 +1181,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   const plantPictures = { fall: { crops: plantMat.crops.map, flowers: plantMat.flowers.map, shrub: plantMat.shrub.map } };
   let season = 'fall';
 
+  /** Give a mesh another geometry: its repeats go with the mesh, the old one's GPU copy goes. */
+  const reshape = (mesh, geo) => {
+    mesh.geometry.deleteAttribute('aRep');
+    mesh.geometry.dispose();
+    geo.setAttribute('aRep', mesh.userData.rep);
+    mesh.geometry = geo;
+  };
   const writers = new Map();
   const W = (mesh) => { let w = writers.get(mesh); if (!w) writers.set(mesh, w = new Writer(mesh)); return w; };
   const grow = (mesh, need) => {
@@ -1127,7 +1227,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   function deal(e, n) {
     stats.deals++;
     const reach = REACH[level];
-    const far2 = reach.far * reach.far, near2 = reach.near * reach.near, plant2 = reach.plants * reach.plants;
+    const far2 = reach.far * reach.far, near2 = reach.near * reach.near, close2 = CLOSE_M[level] ** 2, plant2 = reach.plants * reach.plants;
     const near = cellList.filter((c) => Math.hypot(c.e - e, c.n - n) < reach.far + CELL_M * .72);
     // Count first, so every mesh can be grown before it is written.
     for (const w of writers.values()) w.reset();
@@ -1146,7 +1246,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
           if (raw >> LEAF_SHIFT) want(fenceMesh[d.pat]);
         }
       }
-      for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
+      for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (closeMesh[k] && (IA[i * ITM + 1] - e) ** 2 + (IA[i * ITM + 2] - n) ** 2 < close2) want(closeMesh[k]); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
       for (const i of c.g) {
         const o = i * GRD, k = GA[o];
         want(groundMesh[k]);
@@ -1252,7 +1352,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       }
       const sxl = kind === K.woodpile ? v / 24 : 1;
       if (d2 < near2 && itemMesh[kind]) {
-        W(itemMesh[kind]).push(x, y, -z, rot, sxl, 1, 1, k * tint, k * tint, k * tint);
+        W(d2 < close2 && closeMesh[kind] || itemMesh[kind]).push(x, y, -z, rot, sxl, 1, 1, k * tint, k * tint, k * tint);
       } else {
         const fb = FAR_BOX[kind];
         if (!fb) continue;
@@ -1343,16 +1443,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
         const set = modelsFor(roundOf(level));
         for (const code of ROUND_KINDS) {
           const mesh = itemMesh[code], geo = set[code];
-          if (!mesh || !geo || geo === mesh.geometry) continue;
-          const old = mesh.geometry;
-          old.deleteAttribute('aRep');   // shared with the mesh, which keeps it
-          old.dispose();                 // its GPU copy; the geometry is kept to swap back
-          geo.setAttribute('aRep', mesh.userData.rep);
-          mesh.geometry = geo;
+          if (mesh && geo && geo !== mesh.geometry) reshape(mesh, geo);
         }
+        reshape(groundMesh[G.flower_bed], bedOval(level));
       }
       plantFlutter.value = level === 'light' ? 0 : 1;
-      for (const k of Object.keys(itemMesh)) itemMesh[k].castShadow = level === 'full';
+      if (CLOSE_M[level] && !closeMesh[K.pump]) buildClose(false);
+      for (const set of [itemMesh, closeMesh]) for (const k of Object.keys(set)) set[k].castShadow = level === 'full';
       dirty = true;
     },
     setSeason(s) {
