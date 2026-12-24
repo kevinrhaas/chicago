@@ -49,6 +49,7 @@ import { shareImageSources } from './shared-images.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { shareSkeletons } from './human-skeletons.js';
 import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations } from './human-variation.js';
+import { createGeometryShare, sourcesOf, noteVariedCopies, variedCopiesOf, forgetVariedCopies } from './human-shared-geometry.js';
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
@@ -56,6 +57,7 @@ import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { boxSteps } from './human-height.js';
+import { SLICE } from './human-build-steps.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
@@ -63,6 +65,7 @@ import { dressFinery, fitPrints } from './human-finery.js';
 import { fitRidingHabit } from './human-habit.js';
 import { dressHat } from './human-hats.js';
 import { dressSpectacles } from './human-spectacles.js';
+import { laceEdgeMode, stabiliseLace } from './human-thin-edge.js';
 import { fitWaist } from './human-waist.js';
 import { engraveSilver } from './human-silver.js';
 import { easeSeats } from './human-seat.js';
@@ -587,7 +590,12 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       const job = waiting.splice(k, 1)[0];
       working++;
       (async () => {
-        try { job.resolve(await clothed(job)); } catch (err) { job.reject(err); }
+        try {
+          const gltf = await clothed(job);
+          // T-4326: streams another source already holds byte for byte are held and uploaded once.
+          try { await sliced(shared.shareSteps(gltf.scene, job.e)); } catch { /* drawn with its own */ }
+          job.resolve(gltf);
+        } catch (err) { job.reject(err); }
         working--;
         work();
       })();
@@ -598,6 +606,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   }
   let decoder = null;
   let variation = null;
+  const shared = createGeometryShare({ borrowersOf: variedCopiesOf });
   const url = (assetId, lod) => new URL(`humans/web/${assetId}.lod${lod}.glb`, assetBase);
 
   // T-3553 round 5, in parse below: first shirts, waistcoats and skirts hang as cloth over the
@@ -722,7 +731,9 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       e.gltf.then((gltf) => {
         const geometries = new Set();
         gltf?.scene?.traverse((node) => { if (node.geometry) geometries.add(node.geometry); });
+        shared.release(e, geometries); // T-4326: before anything that holds a shared stream is disposed
         disposeVariants(geometries);
+        forgetVariedCopies(geometries);
         disposeLoadedAsset(gltf);
       }, () => {});
     },
@@ -757,6 +768,8 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     get loaded() { return [...entries.keys()]; },
     /** T-3553: the cloth workers' counts (sent, carried, fell back), or null without them. */
     get cloth() { return cloth?.stats ?? null; },
+    /** T-4326: streams held once for several sources (human-shared-geometry.js), counted. */
+    get sharedGeometry() { return { ...shared.stats, ...shared.pooled }; },
   };
 }
 
@@ -2333,7 +2346,12 @@ export class HumanActor {
     // T-4317: a basket set down (their dress hides it, dressCloth) is not held: no empty fist.
     if (carry && !carriedShown(next.scene)) carry = null;
     // T-3523: a soldier's musket is carried in a held hand, as a basket is.
-    carry ??= garrisonCarry(next.garrison);
+    const kit = garrisonCarry(next.garrison);
+    carry ??= kit;
+    // T-4316 (H31): the musket is the soldier's own load (the trunk balances it, the walk carries it);
+    // grounded at the order, the ground takes most of it.
+    const arms = next.garrison?.arms;
+    this.life?.wear?.(kit && carry === kit ? { kind: 'musket', mode: arms === 'shoulder' ? 'shoulder' : 'hand', hold: kit, kg: arms === 'order' ? 1.5 : undefined } : null);
     if (this.joints) this.joints.bind(next.scene);
     else this.joints = createHumanJoints({ scene: next.scene });
     if (this.actions) this.actions.bind(next.scene);
@@ -2432,7 +2450,10 @@ export class HumanActor {
     this.variation ??= personVariation({ kit: variation.kit, key: this.personId ?? this.id,
       record: this.appearanceRecord ?? variation.persons?.[this.personId] ?? null, assetId, sceneYear: Number(this.instance.scene) || null });
     // T-3639: a body or a garment a step (applyVariationSteps).
-    this.varied = yield* applyVariationSteps(scene, variation.kit, this.variation, { scope: this.variationScope });
+    // T-4326: the copies it gives in place of a source borrow the source's shared streams.
+    const sources = sourcesOf(scene);
+    try { this.varied = yield* applyVariationSteps(scene, variation.kit, this.variation, { scope: this.variationScope }); }
+    finally { noteVariedCopies(scene, sources); }
   }
 
   /** One level's build, whole (the harness and a subclass call this; setLod takes buildSteps). */
@@ -2482,7 +2503,8 @@ export class HumanActor {
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
     // T-4325: the skin's dressing in a step of its own (`skin`), apart from the colours and cloth above.
-    yield;
+    // A slice of the step it was cut from (human-build-steps.js): the skin's step finishes it.
+    yield SLICE;
     this.buildPhase = 'skin';
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
@@ -2539,6 +2561,8 @@ export class HumanActor {
     // T-4328: their own damp, dust, mud and wear on each garment (on their own clones, under fabric.js's hook).
     weatherGarments(scene, looked, this);
     clothHuman(scene);
+    // T-4324 (People H39): `?laceedge=filtered` filters the lace trims' net and flowers (human-thin-edge.js); off by default.
+    if (laceEdgeMode() === 'filtered') stabiliseLace(scene);
     foldRelief(scene);
     if (year >= 1920 && dress?.finery) fitPrints(scene);
     // T-4455: a hat band of its own on a twin of the shared material (fabric.js hatBand) goes with the figure.
@@ -2563,7 +2587,8 @@ export class HumanActor {
     // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
     // exist so every piece receives the same compensated inverse binds.
     // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
-    yield;
+    // A slice of the step it was cut from (human-build-steps.js): the fit's step finishes it.
+    yield SLICE;
     this.buildPhase = 'fit';
     fitEyePivots(scene);
     fitBlinkTargets(scene);
@@ -3177,6 +3202,8 @@ export class HumanActor {
       if (gait) {
         const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null; g.posed = !!(this.posture?.frame?.w > 0);
         g.ground = this.footGround();
+        // T-4316 (H31): what the person carries (the life layer's: its share of their mass), for the walk.
+        g.load = this.life?.bound ? this.life.load : null;
         // T-4314: the ground walked, as a world vector (the layer's frame may be turned).
         g.way = enuDelta(this.root.parent, walkE, walkN, g.way ?? new THREE.Vector3());
         gait.apply(clipDt, g); this.carried = null; g.carried = null;

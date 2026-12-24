@@ -41,7 +41,9 @@ const js = async (name) => (await fs.readFile(new URL(`renderers/web/js/${name}`
 const driverLife = data(await js('driver-life.js'));
 const L = await import(data((await js('human-life.js')).replace("from './driver-life.js'", `from '${driverLife}'`)));
 const { createHumanLife, bearingFor, breathsAtAge, BEARING, BREATH, REFERENCE, LOAD_KG, LOAD_LEAN, loadPosture, childCadenceAt, clearGestures } = L;
-const { createHumanGait } = await import(data(await js('human-gait.js')));
+const { createHumanGait, CARRIED, carriedWalk, gaitProfile } = await import(data(await js('human-gait.js')));
+const { createHumanActions, CARRY_ARM } = await import(data((await js('human-actions.js')).replace("from './driver-life.js'", `from '${driverLife}'`)));
+const { SLOPE_LEAN, slopeLean } = L;
 
 const jsonOut = (() => { const i = process.argv.indexOf('--json'); return i > 0 ? process.argv[i + 1] : null; })();
 const evidence = { ticket: 'T-4316', audit: 'H31', harness: 'tools/test_human_bearing.mjs', hz: 30, checks: {} };
@@ -110,7 +112,7 @@ const pass = (k, line, rec) => { console.log(`${k}: ${line}: PASS`); evidence.ch
 // ---- 2. Loads by statics: direction and bounds for every kind.
 {
   const hand = (side) => ({ side, wrist_from_shoulder: [side === 'l' ? 0.205 : -0.205, -0.39, 0.05] });
-  assert.deepEqual(loadPosture(null), { roll: 0, pitch: 0, effort: 1, kg: 0 });
+  assert.deepEqual(loadPosture(null), { roll: 0, pitch: 0, effort: 1, kg: 0, share: 0, mode: null });
   const basketL = loadPosture({ kind: 'basket', mode: 'hand', hold: hand('l') }, { stature: 1.62 });
   const basketR = loadPosture({ kind: 'basket', mode: 'hand', hold: hand('r') }, { stature: 1.62 });
   const bucket = loadPosture({ kind: 'bucket', mode: 'hand', hold: hand('r') }, { stature: 1.62 });
@@ -192,11 +194,11 @@ const WALKERS = [
   { asset: 'child_toddler_1904', sex: 'male', age: 2, child: true },
   { asset: 'child_boy_1904', sex: 'male', age: 9, child: true },
 ];
-async function tenWalkers(stagger) {
+async function tenWalkers(stagger, list = WALKERS) {
   clearGestures();
   const hz = 30, dt = 1 / hz, seconds = 16, warm = 5;
   const ws = [];
-  for (const [i, w] of WALKERS.entries()) {
+  for (const [i, w] of list.entries()) {
     const r = await rig(w.asset, { clip: 'walk', at: [i * 1.1, 0, 0], heading: 0 });
     const id = `walker:${w.asset}:${i}`;
     const gait = createHumanGait({ id, scene: r.scene, profile: { sex: w.sex, age: w.age, skirt: !!w.skirt } });
@@ -213,7 +215,8 @@ async function tenWalkers(stagger) {
       const moved = walking ? w.gait.speed * w.gait.pace * dt : 0;
       w.r.root.position.z += moved; w.r.root.updateMatrixWorld(true);
       w.life.unwind(); w.r.mixer.update(dt);
-      w.gait.apply(dt, { state: walking ? 'walking' : 'standing', root: w.r.root, moved });
+      // As humans.js does: the walk carries what the life layer says is carried (the errand basket).
+      w.gait.apply(dt, { state: walking ? 'walking' : 'standing', root: w.r.root, moved, load: w.life.load });
       w.life.apply(dt, { state: walking ? 'walking' : 'standing', root: w.r.root, gait: w.gait });
       w.r.scene.updateMatrixWorld(true);
       if (t < warm) { w.lastPhase = w.gait.phase; continue; }
@@ -265,11 +268,15 @@ async function tenWalkers(stagger) {
 {
   const staggered = await tenWalkers(true);
   for (const b of staggered.beats) assert(b.same_beat_share < 0.5, `${b.pair} step on the same beat ${b.same_beat_share} of the time`);
-  // Reported, not gated: all ten set off on the same frame.
+  // Reported, not gated: all ten set off on the same frame, and a crowd of forty grown walkers (the
+  // seven adults above under several ids). Neighbours of near-equal cadence stay in step: a step of
+  // each person's own would take most out of step, but is not in (human-gait.js CARRIED's note).
   const together = await tenWalkers(false);
   const locked = together.beats.filter((b) => b.same_beat_share >= 0.5);
-  pass('ten walkers', staggered.rows.map((r) => `${r.asset} ${r.cadence}/min ${r.pelvis_travel_mm} mm thx/pel ${r.thorax_over_pelvis_yaw}`).join('; ') + `; neighbours on the same beat ${staggered.beats.map((b) => b.same_beat_share).join(' ')} of the time (set off together: ${locked.length} pair(s) in step: ${locked.map((b) => b.pair).join(', ') || 'none'})`,
-    { seconds: staggered.span, walkers: staggered.rows, neighbours: staggered.beats, set_off_together: { neighbours: together.beats, in_step: locked.map((b) => b.pair) } });
+  const adults = WALKERS.filter((w) => !w.child), crowd = await tenWalkers(false, Array.from({ length: 40 }, (_, i) => adults[i % adults.length]));
+  const crowdLocked = crowd.beats.filter((b) => b.same_beat_share >= 0.5);
+  pass('ten walkers', staggered.rows.map((r) => `${r.asset} ${r.cadence}/min ${r.pelvis_travel_mm} mm thx/pel ${r.thorax_over_pelvis_yaw}`).join('; ') + `; neighbours on the same beat ${staggered.beats.map((b) => b.same_beat_share).join(' ')} of the time (set off together: ${locked.length} pair(s) in step: ${locked.map((b) => b.pair).join(', ') || 'none'}; a crowd of 40 grown walkers set off together: ${crowdLocked.length} of ${crowd.beats.length} neighbour pairs in step)`,
+    { seconds: staggered.span, walkers: staggered.rows, neighbours: staggered.beats, set_off_together: { neighbours: together.beats, in_step: locked.map((b) => b.pair), crowd_of_40_in_step: crowdLocked.map((b) => b.pair) } });
 }
 
 // ---- 5. A 45 s waiting group: no neighbours on the same gesture on the same beat.
@@ -309,6 +316,137 @@ async function waitingGroup(gap, n = 8, seconds = 45) {
   assert.equal(together.same.length, 0, `neighbours on the same gesture on the same beat: ${JSON.stringify(together.same)}`);
   pass('waiting group', `8 standing 0.6 m apart for 45 s: ${together.gestures} gestures, ${together.same.length} neighbour pairs on the same gesture within ${REFERENCE.beat_s} s (${together.waits} waits for a neighbour); the same 8 spread 9 m apart (out of reach): ${apart.same.length} such coincidences by chance; two runs identical`,
     { gap_m: 0.6, seconds: 45, gestures: together.gestures, coincidences: together.same.length, waits: together.waits, control_apart_coincidences: apart.same.length, control_apart: apart.same });
+}
+
+// ---- 6. A base of each person's own (human-gait.js CARRIED.width): bounded and stable.
+{
+  const make = (i) => createHumanGait({ id: `walker-${i}`, profile: { sex: 'male', age: 35, height: 1.75 } });
+  const baseWidth = gaitProfile({ sex: 'male' }).stepWidth;
+  const share = Array.from({ length: 400 }, (_, i) => make(i).stepWidth / baseWidth);
+  assert(share.every((w) => w >= CARRIED.width[0] - 1e-9 && w <= CARRIED.width[1] + 1e-9), 'step width bounded');
+  assert.equal(make(7).stepWidth / baseWidth, share[7], 'the same person, the same base');
+  const wSpread = Math.max(...share) - Math.min(...share), wMean = mean(share);
+  assert(wSpread > 0.3 && Math.abs(wMean - 1) < 0.03, `people walk on bases of their own (spread ${wSpread.toFixed(2)}, mean ${wMean.toFixed(3)})`);
+  pass('own base', `step width x${Math.min(...share).toFixed(2)}..${Math.max(...share).toFixed(2)} of the base over 400 men`, { step_width_share: [Math.min(...share), Math.max(...share)] });
+}
+
+// ---- 7. A load and a slope change the walk: a shorter step and a higher cadence at the same pace,
+// a slower pace of one's own (slower with the weight in one hand), a wider base; up a slope the step
+// shortens, the pace falls and the trunk leans forward with the eyes level, down one it leans back a
+// little; a step up a kerb is not a slope.
+const BUCKET_R = { kind: 'bucket', mode: 'hand', hold: { side: 'r', wrist_from_shoulder: [-0.205, -0.39, 0.05], elbow_pole: [-0.7, -0.1, -0.7], fingers: [-0.10, -1, 0.06], palm: [1, 0, 0], curl: 0.75 } };
+async function carriedWalkRun({ load = null, grade = 0, pace = null, kerb = false, stairs = false, actions = false, passLoad = true, seconds = 14 } = {}) {
+  const r = await rig('glessner_john_j_1904', { clip: 'walk', at: [60, 0, 0] });
+  const id = 'carried-walk';
+  const gait = createHumanGait({ id, scene: r.scene, profile: { sex: 'male', age: 47 } });
+  const life = createHumanLife({ id, scene: r.scene, age: 47 });
+  const acts = actions ? createHumanActions({ id, scene: r.scene, carry: load?.hold ?? null }) : null;
+  if (load) life.carry(load);
+  // (`stairs`: 0.16 m risers on 0.28 m treads, the root carried up their mean line as humans.js
+  // eases it: its rise reads as a 57 % ramp, the ground under it as treads.)
+  const hz = 30, dt = 1 / hz, warm = 5, ground = stairs ? (x, z) => 0.16 * Math.floor(z / 0.28) : (x, z) => grade * z;
+  const out = { strikes: [], stride: [], width: [], chest: [], head: [], arm: [] };
+  let last = null;
+  for (let f = 0; f < hz * seconds; f++) {
+    const moved = (pace ?? gait.speed * gait.pace) * dt;
+    r.root.position.z += moved;
+    r.root.position.y = (stairs ? 0.16 / 0.28 : grade) * r.root.position.z + (kerb && f >= hz * 8 ? 0.15 : 0);
+    r.root.updateMatrixWorld(true);
+    life.unwind(); r.mixer.update(dt);
+    gait.apply(dt, { state: 'walking', root: r.root, moved, ground: kerb ? null : ground, load: passLoad ? life.load : null });
+    life.apply(dt, { state: 'walking', root: r.root, gait });
+    acts?.apply(dt, { state: 'walking', root: r.root, gait });
+    r.scene.updateMatrixWorld(true);
+    const p = gait.phase;
+    if (f > hz * warm) {
+      if (last !== null && p < last - 0.5) out.strikes.push((f - 1 + (1 - last) / (p + 1 - last)) * dt);
+      out.stride.push(gait.strideNow);
+      const fl = world(r.B.foot_l).sub(r.root.position), fr = world(r.B.foot_r).sub(r.root.position);
+      out.width.push(Math.abs(fl.x - fr.x));
+      out.chest.push(tilt(r.B.spine_03, r.root).pitch); out.head.push(tilt(r.B.head, r.root).pitch);
+      if (acts) {
+        // The free (left) arm: shoulder to elbow in the figure's frame (+x its left, +z forward).
+        const v = world(r.B.lowerarm_l).sub(world(r.B.upperarm_l));
+        out.arm.push({ fwd: Math.atan2(v.z, -v.y) / DEG, out: Math.atan2(v.x, -v.y) / DEG });
+      }
+    }
+    last = p;
+  }
+  const T = out.strikes.slice(1).map((t, k) => t - out.strikes[k]);
+  const fwd = out.arm.map((a) => a.fwd);
+  return {
+    cadence: 120 / mean(T), speed: gait.speed, stride: mean(out.stride), width: mean(out.width), grade: gait.grade,
+    chest: mean(out.chest), head: mean(out.head), share: gait.load.share, slope_pitch: life.snapshot().slope_pitch_deg,
+    swing: fwd.length ? Math.max(...fwd) - Math.min(...fwd) : null, armOut: out.arm.length ? mean(out.arm.map((a) => a.out)) : null,
+  };
+}
+{
+  const at = 1.3;
+  const none = await carriedWalkRun({ pace: at }), bucket = await carriedWalkRun({ load: BUCKET_R, pace: at });
+  const back = await carriedWalkRun({ load: { kind: 'featherbed', mode: 'back', hold: null }, pace: at });
+  const k = carriedWalk({ share: bucket.share, mode: 'hand' });
+  assert(bucket.share > 0.1 && bucket.share < 0.2, `a bucket is ${bucket.share.toFixed(3)} of John Glessner's mass`);
+  assert(Math.abs(bucket.stride / none.stride - k.stride) < 0.01, `the step shortens under a bucket: x${(bucket.stride / none.stride).toFixed(4)} (model x${k.stride.toFixed(4)})`);
+  assert(bucket.cadence > none.cadence * 1.004 && bucket.cadence < none.cadence * 1.05, `at the same pace the cadence rises: ${none.cadence.toFixed(1)} -> ${bucket.cadence.toFixed(1)}/min`);
+  assert(back.cadence > none.cadence && back.stride < none.stride, 'and under a load on the back');
+  assert(bucket.width > none.width * 1.01, `the base widens: ${(none.width * 1000).toFixed(1)} -> ${(bucket.width * 1000).toFixed(1)} mm`);
+  assert(bucket.cadence >= REFERENCE.adultCadence[0] && bucket.cadence <= REFERENCE.adultCadence[1], 'still a walking cadence');
+  assert(bucket.speed < back.speed && back.speed < none.speed && bucket.speed > none.speed * 0.9, `his own pace: ${none.speed.toFixed(3)} empty-handed, ${back.speed.toFixed(3)} under the featherbed, ${bucket.speed.toFixed(3)} with the bucket`);
+  // A slope (the ground under the feet rises with the way), and a kerb.
+  const flat = await carriedWalkRun(), up = await carriedWalkRun({ grade: 0.1 }), down = await carriedWalkRun({ grade: -0.1 });
+  const kerb = await carriedWalkRun({ kerb: true }), stairs = await carriedWalkRun({ stairs: true });
+  assert(Math.abs(up.grade - 0.1) < 0.01 && Math.abs(down.grade + 0.1) < 0.01, `the walk reads the slope: ${up.grade.toFixed(3)} up, ${down.grade.toFixed(3)} down`);
+  assert(Math.abs(kerb.grade) < 0.01, `a step up a kerb is not a slope (${kerb.grade.toFixed(4)})`);
+  // A flight of stairs is not one either (the gait reads the ground walked, not the root's rise).
+  assert(Math.abs(stairs.grade) < 0.01 && stairs.stride > flat.stride * 0.99, `a flight of stairs is not a slope (${stairs.grade.toFixed(4)}, stride x${(stairs.stride / flat.stride).toFixed(3)})`);
+  assert(up.speed < flat.speed * 0.95 && down.speed < flat.speed && up.stride < flat.stride, `up a slope the pace (${flat.speed.toFixed(3)} -> ${up.speed.toFixed(3)}) and the step fall`);
+  assert(up.chest - flat.chest > 1.5 && down.chest - flat.chest < -0.5, `the trunk leans forward up the slope (${(up.chest - flat.chest).toFixed(2)} deg) and back down it (${(down.chest - flat.chest).toFixed(2)})`);
+  assert(Math.abs(up.slope_pitch - slopeLean(0.1)) < 0.2 && slopeLean(1) <= SLOPE_LEAN.max_deg && slopeLean(-1) >= SLOPE_LEAN.min_deg, 'the slope lean is bounded');
+  assert(Math.abs(up.head - flat.head) < Math.abs(up.chest - flat.chest) * 0.35 + 0.3, `the eyes stay level up the slope (head ${(up.head - flat.head).toFixed(2)} deg)`);
+  pass('load and slope change the walk', `at ${at} m/s John Glessner steps ${none.cadence.toFixed(1)}/min empty-handed, ${bucket.cadence.toFixed(1)} with a bucket (stride x${(bucket.stride / none.stride).toFixed(3)}, base ${(none.width * 1000).toFixed(0)} -> ${(bucket.width * 1000).toFixed(0)} mm), ${back.cadence.toFixed(1)} under a featherbed; his own pace ${none.speed.toFixed(2)} / ${back.speed.toFixed(2)} / ${bucket.speed.toFixed(2)} m/s; up a 10 % slope ${up.speed.toFixed(2)} m/s, stride x${(up.stride / flat.stride).toFixed(3)}, chest ${(up.chest - flat.chest).toFixed(2)} deg forward, head ${(up.head - flat.head).toFixed(2)}; down ${down.speed.toFixed(2)} m/s, chest ${(down.chest - flat.chest).toFixed(2)}; a kerb reads ${kerb.grade.toFixed(4)}, a flight of stairs ${stairs.grade.toFixed(4)}`,
+    { pace_m_s: at, none, bucket, back, flat, up, down, kerb_grade: kerb.grade, stairs_grade: stairs.grade });
+}
+
+// ---- 8. The free arm under a load: it swings less and is carried out from the side against a
+// weight in the other hand (CARRY_ARM); the carrying arm is held as before.
+{
+  const held = await carriedWalkRun({ load: BUCKET_R, pace: 1.3, actions: true, passLoad: false });
+  const loaded = await carriedWalkRun({ load: BUCKET_R, pace: 1.3, actions: true });
+  const want = Math.max(CARRY_ARM.minSwing, 1 - CARRY_ARM.swingPerShare * loaded.share);
+  const ratio = loaded.swing / held.swing, out = loaded.armOut - held.armOut;
+  assert(Math.abs(ratio - want) < 0.08, `the free arm swings x${ratio.toFixed(3)} (model x${want.toFixed(3)})`);
+  assert(out > 3 && out < 15, `the free arm is carried out ${out.toFixed(2)} deg against the bucket`);
+  pass('free arm under a load', `left arm with a bucket in the right hand: swing ${held.swing.toFixed(1)} -> ${loaded.swing.toFixed(1)} deg (x${ratio.toFixed(3)}), carried out ${out.toFixed(2)} deg more`,
+    { swing_deg: { unweighted: held.swing, loaded: loaded.swing }, out_deg: out, share: loaded.share });
+}
+
+// ---- 9. The garrison's musket is the soldier's own load: humans.js wears it on the life layer
+// (shouldered, or grounded at the order with most of its weight on the ground); it stays through a
+// stage's load put down and a level swap, and the walk carries its share.
+{
+  const G = await import(data(await js('human-garrison.js')));
+  const r = await rig('private_first_infantry_1812', { clip: 'walk', at: [80, 0, 0] });
+  const life = createHumanLife({ id: 'musket', scene: r.scene, age: 24 });
+  const kit = G.garrisonCarry({ arms: 'shoulder' });
+  life.wear({ kind: 'musket', mode: 'shoulder', hold: kit });
+  const shouldered = life.load;
+  assert(shouldered.kg === LOAD_KG.musket && shouldered.roll > 0.5 && shouldered.share > 0.04, `a shouldered musket on the left leans the trunk right (${shouldered.roll.toFixed(2)} deg, ${shouldered.share.toFixed(3)} of his mass)`);
+  life.carry(BUCKET_R); assert(life.load.kg === LOAD_KG.bucket, 'a stage load is carried over it');
+  life.carry(null); assert.equal(life.load.kg, LOAD_KG.musket, 'put down, the musket is his again');
+  life.bind(r.scene); assert.equal(life.load.kg, LOAD_KG.musket, 'and through a level swap');
+  life.wear({ kind: 'musket', mode: 'hand', hold: G.garrisonCarry({ arms: 'order' }), kg: 1.5 });
+  const order = life.load;
+  assert(order.kg === 1.5 && Math.abs(order.roll) < Math.abs(shouldered.roll) + 1, 'grounded at the order the ground takes most of it');
+  life.wear(null); assert.equal(life.load.kg, 0, 'unarmed, nothing');
+  life.wear({ kind: 'musket', mode: 'shoulder', hold: kit });
+  const gait = createHumanGait({ id: 'musket', scene: r.scene, profile: { sex: 'male', age: 24 } });
+  for (let f = 0; f < 90; f++) {
+    const moved = gait.speed * gait.pace / 30; r.root.position.z += moved; r.root.updateMatrixWorld(true);
+    life.unwind(); r.mixer.update(1 / 30); gait.apply(1 / 30, { state: 'walking', root: r.root, moved, load: life.load }); life.apply(1 / 30, { state: 'walking', root: r.root, gait });
+  }
+  assert(Math.abs(gait.load.share - shouldered.share) < 0.01 && gait.load.mode === 'shoulder', `the walk carries the musket (${gait.load.share.toFixed(3)})`);
+  pass('the musket is a load', `shouldered: ${shouldered.kg} kg, ${(shouldered.share * 100).toFixed(1)} % of his mass, trunk ${shouldered.roll.toFixed(2)} deg; at the order ${order.kg} kg, ${order.roll.toFixed(2)} deg; kept under a stage load and a level swap; the walk carries ${gait.load.share.toFixed(3)}`,
+    { shouldered, order, walk_share: gait.load.share });
 }
 
 if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify(evidence, null, 1) + '\n');

@@ -32,6 +32,7 @@ export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
 import { HairDynamics, HAIR_QUALITY } from './human-hair-dynamics.js';
 import { hairRoomSteps } from './human-hair-room.js';
+import { SLICE } from './human-build-steps.js';
 import { dressScalpCoverage } from './human-scalp-coverage.js';
 import { strandEdgeMode, applyFilteredStrandEdge } from './human-strand-edge.js';
 import { FACIAL_BIND, weightsAt, deltaAt, skinLookup, facialBox, clearOfSkin, jawShare } from './human-facial-bind.js';
@@ -1294,7 +1295,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     const grown = yield* growHairSteps({ hair, skin: skin?.skeleton ? skin : null, root, style, lod, seed: person ?? 'anon' });
     if (!grown || !grown.index.length) return null;
     // T-4325 (H40): the cards' geometry and their room by the ears and collar in steps of their own.
-    yield;
+    yield SLICE;
     // The face's cards are their own mesh (T-3493) where they move with the face's morphs or
     // take a colour of their own: the scalp's cards then carry no morph data.
     const N = grown.position.length / 3, split = grown.facialFrom >= 0 && !!(grown.morph || style.brow_colour || style.photo_facial);
@@ -1323,7 +1324,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       return g;
     };
     const geometry = split ? yield* part(0, grown.facialFrom, 0, grown.facialIndexFrom, null) : yield* part(0, N, 0, grown.index.length, null);
-    if (split) yield;
+    if (split) yield SLICE;
     const face = split ? yield* part(grown.facialFrom, N, grown.facialIndexFrom, grown.index.length, grown.morph) : null;
     entry = { geometry, face, grown: grown.grown, frame: grown.frame, R: grown.scalp.R };
     // A bald crown's undercoat (T-3440): the cap's own triangles where the fringe grows, in the

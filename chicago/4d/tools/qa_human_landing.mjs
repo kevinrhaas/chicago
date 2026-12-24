@@ -11,10 +11,11 @@
 //   node tools/qa_human_landing.mjs --all --out DIR         every exported body: evidence
 //   node tools/qa_human_landing.mjs [--out DIR] asset ...   chosen bodies
 //
-// --check walks GATE_BODIES at 30, 60 and 120 Hz, straight and round a corner. A straight walk
+// --check walks GATE_BODIES at 30, 60 and 120 Hz, straight and round a corner. Either walk
 // fails when any step is over LIMITS: stance drift over 10 mm, p95 penetration over 5 mm (the
-// acceptance), or a landing or release sweep over 10 mm (proposed). It also proves that the
-// cadence and the step lengths stay what the gait asks for. Whether a landing looks swept in
+// acceptance), or a landing or release sweep over 10 mm (proposed). The straight walk also
+// proves that the cadence and the step lengths stay what the gait asks for (round the corner H29
+// slows into the turn and gathers pace after it, so its steps are not a stride apart). Whether a landing looks swept in
 // slow replay is still a human call: --out writes replay links for tools/human_walk_strip.html.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -37,11 +38,15 @@ export const GATE_BODIES = ['potawatomi_man_1812', 'glessner_john_j_1904', 'reyn
 const RATES = [30, 60, 120];
 const ROUTES = {
   straight: { points: [{ e: -10, n: 0 }, { e: 10, n: 0 }], seconds: 4, gated: true },
-  // Not gated: at a sharp corner the body walks crabwise while its heading catches up with the
-  // path, and the gait reads the sideways part as a push and carries the planted foot with it
-  // (100-190 mm in the stance that turns, on dev before this ticket too). That is a turn's
-  // defect for H29 (T-4314, pivots), reported here so it is seen and can be ratcheted there.
-  corner: { points: [{ e: -10, n: 0 }, { e: -7.5, n: 0 }, { e: -7.5, n: 6 }], seconds: 5, gated: false },
+  // A 90 degree corner, gated since H28's second part. Its stance drift (100-190 mm when the gait
+  // read the body's sideways walk into a turn as a push) went with H29 (T-4314: planted feet
+  // carried by the walked way, not the facing). What was left was the landing: the spot a swing
+  // closes on was forecast in the body's frame and swung round with the body as it turned, so
+  // the heel slid 30-60 mm through the band before it struck (John Glessner, 30-120 Hz; the
+  // child 33-36 mm), and a maid gathering pace out of the turn skimmed 12 mm down the glide's
+  // floor. The gait now holds that spot and the shoe's heading in the world over the end of the
+  // swing, and comes down onto it more steeply (LANDING.glide 0.42).
+  corner: { points: [{ e: -10, n: 0 }, { e: -7.5, n: 0 }, { e: -7.5, n: 6 }], seconds: 5, gated: true },
 };
 
 const root = new URL('../', import.meta.url);
@@ -193,6 +198,7 @@ if (CHECK) {
     for (const f of failures) console.log(`FAIL ${f}`);
     process.exit(1);
   }
-  console.log(`T-4313 landing and release: ${results.filter((r) => ROUTES[r.route].gated).length} straight CPU walks (and ${results.filter((r) => !ROUTES[r.route].gated).length} corners reported), every stance within ${mm(LIMITS.stance_drift_m)} mm drift, `
+  const walks = (name) => results.filter((r) => r.route === name).length;
+  console.log(`T-4313 landing and release: ${walks('straight')} straight and ${walks('corner')} corner CPU walks, every stance within ${mm(LIMITS.stance_drift_m)} mm drift, `
     + `p95 penetration within ${mm(LIMITS.penetration_p95_m)} mm, landing and release sweeps within ${mm(LIMITS.landing_sweep_m)} mm; cadence and steps kept: PASS`);
 }

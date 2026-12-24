@@ -10447,11 +10447,12 @@ step "Building any number of figures from one parsed GLTF leaves its geometry, t
 step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
   node tools/test_fair_routes_1893.mjs --audit
 
-# T-4313 (People H28): landing and release by step on real bodies (CPU, about 15 s): no sole
+# T-4313 (People H28): landing and release by step on real bodies (CPU, about 30 s): no sole
 # skimming in before its plant or dragged at toe-off, stance drift and p95 penetration within the
 # acceptance, the cadence and the step lengths kept; and the metric's own cases. Added at the end
-# to keep earlier steps in their --part k/N slots.
-step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
+# to keep earlier steps in their --part k/N slots. Round a 90 degree corner too since H28's second
+# part: the swing's spot and heading held in the world as the body turns.
+step "Straight and 90 degree corner walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
   node tools/qa_human_landing.mjs --check
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
@@ -10526,7 +10527,10 @@ step "Under changing GPU load the governor and the crowd shed at once, settle on
 # and build), the trunk balancing what is carried, ten simultaneous walkers inside the cadence and
 # pelvis reference ranges, and a 45 s waiting group with no neighbours on the same gesture on the
 # same beat (CPU, a few seconds). Added at the end to keep earlier steps in their --part k/N slots.
-step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
+# Round 2: a load shortens the step (cadence up at a set pace), slows the pace and widens the base,
+# the free arm swings less and is held out; a slope is read from the way and shortens the step and
+# leans the trunk; each person's own base; the garrison's musket is a load.
+step "Each person carries their own bearing: a load leans the trunk with the eyes level and the feet still and changes the step, pace and free arm, a slope changes the walk, ten walkers keep cadence and pelvis travel in range, and a 45 s waiting group has no neighbours on the same gesture on the same beat (T-4316)" \
   node tools/test_human_bearing.mjs
 # T-4324 (People H39): the strand-card edge switch (?hairedge=filtered) leaves today's hair as it
 # is, touches only the multisampled canvas, and the deterministic flicker model (not a GPU reading,
@@ -10652,6 +10656,15 @@ step "A fire-night walker coming in to 2 m and out again keeps the same light at
 # far card still shows it. Added at the end to keep earlier steps in their --part k/N slots.
 step "A set-down basket shows in no crowd tier: the maids who set it down leave it out of the middle body and hold no empty fist, and a carrier's basket stays in her hand and above the ground on both sides of ten crossings each way (T-4317)" \
   node tools/test_crowd_basket.mjs
+
+# T-4324 (People H39, round 2): the spectacle-rim and lace edge switches (?rimedge=filtered,
+# ?laceedge=filtered) leave today's spectacles and lace as they are, change only the multisampled
+# canvas's sub-pixel wires and lace-trimmed garments, and the deterministic model (not a GPU reading,
+# about 25 s) cuts their changed cases' tracked edge flicker by 30 % at 1440p and 4K without blur or
+# thickening; fingers are measured and left alone. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
+  node tools/test_human_thin_edge.mjs
 
 check_summary
 exit $CHECK_FAILED

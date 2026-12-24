@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 4140, ts: '2026-12-24T14:49:51.564Z', date: 'Dec 24, 2026, 8:49 AM CT', title: 'Feet no longer slide into place when people turn corners', kind: 'fix',
+    items: [
+      'A walker rounding a corner now sets each heel down where it lands, instead of skimming it sideways as the body turns.',
+    ] },
+  { v: 4139, ts: '2026-12-24T11:30:09.641Z', date: 'Dec 24, 2026, 5:30 AM CT', title: 'A load and a slope change how people walk', kind: 'improvement',
+    items: [
+      'Someone carrying a bucket or bundle takes shorter, quicker steps, walks slower, and swings the free arm less, held out against the weight.',
+      'Walking uphill, people slow, shorten their steps and lean forward; downhill they lean back a little.',
+      'Each walker sets their feet a little wider or narrower than the next; soldiers carry the musket\'s weight.',
+    ] },
   { v: 4138, ts: '2026-12-24T09:49:42.141Z', date: 'Dec 24, 2026, 3:49 AM CT', title: 'Tools carried beside a coat stay out of its skirts', kind: 'fix',
     items: [
       'An axe or hoe carried at a man\'s side no longer sinks into his frock coat\'s skirts with each stride.',
