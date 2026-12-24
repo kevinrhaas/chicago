@@ -19,6 +19,11 @@
 // geometry or texture `dispose`, as three's WebGLGeometries / WebGLTextures do. It hashes
 // every upload's bytes, so it can say when the GPU holds identical immutable bytes twice
 // at once (duplicate resident) or uploads bytes again that it held before (re-upload).
+// Like three, it registers a geometry on its first draw, under a listener of three's own
+// name (human-shared-geometry.js rendererHolds reads it), and a geometry drawn again whose
+// stream was freed under it is a stale binding (three keeps drawing the freed buffer through
+// the geometry's vertex-array object and uploads a second copy): counted, and held at zero.
+// After the last lap every figure is let go, and the GPU must hold nothing.
 //
 // Not run here (stated in every report): the cloth and tailoring passes (human-drape.js
 // and its siblings), the person's own variation (human-variation.js), strand hair, hats,
@@ -61,8 +66,10 @@ export async function runtime() {
   const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
   const { clone } = await import('three/addons/utils/SkeletonUtils.js');
   const shared = await import(pathToFileURL(path.join(JS, 'shared-images.js')).href);
+  const geometryShare = await import(pathToFileURL(path.join(JS, 'human-shared-geometry.js')).href);
+  const { variantsOf } = await import(pathToFileURL(path.join(JS, 'human-variation.js')).href);
   await MeshoptDecoder.ready;
-  return { THREE, GLTFLoader, MeshoptDecoder, clone, shared };
+  return { THREE, GLTFLoader, MeshoptDecoder, clone, shared, geometryShare, variantsOf };
 }
 
 /** A named piece of a source file, from `begin` to just before `end`, with its exports unexported. */
@@ -91,6 +98,7 @@ return { chooseHumanLod, PARK_S, DRAW_M };`)(rt.THREE);
     createCheckpoint: () => () => null,
     loadMeshoptDecoder: async () => rt.MeshoptDecoder,
     disposeLoadedAsset, disposeVariants: noop,
+    createGeometryShare: rt.geometryShare.createGeometryShare, variantsOf: rt.variantsOf,
     readPersonTable: noop, loadVariationKit: async () => null, SCENE_PERSONS: [],
     dressCollars: noop, easeSeats: noop, fitCoats: noop, fitSleeves: noop, tailor1835: noop, easeCloth: noop,
     fitRegulars: noop, markTies: noop, fitFrockCoat: noop, fitGown: noop, fitWaist: noop, hemSkirts: noop,
@@ -119,10 +127,12 @@ export class UploadLedger {
     this.everHashes = new Set();
     this.textureUsers = new Map();  // `${sourceId}|${cacheKey}` -> { users:Set<Texture>, entry }
     this.sourceIds = new WeakMap(); this.nextSource = 1;
+    this.registered = new Set();    // geometries drawn and not yet disposed (three's WebGLGeometries)
+    this.bound = new WeakMap();     // geometry -> keys its vertex-array binding holds
     this.counts = this.fresh();
   }
   fresh() { return { uploads: 0, upload_bytes: 0, reuploads: 0, reupload_bytes: 0, duplicate_resident: 0, duplicate_resident_bytes: 0,
-    geometry_uploads: 0, texture_uploads: 0, morph_uploads: 0 }; }
+    geometry_uploads: 0, texture_uploads: 0, morph_uploads: 0, stale_bindings: 0, stale_binding_bytes: 0, reupload_by_stream: {} }; }
   take() { const c = this.counts; this.counts = this.fresh(); return c; }
   get residentBytes() { let n = 0; for (const e of this.resident.values()) n += e.bytes; return n; }
   get residentByKind() { const o = { geometry: 0, morph: 0, texture: 0 }; for (const e of this.resident.values()) o[e.kind] += e.bytes; return o; }
@@ -138,10 +148,26 @@ export class UploadLedger {
     const c = this.counts;
     c.uploads++; c.upload_bytes += bytes; c[`${kind}_uploads`]++;
     if ((this.byHash.get(hash) ?? 0) > 0) { c.duplicate_resident++; c.duplicate_resident_bytes += bytes; }
-    else if (this.everHashes.has(hash)) { c.reuploads++; c.reupload_bytes += bytes; }
+    else if (this.everHashes.has(hash)) {
+      c.reuploads++; c.reupload_bytes += bytes;
+      const stream = kind === 'texture' ? 'texture' : label.slice(label.lastIndexOf(':') + 1);
+      c.reupload_by_stream[stream] = (c.reupload_by_stream[stream] ?? 0) + bytes;
+    }
     this.everHashes.add(hash);
     this.byHash.set(hash, (this.byHash.get(hash) ?? 0) + 1);
     this.resident.set(key, { kind, bytes, hash, label });
+  }
+  /** Identical geometry bytes held more than once now, by stream (index, uv, normal, ...): [extra copies, their bytes]. */
+  duplicateStreams() {
+    const groups = new Map();
+    for (const e of this.resident.values()) {
+      if (e.kind !== 'geometry') continue;
+      const g = groups.get(e.hash) ?? { n: 0, bytes: e.bytes, stream: e.label.slice(e.label.lastIndexOf(':') + 1) };
+      g.n++; groups.set(e.hash, g);
+    }
+    const out = {};
+    for (const g of groups.values()) if (g.n > 1) { const o = (out[g.stream] ??= [0, 0]); o[0] += g.n - 1; o[1] += (g.n - 1) * g.bytes; }
+    return out;
   }
   /** The largest groups of identical bytes resident more than once now, by what holds them. */
   topDuplicates(n = 8) {
@@ -169,26 +195,34 @@ export class UploadLedger {
   }
   geometry(g, holder = 'mesh') {
     const attrs = [['index', g.index], ...Object.entries(g.attributes)].filter(([, a]) => a);
-    let fresh = false;
+    const bound = this.bound.get(g) ?? new Set();
+    this.bound.set(g, bound);
+    const known = this.registered.has(g);
     for (const [name, a] of attrs) {
       const key = a.isInterleavedBufferAttribute ? a.data : a;
-      if (this.resident.has(key)) continue;
-      fresh = true;
+      if (this.resident.has(key)) { bound.add(key); continue; }
+      if (known && bound.has(key)) { this.counts.stale_bindings++; this.counts.stale_binding_bytes += key.array.byteLength; }
+      bound.add(key);
       this.upload(key, 'geometry', key.array.byteLength, sha(arrayBytes(key.array)), `${holder}:${name}`);
+      key.onUploadCallback?.();   // as WebGLAttributes createBuffer does
     }
     const morphs = Object.values(g.morphAttributes ?? {}).flat();
     if (morphs.length && !this.resident.has(g.morphAttributes)) {
-      fresh = true;
       const h = createHash('sha256'); let bytes = 0;
       for (const a of morphs) { h.update(arrayBytes(a.array)); bytes += a.array.byteLength; }
       this.upload(g.morphAttributes, 'morph', bytes, h.digest('hex'), `${holder}:morph`);
     }
-    if (fresh && !g.__ledgerListens) {
-      g.__ledgerListens = true;
-      g.addEventListener('dispose', () => {
-        for (const a of [g.index, ...Object.values(g.attributes)].filter(Boolean)) this.free(a.isInterleavedBufferAttribute ? a.data : a);
-        this.free(g.morphAttributes);
-        g.__ledgerListens = false;
+    if (!known) {
+      // three.js r185 WebGLGeometries: registered on the first draw, and on dispose every stream
+      // the geometry holds THEN is freed, whoever else holds it.
+      const ledger = this;
+      this.registered.add(g);
+      g.addEventListener('dispose', function onGeometryDispose() {
+        for (const a of [g.index, ...Object.values(g.attributes)].filter(Boolean)) ledger.free(a.isInterleavedBufferAttribute ? a.data : a);
+        ledger.free(g.morphAttributes);
+        g.removeEventListener('dispose', onGeometryDispose);
+        ledger.registered.delete(g);
+        ledger.bound.delete(g);
       });
     }
   }
@@ -310,12 +344,23 @@ export async function walk({ loops = 10, assets, tier = 'full', ringM = 60 } = {
     const dup = ledger.duplicatesNow();
     laps.push({ lap, ...ledger.take(), resident_bytes: ledger.residentBytes, resident_by_kind: ledger.residentByKind, peak_bytes: peak,
       duplicate_resident_now: dup, sources_loaded: store.loaded.length });
-    if (lap === loops) laps[laps.length - 1].largest_duplicates = ledger.topDuplicates();
+    if (lap === loops) Object.assign(laps[laps.length - 1], { largest_duplicates: ledger.topDuplicates(), duplicate_streams_now: ledger.duplicateStreams() });
   }
+  const shared_geometry = store.sharedGeometry ?? null;
+  // Everyone goes out of range at once: every level, drawn and parked, is let go.
+  for (const actor of actors) {
+    if (actor.body) teardown(actor, actor.body);
+    for (const body of actor.parked.values()) teardown(actor, body);
+    actor.parked.clear(); actor.body = null; actor.lod = -1;
+  }
+  await new Promise((resolve) => setImmediate(resolve));
+  const end = ledger.take();
+  const after_release = { resident_bytes: ledger.residentBytes, resident_by_kind: ledger.residentByKind, sources_loaded: store.loaded.length,
+    stale_bindings: end.stale_bindings, shared_geometry: store.sharedGeometry ?? null };
   return {
     schema: 'human_upload_ledger_v1',
     route: { loops, tier, ring_m: ringM, figures: plan.figures.length, lap_s: Math.round(plan.loopS), step_s: plan.stepS, park_s: page.PARK_S },
-    parses, laps,
+    parses, laps, shared_geometry, after_release,
     plateau: plateau(laps),
     modelled: 'GPU uploads keyed as three.js r185 WebGLRenderer keys them; cloth/tailoring passes, person variation, strand hair, hats and bone textures not run',
   };
@@ -337,17 +382,22 @@ async function main(argv) {
   const r = report.route;
   console.log(`${r.figures} figures, ${r.loops} laps of ${r.lap_s} s at a walk (ring ${r.ring_m} m, tier ${r.tier}, PARK_S ${r.park_s} s); ${report.parses} parses`);
   for (const l of report.laps) {
-    console.log(`lap ${String(l.lap).padStart(2)}: ${l.uploads} uploads ${MiB(l.upload_bytes)} MiB; re-uploads ${l.reuploads} (${MiB(l.reupload_bytes)} MiB); `
+    console.log(`lap ${String(l.lap).padStart(2)}: ${l.uploads} uploads ${MiB(l.upload_bytes)} MiB; re-uploads ${l.reuploads} (${MiB(l.reupload_bytes)} MiB); stale bindings ${l.stale_bindings}; `
       + `duplicate-resident uploads ${l.duplicate_resident} (${MiB(l.duplicate_resident_bytes)} MiB); resident ${MiB(l.resident_bytes)} MiB, peak ${MiB(l.peak_bytes)} MiB; `
       + `identical bytes held twice now: geometry ${l.duplicate_resident_now.geometry[0]} (${MiB(l.duplicate_resident_now.geometry[1])} MiB), textures ${l.duplicate_resident_now.texture[0]}`);
   }
   for (const d of report.laps.at(-1).largest_duplicates ?? []) {
     console.log(`  held twice after the last lap: ${d.label} — ${d.extra_copies} extra copies in ${d.groups} groups, ${MiB(d.extra_bytes)} MiB`);
   }
+  const sg = report.shared_geometry;
+  if (sg) console.log(`shared streams (human-shared-geometry.js): ${sg.joined} joined (${MiB(sg.joined_bytes)} MiB of parsed copies dropped for the one already held), ${sg.kept} kept for another source at a release, ${sg.freed_on_carrier} freed on a carrier, ${sg.orphaned} orphaned; ${sg.streams} pooled now, ${sg.shared} held by more than one source`);
+  const ar = report.after_release;
+  console.log(`after everyone is let go: ${MiB(ar.resident_bytes)} MiB resident (${ar.sources_loaded} sources loaded, ${ar.stale_bindings} stale bindings)`);
   const p = report.plateau;
   console.log(`plateau after ${p.warmup_laps} warm-up lap: resident within ${(p.resident_spread * 100).toFixed(2)}%, peak within ${(p.peak_spread * 100).toFixed(2)}% -> ${p.within_5_percent ? 'within 5%' : 'NOT within 5%'}`);
   console.log(`modelled: ${report.modelled}`);
-  return p.within_5_percent ? 0 : 1;
+  const stale = report.laps.reduce((n, l) => n + l.stale_bindings, 0) + ar.stale_bindings;
+  return p.within_5_percent && ar.resident_bytes === 0 && stale === 0 ? 0 : 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

@@ -48,7 +48,8 @@ import { registerKTX2 } from './ktx2.js';
 import { shareImageSources } from './shared-images.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { shareSkeletons } from './human-skeletons.js';
-import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations } from './human-variation.js';
+import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations, variantsOf } from './human-variation.js';
+import { createGeometryShare } from './human-shared-geometry.js';
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
@@ -584,7 +585,12 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       const job = waiting.splice(k, 1)[0];
       working++;
       (async () => {
-        try { job.resolve(await clothed(job)); } catch (err) { job.reject(err); }
+        try {
+          const gltf = await clothed(job);
+          // T-4326: streams another source already holds byte for byte are held and uploaded once.
+          try { await sliced(shared.shareSteps(gltf.scene, job.e)); } catch { /* drawn with its own */ }
+          job.resolve(gltf);
+        } catch (err) { job.reject(err); }
         working--;
         work();
       })();
@@ -595,6 +601,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   }
   let decoder = null;
   let variation = null;
+  const shared = createGeometryShare({ borrowersOf: variantsOf });
   const url = (assetId, lod) => new URL(`humans/web/${assetId}.lod${lod}.glb`, assetBase);
 
   // T-3553 round 5, in parse below: first shirts, waistcoats and skirts hang as cloth over the
@@ -719,6 +726,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       e.gltf.then((gltf) => {
         const geometries = new Set();
         gltf?.scene?.traverse((node) => { if (node.geometry) geometries.add(node.geometry); });
+        shared.release(e, geometries); // T-4326: before anything that holds a shared stream is disposed
         disposeVariants(geometries);
         disposeLoadedAsset(gltf);
       }, () => {});
@@ -754,6 +762,8 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     get loaded() { return [...entries.keys()]; },
     /** T-3553: the cloth workers' counts (sent, carried, fell back), or null without them. */
     get cloth() { return cloth?.stats ?? null; },
+    /** T-4326: streams held once for several sources (human-shared-geometry.js), counted. */
+    get sharedGeometry() { return { ...shared.stats, ...shared.pooled }; },
   };
 }
 
