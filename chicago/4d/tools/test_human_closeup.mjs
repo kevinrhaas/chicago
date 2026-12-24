@@ -90,7 +90,7 @@ let wrongCovered = 0, wrongBare = 0, bare = 0;
 for (let i = 0; i < scalp.attributes.position.count; i++) {
   const x = scalp.attributes.position.getX(i);
   if (x < -0.012 && cover[i] !== 1) wrongBare++;
-  if (x > 0.015 && cover[i] === 1) wrongCovered++;
+  if (x > 0.015 && (cover[i] === 1 || cover[i] === 2)) wrongCovered++;
   if (cover[i] === 0) bare++;
 }
 assert.equal(wrongBare, 0, 'skin under a cap standing 3 cm off is covered');

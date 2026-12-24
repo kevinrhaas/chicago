@@ -48,15 +48,17 @@ export const CLOSEUP = Object.freeze({
   lash: Object.freeze({ core: 0.05, reach: 0.32, lower: 0.4, lower_reach: 0.18, dark: 0.62 }),
   socket: Object.freeze({ from: 0.15, to: 1.25, inner: 0.9, tint: Object.freeze([0.82, 0.76, 0.78]), strength: 0.55 }),
   // Hair roots: skin within `near` of a root is full, gone by `far`; `strength` of the way to
-  // the root colour (the hair's own darkened by `shade`), broken by a speckle.
-  roots: Object.freeze({ near: 0.1, far: 0.6, strength: 0.6, shade: 0.6, toward: 0.7, speckle_per_m: 1400 }),
+  // the root colour (the hair's own darkened by `shade`), broken by a speckle. Scalp a cap stands
+  // over goes `under` of the way: seen through a thinned outline it is hair, not a bald patch.
+  roots: Object.freeze({ near: 0.1, far: 0.6, strength: 0.6, under: 0.95, soften: 1.2, shade: 0.6, toward: 0.7, speckle_per_m: 1400 }),
   // A cap whose mean colour differs from the cards' by more than `tolerance` (relative luminance)
   // is multiplied toward them, by at most `most` either way.
   cap: Object.freeze({ tolerance: 0.12, most: 2.5 }),
   // A cap's cut outline breaks into strand ends over `reach_cm` in from its open edge; the strands
   // are `along_per_m` long and `across_per_m` fine (noise cells a metre). A fringe undercoat takes
-  // `undercoat` of the cards' colour.
-  edge: Object.freeze({ bare_cm: 0.8, over_cm: 1.0, lift_cm: 6, reach_cm: 1.4, across_per_m: 900, along_per_m: 90, undercoat: 0.82 }),
+  // `undercoat` of the cards' colour. A cap's outline thins to `thin` at most: it never recedes.
+  // A fringe's undercoat (a loose hull under a hat) is cut back fully over `fringe_reach_cm`.
+  edge: Object.freeze({ bare_cm: 0.8, over_cm: 1.0, lift_cm: 6, scalp_cm: 1.2, reach_cm: 0.8, thin: 0.45, fringe_reach_cm: 1.4, across_per_m: 900, along_per_m: 90, undercoat: 0.82 }),
   // The collar's top edge stands `gap_m` off the neck; `ease` of the way there; its height smoothed
   // over `smooth` passes of half its neighbours'; the row below takes `follow` of the move.
   collar: Object.freeze({ gap_m: 0.004, layer_m: 0.002, ease: 0.85, pull_m: 0.006, smooth: 4, follow: 0.5, reach_m: 0.05 }),
@@ -152,7 +154,8 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
 // ------------------------------------------------------------------ the skin's bake
 
 /**
- * Per skin vertex: (lash line, socket shade, hair root nearness), each 0..1. `roots` is a flat
+ * Per skin vertex: (lash line, socket shade, hair root nearness), each 0..1; the root channel
+ * runs on to 2 on scalp a cap stands over. `roots` is a flat
  * array of root points in the same metric frame as the skin's bind pose; skin a cap covers
  * (`cover`, capCover) is a root itself.
  */
@@ -185,12 +188,31 @@ export function bakeCloseup(skin, root, roots, S = metric(skin, root), cover = n
     }
   }
   const all = [...(roots ?? [])];
-  if (cover) for (let i = 0; i < S.count; i++) if (cover[i] === 1) all.push(S.P[3 * i], S.P[3 * i + 1], S.P[3 * i + 2]);
+  if (cover) for (let i = 0; i < S.count; i++) if (cover[i] === 1 || cover[i] === 2) all.push(S.P[3 * i], S.P[3 * i + 1], S.P[3 * i + 2]);
   if (all.length) {
     const near = nearest(all, 0.01), R = CLOSEUP.roots;
     for (let i = 0; i < S.count; i++) {
       const [, d] = near(S.P[3 * i], S.P[3 * i + 1], S.P[3 * i + 2], 2);
       out[3 * i + 2] = 1 - smooth(R.near / 100, R.far / 100, d);
+    }
+    // Scalp a cap lies on is hair seen between its strands, never bare skin: 1..2 says so. The
+    // share of scalp among the skin within `soften` of a vertex, so the line it draws is the
+    // hairline's and not the skin mesh's triangles.
+    if (cover) {
+      const K = [], r2 = (R.soften / 100) ** 2;
+      for (let i = 0; i < S.count; i++) if (cover[i] !== 255) K.push(i);
+      for (const i of K) {
+        if (cover[i] !== 1 && cover[i] !== 2) continue;
+        let w = 0, scalp = 0;
+        for (const j of K) {
+          const dx = S.P[3 * j] - S.P[3 * i], dy = S.P[3 * j + 1] - S.P[3 * i + 1], dz = S.P[3 * j + 2] - S.P[3 * i + 2], d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= r2) continue;
+          const k = 1 - d2 / r2;
+          w += k; if (cover[j] === 2) scalp += k;
+        }
+        const under = smooth(0.2, 0.75, w ? scalp / w : 0);
+        if (under > 0) out[3 * i + 2] = 1 + under;
+      }
     }
   }
   return out;
@@ -210,7 +232,9 @@ const SKIN_FRAGMENT = `
     diffuseColor.rgb *= mix( vec3( 1.0 ), chiH08Socket, chiH08.y * h.y );
     float speck = smoothstep( 0.35, 0.75, chiSkinNoise( vChiSkinP * chiH08.w ) );
     speck = mix( speck, 0.5, smoothstep( 0.02, 0.08, cmPix ) );
-    float r = h.z * chiH08.z * ( 0.6 + 0.4 * speck ) * ( 1.0 - chiLikeHair );
+    float under = clamp( h.z - 1.0, 0.0, 1.0 );
+    under *= 0.9 + 0.1 * speck;
+    float r = max( min( h.z, 1.0 ) * chiH08.z * ( 0.6 + 0.4 * speck ), under * ${CLOSEUP.roots.under.toFixed(2)} ) * ( 1.0 - chiLikeHair );
     diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ${CLOSEUP.roots.shade.toFixed(2)}, chiH08Root, ${CLOSEUP.roots.toward.toFixed(2)} ), r );
   }
 `;
@@ -280,9 +304,9 @@ function cohereCap(cap, cardColour) {
   return m;
 }
 
-const EDGE_VERTEX_DECLARE = 'attribute float chiH08Edge;\nvarying float vChiH08Edge;\nvarying vec3 vChiH08P;\nuniform mat4 chiH08Rest;\n';
+const EDGE_VERTEX_DECLARE = 'attribute vec4 chiH08Edge;\nvarying vec4 vChiH08Edge;\nvarying vec3 vChiH08P;\nuniform mat4 chiH08Rest;\n';
 const EDGE_VERTEX = '\n  vChiH08Edge = chiH08Edge;\n  vChiH08P = ( chiH08Rest * vec4( position, 1.0 ) ).xyz;';
-const EDGE_FRAGMENT_DECLARE = `varying float vChiH08Edge;
+const EDGE_FRAGMENT_DECLARE = `varying vec4 vChiH08Edge;
 varying vec3 vChiH08P;
 uniform vec2 chiH08Strand;
 float chiH08Hash( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
@@ -292,42 +316,70 @@ float chiH08Noise( vec3 x ) {
               mix( mix( chiH08Hash( i + vec3( 0, 0, 1 ) ), chiH08Hash( i + vec3( 1, 0, 1 ) ), f.x ), mix( chiH08Hash( i + vec3( 0, 1, 1 ) ), chiH08Hash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
 }
 `;
-// Strands at the cap's edge: a noise long along the fall of the hair (down), fine across it; the
-// edge keeps only the strands that reach it, so the outline breaks up into the strands' own ends.
+// Strands at the cap's edge: a noise long along the hair and fine across it. Hair leaves its
+// hairline square to it (down a forehead or a nape, back from a temple), so the vertex carries
+// which way the bare skin lies (its axes' shares, xyz) with its nearness to it (w), and the
+// strands run that way; the edge keeps only the strands that reach it.
 const EDGE_FRAGMENT = `
   {
-    vec3 q = vChiH08P * vec3( chiH08Strand.x, chiH08Strand.y, chiH08Strand.x );
-    float n = 0.65 * chiH08Noise( q ) + 0.35 * chiH08Noise( q * 2.7 + 5.3 );
-    float e = clamp( vChiH08Edge, 0.0, 1.0 );
-    diffuseColor.a *= smoothstep( e - 0.12, e + 0.12, n * 0.92 + 0.08 );
+    vec3 p = vChiH08P, fine = vec3( chiH08Strand.x ), w = vChiH08Edge.xyz / max( 1e-4, vChiH08Edge.x + vChiH08Edge.y + vChiH08Edge.z );
+    float n = w.x * chiH08Noise( p * vec3( chiH08Strand.y, fine.yz ) )
+            + w.y * chiH08Noise( p * vec3( fine.x, chiH08Strand.y, fine.z ) )
+            + w.z * chiH08Noise( p * vec3( fine.xy, chiH08Strand.y ) );
+    n = clamp( ( n - 0.2 ) / 0.6, 0.0, 1.0 );   // spread over 0..1: the edge value is the share of strands that stop short
+    float e = clamp( vChiH08Edge.w, 0.0, 1.0 );
+    diffuseColor.a *= smoothstep( e - 0.12, e + 0.12, n + 0.121 );
   }
 `;
 
 /**
- * Which skin vertices a cap covers: within `bare_cm` of it, or with a cap vertex standing over
+ * Which skin vertices a cap covers: within `bare_cm` of it, or with the cap's surface standing over
  * them along their normal (within `over_cm` aside, up to `lift_cm` out), however far a full cap
- * stands off the scalp. 1 covered, 0 bare but near the cap (within 6 cm), 255 far from it.
+ * stands off the scalp. 2 scalp (covered, the cap within `scalp_cm`), 1 covered further off or
+ * beside the cap (within `bare_cm`), 0 bare but near the cap (within 6 cm), 255 far from it.
+ * `full: false` is for a fringe's undercoat: a loose hull under a hat, read by its vertices alone
+ * and never as scalp (its wide triangles pass over the ears and cheeks).
  */
-export function capCover(S, C) {
+/** Points over a cap's surface no further apart than `step` m: its vertices, and the insides of
+ *  triangles wider than that (a cap of long strips has few vertices, and skin under the middle of
+ *  a strip is as covered as skin under its corners). */
+function capSamples(C, step = 0.006) {
+  const out = Array.from(C.P), ix = C.index;
+  if (!ix) return out;
+  for (let t = 0; t + 2 < ix.length; t += 3) {
+    const a = 3 * ix[t], b = 3 * ix[t + 1], c = 3 * ix[t + 2];
+    const ab = Math.hypot(C.P[b] - C.P[a], C.P[b + 1] - C.P[a + 1], C.P[b + 2] - C.P[a + 2]);
+    const ac = Math.hypot(C.P[c] - C.P[a], C.P[c + 1] - C.P[a + 1], C.P[c + 2] - C.P[a + 2]);
+    const bc = Math.hypot(C.P[c] - C.P[b], C.P[c + 1] - C.P[b + 1], C.P[c + 2] - C.P[b + 2]);
+    const n = Math.min(24, Math.ceil(Math.max(ab, ac, bc) / step));
+    if (n < 2) continue;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+      if ((i === 0 && j === 0) || (i === n && j === 0) || (i === 0 && j === n)) continue;
+      const u = i / n, v = j / n, w = 1 - u - v;
+      out.push(w * C.P[a] + u * C.P[b] + v * C.P[c], w * C.P[a + 1] + u * C.P[b + 1] + v * C.P[c + 1], w * C.P[a + 2] + u * C.P[b + 2] + v * C.P[c + 2]);
+    }
+  }
+  return out;
+}
+
+export function capCover(S, C, { full = true } = {}) {
   const E = CLOSEUP.edge, out = new Uint8Array(S.count).fill(255);
   let lo = Infinity;
   for (let i = 1; i < C.P.length; i += 3) lo = Math.min(lo, C.P[i]);
-  const onCap = nearest(C.P, 0.01), aside = E.over_cm / 100, lift = E.lift_cm / 100;
+  const onCap = nearest(full ? capSamples(C) : C.P, 0.01), aside = E.over_cm / 100, lift = E.lift_cm / 100, stride = aside * 0.6;
   for (let i = 0; i < S.count; i++) {
     const x = S.P[3 * i], y = S.P[3 * i + 1], z = S.P[3 * i + 2];
     if (y < lo - 0.03) continue;
     const [, d] = onCap(x, y, z, 3);
     if (d > 0.06) continue;
-    if (d < E.bare_cm / 100) { out[i] = 1; continue; }
     const nx = S.N[3 * i], ny = S.N[3 * i + 1], nz = S.N[3 * i + 2];
     let covered = 0;
-    for (let c = 0; c < C.count && !covered; c++) {
-      const dx = C.P[3 * c] - x, dy = C.P[3 * c + 1] - y, dz = C.P[3 * c + 2] - z, along = dx * nx + dy * ny + dz * nz;
-      if (along <= 0 || along > lift) continue;
-      const ax = dx - nx * along, ay = dy - ny * along, az = dz - nz * along;
-      covered = ax * ax + ay * ay + az * az < aside * aside ? 1 : 0;
-    }
-    out[i] = covered;
+    // Walk out along the normal: the cap stands over this skin if its surface passes within
+    // `over_cm` of that line anywhere up to `lift_cm` out.
+    for (let t = stride * 0.5; t <= lift && !covered; t += stride) covered = onCap(x + nx * t, y + ny * t, z + nz * t, 1)[1] < aside ? 1 : 0;
+    // Scalp only where the cap lies close on it: skin a full cap merely overhangs (a temple
+    // under a pompadour) is seen from the front, and stays skin.
+    out[i] = covered ? (full && d < E.scalp_cm / 100 ? 2 : 1) : (d < E.bare_cm / 100 ? 1 : 0);
   }
   return out;
 }
@@ -337,21 +389,27 @@ export function capCover(S, C) {
  * the bare skin beside it (CLOSEUP.edge) is a vertex attribute, and the material's alpha
  * test keeps only the strands that reach that far. Returns the number of vertices in the band.
  */
-export function breakCapEdge(mesh, root, S, cover) {
-  const E = CLOSEUP.edge, M = metric(mesh, root), B = [];
+export function breakCapEdge(mesh, root, S, cover, { fringe = false } = {}) {
+  const E = CLOSEUP.edge, thin = fringe ? 1 : E.thin, reach = fringe ? E.fringe_reach_cm : E.reach_cm, M = metric(mesh, root), B = [];
   // The hairline is where the cap meets skin it does not cover (not the cap's own open edges: a
   // layered cap is all strips, and breaking them would open it onto the scalp).
   for (let i = 0; i < S.count; i++) if (cover[i] === 0) B.push(S.P[3 * i], S.P[3 * i + 1], S.P[3 * i + 2]);
   if (!B.length) return 0;
-  const near = nearest(B, 0.01), edge = new Float32Array(M.count);
+  const near = nearest(B, 0.01), edge = new Float32Array(M.count * 4);
   let band = 0;
   for (let i = 0; i < M.count; i++) {
-    const [, d] = near(M.P[3 * i], M.P[3 * i + 1], M.P[3 * i + 2], 2);
-    edge[i] = 1 - smooth(E.bare_cm / 100, (E.bare_cm + E.reach_cm) / 100, d);
-    if (edge[i] > 0.02) band++;
+    const x = M.P[3 * i], y = M.P[3 * i + 1], z = M.P[3 * i + 2], [b, d] = near(x, y, z, 2);
+    const e = thin * (1 - smooth(E.bare_cm / 100, (E.bare_cm + reach) / 100, d));
+    edge[4 * i + 1] = 1;   // down, where no bare skin is near
+    if (b >= 0 && d > 1e-5) {
+      const dx = (B[3 * b] - x) / d, dy = (B[3 * b + 1] - y) / d, dz = (B[3 * b + 2] - z) / d;
+      edge[4 * i] = dx * dx; edge[4 * i + 1] = dy * dy; edge[4 * i + 2] = dz * dz;
+    }
+    edge[4 * i + 3] = e;
+    if (e > 0.02) band++;
   }
   const g = wrap(mesh.geometry);
-  g.setAttribute('chiH08Edge', new THREE.Float32BufferAttribute(edge, 1));
+  g.setAttribute('chiH08Edge', new THREE.Float32BufferAttribute(edge, 4));
   g.userData.chiCloseupOwn.push('chiH08Edge');
   mesh.geometry = g;
   let m = mesh.material;
@@ -545,7 +603,7 @@ export function refineCloseup(scene, { hair = null } = {}) {
   let over = null;
   scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'hair_undercoat') over = o; });
   const covering = cap?.visible ? cap : over ?? cap;
-  const cover = covering ? capCover(S, metric(covering, scene)) : null;
+  const cover = covering ? capCover(S, metric(covering, scene), { full: covering === cap }) : null;
   const roots = cardRoots(hair?.face);
   const cardColour = hair?.mesh?.material?.color ?? hair?.face?.material?.color ?? null;
   const colour = cardColour ? [cardColour.r, cardColour.g, cardColour.b] : [0.06, 0.045, 0.035];
@@ -565,7 +623,7 @@ export function refineCloseup(scene, { hair = null } = {}) {
     const name = o.material?.name ?? '';
     if (o !== cap && name !== 'hair_undercoat') return;
     if (name === 'hair_undercoat' && cardColour) o.material.color.setRGB(...colour.map(c => c * CLOSEUP.edge.undercoat), THREE.LinearSRGBColorSpace);
-    const band = breakCapEdge(o, scene, S, o === covering ? cover : capCover(S, metric(o, scene)));
+    const band = breakCapEdge(o, scene, S, o === covering ? cover : capCover(S, metric(o, scene), { full: o === cap }), { fringe: o !== cap });
     if (band) done.edges.push({ mesh: o.name, band });
   });
   // Collars: the neck's band, from the head bone down 25 cm.
