@@ -4149,7 +4149,7 @@
     -9.9,
     -11.87
    ],
-   "floor_m": 0.9,
+   "floor_m": 0.915,
    "facing_deg": 270,
    "footprint": [
     0.45,
@@ -4174,7 +4174,7 @@
     -9.2,
     -11.87
    ],
-   "floor_m": 0.9,
+   "floor_m": 0.915,
    "facing_deg": 270,
    "footprint": [
     0.45,
@@ -4199,7 +4199,7 @@
     -7.2,
     -11.87
    ],
-   "floor_m": 0.9,
+   "floor_m": 0.915,
    "facing_deg": 270,
    "footprint": [
     0.45,
@@ -4259,6 +4259,106 @@
    "blocks": true,
    "tags": [
     "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_table",
+   "room": "office",
+   "group": "authored",
+   "piece": "library_table",
+   "anchor": "centre",
+   "at": [
+    -8.3,
+    -19.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.9
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_chair_0",
+   "room": "office",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -8.3,
+    -20.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_chair_1",
+   "room": "office",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -8.3,
+    -18.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_table_ledger",
+   "room": "office",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -8.6,
+    -19.6
+   ],
+   "floor_m": 0.76,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
    ],
    "grade": "reconstructed",
    "sources": [],
@@ -4749,7 +4849,7 @@
     2.7,
     14.75
    ],
-   "floor_m": 0.95,
+   "floor_m": 0.965,
    "facing_deg": 180,
    "footprint": [
     0.45,
@@ -4821,10 +4921,10 @@
    "piece": "ledger",
    "anchor": "centre",
    "at": [
-    -10.6,
-    22.38
+    -8.5,
+    22.5
    ],
-   "floor_m": 0.95,
+   "floor_m": 0.965,
    "facing_deg": 270,
    "footprint": [
     0.45,
@@ -4846,10 +4946,10 @@
    "piece": "ledger",
    "anchor": "centre",
    "at": [
-    -6.4,
-    22.38
+    -6.2,
+    22.5
    ],
-   "floor_m": 0.95,
+   "floor_m": 0.965,
    "facing_deg": 270,
    "footprint": [
     0.45,
@@ -5040,31 +5140,6 @@
    "basis": "reconstructed"
   },
   {
-   "id": "barber_glass_0",
-   "room": "barber",
-   "group": "authored",
-   "piece": "looking_glass",
-   "anchor": "centre",
-   "at": [
-    5.5,
-    12.97
-   ],
-   "floor_m": 1.2,
-   "facing_deg": 270,
-   "footprint": [
-    0.7,
-    0.04
-   ],
-   "height_m": 1,
-   "blocks": false,
-   "tags": [
-    "hung"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
    "id": "barber_chair_1",
    "room": "barber",
    "group": "authored",
@@ -5084,31 +5159,6 @@
    "blocks": true,
    "tags": [
     "chair"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "barber_glass_1",
-   "room": "barber",
-   "group": "authored",
-   "piece": "looking_glass",
-   "anchor": "centre",
-   "at": [
-    7.3,
-    12.97
-   ],
-   "floor_m": 1.2,
-   "facing_deg": 270,
-   "footprint": [
-    0.7,
-    0.04
-   ],
-   "height_m": 1,
-   "blocks": false,
-   "tags": [
-    "hung"
    ],
    "grade": "reconstructed",
    "sources": [],
@@ -5140,31 +5190,6 @@
    "basis": "reconstructed"
   },
   {
-   "id": "barber_glass_2",
-   "room": "barber",
-   "group": "authored",
-   "piece": "looking_glass",
-   "anchor": "centre",
-   "at": [
-    9.1,
-    12.97
-   ],
-   "floor_m": 1.2,
-   "facing_deg": 270,
-   "footprint": [
-    0.7,
-    0.04
-   ],
-   "height_m": 1,
-   "blocks": false,
-   "tags": [
-    "hung"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
    "id": "barber_chair_3",
    "room": "barber",
    "group": "authored",
@@ -5184,31 +5209,6 @@
    "blocks": true,
    "tags": [
     "chair"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "barber_glass_3",
-   "room": "barber",
-   "group": "authored",
-   "piece": "looking_glass",
-   "anchor": "centre",
-   "at": [
-    10.9,
-    12.97
-   ],
-   "floor_m": 1.2,
-   "facing_deg": 270,
-   "footprint": [
-    0.7,
-    0.04
-   ],
-   "height_m": 1,
-   "blocks": false,
-   "tags": [
-    "hung"
    ],
    "grade": "reconstructed",
    "sources": [],
@@ -5390,25 +5390,75 @@
    "basis": "reconstructed"
   },
   {
-   "id": "barber_print",
+   "id": "barber_wait_0",
    "room": "barber",
    "group": "authored",
-   "piece": "framed_print",
+   "piece": "chair",
    "anchor": "centre",
    "at": [
-    6.2,
-    1.03
+    11.68,
+    5.1
    ],
-   "floor_m": 1.4,
-   "facing_deg": 90,
+   "floor_m": 0,
+   "facing_deg": 180,
    "footprint": [
-    0.7,
-    0.04
+    0.45,
+    0.45
    ],
-   "height_m": 0.55,
-   "blocks": false,
+   "height_m": 0.9,
+   "blocks": true,
    "tags": [
-    "hung"
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_wait_1",
+   "room": "barber",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    11.68,
+    5.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_wait_2",
+   "room": "barber",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    11.68,
+    6.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
    ],
    "grade": "reconstructed",
    "sources": [],
@@ -5418,13 +5468,42 @@
  "fixtures": [
   {
    "room": "office",
+   "kind": "counter_front",
+   "at": [
+    -8.5,
+    -14.2
+   ],
+   "facing_deg": 270,
+   "w": 6,
+   "top": "marble",
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "office",
    "kind": "register",
    "at": [
     -7.7,
     -14.22
    ],
    "facing_deg": 270,
-   "y": 0.95,
+   "y": 0.965,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "office",
+   "kind": "counter_front",
+   "at": [
+    -8.5,
+    -11.87
+   ],
+   "facing_deg": 270,
+   "w": 3.8,
+   "d": 0.5,
+   "h": 0.9,
    "grade": "reconstructed",
    "sources": [],
    "basis": "reconstructed"
@@ -5444,13 +5523,26 @@
   },
   {
    "room": "news",
+   "kind": "counter_front",
+   "at": [
+    2.6,
+    12
+   ],
+   "facing_deg": 180,
+   "w": 6,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "news",
    "kind": "news_counter",
    "at": [
     2.6,
     12
    ],
    "facing_deg": 180,
-   "y": 0.95,
+   "y": 0.965,
    "w": 5.7,
    "grade": "reconstructed",
    "sources": [],
@@ -5511,14 +5603,31 @@
   },
   {
    "room": "tickets",
+   "kind": "counter_front",
+   "at": [
+    -8.5,
+    22.38
+   ],
+   "facing_deg": 270,
+   "w": 6,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
    "kind": "wicket",
    "at": [
     -8.5,
     22.38
    ],
    "facing_deg": 270,
-   "y": 0.95,
-   "w": 2.6,
+   "y": 0.965,
+   "w": 5.9,
+   "openings": [
+    -1.5,
+    1.5
+   ],
    "grade": "reconstructed",
    "sources": [],
    "basis": "reconstructed"
@@ -5665,6 +5774,18 @@
   },
   {
    "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    5.5,
+    13
+   ],
+   "facing_deg": 270,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
    "kind": "barber_shelf",
    "at": [
     5.5,
@@ -5674,6 +5795,30 @@
    "y": 0.98,
    "w": 1.1,
    "k": 0,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    5.5,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    7.3,
+    13
+   ],
+   "facing_deg": 270,
    "grade": "reconstructed",
    "sources": [],
    "basis": "reconstructed"
@@ -5695,6 +5840,30 @@
   },
   {
    "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    7.3,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    9.1,
+    13
+   ],
+   "facing_deg": 270,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
    "kind": "barber_shelf",
    "at": [
     9.1,
@@ -5704,6 +5873,30 @@
    "y": 0.98,
    "w": 1.1,
    "k": 2,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    9.1,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    10.9,
+    13
+   ],
+   "facing_deg": 270,
    "grade": "reconstructed",
    "sources": [],
    "basis": "reconstructed"
@@ -5725,12 +5918,36 @@
   },
   {
    "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    10.9,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
    "kind": "barber_pole",
    "at": [
     4,
     4.5
    ],
    "facing_deg": 0,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "mug_rack",
+   "at": [
+    6.2,
+    1
+   ],
+   "facing_deg": 90,
    "grade": "reconstructed",
    "sources": [],
    "basis": "reconstructed"

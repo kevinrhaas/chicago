@@ -134,7 +134,9 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     fix('oyster', 'oyster_bar', [11, r3(wall - 1.55)], 270, { y: 1.05, w: 7.2 });
     for (const [k, x] of [9.4, 11.8].entries()) {
       seat('oyster_back_bar_' + k, 'oyster', 1, 'back_bar', [x, r3(wall - 0.26)], 270, [2.4, 0.5], 2.3, ['back_bar']);
-      for (const [j, y] of [1.02, 1.5].entries()) raised(`oyster_ware_${k}_${j}`, 'oyster', 1, j ? 'bottles' : 'crockery', [x, r3(wall - 0.28)], 270, y, [1.6, 0.25], j ? 0.3 : 0.2, ['goods']);
+      for (const [j, y] of [1.02, 1.5].entries()) for (const [i, dx] of [-0.75, 0, 0.75].entries()) {
+        raised(`oyster_ware_${k}_${j}_${i}`, 'oyster', 1, (i + j) % 2 ? 'bottles' : 'crockery', [r3(x + dx), r3(wall - 0.28)], 270, y, [0.5, 0.22], (i + j) % 2 ? 0.3 : 0.2, ['goods']);
+      }
     }
     for (const [k, x] of [6.6, 15.4].entries()) {
       seat('oyster_barrel_' + k, 'oyster', 1, 'barrel', [x, r3(wall - 0.45)], 270, [0.6, 0.6], 0.85, ['barrel']);

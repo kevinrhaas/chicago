@@ -7630,20 +7630,20 @@
    "basis": "reconstructed"
   },
   {
-   "id": "oyster_ware_0_0",
+   "id": "oyster_ware_0_0_0",
    "room": "oyster",
    "group": "authored",
    "piece": "crockery",
    "anchor": "centre",
    "at": [
-    9.4,
+    8.65,
     2.21
    ],
    "floor_m": 5.62,
    "facing_deg": 270,
    "footprint": [
-    1.6,
-    0.25
+    0.5,
+    0.22
    ],
    "height_m": 0.2,
    "blocks": false,
@@ -7655,7 +7655,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "oyster_ware_0_1",
+   "id": "oyster_ware_0_0_1",
    "room": "oyster",
    "group": "authored",
    "piece": "bottles",
@@ -7664,11 +7664,111 @@
     9.4,
     2.21
    ],
+   "floor_m": 5.62,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_0_0_2",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "crockery",
+   "anchor": "centre",
+   "at": [
+    10.15,
+    2.21
+   ],
+   "floor_m": 5.62,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
+   ],
+   "height_m": 0.2,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_0_1_0",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "bottles",
+   "anchor": "centre",
+   "at": [
+    8.65,
+    2.21
+   ],
    "floor_m": 6.1,
    "facing_deg": 270,
    "footprint": [
-    1.6,
-    0.25
+    0.5,
+    0.22
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_0_1_1",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "crockery",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    2.21
+   ],
+   "floor_m": 6.1,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
+   ],
+   "height_m": 0.2,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_0_1_2",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "bottles",
+   "anchor": "centre",
+   "at": [
+    10.15,
+    2.21
+   ],
+   "floor_m": 6.1,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
    ],
    "height_m": 0.3,
    "blocks": false,
@@ -7705,20 +7805,20 @@
    "basis": "reconstructed"
   },
   {
-   "id": "oyster_ware_1_0",
+   "id": "oyster_ware_1_0_0",
    "room": "oyster",
    "group": "authored",
    "piece": "crockery",
    "anchor": "centre",
    "at": [
-    11.8,
+    11.05,
     2.21
    ],
    "floor_m": 5.62,
    "facing_deg": 270,
    "footprint": [
-    1.6,
-    0.25
+    0.5,
+    0.22
    ],
    "height_m": 0.2,
    "blocks": false,
@@ -7730,7 +7830,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "oyster_ware_1_1",
+   "id": "oyster_ware_1_0_1",
    "room": "oyster",
    "group": "authored",
    "piece": "bottles",
@@ -7739,11 +7839,111 @@
     11.8,
     2.21
    ],
+   "floor_m": 5.62,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_1_0_2",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "crockery",
+   "anchor": "centre",
+   "at": [
+    12.55,
+    2.21
+   ],
+   "floor_m": 5.62,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
+   ],
+   "height_m": 0.2,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_1_1_0",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "bottles",
+   "anchor": "centre",
+   "at": [
+    11.05,
+    2.21
+   ],
    "floor_m": 6.1,
    "facing_deg": 270,
    "footprint": [
-    1.6,
-    0.25
+    0.5,
+    0.22
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_1_1_1",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "crockery",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    2.21
+   ],
+   "floor_m": 6.1,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
+   ],
+   "height_m": 0.2,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oyster_ware_1_1_2",
+   "room": "oyster",
+   "group": "authored",
+   "piece": "bottles",
+   "anchor": "centre",
+   "at": [
+    12.55,
+    2.21
+   ],
+   "floor_m": 6.1,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.22
    ],
    "height_m": 0.3,
    "blocks": false,

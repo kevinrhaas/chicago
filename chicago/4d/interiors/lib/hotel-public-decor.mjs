@@ -10,8 +10,8 @@
 import { painter } from './works-decor.mjs';
 
 const WALNUT = [112, 78, 56], DARK = [44, 34, 30], BRASS = [214, 174, 96], PAPER = [240, 234, 216], INK = [72, 70, 74];
-const WHITE = [246, 244, 238], MARBLE = [250, 248, 242], VEIN = [150, 148, 146], SILVER = [196, 198, 202], TIN = [150, 156, 160];
-const GLASS = [196, 214, 218], LEATHER = [84, 40, 30], RED = [176, 40, 36], BLUE = [44, 64, 128], ICE = [226, 238, 244];
+const WHITE = [246, 244, 238], MARBLE = [250, 248, 242], VEIN = [150, 148, 146], SILVER = [150, 156, 164], TIN = [150, 156, 160];
+const GLASS = [196, 214, 218], CRYSTAL = [232, 238, 240], LEATHER = [84, 40, 30], RED = [176, 40, 36], BLUE = [44, 64, 128], ICE = [226, 238, 244];
 const SHELL = [128, 120, 108], PEARL = [222, 212, 196], LEMON = [232, 200, 70], CRACKER = [214, 178, 120], BLACK = [30, 28, 28];
 const WOOD = 'grained_wood', PAINT = 'lime_plaster';
 
@@ -67,6 +67,27 @@ function frameOf(D, at, facing_deg, y) {
 }
 
 // --- the office ---------------------------------------------------------------------------------
+
+/**
+ * A counter's joinery over the kit's plain carcase, which stays inside it to hold the visitor off:
+ * a walnut front in raised panels on a plinth, plain ends and back, and a top of walnut or marble.
+ */
+function counterFront(L, { w, d = 0.75, h = 0.95, top = 'walnut' }) {
+  const hw = w / 2 + 0.012, hd = d / 2 + 0.012;
+  L.box(WOOD, WALNUT, -hw, 0, -hd, hw, h - 0.03, hd);
+  L.box(WOOD, [78, 54, 40], -hw - 0.012, 0, -hd - 0.012, hw + 0.012, 0.11, hd + 0.012);
+  const n = Math.max(1, Math.round(w / 0.85)), pw = w / n;
+  for (let i = 0; i < n; i++) {
+    const u = -w / 2 + i * pw;
+    L.box(WOOD, [132, 94, 68], u + 0.09, 0.2, hd, u + pw - 0.09, h - 0.16, hd + 0.014);
+    L.box(WOOD, [78, 54, 40], u + 0.06, 0.17, hd, u + pw - 0.06, 0.2, hd + 0.022);
+    L.box(WOOD, [78, 54, 40], u + 0.06, h - 0.16, hd, u + pw - 0.06, h - 0.13, hd + 0.022);
+  }
+  if (top === 'marble') {
+    L.box(PAINT, MARBLE, -hw - 0.04, h - 0.03, -hd - 0.02, hw + 0.04, h + 0.012, hd + 0.05, true);
+    L.box(PAINT, VEIN, -hw - 0.045, h - 0.05, hd + 0.03, hw + 0.045, h - 0.03, hd + 0.055);
+  } else L.box(WOOD, [96, 66, 48], -hw - 0.04, h - 0.03, -hd - 0.02, hw + 0.04, h + 0.012, hd + 0.05, true);
+}
 
 /** The key rack: a walnut case of pigeonholes, a numbered brass tag and key on a hook to each, letters in some. */
 function keyRack(L, { w, y0 = 1.05, y1 = 2.3, cols = 12, rows = 6 }) {
@@ -136,6 +157,42 @@ function barberShelf(L, { w = 1.0, k = 0 }) {
   L.box(PAINT, BRASS, h - 0.185, -0.06, 0.02, h - 0.155, -0.02, 0.04);
 }
 
+/** The glass before a barber's chair: a tall plate in a walnut frame with a moulded head. The plate is painted, not silvered. */
+function barberGlass(L, { w = 0.8, y0 = 1.12, y1 = 2.3 }) {
+  const h = w / 2;
+  L.box(WOOD, WALNUT, -h - 0.07, y0 - 0.07, 0, h + 0.07, y1 + 0.07, 0.045, true);
+  L.box(WOOD, [78, 54, 40], -h - 0.11, y1 + 0.07, 0, h + 0.11, y1 + 0.15, 0.07, true);
+  L.front(PAINT, [176, 190, 196], -h, y0, h, y1, 0.047);
+  // the light of the windows across the plate
+  L.front(PAINT, [214, 224, 228], -h + 0.08, y0 + 0.1, -h + 0.2, y1 - 0.1, 0.0485);
+  L.front(PAINT, [200, 212, 217], -h + 0.26, y0 + 0.1, -h + 0.31, y1 - 0.1, 0.0485);
+}
+
+/** What makes a barber's chair of an easy chair: the padded head rest on its rod and the foot rest before it. */
+function barberRest(L) {
+  L.bar(PAINT, BRASS, [0, 0.95, -0.4], [0, 1.24, -0.4], 0.022);
+  L.box(PAINT, LEATHER, -0.13, 1.2, -0.44, 0.13, 1.33, -0.34, true);
+  L.box(WOOD, WALNUT, -0.24, 0, 0.58, -0.19, 0.3, 0.86);
+  L.box(WOOD, WALNUT, 0.19, 0, 0.58, 0.24, 0.3, 0.86);
+  L.box(PAINT, LEATHER, -0.26, 0.3, 0.56, 0.26, 0.36, 0.88, true);
+}
+
+/** The customers' own shaving mugs in their rack on the wall, a band of colour and gilt to each. */
+function mugRack(L, { w = 1.4, y0 = 1.25, y1 = 2.05, cols = 8, rows = 4 }) {
+  const h = w / 2, dw = w / cols, dh = (y1 - y0) / rows, depth = 0.16;
+  const bands = [[36, 60, 110], [150, 40, 34], BRASS, [34, 96, 62], BLACK];
+  L.box(WOOD, [78, 54, 40], -h, y0, 0, h, y1, 0.02);
+  for (let c = 0; c <= cols; c++) { const x = -h + c * dw, t = c % cols ? 0.008 : 0.025; L.box(WOOD, WALNUT, x - t, y0, 0.02, x + t, y1, depth); }
+  for (let r = 0; r <= rows; r++) { const yy = y0 + r * dh, t = r % rows ? 0.008 : 0.025; L.box(WOOD, WALNUT, -h, yy - t, 0.02, h, yy + t, depth, true); }
+  L.box(WOOD, WALNUT, -h - 0.04, y1 + 0.025, 0, h + 0.04, y1 + 0.09, depth + 0.04, true);
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    if (pick(c + 11, r) < 0.1) continue;
+    const x = -h + (c + 0.5) * dw, yy = y0 + r * dh + 0.008;
+    L.tube(PAINT, WHITE, x, 0.09, 0.04, yy, yy + 0.095, 6);
+    L.cyl(PAINT, bands[Math.floor(pick(c, r + 2) * 5)], x, 0.09, 0.0415, yy + 0.03, yy + 0.055, 6, false);
+  }
+}
+
 /** The pole at the shop's door: red, white and blue winding round it, a ball at each end, on an iron arm. */
 function barberPole(L, { y0 = 1.45, y1 = 2.35, out = 0.26, r = 0.065 }) {
   const sides = 12, steps = 14, band = [RED, RED, WHITE, BLUE, BLUE, WHITE];
@@ -169,30 +226,32 @@ function ticketCase(L, { w, y0 = 1.0, y1 = 2.25, cols = 16, rows = 7 }) {
   }
 }
 
-/** The wicket on the counter: a walnut frame, brass bars, the opening the tickets pass through, the dating stamp beside it. */
-function wicket(L, { w = 2.4 }) {
-  const h = w / 2, top = 0.95, n0 = 0.22;
+/** The screen along the counter: a walnut frame, brass bars, an opening to each agent with his dating stamp, change and ticket blanks. */
+function wicket(L, { w = 2.4, openings = [0] }) {
+  const h = w / 2, top = 0.95, n0 = 0.22, at = (x) => openings.some((c) => Math.abs(x - c) < 0.25);
   for (const x of [-h, h]) L.box(WOOD, WALNUT, x - 0.035, 0, n0 - 0.035, x + 0.035, top + 0.06, n0 + 0.035);
   L.box(WOOD, WALNUT, -h - 0.05, top, n0 - 0.05, h + 0.05, top + 0.07, n0 + 0.05, true);
   L.box(WOOD, WALNUT, -h, 0, n0 - 0.02, h, 0.03, n0 + 0.02);
-  L.bar(PAINT, BRASS, [-h, 0.42, n0], [-0.26, 0.42, n0], 0.02);
-  L.bar(PAINT, BRASS, [0.26, 0.42, n0], [h, 0.42, n0], 0.02);
   const m = Math.round(w / 0.085);
-  for (let k = 1; k < m; k++) {
-    const x = -h + w * k / m, open = Math.abs(x) < 0.25;
-    L.bar(PAINT, BRASS, [x, open ? 0.44 : 0.03, n0], [x, top, n0], 0.012);
+  for (let k = 1; k < m; k++) { const x = -h + w * k / m; L.bar(PAINT, BRASS, [x, at(x) ? 0.44 : 0.03, n0], [x, top, n0], 0.012); }
+  let from = -h;
+  for (const c of [...openings, null]) {
+    const to = c === null ? h : c - 0.26;
+    L.bar(PAINT, BRASS, [from, 0.42, n0], [to, 0.42, n0], 0.02);
+    if (c === null) break;
+    from = c + 0.26;
+    L.bar(PAINT, BRASS, [c - 0.26, 0.44, n0], [c + 0.26, 0.44, n0], 0.024);
+    for (const x of [c - 0.26, c + 0.26]) L.bar(PAINT, BRASS, [x, 0.03, n0], [x, 0.44, n0], 0.024);
+    // behind the bars: the dating stamp on its iron stand, a tray of change, a pad of ticket blanks
+    L.box(PAINT, BLACK, c + 0.5, 0, -0.14, c + 0.62, 0.03, 0.0);
+    L.bar(PAINT, BLACK, [c + 0.56, 0.03, -0.1], [c + 0.56, 0.17, -0.1], 0.03);
+    L.box(PAINT, BLACK, c + 0.52, 0.15, -0.13, c + 0.6, 0.19, 0.0);
+    L.tube(PAINT, BRASS, c + 0.56, -0.02, 0.022, 0.19, 0.24, 6);
+    L.box(WOOD, WALNUT, c - 0.72, 0, -0.16, c - 0.44, 0.035, 0.02);
+    for (const [i, col] of [[0, BRASS], [1, SILVER], [2, [170, 110, 70]]]) L.tube(PAINT, col, c - 0.66 + i * 0.08, -0.07, 0.03, 0.035, 0.045 + 0.01 * i, 6);
+    L.box(PAINT, [226, 196, 120], c + 0.14, 0, -0.16, c + 0.3, 0.03, -0.04);
+    L.box(PAINT, [214, 150, 140], c + 0.16, 0.03, -0.15, c + 0.3, 0.045, -0.05);
   }
-  L.bar(PAINT, BRASS, [-0.26, 0.44, n0], [0.26, 0.44, n0], 0.024);
-  for (const x of [-0.26, 0.26]) L.bar(PAINT, BRASS, [x, 0.03, n0], [x, 0.44, n0], 0.024);
-  // behind the bars: the dating stamp on its iron stand, a tray of change, a pad of ticket blanks
-  L.box(PAINT, BLACK, 0.5, 0, -0.14, 0.62, 0.03, 0.0);
-  L.bar(PAINT, BLACK, [0.56, 0.03, -0.1], [0.56, 0.17, -0.1], 0.03);
-  L.box(PAINT, BLACK, 0.52, 0.15, -0.13, 0.6, 0.19, 0.0);
-  L.tube(PAINT, BRASS, 0.56, -0.02, 0.022, 0.19, 0.24, 6);
-  L.box(WOOD, WALNUT, -0.72, 0, -0.16, -0.44, 0.035, 0.02);
-  for (const [i, c] of [[0, BRASS], [1, SILVER], [2, [170, 110, 70]]]) L.tube(PAINT, c, -0.66 + i * 0.08, -0.07, 0.03, 0.035, 0.045 + 0.01 * i, 6);
-  L.box(PAINT, [226, 196, 120], 0.14, 0, -0.16, 0.3, 0.03, -0.04);
-  L.box(PAINT, [214, 150, 140], 0.16, 0.03, -0.15, 0.3, 0.045, -0.05);
 }
 
 /** A railroad's time-table in its frame: a coloured head, the columns of trains under it. */
@@ -280,8 +339,8 @@ function oysterPlate(L, u, n, h) {
 
 /** A goblet: stem and bowl. */
 function goblet(L, u, n, h) {
-  L.bar(PAINT, GLASS, [u, h, n], [u, h + 0.07, n], 0.012);
-  L.tube(PAINT, GLASS, u, n, 0.034, h + 0.07, h + 0.15, 5);
+  L.bar(PAINT, CRYSTAL, [u, h, n], [u, h + 0.065, n], 0.009);
+  L.tube(PAINT, CRYSTAL, u, n, 0.027, h + 0.065, h + 0.125, 6);
 }
 
 /** The castor in the middle of the table: a plated stand with its ring handle and the cruets in it. */
@@ -364,16 +423,16 @@ function shellHeap(L, { r = 0.26 }) {
 /** A sideboard set for service: plates in piles, a row of goblets, covered dishes, the plated urn, a tureen. */
 function serviceWare(L, { w = 1.6, k = 0 }) {
   const h = w / 2;
-  L.box(PAINT, WHITE, -h, 0, -0.26, h, 0.008, 0.26);
+  L.box(PAINT, [236, 232, 222], -h, 0, -0.26, h, 0.008, 0.26);
   for (const [i, u] of [-h + 0.16, -h + 0.42].entries()) L.tube(PAINT, WHITE, u, 0.05, 0.11, 0.008, 0.12 + 0.07 * pick(i, k), 7);
   for (let i = 0; i < 5; i++) goblet(L, -h + 0.14 + i * 0.09, -0.16, 0.008);
   // the urn: a plated body on a foot, its lid and tap
   const u0 = k % 2 ? 0.05 : -0.02;
-  L.tube(PAINT, SILVER, u0, 0.06, 0.07, 0.008, 0.05, 6);
-  L.tube(PAINT, SILVER, u0, 0.06, 0.11, 0.05, 0.33, 7);
-  L.tube(PAINT, SILVER, u0, 0.06, 0.075, 0.33, 0.38, 6);
-  L.tube(PAINT, DARK, u0, 0.06, 0.018, 0.38, 0.42, 5);
-  L.bar(PAINT, SILVER, [u0, 0.1, -0.05], [u0, 0.08, -0.14], 0.02);
+  L.tube(PAINT, SILVER, u0, 0.12, 0.06, 0.008, 0.045, 6);
+  L.tube(PAINT, SILVER, u0, 0.12, 0.1, 0.045, 0.25, 7);
+  L.tube(PAINT, SILVER, u0, 0.12, 0.065, 0.25, 0.29, 6);
+  L.tube(PAINT, DARK, u0, 0.12, 0.016, 0.29, 0.32, 5);
+  L.bar(PAINT, SILVER, [u0, 0.09, 0.2], [u0, 0.07, 0.27], 0.02);
   // two covered dishes and the tureen
   for (const u of [h - 0.62, h - 0.36]) {
     L.tube(PAINT, SILVER, u, 0.04, 0.115, 0.008, 0.04, 6);
@@ -417,9 +476,9 @@ function hat(L, u, n, h, kind, k) {
 /** A hatter's wall: walnut shelves of hats and caps on their stands, band-boxes under them. */
 function hatShelves(L, { w = 3, k = 0 }) {
   const h = w / 2, depth = 0.3, levels = [0.82, 1.24, 1.66];
-  L.box(WOOD, WALNUT, -h, 0.1, 0, h, 2.1, 0.02);
-  for (const x of [-h, h]) L.box(WOOD, WALNUT, x - 0.02, 0, 0.02, x + 0.02, 2.1, depth);
-  for (const yy of [0.1, ...levels]) L.box(WOOD, WALNUT, -h, yy - 0.025, 0.02, h, yy, depth, true);
+  L.box(WOOD, WALNUT, -h, 0.1, 0, h, 2.1, 0.045);
+  for (const x of [-h, h]) L.box(WOOD, WALNUT, x - 0.02, 0, 0, x + 0.02, 2.1, depth);
+  for (const yy of [0.1, ...levels]) L.box(WOOD, WALNUT, -h, yy - 0.025, 0.045, h, yy, depth, true);
   L.box(WOOD, WALNUT, -h - 0.05, 2.1, 0, h + 0.05, 2.18, depth + 0.05, true);
   const per = Math.floor((w - 0.1) / 0.36);
   for (const [r, yy] of levels.entries()) for (let i = 0; i < per; i++) {
@@ -437,7 +496,7 @@ function hatShelves(L, { w = 3, k = 0 }) {
   }
 }
 
-const DRAW = { key_rack: keyRack, register, barber_shelf: barberShelf, barber_pole: barberPole, ticket_case: ticketCase, wicket,
+const DRAW = { counter_front: counterFront, barber_glass: barberGlass, barber_rest: barberRest, mug_rack: mugRack, key_rack: keyRack, register, barber_shelf: barberShelf, barber_pole: barberPole, ticket_case: ticketCase, wicket,
   timetable, news_counter: newsCounter, news_rack: newsRack, table_setting: tableSetting, oyster_bar: oysterBar, shell_heap: shellHeap,
   service_ware: serviceWare, hat_shelves: hatShelves };
 export const FIXTURE_KINDS = Object.keys(DRAW);

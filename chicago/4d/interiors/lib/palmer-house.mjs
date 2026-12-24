@@ -54,13 +54,19 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   {
     const cz = round(split - 2.6), wall = split;
     seat('office_counter', 'office', 0, 'shop_counter', [-8.5, cz], 270, [6, 0.75], 0.95, ['counter']);
-    fix('office', 'register', [-7.7, cz - 0.02], 270, { y: 0.95 });
+    fix('office', 'counter_front', [-8.5, cz], 270, { w: 6, top: 'marble' });
+    fix('office', 'register', [-7.7, cz - 0.02], 270, { y: 0.965 });
     seat('office_back_counter', 'office', 0, 'shop_counter', [-8.5, round(wall - 0.27)], 270, [3.8, 0.5], 0.9, ['counter']);
+    fix('office', 'counter_front', [-8.5, round(wall - 0.27)], 270, { w: 3.8, d: 0.5, h: 0.9 });
     fix('office', 'key_rack', [-8.5, wall], 270, { w: 3.6 });
     raised('office_clock', 'office', 0, 'wall_clock', [-8.5, round(wall - 0.06)], 270, 2.55, [0.45, 0.12], 0.7);
-    for (const [k, x] of [-9.9, -9.2, -7.2].entries()) raised('office_ledger_' + k, 'office', 0, 'ledger', [x, round(wall - 0.27)], 270, 0.9, [0.45, 0.35], 0.1);
+    for (const [k, x] of [-9.9, -9.2, -7.2].entries()) raised('office_ledger_' + k, 'office', 0, 'ledger', [x, round(wall - 0.27)], 270, 0.915, [0.45, 0.35], 0.1);
     seat('office_safe', 'office', 0, 'safe', [-11.65, round(wall - 0.5)], 270, [0.8, 0.8], 1.3, ['safe']);
     seat('office_stool', 'office', 0, 'high_stool', [-9.4, round(cz + 0.95)], 270, [0.4, 0.4], 0.75, ['stool']);
+    // a table where a guest writes his telegram or waits for his bill
+    seat('office_table', 'office', 0, 'library_table', [-8.3, -19.6], 270, [1.6, 0.9], 0.76, ['table']);
+    for (const [k, [x, z, f]] of [[-8.3, -20.5, 90], [-8.3, -18.7, 270]].entries()) seat('office_chair_' + k, 'office', 0, 'chair', [x, z], f, [0.45, 0.45], 0.9, ['chair']);
+    raised('office_table_ledger', 'office', 0, 'ledger', [-8.6, -19.6], 270, 0.76, [0.45, 0.35], 0.1);
     seat('office_settle', 'office', 0, 'hall_settle', [round(-X + 0.36), -19.5], 0, [1.6, 0.6], 1.2, ['settle']);
     for (const [k, [x, z, f]] of [[-5.2, -23.2, 180], [-5.3, -22.1, 180], [-6.3, -23.3, 90]].entries()) seat('office_trunk_' + k, 'office', 0, 'trunk', [x, z], f, [0.9, 0.5], 0.6, ['trunk']);
   }
@@ -77,13 +83,14 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // wrappers, bound books on the shelves behind. The barber's pole stands at his door.
   {
     seat('news_counter', 'news', 0, 'shop_counter', [2.6, 12], 180, [6, 0.75], 0.95, ['counter']);
-    fix('news', 'news_counter', [2.6, 12], 180, { y: 0.95, w: 5.7 });
+    fix('news', 'counter_front', [2.6, 12], 180, { w: 6 });
+    fix('news', 'news_counter', [2.6, 12], 180, { y: 0.965, w: 5.7 });
     seat('news_bookcase', 'news', 0, 'bookcase', [3.78, 12], 180, [3, 0.4], 2, ['bookcase']);
     for (const [j, y] of [0.5, 0.95, 1.4].entries()) for (let i = 0; i < 4; i++) raised(`news_books_${j}_${i}`, 'news', 0, 'books', [3.8, round(10.95 + i * 0.7)], 180, y, [0.6, 0.24], 0.26, ['goods']);
     fix('news', 'news_rack', [4, 9.3], 180, { w: 1.9 });
     fix('news', 'news_rack', [4, 14.7], 180, { w: 1.9 });
     seat('news_stool', 'news', 0, 'high_stool', [3.3, 15.4], 180, [0.4, 0.4], 0.75, ['stool']);
-    raised('news_ledger', 'news', 0, 'ledger', [2.7, 14.75], 180, 0.95, [0.45, 0.35], 0.1);
+    raised('news_ledger', 'news', 0, 'ledger', [2.7, 14.75], 180, 0.965, [0.45, 0.35], 0.1);
     seat('news_settle', 'news', 0, 'hall_settle', [-3.68, 12], 0, [1.6, 0.6], 1.2, ['settle']);
     fix('news', 'news_rack', [-4, 9.6], 0, { w: 1.5, rows: 2, y0: 1.1 });
     fix('news', 'barber_pole', [4, 4.72], 180, {});
@@ -97,8 +104,9 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   {
     const cz = round(Z - 2.3);
     seat('ticket_counter', 'tickets', 0, 'shop_counter', [-8.5, cz], 270, [6, 0.75], 0.95, ['counter']);
-    fix('tickets', 'wicket', [-8.5, cz], 270, { y: 0.95, w: 2.6 });
-    for (const [k, x] of [-10.6, -6.4].entries()) raised('ticket_ledger_' + k, 'tickets', 0, 'ledger', [x, cz], 270, 0.95, [0.45, 0.35], 0.1);
+    fix('tickets', 'counter_front', [-8.5, cz], 270, { w: 6 });
+    fix('tickets', 'wicket', [-8.5, cz], 270, { y: 0.965, w: 5.9, openings: [-1.5, 1.5] });
+    for (const [k, x] of [-8.5, -6.2].entries()) raised('ticket_ledger_' + k, 'tickets', 0, 'ledger', [x, round(cz + 0.12)], 270, 0.965, [0.45, 0.35], 0.1);
     fix('tickets', 'ticket_case', [-9.5, Z], 270, { w: 2.8, cols: 14 });
     seat('ticket_letter_case', 'tickets', 0, 'letter_case', [-11.55, round(Z - 0.22)], 270, [1, 0.4], 1.8, ['case']);
     seat('ticket_safe', 'tickets', 0, 'safe', [-6.1, round(Z - 0.45)], 270, [0.8, 0.8], 1.3, ['safe']);
@@ -117,8 +125,9 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     // four chairs before their glasses on the south wall, each with its marble shelf of tonics and mugs
     for (const [k, x] of [5.5, 7.3, 9.1, 10.9].entries()) {
       seat('barber_chair_' + k, 'barber', 0, 'barber_chair', [x, 11.35], 90, [0.8, 0.9], 1.1, ['chair']);
-      raised('barber_glass_' + k, 'barber', 0, 'looking_glass', [x, 12.97], 270, 1.2, [0.7, 0.04], 1.0);
+      fix('barber', 'barber_glass', [x, 13], 270, {});
       fix('barber', 'barber_shelf', [x, 13], 270, { y: 0.98, w: 1.1, k });
+      fix('barber', 'barber_rest', [x, 11.35], 90, {});
     }
     raised('barber_bottles', 'barber', 0, 'bottles', [6.4, 12.86], 270, 1.02, [0.4, 0.16], 0.26, ['goods']);
     seat('barber_washstand', 'barber', 0, 'washstand', [10.6, 1.25], 90, [0.9, 0.45], 0.8, ['washstand']);
@@ -128,7 +137,9 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     seat('barber_bench', 'barber', 0, 'bench', [4.24, 9.6], 0, [2.4, 0.4], 0.45, ['bench']);
     seat('barber_hat_stand', 'barber', 0, 'hat_stand', [4.3, 8.0], 0, [0.5, 0.5], 1.9, ['stand']);
     fix('barber', 'barber_pole', [4, 4.5], 0, {});
-    raised('barber_print', 'barber', 0, 'framed_print', [6.2, 1.03], 90, 1.4, [0.7, 0.04], 0.55);
+    fix('barber', 'mug_rack', [6.2, 1], 90, {});
+    // chairs under the window for those who wait their turn
+    for (const [k, z] of [5.1, 5.8, 6.5].entries()) seat('barber_wait_' + k, 'barber', 0, 'chair', [round(X - 0.5), z], 180, [0.45, 0.45], 0.9, ['chair']);
   }
   room('coats', 0, 'hotel_lobby', 'Coat room', 4, 13, X, Z);
   rooms.at(-1).use = {
