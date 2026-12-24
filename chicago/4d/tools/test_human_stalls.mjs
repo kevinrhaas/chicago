@@ -24,6 +24,13 @@
  *      in which every figure is built from a parse nothing was built from before. (Before T-4455
  *      the third figure of a parse fitted its eye pivots to globes the second had moved in the
  *      shared geometry, so runs on a used parse diverged from frame 1.)
+ *   7. T-4325 leftover: the build's long steps are cut into steps of their own. A body's height
+ *      (human-height.js boxSteps, a slice of skinned vertices a step) is Box3.setFromObject's to
+ *      the bit, with the same boxes left on its meshes, however it is sliced; every built body's
+ *      height, hair cards and their room (human-hair-room.js, in steps) fold into a build digest
+ *      that is the same with the clock on and off, on every kind of parse, and against --base;
+ *      and after warmup (each parse's first figure readies its source) no build step reaches
+ *      STEP_CEILING_MS on this machine.
  *
  * `--base <ref>` loads renderers/web/js from that git revision too (e.g. origin/dev before this
  * change), runs the same street on it, and requires the same digest: the pooled path poses as the
@@ -86,6 +93,8 @@ const hooks = registerHooks({
 });
 const THREE = await import(new URL('three.module.js', three));
 const current = await import(new URL('humans.js', js));
+const height = await import(new URL('human-height.js', js));
+const { clone: cloneSkinned } = await import(new URL('addons/utils/SkeletonUtils.js', three));
 const base = BASE ? await import(new URL('humans.js', js).href + '?base') : null;
 hooks.deregister();
 
@@ -162,6 +171,22 @@ function digestFrame(layer, h, parts = null) {
   return h;
 }
 
+// T-4325: what each body was built as, once, the first frame it is drawn: its figure's height,
+// each skinned mesh's box (the height's side effect), and its hair cards with their room.
+function digestBody(a, h) {
+  const mix = (x) => { f64[0] = x; h = Math.imul(h ^ u32[0], 16777619) >>> 0; h = Math.imul(h ^ u32[1], 16777619) >>> 0; };
+  mix(a.proxy.scale.y);
+  a.body.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const ch of o.name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const b = o.boundingBox;
+    if (b) { mix(b.min.x); mix(b.min.y); mix(b.min.z); mix(b.max.x); mix(b.max.y); mix(b.max.z); } else mix(o.geometry.boundingBox ? 1 : 0);
+    if (!/^hair_cards/.test(o.name)) return;
+    for (const name of ['position', 'chiHairFree']) for (const x of o.geometry.attributes[name]?.array ?? []) mix(x);
+  });
+  return h;
+}
+
 async function run(H, { measure = false, gltfs = null, quick = false } = {}) {
   const layer = street(H, gltfs ?? await parseAll());
   const timing = measure ? layer.measure() : null;
@@ -169,9 +194,12 @@ async function run(H, { measure = false, gltfs = null, quick = false } = {}) {
   // between them, so where builds end never depends on this machine's speed.
   eyeAt(0); layer.update(0, camera); await settle(H);
   let h = 2166136261;
-  const visible = [], frames = [], parts = [];
+  const visible = [], frames = [], parts = [], bodies = new Map(), seen = new WeakSet();
+  const shapes = () => { for (const a of layer.actors) if (a.body && !seen.has(a.body)) { seen.add(a.body); if (!bodies.has(`${a.id}@${a.lod}`)) bodies.set(`${a.id}@${a.lod}`, digestBody(a, 2166136261).toString(16)); } };
+  shapes();
   for (let f = 1; f <= FRAMES; f++) {
     eyeAt(f); layer.update(DT, camera); await settle(H);
+    shapes();
     const p = [];
     frames.push(digestFrame(layer, 2166136261, p).toString(16));
     parts.push(p);
@@ -179,12 +207,13 @@ async function run(H, { measure = false, gltfs = null, quick = false } = {}) {
     visible.push(layer.actors.filter((a) => a.root.visible).map((a) => a.id).join(','));
   }
   const animated = layer.actors.map((a) => a.counters.animated);
-  if (quick) { layer.dispose(); await settle(H); return { digest: h.toString(16), frames, parts, visible, animated }; }
+  const built = [...bodies].sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)).map(([k, v]) => `${k}:${v}`);
+  if (quick) { layer.dispose(); await settle(H); return { digest: h.toString(16), frames, parts, visible, animated, bodies: built }; }
   // The hot loop: steady state, nothing left to build, no awaits; allocation read around it.
   for (let f = 0; f < 30; f++) { eyeAt(FRAMES); layer.update(DT, camera); }
   await settle(H);
   // The loading frames' own report: the builds' variation and preparation steps, turn by turn.
-  const built = timing ? timing.report() : null;
+  const loaded = timing ? timing.report() : null;
   timing?.reset();
   globalThis.gc(); globalThis.gc();
   // Small objects are made in the young generation; between two scavenges its used size grows
@@ -211,7 +240,7 @@ async function run(H, { measure = false, gltfs = null, quick = false } = {}) {
   await settle(H);
   const drawn = layer.actors.filter((a) => a.root.visible).length, lods = layer.actors.map((a) => a.lod).join('');
   layer.dispose();
-  return { digest: h.toString(16), frames, parts, visible, animated, drawn, lods, hot: { frames: HOT, ms_per_frame: ms / HOT, bytes_per_frame: clean.length ? clean.reduce((x, c) => x + c[2], 0) / (10 * clean.length) : null, clean_chunks: clean.length, gcs: gcAt.length, posed_per_frame: posedHot / HOT }, report, built };
+  return { digest: h.toString(16), frames, parts, visible, animated, drawn, lods, hot: { frames: HOT, ms_per_frame: ms / HOT, bytes_per_frame: clean.length ? clean.reduce((x, c) => x + c[2], 0) / (10 * clean.length) : null, clean_chunks: clean.length, gcs: gcAt.length, posed_per_frame: posedHot / HOT }, report, built: loaded, bodies: built };
 }
 
 // ---- 4. the build turns, on a clock the test advances (the page's own performance.now).
@@ -250,6 +279,8 @@ const on = await run(current, { measure: true });
 assert.equal(on.digest, off.digest, 'measuring the passes leaves every pose, morph and drawn figure as it was');
 assert.deepEqual(on.visible, off.visible, 'the same figures drawn every frame with the clock on');
 assert.deepEqual(on.animated, off.animated, 'the same posed updates per figure with the clock on');
+assert.deepEqual(on.bodies, off.bodies, 'every body built (height, mesh boxes, hair cards and their room) the same with the clock on');
+assert(off.bodies.length >= N, `every figure's body digested (${off.bodies.length})`);
 assert(off.drawn >= 30, `a busy street: ${off.drawn} of ${N} drawn`);
 assert(new Set(off.lods).size >= 3, `every near band in play (${off.lods})`);
 console.log(`ok  ${N} people, ${FRAMES} frames: digest ${off.digest} the same with the per-pass clock on; ${off.drawn} drawn, LODs ${off.lods}`);
@@ -286,6 +317,7 @@ const firstDiff = (a, b) => { const i = a.frames.findIndex((x, k) => x !== b.fra
   for (const [name, x] of [['the first run on one set of parses', once], ['a second run on the same parses', twice], ['every figure on a parse of its own', each]]) {
     assert.equal(firstDiff(x, off), null, `${name} poses as on fresh parses: first different frame ${firstDiff(x, off)}; ${JSON.stringify(explain(off, x).slice(0, 6))}`);
     assert.deepEqual(x.visible, off.visible, `${name}: the same figures drawn every frame`);
+    assert.deepEqual(x.bodies, off.bodies, `${name}: every body built the same (height, mesh boxes, hair cards and their room)`);
   }
   console.log(`ok  T-4455: ${FRAMES} per-frame digests the same on fresh parses, twice on one set of parses and with every figure on a parse of its own`);
   out.same_parse = { frames: FRAMES, fresh: off.frames.at(-1), shared_twice: twice.frames.at(-1), each: each.frames.at(-1) };
@@ -301,6 +333,36 @@ console.log(`ok  per-pass ms a frame (Node, this machine; mean / p95): ` + Objec
 const b = on.built;
 assert(b.passes.variation.total_ms > 0 && b.passes.preparation.total_ms > 0 && b.turns.count > 0, 'the builds\' variation and preparation steps are timed');
 console.log(`ok  loading (real clock, this machine): variation ${b.passes.variation.total_ms} ms, preparation ${b.passes.preparation.total_ms} ms in ${b.turns.steps} steps over ${b.turns.count} turns; longest step ${b.turns.step_max_ms} ms (${b.turns.step_max_phase}), longest turn ${b.turns.max_ms} ms, ${b.turns.over_stall} over ${b.turns.over_stall_ms} ms`);
+
+// 7. T-4325 leftover: the long build steps cut up. The height measured in slices is
+// Box3.setFromObject's, with the same boxes left behind, however finely it is sliced.
+{
+  const boxes = (scene) => { const out = []; scene.traverse((o) => { if (o.isMesh) out.push(o.boundingBox ? [...o.boundingBox.min, ...o.boundingBox.max] : !!o.geometry.boundingBox); }); return out; };
+  let bodies = 0, slices = 0;
+  for (const [key, b] of bytes) {
+    const g = await loader.parseAsync(b.slice(0), '');
+    const whole = cloneSkinned(g.scene);
+    whole.updateMatrixWorld(true);
+    const want = new THREE.Box3().setFromObject(whole);
+    for (const slice of [1, 257, height.HEIGHT_SLICE, Infinity]) {
+      const cut = cloneSkinned(g.scene);
+      cut.updateMatrixWorld(true);
+      const steps = height.boxSteps(cut, slice);
+      let r = steps.next(), n = 0;
+      while (!r.done) { r = steps.next(); n++; }
+      for (const k of ['min', 'max']) for (const x of ['x', 'y', 'z']) assert(Object.is(r.value[k][x], want[k][x]), `${key} sliced by ${slice}: box ${k}.${x} ${r.value[k][x]} is Box3.setFromObject's ${want[k][x]}`);
+      assert.deepEqual(boxes(cut), boxes(whole), `${key} sliced by ${slice}: the same boxes left on its meshes as Box3.setFromObject leaves`);
+      slices += n;
+    }
+    bodies++;
+  }
+  const phases = on.built.turns.phases, warm = Object.entries(phases).filter(([k]) => k !== 'source');
+  const [worst, ms] = warm.reduce((w, [k, v]) => (v.max_ms > w[1] ? [k, v.max_ms] : w), ['', 0]);
+  const STEP_CEILING_MS = 50;
+  assert(ms < STEP_CEILING_MS, `after warmup no build step reaches ${STEP_CEILING_MS} ms on this machine: ${worst} took ${ms} ms`);
+  console.log(`ok  T-4325: ${bodies} bodies' heights measured in slices (${slices} yields over 4 slice sizes) are Box3.setFromObject's to the bit; the longest step after warmup ${ms} ms (${worst}); the parse's first figure readies its source in steps up to ${phases.source?.max_ms ?? 0} ms`);
+  out.steps = { warm_max_ms: ms, warm_max_phase: worst, source_max_ms: phases.source?.max_ms ?? null, phases };
+}
 
 // 3. Allocation in the steady state.
 const allocated = off.hot.bytes_per_frame;
@@ -334,6 +396,7 @@ if (base) {
   const alone = await run(base, { gltfs: EACH, quick: true });
   assert.equal(firstDiff(off, alone), null, `every figure poses as ${BASE}'s built from an untouched parse: first different frame ${firstDiff(off, alone)}; ${JSON.stringify(explain(alone, off).slice(0, 6))}`);
   assert.deepEqual(off.visible, alone.visible, `the same figures drawn every frame as ${BASE}`);
+  assert.deepEqual(off.bodies, alone.bodies, `every body built as ${BASE}'s (height, mesh boxes, hair cards and their room)`);
   console.log(`ok  ${BASE} with every figure on an untouched parse: the same ${FRAMES} per-frame digests`);
   const old = await run(base);
   const moved = explain(old, off);

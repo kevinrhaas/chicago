@@ -20,6 +20,10 @@ import * as THREE from 'three';
 import { restMatrix } from './human-skin.js';
 
 export const HAIR_ROOM = Object.freeze({ margin_m: .001, cell_m: .02 });
+// T-4325 (H40): hairRoomSteps yields after about this many body triangles read, and after this
+// many card vertices placed, so a near head's room (up to 80 ms on a cloud machine) is found over
+// a few build steps. Where a step ends changes nothing that is found.
+export const HAIR_ROOM_SLICE = Object.freeze({ triangles: 16384, vertices: 768 });
 const BODY = /^(skin|garment|accessory|headwear)(_|$)/;
 
 /**
@@ -27,7 +31,15 @@ const BODY = /^(skin|garment|accessory|headwear)(_|$)/;
  * from `root`) to the room each vertex has. `reach` is the largest offset the spring allows (m).
  * Returns the count of vertices held below full freedom.
  */
-export function hairRoom(root, { position, normal, card, free, from = 0, to = free.length + from, reach, margin = HAIR_ROOM.margin_m, exclude = null }) {
+export function hairRoom(root, options) {
+  const steps = hairRoomSteps(root, options);
+  let r = steps.next();
+  while (!r.done) r = steps.next();
+  return r.value;
+}
+
+/** T-4325: hairRoom in steps (HAIR_ROOM_SLICE), for a build taken a step at a time (human-hair.js). */
+export function* hairRoomSteps(root, { position, normal, card, free, from = 0, to = free.length + from, reach, margin = HAIR_ROOM.margin_m, exclude = null, slice = HAIR_ROOM_SLICE }) {
   if (!(reach > 0) || !root) return 0;
   // The cards' own box, grown by the farthest they can move, bounds the body worth reading.
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -43,19 +55,22 @@ export function hairRoom(root, { position, normal, card, free, from = 0, to = fr
   // A small integer per cell (within 10 m of the root, as every figure is) keeps the map's keys fast.
   const key = (x, y, z) => ((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512);
   const v = new THREE.Vector3(), box = new Float64Array(6), bounds = new THREE.Box3();
-  root.traverse(o => {
-    if (!o.isSkinnedMesh || !o.visible || o === exclude || !BODY.test(o.material?.name ?? '')) return;
+  const bodies = [];
+  root.traverse(o => { if (o.isSkinnedMesh && o.visible && o !== exclude && BODY.test(o.material?.name ?? '')) bodies.push(o); });
+  let read = 0;
+  for (const o of bodies) {
     const p = o.geometry?.attributes?.position;
-    if (!p) return;
+    if (!p) continue;
     const R = restMatrix(o, root), index = o.geometry.index, n = index ? index.count : p.count;
     // A mesh whose whole box misses the cards' (shoes, a skirt) is not read at all.
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const whole = bounds.copy(o.geometry.boundingBox).applyMatrix4(R);
-    if (whole.min.x > hi[0] || whole.max.x < lo[0] || whole.min.y > hi[1] || whole.max.y < lo[1] || whole.min.z > hi[2] || whole.max.z < lo[2]) return;
+    if (whole.min.x > hi[0] || whole.max.x < lo[0] || whole.min.y > hi[1] || whole.max.y < lo[1] || whole.min.z > hi[2] || whole.max.z < lo[2]) continue;
     // Each vertex once; a triangle is kept where its own box meets the cards'.
     const at = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(R); v.toArray(at, 3 * i); }
     for (let t = 0; t + 2 < n; t += 3) {
+      if (++read >= slice.triangles) { read = 0; yield; }
       const ia = 3 * (index ? index.getX(t) : t), ib = 3 * (index ? index.getX(t + 1) : t + 1), ic = 3 * (index ? index.getX(t + 2) : t + 2);
       let out = false;
       for (let k = 0; k < 3 && !out; k++) {
@@ -71,15 +86,17 @@ export function hairRoom(root, { position, normal, card, free, from = 0, to = fr
             const k = key(x, y, z); let list = cells.get(k); if (!list) cells.set(k, list = []); list.push(id);
           }
     }
-  });
+  }
   if (!tris.length) return 0;
+  yield;
   const B = Float64Array.from(boxes);
   const q = new THREE.Vector3(), n = new THREE.Vector3(), stamp = new Int32Array(tris.length).fill(-1);
-  let held = 0;
+  let held = 0, placed = 0;
   for (let i = from; i < to; i++) {
     const j = i - from, along = card[4 * i + 1], most = reach * along * along * free[j];
     // A vertex that can move no more than half the margin cannot reach a surface a margin away.
     if (!(most > margin / 2)) continue;
+    if (++placed >= slice.vertices) { placed = 0; yield; }
     q.set(position[3 * i], position[3 * i + 1], position[3 * i + 2]);
     if (normal) n.set(normal[3 * i], normal[3 * i + 1], normal[3 * i + 2]).normalize(); else n.set(0, 0, 0);
     // Only a surface nearer than this vertex can move matters: anything else leaves it free.

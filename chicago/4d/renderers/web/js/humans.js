@@ -55,6 +55,7 @@ import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
 import { joinJawSeams } from './human-mouth.js';
 import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
+import { boxSteps } from './human-height.js';
 import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
@@ -824,7 +825,7 @@ function dueShared() {
 /**
  * T-4325 (H40): a turn no longer runs one step past its budget. Each queue learns what its
  * steps cost: a figure's build by the phase the step follows (HumanActor.buildPhase: source
- * (T-4455, a parse's first figure only), clone, variation, looks, measure, hair, dress, finish), any other job (a shared body, a face's
+ * (T-4455, a parse's first figure only), clone, variation, looks, skin, measure, hair, dress, finish, fit), any other job (a shared body, a face's
  * preparation) by its kind and the step's number. An estimate goes up at once to a new longest
  * and down a quarter of the way each time the step runs shorter. A turn that has already run a
  * step does not start one expected to take it past its budget; that step leads the next turn.
@@ -2446,6 +2447,9 @@ export class HumanActor {
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
+    // T-4325: the skin's dressing in a step of its own (`skin`), apart from the colours and cloth above.
+    yield;
+    this.buildPhase = 'skin';
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
     dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true, ...facePaintOf(this) });
@@ -2467,7 +2471,8 @@ export class HumanActor {
     this.buildPhase = 'measure';
     // Measured through the node transforms: a quantised derivative's positions are not metres.
     scene.updateMatrixWorld(true);
-    const height = new THREE.Box3().setFromObject(scene).max.y;
+    // T-4325: Box3.setFromObject's own measure, a slice of skinned vertices a step (human-height.js).
+    const height = (yield* boxSteps(scene)).max.y;
     this.proxy.scale.y = height > 0.3 ? height : 1.7;
     yield; this.buildPhase = 'hair';
     // T-3414: at the near levels, strand-card hair, beard and whiskers grown from this body's
@@ -2521,6 +2526,9 @@ export class HumanActor {
     // matrices are computed and uploaded once a frame, not once per piece (human-skeletons.js).
     // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
     // exist so every piece receives the same compensated inverse binds.
+    // T-4325: in a step of their own (`fit`), apart from the cloth and light hooks above.
+    yield;
+    this.buildPhase = 'fit';
     fitEyePivots(scene);
     fitBlinkTargets(scene);
     shareSkeletons(scene);
