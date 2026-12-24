@@ -6550,6 +6550,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_glow_h38.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_figure_light.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8790,11 +8794,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_tool_grip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_touch_release.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_tour.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_tour_approach.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

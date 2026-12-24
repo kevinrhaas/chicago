@@ -55,6 +55,7 @@ import { COMPLEXION_TINT, dressInSeason } from './human-looks.js';
 import { wornDress } from './human-wear.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 import { figureLightShader } from './figure-light-shader.js';
+import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
 import { shadeCrowdMesh } from './figure-shade.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
@@ -708,24 +709,16 @@ if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5)
  * and what they carry take that light on their own colours (an emitted share of the diffuse
  * colour, `uCrowdGlow`), so they read as a lit crowd against the dark streets. Black (nothing
  * added) whenever the fire is out. Shared by every crowd material and the distant teams' cards.
+ * The 2026-12-05 playtest at the Court House found the people "flat" in the firelight, so it
+ * has a way (`CROWD_GLOW_DIR`): the side turned to the fire takes more of it, the far side less.
+ *
+ * T-4323 (People H38): the uniforms and the chunk live in figure-glow.js, which humans.js adds
+ * to every street figure too, so a walker handed to a whole figure (crowd-walkers.js) keeps the
+ * same glow. Re-exported here as before.
  */
-export const CROWD_GLOW = { value: new THREE.Color(0, 0, 0) };
-/**
- * Which way the fire lies (world, level, unit; zero: no way, the light even all round). The
- * 2026-12-05 playtest at the Court House found the people "flat" in the firelight: an even
- * emitted share has no lit side. With a way, the side turned to the fire takes more of it and
- * the far side less (a wrap, never black), the same few instructions in the same programs.
- */
-export const CROWD_GLOW_DIR = { value: new THREE.Vector3(0, 0, 0) };
+export { CROWD_GLOW, CROWD_GLOW_DIR };
 function glowFragment(shader) {
-  shader.uniforms.uCrowdGlow = CROWD_GLOW;
-  shader.uniforms.uCrowdGlowDir = CROWD_GLOW_DIR;
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform vec3 uCrowdGlow;\nuniform vec3 uCrowdGlowDir;')
-    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-{ float chiWrap = 1.0;
-  if (dot(uCrowdGlowDir, uCrowdGlowDir) > 0.25) chiWrap = 0.35 + 1.05 * max(dot(normal, normalize((viewMatrix * vec4(uCrowdGlowDir, 0.0)).xyz)), 0.0);
-  totalEmissiveRadiance += diffuseColor.rgb * uCrowdGlow * chiWrap; }`);
+  fireGlowShader(shader);
   // T-4030: and the lamps', the lit windows' and the burning buildings' own light where each
   // person stands, from the side it comes from (figure-light.js; nothing by day).
   figureLightShader(shader);
@@ -1921,11 +1914,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     setShown(on) { shown = on !== false; group.visible = shown; return shown; },
     /** T-3816: the fire's light on the crowd (0..1 of the burning district's glow; 0 when out). */
     setGlow(k = 0, toward = null) {
-      const g = Math.max(0, Math.min(1, Number(k) || 0)); CROWD_GLOW.value.setRGB(1.1 * g, 0.55 * g, 0.22 * g);
       // `toward` ({ x, z }, world): the way the fire lies from the eye, or null (the light even).
-      const L = toward ? Math.hypot(toward.x, toward.z) : 0;
-      if (L > 1) CROWD_GLOW_DIR.value.set(toward.x / L, 0, toward.z / L); else CROWD_GLOW_DIR.value.set(0, 0, 0);
-      return g;
+      // T-4323: the one glow every street figure takes too (figure-glow.js).
+      return setFireGlow(k, toward);
     },
     setTier(next) {
       if (!CAPS[next] || next === tier) return false;
