@@ -57,7 +57,9 @@ import { skinLightUniforms, SKIN_LIGHT_DECLARE, SKIN_CURVATURE, diffusedLight, P
 /** Strengths. Pores, lines and mottle are 0..1 multipliers; scatter the glow. */
 export const SKIN = Object.freeze({ pores: 1, lines: 1, mottle: 1, scatter: 1, oil: .14, fuzz: .05, roughness: .55, lip_tone: .6, environment: 2.1 });
 export const HAIR = Object.freeze({ primary: .5, secondary: .45, shift: .12, roughness_floor: .82 });
-export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52 });
+export const EYES = Object.freeze({ roughness: .16, sclera_value: .78, cornea_roughness: .14, cornea_sky: 1.4, cornea_radius_m: .0078, corner_shade: .22, like_sky: 1.8, sclera_sky: 1.2, photo_cornea_roughness: .14, photo_sclera_roughness: .3, photo_sky: 2.1, photo_corner_shade: .12, photo_white_min: .2, photo_white_max: .52,
+  // T-4298: the lids' shade on the eye, fixed to the head (see EYE_LIDS_VERTEX).
+  lid_upper: .3, lid_lower: -.36, lid_upper_shade: .62, lid_lower_shade: .22, lid_soft: .34, cornea_globe: .65 });
 
 /** A photographed white includes the lid's shade; bound its albedo before lighting it again. */
 export function photoSclera(rgb) {
@@ -80,7 +82,7 @@ export function surfaceFor(material) {
   return null;
 }
 
-const KEY = { skin: 'chicago-skin-v4', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
+const KEY = { eyeLids: 'chicago-eye-lids-v1', skin: 'chicago-skin-v4', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
 
 // three r185 uses scene.environmentIntensity instead of a material's intensity
 // when its environment comes from the scene. Preserve our skin/eye fill without
@@ -842,6 +844,85 @@ varying vec3 vChiSkinN;
 const SCLERA_COLOR = `
   diffuseColor.rgb *= 1.0 - chiSclera.w * ( 1.0 - smoothstep( 0.2, 0.8, dot( normalize( vChiSkinN ), chiSclera.xyz ) ) );`;
 
+/**
+ * T-4298: the lids shade the eye, and the shade stays with the head, not the eyeball. A real
+ * upper lid and its lashes overhang the globe and darken its top third, the iris's top with
+ * it; the lower lid a little; the corners, where the globe turns away under the lids, most.
+ * Before, the whites were lit evenly to the lid's edge and their corner shade turned with the
+ * eye (it was read off the eyeball's own rest normal), so a look aside carried a dark rim
+ * across the white. Here each fragment's facing is taken back into the head's rest frame: the
+ * skinned normal, less the head bone's turn (read from the figure's own bone texture, so
+ * figures that share the material each use their own head). The iris and pupil wear a
+ * cornea's dome of normals (domeCornea), steeper than the globe's; their sideways part is
+ * scaled by `cornea_globe` (the cornea's radius over the globe's) to find where on the globe
+ * they sit. `lid_upper` and `lid_lower` are where the lids' edges lie in that facing, as a
+ * share of the globe's radius, up the head (seatEyeGlobes centres each globe between its
+ * lids); the shade grows over `lid_soft` beneath the upper edge. Light from the sky and the
+ * sun alike is shaded; the catchlight low on the cornea survives. A rendering choice, not
+ * measured from anyone's eye (liberty L-eye-lid-shade-4298).
+ */
+const EYE_LIDS_VERTEX_DECLARE = `
+uniform float chiEyeHeadBone;
+uniform vec3 chiEyeFwd;
+uniform float chiEyeDome;
+varying vec3 vChiEyeN;
+`;
+const EYE_LIDS_VERTEX = `
+  {
+    vec3 chiN = normalize( objectNormal ), chiG = chiEyeFwd;
+    #ifdef USE_SKINNING
+      if ( chiEyeHeadBone >= 0.0 ) {
+        mat3 chiBack = inverse( mat3( bindMatrixInverse * getBoneMatrix( chiEyeHeadBone ) * bindMatrix ) );
+        chiN = normalize( chiBack * objectNormal );
+        chiG = normalize( chiBack * mat3( skinMatrix ) * chiEyeFwd );
+      }
+    #endif
+    float chiA = dot( chiN, chiG );
+    vChiEyeN = chiG * chiA + ( chiN - chiG * chiA ) * chiEyeDome;
+  }`;
+const EYE_LIDS_DECLARE = `
+uniform vec3 chiEyeUp;
+uniform vec3 chiEyeFwd;
+uniform vec4 chiEyeLid;   // upper edge, lower edge, upper shade, lower shade
+uniform vec2 chiEyeCorner; // corner shade, softness
+varying vec3 vChiEyeN;
+`;
+const EYE_LIDS = `
+  {
+    vec3 n = normalize( vChiEyeN );
+    float up = dot( n, chiEyeUp ), ahead = dot( n, chiEyeFwd );
+    float lid = chiEyeLid.z * smoothstep( chiEyeLid.x - chiEyeCorner.y, chiEyeLid.x + 0.02, up )
+      + chiEyeLid.w * smoothstep( chiEyeLid.y + 0.5 * chiEyeCorner.y, chiEyeLid.y - 0.02, up );
+    float occ = clamp( 1.0 - lid - chiEyeCorner.x * ( 1.0 - smoothstep( 0.2, 0.8, ahead ) ), 0.0, 1.0 );
+    reflectedLight.directDiffuse *= occ;
+    reflectedLight.indirectDiffuse *= occ;
+    reflectedLight.directSpecular *= occ * occ;
+    reflectedLight.indirectSpecular *= mix( occ, 1.0, 0.45 );
+  }`;
+
+/** The eye's lid shade (above): one patch for the whites, irises and pupils alike. */
+function shadeEyeLids(material, mesh, root, cornea) {
+  const R = restMatrix(mesh, root), back = new THREE.Matrix3().setFromMatrix4(R).invert();
+  const inMesh = v => v.applyMatrix3(back).normalize();
+  const bones = mesh.skeleton?.bones ?? [], head = bones.findIndex(b => b.name === 'head');
+  const photo = !!material.userData?.chiPhotoOwned;
+  const uniforms = {
+    chiEyeHeadBone: { value: head },
+    chiEyeFwd: { value: inMesh(forwardOf(mesh, root)) },
+    chiEyeUp: { value: inMesh(new THREE.Vector3(0, 1, 0)) },
+    chiEyeDome: { value: cornea ? EYES.cornea_globe : 1 },
+    chiEyeLid: { value: new THREE.Vector4(EYES.lid_upper, EYES.lid_lower, EYES.lid_upper_shade, EYES.lid_lower_shade) },
+    chiEyeCorner: { value: new THREE.Vector2(cornea ? 0 : photo ? EYES.photo_corner_shade : EYES.corner_shade, EYES.lid_soft) },
+  };
+  chain(material, KEY.eyeLids, uniforms, shader => {
+    shader.vertexShader = EYE_LIDS_VERTEX_DECLARE + shader.vertexShader
+      .replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>${EYE_LIDS_VERTEX}`);
+    shader.fragmentShader = EYE_LIDS_DECLARE + shader.fragmentShader
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${EYE_LIDS}`);
+  });
+  return uniforms;
+}
+
 function patchEyes(material, mesh, root) {
   const cornea = /__(iris|pupil)$/.test(material.name);
   material.roughness = Math.min(material.roughness, cornea ? EYES.cornea_roughness : EYES.roughness);
@@ -855,7 +936,7 @@ function patchEyes(material, mesh, root) {
         .replace('#include <envmap_physical_pars_fragment>', environmentLighting);
     });
     patchIrisDetail(material);
-    return uniforms;
+    return { ...uniforms, ...shadeEyeLids(material, mesh, root, true) };
   }
   // Photographic whites are already measured and muted in the library. Applying
   // the stock-eye correction again made them dark beside the face's sky fill.
@@ -871,7 +952,9 @@ function patchEyes(material, mesh, root) {
       .replace('#include <envmap_physical_pars_fragment>', environmentLighting)
       .replace('#include <color_fragment>', `#include <color_fragment>${SCLERA_COLOR}`);
   });
-  return uniforms;
+  // T-4298: the corner shade moved into the lids' (head-fixed) shade; the old one turned with the eye.
+  uniforms.chiSclera.value.w = 0;
+  return { ...uniforms, ...shadeEyeLids(material, mesh, root, false) };
 }
 
 /** Iris fibres for flat recorded colours, without another image or pass.

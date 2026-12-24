@@ -50,7 +50,16 @@ const eyeRoot = new THREE.Mesh(new THREE.BufferGeometry(), sclera);
 const before = sclera.color.r;
 dressSkin(eyeRoot); dressSkin(eyeRoot);
 assert.equal(sclera.roughness, EYES.roughness);
-assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2', 'the white is shaded toward its corners');
+assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2|chicago-eye-lids-v1', 'the white is shaded toward its corners, under its lids');
+{ // T-4298: the lids' shade is read in the head's frame (the head bone's turn taken back out), sky and sun alike.
+  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  sclera.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /#include <skinnormal_vertex>[\s\S]*inverse\( mat3\( bindMatrixInverse \* getBoneMatrix\( chiEyeHeadBone \) \* bindMatrix \) \)/, 'the lid shade leaves out the head bone\'s turn');
+  assert.match(shader.fragmentShader, /#include <lights_fragment_end>[\s\S]*reflectedLight\.directSpecular \*= occ \* occ;/, 'the lid shade covers the sun\'s light too');
+  for (const k of ['chiEyeHeadBone', 'chiEyeFwd', 'chiEyeUp', 'chiEyeDome', 'chiEyeLid', 'chiEyeCorner']) assert.ok(shader.uniforms[k], `uniform ${k}`);
+  assert.equal(shader.uniforms.chiSclera.value.w, 0, 'the old corner shade, which turned with the eye, is off');
+  assert.ok(EYES.lid_upper > 0 && EYES.lid_lower < 0 && EYES.lid_upper_shade < .8 && EYES.cornea_globe < 1, 'lids above and below, a soft shade');
+}
 assert(Math.abs(sclera.color.r - before * EYES.sclera_value) < 1e-9, 'the sclera is toned once');
 assert.equal(sclera.envMapIntensity, EYES.sclera_sky, 'off-white sclera receives the existing environment fill');
 assert(EYES.corner_shade > 0 && EYES.corner_shade < .3, 'corner occlusion remains soft rather than a dark eye rim');
@@ -685,7 +694,7 @@ const faceMask = (u, v) => {
     }
     const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     assert.deepEqual(own.sclera.color.toArray(), photoSclera([.42,.36,.34].map(c => lin(c) * 1.1)), 'source-shaded whites become a bounded warm-neutral albedo before relighting');
-    assert.equal(own.sclera.customProgramCacheKey(), '|chicago-sclera-v2', 'shaded toward their corners as any');
+    assert.equal(own.sclera.customProgramCacheKey(), '|chicago-sclera-v2|chicago-eye-lids-v1', 'shaded toward their corners and under their lids as any');
     assert.equal(own.iris.envMapIntensity, EYES.like_sky, 'the cornea mirrors less sky over a picture');
     assert(EYES.like_sky > EYES.cornea_sky && EYES.like_sky <= EYES.photo_sky, 'photo irises retain a restrained sky reflection');
     const balance = photoIrisGain([.42,.36,.34].map(c => lin(c)*1.1)).map(v => v*1.1);
