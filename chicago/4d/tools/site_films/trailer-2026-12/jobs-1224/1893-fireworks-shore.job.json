@@ -1,0 +1,54 @@
+{
+ "id": "1893-fireworks-shore",
+ "year": 1893,
+ "seconds": 7,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Fourth of July 1893, 21:27 (Washington's portrait in fire burning on the lake): among the crowd on the Peristyle forecourt, the lit colonnade and its statues in silhouette, bursts over it; slow push toward the columns.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:5250,local_n:-11600,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:27',{date:'1893-07-04'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 5168.0,
+   "n": -11816.0,
+   "alt": 1.7,
+   "look": [
+    5450.0,
+    -11570.0,
+    62.0
+   ]
+  },
+  {
+   "e": 5178.0,
+   "n": -11811.0,
+   "alt": 2.0,
+   "look": [
+    5450.0,
+    -11570.0,
+    66.0
+   ]
+  },
+  {
+   "e": 5188.0,
+   "n": -11806.0,
+   "alt": 2.4,
+   "look": [
+    5450.0,
+    -11570.0,
+    70.0
+   ]
+  },
+  {
+   "e": 5198.0,
+   "n": -11801.0,
+   "alt": 2.8,
+   "look": [
+    5450.0,
+    -11570.0,
+    74.0
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
+}

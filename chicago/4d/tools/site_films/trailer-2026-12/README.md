@@ -1,7 +1,27 @@
-# The trailer, locked 2026-12-17
+# The trailer, locked 2026-12-17, updated 2026-12-24
 
-The site trailer (`reel`) as the owner locked it on 2026-12-17 (83.7 s, Portage main theme). Everything
-needed to reshoot its shots exactly, when the city improves, and to cut it again.
+The site trailer (`reel`) as the owner locked it on 2026-12-17 (83.7 s, Portage main theme), updated on
+2026-12-24 (97.4 s) with the shows and the lit fairs. Everything needed to reshoot its shots exactly,
+when the city improves, and to cut it again.
+
+## The 24 Dec update
+
+Asked for: the 1871 ball game, Buffalo Bill's Wild West, fireworks and lit night shots, without
+over-correcting the locked cut. What changed:
+
+- The word wall's last shot (Ball grounds) is now the 1871 grandstand during a game
+  (`1871-ball-stand`), and "The events." plays over the game itself (`1871-ball-game`, a hit mid-shot).
+- After the Sky Ride, an 8-bar block: the Wild West arena (orbit, then low along the rail), "After
+  dark." over the 4 July fireworks above the Court of Honor, the Court of Honor lit with its fountains,
+  the Ferris Wheel at night, fireworks seen from the shore, and the 1933 fair at dusk.
+- The music plays the theme's 46.12-59.85 s phrase once more for the new block; the fade moves 8 bars
+  later. Everything else is the locked cut.
+- Jobs: `jobs-1224/` (final cameras of all 19 takes filmed; README there has the rig and coordinates).
+  Takes: `chicago-evidence`, branch `claude/project-thread-ntngja`, `trailer-1224/takes/` (each with its
+  contact sheet; its README lists what was wrong in the build). `cut.py` reads them from `TRAILER_NEW`
+  (default: `trailer-1224/takes` beside `TRAILER_EV`). Takes filmed and not used: balloon, caravels,
+  Chrysler track, a 1904 house inside, Court House dome, Illinois at night, Washington set piece,
+  fireworks finale, searchlights, Wild West at night.
 
 - `shots.json`: every shot of the cut, in order: its place in the trailer (`in`, `out`, seconds), and for
   each clip the take it comes from, where in the take it starts, its length and speed, and the cards
