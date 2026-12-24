@@ -121,7 +121,7 @@ function tower(pts,base,top,tint,datum,api) {
 // colours of the tubes are reconstructed (ENTRANCES.md, LIBERTIES).
 const PYLONS=[
   // [end with the pier, other end of that wall], metres along it, colour
-  {wall:[[2014.845,-2268.395],[2010.379,-2258.836]],from:-.35,tint:red},   // restaurant
+  {wall:[[2014.845,-2268.395],[2010.379,-2258.836]],from:-.35,tint:red,planetarium:true},   // restaurant
   {wall:[[2013.259,-2303.696],[2007.384,-2315.874]],from:2.6,tint:red},    // comfort rooms, north
   {wall:[[1989.47,-2330.79],[2002.12,-2322.396]],from:-.35,tint:blue},     // comfort rooms, south
   {wall:[[1955.386,-2328.423],[1948.071,-2329.334]],from:0,tint:blue},     // the last booth
@@ -146,7 +146,7 @@ function tube(c,r,lo,hi,tint,api) {
   api.slab(pts,hi,tint);
 }
 
-function pylon({wall:[p,q],from,tint},datum,bottom,api) {
+function pylon({wall:[p,q],from,tint,planetarium},datum,bottom,api) {
   const {wide,thick,foot,head,inside}=PYLON, half=thick/2;
   // The broad faces look across the plaza. Stand the slab just inside the
   // mapped wall, so the pier is part of the building a visitor walks round.
@@ -173,6 +173,16 @@ function pylon({wall:[p,q],from,tint},datum,bottom,api) {
     const [side,out]=facing(-.35,2,d,.015);
     side.panel(0,side.w,2.57,2.62,dark,out);
     if (!api.light) for (const x of [.78,1.57]) side.panel(x-.02,x+.02,.05,foot,dark,out);
+  }
+  // T-4590. The print's board on the pier of the pylon nearest the bridge:
+  // THIS WAY TO PLANETARIUM, on the narrow end, at a walker's eye (both tiers).
+  if (planetarium) {
+    const end=facadeFrame(datum,api)(f.xy(-.35,.8),f.xy(-.35,-.8)), flip=end.xy(.8,1), away=(flip[0]-f.xy(1,0)[0])**2+(flip[1]-f.xy(1,0)[1])**2;
+    const board=away>(f.xy(-.35,0)[0]-f.xy(1,0)[0])**2+(f.xy(-.35,0)[1]-f.xy(1,0)[1])**2 ? end : facadeFrame(datum,api)(f.xy(-.35,-.8),f.xy(-.35,.8));
+    board.ledge(.36,1.24,1.72,2.24,cream,.035,shade);
+    const write=signWriter(datum,api);
+    write(board,'THIS WAY TO',.47,2.06,.085,black,{width:.66,gap:.012,depth:.05});
+    write(board,'PLANETARIUM',.42,1.84,.1,black,{width:.76,gap:.012,depth:.05});
   }
   // The slab, four tiers of ten seamed sheets on each broad face.
   box(f,0,wide,-half,half,at(foot),at(head),tint,api,true);
@@ -224,12 +234,13 @@ function gateBlock({pts,height_m:h},tint,pale,datum,api) {
   solid(core,datum+h,datum+GATE.top,tint,cream,api);
   edges(core,(a,b)=>{
     const f=frame(a,b), {w,panel,ledge}=f, count=Math.max(2,Math.round(w/.74));
+    // Every seam is kept in the Light tier: this is the gate a phone opens on.
     for (let i=1;i<count;i++) {
-      if (api.light && i%2) continue;
       const x=w*i/count;
-      panel(x-.03,x+.03,h,GATE.top-.2,dark,.016);
+      panel(x-.035,x+.035,h+.3,GATE.top-.2,dark,.016);
     }
-    panel(0,w,(h+GATE.top)/2-.035,(h+GATE.top)/2+.035,dark,.016);
+    panel(0,w,(h+GATE.top)/2-.04,(h+GATE.top)/2+.04,dark,.016);
+    panel(0,w,h+.3,h+.38,dark,.016);
     ledge(-.1,w+.1,GATE.top-.2,GATE.top,cream,.1,ivory);
   });
   if (!pale) return;
@@ -267,6 +278,8 @@ function kiosk(datum,api) {
     api.decks?.push({id:'north_entrance_booths:stand:'+j,kind:'step',noFall:true,pts,y:hi});
   });
   const floor=g+2*K.rise, sides=K.sides, turn=Math.PI/sides;
+  // The stand itself is solid to a walker: its roof is a level too high to step onto.
+  api.decks?.push({id:'north_entrance_booths:stand:roof',kind:'platform',pts:ring(K.head,sides,turn),y:floor+K.headTop});
   // The hedge, in the fair's own leaf batch where there is one.
   const beds=api.light ? 12 : 18, span=2*K.hedge*Math.sin(Math.PI/beds);
   for (let i=0;i<beds;i++) {
@@ -337,7 +350,8 @@ function kiosk(datum,api) {
 // under the soffit, a glazed front on a low panelled riser, a pair of
 // glazed doors under a transom, and cards propped in the windows. The
 // concession beside the first pylon takes that front on its three walls to
-// the plaza and the walk. Bay widths and the cards' colours are estimates.
+// the plaza and the walks; the wall to the water is plain sheet. Bay widths
+// and the cards' colours are estimates.
 function stand({pts,height_m:h},datum,bottom,api) {
   const frame=facadeFrame(datum,api), seam='#b9ae96', bar='#f3ead4';
   solid(pts,bottom,datum+h,ivory,cream,api);
@@ -348,7 +362,7 @@ function stand({pts,height_m:h},datum,bottom,api) {
     for (let j=1;j<sheets;j++) if (!api.light || j%2===0) panel(w*j/sheets-.02,w*j/sheets+.02,2.62,h,seam,.014);
     panel(0,w,2.58,2.63,seam,.014);
     ledge(-.1,w+.1,h-.12,h,cream,.14,ivory);
-    if (i===0 || i===3 || w<4) {
+    if (i===3 || w<4) {
       for (let j=1;j<sheets;j++) if (!api.light || j%2===0) panel(w*j/sheets-.02,w*j/sheets+.02,.12,2.58,seam,.014);
       panel(0,w,0,.12,shade,.014);
       return;
