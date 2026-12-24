@@ -241,7 +241,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // T-4116: the shared model kit (built a model at a time as buildings need them), when the libs carry the kits
   const FD = libs.furniture && libs.kits ? libs.furniture : null;
   let modelKit = null;
-  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null));
+  // A4 (interiors/lib/finish.mjs): glass, metal and glaze answer the eye in 1871's rooms only
+  const finishes = library?.year === 1871;
+  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null, { finishes }));
   // T-4581: the cloth's patterns, drawn once on the entry worker while the visitor is still in the street;
   // a building installed before they arrive draws its cloth in flat colours, as before
   const clothReady = FD && clothSize > 0 && libs.job?.clothOffThread
@@ -263,6 +265,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         : new THREE.MeshStandardMaterial({ color: FINISH[id] ?? 0xb0aaa0, roughness: 0.85 });
       m.name = `interior_${id}`;
       m.defines = { ...(m.defines ?? {}), CHI_DRY: '' };   // T-4161: the rain never wets a room (rain-wet.js keepDry)
+      // A4: the brass of a hotel's gas fittings (lamp-draw.mjs draws them in this material) is polished metal
+      // (userData: three's clone() keeps it and drops a material's defines; lit.mjs turns it into the define)
+      if (finishes && id === 'brass' && libs.lit?.FINISH) m.userData.ipFinish = libs.lit.FINISH.metal;
       surfaces?.apply(m, id);
       materials.set(id, m);
     }
@@ -456,6 +461,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       c.position = c.normal = c.uv = c.index = null;
       if (c.color) c.color = null;
       if (c.pattern) c.pattern = null;
+      if (c.finish) c.finish = null;
     }
     const entry = { id: r.id, r, res, frame, group, batches, patterns, doors: new Map(), things: [] };
     // T-4069: the rooms as cells, and the portals between them; shown nothing until the first cull
@@ -903,6 +909,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     for (const level of levels) {
       yield;
       for (const g of DL.patchBuffers(patches.filter((p) => p.level === level))) { yield; L.draw.stageSun(g, keyPlan, d.key); }
+    }
+    // the air the sun crosses on its way in, a level at a time, shown with the patches
+    if (DL?.projectingShafts && d.sunK > 0 && daylight && L.draw.stageShaft) {
+      const shafts = yield* DL.projectingShafts(daylight, keyPlan.map(v => -v), x.res.plan);
+      for (const g of shafts) { yield; L.draw.stageShaft(g, d.key, d.sunK); }
     }
     yield;
     L.draw.commitSun();

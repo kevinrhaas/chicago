@@ -29,6 +29,7 @@ import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
 import { dwellingFinish, dwellingPatterns } from './cloth-patterns.mjs';   // T-4581: a house's carpet and paper
 import { drawGuestDecor } from './hotel-guest-decor.mjs';
+import { drawHotelPublicDecor } from './hotel-public-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 import { drawCrosbyRoomsDecor } from './crosby-rooms-decor.mjs';
@@ -308,7 +309,7 @@ class Builder {
     return p;
   }
   /** A convex polygon of 3D points facing `normal`, drawn as a fan. */
-  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0) {
+  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0, finish = 0) {
     // drop a corner within 10 µm of the line of its neighbours: a float32 sliver's winding is noise
     pts = pts.slice(); uvs = uvs.slice();
     for (let i = 0; pts.length >= 3 && i < pts.length;) {
@@ -332,7 +333,8 @@ class Builder {
     const base = p.pos.length / 3;
     // T-4086: reserve colour bytes only for classes with tinted faces. A tint is
     // a multiplier in linear RGB, packed as three normalized bytes.
-    if (tint || pattern) (p.tints ??= []).push({ base, n: pts.length, tint, pattern });
+    // A4 (finish.mjs): a face's finish (glass, metal, painted iron) rides a byte a vertex, as a pattern does
+    if (tint || pattern || finish) (p.tints ??= []).push({ base, n: pts.length, tint, pattern, finish });
     for (let i = 0; i < pts.length; i++) {
       p.pos.push(pts[i][0], pts[i][1], pts[i][2]);
       p.nor.push(normal[0], normal[1], normal[2]);
@@ -353,8 +355,9 @@ class Builder {
       const ni = parts.reduce((s, p) => s + p.idx.length, 0);
       const wide = parts.some((p) => p.pos.length / 3 > 65535);
       const position = new Float32Array(nv * 3), normal = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
-      const color = parts.some((p) => p.tints) ? new Uint8Array(nv * 3).fill(255) : null;
+      const color = parts.some((p) => p.tints?.some((t) => t.tint || t.pattern)) ? new Uint8Array(nv * 3).fill(255) : null;   // (a finish alone reserves no colour)
       const pattern = parts.some(p => p.tints?.some(t => t.pattern)) ? new Uint8Array(nv) : null;
+      const finish = parts.some(p => p.tints?.some(t => t.finish)) ? new Uint8Array(nv) : null;
       const index = wide ? new Uint32Array(ni) : new Uint16Array(ni);
       const table = new Uint32Array(parts.length * 5);
       const tags = this.debug ? new Uint8Array(ni / 3) : null;
@@ -364,6 +367,7 @@ class Builder {
         position.set(p.pos, v * 3); normal.set(p.nor, v * 3); uv.set(p.uv, v * 2);
         if (p.tints) for (const t of p.tints) {
           if (t.pattern) pattern.fill(t.pattern, v + t.base, v + t.base + t.n);
+          if (t.finish) finish.fill(t.finish, v + t.base, v + t.base + t.n);
           if (t.tint) for (let j = 0; j < t.n; j++) color.set(t.tint, (v + t.base + j) * 3);
         }
         index.set(p.idx, i);
@@ -375,6 +379,7 @@ class Builder {
       if (tags) c.tags = tags;
       if (color) c.color = color;
       if (pattern) c.pattern = pattern;
+      if (finish) c.finish = finish;
       if (this.byCell) c.cells = Uint16Array.from(parts, (p) => p.cell);   // T-4069: the room of each part
       classes.push(c);
     }
@@ -607,10 +612,10 @@ function stairBox(quad, P, N, a0, a1, wa, wb, yb0, yb1, yt0, yt1) {
   }
 }
 
-function balustrade(quad, P, N, n, r, t, run, wc) {
+function balustrade(quad, P, N, n, r, t, run, wc, bars = quad) {
   const pitch = (a) => r + a * r / t, R = RAIL;
   const n0 = 0.01, n1 = n0 + R.newel_m, hn = R.newel_m / 2;
-  stairBox(quad, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
+  stairBox(bars, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
   const top = (a) => pitch(a) + R.height_m, hr = R.rail_w_m / 2;
   stairBox(quad, P, N, n1, run, wc - hr, wc + hr, top(n1) - R.rail_h_m, top(run) - R.rail_h_m, top(n1), top(run));
   const hb = R.bal_m / 2;
@@ -619,7 +624,7 @@ function balustrade(quad, P, N, n, r, t, run, wc) {
       const a = i * t + f * t;
       if (a - hb < n1 + 0.02) continue;
       const yb = (i + 1) * r, yt = top(a) - R.rail_h_m;
-      stairBox(quad, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
+      stairBox(bars, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
     }
   }
 }
@@ -704,8 +709,10 @@ function emitFlight(B, s, below, above, levels, stairs, finish) {
     // T-4075: a string run along the room's wall is hidden by it, and its face would lie in the plane
     // of the wall the next room sees (the two flickered there); only an open side is drawn
     if (alongWall(below.polygon, alongX, w, foot, foot + dir * run)) continue;
-    for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
-    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m);   // an open side gets a rail
+    // T-4090: a finish may tint the strings, newel and balusters too (the Chamber's iron stairways)
+    for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw), finish?.string);
+    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m,   // an open side gets a rail
+      finish?.baluster ? (pts, uvs, nrm) => quad(pts, uvs, nrm, finish.baluster) : quad);
   }
   // T-4075 (critic round 1, "the stair reads as a slab"): the soffit and its head are lathed and
   // plastered, as a flight over a hall was, so it reads as the stair's underside, not a block of wood
@@ -802,6 +809,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     drawCommerceDecor(B, plan, r, TAG);
     drawChurchDecor(B, plan, r, TAG);
     if (hotel) drawGuestDecor(B, plan, r, TAG);
+    if (hotel) drawHotelPublicDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;
@@ -1024,7 +1032,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const below = rooms.get(s.from?.room), above = rooms.get(s.to?.room);
     if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
     B.cell = roomIndex.get(below.id);
-    emitFlight(B, s, below, above, levels, stairs, hotel && hotelStairFinish(plan.building, below.level));
+    // T-4090: a plan's flight may carry its own finish (the Chamber of Commerce's iron stairways)
+    emitFlight(B, s, below, above, levels, stairs, (hotel && hotelStairFinish(plan.building, below.level)) || s.finish);
     const fd = flightDirection(s, below, above, stairs);
     // T-4088 railed the hotels' wells; Kevin, 2026-12-17 ("I doubt the lack of railings"): every
     // building's well is railed on the landing, as a builder's stair of the day was
@@ -1128,7 +1137,7 @@ export function statsOf(classes) {
   const s = { drawCalls: classes.length, entries: 0, triangles: 0, vertices: 0, bytes: 0, byClass: {} };
   for (const c of classes) {
     const bytes = c.position.byteLength + c.normal.byteLength + c.uv.byteLength + c.index.byteLength + c.parts.byteLength
-      + (c.cells?.byteLength ?? 0) + (c.color?.byteLength ?? 0) + (c.pattern?.byteLength ?? 0);
+      + (c.cells?.byteLength ?? 0) + (c.color?.byteLength ?? 0) + (c.pattern?.byteLength ?? 0) + (c.finish?.byteLength ?? 0);
     s.entries += c.parts.length / 5;
     s.triangles += c.index.length / 3;
     s.vertices += c.position.length / 3;

@@ -501,6 +501,13 @@
    "kind": "common goods",
    "what": "the turned and stacked forms of small household things",
    "opened": false
+  },
+  "pew_type": {
+   "title": "Church pews with shaped ends of the type: a scrolled or shouldered end board with a sunk or fielded panel, a capped back, a book ledge (surviving pews of the type)",
+   "date": "1840s-1870s",
+   "kind": "museum pieces",
+   "what": "the end board's outline, its panel and the back's capping; no pew of either church is known, and nothing was read off a picture",
+   "opened": false
   }
  },
  "models": {
@@ -2742,6 +2749,55 @@
     }
    },
    "reference": "church_1833"
+  },
+  "pew_scroll": {
+   "family": "seat",
+   "size": [
+    4.8,
+    0.95,
+    0.62
+   ],
+   "params": {
+    "style": "pew",
+    "ends": "scroll",
+    "panel": "lancet"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "pew_type"
+  },
+  "pew_shoulder": {
+   "family": "seat",
+   "size": [
+    4.8,
+    0.95,
+    0.62
+   ],
+   "params": {
+    "style": "pew",
+    "ends": "shoulder",
+    "panel": "round",
+    "kneeler": true
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "pew_type"
   },
   "settee": {
    "family": "seat",
@@ -5408,7 +5464,8 @@
    "params": {
     "profile": "compote",
     "n": 2,
-    "seg": 8
+    "seg": 8,
+    "glasses": 2
    },
    "materials": {
     "body": {
@@ -5417,6 +5474,14 @@
       0.94,
       0.89,
       0.77
+     ]
+    },
+    "glass": {
+     "wants": "bottle_glass",
+     "colour": [
+      0.8,
+      0.86,
+      0.83
      ]
     }
    },
@@ -6472,12 +6537,7 @@
      ]
     },
     "face": {
-     "wants": "paper_print",
-     "colour": [
-      0.72,
-      0.68,
-      0.58
-     ]
+     "wants": "mirror_glass"
     }
    },
    "reference": "textiles_type",
@@ -15036,10 +15096,7 @@
   "walnut_counter": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s black walnut counters (Chicago Tribune, 1868).",
   "walnut_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s walnut shelving (Chicago Tribune, 1868).",
   "walnut_low_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s low walnut shelving (Chicago Tribune, 1868).",
-  "dress_goods_navy": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_claret": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "walnut_table": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, the tables Field, Leiter & Co.'s second-floor goods are shown on, in walnut (reconstructed).",
   "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
   "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed).",
   "partners_desk": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's partners' desk (Glessner 1923), drawn after descriptions.",
@@ -17853,6 +17910,19 @@
     "model": "parlor_chair_g1871",
     "hotel": {
      "model": "hotel_side_chair"
+    },
+    "theatre": {
+     "model": "parlor_chair_g1871",
+     "materials": {
+      "cloth": {
+       "wants": "upholstery",
+       "colour": [
+        0.55,
+        0.05,
+        0.08
+       ]
+      }
+     }
     }
    },
    {
@@ -18461,6 +18531,19 @@
         0.605,
         0.665,
         0.365
+       ]
+      }
+     }
+    },
+    "theatre": {
+     "model": "settee_gsettee_aic103857",
+     "materials": {
+      "cloth": {
+       "wants": "upholstery",
+       "colour": [
+        0.7,
+        0.09,
+        0.07
        ]
       }
      }
@@ -19839,17 +19922,17 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      },
      "top": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -19866,9 +19949,9 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -19885,85 +19968,36 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_navy": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.2,
-       0.22,
-       0.34
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_claret": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.44,
-       0.14,
-       0.16
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_brown": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.42,
-       0.3,
+       0.34,
+       0.25,
        0.2
       ]
      }
     }
    }
   ],
-  "dress_goods_grey": [
+  "walnut_table": [
    {
     "years": [
      1840,
      1904
     ],
-    "model": "cloth_bolts",
+    "model": "long_table",
     "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.5,
-       0.48,
-       0.45
+     "top": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
+      ]
+     },
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -20009,7 +20043,7 @@
      1896,
      1904
     ],
-    "model": "pew",
+    "model": "pew_scroll",
     "materials": {
      "frame": {
       "material": "pine_boards",
@@ -20062,7 +20096,7 @@
      1896,
      1904
     ],
-    "model": "pew",
+    "model": "pew_shoulder",
     "materials": {
      "frame": {
       "material": "pine_boards",

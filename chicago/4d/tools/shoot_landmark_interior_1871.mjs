@@ -60,7 +60,7 @@ try {
   // The narration host accepts the public app origin only, as in smoke_renderer.
   const origin = 'http://127.0.0.1:' + server.address().port;
   await standInNarrationIndex(page.context(), { origin });
-  await standInFurnitureMedia(page.context());   // T-4580: the collection's GLBs from the repo, not the media host
+  await standInFurnitureMedia(page.context());   // T-4449: the collection's GLBs from the repo, not the media host
   page.setDefaultTimeout(600000);
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
@@ -147,16 +147,24 @@ try {
   console.log('Walked in');
   // Lighting is baked a slice per frame. The render loop is held for these
   // captures, so run the slices here before metering any of the views.
-  await page.waitForFunction(id => {
+  const settle = () => page.waitForFunction(id => {
     const ie = window.__chicago4d.interiorEntry, light = ie.entries.get(id)?.light;
     if (!light) throw Error('Missing room lighting');
     for (let n = 0; n < 12 && (!light.draw.lit || light.job); ++n) ie.update(1 / 60);
     return light.draw.lit && !light.job;
   }, id, { polling: 20 });
+  await settle();
   console.log('House lit');
+  let hourNow = null;
   for (const name of names && names !== 'all' ? names.split(',') : Object.keys(shots)) {
     assert(Object.hasOwn(shots, name), name);
-    const reading = await page.evaluate(async ({ id, name, shot: [x, z, tx, tz, floor, pitch] }) => {
+    // a hand-placed view may name its hour and put the sun's shafts out: [x, z, tx, tz, floor, pitch, 'HH:MM', true]
+    const [, , , , , , hour = process.env.SHOT_TIME, dark = process.env.SHOT_NO_SHAFTS === '1'] = shots[name];
+    if (hour && hour !== hourNow) {
+      await page.evaluate(h => { const a = window.__chicago4d; a.timeOfDay.set(h, { transient: true }); a.step(); a.interiorEntry.update(1 / 60); }, hourNow = hour);
+      await settle();
+    }
+    const reading = await page.evaluate(async ({ id, name, noShafts, shot: [x, z, tx, tz, floor, pitch] }) => {
       const a = window.__chicago4d, ie = a.interiorEntry, entry = ie.entries.get(id);
       const D = await import(new URL('../interiors/lib/door.mjs', location.href));
       // a view named shut_* is taken with the street door shut, as the street saw it before (T-4090)
@@ -168,13 +176,23 @@ try {
       for (let i = 0; i < 35; ++i) { ie.update(0.5); await new Promise(r => setTimeout(r, 0)); }
       ie.census.drawnMax = 0;
       ie.update(0);
+      // the sun in this view: its patches and its shafts, which a view may put out (a before picture)
+      let sun = 0, shafts = 0;
+      entry.group.traverse(o => {
+        const s = o.visible && o.userData?.interiorSun;
+        if (!s) return;
+        if (s.cls !== 'shaft') return void sun++;
+        shafts++;
+        const own = (o.userData.shaftLit ??= o.material.color.clone());
+        if (noShafts) o.material.color.setScalar(0); else o.material.color.copy(own);
+      });
       a.step();
       // The normal render loop is paused. Give the compositor the new view
       // before taking the screenshot, even on a software WebGL renderer.
       a.renderer.getContext().finish();
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-      return { rooms: entry.view.rooms.size, draws: ie.census.drawnMax, problems: a.problems.filter(p => /interior/i.test(p)) };
-    }, { id, name, shot: shots[name] });
+      return { rooms: entry.view.rooms.size, draws: ie.census.drawnMax, sun, shafts, problems: a.problems.filter(p => /interior/i.test(p)) };
+    }, { id, name, noShafts: !!dark, shot: shots[name] });
     console.log(name, reading);
     await page.screenshot({ path: path.join(out, name + '.png') });
     assert.deepEqual(reading.problems, []);

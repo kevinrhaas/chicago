@@ -118,7 +118,7 @@ vec2 genRunK() {
 /** How far past its procedural model's footprint a generated piece may reach, scaled to its height. */
 export const FIT_SPILL = 1.15;
 
-export function createModelKit(THREE, kit, generated = null) {
+export function createModelKit(THREE, kit, generated = null, { finishes = false } = {}) {
   const geos = new Map();   // model id -> Map cls -> BufferGeometry
   const glbs = new Map();   // model id -> Promise, then { geometry, material, triangles, bytes } or null
   let bytes = 0, triangles = 0, glbBytes = 0, glbTriangles = 0;
@@ -181,13 +181,15 @@ export function createModelKit(THREE, kit, generated = null) {
   }
   function geometryOf(id, cls) {
     if (!geos.has(id)) {
-      const m = buildModel(kit, id), out = new Map();
+      // A4 (finish.mjs): where the page asks (1871), a role's finish rides a byte a vertex
+      const m = buildModel(kit, id, { finish: finishes }), out = new Map();
       for (const p of m.parts) {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.BufferAttribute(p.position, 3));
         g.setAttribute('normal', new THREE.BufferAttribute(p.normal, 3));
         g.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
         g.setAttribute('color', new THREE.BufferAttribute(p.color, 3));
+        if (p.finish) g.setAttribute('ipFinish', new THREE.BufferAttribute(p.finish, 1));
         g.setIndex(new THREE.BufferAttribute(p.index, 1));
         g.computeBoundingSphere();
         g.name = `interior_model:${id}:${p.cls}`;
