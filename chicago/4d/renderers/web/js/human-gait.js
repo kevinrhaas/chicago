@@ -241,7 +241,11 @@ export function childGait(age, height) {
  */
 export const CARRIED = Object.freeze({
   stridePerShare: 0.08, speedPerShare: 0.15, handSpeed: 1.5, widthPerShare: 0.3, maxShare: 0.4, ease_s: 0.6,
-  slope: Object.freeze({ stridePerGrade: 0.5, upSpeedPerGrade: 0.8, downFree: 0.05, downSpeedPerGrade: 0.5, maxGrade: 0.3, minStride: 0.85, minSpeed: 0.75, ease_s: 0.5 }),
+  slope: Object.freeze({ stridePerGrade: 0.5, upSpeedPerGrade: 0.8, downFree: 0.05, downSpeedPerGrade: 0.5, maxGrade: 0.3, minStride: 0.85, minSpeed: 0.75, ease_s: 0.5,
+    // The slope read off the ground walked (not the root's rise, which a stair smooths into a
+    // ramp): its height every `read_m` of the way, over the last `span_m`; ground that rises more
+    // than `riser` (rise over run) between two reads is a stair or a kerb, level for the step.
+    read_m: 0.1, span_m: 1.0, minReads: 5, riser: 0.5 }),
   width: Object.freeze([0.8, 1.2]),
 });
 /** How the walk changes for a load (`share` of body mass, `mode` as human-life.js MODE) and a `grade`. */
@@ -357,6 +361,24 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     else if (mode !== 'walk') carriedNow.grade *= Math.exp(-dt / S.ease_s);
     carriedWalk(carriedNow, carriedK);
   }
+  // T-4316 (H31): the ground's height along the way walked (CARRIED.slope.read_m apart), for the
+  // slope: `s` the distance walked at each read, `h` the ground there (`fn`, read only when one is
+  // due). Undefined between reads, null while too short, 0 over a stair or a kerb.
+  const slopeReads = { s: [], h: [], walked: 0 };
+  function slopeRead(ds, fn, x, z) {
+    const S = CARRIED.slope, R = slopeReads;
+    R.walked += ds;
+    if (R.s.length && R.walked - R.s[R.s.length - 1] < S.read_m) return undefined;
+    const h = fn(x, z);
+    if (!Number.isFinite(h)) { R.s.length = 0; R.h.length = 0; return null; }
+    R.s.push(R.walked); R.h.push(h);
+    while (R.s.length > 2 && R.walked - R.s[1] >= S.span_m) { R.s.shift(); R.h.shift(); }
+    const n = R.s.length;
+    if (n < S.minReads) return null;
+    for (let k = 1; k < n; k++) if (Math.abs(R.h[k] - R.h[k - 1]) > S.riser * Math.max(S.read_m, R.s[k] - R.s[k - 1])) return 0; // a stair, not a slope
+    return (R.h[n - 1] - R.h[0]) / Math.max(1e-6, R.s[n - 1] - R.s[0]);
+  }
+  function slopeReset() { slopeReads.s.length = 0; slopeReads.h.length = 0; slopeReads.walked = 0; }
   let bones = {}, bound = false, body = null, held = {};
   const rest = {};                 // the bind pose in the body's own frame: { p, q } per bone
   const leg = { l: {}, r: {} };
@@ -1412,8 +1434,15 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       } else if (dtRaw > 0) vNow += (Math.min(dsNow / dtRaw, 12) - vNow) * (1 - Math.exp(-dtRaw / 0.15));
       if (!walking) vNow *= Math.exp(-dt / 0.2);
       // T-4316 (H31): what is carried (human-life.js `load`: its share of the body's mass) and the
-      // slope along the way, the rise over the ground walked (a step up a kerb or a stair is not one).
-      carryNow(load, walking && dsNow > 1e-3 && Math.abs(rise) <= 0.6 * dsNow ? rise / dsNow : null, dt);
+      // slope along the way (a step up a kerb or a stair is not one). With the ground to read, its
+      // height along the way walked (slopeRead: the root's own rise smooths a stoop's treads into
+      // a ramp, and a few per cent off the step there moves where a swinging heel meets a nosing);
+      // without, the rise over the ground walked.
+      let grade = null;
+      if (!walking || dsNow <= 1e-3) { if (!walking) slopeReset(); }
+      else if (groundFn) { const g = slopeRead(dsNow, groundFn, nudge.x, nudge.z); grade = g === undefined ? carriedNow.grade : g; }
+      else if (Math.abs(rise) <= 0.6 * dsNow) grade = rise / dsNow;
+      carryNow(load, grade, dt);
       const runTo = walking && (vNow > RUN.toRun || (run > 0.5 && vNow > RUN.toWalk)) ? 1 : 0;
       run += clamp(runTo - run, -dt / RUN.blendS, dt / RUN.blendS);
       if (walking && mode !== 'walk') {

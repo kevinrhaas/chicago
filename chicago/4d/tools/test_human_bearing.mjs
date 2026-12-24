@@ -335,20 +335,22 @@ async function waitingGroup(gap, n = 8, seconds = 45) {
 // shortens, the pace falls and the trunk leans forward with the eyes level, down one it leans back a
 // little; a step up a kerb is not a slope.
 const BUCKET_R = { kind: 'bucket', mode: 'hand', hold: { side: 'r', wrist_from_shoulder: [-0.205, -0.39, 0.05], elbow_pole: [-0.7, -0.1, -0.7], fingers: [-0.10, -1, 0.06], palm: [1, 0, 0], curl: 0.75 } };
-async function carriedWalkRun({ load = null, grade = 0, pace = null, kerb = false, actions = false, passLoad = true, seconds = 14 } = {}) {
+async function carriedWalkRun({ load = null, grade = 0, pace = null, kerb = false, stairs = false, actions = false, passLoad = true, seconds = 14 } = {}) {
   const r = await rig('glessner_john_j_1904', { clip: 'walk', at: [60, 0, 0] });
   const id = 'carried-walk';
   const gait = createHumanGait({ id, scene: r.scene, profile: { sex: 'male', age: 47 } });
   const life = createHumanLife({ id, scene: r.scene, age: 47 });
   const acts = actions ? createHumanActions({ id, scene: r.scene, carry: load?.hold ?? null }) : null;
   if (load) life.carry(load);
-  const hz = 30, dt = 1 / hz, warm = 5, ground = (x, z) => grade * z;
+  // (`stairs`: 0.16 m risers on 0.28 m treads, the root carried up their mean line as humans.js
+  // eases it: its rise reads as a 57 % ramp, the ground under it as treads.)
+  const hz = 30, dt = 1 / hz, warm = 5, ground = stairs ? (x, z) => 0.16 * Math.floor(z / 0.28) : (x, z) => grade * z;
   const out = { strikes: [], stride: [], width: [], chest: [], head: [], arm: [] };
   let last = null;
   for (let f = 0; f < hz * seconds; f++) {
     const moved = (pace ?? gait.speed * gait.pace) * dt;
     r.root.position.z += moved;
-    r.root.position.y = grade * r.root.position.z + (kerb && f >= hz * 8 ? 0.15 : 0);
+    r.root.position.y = (stairs ? 0.16 / 0.28 : grade) * r.root.position.z + (kerb && f >= hz * 8 ? 0.15 : 0);
     r.root.updateMatrixWorld(true);
     life.unwind(); r.mixer.update(dt);
     gait.apply(dt, { state: 'walking', root: r.root, moved, ground: kerb ? null : ground, load: passLoad ? life.load : null });
@@ -392,15 +394,17 @@ async function carriedWalkRun({ load = null, grade = 0, pace = null, kerb = fals
   assert(bucket.speed < back.speed && back.speed < none.speed && bucket.speed > none.speed * 0.9, `his own pace: ${none.speed.toFixed(3)} empty-handed, ${back.speed.toFixed(3)} under the featherbed, ${bucket.speed.toFixed(3)} with the bucket`);
   // A slope (the ground under the feet rises with the way), and a kerb.
   const flat = await carriedWalkRun(), up = await carriedWalkRun({ grade: 0.1 }), down = await carriedWalkRun({ grade: -0.1 });
-  const kerb = await carriedWalkRun({ kerb: true });
+  const kerb = await carriedWalkRun({ kerb: true }), stairs = await carriedWalkRun({ stairs: true });
   assert(Math.abs(up.grade - 0.1) < 0.01 && Math.abs(down.grade + 0.1) < 0.01, `the walk reads the slope: ${up.grade.toFixed(3)} up, ${down.grade.toFixed(3)} down`);
   assert(Math.abs(kerb.grade) < 0.01, `a step up a kerb is not a slope (${kerb.grade.toFixed(4)})`);
+  // A flight of stairs is not one either (the gait reads the ground walked, not the root's rise).
+  assert(Math.abs(stairs.grade) < 0.01 && stairs.stride > flat.stride * 0.99, `a flight of stairs is not a slope (${stairs.grade.toFixed(4)}, stride x${(stairs.stride / flat.stride).toFixed(3)})`);
   assert(up.speed < flat.speed * 0.95 && down.speed < flat.speed && up.stride < flat.stride, `up a slope the pace (${flat.speed.toFixed(3)} -> ${up.speed.toFixed(3)}) and the step fall`);
   assert(up.chest - flat.chest > 1.5 && down.chest - flat.chest < -0.5, `the trunk leans forward up the slope (${(up.chest - flat.chest).toFixed(2)} deg) and back down it (${(down.chest - flat.chest).toFixed(2)})`);
   assert(Math.abs(up.slope_pitch - slopeLean(0.1)) < 0.2 && slopeLean(1) <= SLOPE_LEAN.max_deg && slopeLean(-1) >= SLOPE_LEAN.min_deg, 'the slope lean is bounded');
   assert(Math.abs(up.head - flat.head) < Math.abs(up.chest - flat.chest) * 0.35 + 0.3, `the eyes stay level up the slope (head ${(up.head - flat.head).toFixed(2)} deg)`);
-  pass('load and slope change the walk', `at ${at} m/s John Glessner steps ${none.cadence.toFixed(1)}/min empty-handed, ${bucket.cadence.toFixed(1)} with a bucket (stride x${(bucket.stride / none.stride).toFixed(3)}, base ${(none.width * 1000).toFixed(0)} -> ${(bucket.width * 1000).toFixed(0)} mm), ${back.cadence.toFixed(1)} under a featherbed; his own pace ${none.speed.toFixed(2)} / ${back.speed.toFixed(2)} / ${bucket.speed.toFixed(2)} m/s; up a 10 % slope ${up.speed.toFixed(2)} m/s, stride x${(up.stride / flat.stride).toFixed(3)}, chest ${(up.chest - flat.chest).toFixed(2)} deg forward, head ${(up.head - flat.head).toFixed(2)}; down ${down.speed.toFixed(2)} m/s, chest ${(down.chest - flat.chest).toFixed(2)}; a kerb reads ${kerb.grade.toFixed(4)}`,
-    { pace_m_s: at, none, bucket, back, flat, up, down, kerb_grade: kerb.grade });
+  pass('load and slope change the walk', `at ${at} m/s John Glessner steps ${none.cadence.toFixed(1)}/min empty-handed, ${bucket.cadence.toFixed(1)} with a bucket (stride x${(bucket.stride / none.stride).toFixed(3)}, base ${(none.width * 1000).toFixed(0)} -> ${(bucket.width * 1000).toFixed(0)} mm), ${back.cadence.toFixed(1)} under a featherbed; his own pace ${none.speed.toFixed(2)} / ${back.speed.toFixed(2)} / ${bucket.speed.toFixed(2)} m/s; up a 10 % slope ${up.speed.toFixed(2)} m/s, stride x${(up.stride / flat.stride).toFixed(3)}, chest ${(up.chest - flat.chest).toFixed(2)} deg forward, head ${(up.head - flat.head).toFixed(2)}; down ${down.speed.toFixed(2)} m/s, chest ${(down.chest - flat.chest).toFixed(2)}; a kerb reads ${kerb.grade.toFixed(4)}, a flight of stairs ${stairs.grade.toFixed(4)}`,
+    { pace_m_s: at, none, bucket, back, flat, up, down, kerb_grade: kerb.grade, stairs_grade: stairs.grade });
 }
 
 // ---- 8. The free arm under a load: it swings less and is carried out from the side against a
