@@ -1,0 +1,53 @@
+{
+ "id": "1933-chrysler-track",
+ "year": 1933,
+ "seconds": 6,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Chrysler test track: sedans over the hump, low chase alongside.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:2358,local_n:-5450,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('14:00',{date:'1933-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 2330.0,
+   "n": -5410.0,
+   "alt": 3.0,
+   "look": [
+    2350.0,
+    -5450.0,
+    1.0
+   ]
+  },
+  {
+   "e": 2331.7,
+   "n": -5433.3,
+   "alt": 3.3,
+   "look": [
+    2350.7,
+    -5466.7,
+    1.0
+   ]
+  },
+  {
+   "e": 2333.3,
+   "n": -5456.7,
+   "alt": 3.7,
+   "look": [
+    2351.3,
+    -5483.3,
+    1.0
+   ]
+  },
+  {
+   "e": 2335.0,
+   "n": -5480.0,
+   "alt": 4.0,
+   "look": [
+    2352.0,
+    -5500.0,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "id": "1871-ball-stand",
+ "year": 1871,
+ "seconds": 5,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Along the front of the full stand at head height, players in the field beyond (dolly east to west).",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:1157,local_n:-297,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('16:25',{date:'1871-09-29'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 1200.0,
+   "n": -292.0,
+   "alt": 3.0,
+   "look": [
+    1185.0,
+    -330.0,
+    1.5
+   ]
+  },
+  {
+   "e": 1183.3,
+   "n": -292.0,
+   "alt": 3.2,
+   "look": [
+    1180.0,
+    -331.7,
+    1.5
+   ]
+  },
+  {
+   "e": 1166.7,
+   "n": -292.0,
+   "alt": 3.3,
+   "look": [
+    1175.0,
+    -333.3,
+    1.5
+   ]
+  },
+  {
+   "e": 1150.0,
+   "n": -292.0,
+   "alt": 3.5,
+   "look": [
+    1170.0,
+    -335.0,
+    1.5
+   ]
+  }
+ ]
+}

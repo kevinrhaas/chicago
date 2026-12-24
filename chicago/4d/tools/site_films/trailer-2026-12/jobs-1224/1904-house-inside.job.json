@@ -1,0 +1,13 @@
+{
+ "id": "1904-house-inside",
+ "year": 1904,
+ "seconds": 7,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Walk in a Prairie Avenue front door: up the stoop, through the door, into the furnished hall and parlor (pick the best-furnished house; Glessner if walkable).",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:0,local_n:0,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('10:00',{date:'1904-06-15'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [],
+ "note": "find a walk-in house door via the app; film a slow dolly through it"
+}

@@ -1,0 +1,53 @@
+{
+ "id": "1871-ball-game",
+ "year": 1871,
+ "seconds": 7,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "White Stockings v Boston in play, stand full: low drone push in from short centre field toward the plate, rising to show the packed stand.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:1157,local_n:-297,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('16:20',{date:'1871-09-29'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 1214.0,
+   "n": -356.0,
+   "alt": 4.0,
+   "look": [
+    1160.0,
+    -300.0,
+    2.0
+   ]
+  },
+  {
+   "e": 1205.3,
+   "n": -347.3,
+   "alt": 8.0,
+   "look": [
+    1161.7,
+    -295.3,
+    2.7
+   ]
+  },
+  {
+   "e": 1196.7,
+   "n": -338.7,
+   "alt": 12.0,
+   "look": [
+    1163.3,
+    -290.7,
+    3.3
+   ]
+  },
+  {
+   "e": 1188.0,
+   "n": -330.0,
+   "alt": 16.0,
+   "look": [
+    1165.0,
+    -286.0,
+    4.0
+   ]
+  }
+ ]
+}

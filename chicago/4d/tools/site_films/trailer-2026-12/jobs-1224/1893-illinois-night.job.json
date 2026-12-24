@@ -1,0 +1,53 @@
+{
+ "id": "1893-illinois-night",
+ "year": 1893,
+ "seconds": 7,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Battleship Illinois at her pier, searchlights sweeping the lake, lanterns signalling: low over the water toward her bow.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:5053,local_n:-11031,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:20',{date:'1893-07-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 5200.0,
+   "n": -11120.0,
+   "alt": 6.0,
+   "look": [
+    5053.0,
+    -11031.0,
+    8.0
+   ]
+  },
+  {
+   "e": 5180.0,
+   "n": -11106.7,
+   "alt": 7.3,
+   "look": [
+    5050.3,
+    -11030.7,
+    8.7
+   ]
+  },
+  {
+   "e": 5160.0,
+   "n": -11093.3,
+   "alt": 8.7,
+   "look": [
+    5047.7,
+    -11030.3,
+    9.3
+   ]
+  },
+  {
+   "e": 5140.0,
+   "n": -11080.0,
+   "alt": 10.0,
+   "look": [
+    5045.0,
+    -11030.0,
+    10.0
+   ]
+  }
+ ]
+}

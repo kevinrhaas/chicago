@@ -1,0 +1,64 @@
+{
+ "id": "1893-wild-west-orbit",
+ "year": 1893,
+ "seconds": 8,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Buffalo Bill's Wild West during the RACE (loop phase 38-55 s): high orbit over the arena, stands full, painted mountains and the Deadwood coach.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4049,local_n:-11692,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('14:30',{date:'1893-07-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 4011.4,
+   "n": -11795.4,
+   "alt": 34.0,
+   "look": [
+    4049,
+    -11692,
+    2
+   ]
+  },
+  {
+   "e": 3988.1,
+   "n": -11779.0,
+   "alt": 32.0,
+   "look": [
+    4049,
+    -11692,
+    2
+   ]
+  },
+  {
+   "e": 3970.5,
+   "n": -11757.9,
+   "alt": 30.0,
+   "look": [
+    4049,
+    -11692,
+    2
+   ]
+  },
+  {
+   "e": 3959.5,
+   "n": -11733.7,
+   "alt": 28.0,
+   "look": [
+    4049,
+    -11692,
+    2
+   ]
+  },
+  {
+   "e": 3955.4,
+   "n": -11708.5,
+   "alt": 26.0,
+   "look": [
+    4049,
+    -11692,
+    2
+   ]
+  }
+ ],
+ "note": "time the film so it covers loop phase 38-55 s (loop restarts every 72 s from 14:30:00)"
+}
