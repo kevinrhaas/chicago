@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 4135, ts: '2026-12-24T08:08:50.254Z', date: 'Dec 24, 2026, 2:08 AM CT', title: 'Fewer hitches while people load on busy streets', kind: 'improvement',
+    items: [
+      'Measuring a new figure\'s height and fitting its hair now happen in short steps between frames.',
+      'Nobody looks or moves any differently.',
+    ] },
+  { v: 4134, ts: '2026-12-24T08:08:50.254Z', date: 'Dec 24, 2026, 2:08 AM CT', title: 'Walkers round carriages and wait for wagons more naturally', kind: 'fix',
+    items: [
+      'Someone walking round a standing carriage now keeps going past its end instead of stopping short and slipping into it.',
+      'Held up by a passing wagon, people turn first and then step along, rather than sliding sideways.',
+    ] },
   { v: 4133, ts: '2026-12-24T07:21:32.955Z', date: 'Dec 24, 2026, 1:21 AM CT', title: 'Feet stay on stoop steps, banks and moving decks', kind: 'fix',
     items: [
       'A walker\'s toe no longer sinks into a stair tread as the foot lands.',
