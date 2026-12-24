@@ -5408,7 +5408,8 @@
    "params": {
     "profile": "compote",
     "n": 2,
-    "seg": 8
+    "seg": 8,
+    "glasses": 2
    },
    "materials": {
     "body": {
@@ -5417,6 +5418,14 @@
       0.94,
       0.89,
       0.77
+     ]
+    },
+    "glass": {
+     "wants": "bottle_glass",
+     "colour": [
+      0.8,
+      0.86,
+      0.83
      ]
     }
    },
@@ -6472,12 +6481,7 @@
      ]
     },
     "face": {
-     "wants": "paper_print",
-     "colour": [
-      0.72,
-      0.68,
-      0.58
-     ]
+     "wants": "mirror_glass"
     }
    },
    "reference": "textiles_type",

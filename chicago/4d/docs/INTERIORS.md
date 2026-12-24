@@ -1478,6 +1478,59 @@ room-hours a notched room's patches carry up to 1.10 of it, daylight.mjs's state
 well as in: with two buildings held, 1.34 MiB on top of the 1871 phone profile's 918.7 MiB is
 920.0 MiB of its 925 MiB ceiling. Inside, T-4070 lets go 0 to 12.9 MiB of the street's pictures
 by stand; at the stands where it lets go nothing (the front rooms) the light's 1.34 MiB still fits.
+### Glass, mirrors and metal that answer a moving eye (handover A4, 2026-12-24)
+
+Until now every furnished thing that is not wood, plaster, brick, iron or cloth was drawn as tinted
+linen (the model kit's stand-in), and a decor painter's brass as tinted plaster: a brass
+candlestick, a looking glass and a goblet all had the weave and the matt response of cloth. In
+1871 a face may now carry a **finish**, a byte a vertex (`ipFinish`, `interiors/lib/finish.mjs`):
+
+| finish | carried by | what `lit.mjs` does with it |
+|---|---|---|
+| glass | a role that wants `bottle_glass` (bottles, a hotel table's goblets) | near-polished, the room behind it read off the room's reflection probe along the line of sight bent a little into the glass (no refraction pass), darker by the glass's colour and toward its edges, a highlight |
+| polished metal | `brass`, `copper`, `tinplate`; a painter's brass on the plaster class; the hotels' brass gas fittings (the material's `userData.ipFinish`) | metal: no diffuse light, the probe reflected in the metal's own colour, a highlight |
+| painted iron | a role or a painter's face in the `cast_iron` class; the bank counter's bronzed and black iron | smooth paint in its own tint (the casting's texture is taken off) at roughness 0.42: a broad soft sheen |
+| silvered plate | `mirror_glass` (1871's looking glass) | a metal of a plate's reflectance at roughness 0.03 showing the room's probe, held near the room's own light, no highlight of its own |
+| glaze | `porcelain`, `earthenware`, `marble` | a smooth dielectric: its own colour and a soft reflection of the window |
+| pane | a furniture role in the `glass` class (a show case's plates) | the windows' film as before, but the room's windows may show in it, and a highlight |
+
+- **Nothing is added to a frame.** No draw, pass, texture or uniform: the byte rides the geometry
+  that has a finish (the model kit's shared geometry, the building's own batches) and a geometry
+  without it reads 0 and is shaded exactly as before, which is how the other years are left alone
+  (`createModelKit(..., { finishes })` is asked only where the room library's year is 1871; the
+  painters that set it are 1871's). The stand-in's weave (colour and relief) is taken off a finished
+  face: its colour is its tint over the layer's mean, read from the layer's smallest mip.
+- **The highlight** comes from the probe grid's first-order terms, which the irradiance lookup
+  already holds: the way most of a point's light comes and how directed it is (a directional light
+  of irradiance E has first-order terms 0.4886 E), seen in the finish's lobe about the reflected
+  ray, never tighter than `GLINT.source_n` (4, about 33 degrees to half: a window or a row of shaded
+  flames is not a point, and the kit's turned pieces have six or eight sides, on which a tight spark
+  showed from almost nowhere). It is a soft sheen on the side of a piece that faces the light,
+  which moves over it as the eye moves and dies where the light is even. Each finish has a gain
+  (`RESPONSE[finish].glint`: a dielectric reflects a twenty-fifth of what a metal does). It is an estimate of where
+  the light is, not a lamp's image: where two lamps balance it stands between them.
+- **The reflection** is the room's box-projected probe (four texels a face): a soft picture of the
+  room's walls and windows that moves coherently as the eye steps sideways. T-4075's cap (1.5 times
+  the room's mean light, which stopped a milky sheen on matt boards) stays for plain faces; a
+  finish may show the window up to `RESPONSE[finish].reflects` times the mean.
+- **A looking glass is not an opening.** The probe holds a window as a patch of sky, and a clean
+  plate facing one showed a rectangle of sky on the wall (the first pictures: it read as a small
+  window). The plate is held to 2.5 times the room's mean light and 30% of what it shows is the
+  room's own even light at half (`MIRROR_HAZE`, an old plate's bloom): a pale glass that brightens
+  and cools toward the windows as the eye moves, with no detail that could be read as a second room.
+- **Turned pieces are rounded** where they have a finish (`models.mjs` `rounded`): facets that meet
+  within fifty degrees share a normal, so a highlight slides instead of jumping facet to facet.
+- **The hotel table's goblets** are two pressed-glass goblets in the `hotel_dishes` model (role
+  `glass`, the same draw as the dishes).
+
+All of it is `reconstructed` (L-1871-glass-interiors): the numbers are ordinary ones for the
+materials, and no record read here measures a finish in 1871. Not done: the lamp shades
+(`lamp-draw.mjs` draws them unlit; a frosted shade that takes the room's light when out, and a
+chimney that shows the flame through clear glass, would need the same byte on its two draws); the
+downloaded furniture's own materials (a GLB keeps its photograph's baked look); gilt frames, the
+works' polished steel and the cast-iron lamp rods outside the hotels; refraction of the street
+through window glass.
+
 ## The street through openings (T-4070)
 
 The ticket: "Draw the street only through windows and open doors; release distant exterior

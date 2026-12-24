@@ -26,6 +26,8 @@
 // only the instances of the rooms in view (cells.mjs) and costOf() counts the draws and the
 // triangles of any set of rooms.
 
+import { finishOfRole } from './finish.mjs';
+
 export const MODELS = 'interior-models/1';
 /** The class a wanted material is drawn in until the library holds it. */
 export const STAND_IN = 'textile';
@@ -731,6 +733,14 @@ export const FAMILIES = {
       if (p.lip) B.as('band', () => B.box(cx + rr * 0.6, h * 0.75, cz - 0.02, cx + rr * 1.15, h * 0.9, cz + 0.02));
       if (p.foliage) B.as('leaves', () => B.lathe(cx, cz, [[0, h * 0.5], [rr * 1.6, h * 0.7], [rr * 1.4, h * 1.25], [0, h * 1.6]], 7));
     }
+    // A4: drinking glasses set before and behind the dishes (a hotel table's goblets), the kit's
+    // `glasses` of them at GOBLET's size, in the role `glass`
+    if (p.glasses) B.as('glass', () => {
+      for (let k = 0; k < p.glasses; k++) {
+        const gz = (k % 2 ? -1 : 1) * (d / 2 - GOBLET.r - 0.003), gx = (Math.floor(k / 2) - (Math.ceil(p.glasses / 2) - 1) / 2) * (GOBLET.r * 4);
+        B.lathe(gx, gz, PROFILES.goblet.map(([a, b]) => [a * GOBLET.r, b * GOBLET.h]), 6);
+      }
+    });
   },
 
   /** A crate (slatted) or a packing case (boarded, battened at the ends). */
@@ -1234,6 +1244,8 @@ function hungCloth(B, w, h, d) {
   }
 }
 
+/** A4: a pressed-glass water goblet's bowl radius and height (m): ours, the common size of the kind. */
+export const GOBLET = { r: 0.034, h: 0.15 };
 /** Turned profiles: [radius as a share of the piece's half-width, height as a share of its height], from the foot up. */
 export const PROFILES = {
   barrel: [[0, 0], [0.86, 0], [0.92, 0.12], [1, 0.5], [0.92, 0.88], [0.86, 1], [0.8, 0.98], [0, 0.98]],
@@ -1253,6 +1265,7 @@ export const PROFILES = {
   basket: [[0, 0], [0.8, 0], [1, 0.8], [1, 1], [0.9, 1], [0, 0.15]],
   compote: [[0.46, 0], [0.16, 0.12], [0.16, 0.43], [0.97, 0.94], [0.91, 1], [0, 0.49]],
   dish: [[0, 0], [0.7, 0], [1, 0.8], [0.9, 1], [0, 0.4]],
+  goblet: [[0.78, 0], [0.12, 0.4], [0.9, 0.62], [1, 1], [0, 0.6]],   // a trumpet foot, the bowl, and its hollow
   umbrella: [[0, 0], [1, 0], [0.92, 1], [0.85, 1], [0, 0.05]],
   globe: [[0, 0], [0.5, 0], [0.12, 0.1], [0.1, 0.35], [0.6, 0.4], [1, 0.65], [0.6, 0.92], [0, 1]],
 };
@@ -1308,7 +1321,7 @@ export function multiplierOf(kit, mat) {
  * its roles merged, each role's colour in the vertex colour. Every part is in the model's own
  * frame at its nominal size.
  */
-export function buildModel(kit, id) {
+export function buildModel(kit, id, { finish = false } = {}) {
   const spec = kit.models[id];
   if (!spec) throw new Error(`models: no model ${id}`);
   const gen = FAMILIES[spec.family];
@@ -1319,11 +1332,15 @@ export function buildModel(kit, id) {
   for (const p of B.parts.values()) {
     const mat = partMaterial(kit, id, p.role);
     if (!mat) throw new Error(`models: model ${id} draws role ${p.role}, which its materials do not name`);
-    if (!byCls.has(mat.cls)) byCls.set(mat.cls, { cls: mat.cls, roles: [], pos: [], nor: [], uv: [], col: [], idx: [] });
+    if (!byCls.has(mat.cls)) byCls.set(mat.cls, { cls: mat.cls, roles: [], pos: [], nor: [], uv: [], col: [], idx: [], fin: [], finished: false });
     const q = byCls.get(mat.cls), base = q.pos.length / 3, m = multiplierOf(kit, mat);
+    // A4 (finish.mjs): a role that answers the eye as glass, metal or a glaze says so a vertex, and
+    // its turned facets are rounded so a highlight slides over them instead of jumping facet to facet
+    const fin = finish ? finishOfRole(mat) : 0;
+    if (fin) q.finished = true;
     q.roles.push(p.role);
-    q.pos.push(...p.pos); q.nor.push(...p.nor); q.uv.push(...p.uv);
-    for (let k = 0; k < p.pos.length / 3; k++) q.col.push(m[0], m[1], m[2]);
+    q.pos.push(...p.pos); q.nor.push(...(fin ? rounded(p.pos, p.nor) : p.nor)); q.uv.push(...p.uv);
+    for (let k = 0; k < p.pos.length / 3; k++) { q.col.push(m[0], m[1], m[2]); q.fin.push(fin); }
     for (const i of p.idx) q.idx.push(base + i);
   }
   const parts = [];
@@ -1332,11 +1349,38 @@ export function buildModel(kit, id) {
     const n = q.pos.length / 3;
     if (n > 65535) throw new Error(`models: model ${id} class ${q.cls} has ${n} vertices`);
     const part = { cls: q.cls, roles: q.roles, position: new Float32Array(q.pos), normal: new Float32Array(q.nor), uv: new Float32Array(q.uv), color: new Float32Array(q.col), index: new Uint16Array(q.idx) };
+    if (q.finished) part.finish = Uint8Array.from(q.fin);
     triangles += q.idx.length / 3;
-    bytes += part.position.byteLength + part.normal.byteLength + part.uv.byteLength + part.color.byteLength + part.index.byteLength;
+    bytes += part.position.byteLength + part.normal.byteLength + part.uv.byteLength + part.color.byteLength + part.index.byteLength + (part.finish?.byteLength ?? 0);
     parts.push(part);
   }
   return { id, size: spec.size, parts, triangles, bytes };
+}
+
+/** A finished role's facets rounded: this far apart (the cosine between two facets' normals) they are one surface. */
+export const ROUND_COS = Math.cos(50 * Math.PI / 180);
+/**
+ * The normals of a role with its turned facets rounded: at each point, the mean of the facets'
+ * normals that meet there within ROUND_COS of this one (a box keeps its edges, a lathe's sides
+ * and the steps of its profile under fifty degrees run together).
+ */
+function rounded(pos, nor) {
+  const at = new Map(), n = pos.length / 3, out = new Array(nor.length);
+  for (let i = 0; i < n; i++) {
+    const key = `${Math.round(pos[i * 3] * 1e4)},${Math.round(pos[i * 3 + 1] * 1e4)},${Math.round(pos[i * 3 + 2] * 1e4)}`;
+    if (!at.has(key)) at.set(key, []);
+    at.get(key).push(i);
+  }
+  for (const group of at.values()) for (const i of group) {
+    let x = 0, y = 0, z = 0;
+    for (const j of group) {
+      if (nor[i * 3] * nor[j * 3] + nor[i * 3 + 1] * nor[j * 3 + 1] + nor[i * 3 + 2] * nor[j * 3 + 2] < ROUND_COS) continue;
+      x += nor[j * 3]; y += nor[j * 3 + 1]; z += nor[j * 3 + 2];
+    }
+    const l = Math.hypot(x, y, z) || 1;
+    out[i * 3] = x / l; out[i * 3 + 1] = y / l; out[i * 3 + 2] = z / l;
+  }
+  return out;
 }
 
 /** Every model of the kit built once (the page's shared kit is built lazily, a model at a time). */

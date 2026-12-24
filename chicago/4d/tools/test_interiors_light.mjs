@@ -233,6 +233,58 @@ test('the harmonics, the half floats and the packed grid give back the light', (
   assert.ok(n > 100);
 });
 
+test('A4: a face with a finish answers the eye by it, and a face without one is shaded as before', () => {
+  const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
+  LT.patchShader(sh, {});
+  const f = sh.fragmentShader;
+  assert.match(sh.vertexShader, /^attribute float ipFinish; flat varying float vIPFinish;\n/, 'the finish is a byte a vertex, flat across its face');
+  assert.match(sh.vertexShader, /#include <begin_vertex>\n vIPFinish = ipFinish;/);
+  assert.match(f, /^#define IP_FINISH\n/);
+  // a face without the byte: the cap T-4075 set, no highlight, nothing seen through it
+  assert.match(f, /float ipReflects = IP_REFL_MAX, ipGlint = 0\.0, ipThrough = 0\.0;\nbool ipFlat = false;/);
+  assert.match(f, /#define IP_REFL_MAX 1\.5\n/);
+  assert.match(f, /min\( ipReflect\( ipP, ipR, ipRoom, ipDiffuse \), ipDiffuse \* ipCap \)/);
+  // every finish has its case, with its own numbers, and they differ where the brief says they must
+  const R = LT.RESPONSE, F = LT.FINISH;
+  assert.deepEqual(Object.keys(R).sort(), Object.keys(F).filter((k) => k !== 'plain').sort());
+  for (const [name, r] of Object.entries(R)) {
+    assert.ok(f.includes(`if ( ipFin == ${F[name]} ) { roughnessFactor = ${r.flat ? r.roughness.toFixed(3) : `min( roughnessFactor, ${r.roughness.toFixed(3)} )`}; metalnessFactor = ${r.metalness.toFixed(3)};`), `${name}: its case`);
+    assert.ok(r.reflects > 1.5 && r.reflects <= 12 && r.roughness >= 0.03 && r.roughness <= 0.5, `${name}: within the ordinary range`);
+    assert.ok(f.includes(`ipReflects = ${r.reflects.toFixed(3)}; ipGlint = ${r.glint.toFixed(3)}; ipThrough = ${r.through.toFixed(3)};`), `${name}: its numbers`);
+  }
+  assert.ok(R.glass.through > 0.5 && Object.entries(R).every(([k, r]) => k === 'glass' || r.through === 0), 'only glass is seen through');
+  assert.ok(R.metal.metalness === 1 && R.mirror.metalness === 1 && R.painted_iron.metalness === 0 && R.glazed.metalness === 0 && R.pane.metalness === 0, 'brass and a silvered plate are metal; paint and glaze are not');
+  assert.ok(R.mirror.roughness < R.glass.roughness && R.glass.roughness < R.metal.roughness && R.metal.roughness < R.painted_iron.roughness, 'highlight size: plate, glass, polished brass, painted iron');
+  assert.equal(R.mirror.glint, 0, 'a mirror shows the room, never a light that is not there');
+  assert.ok(R.mirror.reflects <= 3 && f.includes(`if ( ipFin == ${F.mirror} ) radiance = mix( radiance, ipDiffuse * 0.500, 0.300 );`), 'and never a rectangle of sky: a window in it is held near the room\'s own light');
+  // what it costs a frame: no uniform, no sampler and no pass of its own; the grid is read once as
+  // before (seven taps) and the probe once more only behind glass
+  assert.deepEqual(Object.keys(sh.uniforms), []);
+  const plain = { uniforms: {}, fragmentShader: '#include <lights_physical_pars_fragment>\n#include <lights_fragment_maps>' };
+  LT.patchShader(plain, {});
+  const count = (src, re) => (src.match(re) ?? []).length;
+  assert.equal(count(f, /texture\( uIPGrid/g), count(plain.fragmentShader, /texture\( uIPGrid/g), 'the grid is read as often as before');
+  assert.equal(count(f, /ipReflect\( ipP/g), 2, 'the probe: the reflection, and what stands behind glass');
+  assert.equal(count(f, /uniform /g) - count(THREE.ShaderLib.standard.fragmentShader, /uniform /g), count(plain.fragmentShader, /uniform /g), 'no uniform of its own');
+  assert.doesNotMatch(plain.fragmentShader, /#define IP_FINISH/, 'a shader without the chunks is left plain');
+  // the highlight comes from the grid's first-order terms, which the irradiance lookup already holds
+  assert.match(f, /ipLight = vec3\( dot\( c3, /);
+  assert.match(f, /\( ipLm \/ 0\.4886 \) \* ipLobe \* ipGlint/);
+  // a finished face in a stand-in class loses the stand-in's weave only where the library's patch is there
+  assert.doesNotMatch(f, /#define IP_FINISH_SCAN/);
+  // a class that is one metal throughout says so on the material: three's clone() keeps userData
+  const brass = new THREE.MeshStandardMaterial({ color: 0xdec68f });
+  brass.userData.ipFinish = F.metal;
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), brass), group = new THREE.Group();
+  const draw = LT.createEntryLight({ THREE, group, batches: [mesh] });
+  const grid = { data: new Uint16Array(2 * 2 * 28 * 4), width: 2, height: 2, depth: 28 };
+  const refl = { data: new Uint16Array(26 * 4 * 4), width: 26, height: 4, faceTexels: 4 };
+  draw.apply({ grid, refl }, { min: [0, 0, 0], max: [1, 1, 1], res: [2, 2, 2] });
+  assert.equal(mesh.material.defines.IP_FINISH_ALL, F.metal);
+  assert.equal(brass.defines.IP_FINISH_ALL, undefined, 'the shared material is left as it was');
+  draw.dispose();
+});
+
 test("lit.mjs's patch takes the street's light off the rooms, and only theirs", () => {
   const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
   const u = { uIPGrid: { value: null } };

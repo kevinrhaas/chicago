@@ -16,6 +16,8 @@ const PAPER = [250, 246, 232], SOOT = [70, 62, 56];
 // T-4091: brass is the pale plaster tinted (the batches carry no 'brass' class; those faces were dropped)
 const BRASS = [214, 174, 96];
 
+import { finishOfPaint } from './finish.mjs';
+
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -28,7 +30,8 @@ export function painter(B, room, tags) {
     const u = unit(sub(b, a)), normal = unit(cross(u, sub(c, a))), v = unit(cross(normal, u));
     const uv = pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
     const nn = n ? (dot(normal, n) < 0 ? normal.map((t) => -t) : normal) : normal;
-    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint);
+    // A4 (finish.mjs): painted iron, and the brass drawn as tinted plaster, answer the eye as metal
+    B.poly(cls, room.level, pts, uv, nn, tags.trim, tint, 0, finishOfPaint(cls, tint));
   };
   /** An axis-aligned box; `bottom` draws its underside too. */
   const box = (cls, tint, x0, y0, z0, x1, y1, z1, bottom = false) => {

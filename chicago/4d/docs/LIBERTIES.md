@@ -50564,6 +50564,16 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Review:** Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor.
 **Recorded:** 2026-12-18.
 
+### L-1871-glass-interiors — How glass, mirrors, brass and painted iron answer the eye indoors
+
+**Decision:** In the 1871 interiors, shade glass, looking glasses, polished brass and copper, glazed crockery and marble, and painted iron by a finish of their own instead of as tinted cloth or plaster, and set two glass goblets beside the dishes on each hotel dining table.
+**What is attested:** Nothing about any one object's finish. The pieces themselves (the bank's counter "of iron and marble", the hotels' dining rooms, a barber's looking glass and bottles) stand on the entries that placed them.
+**What is reconstructed:** Every number of the response: each finish's roughness, how bright a window may show in it, the size and strength of its highlight, a silvered plate's reflectance, how much of the room is seen through a goblet and how far the line of sight bends in it. The highlight's direction is an estimate from the room's light, not a lamp's image, and a mirror shows a soft picture of its own room's walls and windows, not the furniture or the people in it. The goblets, their size (15 cm), form (a trumpet foot, six sides) and number are the common pressed-glass kind of the period; no account of the Sherman, Tremont or Palmer House's table glass was read. The bank counter's screen stays iron bars with brass wicket frames, unglazed, as L-1871-bank-field-leiter-interiors-4091 drew it.
+**How to resolve:** An interior photograph or a trade catalogue for any of these pieces would fix its finish; a hotel's inventory or bill of fare engraving its table setting.
+**Ticket:** none (interiors handover proposal A4).
+**Review:** Stand by a Sherman House dining table and step sideways: the goblets' highlight and what shows through them should move, and the dishes keep a soft shine. In the Palmer House barber shop, walk past the looking glass by the door and the one over the washstand. Look along the First National Bank's counter screen at its brass wickets.
+**Recorded:** 2026-12-24.
+
 ### L-1871-hotel-guest-floors-4089 — A guest floor in the Sherman House and the Tremont House
 **Decision:** Draw one guest floor in the Sherman House and one in the Tremont House, above their public floors, walkable from the grand hall and the exchange. The Palmer House keeps the guest floor drawn on 2026-12-17. The other guest floors, the service ranges and the courts behind the street ranges are not drawn.
 **What is attested:** Both houses were hotels with their guest rooms on the floors above the public rooms. The windows of these storeys, their spacing and their sizes come from the stereographs the exteriors are drawn from, and for the Tremont from Jevne & Almini's print.

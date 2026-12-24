@@ -307,7 +307,7 @@ class Builder {
     return p;
   }
   /** A convex polygon of 3D points facing `normal`, drawn as a fan. */
-  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0) {
+  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0, finish = 0) {
     // drop a corner within 10 µm of the line of its neighbours: a float32 sliver's winding is noise
     pts = pts.slice(); uvs = uvs.slice();
     for (let i = 0; pts.length >= 3 && i < pts.length;) {
@@ -331,7 +331,8 @@ class Builder {
     const base = p.pos.length / 3;
     // T-4086: reserve colour bytes only for classes with tinted faces. A tint is
     // a multiplier in linear RGB, packed as three normalized bytes.
-    if (tint || pattern) (p.tints ??= []).push({ base, n: pts.length, tint, pattern });
+    // A4 (finish.mjs): a face's finish (glass, metal, painted iron) rides a byte a vertex, as a pattern does
+    if (tint || pattern || finish) (p.tints ??= []).push({ base, n: pts.length, tint, pattern, finish });
     for (let i = 0; i < pts.length; i++) {
       p.pos.push(pts[i][0], pts[i][1], pts[i][2]);
       p.nor.push(normal[0], normal[1], normal[2]);
@@ -352,8 +353,9 @@ class Builder {
       const ni = parts.reduce((s, p) => s + p.idx.length, 0);
       const wide = parts.some((p) => p.pos.length / 3 > 65535);
       const position = new Float32Array(nv * 3), normal = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
-      const color = parts.some((p) => p.tints) ? new Uint8Array(nv * 3).fill(255) : null;
+      const color = parts.some((p) => p.tints?.some((t) => t.tint || t.pattern)) ? new Uint8Array(nv * 3).fill(255) : null;   // (a finish alone reserves no colour)
       const pattern = parts.some(p => p.tints?.some(t => t.pattern)) ? new Uint8Array(nv) : null;
+      const finish = parts.some(p => p.tints?.some(t => t.finish)) ? new Uint8Array(nv) : null;
       const index = wide ? new Uint32Array(ni) : new Uint16Array(ni);
       const table = new Uint32Array(parts.length * 5);
       const tags = this.debug ? new Uint8Array(ni / 3) : null;
@@ -363,6 +365,7 @@ class Builder {
         position.set(p.pos, v * 3); normal.set(p.nor, v * 3); uv.set(p.uv, v * 2);
         if (p.tints) for (const t of p.tints) {
           if (t.pattern) pattern.fill(t.pattern, v + t.base, v + t.base + t.n);
+          if (t.finish) finish.fill(t.finish, v + t.base, v + t.base + t.n);
           if (t.tint) for (let j = 0; j < t.n; j++) color.set(t.tint, (v + t.base + j) * 3);
         }
         index.set(p.idx, i);
@@ -374,6 +377,7 @@ class Builder {
       if (tags) c.tags = tags;
       if (color) c.color = color;
       if (pattern) c.pattern = pattern;
+      if (finish) c.finish = finish;
       if (this.byCell) c.cells = Uint16Array.from(parts, (p) => p.cell);   // T-4069: the room of each part
       classes.push(c);
     }
@@ -1119,7 +1123,7 @@ export function statsOf(classes) {
   const s = { drawCalls: classes.length, entries: 0, triangles: 0, vertices: 0, bytes: 0, byClass: {} };
   for (const c of classes) {
     const bytes = c.position.byteLength + c.normal.byteLength + c.uv.byteLength + c.index.byteLength + c.parts.byteLength
-      + (c.cells?.byteLength ?? 0) + (c.color?.byteLength ?? 0) + (c.pattern?.byteLength ?? 0);
+      + (c.cells?.byteLength ?? 0) + (c.color?.byteLength ?? 0) + (c.pattern?.byteLength ?? 0) + (c.finish?.byteLength ?? 0);
     s.entries += c.parts.length / 5;
     s.triangles += c.index.length / 3;
     s.vertices += c.position.length / 3;

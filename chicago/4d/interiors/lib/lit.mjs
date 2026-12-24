@@ -13,6 +13,12 @@
 //     toward the diffuse light as the finish roughens.
 // A material surfaced from the materials library (surfaces.mjs, T-4115) keeps its patch, which runs
 // first: the light is read with the relief's normal, so the probe's reflection follows it.
+// A4 (finish.mjs, 1871): a face that carries a finish byte (`ipFinish`: clear glass, polished metal,
+// painted iron, a silvered plate, a glaze) answers the eye by it: its roughness and metalness, how far
+// past the room's mean light the probe's reflection may go, a highlight from the way most of the
+// room's light comes (the grid's first-order terms, so it slides as the eye moves and costs no
+// lookup), and for glass the room behind it read off the same probe along the bent line of sight
+// (no refraction pass). A face without the byte is shaded exactly as before.
 // The tone mapper is the street's (renderer.toneMapping, ACES Filmic) and the exposure the
 // street's eased by world.js setIndoor; nothing here keeps a tone mapper or a LUT of its own.
 //
@@ -22,9 +28,23 @@
 // the glass), drawn over the surface (a polygon offset toward the eye) so the patch is the
 // surface lit, tone-mapped once, not a second layer added after the tone mapper.
 
+import { FINISH, RESPONSE, MIRROR_RGB, MIRROR_HAZE } from './finish.mjs';
+export { FINISH, RESPONSE };
+
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4191-probe-grid-4';
-const SUN_KEY = 't4191-probe-grid-sun-4';
+export const LIT_KEY = 't4191-probe-grid-5';
+const SUN_KEY = 't4191-probe-grid-sun-5';
+/**
+ * A4: the highlight's source is not a point: a window or a row of gas flames in their shades fills
+ * a good part of the room, and the kit's turned pieces have six or eight sides, so the lobe is never
+ * tighter than `source_n` (about 33 degrees to half): a soft sheen on the side of a piece that
+ * faces the light, there from most places, not a spark that is there from one. And a glass:
+ * `body` of its own colour kept as a body (dust, thickness), the line of sight bent `bend` of the
+ * way into it, what lies below the horizon behind it shown at `down` (the probe holds the floor
+ * there, and a glass stands on a table, which the probe does not hold), and `edge` of the light
+ * left where the eye looks along its wall.
+ */
+export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, down: 0.5, edge: 0.55 });
 
 /**
  * T-4075's dark in a room's corners and along its edges (ipCorner below): within M metres of two
@@ -61,6 +81,11 @@ uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
 #define IP_REFL_MAX 1.5
+#ifdef IP_FINISH
+flat varying float vIPFinish;
+// the way most of a point's light comes, times its strength: the grid's first-order terms (luma)
+vec3 ipLight;
+#endif
 #define IP_CORNER_K ${CORNER.k.toFixed(3)}
 #define IP_CORNER_M ${CORNER.m.toFixed(3)}
 #ifdef IP_SUN
@@ -95,6 +120,9 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 	vec4 s6 = texture( uIPGrid, vec3( uvw.xy, ( zb + 6.0 * pz ) / atlasDepth ) );
 	vec3 c0 = s0.xyz, c1 = vec3( s0.w, s1.xy ), c2 = vec3( s1.zw, s2.x ), c3 = s2.yzw;
 	vec3 c4 = s3.xyz, c5 = vec3( s3.w, s4.xy ), c6 = vec3( s4.zw, s5.x ), c7 = s5.yzw, c8 = s6.xyz;
+	#ifdef IP_FINISH
+	ipLight = vec3( dot( c3, vec3( 0.2126, 0.7152, 0.0722 ) ), dot( c1, vec3( 0.2126, 0.7152, 0.0722 ) ), dot( c2, vec3( 0.2126, 0.7152, 0.0722 ) ) );
+	#endif
 	float x = n.x, y = n.y, z = n.z;
 	vec3 e = c0 * 0.886227 + c1 * 1.023328 * y + c2 * 1.023328 * z + c3 * 1.023328 * x
 		+ c4 * 0.858086 * x * y + c5 * 0.858086 * y * z + c6 * ( 0.743125 * z * z - 0.247708 )
@@ -159,15 +187,101 @@ const MAPS = /* glsl */ `
 	#if defined( RE_IndirectSpecular )
 		iblIrradiance = irradiance;
 		vec3 ipE = ( uIPWorldToPlan * vec4( cameraPosition, 1.0 ) ).xyz;
-		vec3 ipR = reflect( normalize( ipP - ipE ), ipN );
+		vec3 ipV = normalize( ipP - ipE );
+		vec3 ipR = reflect( ipV, ipN );
 		vec3 ipDiffuse = irradiance * RECIPROCAL_PI;
 		// the reflection held to IP_REFL_MAX times the room's mean light: the probe's face holds the
-		// street through the glass, stops over the room, and laid a milky sheen on matt boards (T-4075)
-		vec3 ipSeen = min( ipReflect( ipP, ipR, ipRoom, ipDiffuse ), ipDiffuse * IP_REFL_MAX );
+		// street through the glass, stops over the room, and laid a milky sheen on matt boards (T-4075).
+		// A4: a finished face (glass, metal, a glaze) may show the window in it, as far as its finish says
+		#ifdef IP_FINISH
+			float ipCap = ipReflects;
+		#else
+			float ipCap = IP_REFL_MAX;
+		#endif
+		vec3 ipSeen = min( ipReflect( ipP, ipR, ipRoom, ipDiffuse ), ipDiffuse * ipCap );
 		radiance = mix( ipSeen, ipDiffuse, smoothstep( 0.25, 1.0, material.roughness ) );
+		#ifdef IP_FINISH
+		// a looking glass is never a view: part of what it shows is the room's own even light (finish.mjs MIRROR_HAZE)
+		if ( ipFin == ${FINISH.mirror} ) radiance = mix( radiance, ipDiffuse * ${MIRROR_HAZE.level.toFixed(3)}, ${MIRROR_HAZE.share.toFixed(3)} );
+		if ( ipGlint > 0.0 ) {
+			// the highlight: the light's directed share (a directional light of irradiance E has
+			// first-order terms 0.4886 E) seen in the finish's lobe about the reflected ray
+			float ipLm = length( ipLight );
+			float ipA = material.roughness * material.roughness;
+			float ipNn = 1.0 / ( ipA * ipA / max( 2.0 - 2.0 * ipA * ipA, 1e-3 ) + 1.0 / IP_GLINT_N );
+			float ipLobe = ( ipNn + 1.0 ) * 0.159155 * pow( max( dot( ipR, ipLight / max( ipLm, 1e-6 ) ), 0.0 ), ipNn );
+			vec3 ipHue = irradiance / max( dot( irradiance, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-6 );
+			radiance += min( ipHue * ( ipLm / 0.4886 ) * ipLobe * ipGlint, ipDiffuse * 4.0 * ipReflects );
+		}
+		if ( ipThrough > 0.0 ) {
+			// glass: what stands behind it, read off the room's probe along the line of sight bent a
+			// little into the glass, tinted by the glass; its own body keeps a little of its colour
+			float ipNV = clamp( dot( - ipV, ipN ), 0.0, 1.0 );
+			vec3 ipT = normalize( ipV + IP_GLASS_BEND * ( refract( ipV, ipN, 0.667 ) - ipV ) );
+			vec3 ipBehind = min( ipReflect( ipP, ipT, ipRoom, ipDiffuse ), ipDiffuse * ipCap );
+			ipBehind *= mix( IP_GLASS_DOWN, 1.0, smoothstep( - 0.6, 0.0, ipT.y ) );
+			// the glass takes light out by its colour: more where it is dark (a green bottle passes a
+			// quarter of what a goblet does) and toward its edge, where the eye looks along its wall
+			vec3 ipBody = material.diffuseContribution;
+			float ipTop = max( max( ipBody.r, ipBody.g ), max( ipBody.b, 1e-3 ) );
+			vec3 ipTint = pow( ipBody / ipTop, vec3( mix( 3.0, 1.0, ipNV ) ) ) * clamp( ipTop * 1.6, 0.25, 1.0 ) * mix( IP_GLASS_EDGE, 1.0, ipNV );
+			float ipFres = 0.04 + 0.96 * pow( 1.0 - ipNV, 5.0 );
+			totalEmissiveRadiance += ipThrough * ( 1.0 - ipFres ) * ipTint * ipBehind;
+			material.diffuseContribution *= IP_GLASS_BODY;
+		}
+		#endif
 	#endif
 }
 `;
+
+const f3 = (v) => v.toFixed(3);
+const finishCase = (name) => {
+  const r = RESPONSE[name];
+  return `if ( ipFin == ${FINISH[name]} ) { roughnessFactor = ${r.flat ? f3(r.roughness) : `min( roughnessFactor, ${f3(r.roughness)} )`}; metalnessFactor = ${f3(r.metalness)}; `
+    + `ipFlat = ${r.flat}; ipReflects = ${f3(r.reflects)}; ipGlint = ${f3(r.glint)}; ipThrough = ${f3(r.through)}; }`;
+};
+// after the metalness is read: the face's finish (its byte, or the material's own for a class that is
+// one metal throughout), which sets the response the lights chunk then builds its material from
+const FINISH_SURFACE = /* glsl */ `
+#ifdef IP_FINISH_ALL
+	int ipFin = IP_FINISH_ALL;
+#else
+	int ipFin = int( vIPFinish + 0.5 );
+#endif
+float ipReflects = IP_REFL_MAX, ipGlint = 0.0, ipThrough = 0.0;
+bool ipFlat = false;
+${Object.keys(RESPONSE).map(finishCase).join('\n\telse ')}
+#ifdef IP_FINISH_SCAN
+// a finished face drawn in a stand-in class (brass and glass as tinted linen or plaster) loses the
+// stand-in's weave: its colour is the tint over the layer's mean (its smallest mip), its relief none
+if ( ipFlat ) {
+	vec3 ipMean = textureLod( uIMBase, imUvw, 16.0 ).rgb;
+	#ifdef USE_COLOR
+		diffuseColor.rgb = diffuse * vColor.rgb * ipMean;
+	#else
+		diffuseColor.rgb = diffuse * ipMean;
+	#endif
+}
+#endif
+if ( ipFin == ${FINISH.mirror} ) diffuseColor.rgb = vec3( ${MIRROR_RGB.map(f3).join(', ')} );
+`;
+const FINISH_NORMAL = /* glsl */ `
+if ( ipFlat ) normal = nonPerturbedNormal;
+`;
+/**
+ * A4: the finishes, patched into a whole standard material's shaders (a stub without the chunks,
+ * as the tests hand in, is left: its faces are plain).
+ */
+function patchFinish(shader) {
+  const f = shader.fragmentShader, v = shader.vertexShader;
+  const metal = '#include <metalnessmap_fragment>', phys = '#include <lights_physical_fragment>', begin = '#include <begin_vertex>';
+  if (!v || !v.includes(begin) || !f.includes(metal) || !f.includes(phys)) return false;
+  shader.vertexShader = 'attribute float ipFinish; flat varying float vIPFinish;\n' + v.replace(begin, `${begin}\n vIPFinish = ipFinish;`);
+  shader.fragmentShader = `#define IP_FINISH\n#define IP_GLINT_N ${GLINT.source_n.toFixed(1)}\n#define IP_GLASS_BODY ${f3(GLINT.body)}\n#define IP_GLASS_BEND ${f3(GLINT.bend)}\n#define IP_GLASS_DOWN ${f3(GLINT.down)}\n#define IP_GLASS_EDGE ${f3(GLINT.edge)}\n`
+    + (f.includes('uIMBase') && f.includes('imUvw') ? '#define IP_FINISH_SCAN\n' : '')
+    + f.replace(metal, `${metal}\n${FINISH_SURFACE}`).replace(phys, `${FINISH_NORMAL}\n${phys}`);
+  return true;
+}
 
 /** The patch applied to a MeshStandardMaterial's shader (exported for the tests). */
 export function patchShader(shader, uniforms, { sun = false, room = false } = {}) {
@@ -177,6 +291,7 @@ export function patchShader(shader, uniforms, { sun = false, room = false } = {}
   if (!shader.fragmentShader.includes(pars) || !shader.fragmentShader.includes(maps)) {
     throw Error('lit.mjs: the standard material\'s fragment shader has no lights chunks to patch');
   }
+  patchFinish(shader);   // first: it reads the chunks the surface's patch left, and defines IP_FINISH for what follows
   shader.fragmentShader = (sun ? '#define IP_SUN\n' : '') + shader.fragmentShader
     .replace(pars, `${pars}\n${PARS}`)
     .replace(maps, MAPS);
@@ -250,6 +365,8 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     m.name = `${base.name}_lit${sun ? '_sun' : ''}`;
     const u = sun ? { ...uniforms, uIPSunDir: { value: new THREE.Vector3(0, 1, 0) }, uIPSunE: { value: new THREE.Vector3() } } : uniforms;
     m.userData.ipUniforms = u;
+    // A4: a class that is one metal throughout (a hotel's brass gas fittings) says so on the material
+    if (base.userData?.ipFinish) m.defines = { ...(m.defines ?? {}), IP_FINISH_ALL: base.userData.ipFinish | 0 };
     // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
     // clone() copies neither it nor the program key
     // A plain sun patch can share a class with a patterned floor on another level.
