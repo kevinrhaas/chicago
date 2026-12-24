@@ -20,6 +20,28 @@ const { createInteractions, actionStyle } = await import('../renderers/web/js/in
 const doors = JSON.parse(await fs.readFile(new URL('data/humans/doors_1812.json', here), 'utf8'));
 const three = { Vector3: class { constructor() { this.x = 0; this.y = 0; this.z = 0; } } };
 
+// T-3553: Henry Windish is on the coach when his morning span would also
+// place him at 1729 Prairie. An autonomous outing must wait for his release.
+{
+  const read = async name => JSON.parse(await fs.readFile(new URL('data/humans/' + name + '_1904.json', here), 'utf8'));
+  const driver = (await read('inside')).people.find(x => x.person === 'pa1904_pullman_mrs_george_m_c1900_henry_windish');
+  assert(driver);
+  let driving = true;
+  const attempts = [];
+  const layer = createHumanDays({
+    humans: { actors: [], shown: true, transferred: id => driving && id === driver.person },
+    date: () => '1904-07-01', hour: () => 10.5, visitor: () => ({ e: 1428.56, n: -3216.38 }),
+    inside: { people: [driver] }, doors: await read('doors'), interactions: { add() {} },
+    spawn(entry) { attempts.push(entry.person); return null; },
+  });
+  for (let i = 0; i < 71; i++) layer.update(0.2);
+  assert.deepEqual(attempts, [], 'a coachman on his box cannot step out of the house too');
+  driving = false;
+  for (let i = 0; i < 32; i++) layer.update(0.2);
+  assert.deepEqual(attempts, [driver.person], 'his next outing is eligible after the transfer ends');
+  layer.dispose?.();
+}
+
 // ── dates and spans ──
 assert.equal(onDate('1812-08-14', { to: '1812-06-17' }), false, 'after the window');
 assert.equal(onDate('1812-02-15', { to: '1812-06-17' }), true, 'inside the window');
