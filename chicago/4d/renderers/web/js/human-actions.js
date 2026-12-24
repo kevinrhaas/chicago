@@ -694,9 +694,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
    * T-3553: hands on a work tool (human-tasks.js keys): each fist where the key puts it (`at` from
    * its shoulder, figure frame), the tool's axis out of the thumb side, the palm turned to the
    * handle, the elbow toward its pole; a left hand `fore` is on the handle that far from the right
-   * fist. Blended in by `w`.
+   * fist. Blended in by `w`. `carry`: the keys are the hold a tool is carried in (`task.hold`), whose
+   * hand keeps its own hold on the handle (fist's `carry`).
    */
-  function gripKeys(task, w) {
+  function gripKeys(task, w, carry = false) {
     const sh = { r: L.shR, l: L.shL };
     for (const s of ['r', 'l']) {
       let k = task[s];
@@ -709,7 +710,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         if (!r) continue;
         const pole = toWorldDir(new THREE.Vector3(0.9, -0.4, -0.2));
         fist(s, r.pos.clone().addScaledVector(r.a, k.fore * r.scale), r.a.clone(), r.p.clone().negate(), pole, w, true,
-          { girth: task.r.girth ?? null, flip: false, turn: task.r.turn ?? KEY_TURN });
+          { girth: task.r.girth ?? null, flip: false, turn: task.r.turn ?? KEY_TURN, carry });
         continue;
       }
       const axis = new THREE.Vector3(...k.axis).normalize();
@@ -724,7 +725,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // (`turn`, KEY_TURN); `girth` the handle's radius where it is not a tool's usual.
       if (!k.open) {
         fist(s, grip, toWorldDir(axis), toWorldDir(palm), toWorldDir(new THREE.Vector3(...k.pole)), w, true,
-          { girth: k.girth ?? null, flip: !!k.flip, turn: k.turn ?? KEY_TURN });
+          { girth: k.girth ?? null, flip: !!k.flip, turn: k.turn ?? KEY_TURN, carry });
         continue;
       }
       // An open hand (a rag, a brush's back): flat on it, the fingers loosely out.
@@ -1060,9 +1061,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   /**
    * T-3553: close side `s`'s hand round a handle through world `grip` along world `axis`, the palm toward
    * world `palm`, the elbow toward world `pole`; blended by `w`. The wrist goes where the hand puts the
-   * handle's middle there (gripShape).
+   * handle's middle there (gripShape). `carry`: the hold a tool is carried in, its own hold on the handle
+   * (`grasp.carry`) apart from the work's.
    */
-  function fist(s, grip, axis, palm, pole, w, free = false, { girth = null, flip = true, turn = 0 } = {}) {
+  function fist(s, grip, axis, palm, pole, w, free = false, { girth = null, flip = true, turn = 0, carry = false } = {}) {
     if (!(w > 1e-4)) return;
     const k = va.setFromMatrixColumn(sceneM, 0).length() || 1;
     const sh = bones[`upperarm_${s}`].getWorldPosition(new THREE.Vector3());
@@ -1086,9 +1088,15 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     let c = { flip: false, roll: 0, swivel: 0, slant: GRIP.slant };
     // Further off than the hands are worth it (apply's `grasp`), the hold the hand last had, unsought
     // (as shown: T-4316, a hand part way over to a new hold stays where it is).
-    if (free && !looking) c = grasp[s].show ?? grasp[s].c ?? c;
+    // T-4316: the carried hold and the work's are two holds on two handles, blended as the work eases
+    // in and out (gripKeys, `task.hold` then the work), each kept and eased on its own: one shared, the
+    // carry's hold (never thumb the other way) threw out the work's each frame of the blend, and the
+    // work's hand, its hold sought anew and taken at once, turned 43 deg round the pestle in the frame
+    // the work was let go (a wrist 79 mm, tools/test_tool_grip.mjs).
+    const Rs = (carry ? grasp.carry : grasp)[s];
+    if (free && !looking) c = Rs.show ?? Rs.c ?? c;
     else if (free) {
-      const R = grasp[s], arm = [`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`].map((n) => bones[n]);
+      const R = Rs, arm = [`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`].map((n) => bones[n]);
       // The hold the hand ended the last frame in (a long tool's hands are placed more than once a frame,
       // the first time on a rough line: only the frame's last hold is the one shown).
       const first = R.at !== time;
@@ -1232,7 +1240,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   const clothPush = { l: { m: 0, dir: new THREE.Vector3() }, r: { m: 0, dir: new THREE.Vector3() } };
   // T-3553: whether the hands look for their easiest hold on a handle this frame (apply's `grasp`).
   let looking = true;
-  const grasp = { l: { c: null, t: -Infinity, at: NaN, was: null, next: 0, found: -Infinity, settled: true, show: null }, r: { c: null, t: -Infinity, at: NaN, was: null, next: 37, found: -Infinity, settled: true, show: null } };
+  const holdState = (next) => ({ c: null, t: -Infinity, at: NaN, was: null, next, found: -Infinity, settled: true, show: null });
+  // The work's (and a fight's, a bail's, a long tool's) and, apart, the carried tool's (fist's `carry`).
+  const grasp = { l: holdState(0), r: holdState(37), carry: { l: holdState(0), r: holdState(37) } };
   // How slantwise each hand last took a handle across its palm (gripShape, gripFrame).
   const handSlant = { l: GRIP.slant, r: GRIP.slant };
   // T-3553: and this frame, how it took it against how it was asked (thumb the other way, turned about
@@ -1822,7 +1832,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // should not disappear while using it"): first the hold a tool is carried in (`task.hold`, its
       // own weight `holdW`: on the walk, and as the work eases in and out), then the work's hands.
       taskLine = null;
-      if (task?.hold && task.holdW > 1e-3) gripKeys(task.hold, smooth(task.holdW));
+      if (task?.hold && task.holdW > 1e-3) gripKeys(task.hold, smooth(task.holdW), true);
       if (task && task.w > 1e-3 && (task.r || task.l)) gripKeys(task, smooth(task.w));
       // A long tool (human-tasks.js lineKeyed): its head where the work put it on the ground
       // (`line.headAt`, world, from humans.js), the upper hand on the handle on the line from it to
