@@ -356,7 +356,7 @@ export function drawChrysler(record, datum, bottom, api) {
     const full=Math.acos(1-(reach-.3)/radius);
     const hinge=side(proud+reach);
     const bow=(angle,r=radius)=>[hinge-r*Math.sin(angle),proud+reach-radius+r*Math.cos(angle)];
-    const cuts=[0,7,12.5,17.5,23,28,33.5,38.5,44].map(v=>v*Math.PI/180).concat(full);
+    const cuts=[0,5.5,12,16.5,23,27.5,34,38.5,45].map(v=>v*Math.PI/180).concat(full);
     const last=bow(full);
     face([last[0],proud],last,base,bayTop,porcelain);
     for (let k=cuts.length-1;k>0;k--) {
@@ -366,8 +366,9 @@ export function drawChrysler(record, datum, bottom, api) {
       const pin=bow(from,radius-depth), qin=bow(to,radius-depth);
       face(p,q,head,bayTop,porcelain);
       face(pin,qin,base,head,shadow);
-      face(p,pin,base,head,aluminum);
-      face(qin,q,base,head,warm);
+      // Dark cheeks keep the slot black from the side, as the prints have it.
+      face(p,pin,base,head,shadow);
+      face(qin,q,base,head,shadow);
       const under=[pin,qin,q,p].map(v=>at2(...v));
       if (!outerLeft) under.reverse();
       strip(under[0],under[1],at(head),at(head),bronze,under[2],under[3]);

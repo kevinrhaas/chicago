@@ -92,12 +92,12 @@ for (const tier of ['full','light']) {
       const [hit]=new Raycaster(eye,aim,0,20).intersectObjects([piece,pane]);
       return hit ? 20-hit.distance : null;
     };
-    for (const angle of [9.75,20.25,30.75,41.25]) {
+    for (const angle of [8.75,19.75,30.75,41.75]) {
       about(radius(angle,18),5.2-.41,.08,'slot at '+angle);
       about(radius(angle,top-2.45-.6),5.2,.08,'solid head over the slot at '+angle);
       assert.ok(radius(angle,top-1.2)<4.4,'the wall rises behind the bay');
     }
-    for (const angle of [3.5,15,25.5,36]) about(radius(angle,18),5.2,.08,'pier at '+angle);
+    for (const angle of [2.75,14.25,25.25,36.25]) about(radius(angle,18),5.2,.08,'pier at '+angle);
     const outer=probe(wall,j,sign===1 ? b : a);
     for (let i=0;i<6;i++) near(outer(-sign*(15.05+i*.84),29),.58);
     const letter=outer(-sign*(sign===1 ? 1.98 : .99),28.6);
