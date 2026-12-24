@@ -36,6 +36,34 @@ export function createCustom(building, ground, confidence, detail) {
     wall(c, d, bottom, top, tint); wall(d, a, bottom, top, tint);
   }
 
+  // One straight run of the outer wall, seen from outside on the right of a -> b:
+  // a dark entrance and a recessed upper opening in each bay of about 8.5 m, a
+  // pier between bays, a plinth and a string course. All reconstructed
+  // (BURNHAM.md). T-4591 carries them under the colonnades, whose base was one
+  // blank face 116 m long, and gives a phone the piers too.
+  function arcade(a, b) {
+    const length = len(a, b), bays = Math.max(1, Math.round(length / 8.5));
+    const side = (u, offset) => {
+      const [e, n] = mix(a, b, u);
+      return [e + (b[1] - a[1]) * offset / length, n - (b[0] - a[0]) * offset / length];
+    };
+    for (let k = 0; k < bays; ++k) {
+      const l = (k + .18) / bays, r = (k + .82) / bays;
+      // Deep shade in the entrances, so the concrete's grain does not carry across them.
+      wall(side(l, .065), side(r, .065), floor, 4.5, 0x24221f);
+      wall(side(l, .065), side(r, .065), 6.8, 9.2, shade);
+      // A lintel over the entrance and a sill under the upper opening catch the light.
+      wall(side(l - .02, .1), side(r + .02, .1), 4.5, 4.86, lightStone);
+      wall(side(l, .1), side(r, .1), 6.52, 6.8, trim);
+      const p = (k + .06) / bays;
+      box([side(k / bays, .26), side(p, .26), side(p, -.15), side(k / bays, -.15)],
+        floor, top - 1.4, lightStone);
+    }
+    box([side(0, .16), side(1, .16), side(1, -.05), side(0, -.05)], floor, 1.05, baseStone, trim);
+    if (!light) box([side(0, .11), side(1, .11), side(1, -.05), side(0, -.05)], 5.5, 5.74, lightStone);
+  }
+  const middle = bowl.pts.reduce(([x, y], [e, n]) => [x + e / bowl.pts.length, y + n / bowl.pts.length], [0, 0]);
+
   // The trace begins at the outer NE corner, then runs along the inside
   // of the bowl, then back along the outside. Pair corresponding stations.
   const half = bowl.pts.length / 2;
@@ -61,27 +89,19 @@ export function createCustom(building, ground, confidence, detail) {
     wall(a, b, floor, top - 1.4, stone);
     wall(a, b, top - 1.4, top - 1, under);
     wall(a, b, top - 1, top, lightStone);
-    const length = len(a, b), bays = Math.max(1, Math.round(length / 8.5));
-    const side = (u, offset) => {
-      const [e, n] = mix(a, b, u);
-      return [e + (b[1] - a[1]) * offset / length, n - (b[0] - a[0]) * offset / length];
-    };
-    for (let k = 0; k < bays; ++k) {
-      const l = (k + .18) / bays, r = (k + .82) / bays;
-      wall(side(l, .065), side(r, .065), floor, 4.5, shade);
-      wall(side(l, .065), side(r, .065), 6.8, 9.2, under);
-      if (!light) {
-        const p = (k + .06) / bays;
-        box([side(k / bays, .26), side(p, .26), side(p, -.15), side(k / bays, -.15)],
-          floor, top - 1.4, lightStone);
-      }
-    }
+    arcade(a, b);
   }
   for (const { pts: [a, b, c, d], height_m: height } of colonnades) {
     const at = (u, v) => mix(mix(a, d, u), mix(b, c, u), v);
     const block = (l, r, front, back, base, y, tint) =>
       box([at(l, front), at(l, back), at(r, back), at(r, front)], base, y, tint);
     block(0, 1, 0, 1, floor, top, baseStone);
+    // The long face away from the pitch is the stadium's outer wall here.
+    const outer = len(mix(a, d, .5), middle) > len(mix(b, c, .5), middle) ? [d, a] : [b, c];
+    const [p, q] = outer, mid = mix(p, q, .5);
+    const right = [(q[1] - p[1]), -(q[0] - p[0])];
+    const out = right[0] * (mid[0] - middle[0]) + right[1] * (mid[1] - middle[1]) > 0;
+    arcade(out ? p : q, out ? q : p);
     block(0, 1, 0, 1, top, top + .6, lightStone);
     block(0, 1, 0, 1, height - 1.8, height - .72, stone);
     block(-.004, 1.004, -.02, 1.02, height - .72, height - .52, under);
