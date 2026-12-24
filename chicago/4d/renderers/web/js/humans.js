@@ -2043,6 +2043,21 @@ export class HumanActor {
     return (this.footQuery ??= (x, z) => { const h = this.heightAt(x, -z); return Number.isFinite(h) ? h + this.footBias : NaN; });
   }
 
+  /**
+   * T-4315 (People H30): a hand's deck as the ground under his feet: the plane through where he
+   * stands, square to her deck (`this.deck`, the matrix her hull is drawn with, handed on by
+   * fleet-helm.js), so a stander's feet lie on her deck however she heels. Null off a deck.
+   */
+  deckGround() {
+    const m = this.deck;
+    if (!m?.isMatrix4 || this.standY == null) return null;
+    const el = m.elements, ux = el[4], uy = el[5], uz = el[6];
+    if (!(uy > 0.5 * Math.hypot(ux, uy, uz))) return null;
+    const g = (this.deckQuery ??= { x: 0, y: 0, z: 0, a: 0, b: 0, at: null });
+    g.x = this.e; g.y = this.standY; g.z = -this.n; g.a = -ux / uy; g.b = -uz / uy;
+    return (g.at ??= (x, z) => g.y + g.a * (x - g.x) + g.b * (z - g.z));
+  }
+
   /** stepGround's last foot, kept in one object per figure (place() runs every frame). */
   keepStep(e, n, y, off = false) {
     const s = this.stepGroundAt || (this.stepGroundAt = { e: 0, n: 0, y: 0, off: false });
@@ -3144,6 +3159,8 @@ export class HumanActor {
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
+      // (T-4315: and before it, the stander's feet the gait set on the ground over the life layer.)
+      if (this.gait?.bound && !b.oneShot) this.gait.unstand?.();
       if (this.life?.bound && !b.oneShot) this.life.unwind?.();
       this.joints?.unwind();
       b.mixer.update(clipDt);
@@ -3168,6 +3185,10 @@ export class HumanActor {
         l.lead = this.path ? this.turnLead ?? 0 : 0;
         this.life.apply(clipDt, l); l.viewer = null; l.posture = null;
       }
+      // T-4315 (People H30): a stander's feet on the ground under each (a bank, a kerb), over the life
+      // layer; where the way's height is not the ground query's, on his deck's plane if he stands on
+      // one (fleet-helm.js: the river bed's slope under her is not her deck's), else not at all.
+      if (gait) gait.stand?.(clipDt, this.footBias ? this.deckGround() : P.gait.ground);
       if (T) t = T.lap('skeleton', t);
       if (!this.expressionPool) this.emotion.setPool(standaloneExpressionPool(this.tier));
       const stillFace = this.posture && POSTURES[this.posture.kind]?.still;
