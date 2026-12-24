@@ -1,0 +1,54 @@
+{
+ "id": "1893-court-night",
+ "year": 1893,
+ "seconds": 9,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "Court of Honor at night: cornice lamps, Administration dome lit, searchlights from Manufactures; fly low over the Grand Basin west toward Administration.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:4760,local_n:-11880,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:30',{date:'1893-07-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 5162.0,
+   "n": -11862.5,
+   "alt": 33,
+   "look": [
+    4705.0,
+    -12083.0,
+    26
+   ]
+  },
+  {
+   "e": 5093.1,
+   "n": -11897.0,
+   "alt": 28.5,
+   "look": [
+    4705.0,
+    -12083.0,
+    27
+   ]
+  },
+  {
+   "e": 5024.3,
+   "n": -11931.5,
+   "alt": 24,
+   "look": [
+    4705.0,
+    -12083.0,
+    28
+   ]
+  },
+  {
+   "e": 4956.3,
+   "n": -11965.6,
+   "alt": 19.5,
+   "look": [
+    4705.0,
+    -12083.0,
+    30
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
+}
