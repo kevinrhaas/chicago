@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4138, ts: '2026-12-24T09:49:42.141Z', date: 'Dec 24, 2026, 3:49 AM CT', title: 'Tools carried beside a coat stay out of its skirts', kind: 'fix',
+    items: [
+      'An axe or hoe carried at a man\'s side no longer sinks into his frock coat\'s skirts with each stride.',
+    ] },
   { v: 4137, ts: '2026-12-24T08:54:34.927Z', date: 'Dec 24, 2026, 2:54 AM CT', title: 'People go in and out through a doorway everywhere', kind: 'fix',
     items: [
       'At 1812 and 1835 buildings with no drawn door, a dark doorway now opens in the wall as someone passes.',
