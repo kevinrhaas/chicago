@@ -64,7 +64,7 @@ export function drawCrosbyDecor(B, plan, room, tags) {
   // One planar facet, front in the direction of n. UVs are in metres on the
   // facet's first edge and perpendicular to it, including on the sloping folds.
   function face(tint, pts, n, pattern = tint === GILT ? PATTERN.gilding :
-    CLOTH.has(tint) ? PATTERN.rep : room.id === 'stage' ? PATTERN.scenery : PATTERN.plain) {
+    CLOTH.has(tint) ? PATTERN.rep : room.id === 'stage' ? PATTERN.scenery : PATTERN.plain, normals = null, tints = null) {
     const [a, b, c] = pts;
     const u = unit(sub(b, a));
     const normal = unit(cross(u, sub(c, a)));
@@ -74,7 +74,7 @@ export function drawCrosbyDecor(B, plan, room, tags) {
       : (pattern === PATTERN.rep || pattern === PATTERN.scenery) && Math.abs(n[2]) > 0.5
         ? [p[0], p[1]] : [dot(sub(p, a), u), dot(sub(p, a), v)]);
     B.poly(CLOTH.has(tint) ? 'textile' : 'lime_plaster', room.level, pts, uv,
-      dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tags.trim, tint, pattern);
+      dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tags.trim, tints ?? tint, pattern, 0, normals);
   }
   if (room.id === 'stage') {
     // A painted architectural flat, as on the stage in Leslie's. Its pattern
@@ -121,8 +121,10 @@ export function drawCrosbyDecor(B, plan, room, tags) {
       };
       for (let j = 1; j < section.length; j++) {
         const a = section[j - 1], b = section[j], [dx, dz] = around(i + 0.5, n, b[0] - a[0]);
+        // each corner takes the turned section's own normal, so the dome and the shafts shade round
+        const N = (k) => { const [u, v] = around(k, n, b[0] - a[0]); return unit([u, a[1] - b[1], v]); };
         face(b[2], [pt(i, a), pt(i + 1, a), pt(i + 1, b), pt(i, b)], [dx, a[1] - b[1], dz],
-          b[2] === IVORY ? ivoryPattern : undefined);
+          b[2] === IVORY ? ivoryPattern : undefined, [N(i), N(i + 1), N(i + 1), N(i)]);
       }
     }
   }
@@ -184,9 +186,14 @@ export function drawCrosbyDecor(B, plan, room, tags) {
   // A long upper cord, a shorter lower cord and a run of pleats make one swag.
   // The stage has the four-foot flounce reported in September 1871.
   const front = [0, 0, -1];
-  const cloth = (tint, pts) => {
-    face(tint, pts, front);
-    face(tint === GILT ? BRONZE : SHADE, pts, [0, 0, 1]);
+  // The folds shade as soft waves (they were flat pleats in two reds until 2026-12-24): the cloth is
+  // light on each ridge, dark in each fall between, and leans one way at a ridge and the other in a fall.
+  // `ridge` says which corners stand forward.
+  const cloth = (tint, dark, pts, ridge, along, back = true) => {
+    const down = sub(pts[3], pts[0]), n = unit(cross(along, down)), s = n[2] > 0 ? -1 : 1;
+    const lean = unit(along), N = ridge.map((r) => unit(n.map((v, c) => v * s + (r ? 0.5 : -0.5) * lean[c])));
+    face(tint, pts, front, undefined, N, ridge.map((r) => (r ? tint : dark)));
+    if (back) face(tint === GILT ? BRONZE : SHADE, pts, [0, 0, 1], undefined, N.map((v) => v.map((t) => -t)));
   };
   function swag(x0, x1, h, fall, depth, zz) {
     const steps = 32;
@@ -196,10 +203,13 @@ export function drawCrosbyDecor(B, plan, room, tags) {
         zz - 0.22 * bow - 0.09 * fold - 0.06 * Math.sin(f * Math.PI)];
     };
     for (let i = 0; i < steps; i++) {
-      for (const [lo, hi, tint] of [[0, 0.6, i % 2 ? REP : PLUSH], [0.6, 0.65, GILT],
-        [0.65, 0.94, i % 2 ? PLUSH : SHADE], [0.94, 1, GILT]]) {
-        cloth(tint, [point(i, lo), point(i + 1, lo), point(i + 1, hi), point(i, hi)]);
+      const far = i % 2, along = sub(point(Math.min(steps, i + 2 - far), 0), point(Math.max(0, i - far), 0));
+      for (const [lo, hi, tint, dark] of [[0, 0.6, REP, PLUSH], [0.6, 0.65, GILT, GILT],
+        [0.65, 0.94, PLUSH, SHADE], [0.94, 1, GILT, GILT]]) {
+        cloth(tint, dark, [point(i, lo), point(i + 1, lo), point(i + 1, hi), point(i, hi)], [far, !far, !far, far], along, false);
       }
+      // its lining, seen from the stage: the fall in one length and the fringe
+      for (const [lo, hi, tint] of [[0, 0.94, SHADE], [0.94, 1, BRONZE]]) face(tint, [point(i, lo), point(i + 1, lo), point(i + 1, hi), point(i, hi)], [0, 0, 1]);
     }
   }
   const panel = (x0, x1, y0, y1, z, tint) =>
@@ -215,8 +225,8 @@ export function drawCrosbyDecor(B, plan, room, tags) {
     const lengths = [[1.1, 1.85], [1.18, 1.83], [4.6, 0.74], [4.8, 0.74], [11.8, 3.8]];
     for (let i = 0; i < 16; i++) for (let j = 1; j < lengths.length; j++) {
       const [y0, w0] = lengths[j - 1], [y1, w1] = lengths[j];
-      cloth(j % 2 ? GILT : i % 2 ? REP : PLUSH,
-        [leg(i, w0, y0), leg(i + 1, w0, y0), leg(i + 1, w1, y1), leg(i, w1, y1)]);
+      cloth(j % 2 ? GILT : REP, j % 2 ? GILT : PLUSH, [leg(i, w0, y0), leg(i + 1, w0, y0), leg(i + 1, w1, y1), leg(i, w1, y1)],
+        [i % 2, !(i % 2), !(i % 2), i % 2], [1, 0, 0]);
     }
     // The fluted pilasters between the tier fronts and the six box openings.
     for (const cz of [9.22, 12.78]) {

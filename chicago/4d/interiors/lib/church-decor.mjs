@@ -255,13 +255,18 @@ function vaultRibs(D, room, columns, spring, top) {
     prof.push([-xi + xi * t, ys + (yc - ys) * Math.pow(Math.sin(u * Math.PI / 2), 0.75)]);
   }
   for (const z of zs) for (const s of [-1, 1]) D.cyl('lime_plaster', STONE, 'y', [s * (xi - 0.06), z], 0.12, spring, ys, 8, false);
-  // the web between the ribs
+  // the web between the ribs, shaded as the one curve it is: each line of the profile takes the
+  // normal of the vault there (it was ten flat slopes a side until 2026-12-24)
+  const nor = prof.map((p, k) => {
+    const [x0, y0] = prof[Math.max(0, k - 1)], [x1, y1] = prof[Math.min(prof.length - 1, k + 1)], l = Math.hypot(x1 - x0, y1 - y0);
+    return [(y1 - y0) / l, (x0 - x1) / l, 0];
+  });
   for (let i = 0; i + 1 < lines.length; i++) for (let k = 0; k < prof.length - 1; k++) {
     const [x0, y0] = prof[k], [x1, y1] = prof[k + 1], dx = x1 - x0, dy = y1 - y0;
     D.face('lime_plaster', [240, 236, 226], [[x0, y0, lines[i]], [x1, y1, lines[i]], [x1, y1, lines[i + 1]], [x0, y0, lines[i + 1]]],
-      [-Math.sign(x0 + x1) * Math.abs(dy), -Math.abs(dx), 0]);
+      [-Math.sign(x0 + x1) * Math.abs(dy), -Math.abs(dx), 0], [nor[k], nor[k + 1], nor[k + 1], nor[k]]);
   }
-  const rib = (pts, w) => { for (let k = 0; k + 1 < pts.length; k++) D.bar('lime_plaster', RIB, pts[k], pts[k + 1], w); };
+  const rib = (pts, w) => D.bend('lime_plaster', RIB, pts, w);
   for (const z of zs) rib(prof.map(([x, y]) => [x, y - 0.08, z]), 0.24);
   for (let i = 0; i + 1 < lines.length; i++) {
     const za = lines[i], zb = lines[i + 1], zm = (za + zb) / 2;
@@ -455,10 +460,10 @@ function altarRail(D, r, y) {
 
 /** The font in the vestibule: a stem, an octagonal bowl, a lid. */
 function font(D, [x, z], y) {
-  D.cyl('lime_plaster', MARBLE, 'y', [x, z], 0.34, y, y + 0.15, 8, true);
-  D.cyl('lime_plaster', MARBLE, 'y', [x, z], 0.14, y + 0.15, y + 0.72, 8, false);
-  D.cyl('lime_plaster', MARBLE, 'y', [x, z], 0.44, y + 0.72, y + 1.0, 8, true);
-  D.cyl('grained_wood', WALNUT, 'y', [x, z], 0.4, y + 1.0, y + 1.08, 8, true);
+  D.cyl('lime_plaster', MARBLE, 'y', [x, z], 0.34, y, y + 0.15, 8, true, true);
+  D.cyl('lime_plaster', MARBLE, 'y', [x, z], 0.14, y + 0.15, y + 0.72, 8, false, true);
+  D.cyl('lime_plaster', MARBLE, 'y', [x, z], 0.44, y + 0.72, y + 1.0, 8, true, true);
+  D.cyl('grained_wood', WALNUT, 'y', [x, z], 0.4, y + 1.0, y + 1.08, 8, true, true);
   D.bar('lime_plaster', GILT, [x, y + 1.08, z], [x, y + 1.5, z], 0.05);
 }
 
@@ -475,11 +480,7 @@ function chandeliers(D, lamps, top) {
   for (const l of lamps) {
     const [x, ly, z] = l.at, rr = 0.85, ring = ly - 0.25;
     D.bar('lime_plaster', GILT, [x, top, z], [x, ly + 0.2, z], 0.04);
-    const n = 12;
-    for (let i = 0; i < n; i++) {
-      const t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n;
-      D.bar('lime_plaster', GILT, [x + rr * Math.cos(t0), ring, z + rr * Math.sin(t0)], [x + rr * Math.cos(t1), ring, z + rr * Math.sin(t1)], 0.04);
-    }
+    D.bend('lime_plaster', GILT, Array.from({ length: 24 }, (_, i) => [x + rr * Math.cos(Math.PI * i / 12), ring, z + rr * Math.sin(Math.PI * i / 12)]), 0.04, true);
     // twelve burners on the ring, each in a frosted tulip shade (neck, belly, lip) big enough to
     // read from the pews; six arms carry the ring from the centre, which ends in a drop finial
     for (let i = 0; i < 6; i++) {

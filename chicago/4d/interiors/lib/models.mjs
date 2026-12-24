@@ -269,7 +269,7 @@ class Builder {
     };
     // outward when the face's normal points away from the centre
     const out = (a, b, c) => { const n = cross(sub(b, a), sub(c, a)); return n[0] * (a[0] - cx) + n[1] * (a[1] - cy) + n[2] * (a[2] - cz) >= 0; };
-    for (let i = 0; i < nu; i++) for (let j = upper ? nv / 2 : 0; j < nv; j++) {
+    this.soft(65, () => { for (let i = 0; i < nu; i++) for (let j = upper ? nv / 2 : 0; j < nv; j++) {
       const u0 = (i / nu) * 2 * Math.PI, u1 = ((i + 1) / nu) * 2 * Math.PI;
       const v0 = -Math.PI / 2 + (j / nv) * Math.PI, v1 = -Math.PI / 2 + ((j + 1) / nv) * Math.PI;
       const a = P(u0, v0), b = P(u1, v0), c = P(u1, v1), d = P(u0, v1);
@@ -278,7 +278,55 @@ class Builder {
       if (j === nv - 1) { if (out(a, b, c)) this.tri(a, b, c, [UV(a), UV(b), UV(c)]); else this.tri(a, c, b, [UV(a), UV(c), UV(b)]); continue; }
       if (out(a, b, c)) this.quad(a, b, c, d, [UV(a), UV(b), UV(c), UV(d)]);
       else this.quad(d, c, b, a, [UV(d), UV(c), UV(b), UV(a)]);
+    } });
+  }
+  /**
+   * Shade what `fn` draws as one soft surface (the 1871 smooth sweep, round 3, 2026-12-24): where
+   * its faces meet within `deg` they share a normal, so stuffing and cloth keep no facets; a
+   * sharper meeting keeps its edge. No vertex or triangle is added.
+   */
+  soft(deg, fn) {
+    const from = new Map([...this.parts].map(([k, p]) => [k, p.pos.length / 3])), at = new Map(), all = [];
+    fn();
+    for (const [k, p] of this.parts) for (let i = from.get(k) ?? 0; i < p.pos.length / 3; i++) {
+      const key = [0, 1, 2].map((c) => Math.round(p.pos[i * 3 + c] * 1e4)).join(), v = { p, i, n: p.nor.slice(i * 3, i * 3 + 3) };
+      all.push(v); if (at.has(key)) at.get(key).push(v); else at.set(key, [v]);
     }
+    const cos = Math.cos(deg * Math.PI / 180), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    for (const vs of at.values()) for (const v of vs) {
+      const near = vs.filter((o) => dot(o.n, v.n) >= cos);
+      const n = norm(near.reduce((t, o) => [t[0] + o.n[0], t[1] + o.n[1], t[2] + o.n[2]], [0, 0, 0]));
+      for (let c = 0; c < 3; c++) v.p.nor[v.i * 3 + c] = n[c];
+    }
+  }
+  /**
+   * An upholstered pad: a w x l block t thick lying about the origin, puffing up from its flat
+   * underside (not drawn), its corners and top edges rolled over r and its top a little crowned.
+   * `plain` keeps the corners square in outline (18 triangles for 40, for Crosby's 350 chairs;
+   * 16 with `open`, which leaves out its -z side) and only shades them round.
+   */
+  pad(w, l, t, r = 0.05, plain = false, open = false) {
+    const ring = (i, y) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([x, z], k) => {
+      const X = x * (w / 2 - i), Z = z * (l / 2 - i), a = [X - x * r, y, Z], b = [X, y, Z - z * r];
+      return k % 2 ? [b, a] : [a, b];
+    });
+    if (plain) {
+      const up = [[-1, 1], [1, 1], [1, -1], [-1, -1]], q = (i, y) => up.map(([x, z]) => [x * (w / 2 - i), y, z * (l / 2 - i)]);
+      const R = [q(0, 0), q(0, t - r * 0.6), q(r, t)], U = (v) => [v[0], v[2] + v[1]], put = (...v) => this.quad(...v, v.map(U));
+      this.soft(95, () => {
+        for (let i = 0; i < 4; i++) for (let k = open && i === 2 ? 1 : 0; k < 2; k++) { const j = (i + 1) % 4; put(R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]); }
+        put(...R[2]);
+      });
+      return;
+    }
+    const rings = [ring(0, 0), ring(0, t - r * 0.8), ring(r * 0.7, t)], UV = (q) => [q[0], q[2] + q[1]];
+    this.soft(80, () => {
+      for (let i = 0; i < 8; i++) {
+        const j = (i + 1) % 8;
+        for (let k = 0; k < 2; k++) { const q = [rings[k][j], rings[k][i], rings[k + 1][i], rings[k + 1][j]]; this.quad(...q, q.map(UV)); }
+        const c = [[0, t + r * 0.3, 0], rings[2][j], rings[2][i]]; this.tri(...c, c.map(UV));
+      }
+    });
   }
   /** A flat rectangle facing up at height y. */
   flat(x0, z0, x1, z1, y) { this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]]); }
@@ -299,6 +347,8 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 /** m applied to point p: m[0..8] the rotation's columns, m[9..11] the translation. */
 const tp = (m, p) => [m[0] * p[0] + m[3] * p[1] + m[6] * p[2] + m[9], m[1] * p[0] + m[4] * p[1] + m[7] * p[2] + m[10], m[2] * p[0] + m[5] * p[1] + m[8] * p[2] + m[11]];
+/** A direction turned by m (its rotation only). */
+const dirOf = (m, v) => norm(sub(tp(m, v), [m[9], m[10], m[11]]));
 const mul = (a, b) => {
   const r = new Array(12);
   for (let c = 0; c < 3; c++) for (let i = 0; i < 3; i++) r[c * 3 + i] = a[i] * b[c * 3] + a[3 + i] * b[c * 3 + 1] + a[6 + i] * b[c * 3 + 2];
@@ -342,7 +392,11 @@ const legs4 = (B, w, d, h, inset, t, round = false, splay = 0) => {
 // from seam to seam. Such a strip, and every strip of show wood, is laid by
 // its own length: u around the outline, v across the strip, so the weave
 // keeps its scale on the boxing and the grain follows the rail round a back.
+// The stuffing shades as one curve (B.soft); the rim's square edges keep theirs.
 function paddedPanel(B, outline, rings, button = false) {
+  B.soft(50, () => panelFaces(B, outline, rings, button));
+}
+function panelFaces(B, outline, rings, button) {
   let previous, across = 0;
   // the outline's length to each corner, and round once more to the first
   const along = [0];
@@ -382,6 +436,20 @@ function paddedPanel(B, outline, rings, button = false) {
   });
 }
 
+
+/**
+ * A sofa's or an easy chair's stuffing: a seat from y0 to seatH, a back `bt` thick up to `top`, an
+ * arm `at` wide at each side (boxes until 2026-12-24, on the phone's own models). Every edge a
+ * visitor sees is rolled; the back's own back is plain, and faces hidden in one another are left
+ * out. `plain`: square corners (B.pad), for a settee: Crosby's draws 147 of them.
+ */
+function upholstery(B, w, d, y0, seatH, top, bt, at, plain = false) {
+  B.at([0, y0, 0], () => B.pad(w, d, seatH - y0, 0.06, plain, true));
+  const yb = plain ? y0 : seatH - 0.06;
+  B.quad([w / 2, yb, -d / 2], [-w / 2, yb, -d / 2], [-w / 2, top, -d / 2], [w / 2, top, -d / 2], [[0, 0], [w, 0], [w, top - yb], [0, top - yb]]);
+  B.at([0, (seatH - 0.06 + top) / 2, -d / 2], () => B.pad(w, top - seatH + 0.06, bt, 0.055, plain, true), 0, Math.PI / 2);
+  for (const sx of [-1, 1]) B.at([sx * (w - at) / 2, seatH - 0.07, bt / 2 - 0.02], () => B.pad(at, d - bt + 0.04, 0.27, 0.045, plain, true));
+}
 
 /**
  * A bed's mattress and pillows, stuffed and rounded (owner 2026-12-19: "those mattresses and
@@ -592,7 +660,7 @@ export const FAMILIES = {
         const splay = style === 'windsor' || style === 'windsor_low' || style === 'rocker' || style === 'stool' ? 0.04 : style === 'bentwood' ? 0.03 : 0;
         if (style === 'ladderback' || style === 'hall' || style === 'pressed' || style === 'parlour') {
           const top = sz < 0 ? (style === 'parlour' ? seatH + 0.08 : seatH) : seatH;
-          B.box(x - legT / 2, rocker ? 0.05 : 0, z - legT / 2, x + legT / 2, top, z + legT / 2, '-y');
+          B.box(x - legT / 2, rocker ? 0.05 : 0, z - legT / 2, x + legT / 2, top, z + legT / 2, top > seatH ? '-y' : '-y+y');   // its head is inside the seat
         } else B.rod([x + sx * splay, rocker ? 0.05 : 0, z + sz * splay], [x, seatH, z], legT / 2, 5);
       }
       if (style === 'ladderback' || style === 'pressed' || style === 'hall') for (const y of [0.15, 0.28]) {
@@ -604,14 +672,13 @@ export const FAMILIES = {
     });
     B.as(seatRole, () => {
       if (style === 'club' || style === 'easy') {
-        B.box(-sw / 2, 0.1, -sd / 2, sw / 2, seatH, sd / 2);
-        B.box(-sw / 2, seatH, -sd / 2, sw / 2, h, -sd / 2 + 0.18);
-        for (const sx of [-1, 1]) B.box(sx > 0 ? sw / 2 - 0.12 : -sw / 2, seatH, -sd / 2 + 0.18, sx > 0 ? sw / 2 : -sw / 2 + 0.12, seatH + 0.2, sd / 2);
+        upholstery(B, sw, sd, 0.1, seatH, h, 0.18, 0.12);
         return;
       }
       if (style === 'bentwood') B.cyl(0, 0, seatH - 0.03, seatH, sw * 0.48, sw * 0.48, turned(sw * 0.48, 10));
       else if (style === 'windsor' || style === 'windsor_low' || style === 'rocker') B.box(-sw / 2, seatH - 0.04, -sd / 2, sw / 2, seatH, sd / 2);
-      else B.box(-sw / 2, seatH - 0.035, -sd / 2, sw / 2, seatH + (p.upholstered ? 0.04 : 0), sd / 2);
+      else if (p.upholstered) B.at([0, seatH - 0.035, 0], () => B.pad(sw, sd, 0.075, 0.045, true));
+      else B.box(-sw / 2, seatH - 0.035, -sd / 2, sw / 2, seatH, sd / 2);
     });
     B.as(p.upholstered && style === 'parlour' ? 'cloth' : 'frame', () => {
       const top = h, y0 = seatH;
@@ -637,10 +704,13 @@ export const FAMILIES = {
         B.lathe(0, back - 0.04, [[sw * 0.34, top - 0.05], [sw * 0.34, top - 0.02]], 8);
       } else {
         // a framed back (pressed-back, balloon-back, hall chair, parlour chair)
-        for (const sx of [-1, 1]) B.box(sx * (sw / 2 - 0.05) - legT / 2, y0, back - 0.03, sx * (sw / 2 - 0.05) + legT / 2, top, back);
-        B.box(-sw / 2 + 0.05, top - (style === 'hall' ? 0.25 : 0.12), back - 0.03, sw / 2 - 0.05, top, back);
+        for (const sx of [-1, 1]) B.box(sx * (sw / 2 - 0.05) - legT / 2, y0, back - 0.03, sx * (sw / 2 - 0.05) + legT / 2, top, back, '-y');
+        B.box(-sw / 2 + 0.05, top - (style === 'hall' ? 0.25 : 0.12), back - 0.03, sw / 2 - 0.05, top, back, '-x+x');   // its ends are inside the posts
         if (style !== 'parlour') B.box(-sw * 0.12, y0, back - 0.025, sw * 0.12, top - 0.1, back - 0.005);
-        else B.box(-sw / 2 + 0.07, y0 + 0.08, back - 0.02, sw / 2 - 0.07, top - 0.06, back + 0.02);
+        else {   // the stuffed back, puffing forward from its board
+          B.quad([sw / 2 - 0.07, y0 + 0.08, back - 0.02], [-sw / 2 + 0.07, y0 + 0.08, back - 0.02], [-sw / 2 + 0.07, top - 0.06, back - 0.02], [sw / 2 - 0.07, top - 0.06, back - 0.02], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+          B.at([0, (y0 + top + 0.02) / 2, back - 0.02], () => B.pad(sw - 0.14, top - y0 - 0.14, 0.05, 0.04, true, true), 0, Math.PI / 2);
+        }
       }
       if (p.arms && style !== 'windsor_low') for (const sx of [-1, 1]) {
         B.box(sx * (sw / 2) - 0.025, y0 + 0.2, back, sx * (sw / 2) + 0.025, y0 + 0.23, sd / 2 - 0.02);
@@ -686,13 +756,11 @@ export const FAMILIES = {
       return;
     }
     // a settee or sofa: show-wood frame, upholstered seat, back and arms
-    B.as('frame', () => legs4(B, w, d, 0.14, 0.03, 0.05, true));
+    B.as('frame', () => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.rod([sx * (w / 2 - 0.055), 0, sz * (d / 2 - 0.055)], [sx * (w / 2 - 0.055), 0.14, sz * (d / 2 - 0.055)], 0.025, sz > 0 ? 4 : 3); });   // the back pair stand in the seat's shade
     B.as('cloth', () => {
-      B.box(-w / 2, 0.14, -d / 2, w / 2, seatH, d / 2);
-      B.box(-w / 2, seatH, -d / 2, w / 2, h - 0.06, -d / 2 + 0.14);
-      for (const sx of [-1, 1]) B.box(sx > 0 ? w / 2 - 0.1 : -w / 2, seatH, -d / 2 + 0.14, sx > 0 ? w / 2 : -w / 2 + 0.1, seatH + 0.2, d / 2);
+      upholstery(B, w, d, 0.14, seatH, h - 0.06, 0.14, 0.1, style === 'settee');
     });
-    B.as('frame', () => B.box(-w / 2 - 0.01, h - 0.06, -d / 2, w / 2 + 0.01, h, -d / 2 + 0.06));
+    B.as('frame', () => B.box(-w / 2 - 0.01, h - 0.06, -d / 2, w / 2 + 0.01, h, -d / 2 + 0.06, '-y'));
   },
 
   /** A stool: a round or square seat on splayed legs with a rung. */
@@ -1298,13 +1366,15 @@ export const FAMILIES = {
       if (p.rail) B.as('rail', () => B.at([0, top, 0], () => B.lathe(0, 0, [[0.015, -w / 2 - 0.04], [0.015, w / 2 + 0.04]], 5), 0, 0, Math.PI / 2));
       return;
     }
-    // folds: a zigzag of vertical faces across the panel's width
-    const n = p.folds ?? 4, amp = d / 2;
+    // folds: a zigzag of vertical faces across the panel's width, shaded as the soft wave it stands
+    // for: the cloth leans one way at every ridge and the other in every valley, so each pleat runs
+    // from light to shade and none has a crease (a plain average there would shade the panel flat)
+    const n = p.folds ?? 4, amp = d / 2, N = (k, s) => dirOf(B.m, [(k % 2 ? 0.55 : -0.55) * s, 0, s]);
     B.as('body', () => {
       for (let k = 0; k < n * 2; k++) {
         const x0 = -w / 2 + (k * w) / (n * 2), x1 = -w / 2 + ((k + 1) * w) / (n * 2), z0 = (k % 2 ? amp : -amp), z1 = (k % 2 ? -amp : amp);
-        B.quad([x0, 0, z0], [x1, 0, z1], [x1, h, z1], [x0, h, z0], [[x0, 0], [x1, 0], [x1, h], [x0, h]]);
-        B.quad([x1, 0, z1], [x0, 0, z0], [x0, h, z0], [x1, h, z1], [[x1, 0], [x0, 0], [x0, h], [x1, h]]);
+        B.quad([x0, 0, z0], [x1, 0, z1], [x1, h, z1], [x0, h, z0], [[x0, 0], [x1, 0], [x1, h], [x0, h]], [N(k, 1), N(k + 1, 1), N(k + 1, 1), N(k, 1)]);
+        B.quad([x1, 0, z1], [x0, 0, z0], [x0, h, z0], [x1, h, z1], [[x1, 0], [x0, 0], [x0, h], [x1, h]], [N(k + 1, -1), N(k, -1), N(k, -1), N(k + 1, -1)]);
       }
     });
   },
@@ -1315,7 +1385,7 @@ export const FAMILIES = {
     // corners of what it covers and falls `drop` m, one soft shape, not a lid and four boards
     if (p.soft) {
       const r = Math.min(0.05, drop / 2);
-      B.as('body', () => {
+      B.as('body', () => B.soft(65, () => {
         // the top: the upper half of a soft shape, rolling down r m at the edges ...
         B.cushion(0, t - r, 0, w / 2, r, d / 2, 0.45, 0.3, 24, 6, true);
         // ... and the skirt, from the roll to `drop` under the top. A cloth over an edge does not
@@ -1346,7 +1416,7 @@ export const FAMILIES = {
           }
           above = below; v += fall;
         }
-      });
+      }));
       return;
     }
     B.as('body', () => {
@@ -1378,7 +1448,10 @@ export const FAMILIES = {
         const x0 = -w / 2 + k * w / n, x1 = x0 + w / n - (p.gap ?? 0.006);
         const hk = h * (lay ? 1 / n : (0.72 + 0.28 * ((k * 7) % 5) / 4));
         if (lay) B.box(-w / 2 + (k % 2) * 0.01, k * hk, -d / 2 + (k % 3) * 0.006, w / 2 - ((k + 1) % 2) * 0.01, (k + 1) * hk - 0.002, d / 2 - 0.004, k ? '' : '-y');
-        else if (p.round) B.at([(x0 + x1) / 2, Math.min(w / n, d) / 2 * 0.9, 0], () => B.lathe(0, 0, [[Math.min(x1 - x0, h) / 2, -d / 2], [Math.min(x1 - x0, h) / 2, d / 2]], 6), 0, Math.PI / 2);
+        else if (p.round) {   // a bolt of cloth, its rolled ends closed (an open six-sided tube until 2026-12-24)
+          const r = Math.min(x1 - x0, h) / 2;
+          B.at([(x0 + x1) / 2, Math.min(w / n, d) / 2 * 0.9, 0], () => B.lathe(0, 0, [[0, -d / 2], [r, -d / 2], [r, d / 2], [0, d / 2]], 8), 0, Math.PI / 2);
+        }
         else B.box(x0, 0, -d / 2 + ((k * 3) % 4) * 0.01, x1, hk, d / 2 - ((k * 5) % 3) * 0.01, '-y');
       }
     });
@@ -1438,28 +1511,34 @@ function pewEnds(B, w, h, d, p) {
   }
 }
 
-/** T-4075: HUNG_CLOTH's rows from the hem up: [height, half-width, fold depth], as shares of the
- *  piece's height, width and depth. The cloth is gathered to a fifth of its width at the peg. */
-export const HUNG_CLOTH = { folds: 3, rows: [[0, 0.5, 0.32], [0.3, 0.48, 0.28], [0.65, 0.42, 0.2], [0.88, 0.3, 0.1], [1, 0.1, 0.02]] };
+/** T-4075: HUNG_CLOTH's rows from the hem up: [height, half-width, fold depth, stand off the wall],
+ *  as shares of the piece's height, width and (the last two) depth. The cloth is gathered to a fifth
+ *  of its width at the peg and slopes out over its shoulders. */
+export const HUNG_CLOTH = { folds: 3, rows: [[0, 0.5, 0.3, 1], [0.3, 0.48, 0.27, 1], [0.65, 0.42, 0.2, 0.95], [0.88, 0.3, 0.1, 0.8], [1, 0.1, 0.02, 0.3]] };
+/**
+ * Its folds are waves of four points each (a ridge, a valley and the cloth's middle between them)
+ * falling away to the wall at both sides, shaded as one soft surface. Only the side toward the
+ * room is drawn: it hangs against a wall, and the triangles its hidden back took are the ones that
+ * round the folds (112 as before; the 1871 smooth sweep, 2026-12-24).
+ */
 function hungCloth(B, w, h, d) {
-  const n = HUNG_CLOTH.folds * 2;
-  const row = ([fy, fw, fd]) => {
-    const y = fy * h, hw = fw * w, a = fd * d;
-    return Array.from({ length: n + 1 }, (_, k) => [-hw + (k * 2 * hw) / n, y, d / 2 - (k % 2 ? 2 * a : 0)]);
-  };
+  const n = HUNG_CLOTH.folds * 4;
+  const row = ([fy, fw, fd, off]) => Array.from({ length: n + 1 }, (_, k) => {
+    const s = (2 * k) / n - 1, wave = Math.cos((k * Math.PI) / 2);
+    return [s * fw * w, fy * h, -d / 2 + d * (off * (1 - 0.45 * s ** 4) - fd * (1 - wave))];
+  });
   const rows = HUNG_CLOTH.rows.map(row);
-  for (let r = 0; r + 1 < rows.length; r++) {
-    const lo = rows[r], hi = rows[r + 1];
-    for (let k = 0; k < n; k++) {
-      const a = lo[k], b = lo[k + 1], c = hi[k + 1], e = hi[k];
-      B.quad(a, b, c, e, [[a[0], a[1]], [b[0], b[1]], [c[0], c[1]], [e[0], e[1]]]);
-      B.quad(b, a, e, c, [[b[0], b[1]], [a[0], a[1]], [e[0], e[1]], [c[0], c[1]]]);
+  B.soft(75, () => {
+    for (let r = 0; r + 1 < rows.length; r++) {
+      // the front, and a side back to the wall at each end
+      const wall = ([x, y]) => [x, y, -d / 2], ends = (q) => [wall(q[0]), ...q, wall(q[n])];
+      const lo = ends(rows[r]), hi = ends(rows[r + 1]);
+      for (let k = 0; k + 1 < lo.length; k++) {
+        const q = [lo[k], lo[k + 1], hi[k + 1], hi[k]];
+        B.quad(...q, q.map(([x, y, z]) => [k && k <= n ? x : z, y]));
+      }
     }
-    // its sides, back to the wall
-    const [l0, l1, r0, r1] = [lo[0], hi[0], lo[n], hi[n]];
-    B.quad([l0[0], l0[1], -d / 2], l0, l1, [l1[0], l1[1], -d / 2], [[-d / 2, l0[1]], [d / 2, l0[1]], [d / 2, l1[1]], [-d / 2, l1[1]]]);
-    B.quad(r0, [r0[0], r0[1], -d / 2], [r1[0], r1[1], -d / 2], r1, [[-d / 2, r0[1]], [d / 2, r0[1]], [d / 2, r1[1]], [-d / 2, r1[1]]]);
-  }
+  });
 }
 
 /** A4: a pressed-glass water goblet's bowl radius and height (m): ours, the common size of the kind. */

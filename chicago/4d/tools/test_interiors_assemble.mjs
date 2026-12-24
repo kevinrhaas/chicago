@@ -163,7 +163,10 @@ function faultsOf(plan, mesh) {
         const len = Math.hypot(...g);
         if (len < 1e-9) { F.push(`class ${c.material}: triangle ${i / 3} is empty`); break; }
         const dot = (g[0] * c.normal[P[0]] + g[1] * c.normal[P[0] + 1] + g[2] * c.normal[P[0] + 2]) / len;
-        if (dot < 0.999) { F.push(`class ${c.material}: triangle ${i / 3} faces away from its normal`); break; }
+        // a run cove, a storey's cove and a turned rose shade as curves (2026-12-24: the 1871 smooth
+        // sweep, round 3), so a corner's normal may stand up to 53 degrees off its flat face; no other may
+        const curved = c.tags && [TAG.trim, TAG.ceiling].includes(c.tags[i / 3]);
+        if (dot < (curved ? 0.6 : 0.999)) { F.push(`class ${c.material}: triangle ${i / 3} faces away from its normal`); break; }
       }
     }
   }

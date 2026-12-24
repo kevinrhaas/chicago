@@ -254,6 +254,19 @@ export function ceilingAt(regions, x, z) {
   return valueIn(regionAt(regions, x, z), x, z);
 }
 
+/**
+ * A storey's plaster cove shades as the hollow curve it is, not as a flat slope: at its foot it
+ * faces the room as the wall does, at its head it faces down as the ceiling does (2026-12-24).
+ */
+function coveNormals(ceiling, plane, poly) {
+  const g = Math.hypot(plane[0], plane[1]), { form, height_m, cove_m } = ceiling ?? {};
+  if (form !== 'coved' || g < 1e-6) return null;
+  return poly.map(([x, z]) => {
+    const t = Math.max(0, Math.min(1, (height_m - planeAt(plane, x, z)) / cove_m)) * (Math.PI / 2);
+    return [plane[0] / g * Math.sin(t), -Math.cos(t), plane[1] / g * Math.sin(t)];
+  });
+}
+
 /** Split convex pieces by the regions and planes of a ceiling: [{ poly, plane, region }]. */
 function ceilingPieces(pieces, regions) {
   const out = [];
@@ -313,18 +326,20 @@ class Builder {
    * A convex polygon of 3D points facing `normal`, drawn as a fan. `normals` (one a point, unit)
    * shades a facet of a round thing as the curve it stands for (a column's shaft, an engine's
    * cylinder: the 1871 smooth sweep, 2026-12-24); the winding is still taken from `normal`.
+   * `tint` is one colour, or a colour a point (a drape's folds, light on the ridge and dark in the fall).
    */
   poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0, finish = 0, normals = null) {
     // drop a corner within 10 µm of the line of its neighbours: a float32 sliver's winding is noise
     pts = pts.slice(); uvs = uvs.slice();
     if (normals) normals = normals.slice();
+    const tints = Array.isArray(tint?.[0]) ? tint.slice() : null;
     for (let i = 0; pts.length >= 3 && i < pts.length;) {
       const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
       const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], el = Math.hypot(ex, ey, ez);
       const wx = b[0] - a[0], wy = b[1] - a[1], wz = b[2] - a[2];
       const off = el < 1e-9 ? Math.hypot(wx, wy, wz)
         : Math.hypot(wy * ez - wz * ey, wz * ex - wx * ez, wx * ey - wy * ex) / el;
-      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); normals?.splice(i, 1); i = 0; } else i++;
+      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); normals?.splice(i, 1); tints?.splice(i, 1); i = 0; } else i++;
     }
     if (pts.length < 3) return;
     // wind it so its face looks along `normal` (three draws counter-clockwise as the front)
@@ -334,13 +349,14 @@ class Builder {
       gx += (a[1] - b[1]) * (a[2] + b[2]); gy += (a[2] - b[2]) * (a[0] + b[0]); gz += (a[0] - b[0]) * (a[1] + b[1]);
     }
     if (Math.hypot(gx, gy, gz) / 2 < AREA_EPS) return;
-    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); normals?.reverse(); }
+    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); normals?.reverse(); tints?.reverse(); }
     const p = this.part(cls, level);
     const base = p.pos.length / 3;
     // T-4086: reserve colour bytes only for classes with tinted faces. A tint is
     // a multiplier in linear RGB, packed as three normalized bytes.
     // A4 (finish.mjs): a face's finish (glass, metal, painted iron) rides a byte a vertex, as a pattern does
-    if (tint || pattern || finish) (p.tints ??= []).push({ base, n: pts.length, tint, pattern, finish });
+    if (tints) tints.forEach((t, i) => (p.tints ??= []).push({ base: base + i, n: 1, tint: t, pattern, finish }));
+    else if (tint || pattern || finish) (p.tints ??= []).push({ base, n: pts.length, tint, pattern, finish });
     for (let i = 0; i < pts.length; i++) {
       p.pos.push(pts[i][0], pts[i][1], pts[i][2]);
       const n = normals ? normals[i] : normal;
@@ -834,7 +850,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       for (const { poly, plane } of ceilingPieces(ceil, regions)) {
         const len = Math.hypot(plane[0], 1, plane[1]);
         B.poly(cc, L, poly.map(([x, z]) => [x, y0 + planeAt(plane, x, z), z]), poly,
-          [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling);
+          [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling, null, 0, 0, coveNormals(r.ceiling, plane, poly));
       }
     }
     // an open-joisted room shows the joists under the boards of the floor above (T-4075)
@@ -1019,7 +1035,9 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
             if (!(hotel && finish)) B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
               [[u0, 0], [u1, 0], [u1, cb], [u0, cb]], [inward[0], 0, inward[1]], TAG.trim);
             B.poly(cc, L, [off(u0, y(-ch + cb), cf), off(u1, y(-ch + cb), cf), off(u1, y(-0.002), cp), off(u0, y(-0.002), cp)],
-              [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim);
+              [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim, null, 0, 0,
+              // hollow, as a run cove is: it leaves the fascia facing the room and meets the ceiling facing down
+              [[inward[0], 0, inward[1]], [inward[0], 0, inward[1]], [0, -1, 0], [0, -1, 0]]);
           }
         }
       }
