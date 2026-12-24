@@ -976,6 +976,64 @@ export function drawElectrical(record,datum,bottom,api) {
       }
     }
   }
+  // T-4592. The two great plaques that flank the pylons (Official Guide
+  // pp. 53–54; Newberry 417261 and 416134): forty feet high, green, the word
+  // LIGHT low on the north one. Stellar Energy is drawn as rays, rings and
+  // stars and Atomic Energy as orbits; the sculptured figures are left out
+  // (L-1933-electrical-plaques-4592).
+  const word=signWriter(datum,api);
+  for (const [i,name] of [[3,'LIGHT'],[8,'ENERGY']]) {
+    const {pts,height_m}=record.parts[i], f=frame(pts[3],pts[2]), {w}=f;
+    const lo=6.48, hi=Math.min(18.1,height_m-.3), h=hi-lo, field='#6c9a66', cut='#4b7349', lift='#a5c79b', pale='#dbe8cf';
+    f.ledge(0,w,lo,hi,field,.22,'#557f52');
+    f.ledge(0,w,4.2,lo,'#40344c',1.82);
+    // A raised border, as the postcards frame each plaque.
+    const d=.235;
+    for (const [x0,x1,y0,y1] of [[.25,w-.25,lo+.25,lo+.43],[.25,w-.25,hi-.43,hi-.25],[.25,.43,lo+.25,hi-.25],[w-.43,w-.25,lo+.25,hi-.25]])
+      f.panel(x0,x1,y0,y1,lift,d);
+    // A thin mark between two points of the face, x across and y up.
+    const mark=(x0,y0,x1,y1,t,tint)=>{
+      const L=Math.hypot(x1-x0,y1-y0), nx=-(y1-y0)/L*t/2, ny=(x1-x0)/L*t/2;
+      const P=(x,y)=>api.vertex(f.xy(x,d),datum+y,tint);
+      P(x0-nx,y0-ny); P(x1-nx,y1-ny); P(x1+nx,y1+ny);
+      P(x0-nx,y0-ny); P(x1+nx,y1+ny); P(x0+nx,y0+ny);
+    };
+    const arc=(cx,cy,rx,ry,a0,a1,n,t,tint,tilt=0)=>{
+      const at=a=>{const x=rx*Math.cos(a), y=ry*Math.sin(a); return [cx+x*Math.cos(tilt)-y*Math.sin(tilt),cy+x*Math.sin(tilt)+y*Math.cos(tilt)];};
+      for (let j=0;j<n;j++) {
+        const p=at(a0+(a1-a0)*j/n), q=at(a0+(a1-a0)*(j+1)/n);
+        if (Math.min(p[0],q[0])>.6 && Math.max(p[0],q[0])<w-.6 && Math.min(p[1],q[1])>lo+.6 && Math.max(p[1],q[1])<hi-.6) mark(...p,...q,t,tint);
+      }
+    };
+    const star=(x,y,r)=>{mark(x-r,y,x+r,y,.07,pale); mark(x,y-r,x,y+r,.07,pale); mark(x-r*.5,y-r*.5,x+r*.5,y+r*.5,.05,pale); mark(x-r*.5,y+r*.5,x+r*.5,y-r*.5,.05,pale);};
+    const n=api.light?8:16;
+    if (i===3) {
+      // Rays from a star high on the right, and the rings of its light.
+      const cx=w*.68, cy=lo+h*.74;
+      for (let j=0;j<(api.light?7:13);j++) {
+        const a=Math.PI*(.56+j*(api.light?.2:.1)), r1=h*(j%2?.52:.74);
+        const x1=Math.max(.7,Math.min(w-.7,cx+r1*Math.cos(a))), y1=Math.max(lo+2.6,Math.min(hi-.7,cy+r1*Math.sin(a)));
+        mark(cx+.9*Math.cos(a),cy+.9*Math.sin(a),x1,y1,j%2?.06:.1,j%2?cut:lift);
+      }
+      for (const r of [.55,1.5,2.6]) arc(cx,cy,r,r,0,2*Math.PI,r<1?n:2*n,.08,r<1?pale:cut);
+      star(cx,cy,.42);
+      for (const [x,y,r] of [[.2,.86,.3],[.34,.6,.22],[.86,.42,.26],[.5,.92,.2]]) star(w*x,lo+h*y,r);
+      word({xy:(x,o)=>f.xy(x,d+o)},name,.75,lo+.95,1.05,pale,{depth:.05});
+      for (let j=0;j<3;j++) mark(.8,lo+.72-j*.13,.8+w*(.52-j*.07),lo+.72-j*.13,.04,cut);
+    } else {
+      // The cycles of the atoms: three orbits round a nucleus.
+      const cx=w*.47, cy=lo+h*.6;
+      for (const tilt of [0,Math.PI/3,-Math.PI/3]) arc(cx,cy,h*.36,h*.13,0,2*Math.PI,2*n,.09,tilt?cut:lift,tilt);
+      arc(cx,cy,.5,.5,0,2*Math.PI,n,.1,pale);
+      for (const [a,tilt] of [[.4,0],[2.6,Math.PI/3],[4.4,-Math.PI/3]]) {
+        const x=h*.36*Math.cos(a), y=h*.13*Math.sin(a);
+        star(cx+x*Math.cos(tilt)-y*Math.sin(tilt),cy+x*Math.sin(tilt)+y*Math.cos(tilt),.24);
+      }
+      const size=1.05, len=size*((name.length-1)*1.07+.9);
+      word({xy:(x,o)=>f.xy(x,d+o)},name,w-.75-len,lo+.95,size,pale,{depth:.05});
+      for (let j=0;j<3;j++) mark(w-.8-w*(.52-j*.07),lo+.72-j*.13,w-.8,lo+.72-j*.13,.04,cut);
+    }
+  }
   // Water Gate on sheet 2. Fit the flight to the reconstructed bank.
   const low=datum-2.24, high=datum+.06;
   function tread(i,e,w,s,n,y) {

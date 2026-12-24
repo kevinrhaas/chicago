@@ -49,10 +49,10 @@ export function drawHollywoodStudios(record,datum,bottom,api) {
   k.ring(k.circle(dc,dr+.05,D),g,.55,foot);
   for (const t of [.38*Math.PI,1.17*Math.PI])
     k.post([dc[0]+(dr+.07)*Math.cos(t),dc[1]+(dr+.07)*Math.sin(t)],.045,4.85,drum.height_m-.6,'#d8a9a4',4);
-  // SOUND STAGE stands on the rim, centred to the north-west.
+  // SOUND STAGE stands on the rim, centred on the approach walk (T-4592).
   const round=(r,th0)=>({xy:(x,d)=>[dc[0]+(r+d)*Math.cos(th0+x/r),dc[1]+(r+d)*Math.sin(th0+x/r)]});
   const ss='SOUND STAGE', sz=1.7;
-  word(round(dr-.1,.75*Math.PI),ss,-measure(ss,sz)/2,drum.height_m+.05,sz,gold,{depth:.14});
+  word(round(dr-.1,.86*Math.PI),ss,-measure(ss,sz)/2,drum.height_m+.05,sz,gold,{depth:.14});
   // The blue canopy round the drum's foot, on slim columns, glazed doors under it.
   const from=.25*Math.PI, to=1.15*Math.PI, A=light?16:28;
   const angle=f=>from+(to-from)*f;
