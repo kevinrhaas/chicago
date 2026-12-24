@@ -3,7 +3,7 @@
 // Each axis gives a location and two turn centres in metres east and north.
 // The clearance test checks both sides of the loop against the rendered fair.
 // T-4403: fair-crowd-1933.js adds generated circuits for a July Saturday.
-import {saturdayAxes1933,saturdayWatchers1933,saturdayDrive1933,saturdayKnots1933} from './fair-crowd-1933.js';
+import {saturdayAxes1933,saturdayWatchers1933,saturdayDrive1933,saturdayKnots1933,saturdayStands1933} from './fair-crowd-1933.js';
 import {enchantedPlay1933 as play} from './enchanted-play-1933.js';
 const axes = [
   ["Shedd Aquarium entrance terrace",1919.26,-2092.35,1941.16,-2079.74],
@@ -286,12 +286,16 @@ const queues = [
 // Round each end with six short chords. The two streams pass 1.8 m
 // apart. Start and finish at exactly the same point on a straight.
 function circuit(e,n,x,y) {
+  return loop1933(e,n,x,y,.9);
+}
+// T-4597: the same loop with its two lanes `r` m either side of the axis.
+export function loop1933(e,n,x,y,r=.9) {
   const h = Math.atan2(y-n,x-e);
   const path = [];
   function bend(a,b,angle) {
     for (let i=0; i<=6; i++) {
       const t = angle + i*Math.PI/6;
-      path.push([a + .9*Math.cos(t), b + .9*Math.sin(t)]);
+      path.push([a + r*Math.cos(t), b + r*Math.sin(t)]);
     }
   }
   bend(x,y,h-Math.PI/2);
@@ -301,6 +305,10 @@ function circuit(e,n,x,y) {
   path.push(start);
   return path;
 }
+// T-4597: a pushed roller chair's loop (tools/fair_crowd_1933.mjs, roller-chairs-1933.js):
+// its lanes lie `radius` m either side of the axis, and it is indexed `wider` m
+// broader than a walker's path.
+export const CHAIR_TOUR_1933=Object.freeze({radius:1.5,wider:.2});
 
 export function fairCircuits1933({saturday=true}={}){
   const people=[];
@@ -353,6 +361,12 @@ export function fairCircuits1933({saturday=true}={}){
       id:'knot_1933_'+i+'_'+k, site, role:'visitor', action:'idle', knot:i,
       sex:(i+k)%2?'m':'f', dy:kind==='drive'?DRIVE_1933.lift:.082, ...(kind==='drive'?{drive:true}:{}), e,n,yaw});
   }
+  // T-4597: single standing people: the crowd before the Midway's show fronts as
+  // the street photograph has it, and onlookers where a visitor lands. About two
+  // in five are women.
+  if(saturday)for(const [i,[site,kind,e,n,yaw]] of saturdayStands1933.entries())people.push({
+    id:'stand_1933_'+i, site, role:'visitor', action:'idle', sex:(i*7+3)%5<2?'f':'m',
+    dy:kind==='drive'?DRIVE_1933.lift:.082, ...(kind==='drive'?{drive:true}:{}), e,n,yaw});
   return people;
 }
 

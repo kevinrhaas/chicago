@@ -94,3 +94,39 @@ The round-7 audit stood on the Midway's east walk and saw "a broad empty concret
 The fair's people source grows from 5,959 to 7,327. Within 30 m of the audit's Midway stand there are 82 where there were 46; within 60 m, 212 against 134. The Hall of Science court has 131 within 30 m against 44, the Field Museum's north lawn 81 within 60 m against 15, and the spawn 191 within 60 m against 155. A device draws the nearest of them first up to its own cap (560 on Light, 1,560 on Full), so the caps and the cost on a phone do not change: the people near the visitor are simply more.
 
 What was sold where is unchanged and still as [FAIR-VENDORS.md](FAIR-VENDORS.md) and [STALLS.md](STALLS.md) record. No roving hawkers, balloon men or barkers are added: no source found describes them at this fair. The roller chairs stay parked until hired ([ROLLER-CHAIRS.md](ROLLER-CHAIRS.md)). The walks' and knots' places, sizes and number are illustrative (L-1933-drive-strollers-4575, L-1933-standing-knots-4575, L-1933-gate-queues-4575). `tools/test_fair_strollers_1933.mjs` keeps every walker on the drive off the vehicle lanes and on the drive's surface, every knot's members 0.8 m apart and facing its centre, and everyone clear of walls, kiosks, lamps, benches and the string-light poles.
+
+### What a phone sees: parties where a visitor lands, the Midway as photographed, chairs in use (T-4597)
+
+The owner walks the fair on a phone, and round 7's phone pictures still read thin. A phone on Light detail draws at most 60 people as bodies, the nearest in view first, and its upright screen sees only about 28 degrees either side of straight ahead. A person has to be within about 30 m and inside that narrow cone to read as a person. The crowd lay evenly all round each stand, so most of those 60 were beside or behind the visitor.
+
+**Measured before** (390 by 780, Light, 10 s and 30 s after load; "in view" is the cone ahead):
+
+| Stand | People within 40 m / 100 m | In view within 40 m / 100 m | Bodies drawn in view |
+| --- | --- | --- | --- |
+| The arrival at the North Entrance | 82 / 371 at 10 s, 83 / 370 at 30 s | 25 / 178, 25 / 178 | 13, then 29 |
+| The Midway's east walk (2238, -4480, facing 214°) | 158 / 459, 151 / 454 | 24 / 29, 25 / 29 | 20, 20 |
+| The Hall of Science court | 201 / 517, 197 / 513 | 37 / 150, 38 / 153 | 24, 23 |
+| The 23rd Street entrance | 131 / 220, 132 / 219 | 15 / 34, 12 / 31 | 15, 15 |
+
+Of the 241 places a visitor can be set down inside the fair's ground, 190 had four people or fewer in view within 40 m.
+
+**What changed** (`tools/fair_crowd_1933.mjs`, which now also reads `data/goto/1933.json`):
+
+- **Parties in the view ahead.** At the arrival, at each tour anchor and at each Go to stand inside the fair (205 places) parties are laid in the cone ahead, 3.6 to 30 m out, on paving and in sight of the stand, until it holds 50 people at the arrival, 42 at an anchor or 26 at a Go to stand: knots of two to four, one or two onlookers turned to what the stand looks at, and short walks across the view. Where the cone is mostly lawn, water or wall, the walks up to 62 degrees either side take a smaller number. The first 10 m straight ahead stay open and each stand keeps 3.4 m clear (L-1933-landing-parties-4597). Only 34 of the 205 cones can be filled: most Go to stands face a wall 8 to 12 m off.
+- **The Midway as photographed.** The [Midway street photograph](https://chicagology.com/centuryprogress/1933fair13/) ([copy](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg)) was counted by zone, right to left: about 10 people before Carter's posters, about 42 packed at Carter's entrance and ticket booth, about 25 before the two-headed-baby front, about 28 before the sea-monster front and the Odditorium, and 22 to 25 walking or standing in the street. That is about 130 people in some 75 m of street. The count is a reading of a 934 by 557 scan in which heads overlap. The model now stands 105 single visitors against those fronts in staggered rows a metre apart: 52 at Carter's (42 of them at its entrance), then 25, 10 and 18 at the three fronts north of it. The people in the street are the drive's edge walkers and knots of round 7 (L-1933-midway-photo-crowd-4597).
+- **Roller chairs in use.** Eleven chairs tour the courts, each pushed by a student with a rider seated ([ROLLER-CHAIRS.md](ROLLER-CHAIRS.md#chairs-in-use-t-4597)).
+- **Walks withdrawn where the ground changed.** This round lawn panels were laid in the Hall of Science court and a ticket booth was rebuilt at the North Entrance. Nineteen hand-laid parties whose paths now cross them are withdrawn on the Saturday, and the generator lists them itself each time it runs (`saturdayWithdrawn1933`, L-1933-surveyed-walks-withdrawn-4597). Nobody is laid on grass.
+
+**Measured after**, same stands and seconds:
+
+| Stand | People within 40 m / 100 m | In view within 40 m / 100 m | Bodies drawn in view |
+| --- | --- | --- | --- |
+| The arrival at the North Entrance | 107 / 431, 112 / 429 | 51 / 217, 53 / 216 | 25, 21 |
+| The Midway's east walk | 206 / 533, 205 / 531 | 104 / 114, 103 / 113 | 24, 25 |
+| The Hall of Science court | 147 / 323 | 7 / 46, 8 / 47 | 10, 10 |
+| The 23rd Street entrance | 129 / 243 at 30 s | 24 / 43 | 24 |
+
+The arrival has twice the people in view within 40 m and the Midway stand four times. The Hall of Science court has fewer: its tour anchor (2047.66, -3003.34, facing 234°) now looks straight across the north lawn panel, and the people are on the walks either side. Moving that anchor is left to whoever owns the scene file. The bodies a phone draws in view did not rise at the Midway stand, where 136 people stand within 28 m all round and those close beside the visitor still take body places; the rest of the crowd in view is drawn as flat figures, which at 15 to 30 m reads as a crowd (compare the round's phone pictures). In the first seconds after load some bodies wait for their dress to arrive; that is the people layer's loading order and is not changed here.
+
+The fair's people source grows from 7,348 to 9,123. The caps (560 on Light, 1,560 on Full) are unchanged. The sellers were searched for once more and none is added on foot ([FAIR-VENDORS.md](FAIR-VENDORS.md#sellers-on-foot-what-the-sources-name-t-4597)).
+

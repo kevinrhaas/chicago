@@ -8,7 +8,8 @@ import {loadHeightfield} from './measure_anchors.mjs';
 import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
 import {fairVendors1933} from '../renderers/web/js/fair-vendors-1933.js';
 import {fairStrollers1933} from '../renderers/web/js/fair-strollers-1933.js';
-import {fairExtras1933,rowDistance1933,DRIVE_1933} from '../renderers/web/js/fair-circuits-1933.js';
+import {fairExtras1933,rowDistance1933,DRIVE_1933,loop1933,CHAIR_TOUR_1933} from '../renderers/web/js/fair-circuits-1933.js';
+import {saturdayChairTours1933,saturdayStands1933,saturdayWithdrawn1933} from '../renderers/web/js/fair-crowd-1933.js';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next){
@@ -125,6 +126,30 @@ for(const [path,group] of circuits){
 }
 for(const r of [...fairUshers1933,...fairVendors1933])index([[r.e,r.n]],2.7,r.id);
 let count=0,metres=0,onDrive=0;
+const failed=[];
+// T-4597: each roller chair in use has a loop to itself, on the paving all the way
+// round and 0.8 m clear of walls, furniture and lanes; indexed 0.2 m broader than a
+// walker's path, so nobody below walks or stands within 0.95 m of its line.
+assert.ok(saturdayChairTours1933.length>=8,'chair tours '+saturdayChairTours1933.length);
+for(const [i,[site,e0,n0,e1,n1]] of saturdayChairTours1933.entries()){
+  const path=loop1933(e0,n0,e1,n1,CHAIR_TOUR_1933.radius);
+  assert.ok(Math.hypot(e1-e0,n1-n0)>=24,site+' tour length');
+  const check=(e,n)=>{
+    const tile=bucket(Math.floor(e/12),Math.floor(n/12)), at=site+' chair tour '+i+' at '+e.toFixed(2)+', '+n.toFixed(2);
+    assert.ok(!terrain.isWater(e,n)&&Math.abs(field.sample(e,n)-field.meta.max_m)<.01,at);
+    assert.ok(tile.paving.some(tri=>inside(e,n,tri)),at);
+    for(const {pts,r,id} of tile.avoid)assert.ok(!near(e,n,pts,r-1),at+' near '+id);
+  };
+  for(let k=1;k<path.length;k++){
+    const [e,n]=path[k-1],[x,y]=path[k],steps=Math.ceil(Math.hypot(x-e,y-n)/.25);
+    for(let j=0;j<=steps;j++)check(e+(x-e)*j/steps,n+(y-n)*j/steps);
+  }
+  for(let k=1;k<path.length;k++)index([path[k-1],path[k]],1.95+CHAIR_TOUR_1933.wider,'chair tour '+i);
+}
+// T-4597: a withdrawn surveyed walker is out of the list, and the standing crowd is in it.
+for(const id of saturdayWithdrawn1933)assert.ok(!all.some(p=>p.id===id||(id.endsWith('_')&&p.id.startsWith(id)&&/^\d+$/.test(p.id.slice(id.length)))),id+' still walks');
+assert.equal(all.filter(p=>p.id.startsWith('stand_1933_')).length,saturdayStands1933.length);
+assert.ok(saturdayStands1933.filter(r=>r[0]==='Midway show fronts').length>=90,'the Midway crowd of the street photograph');
 const drive=doc.batches.find(b=>b.id==='leif_eriksen');
 assert.equal(drive.lift_m,DRIVE_1933.lift);
 assert.ok(DRIVE_1933.axis+.9<=drive.width_m/2&&DRIVE_1933.axis-.9>=3.9);
@@ -157,18 +182,26 @@ for(const p of all){
       assert.ok(!near(e,n,pts,r-margin),at+' near '+id);
     }
   };
-  check(...path[0]);
-  for(let i=1;i<path.length;i++){
-    const [e,n]=path[i-1],[x,y]=path[i],len=Math.hypot(x-e,y-n);
-    metres+=len;
-    const steps=Math.ceil(len/.25);
-    for(let k=1;k<=steps;k++)check(e+(x-e)*k/steps,n+(y-n)*k/steps);
-  }
+  // STROLLERS_LIST=1 names everyone who fails instead of stopping at the first (after a
+  // court or a footprint changes under the surveyed walks).
+  const walk=()=>{
+    check(...path[0]);
+    for(let i=1;i<path.length;i++){
+      const [e,n]=path[i-1],[x,y]=path[i],len=Math.hypot(x-e,y-n);
+      metres+=len;
+      const steps=Math.ceil(len/.25);
+      for(let k=1;k<=steps;k++)check(e+(x-e)*k/steps,n+(y-n)*k/steps);
+    }
+  };
+  if(process.env.STROLLERS_LIST){
+    try{walk();}catch(error){failed.push(error.message);continue;}
+  }else walk();
   // Two people retain a body clearance of .75 m from any other path.
   if(p.path){
     for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,p.id);
   }else index(path,p.action==='sweep'?3.15:1.95,p.id);
 }
+if(failed.length){console.log(failed.join('\n'));console.log(failed.length,'fail');process.exit(1);}
 // T-4575: knots stand in twos to fours, each within 1.6 m of the rest and facing the middle.
 const knots=new Map();
 for(const p of [...all,...fairExtras1933()].filter(p=>p.knot!=null)){
@@ -187,7 +220,7 @@ for(const [k,g] of knots){
   }
 }
 assert.ok(onDrive>2000,'drive positions '+onDrive);
-console.log(all.length,'people,',children.length,'accompanied children,',Math.round(metres),'m,',count,'positions checked,',onDrive,'on the drive,',knots.size,'knots');
+console.log(all.length,'people,',children.length,'accompanied children,',Math.round(metres),'m,',count,'positions checked,',onDrive,'on the drive,',knots.size,'knots,',saturdayStands1933.length,'standing,',saturdayChairTours1933.length,'chair tours,',saturdayWithdrawn1933.length,'surveyed walks withdrawn');
 // Check every waiting visitor against the walkable ground, overhead
 // shelter, columns and railings. Keep the entire boarding area clear.
 const T=await import('three');
