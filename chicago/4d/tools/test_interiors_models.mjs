@@ -177,7 +177,13 @@ test('every generated seat faces the room: its back (the top 15%) stands at -z o
   for (const [id, m] of Object.entries(mk.models)) {
     if (!m.glb || !SEATS.test(id)) continue;
     const t = (m.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-    const P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    let P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    // a run's ends (a Gothic pew's pointed end panels) may stand above its back: judge its middle (T-4580)
+    if (m.glb.run) {
+      const xs = P.map((q) => q[0]), xc = (Math.min(...xs) + Math.max(...xs)) / 2, hw = (Math.max(...xs) - Math.min(...xs)) / 2;
+      const zs0 = P.map((q) => q[2]), z0 = Math.min(...zs0), z1 = Math.max(...zs0);
+      P = P.filter((q) => Math.abs(q[0] - xc) < 0.5 * hw).concat([[xc, 0, z0], [xc, 0, z1]]);   // the whole depth kept
+    }
     const ys = P.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const zs = P.map((q) => q[2]), zc = (Math.min(...zs) + Math.max(...zs)) / 2, depth = Math.max(...zs) - Math.min(...zs);
     const top = P.filter((q) => q[1] > y0 + 0.85 * (y1 - y0));   // above a high chair's tray
