@@ -22,6 +22,8 @@ assert(out && ['desktop', 'mobile'].includes(size), 'supply OUT and optionally d
 fs.mkdirSync(out, { recursive: true });
 const viewport = size === 'desktop' ? { width: 1280, height: 800 } : { width: 390, height: 780 };
 const query = process.env.QUERY ?? '';
+// the hour the pictures are taken at (local solar time); morning light reads the street and the rooms
+const HOUR = process.env.HOUR ?? '10:30';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.wasm': 'application/wasm' };
@@ -60,6 +62,7 @@ try {
     a.renderer.setAnimationLoop(null);
     a.setAnimationHold(true);
   });
+  await page.evaluate((hour) => window.__chicago4d.timeOfDay?.set(hour, { transient: true }), HOUR);
   console.log('Ready', size, Math.round((Date.now() - t0) / 1000), 's');
   await page.waitForFunction(() => ['welcome', 'world'].includes(window.__chicago4d.welcome?.state));
   const how = await page.evaluate(async (id) => {
@@ -69,6 +72,15 @@ try {
     document.exitPointerLock?.();
     for (let el = a.renderer.domElement; el && el !== document.body; el = el.parentElement)
       for (const sib of el.parentElement.children) if (sib !== el) sib.style.setProperty('visibility', 'hidden', 'important');
+    if (!ie) {
+      // the town as it was (QUERY=interiors=0): the building's record read here, for the street view only
+      const EE = await import(new URL('../interiors/lib/early-entry.mjs', location.href));
+      const doc = await (await fetch(new URL(`../interiors/exteriors/${a.year ?? location.pathname.split('/').filter(Boolean).pop()}.json`, location.href))).json();
+      const ex = doc.buildings.find((b) => b.id === id), m = a.buildings?.matrixOf?.(id);
+      window.__shoot = { id, record: ex && m ? EE.earlyRecord(ex, m.elements) : null };
+      if (!window.__shoot.record) throw Error('no record for ' + id);
+      return { rows: 0, record: window.__shoot.record };
+    }
     const row = (ie?.landmarks ?? []).find((r) => r.id === id);
     if (!row) throw Error('no walkable row for ' + id + ': ' + JSON.stringify(a.problems.filter((q) => /interior/i.test(q)).slice(0, 5)));
     window.__shoot = { id };
@@ -103,9 +115,10 @@ try {
   const want = names.split(',');
   // the street: from the walk, below the stoop, facing the door
   const street = await page.evaluate(async () => {
-    const a = window.__chicago4d, ie = a.interiorEntry, row = ie.landmarks.find((r) => r.id === window.__shoot.id);
+    const a = window.__chicago4d, ie = a.interiorEntry;
+    const rec = ie ? ie.landmarks.find((r) => r.id === window.__shoot.id).landmark : window.__shoot.record;
     const D = await import(new URL('../interiors/lib/door.mjs', location.href));
-    const f = D.contextFrame(row.landmark), d = row.landmark.depth_m;
+    const f = D.contextFrame(rec), d = rec.depth_m;
     const [e, n] = D.toWorld(f, 0, -d / 2 - 5), [te, tn] = D.toWorld(f, 0, 0);
     return { e, n, y: a.terrain?.surfaceHeight?.(e, n) ?? 0, te, tn, pitch: 4 };
   });
@@ -122,6 +135,12 @@ try {
   }, street);
   console.log('Prepared');
   if (want.includes('street_shut')) await shoot('street_shut', street);
+  if (!(await page.evaluate(() => !!window.__chicago4d.interiorEntry))) {
+    // the town as it was: nothing to open or walk into
+    console.log('pageerrors', errors.length);
+    assert.deepEqual(errors, []);
+    process.exit(0);
+  }
   const inside = await page.evaluate(async () => {
     const a = window.__chicago4d, ie = a.interiorEntry, entry = ie.entries.get(window.__shoot.id);
     const D = await import(new URL('../interiors/lib/door.mjs', location.href));
