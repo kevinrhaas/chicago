@@ -861,7 +861,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     // where a dormer's ceiling meets the roof's, the step between them
     if (r.ceiling?.form !== 'void') for (const g of regions) if (g.dormer) dormerSteps(B, r, L, y0, g, regions, classOf(finishes, r.kind, 'ceiling'));
     // the walls, each edge of the outline, with every opening along it cut through
-    const wc = classOf(finishes, r.kind, 'walls');
+    const wc = (!hotel && !crosby && finish?.wallClass) || classOf(finishes, r.kind, 'walls');   // T-4583: a 1904 finish names the scan it lies over
     const ccw = signedArea(r.polygon) > 0;
     const m = r.polygon.length;
     for (let i = 0; i < m; i++) {
@@ -958,9 +958,9 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         if (finish?.wall) {
           // Sunlight follows the same cut as the wall so each side of the rail keeps its print.
           const lo = clip(s, [0, -1, REPEAT_M]), hi = clip(s, [0, 1, -REPEAT_M]);
-          const panel = finish.panel ?? PATTERN.walnut;
-          put('grained_wood', lo, panel);
-          receiver('grained_wood', lo, panel);
+          const panel = finish.panel ?? PATTERN.walnut, pc = finish.panelClass ?? 'grained_wood';
+          put(pc, lo, panel);
+          receiver(pc, lo, panel);
           put(wc, hi, finish.wall);
           receiver(wc, hi, finish.wall);
           continue;

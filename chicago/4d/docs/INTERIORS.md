@@ -1233,6 +1233,21 @@ reconstructed (L-1904-glessner-rooms-4583). The kitchen wing, the south wing's r
 courtyard and the bedrooms stay shut. `tools/test_interiors_glessner.mjs` walks in from Prairie
 Avenue to the library.
 
+**The 1904 rooms' finishes** (T-4583, `interiors/lib/cloth-patterns.mjs` `dwellingFinish`). The 1904
+room library names an oak parquet, papered and silk-papered plaster, a panelled dado under paper
+and oak panelling, and until this they were not drawn: every 1904 room stood in bare boards and
+white plaster. A dwelling's pattern array (T-4581) carries two more layers, each a multiplier
+dyeing a lighter scan to oak: `parquet`, a basket weave of foot squares over the board scan, and
+`oak_panel`, a framed panel two to the four-foot repeat over the plaster scan (the board scan's
+knots would show through it). `oak_panelling` stacks the panel to the ceiling (a reception hall),
+`panelled_dado_paper` and `oak_bookcases` stand it as a four-foot dado under the room's paper (a
+dining room, a library), and `papered_plaster` and `silk_paper_plaster` take the dwelling's papers
+by the room's use. `dwellingFinish` names the scan each lies over (`wallClass`, `panelClass`,
+`floorClass`); the room library's finish names stay out of `FINISH_CLASS`, so the lighting's bounce
+and the rooms seen through windows from the street (fake-rooms.mjs) still read these rooms as
+plaster and boards. Every figure is reconstructed (L-1904-room-finishes-4583). It serves the
+Glessner House and every Prairie Avenue house alike.
+
 **Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
 and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
 and lean-to, the stable basement), the district draft (its boxes and the glass and doors

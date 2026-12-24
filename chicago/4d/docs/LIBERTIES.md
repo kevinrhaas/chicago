@@ -53602,3 +53602,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A 1933 traffic count or a photograph of either drive during the fair.
 **Ticket:** T-4610.
 **Recorded:** 2026-12-25.
+
+### L-1904-room-finishes-4583 — The 1904 rooms' oak parquet, panelling, dados and papers
+
+**Decision:** Draw the finishes the 1904 room library names for the Prairie Avenue houses and the Glessner House, which until now stood in bare boards and white plaster: oak parquet floors, oak-panelled halls, an oak dado under paper in dining rooms and libraries, and papered parlours, stair halls and bedrooms.
+**Evidence:** None beyond the 1904 room library (interiors/library/rooms-1904.json), which names each room kind's floor, walls and ceiling, is itself graded reconstructed and cites no source for them. No account of the Glessner House's own interior finishes was read for this.
+**What is reconstructed:** Every figure. The parquet is a basket weave of foot squares, the panel a plain framed oak panel four feet high, and the papers are the 1871 houses' own drawn papers reused by room. The colours, the height of the dado, which rooms are papered rather than hung with cloth, and the pattern of every surface are ours. A library's walls are drawn as dado and paper behind its bookcases. Rugs named with the parquet come from the furnishing, not the floor.
+**How to resolve:** Match each house's rooms to period photographs and descriptions of its own interiors, room by room, beginning with the Glessner House's wallpapers and woodwork.
+**Ticket:** T-4583.
+**Recorded:** 2026-12-24.
