@@ -73,7 +73,8 @@ function frameOf(D, at, facing_deg, y) {
  * a walnut front in raised panels on a plinth, plain ends and back, and a top of walnut or marble.
  */
 function counterFront(L, { w, d = 0.75, h = 0.95, top = 'walnut' }) {
-  const hw = w / 2 + 0.012, hd = d / 2 + 0.012;
+  // the kit's top overhangs its carcase (3 cm, and as much again where the piece is stretched): stand clear of it
+  const hw = w / 2 + 0.075, hd = d / 2 + 0.04;
   L.box(WOOD, WALNUT, -hw, 0, -hd, hw, h - 0.03, hd);
   L.box(WOOD, [78, 54, 40], -hw - 0.012, 0, -hd - 0.012, hw + 0.012, 0.11, hd + 0.012);
   const n = Math.max(1, Math.round(w / 0.85)), pw = w / n;
