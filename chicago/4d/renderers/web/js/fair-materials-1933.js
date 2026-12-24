@@ -332,7 +332,8 @@ const panes=pigments([
 const turnsWood=pigments([0xbfa589,0xd6bd99,0xf2dfbc,0xfff0d3,0x97755c,0x795037,0x704930,0x573b30]);
 const wilsonPoles=pigments([0xa58456,0xcaa365,0xb48953,0xc69b63,0x98754c]);
 const stack=pigments([0x9e896e,0xbda88c,0xcbb9a4]);
-const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d]);
+const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d,
+  0x573a2e,0x6a4636,0x7f5642,0x94674d,0xa5775a,0xb58869,0xc39a7b,0xcfaa8c]); // the eight tones, T-4604
 const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197,
   0x453a31,0xa38462,0x89674b,0x9a7353,0x89705a,0xb7924e,0xc89c4e,0xbf9952,0xebbb59,
   0x4c5657,0xc6c6bf,0xb48046,0x373e40,0xd2a65a,0x764432,0xd2d5ce,0x959f9d,0xa8a99a,0xd9c59d]);
@@ -357,6 +358,10 @@ const brick=new Set(['common_brick_house']);
 const concrete=new Set(['soldier_field','urn','drinking','south_access_1933']);
 // T-4598. The lagoon's bank wall and its coping (shore-1933.js) are cast concrete.
 concrete.add('lagoon_shore_1933');
+// T-4605. Jantzen's Beach (lake-shore-1933.js): canvas umbrellas, timber decks, painted board.
+boarded.add('jantzen_beach_1933');
+const beachDeck=pigments([0xa98d66,0xb59a72,0x9c825d,0xae9169,0x6f5b44]);
+const beachCanvas=pigments([0xcf3b2c,0xf3ead2,0x1f6f8c,0xe0a526,0xf6efdc,0x2f7d4c,0xd8632a,0xf2dfae]);
 const enamel=new Set(['armco_ferro_house','general_houses']);
 const canvasIds=new Set(['scout_camp_1933','umbrella','parasol','awning']);
 // T-4462. The reflective water, concrete coping and granular sand within
@@ -403,6 +408,10 @@ const villageStone=pigments([0xb49d86,0xcbbb9f,0xd0c0a6,0xbaa586,0xc3b393,0xbda7
 // pale platform and stair treads keep the fine aggregate finish.
 const railBed=pigments([0x746f62]), ties=pigments([0x655442]);
 const platform=pigments([0xa49781,0xbdb5a6,0xd7d0b9,0xbcb8ab]);
+// T-4603. The rooms seen through the exhibited cars' windows: wood lining, seat
+// plush and blinds, a painted ceiling; and the coal in the tenders.
+const carWood=pigments([0x7b553b,0x6d5d50,0x8a7a5e]), carCloth=pigments([0x5d7057,0x7d3f3b,0xc8b68a,0xc9bb9c]);
+const carCeiling=pigments([0xe6dcc3]), tenderCoal=pigments([0x2b2e30,0x474c4e]);
 const bridgeIron=pigments([0x20232b]);
 // T-4592. Enchanted Island's miniature railroad (island-railway-1933.js):
 // stone ballast, timber sleepers, the coaches' wooden seats and painted steel.
@@ -414,6 +423,14 @@ const islandSteel=pigments([0x463b38,0x524541,0xa6a4a0,0x292d32,0xd5a04d,0xa72d2
 // doors are glass; the outdoor sets' backs are canvas flats on timber frames.
 const hollywoodGlass=pigments([0x26323f,0x2d3a48,0x1d2731]);
 const hollywoodTimber=pigments([0xa98558,0x8a6c47]), hollywoodCanvas=pigments([0xcfbf9c]);
+// T-4604. The history group's log walls (log-walls-1933.js): lime chinking and
+// earth, rubble stone, and the shakes. Only a named shake paint is shingled
+// there, or the round tops of the upper logs would be.
+const logBuilt=new Set(['fort_dearborn_1933','lincoln_group_cabins','rutledge_tavern_1933']);
+const logChink=pigments([0xe2d8c3,0xd8caae,0xc9b48f,0x4b4a30]);
+const logStone=pigments([0xd9cfbb,0xcdc1aa,0xe2d9c6,0xc3b69f,0xa99d87,0xb7ab95]);
+const logShakes=pigments([0x6d5a48,0x62503f,0x776250,0x5a4a3b,0x6b5540,0x955d34,0x865d40,0xa37a54,0x816047,0x98714d,
+  0xa36236,0xac6a39,0x88532e,0x945734,0x8a6a4c,0x7b5d42,0x99775a,0x725640]);
 const lampGlass=pigments([0xf7edd2,0xfaedcf]);
 const readingRoom=pigments([0xa3cdd0,0xd5ded0,0xf9e1a9,0xc1d7ca,0xefe8c8]);
 const hallRibs=pigments([0xfff8ec,0x356185,0x719197]);
@@ -618,10 +635,15 @@ function assign(geometry,records) {
       else if (id==='seminole_village_1933' && floridaCurb.has(paint)) layer=CONCRETE;
       else if (id==='seminole_village_1933' && floridaSand.has(paint)) layer=PLASTER;
       else if (id==='dance_ship_1933' && planks.has(paint)) layer=WOOD;
+      else if (id==='jantzen_beach_1933' && beachDeck.has(paint)) layer=WOOD;
+      else if (id==='jantzen_beach_1933' && beachCanvas.has(paint)) layer=CANVAS;
       else if (id==='travel_rail_exhibit_1933') {
         if (railBed.has(paint)) layer=ROCK;
         else if (ties.has(paint)) layer=WOOD;
-        else if (platform.has(paint)) layer=PLASTER;
+        else if (platform.has(paint) || carCeiling.has(paint)) layer=PLASTER;
+        else if (carWood.has(paint)) layer=WOOD;
+        else if (carCloth.has(paint)) layer=CANVAS;
+        else if (tenderCoal.has(paint)) layer=ROCK;
         else layer=METAL;
       }
       else if (wall===METAL && steelwork.test(id) && railTimber.has(paint)) {
@@ -646,6 +668,8 @@ function assign(geometry,records) {
       else if (id==='midway_miniature_village' && villageStone.has(paint)) layer=STONE;
       else if (id==='midway_show_fronts' && wilsonPoles.has(paint)) layer=WOOD+16;
       else if (id==='sinclair_exhibit' && clay.has(paint)) layer=ROCK;
+      // T-4604. The animals' backs above 2.1 m were taking roofing felt.
+      else if (id==='sinclair_exhibit' && low>.5) layer=PLASTER;
       else if (id==='fort_dearborn_1933' && grass.has(paint)) layer=PLASTER;
       else if (furnitureSteel.has(paint)) layer=METAL;
       else if (id==='umbrella' || id==='parasol') layer=low>.5 ? CANVAS : id==='parasol' ? WOOD+16 : METAL;
@@ -661,9 +685,10 @@ function assign(geometry,records) {
         if (thatch && up>.2 && up<.99 && low>1.2) layer=WOOD+16;
         else if (thatch && Math.abs(up)<.3 && thatchScreen.has(paint)) { layer=BOARD; screen=true; }
         else if (thatch && Math.abs(up)<.3 && villageBanner.has(paint)) layer=MURAL;
-        else if (stack.has(paint)) layer=STONE;
+        else if (stack.has(paint) || (logBuilt.has(id) && logStone.has(paint))) layer=STONE;
+        else if (logBuilt.has(id) && logChink.has(paint)) layer=PLASTER;
         else if (Math.max(r,g,b)<.035) layer=PLASTER;
-        else if (wall===WOOD && !bridge && up>.52 && up<.99 && low>1.9) layer=SHINGLE;
+        else if (wall===WOOD && !bridge && up>.52 && up<.99 && low>1.9 && (!logBuilt.has(id) || logShakes.has(paint))) layer=SHINGLE;
         else {
           // A tall board or porch post takes grain along the post. The
           // flag rotates the tangent frame, including the two normal slopes.

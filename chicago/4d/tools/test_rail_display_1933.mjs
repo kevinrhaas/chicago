@@ -53,9 +53,24 @@ for(const tier of ['full','light']) {
  const pack=await createFairDistricts([{year:'1933',buildings:[rec]}],f.sample,null,tier);
  const {footprints,decks,pieces}=pack;
  assert.equal(footprints.length,6);
- assert.equal(pieces.length,1);
+ // T-4603: the coach windows are clear panes in the fair's one glass mesh.
+ assert.equal(pieces.length,2);
+ assert.equal(pieces[1].piece.name,'context:fair:showroom-glass');
  assert.equal(decks.length,49);
  const {piece,pick}=pieces[0],v=piece.geometry.attributes.position;
+ // Level with the window lights, the eye goes through the near side of the
+ // exhibited cars and reaches a seat, the far lining or daylight beyond.
+ {
+  const [a,b,,c]=rec.parts[2].pts, l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const dx=(b[0]-a[0])/l,dn=(b[1]-a[1])/l, half=Math.hypot(c[0]-a[0],c[1]-a[1])/2;
+  let through=0,shell=0;
+  for (let t=60;t<150;t+=.31) {
+   const from=new THREE.Vector3(a[0]+t*dx+6*dn,datum+2.6,-(a[1]+t*dn-6*dx));
+   const hit=new THREE.Raycaster(from,new THREE.Vector3(-dn,0,-dx)).intersectObject(piece,false)[0];
+   if (!hit || hit.distance>6.35) through++; else shell++;
+  }
+  assert(through>60 && shell>60,`open sashes ${through}, piers ${shell}`);
+ }
  for(const attr of Object.values(piece.geometry.attributes)) assert(attr.array.every(Number.isFinite));
  for (const fp of footprints) for (const pt of fp.pts) assert(!terrain.isWater(...pt));
  for(const deck of decks) if(deck.kind==='step') deck.noFall=true;

@@ -400,6 +400,8 @@ export function drawChrysler(record, datum, bottom, api) {
           const offset=15.05+i*.84;
           const t=left ? offset : w-offset;
           ledge(t-.145,t+.145,7.32,h-.63,shadow,.58,bronze);
+          // T-4603. The small square opening at the head of each slot (CHRYSLER-VIEWS.md).
+          panel(t-.17,t+.17,h-.53,h-.19,shadow,.02);
         }
       } else if (major && w>12) {
         panel(0,w,7.38,h-.18,warm,.035);
