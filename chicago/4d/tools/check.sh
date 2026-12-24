@@ -10445,11 +10445,12 @@ step "Building any number of figures from one parsed GLTF leaves its geometry, t
 step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
   node tools/test_fair_routes_1893.mjs --audit
 
-# T-4313 (People H28): landing and release by step on real bodies (CPU, about 15 s): no sole
+# T-4313 (People H28): landing and release by step on real bodies (CPU, about 30 s): no sole
 # skimming in before its plant or dragged at toe-off, stance drift and p95 penetration within the
 # acceptance, the cadence and the step lengths kept; and the metric's own cases. Added at the end
-# to keep earlier steps in their --part k/N slots.
-step "Straight walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
+# to keep earlier steps in their --part k/N slots. Round a 90 degree corner too since H28's second
+# part: the swing's spot and heading held in the world as the body turns.
+step "Straight and 90 degree corner walks at 30, 60 and 120 Hz land each heel onto its spot and lift each toe off it: no sweep over 10 mm, stance drift at most 10 mm, p95 penetration at most 5 mm, cadence and step lengths kept (T-4313)" \
   node tools/qa_human_landing.mjs --check
 step "The landing metric tells a steep landing from a skim, a lifted toe from a dragged one, a swing pass from a slip, and takes penetration percentiles over contact frames only (T-4313)" \
   node tools/test_human_landing_metrics.mjs
