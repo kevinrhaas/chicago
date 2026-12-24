@@ -390,6 +390,17 @@ const furnitureSteel=pigments([0x313938]);
 const walnutPaint=pigments([0x75513a]);
 const kioskCanvas=pigments([0xfaedcf]);
 const kioskBoard=pigments([0xddd3ba]);
+// T-4600. The Belgian and Moroccan villages: brick, coursed stone, limewash,
+// tiles, setts and carpentry, each named by its paint.
+const villages=new Set(['belgian_village_1933','moroccan_village_1933']);
+const villageFinish=[
+  [BRICK,pigments([0x96634b,0x8a6552,0x7d5b4b,0x8f5f4a,0x9a5d47,0x74584a,0x98664c,0xa5563f,0xa5917c])],
+  [STONE,pigments([0xa89a80,0xcbb893,0xc3b18e,0xbfae8d,0xcfc2a4,0xb0a184,0xb99b78,0x8f8571,0xd2c5a8,0xb9a88a])],
+  [SHINGLE,pigments([0x5d5a5c,0x6d5f58,0x6b5a50,0x5b636d,0x8a4534,0x6b4a40,0x4f4643,0x7c3f33,0x4f5a68,0x7c4a3b,0x8c8069])],
+  [WOOD,pigments([0x4d3a2b,0x54402f,0x3f5b46,0x7a3a2c,0x39506b,0x5d4634,0x6b4d35,0x8a6a4a,0x6d4a31,0x7b5638,0x3b2c22])],
+  [CANVAS,pigments([0x9c3b2e,0xc08a35,0x38566f,0x6f7f4a,0x7a2f3b,0xd9c9a0,0xeadfc4,0x262225,0xd8a92f,0xa5332b])],
+];
+const villageLayer=paint=>villageFinish.find(([,set])=>set.has(paint))?.[0] ?? PLASTER;
 const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933','lagoon_landing_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',
@@ -456,7 +467,8 @@ const gateWall=pigments([0xaf4034,0x558177]);
 const midway=new Set(['streets_paris','infant_incubators_1933','paris_adjacent_stand','midway_morocco_stand','heidelberg_1933',
   'carlsons_restaurant','oriental_village_1933','midway_funhouse','edwards_rancho','flying_turns_entrance',
   'lindy_loop_1933','bozo_1933','midway_games','ride_booths','fishers_restaurant','midway_miniature_village',
-  'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933']);
+  'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933',
+  'belgian_village_1933','moroccan_village_1933']);
 const pabstGlass=pigments([0x3d4a57]);
 // The shop windows on Time–Fortune's two ends open on the lit reading room.
 const fortuneEnds=pigments([0x263739,0x2d4245]);
@@ -661,6 +673,15 @@ function assign(geometry,records) {
       else if (id==='hollywood_1933' && hollywoodGlass.has(paint)) layer=GLASS;
       else if (id==='hollywood_1933' && hollywoodTimber.has(paint)) layer=top-low>1 && Math.abs(up)<.5 ? WOOD+16 : WOOD;
       else if (id==='hollywood_1933' && hollywoodCanvas.has(paint)) layer=CANVAS;
+      else if (villages.has(id)) {
+        // Boards stand upright on posts, doors and framing; tiles only slope.
+        const named=villageLayer(paint), h=top-low;
+        const dx=Math.max(p[k],p[k+3],p[k+6])-Math.min(p[k],p[k+3],p[k+6]);
+        const dz=Math.max(p[k+2],p[k+5],p[k+8])-Math.min(p[k+2],p[k+5],p[k+8]);
+        if (metal.has(paint)) layer=METAL;
+        else if (named===WOOD) layer=h*h>dx*dx+dz*dz ? WOOD+16 : WOOD;
+        else layer=named===SHINGLE && Math.abs(up)<.2 ? PLASTER : named;
+      }
       else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
       else if (id==='armco_ferro_house'||id==='general_houses')layer=ENAMEL;
       else if (id==='stransteel_house')layer=METAL;
