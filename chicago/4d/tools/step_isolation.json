@@ -2696,6 +2696,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_landmark_interiors_1904.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_landmarks.py": {
       "wrote": [],
       "wrote_ignored": []
