@@ -10666,5 +10666,14 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4293 (People H07, the 1871 half): the street crowd's walkers made whole figures near the eye
+# (crowd-walkers.js) are ranked and prepared ahead by the people layer's approach planner like its
+# own figures, their own walk counted in the meeting. The fire's corner at Clark and Washington,
+# after the fire and on the fire night, on a modelled 60 Hz clock with build and source costs
+# slower than Prairie's walk (about 55 s). Not a device reading; the Mac check is the acceptance.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "1871 street walkers near the eye at Clark and Washington: after the fire at least 80% of walker-seconds inside 20 m at the requested detail and at most 1 s of stand-in inside 10 m in view; on the fire night at least 30% in view and at most 2.5 s of stand-in (T-4293)" \
+  node tools/test_walkers_ready_1871.mjs --quick
+
 check_summary
 exit $CHECK_FAILED

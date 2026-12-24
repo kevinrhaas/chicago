@@ -139,6 +139,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     w.gone = true;
     w.unpin?.();
     held.delete(w.key);
+    humans?.unguest?.(w.actor);
     try { w.actor?.dispose(); } catch { /* gone already */ }
     w.goods?.removeFromParent();
     w.cord?.removeFromParent();
@@ -234,6 +235,9 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       parent?.add?.(actor.root);
       actor.place?.();
       if (!actor.walkPath(rest, { speed: p.pace })) { try { actor.dispose(); } catch { /* */ } return null; }
+      // T-4293 (the 1871 Mac check): built in the order of who the camera is about to meet, and
+      // prepared ahead, as the people layer's own figures are (humans.js guest).
+      humans.guest?.(actor);
       const w = { key: p.key, actor, source: p, route: p.route, cum: p.cum, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0 };
       if (w.load) wantProps();
       held.set(p.key, w);
@@ -270,6 +274,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
         actor.setState('working');
         actor.setTask(p.task);
       }
+      humans.guest?.(actor);
       const w = { key: p.key, actor, route: null, cum: null, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0,
         standing: true, outfitPin:p.outfitPin, at: { e: p.e, n: p.n } };
       if (w.load) wantProps();
