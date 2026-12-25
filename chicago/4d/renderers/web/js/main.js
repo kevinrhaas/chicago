@@ -3390,6 +3390,7 @@ async function boot() {
         // T-4581: the cloth patterns' texture array at half size on a phone or the light tier
         clothSize: lowMem || detailLevel === 'light' ? 128 : 256,
         fire: () => api.fire,   // T-4097: set further down; read each frame
+        figures: () => api.humans?.actors ?? [],   // whoever comes in off the street takes the room's light
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces
         // and the town's buildings' stone bases over them (city-weather-1871.js setHoldCut)
@@ -12752,14 +12753,18 @@ async function boot() {
       control.checked = true;
       control.disabled = true;
       try {
-        const { createCamera1835 } = await import('./camera1835.js');
+        const [{ createCamera1835 }, { createRoomArm }] = await Promise.all([import('./camera1835.js'), import('./camera1835-rooms.js')]);
         if (!control.checked || xrMode.presenting || windowMode.on) { disableCamera(); return; }
         camera1835 = createCamera1835({
           initialMode, onMode,
           walker, camera, scene: scene3d, year: String(CIVIL_YEAR), person: () => api.person, humans: () => api.humans,
           pick: () => hitUnderAim(null, { names: false, pad: false }),
           selected: () => interactKey.selected, onDisable: disableCamera, motionReduced: reducedMotion,
+          // Indoors the body takes the room's light, and the arm keeps to the rooms (camera1835-rooms.js).
+          roomFigures: () => api.interiorEntry?.figures ?? null,
           obstacles: { terrain, footprints, decks, occluders: standOccluders,
+            around: (e, n) => api.contextCity?.footprintsNear?.(e, n),
+            rooms: createRoomArm(() => api.interiorEntry?.entries?.values(), (id) => api.interiorEntry?.people?.held.get(id)?.figs.values()),
             bodies: (e, n, r, y0, y1) => api.humans?.bodiesNear?.(e, n, r, y0, y1) },
         });
         for (let i = 0; i < extraPresses; i++) camera1835.cycle();
@@ -13100,6 +13105,8 @@ async function boot() {
     // The final seat pose has now been applied. Never feed the displaced
     // view back to the walker, routing, follow or transport controllers.
     camera1835?.after({ dt: elapsed, carried: visitorCarried, showPeople: shownLayers.people });
+    // The rooms and the street through their openings, as seen from where the view ended up.
+    api.interiorEntry?.seenFrom(camera1835 ? camera.position : null);
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);

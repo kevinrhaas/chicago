@@ -1037,6 +1037,30 @@ the knock on the slice building, on a Tuesday morning and on the Sunday. Reconst
 people a room holds, how many and where they stand are ours, bounded by the room library and the
 routines' liberty (L-town-people-1871). The figures are not yet lit by the rooms' probe light.
 
+### The visitor's own figure, and the Camera views (2026-12-25)
+
+The Camera views (`docs/1835-camera.md`) draw the visitor's own body and stand the lens behind it. Two
+things from the street followed them indoors: the body kept the sun's and the sky's light, which at a
+room's opened exposure is near white, and the arm knew only the town's outlines, so it swung out through
+a prepared building's walls.
+
+- **Light.** `room-figures.js` gives a figure that stands in a prepared room copies of its materials in
+  that room's light (`lit.mjs` `lightFigure`, what the people indoors are built in), and its own back on
+  the street. It serves the visitor's body (`camera1835-avatar.js`) and any of the town's people who
+  come in (`humans.js` `actors`); `roomLight` stays for the people a building was given.
+- **The arm.** `camera1835-rooms.js` holds the arm to the rooms, read from the cells, the walk's floors
+  and the inspectable pieces the page already has: off the walls, floors, treads, ceilings, furniture and
+  people, and through open doorways, archways and bays. Windows, hoist doors and street doors hold it,
+  open or shut. Under a sloped or vaulted ceiling it keeps below 2 m where a person can stand. From the
+  street it is held by the 1871 town's own buildings too.
+- **What is drawn.** The rooms in view, the leaves and the street through the openings are read from
+  where the view stands (`interior-entry.js` `seenFrom`), not from the visitor's eye. The room the
+  visitor is in still names the lamps, the sound and the exposure.
+
+`tools/test_camera1835_rooms.mjs` turns every view right round on every floor of two shops, a house and
+an 1835 house of several parts and holds the line from the eye to the lens clear of the drawn rooms. In
+the authored landmarks a column, an arch or a machine can still stand between the two.
+
 ## Windows from inside (T-4071)
 
 The ticket: "Sashes, muntins and period glass seen from inside; blinds, shutters and curtains

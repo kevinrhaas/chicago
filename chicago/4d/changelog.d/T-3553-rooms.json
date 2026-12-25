@@ -1,0 +1,8 @@
+{
+  "title": "Indoors, you look right and the camera stays inside",
+  "kind": "fix",
+  "items": [
+    "In the Camera views your own figure takes the room's light instead of glowing white.",
+    "Turning round inside no longer swings the view out through the wall into the street."
+  ]
+}
