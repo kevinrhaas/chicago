@@ -13217,6 +13217,9 @@ async function boot() {
   // Read by tools/measure_boot_phases.mjs, beside the frontage measure above.
   performance.measure('distant-base', 'distant-base:start');
   if (lowMem) releaseAfterUpload(scene3d);
+  // T-4609: a phone held 1933's city twice (228 MB of page arrays at the arrival). Its layer is
+  // 'context', which the release list never named; it reads back from the GPU what a tap asks for.
+  if (lowMem && String(YEAR) === '1933') readBackAfterUpload(scene3d, ['context']);
   else if (desktopReadBack) readBackAfterUpload(scene3d);
   // T-4107: 1871's swing bridges cut the drawn bridges' (and the city's shared plank, timber
   // and iron) programs the first time the fleet asks for them, which was in the first frames
@@ -13261,7 +13264,7 @@ async function boot() {
     performance.measure('boot-prime', 'boot-prime:start');
     if (primed.read) console.info(`[4D Chicago] read ${primed.read} programs before the first frame in ${primed.ms} ms`);
   }
-  if (lowMem && detailLevel === 'light' && String(YEAR) === '1871' && contextCity?.group
+  if (lowMem && detailLevel === 'light' && ['1871', '1933'].includes(String(YEAR)) && contextCity?.group
       && !uploadReleaseState().keptForHarness) {
     const { packColdGeometry } = await import('./cold-geometry-1871.js');
     api.coldGeometry = await packColdGeometry(contextCity.group, bootCheckpoint);

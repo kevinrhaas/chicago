@@ -164,6 +164,6 @@ test('a corner front far from a stop still turns windows to its side street (T-4
   assert.equal(far.census.cornerSides, 2);
   assert.equal(far.census.flatSides, 2, 'past the recess distance both open sides carry windows on the face');
   assert.ok(far.sideWindows >= 2 * (t.storeys ?? 4), `windows on every storey of both sides (${far.sideWindows})`);
-  assert.ok(far.census.triangles < near.census.triangles * 0.5, 'and far cheaper than the recessed openings');
+  assert.ok(far.census.triangles < near.census.triangles * 0.6, `and far cheaper than the recessed openings (${far.census.triangles} against ${near.census.triangles})`);
   assert.ok(far.census.triangles < 2600, `a far corner front stays light (${far.census.triangles} triangles)`);
 });

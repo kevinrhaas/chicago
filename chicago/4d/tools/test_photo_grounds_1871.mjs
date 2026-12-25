@@ -33,7 +33,9 @@ for (const detail of ['full', 'balanced', 'light']) {
   const waters = cells.filter(water);
   assert.ok(waters.length > 0 && waters.length <= (detail === 'light' ? 5 : 3));
   const triangles = waters.reduce((n,m) => n + m.geometry.index.count / 3, 0);
-  assert.ok(triangles < 11000);
+  // 11,000 until 2026-12-24 (9,696 drawn). The smooth sweep's third round draws the banks as curves
+  // (curve-line-1871.js), 13,472: the railway's straight rails gave up 148,000 for it in the same change.
+  assert.ok(triangles < 13500);
   const mat = waters[0].material;
   for (const m of waters) {
     assert.equal(m.material, mat);

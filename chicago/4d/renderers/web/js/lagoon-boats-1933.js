@@ -6,6 +6,7 @@ import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { launchService } from './launch-service-1933.js';
 import { reducedMotion } from './motion.js';
+import { lagoonShore } from './shore-1933.js';
 
 const level=-.589, cream=0xf2e6c5, red=0xb7462b, iron=0x453a31, brass=0xb7924e;
 const wood=0x8b5a38, oak=0xbd9261, dark=0x202c30, white=0xf9f5e6, teal=0x206066;
@@ -548,10 +549,39 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       0,0,0,moving,[cruising]);
     boats.push(vessel(id,name,mesh,cruising));
   }
+  // T-4575 (round-7 audit: "the lagoon is nearly empty"): five of the hired gondolas (guide
+  // p. 195: $2 a person an hour) out on the water, three in the South Lagoon and two in the
+  // north, each on a closed round between the launches' lines (launch-service-1933.js
+  // gondolaRounds). How many gondolas the fair had is not recorded; the number and the
+  // rounds are illustrative (L-1933-lagoon-gondolas-4575).
+  const first=boats.find(b=>b.car.word==='gondola');
+  if(first){
+    const skiff=gondola(0), rowed=geometry();
+    for(const [i,key] of ['south','south','south','north','north'].entries()){
+      const id='lagoon_gondola_'+i, name='Hired gondola';
+      const mesh=place(id,name,
+        'Gondola hire cost $2 per person per hour, with a 50-cent minimum for 15 minutes. This boat is out on a round of the lagoon. The number of gondolas and their rounds are illustrative.',
+        0,0,0,rowed,[skiff]);
+      const boat={round:key,...vessel(id,name,mesh,skiff,true)};
+      boat.oar=new T.Mesh(first.oar.geometry,material);
+      boat.oar.position.copy(first.oar.position);
+      mesh.add(boat.oar);
+      boats.push(boat);
+    }
+  }
   unit.dispose(); pipe.dispose();
   confidence?.patch(material);
+  // T-4598: the lagoon's banks (the island's low wall, the mainland's fringe of tall grass) and
+  // the lamps' streaks on its water, drawn by shore-1933.js along the terrain's own waterline.
+  // The landings' corner lamps (above, 1.83 m over the water at x ±7, z 6.74) lie on it too.
+  const lamps=sites.flatMap(([, ,e,n,deg])=>sides.map(s=>{
+    const co=Math.cos(deg*rad), si=Math.sin(deg*rad);
+    return {e:e-7*s*co+6.74*si,n:n+7*s*si+6.74*co,h:1.9,w:.26,rgb:[.7,.6,.42]};
+  }));
+  const shore=lagoonShore(ground,confidence,detail,lamps);
+  pieces.push(...shore.pieces);
   const fairService=launchService(boats);
   const update=(dt=0)=>{if(!dt||!reducedMotion())fairService.update(dt);};
   // T-4413 boats: lagoon-helm-1933.js takes these at the helm.
-  return {pieces,rails,decks,update,fairService,boats};
+  return {pieces,rails,decks,update,fairService,boats,shore};
 }

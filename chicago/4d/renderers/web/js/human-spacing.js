@@ -58,6 +58,19 @@
  *     takes anyone into a team, and a step aside is let go only once clear of it. One who can
  *     step nowhere is listed (`inTeamsWay`) for the team to wait for (town-transport.js obstacles).
  *
+ *   - T-4614 (the owner's walkthrough audit, 2026-12-24: "the crowd walks straight through the
+ *     camera. The Grand Basin starting point puts heads against the lens"): VISITOR_M keeps a
+ *     passer-by out of the eye, but at 0.82 m their head and shoulder still fill the view. Where
+ *     there is room a walker now leaves the visitor VISITOR_ROOM_M in passing (what `anticipate`
+ *     asks for them: in a press they pass as near as they must, never nearer than VISITOR_M). And
+ *     where the visitor has just arrived (a start point, Go to, a jaunt's stop, coming down from a
+ *     flight: `landed`), everyone within LAND_ROOM_M of them makes that room, standing or walking,
+ *     at once, on the frame of the arrival, while the clock is held, and as each first shows
+ *     while the visitor stands where they landed; so does one of the crowd made a whole figure
+ *     inside that room who was not drawn before (`cameUnseen`), at any time. Nobody has seen them
+ *     yet, so nobody sees the step; someone already seen is never slid aside for it. A stage's own
+ *     figures are left where their scene stands them.
+ *
  * Only figures within REACH_M of the visitor are spaced: no one further off is seen. Cost: a hash
  * of those figures into 1 m cells and a look at the nine cells about each, ~2 us a figure.
  * Nothing here knows three.js or the DOM; tools/test_human_spacing.mjs drives it with stand-ins.
@@ -77,6 +90,15 @@ export const BODY_R_M = 0.3;
  *  a body's 0.3 and a little, so a passer-by goes round before the walker would push; and how
  *  fast a drawn passer-by may step aside for the visitor (a walk's sidestep). */
 export const VISITOR_M = 0.82;
+/** T-4614: the room a walker leaves the visitor in passing where there is room (m): past the reach
+ *  of an arm, as strangers pass someone standing in an open court. */
+export const VISITOR_ROOM_M = 1.5;
+/** T-4614: the room everyone makes a visitor who has just arrived (m); a move of the visitor's
+ *  further than LAND_JUMP_M in a frame is an arrival; and it holds until they have walked
+ *  LAND_HOLD_M from where they landed. */
+export const LAND_ROOM_M = 1.5;
+export const LAND_JUMP_M = 3;
+export const LAND_HOLD_M = 1;
 export const VISITOR_RATE_M_S = 1.6;
 export const STANDER_RATE_M_S = 0.6;
 export const WALL_MAX_M = 6;
@@ -242,6 +264,8 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
   let stuck = [];
   /** T-4320: where the visitor was, and their pace. */
   let lastVisitor = null;
+  /** T-4614: where the visitor arrived, while they stand there; and whether this is that frame. */
+  let landed = null, landing = false;
   const stats = { figures: 0, pairs: 0, moved: 0, worst_m: 0 };
   const where = (a) => ({ e: a.e + (a.spaceE ?? 0), n: a.n + (a.spaceN ?? 0) });
 
@@ -456,8 +480,10 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     for (const a of list) {
       const p = where(a);
       let m = a.h35;
+      // T-4614: `fresh`, first spaced this frame (clearVisitor: nobody has seen them here yet).
       if (!m) m = a.h35 = { e: a.e, n: a.n, ve: 0, vn: 0, de: p.e, dn: p.n, we: 0, wn: 0, se: a.spaceE, sn: a.spaceN,
-        v0: null, th: 0, s: 1, planTh: 0, planS: 1, held: 0, active: false, steering: false };
+        v0: null, th: 0, s: 1, planTh: 0, planS: 1, held: 0, active: false, steering: false, fresh: true };
+      else m.fresh = false;
       if (dt > 0) {
         const k = 1 - Math.exp(-dt / 0.12);
         if (Math.hypot(a.e - m.e, a.n - m.n) > 3) { m.ve = m.vn = 0; m.v0 = null; }
@@ -580,7 +606,8 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       }
       if (vis) {
         const d = Math.hypot(vis.e - pa.e, vis.n - pa.n);
-        if (d < LOOK_M) others.push({ e: vis.e, n: vis.n, ve: vis.ve, vn: vis.vn, need: VISITOR_M + 0.06 });
+        // T-4614: with VISITOR_ROOM_M about them where there is room (the nearer, the dearer).
+        if (d < LOOK_M) others.push({ e: vis.e, n: vis.n, ve: vis.ve, vn: vis.vn, need: VISITOR_ROOM_M });
       }
       const nearTeam = teams?.list?.some((b) => Math.hypot(b.e - pa.e, b.n - pa.n) < b.r + LOOK_M + Math.abs(b.v ?? 0) * LOOK_S);
       const off = Math.hypot(a.spaceE, a.spaceN);
@@ -770,22 +797,31 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     }
   }
 
-  /** T-3553: a walking figure nearer the visitor than VISITOR_M steps round them. */
+  /** T-3553: a walking figure nearer the visitor than VISITOR_M steps round them. T-4614: and
+   *  about a visitor who has just arrived, everyone makes LAND_ROOM_M (a stage's figures excepted). */
   function clearVisitor(list, v, dt) {
     for (const a of list) {
       if (fixed(a)) continue;
       const walks = walking(a);
-      if (!walks && !v.pressing) continue;
+      // Nobody has seen them where they are: the visitor has just arrived and they are not drawn,
+      // or first show this frame, or it is the frame of the arrival (a cut), or the clock is held
+      // (the arrival screen); or, at any time, one of the crowd is made a whole figure this frame
+      // who was not drawn before (`cameUnseen`, crowd.js: the fair's people wait unseen for a
+      // figure). Those stand clear at once, straight out from the visitor, standing or walking.
+      const drawn = shownNow(a), fresh = !!a.h35?.fresh;
+      const arrival = !a.staged && ((fresh && !!a.cameUnseen) || (!!landed && (!drawn || fresh || landing || !(dt > 0))));
+      if (!walks && !v.pressing && !arrival) continue;
+      const room = arrival ? LAND_ROOM_M : VISITOR_M;
       const p = where(a);
       let de = p.e - v.e, dn = p.n - v.n;
       const d = Math.hypot(de, dn);
-      if (d >= VISITOR_M) continue;
+      if (d >= room) continue;
       if (d < 1e-4) { const t = hashAngle(`${a.id}|visitor`); de = Math.sin(t); dn = Math.cos(t); }
       else { de /= d; dn /= d; }
       // Round, not back: to the side of their own way that they are already on (seeded when
       // dead ahead), with a little of straight away, so one walking at the visitor passes by.
       // A stander pressed on steps across the visitor's way, as one does for someone passing.
-      const way = walks ? a.heading : v.bearing;
+      const way = arrival ? null : walks ? a.heading : v.bearing;
       if (Number.isFinite(way)) {
         const h = way * Math.PI / 180, he = Math.sin(h), hn = Math.cos(h);
         let side = de * hn - dn * he;                       // + : to their right
@@ -794,20 +830,26 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         const ae = re + de * 0.5, an = rn + dn * 0.5, k = Math.hypot(ae, an) || 1;
         de = ae / k; dn = an / k;
       }
-      const seen = shownNow(a);
-      const len = Math.min(VISITOR_M - d + 0.005, seen ? (walks ? VISITOR_RATE_M_S : STANDER_RATE_M_S) * dt : Infinity);
-      let se = a.spaceE + de * len, sn = a.spaceN + dn * len;
-      const off = Math.hypot(se, sn);
-      if (off > MAX_M) { se *= MAX_M / off; sn *= MAX_M / off; }
-      if (walls.length && outsideWall(a.e + se, a.n + sn) && !outsideWall(a.e + a.spaceE, a.n + a.spaceN)) continue;
-      if (hitsGoods(a, a.e + se, a.n + sn)) continue;
-      if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) continue;
-      if (!walks && clearOf && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) continue;
-      if (inTeam && inTeam(a.e + se, a.n + sn) && !inTeam(a.e + a.spaceE, a.n + a.spaceN)) continue;
-      a.spaceE = se; a.spaceN = sn;
-      a.place?.();
-      stats.moved++;
-      stats.visitor++;
+      const len = Math.min(room - d + 0.005, drawn && !arrival ? (walks ? VISITOR_RATE_M_S : STANDER_RATE_M_S) * dt : Infinity);
+      if (!(len > 0)) continue;
+      // Straight out, or failing that (a wall, a stair, a team there) round to either hand.
+      const cap = arrival ? Math.max(MAX_M, LAND_ROOM_M + 0.4) : MAX_M;
+      const tries = !arrival ? [[de, dn]] : [[de, dn], [de * 0.5 - dn * 0.866, dn * 0.5 + de * 0.866], [de * 0.5 + dn * 0.866, dn * 0.5 - de * 0.866], [-dn, de], [dn, -de]];
+      for (const [te, tn] of tries) {
+        let se = a.spaceE + te * len, sn = a.spaceN + tn * len;
+        const off = Math.hypot(se, sn);
+        if (off > cap) { se *= cap / off; sn *= cap / off; }
+        if (walls.length && outsideWall(a.e + se, a.n + sn) && !outsideWall(a.e + a.spaceE, a.n + a.spaceN)) continue;
+        if (hitsGoods(a, a.e + se, a.n + sn)) continue;
+        if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) continue;
+        if (!walks && clearOf && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) continue;
+        if (inTeam && inTeam(a.e + se, a.n + sn) && !inTeam(a.e + a.spaceE, a.n + a.spaceN)) continue;
+        a.spaceE = se; a.spaceN = sn;
+        a.place?.();
+        stats.moved++;
+        stats.visitor++;
+        break;
+      }
     }
   }
 
@@ -827,7 +869,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       let clear = !(walls.length && outsideWall(p.e, p.n)) && !(clearOf && !walking(a) && clearOf(p.e, p.n));
       if (hitsGoods(a, p.e, p.n)) clear = false;
       // T-3553: and not back into the visitor's way.
-      if (clear && v && Math.hypot(p.e - v.e, p.n - v.n) < VISITOR_M) clear = false;
+      if (clear && v && Math.hypot(p.e - v.e, p.n - v.n) < (landed && !a.staged ? LAND_ROOM_M : VISITOR_M)) clear = false;
       // T-4109: and not back into a team, or a moving one's way.
       if (clear && inTeam && inTeam(p.e, p.n)) clear = false;
       if (clear && teams && !a.staged && walking(a) && Number.isFinite(a.heading) && !wayClearOf(teams, a, TEAM_AHEAD_M) && teams.roundOf(p.e, p.n, a.heading, TEAM_AHEAD_M, BODY_R_M)) clear = false;
@@ -866,6 +908,12 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const v = body?.() ?? null;
       // T-4320: the visitor's own pace, for those who look ahead.
       let vis = null;
+      // T-4614: arrived somewhere (the first frame on foot, or a move no walk makes); it holds
+      // while they stand there.
+      landing = !!v && (!lastVisitor || Math.hypot(v.e - lastVisitor.e, v.n - lastVisitor.n) > LAND_JUMP_M);
+      if (!v) landed = null;
+      else if (landing) landed = { e: v.e, n: v.n };
+      else if (landed && Math.hypot(v.e - landed.e, v.n - landed.n) > LAND_HOLD_M) landed = null;
       if (v) {
         const k = dt > 0 ? 1 - Math.exp(-dt / 0.12) : 0;
         if (!lastVisitor || Math.hypot(v.e - lastVisitor.e, v.n - lastVisitor.n) > 3 || !(dt > 0)) lastVisitor = { e: v.e, n: v.n, ve: 0, vn: 0 };

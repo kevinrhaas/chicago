@@ -78,8 +78,11 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   const displays = {
     beers: { trade: 'clothing', ...sales.clothing.rooms.sales_room,
       display: [{ piece: 'coat_on_peg', n: 5 }, { piece: 'cloth_bolts', on: 'show_case' }, { piece: 'cloth_bolts', on: 'counter', n: 2 }] },
-    emerson: { trade: 'milliner', ...sales.milliner.rooms.sales_room,
-      display: [{ piece: 'sewing_basket', on: 'show_case' }, { piece: 'cloth_bolts', on: 'table', n: 2 }] },
+    // T-4529: Emerson sold hats and caps, which is a sales room and no milliner's workroom: a
+    // counter, show cases and hat stands, with the family's cloth and sewing left out.
+    emerson: { furnishing: ['counter_run', 'show_cases', 'hat_stands', 'chairs', 'stove'], dressing: 'milliner',
+      without: ['cloth_bolts', 'sewing_basket', 'curtains'],
+      display: [{ piece: 'ledger', on: 'counter' }, { piece: 'looking_glass' }] },
     west_shop: { display: [{ piece: 'crockery', on: 'show_case', n: 2 }] },
     // Weigh parcels in the east shop, leaving the storeroom route clear.
     east_shop: { furnishing: ['counter_run', 'wall_shelving', 'show_case', 'stool', 'crates_and_barrels', 'scales'],

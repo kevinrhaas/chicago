@@ -1,3 +1,7 @@
+## Clothes in the rain, near and far (T-4328)
+
+People down the street wear the same damp, mud, dust and wear as their whole figure up close: the middle bodies and the cards take each person's own garment state (garment-weather.js `personWeather`, `crowdSlotColours`), so walking up to someone in the rain changes no shade. A coachman's livery coat and hat soak and dry like the rest of his clothes, and passengers inside a closed cab stay dry. Unverified: frame time and memory on a real GPU (the pictures are SwiftShader), and shelter under awnings is not modelled; the distant teams' cards (traffic-cards.js) still take no weather.
+
 ## Inside the Intramural cars (T-4566)
 
 The nearest riders use articulated seated figures. Their hands rest over their clothes and their feet stay near the floor. The errand basket stays off the bench. Full detail can show up to eight of these riders and Light up to four. More distant passengers still share poses. Close seats can be empty while figures load.

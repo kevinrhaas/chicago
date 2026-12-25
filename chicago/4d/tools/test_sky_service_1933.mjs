@@ -74,7 +74,8 @@ for(const tier of ['full','light']) {
       people++;
       assert.ok(position.getX(i)<0 || position.getZ(i)<0,'empty outboard bench');
     }
-    assert.ok(people>0 && people<=3*(tier==='light'?1500:3400),'passengers per car');
+    // T-4598: the phone tier's riders are six-sided, not four; its pin moves from 1500 to 2500.
+    assert.ok(people>0 && people<=3*(tier==='light'?2500:3400),'passengers per car');
   }
   const cab=rockets[0];
   cab.updateMatrixWorld(true);

@@ -26,7 +26,7 @@ Object.defineProperty(globalThis, 'performance', { value: { now: () => (clock +=
 globalThis.OffscreenCanvas = class { constructor(w, h) { this.width = w; this.height = h; } getContext() { return any(); } };
 
 const THREE = await import('three');
-const { closeupDensity, closeupReach, createShelves, createSignCloseups, CLOSEUP_TIERS, REACH_BOARD_M } = await import('../renderers/web/js/sign-closeups-1871.js');
+const { closeupDensity, closeupReach, createShelves, createSignCloseups, CLOSEUP_TIERS, FADE_MS, fadeCloseupMaterial, REACH_BOARD_M } = await import('../renderers/web/js/sign-closeups-1871.js');
 const { HIDE_COL } = await import('../renderers/web/js/city-signs-1871.js');
 
 // 1. Density steps: nothing until the screen wants more than the atlas holds, then steps of half again, capped.
@@ -88,11 +88,19 @@ look(2.5); frame();
 assert.equal(uploads.length, 1, 'close up, the board is lettered again and uploaded');
 assert.ok(uploads[0].dst === cu.texture && uploads[0].w > sign.texW * 1.3, 'into the pool, sharper than the atlas');
 assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'the atlas copy stays until the sharp one is up');
+// T-4534: the sharp copy dissolves in over the atlas copy, which stays until it is covered
 frame();
+const overlay = mesh.children.find(m => m.userData.closeups);
+const fadeOf = () => overlay.geometry.attributes.closeupFade?.array[0];
+assert.ok(overlay && overlay.visible && fadeOf() < 1, 'the sharp copy is drawn, still dissolving in');
+assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'the atlas copy is under it while it dissolves in');
+frame();
+assert.ok(fadeOf() > 0 && fadeOf() < 1, 'part way in');
+for (let i = 0; i < Math.ceil(FADE_MS / 200); i++) frame();
+assert.equal(fadeOf(), 1, 'and whole');
 const uv = g.attributes.uv;
 for (let v = 0; v < 4; v++) assert.deepEqual([+uv.getX(v).toFixed(3), +uv.getY(v).toFixed(3)], [0.998, 0.5], 'the atlas copy is hidden on the clear texel');
-const overlay = mesh.children.find(m => m.userData.closeups);
-assert.ok(overlay && overlay.visible, 'the sharp copy is drawn');
+assert.ok(overlay.visible, 'the sharp copy is drawn');
 assert.equal(overlay.geometry.index.count, 6, 'the board\'s own two triangles');
 assert.equal(overlay.material.map, cu.texture);
 const ouv = overlay.geometry.attributes.uv;
@@ -117,9 +125,36 @@ assert.equal(uploads.length, n0, 'a board held to the pool\'s width is not lette
 assert.ok(uploads.at(-1).w <= cu.texture.image.width, 'and fits the pool');
 range.sign = sign; look(60); frame(); look(2.2); frame(); frame();
 
+// T-4534: lettered again sharper on the way in, the sharp copy stays whole until the sharper one is up
+look(60); for (let i = 0; i < 5; i++) frame();
+look(6); for (let i = 0; i < Math.ceil(FADE_MS / 200) + 2; i++) frame();
+assert.equal(fadeOf(), 1, 'up and whole at six metres');
+const hidden = () => [0, 1, 2, 3].every(v => +uv.getX(v).toFixed(3) === 0.998);
+const n1 = uploads.length;
+look(2.5); frame();
+assert.equal(uploads.length, n1 + 1, 'nearer, it is lettered again');
+assert.ok(overlay.visible && fadeOf() === 1 && hidden(), 'the sharp copy stays whole over the hidden atlas copy meanwhile');
+frame();
+assert.ok(overlay.visible && fadeOf() === 1 && hidden(), 'and the sharper copy takes over whole');
+assert.equal(overlay.geometry.index.count, 6, 'one copy drawn, the old one gone');
+assert.equal(cu.census.boards, 1);
+
 // walking away gives the atlas board back
-look(60); frame(); frame();
+look(60); frame();
 assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'the atlas copy is back');
+assert.ok(overlay.visible, 'under the sharp copy, still drawn (T-4534)');
+frame();
+assert.ok(overlay.visible && fadeOf() > 0 && fadeOf() < 1, 'which dissolves out over it');
+// turned back to part way out, it dissolves back in from there, not lettered again
+const n2 = uploads.length, partWay = fadeOf();
+look(2.2); frame();
+assert.equal(uploads.length, n2, 'turned back to, it is not lettered again');
+frame();
+assert.ok(fadeOf() > partWay - 0.5, 'it dissolves back in from where it had got to');
+for (let i = 0; i < Math.ceil(FADE_MS / 200) + 1; i++) frame();
+assert.equal(fadeOf(), 1, 'whole again');
+look(60); frame();
+for (let i = 0; i < Math.ceil(FADE_MS / 200) + 2; i++) frame();
 assert.equal(overlay.visible, false, 'and the sharp copy gone');
 assert.equal(cu.census.boards, 0);
 
@@ -139,7 +174,16 @@ mesh.visible = false; frame();
 assert.equal(cu.census.boards, 0);
 mesh.visible = true;
 
+// T-4534: the pool material dissolves by its own attribute, drawn a hair in front of the atlas copy
+const faded = fadeCloseupMaterial(new THREE.MeshStandardMaterial({ alphaTest: 0.5 }));
+const shader = { vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader, uniforms: {} };
+faded.onBeforeCompile(shader, null);
+assert.ok(faded.polygonOffset && faded.polygonOffsetFactor < 0, 'drawn in front of the coplanar atlas copy');
+assert.match(shader.vertexShader, /attribute float closeupFade;[\s\S]*vCloseupFade = closeupFade;/, 'the fade reaches the fragment');
+assert.match(shader.fragmentShader, /#include <alphatest_fragment>\s*\{[\s\S]*discard;/, 'and dithers it after the cut-out');
+assert.match(faded.customProgramCacheKey(), /closeupFade/, 'a program of its own');
+
 cu.dispose();
 assert.deepEqual([...g.attributes.uv.array].map(v => +v.toFixed(3)), atlasUv, 'dispose leaves the atlas copies as they were');
 assert.equal(mesh.children.length, 0, 'and takes its overlays away');
-console.log('PASS 1871 sign close-ups: lettered sharp near the eye, atlas copy hidden then given back, burnt and hidden boards let go');
+console.log('PASS 1871 sign close-ups: lettered sharp near the eye and dissolved in over the atlas copy, hidden then given back, burnt and hidden boards let go');

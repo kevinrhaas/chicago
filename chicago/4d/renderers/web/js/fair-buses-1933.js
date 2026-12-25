@@ -3,8 +3,9 @@
 import { busService } from './bus-service-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 import * as THREE from 'three';
+import {nearRange} from './reach-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
-import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN } from './ground-materials-1933.js';
+import { applySurface1933, surfaceCodes, ENAMEL, RUBBER, METAL, FABRIC, PLAIN, ASPHALT } from './ground-materials-1933.js';
 
 const navy='#183655', blue='#335b81', ivory='#fff3d5', silver='#c5c6bb',
   iron='#34373a', tyre='#1b1d20', leather='#8d4937';
@@ -76,15 +77,17 @@ function builder(light) {
       [x+k*l/2,y+u*w/2,z+v*h/2])),c);
   }
   // T-4447: each top corner is a quarter round (four steps, two on Light), not a bevel.
+  // T-4589: three steps on Light. Two turned 45 degrees a step, past the 32 the smoothing
+  // joins, so a phone showed two flat chamfers along every roof edge.
   function body(c,rows,edge) {
-    const n=light?2:4,arc=a0=>Array.from({length:n+1},(_,i)=>a0+Math.PI/2*i/n);
+    const n=light?3:4,arc=a0=>Array.from({length:n+1},(_,i)=>a0+Math.PI/2*i/n);
     hull(rows.map(([x,w,z,h,r])=>[
       ...arc(Math.PI/2).map(a=>[-w+r+r*Math.cos(a),h-r+r*Math.sin(a)]),
       [-w,z],[w,z],
       ...arc(0).map(a=>[w-r+r*Math.cos(a),h-r+r*Math.sin(a)])].map(([u,v])=>[x,u,v])),c,edge);
   }
   function disc(x,y,z,r,d,c,front=false) {
-    const steps=light?8:10;
+    const steps=12;   // T-4589: 8 and 10 sides turned 45 and 36 degrees a side and showed their flats
     const ring=offset=>Array.from({length:steps},(_,i)=>{
       const t=i*2*Math.PI/steps, u=r*Math.sin(t), v=r*Math.cos(t);
       return front ? [x+offset,y-u,z+v] : [x+u,y+offset,z+v];
@@ -96,7 +99,7 @@ function builder(light) {
   function wheel(x,k,r) {
     const profile=[[.993,1,tyre],[1.243,1,tyre],[1.26,.58,silver],[1.287,.35,navy]];
     if(!light) profile.push([1.308,.23,silver]);
-    const n=light?10:16;
+    const n=light?12:16;   // T-4589: 12 on Light; a 10-sided wheel showed as a decagon on a phone
     const rings=profile.map(([y,d])=>Array.from({length:n},(_,i)=>{
       const a=k*i*2*Math.PI/n;
       return [x+r*d*Math.sin(a),k*y,r*(1+d*Math.cos(a))];
@@ -404,7 +407,11 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   for(const [id,route,side] of [
     ['terminal','SOUTH GATE',1],['loop','SOUTH GATE'],['bridge','ISLAND',-1],
     ['adler','ISLAND'],['venetian','NORTH GATE',-1],['stadium','SOUTH GATE'],
-    ['transfer','SOUTH GATE',-1],['south','NORTH GATE',1]
+    ['transfer','SOUTH GATE',-1],['south','NORTH GATE',1],
+    // T-4575 (round-7 audit: "no Greyhound trailer buses"): six more of the guide's 60
+    // coaches, starting at stops between the first eight (BUS-SERVICE.md).
+    ['exhibits','SOUTH GATE'],['midway','SOUTH GATE'],['travel','SOUTH GATE'],
+    ['motors','NORTH GATE'],['midway_back','NORTH GATE'],['enchanted','ISLAND']
   ]) {
     const {e,n,heading:b}=service.stops.find(stop=>stop.key===id).pose;
     place(id,'Greyhound auto-liner · '+route,fleet,e,n,b,'coach',[],[[0,0,15.1,2.68,2.68]]);
@@ -422,9 +429,12 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
   if(doc?.north_bridge){
     const lane=builder(detail==='light');
     service.pave(lane.quad);
-    const piece=new THREE.Mesh(lane.finish(),material);
+    // T-4571: the lanes take the asphalt aggregate, not the coaches' plain paint.
+    const laneGeo=lane.finish(); laneGeo.getAttribute('aSurface33').array.fill(ASPHALT+2);
+    const piece=new THREE.Mesh(laneGeo,material);
     piece.name='context:fair:auto-liner-lanes';
     piece.receiveShadow=true;
+    nearRange(piece,detail==='light'?400:700,{perAltitude:6});   // T-4609: paving 5 m wide, edge-on past this
     const site={id:'greyhound_lane',label:'Greyhound bus routes',
       note:'The Guide marks two routes. Lane widths, the turnarounds and the precise path between buildings are reconstructed.',
       source_ids:['century_of_progress_1933_official_guide','sanborn_1933_century_progress'],confidence:'reconstructed'};
