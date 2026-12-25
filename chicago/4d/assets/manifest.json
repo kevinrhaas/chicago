@@ -66,9 +66,9 @@
     "adams_house_1871__hotel_1858_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1477748,
+      "bytes": 1528668,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "4fd1e390e3903f489c317500f2d8efb76e589fb0057f1f1b0197f4892356371b",
+      "inputs_sha256": "f7e695ac914fd32609a5f6e03dfaf4ed4d25147c5c95abe4030e29ea9e8ea709",
       "kind": "generated",
       "phase_id": "hotel_1858_1871",
       "structure_id": "adams_house_1871"
@@ -76,10 +76,10 @@
     "adams_house_1871__hotel_1858_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1186944,
+      "bytes": 1237868,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "4fd1e390e3903f489c317500f2d8efb76e589fb0057f1f1b0197f4892356371b",
+      "inputs_sha256": "f7e695ac914fd32609a5f6e03dfaf4ed4d25147c5c95abe4030e29ea9e8ea709",
       "kind": "generated",
       "phase_id": "hotel_1858_1871",
       "structure_id": "adams_house_1871"

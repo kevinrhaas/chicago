@@ -13,10 +13,23 @@ import { onesAttribute } from './shared-ones.js';
 /** Pool texture and reach per tier: Balanced keeps half of Full's pool, Light (a phone) a quarter.
  * The pool is allocated on the GPU at the first board lettered, not at load. */
 export const CLOSEUP_TIERS = {
-  full: { w: 2048, h: 1024, reachM: 22, cap: 360, paintsPerTick: 2 },
-  balanced: { w: 2048, h: 512, reachM: 18, cap: 300, paintsPerTick: 2 },
-  light: { w: 1024, h: 512, reachM: 12, cap: 220, paintsPerTick: 1 },
+  full: { w: 2048, h: 1024, reachM: 22, tallReachM: 150, cap: 360, paintsPerTick: 2 },
+  balanced: { w: 2048, h: 512, reachM: 18, tallReachM: 120, cap: 300, paintsPerTick: 2 },
+  light: { w: 1024, h: 512, reachM: 12, tallReachM: 70, cap: 220, paintsPerTick: 1 },
 };
+/** The board height `reachM` is set for: a shop's fascia (city-signs-1871.js FAR_FASCIA_M). */
+export const REACH_BOARD_M = 0.61;
+/**
+ * T-4626 (the walkthrough audit, 2026-12-24: "large painted wall signs and roof signs are blurred
+ * past reading ... the small shop signs are sharp"): how far from the eye a board is repainted. A
+ * wall's painted advertisement is four to nine times a fascia's height and is read from across the
+ * street and down the block, yet its atlas copy holds a fifth of a fascia's texels a metre (three
+ * or four on the far page), and the repaint stopped at a fascia's 22 m. The reach now grows with
+ * the board's height, to the tier's `tallReachM`: letters twice as tall are read twice as far.
+ */
+export function closeupReach(tier, hM) {
+  return Math.min(tier.tallReachM ?? tier.reachM, tier.reachM * Math.max(1, (hM || 0) / REACH_BOARD_M));
+}
 const PAD = 2;          // clear texels round each board in the pool
 const GAIN = 1.1;       // repaint only when the screen wants more than the atlas holds
 const STEP = 1.5;       // densities come in steps of half again
@@ -258,12 +271,12 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
       for (const mesh of sources()) {
         if (!mesh?.visible || !mesh.userData.signRanges?.length) continue;
         const bs = mesh.geometry.boundingSphere;
-        if (bs && bs.center.distanceTo(pos) - bs.radius > tier.reachM) continue;
+        if (bs && bs.center.distanceTo(pos) - bs.radius > (tier.tallReachM ?? tier.reachM)) continue;
         for (const range of mesh.userData.signRanges) {
           const s = range.sign;
           if (range.burnt || !s?.uv || !s.texW || !s.texH || !(s.wM > 0)) continue;
           const c = centreOf(mesh, range), dist = Math.max(0.6, c.distanceTo(pos) - range._r * 0.5);
-          if (dist > tier.reachM) continue;
+          if (dist > closeupReach(tier, s.hM)) continue;
           const base = s.texW / s.wM, d = closeupDensity(base, K / dist, tier.cap);
           if (d) want.push({ mesh, range, d, dist, base });
         }

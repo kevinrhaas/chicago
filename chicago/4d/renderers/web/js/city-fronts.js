@@ -63,6 +63,9 @@ export const FRAME_PAINT = [[.98, .97, .94], [.98, .97, .94], [.96, .95, .91], [
  *  over a stand-in's wall keeps clear of the plinth's face so the two never share a plane. */
 export const PLINTH_OUT_M = .04;
 export const PLINTH_CLEAR_M = .015;
+/** T-4626: a corner's open side wall has recessed window openings within this distance of a stop's
+ * line (metres); beyond it, to the ring's edge, its windows are laid on the wall's face. */
+export const SIDE_RECESS_M = 100;
 const AWNING_TINT = [[.9, .89, .86], [.9, .86, .8], [.8, .82, .77], [.92, .85, .76], [.84, .8, .73]];
 
 export const jitterOf = (e, n) => ((Math.sin(e * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
@@ -629,7 +632,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
   const cells = new Map();
   // T-3968: keep only references and vertex ranges for signs that actually draw.
   const renderedKinds = new Map();
-  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0,
+  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, flatSides: 0, partySides: 0, wallAds: 0,
     templates: 0, repeatedTemplates: looks.repeats, rolled: 0, walkBoards: 0, frameBoards: 0, blockingCourses: 0 };
   const atlasCells = fronts.atlas_cells ?? 4;
   const inset = 1.5 / 1024;
@@ -1387,13 +1390,36 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           if (run.y0 > h - .4) continue;
           const len = run.a1 - run.a0;
           useFrame(fe + A[0] * run.a0, fn + A[1] * run.a0, A, N, len);
-          // Windows on the light tier's whole ring, and within 100 m of a stop on the others.
-          if (!(open && run.y0 === 0) || k.near > 100) { wallQuad(0, len, run.y0, h, os); continue; }
+          if (!(open && run.y0 === 0)) { wallQuad(0, len, run.y0, h, os); continue; }
           // A second front: windows on a ~3.2 m rhythm, clear of the corner and the run's end.
           const n = Math.max(1, Math.floor((len - 1.4) / 3.2));
           const pitch = (len - 1.4) / n, sideCentres = Array.from({ length: n }, (_, k) => .9 + (k + .5) * pitch);
           const sww = Math.min(1.05, pitch * .45);
           const gStyle = style === 'hood' ? 'flat' : style;
+          // Recessed windows on the light tier's whole ring, and within SIDE_RECESS_M of a stop on
+          // the others. T-4626 (the walkthrough audit, 2026-12-24: "corner buildings turn block-long
+          // windowless walls to the side street, five storeys high"): past that the side was one
+          // bare quad, so every corner between 100 m and the ring's edge stood blind to its side
+          // street. Those sides now carry the same windows on the same rhythm, each a sash, a sill
+          // and a lintel laid on the wall's face (three quads a window in place of a recessed
+          // opening's twenty or more), and the string courses' faces: a corner's side wall is
+          // lit by its windows from any street, at about 250 triangles a side.
+          if (k.near > SIDE_RECESS_M) {
+            wallQuad(0, len, 0, h, os);
+            const flat = (cx, ys, wh) => {
+              part('sash', cx - sww / 2, cx + sww / 2, ys, ys + wh, os + .012);
+              box('trim', cx - sww / 2 - .08, cx + sww / 2 + .08, ys - .1, ys, os, os + .05, trimColor, 'f');
+              box('trim', cx - sww / 2 - .1, cx + sww / 2 + .1, ys + wh, ys + wh + .2, os, os + .06, trimColor, 'f');
+            };
+            for (const cx of sideCentres) flat(cx, 1.05, Math.max(.9, gf - 2.1));
+            for (let q = 1; q < storeys; q++) {
+              const y0 = gf + (q - 1) * sh;
+              for (const cx of sideCentres) flat(cx, y0 + sh * .2, Math.max(.8, sh * .5));
+              if (q > 1) box('trim', 0, len, y0 - .1, y0 + .08, os, os + .05, trimColor, 'f');
+            }
+            census.flatSides++;
+            continue;
+          }
           openings(sideCentres, sww, 0, gf, 1.05, Math.max(.9, gf - 2.1 - (gStyle === 'round' ? sww / 2 : 0)), os, gStyle);
           for (let k = 1; k < storeys; k++) {
             const y0 = gf + (k - 1) * sh, y1 = k === storeys - 1 ? h : y0 + sh;
