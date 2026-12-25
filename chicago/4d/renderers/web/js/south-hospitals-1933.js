@@ -601,8 +601,8 @@ vec3 hospGlow = vec3(0.);
     hospGlow += day * hospGlass * vec3(.030, .040, .050) * sky;
     // By night a share of the wards and rooms is lit, on the South Side's own clock.
     if (uSouthNight > 0.) {
-      float lit = step(fract(uid * 91.7), door ? .8 : uSouthShare * .8 + .06);
-      hospGlow += uSouthNight * lit * open * sight * (1. - bars) * mix(vec3(1., .62, .3), vec3(1., .74, .46), uid) * mix(.3, .19, blind);
+      float lit = step(fract(uid * 91.7), door ? .8 : uSouthShare * .65 + .05);
+      hospGlow += uSouthNight * lit * open * sight * (1. - bars) * mix(vec3(1., .5, .17), vec3(1., .62, .28), uid) * mix(.15, .1, blind) * (.8 + .4 * smoothstep(-e.y, e.y, q.y));
     }
   }
   // Soot at grade and under the ledges, and rain down the face.
