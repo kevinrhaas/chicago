@@ -16,7 +16,7 @@ def buildings():
         return [round(2458.55+.926*x-.377*y, 5), round(-6196.09+.377*x+.926*y, 5)]
 
     buff = "#c4a88c"
-    home = dict(id="soldiers_home_1933", label="St. Joseph’s Home (former Soldiers’ Home)",
+    home = dict(id="soldiers_home_1933", custom="south_side_hospital", label="St. Joseph’s Home (former Soldiers’ Home)",
                 confidence="reconstructed",
                 source_ids=["sanborn_1912_chicago_v4_sheet_83", "sanborn_1950_chicago_v4_sheet_83",
                             "chicago_landmarks_soldiers_home", "chicago_soldiers_home_parcel"],
@@ -39,14 +39,14 @@ def buildings():
         return [round(1432+x-.012*y, 5), round(-4551.6+y+.029*x, 5)]
 
     red, dark, tile = "#90564a", "#804d41", "#a97056"
-    mercy = dict(id="mercy_hospital_1933", label="Mercy Hospital and nurses’ residence",
+    mercy = dict(id="mercy_hospital_1933", custom="south_side_hospital", label="Mercy Hospital and nurses’ residence",
                  confidence="reconstructed",
                  source_ids=["sanborn_1911_chicago_v3_sheet_87", "sanborn_1950_chicago_v3_sheet_87",
-                             "chicagology_mercy_hospital", "loc_chicago_white_pages_1932_m_z",
+                             "chicagology_mercy_hospital", "glessner_house_mercy_postcard_c1910", "loc_chicago_white_pages_1932_m_z",
                              "loc_chicago_white_pages_1933_09_lyngd_z"],
-                 note="Mercy’s 1869 building faces 26th Street at Calumet Avenue. "
+                 note="Mercy’s 1869 building, at 26th Street and Calumet Avenue, is drawn from a postcard of about 1910. "
                  "Successive wards, the nurses’ residence, service plant and 1932 X-ray building "
-                 "extended the hospital north toward 25th Street. Both directories list the hospital at 2537 Prairie and the club at 2525. The dispensary address changed between 1932 and September 1933. Heights and setbacks are estimated.",
+                 "extended the hospital north toward 25th Street. Both directories list the hospital at 2537 Prairie and the club at 2525. The dispensary address changed between 1932 and September 1933. Heights, setbacks and the later wings’ fronts are estimated.",
                  parts=[
                      part(71, 0, 103, 12.5, 19.5, red),
                      part(92.5, 12.5, 102, 23.7, 18.6, red),
