@@ -58,6 +58,7 @@ import { loadRoofRelief } from './roof-relief.js';
 import { filterGlessnerRoof } from './glessner-roof-filter.js';
 import { tintGlessnerGranite } from './glessner-stone.js';
 import {tintKeithStone} from './keith-stone.js';
+import { tintTinRoof1871 } from './tin-roofs-1871.js';
 import { loadWallRelief } from './wall-relief.js';
 import { loadMasonrySurfaces, masonryMeshes, masonrySubstrate } from './masonry-surfaces.js';
 import { loadCampSurfaces } from './camp-surfaces.js';
@@ -917,6 +918,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       // T-2446/T-2469: Glessner's granite to grey-greige; it rides the albedo multiply.
       tintGlessnerGranite(material, record);
       tintKeithStone(material, record);
+      // T-4613: an 1871 landmark's painted tin, sooted and dealt one of three paints.
+      tintTinRoof1871(material, record);
       seatJointFloor(material);
       let prepared;
       try {

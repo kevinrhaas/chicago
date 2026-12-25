@@ -605,6 +605,8 @@ step "All six planting calendars, weather effects and close tree leaf families" 
   node tools/test_botanical_detail.mjs
 step "Broadleaf forks, blades and seasonal attachment (T-4286)" \
   node tools/test_tree_forms_t4286.mjs
+step "From the air: sooted tin roofs, closed crowns, the haze as the sky shows it, no wave lattice (T-4613)" \
+  node tools/test_air_view_4613.mjs
 step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
   node tools/test_flower_forms_t4286.mjs
 step "Dated litter, damp shade and folded ground debris (T-4286)" \

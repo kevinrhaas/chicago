@@ -1261,6 +1261,56 @@ ${SKY_COMPOSITE_GLSL}
   // far and not once per frame.
   let hazeSlot = -1;
 
+  // T-4613 — THE HAZE FROM THE AIR TAKES THE SKY AS SHOWN. (The walkthrough audit, 2026-12-24,
+  // 1871 at 220 m: "the haze is heavy and the clouds vanish"; the far city ended in a slate wall.)
+  // The ring above is the CLEAR sky's horizon, and that is right on the ground, where the far end
+  // of a street meets little sky. From the air the fogged plain meets the horizon as it is shown,
+  // clouds and all, and at a low sun the two part company: on 8 October 1871 at 16:00 the clear
+  // horizon due north reads sRGB (107,116,133) and the horizon shown above it (174,187,206), a
+  // band of clouds seen edge on. The altitude band (setEyeAltitude) then laid that darker colour
+  // over the only strip of sky a downward view shows.
+  // So with the eye up, the haze leans toward a second ring: the same 36 readings at the same
+  // elevation with the clouds ON, each bearing averaged with its three neighbours either side
+  // (a cloud and the gap beside it must not make the far plain flicker as the view turns). The
+  // share is the altitude step's own (nothing below 30 m, all of it by 300 m), by day only: at
+  // night the ring and the sky are both dark, and the fire nights keep their own haze
+  // (city-fire.js). It is read when the eye first goes up and again every ALOFT_RESAMPLE_MS
+  // while it stays up, half way toward the new reading each time, since the clouds drift. On
+  // the ground no number moves.
+  const ALOFT_RESAMPLE_MS = 45000;
+  /** The first readings come close together: at boot the cloud picture may not be marched yet. */
+  const ALOFT_SETTLE_MS = 6000;
+  const ALOFT_BLUR = [1, 2, 3, 4, 3, 2, 1];
+  let aloftRing = null;
+  let aloftReadAt = -Infinity;
+  let aloftReads = 0;
+  const _aloft = new THREE.Color();
+  // Not in 1933: that fair's air from the air is its own work (the ticket leaves it out), so its
+  // day share is 0 and nothing here reads or moves.
+  const aloftYear = sceneJson.id !== '1933';
+  const aloftDay = () => (aloftYear ? Math.min(1, Math.max(0, (sun.elevationDeg + 2) / 8)) : 0);
+  const aloftShare = () => (aloftRing ? hazeAltStep * aloftDay() : 0);
+  function readAloftRing() {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - aloftReadAt < (aloftReads < 3 ? ALOFT_SETTLE_MS : ALOFT_RESAMPLE_MS)) return;
+    aloftReadAt = now;
+    aloftReads++;
+    const read = atCalibratedSky(() => sampleHorizonRing(renderer, sky, [], false));
+    if (!read || !ring || read.length !== ring.length) return;
+    const n = read.length, half = (ALOFT_BLUR.length - 1) / 2;
+    const next = read.map((_, i) => {
+      const c = new THREE.Color(0, 0, 0);
+      let w = 0;
+      ALOFT_BLUR.forEach((k, j) => {
+        const r = read[(i + j - half + n) % n];
+        c.r += r.r * k; c.g += r.g * k; c.b += r.b * k; w += k;
+      });
+      return c.multiplyScalar(1 / w);
+    });
+    aloftRing = aloftRing ? aloftRing.map((c, i) => c.lerp(next[i], 0.5)) : next;
+    hazeSlot = -1;   // the next aim() writes it
+  }
+
   // T-3331 — THE RELIGHT. One function takes the sun (date and hour) to every
   // number the frame is lit by: the sky's sun and its night and twilight terms, the
   // key light (the sun, or by night the night key), the fill's share, the ground
@@ -1403,6 +1453,9 @@ ${SKY_COMPOSITE_GLSL}
     get direction() { return dir.clone(); },
     /** The sampled horizon sky, or null where the sampler could not read it. */
     get horizonRing() { return ring; },
+    /** T-4613: the horizon as shown (clouds on, each bearing averaged with its neighbours), read
+     *  while the eye is up, and the share of it the haze takes now (0 on the ground and by night). */
+    get aloftHaze() { return { ring: aloftRing, share: aloftShare(), reads: aloftReads }; },
     /**
      * The eye's height over the ground (m), each frame: from 30 m up the haze thickens (to 1.6
      * times its density by 300 m) and lays its band over the horizon sky (to about six degrees),
@@ -1416,8 +1469,10 @@ ${SKY_COMPOSITE_GLSL}
       // in steps of 1/400 and from nothing, so it grows in as the eye rises and never snaps.
       const t = Math.min(1, Math.max(0, ((Number(m) || 0) - 30) / 270));
       const a = Math.round(t * t * (3 - 2 * t) * 400) / 400;
+      if (a > 0 && aloftDay() > 0) readAloftRing();   // T-4613: the horizon as shown, while the eye is up
       if (a === hazeAltStep) return;
       hazeAltStep = a;
+      if (aloftRing) hazeSlot = -1;   // T-4613: the haze's colour moves with the height too
       scene.fog.density = hazeDensityNow();
       hazeBand = a > 0 ? 0.102 * Math.min(1, a * 8) * (0.12 + 0.88 * a) : 0;
     },
@@ -1500,6 +1555,9 @@ ${SKY_COMPOSITE_GLSL}
       if (slot === hazeSlot) return false;
       hazeSlot = slot;
       scene.fog.color.copy(ring[slot]).multiplyScalar(skyHold());
+      // T-4613: from the air, toward the horizon as shown (clouds and all); nothing on the ground.
+      const aloft = aloftShare();
+      if (aloft > 0) scene.fog.color.lerp(_aloft.copy(aloftRing[slot]).multiplyScalar(skyHold()), aloft);
       if (weatherHaze.grey > 0) {
         // T-4161: rain or snow takes the colour out of the distance (a touch darker, too).
         const l = 0.2126 * scene.fog.color.r + 0.7152 * scene.fog.color.g + 0.0722 * scene.fog.color.b;
@@ -1752,6 +1810,8 @@ ${SKY_COMPOSITE_GLSL}
       // A scene's own hour is not necessarily the measured July 1835 timestamp.
       // Keep its guard exactly there; every other sky supplies its own haze.
       ring = atCalibratedSky(() => withoutClouds(() => sampleHorizonRing(renderer, sky, [], isHorizonReference(sunDate, sunTime)))) ?? ring;
+      // T-4613: another hour's sky; the ring from the air is read afresh the next time the eye is up.
+      aloftRing = null; aloftReadAt = -Infinity; aloftReads = 0;
       hazeSlot = -1;
       snapBasis();
       this.follow(lastFollow);
