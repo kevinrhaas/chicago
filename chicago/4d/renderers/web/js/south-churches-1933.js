@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
 
-const SMOOTH = 0, ROCK = 1, BRICK = 2, SLATE = 3, GLASS = 4, DOOR = 5, LOUVRE = 6, CARVED = 7;
+const SMOOTH = 0, ROCK = 1, BRICK = 2, SLATE = 3, GLASS = 4, DOOR = 5, LOUVRE = 6, CARVED = 7, VOUSSOIR = 8;
 // Window patterns: leaded lights; two lights under a foiled circle; quatrefoil panel;
 // roundel; double-hung sash; tall sash under a transom and an arched light.
 const LEADED = 0, TWO_LIGHT = 1, QUATREFOIL = 2, ROUNDEL = 3, SASH = 4, TRANSOM = 5;
@@ -125,11 +125,14 @@ function kit(origin, base, light) {
       if (w) {
         const outer = openingPath(o, steps, w);
         // The mouth's jambs stop at the sill, so the surround is an arch and two jambs.
-        const n = path.length, round = o.arch === 'circle';
+        const n = path.length, round = o.arch === 'circle', kind = o.stones ? VOUSSOIR : SMOOTH;
+        let run = 0;
+        const step = (j, k) => Math.hypot(outer[k][0] - outer[j][0], outer[k][1] - outer[j][1]);
         for (let j = round ? 0 : 1; j < n; j++) {
           const k = (j + 1) % n;
           quad([at(...path[j], d + proud), at(...outer[j], d + proud), at(...outer[k], d + proud), at(...path[k], d + proud)],
-            [path[j], outer[j], outer[k], path[k]], out, trim, SMOOTH);
+            kind ? [[run, 0], [run, w], [run + step(j, k), w], [run + step(j, k), 0]] : [path[j], outer[j], outer[k], path[k]], out, trim, kind);
+          run += step(j, k);
         }
         f.edge(outer, d, d + proud, trim, SMOOTH, false);
         f.edge(path, d, d + proud, trim, SMOOTH, true);
@@ -183,9 +186,9 @@ function kit(origin, base, light) {
 /** Quinn Chapel, 2401 South Wabash (1891-92). */
 function quinn(k) {
   const { wall, rect, drum, frustum, block, roof, light } = k;
-  const stone = 0x9d9586, trim = 0xa79f8f, dark = 0x6f695e, slate = 0x3a3c41, metal = 0x2b2b2d, red = 0x7a2722, white = 0xd8d4c8, brick = 0x8d5a45;
+  const stone = 0xa09a8e, trim = 0x9c9587, dark = 0x787268, slate = 0x4b4e54, metal = 0x2b2b2d, red = 0x642220, white = 0xd8d4c8, brick = 0x836a5c;
   const D = 35.7, S = -22.8;                               // the footprint's depth and width
-  const g = (o) => ({ trim, surround: .3, ...o });
+  const g = (o) => ({ trim, surround: .3, proud: .05, stones: true, ...o });
   // The strip of three lights that climbs each tower's outer faces.
   const strip = (t, z0, z1) => g({ t, half: .31, z0, spring: z1, arch: 'round', surround: .16, pattern: LEADED });
   const bars = (f, t, ...zs) => { for (const z of zs) f.box(t - .36, t + .36, z - .16, z + .16, -.34, .02, trim); };
@@ -208,8 +211,8 @@ function quinn(k) {
       const n = (j + 1) % ip.length;
       k.quad([f.at(...ip[j], proud - .45), f.at(...op[j], proud - .45), f.at(...op[n], proud - .45), f.at(...ip[n], proud - .45)], [ip[j], op[j], op[n], ip[n]], f.out, trim, SMOOTH);
     }
-    f.edge(ip, proud - .95, proud - .45, trim, SMOOTH, true);
-    const back = proud - .95;
+    const back = .06;
+    f.edge(ip, back, proud - .45, trim, SMOOTH, true);
     f.face(rect(t - 1.3, t + 1.3, .55, 3.1), [], back, red, DOOR, [1.3, 2.55, 2.55, 0], .3, [t, .55]);
     const head = ip.filter(p => p[1] >= 3.39).sort((a, b) => b[0] - a[0]);
     f.face([[t - 1.3, 3.1], [t + 1.3, 3.1], ...head], [], back, trim, CARVED);
@@ -239,7 +242,7 @@ function quinn(k) {
   frustum([-.3, -T - .3, T + .3, .3], 26.25, [T / 2 - .05, -T / 2 - .05, T / 2 + .05, -T / 2 + .05], 30.4, slate);
   for (const f of [w0, n0, e0, s0]) f.box(-.3, T + .3, 26.05, 26.3, 0, .3, metal);
   // The round corner turret on its corbel, and the small one at the south-west corner.
-  drum(.32, -.32, .3, .86, 13.5, 14.5, trim); drum(.32, -.32, .86, .86, 14.5, 27.3, stone, ROCK, light ? 12 : 20);
+  drum(.32, -.32, .42, .72, 13.5, 13.9, trim); drum(.32, -.32, .72, .86, 13.9, 14.5, trim); drum(.32, -.32, .86, .86, 14.5, 27.3, stone, ROCK, light ? 12 : 20);
   drum(.32, -.32, .95, .95, 27.3, 27.55, trim, SMOOTH, light ? 12 : 20, true); drum(.32, -.32, .95, .1, 27.55, 27.95, trim);
   drum(.2, -T + .2, .12, .44, 21.6, 22.4, trim); drum(.2, -T + .2, .44, .44, 22.4, 25.9, stone, ROCK); drum(.2, -T + .2, .5, .5, 25.7, 26.0, trim);
   // The plain metal cross the photographs show on the turret.
@@ -248,7 +251,7 @@ function quinn(k) {
   // --- the gable to Wabash Avenue, between the towers
   const gx = 1.4, y0 = -T, y1 = -16.3, gw = y0 - y1, mid = gw / 2, apex = 25.2, low = 19.0;
   const G = wall(gx, y0, gx, y1);
-  const big = { t: mid, half: 3.55, z0: 10.75, spring: 14.35, rf: .54, fill: 'none', depth: .4, surround: .85, proud: .06, trim: 0x968e7e, sill: true };
+  const big = { t: mid, half: 3.55, z0: 10.75, spring: 14.35, rf: .54, fill: 'none', depth: .4, surround: .85, proud: .06, stones: true, trim: 0x9a9386, sill: true };
   G.build([[0, -.6], [gw, -.6], [gw, low], [mid, apex], [0, low]], [big, g({ t: mid, half: .2, z0: 20.9, spring: 22.3, arch: 'flat', surround: .1, fill: 'louvre' }),
     ...[-1, 1].flatMap(s => [g({ t: mid + s * 4.15, half: .36, z0: 6.7, spring: 8.2, arch: 'round', surround: .2 }),
       g({ t: mid + s * 3.95, half: .3, z0: 3.3, spring: 5.0, arch: 'flat', surround: .12, pattern: SASH }), g({ t: mid + s * 4.85, half: .3, z0: 3.3, spring: 5.0, arch: 'flat', surround: .12, pattern: SASH })])], stone, ROCK);
@@ -257,7 +260,7 @@ function quinn(k) {
   G.build(field, five.flatMap(j => {
     const t = mid + j * 1.3, top = [16.75, 16.05, 14.0][Math.abs(j)];
     return [{ t, half: .52, z0: 13.1, spring: top, rf: .95, trim, surround: 0, sill: false, depth: .22 }, { t, half: .52, z0: 11.0, spring: 12.65, arch: 'flat', trim, surround: 0, sill: false, depth: .22, pattern: SASH }];
-  }), 0xb1a998, SMOOTH, -.4);
+  }), 0xa9a294, SMOOTH, -.4);
   for (const s of [-1, 1]) G.rake(mid + s * mid, low, mid, apex, .3, -.55, .14, trim);
   G.box(mid - .22, mid + .22, apex, apex + 1.0, -.3, .12, trim);
   // The projecting gabled bay at the foot, its five little arches on columns.
@@ -275,7 +278,7 @@ function quinn(k) {
   const w1 = wall(sx, y1, sx, S), s1 = wall(sx, S, sx + sd, S), n1 = wall(sx + sd, y1, sx, y1), e1 = wall(sx + sd, S, sx + sd, y1);
   w1.build(rect(0, w1.len, -.6, sh), [...three(w1.len / 2), strip(w1.len / 2 + .5, 9.3, 14.2)], stone, ROCK); bars(w1, w1.len / 2 + .5, 11.1, 12.8);
   s1.build(rect(0, sd, -.6, sh), [...three(sd / 2), strip(sd / 2, 9.3, 14.2)], stone, ROCK); bars(s1, sd / 2, 11.1, 12.8);
-  for (const f of [n1, e1]) f.build(rect(0, f.len, 9, sh), f === e1 ? three(f.len / 2) : [], stone, ROCK);
+  for (const f of [n1, e1]) f.build(rect(0, f.len, -.6, sh), f === e1 ? three(f.len / 2) : [], stone, ROCK);
   for (const f of [w1, s1, n1, e1]) f.box(-.25, f.len + .25, 19.45, 20.15, 0, .25, metal);
   frustum([sx - .35, S - .35, sx + sd + .35, y1 + .35], 20.1, [sx + sd / 2 - .05, (S + y1) / 2 - .05, sx + sd / 2 + .05, (S + y1) / 2 + .05], 24.4, slate);
   porch(w0, 3.0, 2.15, 4.1, 8.4, .95);
@@ -290,23 +293,23 @@ function quinn(k) {
   NW.box(0, NW.len, -.6, .5, 0, .12, trim);
   const ridge = 25.0, ry = -10.9, sy = S - .2, hip = 17.4, end = 26;
   NW.box(0, NW.len, eave - .25, eave + .08, 0, .5, metal);
-  roof([[gx, .05, eave], [end, .05, eave]], [[gx, ry, ridge], [hip, ry, ridge]], slate);
+  roof([[gx, -.15, eave], [end, -.15, eave]], [[gx, ry, ridge], [hip, ry, ridge]], slate);
   roof([[end, sy, eave], [gx, sy, eave]], [[hip, ry, ridge], [gx, ry, ridge]], slate);
-  roof([[end, .05, eave], [end, sy, eave]], [[hip, ry, ridge]], slate);
+  roof([[end, -.15, eave], [end, sy, eave]], [[hip, ry, ridge]], slate);
   // Five white-framed dormers, each a pair of round-headed lights under its own low roof.
-  const up = (ridge - eave) / (.05 - ry), yAt = z => .05 - (z - eave) / up;
+  const up = (ridge - eave) / (-.15 - ry), yAt = z => -.15 - (z - eave) / up;
   for (const d of bays) {
     const y = yAt(15.3), f = wall(d + 1.0, y, d - 1.0, y);
-    f.build(rect(0, 2, 15.0, 17.1), [.52, 1.48].map(t => ({ t, half: .34, z0: 15.45, spring: 16.35, arch: 'round', trim: white, surround: .08, depth: .1, sill: false, pattern: SASH, tint: white })), white, SMOOTH);
+    f.build(rect(0, 2, 15.0, 17.1), [.53, 1.47].map(t => ({ t, half: .4, z0: 15.32, spring: 16.45, arch: 'round', trim: white, surround: .08, depth: .1, sill: false, pattern: SASH, tint: white })), white, SMOOTH);
     roof([[d - 1.15, y + .15, 17.05], [d + 1.15, y + .15, 17.05]], [[d - 1.15, yAt(17.9), 17.9], [d + 1.15, yAt(17.9), 17.9]], slate);
     for (const s of [-1, 1]) k.tri([[d + s, y, 15.2], [d + s, y, 17.1], [d + s, yAt(17.15), 17.15]], [[0, 0], [0, 2], [1, 2]], [s, 0, 0], 0x4a4c50, SLATE);
   }
 
   // --- the small tower and the gabled bay at the east end of 24th Street, the bay with a porch
-  const tx0 = 21.6, tx1 = 25.9, E = wall(tx1, -.1, tx0, -.1), th = 15.3;
+  const tx0 = 21.6, tx1 = 25.9, E = wall(tx1, .05, tx0, .05), th = 15.3;
   E.build(rect(0, E.len, -.6, th), [g({ t: 2.15, half: .42, z0: 8.4, spring: 10.0, arch: 'round', surround: .2 }), ...[-.42, .42].map(s => g({ t: 2.15 + s, half: .22, z0: 12.9, spring: 14.1, arch: 'flat', surround: .1, fill: 'louvre' }))], stone, ROCK);
-  for (const f of [wall(tx0, -.1, tx0, -5), wall(tx1, -5, tx1, -.1), wall(tx0, -5, tx1, -5)]) f.face(rect(0, f.len, 9, th), [], 0, stone, ROCK);
-  for (const f of [E, wall(tx0, -.1, tx0, -5), wall(tx1, -5, tx1, -.1)]) f.box(-.2, f.len + .2, th - .55, th + .1, 0, .2, metal);
+  for (const f of [wall(tx0, .05, tx0, -5), wall(tx1, -5, tx1, .05), wall(tx0, -5, tx1, -5)]) f.face(rect(0, f.len, -.6, th), [], 0, stone, ROCK);
+  for (const f of [E, wall(tx0, .05, tx0, -5), wall(tx1, -5, tx1, .05)]) f.box(-.2, f.len + .2, th - .55, th + .1, 0, .2, metal);
   frustum([tx0 - .3, -5.3, tx1 + .3, .2], th, [23.7, -2.7, 23.8, -2.4], 19.1, slate);
   porch(E, 2.15, 1.95, 3.7, 7.2, .8);
   const B = wall(D, 0, tx1, 0), bw = B.len, bm = bw / 2, bl = 9.4, ba = 15.0;
@@ -340,7 +343,7 @@ function quinn(k) {
 /** Olivet Baptist Church, 31st Street and South Park Way (1875-76, as First Baptist). */
 function olivet(k) {
   const { wall, rect, drum, frustum, block, roof, light } = k;
-  const stone = 0xaba08a, trim = 0x7d705d, dark = 0x665b4c, slate = 0x424449, lead = 0x575b5c, copper = 0x7f9384, wood = 0x4b362a, brick = 0x86543f;
+  const stone = 0xb0a897, trim = 0x7e7568, dark = 0x686055, slate = 0x4b4e54, lead = 0x575b5c, copper = 0x7f9384, wood = 0x4b362a, brick = 0x7f6252;
   const D = 49.0, S = -32.8;
   const g = o => ({ trim, surround: .3, tint: trim, ...o });
   const roundel = (t, z, r) => ({ t, half: r, z0: z, spring: z, arch: 'circle', trim, tint: trim, surround: .16, depth: .14, pattern: ROUNDEL });
@@ -377,6 +380,7 @@ function olivet(k) {
     // Below the opening, the dark sloping panel with its gablet and trefoil.
     k.quad([f.at(1.4, h1 + .2, .3), f.at(L - 1.4, h1 + .2, .3), f.at(L - 1.4, 12.5, .02), f.at(1.4, 12.5, .02)], [[1.4, 7], [L - 1.4, 7], [L - 1.4, 12.5], [1.4, 12.5]], f.out, trim, SMOOTH);
     const m = L / 2;
+    for (const z of [11.2, 11.85]) f.box(1.5, L - 1.5, z, z + .16, 0, .2 - (z - 11) * .1, dark);
     f.build([[m - 1.05, 7.2], [m + 1.05, 7.2], [m, 10.7]], [{ ...roundel(m, 8.35, .33), surround: .1 }], dark, SMOOTH, .42);
     f.edge([[m + 1.05, 7.2], [m, 10.7], [m - 1.05, 7.2]], 0, .42, trim, SMOOTH, false, false);
     for (const s of [-1, 1]) { column(f, m + s * 1.42, .16, .19, 12.6, 16.6); f.slab([[m + s * 1.42 - .3, 7.1], [m + s * 1.42 + .3, 7.1], [m + s * 1.42 + .27, 12.6], [m + s * 1.42 - .27, 12.6]], 0, .32, trim); }
@@ -443,7 +447,7 @@ function olivet(k) {
   const w2 = wall(sx, y1, sx, S), s2 = wall(sx, S, sx + sT, S), e2 = wall(sx + sT, S, sx + sT, y1), n2 = wall(sx + sT, y1, sx, y1);
   w2.build(rect(0, w2.len, -.6, sh), [doorway(w2, sT / 2), g({ t: sT / 2, half: .5, z0: 7.7, spring: 9.7, rf: .95, surround: .26 })], stone, ROCK);
   s2.build(rect(0, sT, -.6, sh), [g({ t: sT / 2, half: .5, z0: 7.7, spring: 9.7, rf: .95, surround: .26 }), g({ t: sT / 2, half: .7, z0: 1.9, spring: 4.0, rf: .95 })], stone, ROCK);
-  for (const f of [e2, n2]) f.face(rect(0, sT, 6, sh), [], 0, stone, ROCK);
+  for (const f of [e2, n2]) f.face(rect(0, sT, -.6, sh), [], 0, stone, ROCK);
   for (const f of [w2, s2, e2, n2]) {
     f.box(-.12, f.len + .12, 6.0, 6.35, 0, .18, trim); f.box(-.2, f.len + .2, sh - .15, sh + .2, 0, .25, trim);
     if (!light) for (let q = .1; q < f.len; q += .5) f.box(q, q + .22, sh - .4, sh - .15, 0, .16, trim);
@@ -451,10 +455,12 @@ function olivet(k) {
   frustum([sx - .3, S - .3, sx + sT + .3, y1 + .3], sh + .15, [sx + 2.0, (S + y1) / 2 - .12, sx + sT - 2.0, (S + y1) / 2 + .12], 20.0, slate);
 
   // --- the main roof, and its south slope down to the lower aisle
-  const eave = 8.8, ny = -.8, hip = 27.5, end = 38;
-  roof([[fx, ny + .35, eave - .1], [end, ny + .35, eave - .1]], [[fx, mid, apex], [hip, mid, apex]], slate);
-  roof([[end, S - .3, eave - .1], [fx, S - .3, eave - .1]], [[hip, mid, apex], [fx, mid, apex]], slate);
-  roof([[end, ny + .35, eave - .1], [end, S - .3, eave - .1]], [[hip, mid, apex]], slate);
+  // Below the school's eaves it stops at the school's west wall; above them it is hipped back.
+  const eave = 8.8, ny = -.8, hip = 27.5, end = 37, wide = 26.75, zs = 13.0, up = (zs - eave + .1) / (apex - eave + .1);
+  const north = ny + .35, south = S - .3, yn = north + (mid - north) * up, ys = south + (mid - south) * up;
+  roof([[fx, north, eave - .1], [wide, north, eave - .1]], [[fx, yn, zs], [wide, yn, zs]], slate); roof([[wide, south, eave - .1], [fx, south, eave - .1]], [[wide, ys, zs], [fx, ys, zs]], slate);
+  roof([[fx, yn, zs], [end, yn, zs]], [[fx, mid, apex], [hip, mid, apex]], slate); roof([[end, ys, zs], [fx, ys, zs]], [[hip, mid, apex], [fx, mid, apex]], slate);
+  roof([[end, yn, zs], [end, ys, zs]], [[hip, mid, apex]], slate);
   // The ribbed brick stack at the end of the ridge.
   block(26.9, mid - 1.9, 28.4, mid + 1.9, 21.5, 25.2, brick, BRICK); block(26.8, mid - 2, 28.5, mid + 2, 25.2, 25.45, dark);
   for (let i = 0; i < 6; i++) block(27.05, mid - 1.78 + i * .61, 28.25, mid - 1.33 + i * .61, 25.45, 28.9, brick, BRICK);
@@ -465,6 +471,7 @@ function olivet(k) {
   const nave = x => g({ t: gt(x), half: 1.12, z0: 1.95, spring: 6.4, rf: .95, surround: .34, proud: .12, depth: .45, pattern: TWO_LIGHT });
   G.build([[0, -.6], [G.len, -.6], [G.len, gz], [gm, ga], [0, gz]], [nave(9.35), nave(13.85), roundel(gm, 11.0, .72)], stone, ROCK);
   for (const s of [-1, 1]) G.rake(gm + s * G.len / 2, gz, gm, ga, .28, -.5, .16, trim);
+  wall(x1, -3, x1, -.45).face(rect(0, 2.55, -.6, gz), [], 0, stone, ROCK);
   G.box(gm - .4, gm + .4, -.6, 7.2, 0, .7, stone, ROCK); G.wedge(gm - .4, gm + .4, 7.2, 8.9, .7, trim);
   for (const p of [.5, G.len - .5]) { G.box(p - .5, p + .5, -.6, 10.6, 0, .6, stone, ROCK); G.box(p - .62, p + .62, 10.6, 10.95, -.8, .72, trim); G.box(p - .5, p + .5, 10.95, 11.5, -.7, .6, stone, ROCK); }
   G.box(0, G.len, -.6, .6, 0, .16, trim);
@@ -491,7 +498,7 @@ function olivet(k) {
   SS.build(rect(0, SS.len, -.6, sh2), Array.from({ length: 6 }, (_, i) => 2.2 + i * 3.56).flatMap(c => [g({ t: c, half: .62, z0: 7.3, spring: 9.7, rf: .95, surround: .2, pattern: SASH, tint: wood }), plain(c)]), stone, ROCK);
   for (const f of [EE, SS]) { f.box(-.1, f.len + .1, -.6, .6, 0, .15, trim); f.box(-.1, f.len + .1, 5.7, 6.0, 0, .16, trim); f.box(-.15, f.len + .15, sh2 - .3, sh2 + .15, 0, .24, trim); }
   EE.box(cols[4] - 1.2, cols[4] + 1.2, -.6, .25, 0, .9, 0x9c927d);
-  wall(x2, sy, x2, S).face(rect(0, sy - S, 8, sh2), [], 0, stone, ROCK);
+  wall(x2, sy, x2, S).face(rect(0, sy - S, -.6, sh2), [], 0, stone, ROCK);
   frustum([x2, S, D + .2, sy + .2], sh2 + .1, [x2 + 9, S + 11, D - 9, sy - 11], 16.6, slate);
   roof([[39.6 + 3.4, sy - 7, sh2], [39.6 + 3.4, sy, sh2]], [[39.6, sy - 7, 17.05], [39.6, sy, 17.05]], slate); roof([[39.6 - 3.4, sy, sh2], [39.6 - 3.4, sy - 7, sh2]], [[39.6, sy, 17.05], [39.6, sy - 7, 17.05]], slate);
   // The steep square roof with the open belfry and spirelet, over the school's door.
@@ -509,7 +516,7 @@ function olivet(k) {
   for (const p of [.5, 4.6, 8.7, 18.6]) { B.box(p - .4, p + .4, -.6, 6.4, 0, .7, stone, ROCK); B.wedge(p - .4, p + .4, 6.4, 7.9, .7, trim); }
 }
 
-const DRAW = { quinn_chapel_1933: [quinn, 1021.8, -4176.1, 1.0], olivet_baptist_1933: [olivet, 1706.6, -5386.4, .84] };
+const DRAW = { quinn_chapel_1933: [quinn, 1021.8, -4176.1, .9], olivet_baptist_1933: [olivet, 1706.6, -5386.4, .78] };
 export const isChurch = id => id in DRAW;
 
 /** One church as one mesh. `ground(e, n)` is the terrain; the walls run 0.6 m into it. */
@@ -558,11 +565,12 @@ vec4 chBlock(vec2 p, float kind) {
   // Rock-faced ashlar: courses of three heights, blocks of a length of their own in each course.
   float P = 1.16*uCourse, band = floor(p.y/P), y = p.y - band*P, row = band*3., h = .42*uCourse;
   if (y > .70*uCourse) { row += 2.; y -= .70*uCourse; h = .46*uCourse; } else if (y > .42*uCourse) { row += 1.; y -= .42*uCourse; h = .28*uCourse; }
-  float w = (.62 + .55*chHash(vec2(row,3.)))*uCourse, x = p.x/w + 9.*chHash(vec2(row,7.)), f = fract(x);
+  float w = (.72 + .95*chHash(vec2(row,3.)))*uCourse, x = p.x/w + 9.*chHash(vec2(row,7.)), f = fract(x);
   return vec4(floor(x), row, min(min(f,1.-f)*w, min(y,h-y)), y/h);
 }
 float chRelief(vec2 p, float kind) {
-  if (kind < .5 || kind > 7.5) return 0.;
+  if (kind < .5) return 0.;
+  if (kind > 7.5) { float f = fract(p.x/.36); return .03*smoothstep(0.,.05,min(f,1.-f)*.36)*(.5+chNoise(p*7.)); }
   if (kind > 6.5) {            // carved scrolls and leaves in low relief
     vec2 q = p*5.2; q += .6*sin(q.yx*1.3);
     return .02*smoothstep(-.2,.5, sin(q.x*1.7)*sin(q.y*1.9) + .35*sin(length(fract(q*.5)-.5)*16.));
@@ -572,7 +580,7 @@ float chRelief(vec2 p, float kind) {
   if (kind > 2.5) return .012*(1.-b.w) + .004*chHash(b.xy);
   if (kind > 1.5) return .006*smoothstep(0.,.012,b.z) + .002*chHash(b.xy);
   float rough = chNoise(p*6.3 + b.xy*3.7) + .5*chNoise(p*15. + b.xy);
-  return smoothstep(.004,.07,b.z)*(.022 + .034*rough);
+  return smoothstep(.004,.07,b.z)*(.014 + .026*rough);
 }
 float chArch(vec2 p, float h, float rf) {   // distance outside a pointed light, springing at y = 0
   float r = 2.*h*rf, c = r - h;
@@ -587,20 +595,22 @@ float chKind = floor(vChurch.z + .5), chRough = 0., chHeight = 0.;
   float mott = chNoise(p*vec2(.33,.21)) , fine = chNoise(p*9.);
   if (chKind < .5 || chKind > 6.5) {
     tint *= .84 + .2*mott + .14*fine*(1.-smoothstep(.02,.12,px));
-    if (chKind > 6.5) tint *= .72 + 22.*chRelief(p, chKind);
+    if (chKind > 7.5) { float f = fract(p.x/.36), j = min(f,1.-f)*.36; tint *= mix(.78, 1.16, chHash(vec2(floor(p.x/.36),5.)));
+      tint *= mix(1., .55 + .45*smoothstep(.003,.012+px,j), 1.-smoothstep(.05,.2,px)); }
+    else if (chKind > 6.5) tint *= .8 + 13.*chRelief(p, chKind);
   } else if (chKind < 3.5) {
     vec4 b = chBlock(p, chKind);
-    float tone = chHash(b.xy + 11.), size = chKind > 2.5 ? .2 : chKind > 1.5 ? .07 : .36*uCourse;
-    float seen = 1. - smoothstep(.22, .7, px/size);
+    float tone = chHash(b.xy + 11.); vec2 size = chKind > 2.5 ? vec2(.24,.19) : chKind > 1.5 ? vec2(.216,.069) : vec2(.95,.36)*uCourse;
+    float seen = 1. - smoothstep(.25, .75, max(aa.x/size.x, aa.y/size.y));
     vec3 face = tint;
     if (chKind < 1.5) {
       // Warm and cool blocks, a hewn face lit from above and dark at the bed joint.
-      face *= mix(vec3(.74,.73,.72), vec3(1.22,1.19,1.13), tone);
+      face *= mix(vec3(.72,.72,.73), vec3(1.25,1.21,1.14), tone);
       float lift = chNoise(p*6.3 + b.xy*3.7) - chNoise(p*6.3 + b.xy*3.7 + vec2(.12,.5));
-      face *= 1. + .5*lift*seen + .16*(b.w-.45) ;
+      face *= 1. + .5*lift*seen + .10*(b.w-.45);
       face *= .8 + .3*chNoise(p*21.);
-      face *= mix(1., .56 + .44*smoothstep(0.,.045,b.z), seen);
-      face = mix(face, tint*.43, seen*(1.-smoothstep(.004,.004+max(.006,px),b.z)));
+      face *= mix(1., .74 + .26*smoothstep(0.,.04,b.z), seen);
+      face = mix(face, tint*.52, .85*seen*(1.-smoothstep(.003,.003+max(.005,px),b.z)));
     } else if (chKind < 2.5) {
       face *= mix(vec3(.72,.70,.70), vec3(1.2,1.16,1.12), tone);
       face = mix(face, vec3(.36,.33,.29), .7*(1.-smoothstep(.004,.004+max(.003,px),b.z)));
@@ -610,7 +620,7 @@ float chKind = floor(vChurch.z + .5), chRough = 0., chHeight = 0.;
     }
     // Far off the blocks melt into the wall, but its weathering stays.
     tint = mix(tint*.97, face, seen);
-    tint *= .8 + .36*mott;
+    tint *= chKind > 2.5 ? .74 + .5*chNoise(p*vec2(1.1,.23)) : .8 + .36*mott;
     if (chKind < 1.5) tint *= .84 + .16*smoothstep(0.,3.4,p.y);
     chRough = seen;
   } else if (chKind < 4.5) {
@@ -658,9 +668,10 @@ float chKind = floor(vChurch.z + .5), chRough = 0., chHeight = 0.;
       vec3 pane = h < .3 ? vec3(.21,.235,.17) : h < .56 ? vec3(.30,.25,.135) : h < .74 ? vec3(.13,.20,.27) : h < .87 ? vec3(.29,.13,.11) : vec3(.25,.27,.25);
       float seen = 1.-smoothstep(.04,.16,px);
       float border = 1.-smoothstep(.10,.10+a, edge);
+      pane = mix(pane, vec3(dot(pane, vec3(.33))), .42);
       pane = mix(pane, h < .5 ? vec3(.30,.10,.09) : vec3(.11,.17,.30), .75*border);
       glass = mix(vec3(.225,.215,.175), pane, seen);
-      glass = mix(glass, vec3(.055), seen*smoothstep(.43,.47,max(f.x,f.y)));
+      glass = mix(glass, vec3(.075), .8*seen*smoothstep(.43,.47,max(f.x,f.y)));
       glass = mix(glass, vec3(.30,.35,.39), .34*sky*(.4+.6*chNoise(p*1.3+vChurch.w*30.)));
     }
     // The reveal keeps the head and the sides of the light in shadow.
@@ -685,7 +696,7 @@ float chKind = floor(vChurch.z + .5), chRough = 0., chHeight = 0.;
 }`;
 
 function churchSurfaces(material, course) {
-  material.customProgramCacheKey = () => 'south-church-1933-1';
+  material.customProgramCacheKey = () => 'south-church-1933';
   material.onBeforeCompile = shader => {
     shader.uniforms.uCourse = { value: course };
     shader.vertexShader = 'attribute vec4 aSurf; attribute vec4 aWin; varying vec4 vChurch; varying vec4 vChurchWin;\n'

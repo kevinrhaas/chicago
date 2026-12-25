@@ -6,12 +6,21 @@
  * the solid it bounds, so no face depends on a hand-kept winding. */
 import * as THREE from 'three';
 import { smoothRuns } from './smooth-normals.js';
+import { isChurch, createChurch } from './south-churches-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
+import { createCustom as createHospital } from './south-hospitals-1933.js';
 import { declarations as southWallGLSL, varying as southWallVarying } from './south-walls-1933.js';
+import { createSouthHall, isSouthHall } from './south-halls-1933.js';
 
 const glass = 0x2f3a40, stone = 0xd2c7b0, slate = 0x3b3e43;
 
 export function createCustom(building, ground, confidence, detail) {
+  // T-4623: Quinn Chapel and Olivet are drawn from their photographs in their own module.
+  if (isChurch(building.id)) return createChurch(building, ground, confidence, detail);
+  // T-4623. The Michael Reese campus is drawn with the South Side's other hospitals.
+  if (/reese|sarah_morris|meyer_house/.test(building.id)) return createHospital(building, ground, confidence, detail);
+  // T-4623: the Coliseum, the armory, the Lakeside Press and the Overton building.
+  if (isSouthHall(building.id)) return createSouthHall(building, ground, confidence, detail);
   const light = detail === 'light';
   const positions = [], colors = [], masonry = [], color = new THREE.Color();
   // T-4437: wall tints laid in brick courses by the South Side's own brick shader
@@ -95,46 +104,7 @@ export function createCustom(building, ground, confidence, detail) {
   const ring = (e, n, r, k = light ? 10 : 16) =>
     Array.from({ length: k }, (_, i) => [e + r * Math.cos(2 * Math.PI * i / k), n + r * Math.sin(2 * Math.PI * i / k)]);
 
-  // gaps-3b. The Michael Reese campus from the 1911 and 1950 insurance maps. No photograph was
-  // reached, so every front is the same reconstruction: brick walls, a stone band over the
-  // ground storey, a coped parapet and a sash window to each 3.3 m bay on every storey.
-  const hospital = () => {
-    const stone = 0xcdbfa6, sash = 0x39444a, coping = 0xbfb39b;
-    for (const part of building.parts) {
-      const H = part.height_m, wall = parseInt(part.wall.slice(1), 16), roof = parseInt(part.roof.slice(1), 16);
-      if (part.chimney) {
-        // The 1911 sheet's 165 ft concrete chimney: a tapering round stack with a dark cap.
-        const [e, n] = centroid(part.pts);
-        for (let k = 0; k < 4; k++) prism(ring(e, n, 1.6 - .15 * k, light ? 8 : 12), k * H / 4 - .6, (k + 1) * H / 4, wall, wall, false);
-        prism(ring(e, n, 1.0, light ? 8 : 12), H - .8, H, 0x3a3836, 0x1e1e1e);
-        continue;
-      }
-      prism(part.pts, -.6, H, wall, roof);
-      const storeys = Math.max(1, part.storeys), first = storeys > 1 ? Math.min(4.6, H / storeys + .6) : H;
-      const floor = storeys > 1 ? (H - first - 1.1) / (storeys - 1) : 0;
-      for (const f of faces(part.pts)) {
-        if (f.len < 4) continue;
-        f.box(0, f.len, -.04, .22, H - .2, H + .55, coping);
-        if (!light && storeys > 1) f.box(0, f.len, -.04, .16, first - .3, first + .05, stone, false);
-        const bays = Math.max(1, Math.round(f.len / 3.3)), w = f.len / bays, hw = Math.min(.75, w / 2 - .5);
-        if (hw < .25) continue;
-        for (let i = 0; i < bays; i++) {
-          const t = (i + .5) * w;
-          for (let k = 0; k < storeys; k++) {
-            const y0 = k ? first + (k - 1) * floor + .9 : 1.0, y1 = k ? y0 + floor - 1.6 : first - 1.0;
-            if (y1 - y0 < .6) continue;
-            f.pane(t - hw, t + hw, y0, y1, sash, .05);
-            if (!light) f.box(t - hw - .1, t + hw + .1, -.03, .12, y0 - .16, y0, stone, false);
-          }
-        }
-      }
-    }
-  };
-
   const draw = {
-    michael_reese_hospital_1933: hospital, reese_surgical_building_1933: hospital, reese_nurses_school_1933: hospital,
-    reese_dispensary_1933: hospital, reese_hahnemann_home_1933: hospital, reese_power_house_1933: hospital,
-    sarah_morris_hospital_1933: hospital, meyer_house_1933: hospital,
     lakeside_press_1933: () => {
       // NR form and the Commons series: eight storeys of red brick piers
       // over a limestone ground storey, a fourteen-storey corner tower.
@@ -342,91 +312,6 @@ export function createCustom(building, ground, confidence, detail) {
           if (!light) f.pane(t0 + .5, t0 + 1.1, top - .7, top - .2, green, .31);
         }
       }
-    },
-    quinn_chapel_1933: () => {
-      // NR form and the 2013 photograph: grey rusticated stone, a taller
-      // north-west belfry, a front gable with arched glass, slate roofs.
-      const rock = 0xa8a291, dark = 0x2c3034, red = 0x7a2f2a;
-      const [body] = building.parts, eave = body.height_m;
-      const [e0, e1] = [1029.8, 1057.5], [n0, n1] = [-4198.9, -4176.1];
-      prism(body.pts, -.6, eave, rock, slate, false);
-      gable(square(e0, n0, e1, n1), eave, 19.5, slate, rock);
-      const porch = square(1024.6, -4192.5, 1029.8, -4183.6);
-      prism(porch, -.6, eave, rock, slate, false);
-      gable(porch, eave, 15.8, slate, rock);
-      const west = face([1024.6, -4183.6], [1024.6, -4192.5]);
-      for (let j = 0; j < 5; j++) west.pane(1.1 + j * 1.45, 2.05 + j * 1.45, 2.4, 5.6, dark);
-      west.pane(2.3, 6.6, 6.4, 9.6, dark); west.arch(4.45, 2.15, 9.6, dark);
-      const gableWest = face([e0, n1], [e0, n0]);
-      for (let j = 0; j < 5; j++) {
-        const t = 7.2 + j * 1.75, top = 14.6 - Math.abs(j - 2) * 1.2;
-        gableWest.pane(t, t + 1.1, 11.2, top, dark, .05); gableWest.point(t, t + 1.1, top, .9, dark, .05);
-      }
-      const north = face([e1, n1], [e0, n1]);
-      for (let j = 0; j < 5; j++) {
-        const t = 4 + j * 4.6;
-        north.pane(t - .7, t + .7, 1.4, 3.6, dark); north.pane(t - .55, t + .55, 4.6, 8.8, dark); north.point(t - .55, t + .55, 8.8, .9, dark);
-        if (!light) north.box(t + 1.8, t + 2.6, 0, .7, -.6, 6.5, rock);
-        if (!light) { north.box(t - 1, t + 1, -1.2, .2, eave + 1.6, eave + 3, rock); north.box(t - 1.1, t + 1.1, -1.2, .3, eave + 3, eave + 3.3, slate); }
-      }
-      // Towers: the belfry at 24th and Wabash and the lower south-west tower.
-      const nw = square(1021.8, -4183.6, 1029.8, -4176.1), sw = square(1023.0, -4198.9, 1029.8, -4192.5);
-      prism(nw, -.6, 26.5, rock, slate, false); pyramid(nw.map(([e, n]) => [e + (e < 1025 ? -.4 : .4), n + (n < -4180 ? -.4 : .4)]), 26.5, 34, slate);
-      prism(sw, -.6, 19, rock, slate, false); pyramid(sw.map(([e, n]) => [e + (e < 1026 ? -.35 : .35), n + (n < -4195 ? -.35 : .35)]), 19, 24.2, slate);
-      for (const f of faces(nw)) {
-        for (const t of [f.len * .3, f.len * .7]) { f.pane(t - .55, t + .55, 21.4, 24.2, dark); f.arch(t, .55, 24.2, dark); }
-        if (!light) f.pane(f.len / 2 - .35, f.len / 2 + .35, 9, 16, dark);
-      }
-      for (const f of faces(sw)) for (const t of [f.len * .3, f.len * .5, f.len * .7]) {
-        f.pane(t - .32, t + .32, 15.4, 17.2, dark); f.arch(t, .32, 17.2, dark);
-      }
-      // Gabled porches with red doors at the two tower bases.
-      for (const [f, t] of [[face([1021.8, -4176.1], [1021.8, -4183.6]), 3.75], [face([1023.0, -4192.5], [1023.0, -4198.9]), 3.2]]) {
-        f.box(t - 1.9, t + 1.9, 0, 1.3, -.6, 4.2, rock);
-        f.pane(t - .8, t + .8, 0, 2.6, red, 1.34); f.arch(t, .8, 2.6, red, 1.34);
-        f.point(t - 2, t + 2, 4.2, 1.9, rock, 1.3);
-      }
-    },
-    olivet_baptist_1933: () => {
-      // The 1922 plate in The Negro in Chicago: rock-faced Gothic church,
-      // corner tower with an octagonal belfry and faceted spire (about 160
-      // ft), three tall windows in the gable, a lower south-west tower.
-      const rock = 0x9b9480, dark = 0x2a2d31, trim = 0xb8ad94;
-      const [body] = building.parts, eave = body.height_m;
-      const e0 = 1715.0, e1 = 1755.6, n0 = -5419.2, n1 = -5387.2;
-      prism(body.pts, -.6, eave, rock, slate, false);
-      gable(square(e0, n0, e1, n1), eave, 25, slate, rock);
-      const front = square(1708.6, -5413.0, e0, -5394.6);
-      prism(front, -.6, eave - 1, rock, slate, false);
-      gable(front, eave - 1, 21.5, slate, rock);
-      const west = face([1708.6, -5394.6], [1708.6, -5413.0]);
-      for (const t of [5.2, 9.2, 13.2]) { west.pane(t - 1.3, t + 1.3, 3.2, 12.6, dark); west.point(t - 1.3, t + 1.3, 12.6, 1.8, dark); }
-      west.box(1, 17.4, 0, .25, 15.2, 15.6, trim);
-      const north = face([e1, n1], [e0, n1]);
-      for (let t = 4; t < north.len - 2; t += 5.6) {
-        north.pane(t - .9, t + .9, 2.4, 9.8, dark); north.point(t - .9, t + .9, 9.8, 1.4, dark);
-        if (!light) north.box(t + 2.2, t + 3, 0, .8, -.6, 9, rock);
-      }
-      // North-west tower, belfry and spire.
-      const tw = square(1706.6, -5394.6, 1714.6, -5386.4), [ce, cn] = centroid(tw);
-      prism(tw, -.6, 23, rock, slate, false);
-      for (const f of faces(tw)) {
-        f.box(-.3, f.len + .3, 0, .45, 22.4, 23.4, trim);
-        f.pane(f.len / 2 - 1.2, f.len / 2 + 1.2, 15.5, 20.4, dark); f.point(f.len / 2 - 1.2, f.len / 2 + 1.2, 20.4, 1.6, dark);
-        f.pane(f.len / 2 - .9, f.len / 2 + .9, 2.6, 5.6, dark); f.arch(f.len / 2, .9, 5.6, dark);
-        for (const t of [.4, f.len - .4]) f.box(t - .4, t + .4, 0, .4, 23.4, 26.4, trim);
-      }
-      // Octagonal belfry, a ring of gablets and the tall faceted spire.
-      const oct = ring(ce, cn, 3.2, 8), spire = ring(ce, cn, 2.7, 8);
-      prism(oct, 23, 30, rock, slate, false);
-      for (const f of faces(oct)) { f.pane(f.len / 2 - .5, f.len / 2 + .5, 24.4, 28.2, dark); f.point(f.len / 2 - .5, f.len / 2 + .5, 28.2, .6, dark); }
-      prism(oct, 30, 30.6, trim, slate, false);
-      pyramid(spire, 30.6, 48.8, slate);
-      // South-west tower with its steep roof.
-      const sw = square(1707.0, -5419.2, 1713.4, -5413.0);
-      prism(sw, -.6, 19, rock, slate, false);
-      pyramid(sw, 19, 27.5, slate);
-      for (const f of faces(sw)) { f.pane(f.len / 2 - .55, f.len / 2 + .55, 13.5, 16.6, dark); f.point(f.len / 2 - .55, f.len / 2 + .55, 16.6, .8, dark); }
     },
     chicago_coliseum_1933: () => {
       // T-4421, refined to its photograph by T-4426. Plan from the 1911 Sanborn sheet (vol. 3

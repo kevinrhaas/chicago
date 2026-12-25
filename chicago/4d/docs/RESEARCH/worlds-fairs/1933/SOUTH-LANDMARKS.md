@@ -36,8 +36,8 @@ cut:
 | `eighth_regiment_armory_1933` | Built 1914–15 | `commons_eighth_regiment_armory_1915` (Chicago Daily News, 25 June 1915: front with crenellated towers, drill hall wall). Text: `nrhp_eighth_regiment_armory_1986` | The plan inside the footprint: the photo shows the pale drill-hall gable end facing south close behind the brick front, and the NR text says the hall spans nearly the full depth, so the hall is drawn in the south 30.4 m behind a 4.2 m brick range on Giles, with three-storey offices to the north; that split, the ridge direction (north–south, from the gable), the south extent (the modern footprint is used whole and may include later work) and the heights are estimates |
 | `overton_hygienic_1933` | Built 1922–23 | `commons_overton_hygienic_2008` (State Street front and 36th Place side). Text: `nrhp_overton_hygienic_1986` | Shopfront divisions; window groups simplified to 2-2-3-3-3-2-2 on State Street; brick colour taken from the restored photograph, though the NR calls it yellow-brown wire-cut |
 | `chicago_bee_1933` | Built 1929–31 | `commons_chicago_bee_2007` (file 3: the whole State Street front; file 1: the black and gold doorway). Text: `nrhp_chicago_bee_1986` | 8 bays of paired windows (the photo shows about 15 to 16 windows a floor). Brick annex at the south end: its 1933 state is unknown |
-| `quinn_chapel_1933` | Built 1891–92, "virtually unchanged" (NR 1979) | `commons_quinn_chapel_2013` (from 24th and Wabash). Text: `nrhp_quinn_chapel_1979` | Eave 10.5 m, ridge 19.5 m, NW tower 26.5 m plus roof to 34 m, SW tower 19 m plus roof to 24 m; dormers and buttresses as simple blocks |
-| `olivet_baptist_1933` | Built 1874–76; Olivet's from 1918 | `negro_in_chicago_1922_olivet` (1922 plate, from the north-west). Text: `preservation_chicago_olivet` (steeple about 160 ft) | The spire's survival to 1933 (no removal date found); eave 13 m, ridge 25 m, belfry and SW tower heights |
+| `quinn_chapel_1933` | Built 1891–92, "virtually unchanged" (NR 1979) | `commons_quinn_chapel_2013` (from 24th and Wabash). Text: `nrhp_quinn_chapel_1979` | T-4623: rebuilt from the photograph, see "The two churches" below. The south and east sides are estimated |
+| `olivet_baptist_1933` | Built 1874–76; Olivet's from 1918 | `olivet_corner_1942` (31st and South Park, with the steeple), `negro_in_chicago_1922_olivet` (1922 plate). Text and modern views: `preservation_chicago_olivet` | T-4623: rebuilt from the photographs, see "The two churches" below. The south and east sides are estimated |
 | `victory_monument_1933` | Dedicated 1928. The doughboy on top was added in **1936**, so it is left off | `commons_victory_monument_2007`. Text: `nrhp_victory_sculpture_1986` | Height 8.8 m; the rest scaled from the photograph (T-4437): a plain base 4.6 m across and 1.7 m high, a moulded step, the drum 3.1 m across, four niches 2.2 m wide and 4 m high, fluted pilasters between, a frieze of carved panels and a moulded cornice. Granite and bronze take the fair's stone and metal finishes. **The relief figures (a soldier, a mother, Columbia) and the eagle are not modelled**: each niche shows its bronze ground. No figure in this project is made of boxes, and none is ready for a bronze relief |
 | `chicago_coliseum_1933` (T-4421) | Built 1899–1900; in use to 1971 | Plan and heights: `sanborn_1911_chicago_v3_sheet_12` (hall "65' to top", annex 40 ft, storage 20 ft, tower 60 ft, the front on Wabash). Picture: `commons_chicago_coliseum_lawrence_c1906` (the Wabash front from the north-west). Text: `wikipedia_chicago_coliseum` | The plan is registered to the drawn 100 ft Wabash Avenue (front on its east line) and to 14th Street (the hall's north wall 146.5 m south of 14th's south line). Estimated: eave 12.5 m and the roof's curve, the stone front 6.8 m, the towers' radii and heights (only the 60 ft tower is on the sheet), the arched windows and gables, the colours (the photograph is black and white), and its 1933 state (the photograph is c. 1906). A paved forecourt meets the walk, as in the photograph |
 | `binga_arcade_1933` (T-4426) | Bank 1924, arcade 1929 (IIT; the 1950 sheet says built 1928); the arcade was demolished in 1965 | Plan: `sanborn_1950_chicago_v4_sheet_76` (the 35th St. Arcade Bldg., about 125 by 52 ft, five storeys and basement; the bank north of it, 23 ft wide, two storeys at the front). Pictures: `iit_binga_arcade_arf_offices` (IIT Archives 1998.199_BB-01, 1946, the corner from the south-east; 1998_199_SS3-01, the bank front from above) | Drawn by eye to the photographs (gaps-3b) and graded attested. Estimated: the colours (black-and-white photographs), the storey heights (21 m to the parapet), the flattened ornament, and the 1933 state (the photographs are from 1946 and later). No camera has been solved yet. T-4437: its plain brick side and rear walls take the South Side's brick courses (south-walls-1933.js), and Go to stands on the State Street walk facing its front, not on the lawn behind it |
@@ -57,6 +57,27 @@ Through the camera the photograph puts the clerestory's top at 24.9 m, about 5 m
 sheet's "65' to top" plus its 6 ft raise. The photograph is followed and the disagreement is
 written in the camera's solve. `image_gate.mjs` still reports "no GLB in assets/manifest.json"
 for it, because the gate looks for a manifest GLB.
+
+## The two churches (T-4623)
+
+`renderers/web/js/south-churches-1933.js`; check `tools/test_south_churches_1933.mjs`. The plans in
+the table above are unchanged. Heights and openings were read through a camera fitted by least squares
+to one photograph of each church, with the footprint's length and width as the scale. The cameras
+are working fits, not committed reference views, so the image gate stays open for both.
+
+| | Quinn Chapel | Olivet Baptist |
+| --- | --- | --- |
+| Photograph fitted | a modern view from 24th and Wabash (WBEZ's page on the church); checked against `commons_quinn_chapel_2013` | the modern corner view on `preservation_chicago_olivet`; the lost steeple from `olivet_corner_1942` |
+| Corner tower | 5.5 m square, 26.3 m to the eaves (it was 8 by 7.5 m, 26.5 m), roof to 30.4 m (34 m) | 7 m square, string at 6.9 m, parapet 21.9 m; octagon to 27 m; steeple to 48.8 m (documented 160 ft) |
+| Street gable | apex 25.2 m (19.5 m) | apex 24.4 m; the main roof runs unbroken down to an aisle eave of 8.8 m (13 m) |
+| Second tower | 20.1 m, roof to 24.4 m | 12.1 m, slate wedge to 20 m |
+| Side street | five tall windows, four buttresses, five dormers, a small tower (15.3 m) and a gabled bay (15 m) | gabled bay 15.3 m, four lancets, Sunday school 12.8 m with a gable to 17.1 m |
+
+**Olivet's steeple.** The view credited to the Chicago Daily News, 23 May 1942, shows the steeple standing, with
+motor cars of about 1940 at the kerb. It stood on 1 July 1933. The present light steeple is a replacement.
+
+**Not seen in any picture:** the south and east sides of both. Quinn's are common brick (the NR form
+says "brick and rusticated gray-stone"); Olivet's repeat the stone and openings of its north side.
 
 ## Michael Reese Hospital, 1 July 1933 (gaps-3b)
 
@@ -102,5 +123,3 @@ is one block). The generated lots now face it, clear of its line.
   and an eagle) names the subjects but gives no pose, so no figure is modelled from it. To
   finish: a dated, rights-cleared photograph of each panel taken square on.
 - **Binga Arcade camera.** The 1946 photograph (IIT 1998.199_BB-01) has no solved camera yet. It shows the corner whole, so a solve and a `photo_match.mjs` comparison would close the image gate.
-- **Olivet's later spire.** If a source dates the steeple's removal before July 1933, drop the
-  spire.
