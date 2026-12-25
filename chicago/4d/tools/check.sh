@@ -619,6 +619,8 @@ step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences an
   node tools/test_lots_1871_wind.mjs
 step "1871 town animals: the O'Leary herd in its yard, cows at sheds, pigs in pens, rigged bodies within budget (T-3553 P11)" \
   node tools/test_town_animals_1871.mjs
+step "The 1871 town's modelled cow is what tools/bake_cow_model.py bakes from its recorded CC BY source (T-4628)" \
+  python3 tools/bake_cow_model.py --check
 step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
   node tools/test_photo_shops_1871.mjs
 step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
