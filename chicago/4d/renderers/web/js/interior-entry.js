@@ -687,7 +687,10 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const fp = x.res?.plan?.footprint, lv = x.res?.plan?.levels?.[0];
       if (!fp?.width_m || !fp?.depth_m || !lv) continue;
       const hw = fp.width_m / 2 - GROUND_CUT_INSET_M, hd = fp.depth_m / 2 - GROUND_CUT_INSET_M;
-      cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m,
+      // T-4632: and how high another building's pieces are cut out of it: to its eave (the storeys' own heights where a plan names none)
+      const storeys = x.res.plan.levels.filter((l) => !l.roof), last = storeys[storeys.length - 1] ?? lv;
+      const eave = Number.isFinite(fp.eave_m) ? fp.eave_m : last.floor_m + (last.height_m ?? 0);
+      cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m, top_y: x.frame.y + eave,
         pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
     }
     try { groundCut(cuts); } catch (error) { problems.push(`interiors: ground cut: ${error.message}`); }

@@ -1437,6 +1437,12 @@ building; `interiors/light/lamps.json` is the lamp kit.
   face sends out by it (`uIPBalance`). Most of the cast stays: sky light is still cool and
   gaslight warm. A fuller share turned the bank's plaster pink, because the light's colour is
   bluer than a cream wall under it looks. The street through the glass is not balanced.
+- **A sun patch keeps its boards (T-4632, ours).** The sun on a floor is some two hundred times
+  the room's own light and the eye inside is open for the room, so a patch of sun drew pure white,
+  no boards and no carpet in it (the walkthrough audit of 2026-12-24). `lit.mjs` holds a patch to
+  `SUN_PATCH.over` (3) times the light its face has from the room, in the sun's own colour: it
+  reads four times its surroundings, bright and with its grain, in a dim hall and by a parlour's
+  bay alike. The room's bounce from the sun is unchanged (the grid's own).
 - **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
   exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
   mid-grey, no window seen more than `WINDOW_OVER_STOPS` (2) past sRGB 252 and no surface under
@@ -1861,6 +1867,43 @@ placeholder and the dressing wanted 22 materials the library lacked; T-4115 bind
 textures, paints the glass and adds the 22: The rooms' surfaces, below.) T-4056 is pricing the interior memory,
 draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
 ceilings above, the run's draw check and these lines are read again against them.
+
+### The walkthrough audit's two rooms (T-4632, 2026-12-25)
+
+The audit of 2026-12-24 stood in a hall near Twelfth Street (`context1871_core_0074_020_s_05`) and
+a Michigan Avenue house (`context1871_sanborn_s10_t0006`) and found white floors, a white table
+top, a tilted door leaf and a cloak, cups and a blind that floated. Each was traced on the town
+itself, by a ray through the picture's pixel and by leaving pieces out of the frame:
+
+- **The hall's white floor** was a works' yard ground (`landmarks.js` `context-grounds`) lying
+  1.5 cm over the boards, lit by the street. The grounds and the ways now take the held
+  buildings' quads (`holdCutState`) as the yards do, and are dropped inside a held footprint
+  within a metre of its floor.
+- **The house's white table top** was the next-door rowhouse's stone steps, 0.4 m through the
+  wall and 0.8 to 0.97 m over the floor, above the half metre the cut reached. **The sky in the
+  kitchen's corner** was the stable behind, a centimetre inside the back wall, its painted window
+  drawn over the plaster. No band or facing tells such a piece from the held building's own (a
+  shop kit's recessed front stands half a metre inside its outline), but where it is anchored
+  does: every kit building is an instance set down at its plan's middle, which is the cut's. The
+  town's shader now carries each face's anchor (`vCwO`), each cut carries its building's eave
+  (`top_y`), and a face anchored more than `HOLD_OTHER.own_m` (0.5 m) from a cut's middle is
+  dropped wherever it stands inside the held outline, whichever way it faces, from the floor to
+  the eave. A neighbour's wall outside the line stays: it is what a window there looks at.
+  `test_interiors_door.mjs` reads the kit and holds every building centred on its origin.
+- **A white patch on the sitting room's boards, and the white kitchen floor seen through a
+  doorway**, were the house's own shell: a raised house stands on a slab whose top is its ground
+  floor's own height, level with the boards, and it won the depth test in steps a few metres from
+  the eye. The flat faces' band (`HOLD_CUT_BAND_M`) now starts 2 cm under a held floor.
+- **The sunlit floor** itself: see "A sun patch keeps its boards", above.
+- **The blind** hung in front of a closed muslin sheet: the kit's curtain was laid across the
+  whole window, the sash's bars standing through it. `dress.mjs` now hangs it drawn back, a
+  panel each side of the opening (`CURTAIN`), from over the stool to over the head.
+- **The door leaf** is square: only street doors have leaves, each a box turned about a vertical
+  pin. The audit's camera stood in a doorway between two rooms, and the casings beside it lean in
+  its wide lens with the camera pitched up. Nothing changed.
+- Left as they are (the furniture's own, T-4529 and the furniture tickets): the crockery is four
+  20 cm jars in a row, which read as tall white cups; the coat hangs a centimetre off its wall but
+  shows no peg; the plate rack is an empty frame.
 
 ## The muffled street and the fire arriving indoors (T-4097)
 
