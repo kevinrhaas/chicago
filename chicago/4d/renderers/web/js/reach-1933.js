@@ -3,7 +3,7 @@
  *
  * Rounds 7 and 8 gave the South Side its steps, fences, lamps and roof furniture, each in one or
  * a few whole-city draws. From the fair, a kilometre away behind the rail yards, a phone still
- * drew every one of them: a flight of steps there is under a pixel tall (measured: 230,000
+ * drew every one of them: a flight of steps there is under a pixel tall (measured: 240,000
  * triangles at the default arrival, docs/measurements/fair_1933_phone_cost_2026-12-24.md).
  *
  * The tools, none of which changes what a thing looks like while it is drawn:
