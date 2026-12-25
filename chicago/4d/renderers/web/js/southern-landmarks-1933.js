@@ -464,13 +464,94 @@ export function createCustom(building, ground, confidence, detail, access) {
       });
     });
     const ring = r => circle.map(p => scale(p, r));
+    // T-4634. The wall above the storefronts folds: under each tower two broad planes meet in
+    // a ridge, and a round-headed lobe or an entrance fills the valley between two towers
+    // (TRAVEL-VIEWS.md, "The folded wall and the towers"). A place on it is a corner number,
+    // with parts of a corner between, and a share of the traced radius.
+    const corners = drum.pts.length;
+    function around(k, r) {
+      const i = Math.floor(k), t = k - i;
+      const p = drum.pts[(i + corners) % corners], q = drum.pts[(i + 1 + corners) % corners];
+      const a = Math.atan2(p[1] - center[1], p[0] - center[0]);
+      const turn = Math.atan2(q[1] - center[1], q[0] - center[0]) - a, d = Math.atan2(Math.sin(turn), Math.cos(turn));
+      const R = Math.hypot(p[0] - center[0], p[1] - center[1]) * (1 - t) + Math.hypot(q[0] - center[0], q[1] - center[1]) * t;
+      return [center[0] + R * r * Math.cos(a + d * t), center[1] + R * r * Math.sin(a + d * t)];
+    }
+    const RIDGE = .985, FOLD = .942, VALLEY = .938, wallFoot = h * .145;
+    const seam = 0x5d8b80, blade = 0xe9dfc8;
+    // One plane of wall from a to b, its head running from ya to yb, with a pale coping and,
+    // between seams, the sheets. Outside is on the right of a to b when the corners run clockwise.
+    const outward = THREE.ShapeUtils.area(drum.pts.map(([x, y]) => new THREE.Vector2(x, y))) > 0 ? 1 : -1;
+    function plane(a, b, lo, ya, yb, tint, seams = 0, coped = true) {
+      const quad = (p, q, l, m, y, z, c) => {
+        const [s, e, u, v, w, x] = outward > 0 ? [p, q, l, m, z, y] : [q, p, m, l, y, z];
+        vertex(s, u, c); vertex(e, v, c); vertex(e, w, c); vertex(s, u, c); vertex(e, w, c); vertex(s, x, c);
+      };
+      quad(a, b, lo, lo, ya, yb, tint);
+      const w = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / w, v = (b[1] - a[1]) / w;
+      const at = (x, d) => [a[0] + u * x + outward * d * v, a[1] + v * x - outward * d * u];
+      const head = x => ya + (yb - ya) * x / w;
+      for (let k = 1; k <= seams; k++) {
+        const x = w * k / (seams + 1);
+        quad(at(x - .06, .04), at(x + .06, .04), lo, lo, head(x), head(x), seam);
+      }
+      if (!coped) return;
+      quad(at(0, .09), at(w, .09), ya - .42, yb - .42, ya + .04, yb + .04, cream);
+      quad(at(0, .05), at(w, .05), lo, lo, lo + .75, lo + .75, trim);
+    }
+    // The sloping cover from the head of the wall in to the roof's own rim.
+    function cover(k0, k1, r0, r1, y0, y1) {
+      const p = around(k0, r0), q = around(k1, r1), m = around(k1, .905), n = around(k0, .905), y = h * .868;
+      for (const [s, z] of outward > 0 ? [[p, y0], [q, y1], [m, y], [p, y0], [m, y], [n, y]]
+        : [[q, y1], [p, y0], [n, y], [q, y1], [n, y], [m, y]]) vertex(s, z, silver);
+    }
     // T-4447: the sides shade as one round drum.
     round(() => {
       prism(drum.pts, -1, h * .15, gold, silver);
-      prism(ring(.93), h * .14, h * .82, green, silver);
       prism(ring(.92), h * .81, h * .87, glass, silver);
       prism(ring(.91), h * .865, h * .89, green, silver);
     });
+    for (let i = 0; i < corners; i += 3) {
+      const entry = i % 9 === 0 && i !== 27, eaves = h * .845, peak = h * .878;
+      // The two planes either side of the ridge, each folded once near the valley.
+      const path = [[i + 1, VALLEY, eaves], [i + 1.32, FOLD, eaves + .15], [i + 2, RIDGE, peak],
+        [i + 2.68, FOLD, eaves + .15], [i + 3, VALLEY, eaves]];
+      for (let j = 1; j < path.length; j++) {
+        const [k, r, y] = path[j - 1], [l, s, z] = path[j], broad = j === 2 || j === 3;
+        plane(around(k, r), around(l, s), wallFoot, y, z, green, broad ? (light ? 2 : 4) : light ? 0 : 1);
+        cover(k, l, r, s, y, z);
+      }
+      if (entry) {
+        // The recessed screen stands in front of this length of wall.
+        for (const k of [i + .5, i + 1]) {
+          const p = around(k - .5, .9), q = around(k, .9);
+          plane(p, q, wallFoot, eaves, eaves, green, 0, false);
+          cover(k - .5, k, .9, .9, eaves, eaves);
+        }
+        plane(around(i + 1, .9), around(i + 1, VALLEY), wallFoot, eaves, eaves, green, 0, false);
+        plane(around(i, VALLEY), around(i, .9), wallFoot, eaves, eaves, green, 0, false);
+      } else {
+        // The valley's lobe, round in plan with a round head.
+        const steps = light ? 6 : 12, bulge = t => VALLEY + .026 * Math.sin(Math.PI * t);
+        const rise = t => eaves - .55 + 1.35 * Math.sin(Math.PI * t);
+        round(() => {
+          for (let j = 0; j < steps; j++) {
+            const s = j / steps, t = (j + 1) / steps;
+            plane(around(i + s, bulge(s)), around(i + t, bulge(t)), wallFoot, rise(s), rise(t), green);
+            cover(i + s, i + t, bulge(s), bulge(t), rise(s), rise(t));
+          }
+        }, 40);
+        // Three stepped slabs stand at its foot, the middle one tallest.
+        const f = [drum.pts[i], drum.pts[(i + 1) % corners]];
+        sides([f[0], f[1], around(i + 1, .8), around(i, .8)], (w, band, edge) => {
+          if (edge) return;
+          for (const [x, y, d] of [[-1.75, 11.4, .2], [0, 13.6, .75], [1.75, 11.4, .2]]) {
+            band(w / 2 + x - .82, w / 2 + x + .82, -3, 2.05 + d, wallFoot - .1, y, 0x6b9a8f);
+            band(w / 2 + x - .82, w / 2 + x + .82, -3, 2.12 + d, y - .3, y, cream);
+          }
+        });
+      }
+    }
     round(() => {
       for (let i = 0; i < circle.length; i++) {
         vertex(scale(circle[i], .91), h * .89, silver);
@@ -478,6 +559,12 @@ export function createCustom(building, ground, confidence, detail, access) {
         vertex(center, h, silver);
       }
     }, 20);
+    // The roof's standing seams run from the rim to the ring at the crown.
+    for (let k = 0; k < corners; k += light ? 1.5 : .75) {
+      const p = around(k - .012, .908), q = around(k + .012, .908), m = around(k + .05, .1), n = around(k - .05, .1);
+      for (const [s, y] of outward > 0 ? [[p, h * .8905], [q, h * .8905], [m, h * .9885], [p, h * .8905], [m, h * .9885], [n, h * .9885]]
+        : [[q, h * .8905], [p, h * .8905], [n, h * .9885], [q, h * .8905], [n, h * .9885], [m, h * .9885]]) vertex(s, y + .06, 0xaeb4b2);
+    }
     // T-4447: round steel rods (six sides, shaded smooth), no longer square bars.
     const rod = 6;
     function cable(p, y, q, z, radius=.13, tint=trim) {
@@ -516,8 +603,9 @@ export function createCustom(building, ground, confidence, detail, access) {
         return;
       }
       const entry = i % 9 === 0 && i !== 27;
-      band(.5, w - .5, -5, 4.7, h * .12, h * .79, entry ? trim : green);
+      if (!entry) band(-.02, w + .02, -.02, .4, 5.0, 5.75, stone);
       if (entry) {
+        band(.5, w - .5, -5, 4.7, h * .12, h * .79, trim);
         // Official Guide pp. 45 and 47. The outer blades meet the jambs.
         // The old grille ran every blade straight to the head of the window.
         const ray=(x,y,z,tint)=>vertex(xy(x,z),y,tint);
@@ -614,34 +702,64 @@ export function createCustom(building, ground, confidence, detail, access) {
         }
         band(1.43, w - 1.43, -.4, .21, h * .72, h * .775, glass);
       }
-      for (const t of [1, w - 1]) {
-        band(t - .56, t + .56, -5.2, 5.235, .02, h * .83, cream);
-        if (!light) band(t - .18, t + .18, -.01, .14, 1, h * .82, ochre);
-      }
-      const here = mid(drum.pts[i], drum.pts[i + 1]);
-      const apex = scale(here, .964);
-      // The silhouette has open, tapered frames at the twelve saddles.
-      // The top chord meets the suspension lines at one shared node.
-      const base=h*.79, top=h*1.16;
-      for(const side of [-1,1]){
-        const foot=xy(w/2+side*(w/2-.98),-1.76);
-        cable(foot,base,apex,top,.235);
-        if(!light){
-          const knee=mid(foot,apex);
-          cable(knee,(base+top)/2,xy(w/2,-1.76),base,.116,metal);
-          cable(knee,(base+top)/2,scale(here,.964),(base+top)/2,.103);
-        }
-      }
-      band(w/2-.22,w/2+.22,-1.94,.38,base,top,trim);
-      band(w/2-.36,w/2+.36,-2.09,.68,top-.41,top+.14,metal);
-      for (const t of [i - 1, i + 2]) {
-        cable(apex, h * 1.16, scale(drum.pts[(t + drum.pts.length) % drum.pts.length], .91), h * .88);
-      }
-      for (const t of (light?[.5]:[.1,.5,.9])) {
-        const tie=scale(xy(t*w,0),.52);
-        cable(apex,h*1.16,tie,h*.937,.094);
+      // The pale piers either side of an entrance stand to the head of the wall.
+      if (entry) for (const t of [1, w - 1]) {
+        band(t - .56, t + .56, -5.2, 5.235, .02, h * .845, cream);
+        if (!light) band(t - .18, t + .18, -.01, .14, 1, h * .835, ochre);
       }
     });
+    // T-4634. The twelve towers stand over the ridges, midway between the valleys: an upright
+    // post on the outer face behind a pale tapering blade, two raked legs behind it, and struts
+    // and knees between them. Cables run in to the roof and stays run out to the ground.
+    const peakY = h * 1.16, seat = h * .872;
+    const steel = 0x39474c;
+    for (let i = 2; i < corners; i += 3) {
+      const foot = around(i, RIDGE), out = [(foot[0] - center[0]), (foot[1] - center[1])];
+      const R = Math.hypot(...out); out[0] /= R; out[1] /= R;
+      const at = (x, d) => [foot[0] + out[0] * d - out[1] * x, foot[1] + out[1] * d + out[0] * x];
+      const tip = at(0, -.35), legs = [at(-2.6, -3.7), at(2.6, -3.7)], post = at(0, -.35);
+      const on = (p, q, t) => p.map((v, j) => v + (q[j] - v) * t), rise = t => seat + (peakY - seat) * t;
+      prism([at(-.19, -.54), at(.19, -.54), at(.19, -.16), at(-.19, -.16)], seat - 1, peakY, steel);
+      for (const leg of legs) {
+        cable(leg, seat - 1, tip, peakY - .12, .19, steel);
+        cable(on(post, tip, .42), rise(.42), on(leg, tip, .42), rise(.42), .1, steel);
+        cable(post, rise(.02), on(leg, tip, .42), rise(.42), .11, steel);
+        if (!light) cable(leg, rise(.02), on(post, tip, .42), rise(.42), .07, steel);
+      }
+      cable(on(legs[0], tip, .42), rise(.42), on(legs[1], tip, .42), rise(.42), .09, steel);
+      if (!light) cable(legs[0], seat + .3, legs[1], seat + .3, .1, steel);
+      // The blade: one thin plate up the ridge, narrowing over the wall to the head.
+      const thick = .2, face = (d0, d1, y0, y1, e0, e1) => {
+        const p = [at(-thick, d0), at(thick, d0), at(thick, d1), at(-thick, d1)];
+        const q = [at(-thick, e0), at(thick, e0), at(thick, e1), at(-thick, e1)];
+        for (let j = 0; j < 4; j++) {
+          const m = (j + 1) % 4;
+          for (const [s, y] of [[p[m], y0], [p[j], y0], [q[j], y1], [p[m], y0], [q[j], y1], [q[m], y1]]) vertex(s, y, blade);
+        }
+      };
+      face(.55, -.25, h * .15, seat, .55, -.25);
+      face(.55, -.25, seat, peakY - .5, -.1, -.3);
+      // The saddle the cables pass over.
+      const cap = [at(-.42, .1), at(.42, .1), at(.42, -.8), at(-.42, -.8)];
+      prism(cap, peakY - .35, peakY + .22, steel);
+      // In to the roof: one cable to the crown and two to the hanger ring, 206 feet across.
+      const onRoof = r => h * (.89 + .11 * (1 - r / .91)) + .35;
+      cable(tip, peakY, around(i, .1), onRoof(.1), .075, steel);
+      for (const s of light ? [0] : [-.45, .45]) cable(tip, peakY, around(i + s, .64), onRoof(.64), .065, steel);
+      // Out to the ground: three stays to a block, or to the roof of a wing that is in the way.
+      const block = parts.slice(5).map(p => p.pts.reduce(([x, y], q) => [x + q[0] / 4, y + q[1] / 4], [0, 0]))
+        .find(p => (p[0] - center[0]) * out[0] + (p[1] - center[1]) * out[1] > .999 * Math.hypot(p[0] - center[0], p[1] - center[1]));
+      const end = block ?? at(0, 9.4), low = block ? .62 : north.height_m;
+      for (const s of light ? [-.28, .28] : [-.42, 0, .42]) {
+        cable(tip, peakY - .05, [end[0] - out[1] * s, end[1] + out[0] * s], low, .05, steel);
+      }
+    }
+    // The anchor blocks: concrete, with an iron plate on top.
+    for (const part of parts.slice(5)) {
+      prism(part.pts, -.4, part.height_m, 0xc9c1b1);
+      const c = part.pts.reduce(([x, y], q) => [x + q[0] / 4, y + q[1] / 4], [0, 0]);
+      prism(part.pts.map(p => [c[0] + (p[0] - c[0]) * .55, c[1] + (p[1] - c[1]) * .55]), part.height_m, part.height_m + .07, steel);
+    }
   } else throw new Error('Unexpected southern fair building ' + building.id);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
