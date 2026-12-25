@@ -471,6 +471,56 @@ const readings = [];
 // T-4075 (Kevin, Dec 11 2026, "Let windows go white"): a window may blow, the meter opening up
 // to WINDOW_OVER_STOPS past the line that kept it short of white, so the rooms read; no surface
 // of the room clips to black, and no room is held darker than the window allowance makes it.
+test("T-4529: the eye takes up part of a room's colour of light, never its brightness", () => {
+  const near = (a, b, e = 1e-9) => a.every((v, i) => Math.abs(v - b[i]) < e);
+  assert.deepEqual(L.balanceOf(null), [1, 1, 1], 'no room, no balance');
+  assert.ok(near(L.balanceOf([1, 1, 1]), [1, 1, 1]), 'white light is left alone');
+  assert.ok(L.BALANCE.share > 0 && L.BALANCE.share < 0.5, 'the eye goes part of the way, less than half');
+  for (const [name, light, warm] of [['sky light', [0.8, 1, 1.4], true], ['gaslight', [1.5, 1, 0.45], false]]) {
+    const hue = L.hueOf(light), g = L.balanceOf(hue), seen = hue.map((h, c) => h * g[c]);
+    assert.ok(Math.abs(L.luminance(hue) - 1) < 1e-9, `${name}: a hue has no brightness of its own`);
+    assert.ok(Math.abs(L.luminance(seen) - 1) < 1e-9, `${name}: the room is as bright as it was`);
+    assert.ok(warm ? g[0] > 1 && g[2] < 1 : g[0] < 1 && g[2] > 1, `${name}: the cast is drawn back`);
+    const cast = Math.log(hue[2] / hue[0]), left = Math.log(seen[2] / seen[0]);
+    assert.ok(Math.sign(cast) === Math.sign(left) && Math.abs(left) < Math.abs(cast) && Math.abs(left) > 0.5 * Math.abs(cast), `${name}: most of the cast stays (${cast.toFixed(2)} to ${left.toFixed(2)})`);
+  }
+  // one coloured lamp cannot turn a room: each channel's answer is held between min and max before the brightness is put back
+  const red = L.balanceOf(L.hueOf([1, 0.001, 0.001]), 1);
+  assert.ok(red[1] / red[0] <= L.BALANCE.max / L.BALANCE.min + 1e-9);
+  // the meter carries every room's hue, and the eye's room's is what the view reads
+  const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const { day } = streetAt(HOURS[2]);
+  const v = bake.compose({ ...day, keyPlan: L.toPlanDir(slice.frame, day.keyDir) }, []);
+  assert.equal(v.meter.length, slice.plan.rooms.length);
+  for (const m of v.meter) assert.ok(m.hue.length === 3 && Math.abs(L.luminance(m.hue) - 1) < 1e-6, 'a room\'s hue');
+  assert.deepEqual(L.meterView(v.meter, 0, [0]).hue, v.meter[0].hue);
+  // the shader: one multiply of the light a face sends out, before tone mapping, by a uniform the page eases
+  const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
+  LT.patchShader(sh, {});
+  assert.match(sh.fragmentShader, /uniform vec3 uIPBalance;/);
+  assert.match(sh.fragmentShader, /outgoingLight \*= uIPBalance;\n#include <opaque_fragment>/);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial()), group = new THREE.Group();
+  const draw = LT.createEntryLight({ THREE, group, batches: [mesh] });
+  assert.deepEqual(draw.balance, [1, 1, 1], 'a building opens unbalanced');
+  draw.setBalance([1.1, 1, 0.9]);
+  assert.ok(near(draw.balance, [1.1, 1, 0.9], 1e-6));
+  draw.dispose();
+  // the page eases it with the eye's stops and hands it to every lit building
+  const page = fs.readFileSync(path.join(ROOT, 'renderers/web/js/interior-entry.js'), 'utf8');
+  assert.match(page, /LI\.balanceOf\(/);
+  assert.match(page, /setBalance\?\.\(balanceNow\)/);
+});
+
+test("T-4529: a glass shows what it stands on, not the floor under the table", () => {
+  const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
+  LT.patchShader(sh, {});
+  assert.ok(LT.GLINT.stand > 0.5 && LT.GLINT.stand < 0.9, 'a pale stand: a cloth, a slab, a scrubbed board');
+  assert.match(sh.fragmentShader, new RegExp(`#define IP_GLASS_STAND ${LT.GLINT.stand.toFixed(3)}\\n`));
+  assert.match(sh.fragmentShader, /ipBehind = mix\( IP_GLASS_STAND \* ipDiffuse, ipBehind, smoothstep\( - 0\.6, 0\.0, ipT\.y \) \);/);
+  assert.doesNotMatch(sh.fragmentShader, /IP_GLASS_DOWN/);
+});
+
 test('no clipped blacks at the critic anchors, windows no brighter than the allowance, at five hours of the scene\'s day', () => {
   const parts = surfaces(slice.mesh);
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });

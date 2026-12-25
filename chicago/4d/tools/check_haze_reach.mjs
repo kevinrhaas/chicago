@@ -129,7 +129,19 @@ export function read(root, overrides = {}) {
     if (!(cityDensity > 0)) fails.push('1871: no CITY_HAZE_DENSITY literal');
     else if (!(cityApron.marginM >= cityTotalM)) fails.push(`1871: city haze reaches ${cityTotalM.toFixed(1)} m beyond its ${cityApron.marginM} m apron`);
   }
-  return { densities, aprons: found, density, totalM, cityDensity, cityTotalM, fails };
+  // T-4595: the 1933 fair draws its own, clearer air (fair-air-1933.js FAIR_HAZE), held
+  // inside that epoch's own apron the same way.
+  const fairApron = found.find(a => a.epoch === 'e1933_burnham_park');
+  const fairFile = path.join(root, 'renderers/web/js/fair-air-1933.js');
+  let fairDensity = null, fairTotalM = null;
+  if (fairApron && fs.existsSync(fairFile)) {
+    fairDensity = 'fair1933' in overrides ? overrides.fair1933 : Number(
+      /^export const FAIR_HAZE = \{ density: ([0-9.eE+-]+),/m.exec(fs.readFileSync(fairFile, 'utf8'))?.[1]);
+    fairTotalM = fairDensity > 0 ? hazeTotalM(fairDensity) : null;
+    if (!(fairDensity > 0)) fails.push('1933: no FAIR_HAZE density literal');
+    else if (!(fairApron.marginM >= fairTotalM)) fails.push(`1933: fair haze reaches ${fairTotalM.toFixed(1)} m beyond its ${fairApron.marginM} m apron`);
+  }
+  return { densities, aprons: found, density, totalM, cityDensity, cityTotalM, fairDensity, fairTotalM, fails };
 }
 
 function selfTest() {
@@ -141,6 +153,7 @@ function selfTest() {
     ['an apron that has shrunk under the air', { e1834_harbor_cut: 900 }],
     ['the city apron shrinking below its own clearer air', { e1871_prefire: 3000 }],
     ['a missing density literal', { 'renderers/web/js/world.js': null }],
+    ['the 1933 fair air running past its apron', { fair1933: 0.0002 }],
   ];
   let bad = 0;
   const live = read(ROOT);
@@ -164,6 +177,7 @@ if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 1));
 else {
   console.log(`haze density ${r.density} — total at ${r.totalM?.toFixed(1)} m`);
   if (r.cityDensity) console.log(`1871 city haze density ${r.cityDensity} — total at ${r.cityTotalM.toFixed(1)} m`);
+  if (r.fairDensity) console.log(`1933 fair haze density ${r.fairDensity} — total at ${r.fairTotalM.toFixed(1)} m (apron ${r.aprons.find(x => x.epoch === 'e1933_burnham_park')?.marginM} m)`);
   for (const a of r.aprons) {
     const reach = a.epoch === 'e1871_prefire' ? r.cityTotalM : r.totalM;
     const slack = a.marginM === null || reach === null ? null : a.marginM - reach;

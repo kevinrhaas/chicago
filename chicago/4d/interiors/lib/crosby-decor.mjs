@@ -223,7 +223,7 @@ export function drawCrosbyDecor(B, plan, room, tags) {
       const cx = s * 8.84;
       turn(cx, cz, [[0, 0.39], [0.32, 0.39, IVORY], [0.44, 0.32, GILT], [3.74, 0.29, IVORY],
         [3.88, 0.4, GILT], [4.12, 0.39, IVORY], [4.32, 0.27, GILT], [13.04, 0.235, IVORY],
-        [13.12, 0.29, GILT], [13.71, 0.44, IVORY], [13.8, 0.44, GILT], [14.1, 0.3, IVORY]], 16);
+        [13.12, 0.29, GILT], [13.71, 0.44, IVORY], [13.8, 0.44, GILT], [14.1, 0.3, IVORY]], 12);
       for (let j = 0; j < 12; j++) {
         const [dx, dz] = around(j, 12, 1);
         const pt = (a, h, r) => [cx + dx * r - dz * a, h, cz + dz * r + dx * a];
@@ -325,7 +325,7 @@ export function drawCrosbyDecor(B, plan, room, tags) {
       strip(0, w, -0.30, -0.23, 0.12, GILT);
       face(IVORY, [P(0, -0.3, 0), P(w, -0.3, 0), P(w, -0.3, 0.12), P(0, -0.3, 0.12)], [0, -1, 0]);
     }
-    const n = Math.round(w / (box ? 0.45 : 0.34));
+    const n = Math.round(w / (box ? 0.45 : 0.4));
     for (let j = 0; j < n; j++) {
       const l = w * j / n, r = w*(j + 1) / n;
       for (const [a, b, d] of [[l, r, 0.135], [r, l, 0.145]]) {

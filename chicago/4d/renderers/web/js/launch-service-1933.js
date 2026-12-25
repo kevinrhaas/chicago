@@ -137,15 +137,59 @@ function circuit(name, boats, interval) {
   };
 }
 
+// T-4575 (round-7 audit: "the lagoon is nearly empty"). Hired gondolas out on
+// the water (guide p. 195: $2 a person an hour): each keeps a closed round in
+// the open middle of a lagoon, between the launches' two lines and 25 m or
+// more from either, never calling at a landing. The rounds, the pace and the
+// number of boats are illustrative (L-1933-lagoon-gondolas-4575).
+export const gondolaRounds = {
+  south: [[2187,-3430],[2183,-3480],[2182,-3540],[2186,-3600],[2196,-3636],[2212,-3644],
+          [2224,-3628],[2228,-3580],[2228,-3520],[2226,-3460],[2218,-3424],[2202,-3414]],
+  north: [[2152,-2500],[2148,-2560],[2150,-2630],[2158,-2672],[2172,-2684],[2186,-2672],
+          [2192,-2630],[2194,-2560],[2190,-2500],[2180,-2468],[2166,-2466]],
+};
+function round(boats, lane, pace) {
+  const path = new CatmullRomCurve3(lane.map(([e,n])=>new Vector3(e,n,0)), true);
+  path.arcLengthDivisions = Math.ceil(path.getLength()*2);
+  const length = path.getLength();
+  const pos = new Vector3(), dir = new Vector3(), stern = new Vector3();
+  let clock = 0;
+  return dt => {
+    clock += dt;
+    for(let i=0;i<boats.length;i++){
+      const {mesh,car,oar} = boats[i].away ?? boats[i];
+      const u = ((clock*pace/length + i/boats.length)%1+1)%1, half = car.body.length/(2*length);
+      path.getPointAt(u,pos);
+      path.getPointAt((u+half)%1,dir);
+      path.getPointAt((u-half+1)%1,stern);
+      dir.sub(stern).normalize();
+      mesh.rotation.y = Math.atan2(dir.y,dir.x);
+      mesh.position.x = car.e = car.body.e = pos.x;
+      mesh.position.z = -(car.n = car.body.n = pos.y);
+      car.heading = (450-mesh.rotation.y*180/Math.PI)%360;
+      car.speed = pace;
+      car.stop = car.nextStop = null;
+      if(oar){
+        const phase = 2*Math.PI*(clock+i*.9)/2.6;
+        oar.rotation.y = .31*Math.sin(phase);
+        oar.rotation.x = .015+.068*Math.cos(phase);
+      }
+    }
+  };
+}
+
 export function launchService(boats) {
   const services = [
     circuit('North and South Lagoons',boats.filter(b=>b.car.word==='launch'),145),
-    circuit('Water Gate gondola',boats.filter(b=>b.car.word==='gondola'),100),
+    circuit('Water Gate gondola',boats.filter(b=>b.car.word==='gondola'&&!b.round),100),
   ];
+  const rounds = Object.keys(gondolaRounds).map(key=>[key,boats.filter(b=>b.round===key)])
+    .filter(([,crew])=>crew.length).map(([key,crew])=>round(crew,gondolaRounds[key],1.05));
   const cars=boats.map(b=>b.car);
   function update(dt=0) {
     if(!Number.isFinite(dt)||dt<0)return;
     for(const run of services)run.tick(dt);
+    for(const run of rounds)run(dt);
   }
   update(0);
   return {

@@ -30,6 +30,9 @@ const tintOf = (cls, tint) => {
 };
 
 /** A repeatable number in 0..1 for a pair of indices: which key is out, which paper hangs lower. */
+/** The table goblets' tint as it is drawn (linear), the key finish.mjs gives the glass finish by. */
+export const GOBLET_TINT = Object.freeze(CRYSTAL.map(linear));
+
 const pick = (i, j = 0) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
 
 /**
@@ -340,8 +343,11 @@ function oysterPlate(L, u, n, h) {
 
 /** A goblet: stem and bowl. */
 function goblet(L, u, n, h) {
-  L.bar(PAINT, CRYSTAL, [u, h, n], [u, h + 0.065, n], 0.009);
-  L.tube(PAINT, CRYSTAL, u, n, 0.027, h + 0.065, h + 0.125, 6);
+  // T-4529: glass, not paint (finish.mjs FINISH_OF_PAINT knows GOBLET_TINT): a foot, the stem and
+  // an open bowl, so the cloth shows through it and down into it
+  L.disc(PAINT, CRYSTAL, u, n, 0.024, h + 0.003, 6);
+  L.bar(PAINT, CRYSTAL, [u, h, n], [u, h + 0.065, n], 0.008);
+  L.cyl(PAINT, CRYSTAL, u, n, 0.029, h + 0.065, h + 0.13, 8, false);
 }
 
 /** The castor in the middle of the table: a plated stand with its ring handle and the cruets in it. */
