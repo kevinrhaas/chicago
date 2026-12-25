@@ -856,7 +856,10 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     word('A SUITABLE',.789,.585,.119,.196);
     word('SOUVENIR',.564,.581,.168);
   }
-  function lathe(x,z,levels,n=light?8:16,phase=0) {
+  // T-4576: the minaret's shafts and the mosque dome are turned on 32 sides (16 on Light, which
+  // is also what lets a phone shade them round: round-normals-1893.js passes ten sides and up).
+  // The gallery rails keep 16 (8) panels, so every rail post still stands on a corner.
+  function lathe(x,z,levels,n=light?16:32,phase=0) {
     const at=(i,r)=>xy(x+r*sin(i*2*PI/n+phase),z-r*cos(i*2*PI/n+phase));
     for (let k=1;k<levels.length;k++) {
       const [y,a]=levels[k-1],[h,b,color]=levels[k];
@@ -869,6 +872,24 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
         }
       }
     }
+  }
+  // T-4576: a turned profile's swelling stretch (levels `from` to `to`) drawn as a curve: `cuts`
+  // rings to each span, on a Catmull-Rom through the same levels, each ring in its span's colour.
+  function swell(levels,from,to,cuts=light?2:4) {
+    const out=levels.slice(0,from+1);
+    for (let k=from;k<to;k++) {
+      const q=[levels[Math.max(from,k-1)],levels[k],levels[k+1],levels[Math.min(to,k+2)]];
+      for (let j=1;j<cuts;j++) {
+        const t=j/cuts;
+        const [h,r]=[0,1].map(i=>{
+          const [a,b,c,d]=q.map(l=>l[i]);
+          return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+        });
+        out.push([h,Math.max(.01,r),levels[k+1][2]]);
+      }
+      out.push(levels[k+1]);
+    }
+    return out.concat(levels.slice(to+1));
   }
   function arch(x,z,y,h,r,cap,trim,striped=false) {
     const n=light?6:12;
@@ -943,8 +964,8 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   lathe(mx,mz,[[18.19,1.05],[20.99,1.01,sand],[21.23,1.09,ivory],[21.94,1.45,stone],
     [22.12,1.51,ivory],[22.17,0,roof]]);
   lathe(mx,mz,[[24.12,.79],[24.78,1.13,sand],[24.94,1.21,ivory],[24.97,0,roof]]);
-  lathe(mx,mz,[[24.94,.54],[25.92,.49,stucco],[26.01,.65,stone],
-    [26.46,.81,ivory],[26.89,.72,stucco],[27.49,.11,ivory],[29.21,.045,gilt]],light?8:12);
+  lathe(mx,mz,swell([[24.94,.54],[25.92,.49,stucco],[26.01,.65,stone],
+    [26.46,.81,ivory],[26.89,.72,stucco],[27.49,.11,ivory],[29.21,.045,gilt]],2,5),light?10:20);
   lathe(mx,mz,[[14.22,1.259],[14.28,1.34,stone],[14.37,1.344,ivory],[14.47,1.264,stucco]]);
   lathe(mx,mz,[[20.45,1.037],[20.53,1.097,stucco],[20.61,1.067,ivory],[20.66,1,stone]]);
   for (let j=0;j<4;j++) {
@@ -1390,8 +1411,8 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     face(stucco,[x-.3,10.63,1.57],[x+.3,10.63,1.57],[x,11.21,1.57]);
     if (!light) box(x-.16,x+.16,1.59,1.9,10.62,10.94,stucco);
   }
-  lathe(-12.06,6.15,[[10.55,2.39],[11.36,2.39,stucco],[11.48,2.49,stone],
-    [12.53,2.21,ivory],[13.42,1.41,ivory],[13.98,.092,stucco],[14.58,0,gilt]]);
+  lathe(-12.06,6.15,swell([[10.55,2.39],[11.36,2.39,stucco],[11.48,2.49,stone],
+    [12.53,2.21,ivory],[13.42,1.41,ivory],[13.98,.092,stucco],[14.58,0,gilt]],2,5));
   // School pavilion: striped double archivolt, five openings above a
   // corbelled sill and two broad, separate hoods.
   const k=-1.86;
