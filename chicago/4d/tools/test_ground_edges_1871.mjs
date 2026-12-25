@@ -14,10 +14,14 @@
  *     lot side alone, and on the planks' edge (not on phones).
  *  4. WIRED: the strips draw over the ground and under the ways, the earth on the planks over the
  *     planks and under the flags; blended, no depth written.
+ *  5. LIGHT: what waits for the raised walks (`treadOn`) does not keep the ground build alive
+ *     behind it. It did, and 1871's load in a 32-bit browser went from about 2,950 to 3,210 MB.
  *
  * `--self-test` proves each check fires on a planted fault.
  */
 import fs from 'node:fs';
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import { groundEdges, EDGE_OUT_M } from '../renderers/web/js/ground-edges-1871.js';
 
 const SELF = process.argv.includes('--self-test');
@@ -63,8 +67,22 @@ const inside = (pts, e, n) => {
   return c;
 };
 
-function check({ edges, bare, light, code = landmarks }) {
+v8.setFlagsFromString('--expose-gc');
+const gc = vm.runInNewContext('gc');
+/** Is the build's own `y` still reachable once only `treadOn` is kept? `keep` plants the fault. */
+async function holdsBuild(keep = false) {
+  const made = (() => {
+    const y = (e, n, up) => 3.2 + up; const lay = build(doc, { y }).treadOn;
+    return { ref: new WeakRef(y), treadOn: keep ? (floors) => (y(0, 0, 0), lay(floors)) : lay };
+  })();
+  await new Promise((done) => setTimeout(done, 0));      // a WeakRef holds its target to the end of the turn
+  gc();
+  return made.ref.deref() !== undefined && typeof made.treadOn === 'function';
+}
+
+function check({ edges, bare, light, held, code = landmarks }) {
   const fails = [];
+  if (held) fails.push('light: treadOn keeps the whole ground build in memory until the streets are laid');
   const cover = sampler(trianglesOf(bare.ground));
   // 1. the depot lane: its two long sides from the avenue
   const lane = doc.grounds.find((g) => g.id === 'ic_depot_yard_ways_1871').polys.find((p) => p.kind === 'cinder_lane' && inside(p.pts, 1150, -114));
@@ -117,7 +135,7 @@ function check({ edges, bare, light, code = landmarks }) {
   return { fails, kinds };
 }
 
-const real = { edges: build(), bare: build(doc, { walks: null }), light: build(doc, { detail: 'light' }) };
+const real = { edges: build(), bare: build(doc, { walks: null }), light: build(doc, { detail: 'light' }), held: await holdsBuild() };
 if (!SELF) {
   const { fails, kinds } = check(real);
   const tris = (b) => (b.ground.pos.length + b.tread.pos.length) / 9;
@@ -141,6 +159,7 @@ if (!SELF) {
     'no earth at the walk': [{ ...real, edges: real.bare }, /walk: no earth at the foot/],
     'the planks\' earth on a phone': [{ ...real, light: real.edges }, /a phone draws/],
     'the strips under the ground': [{ ...real, code: landmarks.replace(/EDGES_RENDER_ORDER = [\d.]+;/, 'EDGES_RENDER_ORDER = 0.1;') }, /draw order/],
+    'the ground build kept in memory': [{ ...real, held: await holdsBuild(true) }, /keeps the whole ground build/],
     'the strips writing depth': [{ ...real, code: landmarks.replace('blending = THREE.CustomBlending', 'blending = THREE.NormalBlending') }, /not blended/],
   };
   let bad = 0;
