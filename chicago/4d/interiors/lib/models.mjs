@@ -306,25 +306,31 @@ class Builder {
    * 16 with `open`, which leaves out a hidden side: 0 its +z, 2 its -z) and only shades them round.
    */
   pad(w, l, t, r = 0.05, plain = false, open = -1) {
+    // a face's cloth is laid in the plane it mostly faces (the top in x and z, a side along its own
+    // run and up it), so the weave keeps its scale and no side draws one thread out across itself
+    const laid = (v) => {
+      const e1 = sub(v[1], v[0]), e2 = sub(v[2], v[0]), n = cross(e1, e2).map(Math.abs);
+      return v.map(n[1] >= n[0] && n[1] >= n[2] ? (q) => [q[0], q[2]] : n[0] >= n[2] ? (q) => [q[2], q[1]] : (q) => [q[0], q[1]]);
+    };
     const ring = (i, y) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([x, z], k) => {
       const X = x * (w / 2 - i), Z = z * (l / 2 - i), a = [X - x * (r - i), y, Z], b = [X, y, Z - z * (r - i)];
       return k % 2 ? [a, b] : [b, a];
     });
     if (plain) {
       const up = [[-1, 1], [1, 1], [1, -1], [-1, -1]], q = (i, y) => up.map(([x, z]) => [x * (w / 2 - i), y, z * (l / 2 - i)]);
-      const R = [q(0, 0), q(0, t - r * 0.6), q(r, t)], U = (v) => [v[0], v[2] + v[1]], put = (...v) => this.quad(...v, v.map(U));
+      const R = [q(0, 0), q(0, t - r * 0.6), q(r, t)], put = (...v) => this.quad(...v, laid(v));
       this.soft(95, () => {
         for (let i = 0; i < 4; i++) for (let k = open === i ? 1 : 0; k < 2; k++) { const j = (i + 1) % 4; put(R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]); }
         put(...R[2]);
       });
       return;
     }
-    const rings = [ring(0, 0), ring(0, t - r * 0.8), ring(r * 0.7, t)], UV = (q) => [q[0], q[2] + q[1]];
+    const rings = [ring(0, 0), ring(0, t - r * 0.8), ring(r * 0.7, t)];
     this.soft(80, () => {
       for (let i = 0; i < 8; i++) {
         const j = (i + 1) % 8;
-        for (let k = 0; k < 2; k++) { const q = [rings[k][j], rings[k][i], rings[k + 1][i], rings[k + 1][j]]; this.quad(...q, q.map(UV)); }
-        const c = [[0, t + r * 0.3, 0], rings[2][j], rings[2][i]]; this.tri(...c, c.map(UV));
+        for (let k = 0; k < 2; k++) { const q = [rings[k][j], rings[k][i], rings[k + 1][i], rings[k + 1][j]]; this.quad(...q, laid(q)); }
+        const c = [[0, t + r * 0.3, 0], rings[2][j], rings[2][i]]; this.tri(...c, laid(c));
       }
     });
   }
