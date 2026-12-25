@@ -584,7 +584,11 @@ def make_atlas(recipe):
                 elif kind == "window" and family in ("brick", "stone"):
                     italianate_window(d, h, p, dt, family, (a, b, c, e))
                 else:
-                    d.rectangle((a + 2, b + 2, c - 2, (b + e) // 2), fill=(65, 78, 78))
+                    if kind != "shop":
+                        # A shop's upper lights stay as dark as its lower: the walk's glass
+                        # (city-weather-1871.js) furnishes and polishes only a dark pane, and this
+                        # paler sash stood over a frame shop's window as a flat blue board.
+                        d.rectangle((a + 2, b + 2, c - 2, (b + e) // 2), fill=(65, 78, 78))
                     d.line(((a + c) // 2, b, (a + c) // 2, e), fill=frame, width=2)
                     d.line((a, (b + e) // 2, c, (b + e) // 2), fill=frame, width=2)
                     if kind == "shop":
