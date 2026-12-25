@@ -268,12 +268,45 @@ export const NIGHT_FILL_MOONLESS = 0.9;
 export const NIGHT_FILL_FULL = 1.35;
 /** How much a full Moon brightens the night sky's own colour (moonlight scattered). */
 export const NIGHT_SKY_MOON = 1.8;
+/**
+ * T-4639 — THE NIGHT AS DRAWN. The limits above were set so an unlit prairie could be
+ * walked, and they lit every year like a dim blue day: at the 1893 fair pale staff
+ * fronts stood near daylight white and the ground lay an even blue between the lamps
+ * (the audit of 2026-12-24, pictures 93-92 and 93-93), and a full Moon drew hard
+ * noon shadows under a day-bright sky. The owner, 2026-12-25, asked whether the
+ * shared night should fall darker in every year: "Sure if you think it will look
+ * better". So the key that is drawn is a share of the walkable one: about a third
+ * of it on a moonless night and under half of it at the full Moon, and the Moon
+ * brightens the sky by two thirds as much.
+ *
+ * Cutting the key alone left a town with no lamps too dark: the moonless ground of
+ * 1812 fell from faint to black, with the buildings as bare outlines. A moonless
+ * night's light is the whole sky's and casts no shadow, so part of what the key
+ * gave is handed back as the sky's own fill (NIGHT_FILL_DRAWN on the baked
+ * environment), once the sun is deep enough that every lamp and window is lit
+ * (night-lights.js windowGlowFor reads the fill's share, which is not touched). The
+ * 1812 prairie's ground is about as bright as it was, log walls show their courses,
+ * and pale fronts and paving are a third darker and shadowless. The exposure is not
+ * touched, so every lamp, fire, lit window and star is as bright as before and
+ * stands out of a darker town.
+ *
+ * Still a liberty (L-night-grade-3331, revised): how dark the unlit town falls is
+ * chosen, not measured. A year with a look of its own (1933, setYearLight) is handed
+ * the walkable night above, as before, and draws its own.
+ */
+export const NIGHT_KEY_DRAWN_MOONLESS = 0.25;
+export const NIGHT_KEY_DRAWN_FULL = 0.8;
+export const NIGHT_SKY_MOON_DRAWN = 1.2;
+/** What the baked sky fill is multiplied by at full night, in the drawn night. */
+export const NIGHT_FILL_DRAWN = 1.6;
 
 /**
  * The grade at an hour with the Moon in it. By day (`grade.night` 0) every number is
  * exactly gradeAt's, so the scenes' own hours draw the shipped frame to the bit.
  * Adds `moonKey` (the night key's factor), `moonSky` (the night sky's factor) and
- * `moonShare`.
+ * `moonShare`. T-4639: the key, the sky's factor and the baked fill are the drawn
+ * night's, except for a year with a look of its own, which is handed the walkable
+ * night and returns its own.
  */
 export function moonlitGrade(grade, share = 0) {
   const s = Math.min(1, Math.max(0, Number(share) || 0));
@@ -286,8 +319,16 @@ export function moonlitGrade(grade, share = 0) {
     moonSky: 1 + NIGHT_SKY_MOON * s,
     moonShare: s,
   };
-  // T-4595: 1933 only (see setYearLight); every other year gets `m` as built.
-  return yearLight?.moonlit ? yearLight.moonlit(m, s) : m;
+  // T-4595: 1933 only (see setYearLight), from the walkable night as it always was.
+  if (yearLight?.moonlit) return yearLight.moonlit(m, s);
+  // T-4639: every other year draws the darker night. The key lights nothing by day
+  // (world.js takes the sun's), and the fill's lift is exactly 1 until the sun is about
+  // 7° under (`dusk` 0.35, by when the fill's share has every lamp lit) and whole from
+  // 11° under, so the day's frame and the lamps' hour are the ones they were.
+  m.moonKey = NIGHT_KEY_DRAWN_MOONLESS + (NIGHT_KEY_DRAWN_FULL - NIGHT_KEY_DRAWN_MOONLESS) * s;
+  m.moonSky = 1 + NIGHT_SKY_MOON_DRAWN * s;
+  m.envBoost = grade.envBoost * (1 + (NIGHT_FILL_DRAWN - 1) * (1 - smoothstep(0, 0.35, grade.dusk)));
+  return m;
 }
 /** The low sun's colour, which the noon colour moves toward under 14°. */
 export const LOW_SUN_COLOR = 0xffa463;

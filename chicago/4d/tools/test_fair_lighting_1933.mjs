@@ -305,7 +305,12 @@ for(const tier of ['light','full']){
   // (and so every lamp, lit window and floodlit front) is the shared night's.
   assert.equal(at(-12).adapt,base(-12).adapt);
   assert.ok(at(-3.2).envBoost<base(-3.2).envBoost*.35,'dusk is dim');
-  assert.ok(at(-12).moonKey<base(-12).moonKey*.2&&at(-12).moonKey>0,'the Moon is a faint key');
+  // T-4639: the fair's shares are of the walkable night its look is handed (time-of-day.js
+  // moonlitGrade), which the other years no longer draw; so the key is held to that, as it
+  // was, and to the darker night the other years draw now.
+  const walk=el=>{setYearLight({moonlit:m=>m});const m=moonlitGrade(g(el),.52);setYearLight(fairLook);return m;};
+  assert.ok(at(-12).moonKey<walk(-12).moonKey*.2&&at(-12).moonKey>0,'the Moon is a faint key');
+  assert.ok(at(-12).moonKey<base(-12).moonKey*.5,'and fainter than the night the other years draw');
   assert.ok(at(-12).fillK<base(-12).fillK*.35&&at(-12).moonSky<base(-12).moonSky*.6,'unlit ground and the sky fall dark');
   for(const el of ELS.filter(e=>e<DAY_DEG)){
     const m=at(el),b=base(el);
