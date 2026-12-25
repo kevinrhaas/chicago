@@ -1,7 +1,8 @@
 // T-4086. Leslie's (10 November 1866) gives the tiers, paired columns, stack of boxes,
 // swags and cornice. The Tribune (29 September 1871) describes their new finishes, the
 // dome, six chandeliers and scarlet curtain. Unless specified, dimensions, patterns, shades and lamp
-// positions are reconstruction. See L-1871-crosbys-interior-4086 in docs/LIBERTIES.md.
+// positions are reconstruction. See L-1871-crosbys-interior-4086 and (the engraving match, the
+// panels, box curtains, wire-work fronts and orchestra rail) L-1871-crosbys-auditorium-match-4086.
 // Coordinates are those of tools/build_landmark_interiors_1871.mjs, in plan metres.
 import { PATTERN } from './crosby-patterns.mjs';
 
@@ -53,7 +54,7 @@ export function crosbyLamps(plan) {
 // Linear tints over the kit's undyed textile and white plaster. Vary the shade across
 // alternating pleats, since the metre-spaced light probes cannot resolve a fold.
 const IVORY = [255, 238, 210], GILT = [245, 137, 32], BRONZE = [108, 46, 12];
-const PLUSH = [145, 6, 10], REP = [210, 10, 15], SHADE = [65, 3, 5], IRON = [27, 20, 18];
+const PLUSH = [145, 6, 10], REP = [210, 10, 15], SHADE = [65, 3, 5], WALNUT = [92, 58, 40];
 const CLOTH = new Set([PLUSH, REP, SHADE]);
 
 /** Emit into this room's own batches so the portal test hides the ornament too. */
@@ -131,6 +132,29 @@ export function drawCrosbyDecor(B, plan, room, tags) {
     const x = room.id.startsWith('box_w') ? BOX.x : -BOX.x, top = y + room.ceiling.height_m;
     turn(x, BOX.z, [[top - 1.48, 0.035], [top - 1.29, 0.13, GILT], [top - 1.16, 0.49, BRONZE],
       [top - 1.13, 0.49, GILT], [top - 1.1, 0.06, GILT], [top - 0.12, 0.04, BRONZE], [top, 0.18, GILT]], 12);
+    // Leslie's draws a pair of curtains looped back in every box's opening, under a
+    // short valance. Their cloth in 1871 is not reported: crimson, as the boxes' rep.
+    const open = plan.portals.find((p) => p.kind === 'void' && p.rooms.includes(room.id) && p.rooms.includes('parquet'));
+    if (open) {
+      const sign = Math.sign(x), cx = sign * 9.14, n = [-sign, 0, 0];
+      const zs = open.edge.map(([, z]) => z), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      const sill = y + open.sill_m, head = y + open.head_m, drop = head - sill + 0.95;
+      const both = (tint, pts) => { face(tint, pts, n); face(SHADE, pts, [sign, 0, 0]); };
+      for (const [edge, dir] of [[z0, 1], [z1, -1]]) {
+        // full at the head, gathered to a tie a little over half way down, falling to the floor
+        const width = [[0, 0.95], [0.56, 0.3], [0.62, 0.32], [1, 0.55]];
+        const pt = (k, f) => [cx + 0.03 * (k % 2), head - drop * width[f][0], edge + dir * width[f][1] * k / 4];
+        for (let k = 0; k < 4; k++) for (let f = 1; f < width.length; f++) {
+          both(f === 2 ? GILT : k % 2 ? REP : PLUSH, [pt(k, f - 1), pt(k + 1, f - 1), pt(k + 1, f), pt(k, f)]);
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const za = z0 + (z1 - z0) * i / 6, zb = z0 + (z1 - z0) * (i + 1) / 6;
+        const sag = (t) => 0.32 + 0.14 * Math.sin(Math.PI * ((t - z0) / (z1 - z0)) * 3) ** 2;
+        both(i % 2 ? REP : PLUSH, [[cx - sign * 0.02, head, za], [cx - sign * 0.02, head, zb], [cx - sign * 0.02, head - sag(zb), zb], [cx - sign * 0.02, head - sag(za), za]]);
+        both(GILT, [[cx - sign * 0.03, head - sag(za), za], [cx - sign * 0.03, head - sag(zb), zb], [cx - sign * 0.03, head - sag(zb) - 0.06, zb], [cx - sign * 0.03, head - sag(za) - 0.06, za]]);
+      }
+    }
     // The two uninterrupted crimson walls either side of the passage door.
     for (const z of [9.02, 12.98]) {
       const n = [0, 0, z < 11 ? 1 : -1], sign = Math.sign(x);
@@ -199,7 +223,7 @@ export function drawCrosbyDecor(B, plan, room, tags) {
       const cx = s * 8.84;
       turn(cx, cz, [[0, 0.39], [0.32, 0.39, IVORY], [0.44, 0.32, GILT], [3.74, 0.29, IVORY],
         [3.88, 0.4, GILT], [4.12, 0.39, IVORY], [4.32, 0.27, GILT], [13.04, 0.235, IVORY],
-        [13.12, 0.29, GILT], [13.71, 0.44, IVORY], [13.8, 0.44, GILT], [14.1, 0.3, IVORY]], 16);
+        [13.12, 0.29, GILT], [13.71, 0.44, IVORY], [13.8, 0.44, GILT], [14.1, 0.3, IVORY]], 12);
       for (let j = 0; j < 12; j++) {
         const [dx, dz] = around(j, 12, 1);
         const pt = (a, h, r) => [cx + dx * r - dz * a, h, cz + dz * r + dx * a];
@@ -211,6 +235,70 @@ export function drawCrosbyDecor(B, plan, room, tags) {
     panel(-9, 9, lo, hi, 12.3, tint);
   }
   for (let i = 0; i < 36; i++) panel(-8.88 + i * 0.5, -8.62 + i * 0.5, 15.28, 15.66, 12.28, BRONZE);
+
+  // Leslie's: between each circle's end and the stack of boxes, tall round-headed panels with a
+  // cartouche, on the wall the shortened circles leave bare. Only the arrangement is the cut's.
+  for (const s of [-1, 1]) {
+    const wx = s * 8.985, n = [-s, 0, 0];
+    const rect = (tint, z0, z1, h0, h1, d) =>
+      face(tint, [[wx - s * d, h0, z0], [wx - s * d, h0, z1], [wx - s * d, h1, z1], [wx - s * d, h1, z0]], n);
+    for (const [z0, z1, h0, h1] of [[7.25, 8.6, 5.75, 15.0], [5.3, 6.75, 10.35, 15.0]]) {
+      const zc = (z0 + z1) / 2, r = (z1 - z0) / 2, spring = h1 - r;
+      rect(GILT, z0, z1, h0, spring, 0.012);
+      rect(IVORY, z0 + 0.09, z1 - 0.09, h0 + 0.09, spring, 0.018);
+      rect(GILT, z0 + 0.16, z1 - 0.16, h0 + 0.16, spring, 0.022);
+      rect(IVORY, z0 + 0.2, z1 - 0.2, h0 + 0.2, spring, 0.026);
+      for (let i = 0; i < 8; i++) {
+        const arc = (k, rr) => [wx - s * 0.02, spring + rr * Math.sin(Math.PI * k / 8), zc - rr * Math.cos(Math.PI * k / 8)];
+        for (const [a, b, tint, d] of [[0, r - 0.2, IVORY, 0.026], [r - 0.2, r - 0.16, GILT, 0.022], [r - 0.16, r - 0.09, IVORY, 0.018], [r - 0.09, r, GILT, 0.012]]) {
+          // the first three corners distinct: the innermost ring starts at the centre
+          const q = [arc(i + 1, b), arc(i, b), arc(i, a), arc(i + 1, a)].map(([, h, z]) => [wx - s * d, h, z]);
+          face(tint, q, n);
+        }
+      }
+      // the cartouche: an oval wreath in the panel's upper part
+      const cy = spring - 1.4, rz = Math.min(0.42, r - 0.3), ry = rz * 1.35;
+      for (let i = 0; i < 16; i++) {
+        const o = (k, f) => [wx - s * 0.034, cy + ry * f * Math.sin(TAU * k / 16), zc + rz * f * Math.cos(TAU * k / 16)];
+        face(GILT, [o(i, 0.72), o(i + 1, 0.72), o(i + 1, 1), o(i, 1)], n);
+        if (i % 2 === 0) face(GILT, [o(i + 0.5, 0.3), o(i + 0.2, 0.6), o(i + 0.5, 0.72), o(i + 0.8, 0.6)], n);
+      }
+    }
+  }
+
+  // The Tribune (29 September 1871): the orchestra's wooden box gave way to a low balustrade of
+  // black walnut with white posts, of heavy pattern. Its height, line and spacing are ours; a gap
+  // is left on the centre aisle.
+  {
+    const z = 10.15, H = 0.86, n = [0, 0, -1];
+    const wood = (pts, nn = n) => {
+      const a = pts[0], u = sub(pts[1], a), lu = Math.hypot(...u);
+      const v = sub(pts[3], a), lv = Math.hypot(...v);
+      B.poly('grained_wood', room.level, pts, pts.map((p) => [dot(sub(p, a), u) / lu, dot(sub(p, a), v) / lv]), nn, tags.trim, WALNUT);
+    };
+    const box = (x0, x1, h0, h1, z0, z1, tint) => {
+      const put = tint ? (pts, nn) => face(tint, pts, nn) : wood;
+      put([[x0, h0, z0], [x1, h0, z0], [x1, h1, z0], [x0, h1, z0]], [0, 0, -1]);
+      put([[x1, h0, z1], [x0, h0, z1], [x0, h1, z1], [x1, h1, z1]], [0, 0, 1]);
+      put([[x0, h1, z0], [x1, h1, z0], [x1, h1, z1], [x0, h1, z1]], [0, 1, 0]);
+      put([[x0, h0, z1], [x0, h0, z0], [x0, h1, z0], [x0, h1, z1]], [-1, 0, 0]);
+      put([[x1, h0, z0], [x1, h0, z1], [x1, h1, z1], [x1, h1, z0]], [1, 0, 0]);
+    };
+    for (const s of [-1, 1]) {
+      const posts = [0.55, 2.2, 3.9, 5.6, 7.3, 8.85];
+      for (const px of posts) box(s * px - 0.09, s * px + 0.09, 0, H + 0.1, z - 0.09, z + 0.09, IVORY);
+      for (let k = 1; k < posts.length; k++) {
+        const a = Math.min(s * posts[k - 1], s * posts[k]) + 0.09, b = Math.max(s * posts[k - 1], s * posts[k]) - 0.09;
+        box(a, b, H - 0.11, H, z - 0.07, z + 0.07);
+        box(a, b, 0, 0.14, z - 0.06, z + 0.06);
+        const m = Math.max(2, Math.round((b - a) / 0.16));
+        for (let j = 0; j < m; j++) {
+          const bx = a + (b - a) * (j + 0.5) / m;
+          wood([[bx - 0.035, 0.14, z - 0.035], [bx + 0.035, 0.14, z - 0.035], [bx + 0.035, H - 0.11, z - 0.035], [bx - 0.035, H - 0.11, z - 0.035]]);
+        }
+      }
+    }
+  }
 
   // The circle fronts follow the actual void edges. Return the top and the
   // underside into the wall, and lay crossed ironwork over the plaster panels.
@@ -225,20 +313,23 @@ export function drawCrosbyDecor(B, plan, room, tags) {
     const N = [dz, 0, -dx], P = (u, h, d) => [x0 + dx * u + dz * d, floor + h, z0 + dz * u - dx * d];
     const strip = (l, r, h0, h1, d, tint) =>
       face(tint, [P(l, h0, d), P(r, h0, d), P(r, h1, d), P(l, h1, d)], N);
-    for (const [lo, hi, tint] of [[0, 0.12, GILT], [0.12, 0.81, IVORY], [0.81, 0.88, GILT], [0.88, 0.95, BRONZE]]) {
+    // Sheahan (March 1866): the gallery fronts are open wire-work painted white and gold,
+    // cushioned. Seen through the wire, the circle behind is dim; the cushion is crimson
+    // plush, as the refit's seats (its blue silk of 1866 is not reported again in 1871).
+    for (const [lo, hi, tint] of [[0, 0.12, GILT], [0.12, 0.81, box ? IVORY : SHADE], [0.81, 0.88, GILT], [0.88, 0.95, box ? BRONZE : PLUSH]]) {
       strip(0, w, lo, hi, 0.12, tint);
     }
-    face(BRONZE, [P(0, 0.95, 0), P(w, 0.95, 0), P(w, 0.95, 0.12), P(0, 0.95, 0.12)], [0, 1, 0]);
+    face(box ? BRONZE : PLUSH, [P(0, 0.95, 0), P(w, 0.95, 0), P(w, 0.95, 0.12), P(0, 0.95, 0.12)], [0, 1, 0]);
     if (floor) {
       strip(0, w, -0.23, 0, 0.12, IVORY);
       strip(0, w, -0.30, -0.23, 0.12, GILT);
       face(IVORY, [P(0, -0.3, 0), P(w, -0.3, 0), P(w, -0.3, 0.12), P(0, -0.3, 0.12)], [0, -1, 0]);
     }
-    const n = Math.round(w / 0.45);
+    const n = Math.round(w / (box ? 0.45 : 0.4));
     for (let j = 0; j < n; j++) {
       const l = w * j / n, r = w*(j + 1) / n;
       for (const [a, b, d] of [[l, r, 0.135], [r, l, 0.145]]) {
-        face(box ? GILT : IRON, [P(a - 0.032, 0.12, d), P(a + 0.032, 0.12, d), P(b + 0.032, 0.81, d), P(b - 0.032, 0.81, d)], N);
+        face(box ? GILT : IVORY, [P(a - 0.026, 0.12, d), P(a + 0.026, 0.12, d), P(b + 0.026, 0.81, d), P(b - 0.026, 0.81, d)], N);
       }
     }
     if (!box) continue;

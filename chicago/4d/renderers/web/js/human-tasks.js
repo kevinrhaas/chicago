@@ -251,15 +251,15 @@ export const TASKS = Object.freeze({
     // T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
     // their dresses"): crouched in a full skirt, her hands and the ladle went into the skirt over her
     // knees. In one she stands bent over the kettle, stirring it with a long hearth ladle reached
-    // down into it, both hands on its handle.
+    // down into it. T-4307 (H21): with the one hand: held out over the kettle, the ladle's handle was
+    // beyond her other arm's reach (13 to 15 cm short anywhere along it), the hand left in the air.
     skirt: {
       // (The hands' keys are in the frame of the body tipped over: forward is down along her front.)
       tool: { r: 'ladle_long' }, props: [['kettle', 0.62, 0.04, 0]],
       body: (u, d) => standing(d, { tip: 30, soft: 0.04, stance: 0.16, look: -36 }),
       hands: (u) => {
         const a = u * Math.PI * 2;
-        return { r: round(R([0.06 + 0.04 * Math.cos(a), -0.24, 0.5 + 0.04 * Math.sin(a)], [0.05, -0.57, 0.82], [1, 0, 0], [-0.9, -0.2, -0.3]), 0.009),
-          l: { fore: 0.14 } };
+        return { r: round(R([0.06 + 0.04 * Math.cos(a), -0.24, 0.5 + 0.04 * Math.sin(a)], [0.05, -0.57, 0.82], [1, 0, 0], [-0.9, -0.2, -0.3]), 0.009) };
       },
     },
   },

@@ -233,6 +233,58 @@ test('the harmonics, the half floats and the packed grid give back the light', (
   assert.ok(n > 100);
 });
 
+test('A4: a face with a finish answers the eye by it, and a face without one is shaded as before', () => {
+  const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
+  LT.patchShader(sh, {});
+  const f = sh.fragmentShader;
+  assert.match(sh.vertexShader, /^attribute float ipFinish; flat varying float vIPFinish;\n/, 'the finish is a byte a vertex, flat across its face');
+  assert.match(sh.vertexShader, /#include <begin_vertex>\n vIPFinish = ipFinish;/);
+  assert.match(f, /^#define IP_FINISH\n/);
+  // a face without the byte: the cap T-4075 set, no highlight, nothing seen through it
+  assert.match(f, /float ipReflects = IP_REFL_MAX, ipGlint = 0\.0, ipThrough = 0\.0;\nbool ipFlat = false;/);
+  assert.match(f, /#define IP_REFL_MAX 1\.5\n/);
+  assert.match(f, /min\( ipReflect\( ipP, ipR, ipRoom, ipDiffuse \), ipDiffuse \* ipCap \)/);
+  // every finish has its case, with its own numbers, and they differ where the brief says they must
+  const R = LT.RESPONSE, F = LT.FINISH;
+  assert.deepEqual(Object.keys(R).sort(), Object.keys(F).filter((k) => k !== 'plain').sort());
+  for (const [name, r] of Object.entries(R)) {
+    assert.ok(f.includes(`if ( ipFin == ${F[name]} ) { roughnessFactor = ${r.flat ? r.roughness.toFixed(3) : `min( roughnessFactor, ${r.roughness.toFixed(3)} )`}; metalnessFactor = ${r.metalness.toFixed(3)};`), `${name}: its case`);
+    assert.ok(r.reflects > 1.5 && r.reflects <= 12 && r.roughness >= 0.03 && r.roughness <= 0.5, `${name}: within the ordinary range`);
+    assert.ok(f.includes(`ipReflects = ${r.reflects.toFixed(3)}; ipGlint = ${r.glint.toFixed(3)}; ipThrough = ${r.through.toFixed(3)};`), `${name}: its numbers`);
+  }
+  assert.ok(R.glass.through > 0.5 && Object.entries(R).every(([k, r]) => k === 'glass' || r.through === 0), 'only glass is seen through');
+  assert.ok(R.metal.metalness === 1 && R.mirror.metalness === 1 && R.painted_iron.metalness === 0 && R.glazed.metalness === 0 && R.pane.metalness === 0, 'brass and a silvered plate are metal; paint and glaze are not');
+  assert.ok(R.mirror.roughness < R.glass.roughness && R.glass.roughness < R.metal.roughness && R.metal.roughness < R.painted_iron.roughness, 'highlight size: plate, glass, polished brass, painted iron');
+  assert.equal(R.mirror.glint, 0, 'a mirror shows the room, never a light that is not there');
+  assert.ok(R.mirror.reflects <= 3 && f.includes(`if ( ipFin == ${F.mirror} ) radiance = mix( radiance, ipDiffuse * 0.500, 0.300 );`), 'and never a rectangle of sky: a window in it is held near the room\'s own light');
+  // what it costs a frame: no uniform, no sampler and no pass of its own; the grid is read once as
+  // before (seven taps) and the probe once more only behind glass
+  assert.deepEqual(Object.keys(sh.uniforms), []);
+  const plain = { uniforms: {}, fragmentShader: '#include <lights_physical_pars_fragment>\n#include <lights_fragment_maps>' };
+  LT.patchShader(plain, {});
+  const count = (src, re) => (src.match(re) ?? []).length;
+  assert.equal(count(f, /texture\( uIPGrid/g), count(plain.fragmentShader, /texture\( uIPGrid/g), 'the grid is read as often as before');
+  assert.equal(count(f, /ipReflect\( ipP/g), 2, 'the probe: the reflection, and what stands behind glass');
+  assert.equal(count(f, /uniform /g) - count(THREE.ShaderLib.standard.fragmentShader, /uniform /g), count(plain.fragmentShader, /uniform /g), 'no uniform of its own');
+  assert.doesNotMatch(plain.fragmentShader, /#define IP_FINISH/, 'a shader without the chunks is left plain');
+  // the highlight comes from the grid's first-order terms, which the irradiance lookup already holds
+  assert.match(f, /ipLight = vec3\( dot\( c3, /);
+  assert.match(f, /\( ipLm \/ 0\.4886 \) \* ipLobe \* ipGlint/);
+  // a finished face in a stand-in class loses the stand-in's weave only where the library's patch is there
+  assert.doesNotMatch(f, /#define IP_FINISH_SCAN/);
+  // a class that is one metal throughout says so on the material: three's clone() keeps userData
+  const brass = new THREE.MeshStandardMaterial({ color: 0xdec68f });
+  brass.userData.ipFinish = F.metal;
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), brass), group = new THREE.Group();
+  const draw = LT.createEntryLight({ THREE, group, batches: [mesh] });
+  const grid = { data: new Uint16Array(2 * 2 * 28 * 4), width: 2, height: 2, depth: 28 };
+  const refl = { data: new Uint16Array(26 * 4 * 4), width: 26, height: 4, faceTexels: 4 };
+  draw.apply({ grid, refl }, { min: [0, 0, 0], max: [1, 1, 1], res: [2, 2, 2] });
+  assert.equal(mesh.material.defines.IP_FINISH_ALL, F.metal);
+  assert.equal(brass.defines.IP_FINISH_ALL, undefined, 'the shared material is left as it was');
+  draw.dispose();
+});
+
 test("lit.mjs's patch takes the street's light off the rooms, and only theirs", () => {
   const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
   const u = { uIPGrid: { value: null } };
@@ -419,6 +471,56 @@ const readings = [];
 // T-4075 (Kevin, Dec 11 2026, "Let windows go white"): a window may blow, the meter opening up
 // to WINDOW_OVER_STOPS past the line that kept it short of white, so the rooms read; no surface
 // of the room clips to black, and no room is held darker than the window allowance makes it.
+test("T-4529: the eye takes up part of a room's colour of light, never its brightness", () => {
+  const near = (a, b, e = 1e-9) => a.every((v, i) => Math.abs(v - b[i]) < e);
+  assert.deepEqual(L.balanceOf(null), [1, 1, 1], 'no room, no balance');
+  assert.ok(near(L.balanceOf([1, 1, 1]), [1, 1, 1]), 'white light is left alone');
+  assert.ok(L.BALANCE.share > 0 && L.BALANCE.share < 0.5, 'the eye goes part of the way, less than half');
+  for (const [name, light, warm] of [['sky light', [0.8, 1, 1.4], true], ['gaslight', [1.5, 1, 0.45], false]]) {
+    const hue = L.hueOf(light), g = L.balanceOf(hue), seen = hue.map((h, c) => h * g[c]);
+    assert.ok(Math.abs(L.luminance(hue) - 1) < 1e-9, `${name}: a hue has no brightness of its own`);
+    assert.ok(Math.abs(L.luminance(seen) - 1) < 1e-9, `${name}: the room is as bright as it was`);
+    assert.ok(warm ? g[0] > 1 && g[2] < 1 : g[0] < 1 && g[2] > 1, `${name}: the cast is drawn back`);
+    const cast = Math.log(hue[2] / hue[0]), left = Math.log(seen[2] / seen[0]);
+    assert.ok(Math.sign(cast) === Math.sign(left) && Math.abs(left) < Math.abs(cast) && Math.abs(left) > 0.5 * Math.abs(cast), `${name}: most of the cast stays (${cast.toFixed(2)} to ${left.toFixed(2)})`);
+  }
+  // one coloured lamp cannot turn a room: each channel's answer is held between min and max before the brightness is put back
+  const red = L.balanceOf(L.hueOf([1, 0.001, 0.001]), 1);
+  assert.ok(red[1] / red[0] <= L.BALANCE.max / L.BALANCE.min + 1e-9);
+  // the meter carries every room's hue, and the eye's room's is what the view reads
+  const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const { day } = streetAt(HOURS[2]);
+  const v = bake.compose({ ...day, keyPlan: L.toPlanDir(slice.frame, day.keyDir) }, []);
+  assert.equal(v.meter.length, slice.plan.rooms.length);
+  for (const m of v.meter) assert.ok(m.hue.length === 3 && Math.abs(L.luminance(m.hue) - 1) < 1e-6, 'a room\'s hue');
+  assert.deepEqual(L.meterView(v.meter, 0, [0]).hue, v.meter[0].hue);
+  // the shader: one multiply of the light a face sends out, before tone mapping, by a uniform the page eases
+  const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
+  LT.patchShader(sh, {});
+  assert.match(sh.fragmentShader, /uniform vec3 uIPBalance;/);
+  assert.match(sh.fragmentShader, /outgoingLight \*= uIPBalance;\n#include <opaque_fragment>/);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial()), group = new THREE.Group();
+  const draw = LT.createEntryLight({ THREE, group, batches: [mesh] });
+  assert.deepEqual(draw.balance, [1, 1, 1], 'a building opens unbalanced');
+  draw.setBalance([1.1, 1, 0.9]);
+  assert.ok(near(draw.balance, [1.1, 1, 0.9], 1e-6));
+  draw.dispose();
+  // the page eases it with the eye's stops and hands it to every lit building
+  const page = fs.readFileSync(path.join(ROOT, 'renderers/web/js/interior-entry.js'), 'utf8');
+  assert.match(page, /LI\.balanceOf\(/);
+  assert.match(page, /setBalance\?\.\(balanceNow\)/);
+});
+
+test("T-4529: a glass shows what it stands on, not the floor under the table", () => {
+  const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
+  LT.patchShader(sh, {});
+  assert.ok(LT.GLINT.stand > 0.5 && LT.GLINT.stand < 0.9, 'a pale stand: a cloth, a slab, a scrubbed board');
+  assert.match(sh.fragmentShader, new RegExp(`#define IP_GLASS_STAND ${LT.GLINT.stand.toFixed(3)}\\n`));
+  assert.match(sh.fragmentShader, /ipBehind = mix\( IP_GLASS_STAND \* ipDiffuse, ipBehind, smoothstep\( - 0\.6, 0\.0, ipT\.y \) \);/);
+  assert.doesNotMatch(sh.fragmentShader, /IP_GLASS_DOWN/);
+});
+
 test('no clipped blacks at the critic anchors, windows no brighter than the allowance, at five hours of the scene\'s day', () => {
   const parts = surfaces(slice.mesh);
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
@@ -947,6 +1049,92 @@ test("the grid's sun is daylight.mjs's patches, the panes' own light, and the pa
   assert.ok(pct(shares, 0.5) >= 0.9, `the patches carry a median ${pct(shares, 0.5).toFixed(3)} of the panes' sun`);
 });
 
+test("the sun's shafts run from a sunlit window's glass to a floor or a wall, inside the rooms, a draw a level", () => {
+  // daylight.mjs sunShafts: the air the sun crosses on its way in. One buffer a level, four sides a
+  // prism and at most three prisms a window (the band that clears a wide opening, and the glass
+  // under and over it), `along` 0 on the glass and 1 where the light lands, `across` 0 and 1 on a
+  // side's long edges; nothing under the floor of the room it is in, nothing outside every room (a
+  // shaft past a wall would show through it), and no shaft at all for a sun under the horizon or
+  // behind the wall. The sliced walk gives the same.
+  let shafts = 0, hours = 0;
+  for (const p of [slice, ...SAMPLE]) {
+    if (!p.mesh.daylight) continue;
+    assert.deepEqual(DL.sunShafts(p.mesh.daylight, [0, 0.2, 1], p.plan), [], `${p.b.id}: no shaft from a sun under the horizon`);
+    const boxes = p.plan.rooms.map((r) => {
+      const xs = r.polygon.map((q) => q[0]), zs = r.polygon.map((q) => q[1]);
+      return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), p.plan.levels.find((l) => l.index === r.level)?.floor_m ?? 0];
+    });
+    for (const hh of HOURS) {
+      const { day } = streetAt(hh);
+      if (!(day.sunK > 0)) continue;
+      const keyPlan = L.toPlanDir(p.frame, day.keyDir), dir = keyPlan.map((v) => -v);
+      const out = DL.sunShafts(p.mesh.daylight, dir, p.plan);
+      const work = DL.projectingShafts(p.mesh.daylight, dir, p.plan);
+      let step; do step = work.next(); while (!step.done);
+      assert.deepEqual(step.value, out, `${p.b.id} ${hh}: the sliced walk gives the same shafts`);
+      assert.equal(new Set(out.map((g) => g.level)).size, out.length, `${p.b.id} ${hh}: one buffer a level`);
+      const lit = new Set(p.mesh.daylight.panes.filter((q) => dir[0] * q.n[0] + dir[2] * q.n[1] > 1e-4).map((q) => `${q.room}|${q.window}`));
+      const quads = out.reduce((a, g) => a + g.position.length / 12, 0);
+      assert.ok(quads <= 12 * lit.size, `${p.b.id} ${hh}: at most three prisms a sunlit window (${quads} sides of ${12 * lit.size})`);
+      hours++;
+      for (const g of out) {
+        assert.equal(g.index.length, g.position.length / 12 * 6);
+        assert.equal(g.along.length, g.position.length / 3);
+        assert.equal(g.across.length, g.position.length / 3);
+        assert.ok(g.gain.length === g.position.length / 3 && g.gain.every((v) => v > 0 && v <= 1));
+        for (let i = 0; i < g.position.length; i += 3) {
+          const [x, y, z] = [g.position[i], g.position[i + 1], g.position[i + 2]];
+          assert.ok([0, 1].includes(g.along[i / 3]) && [0, 1].includes(g.across[i / 3]));
+          assert.ok(boxes.some(([x0, x1, z0, z1, f]) => x >= x0 - 0.02 && x <= x1 + 0.02 && z >= z0 - 0.02 && z <= z1 + 0.02 && y >= f - 1e-3),
+            `${p.b.id} ${hh}: a shaft's corner (${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}) is in no room`);
+        }
+        // each side's sweep is no longer than the cap
+        for (let q = 0; q < g.position.length / 12; q++) {
+          const a = [...g.position.subarray(q * 12, q * 12 + 3)], A = [...g.position.subarray(q * 12 + 9, q * 12 + 12)];
+          assert.ok(Math.hypot(A[0] - a[0], A[1] - a[1], A[2] - a[2]) <= DL.SHAFT.max_m + 1e-3);
+        }
+        shafts += g.position.length / 12 / 4;
+      }
+    }
+  }
+  assert.ok(shafts > 0, 'the sample has sunlit windows with shafts');
+  console.log(`# sun shafts: ${shafts} prism-hours over ${hours} building-hours`);
+});
+
+test("a gallery window's sun clears the gallery front and crosses the church (daylight.mjs sunShafts, a `void` opening)", () => {
+  // A church's gallery opens to the nave by a `void` portal over its panelled front. The band of a
+  // gallery window whose light clears that front (SHAFT.rail_m) is carried on to the nave's floor
+  // or far side; the glass under it lights the gallery's own floor as before. A low sun square to
+  // the wall: most of the window clears the front, and the shaft ends on the nave's far outline.
+  const plan = { building: 'second_presbyterian_church_1871', year: 1871, footprint: { width_m: 16, depth_m: 10 },
+    levels: [{ index: 0, floor_m: 0, height_m: 4 }, { index: 1, floor_m: 4, height_m: 6 }],
+    rooms: [
+      { id: 'church', kind: 'church_nave', level: 0, spans_levels: 1, ceiling: { form: 'flat', height_m: 10 }, polygon: [[-4, -5], [8, -5], [8, 5], [-4, 5]] },
+      { id: 'under', kind: 'church_nave', level: 0, ceiling: { form: 'flat', height_m: 3.8 }, polygon: [[-8, -5], [-4, -5], [-4, 5], [-8, 5]] },
+      { id: 'gallery', kind: 'church_gallery', level: 1, ceiling: { form: 'flat', height_m: 6 }, polygon: [[-8, -5], [-4, -5], [-4, 5], [-8, 5]] },
+    ],
+    portals: [
+      { id: 'w', kind: 'window', rooms: ['gallery', 'outside'], edge: [[-8, 1], [-8, -1]], sill_m: 0.5, head_m: 5, state: 'fixed' },
+      { id: 'o', kind: 'open', rooms: ['under', 'church'], edge: [[-4, -4.8], [-4, 4.8]], sill_m: 0, head_m: 3.7, state: 'open' },
+      { id: 'v', kind: 'void', rooms: ['gallery', 'church'], edge: [[-4, -5], [-4, 5]], sill_m: 0, head_m: 5.95, state: 'fixed' },
+    ],
+  };
+  const mesh = assembleInterior({ plan, finishes, cells: true });
+  const pane = mesh.daylight.panes.find((q) => q.room === 'gallery');
+  assert.ok(pane && pane.n[0] > 0.99, 'the gallery window looks into the room along +x');
+  const low = DL.sunShafts(mesh.daylight, [1, -Math.tan(15 * Math.PI / 180), 0], plan);
+  assert.equal(low.length, 1); assert.equal(low[0].level, 1, 'the shaft is the gallery level\'s draw');
+  const xs = [], ys = [];
+  for (let i = 0; i < low[0].position.length; i += 3) { xs.push(low[0].position[i]); ys.push(low[0].position[i + 1]); }
+  assert.ok(Math.max(...xs) > 7.9 && Math.max(...xs) <= 8.001, `the low sun's shaft reaches the nave's far side (${Math.max(...xs).toFixed(2)})`);
+  assert.ok(Math.min(...ys) < 4 && Math.min(...ys) >= -1e-3, `and falls below the gallery floor inside the nave (${Math.min(...ys).toFixed(2)})`);
+  assert.equal(low[0].position.length / 12, 8, 'two prisms: the glass under the front\'s top, and the band that clears it');
+  // a high sun: the whole window lands on the gallery's own floor, one prism, nothing in the nave
+  const high = DL.sunShafts(mesh.daylight, [1, -Math.tan(65 * Math.PI / 180), 0], plan);
+  assert.equal(high[0].position.length / 12, 4);
+  for (let i = 0; i < high[0].position.length; i += 3) assert.ok(high[0].position[i] <= -4 + 1e-3 && high[0].position[i + 1] >= 4 - 1e-3);
+});
+
 test('the lamps are seen where they burn: a globe on its fitting, burning with its room (lamp-draw.mjs, T-4075)', async () => {
   const LD = await import('../interiors/lib/lamp-draw.mjs');
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
@@ -986,6 +1174,68 @@ test('the lamps are seen where they burn: a globe on its fitting, burning with i
   const out = { ...v, lit: new Uint8Array(v.lit.length) };
   fix.glow(out, scale);
   assert.ok(Math.abs(fix.glowOf(l0.id)[1] - LD.GLASS_OUT * v.meter[ri].key) <= 1e-6 * v.meter[ri].key, 'out, it is glass in the room\'s light');
+  fix.dispose();
+});
+
+// T-4569: the drawn lamps (models.json lamp_bodies): a gasolier over the parlour table, a bracket lamp's
+// back on its wall, a lantern on its hook; their glass at the radiance the globes had, their rods gone.
+test('the drawn lamps stand where their lamps burn, their glass burning with them (lamp-draw.mjs, T-4569)', async () => {
+  const LD = await import('../interiors/lib/lamp-draw.mjs');
+  const models = read('interiors/furniture/models.json');
+  const room = { id: 'parlour', kind: 'parlor', level: 0, polygon: [[0, 0], [5, 0], [5, 4], [0, 4]], ceiling: { height_m: 3 } };
+  const lamp = (id, kind, at) => ({ id, room: 'parlour', kind, at, tags: [] });
+  const plan = { year: 1871, furnished: true, rooms: [room], levels: [{ floor_m: 0, height_m: 3.3 }], portals: [],   // furnished: its lamps stay where set
+    lamps: [lamp('pend', 'gas_pendant', [2.5, 2.4, 2]), lamp('brk', 'oil_lamp_bracket', [0.12, 1.8, 2]), lamp('lan', 'lantern', [2.5, 1.8, 3.88]),
+      lamp('desk', 'oil_lamp', [1, 0.8, 1])] };
+  assert.deepEqual(LD.lampBodyModels(plan, models).sort(), ['bracket_lamp_drawn', 'gasolier_drawn', 'lantern_drawn']);
+  assert.deepEqual(LD.lampBodyModels({ ...plan, year: 1904 }, models), [], 'an 1871 body never hangs in 1904');
+  assert.deepEqual(LD.lampBodyModels({ ...plan, rooms: [{ ...room, kind: 'office' }] }, models).sort(), ['bracket_lamp_drawn', 'lantern_drawn'],
+    'the gasolier only over a house\'s parlour, sitting and dining tables');
+  // every body in the kit: its GLB's region marks its glass, its flame inside its box
+  for (const [kind, bs] of Object.entries(models.lamp_bodies)) if (kind !== 'note') for (const b of bs) {
+    assert.ok(lamps.lamps[kind], `${kind}: a lamp kind`);
+    assert.ok(models.models[b.model]?.glb?.size, `${b.model}: a generated piece with its size`);
+    assert.ok(b.anchor[1] > 0 && b.anchor[1] < 1 && Math.abs(b.anchor[0]) < 0.5 && Math.abs(b.anchor[2]) < 0.5, `${b.model}: its flame inside it`);
+    assert.ok(['ceiling', 'wall', 'hook'].includes(b.hang) && b.glass_r > 0.02 && b.glass_r < 0.2, `${b.model}: hang and glass`);
+  }
+  const bake = L.createLightBake({ plan, panes: [], kit: lamps, finishes });
+  while (!bake.done) bake.step();
+  const shown = [];
+  const bodies = { models, of: (id) => { shown.push(id); return { geometry: new THREE.BoxGeometry(1, 1, 1), material: new THREE.MeshStandardMaterial({ name: id }) }; } };
+  const metal = new THREE.MeshStandardMaterial({ name: 'interior_cast_iron' });
+  const fix = LD.lampFixturesOf(THREE, bake.lamps, plan, lamps, metal, 0, bodies);
+  assert.deepEqual(fix.bodies, { gasolier_drawn: 1, bracket_lamp_drawn: 1, lantern_drawn: 1 });
+  assert.equal(fix.meshes.length, 5, 'the desk lamp\'s globe, the rods (its column, the stems), a draw a body');
+  assert.equal(fix.show(new Set()), 0);
+  assert.equal(fix.show(null), 5);
+  // the gasolier: its globes at the lamp, its stem up to the ceiling
+  const g = models.models.gasolier_drawn.glb.size, gb = models.lamp_bodies.gas_pendant[0];
+  const pend = LD.bodyPlace(plan, room, plan.lamps[0], gb, g);
+  assert.ok(Math.abs(pend.at[1] + gb.anchor[1] * g[1] - 2.4) < 1e-9, 'its globes at the flame');
+  assert.ok(pend.stem.length && Math.abs(Math.max(...pend.stem.map((r) => r.b[1])) - 3) < 1e-9, 'its stem reaches the ceiling');
+  // the bracket lamp: back on its wall (x = 0), facing the room (+x)
+  const bs = models.models.bracket_lamp_drawn.glb.size, bb = models.lamp_bodies.oil_lamp_bracket[0];
+  const brk = LD.bodyPlace(plan, room, plan.lamps[1], bb, bs);
+  assert.ok(Math.abs(brk.yaw - Math.PI / 2) < 1e-9, 'its front to the room');
+  assert.ok(Math.abs(brk.at[0] + bb.back * bs[2]) < 1e-9 && Math.abs(brk.at[2] - 2) < 1e-9, 'its back on the wall, at the lamp along it');
+  assert.equal(LD.bodyPlace(plan, room, lamp('far', 'oil_lamp_bracket', [2.5, 1.8, 2]), bb, bs), null, 'a bracket lamp out of its wall\'s reach keeps its rods');
+  // the lantern: on a hook in the wall at z = 4
+  const lan = LD.bodyPlace(plan, room, plan.lamps[2], models.lamp_bodies.lantern[0], models.models.lantern_drawn.glb.size);
+  assert.ok(Math.abs(lan.yaw - Math.PI) < 1e-9 && lan.stem.some((r) => Math.abs(r.a[2] - 4) < 1e-9), 'hung from a hook in its wall');
+  // its glass burns as the globe did, the gasolier's light shared by its four globes
+  const night = streetAt('21:00').day, scale = L.asDaylight(night).lampScale;
+  const v = bake.compose(night);
+  fix.glow(v, scale);
+  const lp = bake.lamps.find((l) => l.id === 'pend');
+  assert.ok(v.lit[0], 'the parlour\'s lamps burn by night');
+  const want = lp.candela * lp.rgb[1] * scale / (gb.globes * Math.PI * gb.glass_r ** 2);
+  assert.ok(Math.abs(fix.glowOf('pend')[1] - want) <= 1e-6 * want, 'the gasolier\'s glass at its share of the candela over each globe');
+  // the glass patch: the instance colour tints only the glass, never the metal
+  const shader = { vertexShader: 'void main() {\n#include <begin_vertex>\n}', fragmentShader: 'void main() {\n#include <color_fragment>\n#include <opaque_fragment>\n}' };
+  const bodyMesh = fix.meshes.find((m) => m.name.endsWith(':gasolier_drawn'));
+  bodyMesh.material.onBeforeCompile(shader);
+  assert.ok(!shader.fragmentShader.includes('#include <color_fragment>') && shader.fragmentShader.includes('ipGlass') && shader.vertexShader.includes('vIPLampLocal'));
+  assert.equal(bodyMesh.material.interiorSurface.patch, bodyMesh.material.onBeforeCompile, 'the lit copy keeps the glass');
   fix.dispose();
 });
 

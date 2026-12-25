@@ -27,11 +27,16 @@
 //      never worse;
 //   4. no new spike from smooth skin; an edge a bend already stretched to CREASE (the elbow's crease
 //      at a square bend) may be pulled past SPIKE by the forearm's turn, by no more than GROW;
-//   5. self-test: a wrist turned on the hand alone reads as collapsing, and a skin point weighted to
-//      the far foot reads as a spike.
+//   5. self-test: a wrist turned on the hand alone reads as collapsing, a skin point weighted to
+//      the far foot reads as a spike, and a shoulder wrung by a reach overhead reads as collapsing
+//      and is lifted by the layer;
+//   6. an arm raised forward overhead (the upper arm turned about itself, human-joints.js ROLL): the
+//      arm's worst joint of shoulder, elbow and wrist gains at least ROLL_GAIN, elbow and wrist stay
+//      above ROLL_FLOOR, no skin's spikes grow in number; in the town's own layers (3b) no arm's worst
+//      joint loses more than ARM_KEEP.
 // The table it prints (and --json PATH, every body x level x pose x joint) is the H20 evidence: what
-// the layer gains, and the collapses and spikes it leaves (shoulder overhead, hips and knees in a sit
-// or kneel, the crotch's midline seam) for pose-space correctives or weights baked in Blender. Not
+// the layer gains, and the collapses and spikes it leaves (hips and knees in a sit or kneel, the
+// elbow's crease, the crotch's midline seam) for pose-space correctives or weights baked in Blender. Not
 // measured here: the dressed runtime model (garments are rebound to the body at load, human-drape.js
 // bindLayers), skin on a GPU in motion, and a person's eye on matched views.
 import fs from 'node:fs/promises';
@@ -48,7 +53,7 @@ const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vend
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
-const { createHumanJoints, WRIST, BEND } = await import(new URL('renderers/web/js/human-joints.js', here));
+const { createHumanJoints, WRIST, BEND, ROLL } = await import(new URL('renderers/web/js/human-joints.js', here));
 const { createHumanActions } = await import(new URL('renderers/web/js/human-actions.js', here));
 const { createHumanLife } = await import(new URL('renderers/web/js/human-life.js', here));
 const { GOODS } = await import(new URL('renderers/web/js/stage-props.js', here));
@@ -59,6 +64,10 @@ const selfTestOnly = args.includes('--self-test');
 const DEG = Math.PI / 180;
 const BLEND = 0.2, SPIKE = 2.5, OUTLIER = 1.75, CREASE = 2.2, GROW = 1.6, KEEP = 0.02, ELBOW_COST = 0.04, PAIR_GAIN = 0.03, WRIST_GAIN = 0.05;
 const HAND_M = 1e-5, HAND_DEG = 0.01;
+// An arm raised forward overhead (its upper arm turned about its own line, ROLL): the arm's worst
+// joint of shoulder, elbow and wrist gains at least ROLL_GAIN, elbow and wrist kept above ROLL_FLOOR;
+// in the town's own layers no arm's worst joint loses more than ARM_KEEP.
+const ROLL_POSES = new Set(['reach_front']), ROLL_GAIN = 0.3, ROLL_FLOOR = 0.8, ARM_KEEP = 0.005;
 
 function geometryOnly(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -309,7 +318,14 @@ async function selfTest() {
   const torn = measure(r, d, sets, skin(d));
   assert(torn.spikes.some((x) => x), 'self-test: a skin point weighted to a far bone is caught as a spike');
   d.idx.set(keep[0], i * 4); d.wt.set(keep[1], i * 4);
-  console.log('self-test: a wrung wrist and a point pulled to the foot are both caught');
+  // An arm raised forward overhead turns its upper arm some 155 degrees about itself: the shoulder
+  // reads as collapsing, and the layer lifts it.
+  toRest(r); POSES.reach_front(r); r.scene.updateMatrixWorld(true);
+  const up0 = measure(r, d, sets, skin(d)).joints.shoulder_l.p05;
+  const jl = createHumanJoints({ scene: r.scene }); toRest(r); POSES.reach_front(r); jl.apply(); r.scene.updateMatrixWorld(true);
+  const up1 = measure(r, d, sets, skin(d)).joints.shoulder_l.p05;
+  assert(up0 < 0.5 && up1 > up0 + ROLL_GAIN, `self-test: a shoulder wrung by an overhead reach reads as collapsing (p05 ${up0.toFixed(3)}) and the layer lifts it (${up1.toFixed(3)})`);
+  console.log('self-test: a wrung wrist, a point pulled to the foot and a shoulder wrung overhead are all caught');
 }
 await selfTest();
 if (selfTestOnly) process.exit(0);
@@ -325,8 +341,8 @@ const rows = [];
 let failed = 0;
 const fail = (m) => { failed++; if (failures.length < 60) failures.push(m); };
 let rigs = 0, posed = 0, clipFrames = 0, clipActed = 0, clipTurn = 0, worstHand = { m: 0, deg: 0, at: '' };
-const gains = { wrist: [], pair: [] }, stretchRows = [], growth = [];
-const live = { beats: 0, acted: 0, turn: 0, wrist0: 1, wrist1: 1 };
+const gains = { wrist: [], pair: [], arm: [] }, stretchRows = [], growth = [], rollSpikes = { before: 0, after: 0 };
+const live = { beats: 0, acted: 0, turn: 0, wrist0: 1, wrist1: 1, arms: 0, armsBetter: 0, armsWorse: 0, armWorst: 0 };
 const HOLDS = [...new Map(Object.entries(GOODS).filter(([, g]) => g.hold).map(([k, g]) => [JSON.stringify(g.hold), [k, g.hold]])).values()];
 const BEATS = [
   { name: 'greeting', frames: 40, start: (a) => a?.greet() },
@@ -388,20 +404,31 @@ for (const asset of ASSETS) {
           if (B.stretch[e] < CREASE || A.stretch[e] > GROW * B.stretch[e]) newSpikes++;
           else growth.push(A.stretch[e] / B.stretch[e]);
         }
-        if (newSpikes) fail(`${at} ${pose}: the joint layer pulls out ${newSpikes} skin edges past their neighbours`);
+        // An upper arm's turn spread down the arm (ROLL) moves the wrung band from the shoulder to
+        // the elbow and wrist: there a skin's spikes may move with it, but never grow in number.
+        const count = (S) => S.spikes.reduce((x, y) => x + y, 0);
+        if (ROLL_POSES.has(pose)) { rollSpikes.before += count(B); rollSpikes.after += count(A); if (count(A) > count(B)) fail(`${at} ${pose}: spreading the upper arm's turn leaves ${count(A)} spiked skin edges, more than its ${count(B)}`); }
+        else if (newSpikes) fail(`${at} ${pose}: the joint layer pulls out ${newSpikes} skin edges past their neighbours`);
         stretchRows.push({ pose, before: B.maxStretch, after: A.maxStretch, spikes: B.spikes.reduce((x, y) => x + y, 0) });
         for (const [name, b] of Object.entries(B.joints)) {
           const a = A.joints[name];
           rows.push({ asset, lod, pose, mesh: datas[k].mesh.name, joint: name, points: b.points, before: +b.p05.toFixed(4), after: +a.p05.toFixed(4) });
-          const twist = pose === 'pronate' || pose === 'supinate';
-          // 3. never worse; on a turned wrist the elbow takes the forearm's share, at a bounded cost.
-          if (twist && name.startsWith('elbow')) { if (a.p05 < b.p05 - ELBOW_COST) fail(`${at} ${pose} ${name}: the forearm's share of the turn wrings the elbow from ${b.p05.toFixed(3)} to ${a.p05.toFixed(3)}`); }
+          const twist = pose === 'pronate' || pose === 'supinate', rolled = ROLL_POSES.has(pose);
+          // 3. never worse; on a turned wrist the elbow takes the forearm's share, at a bounded cost;
+          //    on an upper arm turned about itself elbow and wrist take theirs, kept above a floor.
+          if (rolled && /^(elbow|wrist)/.test(name)) { if (a.p05 < ROLL_FLOOR) fail(`${at} ${pose} ${name}: the upper arm's turn spread down the arm leaves it at ${a.p05.toFixed(3)}, under ${ROLL_FLOOR}`); }
+          else if (twist && name.startsWith('elbow')) { if (a.p05 < b.p05 - ELBOW_COST) fail(`${at} ${pose} ${name}: the forearm's share of the turn wrings the elbow from ${b.p05.toFixed(3)} to ${a.p05.toFixed(3)}`); }
           else if (a.p05 < b.p05 - KEEP) fail(`${at} ${pose} ${name}: the joint layer collapses it from ${b.p05.toFixed(3)} to ${a.p05.toFixed(3)}`);
           if (twist && name.startsWith('wrist')) {
             gains.wrist.push(a.p05 - b.p05);
             const e = `elbow${name.slice(5)}`, worst0 = Math.min(b.p05, B.joints[e].p05), worst1 = Math.min(a.p05, A.joints[e].p05);
             gains.pair.push(worst1 - worst0);
             if (worst1 < worst0 + PAIR_GAIN) fail(`${at} ${pose}: the forearm's worse joint (${name}, ${e}) goes from ${worst0.toFixed(3)} only to ${worst1.toFixed(3)}`);
+          }
+          if (rolled && name.startsWith('shoulder')) {
+            const x = name.slice(8), arm = (J) => Math.min(J[`shoulder${x}`].p05, J[`elbow${x}`].p05, J[`wrist${x}`].p05);
+            gains.arm.push(arm(A.joints) - arm(B.joints));
+            if (arm(A.joints) < arm(B.joints) + ROLL_GAIN) fail(`${at} ${pose}: the arm's worst joint goes from ${arm(B.joints).toFixed(3)} only to ${arm(A.joints).toFixed(3)}`);
           }
         }
       }
@@ -444,8 +471,16 @@ for (const asset of ASSETS) {
           live.turn = Math.max(live.turn, ...['l', 'r'].map((x, i) => r.bone(`lowerarm_${x}`).quaternion.angleTo(lo0[i]) / DEG));
           for (const x of ['l', 'r']) {
             const w0 = B.joints[`wrist_${x}`].p05, w1 = A.joints[`wrist_${x}`].p05, e0 = B.joints[`elbow_${x}`].p05, e1 = A.joints[`elbow_${x}`].p05;
+            const s0 = B.joints[`shoulder_${x}`]?.p05 ?? 1, s1 = A.joints[`shoulder_${x}`]?.p05 ?? 1;
+            const arm0 = Math.min(s0, e0, w0), arm1 = Math.min(s1, e1, w1);
+            live.arms++;
+            if (arm1 > arm0 + 0.003) live.armsBetter++; else if (arm1 < arm0 - 0.003) live.armsWorse++;
+            live.armWorst = Math.min(live.armWorst, arm1 - arm0);
+            if (arm1 < arm0 - ARM_KEEP) fail(`${at} ${beat.name}: the ${x === 'l' ? 'left' : 'right'} arm's worst joint (shoulder, elbow, wrist) goes from ${arm0.toFixed(3)} to ${arm1.toFixed(3)}`);
             live.wrist0 = Math.min(live.wrist0, w0); live.wrist1 = Math.min(live.wrist1, w1);
-            if (Math.min(w1, e1) < Math.min(w0, e0) - 0.005) fail(`${at} ${beat.name}: the ${x === 'l' ? 'left' : 'right'} forearm's worse joint goes from ${Math.min(w0, e0).toFixed(3)} to ${Math.min(w1, e1).toFixed(3)}`);
+            // The forearm's worse joint: held to 0.005 where it is the arm's worst, to KEEP where the
+            // shoulder is worse (the upper arm's turn spread down a straight arm, ROLL).
+            if (Math.min(w1, e1) < Math.min(w0, e0) - (Math.min(w0, e0) <= s0 ? 0.005 : KEEP)) fail(`${at} ${beat.name}: the ${x === 'l' ? 'left' : 'right'} forearm's worse joint goes from ${Math.min(w0, e0).toFixed(3)} to ${Math.min(w1, e1).toFixed(3)}`);
             if (w1 < w0 - KEEP) fail(`${at} ${beat.name}: the ${x === 'l' ? 'left' : 'right'} wrist goes from ${w0.toFixed(3)} to ${w1.toFixed(3)}`);
           }
         }
@@ -481,13 +516,16 @@ for (const asset of ASSETS) {
 }
 const median = (a) => pct(a, 0.5);
 const summary = {
-  townLayers: { beats: live.beats, acted: live.acted, mostForearmTurnDeg: +live.turn.toFixed(2), worstWrist: { before: +live.wrist0.toFixed(4), after: +live.wrist1.toFixed(4) } },
+  townLayers: { beats: live.beats, acted: live.acted, mostForearmTurnDeg: +live.turn.toFixed(2), worstWrist: { before: +live.wrist0.toFixed(4), after: +live.wrist1.toFixed(4) },
+    arms: { measured: live.arms, better: live.armsBetter, worse: live.armsWorse, mostLost: +(-live.armWorst).toFixed(4) } },
   rigs, posed, clipFrames,
   clips: { framesActed: clipActed, mostForearmTurnDeg: +clipTurn.toFixed(2) },
   wristGain: { median: +median(gains.wrist).toFixed(4), min: +Math.min(...gains.wrist).toFixed(4) },
   forearmWorstJointGain: { median: +median(gains.pair).toFixed(4), min: +Math.min(...gains.pair).toFixed(4) },
   worstHand: { mm: +(worstHand.m * 1000).toFixed(6), deg: +worstHand.deg.toFixed(6), at: worstHand.at },
-  layer: { WRIST, BEND },
+  reachOverheadArmGain: { median: +median(gains.arm).toFixed(4), min: +Math.min(...gains.arm).toFixed(4) },
+  reachOverheadSpikes: rollSpikes,
+  layer: { WRIST, BEND, ROLL },
   crossings: { edges: growth.length, worstGrowth: growth.length ? +Math.max(...growth).toFixed(3) : 1 },
 };
 // Per pose and joint, over all bodies and levels: the median and worst p05 before and after.
@@ -509,4 +547,4 @@ if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify({ summary, rows }, null,
 console.log(JSON.stringify(summary));
 console.log(`${rigs} rigs, ${posed} poses, ${clipFrames} clip frames in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 if (failures.length) { console.error(failures.join("\n") + (failed > failures.length ? `\n... and ${failed - failures.length} more` : "")); process.exit(1); }
-console.log('ok: every body and level keeps 56 joints and binds its clips; the wrist layer keeps every hand, lifts every turned wrist and the worse of wrist and elbow, and pulls out no spike');
+console.log('ok: every body and level keeps 56 joints and binds its clips; the joint layer keeps every hand, lifts every turned wrist and the worse of wrist and elbow, spreads an upper arm\'s turn down a straight arm (the arm\'s worst joint up), leaves no town arm worse, and pulls out no spike');

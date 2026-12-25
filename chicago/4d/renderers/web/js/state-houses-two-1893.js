@@ -2,6 +2,7 @@
 // Union News outlines with elevations from Shepp's World's Fair
 // Photographed, plates 351, 369, 381, 401 and 435. All dimensions in metres.
 import { pavilionShop } from './american-pavilions-1893.js';
+import { turned } from './state-turned-1893.js';
 import { lettering } from './fair-signs-1893.js';
 
 const ivory='#fff6e4', cream='#efe3cb', shade='#b4a289', bronze='#9d7747';
@@ -244,8 +245,9 @@ function california(...args) {
     const hanger=x+Math.sign(x)*2.25;
     loft(oval(xy,hanger,z,.58,.58,light?4:6),[1,18.96],[.62,19.44,bronze],
       [.5,19.9,bronze],[.14,20.05,bronze],[.14,21.66,iron]);
-    const ring=oval(xy,x,z,3.12,3.12,light?8:12);
-    loft(ring,[1,21.9],[.88,23.03,tile],[.62,23.68,tile],[.24,24,tile],[0,24.2,bronze]);
+    // T-4576: the tiled domes are turned through their sections on round rings.
+    const ring=oval(xy,x,z,3.12,3.12,light?8:24);
+    loft(ring,...turned(3.12,light?1:2,[[1,21.9],[.88,23.03,tile],[.62,23.68,tile],[.24,24,tile],[0,24.2,bronze]]));
     if(flagged) banner(flag,c,24,3.31);
     else walls(box(xy,x-.04,x+.04,z-.04,z+.04),24,28,bronze,bronze);
     finial(c,24,.34);
@@ -295,7 +297,8 @@ function california(...args) {
         }
       }
       const x=s*(r+3.99);
-      loft(oval(xy,x,3.88,3.4,3.4,12),[1,17.5],[.83,18.85,tile],[.33,19.91,tile],[0,20.1,bronze]);
+      loft(oval(xy,x,3.88,3.4,3.4,light?12:24),...turned(3.4,light?1:3,
+        [[1,17.5],[.83,18.85,tile],[.33,19.91,tile],[0,20.1,bronze]]));
       flag(xy(x,3.88),20,3.28,[s<0?'#963c2d':ivory]);
       for(const u of [5.48,8.42]) if(!light) palm(f,s*u,6.2,10,5.8,8);
     }
@@ -325,8 +328,8 @@ function california(...args) {
       f.panel(x-.8,x+.8,-.13,15.11,15.31,cream);
     }
   }
-  loft(oval(xy,0,z,8,8,light?12:24),[1,20.46],[1,21.76,stucco],
-    [1.09,21.93,tile],[.84,22.55,tile],[.59,23.88,tile],[.35,24.28,tile],[0,24.384,bronze]);
+  loft(oval(xy,0,z,8,8,light?12:36),[1,20.46],[1,21.76,stucco],
+    ...turned(8,light?1:2,[[1.09,21.93,tile],[.84,22.55,tile],[.59,23.88,tile],[.35,24.28,tile],[0,24.384,bronze]]));
   finial(xy(0,z),24.34,.42);
 }
 

@@ -2,6 +2,7 @@
 // Choral (Festival) Hall. East front after Official Views 42 and Shepp 327.
 // Flinn describes four entrances. See CHORAL-HALL.md for the returns.
 import { lettering } from './fair-signs-1893.js';
+import { roundRing, smoothProfile } from './round-profile-1893.js';
 
 export function drawChoralHall(record, datum, bottom, {light, vertex, strip, decks, walkEdges}) {
   const [drum, north, south, west, east] = record.parts;
@@ -35,7 +36,11 @@ export function drawChoralHall(record, datum, bottom, {light, vertex, strip, dec
   const center = [0,1].map(i => drum.pts.reduce((sum,p)=>sum+p[i],0)/drum.pts.length);
   const [E,N] = center, crown = drum.height_m;
   const scale = (p,k) => [E+(p[0]-E)*k,N+(p[1]-N)*k];
-  const shell = (k,h,t,H,color) => drum.pts.forEach((p,i,pts) => {
+  // T-4576. The trace gives a round body; its twenty corners drew a 60 m drum as twenty flat
+  // walls, each lit as one plane. Walk the same circle in four (Light two) steps a side,
+  // touching the middle of each traced side so the walker's bound still encloses the wall.
+  const turn = light?2:4, wallRing = roundRing(drum.pts,turn);
+  const shell = (k,h,t,H,color) => wallRing.forEach((p,i,pts) => {
     const q=pts[(i+1)%pts.length];
     strip(scale(p,k),scale(q,k),datum+h,datum+H,color,scale(q,t),scale(p,t));
   });
@@ -48,25 +53,24 @@ export function drawChoralHall(record, datum, bottom, {light, vertex, strip, dec
   shell(1.001,12.98,1.001,13.92,limestone);
   shell(1.001,13.92,1.008,14.04,buff);
   shell(1.008,14.04,1.008,14.17,trim);
-  const roof = [[.95,14.76],[.77,17.12],[.32,22.44],[.078,crown-.68]];
+  // The cap's four measured points, joined by a curve: three straight slopes read
+  // as a cone with two creases. The eighty seams keep their count, one to each new side.
+  // (Curved in metres: the first figure of each point is a fraction of the 30 m radius.)
+  const roof = smoothProfile([[.95,14.76],[.77,17.12],[.32,22.44],[.078,crown-.68]]
+    .map(([k,h])=>[k*30,h]),light?2:3).map(([r,h])=>[r/30,h]);
   for(let j=1;j<roof.length;j++) shell(...roof[j-1],...roof[j],drum.roof);
-  if(!light) drum.pts.forEach((a,i,pts)=>{
+  if(!light) wallRing.forEach((a,i,pts)=>{
     const b=pts[(i+1)%pts.length];
-    for(let q=0;q<4;q++) {
-      const radial=(k,h,d)=>{
-        const r=q/4+d;
-        return [...scale([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r],k),h+.023];
-      };
-      for(let j=1;j<roof.length;j++) {
-        const lo=roof[j-1], hi=roof[j];
-        face('#384948',radial(...lo,0),radial(...lo,.017),radial(...hi,.017),radial(...hi,0));
-      }
+    const radial=(k,h,r)=>[...scale([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r],k),h+.023];
+    for(let j=1;j<roof.length;j++) {
+      const lo=roof[j-1], hi=roof[j];
+      face('#384948',radial(...lo,0),radial(...lo,.068),radial(...hi,.068),radial(...hi,0));
     }
   });
   shell(.078,crown-.68,.092,crown-.55,shadow);
   shell(.092,crown-.55,.015,crown-.21,drum.roof);
   shell(.015,crown-.21,.016,crown-.07,bronze);
-  drum.pts.forEach((a,i,pts)=>face(drum.roof,[...scale(a,.016),crown-.07],
+  wallRing.forEach((a,i,pts)=>face(drum.roof,[...scale(a,.016),crown-.07],
     [...scale(pts[(i+1)%pts.length],.016),crown-.07],[E,N,crown]));
 
   // A circular relief on the recessed cross wall and the roundels of

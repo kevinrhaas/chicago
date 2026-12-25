@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human walk group</title><link rel="icon" href="data:,">
+<!-- T-4316 (People H31): a test page, served from chicago/4d and never published. A rank of
+     people set off on the same frame and walk side by side along +E (world +x), through
+     humans.js exactly as the town walks a person (createHumanLayer + HumanActor.walkPath), on a
+     flat grey ground with a 1 m grid, seen by a fixed orthographic camera that keeps up with the
+     rank. It shows whether people who set off together stay in step (a drill, not a street).
+       ?assets=mahoney_patrick_1835,bardwell_otis_1835 (bodies, used in turn) &n=8 (people)
+       &gap=1.1 (m between them) &view=front-three-quarter|side|front &w=960&h=540 (canvas px)
+       &zoom=1 &prints=1 (each footfall marked on the ground, a colour per person)
+     Each person is `hi_walk_group_<i>`: their own build, step and timing come from that id.
+     window.__group = { ready, step(seconds), render(), actors, clock }. The clock is manual:
+     nothing moves between steps, so a script steps 1/30 s at a time and reads the same frames
+     on every run. tools/film_walk_group.mjs films it. -->
+<style>html,body{margin:0;height:100%;background:#8d8f8c;overflow:hidden;font:12px system-ui}canvas{display:block}
+#hud{position:fixed;left:8px;top:6px;color:#222;background:#ffffffc0;padding:2px 6px;border-radius:4px;pointer-events:none}</style>
+<script type="importmap">{"imports":{
+  "three":"../renderers/web/vendor/three-0.185.1/three.module.js",
+  "three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}</script>
+</head><body><div id="hud"></div>
+<script type="module">
+import * as THREE from 'three';
+import { createHumanLayer } from '../renderers/web/js/humans.js';
+
+const q = new URLSearchParams(location.search);
+const assets = (q.get('assets') ?? 'mahoney_patrick_1835').split(',').filter(Boolean);
+const n = Math.max(1, Math.min(16, Number(q.get('n') ?? 8)));
+const gap = Number(q.get('gap') ?? 1.1);
+const W = Number(q.get('w') ?? innerWidth), H = Number(q.get('h') ?? innerHeight);
+const START_E = -8, END_E = 30, SUB = 1 / 30;
+const hud = document.getElementById('hud');
+let resolveReady, rejectReady;
+const group = window.__group = { ready: new Promise((ok, no) => { resolveReady = ok; rejectReady = no; }) };
+group.ready.catch((e) => { group.error = String(e?.stack ?? e); hud.textContent = `error: ${e?.message ?? e}`; });
+
+try {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xb9bcbf);
+  scene.add(new THREE.HemisphereLight(0xf4f2ee, 0x5e5a52, 1.5));
+  const sun = new THREE.DirectionalLight(0xfff3e0, 2.4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  const half = (n * gap) / 2 + 2;
+  Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 0.5, far: 40 });
+  sun.shadow.bias = -0.0005;
+  scene.add(sun, sun.target);
+
+  // A 1 m tile: 10 cm lines, a heavier 50 cm line, a dark metre edge.
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#8e8f8c'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 10; i++) {
+    const p = i * 51.2, w = i === 0 ? 5 : i === 5 ? 3 : 1;
+    g.fillStyle = i === 0 ? '#3f403e' : i === 5 ? '#6d6e6b' : '#a3a4a0';
+    g.fillRect(p - w / 2, 0, w, 512); g.fillRect(0, p - w / 2, 512, w);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const LEN = 60, WIDE = n * gap + 8;
+  tex.repeat.set(LEN, WIDE);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(LEN, WIDE).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex }));
+  ground.position.set(START_E + LEN / 2 - 4, 0, 0);
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const layer = createHumanLayer({ assetBase: new URL('../assets/', location.href), heightAt: () => 0, tier: 'full' });
+  scene.add(layer.group);
+  const actors = [], lanes = [];
+  for (let i = 0; i < n; i++) {
+    const asset = assets[i % assets.length], year = asset.match(/_(\d{4})(?:_|$)/)?.[1] ?? '1904';
+    const lane = (i - (n - 1) / 2) * gap;
+    lanes.push(lane);
+    actors.push(layer.add({
+      id: `hi_walk_group_${i}`, contract_version: 1, scene: year,
+      appearance: { asset_id: asset },
+      placement: { local_e: START_E, local_n: lane, heading_deg: 90, anchor: 'terrain' },
+      animation: { clip: 'idle', loop: true, phase: 0 },
+      behaviour: { state: 'standing' },
+      interaction: { selectable: false, radius_m: 0, opens: 'none' },
+      lod: { policy: 'fixed', fixed: 0 }, display: 'shown', review_required: false,
+      provenance: { grade: 'reconstructed', basis: 'T-4316 walk group: a test page, never published', liberty: null },
+    }, { person: null }));
+  }
+  group.actors = actors;
+
+  // Footfalls: a disc where each foot comes down (the gait's own stance flags), a colour a person.
+  const prints = q.get('prints') !== '0';
+  const printGroup = new THREE.Group(); scene.add(printGroup);
+  const printGeo = new THREE.CircleGeometry(0.06, 16).rotateX(-Math.PI / 2);
+  const printMat = actors.map((_, i) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(i / n, 0.75, 0.45), toneMapped: false }));
+  const wasDown = actors.map(() => ({ l: true, r: true }));
+  const footPos = new THREE.Vector3();
+  const markFeet = () => {
+    if (!prints) return;
+    actors.forEach((a, i) => {
+      const st = a.gait?.snapshot?.()?.stance;
+      if (!st) return;
+      for (const s of ['l', 'r']) {
+        if (st[s] && !wasDown[i][s]) {
+          const bone = a.body?.scene.getObjectByName(`foot_${s}`);
+          if (bone) { bone.getWorldPosition(footPos); const m = new THREE.Mesh(printGeo, printMat[i]); m.position.set(footPos.x, 0.004, footPos.z); printGroup.add(m); }
+        }
+        wasDown[i][s] = st[s];
+      }
+    });
+  };
+
+  const VIEWS = {
+    'front-three-quarter': [0.75, 0.32, 0.58],
+    side: [0, Math.sin(10 * Math.PI / 180), Math.cos(10 * Math.PI / 180)],
+    front: [Math.cos(12 * Math.PI / 180), Math.sin(12 * Math.PI / 180), 0],
+  };
+  const view = VIEWS[q.get('view')] ? q.get('view') : 'front-three-quarter';
+  // Tall enough for the whole rank across the frame, and their full height on a tall (phone) one.
+  const across = n * gap * 0.75 + 1.5;
+  const viewH = W > H ? Math.max(2.6, across * H / W) : Math.max(2.6, across * H / W);
+  const camera = new THREE.OrthographicCamera(-viewH * W / H / 2, viewH * W / H / 2, viewH / 2, -viewH / 2, 0.1, 80);
+  camera.zoom = Number(q.get('zoom')) || 1; camera.updateProjectionMatrix();
+  let clock = 0;
+  const aim = new THREE.Vector3();
+  const placeCamera = () => {
+    const x = actors.reduce((s, a) => s + a.root.position.x, 0) / actors.length;
+    aim.set(x, 0.85, 0);
+    camera.position.copy(aim).addScaledVector(new THREE.Vector3(...VIEWS[view]).normalize(), 30);
+    camera.lookAt(aim); camera.updateMatrixWorld(true);
+    sun.position.set(x + 3, 12, 8); sun.target.position.set(x, 0, 0); sun.target.updateMatrixWorld();
+    hud.textContent = `${n} people set off together · ${assets.join(', ')} · ${view} · t ${clock.toFixed(2)} s`;
+  };
+  const render = () => { placeCamera(); renderer.render(scene, camera); };
+  group.render = render;
+  group.renderer = renderer; group.scene = scene; group.camera = camera;
+
+  const tick = (dt) => { layer.update(dt, camera, null, dt); clock += dt; markFeet(); };
+  group.step = (seconds = SUB, { render: draw = true } = {}) => {
+    let left = seconds;
+    while (left > 1e-9) { const dt = Math.min(SUB, left); tick(dt); left -= dt; }
+    if (draw) render();
+    return { t: +clock.toFixed(4), phases: actors.map((a) => +(a.gait?.phase ?? NaN).toFixed(4)) };
+  };
+  Object.defineProperty(group, 'clock', { get: () => clock });
+
+  placeCamera();
+  layer.update(0, camera, null, 0);
+  await Promise.all(actors.map((a) => a.pending));
+  layer.update(0, camera, null, 0);
+  if (actors.some((a) => !a.body)) throw new Error('a body did not load');
+  render();
+  // Everyone sent off on the same frame, as a group leaves a door or a crossing together.
+  actors.forEach((a, i) => a.walkPath([{ e: START_E, n: lanes[i] }, { e: END_E, n: lanes[i] }], {}));
+  render();
+  resolveReady({ n, assets, ids: actors.map((a) => a.id), gaits: actors.map((a) => !!a.gait) });
+} catch (err) {
+  rejectReady(err);
+}
+</script></body></html>

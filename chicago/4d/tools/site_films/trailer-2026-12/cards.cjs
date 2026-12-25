@@ -35,6 +35,7 @@ const cards = {
   'c-people': `<div class="c sh"><div class=mid>The <em>people.</em></div></div>`,
   'c-business': `<div class="c sh"><div class=mid>The <em>businesses.</em></div></div>`,
   'c-events': `<div class="c sh"><div class=mid>The <em>events.</em></div></div>`,
+  'c-dark': `<div class="c sh"><div class=mid>After <em>dark.</em></div></div>`,
   'c-sources': `<div class="c sh"><div class=sm><em>Rebuilt</em> from period maps, engravings, lithographs, photographs, city directories and the census.</div></div>`,
   'c-closer': `<div class="c sh"><div class=mid>Look <em>closer.</em></div></div>`,
   'c-move': `<div class="c sh"><div class=mid>Your <em>move.</em></div></div>`,
