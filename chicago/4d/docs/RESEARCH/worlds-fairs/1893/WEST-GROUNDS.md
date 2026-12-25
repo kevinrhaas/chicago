@@ -122,8 +122,30 @@ Who rode in which act, and the track. The Lakota riders are anonymous, carry
 no cards, and their faces are stand-ins from the shared photograph library.
 The body under the regalia is the trade-cloth dress made for the Potawatomi
 of the lakes, recoloured. The programme says bareback; the riders sit a pad
-saddle with stirrups because the riding pose needs irons. Lances, shields,
-bustles and face paint are not drawn. Cossacks, vaqueros, gauchos, the
-cavalry troops, Annie Oakley, the buffalo and Cody himself are not drawn.
-These are recorded in L-1893-wild-west-lakota-4633.
+saddle with stirrups because the riding pose needs irons. Shields and
+bustles are not drawn. Vaqueros, gauchos and the cavalry troops are not
+drawn. These are recorded in L-1893-wild-west-lakota-4633.
+
+### The rest of the company (second round, T-4633)
+
+The owner asked for the women and children, lances and face paint, Cody,
+Annie Oakley, the Cossacks and the buffalo. What the 1893 sources give for
+each, and what was built:
+
+| Asked for | What 1893 gives | Built |
+|---|---|---|
+| Women and children | The 1893 photograph shows them seated among the men, the women in long dresses with parted, braided hair | Four women and four children among the tipis, each in her or his own cloth |
+| Lances | The same photograph: long poles held slanted, a feathered staff, one mounted man with a lance | The three riders in bonnets carry them upright, one a feathered staff |
+| Face paint | Tribune, 8 May 1893: a rider "in war paint" (a Choctaw, in the race of nations). No colour or pattern | Four red patterns on the four racers, each different |
+| Cody | Tribune: "his broad white hat". Programme cover: long hair, moustache, chin beard | A rider in a buckskin coat and white hat who rides in last and halts before the line |
+| Annie Oakley | Tribune: "had broken a basket full of glass bulbs with her rifle", balls "tossed into the air as targets". An undated poster for her dress | A woman with a rifle by a gun table; a man tosses a glass ball every few seconds and she breaks it |
+| Cossacks | Tribune: "A dozen Cossacks mounted on yellow ponies", "red-gowned". Morning Leader (London), 31 May 1892: Georgians, "black bearded", belted robes, sheepskin caps | Four riders in red coats and tall fur caps on dun ponies, behind the cowboys |
+| Buffalo | Programme item 17, the buffalo hunt. Hornaday (1889) measured a bull and counted eighteen head in Cody's herd in 1888 | Twelve in a fenced pen at the camp's south-east corner, shaped from Hornaday's plate and figures |
+
+Not found: a count of the buffalo in 1893, a plan showing the stock pens, a
+description of the Cossacks at Chicago beyond the Tribune's two phrases, or
+any 1893 account of a paint's colour. The New York Sun of 13 May 1894
+mentions "pots and pans of war paint" in the tipis at Brooklyn, a year
+later. The Annie Oakley poster is undated. What was invented is recorded in
+L-1893-wild-west-company-4633.
 

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1823,
+  "count": 1824,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -108916,6 +108916,40 @@
         {
           "label": "How to resolve",
           "text": "A dated photograph of the Chicago arena acts, a route book naming the riders of each act, or a body made for Lakota dress of the 1890s."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4633"
+      ]
+    },
+    {
+      "id": "L-1893-wild-west-company-4633",
+      "title": "Cody, Annie Oakley, the Cossacks, the women and children, the buffalo",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Add to the Wild West of 1893: a rider standing for Col. Cody, who rides in last and halts before the line for the Salute; four Cossacks in red coats and fur caps on dun ponies; lances in the hands of the three riders in bonnets and red paint on the faces of the four racers; a woman standing for Annie Oakley, who breaks glass balls a man throws for her; eight Lakota women and children among the tipis; and a herd of twelve buffalo in a pen at the camp's south-east corner."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Chicago Tribune of 8 May 1893 saw Annie Oakley break \"a basket full of glass bulbs with her rifle\", a race against \"a Cossack, a Mexican and a Choctaw in war paint\", \"A dozen Cossacks mounted on yellow ponies\", \"red-gowned\", and Buffalo Bill \"doffing his broad white hat\" (Chicago Tribune, May 8, 1893, Thousands See the Wild West). The 1893 programme lists the buffalo hunt as item 17 and draws Cody on its cover with long hair, a moustache and a chin beard (Buffalo Bill's Wild West and Congress of Rough Riders of the World: Historical…). The 1893 photograph shows women, children, lances and a feathered staff among the company (\"Indians with Buffalo Bill – Chicago 1893\", group photograph of the show's…). Hornaday measured a bull, described the coat and counted eighteen head in Cody's own herd in 1888 (William T. Hornaday, The Extermination of the American Bison). The London press of 1892 describes the Cossacks as Georgians, \"black bearded\", in belted robes and sheepskin caps (Morning Leader (London), May 31, 1892, Cossacks at Earl's-Court)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Four Cossacks stand for the Tribune's dozen. Their coat is the 1904 gentleman's coat in red and their swords and daggers are not drawn; the cap's height and fur, each man's age and the dun's shade are ours. The 1892 account is of London, not Chicago. Cody's buckskin coat, the colour of his hat and where he rides are ours; no account says he rode through the line. No source of 1893 gives the paint's colour or pattern, so the four red patterns are ours, and the Tribune's painted rider was a Choctaw in a different race. Which riders carry lances, and the lances' length, feathers and cloth. Annie Oakley's dress follows an undated poster; her skirt hangs to the ground where the poster's ends below the knee; her act runs while the riders circle, where the show gave it as its own item; where she stands, the table and the timing of each throw are ours. The women's and children's dress is the Potawatomi dress of the lakes recoloured, their blankets and where they stand are ours, and the print is too small to read their cloth. The buffalo number twelve where the herd's size in 1893 is not known; the pen, its place and its fence are ours, and the buffalo hunt itself is not staged. Cody's, Annie Oakley's and every other face is a stand-in from the shared photograph library, not a likeness."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The 1893 route book or a dated Chicago photograph of the Cossacks, of the shooting act, of the painted riders or of the buffalo; a plan of the grounds showing the stock pens."
         },
         {
           "label": "Recorded",

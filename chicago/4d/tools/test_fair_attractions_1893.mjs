@@ -11,6 +11,7 @@ import { register } from 'node:module';
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
 register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
   if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}'+s.slice(6),shortCircuit:true};
   return next(s,c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
@@ -157,17 +158,34 @@ for (let t = 0; t <= show.PERIOD; t += .125) {
 }
 // T-4633: the programme's three moments. In review the file is led by the three bonnets and
 // everyone rides; in the race only the four young Lakota riders are out, the rest drawn up;
-// at the salute all twelve stand in one line facing the closed end of the stand (south).
-assert.equal(show.CAST, 12);
+// at the salute all stand in one line facing the closed end of the stand (south). The four
+// Cossacks ride behind the cowboys, and Cody last and apart: he comes in behind the formed
+// line, through the opening at its middle, and halts before it for the Salute.
+assert.equal(show.CAST, 17);
 assert.equal(show.LAKOTA_RIDERS.length, 7);
-assert.ok(Array.from({ length: 12 }, (_, i) => show.rideAt(i, 16)).every(p => p.speed > 5), 'all ride in the Grand Review');
+assert.equal(show.COSSACKS.length, show.CODY - show.COSSACKS_FROM);
+const allAt = (t) => Array.from({ length: show.CAST }, (_, i) => show.rideAt(i, t));
+assert.ok(allAt(16).every((p, i) => i === show.CODY || p.speed > 5), 'the file rides in the Grand Review');
+assert.ok(show.rideAt(show.CODY, 22).speed > 5, 'and Cody behind it');
 {
-  const race = Array.from({ length: 12 }, (_, i) => show.rideAt(i, 50));
+  const race = allAt(50);
   assert.deepEqual(race.map((p, i) => p.speed > 10 ? i : -1).filter(i => i >= 0), [3, 4, 5, 6], 'the Indian riders race');
-  assert.ok(race.every((p, i) => (i > 2 && i < 7) || p.speed === 0), 'the company is drawn up while they race');
-  const line = Array.from({ length: 12 }, (_, i) => show.rideAt(i, 70));
-  assert.ok(line.every(p => p.salute === 1 && p.speed === 0 && p.z === 40 && Math.abs(p.yaw + Math.PI / 2) < 1e-9), 'the Salute, in line');
+  assert.ok(race.every((p, i) => (i > 2 && i < 7) || i === show.CODY || p.speed === 0), 'the company is drawn up while they race');
+  assert.ok(race[show.CODY].speed > 3 && allAt(58)[show.CODY].speed === 0, 'Cody rides in last');
+  const line = allAt(70), cody = line.pop();
+  assert.ok([...line, cody].every(p => p.salute === 1 && p.speed === 0 && Math.abs(p.yaw + Math.PI / 2) < 1e-9), 'the Salute');
+  assert.ok(line.every(p => p.z === 40), 'in line');
   assert.deepEqual(line.map(p => p.x), [...line.map(p => p.x)].sort((a, b) => b - a), 'in the order of the file');
+  assert.ok(cody.x === 0 && cody.z > 44 && line.every(p => Math.abs(p.x) > 5), 'Cody before the line, at its opening');
+}
+// T-4633: three bonnets carry lances, the four racers wear paint, each his own.
+assert.deepEqual(show.LAKOTA_RIDERS.map((r, i) => r.lance ? i : -1).filter(i => i >= 0), [0, 1, 2]);
+{
+  const { FACE_PAINT } = await import('../renderers/web/js/human-skin.js');
+  const worn = show.LAKOTA_RIDERS.filter(r => r.paint).map(r => r.paint);
+  assert.equal(worn.length, 4);
+  assert.equal(new Set(worn).size, 4, 'no two painted alike');
+  assert.ok(worn.every(k => FACE_PAINT.kinds.includes(k) && /^red_/.test(k)));
 }
 // Each Lakota rider's dress is his own: no two regalia records or shirts alike.
 assert.equal(new Set(show.LAKOTA_RIDERS.map(r => JSON.stringify(r.regalia))).size, 7);
@@ -186,24 +204,36 @@ const kit = await loadVariationKit(new URL('../assets/humans/web/', import.meta.
 assert.ok(kit?.photoFaces);
 let fullFaces;
 for (const detail of ['full', 'light']) {
-  const confidence = { hidden: {} }, errors = [], riders = [], moves = new Map(), faces = [];
-  let disposed = 0, released = 0;
+  const confidence = { hidden: {} }, errors = [], riders = [], moves = new Map(), faces = [], company = [];
+  let disposed = 0, released = 0, left = 0;
   const firstSeated = Promise.withResolvers(), rest = Promise.withResolvers();
   const humans = {
+    group: new THREE.Group(),
     createActor(instance, { variationRecord }) {
-      const lakota = /^wild-west-lakota-/.test(instance.id);
-      assert.equal(instance.appearance.asset_id, lakota ? 'potawatomi_man_1812' : 'anonymous_working_driver_1904');
+      const lakota = /^wild-west-lakota-/.test(instance.id), gent = /^wild-west-(cossack-|cody-)/.test(instance.id);
       assert.equal(instance.scene, '1893');
+      const { photoFace } = personVariation({ kit, key: instance.id, record: variationRecord,
+        assetId: instance.appearance.asset_id, sceneYear: Number(instance.scene) });
+      assert.ok(photoFace?.id);
+      faces.push(photoFace.id);
+      // T-4633: the camp's women and children, Annie Oakley and the man who throws for her stand
+      // on their own feet (wild-west-company-1893.js).
+      if (/^wild-west-(camp-|annie-oakley-|ball-thrower$)/.test(instance.id)) {
+        assert.equal(instance.provenance.liberty, 'L-1893-wild-west-company-4633');
+        assert.equal(instance.interaction.selectable, false);
+        if (/camp/.test(instance.id)) assert.equal(variationRecord.photo_pool, 'native_metis');
+        company.push(instance.id);
+        return { instance, root: new THREE.Group(), life: null, setState() {}, place() {}, update() {}, setPosture() {},
+          spotPoint(x, y, z, out) { return out.set(x, y, z); }, dispose() { left++; } };
+      }
+      assert.equal(instance.appearance.asset_id, lakota ? 'potawatomi_man_1812' : gent ? 'glessner_john_j_1904' : 'anonymous_working_driver_1904');
+      if (gent) assert.equal(instance.provenance.liberty, 'L-1893-wild-west-company-4633');
       if (lakota) {
         assert.equal(variationRecord.photo_pool, 'native_metis');
         assert.equal(variationRecord.dress.regalia.key, instance.id);
         assert.equal(instance.provenance.liberty, 'L-1893-wild-west-lakota-4633');
         assert.equal(instance.interaction.selectable, false);
       } else assert.equal(variationRecord.dress.hat.kind, 'round');
-      const { photoFace } = personVariation({ kit, key: instance.id, record: variationRecord,
-        assetId: instance.appearance.asset_id, sceneYear: Number(instance.scene) });
-      assert.ok(photoFace?.id);
-      faces.push(photoFace.id);
       riders.push(instance.id);
       return { instance, dispose() { disposed++; } };
     },
@@ -212,9 +242,12 @@ for (const detail of ['full', 'light']) {
     assert.equal(sceneId, '1893');
     return {
       group: new THREE.Group(), dispose() { this.group.removeFromParent(); },
-      async stageHorse({ id, tack }) {
+      async stageHorse({ id, tack, coat_row }) {
         // The Lakota riders (the first seven) sit a pad saddle, the cowboys the stock saddle.
         assert.equal(tack, Number(id.slice(10)) < 7 ? 'potawatomi' : null);
+        // The Cossacks' ponies are named for their dun coats (data/transport/horse-coats.recipe.json).
+        const k = Number(id.slice(10)) - show.COSSACKS_FROM;
+        assert.equal(coat_row, k >= 0 && k < 4 ? 'wild-west-cossack-' + k : k === 4 ? 'wild-west-cody' : id);
         if (id === 'wild-west-1') { firstSeated.resolve(); await rest.promise; }
         return {
           async seat(actor, { lod, asset }) {
@@ -242,24 +275,27 @@ for (const detail of ['full', 'light']) {
   step(0);
   await Promise.race([firstSeated.promise, act.ready]);
   const waiting = step(3);
-  assert.ok(act.group.visible);
+  assert.ok(act.riders.visible);
   assert.equal(waiting.length, 1);
   assert.deepEqual(step(1), waiting, 'wait at the start for the rest of the cast');
   rest.resolve();
   await act.ready;
   const opening = step(0);
   assert.deepEqual(errors, []);
-  assert.ok(act.group.visible);
-  assert.equal(opening.length, 12);
+  assert.ok(act.riders.visible);
+  assert.equal(opening.length, 17);
   assert.deepEqual(opening[0], waiting[0]);
-  assert.equal(new Set(riders).size, 12);
-  assert.equal(new Set(faces).size, 12);
-  if (detail === 'full') fullFaces = faces;
-  else assert.deepEqual(faces, fullFaces, 'the same faces at both detail levels');
+  assert.equal(new Set(riders).size, 17);
+  // The women and children of the camp (eight) and the shooting act (two) are there too.
+  assert.equal(new Set(company).size, 10);
+  assert.equal(new Set(faces).size, 27, 'no two of the company share a face');
+  assert.equal(act.company.herd.group.children.length, 1, 'the buffalo in their pen');
+  if (detail === 'full') fullFaces = [...faces].sort();
+  else assert.deepEqual([...faces].sort(), fullFaces, 'the same faces at both detail levels');
   assert.deepEqual(step(10, true), opening);
   const moving = step(16);
   assert.notDeepEqual(moving, opening);
-  assert.ok(moving.every(p => p.speed > 5 && Object.values(p).every(Number.isFinite)));
+  assert.ok(moving.every((p, i) => (p.speed > 5 || i === show.CODY) && Object.values(p).every(Number.isFinite)));
   assert.deepEqual(step(0), moving);
   assert.ok(step(54).every(p => p.salute === 1 && p.speed === 0));
   assert.deepEqual(step(show.PERIOD - 70), opening);
@@ -272,16 +308,18 @@ for (const detail of ['full', 'light']) {
   assert.deepEqual(step(0), opening);
   confidence.hidden.reconstructed = true;
   step(0);
-  assert.ok(!act.group.visible);
+  assert.ok(!act.riders.visible);
+  assert.equal(act.company.herd, null, 'the herd is a reconstruction too');
+  assert.equal(left, 10);
   confidence.hidden.reconstructed = false;
   eye.x += 270;
   step(0);
-  assert.ok(!act.group.visible);
+  assert.ok(!act.riders.visible);
   assert.equal(disposed, 0, 'keep the same actors near the culling boundary');
   step(0, false, '17:30');
-  assert.ok(!act.group.visible);
-  assert.equal(disposed, 12);
-  assert.equal(released, 12);
+  assert.ok(!act.riders.visible);
+  assert.equal(disposed, 17);
+  assert.equal(released, 17);
   eye.x -= 270;
   step(0);
   const loading = act.ready;

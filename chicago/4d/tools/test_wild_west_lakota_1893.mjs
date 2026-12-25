@@ -98,4 +98,92 @@ assert.match(grounds, /function tipi\(/);
 assert.ok(!/g\.rod\(\[x,1\.14,z\],\[x,5\.36,z\],3\.5,\.17/.test(grounds), 'the plain cones are gone');
 const saddles = JSON.parse(await text('data/transport/riding/saddle_horses.json'));
 assert.ok(saddles.rider.also['1893'].includes('potawatomi_man_1812'), 'the saddle is fitted to the Lakota riders\' body');
+
+// T-4633, second round: the rest of the company (Cody, the Cossacks, Annie Oakley, the women
+// and children, the buffalo), their props, where they stand and the records behind them.
+const props = await import(new URL('js/wild-west-props-1893.js', web));
+const bison = await import(new URL('js/bison-1893.js', web));
+const company = await import(new URL('js/wild-west-company-1893.js', web));
+const { shapeGeometry } = await import(new URL('js/town-animals-1871.js', web));
+const { STAND } = await import(new URL('js/west-grounds-1893.js', web));
+const { FACE_PAINT, paintCode } = await import(new URL('js/human-skin.js', web));
+const { FACIAL_HAIR } = await import(new URL('js/human-hair-styles.js', web));
+const { horseIdentity } = await import(new URL('js/horse-appearance.js', web));
+const boxOf = (g) => { g.computeBoundingBox(); return g.boundingBox; };
+{
+  // A lance stands in the hand: the hand at the origin, the shaft up and down from it.
+  for (const rider of show.LAKOTA_RIDERS.filter((r) => r.lance)) {
+    const b = boxOf(props.lanceGeometry(rider.lance));
+    assert.ok(Math.abs(b.min.y + props.LANCE_GRIP_M) < .02 && Math.abs(b.max.y - (rider.lance.length_m - props.LANCE_GRIP_M)) < .12, rider.id + ': a lance of its length, held below its middle');
+    assert.ok(b.max.x - b.min.x < .3 && b.max.z - b.min.z < .5, 'a thin shaft');
+  }
+  const rifle = boxOf(props.rifleGeometry()), table = boxOf(props.gunTableGeometry());
+  assert.ok(rifle.max.z > 1 && rifle.max.z < 1.15 && props.RIFLE_HOLD_M.l < rifle.max.z, 'a rifle a metre long, both hands on it');
+  assert.ok(table.max.y > .7 && table.max.y < .85, 'a table to the hand');
+  // The buffalo: Hornaday's old bull, six feet to the top of the hump's hair and ten feet two
+  // inches from nose to tail's root.
+  const bull = boxOf(shapeGeometry(bison.BISON, 'near', 'bison'));
+  assert.ok(Math.abs(bull.max.y - 1.83) < .08, `the bull stands ${bull.max.y.toFixed(2)} m`);
+  assert.ok(Math.abs(bull.max.z - bull.min.z - 3.1) < .12, `and is ${(bull.max.z - bull.min.z).toFixed(2)} m long`);
+  assert.equal(bison.HERD.length, 12);
+  const P = bison.PEN;
+  for (const h of bison.HERD) assert.ok(h.x > P.x0 + 1.5 && h.x < P.x1 - 1.5 && h.z > P.z0 + 1.5 && h.z < P.z1 - 1.5, 'each inside the pen');
+  for (const [i, h] of bison.HERD.entries()) for (const o of bison.HERD.slice(i + 1)) assert.ok(Math.hypot(h.x - o.x, h.z - o.z) > 2.2, 'no two in one place');
+  assert.ok(bison.HERD.some((h) => h.size < .6) && bison.HERD.some((h) => h.size === 1), 'calves and old bulls, "of all ages"');
+  // The pen stands outside the grandstand and clear of every tipi and tent.
+  const outer = STAND.radius + STAND.depth, tents = [];
+  for (const side of [-1, 1]) for (let j = 0; j < 12; j++) tents.push({ x: side * (111 + (j % 2) * 6), z: -74 + j * 14, r: j % 3 ? 3.45 : 5 });
+  const outside = (x, z, by) => (z > 0 ? Math.hypot(x, z) : Math.abs(x)) > outer + by;
+  for (const [x, z] of [[P.x0, P.z0], [P.x1, P.z0], [P.x0, P.z1], [P.x1, P.z1]]) assert.ok(outside(x, z, 3), 'the pen is outside the stand');
+  for (const t of tents) assert.ok(Math.hypot(Math.max(P.x0 - t.x, 0, t.x - P.x1), Math.max(P.z0 - t.z, 0, t.z - P.z1)) > t.r + 3, 'and clear of the camp');
+  const herd = bison.createBisonHerd({ detail: 'full' }), far = bison.createBisonHerd({ detail: 'light' });
+  assert.ok(herd.triangles < 30000 && far.triangles < 12000 && far.triangles < herd.triangles);
+  herd.update(3); herd.dispose(); far.dispose();
+  // The camp's women and children: each her or his own, standing in the open.
+  assert.equal(company.CAMP.length, 8);
+  assert.equal(new Set(company.CAMP.map((c) => c.id)).size, 8);
+  assert.equal(new Set(company.CAMP.map((c) => JSON.stringify(c.dress.colours))).size, 8, 'no two dressed alike');
+  assert.equal(new Set(company.CAMP.map((c) => c.age)).size, 8);
+  for (const [i, c] of company.CAMP.entries()) {
+    assert.ok(outside(c.x, c.z, 2), c.id + ' stands outside the stand');
+    for (const t of tents) assert.ok(Math.hypot(c.x - t.x, c.z - t.z) > t.r + 1, c.id + ' is not inside a lodge');
+    for (const o of company.CAMP.slice(i + 1)) assert.ok(Math.hypot(c.x - o.x, c.z - o.z) > .9);
+  }
+  // The shooting act: the ball leaves the thrower's hand, rises, and is broken near the top
+  // of its flight; she, her table and the thrower stand clear of every rider all through.
+  const A = company.ACT, first = company.ballAt(0), last = company.ballAt(A.shot - .001);
+  assert.ok(Math.abs(first.y - A.hand_m) < .01 && last.y > 6 && last.y < 9 && company.ballAt(A.shot + .01) === null);
+  assert.deepEqual(company.tossAt(A.from), { k: 0, u: 0 });
+  assert.equal(company.tossAt(A.from - .1), null);
+  assert.equal(company.tossAt(A.until), null);
+  assert.ok(A.shot + .5 < A.every, 'time to lower the rifle between balls');
+  for (let t = 0; t < show.PERIOD; t += .25) for (let i = 0; i < show.CAST; i++) {
+    const r = show.rideAt(i, t);
+    for (const p of [A.shooter, A.table, A.thrower]) assert.ok(Math.hypot(r.x - p.x, r.z - p.z) > 8, 'no horse within eight metres of the act');
+  }
+  // The Cossacks and Cody.
+  assert.equal(new Set(show.COSSACKS.map((k) => k.coat.join())).size, 4, 'four reds');
+  assert.ok(show.COSSACKS.every((k) => k.coat[0] > 3 * k.coat[1] && k.beard.every((b) => FACIAL_HAIR[b])), 'red-gowned, bearded');
+  assert.ok(FACIAL_HAIR.imperial_1893.region_cm.x[1] < 2.5, 'a narrow chin beard');
+  assert.ok(regaliaSpec({ locks: { rgb: [.1, .07, .05], length_m: .3 } }).locks, 'long hair to the shoulders');
+  // Their ponies are dun by name, and no other horse draws that coat by chance.
+  const coats = JSON.parse(await text('data/transport/horse-coats.json'));
+  for (let k = 0; k < 4; k++) assert.equal(horseIdentity(coats, { scene: '1893', row: 'wild-west-cossack-' + k, individual: 'left' }).palette, 'dun');
+  for (let k = 0; k < 400; k++) assert.notEqual(horseIdentity(coats, { scene: '1893', row: 'any-horse-' + k, individual: 'left' }).palette, 'dun');
+  // The paint: four red patterns after the five black ones, each its own code.
+  const reds = FACE_PAINT.kinds.filter((k) => /^red_/.test(k));
+  assert.equal(reds.length, 4);
+  assert.deepEqual(reds.map(paintCode), [6, 7, 8, 9]);
+  assert.equal(paintCode('black'), 1);
+  for (const id of ['hornaday_1889_extermination_bison', 'morning_leader_cossacks_1892', 'tribune_wild_west_1893']) {
+    const src = JSON.parse(await text(`data/sources/${id}.json`));
+    assert.ok(src.id === id && src.verified && src.what_it_does_not_supply.length);
+  }
+  assert.match(liberties, /### L-1893-wild-west-company-4633 /);
+  assert.equal(company.LIBERTY, 'L-1893-wild-west-company-4633');
+  assert.ok(note.includes('The rest of the company'));
+  assert.match(grounds, /penRails\(\)/);
+  assert.ok(saddles.rider.also['1893'].includes('glessner_john_j_1904'), 'the saddle is fitted to the Cossacks\' and Cody\'s body');
+}
+console.log(`Wild West company OK: ${show.CAST} riders, ${company.CAMP.length} in the camp, ${bison.HERD.length} buffalo, 4 red paints, 3 lances`);
 console.log(`Wild West Lakota riders OK: 7 riders at 2 levels, ${checked} regalia vertices on the body, richest ${most} triangles near, ${Math.max(...show.LAKOTA_RIDERS.map((r) => cost.get(r.id + 2)))} far`);

@@ -224,9 +224,14 @@ export const FACE_LIBRARY = Object.freeze({ box: Object.freeze([0.734375, 0.3906
 //   black     the paint's colour (linear), red the vermilion's; roughness, a greased surface
 //   kinds     the patterns: whole, streaked (finger-laid, skin between), above the mouth (mouth and
 //             chin bare), and whole with vermilion under the eyes or across the brow
+// T-4633: and vermilion alone, for the Lakota riders of the 1893 Wild West (Chicago Tribune, 8 May
+// 1893: a rider "in war paint"; no account of that season gives a colour or a pattern, so these
+// are ours, L-1893-wild-west-company-4633): bars across the cheeks, a band across the brow,
+// finger strokes down the cheeks, a band across the eyes.
 export const FACE_PAINT = Object.freeze({ chin: -11.2, brow_top: 6.2, ear: 6.6, back: -5.5, rough: 0.8, uneven: 0.16,
   black: Object.freeze([0.016, 0.015, 0.014]), red: Object.freeze([0.42, 0.035, 0.018]), roughness: 0.5,
-  kinds: Object.freeze(['black', 'black_streaked', 'black_above_mouth', 'black_red_eyes', 'black_red_brow']) });
+  kinds: Object.freeze(['black', 'black_streaked', 'black_above_mouth', 'black_red_eyes', 'black_red_brow',
+    'red_bars', 'red_brow', 'red_streaked', 'red_eyes']) });
 /** The code a paint is drawn by (0: none). */
 export function paintCode(kind) { const i = FACE_PAINT.kinds.indexOf(kind); return i < 0 ? 0 : i + 1; }
 const LIKE_VERTEX_DECLARE = `
@@ -610,7 +615,17 @@ const SKIN_COLOR = `
       // Vermilion: a bar under each eye, or a band across the brow.
       float red = 0.0;
       if ( kind > 3.5 && kind < 4.5 ) red = smoothstep( -3.0, -2.5, y + wob * 0.3 ) * ( 1.0 - smoothstep( -1.6, -1.1, y + wob * 0.3 ) ) * smoothstep( 1.0, 1.6, ax ) * ( 1.0 - smoothstep( 5.2, 5.9, ax + wob * 0.3 ) );
-      if ( kind > 4.5 ) red = smoothstep( 2.3, 2.8, y + wob * 0.3 ) * ( 1.0 - smoothstep( 4.4, 4.9, y + wob * 0.3 ) );
+      if ( kind > 4.5 && kind < 5.5 ) red = smoothstep( 2.3, 2.8, y + wob * 0.3 ) * ( 1.0 - smoothstep( 4.4, 4.9, y + wob * 0.3 ) );
+      // T-4633: vermilion alone, laid where its pattern puts it and nowhere else.
+      if ( kind > 5.5 ) {
+        float yy = y + wob * 0.3, cheek = smoothstep( 1.3, 1.9, ax ) * ( 1.0 - smoothstep( 5.2, 5.8, ax + wob * 0.3 ) ), m = 0.0;
+        if ( kind < 6.5 ) m = cheek * ( smoothstep( -3.9, -3.6, yy ) * ( 1.0 - smoothstep( -3.0, -2.7, yy ) ) + smoothstep( -5.5, -5.2, yy ) * ( 1.0 - smoothstep( -4.6, -4.3, yy ) ) );
+        else if ( kind < 7.5 ) m = smoothstep( 2.2, 2.7, yy ) * ( 1.0 - smoothstep( 4.5, 5.0, yy ) );
+        else if ( kind < 8.5 ) m = cheek * smoothstep( -8.6, -7.6, yy ) * ( 1.0 - smoothstep( -2.8, -2.2, yy ) ) * smoothstep( 0.25, 0.6, abs( sin( q.x * 3.3 + chiSkinNoise( p * 14.0 + chiPaint.z ) * 1.2 ) ) );
+        else m = smoothstep( -1.7, -1.3, yy ) * ( 1.0 - smoothstep( 0.9, 1.3, yy ) );
+        a *= m;
+        red = 1.0;
+      }
       paint = mix( paint, vec3( ${FACE_PAINT.red.map(glsl).join(', ')} ), red * a );
       c = mix( c, paint, a );
       chiSkinPaint = a;

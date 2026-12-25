@@ -62,8 +62,9 @@ export function regaliaSpec(r) {
       drop: clamp(r.breastplate.drop, .6, 1, 1) } : null,
     kerchief: rgb3(r.kerchief, null),
     braids: r.braids ? { wrap: rgb3(r.braids.wrap, null), length: clamp(r.braids.length_m, .2, .42, .34) } : null,
+    locks: r.locks ? { rgb: rgb3(r.locks.rgb, C.hair), length: clamp(r.locks.length_m, .15, .5, .3) } : null,
   };
-  return spec.bonnet || spec.roach || spec.feathers || spec.breastplate || spec.kerchief || spec.braids ? spec : null;
+  return spec.bonnet || spec.roach || spec.feathers || spec.breastplate || spec.kerchief || spec.braids || spec.locks ? spec : null;
 }
 
 /** Positions, colours and bone weights gathered into one skinned geometry. */
@@ -474,6 +475,30 @@ function braids(b, B, spec, lod, over) {
 }
 
 /**
+ * T-4633: long loose hair, worn under a hat: from above the ears round the back of the head and
+ * down to the shoulders or the back (Cody's, and Annie Oakley's, as their 1893 pictures show).
+ */
+function locks(b, B, spec, lod) {
+  const head = B.rigid('head'), yN = B.rest('neck_01')?.y ?? -.14;
+  const N = lod >= 2 ? 8 : 16, ROWS = lod >= 2 ? 4 : 8, top = .07;
+  let prev = null;
+  for (let j = 0; j <= N; j++) {
+    const th = (78 + 204 * j / N) * Math.PI / 180, col = [];
+    for (let k = 0; k <= ROWS; k++) {
+      const t = k / ROWS, y = top - (spec.length + top) * t, below = Math.max(0, yN + .02 - y);
+      const r = B.headR(Math.max(y, -.02), th) + .01 + .035 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) + .1 * below;
+      let x = Math.sin(th) * r, z = B.cz + Math.cos(th) * r;
+      if (below > 0) { x = Math.sign(x) * Math.min(Math.abs(x), .13 + .1 * below); z = Math.min(z, B.backZ(x, y) - .014); }
+      const shade = (.78 + .44 * ((j * 7 + k * 3) % 5) / 4) * (1 - .25 * t);
+      const w = below > 0 ? B.blend(head, B.weightsAt(x, y, z + .03), Math.min(1, below / .08)) : head;
+      col.push(b.v(B.world(x, y, z), spec.rgb.map((v) => v * shade), w));
+    }
+    if (prev) for (let k = 0; k < ROWS; k++) b.quad(prev[k], col[k], col[k + 1], prev[k + 1]);
+    prev = col;
+  }
+}
+
+/**
  * Put `regalia` (a dress record's spec) on the figure at `root`. Returns { meshes, materials,
  * triangles } or null where nothing can be built (no cap, no head bone, nothing named).
  */
@@ -502,6 +527,7 @@ export function dressRegalia(root, regalia, { person = null, lod = 0 } = {}) {
     if (spec.breastplate && B.trunk > 200) breastplate(b, B, spec.breastplate, level);
     if (spec.kerchief && B.trunk > 200) kerchief(b, B, spec.kerchief, level);
     if (spec.braids && B.trunk > 200) braids(b, B, spec.braids, level, !!spec.breastplate);
+    if (spec.locks) locks(b, B, spec.locks, level);
     if (spec.bonnet) bonnet(b, cap, B, spec.bonnet, level);
     if (spec.roach) roach(b, B, spec.roach, level);
     if (spec.feathers) hairFeathers(b, B, spec.feathers, level);

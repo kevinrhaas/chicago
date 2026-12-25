@@ -3,15 +3,21 @@
 // The programme (data/sources/wild_west_programme_1893.json) opens with the Grand Review,
 // runs a race "between Indian boys on bareback horses" (item 14) and ends with the Salute
 // (item 19). The photograph "Indians with Buffalo Bill – Chicago 1893" shows how the Lakota
-// performers dressed for it (human-regalia-1893.js). Twelve riders give those three moments
-// in a loop of a little over a minute: three older Lakota men in eagle-feather bonnets lead
-// the review in single file, four young Lakota riders follow and then race, five cowboys
-// close the file, and the company draws up in line before the grandstand to salute. Who
-// rode where, the colours and the compression are ours (L-1893-wild-west-show-4489,
-// L-1893-wild-west-lakota-4633). No rider depicts a named performer.
+// performers dressed for it (human-regalia-1893.js). Seventeen riders give those three
+// moments in a loop of a little over a minute: three older Lakota men in eagle-feather
+// bonnets lead the review in single file, their lances upright; four young Lakota riders
+// follow and then race, in paint; five cowboys; four of the "dozen Cossacks mounted on yellow
+// ponies ... those red-gowned Cossacks" of the Chicago Tribune of 8 May 1893; and last
+// Col. Cody in his "broad white hat", who draws up before the line for the Salute. Miss Annie
+// Oakley breaks glass balls with her rifle before the stand meanwhile (wild-west-company-
+// 1893.js). Who rode where, the colours and the compression are ours (L-1893-wild-west-show-
+// 4489, L-1893-wild-west-lakota-4633, L-1893-wild-west-company-4633). Cody and Annie Oakley
+// are named; no other figure depicts a named performer.
 import * as THREE from 'three';
 import { WILD_WEST_ORIGIN } from './west-grounds-1893.js';
 import { WILD_WEST_SHOWS, minutes } from './wild-west-audience-1893.js';
+import { lanceGeometry, propMaterial } from './wild-west-props-1893.js';
+import { createCompany } from './wild-west-company-1893.js';
 
 export function performanceAt(hhmm, date) {
   const d = String(date ?? '').slice(0, 10), t = minutes(hhmm);
@@ -24,15 +30,23 @@ export function performanceAt(hhmm, date) {
 }
 
 const TAU = 2 * Math.PI;
-export const PERIOD = 78, CAST = 12;
+export const PERIOD = 78, CAST = 17;
+/** Where the Cossacks begin in the file, and Cody's place at its end. */
+export const COSSACKS_FROM = 12, CODY = 16;
 const smooth = t => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t));
 
-// The file: riders 0-2 the bonnets, 3-6 the racers, 7-11 the cowboys, 7 m apart on one
-// track round the arena. A rider's place in the line before the stand is his place in the
-// file, counted from the line's east end, so no rider crosses another forming or leaving it.
+// The file: riders 0-2 the bonnets, 3-6 the racers, 7-11 the cowboys, 12-15 the Cossacks,
+// 16 Cody, 7 m apart on one track round the arena. A rider's place in the line before the
+// stand is his place in the file, counted from the line's east end, so no rider crosses
+// another forming or leaving it; the line opens at its middle, and Cody rides through the
+// opening to halt before it.
 const GAP = .125, RACERS = [3, 4, 5, 6], RACE_FROM = 29, RACE_RATE = 1 / 27;
 const LANE = [-4.5, 0, 4.5, 9], CLOSE = [0, .07, .135, .2], JOCKEY = [0, .05, -.02, .04];
-const LINE = { z: 40, spacing: 4.2 };
+const LINE = { z: 40, spacing: 4.2, before: 7, open: 1.5, lead: 45 };
+// Cody rides last and apart, so far behind the file's last Cossack that the line has formed
+// when he turns in behind it and rides through its opening.
+const LAG = 9, FIRST = 9;
+const file = i => (i === CODY ? CODY + LAG : i);
 // Leaving the line, the review's turn in at the west side, and the racers' finish.
 const OUT = { first: .5, stagger: .5, takes: 10, lead: 6 };
 const HOME = { review: 28, takes: 11, race: 55.5, stagger: .3, raceTakes: 9.5, lead: 14 };
@@ -45,12 +59,13 @@ function laps(t, racer) {
   if (t < RACE_FROM + 4) return (t - 2) / 36 + (RACE_RATE - 1 / 36) * (t - RACE_FROM) ** 2 / 8;
   return (RACE_FROM + 2) / 36 + (RACE_RATE - 1 / 36) * 2 + (t - RACE_FROM - 4) * RACE_RATE;
 }
-const slot = i => ({ x: (5.5 - i) * LINE.spacing, z: LINE.z });
+const slot = i => (i === CODY ? { x: 0, z: LINE.z + LINE.before }
+  : { x: i < 8 ? (8 - i) * LINE.spacing + LINE.open : (7 - i) * LINE.spacing - LINE.open, z: LINE.z });
 // The northern bend clears the coach by the painted mountains.
 function track(i, t) {
   const q = RACERS.indexOf(i), racer = q >= 0;
   const r = 58 + (racer ? LANE[q] * smooth((t - RACE_FROM - 1) / 6) : 0);
-  const a = TAU * laps(t, racer) + .3 - i * GAP + (racer ? CLOSE[q] * smooth((t - RACE_FROM - 2) / 10)
+  const a = TAU * laps(t, racer) + .3 - file(i) * GAP + (racer ? CLOSE[q] * smooth((t - RACE_FROM - 2) / 10)
     + JOCKEY[q] * Math.sin(Math.PI * smooth((t - RACE_FROM - 4) / 15)) : 0);
   return { x: r * Math.sin(a), z: 9 + .9 * r * Math.cos(a) };
 }
@@ -67,12 +82,12 @@ function bezier(p, u) {
 // he halts facing the grandstand's closed end.
 const PLAN = Array.from({ length: CAST }, (_, i) => {
   const s = slot(i), q = RACERS.indexOf(i);
-  const t0 = OUT.first + i * OUT.stagger, t1 = t0 + OUT.takes, join = track(i, t1), jv = velocity(i, t1);
-  const t2 = q >= 0 ? HOME.race + q * HOME.stagger : HOME.review + i * GAP / (TAU / 36);
+  const t0 = i === CODY ? FIRST : OUT.first + i * OUT.stagger, t1 = t0 + OUT.takes, join = track(i, t1), jv = velocity(i, t1);
+  const t2 = q >= 0 ? HOME.race + q * HOME.stagger : HOME.review + file(i) * GAP / (TAU / 36);
   const takes = q >= 0 ? HOME.raceTakes : HOME.takes, leave = track(i, t2), lv = velocity(i, t2);
   return { t0, t1, t2, t3: t2 + takes,
     out: [s, { x: s.x, z: s.z + OUT.lead }, { x: join.x - jv.x * OUT.takes / (3 * EASE), z: join.z - jv.z * OUT.takes / (3 * EASE) }, join],
-    home: [leave, { x: leave.x + lv.x * takes / (3 * EASE), z: leave.z + lv.z * takes / (3 * EASE) }, { x: s.x, z: s.z - HOME.lead }, s] };
+    home: [leave, { x: leave.x + lv.x * takes / (3 * EASE), z: leave.z + lv.z * takes / (3 * EASE) }, { x: s.x, z: s.z - (i === CODY ? LINE.lead : HOME.lead) }, s] };
 });
 function place(i, t) {
   const p = PLAN[i];
@@ -104,33 +119,68 @@ const OFF = ['blanket_wrap', 'blanket_stripes', 'silver_brooches', 'garters'];
 const HIDE = [.46, .35, .2], NAVY = [.025, .04, .1], RED = [.36, .035, .025], WHITE = [.6, .58, .52], BLACK = [.02, .02, .024];
 const BRASS = [.5, .34, .08], FUR = [.14, .08, .04], BEAD_BLUE = [.05, .14, .42], OCHRE = [.5, .36, .1];
 export const LAKOTA_RIDERS = Object.freeze([
-  { id: 'wild-west-lakota-0-3', age: 66, shirt: HIDE, clout: RED, legs: HIDE, edge: BEAD_BLUE,
+  { id: 'wild-west-lakota-0-3', age: 66, shirt: HIDE, clout: RED, legs: HIDE, edge: BEAD_BLUE, lance: { kind: 'staff', length_m: 2.6, feathers: 8 },
     regalia: { bonnet: { feathers: 32, trail_m: .62 }, breastplate: {}, braids: { wrap: FUR } } },
-  { id: 'wild-west-lakota-1-5', age: 56, shirt: NAVY, clout: RED, legs: NAVY, edge: WHITE,
+  { id: 'wild-west-lakota-1-5', age: 56, shirt: NAVY, clout: RED, legs: NAVY, edge: WHITE, lance: { kind: 'lance', length_m: 2.5, feathers: 3 },
     regalia: { bonnet: { feathers: 28, beads: [BEAD_BLUE, OCHRE], cap: RED }, breastplate: { beads: RED }, kerchief: [.3, .03, .03], braids: { wrap: RED } } },
-  { id: 'wild-west-lakota-2-4', age: 47, shirt: WHITE, clout: NAVY, legs: RED, edge: OCHRE,
+  { id: 'wild-west-lakota-2-4', age: 47, shirt: WHITE, clout: NAVY, legs: RED, edge: OCHRE, lance: { kind: 'lance', length_m: 2.65, feathers: 2, cloth: BEAD_BLUE },
     regalia: { bonnet: { feathers: 30, beads: [RED, [.04, .2, .08]] }, breastplate: {}, kerchief: BLACK, braids: { wrap: FUR } } },
-  { id: 'wild-west-lakota-3-3', age: 22, bare: true, shirt: RED, clout: NAVY, legs: HIDE, edge: WHITE,
+  { id: 'wild-west-lakota-3-3', age: 22, bare: true, paint: 'red_bars', shirt: RED, clout: NAVY, legs: HIDE, edge: WHITE,
     regalia: { roach: { feathers: 1 }, breastplate: { drop: .7 }, braids: {} } },
-  { id: 'wild-west-lakota-4', age: 27, shirt: [.24, .33, .45], clout: RED, legs: NAVY, edge: OCHRE,
+  { id: 'wild-west-lakota-4', age: 27, paint: 'red_brow', shirt: [.24, .33, .45], clout: RED, legs: NAVY, edge: OCHRE,
     regalia: { feathers: 2, breastplate: {}, kerchief: BLACK, braids: { wrap: RED } } },
-  { id: 'wild-west-lakota-5', age: 30, shirt: OCHRE, clout: NAVY, legs: RED, edge: WHITE,
+  { id: 'wild-west-lakota-5', age: 30, paint: 'red_streaked', shirt: OCHRE, clout: NAVY, legs: RED, edge: WHITE,
     regalia: { feathers: 1, breastplate: { beads: RED, drop: .85 }, kerchief: NAVY, braids: { wrap: FUR } } },
-  { id: 'wild-west-lakota-6-3', age: 40, bare: true, shirt: WHITE, clout: RED, legs: HIDE, edge: BEAD_BLUE,
+  { id: 'wild-west-lakota-6-3', age: 40, bare: true, paint: 'red_eyes', shirt: WHITE, clout: RED, legs: HIDE, edge: BEAD_BLUE,
     regalia: { roach: { feathers: 2, inner: OCHRE }, breastplate: { drop: .7 }, braids: { wrap: RED } } },
 ]);
 const SILKS = [[.035, .094, .19], [.45, .21, .053], [.31, .036, .018], [.035, .145, .106]];
 const HATS = [[.43, .29, .15], [.09, .055, .033], [.60, .45, .26], [.19, .104, .066]];
 const HAND_AGES = [31, 24, 39, 28, 42];
 
-/** The asset and saddle of rider `i`. */
+// The Cossacks: Georgian riders, "red-gowned" and on "yellow ponies" (Chicago Tribune, 8 May
+// 1893); "black bearded", in belted coats and sheepskin caps (the London press of 1892, when
+// they joined the show). They wear the 1904 gentleman's long coat in red with a tall fur cap.
+// Four of the dozen are drawn. The reds, the caps' fur and each man's age are ours.
+const GENT = 'glessner_john_j_1904', COAT = 'garment_outer__frock_coat_black', TROUSERS = 'garment_lower__trousers_grey_1904';
+const LINEN = 'garment_upper__shirt_linen_1904', BOOTS = 'footwear__black_boots', PLAIN = ['four_in_hand_tie', 'headwear_derby'];
+export const COSSACKS = Object.freeze([
+  { id: 'wild-west-cossack-0-1', age: 25, coat: [.4, .03, .025], trousers: [.02, .02, .024], cap: [.03, .025, .02], beard: ['moustache_full', 'beard_short'] },
+  { id: 'wild-west-cossack-1', age: 21, coat: [.33, .025, .03], trousers: [.03, .035, .06], cap: [.2, .18, .15], beard: ['moustache_full'] },
+  { id: 'wild-west-cossack-2', age: 24, coat: [.44, .05, .03], trousers: [.02, .02, .024], cap: [.06, .045, .03], beard: ['moustache_full', 'beard_short'] },
+  { id: 'wild-west-cossack-3', age: 19, coat: [.36, .02, .02], trousers: [.05, .03, .02], cap: [.03, .025, .02], beard: ['moustache'] },
+]);
+// Col. W. F. Cody, as the 1893 programme's cover draws him and the Tribune saw him: long hair
+// to the shoulders, a moustache and chin beard, a "broad white hat", a buckskin coat.
+// (The key was picked so the shared photograph library gives him a face of about his age.)
+const CODY_ID = 'wild-west-cody-12', BUCKSKIN = [.34, .225, .095];
+
+/** The asset, saddle and coat row of rider `i`. */
 export function castOf(i) {
-  return i < LAKOTA_RIDERS.length ? { asset: LAKOTA, tack: 'potawatomi', id: LAKOTA_RIDERS[i].id }
-    : { asset: HAND, tack: null, id: 'wild-west-rider-' + (i - LAKOTA_RIDERS.length) };
+  if (i < LAKOTA_RIDERS.length) return { asset: LAKOTA, tack: 'potawatomi', id: LAKOTA_RIDERS[i].id, coat: 'wild-west-' + i };
+  if (i < COSSACKS_FROM) return { asset: HAND, tack: null, id: 'wild-west-rider-' + (i - LAKOTA_RIDERS.length), coat: 'wild-west-' + i };
+  if (i < CODY) return { asset: GENT, tack: null, id: COSSACKS[i - COSSACKS_FROM].id, coat: 'wild-west-cossack-' + (i - COSSACKS_FROM) };
+  return { asset: GENT, tack: null, id: CODY_ID, coat: 'wild-west-cody' };
 }
 
 function record(i) {
   const L = LAKOTA_RIDERS[i];
+  if (i === CODY) {
+    return { sex: 'male', age: { years: 47 },
+      looks: { hair: { drawn: 'grey_brown', cut: 'swept_back_wavy_1904', facial: ['moustache_full', 'imperial_1893'], keep_facial: true }, grade: 'reconstructed',
+        basis: 'Long hair, a moustache and a chin beard, as the 1893 programme’s cover draws Col. Cody.' },
+      dress: { colours: { [COAT]: BUCKSKIN, [TROUSERS]: [.05, .04, .035], [LINEN]: [.42, .06, .05], [BOOTS]: [.02, .018, .016] },
+        hide: [...PLAIN, 'frock_coat_skirts'],
+        hat: { kind: 'round', rgb: [.74, .72, .65], band: [.5, .46, .38], crown_m: .13, brim_m: .13, roll: .3, taper: .86, droop: .06, stuff: 'felt' },
+        regalia: { key: CODY_ID, locks: { rgb: [.1, .075, .05], length_m: .3 } } } };
+  }
+  if (i >= COSSACKS_FROM) {
+    const K = COSSACKS[i - COSSACKS_FROM];
+    return { sex: 'male', age: { years: K.age },
+      looks: { hair: { drawn: 'black', cut: 'short_side_part_1904', facial: K.beard, keep_facial: true }, grade: 'reconstructed', basis: 'Black hair and beard, as the London press of 1892 describes the Cossacks.' },
+      dress: { colours: { [COAT]: K.coat, [TROUSERS]: K.trousers, [LINEN]: K.coat.map((v) => v * .7), [BOOTS]: [.02, .018, .016] }, hide: PLAIN,
+        hat: { kind: 'round', rgb: K.cap, crown_m: .17, brim_m: 0, taper: 1.05, stuff: 'plush' } } };
+  }
   if (!L) {
     const k = i - LAKOTA_RIDERS.length;
     return { sex: 'male', age: { years: HAND_AGES[k] },
@@ -145,15 +195,18 @@ function record(i) {
 }
 
 function rider(humans, i, lod) {
-  const { asset, id } = castOf(i), lakota = asset === LAKOTA;
+  const { asset, id } = castOf(i), lakota = asset === LAKOTA, paint = LAKOTA_RIDERS[i]?.paint;
   const instance = {
-    id, contract_version: 1, display: 'shown', scene: '1893', appearance: { asset_id: asset },
+    id, contract_version: 1, display: 'shown', scene: '1893', // A Cossack's and Cody's dress is worn as recorded (`look`), not dealt from the fair's wardrobe.
+    appearance: { asset_id: asset, ...(paint ? { paint } : {}), ...(i >= COSSACKS_FROM ? { look: 'recorded' } : {}) },
     placement: { local_e: 0, local_n: 0, heading_deg: 180, anchor: 'terrain' },
     behaviour: { state: 'seated' }, animation: { clip: 'idle', loop: true, phase: 0 },
     lod: { policy: 'fixed', fixed: lod }, interaction: { opens: 'none', selectable: false },
     provenance: { grade: 'reconstructed', basis: lakota ? 'Anonymous Lakota performer in the review, the race and the salute.'
+      : i === CODY ? 'Stands for Col. W. F. Cody, who closed the review and led the Salute. The face is a stand-in, not his likeness.'
+      : i >= COSSACKS_FROM ? 'Anonymous Georgian rider, one of the show’s Cossacks, in the review and the salute.'
       : 'Anonymous mounted performer in the review and the salute.',
-      liberty: lakota ? 'L-1893-wild-west-lakota-4633' : 'L-1893-wild-west-show-4489' },
+      liberty: lakota ? 'L-1893-wild-west-lakota-4633' : i >= COSSACKS_FROM ? 'L-1893-wild-west-company-4633' : 'L-1893-wild-west-show-4489' },
   };
   return humans.createActor(instance, {
     identity: { kind: 'anonymous', personId: null, person: null, profile: null, role: null },
@@ -171,18 +224,26 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
   const group = new THREE.Group();
   group.name = 'Buffalo Bill’s Wild West · Grand Review, race and Salute';
   group.position.set(e, ground(e, n) + .04, -n);
-  group.visible = false;
+  // The riders' ring is shown while a performance is on; the camp's people, the buffalo and
+  // the shooting act (wild-west-company-1893.js) keep their own hours beside it.
+  const ring = new THREE.Group();
+  ring.name = 'wild-west-1893:riders';
+  ring.visible = false;
+  group.add(ring);
+  const company = createCompany({ parent: group, detail });
   const lod = detail === 'light' ? 2 : 1;
-  const eyeLocal = new THREE.Vector3();
+  const eyeLocal = new THREE.Vector3(), hand = new THREE.Vector3();
+  let props = null;
   let source, active, key, elapsed = 0, disposed = false, held = false;
 
   // One set of shared templates. The stage owns the horses, we own the
   // actors borrowed by stageHorse.seat. Never return a still-seated actor.
   function clear(cast) {
     if (!cast) return;
-    for (const { horse, actor } of cast.pairs.splice(0)) {
+    for (const { horse, actor, lance } of cast.pairs.splice(0)) {
       horse.dispose();
       actor.dispose();
+      if (lance) { lance.removeFromParent(); lance.geometry.dispose(); }
     }
     cast.layer?.dispose();
   }
@@ -195,10 +256,10 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
     if (active !== cast) return clear(cast);
     // The city builds each body over several frames. Show each mounted pair
     // at its mark as soon as it is ready. Wait for both ranks to start.
-    group.add(layer.group);
+    ring.add(layer.group);
     for (let i = 0; i < CAST; i++) {
-      const { asset, tack } = castOf(i);
-      const horse = await layer.stageHorse({ id: 'wild-west-' + i, tack });
+      const { asset, tack, coat } = castOf(i);
+      const horse = await layer.stageHorse({ id: 'wild-west-' + i, coat_row: coat, tack });
       if (active !== cast) { horse.dispose(); return; }
       horse.visible = false;
       let actor;
@@ -213,7 +274,18 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
         throw error;
       }
       if (active !== cast) { horse.dispose(); actor.dispose(); return; }
-      cast.pairs.push({ horse, actor });
+      // T-4633: the lance a Lakota rider carries upright in his right hand.
+      let lance = null;
+      const carried = LAKOTA_RIDERS[i]?.lance;
+      if (carried) {
+        lance = new THREE.Mesh(lanceGeometry(carried), props ??= propMaterial());
+        lance.name = 'wild-west-1893:lance';
+        lance.castShadow = lod < 2;
+        lance.frustumCulled = false;
+        lance.visible = false;
+        ring.add(lance);
+      }
+      cast.pairs.push({ horse, actor, lance });
       cast.lastFrame = null;
     }
     cast.loaded = true;
@@ -221,7 +293,11 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
 
   return {
     group,
-    attach(options) { if (options?.humans?.createActor && !disposed) source = options; },
+    attach(options) { if (options?.humans?.createActor && !disposed) { source = options; company.attach(options.humans); } },
+    /** The camp's people, the buffalo and the shooting act (wild-west-company-1893.js). */
+    company,
+    /** The riders' ring: shown while a performance is on and the cast is in the saddle. */
+    riders: ring,
     get ready() { return active?.pending; },
     /**
      * Open the loop at a moment, seconds into it (a film's cut, a picture, a test); `hold`
@@ -237,7 +313,9 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
       const now = performanceAt(hhmm, date);
       if (now !== key) { key = now; elapsed = 0; held = false; }
       const distance = eye.distanceToSquared(group.position);
-      group.visible = false;
+      ring.visible = false;
+      company.update({ dt, eye, date, hhmm, paused, hidden: !!confidence?.hidden?.reconstructed,
+        loop: now && active?.loaded && distance < 250 ** 2 ? elapsed : null });
       if (!now || distance > 320 ** 2) {
         const old = active;
         active = null;
@@ -253,11 +331,11 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
         });
       }
       if (!active.pairs.length) return;
-      group.visible = true;
+      ring.visible = true;
       if (active.loaded && !paused && !held) elapsed = (elapsed + dt) % PERIOD;
       eyeLocal.subVectors(eye, group.position);
       group.updateWorldMatrix(true, false);
-      for (const [i, { horse, actor }] of active.pairs.entries()) {
+      for (const [i, { horse, actor, lance }] of active.pairs.entries()) {
         const p = rideAt(i, elapsed);
         const d = Math.hypot(eyeLocal.x - p.x, eyeLocal.y, eyeLocal.z - p.z);
         actor.distance = d;
@@ -265,9 +343,17 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
           horse.observe(eye);
           continue;
         }
-        horse.move({ e: p.x, n: -p.z, bearing: 90 - p.yaw * 180 / Math.PI, speed: p.speed, eye, salute: p.salute },
+        horse.move({ e: p.x, n: -p.z, bearing: 90 - p.yaw * 180 / Math.PI, speed: p.speed, eye, salute: p.salute, carry: lance ? 1 : 0 },
           paused || !active.loaded ? 0 : Math.min(dt, .25));
         horse.visible = true;
+        // The lance stands in the rider's right hand, a little forward and out, as he rides.
+        const fist = lance && actor.body?.scene?.getObjectByName('hand_r');
+        if (fist) {
+          group.worldToLocal(fist.getWorldPosition(hand));
+          lance.position.copy(hand);
+          lance.rotation.set(.12 + .25 * p.salute, p.yaw + Math.PI / 2, .07, 'YXZ');
+          lance.visible = true;
+        }
       }
       active.lastFrame = elapsed;
       active.lastKey = key;
@@ -277,6 +363,9 @@ export function wildWestShow({ ground = () => 0, detail, confidence, mount = rid
       const old = active;
       active = source = null;
       clear(old);
+      company.dispose();
+      props?.dispose();
+      ring.removeFromParent();
       group.removeFromParent();
     },
   };

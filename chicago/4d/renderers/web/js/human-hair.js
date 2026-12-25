@@ -1239,11 +1239,13 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   // Default photographic faces already own their brows, lashes and facial hair.
   // A second moustache/beard grows over a different photographed outline and
   // spills onto the cheeks. A visitor retains their explicit facial-hair choice.
-  if (photo) style = { ...style, facial: photo.customize_colour
+  // T-4633: so does a figure whose record asks for it over a shaven stand-in face
+  // (`keep_facial`: Col. Cody's moustache and chin beard, the Cossacks' black beards).
+  if (photo) style = { ...style, facial: photo.customize_colour || style.keep_facial
     ? (style.facial ?? []).filter(name => !/^(brow|lash)/.test(name)) : [] };
   // The photographic undercoat and these fine strands use ONE reviewed UV
   // envelope. An unrelated procedural beard must never be layered over it.
-  const photoPiece=lod<=1&&!photo?.customize_colour&&photoFacialPiece(photo?.facial_hair);
+  const photoPiece=lod<=1&&!photo?.customize_colour&&!style.keep_facial&&photoFacialPiece(photo?.facial_hair);
   if(photoPiece&&lod<=1)style={...style,facial:['photo_facial'],photo_facial:photoPiece};
   // T-3553: a figure that wears its own skin sheet (human-skin.js) has its brows, lashes,
   // moustache and beard in the pictures on it; cards grown over them would be a second set. Where the sheet

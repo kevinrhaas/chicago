@@ -1,0 +1,23 @@
+{
+  "id": "morning_leader_cossacks_1892",
+  "type": "newspaper",
+  "citation": "Morning Leader (London), May 31, 1892, Cossacks at Earl's-Court. William F. Cody Archive.",
+  "author": "Morning Leader",
+  "date": "1892-05-31",
+  "describes_date": "1892-05",
+  "repository": "McCracken Research Library, Buffalo Bill Center of the West, MS6.3778.041.02; William F. Cody Archive",
+  "url": "https://codyarchive.org/texts/wfc.nsp12201.html",
+  "locator": "The paragraphs on the troop and its garb.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in London in 1892. Read for its description of the riders. No image is reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The show's Cossacks were Georgians from Ozourgett: \"men of splendid physique, tall, broad shouldered, black bearded\", aged 18 to 35, under Prince Ivan Makharadze.",
+    "Their dress: \"a long loose-fitting robe of sheepskins of various colors, fastened at the waist with belts, from which depend their long curved swords, their daggers, and various silver ornaments, while their caps are of sheepskin trimmed with astrachan\"."
+  ],
+  "what_it_does_not_supply": [
+    "Chicago in 1893: it describes the troop the year before, in London. Their swords and daggers are not drawn."
+  ]
+}

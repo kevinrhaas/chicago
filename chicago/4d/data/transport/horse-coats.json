@@ -144,6 +144,28 @@
       ]
     }
   ],
+  "named_palettes": [
+    {
+      "id": "dun",
+      "linear_rgb": [
+        0.4,
+        0.25,
+        0.085
+      ],
+      "mane_linear_rgb": [
+        0.02,
+        0.014,
+        0.01
+      ],
+      "dapple_strength": 0.01,
+      "points_linear_rgb": [
+        0.02,
+        0.013,
+        0.009
+      ],
+      "basis": "T-4633: the Cossacks of the 1893 Wild West rode \"yellow ponies\" (Chicago Tribune, 8 May 1893). A yellow dun with a dark mane and points; the shade is ours (L-1893-wild-west-company-4633). Worn only by a group that names it."
+    }
+  ],
   "group_palettes": {
     "1812:fort_wagon_loop_1812": "bay",
     "1812:shore_road_wagon_haul_1812": "chestnut",
@@ -161,7 +183,11 @@
     "1904:prairie_driven_brougham_loop_1904": "iron_grey",
     "1904:prairie_driven_brougham_north_loop_1904": "dark_bay",
     "1904:prairie_driven_brougham_south_loop_1904": "chestnut",
-    "1904:prairie_parked_studebaker_brougham": "bay"
+    "1904:prairie_parked_studebaker_brougham": "bay",
+    "1893:wild-west-cossack-0": "dun",
+    "1893:wild-west-cossack-1": "dun",
+    "1893:wild-west-cossack-2": "dun",
+    "1893:wild-west-cossack-3": "dun"
   },
   "individual_policy": "Palette keyed by scene/team row; blaze, four sock tops and dapple phase keyed by scene/row/individual side. Stable across reload and visibility/LOD reacquisition. No time, camera or random seed.",
   "photographic_acceptance": false,
@@ -596,5 +622,5 @@
   },
   "source_protection": "Original geometry/UV/skin/IBMs/joints/clips/maps unchanged; shader colour only. Derived anchors do not replace complete-hoof classifiers.",
   "native_all_path_visual_qualification": "UNRUN",
-  "recipe_sha256": "2440ca534c904ed388d9ac91e1701328e14938f0a26e91469570def219ba8ffe"
+  "recipe_sha256": "d3059f99a410e8ea1b8422aebeebe0e1f67a8603a7368f682d34b382d6bef47a"
 }

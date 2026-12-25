@@ -3,6 +3,7 @@
 // grid. See WEST-GROUNDS.md for dated evidence and registration limits.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
+import { PEN, penRails } from './wild-west-props-1893.js';
 
 const stone='#a99d87', trim='#dfd4bb', slate='#625e55', recess='#443e39', glass='#33444a';
 const wood='#815a39', fascia='#b89664', felt='#6c6354', canvas='#e3d3b5';
@@ -270,6 +271,14 @@ function grounds(g,earth,camp,light,block) {
   }
   backdrop(g,light,block);
   deadwoodCoach(g,light,block,24,-66);
+  // T-4633: the buffalo pen (bison-1893.js keeps the herd): posts and three rails of rough
+  // timber. The programme's item 17 is the buffalo hunt; where the herd was kept between
+  // shows, and the pen's size, are ours (L-1893-wild-west-company-4633).
+  for(const [from,to,r] of penRails()) g.rod(from,to,r,r*.9,'#6b5a45',light?4:5,false);
+  const t=.2;
+  for(const [ax,az,bx,bz] of [[PEN.x0,PEN.z0,PEN.x1,PEN.z0],[PEN.x1,PEN.z0,PEN.x1,PEN.z1],[PEN.x0,PEN.z1,PEN.x1,PEN.z1],[PEN.x0,PEN.z0,PEN.x0,PEN.z1]]) {
+    block([[ax-t,0,az-t],[bx+t,0,az-t],[bx+t,0,bz+t],[ax-t,0,bz+t]],1.75);
+  }
 }
 
 // T-4427: the painted canvas mountains that closed the arena's open end, the
