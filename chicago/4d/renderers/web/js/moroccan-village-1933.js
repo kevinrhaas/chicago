@@ -7,24 +7,29 @@
 // data/traces/fairgrounds/1933/midway-villages.json in order.
 import { signWriter } from './exhibition-signs-1933.js';
 import { villageKit } from './village-kit-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 
 const names=['back_range','north_block','gate_jamb_n','gate_jamb_s','gate_arch','battlement_block','souk_north',
   'restaurant','wall_north','wall_south_west','wall_south','wall_east'];
 export const moroccanParts=names;
 
 const white='#f1ebdd', shade='#d8cfbc', cedar='#6d4a31', iron='#2c2a29', dark='#2e2a2b', sand='#c8b28a';
+// T-4638. The brown inside an open shop or behind a lattice, which is a lamplit room after dark.
+const room='#5a3214';
 // Paint on the gate, the doors and the kiosks, after the printed card "Looking
 // Through Morocco" (newberry_villages_1933): blue gate, red scallops, green doors.
 const paint={gate:'#4a7196',trim:'#a83d2f',door:'#3f5b46',shutter:'#39506b',kiosk:'#39506b'};
 const cloth=['#9c3b2e','#c08a35','#38566f','#6f7f4a','#7a2f3b','#d9c9a0'], brass='#b7924e';
 
 export function drawMoroccan(record,datum,bottom,api) {
-  const k=villageKit(datum,bottom,api), {light}=k, word=signWriter(datum,api);
+  const k=villageKit(datum,bottom,api), {light}=k, word=signWriter(datum,api), lit=lampRow(record.id);
   if (record.parts.length!==names.length) throw new Error('The Moroccan Village trace and its drawing disagree');
   const at=Object.fromEntries(names.map((n,i)=>[n,record.parts[i]]));
   const o=k.inside(at.back_range.pts), S=(s,t)=>o.at(s+2,t-53.3);
   const R=(s0,s1,t0,t1)=>[S(s0,t0),S(s1,t0),S(s1,t1),S(s0,t1)];
   api.slab(k.ccw(record.floor),datum+.1,sand);
+  // T-4636: the sand is a floor of its own, so nobody stands ankle-deep in it.
+  api.decks?.push({id:record.id+':floor',kind:'court',y:datum+.1,pts:record.floor.map(p=>[...p])});
 
   // Stepped battlements along a parapet, both faces and the caps.
   function battlement(pts,y,h=.72,tint=white) {
@@ -80,7 +85,7 @@ export function drawMoroccan(record,datum,bottom,api) {
       for (const y of [h*.2,h*.55]) for (const s of [-.24,.24]) f.panel(x+s*w-w*.2,x+s*w+w*.2,y-.03,y+.03,iron,.062); }
   }
   function grille(f,x,y,w,h,tint=paint.shutter) {
-    f.panel(x-w/2,x+w/2,y,y+h,dark,.02);
+    f.panel(x-w/2,x+w/2,y,y+h,room,.02);
     f.ledge(x-w/2-.1,x+w/2+.1,y-.12,y,white,.12);
     const n=light ? 3 : Math.round(w/.17), m=light ? 2 : Math.round(h/.17);
     for (let i=0;i<=n;i++) f.panel(x-w/2+i*w/n-.018,x-w/2+i*w/n+.018,y,y+h,tint,.05);
@@ -104,7 +109,8 @@ export function drawMoroccan(record,datum,bottom,api) {
       k.quad(k.at3(f,x-r,m,d+.03),k.at3(f,x,m-r,d+.03),k.at3(f,x+r,m,d+.03),k.at3(f,x,m+r,d+.03),c); }
     for (let j=0;j<Math.round(w/.09);j++) f.panel(x-w/2+.02+j*.09,x-w/2+.05+j*.09,y-.1,y,'#d9c9a0',d);
   }
-  const lantern=(c,y)=>{ k.post(c,.012,y+.42,y+.95,iron,4);
+  const lantern=(c,y)=>{ lit(...c,{y:datum+y+.19,halo:.8,s:.8});
+    k.post(c,.012,y+.42,y+.95,iron,4);
     k.turned(c,light ? 6 : 8,[[.05,y-.05,brass],[.17,y+.08,'#faedcf'],[.17,y+.3,'#faedcf'],[.2,y+.32,brass],[.02,y+.46,brass]]); };
   const jar=(c,s,tint)=>k.turned(c,light ? 8 : 14,[[.09*s,k.low,tint],[.24*s,.26*s,tint],[.25*s,.4*s,tint],[.1*s,.62*s,tint],[.13*s,.72*s,tint],[0,.7*s,dark]]);
   const tray=(f,x,y,r)=>{ const n=light ? 10 : 18; for (let i=0;i<n;i++) { const a=2*Math.PI*i/n, b=2*Math.PI*(i+1)/n;
@@ -128,7 +134,7 @@ export function drawMoroccan(record,datum,bottom,api) {
     const f=k.face(at.north_block.pts,'S'), pts=at.north_block.pts;
     for (const side of ['W','E','N']) {
       const g=k.face(pts,side);
-      for (let x=2;x<g.w-1;x+=3.4) { grille(g,x,4.3,.9,1.3); if (side!=='W') k.lancet(g,x,.9,1.15,1.9,'shoe',dark,white,{band:.16}); }
+      for (let x=2;x<g.w-1;x+=3.4) { grille(g,x,4.3,.9,1.3); if (side!=='W') k.lancet(g,x,.9,1.15,1.9,'shoe',room,white,{band:.16}); }
       beams(g,6);
     }
     beams(f,6); for (const x of [2,5.2,8.4,11.6]) grille(f,x,4.5,.85,1.15);
@@ -138,7 +144,7 @@ export function drawMoroccan(record,datum,bottom,api) {
       const D=(x,y,d)=>k.at3(f,x,y,d);
       k.quad(D(x0-.15,2.68,2),D(x1+.15,2.68,2),D(x1+.15,3.35,0),D(x0-.15,3.35,0),paint.kiosk);
       const g=k.frame(f.xy(x0,1.7),f.xy(x1,1.7));
-      g.panel(.25,g.w-.25,1,2.3,dark,.02); g.ledge(.15,g.w-.15,.86,1,cedar,.4);
+      g.panel(.25,g.w-.25,1,2.3,room,.02); g.ledge(.15,g.w-.15,.86,1,cedar,.4);
       for (let j=0;j<4;j++) { const x=.6+j*(g.w-1.2)/3; if (j%2) tray(g,x,1.75,.2); else g.panel(x-.24,x+.24,1.25,2.15,cloth[(i+j)%6],.05); }
       if (!light) for (let j=0;j<7;j++) jar(g.xy(.4+j*(g.w-.8)/6,.2),.34,[clay,brass,'#5f7f86'][j%3],1);
       lantern(g.xy(g.w/2,.55),2.1);
@@ -154,7 +160,7 @@ export function drawMoroccan(record,datum,bottom,api) {
       const f=k.face(whole,side), mid=f.w/2;
       f.panel(mid-3.6,mid-1.9,k.low,6.4,paint.gate,.03); f.panel(mid+1.9,mid+3.6,k.low,6.4,paint.gate,.03);
       for (const [x0,x1,y0,y1] of [[mid-3.72,mid-3.6,0,6.52],[mid+3.6,mid+3.72,0,6.52],[mid-3.72,mid+3.72,6.4,6.52]]) f.ledge(x0,x1,y0,y1,paint.trim,.09);
-      for (const s of [-1,1]) { k.lancet(f,mid+s*4.35,1,.62,2.1,'shoe',dark,white,{band:.1}); grille(f,mid+s*4.35,4.1,.6,1.1); lantern(f.xy(mid+s*2.4,.6),3.3); }
+      for (const s of [-1,1]) { k.lancet(f,mid+s*4.35,1,.62,2.1,'shoe',room,white,{band:.1}); grille(f,mid+s*4.35,4.1,.6,1.1); lantern(f.xy(mid+s*2.4,.6),3.3); }
       f.ledge(0,f.w,6.52,6.68,white,.1);
     }
     // Doors folded back inside the passage.
@@ -169,7 +175,7 @@ export function drawMoroccan(record,datum,bottom,api) {
     for (const side of ['W','S','E','N']) {
       const f=k.face(p,side);
       f.ledge(0,f.w,7.4,7.56,white,.1); f.ledge(0,f.w,8.2,8.36,white,.12);
-      for (let i=0;i<(light ? 3 : 5);i++) { const x=(i+.5)*f.w/(light ? 3 : 5); k.lancet(f,x,5.4,.62,6.3,'shoe',dark,white,{band:.12}); }
+      for (let i=0;i<(light ? 3 : 5);i++) { const x=(i+.5)*f.w/(light ? 3 : 5); k.lancet(f,x,5.4,.62,6.3,'shoe',room,white,{band:.12}); }
       if (side==='W'||side==='E') { shoe(f,f.w/2,1.6,2.9,paint.door,paint.gate); for (const x of [1.2,f.w-1.2]) grille(f,x,1.5,.8,1.2); }
     }
   }
@@ -180,9 +186,10 @@ export function drawMoroccan(record,datum,bottom,api) {
     beams(f,4.3); beams(g,4.3);
     for (let i=0;i<n;i++) {
       const x=(i+.5)*step;
-      k.lancet(f,x,.05,2,2,'shoe',dark,shade,{band:.18,base:true}); k.lancet(g,x,.8,1.5,2,'shoe',dark,shade,{band:.16});
+      k.lancet(f,x,.05,2,2,'shoe',room,shade,{band:.18,base:true}); k.lancet(g,x,.8,1.5,2,'shoe',room,shade,{band:.16});
       f.ledge(x-1,x+1,.05,.85,cedar,.5); carpet(f,x-.45,1.2,.7,1.35,i,.12); tray(f,x+.5,1.85,.26);
       for (let j=0;j<(light ? 2 : 4);j++) k.turned(f.xy(x-.75+j*.5,.32),light ? 7 : 12,[[.1,.85,[brass,clay,'#5f7f86',brass][j]],[.16,1,[brass,clay,'#5f7f86',brass][j]],[.05,1.2,brass],[.08,1.27,brass],[0,1.26,dark]]);
+      if (i%2) lantern(f.xy(x,.9),2.35);
       awning(f,x-1.25,x+1.25,3.3,1.6,cloth[i]); carpet(g,x+1.18,.9,.62,1.7,i+3);
     }
   }
@@ -195,7 +202,7 @@ export function drawMoroccan(record,datum,bottom,api) {
       const x=(i+.5)*step;
       if (i===2) k.lancet(f,x,.05,1.7,2.1,'shoe',paint.door,shade,{band:.18,base:true});
       else k.lancet(f,x,.8,1.9,2.1,'shoe','#39474b',shade,{band:.18});
-      if (i!==2) awning(f,x-1.35,x+1.35,3.75,2.1,cloth[i%2 ? 0 : 2]);
+      if (i!==2) { awning(f,x-1.35,x+1.35,3.75,2.1,cloth[i%2 ? 0 : 2]); if (i%2) lantern(f.xy(x,1.2),2.6); }
       grille(f,x+step/2-(i===n-1 ? .6 : 0),4,.6,.6);
     }
     for (const side of ['S','W','E']) { const g=k.face(at.restaurant.pts,side); beams(g,4.7); for (let x=2;x<g.w-1;x+=3.6) grille(g,x,1.6,1,1.3); }

@@ -98,8 +98,8 @@
   },
   {
    "landmark": "menton",
-   "x": 295,
-   "y": 682,
+   "x": 236,
+   "y": 694,
    "sigma_px": 29.8
   },
   {
@@ -141,5 +141,29 @@
   "aim_above_head_m": 0.0,
   "dress": true,
   "hide": "^headwear"
+ },
+ "reread": {
+  "ticket": "T-4295",
+  "landmarks": [
+   "menton"
+  ],
+  "was": {
+   "menton": [
+    295,
+    682
+   ]
+  },
+  "basis": "Re-read 2026-12-24 (T-4295) at 2x zoom against MediaPipe Face Landmarker's reading of the same card crop (face_landmarker.task float16 v1, Apache-2.0): the earlier menton sat on the right side of the jaw, about two centimetres off the chin's midline; the corrected point is MediaPipe's lowest chin point, rounded, which the zoomed picture agrees with."
+ },
+ "read_by_eye": {
+  "ticket": "T-4295",
+  "values": {
+   "cheek_volume": 0.15,
+   "jowls": 0.3,
+   "jaw": 0.3,
+   "chin_width": 0.2,
+   "brow_ridge": 0.15
+  },
+  "basis": "A strong, broad face: a heavy square jaw with jowls beside deep folds from nose to mouth, a wide chin, a marked brow. Read by eye from the same portrait (T-4295), on axes its marks cannot measure from one view; each value replaces the body's own lean as the prior on that axis, and the marks still move it where they can. Visual reconstruction, not measured dimensions."
  }
 }

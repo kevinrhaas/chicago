@@ -42,10 +42,23 @@ const check = (what, ok, detail) => {
  *  states    { "<n>": "clean" | "blocked" | ... } answered for each PR
  *  only      MERGE_ONLY
  *  dry       MERGE_DRY_RUN
+ *  checks    { "<n>": [[name, id, status, conclusion], …] } — the check runs on
+ *            that PR's head sha, as the script's own `--jq` projects them. A PR
+ *            not named here carries the WHOLE GATE GREEN (GREEN below), so the
+ *            cases about mergeable_state stay about mergeable_state.
+ *  checksExit  exit status of the check-runs call (non-zero = unreadable)
  * Every `gh api -X PUT .../merge` is appended to a file the caller reads back,
  * because "did it merge?" is the only question that matters here.
  */
-function run({ list = '', listExit = 0, states = {}, refs = {}, only = '', dry = '' }) {
+/** The nine checks the gate is: chicago-4d-check.yml's eight parts and the browser room. */
+const NINE = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => `gate part ${k}/8`).concat('32-bit browser room');
+/** Nine check runs with one verdict, ids counting up from `from` (ids only grow). */
+const nine = (status, conclusion, from = 1000) =>
+  NINE.map((name, i) => [name, from + i, status, conclusion]);
+const GREEN = nine('completed', 'success');
+
+function run({ list = '', listExit = 0, states = {}, refs = {}, only = '', dry = '',
+               checks = {}, checksExit = 0 }) {
   const box = mkdtempSync(path.join(tmpdir(), 'mergeready-'));
   const bin = path.join(box, 'bin');
   mkdirSync(bin, { recursive: true });
@@ -59,6 +72,12 @@ function run({ list = '', listExit = 0, states = {}, refs = {}, only = '', dry =
   const refCases = Object.entries(refs)
     .map(([number, ref]) => `  ${quoteShell(number)}) printf '%s\\n' ${quoteShell(ref)} ;;`)
     .join('\n');
+  // Each PR's head sha carries its number (deadbeef + the number, zero-padded), so the
+  // check-runs call — which names a sha, not a PR — can be answered per PR.
+  const tsv = (rows) => rows.map((row) => row.join('\t')).join('\n');
+  const checkCases = Object.entries(checks)
+    .map(([number, rows]) => `  ${quoteShell(number)}) printf '%s\\n' ${quoteShell(tsv(rows))} ;;`)
+    .join('\n');
 
   writeFileSync(path.join(bin, 'gh'), `#!/usr/bin/env bash
 # the merge itself — recorded, never performed
@@ -71,6 +90,19 @@ case "$*" in
     printf '%b' ${JSON.stringify(list)}
     exit ${listExit} ;;
 esac
+# the check runs on a head sha: the PR number is the sha's tail
+for a in "$@"; do
+  case "$a" in
+    repos/*/commits/deadbeef*/check-runs*)
+      [ ${checksExit} -eq 0 ] || exit ${checksExit}
+      N="\${a#*commits/deadbeef}"; N="\${N%%/*}"; N="\$((10#\$N))"
+      case "\$N" in
+${checkCases}
+        *) printf '%s\\n' ${quoteShell(tsv(GREEN))} ;;
+      esac
+      exit 0 ;;
+  esac
+done
 # a single PR's fields: which one is asked for is in the path
 N=""
 for a in "$@"; do
@@ -84,7 +116,7 @@ case "$*" in
 ${stateCases}
       *) printf '%s\\n' 'unknown' ;;
     esac ;;
-  *".head.sha"*)        echo "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef" ;;
+  *".head.sha"*)        printf 'deadbeef%032d\\n' "\${N:-0}" ;;
   *".head.ref"*)
     case "$N" in
 ${refCases}
@@ -223,6 +255,147 @@ console.log('merge-ready.sh — merges what GitHub calls clean, and nothing else
   check('a dry run exits cleanly', r.code === 0, diagnostic);
   check('a dry run merges nothing', r.merges === '', r.merges.trim());
   check('…and says what it would have done', /WOULD MERGE/.test(r.out), diagnostic);
+}
+
+/* 8b. `clean` IS NOT GREEN, AND THIS IS THE FAULT THAT MERGED THREE PRS UNGATED.
+ *
+ * `clean` was enough while `gate` was a required check on dev: GitHub held a PR
+ * `blocked` until it passed. dev has no required checks now, and a gate run still
+ * waiting in the Actions backlog has created no check runs — so a PR reads `clean`
+ * the moment it merges without conflict. On 2026-12-25 merge-ready took #3269, #3250
+ * and #3258 that way, before one gate part had run, and #3258's red then stood on
+ * every other open PR. So the script reads the nine checks itself, on the head sha,
+ * and every state below that is not "all nine finished green" must merge NOTHING. */
+{
+  const notMerged = (what, checks, said) => {
+    const r = run({ list: '3258\n', states: { 3258: 'clean' }, checks: { 3258: checks } });
+    check(`clean, ${what}: NOT merged`, r.merges === '', r.merges.trim());
+    check('…and the run says which check it is waiting on',
+          /gate is not green/.test(r.out) && said.test(r.out) && /waiting-on-checks=1/.test(r.out),
+          (r.out.match(/^#3258.*$/m) || ['no line for the PR'])[0].slice(0, 160));
+  };
+  const swap = (rows, name, row) => rows.map((x) => (x[0] === name ? row : x));
+
+  // The 2026-12-25 shape exactly: the run is queued, nothing exists on the sha yet.
+  notMerged('no check run on the head at all', [['content build', 7, 'completed', 'success']],
+            /gate part 1\/8=absent/);
+  // The aggregate alone is not the gate. It is one job, and one that can be skipped.
+  notMerged('only the aggregate `gate` green', [['gate', 7, 'completed', 'success']],
+            /32-bit browser room=absent/);
+  notMerged('eight parts green and the browser room not started',
+            GREEN.filter((x) => x[0] !== '32-bit browser room'), /32-bit browser room=absent/);
+  notMerged('one part still running',
+            swap(GREEN, 'gate part 6/8', ['gate part 6/8', 1005, 'in_progress', '']),
+            /gate part 6\/8=in_progress\//);
+  notMerged('one part queued',
+            swap(GREEN, 'gate part 2/8', ['gate part 2/8', 1001, 'queued', '']),
+            /gate part 2\/8=queued\//);
+  notMerged('one part red',
+            swap(GREEN, 'gate part 6/8', ['gate part 6/8', 1005, 'completed', 'failure']),
+            /gate part 6\/8=completed\/failure/);
+  notMerged('one part cancelled',
+            swap(GREEN, 'gate part 3/8', ['gate part 3/8', 1002, 'completed', 'cancelled']),
+            /gate part 3\/8=completed\/cancelled/);
+  notMerged('one part timed out',
+            swap(GREEN, 'gate part 1/8', ['gate part 1/8', 1000, 'completed', 'timed_out']),
+            /gate part 1\/8=completed\/timed_out/);
+
+  // SKIPPED IS NOT GREEN. A draft or a held PR gets the gate workflow's quick check
+  // and its nine jobs are skipped; GitHub itself counts a skipped required check as
+  // passed, which is the reading this must never make.
+  notMerged('all nine SKIPPED (a draft’s quick check, then marked ready)',
+            nine('completed', 'skipped'), /gate part 1\/8=absent/);
+  notMerged('eight green and one skipped',
+            swap(GREEN, 'gate part 8/8', ['gate part 8/8', 1007, 'completed', 'skipped']),
+            /gate part 8\/8=absent/);
+  notMerged('neutral is not success either',
+            swap(GREEN, 'gate part 4/8', ['gate part 4/8', 1003, 'completed', 'neutral']),
+            /gate part 4\/8=completed\/neutral/);
+
+  // THE NEWEST REAL RUN DECIDES. A green gate with a newer run on the same head that
+  // is red, running or cancelled is not green any more…
+  notMerged('green, then a NEWER run of one part red',
+            GREEN.concat([['gate part 5/8', 2000, 'completed', 'failure']]),
+            /gate part 5\/8=completed\/failure/);
+  notMerged('green, then a newer full run still in progress',
+            GREEN.concat(nine('in_progress', '', 2000)), /gate part 1\/8=in_progress\//);
+  // …whatever order GitHub lists them in.
+  notMerged('a newer red listed BEFORE the older green',
+            [['gate part 5/8', 2000, 'completed', 'failure']].concat(GREEN),
+            /gate part 5\/8=completed\/failure/);
+
+  // An unreadable answer is not an empty one.
+  {
+    const r = run({ list: '3258\n', states: { 3258: 'clean' }, checksExit: 1 });
+    check('clean, check runs unreadable: NOT merged', r.merges === '', r.merges.trim());
+    check('…and says they could not be read', /check runs unreadable/.test(r.out));
+  }
+
+  // AND THE THREE THAT MUST STILL MERGE, or the fix is a queue that never drains.
+  const merged = (what, checks) => {
+    const r = run({ list: '3258\n', states: { 3258: 'clean' }, checks: { 3258: checks } });
+    check(`clean, ${what}: merged`, /pulls\/3258\/merge/.test(r.merges),
+          (r.out.match(/^#3258.*$/m) || ['no line for the PR'])[0].slice(0, 160));
+  };
+  merged('all nine green beside other workflows’ checks, red ones included',
+         GREEN.concat([['moving-frames', 3000, 'completed', 'failure'], ['gate', 3001, 'completed', 'success']]));
+  merged('a red part re-run green', GREEN.concat([['gate part 6/8', 900, 'completed', 'failure']]));
+  // A label event that changes nothing starts a run whose jobs are all skipped. It
+  // arrives AFTER the real green run and must not un-green it.
+  merged('green, then a later run that skipped everything', GREEN.concat(nine('completed', 'skipped', 2000)));
+  merged('a draft’s skipped run, then the real gate green',
+         nine('completed', 'skipped', 500).concat(GREEN));
+
+  // A dry run reports the same verdict it would act on.
+  {
+    const r = run({ list: '3258\n', states: { 3258: 'clean' }, dry: '1',
+                    checks: { 3258: nine('queued', '') } });
+    check('a dry run does not claim it WOULD MERGE a PR whose gate is not green',
+          !/WOULD MERGE/.test(r.out) && /gate is not green/.test(r.out));
+  }
+
+  // One green PR among ungated ones: exactly that one.
+  {
+    const r = run({ list: '3269\n3250\n3258\n',
+                    states: { 3269: 'clean', 3250: 'clean', 3258: 'clean' },
+                    checks: { 3269: [], 3258: nine('completed', 'skipped') } });
+    const n = (r.merges.match(/\/merge/g) || []).length;
+    check('three `clean` PRs, one gated green: one merge, and it is that one',
+          n === 1 && /pulls\/3250\/merge/.test(r.merges), `${n} merge call(s)`);
+    check('…with its own head sha pinned', /sha=deadbeef0+3250\b/.test(r.merges), r.merges.trim());
+    check('…and the summary counts the other two as waiting',
+          /merged=1 waiting-on-checks=2/.test(r.out));
+  }
+}
+
+/* 8c. THE NINE NAMES ARE THE GATE WORKFLOW'S OWN JOB NAMES, held here to the workflow.
+ * If the gate is re-partitioned or a job renamed and this list is not, every pull
+ * request reads "absent" for ever and nothing merges — silently, which is why it is
+ * asserted. The script must also ask for every run (`filter=all`) and choose the
+ * newest itself: `latest` hands that choice to GitHub. */
+{
+  const src = readFileSync(SH, 'utf8')
+    .split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+  const listed = (/^GATE_CHECKS="([^"]+)"/m.exec(src) || ['', ''])[1].split('|');
+  const wf = readFileSync(path.resolve(import.meta.dirname, '..', '..', '..', '.github',
+                                       'workflows', 'chicago-4d-check.yml'), 'utf8');
+  const parts = (/^\s+part:\s*\[([\d,\s]+)\]/m.exec(wf) || ['', ''])[1]
+    .split(',').map((x) => x.trim()).filter(Boolean);
+  const partName = (/^\s+name:\s*(gate part \$\{\{ matrix\.part \}\}\/\d+)\s*$/m.exec(wf) || ['', ''])[1];
+  const fromWorkflow = parts.map((k) => partName.replace('${{ matrix.part }}', k))
+    .concat((/^\s+name:\s*(32-bit browser room)\s*$/m.exec(wf) || ['', 'no browser-room job'])[1]);
+  check('the script reads exactly the checks the gate workflow runs',
+        partName !== '' && parts.length > 0 &&
+        JSON.stringify([...listed].sort()) === JSON.stringify([...fromWorkflow].sort()),
+        `script: ${listed.length} (${listed[0]} …); workflow: ${fromWorkflow.length} (${fromWorkflow[0]} …)`);
+  check('…and the aggregate `gate` job needs every one of them',
+        /^\s+needs:\s*\[check-part,\s*browser-room\]/m.test(wf));
+  check('it asks for every check run and picks the newest itself',
+        /check-runs\?filter=all/.test(src) && !/filter=latest/.test(src));
+  check('…passing over skipped runs rather than reading them as a verdict',
+        /\$4!="skipped"/.test(src));
+  check('…and the only verdict it merges on is completed/success',
+        /= "completed\/success" \]/.test(src));
 }
 
 /* 9. MERGE_ONLY THAT MATCHES NOTHING IS LOUD. Drafts and `hold` are filtered out

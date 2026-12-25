@@ -45,10 +45,21 @@ export function showEntrance(f,datum,bottom,api,top,wall,left,right,head,depth,l
 // `door` the door's centre along it (or null) and `vents` how many vents. Reconstructed:
 // the arrangement follows ordinary show and exposition carpentry (LIBERTIES).
 const shade=(hex,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
-export function dressBack(f,datum,api,top,wall,{door=null,vents=0,brace=true}={}) {
+// T-4624: `paint` paints the wall as the Koss panorama prints the Midway's sheds beside the
+// drive (x 17,700-18,250): pale toward the drive, a middle tone at the ends, flat, with small
+// square windows and a thin projecting eave. `windows` are their centres along the wall.
+// `leanTo` [from,to] is a dressing-room shed against it; `goods` where crates and cans stand.
+// The windows' number, the shed and the goods are reconstructed (LIBERTIES).
+export function dressBack(f,datum,api,top,wall,{door=null,vents=0,brace=true,paint=null,windows=[],leanTo=null,goods=null,bottom=null}={}) {
   const {vertex,light}=api;
   const {w,xy,panel,ledge}=f;
   if(w<2.5||top<2.2) return;
+  if(paint) {
+    wall=paint;
+    api.strip(xy(0,.012),xy(w,.012),bottom??datum,datum+top,paint);
+    panel(0,w,0,.85,shade(paint,.62),.02);
+    ledge(0,w,top-.04,top+.1,'#5c5a53',.42);
+  }
   const batten=shade(wall,.82),girt=shade(wall,.74);
   // Battens over the board joints; a girt along the plate and one at door height.
   const pitch=light?2.4:1.2;
@@ -75,6 +86,52 @@ export function dressBack(f,datum,api,top,wall,{door=null,vents=0,brace=true}={}
     ledge(l-.12,r+.12,h,h+.12,girt,.06);
     ledge(l-.35,r+.35,h+.22,h+.32,shade(wall,.6),.55);
     ledge(l-.25,r+.25,0,.17,'#8e877a',.6);
+  }
+  for(const x of windows) {
+    const lo=1.5,hi=2.42,r=.46;
+    panel(x-r,x+r,lo,hi,'#33424a',.036);
+    for(const e of [x-r-.07,x+r]) ledge(e,e+.07,lo-.05,hi+.07,girt,.07);
+    ledge(x-r-.13,x+r+.13,lo-.1,lo,girt,.13);
+    ledge(x-r-.07,x+r+.07,hi,hi+.08,girt,.08);
+    panel(x-.022,x+.022,lo,hi,'#cfc7b2',.045);
+    if(!light) for(const y of [lo+.3,lo+.61]) panel(x-r,x+r,y,y+.035,'#cfc7b2',.045);
+  }
+  if(leanTo) {
+    const [a,b]=leanTo,d=1.5,g=facadeFrame(datum,api),lo=2.25,hi=2.85,tone=shade(wall,.93),base=bottom??datum;
+    const p=xy(a,d),q=xy(b,d);
+    api.strip(p,q,base,datum+lo,tone);
+    for(const [u,v] of [[xy(a),p],[q,xy(b)]]) {
+      api.strip(u,v,base,datum+lo,tone);
+      for(const [m,y] of [[u,lo],[v,lo],[u===q?v:u,hi]]) vertex(m,datum+y,tone);
+    }
+    api.strip(xy(a-.12,d+.18),xy(b+.12,d+.18),datum+lo-.05,datum+hi,'#6b675d',xy(b+.12),xy(a-.12));
+    const front=g(p,q),L=front.w;
+    front.panel(0,L,0,.85,shade(paint??wall,.62),.01);
+    front.panel(.3,1.2,.06,2.02,shade(wall,.5),.02);
+    front.ledge(.24,1.26,2.02,2.1,girt,.06);
+    front.ledge(.2,1.3,0,.12,'#8e877a',.45);
+    for(let x=2;x<L-.5;x+=1.6) {
+      front.panel(x-.38,x+.38,1.25,1.95,'#33424a',.02);
+      front.panel(x-.02,x+.02,1.25,1.95,'#cfc7b2',.03);
+      front.ledge(x-.46,x+.46,1.17,1.25,girt,.08);
+    }
+  }
+  if(goods!=null) {
+    // Packing cases, one on another, and two ash cans.
+    const box=(x,out,y,s,h,tone)=>{
+      const g=facadeFrame(datum+y,api)(xy(x-s/2,out),xy(x+s/2,out));
+      g.ledge(0,s,0,h,tone,s*.8,shade(tone,.85));
+      g.panel(0,s,h*.44,h*.56,shade(tone,.72),s*.8+.008);
+      for(const e of [0,s-.09]) g.panel(e,e+.09,0,h,shade(tone,.78),s*.8+.01);
+    };
+    box(goods,.1,0,1.05,.82,'#a88a5e'); box(goods+1.12,.12,0,.85,.66,'#9a7a50'); box(goods+.05,.14,.82,.78,.6,'#b59668');
+    const n=light?8:14;
+    for(const x of [goods+2,goods+2.62]) {
+      const ring=r=>Array.from({length:n},(_,k)=>xy(x+r*Math.cos(k*2*Math.PI/n),.38-r*Math.sin(k*2*Math.PI/n)));
+      const can=()=>{ const a=ring(.24),b=ring(.27); a.forEach((v,k)=>api.strip(v,a[(k+1)%n],datum,datum+.74,'#8f9896',b[(k+1)%n],b[k])); };
+      if(api.round) api.round(can,50); else can();
+      api.slab(ring(.28),datum+.76,'#a3aba8');
+    }
   }
   // Louvred vents: a cased opening with slats canted down and out.
   for(let k=0;k<vents;k++) {
@@ -133,12 +190,17 @@ export function drawShows(record,datum,bottom,api) {
     // T-4436: the sides and back are board walls, battened and braced, with a stage door.
     for(let j=1;j<4;j++) {
       const g=frame(p[j],p[j-1]);
-      dressBack(g,datum,api,h,wall,j===2 ? {door:g.w*.3,vents:2} : {vents:j===1||j===3 ? 0 : 1});
+      // T-4624: the long north and south walls keep the front's paint only at the drive's end.
+      const back=['#e9dfc6','#d9c39a','#e4d6b8'][i], end=['#c9b48c','#a98a5c','#9c6a50'][i];
+      if(j===2) dressBack(g,datum,api,h,wall,{door:g.w*.3,vents:2,bottom,paint:back,
+        windows:i===2?[g.w*.62,g.w*.74,g.w*.86]:[g.w*.72],goods:i===1?g.w*.52:null,leanTo:null});
+      else dressBack(g,datum,api,h,wall,{bottom,paint:end,brace:i===2,windows:i===2?[g.w*.3,g.w*.5,g.w*.7]:[]});
     }
     // Keep the traced shell and stop walkers at each projecting booth.
     // The folded marquee is overhead and the pavement below stays clear.
     const solid=(...paths)=>api.walkEdges(record.parts[i],...paths);
     solid([...p,p[0]]);
+    if(i===1) { const g=frame(p[2],p[1]),x=g.w*.52; solid([g.xy(x-.6),g.xy(x-.6,1),g.xy(x+2.9,1),g.xy(x+2.9)]); }
     // The elongated verticals and short arcs are easiest to see in
     // ODDITORIUM. BELIEVE IT and NOT share a baseline around a small OR.
     const narrow={

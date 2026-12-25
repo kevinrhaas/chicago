@@ -1,0 +1,22 @@
+{
+  "id": "kf_walgreen_1933",
+  "type": "photograph",
+  "citation": "Kaufmann & Fabry. Walgreen Building at the Century of Progress, Chicago, 1933.",
+  "author": "Kaufmann & Fabry, official photographers",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Museum of Science and Industry, Chicago, through Bridgeman Images",
+  "url": "https://www.bridgemanimages.com/it/noartistknown/walgreen-building-at-the-century-of-progress/nomedium/asset/871476",
+  "locator": "Asset SIC871476",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Preview studied for form only. No image is packaged.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "The drum, canopy, lettering, shop front and shaft."
+  ],
+  "what_it_does_not_supply": [
+    "Paint colors, measurements or the exposure date within 1933."
+  ]
+}

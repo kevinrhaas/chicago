@@ -110,7 +110,7 @@ The round-7 audit stood on the Midway's east walk and saw "a broad empty concret
 - **People on the drive.** Ninety short there-and-back walks follow both edges of Leif Eriksen Drive from the Hall of Science to the south end of the Midway, 3.95 to 6.05 m from its centre line. The official cars and trucks keep to lanes 2.4 m either side of the centre, so the walkers and the vehicles never share ground. On the Midway the walks are closer together than elsewhere.
 - **Standing parties.** 194 knots of two to four people (503 in all) stand talking, facing one another, on the walks, on the drive's edges and on four lawns: before the Midway shows, in the Hall of Science and Electrical courts, at the North Entrance, on the Avenue of Flags, inside the 23rd Street gate, by General Motors and Chrysler, and on the lawns north, east and west of the Field Museum, where the audit saw the crowd in single file on one walk.
 - **Four more zones** of walking circuits: the Hall of Science court, the Midway street before the shows, the North Entrance plaza and the Electrical Group court. The circuits grow from 428 to 496.
-- **The 23rd Street entrance.** Two files wait at the ticket windows (seven and five people) and four parties stand in the forecourt, 24 people in all. The stream through the gate is quicker: one arrival on each of four lanes every 20 seconds and one leaver every 10 (132 people at the gate, against 65). The fence's 3 m panels there are framed (a top and a bottom rail, and on Full detail a stiffener up the middle), and the two ticket booths gain a plinth, a slate band, a hood over the window, a back door and side panes (`edges-1933.js`; L-1933-fence-frames-4575). None of this framing is recorded: the panoramas show only a wall of alternating light and dark panels ([EDGES.md](EDGES.md)).
+- **The 23rd Street entrance.** Two files wait at the ticket windows (seven and five people) and four parties stand in the forecourt, 24 people in all. The stream through the gate is quicker: one arrival on each of four lanes every 20 seconds and one leaver every 10 (132 people at the gate, against 65). The fence's 3 m panels there were framed on both faces until T-4624 (see [EDGES](EDGES.md#the-fence-from-the-full-scan-t-4624)) (a top and a bottom rail, and on Full detail a stiffener up the middle), and the two ticket booths gain a plinth, a slate band, a hood over the window, a back door and side panes (`edges-1933.js`; L-1933-fence-frames-4575). None of this framing is recorded: the panoramas show only a wall of alternating light and dark panels ([EDGES.md](EDGES.md)).
 
 The fair's people source grows from 5,959 to 7,327. Within 30 m of the audit's Midway stand there are 82 where there were 46; within 60 m, 212 against 134. The Hall of Science court has 131 within 30 m against 44, the Field Museum's north lawn 81 within 60 m against 15, and the spawn 191 within 60 m against 155. A device draws the nearest of them first up to its own cap (560 on Light, 1,560 on Full), so the caps and the cost on a phone do not change: the people near the visitor are simply more.
 
@@ -150,4 +150,33 @@ Of the 241 places a visitor can be set down inside the fair's ground, 190 had fo
 The arrival has twice the people in view within 40 m and the Midway stand four times. The Hall of Science court has fewer: its tour anchor (2047.66, -3003.34, facing 234°) now looks straight across the north lawn panel, and the people are on the walks either side. Moving that anchor is left to whoever owns the scene file. The bodies a phone draws in view did not rise at the Midway stand, where 136 people stand within 28 m all round and those close beside the visitor still take body places; the rest of the crowd in view is drawn as flat figures, which at 15 to 30 m reads as a crowd (compare the round's phone pictures). In the first seconds after load some bodies wait for their dress to arrive; that is the people layer's loading order and is not changed here.
 
 The fair's people source grows from 7,348 to 9,123. The caps (560 on Light, 1,560 on Full) are unchanged. The sellers were searched for once more and none is added on foot ([FAIR-VENDORS.md](FAIR-VENDORS.md#sellers-on-foot-what-the-sources-name-t-4597)).
+
+### Courts, beach, bridges and landmark doors (T-4636)
+
+The round-10 audit found the village courts, the beach, the North Bridge and the doors of the South Side's landmarks with nobody at them. All the people below are on the shared people layer; none was moved from elsewhere.
+
+| Stand | People within 40 m, before and after | In a phone's view within 40 m, before and after |
+| --- | --- | --- |
+| North Bridge | 33, 50 | 0, 17 |
+| Science Bridge, on the deck | 20, 54 | 9, 33 |
+| Venetian Bridge | 40, 33 | 8, 10 |
+| Jantzen's Beach | 0, 57 | 0, 20 |
+| Belgian Village square | 14, 82 | 0, 27 |
+| Moroccan Village court | 57, 127 | 0, 26 |
+| Quinn Chapel | 14, 40 | 3, 10 |
+| Coliseum | 10, 48 | 1, 16 |
+| Eighth Regiment Armory | 4, 27 | 0, 12 |
+| Lakeside Press | 5, 24 | 1, 18 |
+| Mercy Hospital | 9, 36 | 0, 14 |
+| Olivet Baptist | 16, 42 | 3, 20 |
+| Michael Reese, before the porch | 2, 18 | 0, 11 |
+| St. Joseph's Home | 9, 32 | 0, 15 |
+| Victory Monument | 17, 30 | 0, 13 |
+
+These count everyone placed, at their starting points, before a device's cap or the hour thins them. A device still draws the nearest first up to its cap (560 on Light, 1,560 on Full). At the Venetian Bridge's stand the bridge gained 52 people, but the generator laid fewer standing parties there.
+
+- **How it is laid.** `tools/fair_crowd_1933.mjs` reads what is drawn between knee and head height in each place and keeps everyone half a metre clear of it. The village floors are now decks of their own, so nobody stands ankle-deep in the setts or sand. The café chairs are seats in `fair-sitters-1933.js`; the landmark doors are the table `LANDMARK_DOORS` in `city-people-1933.js`.
+- **The Science Bridge.** Keystone's [stereograph from the Sky Ride tower](https://calisphere.org/item/ark:/13030/kt3g5012xd/) shows it packed from rail to rail. The model has 133 people on it, which is still far fewer.
+- **Not shown.** Bathers and lifeguards (the wardrobe has no bathing dress), nurses in uniform, and anyone on the Moroccan court's low poufs, which are too low for the seated pose.
+- **Checks.** `tools/test_fair_strollers_1933.mjs` (courts, beach, bridges) and `tools/test_city_doors_1933.mjs` (doors and café chairs) measure the people against the drawn meshes.
 

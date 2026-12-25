@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #
-# MERGE-READY. Merge every open PR into `dev` that GitHub itself calls `clean`.
+# MERGE-READY. Merge every open PR into `dev` that GitHub itself calls `clean` AND
+# whose nine gate checks have all finished green on its head sha (2026-12-25: `clean`
+# alone stopped meaning green once dev lost its required check — see gate_green below).
 #
 # WHY THIS EXISTS. Nothing merged a finished pull request in this repository, and
 # three separate pieces each assumed one of the others did.
@@ -22,7 +24,9 @@
 # is what the pile looks like from outside — every PR mergeable, every PR green,
 # nothing moving.
 #
-# THE CONDITION IS GITHUB'S OWN, NOT ONE COMPUTED HERE. `mergeable_state` is
+# THE FIRST CONDITION IS GITHUB'S OWN, NOT ONE COMPUTED HERE. (What follows was the
+# WHOLE condition until 2026-12-25 and is still required; it is no longer sufficient,
+# because it describes a dev with a required check.) `mergeable_state` is
 # `clean` only when the branch merges AND every required check has passed AND no
 # review blocks it; `blocked` is what a PR reads while its gate runs. Verified on
 # this repo the same day: #1329 sat `blocked` through its gate and turned `clean`
@@ -185,6 +189,55 @@ if [ -n "$ONLY" ]; then
   PRS="$MATCHED"
 fi
 
+# --- THE GATE IS READ HERE, CHECK BY CHECK, BECAUSE `clean` STOPPED MEANING GREEN ---
+#
+# `clean` used to be enough: `gate` was a required check on dev, so GitHub held a PR
+# `blocked` until it passed. dev carries no required checks now, and a gate run that is
+# still waiting in the Actions backlog has created no check runs at all — so GitHub
+# calls a PR `clean` the moment it merges without conflict. On 2026-12-25 that merged
+# #3269, #3250 and #3258 before one gate part had run, and #3258's red then stood on
+# every other open PR.
+#
+# gate_green SHA — 0 only when EVERY name in GATE_CHECKS has a check run on SHA whose
+# newest real run finished `success`. Otherwise 1, printing each name that is not
+# there yet and what it reads instead.
+#
+#   * ABSENT IS NOT GREEN. A queued run has no check runs; a PR whose changes miss the
+#     gate's path filter never gets any. Neither is merged on.
+#   * SKIPPED IS NOT GREEN, AND IT IS NOT A VERDICT EITHER. A draft, or a PR parked on
+#     `hold`, gets the gate workflow's quick check and its nine jobs are SKIPPED; a
+#     label event that changes nothing skips them too. A skipped run is passed over
+#     and the newest run that was NOT skipped decides — so nine skips alone read as
+#     absent, and a no-op run arriving after a real green one does not un-green it.
+#   * THE NEWEST REAL RUN DECIDES, by check-run id (ids only grow). A re-run that went
+#     green replaces the red attempt; a newer run still in progress, cancelled or red
+#     replaces an older green. `filter=all` on purpose: `latest` lets GitHub choose
+#     which of two same-named runs to show, and that choice is the one made here.
+#   * UNREADABLE IS NOT GREEN. A failed call returns 1, never an empty list.
+#
+# THE NAMES ARE THE GATE WORKFLOW'S JOB NAMES (chicago-4d-check.yml): its eight parts
+# and the 32-bit browser room. The aggregate `gate` job is deliberately not the thing
+# read — it is one check that can be skipped, and these are the nine it stands for.
+# tools/test_merge_ready.mjs holds this list to the workflow, so a re-partitioned gate
+# fails there instead of leaving every PR unmergeable.
+GATE_CHECKS="gate part 1/8|gate part 2/8|gate part 3/8|gate part 4/8|gate part 5/8|gate part 6/8|gate part 7/8|gate part 8/8|32-bit browser room"
+gate_green() {
+  local sha="$1" runs name verdict missing=""
+  [ -n "$sha" ] || { echo "no head sha"; return 1; }
+  runs=$(gh api --paginate "repos/$REPO/commits/$sha/check-runs?filter=all&per_page=100" \
+           --jq '.check_runs[] | [.name, (.id|tostring), .status, (.conclusion // "")] | @tsv' 2>/dev/null) \
+    || { echo "check runs unreadable"; return 1; }
+  local IFS='|'
+  for name in $GATE_CHECKS; do
+    verdict=$(printf '%s\n' "$runs" | awk -F'\t' -v n="$name" '
+      $1==n && $4!="skipped" && ($2+0)>=best { best=$2+0; v=$3 "/" $4 }
+      END { print v }')
+    [ "$verdict" = "completed/success" ] || missing="$missing ${name}=${verdict:-absent};"
+  done
+  [ -z "$missing" ] && return 0
+  echo "${missing# }"; return 1
+}
+
 MERGED=0; WAITING=0; CONFLICTED=0; REFUSED=0; LAPPING=0
 
 for N in $PRS; do
@@ -214,13 +267,21 @@ for N in $PRS; do
         fi
         continue
       fi
-      if [ -n "$DRY" ]; then
-        say "#$N  WOULD MERGE — $TITLE"; MERGED=$((MERGED+1)); continue
-      fi
       # The head sha is pinned so a push landing between the read and the merge
       # loses the race instead of being merged unseen. GitHub answers 409 and the
       # next run picks it up with a fresh gate.
       SHA=$(gh api "repos/$REPO/pulls/$N" --jq '.head.sha' 2>/dev/null)
+      # `clean` IS NOT GREEN (see gate_green above): merge only when every gate part
+      # and the browser room exist on the head sha and finished with success. Anything
+      # else waits for a later pass, and a dry run reports it the same way.
+      if ! GATE_SAID=$(gate_green "$SHA"); then
+        say "#$N  clean, but its gate is not green on ${SHA:0:9} — waiting ($GATE_SAID)"
+        WAITING=$((WAITING+1))
+        continue
+      fi
+      if [ -n "$DRY" ]; then
+        say "#$N  WOULD MERGE — $TITLE"; MERGED=$((MERGED+1)); continue
+      fi
       # A BATCH (pr-batch.sh, branch steward/batch-*) is merged with a MERGE commit,
       # never squashed: GitHub marks a member merged only when its head is reachable
       # from dev, and a squash would leave every member open with its work landed.
@@ -249,4 +310,4 @@ done
 
 say ""
 say "merge-ready: merged=$MERGED waiting-on-checks=$WAITING needs-a-lap=$CONFLICTED refused=$REFUSED being-lapped=$LAPPING"
-say "  (\`clean\` is GitHub's own verdict: the branch merges AND every required check passed.)"
+say "  (merged = GitHub calls it \`clean\` AND all nine gate checks finished green on its head sha.)"
