@@ -27,6 +27,8 @@ for (const b of records) for (const detail of ['light', 'full']) {
   assert.equal(pieces.length, 1, b.id + ': one mesh, one draw');
   const g = pieces[0].geometry, p = g.attributes.position.array, hall = g.attributes.aHall.array, cell = g.attributes.aCell.array;
   assert.ok(p.every(Number.isFinite) && cell.every(Number.isFinite), b.id + ': finite');
+  const nn = g.attributes.normal.array;
+  for (let i = 0; i < nn.length; i += 3) assert.ok(Math.hypot(nn[i], nn[i + 1], nn[i + 2]) > .99, b.id + ': degenerate face');
   const tris = p.length / 9, kinds = new Set(), {openings} = g.userData;
   for (let i = 0; i < hall.length; i += 4) { kinds.add(hall[i]); if (hall[i] === 4) assert.ok(hall[i + 1] > .2 && hall[i + 2] + hall[i + 3] > .3, b.id + ': an opening has a size'); }
   for (const k of w.finish) assert.ok(kinds.has(k), `${b.id} ${detail}: finish ${k}`);

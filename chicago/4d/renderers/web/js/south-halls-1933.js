@@ -28,6 +28,7 @@ function builder(building, ground, light) {
   function tri(a, b, c, ca, cb, cc, m, ref) {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0];
+    if (Math.hypot(nx, ny, nz) < 1e-6) return;      // the roof's edge, where a wall runs out to nothing
     const d = nx * ((a[0] + b[0] + c[0]) / 3 - ref[0]) + ny * ((a[1] + b[1] + c[1]) / 3 - ref[1]) + nz * ((a[2] + b[2] + c[2]) / 3 - ref[2]);
     color.setHex(m.tint);
     for (const [p, q] of d < 0 ? [[a, ca], [c, cc], [b, cb]] : [[a, ca], [b, cb], [c, cc]]) {
