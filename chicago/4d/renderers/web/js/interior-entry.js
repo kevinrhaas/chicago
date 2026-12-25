@@ -61,6 +61,7 @@
 
 import { createInteriorPeople } from './interior-people.js';   // T-4094, T-4095: the people indoors, and the door answered
 import { layFigure } from './figure-contact.js';
+import { createRoomFigures } from './room-figures.js';
 
 /** The doorway mark's thickness (m), for the outline only: a box this deep in front of the mask. */
 export const DOOR_MARK_M = 0.02;
@@ -197,6 +198,8 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                texture residency); without it the street is drawn whole
  * @param {object|function} [o.fire]  T-4097: city-fire's page face (main.js api.fire: stateAt(e, n)),
  *                                or a getter for it; without it no fire reaches a room
+ * @param {()=>object[]} [o.figures] the town's own figures (humans.js `actors`): whoever stands in a
+ *                                prepared room is drawn in its light (room-figures.js)
  * @param {object[]} [o.landmarks] T-4086: the landmarks a visitor walks into, each { id, record
  *                                (landmark.mjs landmarkRecord), plan: a URL or the plan itself }; their
  *                                authored rooms are prepared and entered as a generated building's
@@ -219,7 +222,7 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
   libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null, landmarks = [], shellCut = null,
-  drawsInside = null, contextRows = true, passages = null, vestibule = null, generated = null, clothSize = 256 }) {
+  drawsInside = null, figures: townsfolk = null, contextRows = true, passages = null, vestibule = null, generated = null, clothSize = 256 }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -793,6 +796,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     x.lampFix?.dispose();   // T-4075
     for (const id of x.things) interactions?.remove(id);
     if (lampThing?.x === x) { interactions?.remove(lampThing.thing.id); lampThing = null; }   // T-4096
+    if (x.light) figures.release(x.light.draw);
     x.light?.dispose();   // T-4072
     x.patterns?.dispose();
     people?.release(x);   // T-4094
@@ -801,11 +805,37 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
 
   const now = () => (globalThis.performance?.now ? performance.now() : Date.now());
 
+  // --- people who came in from the street (the owner, 2026-12-25: "he looks pretty white inside") ---
+  const figures = createRoomFigures({ lightAt(e, n, y) {
+    for (const x of live()) if (x.light?.draw?.lit && x.walk.near(e, n) && D.inRoom(x.res, x.frame, e, n, y)) return x.light.draw;
+    return null;
+  } });
+  function figuresNow() {
+    const lit = live().filter((x) => x.light?.draw?.lit);
+    if (lit.length && townsfolk) figures.update(townsfolk(), (e, n) => lit.some((x) => x.walk.near(e, n)));
+  }
+
   // --- T-4069: the rooms in view --------------------------------------------------------------
-  /** The eye where walker.js apply() puts the camera (its bob and step ease included). */
-  function eyeOf() {
+  // How far the view stands from the visitor's own eye (a Camera modes view behind them), as
+  // seenFrom() last had it; [0, 0, 0] in the ordinary walk.
+  const away = [0, 0, 0];
+  let culledAt = null;
+  /** The visitor's eye where walker.js apply() puts the camera (its bob and step ease included). */
+  function ownEye() {
     const s = visitor();
     return { e: s.e, n: s.n, y: (s.eyeY ?? s.groundY) + (s.bob ?? 0) + (s.flying ? 0 : (s.stepEase ?? 0)) };
+  }
+  /** The eye the frame is seen from. */
+  function eyeOf() {
+    const s = ownEye();
+    return { e: s.e + away[0], n: s.n + away[1], y: s.y + away[2] };
+  }
+  /** The room (plan.rooms index) the visitor's own eye is in, or undefined: the view may be in the next one. */
+  function standsIn(x) {
+    if (!Array.isArray(x.view?.start) || !x.view.start.length) return undefined;
+    if (!away[0] && !away[1] && !away[2]) return x.view.start[0];
+    const s = ownEye(), [px, pz] = D.toPlan(x.frame, s.e, s.n);
+    return C.roomsAt(x.graph, px, s.y - x.frame.y, pz)[0];
   }
   /**
    * The rooms that are one space with the eye's: the room it stands in and those joined to it by an
@@ -825,6 +855,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   function cull() {
     if (!C) return;
     const t0 = now(), eye = eyeOf();
+    culledAt = eye;
     let drawn = 0;
     const inView = [];
     for (const x of live()) {
@@ -1052,7 +1083,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const v = x.light?.value;
       if (!v || s.flying || !D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
       const start = Array.isArray(x.view?.start) ? x.view.start : null;
-      const reading = start?.length ? LI.meterView(v.meter, start[0], x.view.rooms ?? [start[0]]) : null;
+      const own = start?.length ? standsIn(x) ?? start[0] : null;
+      const reading = own !== null ? LI.meterView(v.meter, own, x.view.rooms ?? [own]) : null;
       if (reading) { target = LI.meterStops(reading, d.exposure); hue = reading.hue ?? null; }
       break;
     }
@@ -1179,8 +1211,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (!s.flying) for (const x of live()) {
       if (!x.light || !Array.isArray(x.view?.start) || !x.view.start.length) continue;
       if (!D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
-      const room = x.res.plan.rooms[x.view.start[0]];
-      if (room) here = { x, room, ri: x.view.start[0] };
+      const ri = standsIn(x), room = x.res.plan.rooms[ri];
+      if (room) here = { x, room, ri };
       break;
     }
     const id = here ? `interior:${here.x.id}:lamps:${here.room.id}` : null;
@@ -1271,8 +1303,28 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       relight(dt);   // T-4072
       fireNow(dt);   // T-4097
       lampsNow();    // T-4096
+      figuresNow();
       return mix;
     },
+    /**
+     * The view this frame is drawn from, once every camera has had its say (three's axes), or null for
+     * the visitor's own eye. update() runs before a Camera modes view is placed, so it reads the rooms
+     * from where the view stood last; where the view has moved since, they are read again.
+     */
+    seenFrom(at) {
+      if (disposed || !entries.size) { away[0] = away[1] = away[2] = 0; return; }
+      const s = ownEye(), off = at ? [at.x - s.e, -at.z - s.n, at.y - s.y] : [0, 0, 0];
+      // the ordinary walk's camera is the visitor's eye, less than its bob away
+      const apart = Math.hypot(...off) > 0.1;
+      for (let i = 0; i < 3; i++) away[i] = apart ? off[i] : 0;
+      const eye = eyeOf();
+      if (!culledAt || Math.hypot(eye.e - culledAt.e, eye.n - culledAt.n, eye.y - culledAt.y) < 0.01) return;
+      cull();
+      leaves();
+      outlookNow(0);
+    },
+    /** The figures drawn in a room's light though they came in from the street (room-figures.js). */
+    figures,
     /**
      * T-4070: just before the frame is drawn, hide what of the street the eye cannot see through
      * the openings (and anything whose picture is on its way back); afterRender() shows it again.
@@ -1310,7 +1362,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       for (const x of live()) {
         if (!Array.isArray(x.view?.start) || !x.view.start.length) continue;
         if (!D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
-        const r = x.res.plan.rooms[x.view.start[0]];
+        const r = x.res.plan.rooms[standsIn(x)];
         return r ? { building: x.id, id: r.id, kind: r.kind ?? null, fire: x.fire ?? null } : null;
       }
       return null;
@@ -1331,6 +1383,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       ST?.cull?.restore(); outside(); ST?.release?.dispose?.();   // T-4070
       for (const x of live()) release(x);
       people?.dispose(); people = null;   // T-4094
+      figures.dispose();
       walker.setSubsurface(prior);
       walker.setContextFootprints((e, n) => near(e, n));
       world?.setIndoor?.(0);
