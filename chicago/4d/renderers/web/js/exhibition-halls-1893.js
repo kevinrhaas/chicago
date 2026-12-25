@@ -4,6 +4,7 @@
 import { westForkMidway } from './west-fork-1893.js';
 import { drawLowney } from './lowney-1893.js';
 import { drawChoralHall } from './choral-hall-1893.js';
+import { drawMusicHall } from './music-hall-1893.js';
 import { drawMerchantTailors } from './merchant-tailors-1893.js';
 import { irishMidway } from './irish-midway-1893.js';
 import { bazaarsMidway } from './bazaars-midway-1893.js';
@@ -24,6 +25,9 @@ import { drawMines } from './mines-1893.js';
 import { drawTransportation } from './transportation-1893.js';
 import { drawHorticulture } from './horticulture-1893.js';
 import { drawArts } from './arts-1893.js';
+import { drawTeaGarden } from './japanese-tea-1893.js';
+import { drawPuck } from './puck-1893.js';
+import { drawVeniceMurano } from './venice-murano-1893.js';
 import { drawWoman } from './woman-1893.js';
 import { drawIllinois } from './illinois-1893.js';
 import { drawGovernment } from './government-1893.js';
@@ -52,6 +56,12 @@ import { yardFacades } from './stock-yards-1893.js';
 import { drawColdStorage } from './cold-storage-1893.js';
 import { drawForestry } from './forestry-1893.js';
 import { iceRailway, captiveBalloon } from './midway-rides-1893.js';
+import { drawRabida } from './la-rabida-1893.js';
+import { drawKrupp } from './krupp-1893.js';
+import { drawLeather } from './leather-1893.js';
+import { drawCliffDwellers } from './cliff-dwellers-1893.js';
+import { drawYucatan } from './yucatan-ruins-1893.js';
+import { drawTransportAnnex } from './transport-annex-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
@@ -64,6 +74,9 @@ export const halls = new Map([
   ['transportation_building', drawTransportation],
   ['horticulture', drawHorticulture],
   ['palace_fine_arts', drawArts],
+  ['japanese_tea_house', drawTeaGarden],
+  ['puck', drawPuck],
+  ['midway_28', drawVeniceMurano],
   ['womans_building', drawWoman],
   ['illinois_building', drawIllinois],
   ['us_government', drawGovernment],
@@ -76,6 +89,8 @@ export const halls = new Map([
   ...westForkMidway,
   ['lowney_pavilion', drawLowney],
   ['choral_hall', drawChoralHall],
+  ['exposition_music_hall', drawMusicHall],
+  ['exposition_casino', drawMusicHall],
   ['merchant_tailors', drawMerchantTailors],
   ...irishMidway,
   ...bazaarsMidway,
@@ -107,6 +122,13 @@ export const halls = new Map([
   ...yardFacades,
   ['cold_storage_house', drawColdStorage],
   ['forestry_building', drawForestry],
+  // T-4616: the south grounds, each from its 1893 photograph
+  ['la_rabida_convent', drawRabida],
+  ['krupp_exhibit', drawKrupp],
+  ['leather_exhibit', drawLeather],
+  ['cliff_dwellers', drawCliffDwellers],
+  ['ruins_of_yucatan', drawYucatan],
+  ['transportation_annex', drawTransportAnnex],
 ]);
 
 // T-4412: the Midway's two rides stand in the lots behind and beside these

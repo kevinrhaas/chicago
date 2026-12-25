@@ -839,8 +839,14 @@ async function places1933(ground) {
     soldier_field: { part: 1, stand: [1880.0, -2706.0], look: [1853.0, -2692.0] },
     // Off the grounds: the street fronts, where the search had taken a rear or a party wall.
     chicago_bee_1933: { part: 0, stand: [894.0, -6515.2], look: [909.5, -6515.2] },
-    olivet_baptist_1933: { part: 2, stand: [1678.0, -5385.0], look: [1707.0, -5392.0] },
-    quinn_chapel_1933: { part: 1, stand: [1003.5, -4185.5], look: [1023.0, -4185.5] },
+    // T-4623: from the street corner, where the tower, the gable and the side are in view together.
+    olivet_baptist_1933: { part: 1, stand: [1676.0, -5355.0], look: [1707.0, -5386.0] },
+    quinn_chapel_1933: { part: 1, stand: [996.0, -4153.0], look: [1023.0, -4178.0] },
+    // T-4623: the lettered porch between the splayed wings, the view of its postcard.
+    michael_reese_hospital_1933: { part: 0, stand: [1893.0, -4957.0], look: [1914.0, -4934.0] },
+    // T-4635: the Shedd's west portico up both flights, and the Administration Building's entrance front.
+    john_g_shedd_aquarium: { part: 0, stand: [1876.0, -2134.5], look: [1920.7, -2134.4] },
+    administration_1933: { part: 0, stand: [1974.0, -2446.0], look: [1991.1, -2428.4] },
     eighth_regiment_armory_1933: { part: 0, stand: [1490.0, -6271.0], look: [1511.0, -6271.0] },
     // Round 9's two villages: the Moroccan gate from the drive, the Belgian market square.
     moroccan_village_1933: { part: 4, stand: [2121.0, -3882.5], look: [2111.0, -3884.0] },
@@ -914,6 +920,9 @@ async function places1933(ground) {
       'lake shore drive lakeshore lsd east drive leif eriksen ericson boulevard'],
     ['inner_drive_1933', 'Inner Drive at 31st Street', 'The motorists\u2019 way round the fair', [2280.4, -5274], [2288, -5326],
       'lake shore drive lakeshore lsd leif eriksen ericson boulevard through traffic'],
+    // T-4636: the bathing beach north of the planetarium, which has no building to list it by.
+    ['jantzens_beach_1933', 'Jantzen\u2019s Beach', 'Lake shore, Northerly Island', [2604, -2424], [2602.9, -2416],
+      'beach bathing swimming swim sand lake shore jantzen'],
   ]) {
     const place = { id, label, sub, at: look, glyph: 'arch', from: 'fair:' + id, poly: rect1904(...look, 1, 1, 0) };
     if (!dry(stand) || !clearTo(stand, look, place, obstacles)) throw new Error(id + ': the given stand is not clear');

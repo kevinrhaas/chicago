@@ -306,8 +306,9 @@
   ],
   "lighting": {
     "local_time": "16:00",
-    "note": "A reconstructed afternoon viewpoint before the fire: 16:00 local mean solar time. Sun position follows the date and datum; weather, visibility and surface colours are visual reconstructions, not an observation of that hour. The analytic sky uses a declared 6x presentation exposure, shared by its environment fill and sampled haze, to keep this afternoon legible at the renderer’s fixed camera exposure. This is a reconstruction grade, not measured 1871 sky radiance.",
-    "sky_exposure_multiplier": 6
+    "note": "A reconstructed afternoon viewpoint before the fire: 16:00 local mean solar time. Sun position follows the date and datum; weather, visibility and surface colours are visual reconstructions, not an observation of that hour. The analytic sky uses a declared 6x presentation exposure, shared by its environment fill and sampled haze, to keep this afternoon legible at the renderer’s fixed camera exposure. This is a reconstruction grade, not measured 1871 sky radiance. The sky's fill is drawn at the colour of 12,000 K daylight (lighting.skylight_cct_k, liberty L-skylight-colour-4611): a reconstruction bounded by the CIE daylight locus, not a record of that day's sky.",
+    "sky_exposure_multiplier": 6,
+    "skylight_cct_k": 12000
   },
   "spawn": {
     "local_e": 900,

@@ -12,7 +12,7 @@ The green booth on the south side is at the exit. Walk around to the north side 
 
 [Flinn’s Midway guide, entry 15](https://archive.org/details/officialguidetom00flin) describes the north entry, south exit and stepped boarding platforms. [Higinbotham’s report, p. 88](https://archive.org/details/reportofpresiden00worluoft/page/88/mode/1up) gives 50 cents for two turns and about 25 minutes. This visit condenses the turns to 100 seconds. The guide describes six stops each revolution. The model retains the existing interpretation of six loading stops followed by one continuous turn. The 9 a.m. to 6 p.m. sales window matches the daytime staffing sample. The July 1 opening and closing times for the wheel still need verification.
 
-A ticket brings a set of cars to the platforms. One moving car takes the rider through a pair of gates. The boarding plank, hinges, aisle, clear glazing and wood finish are inferred. The [June 18 account](https://chicagology.com/columbiaexpo/fair007/) describes chairs and a conductor. Those and the other passengers remain to be added. The test covers six boarding positions, return to the same level and descent on the other side in Full and Light.
+A ticket brings a set of cars to the platforms. One moving car takes the rider through a pair of gates. The boarding plank, hinges, aisle, clear glazing and wood finish are inferred. The [June 18 account](https://chicagology.com/columbiaexpo/fair007/), under How Passengers Are Carried, gives each car a door and five broad plate-glass windows on each side, forty revolving chairs made of wire and screwed to the floor, and a conductor to open the doors, keep order and give information. The car the visitor rides in now has the forty chairs, riders on seventeen of them and the conductor by the north door (T-4619). The visitor stands at the sill of the fourth east window with a chair of their own behind them, and no window post crosses the first look. How the chairs stand (four rows of ten with an aisle from door to door), who rides and where the conductor stands are reconstructed (L-1893-ferris-cabin-4619). The same account says the windows will be covered with an iron grating. That is not drawn, and neither is the glass. The test covers six boarding positions, return to the same level and descent on the other side in Full and Light.
 
 ## What fixes the wheel
 
@@ -42,6 +42,7 @@ From the 4D directory run the following commands on the integrated scene.
 ```sh
 python3 tools/build_fair_context_1893.py --check
 node tools/test_ferris_wheel_1893.mjs
+node tools/test_rides_4619.mjs
 node tools/test_fair_districts.mjs
 ```
 

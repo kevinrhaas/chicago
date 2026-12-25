@@ -29,3 +29,7 @@ The first check probes the two ends of each bridge and the recessed display fron
 ## Where the walk meets the deck (T-4435)
 
 The round-4 audit saw a dark seam or step where the paving meets the Science and Venetian bridges. The walks lie 82 mm over the levelled grade; the deck stood 130 mm over the higher of its two ends, a 48 mm step, and more at the Hall of Science end where the ground is 50 mm lower. The deck now stands 90 mm over the higher end, and each end has a 0.75 m threshold of deck boards sloping down to the walk (north-bridge-1933.js).
+
+## People, not poles (T-4635)
+
+The [view from the tower](https://calisphere.org/item/ark:/13030/kt3g5012xd/) shows Science Bridge packed from rail to rail, and the [view from the Court of the Hall of Science](https://calisphere.org/item/ark:/13030/kt8489p94c/) shows its rail lined with people. No flag or flag mast can be seen on the bridge in either, so none is drawn.

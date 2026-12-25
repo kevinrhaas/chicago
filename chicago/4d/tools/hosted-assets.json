@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "note": "Models the media host serves instead of the site (T-4640, docs/SITE-BUDGET.md § 32). The host's address is tools/audio-hosting.json's public_base, the one setting every hosted file shares. tools/hosted_assets.mjs --stamp writes media, sha256 and bytes from the published mirror; chicago-4d-hosted-assets.yml uploads the object and reads it back. origins are the pages the host's CORS policy allows.",
+ "origins": [
+  "https://chicago.polecat.live",
+  "https://dev.chicago.polecat.live"
+ ],
+ "assets": {
+  "data/gltf/glessner_house__as_built_1887.glb": {
+   "media": "media/178e2855d38437483ff7bfb979020790836cb6448a6f14b95bdddbdf5b5fd540.glb",
+   "sha256": "178e2855d38437483ff7bfb979020790836cb6448a6f14b95bdddbdf5b5fd540",
+   "bytes": 35670040,
+   "falls_back_to": "data/gltf/glessner_house__as_built_1887.light.glb",
+   "why": "The largest file on the site. Only Full detail draws it; every other tier, and every phone, draws the lighter model, which stays on the site."
+  }
+ }
+}
