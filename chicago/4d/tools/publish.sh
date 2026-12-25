@@ -234,6 +234,10 @@ fi
 # external buffer. Only the published copies change; check.sh's
 # `share_glb_sheets.mjs --check` reads every rewrite back to its assets/web source.
 node tools/share_glb_sheets.mjs "$SITE"
+# T-4640: which of these models the media host serves, written after the sheets are
+# shared because the hosted object is the model as it is published. The files stay in
+# this mirror; a deploy leaves them out (tools/hosted_assets.mjs, docs/SITE-BUDGET.md § 32).
+node tools/hosted_assets.mjs --publish "$SITE"
 
 # EVERY MAP BELOW SHIPS AS ITS LOSSLESS WEBP (T-1973), not its PNG master: the same
 # pixels in about a third fewer bytes, held pixel-identical to the master by
@@ -983,6 +987,15 @@ if [ -d assets/humans/web ]; then
   # review for the reference cards. Keep only these five workshop files off-site.
   faces="$SITE/data/humans/web/photo_faces"
   rm -f "$faces"/{pilot,children,historical}/recipe.json "$faces"/{pilot,children}/review.json
+  # T-4296: nor the workshop pictures no page asks for. The walk draws a photographed face from
+  # its library's crowd sheet (faces_light.jpg), its page (page_NN_face_full.jpg, named by
+  # runtime.json) and its close-up; the creator from thumbs.jpg; a stand-in's card from its
+  # _reference.jpg. Each face's source portrait (_source.jpg), the half-size face pages
+  # (page_NN_face_light.jpg) and the isolated hair pages (page_NN_hair_{full,light}.png) are the
+  # bake's inputs and review outputs: nothing published names them but the historical review
+  # table's own records, and they were 48.9 MiB of the site and of each year pack. They stay
+  # in the repository; tools/check_published.mjs holds both lists (docs/SITE-BUDGET.md §31).
+  rm -f "$faces"/*/*_source.jpg "$faces"/*/page_*_face_light.jpg "$faces"/*/page_*_hair_full.png "$faces"/*/page_*_hair_light.png
   # T-3451: a figure that nothing in the town draws (no instance, pose binding,
   # animation or renderer line names its asset) stays in the repository; a record
   # that places it publishes it. The wardrobe catalogue was built before any of its
@@ -1170,7 +1183,9 @@ echo "   build $BUILD_VERSION  $BUILD_CT"
 # T-2561: the per-year packs a visitor can keep on the device, the home-screen
 # manifests and the service worker that serves a kept year. LAST, because a pack
 # lists every file it holds with its hash, build.json included.
-node tools/write_year_packs.mjs "$SITE"
+# T-4640: --mirror keeps the models the media host also serves. The bare form is a deploy's
+# last listing, which leaves them out of the tree it uploads (tools/hosted_assets.mjs).
+node tools/write_year_packs.mjs --mirror "$SITE"
 
 # The Python runtime is already required above. Read file sizes without
 # depending on platform-specific du options, find batches, or bc.

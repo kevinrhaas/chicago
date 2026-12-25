@@ -88,6 +88,20 @@ In the model (`renderers/web/js/shore-1933.js`, wired through `lagoon-boats-1933
 
 The two photographs each show one stretch. Carrying the wall along the whole island bank and the fringe along the whole mainland bank, the wall's height and section, the fringe's height, and the strength and length of the streaks are reconstructed (L-1933-lagoon-banks-4598, L-1933-lagoon-lights-4598). The lake side is below. Run `node tools/test_shore_1933.mjs` and `node tools/shore_fronts_1933.mjs --check`.
 
+### The Edison Memorial's terrace and the Italian bank
+
+T-4624. The owner's walk found the Edison Memorial's foot over the lagoon bank and the Italian pavilion's lawn running down to the water as a bare plane.
+
+[April plan, image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2), full-image pixels 1550–1730 by 3600–3730, draws the memorial as an L, one storey, 20 ft, plaster on wood studding, with a small projection on the drive side. A dashed line marked TERR. rounds its north end and runs along the lagoon side. The shore line lies about 5 m beyond the terrace. The former model used a four-cornered outline and left the terrace out. The [Official Guide, p. 58](https://archive.org/details/officialguideboo00centu/page/58/mode/1up), puts it "on the edge of the Lagoon" with a garden from Edison's home around it. No photograph has been found.
+
+The model's bank starts to fall further inland than the plan's shore, so the terrace stands on its own wall, 0.4 to 3 m high, down to dry ground. The wall is carried round the south end as a garden terrace, because the ground falls there under the building too. The wall, parapet, beds, seats, entrance and lettering are reconstructed (L-1933-edison-terrace-4624). `node tools/test_small_pavilions_1933.mjs` holds every length of it to the ground.
+
+On the Italian bank the slope stays: the guide's p. 31 shows the mainland bank as grass falling to the water. The plan's dashed plot line stops above the bank. Shrubs in loose drifts and three trees now break the slope, from the guide's account of the fair's planting (p. 78). Their places are estimates.
+
+### The Cactus Pergola
+
+The horseshoe on the drive marked CONCESSION on image 2 is the Cactus Pergola of Lohr's *Fair Management*, p. 95: "a flat roof in the form of a segment of a circle ... supported high in the air by slender, round columns", over concrete benches and a small fountain of rain spouting "suggestive of a clump of cacti". The plan gives 50 ft, a steel frame and a wood roof. So the ring of thin columns is what the sources describe. T-4624 keeps the form and adds what makes it legible: the steel joists and boarded underside, column footings, a paved floor and a larger fountain. The two low buildings on the drive, which had closed office glazing, are open stands with counters and awnings. Those finishes and goods are reconstructed (L-1933-cactus-pergola-4624). Run `node tools/test_island_south_1933.mjs`.
+
 ## The lake shore
 
 T-4605. On the lake side, lawn still ran into the water in a ruled line, all the way round Northerly Island and south to the 39th Street end.

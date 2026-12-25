@@ -32,14 +32,20 @@ const reflection = /* glsl */`
         float body = smoothstep(-softness,softness,disc)
                    * (1.0 - smoothstep(hull.z-.08,hull.z+.08,wall*chiRd.y))
                    * step(0.0,wall);
+        // T-4612: the posts, the benches and the people between the gunwale and the awning. Without
+        // them the awning's image lay apart from the hull's and read as a shadow adrift of the boat.
+        float cabin = 0.0;
         float roof = 0.0;
         if (hull.w > 0.0) {
+          cabin = smoothstep(-softness,softness,disc)
+                * (1.0 - smoothstep(hull.w-.08,hull.w+.08,wall*chiRd.y))
+                * step(0.0,wall);
           vec2 atRoof = abs(p + d*(hull.w/chiRd.y));
           roof = (1.0-smoothstep(.58,.8,atRoof.x)) * (1.0-smoothstep(.66,1.0,atRoof.y));
         }
         float fade = 1.0-smoothstep(85.0,125.0,length(cameraPosition.xz-keel.xy));
         fade *= 1.0-smoothstep(3600.0,6400.0,dot(delta,delta));
-        shadow = max(shadow, max(.54*body,.32*roof)*fade);
+        shadow = max(shadow, max(max(.54*body,.24*cabin),.32*roof)*fade);
       }
       // Leave the Ultra screen-space reflection pass in charge when present.
       outgoingLight *= 1.0-shadow*(1.0-uChiUltraWater)*(1.0-smoothstep(.35,2.0,chiPx));

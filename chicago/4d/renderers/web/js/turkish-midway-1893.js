@@ -163,14 +163,36 @@ function persia(rec,datum,bottom,api) {
     hip(a+.77,b-.77,4.52,15.55,10.32,11.55,lead);
     for(let i=0;i<4;i++)rose(a+1.45+(b-a-2.9)*i/3,9.52,4.65,.36);
     for(const x of [a+1,b-1])mast(x,4.8,10.31,14.34,x===a+1?1.79:0,a>0);
-    const edge=a?W-.127:.127;
+    // T-4618: the west wing's side lights were wound to face into the building, so that
+    // wall stood blank toward the model Eiffel Tower. Both sides now face out, each light
+    // in a frame with a sill, a transom and a mullion, and the rear wall repeats them.
+    const edge=a?W-.127:.127, out=a?1:-1;
+    const flank=(x,f,b,y,h,t)=>a?wall(x,x,f,b,y,h,t):wall(x,x,b,f,y,h,t);
     for(let j=0;j<7;j++){
       const z=2.45+2.56*j;
       for(const y of [1.04,4.64]){
-        wall(edge,edge,z-.64,z+.64,y,y+2.12,glass);
-        wall(edge,edge,z-.75,z+.75,y+2.12,y+2.29,buff);
+        flank(edge,z-.64,z+.64,y,y+2.12,glass);
+        flank(edge,z-.75,z+.75,y+2.12,y+2.29,buff);
+        const x=edge+out*.016;
+        flank(x,z-.8,z+.8,y-.16,y,buff);
+        for(const k of [-.7,.7])flank(x,z+k-.06,z+k+.06,y,y+2.12,pale);
+        if(!light)flank(x,z-.64,z+.64,y+1.36,y+1.43,pale);
       }
-      if(!light)wall(a?edge+.016:edge-.016,a?edge+.016:edge-.016,z-.035,z+.035,1.04,6.76,ivory);
+      if(!light)flank(edge+out*.016,z-.035,z+.035,1.04,6.76,ivory);
+    }
+    const rear=D-.127;
+    for(let i=0;i<n;i++){
+      const x=a+(b-a)*(i+.5)/n;
+      for(const y of [1.04,4.64]){
+        panel(x+.64,x-.64,rear,y,y+2.12,glass);
+        panel(x+.75,x-.75,rear,y+2.12,y+2.29,buff);
+        panel(x+.8,x-.8,rear+.016,y-.16,y,buff);
+        for(const k of [-.7,.7])panel(x+k+.06,x+k-.06,rear+.016,y,y+2.12,pale);
+        if(!light){
+          panel(x+.64,x-.64,rear+.016,y+1.36,y+1.43,pale);
+          panel(x+.035,x-.035,rear+.016,y,y+2.12,ivory);
+        }
+      }
     }
   }
   box(l,r,3,D,.046,10.75,ivory);

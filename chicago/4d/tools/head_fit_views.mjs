@@ -26,6 +26,11 @@
  * A profile mark from MediaPipe on a profile picture is itself uncertain; the silhouette miss
  * in each feature's height band is reported beside it.
  *
+ * Hidden marks. A front mark the portrait record flags `hidden_by` (the mouth line under a moustache,
+ * the chin under a full beard) is the reader's estimate of a landmark the picture does not show.
+ * Its miss is reported under the feature's `hidden`, never held to the 3 % bar; a feature whose
+ * every mark is hidden is not measurable (within_3pct null).
+ *
  * Missing views. A front-only record says nothing about depth. For each missing profile the
  * study gives the 1-sigma uncertainty of each feature landmark in that view: the fit's prior on
  * every fitted axis, narrowed by what the front marks constrain (the linearised posterior), pushed
@@ -262,6 +267,7 @@ export function study({ only = null } = {}) {
 
     // Front: every mark of the portrait, the camera re-solved from the fit's.
     const names = portrait.marks.map((m) => m.landmark);
+    const hiddenBy = Object.fromEntries(portrait.marks.filter((m) => m.hidden_by).map((m) => [m.landmark, m.hidden_by]));
     const obs = portrait.marks.map((m) => [m.x, m.y]), sig = portrait.marks.map((m) => m.sigma_px);
     const pts = names.map(pointOf), c = fit.fit.camera;
     const proj0 = pts.map((p) => project(p, [rad(c.yaw_deg), rad(c.pitch_deg), rad(c.roll_deg), c.px_per_m, 0, 0]));
@@ -274,12 +280,17 @@ export function study({ only = null } = {}) {
     const front = { documented: true, marks: names.length, px_per_m: Math.round(cam[3] * 10) / 10, rms_px: r2(rms), fit_rms_px: recordRms,
       rms_pct: pct(rms / cam[3] / width), features: {} };
     for (const [feat, keys] of Object.entries(FEATURES)) {
-      const ks = keys.filter((k) => names.includes(k));
-      if (!ks.length) { front.features[feat] = { documented: false }; continue; }
+      const all = keys.filter((k) => names.includes(k));
+      if (!all.length) { front.features[feat] = { documented: false }; continue; }
+      // A mark under a beard or moustache is the reader's estimate of a landmark the picture does
+      // not show: its miss is reported beside the feature, never held to the 3 % bar.
+      const ks = all.filter((k) => !hiddenBy[k]);
+      const hidden = all.filter((k) => hiddenBy[k]).map((k) => ({ landmark: k, miss_pct: pct(miss[names.indexOf(k)] / cam[3] / width), hidden_by: hiddenBy[k] }));
+      if (!ks.length) { front.features[feat] = { landmarks: 0, hidden, ...(HELD.includes(feat) ? { within_3pct: null } : {}) }; continue; }
       const worst = ks.reduce((a, k) => (miss[names.indexOf(k)] > miss[names.indexOf(a)] ? k : a), ks[0]);
       const frac = miss[names.indexOf(worst)] / cam[3] / width;
       front.features[feat] = { landmarks: ks.length, worst: worst, max_pct: pct(frac),
-        ...(HELD.includes(feat) ? { within_3pct: frac <= LIMIT } : {}) };
+        ...(HELD.includes(feat) ? { within_3pct: frac <= LIMIT } : {}), ...(hidden.length ? { hidden } : {}) };
     }
     // As drawn: the walk's own face for this person (human-variation.js personVariation and
     // denseDelta on their body's rest), measured against the same marks, camera re-solved.
@@ -295,7 +306,7 @@ export function study({ only = null } = {}) {
       const drms = Math.sqrt(dmiss.reduce((acc, v) => acc + v * v, 0) / dmiss.length);
       const features = {};
       for (const feat of HELD) {
-        const ks = FEATURES[feat].filter((k) => names.includes(k));
+        const ks = FEATURES[feat].filter((k) => names.includes(k) && !hiddenBy[k]);
         if (ks.length) features[feat] = pct(Math.max(...ks.map((k) => dmiss[names.indexOf(k)])) / dcam[3] / width);
       }
       // How far the drawn landmarks stand from the fitted ones, after the best rigid placement.
@@ -497,7 +508,7 @@ export function kitSymmetry(kit) {
 
 // ---- the report ---------------------------------------------------------------------------
 export function summarise(heads) {
-  const s = { heads: heads.length, front: { documented: 0, within_3pct: 0 }, left_profile: { documented: 0, within_3pct: 0 }, right_profile: { documented: 0, within_3pct: 0 },
+  const s = { heads: heads.length, front: { documented: 0, within_3pct: 0, features_hidden: 0 }, left_profile: { documented: 0, within_3pct: 0 }, right_profile: { documented: 0, within_3pct: 0 },
     both_profiles: 0, front_only: 0 };
   for (const h of heads) {
     for (const v of ['front', 'left_profile', 'right_profile']) {
@@ -505,6 +516,7 @@ export function summarise(heads) {
       if (!view.documented) continue;
       s[v].documented++;
       if (HELD.every((f) => view.features[f]?.within_3pct !== false)) s[v].within_3pct++;
+      if (v === 'front') s.front.features_hidden += HELD.filter((f) => view.features[f]?.within_3pct === null).length;
     }
     if (h.views.left_profile.documented && h.views.right_profile.documented) s.both_profiles++;
     if (!h.views.left_profile.documented && !h.views.right_profile.documented) s.front_only++;
@@ -525,6 +537,7 @@ function build(only) {
         'Measured on the fitted shape the fitter defines (body rest, ageing, face_bias, build, held and fitted axes); the drawn face adds seeded draws on unfitted axes and traced deltas, not included.',
         'Profile marks are MediaPipe points on a profile picture, unreliable at a full turn; the silhouette band misses are the firmer reading.',
         'Front residuals mix the reader\'s or detector\'s mark error with the face\'s; the marks\' own sigma is 2 to 8 px.',
+        'A mark the portrait record flags hidden_by (a mouth under a moustache, a chin under a beard) is an estimate of a landmark the picture does not show: its miss is listed under the feature\'s `hidden` and never held to the bar; a feature with only hidden marks reads within_3pct null, not measurable, and the summary counts those as features_hidden.',
         'Missing-view uncertainty is a linearised posterior with the camera held; it covers the kit\'s axes only, not a real face outside them.',
       ],
       heads,

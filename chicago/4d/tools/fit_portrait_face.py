@@ -40,6 +40,7 @@ the proportions attested (AGENTS.md rule 12 read for a face); what a morph canno
 (spectacles, a moustache, hair) is listed in `not_modelled`, not claimed.
 """
 import argparse
+import functools
 import hashlib
 import json
 import pathlib
@@ -153,6 +154,32 @@ def landmarks():
     for k in ('ear_top', 'ear_lobe'):
         out[f'{k}_l'] = nearest(V[out[f'{k}_r']] * np.array([-1.0, 1.0, 1.0]))
     return out
+
+
+@functools.lru_cache(maxsize=None)
+def nose_foot():
+    """The foot of the columella: where a reader marks `subnasale` (T-4295).
+
+    landmarks()['subnasale'] is the hollow of the lip under the nose (the midline's deepest point
+    between the tip and the upper lip, MediaPipe's point 164), a height the skin bakers cut at. A
+    reader marks the subnasale where the nose meets the lip, MediaPipe's point 2, about 3 mm higher:
+    held to the hollow, the subnasale marks of 20 of 25 hand-marked portraits sat a median 1.9 % of
+    head width above the fitted face. This is the profile's own corner: going up from the hollow,
+    the first midline vertex from which the outline runs forward faster than it rises (the
+    columella's underside). The correspondence table puts MediaPipe's point 2 on the same vertex.
+    """
+    V, groups = read_base()
+    lm = landmarks()
+    hollow, tip = lm['subnasale'], lm['nose_tip']
+    body = np.array(sorted(groups['body']))
+    mid = body[(np.abs(V[body, 0]) < 0.012) & (V[body, 1] >= V[hollow, 1]) & (V[body, 1] <= V[tip, 1])]
+    # The profile only: the nostrils' floor lies behind it at the same height.
+    mid = np.array([v for v in mid if V[v, 2] >= V[mid[np.abs(V[mid, 1] - V[v, 1]) < 0.02], 2].max() - 0.03])
+    run = mid[np.argsort(V[mid, 1])]
+    for a, b in zip(run, run[1:]):
+        if V[b, 2] - V[a, 2] > V[b, 1] - V[a, 1]:
+            return int(a)
+    return int(hollow)
 
 
 def body_rest(asset):
@@ -280,6 +307,8 @@ def fit(person, portrait=None, *, yaw_starts=(-0.6, -0.3, 0.0, 0.3, 0.6)):
     header, refs, axes = load_kit()
     spec = {a['id']: a for a in json.loads(AXES.read_text())['axes']}
     lm = landmarks()
+    # T-4295: a reader's `subnasale` mark is the foot of the columella, not the lip's hollow.
+    lm = {**lm, 'subnasale': nose_foot()}
     names = [m['landmark'] for m in portrait['marks']]
     # T-3553: MediaPipe's points (`mp_<index>`), each on the skin vertex the correspondence
     # table names (tools/face_landmark_correspondence.py).

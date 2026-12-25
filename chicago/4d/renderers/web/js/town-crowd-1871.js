@@ -22,9 +22,10 @@
  * How many is a function of the hour and of the day (SUNDAY, WEEKDAY: people a metre of street, both
  * walks together, read between the hours given). Each person walks a stretch of their street (PATH_M)
  * one way, on the walk on their right, at a stroll or an errand's pace, and begins it again (crowd.js
- * `placeRoute`); each stretch begins and ends inside the building line beside it (fire-crowd.js
- * `withEnds`: out of a front, across the walk, and in at another), so nobody appears or vanishes in
- * the open street: they come out of a door and go in at one. A walker who comes near the visitor is
+ * `placeRoute`); each stretch begins and ends at a building's own door (`doors`, street-doors-1871.js:
+ * out of a front, across the walk, or the street, and in at another), so nobody appears or vanishes in
+ * the open street. Where a street has no door at one end they go out and come back; with none at
+ * either (a park, the lake front, open lots) they walk round, up one walk and down the other. A walker who comes near the visitor is
  * made a whole figure walking on (crowd-walkers.js), as the fire night's are.
  *
  * WHAT IT COSTS. Nothing past the crowd layer's own caps (CAPS[tier]: the nearest first, the town's
@@ -37,7 +38,8 @@
  * (the Sunday routines of inside_1871.json: church in the morning, dinner, the afternoon walk out,
  * the evening service); no source counts the 1871 streets' passers-by.
  */
-import { streetChains, alongChain, stretch, withEnds, toPath, seeded, ENDS_M } from './fire-crowd.js';
+import { streetChains, alongChain, stretch, withEnds, toPath, seeded, hash01, ENDS_M } from './fire-crowd.js';
+import { layWay, REACH_M, SET_BACK_M, DOOR_FADE_M } from './street-doors-1871.js';
 
 /** The business district (local east/north metres): Market Street to Michigan Avenue, the river to Van Buren. */
 export const DOWNTOWN = Object.freeze({ e0: 60, e1: 1140, n0: -1110, n1: 10, fringe_m: 80 });
@@ -203,6 +205,21 @@ function clearEnd(c, s, dir, inward, grid) {
   return null;
 }
 
+/** Whether a body walks straight from `p` to `q` clear of every post (a door's way to the walk, or across the street). */
+export function laneOpen(p, q, grid) {
+  if (!grid?.count) return true;
+  const de = q[0] - p[0], dn = q[1] - p[1], L2 = de * de + dn * dn, C = grid.cell, pad = POST_CLEAR_M + 0.6;
+  for (let i = Math.floor((Math.min(p[0], q[0]) - pad) / C); i <= Math.floor((Math.max(p[0], q[0]) + pad) / C); i++) {
+    for (let j = Math.floor((Math.min(p[1], q[1]) - pad) / C); j <= Math.floor((Math.max(p[1], q[1]) + pad) / C); j++) {
+      for (const x of grid.cells.get(postCell(i, j)) ?? []) {
+        const t = L2 > 0 ? Math.max(0, Math.min(1, ((x.e - p[0]) * de + (x.n - p[1]) * dn) / L2)) : 0;
+        if (Math.hypot(p[0] + de * t - x.e, p[1] + dn * t - x.n) < x.r + POST_CLEAR_M) return false;
+      }
+    }
+  }
+  return true;
+}
+
 /**
  * A lane ([[e, n], ...]) stepped aside round the posts it would walk through. `lo` and `hi` bound
  * the step to its right (+, toward the building line, as a walker on the right-hand walk has it)
@@ -307,9 +324,11 @@ export function districtShare(e, n, box = DOWNTOWN) {
  * within `pad` m of a running railway's clearance (trains-1871.js trackNear; null until the railway is
  * here, and read once a street then; asked first for a RAIL_CELL_M cell, so only the cells by a track
  * are read point by point): a stretch stops short of the tracks
- * (RAIL_SHORT_M) and goes in at the building there, so nobody walks a street across a railway.
+ * (RAIL_SHORT_M) and goes in at the building there, so nobody walks a street across a railway;
+ * `doors` the buildings' doors along the streets (street-doors-1871.js createStreetDoors; without it a
+ * stretch ends inside the building line, whatever stands there).
  */
-export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null, windows = null } = {}) {
+export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null, windows = null, doors = null } = {}) {
   const chains = streetChains(streets);
   // Disconnected pieces of one street share `paths` keys. Always visit those
   // pieces in source order, even when only one of them could reach the cut.
@@ -322,6 +341,8 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
   // without changing their seed indices. A route may start anywhere on a
   // segment and extend PATH_M[1] along the street in either direction.
   const sections = new Map();
+  // A door may lie REACH_M past where a stretch would end.
+  const span = PATH_M[1] + (doors ? REACH_M : 0);
   function sectionsOf(c) {
     if (sections.has(c)) return sections.get(c);
     const list = [];
@@ -329,8 +350,8 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
       last = first;
       while (last + 1 < c.pts.length && c.cum[last] - c.cum[first - 1] < PATH_M[0]) last++;
       let a = first - 1, b = last;
-      while (a > 0 && c.cum[first - 1] - c.cum[a] < PATH_M[1]) a--;
-      while (b < c.pts.length - 1 && c.cum[b] - c.cum[last] < PATH_M[1]) b++;
+      while (a > 0 && c.cum[first - 1] - c.cum[a] < span) a--;
+      while (b < c.pts.length - 1 && c.cum[b] - c.cum[last] < span) b++;
       let e0 = Infinity, n0 = Infinity, e1 = -Infinity, n1 = -Infinity;
       for (let i = a; i <= b; i++) {
         const [e, n] = c.pts[i];
@@ -394,6 +415,11 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     }
     return true;
   }
+  /** Whether the street may be walked from a to b metres along it, clear of a railway across it. */
+  function railFree(c, a, b) {
+    if (rail) for (let x = Math.min(a, b); x <= Math.max(a, b) + RAIL_STEP_M; x += RAIL_STEP_M) if (railAlong(c, x)) return false;
+    return true;
+  }
   const stats = { chains: chains.length, read: 0, people: 0, ms: 0 };
   let memo = null;
 
@@ -442,18 +468,28 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         if (!held || held.sig !== sig) {
           // Round what stands on the walk (Kevin 2026-12-14): never off it, a body's half-width in.
           const inner = c.width / 2 + 0.3, outer = c.width / 2 + Math.max(0.6, c.walk) - 0.3;
-          const start = clearEnd(c, s0, way, way, grid), end = clearEnd(c, s1, way, -way, grid);
-          if (start == null || end == null) { paths.set(key, { sig, clear: false }); continue; }
-          const ln = aroundPosts(stretch(c, start, end, side), grid, inner - side, outer - side);
-          paths.set(key, held = { sig, lane: ln, path: withEnds(c, start, end, ln), clear: laneClear(ln) });
+          const walkOf = (a, b) => aroundPosts(stretch(c, a, b, side), grid, inner - side, outer - side);
+          if (doors) {
+            // T-3553 (the owner, 2026-12-25, on the river front: people "fade in from nowehere"):
+            // out of a real door and in at one, never at a building line with no building on it.
+            const way = layWay(doors, c, s0, s1, { lane: walkOf, spot: (x, to) => { const [e, n, de, dn] = alongChain(c, x); return [e + dn * to * side, n - de * to * side]; }, deal: (d) => hash01(`${key}|${d.id}`),
+              open: (p, q) => laneOpen(p, q, grid) && laneClear([p, q]), free: (a, b) => railFree(c, a, b) });
+            paths.set(key, held = way && laneClear(way.path) ? { sig, ...way, clear: true } : { sig, clear: false });
+          } else {
+            const start = clearEnd(c, s0, way, way, grid), end = clearEnd(c, s1, way, -way, grid);
+            if (start == null || end == null) { paths.set(key, { sig, clear: false }); continue; }
+            const ln = walkOf(start, end);
+            paths.set(key, held = { sig, lane: ln, path: withEnds(c, start, end, ln), clear: laneClear(ln) });
+          }
         }
         if (!held.clear) continue;
         const [h0, h1] = held.lane;
         let be0 = Infinity, bn0 = Infinity, be1 = -Infinity, bn1 = -Infinity;
-        for (const [e, n] of held.lane) { be0 = Math.min(be0, e); be1 = Math.max(be1, e); bn0 = Math.min(bn0, n); bn1 = Math.max(bn1, n); }
+        for (const [e, n] of doors ? held.path : held.lane) { be0 = Math.min(be0, e); be1 = Math.max(be1, e); bn0 = Math.min(bn0, n); bn1 = Math.max(bn1, n); }
         list.push({ lane: held.lane, box: [be0, bn0, be1, bn1], row: { person: key, asset_id: who.asset_id, dress_of: who.person, activity: 'walk', far: true,
           at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-          path: held.path, lane: held.lane, ends_m: ENDS_M, minute, pace, load: null, kind, sightAt: minute >= 480 && minute < 1080 ? windowAt : null } });
+          path: held.path, lane: held.lane, ends_m: held.housed ? DOOR_FADE_M : ENDS_M, housed: !!held.housed,
+          ...(held.circuit ? { returnPath: held.path, circuit: true } : {}), minute, pace, load: null, kind, sightAt: minute >= 480 && minute < 1080 ? windowAt : null } });
       }
     }
     return list;
@@ -486,7 +522,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
       if (v.e < e0 - within || v.e > e1 + within || v.n < n0 - within || v.n > n1 + within) continue;
       // A lane is offset from the centre line by at most the half-road
       // and one walk. Allow another walk for the sidestep round a post.
-      const pad = c.width / 2 + 2 * Math.max(0.6, c.walk);
+      const pad = c.width / 2 + 2 * Math.max(0.6, c.walk) + (doors ? SET_BACK_M + 2 : 0);
       for (const part of sectionsOf(c)) {
         const gap = Math.max(part.e0 - v.e, v.e - part.e1, part.n0 - v.n, v.n - part.n1);
         const from = split.has(c.id) ? 0 : gap - pad;
@@ -506,7 +542,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
           for (const o of list) {
             const [be0, bn0, be1, bn1] = o.box;
             if (v.e < be0 - within || v.e > be1 + within || v.n < bn0 - within || v.n > bn1 + within) continue;
-            const d = toPath(o.lane, v.e, v.n);
+            const d = toPath(doors ? o.row.path : o.lane, v.e, v.n);
             if (d > within) continue;
             found.push({ ...o.row, d });
           }

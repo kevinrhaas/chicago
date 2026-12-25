@@ -33,6 +33,10 @@ which lights were on that evening. The opaque glass material approximates
 diffuse reflection. The [nursery display](HOME-PLANNING-DETAIL.md#glass-block-building-and-johns-manville)
 and the visitor’s path remain unchanged.
 
+T-4624. On a phone each wing read as one tinted sheet, because Light grouped the blocks nine to a
+pane. Light now groups four, and about a third of the blocks in both modes take a paint a tone lighter
+or deeper than their neighbors. The guide says the blocks were painted; how evenly is an estimate.
+
 ## Repeat the comparison
 
 Run `node tools/test_glass_views_1933.mjs` from `chicago/4d`. The test
