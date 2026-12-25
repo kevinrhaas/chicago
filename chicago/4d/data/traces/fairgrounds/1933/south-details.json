@@ -54,6 +54,11 @@
       "title": "Official Guide, 1933, p. 67, Home Planning Hall conifers",
       "reading": "Tall narrow evergreens bracket the entrance to Home Planning Hall. The heights and offsets from the entrance are estimates.",
       "url": "https://archive.org/details/officialguideboo00centu/page/n76/mode/1up"
+    },
+    {
+      "title": "Elmhurst History Museum print M79.11.66, Chrysler from the north steps",
+      "url": "https://hub.catalogit.app/elmhurst-history-museum/folder/entry/6dbb1ab0-a94c-11ec-b778-ad298ea8cc3e",
+      "reading": "Flat round parasols stand in a row on the paved ground east of the fountain pool, each with two or three striped folding chairs beside it. Their number, spacing and colours are estimates."
     }
   ],
   "notes": [
@@ -63,6 +68,14 @@
     "The low dark borders in the page 52 view are shown as clipped hedges. Species, height and lamp distance are estimates. Both sides break before the crossing walk."
   ],
   "sites": [
+    {"kind": "chair", "e": 2445.0, "n": -5455.72, "height": 0.92, "yaw": 328.5, "ref": 11, "color": "#c65835"},
+    {"kind": "chair", "e": 2446.52, "n": -5455.24, "height": 0.92, "yaw": 356.5, "ref": 11, "color": "#2b747f"},
+    {"kind": "chair", "e": 2441.56, "n": -5442.12, "height": 0.92, "yaw": 328.5, "ref": 11, "color": "#2b747f"},
+    {"kind": "chair", "e": 2443.09, "n": -5441.64, "height": 0.92, "yaw": 356.5, "ref": 11, "color": "#d8a23c"},
+    {"kind": "chair", "e": 2436.41, "n": -5429.07, "height": 0.92, "yaw": 328.5, "ref": 11, "color": "#d8a23c"},
+    {"kind": "chair", "e": 2437.93, "n": -5428.59, "height": 0.92, "yaw": 356.5, "ref": 11, "color": "#3f6f4a"},
+    {"kind": "chair", "e": 2432.78, "n": -5415.53, "height": 0.92, "yaw": 328.5, "ref": 11, "color": "#3f6f4a"},
+    {"kind": "chair", "e": 2434.31, "n": -5415.05, "height": 0.92, "yaw": 356.5, "ref": 11, "color": "#c65835"},
     {
       "kind": "flowerbed",
       "e": 2338.92,
@@ -2417,40 +2430,40 @@
     },
     {
       "kind": "poplar",
-      "e": 2429.83,
-      "n": -5440.19,
+      "e": 2448.13,
+      "n": -5426.69,
       "height": 6.8,
       "yaw": 255.78,
       "ref": 4
     },
     {
       "kind": "poplar",
-      "e": 2431.79,
-      "n": -5447.42,
+      "e": 2450.53,
+      "n": -5434.32,
       "height": 7.1,
       "yaw": 255.78,
       "ref": 4
     },
     {
       "kind": "poplar",
-      "e": 2433.75,
-      "n": -5454.65,
+      "e": 2452.93,
+      "n": -5441.95,
       "height": 7.6,
       "yaw": 255.78,
       "ref": 4
     },
     {
       "kind": "poplar",
-      "e": 2435.72,
-      "n": -5461.88,
+      "e": 2455.33,
+      "n": -5449.58,
       "height": 6.8,
       "yaw": 255.78,
       "ref": 4
     },
     {
       "kind": "poplar",
-      "e": 2437.68,
-      "n": -5469.12,
+      "e": 2457.73,
+      "n": -5457.22,
       "height": 7.1,
       "yaw": 255.78,
       "ref": 4
@@ -2488,35 +2501,15 @@
       "ref": 4
     },
     {
-      "kind": "hedge",
-      "e": 2419.53,
-      "n": -5399.57,
-      "height": 0.9,
-      "yaw": 252.88,
-      "ref": 2,
-      "width": 40.18,
-      "depth": 1.4
-    },
-    {
       "kind": "flowerbed",
-      "e": 2416.14,
-      "n": -5399.64,
+      "e": 2448.7,
+      "n": -5440.14,
       "height": 0.55,
       "yaw": 253.39,
       "ref": 4,
       "color": "#c65835",
       "width": 36.6,
       "depth": 1.55
-    },
-    {
-      "kind": "hedge",
-      "e": 2430.79,
-      "n": -5453.31,
-      "height": 0.85,
-      "yaw": 253.29,
-      "ref": 2,
-      "width": 35.08,
-      "depth": 1.6
     },
     {
       "kind": "shrub",
@@ -2552,16 +2545,16 @@
     },
     {
       "kind": "shrub",
-      "e": 2439.8,
-      "n": -5438.19,
+      "e": 2454.17,
+      "n": -5434.22,
       "height": 1.15,
       "yaw": 75.78,
       "ref": 4
     },
     {
       "kind": "shrub",
-      "e": 2444.01,
-      "n": -5444.46,
+      "e": 2460.28,
+      "n": -5446.98,
       "height": 1.15,
       "yaw": 75.78,
       "ref": 4
@@ -2584,16 +2577,16 @@
     },
     {
       "kind": "shrub",
-      "e": 2449.51,
-      "n": -5468.22,
+      "e": 2461.37,
+      "n": -5457.12,
       "height": 1.15,
       "yaw": 75.78,
       "ref": 4
     },
     {
       "kind": "standard",
-      "e": 2423.3,
-      "n": -5441.32,
+      "e": 2443.65,
+      "n": -5435.44,
       "height": 5.8,
       "yaw": 75.78,
       "ref": 2,
@@ -2601,8 +2594,8 @@
     },
     {
       "kind": "standard",
-      "e": 2433.87,
-      "n": -5472.7,
+      "e": 2452.35,
+      "n": -5463.1,
       "height": 5.8,
       "yaw": 75.78,
       "ref": 2,
@@ -2619,8 +2612,8 @@
     },
     {
       "kind": "standard",
-      "e": 2405.15,
-      "n": -5390.37,
+      "e": 2420.47,
+      "n": -5385.07,
       "height": 5.8,
       "yaw": 75.78,
       "ref": 2,
@@ -2628,8 +2621,8 @@
     },
     {
       "kind": "standard",
-      "e": 2415.96,
-      "n": -5418.55,
+      "e": 2434.3,
+      "n": -5409.03,
       "height": 5.8,
       "yaw": 75.78,
       "ref": 2,

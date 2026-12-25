@@ -11,6 +11,7 @@ import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors
   drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
 import { drawAirShow } from './air-show-1933.js';
 import { drawChrysler } from './chrysler-motors-1933.js';
+import { drawChryslerPool } from './chrysler-pool-1933.js';
 import { drawMuseum } from './museum-campus-1933.js';
 import { drawIslandExhibit } from './island-exhibits-1933.js';
 import { drawTemple } from './lagoon-temples-1933.js';
@@ -136,6 +137,7 @@ const facades = new Map([
   ['federal_building', drawFederal],
   ['maya_temple', drawMaya],
   ['chrysler_motors', drawChrysler],
+  ['chrysler_pool_1933', drawChryslerPool],
   ['air_show', drawAirShow],
   ['pabst_casino_1933', drawPabst],
   ['hollywood_1933', drawHollywoodStudios],
