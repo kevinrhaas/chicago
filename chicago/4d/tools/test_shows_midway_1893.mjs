@@ -56,7 +56,8 @@ for(const [id,draw] of showsMidway) {
     assert.equal(poles.size,arena?6:3);
     assert.equal(points.length%3,0);
     const count=points.length/3;
-    assert.ok(count<(light?6000:10500),id+' triangle budget');
+    // T-4576: the belvederes' caps are drawn as curved domes on Full (+848).
+    assert.ok(count<(light?6000:11400),id+' triangle budget');
     const peak=Math.max(...points.map(p=>p[2]))-datum;
     assert.ok(Math.abs(peak-(arena?23.23:14.92))<.01,id+' skyline');
     const rays=[centre(fp.pts),...decks.map(deck=>centre(deck.pts))];
