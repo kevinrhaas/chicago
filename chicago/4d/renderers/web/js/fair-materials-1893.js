@@ -5,6 +5,7 @@
 // deep reveals, horizontal rustication, sash and bandstand panels.
 import * as THREE from 'three';
 import { pigmentKey, pigments } from './fair-pigments.js';
+import { tagStaffRuns } from './staff-halls-1893.js';
 
 // The custom elevations build the skylights, metalwork and joinery from
 // solid faces, outside the sash atlas. Use the builders' own swatches so
@@ -61,6 +62,8 @@ function hallFinishes(geometry) {
     }
     faces[i]=faces[i+1]=faces[i+2]=kind;
   }
+  // T-4615: the walls of the staff halls, so no masonry photograph is laid on their plaster.
+  tagStaffRuns(faces,geometry.userData.staffRuns1893);
   geometry.setAttribute('aFairObject',new THREE.BufferAttribute(faces,1));
 }
 
@@ -122,12 +125,14 @@ function surfaceTile() {
 const varyings=/* glsl */`
 varying vec4 vFairFace; // planar metres, local height, subtype (-1 for cloth)
 varying vec4 vFairFinish; // staff, glazing, wood, gilt
+varying float vFairStaffHall; // 1 on a hall faced in staff (staff-halls-1893.js)
 `;
 const project=/* glsl */`
 {
   vec3 p=position;
   float kind=0.0, glass=0.0, wood=0.0, gold=0.0;
   float pale=smoothstep(.31,.65,color.r)*smoothstep(.34,.64,color.b/max(.01,color.r));
+  vFairStaffHall=0.0;
   #ifdef FAIR_FURNITURE
     kind=aFairObject;
     p*=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -159,6 +164,7 @@ const project=/* glsl */`
     wood=step(.4375,uv.x)*(1.0-step(.875,uv.x));
     pale*=step(.875,uv.x);
     kind=mod(aFairObject,8.);
+    vFairStaffHall=step(63.5,aFairObject);
     if(kind>.5) {
       pale=0.;
       if(kind<1.5 || kind>4.5) glass=1.;

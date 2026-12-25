@@ -8,6 +8,7 @@ import { terminalSheds } from './terminal-sheds-1893.js';
 import { intramural } from './intramural-1893.js';
 import { alleyRun } from './alley-run-1893.js';
 import { icTerminalRun } from './ic-terminal-run-1893.js';
+import { terminalYardQuads } from './terminal-yard-1893.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -22,7 +23,7 @@ const icHalf=14.75;
 // a mipmapped strip here carries all the tie tops and their shadows. The
 // extruded rails stay visible even when the individual ties blend together.
 function surface(kind,light) {
-  const stone=kind==='stone', open=kind==='open';
+  const stone=kind==='stone', open=kind==='open', cinder=kind==='cinder';
   const size=light?128:256, pixels=new Uint8Array(size*size*4);
   let seed=1893;
   const jitter=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
@@ -30,7 +31,12 @@ function surface(kind,light) {
   for (let j=0;j<size;j++) for (let i=0;i<size;i++) {
     const u=i/size,v=j/size;
     let rgb, lightness, alpha=255;
-    if (stone) {
+    if (cinder) {
+      // T-4615: the Terminal yard's filled ground, 4 m to the repeat: dark cinders with
+      // paler ash trodden into them (the tone is back-yards.js' earth_and_cinders).
+      rgb=[78,73,67];
+      lightness=jitter()*46+9*Math.sin(u*37+v*11)*Math.sin(v*29-u*7);
+    } else if (stone) {
       const course=Math.floor(v*8), brick=u*4+(course%2)*.5;
       const seam=Math.min(brick%1,v*8%1);
       rgb=[150,135,116];
@@ -603,6 +609,28 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[],{icR
     }
   }
   add(g.geometry(),'structure');
+  {
+    // T-4615: cinders from track to track across the Terminal's fan, under the ballast.
+    const xyz=[],uv=[],up=[],tri=[];
+    for (const corners of terminalYardQuads(doc.fair_rail.lines)) {
+      const i=xyz.length/3;
+      for (const [e,n] of corners) { xyz.push(e,ground(e,n)+.085,-n); uv.push(e/4,n/4); up.push(0,1,0); }
+      tri.push(i,i+1,i+2,i,i+2,i+3);
+    }
+    if (tri.length) {
+      const yard=new THREE.BufferGeometry();
+      yard.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+      yard.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      yard.setAttribute('normal',new THREE.Float32BufferAttribute(up,3));
+      yard.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(xyz.length/3).fill(1),1));
+      yard.setIndex(tri);
+      const map=surface('cinder',light);
+      const material=new THREE.MeshStandardMaterial({map,side:THREE.DoubleSide,roughness:.97});
+      material.addEventListener('dispose',()=>map.dispose());
+      confidence?.patch(material);
+      add(yard,'yard',material);
+    }
+  }
   for (const [kind,skin] of [['stone',wall],['ballast',ballast],['open',open]]) {
     const map=surface(kind,light);
     const material=new THREE.MeshStandardMaterial({map,side:THREE.DoubleSide,roughness:.96,

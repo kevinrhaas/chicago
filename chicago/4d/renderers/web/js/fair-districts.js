@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { smoothRuns } from './smooth-normals.js';
+import { STAFF_HALLS_1893 } from './staff-halls-1893.js';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
@@ -682,6 +683,16 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         }
       }
       geo.computeBoundingSphere();
+      // T-4615: which triangles belong to a hall faced in staff (fair-materials-1893.js).
+      if (halls) {
+        const runs = [];
+        let start = 0;
+        for (const r of ranges) {
+          if (STAFF_HALLS_1893.has(r.record.id) && r.end > start) runs.push([start, r.end]);
+          start = r.end;
+        }
+        if (runs.length) geo.userData.staffRuns1893 = runs;
+      }
       if (cloth.length) tagFairCloth(geo, cloth);
       const piece = new THREE.Mesh(geo,material);
       piece.name = 'context:fair:district:' + key;

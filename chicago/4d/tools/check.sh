@@ -10428,6 +10428,8 @@ step "Lowney’s 1893 shop retains an open columned walk and a recessed glazing 
   node tools/test_lowney_1893.mjs
 step "1893 Choral Hall has four flights and sixteen reachable doors (T-4466)" \
   node tools/test_choral_hall_1893.mjs
+step "1893 Court of Honor: Music Hall and the Casino, plain staff walls, the Terminal yard's cinders, the Peristyle bridge's balustrade (T-4615)" \
+  node tools/test_court_4615.mjs
 step "1893 Merchant Tailors keeps the public bridge approach and both stairways clear (T-4467)" \
   node tools/test_merchant_tailors_1893.mjs
 step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \
