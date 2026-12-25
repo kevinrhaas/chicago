@@ -197,8 +197,8 @@ function tipi(g,x,z,side,k,light) {
   // Painted lodges: a coloured ground at the foot and discs round the canvas.
   if(paint&&!light)for(let i=0;i<6;i++) {
     const a=i*Math.PI/3+.52, y=2.15, c=on(a,y,.045), rim=[];
-    for(let q=0;q<6;q++)rim.push(on(a+.19*Math.cos(q*Math.PI/3)*2.75/r(y)*.5,y+.34*Math.sin(q*Math.PI/3),.04));
-    for(let q=0;q<6;q++)g.tri(c,rim[q],rim[(q+1)%6],paint[i%2]);
+    for(let q=0;q<12;q++)rim.push(on(a+.19*Math.cos(q*Math.PI/6)*2.75/r(y)*.5,y+.34*Math.sin(q*Math.PI/6),.04));
+    for(let q=0;q<12;q++)g.tri(c,rim[q],rim[(q+1)%12],paint[i%2]);
   }
 }
 function grounds(g,earth,camp,light,block) {
