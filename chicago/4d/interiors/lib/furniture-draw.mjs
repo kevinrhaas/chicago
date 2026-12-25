@@ -38,7 +38,10 @@ export const FIT_ACROSS = 1.15, FIT_OUT = 1.5;
 /** The fit of a generated piece that knows its own size (models.json glb.size), else null. */
 export function fitOf(spec) {
   const g = spec?.glb?.size;
-  return g ? { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2], run: runOf(spec) } : null;
+  if (!g) return null;
+  const fit = { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2], run: runOf(spec) };
+  if (spec.glb.bay) Object.assign(fit, { bay: true, overlap: spec.glb.bay.overlap ?? 0, H: g[1] });   // T-4587: one bay repeated along the slot (fitBays)
+  return fit;
 }
 /** How short a run's plain middle may be drawn, as a part of its own length, before the piece
  * is scaled down whole instead. */
@@ -76,6 +79,46 @@ export function fitGenerated(src, so, out, oo, fit) {
   out[oo + 4] = 0; out[oo + 5] = s; out[oo + 6] = 0; out[oo + 7] = 0;
   out[oo + 8] = nx * s; out[oo + 9] = 0; out[oo + 10] = nz * s; out[oo + 11] = 0;
   out[oo + 12] = src[so + 12]; out[oo + 13] = src[so + 13]; out[oo + 14] = src[so + 14]; out[oo + 15] = 1;
+}
+/** T-4587: how many whole bays of a generated piece drawn as one bay (models.json glb.bay: a
+ * counter's, back bar's or shelving's four-to-six-foot section) fill a slot `w` metres long: the
+ * nearest whole number, at least one, so each bay is stretched or shrunk along the run by under
+ * half a bay. Bays overlap by `overlap` of their width (glb.bay.overlap: the top's overhang past
+ * the body at both ends, so the bodies abut and the tops lap). */
+export function baysIn(w, W, overlap = 0) {
+  return Math.max(1, Math.round((w - W * overlap) / (W * (1 - overlap))));
+}
+/** The bays of every instance of a draw (its instance capacity). */
+export function bayCount(matrix, instances, fit) {
+  let n = 0;
+  for (const i of instances) n += baysIn(Math.hypot(matrix[i * 16], matrix[i * 16 + 2]) * fit.nw, fit.W, fit.overlap ?? 0);
+  return n;
+}
+/** How much higher every other bay stands (m), so two lapped tops never share a plane and flicker. */
+export const BAY_LIFT_M = 0.003;
+/**
+ * T-4587: a long run (a shop counter, a bar, a back bar, shelving: 1.5 to 7 m in the plan) drawn
+ * from a generated piece made as ONE bay: the bay repeated end to end along the slot, never one
+ * piece stretched. baysIn bays, the bodies abutting and the tops lapped by glb.bay.overlap, all
+ * scaled along the run alike so the run ends where the plan's does, and up and out from the wall
+ * as fitGenerated scales a piece (its own size, unless that passes the footprint's depth by more
+ * than FIT_OUT); every other bay a hair taller (BAY_LIFT_M). Writes the bays' matrices from
+ * `out[oo]` and answers how many.
+ */
+export function fitBays(src, so, out, oo, fit) {
+  const ax = Math.hypot(src[so], src[so + 2]), az = Math.hypot(src[so + 8], src[so + 10]);
+  const f = fit.overlap ?? 0, w = ax * fit.nw, d = az * fit.nd, n = baysIn(w, fit.W, f);
+  const sx = w / (fit.W * (n * (1 - f) + f)), pitch = fit.W * (1 - f) * sx, bw = fit.W * sx;
+  const s = Math.min(1, fit.nd < 0.1 ? 1 : FIT_OUT * d / fit.D);
+  const ux = ax ? src[so] / ax : 1, uz = ax ? src[so + 2] / ax : 0, nx = az ? src[so + 8] / az : 0, nz = az ? src[so + 10] / az : 1;
+  for (let j = 0; j < n; j++) {
+    const o = oo + j * 16, along = -w / 2 + bw / 2 + j * pitch, sy = j % 2 && fit.H ? s * (1 + BAY_LIFT_M / (fit.H * s)) : s;
+    out[o] = ux * sx; out[o + 1] = 0; out[o + 2] = uz * sx; out[o + 3] = 0;
+    out[o + 4] = 0; out[o + 5] = sy; out[o + 6] = 0; out[o + 7] = 0;
+    out[o + 8] = nx * s; out[o + 9] = 0; out[o + 10] = nz * s; out[o + 11] = 0;
+    out[o + 12] = src[so + 12] + ux * along; out[o + 13] = src[so + 13]; out[o + 14] = src[so + 14] + uz * along; out[o + 15] = 1;
+  }
+  return n;
 }
 export function regionPatch(shader) {
   shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
@@ -334,10 +377,12 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
   const meshes = inst.draws.map((d, k) => {
     const gen = genOf(d, k), off = !gen && !!modelKit.generatedOf?.(d.model);
     const n = d.instances.length;
+    const fit = gen ? fitOf(modelKit.kit.models[d.model]) : null;
+    const cap = fit?.bay ? bayCount(inst.instances.matrix, d.instances, fit) : n;
     const patterned = !gen && !!d.cloth && !!modelKit.cloth;
-    const geo = gen ? gen.geometry : patterned ? clothGeometry(modelKit.geometryOf(d.model, d.cls), n) : modelKit.geometryOf(d.model, d.cls);
+    const geo = gen ? gen.geometry : patterned ? clothGeometry(modelKit.geometryOf(d.model, d.cls), cap) : modelKit.geometryOf(d.model, d.cls);
     if (patterned) d = { ...d, tints: d.ctints };
-    const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : patterned ? clothMaterialOf(d.cls, d.model) : materialOf(d.cls), n);
+    const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : patterned ? clothMaterialOf(d.cls, d.model) : materialOf(d.cls), cap);
     mesh.name = `interior_furniture:${d.model}:${d.cls}`;
     mesh.renderOrder = renderOrder;
     mesh.castShadow = false; mesh.receiveShadow = true;
@@ -345,9 +390,9 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // a generated piece takes its own region tints (models.mjs regionTintOf), or none
     const tints = gen ? (d.gtints ?? null) : d.tints, tinted = !!tints;
-    if (gen) d = { ...d, tints: tints ?? d.tints, fit: fitOf(modelKit.kit.models[d.model]) };
-    for (let j = 0; j < n; j++) {
-      const t = d.tints.subarray(j * 3, j * 3 + 3);
+    if (gen) d = { ...d, tints: tints ?? d.tints, fit };
+    for (let j = 0; j < cap; j++) {
+      const t = d.tints.subarray((j % n) * 3, (j % n) * 3 + 3);
       mesh.setColorAt(j, tinted ? colour.setRGB(t[0], t[1], t[2]) : colour.setRGB(1, 1, 1));
     }
     mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null, generated: !!gen, off, tinted, d, cloth: patterned };
@@ -369,7 +414,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       }
       const geo = gen.companions.get(cls);
       if (!geo) continue;
-      const n = d.instances.length, mesh = new THREE.InstancedMesh(geo, materialOf(cls), n);
+      const n = d.fit?.bay ? bayCount(inst.instances.matrix, d.instances, d.fit) : d.instances.length, mesh = new THREE.InstancedMesh(geo, materialOf(cls), n);
       mesh.name = `interior_furniture:${withId}:${cls}`;
       mesh.renderOrder = renderOrder;
       mesh.castShadow = false; mesh.receiveShadow = true;
@@ -390,11 +435,13 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     for (let j = 0; j < d.instances.length; j++) {
       const i = d.instances[j];
       if (rooms && !rooms.has(inst.instances.room[i])) continue;
-      if (d.fit) fitGenerated(inst.instances.matrix, i * 16, im, n * 16, d.fit);
-      else im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
-      if (ic && mesh.userData.furniture?.tinted !== false) ic.set(d.tints.subarray(j * 3, j * 3 + 3), n * 3);
-      if (ac) ac.array.set(d.cloth.subarray(j * 2, j * 2 + 2), n * 2);
-      n++;
+      // T-4587: a bay piece writes its bays, all with the instance's tint
+      const k = d.fit?.bay ? fitBays(inst.instances.matrix, i * 16, im, n * 16, d.fit) : 1;
+      if (d.fit && !d.fit.bay) fitGenerated(inst.instances.matrix, i * 16, im, n * 16, d.fit);
+      else if (!d.fit) im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
+      if (ic && mesh.userData.furniture?.tinted !== false) for (let b = 0; b < k; b++) ic.set(d.tints.subarray(j * 3, j * 3 + 3), (n + b) * 3);
+      if (ac) for (let b = 0; b < k; b++) ac.array.set(d.cloth.subarray(j * 2, j * 2 + 2), (n + b) * 2);
+      n += k;
     }
     if (ac) ac.needsUpdate = true;
     mesh.count = n;

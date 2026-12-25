@@ -41,7 +41,10 @@ async function boot({ hour = null } = {}) {
 
 function rowOf(b) {
   return { id: b.id, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m,
-    bearing: b.bearing_deg ?? 0, base: b.base_m ?? 0 };
+    bearing: b.bearing_deg ?? 0, base: b.base_m ?? 0,
+    // T-4587: the town's row facts as interior-entry.js recordOfRow reads them, so an attached
+    // building is planned with its party walls (blank), as in the town, and not detached
+    row: { row: b.row, sheet_storeys: b.sheet_storeys } };
 }
 
 const tick = (n = 1) => { for (let i = 0; i < n; i++) { entry.update(1 / 30); world.follow?.(camera.position); } };

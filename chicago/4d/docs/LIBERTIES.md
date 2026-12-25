@@ -52418,6 +52418,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4449.
 **Recorded:** 2026-12-20.
 
+### L-1871-shop-fittings-4587 — 1871 shop counters, bars and shelving drawn as repeated bays from AI-drawn pieces
+**Decision:** On computers, the 1871 shops' and saloons' fittings are drawn from AI-drawn reference pieces of about 1865: the shop and trade counter (one panelled counter serves both), the bar counter, the back bar, stock and wall shelving (pine and walnut), the shoe store's pigeonhole shelving (as the letter case), the barber's chair (as the leather chair), the grocer's balance scales and its weights. A counter or shelving longer than its piece repeats the piece in whole bays, lapped where the top overhangs, so a long run reads as one fitting and no bay is stretched. Phones keep the drawn-by-code pieces. The show case, the copying press and the walnut counter keep their code pieces (glass, stand and making failed).
+**Evidence:** None for any one shop. The period's fittings are known in general from trade catalogues and photographs (registered, unread); no record says what any 1871 shop held.
+**What is reconstructed:** Every piece's form (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449), its size, the bay length and lap, and the barber chair's pedestal (such chairs may postdate 1871).
+**How to resolve:** Replace a piece with one drawn from a period catalogue plate or photograph of a Chicago shop interior, when read.
+**Ticket:** T-4587.
+**Recorded:** 2026-12-25.
+
 ### L-1871-household-pieces-4453 — Some 1871 houses get a cradle, a high chair, a reed organ, a loveseat or a footstool
 **Decision:** Place seven household pieces in the 1871 houses' rooms: in the parlour a loveseat (in 40% of parlours where it fits), a parlour reed organ (30%) and a footstool (60%, the sitting room too); a high chair in 25% of dining rooms; a cradle in 15% of chambers; a coffee mill on the kitchen table and a washboard in the wash room in every house. Each is drawn on computers from an AI-drawn reference piece of the 1870s.
 **Evidence:** Kevin, 2026-12-20 (the card "Fill 1871's new kinds"). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record says which house held which.

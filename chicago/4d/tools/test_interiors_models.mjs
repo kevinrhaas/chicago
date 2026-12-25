@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as M from '../interiors/lib/models.mjs';
-import { createModelKit, furnitureOf, fitGenerated, fitOf, runPatch, RUN_MIN } from '../interiors/lib/furniture-draw.mjs';
+import { createModelKit, furnitureOf, fitGenerated, fitOf, runPatch, RUN_MIN, fitBays, baysIn } from '../interiors/lib/furniture-draw.mjs';
 import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
 import { prepareEntry } from '../interiors/lib/door.mjs';
@@ -374,6 +374,39 @@ test('the slice from every 0.15 m of its walk: within 60 draws and 150,000 trian
   // the far goods left out where a stair sees eleven rooms; most of the walk keeps every draw
   assert.ok(dropped / n < 0.1, `${dropped} of ${n} stands leave draws out`);
   console.log(`  # ${n} stands; ${dropped} leave furniture draws out (at most ${worst}); at most ${most} triangles`);
+});
+
+// T-4587: a shop counter, bar, back bar or shelving 1.5 to 7 m long is drawn from a generated piece
+// made as one bay: whole bays repeated end to end that fill the plan's run exactly, bodies abutting.
+test('a generated bay piece fills a long run with whole bays, end to end, each its own height', () => {
+  for (const overlap of [0, 0.07]) {
+    const fit = fitOf({ size: [3.0, 0.95, 0.75], glb: { size: [1.25, 0.95, 0.7], bay: overlap ? { overlap } : true } });
+    assert.ok(fit.bay);
+    assert.equal(baysIn(0.9, 1.25, overlap), 1);
+    assert.equal(baysIn(5.0, 1.25), 4);
+    for (const [w, yaw] of [[1.5, 0], [3.0, 0.7], [5.4, Math.PI / 2], [7.0, -2.1]]) {
+      // the plan's matrix (models.mjs instancesOf): x across scaled to the run over the model's width
+      const c = Math.cos(yaw), s = Math.sin(yaw), kx = w / 3.0;
+      const src = new Float32Array([c * kx, 0, -s * kx, 0, 0, 1, 0, 0, s, 0, c, 0, 10, 0.2, -4, 1]);
+      const out = new Float32Array(16 * 8), n = fitBays(src, 0, out, 0, fit);
+      assert.equal(n, baysIn(w, 1.25, overlap));
+      const bays = [];
+      for (let j = 0; j < n; j++) {
+        const o = j * 16, sx = Math.hypot(out[o], out[o + 2]);
+        assert.ok(Math.abs(out[o + 5] - 1) < 0.01, 'each bay at its own height');
+        assert.ok(sx > 0.66 && sx < 1.5, `bay ${j} of a ${w} m run stretched ${sx.toFixed(2)}`);
+        bays.push([(out[o + 12] - 10) * c - (out[o + 14] + 4) * s, sx * 1.25, out[o + 5]]);
+        assert.ok(Math.abs(out[o + 13] - 0.2) < 1e-6);
+      }
+      // the first and last end where the run does; neighbours' bodies abut (their tops lap by the overlap)
+      assert.ok(Math.abs(bays[0][0] - bays[0][1] / 2 + w / 2) < 1e-4, 'the run starts at its end');
+      assert.ok(Math.abs(bays[n - 1][0] + bays[n - 1][1] / 2 - w / 2) < 1e-4, 'the run ends at its end');
+      for (let j = 1; j < n; j++) {
+        assert.ok(Math.abs(bays[j][0] - bays[j - 1][0] - bays[j][1] * (1 - overlap)) < 1e-4, 'bays end to end');
+        assert.notEqual(bays[j][2], bays[j - 1][2], 'lapped tops never in one plane');
+      }
+    }
+  }
 });
 
 test('the page\'s module: an instanced draw a (model, class), the kit shared and kept, the view packed', async () => {
