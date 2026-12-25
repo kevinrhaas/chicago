@@ -9,9 +9,9 @@ const railTop=.245, deck=.135;
 // T-4603. The traced paints are dark enough to read as black slabs in shade.
 // The same hues, as gloss paint reads by day. Newberry 2779 shows the lining,
 // the 6100 and the LMS on the British engine; no picture gives a colour.
-const livery={burlington:'#4a6150',scot:'#97353a',capitol:'#40618a',mexican:'#58694a',freight:'#33393a'};
-const gilt='#e3c27c', truck='#3f4647', journal='#596163';
-const mahogany='#7b553b', ceiling='#e6dcc3', plush=['#5d7057','#7d3f3b'], shade='#c8b68a';
+const livery={burlington:'#667f64',scot:'#842d33',capitol:'#4f7099',mexican:'#75845c',freight:'#3d4445'};
+const gilt='#e3c27c', truck='#5c6567', journal='#7b8486';
+const mahogany='#a87850', ceiling='#f6eed8', plush=['#86a07b','#b0615a'], shade='#d9c79b';
 const digits={
   3:[[[.08,.93],[.64,.97],[.83,.79],[.66,.55],[.35,.52],[.69,.49],[.84,.22],[.65,.04],[.09,.08]]],
   X:[[[.05,.97],[.85,.03]],[[.05,.03],[.85,.97]]]
@@ -542,7 +542,7 @@ function coaches(axis,start,part,count,api,type,word,datum) {
       // The post office has broad blank end panels, inset doors and a
       // group of three lights by the mail catcher (compare CB&Q 1926).
       const l=a+(mail?5.25:1.36),r=b-(mail?5.25:1.36),z=2.035,h=3.085;
-      side(a,b,1.06,1.225,iron);
+      side(a,b,1.06,1.225,truck);
       side(l,r,1.225,1.91,body);
       side(l,r,1.91,1.944,brass);
       if (light) side(l,r,1.944,z,body);
@@ -627,7 +627,7 @@ function coaches(axis,start,part,count,api,type,word,datum) {
     // The room behind the glass: floor, pale ceiling, end bulkheads, seats
     // back to back along the aisle and a row of ceiling lamps.
     const l=a+(mail?5.25:1.36), r=b-(mail?5.25:1.36), sky=eave-.02;
-    lid(l,r,-w,w,1.24,'#6d5d50');
+    lid(l,r,-w,w,1.24,'#8e7a68');
     lid(l,r,w,-w,sky,ceiling);
     quad([l,-w,1.24],[l,w,1.24],[l,w,sky],[l,-w,sky],mahogany);
     quad([r,-w,1.24],[r,w,1.24],[r,w,sky],[r,-w,sky],mahogany,true);
@@ -639,7 +639,7 @@ function coaches(axis,start,part,count,api,type,word,datum) {
           const p=s*.36,q=s*(w-.13),hi=2.44,x=t+.13;
           quad([t,p,1.6],[t,q,1.6],[t,q,hi],[t,p,hi],cloth,s>0);
           quad([x,p,1.6],[x,q,1.6],[x,q,hi],[x,p,hi],cloth,s<0);
-          quad([t,p,hi],[x,p,hi],[x,q,hi],[t,q,hi],'#c9bb9c',s<0);
+          quad([t,p,hi],[x,p,hi],[x,q,hi],[t,q,hi],'#ece2c8',s<0);
         }
       }
       for (let j=0;j<(light?3:6);j++) {

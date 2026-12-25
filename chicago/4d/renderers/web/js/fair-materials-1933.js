@@ -421,8 +421,8 @@ const railBed=pigments([0x746f62]), ties=pigments([0x655442]);
 const platform=pigments([0xa49781,0xbdb5a6,0xd7d0b9,0xbcb8ab]);
 // T-4603. The rooms seen through the exhibited cars' windows: wood lining, seat
 // plush and blinds, a painted ceiling; and the coal in the tenders.
-const carWood=pigments([0x7b553b,0x6d5d50,0x8a7a5e]), carCloth=pigments([0x5d7057,0x7d3f3b,0xc8b68a,0xc9bb9c]);
-const carCeiling=pigments([0xe6dcc3]), tenderCoal=pigments([0x2b2e30,0x474c4e]);
+const carWood=pigments([0xa87850,0x8e7a68,0x8a7a5e]), carCloth=pigments([0x86a07b,0xb0615a,0xd9c79b,0xece2c8]);
+const carCeiling=pigments([0xf6eed8]), tenderCoal=pigments([0x2b2e30,0x474c4e]);
 const bridgeIron=pigments([0x20232b]);
 // T-4592. Enchanted Island's miniature railroad (island-railway-1933.js):
 // stone ballast, timber sleepers, the coaches' wooden seats and painted steel.
