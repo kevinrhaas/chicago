@@ -8047,6 +8047,10 @@ step "the lake front's piles wear the finer pile only in the two nearest cells w
   node tools/test_pile_close_level_1871.mjs
 selftest "the pile close level's cap binds and a cell left fine is put back on Light" \
   node tools/test_pile_close_level_1871.mjs --self-test
+step "the 1871 lake front's crib tops face the sky and wear the depot yard's own fill, one ground with it" \
+  node tools/test_crib_earth_1871.mjs
+selftest "the crib-top check fires on tops wound away from the eye and on tops left in the repeated photograph" \
+  node tools/test_crib_earth_1871.mjs --self-test
 step "the 1871 fronts' arch hoods and rolled awnings are lit as curves" \
   node tools/test_fronts_round_shading_1871.mjs
 selftest "the fronts' round-shading check fires on flat-lit hoods and rolls" \
