@@ -363,6 +363,29 @@ test('1904, sampled: houses and carriage houses dressed, every object graded and
   assert.ok(tally.three >= tally.rooms * 0.95, `${tally.three} of ${tally.rooms} rooms in three layers or more`);
 });
 
+// T-4588: the 1904 round centre table is 0.75 m across in the 1 m slot every centre table shares
+// (dressing-kit.json `tops`): it takes no cover (a square cloth hid the whole piece) and what is
+// set on it stands inside its round top, not out over the slot's corners.
+test('1904: a round centre table stays bare of a cover and holds its things within its own top', () => {
+  const shells = read('interiors/shells/1904.json');
+  let tables = 0, things = 0;
+  for (const h of shells.houses.filter((_, i) => i % 2 === 0)) {
+    const r = generateMansionPlan(h, lib[1904], [], { sourceIds });
+    if (!r.ok) continue;
+    const d = dress(r.plan, 1904);
+    for (const s of d.plan.slots.filter((x) => x.piece === 'center_table')) {
+      tables++;
+      for (const f of d.plan.fittings.filter((x) => x.on === s.id && x.place !== 'under')) {
+        assert.notEqual(f.piece, 'table_cover', `${h.id}: a cover on ${s.id}`);
+        const reach = Math.hypot(f.at[0] - s.at[0], f.at[1] - s.at[1]) + Math.hypot(f.footprint[0], f.footprint[1]) / 2;
+        assert.ok(reach <= 0.375 + 1e-6, `${h.id}: ${f.piece} reaches ${reach.toFixed(3)} m from the middle of ${s.id}`);
+        things++;
+      }
+    }
+  }
+  assert.ok(tables >= 20 && things >= 20, `${tables} centre tables, ${things} things on them`);
+});
+
 test('the checks bite: a listed tag, a stain over nothing and a thing standing in a door are found', () => {
   const { plan, template: form } = plan1871(buildings.find((x) => x.id === SLICE));
   const d = dress(plan, 1871, form);

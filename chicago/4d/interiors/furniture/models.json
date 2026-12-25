@@ -14802,9 +14802,9 @@
     "credit": "AI-drawn reference picture of a c.1900 round oak parlour centre table (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     0.754,
-     0.76,
-     0.755
+     0.744,
+     0.75,
+     0.745
     ],
     "media": "media/83d0a94ab951a8375408b86e3b0e172fb792eb670a1b9030f6b4746da47f96ac.glb",
     "bytes": 445348
@@ -15079,9 +15079,9 @@
     "credit": "AI-drawn reference picture of a c.1900 oak commode washstand, the pitcher and bowl of the drawing trimmed off the model (the room sets its own) (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     0.849,
-     0.78,
-     0.501
+     0.871,
+     0.8,
+     0.514
     ],
     "media": "media/cfaaf024f5eea972e42d69a83cee68d0b2b23fa3f174cc4c38f901502b933902.glb",
     "bytes": 361640

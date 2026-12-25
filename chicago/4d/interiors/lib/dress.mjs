@@ -278,10 +278,18 @@ export function dressPlan(plan, opts) {
     .sort((a, b) => (b.kind === 'street_door') - (a.kind === 'street_door'));
   const shuffle = (xs) => xs.map((x) => [R.next(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 
+  // T-4588: a host drawn smaller than its slot (the kit's `tops`: the 1904 round centre table,
+  // 0.75 m across in the 1 m slot every year's centre table shares) holds what is set on it
+  // within its own top, and a top named bare takes no cover, so the piece itself shows.
+  const topOf = (s) => (kit.tops ?? []).find((t) => t.host === s.piece && plan.year >= t.years[0] && plan.year <= t.years[1]) ?? null;
+
   function lampsOn(r, s) {
     const { n, u } = frame(s), out = [];
+    // on a top of its own, only a lamp that stands on it takes room: a pendant hung over the
+    // middle of a 0.5 m top would leave no place beside it
+    const over = topOf(s) ? floorOf(r) + s.height_m + 0.6 : Infinity;
     for (const l of plan.lamps ?? []) {
-      if (l.room !== r.id || !Array.isArray(l.at) || l.at.length !== 3) continue;
+      if (l.room !== r.id || !Array.isArray(l.at) || l.at.length !== 3 || l.at[1] > over) continue;
       const dx = l.at[0] - s.at[0], dz = l.at[2] - s.at[1];
       const t = dx * u[0] + dz * u[1], q = dx * n[0] + dz * n[1];
       if (Math.abs(t) <= s.footprint[0] / 2 + 0.05 && Math.abs(q) <= s.footprint[1] / 2 + 0.05) out.push([t - 0.15, t + 0.15]);
@@ -295,7 +303,8 @@ export function dressPlan(plan, opts) {
     const y = floorOf(r);
     if (P === 'on') {
       for (const s of host ? [host] : hostsOf(r, piece.hosts ?? [])) {
-        const { n, u } = frame(s), W = s.footprint[0], D = s.footprint[1];
+        const { n, u } = frame(s), top = topOf(s)?.top;
+        const W = top ? Math.min(top[0], s.footprint[0]) : s.footprint[0], D = top ? Math.min(top[1], s.footprint[1]) : s.footprint[1];
         const w = Math.min(w0, W * 0.9), d = Math.min(d0, D * 0.9);
         if (w < w0 * 0.5) continue;
         const shelf = s.tags.some((x) => SHELF_TAGS.has(x)) && s.height_m > 1.4;
@@ -326,7 +335,7 @@ export function dressPlan(plan, opts) {
     }
     if (P === 'cover') {
       for (const s of hostsOf(r, piece.hosts ?? [])) {
-        if (covered.has(s.id)) continue;
+        if (covered.has(s.id) || topOf(s)?.bare) continue;
         const { n, u } = frame(s), o = piece.overhang_m ?? 0;
         let w = Math.max(0.2, s.footprint[0] + 2 * o), d = Math.max(0.2, s.footprint[1] + 2 * o);
         let at = s.at;
