@@ -39,7 +39,7 @@ export function fitOf(spec) {
   const g = spec?.glb?.size;
   if (!g) return null;
   const fit = { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2] };
-  if (spec.glb.bay) fit.bay = true;   // T-4587: one bay repeated along the slot (fitBays)
+  if (spec.glb.bay) Object.assign(fit, { bay: true, overlap: spec.glb.bay.overlap ?? 0, H: g[1] });   // T-4587: one bay repeated along the slot (fitBays)
   return fit;
 }
 /**
@@ -61,34 +61,40 @@ export function fitGenerated(src, so, out, oo, fit) {
   out[oo + 12] = src[so + 12]; out[oo + 13] = src[so + 13]; out[oo + 14] = src[so + 14]; out[oo + 15] = 1;
 }
 /** T-4587: how many whole bays of a generated piece drawn as one bay (models.json glb.bay: a
- * counter's, back bar's or shelving's four-foot section) fill a slot `w` metres long: the nearest
- * whole number, at least one, so each bay is stretched or shrunk along the run by under half a bay. */
-export function baysIn(w, W) {
-  return Math.max(1, Math.round(w / W));
+ * counter's, back bar's or shelving's four-to-six-foot section) fill a slot `w` metres long: the
+ * nearest whole number, at least one, so each bay is stretched or shrunk along the run by under
+ * half a bay. Bays overlap by `overlap` of their width (glb.bay.overlap: the top's overhang past
+ * the body at both ends, so the bodies abut and the tops lap). */
+export function baysIn(w, W, overlap = 0) {
+  return Math.max(1, Math.round((w - W * overlap) / (W * (1 - overlap))));
 }
 /** The bays of every instance of a draw (its instance capacity). */
 export function bayCount(matrix, instances, fit) {
   let n = 0;
-  for (const i of instances) n += baysIn(Math.hypot(matrix[i * 16], matrix[i * 16 + 2]) * fit.nw, fit.W);
+  for (const i of instances) n += baysIn(Math.hypot(matrix[i * 16], matrix[i * 16 + 2]) * fit.nw, fit.W, fit.overlap ?? 0);
   return n;
 }
+/** How much higher every other bay stands (m), so two lapped tops never share a plane and flicker. */
+export const BAY_LIFT_M = 0.003;
 /**
  * T-4587: a long run (a shop counter, a bar, a back bar, shelving: 1.5 to 7 m in the plan) drawn
  * from a generated piece made as ONE bay: the bay repeated end to end along the slot, never one
- * piece stretched. baysIn(slot, bay) bays, each scaled along the run to fill the slot exactly
- * (so the run ends where the plan's does), and up and out from the wall as fitGenerated scales
- * a piece (its own size, unless that passes the footprint's depth by more than FIT_OUT). Writes
- * the bays' matrices from `out[oo]` and answers how many.
+ * piece stretched. baysIn bays, the bodies abutting and the tops lapped by glb.bay.overlap, all
+ * scaled along the run alike so the run ends where the plan's does, and up and out from the wall
+ * as fitGenerated scales a piece (its own size, unless that passes the footprint's depth by more
+ * than FIT_OUT); every other bay a hair taller (BAY_LIFT_M). Writes the bays' matrices from
+ * `out[oo]` and answers how many.
  */
 export function fitBays(src, so, out, oo, fit) {
   const ax = Math.hypot(src[so], src[so + 2]), az = Math.hypot(src[so + 8], src[so + 10]);
-  const w = ax * fit.nw, d = az * fit.nd, n = baysIn(w, fit.W), bw = w / n;
-  const s = Math.min(1, fit.nd < 0.1 ? 1 : FIT_OUT * d / fit.D), sx = bw / fit.W;
+  const f = fit.overlap ?? 0, w = ax * fit.nw, d = az * fit.nd, n = baysIn(w, fit.W, f);
+  const sx = w / (fit.W * (n * (1 - f) + f)), pitch = fit.W * (1 - f) * sx, bw = fit.W * sx;
+  const s = Math.min(1, fit.nd < 0.1 ? 1 : FIT_OUT * d / fit.D);
   const ux = ax ? src[so] / ax : 1, uz = ax ? src[so + 2] / ax : 0, nx = az ? src[so + 8] / az : 0, nz = az ? src[so + 10] / az : 1;
   for (let j = 0; j < n; j++) {
-    const o = oo + j * 16, along = -w / 2 + (j + 0.5) * bw;
+    const o = oo + j * 16, along = -w / 2 + bw / 2 + j * pitch, sy = j % 2 && fit.H ? s * (1 + BAY_LIFT_M / (fit.H * s)) : s;
     out[o] = ux * sx; out[o + 1] = 0; out[o + 2] = uz * sx; out[o + 3] = 0;
-    out[o + 4] = 0; out[o + 5] = s; out[o + 6] = 0; out[o + 7] = 0;
+    out[o + 4] = 0; out[o + 5] = sy; out[o + 6] = 0; out[o + 7] = 0;
     out[o + 8] = nx * s; out[o + 9] = 0; out[o + 10] = nz * s; out[o + 11] = 0;
     out[o + 12] = src[so + 12] + ux * along; out[o + 13] = src[so + 13]; out[o + 14] = src[so + 14] + uz * along; out[o + 15] = 1;
   }

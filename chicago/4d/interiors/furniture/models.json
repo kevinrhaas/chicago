@@ -14616,6 +14616,422 @@
     "media": "media/f4c364c59a7a79d450e0b3f55bd5accc3116ddc827953339552dec38841262a5.glb",
     "bytes": 295880
    }
+  },
+  "shop_counter_gshop_counter_drawn": {
+   "family": "carcase",
+   "size": [
+    3.0,
+    0.95,
+    0.75
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 1,
+    "cols": 4,
+    "top_t": 0.04,
+    "overhang": 0.03
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/shop_counter_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shop_counter",
+    "credit": "AI-drawn reference picture of an 1870s pine shop counter (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.667,
+     0.95,
+     0.629
+    ],
+    "bay": {
+     "overlap": 0.07
+    },
+    "media": "media/05312751e46f743304695bfc38cf4299d01e45cead2deb9ee3273899bdfe4699.glb",
+    "bytes": 328188
+   }
+  },
+  "trade_counter_gshop_counter_drawn": {
+   "family": "carcase",
+   "size": [
+    2.4,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 3,
+    "top_t": 0.05,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/shop_counter_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shop_counter",
+    "credit": "AI-drawn reference picture of an 1870s pine shop counter (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.667,
+     0.95,
+     0.629
+    ],
+    "bay": {
+     "overlap": 0.07
+    },
+    "media": "media/05312751e46f743304695bfc38cf4299d01e45cead2deb9ee3273899bdfe4699.glb",
+    "bytes": 328188
+   }
+  },
+  "bar_counter_gbar_counter_drawn": {
+   "family": "carcase",
+   "size": [
+    3.6,
+    1.1,
+    0.7
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 6,
+    "top_t": 0.06,
+    "overhang": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.55,
+      0.4,
+      0.32
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/bar_counter_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bar_counter",
+    "credit": "AI-drawn reference picture of an 1870s walnut saloon bar (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.584,
+     1.1,
+     0.703
+    ],
+    "bay": {
+     "overlap": 0.12
+    },
+    "media": "media/f79476e889586d73b43012eaf11e994499e226f0ba4daf7e8bea090a6e9c2e89.glb",
+    "bytes": 403604
+   }
+  },
+  "back_bar_gback_bar_drawn": {
+   "family": "shelving",
+   "size": [
+    2.4,
+    2.4,
+    0.5
+   ],
+   "params": {
+    "shelves": 4,
+    "back": true,
+    "top": true,
+    "foot": 0.9
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/back_bar_drawn.glb",
+    "source": "reconstructed:ai-drawn reference back_bar",
+    "credit": "AI-drawn reference picture of an 1870s walnut saloon back bar (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.798,
+     2.4,
+     0.82
+    ],
+    "bay": {
+     "overlap": 0.03
+    },
+    "media": "media/c35acb14e8368a17e4bb6290b581df05d65e2074c1f0d20f6fe950439965c267.glb",
+    "bytes": 319288
+   }
+  },
+  "stock_shelves_gstock_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.1,
+    0.45
+   ],
+   "params": {
+    "shelves": 5,
+    "back": false
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/stock_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference stock_shelves",
+    "credit": "AI-drawn reference picture of an 1870s open pine store shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.649,
+     2.1,
+     0.322
+    ],
+    "bay": {
+     "overlap": 0.06
+    },
+    "media": "media/31dfa85eaf5de4cbb43653ed78afabbe28454cee13da2164d6afd58866137aaa.glb",
+    "bytes": 345164
+   }
+  },
+  "wall_shelves_gwall_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.4,
+    0.4
+   ],
+   "params": {
+    "shelves": 6,
+    "back": true,
+    "top": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/wall_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference wall_shelves",
+    "credit": "AI-drawn reference picture of an 1870s pine store wall shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.86,
+     2.4,
+     0.435
+    ],
+    "bay": {
+     "overlap": 0.045
+    },
+    "media": "media/77e9fed8ed7c0a4e30e4df5a890fcea75c58965c7db746f251084a5f272f191e.glb",
+    "bytes": 317196
+   }
+  },
+  "wall_shelves_gwalnut_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.4,
+    0.4
+   ],
+   "params": {
+    "shelves": 6,
+    "back": true,
+    "top": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/walnut_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference walnut_shelves",
+    "credit": "AI-drawn reference picture of an 1870s walnut store wall shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.938,
+     2.4,
+     0.513
+    ],
+    "bay": {
+     "overlap": 0.05
+    },
+    "media": "media/c7d1de11d9ba04bad94d14b7e598d00e05bc60e7e2326fa593a0a46cb8d117b2.glb",
+    "bytes": 320920
+   }
+  },
+  "letter_case_gshoe_shelves_drawn": {
+   "family": "shelving",
+   "size": [
+    1.0,
+    1.8,
+    0.4
+   ],
+   "params": {
+    "shelves": 8,
+    "uprights": 5,
+    "back": true,
+    "top": true,
+    "foot": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1871/shoe_shelves_drawn.glb",
+    "source": "reconstructed:ai-drawn reference shoe_shelves",
+    "credit": "AI-drawn reference picture of an 1870s shoe-store pigeonhole shelving (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.455,
+     1.8,
+     0.261
+    ],
+    "bay": {
+     "overlap": 0.05
+    },
+    "media": "media/8e93fa016693747b74a36be04c53164576c06187b7b33f9697066e92981c8724.glb",
+    "bytes": 376364
+   }
+  },
+  "leather_chair_gbarber_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather"
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/barber_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference barber_chair",
+    "credit": "AI-drawn reference picture of an 1870s barber's chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.611,
+     1.25,
+     0.993
+    ],
+    "media": "media/2b80635d3951e6cade9897348080c1bd173152f3de54d854a805072448e49260.glb",
+    "bytes": 405080
+   }
+  },
+  "scales_gscales_drawn": {
+   "family": "machine",
+   "size": [
+    0.5,
+    0.9,
+    0.4
+   ],
+   "params": {
+    "style": "scales"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "metal": {
+     "wants": "brass"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/scales_drawn.glb",
+    "source": "reconstructed:ai-drawn reference scales",
+    "credit": "AI-drawn reference picture of an 1870s grocer's balance on its stand (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.037,
+     0.9,
+     0.553
+    ],
+    "media": "media/c864a4cd82ee46ec1046c90a338d8977cfea8d959da8b97b498687da4cb5b78d.glb",
+    "bytes": 679388
+   }
+  },
+  "weights_gweights_drawn": {
+   "family": "stack",
+   "size": [
+    0.25,
+    0.1,
+    0.15
+   ],
+   "params": {
+    "n": 5,
+    "round": true
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "fairbanks_1831",
+   "note": "brass counterpoise weights for the scale",
+   "glb": {
+    "file": "1871/weights_drawn.glb",
+    "source": "reconstructed:ai-drawn reference weights",
+    "credit": "AI-drawn reference picture of an 1870s set of brass weights (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.174,
+     0.12,
+     0.049
+    ],
+    "media": "media/f73ebb37022a4878c43cc50d1297eebb523fc8fa953c81a43a61437d84dac22f.glb",
+    "bytes": 297952
+   }
   }
  },
  "authored_kinds": {
@@ -17709,6 +18125,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "scales"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "scales_gscales_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "scales"
@@ -18074,6 +18504,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "shop_counter"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "shop_counter_gshop_counter_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "shop_counter"
@@ -18398,6 +18842,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "stock_shelves"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "stock_shelves_gstock_shelves_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "stock_shelves"
@@ -18648,6 +19106,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "trade_counter"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "trade_counter_gshop_counter_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "trade_counter"
@@ -18786,6 +19258,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "wall_shelves"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "wall_shelves_gwall_shelves_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "wall_shelves"
@@ -18959,6 +19445,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "weights"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "weights_gweights_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "weights"
@@ -19163,6 +19663,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "bar_counter"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "bar_counter_gbar_counter_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "bar_counter"
@@ -19172,6 +19686,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "back_bar"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "back_bar_gback_bar_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "back_bar"
@@ -19181,6 +19709,13 @@
    {
     "years": [
      1860,
+     1895
+    ],
+    "model": "leather_chair_gbarber_chair_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "leather_chair"
@@ -19222,6 +19757,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "letter_case"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "letter_case_gshoe_shelves_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "letter_case"
@@ -19258,6 +19807,40 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "wall_shelves",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "wall_shelves_gwalnut_shelves_drawn",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     }
+    }
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "wall_shelves",

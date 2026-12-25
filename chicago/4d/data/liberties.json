@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1724,
+  "count": 1725,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104487,6 +104487,40 @@
       ],
       "work_refs": [
         "T-4449"
+      ]
+    },
+    {
+      "id": "L-1871-shop-fittings-4587",
+      "title": "1871 shop counters, bars and shelving drawn as repeated bays from AI-drawn pieces",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, the 1871 shops' and saloons' fittings are drawn from AI-drawn reference pieces of about 1865: the shop and trade counter (one panelled counter serves both), the bar counter, the back bar, stock and wall shelving (pine and walnut), the shoe store's pigeonhole shelving (as the letter case), the barber's chair (as the leather chair), the grocer's balance scales and its weights. A counter or shelving longer than its piece repeats the piece in whole bays, lapped where the top overhangs, so a long run reads as one fitting and no bay is stretched. Phones keep the drawn-by-code pieces. The show case, the copying press and the walnut counter keep their code pieces (glass, stand and making failed)."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for any one shop. The period's fittings are known in general from trade catalogues and photographs (registered, unread); no record says what any 1871 shop held."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every piece's form (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”), its size, the bay length and lap, and the barber chair's pedestal (such chairs may postdate 1871)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a piece with one drawn from a period catalogue plate or photograph of a Chicago shop interior, when read."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4587"
       ]
     },
     {
