@@ -56,6 +56,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
     }
     for (const mesh of city.group.children) {
+      // The Wild West company is a group of actors, checked by its own tests (T-4633).
+      if (!mesh.geometry) continue;
       const positions = mesh.geometry.getAttribute('position');
       assert.ok(positions.array.every(Number.isFinite),mesh.name);
       if (mesh.name.startsWith('context:fair:district:')) {
@@ -109,7 +111,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
       // At the Court the street flags and flags on the buildings must
       // respond to the same gust. Non-cloth vertices have a zero span.
-      const cloth=city.group.children.filter(m=>m.geometry.hasAttribute('aFairCloth'));
+      const cloth=city.group.children.filter(m=>m.geometry?.hasAttribute('aFairCloth'));
       assert.ok(cloth.some(m=>m.name.includes(':district:')));
       assert.ok(cloth.some(m=>m.name.includes(':administration-')));
       assert.equal(cloth.filter(m=>m.isInstancedMesh).reduce((n,m)=>n+m.count,0),95);

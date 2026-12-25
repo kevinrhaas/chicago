@@ -361,7 +361,7 @@ for (const detail of ['full', 'light']) {
   await loading;
   assert.equal(act.group.children.length, 0, 'no late attachment after disposal');
 }
-report.push('mounted review, race and salute');
+report.push('mounted review, race, Buffalo Hunt and salute');
 
 // T-4431: the rolling chair stations stand on the fair's paving, outside every building, clear of the
 // walkers' lanes, each with its booth's footprint and two attendants' posts.
