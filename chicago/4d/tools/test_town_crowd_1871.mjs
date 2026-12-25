@@ -403,6 +403,20 @@ for (const tier of ['full', 'balanced', 'light']) {
   assert.deepEqual(housed.outdoors(places['South Water and LaSalle'], 600, 1560), all.slice(0, 1560));
   checks++;
 
+  // Kevin again, 2026-12-25, White Street by the lake ("again people disappearing at the end of walks"):
+  // at both ends of every street in the city, not only where he stood.
+  {
+    const city = townWith(doors), seen = new Map();
+    let ends = 0;
+    for (const c of fc.streetChains(streets)) for (const p of [c.pts[0], c.pts.at(-1)]) {
+      ends++;
+      for (const o of city.outdoors({ e: p[0], n: p[1] }, 90, Infinity)) seen.set(o.person, o);
+    }
+    const loose = [...seen.values()].filter((o) => !o.circuit && !(indoors(o.path[0]) && indoors(o.path.at(-1))));
+    ok(ends > 2000 && seen.size > 50000 && loose.length === 0, `nobody's walk ends in the open at any of the city's ${ends} street ends (${loose.length} of ${seen.size})`);
+    report.push(`street ends: ${ends}, ${seen.size} people, ${loose.length} whose walk ends in the open, ${[...seen.values()].filter((o) => o.circuit).length} who walk round`);
+  }
+
   // The fire night and the days after: out of houses that stand, or an end the crowd layer keeps out of sight (`open`).
   const fire = createFireMap(read('../data/fire/1871.json')), clock = af.afterClock();
   const catchAt = (e, n) => fire.catchAt(e, n), burnt = ([e, n], m) => { const t = catchAt(e, n); return t !== null && Number.isFinite(t) && t <= m; };
