@@ -354,8 +354,10 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       const back = dir > 0 ? innerStart : innerEnd, zb = z(back);
       const top = Math.fround(wTop - zp);
       const shape = new THREE.Shape();
-      shape.moveTo(-half - dress.wall, -0.4); shape.lineTo(half + dress.wall, -0.4);
-      shape.lineTo(half + dress.wall, top); shape.lineTo(-half - dress.wall, top); shape.closePath();
+      // its ends stop 2 cm short in the earth: at the walls' full width the south one stood 1 cm inside the foot passage
+      const xe = half + dress.wall - 0.02;
+      shape.moveTo(-xe, -0.4); shape.lineTo(xe, -0.4);
+      shape.lineTo(xe, top); shape.lineTo(-xe, top); shape.closePath();
       for (const section of sections) {
         const hole = new THREE.Path();
         hole.moveTo(...section[0]);

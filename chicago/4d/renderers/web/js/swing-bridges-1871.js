@@ -314,50 +314,53 @@ export function buildSpanGeometry(r) {
   const parts = [];
   const half = r.span / 2 - 0.1, W = r.W, Y = r.y, road = r.road;
   const P = (t, off, y) => [t, y, off];
+  // The emitter's beams are sized by their half thickness (bridge_dress), so the turned span's are too: at
+  // half that, a bridge thinned as it began to swing (the 1871 smooth sweep, 2026-12-24).
+  const bar = (a, b, t, color, h = t) => beam(parts, a, b, 2 * t, color, 2 * h);
   // The deck and its edge stringers, the floor beams under it.
   box(parts, [0, Y - 0.06, 0], [2 * half, 0.12, W], C.plank);
-  for (const s of [-1, 1]) beam(parts, P(-half, s * (W / 2 - 0.15), Y - 0.3), P(half, s * (W / 2 - 0.15), Y - 0.3), 0.3, C.timber);
+  for (const s of [-1, 1]) bar(P(-half, s * (W / 2 - 0.15), Y - 0.303), P(half, s * (W / 2 - 0.15), Y - 0.303), 0.3, C.timber);
   const panels = Math.max(6, 2 * Math.round(r.span / 9));
-  for (let k = 0; k <= panels; k++) { const t = -half + (2 * half * k) / panels; beam(parts, P(t, -W / 2, Y - 0.35), P(t, W / 2, Y - 0.35), 0.16, C.timber); }
+  for (let k = 0; k <= panels; k++) { const t = -half + (2 * half * k) / panels; bar(P(t, -W / 2, Y - 0.35), P(t, W / 2, Y - 0.35), 0.16, C.timber); }
   // The footway railings, a post every 2.2 m.
   for (const s of [-1, 1]) {
     const off = s * (W / 2 - 0.1);
-    beam(parts, P(-half, off, Y + 1.1), P(half, off, Y + 1.1), 0.07, C.timber);
-    beam(parts, P(-half, off, Y + 0.58), P(half, off, Y + 0.58), 0.045, C.timber);
+    bar(P(-half, off, Y + 1.1), P(half, off, Y + 1.1), 0.07, C.timber);
+    bar(P(-half, off, Y + 0.58), P(half, off, Y + 0.58), 0.045, C.timber);
     const posts = Math.max(2, Math.round((2 * half) / 2.2));
-    for (let k = 0; k <= posts; k++) { const t = -half + (2 * half * k) / posts; beam(parts, P(t, off, Y), P(t, off, Y + 1.18), 0.07, C.timber); }
+    for (let k = 0; k <= posts; k++) { const t = -half + (2 * half * k) / posts; bar(P(t, off, Y), P(t, off, Y + 1.18), 0.07, C.timber); }
   }
   // The trusses: an iron lattice girder, or two timber bowstrings deepest over the pivot.
   if (r.iron) {
     const depth = 2.7, n = Math.max(8, 2 * Math.round(r.span / 3.2));
     for (const s of [-1, 1]) {
       const off = s * road / 2, a0 = -half + 2.2, a1 = half - 2.2;
-      beam(parts, P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.12, C.iron);
-      beam(parts, P(a0, off, Y + depth), P(a1, off, Y + depth), 0.13, C.iron);
-      beam(parts, P(-half, off, Y + 0.2), P(a0, off, Y + depth), 0.13, C.iron);
-      beam(parts, P(half, off, Y + 0.2), P(a1, off, Y + depth), 0.13, C.iron);
+      bar(P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.12, C.iron);
+      bar(P(a0, off, Y + depth), P(a1, off, Y + depth), 0.13, C.iron);
+      bar(P(-half, off, Y + 0.2), P(a0, off, Y + depth), 0.13, C.iron);
+      bar(P(half, off, Y + 0.2), P(a1, off, Y + depth), 0.13, C.iron);
       for (let k = 0; k < n; k++) {
         const t0 = a0 + ((a1 - a0) * k) / n, t1 = a0 + ((a1 - a0) * (k + 1)) / n;
-        beam(parts, P(t0, off, Y + 0.2), P(t1, off, Y + depth), 0.035, C.iron);
-        beam(parts, P(t1, off, Y + 0.2), P(t0, off, Y + depth), 0.035, C.iron);
+        bar(P(t0, off, Y + 0.2), P(t1, off, Y + depth), 0.035, C.iron);
+        bar(P(t1, off, Y + 0.2), P(t0, off, Y + depth), 0.035, C.iron);
       }
     }
   } else {
     const { rise, panels: n, at } = bowstring(r.span, half), arch = (t) => Y + at(t);
     for (const s of [-1, 1]) {
       const off = s * road / 2;
-      beam(parts, P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.2, C.timber);
+      bar(P(-half, off, Y + 0.2), P(half, off, Y + 0.2), 0.2, C.timber);
       for (let k = 0; k <= n; k++) {
         const t = -half + (2 * half * k) / n;
         if (k < n) {
           const t1 = -half + (2 * half * (k + 1)) / n;
-          beam(parts, P(t, off, Y + 0.3), P(t1, off, arch(t1) - 0.15), 0.07, C.timber);
-          beam(parts, P(t1, off, Y + 0.3), P(t, off, arch(t) - 0.15), 0.07, C.timber);
+          bar(P(t, off, Y + 0.3), P(t1, off, arch(t1) - 0.15), 0.07, C.timber);
+          bar(P(t1, off, Y + 0.3), P(t, off, arch(t) - 0.15), 0.07, C.timber);
         }
-        if (k === 0 || k === n) beam(parts, P(t, off, Y + 0.2), P(t, off, arch(t)), 0.12, C.timber);
+        if (k === 0 || k === n) bar(P(t, off, Y + 0.2), P(t, off, arch(t)), 0.12, C.timber);
       }
     }
-    beam(parts, P(0, -road / 2, Y + rise - 0.15), P(0, road / 2, Y + rise - 0.15), 0.1, C.timber);
+    bar(P(0, -road / 2, Y + rise - 0.15), P(0, road / 2, Y + rise - 0.15), 0.1, C.timber);
   }
   // The bowed chords, the round iron rods under them and the lamps' posts, as the shut bridge has them (bridge-curves-1871.js).
   parts.push(curvedParts(r, half));
