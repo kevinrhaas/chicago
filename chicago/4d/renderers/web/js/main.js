@@ -3695,6 +3695,7 @@ async function boot() {
     fireState.doc = doc;   // T-4149: its refuges and goods, for the crowd's refugees
     fireState.engine = createCityFire({ doc, parent: scene3d, context: () => contextCity, buildings: () => buildings,
       tier: () => api.humans?.tier ?? 'full', groundAt: (e, n) => terrain.surfaceHeight(e, n) });
+    if (fireState.hulls) fireState.engine.setHulls(fireState.hulls);
     fireState.engine.onFire((iso) => { for (const fn of fireState.listeners) { try { fn(iso); } catch { /* its own */ } } });
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
     const engine = fireState.engine, burntTree = (e, n) => engine.treeBurnt(e, n);
@@ -3741,6 +3742,8 @@ async function boot() {
     onFire(fn) { fireState.listeners.add(fn); try { fn(api.fire.time()); } catch { /* its own */ } return () => fireState.listeners.delete(fn); },
     /** When the fire reaches a place (local east/north metres): 'YYYY-MM-DDTHH:MM', or null where it never burned. */
     async catchAt(e, n) { return (await fireEngine())?.catchTime(e, n) ?? null; },
+    /** The river's burning hulls (fleet.js): fn(iso) lists them as fire records, or null. */
+    setHulls(fn) { fireState.hulls = fn; fireState.engine?.setHulls(fn); },
     /** What the fire is doing at a place at the fire time: { phase: 'none'|'before'|'burning'|'burnt', heat, minutesToFront, … }. */
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
     // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
@@ -4155,6 +4158,9 @@ async function boot() {
     lowMem, detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    // T-4644 (Kevin, 2026-12-25: "the boats are not burning?"): the Great Fire's clock. Left out until
+    // now, so in the app no hull ever burned or was towed clear (set further down; read each frame).
+    fire: () => api.fire ?? null,
     // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
     // are taken out past its quays and through its swing bridges, her hands aboard with her.
     city: () => api.contextCity ?? null,

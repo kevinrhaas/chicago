@@ -1,3 +1,7 @@
+## Boats in the Great Fire (T-4644)
+
+The nine vessels Andreas lists as lost now burn on the river, and the other hulls at burnt quays are gone before the fire is on both banks. Until this change no hull burned or left in the running app: the boats were never handed the fire's clock, and their test supplied its own. Go to the Great Fire at 1:58 am on the main river by Rush Street. Unverified: frame time on a real GPU and a physical phone (the pictures are SwiftShader). The saved hulls fade out at their quays; no tug is drawn taking them.
+
 ## Clothes in the rain, near and far (T-4328)
 
 People down the street wear the same damp, mud, dust and wear as their whole figure up close: the middle bodies and the cards take each person's own garment state (garment-weather.js `personWeather`, `crowdSlotColours`), so walking up to someone in the rain changes no shade. A coachman's livery coat and hat soak and dry like the rest of his clothes, and passengers inside a closed cab stay dry. Unverified: frame time and memory on a real GPU (the pictures are SwiftShader), and shelter under awnings is not modelled; the distant teams' cards (traffic-cards.js) still take no weather.

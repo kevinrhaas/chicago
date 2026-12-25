@@ -28,10 +28,11 @@
  * canvas furled. In winter the harbour is shut (Andreas II p. 73: closed at least three months),
  * so nothing is at anchor or under way, and the river's hulls lie up under snow.
  *
- * THE FIRE. On the fire clock (api.fire), the nine vessels Andreas II p. 77 lists as destroyed
- * burn where they lie when the fire reaches their quay, and are left black hulks burnt to the
- * deck (Colbert and Chamberlin p. 280: "black hulks of vessels"); every other hull on a quay the
- * fire reached is gone before it comes ("escaped by being towed up the North Branch").
+ * THE FIRE (fleet-fire.js). On the fire clock (api.fire), the nine vessels Andreas II p. 77 lists
+ * as destroyed burn where they lie, with their own flames, smoke and light (city-fire.js setHulls),
+ * their masts burning down, and are left black hulks burnt to the deck (Colbert and Chamberlin
+ * p. 280: "black hulks of vessels"); every other hull on a quay the fire reached is gone before it
+ * comes ("escaped by being towed up the North Branch"). A hull out with the visitor is in neither.
  */
 import * as THREE from 'three';
 import { prepareStaticTemplate } from './upload-release.js';
@@ -39,6 +40,7 @@ import { vesselMaterial, vesselLight } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
 import { createFleetHelm, easeHeel } from './fleet-helm.js';
 import { patchRiverWater } from './river-water-1871.js';
+import { FIRE_FROM, RAIN_FROM, TOWED_AHEAD_MIN, WHOLE_M, catchPlaces, hullBurn, hullCatch, hullHeights, hullRecord, poseHullRecord } from './fleet-fire.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -57,13 +59,22 @@ const RETIER_S = 1.2;
 const ROPE_GAIN = 1.6;
 /** The small stuff (ratlines, running gear) is gone this far inside the near band's edge (a hull's half length). */
 const FINE_INSET_M = 30;
-/** A hull on a quay the fire reached is towed away this many minutes before it gets there. */
-const TOWED_AHEAD_MIN = 45;
+/** A hull towed clear of the fire fades from the water over this long (s), never at a stroke. */
+const TOWED_FADE_S = 5;
+/** Her masts burn down in this many steps of her lines (each step rewrites the still hulls' rigging). */
+const RIG_STEP_M = 3;
 const SET_STATES = new Set(['schooner', 'schooner3']);
 
 const GRADE = { attested: 'attested', inferred: 'inferred', reconstructed: 'reconstructed' };
 
-/** The vessel material, taught the instance's topside paint and its char (aFleet.x) and burn line (aFleet.y). */
+/** Value noise over a hull, for her ragged burnt edge and the coals in her. */
+const CHAR_GLSL = `float fleetHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+float fleetNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(fleetHash(i), fleetHash(i + vec2(1.0, 0.0)), f.x), mix(fleetHash(i + vec2(0.0, 1.0)), fleetHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+`;
+/** The vessel material, taught the instance's topside paint its char (aFleet.x), burn line (aFleet.y) and heat (aFleet.w). */
 function fleetMaterial(confidence) {
   const mat = vesselMaterial({ seed: 1871, confidence, weathered: true });
   mat.name = 'fleet-1871';
@@ -72,13 +83,16 @@ function fleetMaterial(confidence) {
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
     prev.call(mat, shader, renderer);
-    shader.vertexShader = 'attribute vec3 aFleet;\nvarying vec3 vFleet;\n' + shader.vertexShader
+    shader.vertexShader = 'attribute vec4 aFleet;\nvarying vec4 vFleet;\nvarying vec3 vFleetAt;\n' + shader.vertexShader
       .replace('#include <color_vertex>', `#include <color_vertex>
   #ifdef USE_INSTANCING_COLOR
   vColor.xyz = mix(vColor.xyz, color.xyz, step(0.5, aKind));   // only the planking takes the paint
   #endif
-  vFleet = aFleet;`);
-    shader.fragmentShader = 'varying vec3 vFleet;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+  vFleet = aFleet;
+  vFleetAt = position;`);
+    shader.fragmentShader = `varying vec4 vFleet;
+varying vec3 vFleetAt;
+${CHAR_GLSL}` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
   // Between the two details (and fading out far off), a complementary screen-door: z > 0 keeps
   // the pixels under z, z < 0 the rest; 1 keeps all.
   if (vFleet.z < 0.999) {
@@ -86,13 +100,26 @@ function fleetMaterial(confidence) {
     if (vFleet.z >= 0.0 ? hz >= vFleet.z : hz < -vFleet.z) discard;
   }
   if (vFleet.x > 0.001) {
-    if (vFleet.x > 0.5 && vVesselY > vFleet.y) discard;
+    // What stands over the burn line has burnt away, its edge ragged; the line comes down her
+    // masts to her rail (fleet-fire.js hullBurn).
+    float fRag = fleetNoise(vFleetAt.xz * 1.7) * 0.9 + fleetNoise(vFleetAt.xz * 6.1) * 0.35;
+    float fOver = vFleet.y - fRag * 0.8 - vFleetAt.y;
+    if (fOver < 0.0) discard;
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.03, 0.027), smoothstep(0.0, 1.0, vFleet.x));
   }
-  #include <emissivemap_fragment>`);
+  #include <emissivemap_fragment>
+  if (vFleet.w > 0.003) {
+    // Alight: coals along what is burning away and in the seams of her planking, the rest of her
+    // black against her own flames. Dimmer by night, as the night's exposure brightens them.
+    float fUp = vFleet.y - vFleetAt.y;
+    float fSeam = fleetNoise(vec2(vFleetAt.x * 0.55 + vFleetAt.z, vFleetAt.y * 5.0)) * 0.6 + fleetNoise(vFleetAt.xz * 3.1 + 7.0) * 0.5;
+    float fEdge = 1.0 - smoothstep(0.05, 0.55, fUp);
+    float fCoals = 0.55 * smoothstep(0.74, 1.0, fSeam) * (1.0 - smoothstep(0.4, 5.0, fUp)) + 0.5 * fEdge * smoothstep(0.35, 0.8, fSeam);
+    totalEmissiveRadiance += vec3(1.0, 0.17, 0.02) * vFleet.w * fCoals * mix(0.3, 1.0, uVesselLight) * step(0.15, vFleetAt.y);
+  }`);
   };
   const key = mat.customProgramCacheKey;
-  mat.customProgramCacheKey = () => `${key.call(mat)}|fleet-1871-v3`;
+  mat.customProgramCacheKey = () => `${key.call(mat)}|fleet-1871-v4`;
   return mat;
 }
 
@@ -106,15 +133,16 @@ function fleetDepthMaterial() {
   const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   mat.name = 'fleet-1871-depth';
   mat.onBeforeCompile = (shader) => {
-    shader.vertexShader = 'attribute vec3 aFleet;\nvarying float vFleetZ;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFleetZ = aFleet.z;');
-    shader.fragmentShader = 'varying float vFleetZ;\n' + shader.fragmentShader.replace('void main() {', `void main() {
+    shader.vertexShader = 'attribute vec4 aFleet;\nvarying float vFleetZ;\nvarying float vFleetUp;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFleetZ = aFleet.z;\n  vFleetUp = aFleet.y - position.y;');
+    shader.fragmentShader = 'varying float vFleetZ;\nvarying float vFleetUp;\n' + shader.fragmentShader.replace('void main() {', `void main() {
+  if (vFleetUp < 0.0) discard;   // her masts burnt away
   if (vFleetZ < 0.999) {
     float hz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     if (vFleetZ >= 0.0 ? hz >= vFleetZ : hz < -vFleetZ) discard;
   }`);
   };
-  mat.customProgramCacheKey = () => 'fleet-1871-depth-v1';
+  mat.customProgramCacheKey = () => 'fleet-1871-depth-v2';
   return mat;
 }
 
@@ -219,7 +247,7 @@ export function createFleet({
       pose: { e: rec.e ?? 0, n: rec.n ?? 0, bearing: rec.bearing ?? 0 },
       s: rec.s0 ?? 0, phase: (vessels.length * 0.6180339) % 1,
       paint: new THREE.Color().setRGB(rec.paint[0] / 255, rec.paint[1] / 255, rec.paint[2] / 255, THREE.SRGBColorSpace),
-      present: true, char: 0, catchMin: undefined, key: null, near: false, heel: 0,
+      present: true, char: 0, burn: null, there: 1, catchMin: undefined, quayMin: null, key: null, near: false, heel: 0,
       seed: wearSeed(rec, doc.routes),
     };
     vessels.push(v);
@@ -251,7 +279,7 @@ export function createFleet({
       // A pick tests the hull's box. The fire writes aFleet, and the rigging has its own buffers.
       if (lowMem) prepareStaticTemplate(t.geometry);
       const cap = Math.max(1, near ? Math.min(capFor(key), coarse ? NEAR_CAP.light : NEAR_CAP.full) : capFor(key));
-      const aFleet = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+      const aFleet = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
       aFleet.setUsage(THREE.DynamicDrawUsage);
       t.geometry.setAttribute('aFleet', aFleet);
       const aSeed = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
@@ -314,32 +342,56 @@ export function createFleet({
   }
 
   /* ---------------------------------------------------------------- the fire */
-  let fireIso = null, fireMin = null, fireWant = 0;
+  let fireIso = null, fireMin = null, fireWant = 0, snap = true;
   const minutesOf = (iso) => {
     if (!iso) return null;
     const t = Date.parse(`${iso}:00Z`);
     return Number.isFinite(t) ? t / 60000 : null;
   };
   async function learnCatchTimes(api) {
-    const want = ++fireWant;
+    const want = ++fireWant, from = minutesOf(FIRE_FROM);
+    let learned = false;
     for (const v of vessels) {
       if (v.catchMin !== undefined) continue;
       if (v.rec.fate !== 'burned' && v.rec.fate !== 'towed') { v.catchMin = null; continue; }
-      const [e, n] = v.rec.bank ?? [v.pose.e, v.pose.n];
+      const { own, upwind } = catchPlaces({ ...v.rec, e: v.rec.e ?? v.pose.e, n: v.rec.n ?? v.pose.n }, windFrom);
       try {
-        const iso = await api.catchAt(e, n);
+        const at = minutesOf(await api.catchAt(...own));
+        const across = at === null ? [] : await Promise.all(upwind.map(async (p) => minutesOf(await api.catchAt(...p))));
         if (want !== fireWant) return;
-        v.catchMin = minutesOf(iso);
+        const c = hullCatch({ own: at, upwind: across, from });
+        v.catchMin = c?.at ?? null; v.quayMin = c?.quay ?? null;
+        learned = true;
       } catch { v.catchMin = null; }
     }
+    if (learned) api.setHulls?.(burningHulls);
+  }
+  /** The hulls alight or still glowing now, as city-fire.js takes a building (fleet-fire.js hullRecord). */
+  function burningHulls(iso) {
+    const now = minutesOf(iso), list = [];
+    if (now === null) return list;
+    for (const v of vessels) {
+      if (v.rec.fate !== 'burned' || v.catchMin == null || helm.isAway(v)) continue;
+      const burn = burnOf(v, now);
+      if (burn.heat > 0.02 || burn.embers > 0.04 || burn.smoke > 0.05) list.push(poseHullRecord(v.fireRec ??= hullRecord(v), burn));
+    }
+    return list;
+  }
+  const rainMin = minutesOf(RAIN_FROM);
+  function burnOf(v, now) {
+    const { top, deck } = v.heights ??= hullHeights(v.kind);
+    return hullBurn(now - v.catchMin, { quayAfter: v.quayMin - v.catchMin, top, deck, rainAfter: rainMin === null ? null : now - rainMin });
   }
   let unsub = null;
   function watchFire() {
     const api = fire();
     if (!api?.onFire || unsub) return;
     unsub = api.onFire((iso) => {
+      const was = fireMin;
       fireIso = iso ?? null;
       fireMin = minutesOf(fireIso);
+      // A new hour, or the fire put out: who has gone is gone already. Run on, they fade as they go.
+      if (fireMin === null || was === null || Math.abs(fireMin - was) > 2) snap = true;
       if (fireIso) void learnCatchTimes(api);
     });
   }
@@ -370,11 +422,14 @@ export function createFleet({
     for (const v of vessels) {
       const r = v.rec;
       v.present = !(winter && r.state !== 'moored');
-      v.char = 0;
-      if (fireMin !== null && v.catchMin != null) {
-        if (r.fate === 'towed' && fireMin > v.catchMin - TOWED_AHEAD_MIN) v.present = false;
-        if (r.fate === 'burned') v.char = smooth((fireMin - v.catchMin - 4) / 22);
+      v.char = 0; v.burn = null;
+      let clear = false;
+      if (fireMin !== null && v.catchMin != null && !helm.isAway(v)) {
+        clear = r.fate === 'towed' && fireMin > v.catchMin - TOWED_AHEAD_MIN;
+        if (r.fate === 'burned') { v.burn = burnOf(v, fireMin); v.char = v.burn.char; }
       }
+      v.there = snap ? (clear ? 0 : 1) : clamp(v.there + (clear ? -dt : dt) / TOWED_FADE_S, 0, 1);
+      if (v.there <= 0) v.present = false;
       // Kevin, 2026-12-04: any of them can be taken out (fleet-helm.js); one taken, or left, lies where the visitor put her.
       if (v.present && helm.steers(v, { windFrom, dt })) {
         v.key ??= defaultKey(v.kind);
@@ -401,6 +456,7 @@ export function createFleet({
       }
       v.d = Math.hypot(v.pose.e - ce, v.pose.n - cn);
     }
+    if (fireMin === null || !vessels.some((v) => v.catchMin === undefined)) snap = false;   // (the hours are learned a moment after the clock is set)
     helm.update(dt, camera, { pilotNow: pilot()?.craft ?? null });
     // The nearest take the full template, coming in over a band whose outer edge is the near
     // reach or, where more hulls than the cap lie inside it, the cap-th nearest's distance (which
@@ -444,7 +500,7 @@ export function createFleet({
       const i = s.used++;
       s.mesh.setMatrixAt(i, m4);
       s.mesh.setColorAt(i, v.paint);
-      s.aFleet.setXYZ(i, v.char, (s.dims.deckY ?? 2) + 0.5, z);
+      s.aFleet.setXYZW(i, v.char, v.burn?.cut ?? WHOLE_M, z, v.burn ? Math.max(v.burn.heat, v.burn.embers * 0.45) : 0);
       s.aSeed.setX(i, v.seed);
       return true;
     };
@@ -471,6 +527,13 @@ export function createFleet({
       if (cullFar && !v.near && !frustum.intersectsSphere(hullSphere.set(pos, v.L + 10))) { culled++; drawn++; continue; }
       // Both details over the band, sharing her pixels; the far one alone fading out far off.
       let nearDrawn = false;
+      // Going (towed clear of the fire): the one detail she mostly wears, fading out.
+      if (v.there < 1) {
+        const near = v.nearF > 0.5;
+        if (!put(slot(v.key, near), v, Math.min(v.there, near ? 1 : v.farF)) && near) put(slot(v.key, false), v, v.there);
+        drawn++;
+        continue;
+      }
       if (v.near) nearDrawn = put(slot(v.key, true), v, v.nearF >= 0.999 ? 1 : v.nearF);
       if (nearDrawn) nearN++;
       if (!nearDrawn || v.nearF < 0.999) put(slot(v.key, false), v, nearDrawn ? -v.nearF : Math.min(1, v.farF));
@@ -493,10 +556,11 @@ export function createFleet({
     // set does, the hulls under way as they move.
     ropeU.uRopeFine.value.set(Math.max(0, edge - FINE_INSET_M - band), Math.max(0.5, edge - FINE_INSET_M));
     if (farM === Infinity) ropeU.uRopeFar.value.set(1e9, 2e9); else ropeU.uRopeFar.value.set(farIn, farM);
-    const lit = (v) => v.drawn && v.char <= 0.5 && v.matrix;
+    const rigCut = (v) => (v.burn && v.burn.cut < WHOLE_M ? Math.ceil(v.burn.cut / RIG_STEP_M) * RIG_STEP_M : WHOLE_M);
+    const lit = (v) => v.drawn && v.there > 0.5 && v.matrix && rigCut(v) > (v.heights?.deck ?? 0) + RIG_STEP_M;
     // A hull at the visitor's helm, or left by them, moves with the movers (fleet-helm.js).
     const stillNow = vessels.filter((v) => !v.rec.route && !helm.isAway(v) && lit(v));
-    const sig = (list) => list.map((v) => `${v.id}:${v.key}`).join(',');
+    const sig = (list) => list.map((v) => `${v.id}:${v.key}:${v.rigCut = rigCut(v)}`).join(',');
     const sk = sig(stillNow);
     if (sk !== still.key) { still.key = sk; writeLines(still, stillNow, false); }
     const fineNow = stillNow.filter((v) => v.near);
@@ -552,6 +616,7 @@ export function createFleet({
     for (const [v, t] of parts) {
       for (let i = 0; i < t.pos.length; i += 6) {
         if (!keepLine(v, t.rope[i + 1])) continue;
+        if (Math.max(t.pos[i + 1], t.pos[i + 4]) > (v.rigCut ?? WHOLE_M)) continue;   // burnt away with her masts
         for (let j = i; j < i + 6; j += 3) {
           tmp.set(t.pos[j], t.pos[j + 1], t.pos[j + 2]).applyMatrix4(v.matrix);
           P[o] = tmp.x; P[o + 1] = tmp.y; P[o + 2] = tmp.z;
@@ -587,7 +652,7 @@ export function createFleet({
       inv.copy(v.matrix).invert();
       ray.copy(raycaster.ray).applyMatrix4(inv);
       const k = FLEET_KINDS[v.kind].hull;
-      const air = v.char > 0.5 ? k.F + 1 : (v.kind === 'canal_boat' ? 3 : v.kind === 'tug' ? 11 : v.kind === 'propeller' ? 15 : v.kind === 'sidewheeler' ? 22 : 34);
+      const air = v.burn && v.burn.cut < WHOLE_M ? Math.max(k.F + 1, v.burn.cut) : (v.kind === 'canal_boat' ? 3 : v.kind === 'tug' ? 11 : v.kind === 'propeller' ? 15 : v.kind === 'sidewheeler' ? 22 : 34);
       for (const [x0, x1, z, y1] of [[-k.L / 2, k.L / 2, k.B / 2 + (FLEET_KINDS[v.kind].guard ?? 0), k.F + 3], [-k.L * 0.3, k.L * 0.3, 0.6, air]]) {
         box.min.set(x0, -0.5, -z); box.max.set(x1, y1, z);
         if (ray.intersectBox(box, hit)) {
@@ -605,8 +670,8 @@ export function createFleet({
     const r = v.rec, k = FLEET_KINDS[r.kind];
     const ids = [...new Set((r.sources ?? []).map((s) => sources[s]?.source).filter(Boolean))];
     const says = (r.sources ?? []).map((s) => sources[s]?.locator).filter(Boolean).join(' ');
-    const fireNow = fireMin !== null && v.catchMin != null && r.fate === 'burned' && v.char > 0.05;
-    const doing = fireNow ? 'Burning where she lies, and left a black hulk.'
+    const doing = v.burn?.heat > 0.05 ? 'Burning where she lies.'
+      : v.char > 0.5 ? 'A black hulk, burnt to her deck where she lay.'
       : r.state === 'moored' ? (season() === 'winter' ? `Laid up ${r.slip ? 'in the Illinois Central\'s slip' : 'at a quay'} for the winter.`
         : r.slip ? 'Moored along the wall of the Illinois Central\'s slip, by the Central elevators.' : 'Moored at a quay of the river.')
         : r.state === 'anchored' ? (r.reach === 'outer_basin' ? 'At anchor in the outer basin, inside the breakwater.' : 'At anchor in the offing, head to the wind.')
@@ -626,7 +691,7 @@ export function createFleet({
     else if (r.fate === 'towed') attributes.fire = a('Towed away before the fire reached her quay', 'reconstructed', ['andreas_1885_v2'], 'Andreas II p. 77: "A number of vessels in the Chicago River, at the time of the fire, escaped by being towed up the North Branch". Which did is not recorded.');
     return {
       id: `fleet:1871:${r.id}`,
-      libertyIds: doc.liberty ? [doc.liberty] : [],
+      libertyIds: [doc.liberty, r.fate === 'burned' || r.fate === 'towed' ? 'L-1871-river-fire-4644' : null].filter(Boolean),
       sidecar: {
         name: r.title ?? `A ${attributes.kind.value}`,
         phase: null,
@@ -652,6 +717,7 @@ export function createFleet({
   out.fleet = { routeAt, vessels, meshes, census: out.census };
   out.dispose = () => {
     unsub?.();
+    fire()?.setHulls?.(null);
     for (const m of meshes.values()) if (m) { m.mesh.geometry.dispose(); m.mesh.dispose?.(); }
     for (const set of [still, fine, moving]) set.geo.dispose();
     mat.dispose(); rope.dispose();

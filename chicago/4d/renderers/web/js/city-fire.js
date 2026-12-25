@@ -1018,6 +1018,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     collapse.topple({ foot: { x: p4.x, y: p4.y + 0.1, z: p4.z }, dir: { x: Math.cos(a), z: Math.sin(a) }, w: sc4.x, h: sc4.y, t: sc4.z, color: BRICK, kind: 'chimney' });
   }
 
+  let hullsAt = null, afloat = [];
   function stateAll({ spawn = false } = {}) {
     const rainAfter = Number.isFinite(map.rain) ? minute - map.rain : null;
     active = [];
@@ -1052,6 +1053,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       rec.code = codeOf(rec.st, rec);
       if (rec.kind !== 'tree' && (rec.st.heat > 0.02 || rec.st.embers > 0.04 || ((rec.m >= 0 || rec.blown) && rec.st.smoke > 0.05))) active.push(rec);
     }
+    // The river's hulls alight (fleet-fire.js): each burns by her own clock, and is drawn as a building is.
+    afloat = [];
+    try { afloat = hullsAt?.(isoOf(minute)) ?? []; } catch (error) { console.warn('[fire] hulls', error); }
+    active.push(...afloat);
     // T-3751: the families' goods, each heap its own small fire once it is on the ground.
     for (const rec of goods?.heaps ?? []) {
       rec.m = minute - rec.tc;
@@ -1204,7 +1209,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const mesh of detailDirty) { mesh.geometry.getAttribute('position').needsUpdate = true; if (mesh.geometry.getAttribute('color')) mesh.geometry.getAttribute('color').needsUpdate = true; }
     for (const rec of recs) { rec.code = -1; rec.st = null; }
     restoreNamed();
-    active = [];
+    active = []; afloat = [];
   }
 
   // ── the fire as drawn ─────────────────────────────────────────────────────────────────────
@@ -1397,6 +1402,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (st.heat <= 0.05) continue;
       // T-4148: past the budget a building alight joins its block's fire, never drops out of it.
       if (flames >= F * midShare) { if (rec.dist < budget.midR * 0.8) toCell(rec); continue; }
+      if (rec.hull) {
+        // A burning vessel: her own fires along her deck and up her masts, never one flame over the river.
+        const own = emittersOf(rec).list, k = Math.min(own.length, rec.dist < budget.midR * 0.5 ? 9 : 5);
+        for (let i = 0; i < k && flames < F * midShare; i++, flames++) {
+          const e = own[i];
+          fx.flame(e.x, e.y, e.z, e.w * 1.2, e.h * (0.5 + 0.5 * st.heat) * flick(e.seed), 0.6 + 0.5 * st.heat, e.seed);
+        }
+        if (rec.dist < budget.midR * 0.6) lightPick.push(rec);
+        continue;
+      }
       const down = rec.kind === 'frame' ? st.fall : 0;
       // A named structure's one flame stands on its main roofline, not halfway up its tower.
       const H = rec.mass ? rec.mass.eave : rec.top - rec.base;
@@ -1606,7 +1621,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
      *  (figure-light.js): fn(x, z, half, heat, embers), world metres, half its larger side. */
     eachLight(fn) {
       if (minute === null) return;
-      for (const rec of recs) {
+      for (const rec of afloat.length ? [...recs, ...afloat] : recs) {
         const st = rec.st;
         if (rec.kind === 'tree' || !st) continue;
         const heat = st.heat > 0.05 ? st.heat : 0, embers = st.embers > 0.1 ? st.embers : 0;
@@ -1719,6 +1734,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     /** T-3815: draw a moving thing alight (`fn` says each frame where its flames stand, or null
      *  while it is not burning). Returns the way to put it out. */
     alight(fn) { if (typeof fn !== 'function') return () => {}; alight.add(fn); return () => alight.delete(fn); },
+    /** The river's burning hulls: `fn(iso)` lists them as fire records at a fire time (fleet.js); null: none. */
+    setHulls(fn) { hullsAt = typeof fn === 'function' ? fn : null; if (minute !== null) lastMinute = null; },
     onFire(fn) { listeners.add(fn); try { fn(api.iso); } catch { /* its own */ } return () => listeners.delete(fn); },
     /** The minute (from 1871-10-08T00:00) the fire reaches a place, or null where it never burned. */
     catchAt: (e, n, key = null) => map.catchAt(e, n, key),
@@ -1839,7 +1856,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const out = { minute, sources: [], far: 0, nearest: Infinity, smoulder: [], falls: [] };
       if (minute === null) return out;
       const all = [], cold = [];
-      for (const rec of recs) {
+      for (const rec of afloat.length ? [...recs, ...afloat] : recs) {
         if (rec.kind === 'tree' || !rec.st) continue;
         const d = Math.max(0, Math.hypot(rec.e - e, rec.n - n) - Math.max(rec.w ?? 0, rec.d ?? 0) / 2);
         if (rec.st.heat > 0.05) { if (d < reach) all.push({ rec, d }); continue; }
@@ -1920,7 +1937,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
             ground: +nb.ground.toFixed(2), eave: +((nb.rec.mass?.base ?? nb.rec.base) + nb.rec.h - nb.ground).toFixed(2), H: +nb.H.toFixed(2) };
         }),
         ...counts, active: active.length, ...(fx ? { fx: fx.counts, plume: columns.count, columns: columns.count, ground: ground.count } : {}),
-        goods: goods?.counts() ?? null,
+        goods: goods?.counts() ?? null, hulls: afloat.filter((r) => r.st.heat > 0.05).length,
         lights: lights.filter((l) => l.visible && l.intensity > 0).length, chimneys: chimneys?.count ?? 0,
         collapse: collapse?.counts ?? null, falls: fallId, sky: sky?.visible ? +sky.material.uniforms.uK.value.toFixed(3) : 0 };
     },

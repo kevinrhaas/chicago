@@ -53652,3 +53652,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A photograph of the Lake Front grounds in play in 1871, of the Lake Park shore from the water, or of a North Side street end on the beach would settle the wear, the stone and the walks' ends.
 **Ticket:** T-4630.
 **Recorded:** 2026-12-25.
+
+### L-1871-river-fire-4644 — The nine lost vessels of the Great Fire burn on the river with their own flames, and the rest are towed clear before the fire is on both banks
+
+**Decision:** the owner, 2026-12-25 (T-4644): "in one of the 1871 fire scenes you can see the fire on all the banks north and south but the boats are not burning?" The nine vessels Andreas lists as destroyed now burn where they lie: flames along the deck and houses and up the masts, a column of smoke, light on the water and the quay; the masts burn down from the head and are gone some forty minutes after she catches; she burns on low until her own quay has burnt, and lies a black hulk, glowing for some hours. Every other hull at a quay the fire reached fades from the river forty-five minutes before the fire would take her.
+**What is read, not invented:** which nine were lost, and that "a number of vessels in the Chicago River, at the time of the fire, escaped by being towed up the North Branch" (`andreas_1885_v2`, p. 77); a large propeller burning at her dock near the river's mouth, and the "black hulks of vessels" left in the river (`colbert_chamberlin_1871_great_conflagration`, pp. 259 and 280); the south-west gale and the hour the fire reached each bank (`data/fire/1871.json`). No vessel is shown burning that Andreas does not list.
+**What is reconstructed:** the minute each hull catches: from her own quay, or twenty minutes after the ground up the gale across the river is alight, whichever is first (the north bank's hulls lay under the south bank's brands for hours before their own quays burned); that ground burnt on the Saturday night sets nothing alight; how long she burns hard (about seventy-five minutes) and low (to between two and a half and five hours), how fast her masts go, and where on her each flame stands; the hour each saved hull is towed away. Her berth stays L-fleet-1871-3877's.
+**Not drawn (left over):** the tugs taking the saved hulls up the North Branch (they fade out at their quays); her masts falling (they burn away from the head).
+**How to resolve:** a marine reporter's or underwriter's account of the losses that gives a dock and an hour for any of the nine, or a log of the tugs that night.
+**Ticket:** T-4644.
+**Review:** `node tools/test_fleet_1871.mjs`; `node tools/fleet_fire_shots_1871.mjs`; the Great Fire roam at 1:58 on Monday morning, 9 October, at e 888, n 92, looking east at the bark Glen Beulah.
+**Recorded:** 2026-12-25 (T-4644).
