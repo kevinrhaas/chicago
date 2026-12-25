@@ -277,7 +277,9 @@ export function balustradeRun(bearingDeg) {
  * The lamp positions, world [x, y, z] (y up, z = -n), and a tint per lamp. Pure but for `ground`.
  * `doc` is the 1893 context document; `ground(e, n)` the ground height.
  */
-export function illuminationLamps(doc, ground) {
+export function illuminationLamps(doc, ground, standing = null) {
+  // The furnishings as they stand: on the Grand Basin's quay where the scene builds it (`standing`).
+  const rows = standing?.rows ?? doc?.fair_furnishings ?? [], stand = standing?.ground ?? ground;
   const lamps = [], tints = [], groups = {};
   const add = (group, pts, tint) => {
     for (const p of pts) { lamps.push(p); tints.push(tint); }
@@ -327,7 +329,7 @@ export function illuminationLamps(doc, ground) {
       const de = bx[0] - ax[0], dn = bx[1] - ax[1], t = Math.max(0, Math.min(1, ((e - ax[0]) * de + (n - ax[1]) * dn) / (de * de + dn * dn)));
       return [ax[0] + de * t, ax[1] + dn * t];
     };
-    for (const row of doc?.fair_furnishings ?? []) {
+    for (const row of rows) {
       if (row[0] !== 'balustrade') continue;
       const [, e, n, , bearing, , length, depth] = row;
       const [qe, qn] = nearestAxis(e, n);
@@ -338,7 +340,7 @@ export function illuminationLamps(doc, ground) {
       const [te, tn] = balustradeRun(bearing);
       let ue = tn, un = -te;
       if ((qe - e) * ue + (qn - n) * un < 0) { ue = -ue; un = -un; }
-      const off = (depth ?? 0.42) / 2 + 0.06, h = Math.max(ground(e, n), (doc.fair_basin.water_m ?? 0) + 1.0) + 0.12;
+      const off = (depth ?? 0.42) / 2 + 0.06, h = Math.max(stand(e, n), (doc.fair_basin.water_m ?? 0) + 1.0) + 0.12;
       const half = (length ?? 6) / 2;
       const p0 = [e - te * half + ue * off, h, -(n - tn * half + un * off)];
       const p1 = [e + te * half + ue * off, h, -(n + tn * half + un * off)];
@@ -499,7 +501,7 @@ export const ARC_POOL = Object.freeze({ reach: 2.1, most_m: 13, bright: 0.3, fal
  * Build the layer. Returns { meshes, update(dt, sun, hhmm, date, camera), state }.
  */
 export function createFairIllumination1893({ doc, ground, detail = 'full', confidence = null, fountainTargets = [], bridgeLamps = [], ferris = null,
-  extraLamps = null, extraSearchlights = [], hallMaterials = [] }) {
+  extraLamps = null, extraSearchlights = [], hallMaterials = [], standing = null }) {
   const light = detail === 'light';
   const on = { value: 0 };
   const meshes = [];
@@ -508,7 +510,11 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
   let hallGlass = 0;
   for (const m of new Set(hallMaterials)) if (patchHallGlow(m, hallZones, on)) hallGlass++;
   // The lamps: one Points draw.
-  const { lamps, tints, groups } = illuminationLamps(doc, ground);
+  // The Basin's balustrades and the posts beside them stand on its masonry quay (basin-quay-1893.js,
+  // T-4612), a pace nearer the water and up on its terrace; `standing` is { rows, ground } as the
+  // scene set them there. Without it the Basin's lamp line and those posts' glare lay under the terrace.
+  const { lamps, tints, groups } = illuminationLamps(doc, ground, standing);
+  const stand = standing?.ground ?? ground;
   const keep = light ? lamps.filter((_, i) => i % 2 === 0) : lamps;
   const keepTint = light ? tints.filter((_, i) => i % 2 === 0) : tints;
   // T-4441: lamps the scene draws elsewhere (the Wooded Island's posts), each with its own glass's tint;
@@ -604,8 +610,8 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
   }
   // The arc posts: a globe's glare and a pool on the walk, instanced.
   // The posts: the walks' lanterns and globes, and the bridges' own lamps ([e, n, y] at the globe).
-  const posts = (doc?.fair_furnishings ?? []).filter((r) => POST_KINDS.has(r[0]))
-    .map(([kind, e, n, h]) => { const g = ground(e, n); return [e, n, g, g + h * (kind === 'globe' ? .942 : .865), Math.min(ARC_POOL.most_m, h * ARC_POOL.reach)]; })
+  const posts = (standing?.rows ?? doc?.fair_furnishings ?? []).filter((r) => POST_KINDS.has(r[0]))
+    .map(([kind, e, n, h]) => { const g = stand(e, n); return [e, n, g, g + h * (kind === 'globe' ? .942 : .865), Math.min(ARC_POOL.most_m, h * ARC_POOL.reach)]; })
     // A bridge lamp stands on its pier's pedestal, over the parapet: glare only, no pool on the deck.
     .concat(bridgeLamps.map(([e, n, y]) => [e, n, y - 3, y, 0]));
   if (posts.length) {

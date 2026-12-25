@@ -629,6 +629,14 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   // T-4416: the 1893 illumination after dark (arc posts, cornice and dome lamps, the Basin's lamp
   // line, the Midway's fronts, the searchlights); hidden by day, so the day frame is unchanged.
+  // T-4612: the Grand Basin's masonry embankment under its balustrades (basin-quay-1893.js). Built
+  // here, before the illumination, whose Basin lamp line and arc posts stand on its terrace; added
+  // to the scene with the furnishings below.
+  let basinQuay = null;
+  if (historic && out.doc.fair_basin && out.doc.fair_furnishings?.length) {
+    const { basinQuay1893 } = await import('./basin-quay-1893.js');
+    basinQuay = basinQuay1893(out.doc.fair_furnishings, ground, out.doc.fair_basin, confidence, detail);
+  }
   if (historic && out.doc.fair_districts?.length) {
     const { createFairIllumination1893 } = await import('./fair-lighting-1893.js');
     // T-4428: the Ferris Wheel's own lamps hang on its turning wheel and its pillars.
@@ -666,6 +674,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       extraSearchlights = ship.illinoisSearchlights(ILLINOIS, water);
     }
     const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
+      standing: basinQuay?.mesh ? { rows: basinQuay.rows, ground: basinQuay.ground } : null,
       bridgeLamps: crossings?.lamps ?? [], ferris: ferris.wheel && ferris.station ? ferris : null,
       extraLamps, extraSearchlights,
       // T-4441: the halls' own lamps glow through their windows and glass roofs.
@@ -908,9 +917,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // T-4612: the Grand Basin's masonry embankment under its balustrades (basin-quay-1893.js); the
     // furnishings that stand on its terrace are set on it, not on the bank beneath.
     let quayGround = ground, quayRows = out.doc.fair_furnishings;
-    if (historic && out.doc.fair_basin) {
-      const { basinQuay1893 } = await import('./basin-quay-1893.js');
-      const quay = basinQuay1893(out.doc.fair_furnishings, ground, out.doc.fair_basin, confidence, detail);
+    if (basinQuay) {
+      const quay = basinQuay;
       if (quay.mesh) {
         out.group.add(quay.mesh);
         meshes.push(quay.mesh);

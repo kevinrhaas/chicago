@@ -129,6 +129,11 @@ sources:
   each lamp, one to every 11 m (Barrett's 951 to 1,964 sq ft a light), and its glazing bars. The
   levels and the bars are ours (L-1893-night-glass-4622).
 
+Where the Basin has its masonry quay (T-4612, GRAND-BASIN.md) the balustrades stand on the wall's
+line and on its terrace, and the lamp line and the arc posts stand there with them: the lamps at
+the foot of the balustrade on the coping, over the water. Left on the old bank they lay under the
+terrace's paving.
+
 Left as it is: the pale staff fronts and the ground between the lamps are lit by the night's own
 key light, which every year shares (world.js, time-of-day.js); a moonless night there is kept
 bright enough to walk by, and that is not this layer's to change.

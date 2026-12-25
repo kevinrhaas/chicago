@@ -102,6 +102,30 @@ for (const [x, , z] of basinLamps) {
   assert.ok(near > sample.length * 0.95, `basin lamps lie on their balustrades (${near} of ${sample.length})`);
 }
 
+// The Basin's lamp line and the arc posts stand on the Basin's masonry quay where the scene builds it
+// (basin-quay-1893.js, T-4612): the balustrades are carried to the wall's line and lifted to its
+// terrace, and a lamp line left on the old bank lay hidden under the terrace's paving.
+{
+  const { basinQuay1893, QUAY_TOP_M } = await import('../renderers/web/js/basin-quay-1893.js');
+  const quay = basinQuay1893(doc.fair_furnishings, ground, doc.fair_basin, null, 'full');
+  assert.ok(quay.mesh, 'the Basin has its quay');
+  const standing = { rows: quay.rows, ground: quay.ground };
+  const on = L.illuminationLamps(doc, ground, standing);
+  assert.equal(on.groups.basin, groups.basin, 'the same lamps, set on the quay');
+  const from = on.lamps.length - on.groups.midway - on.groups.basin;
+  const line = on.lamps.slice(from, from + on.groups.basin);
+  const lifted = line.filter((p) => Math.abs(p[1] - (QUAY_TOP_M + 0.12)) < 1e-6).length;
+  assert.ok(lifted > line.length * 0.8, `basin lamps on the quay's coping (${lifted} of ${line.length})`);
+  for (const p of line) assert.ok(p[1] >= quay.ground(p[0], -p[2]) - 1e-6, 'no basin lamp under the terrace');
+  // an arc post on the terrace burns at its own height over the terrace, not over the bank beneath
+  const lit = L.createFairIllumination1893({ doc, ground, standing });
+  const posts = lit.meshes.find((x) => x.name === 'context:fair:arc-posts');
+  const rows = quay.rows.filter((r) => r[0] === 'lantern' || r[0] === 'globe');
+  const raised = rows.map((r, i) => [r, i]).filter(([r]) => quay.ground(r[1], r[2]) > ground(r[1], r[2]) + 0.3);
+  for (const [r, i] of raised) assert.ok(Math.abs(posts.instanceMatrix.array[i * 16 + 13] - QUAY_TOP_M) < 1e-6, `post ${i} stands on the terrace`);
+  console.log(`  on the quay: ${lifted} of ${line.length} basin lamps on the coping, ${raised.length} arc posts on the terrace`);
+}
+
 // T-4622: a glass roof shows its lamps and its bars, not an even sheet; the arc lamps' pools lie on
 // the walks (drawn over the walks' own polygon offset) and reach about twice a post's height.
 {
