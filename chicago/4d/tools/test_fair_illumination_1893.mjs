@@ -64,6 +64,71 @@ for (const [x, , z] of basinLamps) {
   assert.ok(e > Math.min(west.e, east.e) - 60 && e < Math.max(west.e, east.e) + 80, `basin lamp at ${e.toFixed(0)},${n.toFixed(0)}`);
 }
 
+// T-4622: the Basin's line runs ALONG each balustrade. A furnishing's length lies across its bearing
+// (fair-furnishings.js turns the piece by -bearing), so the lamps of one length, and the next
+// length's first lamp, follow the row of balustrades and never cross it.
+{
+  const rail = (doc.fair_furnishings ?? []).filter((r) => r[0] === 'balustrade');
+  assert.ok(rail.length > 100, `balustrade lengths (${rail.length})`);
+  let along = 0, across = 0;
+  for (const [, e, n, , bearing, , width] of rail) {
+    const [te, tn] = L.balustradeRun(bearing);
+    assert.ok(Math.abs(Math.hypot(te, tn) - 1) < 1e-9);
+    // the nearest other length lies off this one's end, not off its face
+    let best = null, bd = Infinity;
+    for (const o of rail) {
+      const d = Math.hypot(o[1] - e, o[2] - n);
+      if (d > 0.5 && d < bd) { bd = d; best = o; }
+    }
+    if (!best || bd > width * 1.4) continue;
+    const k = Math.abs(((best[1] - e) * te + (best[2] - n) * tn) / bd);
+    if (k > 0.8) along++; else if (k < 0.3) across++;
+  }
+  assert.ok(along > 20 * Math.max(1, across), `lamp runs follow the balustrades (${along} along, ${across} across)`);
+  // and the lamps themselves: each lamp's nearest neighbour is a lamp step away, in a line, with no
+  // lamp of the line further than half a length from a balustrade's own centre line
+  const step = L.LAMP_STEP.basin;
+  let near = 0;
+  const sample = basinLamps.filter((_, i) => i % 7 === 0);
+  for (const [x, , z] of sample) {
+    let d = Infinity;
+    for (const [, e, n, , bearing, , width] of rail) {
+      const [te, tn] = L.balustradeRun(bearing);
+      const de = x - e, dn = -z - n, t = de * te + dn * tn, off = Math.abs(de * tn - dn * te);
+      if (Math.abs(t) <= width / 2 + step) d = Math.min(d, off);
+    }
+    if (d < 1.2) near++;
+  }
+  assert.ok(near > sample.length * 0.95, `basin lamps lie on their balustrades (${near} of ${sample.length})`);
+}
+
+// T-4622: a glass roof shows its lamps and its bars, not an even sheet; the arc lamps' pools lie on
+// the walks (drawn over the walks' own polygon offset) and reach about twice a post's height.
+{
+  assert.ok(L.HALL_GLOW.between < 0.02 && L.HALL_GLOW.under > 4 * L.HALL_GLOW.between, 'a roof is dark glass between its lamps');
+  const mean = L.HALL_GLOW.between + L.HALL_GLOW.under * Math.PI / L.HALL_GLOW.spot;
+  assert.ok(mean < 0.03, `mean roof glow ${mean.toFixed(3)} (it was an even 0.1)`);
+  // Barrett: 1,048 to 1,964 sq ft a light in the great halls is a lamp every 9.9 to 13.5 m
+  const ft2 = (L.HALL_GLOW.lamp_m / 0.3048) ** 2;
+  assert.ok(ft2 > 1000 && ft2 < 2000, `one roof lamp to ${ft2.toFixed(0)} sq ft`);
+  assert.ok(L.HALL_GLOW.window < 0.3 && L.HALL_GLOW.rise > 0 && L.HALL_GLOW.bays > 0);
+  const src = await readFile(new URL('../renderers/web/js/fair-lighting-1893.js', import.meta.url), 'utf8');
+  const walks = await readFile(new URL('../renderers/web/js/fair-walks.js', import.meta.url), 'utf8');
+  const walkOffset = Math.min(...[...walks.matchAll(/polygonOffsetFactor:\s*(-?[\d.]+)/g)].map((m) => +m[1]));
+  assert.ok(Number.isFinite(walkOffset) && L.ARC_POOL.offset < walkOffset, `the pool (${L.ARC_POOL.offset}) is drawn over the walk (${walkOffset})`);
+  assert.match(src, /polygonOffsetFactor: ARC_POOL\.offset/);
+  assert.match(src, /roofUp/);
+  assert.ok(L.ARC_POOL.reach >= 1.8 && L.ARC_POOL.reach <= 2.5 && L.ARC_POOL.most_m <= 14);
+  const m = new (await import('three')).MeshStandardMaterial();
+  const lit = L.createFairIllumination1893({ doc, ground, hallMaterials: [m] });
+  const pools = lit.meshes.find((x) => x.name === 'context:fair:arc-posts');
+  assert.ok(pools.material.polygonOffset && pools.material.polygonOffsetFactor === L.ARC_POOL.offset);
+  const im = pools.instanceMatrix.array;
+  let widest = 0; for (let i = 0; i < pools.count; i++) widest = Math.max(widest, im[i * 16]);
+  assert.ok(widest > 10 && widest <= L.ARC_POOL.most_m + 1e-6, `widest pool ${widest.toFixed(1)} m`);
+  assert.match(m.customProgramCacheKey(), /1893-hall-glow-4-/);
+}
+
 // The searchlights: the great one on the Manufactures middle roof at 230 ft, GE's on the Colonnade,
 // three tinted lights on the Casino, the Music Hall and Agriculture's north-west corner.
 const lights = L.searchlightSites(doc, ground);

@@ -45,6 +45,11 @@
  *
  * Priced for a phone: every lamp is one point of one draw, the posts one instanced draw, the beams one;
  * all hidden by day, so the day frame is unchanged.
+ *
+ * T-4622 (the walkthrough audit, 2026-12-24): the Basin's line runs along its balustrades (it was
+ * laid across them, in dashes), the arc lamps' pools are drawn on the walks (the walks' polygon
+ * offset hid them) and a glass roof shows its lamps and bars instead of an even sheet of light
+ * (HALL_GLOW, ARC_POOL; L-1893-night-glass-4622).
  */
 import * as THREE from 'three';
 import { reducedMotion } from './motion.js';
@@ -100,6 +105,16 @@ export function hallGlowZones(doc, ground) {
 }
 
 /**
+ * T-4622: how a hall's glass glows. A glass roof: `between` everywhere and `under` more right over a
+ * lamp, the lamps `lamp_m` apart (Barrett's 1,048 to 1,964 sq ft a light is one to every 10 to 13 m),
+ * glazing bars every `bar_m`. A window: `window` (it was 0.3, which the night's exposure took to
+ * flat white), brighter by `rise` toward its head, and by `bays` from one
+ * bay of `bay_m` to the next. The mean roof glow is about a fifth of the even 0.1 it replaces.
+ * The levels, the bars' spacing and the windows' unevenness are ours (L-1893-night-glass-4622).
+ */
+export const HALL_GLOW = Object.freeze({ window: 0.22, between: 0.007, under: 0.11, lamp_m: 11, spot: 30, bar_m: 2.4, rise: 0.3, bays: 0.5, bay_m: 7.3 });
+
+/**
  * Let the halls' window glass (the shared opening atlas's glass slot, u < 112/256) and glass roofs
  * glow at night with `on`. Patches the fair districts' material in place, once.
  */
@@ -113,7 +128,7 @@ export function patchHallGlow(material, zones, on) {
   const rbox = zones.roofs.length ? zones.roofs.map(([a, b, c, d]) => new THREE.Vector4(a, b, c, d)) : [new THREE.Vector4(0, 0, -1, -1)];
   const ry = zones.roofs.length ? zones.roofs.map(([, , , , y0, y1, k]) => new THREE.Vector3(y0, y1, k)) : [new THREE.Vector3(0, -1, 0)];
   const prior = material.onBeforeCompile, stable = material.customProgramCacheKey();
-  material.customProgramCacheKey = () => stable + '|1893-hall-glow-' + H + '-' + R;
+  material.customProgramCacheKey = () => stable + '|1893-hall-glow-4-' + H + '-' + R;
   material.onBeforeCompile = function (shader, renderer) {
     prior.call(this, shader, renderer);
     Object.assign(shader.uniforms, { uHallOn: on, uHallBox: { value: box }, uHallK: { value: kk }, uRoofBox: { value: rbox }, uRoofY: { value: ry } });
@@ -134,13 +149,31 @@ export function patchHallGlow(material, zones, on) {
         }
         // the panes glow; the bars and frames, lighter in the atlas, stay dark against them
         float t = texture2D(map, vMapUv).r;
-        hallGlow = .3 * k * (1. - smoothstep(.55, .7, t));
+        hallGlow = ${HALL_GLOW.window.toFixed(2)} * k * (1. - smoothstep(.55, .7, t));
+        // T-4622: not one even sheet of light. The arcs hang high, so a tall window is brighter
+        // toward its head, and one bay is nearer a lamp than the next.
+        float bay = floor((vHallWorld.x + vHallWorld.z) / ${HALL_GLOW.bay_m.toFixed(1)});
+        hallGlow *= (${(1 - HALL_GLOW.rise).toFixed(2)} + ${HALL_GLOW.rise.toFixed(2)} * 2. * clamp(vMapUv.y, 0., 1.))
+          * (${(1 - HALL_GLOW.bays / 2).toFixed(2)} + ${HALL_GLOW.bays.toFixed(2)} * fract(sin(bay * 12.9898) * 43758.5453));
       }
       #endif
+      // T-4622 (audit 93-90, "the whole roofs glow as flat cream slabs"): a glass roof at night is
+      // dark glass in its bars with the arc lamps showing under it, one to every eleven metres or
+      // so, and a faint light between them. Only the faces that look up are roof.
+      float roofUp = dot(normal, viewMatrix[1].xyz);
+      vec2 px = fwidth(vHallWorld.xz);
       for (int i = 0; i < ROOF_COUNT; i++) {
         vec4 b = uRoofBox[i]; vec3 y = uRoofY[i];
-        if (vHallWorld.x > b.x && vHallWorld.x < b.z && vHallWorld.z > b.y && vHallWorld.z < b.w && vHallWorld.y > y.x && vHallWorld.y < y.y)
-          hallGlow = max(hallGlow, .1 * y.z);
+        if (vHallWorld.x > b.x && vHallWorld.x < b.z && vHallWorld.z > b.y && vHallWorld.z < b.w && vHallWorld.y > y.x && vHallWorld.y < y.y) {
+          vec2 cell = fract(vHallWorld.xz / ${HALL_GLOW.lamp_m.toFixed(1)} + .5) - .5;
+          float lamp = exp(-dot(cell, cell) * ${HALL_GLOW.spot.toFixed(1)});
+          vec2 pane = abs(fract(vHallWorld.xz / ${HALL_GLOW.bar_m.toFixed(1)}) - .5) * ${HALL_GLOW.bar_m.toFixed(1)};
+          vec2 inBar = smoothstep(vec2(${(HALL_GLOW.bar_m / 2 - 0.09).toFixed(2)}) - px, vec2(${(HALL_GLOW.bar_m / 2 - 0.09).toFixed(2)}) + px, pane);
+          // past the distance where a bar is a pixel wide the bars fade to their share of the glass
+          float bars = mix(max(inBar.x, inBar.y), ${(2 * 0.18 / HALL_GLOW.bar_m).toFixed(3)}, clamp(max(px.x, px.y) / .5, 0., 1.));
+          float roof = (${HALL_GLOW.between.toFixed(3)} + ${HALL_GLOW.under.toFixed(3)} * lamp) * (1. - .75 * bars) * smoothstep(.12, .35, roofUp);
+          hallGlow = max(hallGlow, roof * y.z);
+        }
       }
       totalEmissiveRadiance += vec3(1., .8, .55) * hallGlow * uHallOn;
     }`);
@@ -234,6 +267,12 @@ export function faceToward(pts, [e, n]) {
   return best;
 }
 
+/** The direction a balustrade (or any wide furnishing) of this bearing runs, as [east, north]. */
+export function balustradeRun(bearingDeg) {
+  const a = bearingDeg * Math.PI / 180;
+  return [Math.cos(a), -Math.sin(a)];
+}
+
 /**
  * The lamp positions, world [x, y, z] (y up, z = -n), and a tint per lamp. Pure but for `ground`.
  * `doc` is the 1893 context document; `ground(e, n)` the ground height.
@@ -293,7 +332,10 @@ export function illuminationLamps(doc, ground) {
       const [, e, n, , bearing, , length, depth] = row;
       const [qe, qn] = nearestAxis(e, n);
       if (Math.hypot(qe - e, qn - n) > 85) continue; // the Basin's banks, not the lagoons'
-      const a = bearing * Math.PI / 180, te = Math.sin(a), tn = Math.cos(a);
+      // T-4622: a furnishing's length lies across its bearing (fair-furnishings.js turns the
+      // piece's long axis by -bearing about the vertical: east cos, north -sin). The line was laid
+      // along the bearing instead, so every six-metre length of lamps crossed its balustrade.
+      const [te, tn] = balustradeRun(bearing);
       let ue = tn, un = -te;
       if ((qe - e) * ue + (qn - n) * un < 0) { ue = -ue; un = -un; }
       const off = (depth ?? 0.42) / 2 + 0.06, h = Math.max(ground(e, n), (doc.fair_basin.water_m ?? 0) + 1.0) + 0.12;
@@ -444,6 +486,14 @@ export function ferrisWheelLamps(detail = 'full') {
 }
 
 const POST_KINDS = new Set(['lantern', 'globe']);
+/**
+ * T-4622: the pool of light an arc lamp throws on the walk. Its radius is `reach` times the post's
+ * height, at most `most_m` (a 2,000 c.p. arc on a post of 6 m lights the ground usefully to about
+ * twice its height: the posts stood about 75 ft, 23 m, apart, so the pools nearly meet along a
+ * walk); `bright` at the foot, falling by `fall`; `offset` is the polygon offset that lays it on
+ * the walk. The reach and the brightness are ours.
+ */
+export const ARC_POOL = Object.freeze({ reach: 2.1, most_m: 13, bright: 0.3, fall: 1.7, offset: -6 });
 
 /**
  * Build the layer. Returns { meshes, update(dt, sun, hhmm, date, camera), state }.
@@ -555,7 +605,7 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
   // The arc posts: a globe's glare and a pool on the walk, instanced.
   // The posts: the walks' lanterns and globes, and the bridges' own lamps ([e, n, y] at the globe).
   const posts = (doc?.fair_furnishings ?? []).filter((r) => POST_KINDS.has(r[0]))
-    .map(([kind, e, n, h]) => { const g = ground(e, n); return [e, n, g, g + h * (kind === 'globe' ? .942 : .865), Math.min(9, h * 1.45)]; })
+    .map(([kind, e, n, h]) => { const g = ground(e, n); return [e, n, g, g + h * (kind === 'globe' ? .942 : .865), Math.min(ARC_POOL.most_m, h * ARC_POOL.reach)]; })
     // A bridge lamp stands on its pier's pedestal, over the parapet: glare only, no pool on the deck.
     .concat(bridgeLamps.map(([e, n, y]) => [e, n, y - 3, y, 0]));
   if (posts.length) {
@@ -567,6 +617,10 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     const mat = new THREE.ShaderMaterial({
       uniforms: { uOn: on, uReach: { value: light ? 220 : 380 } },
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+      // T-4622: the walks are drawn pulled toward the eye (polygon offset -2, fair-walks.js), which
+      // at any slant is more than the pool's 0.22 m over the ground: every pool was hidden under
+      // its own pavement. Pulled further than the walk, it lies on it.
+      polygonOffset: true, polygonOffsetFactor: ARC_POOL.offset, polygonOffsetUnits: ARC_POOL.offset,
       vertexShader: /* glsl */`
         uniform float uReach;
         varying vec4 vGlow;
@@ -590,7 +644,7 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
           #include <clipping_planes_fragment>
           float r = dot(vGlow.xy, vGlow.xy);
           if (r > 1.) discard;
-          float k = vGlow.z > .5 ? .5 * exp(-4. * r) + 1.3 * exp(-30. * r) : .3 * pow(1. - r, 2.2);
+          float k = vGlow.z > .5 ? .5 * exp(-4. * r) + 1.3 * exp(-30. * r) : ${ARC_POOL.bright.toFixed(2)} * pow(1. - r, ${ARC_POOL.fall.toFixed(1)});
           gl_FragColor = vec4(vec3(.86, .9, 1.) * k * vGlow.w * uOn, 1.);
         }`,
     });

@@ -53532,3 +53532,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A 1933 traffic count or a photograph of either drive during the fair.
 **Ticket:** T-4610.
 **Recorded:** 2026-12-25.
+
+### L-1893-night-glass-4622 — Glass roofs and windows at night, and the arc lamps' pools
+
+**Decision:** Amends L-1893-hall-lamps-4441 and L-1893-illumination-4416. (1) A lit hall's glass roof no longer glows as one even sheet: it is dark glass with a faint light, a brighter spot over each lamp on a square grid 11 m apart, and dark glazing bars every 2.4 m; only the faces that look up are treated as roof. Its mean glow is about a fifth of what it was. (2) A hall's window glow is lower (0.22 for 0.3), brighter toward the window's head and uneven from one bay to the next. (3) An arc post's pool on the walk reaches 2.1 times the post's height, 13 m at most, a little brighter at the foot, and is drawn on top of the walk.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 7-10, 36-39): the square feet each evening arc light lit in the halls, 951 to 1,964, which is one lamp to every 9.4 to 13.5 m; pp. 29-31: the outside arc lamps on posts about 75 ft apart ([NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md)). The walkthrough audit of 2026-12-24 (finding 93-90, the roofs glowing as flat cream slabs; 93-91, no pools under the arc lamps).
+**What is reconstructed:** The roof's levels, the size of the spot over a lamp, that the lamps hang on a square grid in line with the map's east and north, the glazing bars and their spacing; the windows' level and unevenness; the pool's reach, brightness and fall. No night photograph of a hall's roof from above exists to match.
+**How to resolve:** A night photograph of a hall's glass, a roof plan giving the glazing bars, or Barrett's wiring plans giving where the arc lamps hung.
+**Ticket:** T-4622.
+**Recorded:** 2026-12-25.
