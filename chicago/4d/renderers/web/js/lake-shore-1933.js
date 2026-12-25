@@ -56,42 +56,45 @@ function canvasTexture(width, height, paint) {
   return tex;
 }
 
-// Broken quarry stone seen from above: dark gaps, then angular blocks, each with a lit top edge.
+// Broken stone seen from above, a few hand spans across: soft dark gaps, then lumps each
+// lit on one side and shaded on the other.
 function rubbleTexture() {
   return canvasTexture(512, 512, (g, w, h) => {
-    g.fillStyle = '#45443e'; g.fillRect(0, 0, w, h);
-    const tones = ['#b3ab99', '#a39c8c', '#c2baa7', '#948f83', '#ada390', '#bab4a6', '#878378'];
-    for (let i = 0; i < 620; i++) {
-      const big = i < 330, x = hash(i, 1) * w, y = hash(i, 2) * h;
-      const r = big ? 17 + 21 * hash(i, 3) : 6 + 10 * hash(i, 3), turn = hash(i, 4) * 3, squash = .62 + .3 * hash(i, 5);
-      const sides = 5 + Math.floor(hash(i, 6) * 2), pts = [];
+    g.fillStyle = '#6b675c'; g.fillRect(0, 0, w, h);
+    const tones = [[186, 178, 160], [172, 165, 149], [198, 190, 171], [160, 154, 141], [180, 169, 149], [191, 185, 170], [150, 146, 135]];
+    for (let i = 0; i < 1500; i++) {
+      const x = hash(i, 1) * w, y = hash(i, 2) * h, r = i < 420 ? 11 + 13 * hash(i, 3) : 4 + 8 * hash(i, 3);
+      const turn = hash(i, 4) * 6.3, squash = .6 + .36 * hash(i, 5), sides = 7, pts = [];
       for (let j = 0; j < sides; j++) {
-        const a = turn + j * 2 * Math.PI / sides, k = r * (.78 + .3 * hash(i * 9 + j, 7));
+        const a = turn + j * 2 * Math.PI / sides, k = r * (.72 + .4 * hash(i * 9 + j, 7));
         pts.push([k * Math.cos(a), k * squash * Math.sin(a)]);
       }
+      const tone = tones[i % 7], shade = k => `rgb(${tone.map(v => Math.round(Math.min(255, v * k))).join()})`;
+      const lift = .9 + .16 * hash(i, 6);
       for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) {
         const X = x + dx, Y = y + dy;
-        if (X < -45 || X > w + 45 || Y < -45 || Y > h + 45) continue;
+        if (X < -32 || X > w + 32 || Y < -32 || Y > h + 32) continue;
         const draw = (ox, oy, s, fill) => {
           g.fillStyle = fill; g.beginPath();
           pts.forEach(([a, b], j) => g[j ? 'lineTo' : 'moveTo'](X + ox + a * s, Y + oy + b * s));
           g.closePath(); g.fill();
         };
-        draw(2.5, 3.5, 1.06, 'rgba(30,29,26,.75)');
-        draw(0, 0, 1, tones[i % tones.length]);
-        draw(-r * .08, -r * .1, .7, 'rgba(236,230,214,.2)');
+        draw(1.3, 2, 1.08, 'rgba(58,55,48,.55)');
+        const lit = g.createLinearGradient(X - r * .6, Y - r * .7, X + r * .5, Y + r * .7);
+        lit.addColorStop(0, shade(lift * 1.12)); lit.addColorStop(.55, shade(lift)); lit.addColorStop(1, shade(lift * .76));
+        draw(0, 0, 1, lit);
       }
     }
-    for (let i = 0; i < 5200; i++) {
-      g.fillStyle = hash(i, 8) < .5 ? 'rgba(40,38,34,.16)' : 'rgba(245,240,226,.14)';
-      g.fillRect(hash(i, 9) * w, hash(i, 10) * h, 1.6, 1.6);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = hash(i, 8) < .5 ? 'rgba(62,58,50,.2)' : 'rgba(245,240,226,.18)';
+      g.fillRect(hash(i, 9) * w, hash(i, 10) * h, 1.5, 1.5);
     }
   });
 }
 // Trodden sand: grain, and shallow dished footmarks with one lit lip.
 function sandTexture() {
   return canvasTexture(512, 512, (g, w, h) => {
-    g.fillStyle = '#e6d6b0'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#dfcca0'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 230; i++) {
       const x = hash(i, 21) * w, y = hash(i, 22) * h, r = 5 + 8 * hash(i, 23), a = hash(i, 24) * 3;
       for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) {
@@ -152,12 +155,18 @@ function blockGeometry(light) {
   g.setIndex(idx);
   const flat = g.toNonIndexed();
   flat.computeVertexNormals();
-  // Each face takes its own piece of the rubble's grain.
-  const q = flat.attributes.position, m = flat.attributes.normal, uv = [];
+  // Each face takes its own piece of the rubble's grain, and turns a little of its light round
+  // its edges: weathered stone, not cut glass.
+  const q = flat.attributes.position, m = flat.attributes.normal, uv = [], worn = new T.Vector3();
   for (let i = 0; i < q.count; i++) {
     const [x, y, z] = [q.getX(i), q.getY(i), q.getZ(i)], [a, b, c] = [m.getX(i), m.getY(i), m.getZ(i)].map(Math.abs);
     const f = Math.floor(i / 6) * .17; // a piece to a facet
     uv.push(...(b > a && b > c ? [x, z] : a > c ? [z, y] : [x, y]).map((v, k) => v * .85 + f * (1 + k)));
+  }
+  for (let i = 0; i < q.count; i++) {
+    worn.set(q.getX(i), q.getY(i) * 1.1, q.getZ(i)).normalize().multiplyScalar(.95);
+    worn.x += m.getX(i); worn.y += m.getY(i); worn.z += m.getZ(i);
+    m.setXYZ(i, ...worn.normalize().toArray());
   }
   flat.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   flat.setAttribute('_confidence', new T.BufferAttribute(new Float32Array(q.count).fill(.5), 1));
@@ -328,10 +337,10 @@ export function lakeShore(ground, confidence, detail, runs, level) {
       strip(rubble, pts, (p, k) => {
         const reach = tight(p.n) ? .32 : .88 + .3 * hash(k, 3);
         const lift = j => .07 + .17 * hash(k * 5 + j, 5);
-        return [[-2.8, .2, .4], [-.7, .26, .58], [.5, .3, .86], [2.3 * reach, .22, 1.03], [4 * reach, .1, 1], [5 * reach, .05, .95, 0]]
+        return [[-2.8, .2, .4], [-.7, .26, .58], [.5, .3, .86], [2.3 * reach, .22, 1.03], [3.6 * reach, .1, 1, .92], [5.4 * reach, .05, .95, 0]]
           .map(([d, up, lit, a = 1], j) => {
             const s = p.s, y = Math.max(g(p, d), L - 1.4) + up * .5 + (a ? lift(j) : 0);
-            return { d, y, a, rgb: [lit, lit * .985, lit * .95], uv: [s / 5.2, d / 5.2] };
+            return { d, y, a, rgb: [lit, lit * .985, lit * .95], uv: [s / 4.2, d / 4.2] };
           });
       });
       for (let i = 1; i < pts.length; i++) {
@@ -419,9 +428,9 @@ export function lakeShore(ground, confidence, detail, runs, level) {
     near.sort((a, b) => a[0] - b[0]);
     const count = Math.min(capacity, near.length);
     for (let i = 0; i < count; i++) {
-      const [, [be, bn, key, r]] = near[i], big = .7 + .95 * hash(key, 93) ** 1.7, tall = .45 + .5 * hash(key, 94) * big;
+      const [, [be, bn, key, r]] = near[i], big = .62 + .85 * hash(key, 93) ** 1.7, tall = .4 + .42 * hash(key, 94) * big;
       where.set(be, Math.max(ground(be, bn), L - .85) + .1 + .16 * tall, -bn);
-      turn.set(.6 * (hash(key, 95) - .5), hash(key, 96) * 6.28, .6 * (hash(key, 97) - .5));
+      turn.set(.44 * (hash(key, 95) - .5), hash(key, 96) * 6.28, .44 * (hash(key, 97) - .5));
       size.set(big * 1.15, tall, big * (.7 + .3 * hash(key, 98)));
       blocks.setMatrixAt(i, m4.compose(where, quat.setFromEuler(turn), size));
       tint.copy(greys[key % 6]);

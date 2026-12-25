@@ -160,10 +160,10 @@ export function createCustom(building, ground, confidence, detail) {
     for (const k of [-1,1]) {
       block(k*7.54,-5.68,2.64,.17,9.12,1.55,glass);
       block(k*7.64,-5.68,1.84,.32,9.3,.11,pale);
-      if (!light) for (let j=-4;j<=4;j++)
+      for (let j=-4;j<=4;j+=light?2:1)
         block(k*7.64,-5.68+j,2.64,.11,.08,1.64,pale);
     }
-    if (!light) for (let j=-5;j<=5;j++) block(j*1.15,-11.56,2.64,.082,.11,1.64,pale);
+    for (let j=-4;j<=4;j+=light?2:1) block(j*1.15,-11.56,2.64,.082,.11,1.64,pale);
 
     // Lift headers, recessed paired leaves and narrow numbered panels.
     // Face the doors toward +v, hence increasing letter x runs toward -u.

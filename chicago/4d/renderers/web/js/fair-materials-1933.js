@@ -321,6 +321,8 @@ async function scannedFinish(original) {
 }
 
 // Passenger benches and the two floor coverings take a dull grain.
+// T-4605. The Sky Ride's landing slabs and leg piers: as bare metal they mirrored the blue sky.
+const skySlab=pigments([0xbcb3a0,0xc5bdae,0xb9b3a4]);
 const skyCabin=pigments([0x64382a,0x975038,0x84452d,0x655f56,0xb57656]);
 const panes=pigments([
   0x456271,0x638698,0x39474b,0x26405a,0x506a75,0x3c5461,0x42616d,
@@ -636,6 +638,7 @@ function assign(geometry,records) {
       // short fibres. Keep chair slats and poles in the wood finish.
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
       else if (id==='sky_ride_1933' && skyCabin.has(paint)) layer=WOOD;
+      else if (id==='sky_ride_1933' && skySlab.has(paint)) layer=CONCRETE;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
       else if (panes.has(paint) || (bridge && lampGlass.has(paint))) layer=GLASS;
       // T-4571. The Casino's windows and Time-Fortune's end shop windows were
