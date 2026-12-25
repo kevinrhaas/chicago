@@ -7959,6 +7959,33 @@ step "1871's landmark cylinders follow radius and are lit round, its arch heads 
   node tools/test_landmark_round_walls.mjs
 selftest "the round-wall check fires on a build with its turns wiped" \
   node tools/test_landmark_round_walls.mjs --self-test
+# Third round (2026-12-24): the docks' goods, drays, posts and piles have a near level of their own
+# (river-front-1871.js nearLevel), paid for by plainer merged cells.
+step "1871's quays draw round casks, sacks, bales and wheels only near the eye, under a cap, folded out of their cells and left to the fire; Light unmoved" \
+  node tools/test_quay_near_level_1871.mjs
+selftest "the quays' near-level check fires on a burst cap, a cell left unfolded and a fire not seen" \
+  node tools/test_quay_near_level_1871.mjs --self-test
+# Third round (2026-12-24): the port's hulls curve at bow and stern, close on the stem, and cost less.
+step "1871's hulls curve at bow and stern and close there, nothing stands out through a bow, no template costs more" \
+  node tools/test_fleet_rounds_1871.mjs
+selftest "the hull check fires on even stations, an open stern, a windlass through the bow and a dearer template" \
+  node tools/test_fleet_rounds_1871.mjs --self-test
+# Round 3 (2026-12-24), the back lots and the docks' heaps: casks belly, buggy tops and coach bodies
+# curve, a near-only level for the rest, and no tier pays for it past that level.
+step "1871's back-lot casks, wheels and carriages are round near the eye, never close on Light, and cost no more past it" \
+  node tools/test_lots_round_1871.mjs
+step "1871's dock coal is turned fine only near the eye, and a stand draws only its view's tiles of the heaps" \
+  node tools/test_dock_heaps_round_1871.mjs
+# Round 3 (2026-12-24): what is soft or hollow indoors (bedding, coats, curtains, stuffed seats,
+# plaster coves) shades as a curve, and Crosby's 350 chairs and 147 settees cost no more.
+step "1871's indoor cloth, stuffing and plaster coves shade as curves, at the triangles they had" \
+  node tools/test_interiors_soft_1871.mjs
+selftest "the soft-shading check fires on faces each lit by its own normal" \
+  node tools/test_interiors_soft_1871.mjs --self-test
+step "the baked 1871 landmarks: portal arches fine on both twins, the depot's shed roof one curve, dark panels plain, the Court House dome and the graves' mounds round" \
+  python3 tools/test_landmark_rounds_1871.py
+selftest "the baked rounds' check fires on old heads, slab ends in the roof, outlined panels and hipped mounds" \
+  python3 tools/test_landmark_rounds_1871.py --self-test
 # Round 3 (2026-12-24): what no eye can see is not drawn (the backs of the openings' flat pieces,
 # faces inside another solid), a far cell leaves off what is under a third of a pixel, and that pays
 # for the water tanks' conical roofs and round spouts and the coal yards' mounded heaps.
