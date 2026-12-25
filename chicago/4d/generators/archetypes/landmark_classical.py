@@ -75,8 +75,11 @@ def barrel_dormer(m, fr, s, z, inset, run, spec, conf, cov):
     spring = z + spec["h"] - r
     front, back = spec["projection"], -inset - run - 0.04
 
+    # the light's head and the hood over it turn on one centre, chord for chord
+    chords = lm._chords("round", 2 * r, 8, spring)
+
     def outline(radius):
-        return ([(s - radius, z)] + lm._arc({"kind": "round"}, s - radius, s + radius, spring)
+        return ([(s - radius, z)] + lm._arc({"kind": "round", "chords": chords}, s - radius, s + radius, spring)
                 + [(s + radius, z)])
 
     # Glazing sits ahead of the entire slope. Carry the cheeks and hood back
@@ -88,11 +91,15 @@ def barrel_dormer(m, fr, s, z, inset, run, spec, conf, cov):
     for i in range(1, len(inner)):
         a, b = inner[i - 1:i + 1]
         c, e = outer[i - 1:i + 1]
-        hint = lm._add(lm._mul((*fr.t, 0), c[0] - a[0]), (0, 0, c[1] - a[1]))
         m.quad("stone_trim", fr.p(*a, front), fr.p(*b, front), fr.p(*e, front), fr.p(*c, front), conf, fr.out)
-        m.quad(cov, fr.p(*c, back), fr.p(*e, back), fr.p(*e, front), fr.p(*c, front), conf, hint)
-        m.quad("stone_trim", fr.p(*a, front - 0.16), fr.p(*b, front - 0.16),
-               fr.p(*b, front), fr.p(*a, front), conf, lm._mul(hint, -1))
+        if i in (1, len(inner) - 1):   # the cheeks: upright, flat
+            hint = lm._add(lm._mul((*fr.t, 0), c[0] - a[0]), (0, 0, c[1] - a[1]))
+            m.quad(cov, fr.p(*c, back), fr.p(*e, back), fr.p(*e, front), fr.p(*c, front), conf, hint)
+            m.quad("stone_trim", fr.p(*a, front - 0.16), fr.p(*b, front - 0.16),
+                   fr.p(*b, front), fr.p(*a, front), conf, lm._mul(hint, -1))
+    # the hood's back and the head's soffit, shaded round the head's centre
+    lm.curved_band(m, cov, fr, outer[1:-1], (s, spring), back, front, conf, -1.0)
+    lm.curved_band(m, "stone_trim", fr, inner[1:-1], (s, spring), front - 0.16, front, conf, 1.0)
     h = (spring + z) / 2
     _panel(m, fr, "sash", s - r, s + r, h, h + 0.085, front - 0.115, conf)
     for x in (s - r - 0.135, s + r + 0.135):

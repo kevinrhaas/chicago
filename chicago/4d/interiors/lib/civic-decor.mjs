@@ -62,11 +62,12 @@ export function drawCivicDecor(B, plan, room, tags) {
   const y = plan.levels[room.level].floor_m - (room.sunk_m > 0 ? room.sunk_m : 0);
   // one planar facet facing along n, with metre UVs on its first edge and across it
   // `smooth`: shade the facet with n itself, so the facets of one curved panel light as one
-  const face = (tint, pts, n, cls = 'lime_plaster', tag = tags.trim, smooth = false) => {
+  // `round`: a unit normal a point, so the sides of a turned thing (a column) shade as its curve
+  const face = (tint, pts, n, cls = 'lime_plaster', tag = tags.trim, smooth = false, round = null) => {
     const [a, b, c] = pts;
     const u = unit(sub(b, a)), normal = unit(cross(u, sub(c, a))), v = unit(cross(normal, u));
     const uv = pts.map((p) => [dot(sub(p, a), u), dot(sub(p, a), v)]);
-    B.poly(cls, room.level, pts, uv, smooth ? unit(n) : dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tag, tint);
+    B.poly(cls, room.level, pts, uv, smooth ? unit(n) : dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tag, tint, 0, 0, round);
   };
   if (room.kind === 'court_room') {
     courtDome(face, room, y, tags);
@@ -306,7 +307,10 @@ function courtDome(face, room, y, tags) {
       const P = (ang, r, h) => [px + r * Math.cos(ang), y + h, pz + r * Math.sin(ang)];
       for (let s = 1; s < section.length; s++) {
         const [h0, r0] = section[s - 1], [h1, r1, tint] = section[s];
-        face(tint, [P(a, r0, h0), P(b, r0, h0), P(b, r1, h1), P(a, r1, h1)], [Math.cos(m), (r0 - r1), Math.sin(m)]);
+        // the turned section's own normal at each corner: the column shades round, its mouldings keep their edges
+        const turned = (ang) => unit([(h1 - h0) * Math.cos(ang), r0 - r1, (h1 - h0) * Math.sin(ang)]);
+        face(tint, [P(a, r0, h0), P(b, r0, h0), P(b, r1, h1), P(a, r1, h1)], [Math.cos(m), (r0 - r1), Math.sin(m)], 'lime_plaster', tags.trim, false,
+          [turned(a), turned(b), turned(b), turned(a)]);
       }
       // the abacus' top meets the ceiling's bed mould
       face(IRON, [P(a, 0.18, springs_m - 0.34), P(b, 0.18, springs_m - 0.34), [px, y + springs_m - 0.34, pz]], [0, 1, 0]);

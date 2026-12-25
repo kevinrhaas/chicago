@@ -302,6 +302,11 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
   const sun = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   LT.patchShader(sun, u, { sun: true });
   assert.match(sun.fragmentShader, /^#define IP_SUN/);
+  // T-4632: the sun's patch is held to SUN_PATCH.over times the room's light on its face, in the sun's own colour
+  assert.ok(LT.SUN_PATCH.over >= 2 && LT.SUN_PATCH.over <= 6, `a sun patch reads ${LT.SUN_PATCH.over + 1} times its surroundings`);
+  assert.match(sun.fragmentShader, new RegExp(`#define IP_SUN_OVER ${LT.SUN_PATCH.over.toFixed(3)}`));
+  assert.match(sun.fragmentShader, /irradiance \+= ipSunIn \* min\( 1\.0, IP_SUN_OVER \* dot\( irradiance, ipLuma \) \/ max\( dot\( ipSunIn, ipLuma \), 1e-6 \) \);/);
+  assert.doesNotMatch(sun.fragmentShader, /irradiance \+= uIPSunE \*/, 'never the sun\'s whole light on a face');
   // the grid formula is three's: the same constants as its LightProbeGrid chunk
   const three = THREE.ShaderChunk.lightprobes_pars_fragment;
   for (const k of ['0.886227', '0.511664', '0.429043', '0.743125', '0.247708']) assert.ok(three.includes(k), `three's chunk has ${k}`);

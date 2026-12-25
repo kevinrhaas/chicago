@@ -26,11 +26,13 @@ function build(r, detail, extra = []) {
   const f = F.buildFronts({ rows: [r], rings, value, detail, fronts: kit.fronts, materials,
     signs: { plans: new Map([[r.id, { signs }]]) } });
   const mesh = f.meshes.find(m => m.userData.part === 'parts');
-  const { position, color, uv } = mesh.geometry.attributes;
+  const { position, normal, color, uv } = mesh.geometry.attributes;
   const door = F.shopDoorOf(r), panes = [];
-  let boarding = 0, corner = 0, rails = 0, bars = 0;
+  let boarding = 0, corner = 0, rails = 0, bars = 0, blocks = 0;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i), y = position.getY(i), out = -position.getZ(i) - r.d / 2 - r.n;
+    // the feet of the evenly spaced cornice brackets (two corners each)
+    if (normal.getY(i) < -.2 && normal.getZ(i) < -.2 && [.6, .88].some(d => Math.abs(y - (r.h - d)) < .002)) blocks++;
     if (uv.getY(i) < .25 && uv.getX(i) < .5) {
       panes.push([x, y, out, uv.getX(i), uv.getY(i), color.getY(i), color.getZ(i)]);
     }
@@ -47,7 +49,7 @@ function build(r, detail, extra = []) {
   const letters = sign.geometry.attributes.position;
   assert.ok(near(-letters.getZ(sign.userData.signRanges.find(s => s.kind === 'glass').v0) - r.d / 2 - r.n, .072), 'window lettering stands over the bars');
   return { boarding, corner, rails, bars, panes, letters: letters.array,
-    draws: f.meshes.length, triangles: f.census.triangles };
+    draws: f.meshes.length, triangles: f.census.triangles, blocks: blocks / 2 };
 }
 
 for (const [detail, n] of [['full', 0], ['light', 0], ['light', 85]]) {
@@ -66,7 +68,10 @@ for (const [detail, n] of [['full', 0], ['light', 0], ['light', 85]]) {
       assert.deepEqual(front.panes, control.panes, 'glass, door and room seeds');
       assert.deepEqual(front.letters, control.letters);
       assert.equal(front.draws, control.draws);
-      assert.ok(front.triangles <= control.triangles);
+      // 2026-12-24 (the third smooth sweep): the allowance is the eight triangles a bracket cost when
+      // the joinery was priced; past the near level it costs four, and the joinery costs what it did.
+      assert.ok(control.blocks > 2 && front.blocks === 0);
+      assert.ok(front.triangles <= control.triangles + 4 * control.blocks);
     }
     assert.deepEqual(counts, new Set(n ? [0] : [0, 16]));
   });

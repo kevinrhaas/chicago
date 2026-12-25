@@ -29,15 +29,87 @@ import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
 import { openingParts, archOutline } from './landmark-openings.js';
-import { churchLights, OPENING_PALETTE, WALL_MATS } from './landmark-openings.js';
+import { ARCH_FINE } from './landmark-openings.js';   // the arch heads' one outward face, in finer chords
+import { churchLights, OPENING_PALETTE, WALL_MATS, farHead, hiddenFaces } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
-import { HEAP, HEAP_PHOTO_BASE, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
+import { HEAP, HEAP_PHOTO_BASE, coalMound, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
 import { pondMaterial, POND } from './ponds-1871.js';
+import { curveGrounds } from './curve-line-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER, PHOTO_SHORE } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
+import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';   // T-4632: a held building's footprint, cut out of the grounds
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
+/**
+ * Kevin, 2026-12-20: "anything that's supposed to be rounded and is faceted blocky, please improve
+ * the fidelity of it". A cylinder part is a stack, a water tank, a gas holder, a round house or a
+ * barrel, and every one was turned in CYL_SEGMENTS sides whatever its size: a gas holder thirty
+ * metres across in twelve flat walls of eight metres. Its sides now follow its radius ([up to this
+ * radius in metres, sides], so a stack's facet and a holder's are both a few centimetres out of
+ * round), and its walls are shaded as a curve (ROUND_TURN below). `light` (phones) keeps its
+ * eight sides on the 169 stacks and gains the shading; its 36 tanks go to twelve and its 13 great
+ * drums (gas holders, round houses) to sixteen, 744 triangles over the whole city, which the arch
+ * heads' saving on that tier (7,116: landmark-openings.js ARCH_FINE) pays nine times over. The
+ * yards' small goods keep their sides.
+ * 1871 only, as he asked: 1904's twenty-two cylinders are drawn as they were.
+ */
+const CYL_SIDES = {
+  full: [[0.5, 12], [1.6, 16], [5, 24], [Infinity, 48]],
+  balanced: [[0.5, 10], [1.6, 12], [5, 20], [Infinity, 32]],
+  light: [[1.6, 8], [5, 12], [Infinity, 16]],
+};
+/** The sides a cylinder part of radius `r` metres is turned in at `detail`. */
+export function cylinderSides(detail, r) {
+  for (const [upTo, sides] of CYL_SIDES[detail] ?? CYL_SIDES.full) if (r <= upTo) return sides;
+  return CYL_SEGMENTS[detail] ?? 12;
+}
+/**
+ * ROUND_TURN. A round wall's corners keep their face's own normal in `normal`, because the
+ * photographed surfaces are laid in each face's plane by it (photo-surfaces-1871.js photoPlane) and
+ * a normal that turned round the drum would smear them. What turns is the light: each such corner
+ * carries the compass turn of the wall's true normal in the padding byte of its compact normal
+ * (Int8 x 4, compact-streams.js; 0 = not a round wall, a step is 1.4 degrees), read through a
+ * second name for the same buffer, so it costs no byte on the page or the GPU.
+ */
+const ROUND_TURN = 'aRoundTurn';
+/**
+ * The padding byte for a wall normal pointing (nx, nz) in the world's plan: never 0, and never the
+ * full +-127, which is what a geometry without the buffer reads (an unbound attribute's w is 1), so
+ * such a geometry is lit as before.
+ */
+export function roundTurnByte(nx, nz) {
+  const b = Math.max(-126, Math.min(126, Math.round((Math.atan2(nz, nx) / Math.PI) * 127)));
+  return b === 0 ? (nz < 0 ? -1 : 1) : b;
+}
+/** The landmark material lights a round wall by its turn; every other corner as before. */
+function patchRoundTurn(material) {
+  const prior = material.onBeforeCompile;
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey') ? String(material.customProgramCacheKey()) : '';
+  material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = `attribute vec4 ${ROUND_TURN};\n` + shader.vertexShader.replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
+  if (${ROUND_TURN}.w != 0.0 && abs(${ROUND_TURN}.w) < 0.996) {
+    float chiTurn = ${ROUND_TURN}.w * 3.14159265;
+    float chiFlat = sqrt(max(0.0, 1.0 - ${ROUND_TURN}.y * ${ROUND_TURN}.y));   // a cone's slope keeps its lean
+    transformedNormal = normalMatrix * vec3(cos(chiTurn) * chiFlat, ${ROUND_TURN}.y, sin(chiTurn) * chiFlat);
+  }`);
+  };
+  material.customProgramCacheKey = () => `${priorKey}|round-turn-2`;
+  material.needsUpdate = true;
+}
+/** `normals`: the cell's compact normal attribute; `turn`: a byte a corner (0 = flat). Names the buffer for the shader. */
+function setRoundTurn(geometry, normals, turn) {
+  if (normals.itemSize === 4 && normals.array instanceof Int8Array) {
+    for (let k = 0; k < turn.length; k++) normals.array[4 * k + 3] = turn[k];
+    geometry.setAttribute(ROUND_TURN, normals);
+    return;
+  }
+  // a normal the compact form refused (never met): the turn in a buffer of its own
+  const own = new Int8Array(turn.length * 4);
+  for (let k = 0; k < turn.length; k++) own[4 * k + 3] = turn[k];
+  geometry.setAttribute(ROUND_TURN, new THREE.BufferAttribute(own, 4, true));
+}
 
 function hexRGB(hex) {
   const n = parseInt(String(hex).replace('#', ''), 16);
@@ -63,9 +135,11 @@ function touches(a, b) {
  * outward normals: a box's lid and four walls, a gable's two slopes and two ends, a
  * pyramid's four faces, a cylinder's walls and lid.
  */
-function faces(shape, w, h, d, segs, under = false) {
+function faces(shape, w, h, d, segs, under = false, hid = 0) {
   const x = w / 2, z = d / 2;
   if (shape === 'box') {
+    // `hid`: its faces proved inside another solid (landmark-openings.js hiddenFaces), left off
+    if (hid) return faces(shape, w, h, d, segs, under).filter(({ n }) => !(hid & (n[1] ? (n[1] > 0 ? 1 : 2) : n[2] ? (n[2] < 0 ? 4 : 8) : n[0] < 0 ? 16 : 32)));
     return [
       { n: [0, 1, 0], p: [[-x, h, -z], [x, h, -z], [x, h, z], [-x, h, z]] },
       // T-4040: a box raised off the ground (a cornice, a string course, a hall over its shops)
@@ -107,37 +181,124 @@ function faces(shape, w, h, d, segs, under = false) {
     for (let k = 0; k < segs; k++) {
       const a0 = (k / segs) * Math.PI * 2; const a1 = ((k + 1) / segs) * Math.PI * 2; const am = (a0 + a1) / 2;
       const p0 = [Math.cos(a0) * x, Math.sin(a0) * z]; const p1 = [Math.cos(a1) * x, Math.sin(a1) * z];
-      out.push({ n: [Math.cos(am), 0, Math.sin(am)], p: [[p0[0], 0, p0[1]], [p1[0], 0, p1[1]], [p1[0], h, p1[1]], [p0[0], h, p0[1]]] });
+      // each corner's own normal out of the wall (an ellipse's, where w and d differ): the light's (ROUND_TURN)
+      const n0 = [Math.cos(a0) * z, 0, Math.sin(a0) * x]; const n1 = [Math.cos(a1) * z, 0, Math.sin(a1) * x];
+      out.push({ n: [Math.cos(am), 0, Math.sin(am)], p: [[p0[0], 0, p0[1]], [p1[0], 0, p1[1]], [p1[0], h, p1[1]], [p0[0], h, p0[1]]], rn: [n0, n1, n1, n0] });
       lid.push([p0[0], h, p0[1]]);
     }
-    out.push({ n: [0, 1, 0], p: lid });
+    if (!(hid & 1)) out.push({ n: [0, 1, 0], p: lid });
+    if (under) out.push({ n: [0, -1, 0], p: lid.map(([px, , pz]) => [px, 0, pz]) });
     return out;
   }
+  if (shape === 'barrel') {
+    // the freight platforms' barrels: a cylinder's walls in two bands, swelling from the heads to the
+    // bilge (BARREL_BANDS: share of the height, share of the width), lit as an upright round wall
+    const drum = faces('cylinder', w, h, d, segs);
+    const wall = drum.slice(0, -1).flatMap((f) => BARREL_BANDS.slice(1).map(([t1, r1], j) => { const [t0, r0] = BARREL_BANDS[j]; const at = ([px, , pz], t, r) => [px * r, t * h, pz * r];
+      return { ...f, p: [at(f.p[0], t0, r0), at(f.p[1], t0, r0), at(f.p[1], t1, r1), at(f.p[0], t1, r1)] }; }));
+    return [...wall, { n: [0, 1, 0], p: drum.at(-1).p.map(([px, y, pz]) => [px * BARREL_BANDS[0][1], y, pz * BARREL_BANDS[0][1]]) }];
+  }
+  if (shape === 'cone') {
+    // the 1871 smooth sweep, round 3: a round tank's conical roof (coneOver below). Its slopes'
+    // corners turn as a round wall's do; the tip keeps its own side's normal
+    const s = Math.hypot(x, h) || 1;
+    return Array.from({ length: segs }, (_, k) => {
+      const [a0, a1] = [k, k + 1].map((j) => (j / segs) * Math.PI * 2); const am = (a0 + a1) / 2;
+      const nm = [Math.cos(am) * (h / s), x / s, Math.sin(am) * (h / s)];
+      return { n: nm, p: [[Math.cos(a0) * x, 0, Math.sin(a0) * z], [Math.cos(a1) * x, 0, Math.sin(a1) * z], [0, h, 0]], rn: [[Math.cos(a0), 0, Math.sin(a0)], [Math.cos(a1), 0, Math.sin(a1)], nm] };
+    });
+  }
+  if (shape === 'tube') {
+    // a round pipe lying along the longer of w and d (a water tank's spout), each corner its own normal
+    const alongX = w >= d; const at = (l, a) => (alongX ? [l * x, h / 2 + Math.sin(a) * (h / 2), Math.cos(a) * z] : [Math.cos(a) * x, h / 2 + Math.sin(a) * (h / 2), l * z]);
+    const nr = (a) => (alongX ? [0, Math.sin(a), Math.cos(a)] : [Math.cos(a), Math.sin(a), 0]);
+    const ring = Array.from({ length: segs + 1 }, (_, k) => (k / segs) * Math.PI * 2);
+    return [...ring.slice(1).map((a1, k) => { const a0 = ring[k]; return { n: nr((a0 + a1) / 2), p: [at(-1, a0), at(1, a0), at(1, a1), at(-1, a1)], nn: [nr(a0), nr(a0), nr(a1), nr(a1)] }; }),
+      ...[-1, 1].map((l) => ({ n: alongX ? [l, 0, 0] : [0, 0, l], p: ring.slice(1).map((a) => at(l, a)) }))];
+  }
   return [];
+}
+
+/**
+ * The 1871 smooth sweep, round 3 (Kevin, 2026-12-20: "anything that's supposed to be rounded and is
+ * faceted blocky"). Shapes the builder's few primitives name squarer than their own records do, drawn
+ * by what the record says; place and size unchanged, 1871 only:
+ *  - a pyramid seated on a round tank is that tank's roof ("a low conical roof",
+ *    ic_yard_water_tank_1871; the other three yards' tanks are "drawn as the Illinois Central
+ *    yard's"): a cone in the sides of the ring under it;
+ *  - the same tanks' iron spout and its mouth, square bars: round pipe;
+ *  - a freight platform's barrels (emitGoods), straight drums: barrels, swelling to the bilge;
+ *  - a coal yard's heaps (`coal`) and the coal stage's ("coal heaped on it ... the stock pile on the
+ *    ground behind"), four-sided pyramids: the docks' coal mound (heap-surfaces-1871.js) inside
+ *    the same plan, at the same height.
+ */
+const BARREL_BANDS = [[0, 0.86], [0.5, 1], [1, 0.86]];
+const HEAP_SLOPE = 1.45;
+const MOUND_GRID = { full: [5, 24], balanced: [4, 18], light: [2, 10] };   // rings, sides
+export function roundForm(L, p) {
+  const [shape, dx, dz, y0, w, h, d, mat] = p;
+  if (shape === 'pyramid') {
+    if (mat === 'coal' || (mat === 'iron_dark' && /coal_stage/.test(L.id))) return 'mound';
+    return L.parts.some((q) => q[0] === 'cylinder' && q[1] === dx && q[2] === dz && Math.abs(q[3] + q[5] - y0) < 0.01 && q[4] === q[6] && w === d && q[4] >= w) ? 'cone' : shape;
+  }
+  if (shape === 'box' && mat === 'iron_dark' && /water_tank/.test(L.id)) {
+    const spout = (q) => q[0] === 'box' && q[7] === mat && q[5] > 0.3 && Math.min(q[4], q[6]) === q[5] && Math.max(q[4], q[6]) > 1;
+    if (spout(p)) return 'tube';
+    if (w === d && w < h && L.parts.some((q) => spout(q) && Math.abs(q[3] - y0 - h) < 0.01)) return 'cylinder';   // the mouth hung under it
+  }
+  return shape;
 }
 
 /**
  * Kevin 2026-12-06: an opening's thin piece (landmark-openings.js) is drawn by its two broad
  * faces alone, four triangles: its lid and its ends are a few centimetres, never seen.
  */
-function thinFaces(w, h, d, shape = 'box') {
+function thinFaces(w, h, d, shape = 'box', way = 0) {
   const x = w / 2, z = d / 2;
   if (shape === 'arch' || shape === 'parch') {
-    // an arch's head (landmark-openings.js): its curve's two faces, fanned from a springing point
+    // an arch's head (landmark-openings.js), fanned from a springing point. Where its record says
+    // the way out of its wall (`way`, +1 or -1 along its thin axis), the outward face alone, in
+    // ARCH_FINE's chords: the back face lies against the wall, and its triangles go to the curve
+    if (way === 1 || way === -1) {
+      const fine = archOutline(shape, Math.max(w, d), h, ARCH_FINE);
+      return [{ ...(w <= d ? { n: [way, 0, 0], p: fine.map(([s, t]) => [way * x, t, s]) } : { n: [0, 0, way], p: fine.map(([s, t]) => [s, t, way * z]) }), ...farHead(shape) }];
+    }
+    // an arch with no way out given: its curve's two faces, as before
     const out = archOutline(shape, Math.max(w, d), h);
     if (w <= d) return [-1, 1].map((sg) => ({ n: [sg, 0, 0], p: out.map(([s, t]) => [sg * x, t, s]) }));
     return [-1, 1].map((sg) => ({ n: [0, 0, sg], p: out.map(([s, t]) => [s, t, sg * z]) }));
   }
-  if (w <= d) {
-    return [
-      { n: [-1, 0, 0], p: [[-x, 0, z], [-x, 0, -z], [-x, h, -z], [-x, h, z]] },
-      { n: [1, 0, 0], p: [[x, 0, -z], [x, 0, z], [x, h, z], [x, h, -z]] },
-    ];
-  }
-  return [
+  // `way` on a flat piece: its wall is proved behind it (landmark-openings.js wayOut), so its outward
+  // face alone, +-1 out along x and +-2 along z (a lead came is narrower than its box is thick)
+  const pair = (way ? Math.abs(way) === 1 : w <= d) ? [
+    { n: [-1, 0, 0], p: [[-x, 0, z], [-x, 0, -z], [-x, h, -z], [-x, h, z]] },
+    { n: [1, 0, 0], p: [[x, 0, -z], [x, 0, z], [x, h, z], [x, h, -z]] },
+  ] : [
     { n: [0, 0, -1], p: [[-x, 0, -z], [x, 0, -z], [x, h, -z], [-x, h, -z]] },
     { n: [0, 0, 1], p: [[x, 0, z], [-x, 0, z], [-x, h, z], [x, h, z]] },
   ];
+  if (!way) return pair;
+  const f = pair[way > 0 ? 1 : 0];
+  return [Math.min(h, Math.abs(way) === 1 ? d : w) <= NEAR_PIECE_M ? { ...f, near: true } : f];
+}
+
+/** A coal heap in place of its pyramid (roundForm): one shaded surface, its corners' own normals. */
+function coalHeap([, , , , w, h, d], seed, detail) {
+  const [rings, segs] = MOUND_GRID[detail] ?? MOUND_GRID.full;
+  const turn = d > w; const a = Math.max(w, d) / 2; const b = Math.min(w, d) / 2;   // the ridge along its longer side
+  const R = (t) => (Math.abs(Math.cos(t) / a) ** 3 + Math.abs(Math.sin(t) / b) ** 3) ** (-1 / 3);   // its plan's sides, the corners slumped
+  const { pos, nor, idx } = coalMound({ R, H: h, seed, rings, segs, skirt: 0 });
+  // (a yard's heap is steeper than the docks': its bellied flank drawn in to a slope by the power
+  // HEAP_SLOPE of its height, its normals leaning with it)
+  const at = (x, y, z) => (turn ? [z, y, x] : [x, y, z]);
+  const p = []; const nn = []; const tris = [];
+  for (let i = 0; i < pos.length; i += 3) {
+    const t = pos[i + 1] / pos[1]; const lean = (h / pos[1]) * HEAP_SLOPE * Math.max(t, 0.1) ** (HEAP_SLOPE - 1);
+    const [nx, ny, nz] = [nor[i] * lean, nor[i + 1], nor[i + 2] * lean]; const len = Math.hypot(nx, ny, nz) || 1;
+    p.push(at(pos[i], h * t ** HEAP_SLOPE, pos[i + 2])); nn.push(at(nx / len, ny / len, nz / len));
+  }
+  for (let i = 0; i < idx.length; i += 3) tris.push([idx[i], idx[i + 1], idx[i + 2]]);
+  return { n: [0, 1, 0], p, nn, tris, lay: HEAP_PHOTO_BASE + HEAP.coal };
 }
 
 /**
@@ -150,6 +311,52 @@ function thinFaces(w, h, d, shape = 'box') {
  */
 const OPENING_CELL_M = 250;
 const OPENING_REACH_M = { full: 700, balanced: 450, light: 260 };
+/**
+ * The 1871 smooth sweep, round 3: past OPENING_NEAR_M from the eye a cell leaves off what is under a
+ * third of a pixel there: every second chord of its arch heads (farHead: 3 cm off the curve) and the
+ * bars no wider than NEAR_PIECE_M (a sash's meeting rail, a church light's lead). Those triangles
+ * stand last in the cell's index, so the far form is a shorter draw range and no byte more.
+ */
+const OPENING_NEAR_M = 120;
+const NEAR_PIECE_M = 0.065;
+/**
+ * And the masses' own small parts (a picket, a rail, a hoop, a barrel, a chimney: no two of its
+ * sizes over SMALL_PART_M) are left off a cell further than SMALL_FAR_M, where the widest is 0.4 of a
+ * pixel. A landmark's small parts stand after its others, in a buffer of their own while it is built.
+ */
+const SMALL_PART_M = 0.7;
+const SMALL_FAR_M = 1200;
+const partBuffer = () => ({ pos: [], nor: [], col: [], idx: [], near: [], lay: [], rnd: [] });
+/** One cell's geometry out of a buffer's ranges ({ vFirst, vCount, first, count, nFirst, nCount, row }): every
+ *  landmark's triangles, then (from `farTris`) those only a near cell draws. */
+function cellGeometry(A, list) {
+  const sum = (k) => list.reduce((n, r) => n + r[k], 0);
+  const verts = sum('vCount'); const farTris = sum('count'); const tris = farTris + sum('nCount');
+  const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Int8Array(verts);
+  const ct = new Int8Array(verts);
+  const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
+  const ranges = [];
+  let v = 0; let t = 0; let q = farTris;
+  for (const r of list) {
+    for (let k = 0; k < r.vCount * 3; k++) { cp[v * 3 + k] = A.pos[r.vFirst * 3 + k]; cn[v * 3 + k] = A.nor[r.vFirst * 3 + k]; cc[v * 3 + k] = A.col[r.vFirst * 3 + k]; }
+    for (let k = 0; k < r.vCount; k++) { cl[v + k] = A.lay[r.vFirst + k]; ct[v + k] = A.rnd[r.vFirst + k]; }
+    for (let k = 0; k < r.count * 3; k++) ci[t * 3 + k] = A.idx[r.first * 3 + k] - r.vFirst + v;
+    for (let k = 0; k < r.nCount * 3; k++) ci[q * 3 + k] = A.near[r.nFirst * 3 + k] - r.vFirst + v;
+    if (r.count) ranges.push({ first: t, count: r.count, row: r.row });
+    if (r.nCount) ranges.push({ first: q, count: r.nCount, row: r.row, near: true });
+    v += r.vCount; t += r.count; q += r.nCount;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
+  geometry.setAttribute('normal', compactNormals(cn)); // Int8 x 4, as the far tiles' (compact-streams.js)
+  setRoundTurn(geometry, geometry.attributes.normal, ct);   // the round walls' light, in the normals' padding byte
+  geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
+  geometry.setAttribute('_confidence', onesAttribute(verts));
+  geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
+  geometry.setIndex(new THREE.BufferAttribute(ci, 1));
+  geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+  return { geometry, ranges, tris, farTris };
+}
 
 /* -------------------------------------------------------------------------- */
 /* the working ground (T-3871)                                                */
@@ -343,6 +550,7 @@ function planTriangles(pts) {
  * Exported for tools/test_ground_overlaps.mjs.
  */
 export function groundOverlaps(doc) {
+  doc = curveGrounds(doc);
   const kinds = doc.ground_kinds ?? {};
   const polys = [];
   (doc.grounds ?? []).forEach((g, gi) => {
@@ -435,6 +643,7 @@ function partSolids(L) {
 
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
 function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null, walks = null) {
+  doc = curveGrounds(doc);   // the 1871 parks' drives, walks and ponds as curves
   const pos = []; const col = []; const ranges = [];
   const wpos = []; const wcol = [];   // the ways over the ground: frontages, lanes, ruts, tracks
   const lay = [];                     // T-3951: each ground vertex's photographed surface
@@ -1264,9 +1473,32 @@ function groundMaterial(confidence, ways = false, detail = 'full', muddy = false
     polygonOffset: true, polygonOffsetFactor: ways ? -4 : -1, polygonOffsetUnits: ways ? -4 : -1, depthWrite: !ways,
   });
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = 'varying vec2 vChiYardXZ;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n  vChiYardXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    // T-4632 (the walkthrough audit, 2026-12-24: a hall near Twelfth Street, its floor "blown out to
+    // pure white" in a wavy-edged sheet): a works' yard ground runs under the shed that stands on it,
+    // 1.5 cm over the hall's boards and pulled to the eye, lit by the street's sun and white at the
+    // room's exposure. While a building is held (city-weather-1871.js setHoldCut) the grounds and the
+    // ways inside its walls, within a metre of its floor, are dropped, as the back lots' yards are
+    // (street-surfaces-1871.js).
+    shader.uniforms.uChiHold = holdCutState.quads; shader.uniforms.uChiHoldY = holdCutState.floors; shader.uniforms.uChiHoldN = holdCutState.count;
+    shader.vertexShader = 'varying vec2 vChiYardXZ;\nvarying float vChiYardY;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n  vChiYardXZ = (modelMatrix * vec4(transformed, 1.0)).xz;\n  vChiYardY = (modelMatrix * vec4(transformed, 1.0)).y;');
     shader.fragmentShader = `varying vec2 vChiYardXZ;
+varying float vChiYardY;
+uniform vec4 uChiHold[${HOLD_CUT_MAX * 2}]; uniform float uChiHoldY[${HOLD_CUT_MAX}]; uniform float uChiHoldN;
+bool chiHeld() {
+  if (uChiHoldN < 0.5) return false;
+  for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
+    if (float(i) >= uChiHoldN) break;
+    if (abs(vChiYardY - uChiHoldY[i]) > 1.0) continue;
+    vec4 a = uChiHold[2 * i]; vec4 b = uChiHold[2 * i + 1]; vec2 q = vChiYardXZ;
+    float k1 = (a.z - a.x) * (q.y - a.y) - (a.w - a.y) * (q.x - a.x);
+    float k2 = (b.x - a.z) * (q.y - a.w) - (b.y - a.w) * (q.x - a.z);
+    float k3 = (b.z - b.x) * (q.y - b.y) - (b.w - b.y) * (q.x - b.x);
+    float k4 = (a.x - b.z) * (q.y - b.w) - (a.y - b.w) * (q.x - b.z);
+    if ((k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0) || (k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0)) return true;
+  }
+  return false;
+}
 float chiYardWet = 0.0;
 float chiYardHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float chiYardNoise(vec2 p) {
@@ -1274,6 +1506,7 @@ float chiYardNoise(vec2 p) {
   return mix(mix(chiYardHash(i), chiYardHash(i + vec2(1.0, 0.0)), u.x), mix(chiYardHash(i + vec2(0.0, 1.0)), chiYardHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  if (chiHeld()) discard;
   {
     ${muddy ? `// T-4630: where the shore's stone lies in its photograph, at two sizes and two bearings; taken
     // here, before any branch, so the fetches under the branch have whole derivatives
@@ -1374,7 +1607,7 @@ float chiYardNoise(vec2 p) {
   roughnessFactor = mix(roughnessFactor, 0.55, chiYardWet);`);
     }
   };
-  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138:shore-4630' : ''}`;
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138:shore-4630' : ''}:hold-4632`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
@@ -1450,10 +1683,11 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     if (placed.some((f) => touches(L.pts, f.pts))) { dropped++; continue; }
     kept.push(L);
   }
-  const pos = []; const nor = []; const col = []; const idx = []; const ranges = []; const lay = [];
-  const main = { pos, nor, col, idx, lay };
+  const ranges = []; const main = partBuffer();   // `rnd`: each corner's ROUND_TURN byte (0: not a round wall)
+  let small = partBuffer();           // the landmark being built's small parts (SMALL_PART_M)
   // Kevin 2026-12-06: the walls' openings, laid apart from the masses (OPENING_CELL_M cells)
-  const oArr = { pos: [], nor: [], col: [], idx: [], lay: [] }; const oRanges = [];
+  // (`near`: the triangles only a near cell draws, OPENING_NEAR_M)
+  const oArr = partBuffer(); const oRanges = [];
   const dressMeshes = []; const dressCensus = [];
   for (const L of kept) {
     const t = (L.bearing * Math.PI) / 180;
@@ -1462,7 +1696,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const base = L.kind === 'pier' ? WATER_Y - 1.0
       : Math.min(...L.pts.map(([e, n]) => groundH(e, n)), groundH(L.e, L.n)) - 0.2;
     const jitter = ((Math.sin(L.e * 12.9898 + L.n * 78.233) * 43758.5453) % 1) * 0.05;
-    const first = idx.length / 3; const vFirst = pos.length / 3;
+    const first = main.idx.length / 3; const vFirst = main.pos.length / 3; const nFirst = main.near.length / 3;
     // the main mass: the tallest part of real plan area (a nave, the bins, a shop), which the
     // fire treats as the building's body; its spire or stack falls with it
     let body = null;
@@ -1474,9 +1708,10 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       dressCensus.push({ id: L.id, ...dressed.census });
     }
     // `shade` darkens the part's colour; `layerOf(face)` gives a face its own surface (T-4136)
-    const emit = (A, p, thin, { shade = 1, layerOf = null } = {}) => {
-      const [shape, dx, dz, y0, w, h, d, mat] = p;
-      const c = colourOf(mat, jitter);
+    const emit = (A, p, thin, { shade = 1, layerOf = null, hid = 0 } = {}) => {
+      const [, dx, dz, y0, w, h, d, mat, way] = p;
+      const shape = !thin && doc.scene === '1871' ? roundForm(L, p) : p[0];
+      const c = colourOf(shape === 'mound' ? 'coal' : mat, jitter);   // the coal stage's heaps are written down as iron_dark
       const cr = Math.min(255, Math.round(c.r * 255 * shade)); const cg = Math.min(255, Math.round(c.g * 255 * shade)); const cb = Math.min(255, Math.round(c.b * 255 * shade));
       const photoOf = massPhotoLayer(mat);
       // T-4147 (the owner's 1871 walk, St. James' on Prairie Avenue): a gable's end is the wall it
@@ -1486,8 +1721,17 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         && Math.abs(q[1] - dx) < 0.05 && Math.abs(q[2] - dz) < 0.05 && Math.abs(q[3] + q[5] - y0) < 0.05
         && q[4] >= w - 0.05 && q[6] >= d - 0.05) : null;
       const wc = gableWall ? colourOf(gableWall[7], jitter) : null;
-      const { pos: P, nor: N, col: C, idx: I, lay: Y } = A;
-      for (const f of (thin ? thinFaces(w, h, d, shape) : faces(shape, w, h, d, segs, shape === 'box' && y0 > 0.25))) {
+      // the 1871 smooth sweep's: a mass's small part goes to a buffer only a near cell draws
+      if (A === main && doc.scene === '1871' && [w, h, d].sort((a, b) => a - b)[1] <= SMALL_PART_M) A = small;
+      const { pos: P, nor: N, col: C, lay: Y, rnd: R } = A;
+      // the 1871 smooth sweep (the owner's ask was that year's): its cylinders by their radius and
+      // lit as curves, its arch heads one outward face in finer chords. Another year's are as they were.
+      const swept = doc.scene === '1871';
+      const sides = (shape === 'cylinder' || shape === 'cone') && swept ? cylinderSides(detail, Math.max(w, d) / 2) : segs;
+      // a tank's eave ring, wider than the tub it sits on: its underside shows (the sky did, between ring
+      // and tub), and the tub's own lid under it does not
+      const overhang = (way) => swept && shape === 'cylinder' && L.parts.some((q) => q[0] === 'cylinder' && q[1] === dx && q[2] === dz && (q[4] - w) * way < -0.2 && (way > 0 ? y0 > 0.25 && Math.abs(q[3] + q[5] - y0) < 0.01 : Math.abs(y0 + h - q[3]) < 0.01));
+      for (const f of (thin ? thinFaces(w, h, d, shape, swept ? way : 0) : shape === 'mound' ? [coalHeap(p, `${L.id}:${dx}:${dz}`, detail)] : faces(shape, w, h, d, sides, shape === 'box' ? y0 > 0.25 : overhang(1), shape === 'cylinder' ? +overhang(-1) : hid))) {
         const end = wc && f.p.length === 3;
         const fr = end ? Math.min(255, Math.round(wc.r * 255)) : cr; const fg = end ? Math.min(255, Math.round(wc.g * 255)) : cg;
         const photo = layerOf ? layerOf(f) : photoOf;   // T-4136: a face may carry its own surface
@@ -1495,16 +1739,23 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         const v0 = P.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
         const wn = [f.n[0] * v[0] + f.n[2] * u[0], f.n[1], -(f.n[0] * v[1] + f.n[2] * u[1])];
-        for (const [px, py, pz] of f.p) {
+        for (let k = 0; k < f.p.length; k++) {
+          const [px, py, pz] = f.p[k];
           const lx = px + dx; const lz = pz + dz;
           P.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
-          N.push(wn[0], wn[1], wn[2]);
+          const nn = f.nn?.[k];   // a pipe's or a heap's corner: its own normal
+          if (nn) N.push(nn[0] * v[0] + nn[2] * u[0], nn[1], -(nn[0] * v[1] + nn[2] * u[1])); else N.push(wn[0], wn[1], wn[2]);
           C.push(fr, fg, fb);
-          Y.push(fp);
+          Y.push(f.lay ?? fp);
+          const rn = swept ? f.rn?.[k] : null;   // a round wall's corner: its own normal's turn, in the world's plan
+          R.push(rn ? roundTurnByte(rn[0] * v[0] + rn[2] * u[0], -(rn[0] * v[1] + rn[2] * u[1])) : 0);
         }
         // a fan, wound counter-clockwise as seen from outside (the frame change mirrors it)
-        for (let k = 1; k < f.p.length - 1; k++) {
-          const a = v0; const b = v0 + k; const c2 = v0 + k + 1;
+        // (an arch's head: the `far` triangles of its far form, then the curve's, for near cells alone)
+        const tris = f.tris ?? Array.from({ length: f.p.length - 2 }, (_, k) => [0, k + 1, k + 2]);
+        for (const [q, [i0, i1, i2]] of tris.entries()) {
+          const I = f.near || q >= (f.far ?? Infinity) ? A.near : A.idx;
+          const a = v0 + i0; const b = v0 + i1; const c2 = v0 + i2;
           const ax = P[b * 3] - P[a * 3]; const ay = P[b * 3 + 1] - P[a * 3 + 1]; const az = P[b * 3 + 2] - P[a * 3 + 2];
           const bx = P[c2 * 3] - P[a * 3]; const by = P[c2 * 3 + 1] - P[a * 3 + 1]; const bz = P[c2 * 3 + 2] - P[a * 3 + 2];
           const dot = (ay * bz - az * by) * wn[0] + (az * bx - ax * bz) * wn[1] + (ax * by - ay * bx) * wn[2];
@@ -1558,7 +1809,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const emitGoods = (p, seed) => {
       const [, dx, dz, y0, w, , d] = p;
       const r = heapRandom(seed);
-      const span = Math.max(0, w - 0.9);
+      const span = Math.max(0, w - 0.9); const cask = doc.scene === '1871' ? 'barrel' : 'cylinder';
       for (let z = dz - d / 2 + r() * 6; z < dz + d / 2;) {
         const n = 2 + Math.floor(r() * 4); const kind = r();
         for (let k = 0; k < n && z + k <= dz + d / 2 + 2; k++) {
@@ -1568,8 +1819,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
             emit(main, ['box', x, zz, y0, s, s * (0.6 + r() * 0.5), s * 0.9, 'lumber'], false);
             if (r() < 0.5) emit(main, ['box', x, zz, y0 + s * 0.8, s * 0.8, s * 0.5, s * 0.7, 'lumber'], false);
           } else if (kind < 0.7) {
-            emit(main, ['cylinder', x, zz, y0, 0.62, 0.86, 0.62, 'stock_brown'], false);
-            if (r() < 0.35) emit(main, ['cylinder', x, zz + 0.05, y0 + 0.86, 0.62, 0.86, 0.62, 'stock_brown'], false);
+            emit(main, [cask, x, zz, y0, 0.62, 0.86, 0.62, 'stock_brown'], false);
+            if (r() < 0.35) emit(main, [cask, x, zz + 0.05, y0 + 0.86, 0.62, 0.86, 0.62, 'stock_brown'], false);
           } else if (kind < 0.88) {
             for (let j = 0, m = 1 + Math.floor(r() * 3); j < m; j++) emit(main, ['box', x, zz, y0 + j * 0.32, 0.62, 0.32, 0.92, 'stock_white'], false);
           } else emit(main, ['box', x, zz, y0, 0.9, 0.85, 1.25, 'stock_roan'], false);
@@ -1579,6 +1830,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     };
     // T-4147: a church's own window slots are drawn as its lancets (landmark-openings.js), not as slots
     const lit = dressed ? null : new Set(churchLights(L).map((c) => c.index));
+    const hid = dressed || doc.scene !== '1871' ? null : hiddenFaces(L.parts);
     for (const [pi, p] of (dressed ? [] : L.parts).entries()) {
       if (lit.has(pi)) continue;
       const [shape, , , y0, w, h, d, mat] = p;
@@ -1588,15 +1840,16 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       if (mat === 'stock_goods' && shape === 'box') { emitGoods(p, `${L.id}:${pi}`); continue; }
       if (mat === 'timber_slide' && shape === 'box' && detail !== 'light') emitSlideRails(p);
       if (mat === 'iron_slide_track' && shape === 'box') hangSlides(p);
-      emit(main, p, false);
+      // (a window slot's back throws its shadow on the wall it lies in, where shadows are cast)
+      emit(main, p, false, { hid: mat === 'glass_dark' && detail !== 'light' ? 0 : hid?.[pi] ?? 0 });
     }
     // Kevin 2026-12-06: the walls' windows, doors and trim (landmark-openings.js), in their own cells
     if (!dressed) {
       const ops = openingParts(L, { light: detail === 'light' });
       if (ops.length) {
-        const oFirst = oArr.idx.length / 3; const oVFirst = oArr.pos.length / 3;
+        const oFirst = oArr.idx.length / 3; const oVFirst = oArr.pos.length / 3; const nFirst = oArr.near.length / 3;
         for (const p of ops) emit(oArr, p, true);
-        oRanges.push({ first: oFirst, count: oArr.idx.length / 3 - oFirst, vFirst: oVFirst, vCount: oArr.pos.length / 3 - oVFirst, L });
+        oRanges.push({ first: oFirst, count: oArr.idx.length / 3 - oFirst, vFirst: oVFirst, vCount: oArr.pos.length / 3 - oVFirst, nFirst, nCount: oArr.near.length / 3 - nFirst, L });
       }
     }
     const h = body?.top ?? L.top;
@@ -1607,7 +1860,11 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       row: { material: burns === 'frame' ? 'frame' : 'brick' }, landmark: L,
     };
     rows.push(row);
-    ranges.push({ first, count: idx.length / 3 - first, vFirst, vCount: pos.length / 3 - vFirst, row });
+    const v0 = main.pos.length / 3;
+    for (const k of ['pos', 'nor', 'col', 'lay', 'rnd']) for (const x of small[k]) main[k].push(x);
+    for (const x of small.idx) main.near.push(x + v0);
+    small = partBuffer();
+    ranges.push({ first, count: main.idx.length / 3 - first, vFirst, vCount: main.pos.length / 3 - vFirst, nFirst, nCount: main.near.length / 3 - nFirst, row });
     if (oRanges.length && oRanges[oRanges.length - 1].L === L) oRanges[oRanges.length - 1].row = row;
     yield;
   }
@@ -1695,7 +1952,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     for (const c of parts) { group.add(c); if (parts.length > 1) { viewCells.push(c); heapCells.push(c); } }
   }
   const out = {
-    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: new Set(soup.ranges.map((r) => r.ground)).size, dressed: dressCensus },
+    group, rows, census: { landmarks: kept.length, dropped, triangles: (main.idx.length + main.near.length) / 3, ground_triangles: groundTriangles, grounds: new Set(soup.ranges.map((r) => r.ground)).size, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
     // What the walker meets: a landmark's whole footprint, or for one marked `walk_parts` (a row of
     // back yards, a fence with gates) each part of it that stands over knee height, so its gates
@@ -1750,6 +2007,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   // before this runs (main.js), so the box needs only a little padding.
   let landmarkMeshes = []; const openingMeshes = [];
   const frustum = new THREE.Frustum(); const viewProj = new THREE.Matrix4(); const padded = new THREE.Box3();
+  // a cell `d2` (metres squared) off draws all it holds within `reach`, its far form past it
+  const drawNear = (m, d2, reach) => { if (m.userData.farTris < m.userData.triangles) m.geometry.setDrawRange(0, d2 < reach * reach ? Infinity : m.userData.farTris * 3); };
   const inView = (m) => frustum.intersectsBox(padded.copy(m.geometry.boundingBox).expandByScalar(VIEW_PAD_M));
   out.update = (camera) => {
     if (!camera) return;
@@ -1769,26 +2028,30 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       m.visible = dx * dx + dz * dz < r * r && (!boxed || inView(m));
       if (m.visible) shown += 1;
     }
+    const cy = camera.position.y;
     for (const m of landmarkMeshes) {
-      if (!boxed) { m.visible = true; continue; }
       const b = m.geometry.boundingBox;
       const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
+      drawNear(m, dx * dx + dz * dz, SMALL_FAR_M);
+      if (!boxed) { m.visible = true; continue; }
       const far = (m.userData.low ? LANDMARK_LOW_REACH_LIGHT_M : LANDMARK_REACH_LIGHT_M) + Math.max(0, camera.position.y - 20) * LANDMARK_REACH_RISE;
       m.visible = dx * dx + dz * dz < far * far && inView(m);
     }
     for (const m of viewCells) m.visible = !boxed || inView(m);
     // Kevin 2026-12-06: the walls' openings within their reach (OPENING_REACH_M)
-    const oFar = OPENING_REACH_M[groundTier] ?? OPENING_REACH_M.full; const cy = camera.position.y;
+    const oFar = OPENING_REACH_M[groundTier] ?? OPENING_REACH_M.full;
     for (const m of openingMeshes) {
       const b = m.geometry.boundingBox;
       const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
       const dy = Math.max(b.min.y - cy, 0, cy - b.max.y);
-      m.visible = dx * dx + dy * dy + dz * dz < oFar * oFar && (!boxed || inView(m));
+      const d2 = dx * dx + dy * dy + dz * dz;
+      m.visible = d2 < oFar * oFar && (!boxed || inView(m));
+      drawNear(m, d2, OPENING_NEAR_M);
     }
     out.census.groundCellsShown = shown;
   };
   out.dispose = () => { disposeDress(); heaps?.dispose(); for (const c of heapCells) c.geometry.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
-  if (!idx.length) return out;
+  if (!main.idx.length) return out;
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0, name: 'context-landmarks' });
   // T-3951: brick, stone, boards, shingle, slate and iron photographed in each face's own plane
   patchPhotoSurface(material, { assetBase: photoAssetBase(), bump: detail !== 'light' });
@@ -1797,6 +2060,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   // T-3994: wear over the photographed surface, so a painted shed, a water tank or a watchman's
   // box is not one clean colour (blotched grime, rain streaks, faded paint, rust on the iron)
   weather(material, 'structure');
+  patchRoundTurn(material);   // the stacks', tanks' and gas holders' walls lit as curves (ROUND_TURN)
   confidence?.patch(material);
   // T-4001 (the owner's phone, 2026-12-04): the landmarks were one mesh for the whole city, so
   // every spire and elevator was drawn in every view, behind the eye too (109,000 triangles of a
@@ -1812,31 +2076,11 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   }
   const meshes = []; const geometries = [];
   for (const [key, list] of byCell) {
-    const verts = list.reduce((n, r) => n + r.vCount, 0);
-    const tris = list.reduce((n, r) => n + r.count, 0);
-    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Int8Array(verts);
-    const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
-    const cellRanges = [];
-    let v = 0; let t = 0;
-    for (const r of list) {
-      for (let k = 0; k < r.vCount * 3; k++) { cp[v * 3 + k] = pos[r.vFirst * 3 + k]; cn[v * 3 + k] = nor[r.vFirst * 3 + k]; cc[v * 3 + k] = col[r.vFirst * 3 + k]; }
-      for (let k = 0; k < r.vCount; k++) cl[v + k] = lay[r.vFirst + k];
-      for (let k = 0; k < r.count * 3; k++) ci[t * 3 + k] = idx[r.first * 3 + k] - r.vFirst + v;
-      cellRanges.push({ first: t, count: r.count, row: r.row });
-      v += r.vCount; t += r.count;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
-    geometry.setAttribute('normal', compactNormals(cn)); // Int8 x 4, as the far tiles' (compact-streams.js)
-    geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
-    geometry.setAttribute('_confidence', onesAttribute(verts));
-    geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
-    geometry.setIndex(new THREE.BufferAttribute(ci, 1));
-    geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+    const { geometry, ranges: cellRanges, tris, farTris } = cellGeometry(main, list);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `landmarks:${doc.scene}:${key}`;
     mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
-    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), low: key.endsWith(':low') };
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), low: key.endsWith(':low'), farTris };
     // T-3859: in 1871 the fire clock burns a landmark with the blocks round it (city-fire.js
     // binds a far-tier mesh by its ranges; its paint is the byte colour it chars).
     if (fireTier) mesh.userData.contextTier = 'far';
@@ -1856,39 +2100,18 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   }
   let openingTris = 0;
   for (const [key, list] of oCells) {
-    const verts = list.reduce((n, r) => n + r.vCount, 0);
-    const tris = list.reduce((n, r) => n + r.count, 0);
-    const cp = new Float32Array(verts * 3), cn = new Float32Array(verts * 3), cc = new Uint8Array(verts * 3), cl = new Int8Array(verts);
-    const ci = verts > 65535 ? new Uint32Array(tris * 3) : new Uint16Array(tris * 3);
-    const cellRanges = [];
-    let v = 0; let t = 0;
-    for (const r of list) {
-      for (let k = 0; k < r.vCount * 3; k++) { cp[v * 3 + k] = oArr.pos[r.vFirst * 3 + k]; cn[v * 3 + k] = oArr.nor[r.vFirst * 3 + k]; cc[v * 3 + k] = oArr.col[r.vFirst * 3 + k]; }
-      for (let k = 0; k < r.vCount; k++) cl[v + k] = oArr.lay[r.vFirst + k];
-      for (let k = 0; k < r.count * 3; k++) ci[t * 3 + k] = oArr.idx[r.first * 3 + k] - r.vFirst + v;
-      cellRanges.push({ first: t, count: r.count, row: r.row });
-      v += r.vCount; t += r.count;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(cp, 3));
-    geometry.setAttribute('normal', compactNormals(cn)); // Int8 x 4, as the far tiles' (compact-streams.js)
-    geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3, true));
-    geometry.setAttribute('_confidence', onesAttribute(verts));
-    geometry.setAttribute('aPhoto', new THREE.BufferAttribute(cl, 1));
-    geometry.setIndex(new THREE.BufferAttribute(ci, 1));
-    geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+    const { geometry, ranges: cellRanges, tris, farTris } = cellGeometry(oArr, list);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `landmark-openings:${doc.scene}:${key}`;
     mesh.castShadow = false; mesh.receiveShadow = true;
-    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), openings: true };
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), openings: true, farTris };
     if (fireTier) mesh.userData.contextTier = 'far';
     group.add(mesh); openingMeshes.push(mesh); geometries.push(geometry);
     openingTris += tris;
   }
-  oArr.pos = oArr.nor = oArr.col = oArr.idx = oArr.lay = null;
-  // T-4163: and the masses' working arrays, plain JS numbers too (about 31 MB of an 1871 desktop's
-  // script heap): the closures below share this scope, so without this they outlived the build.
-  pos.length = 0; nor.length = 0; col.length = 0; idx.length = 0; lay.length = 0;
+  // T-4163: the working arrays are plain JS numbers (about 31 MB of an 1871 desktop's script heap for
+  // the masses alone): the closures below share this scope, so without this they outlived the build.
+  for (const A of [main, oArr]) for (const k of Object.keys(A)) A[k].length = 0;
   out.census.openingCells = openingMeshes.length;
   out.census.openingTriangles = openingTris;
   out.pickAt = (ndc, camera) => {

@@ -125,7 +125,8 @@ export function coalMound({ R, H, ridge = 0.4, seed = 'coal', rings = 7, segs = 
     const along = Math.abs(Math.cos(t));
     const s2 = Math.min(1, s * (1 - ridge * along * along * (1 - s)));
     const body = Math.pow(Math.max(0, 1 - s2 * s2), 0.85) * (1 - 0.12 * s2);
-    const bumps = 1 + 0.07 * lump(t * 1.7 + s * 5.1) * Math.sin(Math.PI * s) + 0.05 * lump2(t + s * 9.3) * s;
+    // (whole turns of t: at 1.7 the lumps did not meet where the ring closes, a crease up the heap)
+    const bumps = 1 + 0.07 * lump(t * 2 + s * 5.1) * Math.sin(Math.PI * s) + 0.05 * lump2(t + s * 9.3) * s;
     return Math.max(0, H * body * bumps * (1 + 0.06 * tip(t) * (1 - s)));
   };
   return moundGrid({ edge: R, height, rings, segs, skirt, skirtRings });

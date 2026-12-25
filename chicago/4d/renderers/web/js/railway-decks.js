@@ -48,6 +48,18 @@ export const REACH = {
  *  the photograph's own grey stone. Read off the two side by side at the river mouth. */
 const MADE_TOP_EARTH = Object.freeze([3.4, 2.3, 1.25]);
 const MADE_TOP_STONE = Object.freeze([1, 1, 1]);
+/**
+ * The 1871 smooth sweep, second round (the owner, 2026-12-20: "anything that's supposed to be
+ * rounded and is faceted blocky, please improve the fidelity of it"). A pile is a round log: the
+ * trestles' are turned in seven sides and the crib wall's fenders in eight, which is right for the
+ * thousands that stand hundreds of metres off, and shows where one meets the water or its sawn
+ * head stands a few metres from the eye. The cells of piles within PILE_CLOSE_M of the eye (by the
+ * cell's own box on the ground) are drawn with a pile of PILE_FINE_SIDES; the nearest
+ * PILE_CLOSE_CAP cells at most. `light` (phones) has none and draws the triangles it drew.
+ */
+export const PILE_FINE_SIDES = 12;
+export const PILE_CLOSE_M = { full: 30, balanced: 20, light: 0 };
+export const PILE_CLOSE_CAP = 2;
 const cellKey = (e, n) => `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
 
 /** `list` split into cells by `at(item) -> [e, n]`, each cell's items in their order. */
@@ -75,6 +87,38 @@ export function updateCells(meshes, camera, tier) {
     const d = Math.max(0, Math.hypot(s.center.x - cx, s.center.z - cz) - s.radius);
     m.visible = Math.hypot(d, Math.max(0, cy - 30)) < r;
   }
+  closePiles(meshes, cx, cy, cz, PILE_CLOSE_M[tier] ?? 0);
+}
+
+const closeList = [];
+/** The piles' cells nearest the eye wear the finer pile (PILE_CLOSE_M, PILE_CLOSE_CAP); the rest the plain one. */
+function closePiles(meshes, cx, cy, cz, close) {
+  closeList.length = 0;
+  for (const m of meshes) {
+    const u = m.userData;
+    if (!u.fineGeometry) continue;
+    u.closeD = Infinity;
+    if (!(close > 0) || !m.visible) continue;
+    const [x0, z0, x1, z1] = u.cellBox;
+    const d = Math.hypot(Math.max(x0 - cx, 0, cx - x1), Math.max(z0 - cz, 0, cz - z1), Math.max(0, cy - 30));
+    if (d < close) { u.closeD = d; closeList.push(m); }
+  }
+  if (closeList.length > PILE_CLOSE_CAP) { closeList.sort((a, b) => a.userData.closeD - b.userData.closeD); closeList.length = PILE_CLOSE_CAP; }
+  for (const m of closeList) m.userData.closeD = -1;
+  for (const m of meshes) {
+    const u = m.userData;
+    if (!u.fineGeometry) continue;
+    const want = u.closeD === -1 ? u.fineGeometry : u.plainGeometry;
+    if (m.geometry !== want) m.geometry = want;
+  }
+  closeList.length = 0;
+}
+
+/** A cell of piles takes a second, finer pile for the eye's near side (closePiles): the same log, more sides. */
+function finePiles(mesh, plain, fine, items, at) {
+  let x0 = Infinity; let z0 = Infinity; let x1 = -Infinity; let z1 = -Infinity;
+  for (const it of items) { const [x, z] = at(it); x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+  mesh.userData.plainGeometry = plain; mesh.userData.fineGeometry = fine; mesh.userData.cellBox = [x0, z0, x1, z1];
 }
 
 function material(name, colour, lib) {
@@ -192,24 +236,28 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
   const census = { piles: piles.length, bents: caps.length, stringers: stringers.length, piers: piers.length };
   const meshes = [];
   const geos = [];
-  const add = (name, geo, mat, list, place, at = (it) => [it.e, it.n]) => {
+  const add = (name, geo, mat, list, place, at = (it) => [it.e, it.n], fine = null) => {
     if (!list.length) return;
-    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
-    geos.push(geo);
+    for (const g of fine ? [geo, fine] : [geo]) {
+      g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1));
+      geos.push(g);
+    }
     for (const [key, items] of byCell(list, at)) {
       const mesh = new THREE.InstancedMesh(geo, mat, items.length);
       items.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); });
       mesh.computeBoundingSphere();
       mesh.name = `${name}:${key}`; mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.userData.railwayStaticMatrix = true; mesh.userData.cellKind = name;
+      if (fine) finePiles(mesh, geo, fine, items, (it) => [wx(it.e), wz(it.n)]);
       group.add(mesh); meshes.push(mesh);
     }
   };
-  const pileGeo = new THREE.CylinderGeometry(pileR, pileR * 1.05, 1, 7, 1, true); pileGeo.translate(0, 0.5, 0);
+  const pileOf = (sides) => { const g = new THREE.CylinderGeometry(pileR, pileR * 1.05, 1, sides, 1, true); g.translate(0, 0.5, 0); return g; };
+  const pileGeo = pileOf(7);
   add('railway-deck-piles', pileGeo, mats.pile, piles, (p) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (p.k * 2.399) % 6.28);
     m4.compose(v3.set(wx(p.e), p.y0, wz(p.n)), q, s3.set(1, Math.max(0.2, p.y1 - p.y0), 1));
-  });
+  }, undefined, pileOf(PILE_FINE_SIDES));   // the near cells' piles (closePiles)
   const boxGeo = () => new THREE.BoxGeometry(1, 1, 1);
   add('railway-deck-caps', boxGeo(), mats.cap, caps, (c) => {
     // yaw is the track's heading in plan (atan2(tn, te)); the cap lies across it
@@ -372,16 +420,19 @@ export function buildCribs({ edge, maps, confidence = null }) {
   cellBufs.clear(); timber = null; stone = null; made = null;
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const v3 = new THREE.Vector3(); const s3 = new THREE.Vector3();
   const e3 = new THREE.Euler(); const col = new THREE.Color();
-  const inst = (name, geo, m, list, place, colour = null) => {
+  const inst = (name, geo, m, list, place, colour = null, fine = null) => {
     if (!list.length) return;
-    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
-    geos.push(geo);
+    for (const g of fine ? [geo, fine] : [geo]) {
+      g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1));
+      geos.push(g);
+    }
     for (const [key, items] of byCell(list, (it) => [it.e, it.n])) {
       const mesh = new THREE.InstancedMesh(geo, m, items.length);
       items.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); if (colour) mesh.setColorAt(k, colour(it)); });
       mesh.computeBoundingSphere();
       mesh.name = `${name}:${key}`; mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.userData.railwayStaticMatrix = true; mesh.userData.cellKind = name;
+      if (fine) finePiles(mesh, geo, fine, items, (it) => [it.e, -it.n]);
       group.add(mesh); meshes.push(mesh);
     }
   };
@@ -391,11 +442,12 @@ export function buildCribs({ edge, maps, confidence = null }) {
     m4.compose(v3.set(h.e + h.o[0] * 0.02, h.y, -(h.n + h.o[1] * 0.02)), q, s3.set(0.5, gap * 0.92, 0.3));
   });
   const pr = (edge.pile_d_m ?? 0.3) / 2;
-  const pGeo = new THREE.CylinderGeometry(pr * 0.92, pr, 1, 8, 1, false); pGeo.translate(0, 0.5, 0);
+  const fender = (sides) => { const g = new THREE.CylinderGeometry(pr * 0.92, pr, 1, sides, 1, false); g.translate(0, 0.5, 0); return g; };
+  const pGeo = fender(8);
   inst('railway-crib-piles', pGeo, mat('railway-crib-piles', null, 0x5a5146), piles, (p) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (p.k * 2.399) % 6.283);
     m4.compose(v3.set(p.e, -2.5, -p.n), q, s3.set(1, p.top + 2.5 + 0.22 + ((p.k * 7) % 5) * 0.03, 1));
-  });
+  }, null, fender(PILE_FINE_SIDES));   // the near cells' fenders (closePiles)
   const rGeo = new THREE.DodecahedronGeometry(0.5, 0);
   inst('railway-crib-riprap', rGeo, mat('railway-crib-riprap', blockLib, 0x8f897d), rocks, (r) => {
     q.setFromEuler(e3.set(r.tilt, r.yaw, r.tilt * 0.5, 'YXZ'));
