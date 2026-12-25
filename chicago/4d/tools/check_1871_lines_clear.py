@@ -15,6 +15,8 @@ everything standing, not only the walls' outlines:
   yards      the lots' fences and the things set in them (data/lots/1871.json)
   street     lamps, poles, posts, hydrants, boxes and goods (data/street_furniture/1871.json) and
              every tree's trunk
+  goods      the docks' heaps of lumber, cord wood and coal, the river front's freight, drays and
+             derricks, and the wagons and hacks parked at the stands and depots
 
 A named structure a line is MEANT to run into (a depot's train shed) is listed in RUNS_THROUGH with
 the reason. A landmark drawn from parts is read part by part, so a fence's gate and a shed's open end
@@ -46,6 +48,8 @@ LOTS = ROOT / "data/lots/1871.json"
 FURNITURE = ROOT / "data/street_furniture/1871.json"
 TREES = ROOT / "data/street_trees/1871.json"
 LANDMARKS = ROOT / "data/landmarks/1871.json"
+RIVER_FRONT = ROOT / "data/context/1871/river_front_1871.json"
+PARKED = ROOT / "data/transport/parked/placements.json"
 
 MARGIN_M = 0.3            # clear air kept beside a car
 TRAIN_HALF_M = 1.5        # half a passenger coach's width (data/trains/1871.json: 2.7-3.0 m)
@@ -101,6 +105,50 @@ def post(e, n, r):
     return Point(e, n).buffer(r) if r > 0 else Point(e, n)
 
 
+def turned(e, n, bearing, x0, x1, z0, z1):
+    """A rectangle about (e, n): x across the bearing (degrees from north), z along it, metres."""
+    a = math.radians(bearing)
+    c, s = math.cos(a), math.sin(a)
+    return Polygon([(e + c * x + s * z, n - s * x + c * z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))])
+
+
+def goods_draws(seed):
+    """river-front-1871.js `rnd`: the draws a pile's size is read from."""
+    h = (int(seed) & 0xFFFFFFFF) or 1
+    while True:
+        h = (h ^ (h << 13)) & 0xFFFFFFFF
+        h ^= h >> 17
+        h = (h ^ (h << 5)) & 0xFFFFFFFF
+        yield h / 4294967296
+
+
+def goods():
+    """What stands on the docks and in the yards behind them, as town-1871.js `standingThings1871` reads
+    it: the heaps of lumber, cord wood and coal, the river front's freight, drays and derricks, and
+    the wagons parked at the depots and stands."""
+    out = [("goods", f"{g['id']}[{i}] ({p['kind']})", Polygon(p["pts"]).buffer(0))
+           for g in json.loads(LANDMARKS.read_text())["grounds"] if "heaps" in g["id"] for i, p in enumerate(g["polys"])]
+    props = json.loads(RIVER_FRONT.read_text())["props"]
+    for i, d in enumerate(props["yard"]):
+        h = d["heading_deg"]
+        if d["kind"] == "wagon":
+            out.append(("goods", f"yard:{i} (dray)", turned(d["e"], d["n"], h + 90, -.95, .95, -1.85, 4.3)))
+        else:
+            cap = .125 if d["kind"] == "lumber" else 0
+            w, l = d["d"] / 2 + cap, d["w"] / 2 + cap
+            out.append(("goods", f"yard:{i} ({d['kind']})", turned(d["e"], d["n"], h, -w, w, -l, l)))
+    for key, along, across in (("freight", (2.4, 2.2), (1.6, 1.4)), ("walk_goods", (1.8, 1.2), (.9, .5))):
+        for i, d in enumerate(props[key]):
+            r = goods_draws(d["seed"])
+            l, w = (along[0] + next(r) * along[1]) / 2, (across[0] + next(r) * across[1]) / 2
+            out.append(("goods", f"{key}:{i} ({d['goods']})", turned(d["e"], d["n"], d["heading_deg"] + 90, -w, w, -l, l)))
+    out += [("goods", f"derrick:{i}", Point(d["e"], d["n"]).buffer(.3)) for i, d in enumerate(props["derricks"])]
+    bodies = {"farm_box_w01": (-.95, .95, -1.85, 1.75), "studebaker_brougham_1893": (-1., 1., -1.95, 4.45)}
+    for r in json.loads(PARKED.read_text())["scenes"]["1871"]:
+        out.append(("goods", f"parked {r['id']}", turned(*r["at_local_enu_m"][:2], r["bearing_deg"], *bodies.get(r["model"], (-1., 1., -2., 2.)))))
+    return out
+
+
 def obstacles():
     """[(kind, id, geometry)]"""
     from build_1871_street_walls import landmark_polys
@@ -131,7 +179,7 @@ def obstacles():
         g = lot[9]
         for k in range(0, len(g), 5):
             out.append(("yard", f"{bid} ({names[g[k]]})", Point(at(g[k + 1], g[k + 2])).buffer(.4)))
-    return out
+    return out + goods()
 
 
 def audit(ls, obs):

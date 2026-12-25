@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_006",
  "scene": "1871",
- "name": "Catherine Purcell's lodging at Wentworth av.",
+ "name": "Eliza Hawkins's lodging at 1121 State",
  "head": "hh_1871_city_16_006_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_5821_r_007",
+   "place_or_structure_id": "context1871_curve_5796_l_002",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Catherine Purcell at Wentworth av. (p. 732); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Eliza Hawkins at 1121 State (p. 411); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 732",
-   "claim": "The head of the household as the alphabetical directory prints them: Purcell Catherine, widow of Robert, r. Wentworth av.. The rest of the household is reconstructed."
+   "locator": "p. 411",
+   "claim": "The head of the household as the alphabetical directory prints them: Hawkins Eliza, widow of Samuel, r. 1121 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_006_1",
-   "name": "Catherine Purcell",
+   "name": "Eliza Hawkins",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "widow",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 732."
+    "note": "As Edwards' 1871 directory prints the calling, p. 411."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 732: printed 'Purcell Catherine', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 411: printed 'Hawkins Eliza', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 732)",
+     "value": "As Edwards' 1871 directory prints it (p. 411)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Wentworth av.",
+     "value": "1121 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 732",
-     "claim": "Purcell Catherine, widow of Robert, r. Wentworth av."
+     "locator": "p. 411",
+     "claim": "Hawkins Eliza, widow of Samuel, r. 1121 State"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Catherine Purcell, widow, living at Wentworth av. (p. 732). She was born about 1845 in Hesse-Darmstadt and came to Chicago about 1865. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Eliza Hawkins, widow, living at 1121 State (p. 411). She was born about 1845 in Hesse-Darmstadt and came to Chicago about 1865. The family's church is St. Michael's."
     ]
    }
   }

@@ -49,6 +49,8 @@ WALLS = ROOT / "data/context/1871/street_walls.json"
 LANDMARKS = ROOT / "data/landmarks/1871.json"
 TRACKS = ROOT / "data/railway/1871.json"   # the laid tracks (tools/lay_railways_1871.py)
 TRACK_CLEAR_M = 2.4                        # generators/city_1871_emit.py RAIL_CLEAR_M
+COACH_M = 1.6                              # half a coach and a hand's breadth: what a pile keeps from a track's centre
+REACH_M = {"derrick": .3, "freight": 2.8, "wagon": 4.5, "lumber": 2.9, "barrels": 2.4}   # each piece's reach about its spot
 HF = ROOT / "data/terrain/epochs/e1871_prefire/heightfield.json"
 OUT = ROOT / "data/context/1871/river_front_1871.json"
 SPOTS = ROOT / "data/context/1871/river_work_spots.json"
@@ -179,9 +181,11 @@ class Site:
                 self.lines.add((a, b, r), min(a[0], b[0]) - r, max(a[0], b[0]) + r, min(a[1], b[1]) - r, max(a[1], b[1]) + r)
         # the tracks as they are laid, which the plan's traced railway lines run up to 30 m off (the
         # owner, 2026-12-25: "no lines should be blocked by buildings")
+        self.tracks = []
         for tr in json.loads(TRACKS.read_text())["tracks"]:
             pts = tr["centreline_local_m"]
             for a, b in zip(pts, pts[1:]):
+                self.tracks.append((a, b))
                 self.lines.add((a, b, TRACK_CLEAR_M), min(a[0], b[0]) - TRACK_CLEAR_M, max(a[0], b[0]) + TRACK_CLEAR_M,
                                min(a[1], b[1]) - TRACK_CLEAR_M, max(a[1], b[1]) + TRACK_CLEAR_M)
         for d in self.doc["walk_decks"]:
@@ -212,6 +216,10 @@ class Site:
             self.standing.append({"id": row[0], "e": row[1], "n": row[2], "width_m": row[3], "depth_m": row[4], "bearing_deg": row[6]})
         for b in self.standing:
             self.add_poly(corners(b), 0.4)
+
+    def off_track(self, e, n, kind):
+        """Does a piece of the docks' goods, whichever way it lies, leave the laid tracks clear?"""
+        return all(segdist((e, n), a, b) > COACH_M + REACH_M[kind] for a, b in self.tracks)
 
     def add_poly(self, pts, pad):
         e0 = min(p[0] for p in pts) - pad; e1 = max(p[0] for p in pts) + pad
@@ -502,17 +510,22 @@ def spots_and_props(site, rows, dressed, new_rows):
         if i % 3 == 0 and L > 12:
             t = (r() - 0.5) * L * 0.5
             e, n = mid[0] + u[0] * t - s[0] * 2.2, mid[1] + u[1] * t - s[1] * 2.2
-            props["derricks"].append({"e": round(e, 2), "n": round(n, 2), "heading_deg": to_water, "mast_m": round(9 + r() * 3, 1), "boom_m": round(7 + r() * 3, 1),
-                                      "swing_deg": round((r() - 0.5) * 70, 1), "y": q.get("y", QUAY_Y), "quay": q["id"]})
-            spots.append({"kind": "derrick", "e": round(e, 2), "n": round(n, 2), "heading_deg": to_water, "quay": q["id"]})
+            derrick = {"e": round(e, 2), "n": round(n, 2), "heading_deg": to_water, "mast_m": round(9 + r() * 3, 1), "boom_m": round(7 + r() * 3, 1),
+                       "swing_deg": round((r() - 0.5) * 70, 1), "y": q.get("y", QUAY_Y), "quay": q["id"]}
+            if site.off_track(e, n, "derrick"):
+                props["derricks"].append(derrick)
+                spots.append({"kind": "derrick", "e": round(e, 2), "n": round(n, 2), "heading_deg": to_water, "quay": q["id"]})
         depth = math.dist(mid, land)
         for k in range(1 + int(r() * 2.2)):
             t = (r() - 0.5) * L * 0.75
             back = 3.0 + r() * max(0.5, depth - 6.5)
             e, n = mid[0] + u[0] * t - s[0] * back, mid[1] + u[1] * t - s[1] * back
             goods = ["crates", "barrels", "sacks", "bales"][int(r() * 4)]
-            props["freight"].append({"e": round(e, 2), "n": round(n, 2), "heading_deg": round(math.degrees(math.atan2(u[0], u[1])) % 360, 1), "goods": goods,
-                                     "seed": int(r() * 1e6), "y": q.get("y", QUAY_Y), "quay": q["id"]})
+            pile = {"e": round(e, 2), "n": round(n, 2), "heading_deg": round(math.degrees(math.atan2(u[0], u[1])) % 360, 1), "goods": goods,
+                    "seed": int(r() * 1e6), "y": q.get("y", QUAY_Y), "quay": q["id"]}
+            if not site.off_track(e, n, "freight"):
+                continue
+            props["freight"].append(pile)
             spots.append({"kind": "freight_pile", "e": round(e, 2), "n": round(n, 2), "heading_deg": to_water, "goods": goods, "quay": q["id"]})
     yard(site, quays, spots, props)
     return spots, props
@@ -553,7 +566,7 @@ def yard(site, quays, spots, props):
                 w, d = {"freight": (3.4, 2.6), "wagon": (2.0, 4.6), "lumber": (4.6, 2.4), "barrels": (4.2, 1.8)}[kind]
                 bearing = (along + (90 if kind == "wagon" else 0) + (r() - 0.5) * 16) % 360
                 cand = {"e": e, "n": n, "width_m": w, "depth_m": d, "bearing_deg": bearing}
-                if not site.clear(cand):
+                if not site.clear(cand) or not site.off_track(e, n, kind):
                     continue
                 seen.add(cell)
                 site.take({**cand, "id": f"yard:{q['id']}:{row}:{k}"})

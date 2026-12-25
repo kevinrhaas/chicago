@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_003",
  "scene": "1871",
- "name": "The Drier household at North av.",
+ "name": "The Hubner household at Church",
  "head": "hh_1871_lincoln_park_003_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_5352_r_107",
+   "place_or_structure_id": "context1871_curve_5313_l_054",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Drier at North av. (p. 276); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Daniel Hubner at Church (p. 452); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 276",
-   "claim": "The head of the household as the alphabetical directory prints them: Drier Frank, laborer, r. North av.. The rest of the household is reconstructed."
+   "locator": "p. 452",
+   "claim": "The head of the household as the alphabetical directory prints them: Hubner Daniel, laborer, r. Church. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_003_1",
-   "name": "Frank Drier",
+   "name": "Daniel Hubner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 276."
+    "note": "As Edwards' 1871 directory prints the calling, p. 452."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Drier Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 452: printed 'Hubner Daniel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 276)",
+     "value": "As Edwards' 1871 directory prints it (p. 452)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "North av.",
+     "value": "Church",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 242 Lake",
+     "value": "A smithy at 321 Division",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 276",
-     "claim": "Drier Frank, laborer, r. North av."
+     "locator": "p. 452",
+     "claim": "Hubner Daniel, laborer, r. Church"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Drier, laborer, living at North av. (p. 276). He was born about 1826 in Saxony and came to Chicago about 1853. He works as a laborer, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a manufacturer's shop at 242 Lake. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Daniel Hubner, laborer, living at Church (p. 452). He was born about 1826 in Saxony and came to Chicago about 1853. He works as a laborer, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a smithy at 321 Division. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_003_2",
-   "name": "Emilie Drier",
+   "name": "Emilie Hubner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Saxony and came to Chicago about 1853. She keeps house for her husband Frank and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1832 in Saxony and came to Chicago about 1853. She keeps house for her husband Daniel and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_003_3",
-   "name": "Friederike Drier",
+   "name": "Friederike Hubner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_003_4",
-   "name": "Christian Drier",
+   "name": "Christian Hubner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +371,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_003_5",
-   "name": "Theresa Drier",
+   "name": "Theresa Hubner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

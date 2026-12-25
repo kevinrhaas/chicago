@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_069",
  "scene": "1871",
- "name": "The Geary household at 102 N. LaSalle",
+ "name": "The Whipple household at 147 N. Wells",
  "head": "hh_1871_north_clark_069_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s2_t0895",
+   "place_or_structure_id": "context1871_core_0149_009_n_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Geary at 102 N. LaSalle (p. 349); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Oscar Whipple at 147 N. Wells (p. 943); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 349",
-   "claim": "The head of the household as the alphabetical directory prints them: Geary Edward, teamster, r. 102 N. LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 943",
+   "claim": "The head of the household as the alphabetical directory prints them: Whipple Oscar, blacksmith, r. 147 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_069_1",
-   "name": "Edward Geary",
+   "name": "Oscar Whipple",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "teamster",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 349."
+    "note": "As Edwards' 1871 directory prints the calling, p. 943."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 349: printed 'Geary Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 943: printed 'Whipple Oscar', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 349)",
+     "value": "As Edwards' 1871 directory prints it (p. 943)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "102 N. LaSalle",
+     "value": "147 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Teamster",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on North Water Street, where its dray stands",
+     "value": "Works at 74 W. Washington",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 349",
-     "claim": "Geary Edward, teamster, r. 102 N. LaSalle"
+     "locator": "p. 943",
+     "claim": "Whipple Oscar, blacksmith, r. 147 N. Wells"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Geary, teamster, living at 102 N. LaSalle (p. 349). He was born about 1828 in Illinois. He works as a teamster, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Oscar Whipple, blacksmith, living at 147 N. Wells (p. 943). He was born about 1828 in Illinois. He works as a blacksmith, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at works at 74 W. Washington. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_069_2",
-   "name": "Anna Geary",
+   "name": "Anna Whipple",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Illinois. She keeps house for her husband Edward and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a shop on Dearborn Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1835 in Illinois. She keeps house for her husband Oscar and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_069_3",
-   "name": "Harriet Geary",
+   "name": "Harriet Whipple",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,7 +282,7 @@
   },
   {
    "id": "hh_1871_north_clark_069_4",
-   "name": "Julia Geary",
+   "name": "Julia Whipple",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -351,7 +351,7 @@
   },
   {
    "id": "hh_1871_north_clark_069_5",
-   "name": "Helen Geary",
+   "name": "Helen Whipple",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -415,80 +415,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1857 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_north_clark_069_6",
-   "name": "Frederick Geary",
-   "relationship": "son",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "12-12",
-    "low": 12,
-    "high": 12,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 12",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1859 in Illinois and born in Chicago."
     ]
    }
   }

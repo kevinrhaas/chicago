@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_north_clark_104",
+ "id": "hh_1871_milwaukee_avenue_050",
  "scene": "1871",
- "name": "The Kennedy household at 229 Huron",
- "head": "hh_1871_north_clark_104_1",
- "division": "north_clark",
+ "name": "The Clark household at 200 N. Green",
+ "head": "hh_1871_milwaukee_avenue_050_1",
+ "division": "milwaukee_avenue",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_012_n_12",
+   "place_or_structure_id": "context1871_core_0526_027_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Kennedy at 229 Huron (p. 499); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edwin Clark at 200 N. Green (p. 202); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
-  "value": "1861",
+  "value": "1851",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 499",
-   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Thomas, shoemaker, r. 229 Huron. The rest of the household is reconstructed."
+   "locator": "p. 202",
+   "claim": "The head of the household as the alphabetical directory prints them: Clark Edwin, trunkmkr, r. 200 N. Green. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_north_clark_104_1",
-   "name": "Thomas Kennedy",
+   "id": "hh_1871_milwaukee_avenue_050_1",
+   "name": "Edwin Clark",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,17 +52,17 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "37-37",
-    "low": 37,
-    "high": 37,
+    "value": "59-59",
+    "low": 59,
+    "high": 59,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "shoemaker",
+    "value": "trunkmkr",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 499."
+    "note": "As Edwards' 1871 directory prints the calling, p. 202."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,55 +81,55 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 499: printed 'Kennedy Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 202: printed 'Clark Edwin', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 499)",
+     "value": "As Edwards' 1871 directory prints it (p. 202)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "229 Huron",
+     "value": "200 N. Green",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Shoemaker",
+     "value": "Trunkmkr",
      "grade": "attested"
     },
     {
      "label": "Age in 1871",
-     "value": "About 37",
+     "value": "About 59",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Roscommon, Ireland",
+     "value": "Prussia",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish (read from the printed name)",
+     "value": "German (read from the printed name)",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A smithy at 321 Division",
+     "value": "A smithy at 144 W. Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 499",
-     "claim": "Kennedy Thomas, shoemaker, r. 229 Huron"
+     "locator": "p. 202",
+     "claim": "Clark Edwin, trunkmkr, r. 200 N. Green"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Kennedy, shoemaker, living at 229 Huron (p. 499). He was born about 1834 in County Roscommon, Ireland and came to Chicago about 1861. He works as a shoemaker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a smithy at 321 Division. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Edwin Clark, trunkmkr, living at 200 N. Green (p. 202). He was born about 1812 in Prussia and came to Chicago about 1851. He works as a trunkmkr, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a smithy at 144 W. Madison. The family's church is St. Michael's."
     ]
    }
   },
   {
-   "id": "hh_1871_north_clark_104_2",
-   "name": "Hannah Kennedy",
+   "id": "hh_1871_milwaukee_avenue_050_2",
+   "name": "Theresa Clark",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -154,9 +154,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "29-29",
-    "low": 29,
-    "high": 29,
+    "value": "55-55",
+    "low": 55,
+    "high": 55,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -176,7 +176,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -186,17 +186,17 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 29",
+     "value": "About 55",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Roscommon, Ireland",
+     "value": "Prussia",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "German",
      "grade": "reconstructed"
     },
     {
@@ -212,27 +212,32 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in County Roscommon, Ireland and came to Chicago about 1861. She keeps house for her husband Thomas and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "She was born about 1816 in Prussia and came to Chicago about 1851. She keeps house for her husband Edwin and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
-   "id": "hh_1871_north_clark_104_3",
-   "name": "Sarah Kennedy",
-   "relationship": "daughter",
+   "id": "hh_1871_milwaukee_avenue_050_3",
+   "name": "Wilhelm Clark",
+   "relationship": "son",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "female",
+   "sex": "male",
    "age_band": {
-    "value": "10-10",
-    "low": 10,
-    "high": 10,
+    "value": "17-17",
+    "low": 17,
+    "high": 17,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -250,7 +255,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -260,81 +265,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 10",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Roscommon, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1861 in County Roscommon, Ireland and came to Chicago about 1861."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_north_clark_104_4",
-   "name": "Rose Kennedy",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "7-7",
-    "low": 7,
-    "high": 7,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 7",
+     "value": "About 17",
      "grade": "reconstructed"
     },
     {
@@ -344,12 +275,17 @@
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "German",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "At school",
+     "value": "Laborer",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Lake Street",
      "grade": "reconstructed"
     }
    ],
@@ -360,7 +296,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1864 in Illinois and born in Chicago."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer. On a working day he goes down town to a hat and cap store on Lake Street."
     ]
    }
   }

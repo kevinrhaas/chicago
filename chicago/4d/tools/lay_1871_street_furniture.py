@@ -2768,7 +2768,7 @@ def listed_corner_self_test(doc, ctx):
     expect(not try_walk(99.8, 140, lookup={}), "missing junction")
     expect(not try_walk(99.8, 140, lookup={frozenset(h["streets"]): [j, j]}), "ambiguous junction")
     expect(not try_walk(99.8, 140, clear=lambda p, r: False), "blocked kerb")
-    rail = {(-1, 2): [((-7, 100), (-7, 110))]}
+    rail = {(-1, 2): [((-7, 100), (-7, 110), 0)]}
     expect(not try_walk(99.8, 140, clear=lambda p, r: not on_track(rail, *p, TRACK_ITEM_CLEAR_M + r)), "railway")
 
     rec = json.loads(RECORDS.read_text())
@@ -2782,7 +2782,7 @@ def listed_corner_self_test(doc, ctx):
     expect(not alarm_junction(single, {pair: single[pair] * 2}, st), "box 272 ambiguous")
     items = {it["id"]: it for it in doc["items"]}
     expect("firebox.272" in items, "box 272 missing from the scene")
-    for name, h in zip(("0049", "0071", "0072", "0073", "0074", "0075"),
+    for name, h in zip(("0049", "0070", "0071", "0072", "0073", "0074"),
                        (rec["hydrants"]["listed"][i] for i in (6, 16, 24, 26, 34, 35))):
         post = items.get("hydrant." + name)
         j = unique_junction(all_j, h["streets"])

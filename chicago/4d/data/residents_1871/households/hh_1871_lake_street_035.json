@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_street_035",
  "scene": "1871",
- "name": "The Kline household at 5 Clark",
+ "name": "The Chase household at Lake",
  "head": "hh_1871_lake_street_035_1",
  "division": "lake_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_042_n_r00",
+   "place_or_structure_id": "context1871_core_0108_005_s_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Kline at 5 Clark (p. 512); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel B. Chase at Lake (p. 194); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 512",
-   "claim": "The head of the household as the alphabetical directory prints them: Kline Henry, foreman, T. R. Wolfinger, r. 5 Clark. The rest of the household is reconstructed."
+   "locator": "p. 194",
+   "claim": "The head of the household as the alphabetical directory prints them: Chase Samuel B., (Chase Bros. & Co.), r. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_street_035_1",
-   "name": "Henry Kline",
+   "name": "Samuel B. Chase",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,12 +52,6 @@
     "high": 54,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "foreman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 512."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,28 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 512: printed 'Kline Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 194: printed 'Chase Samuel B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 512)",
+     "value": "As Edwards' 1871 directory prints it (p. 194)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "5 Clark",
+     "value": "Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Foreman",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -116,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "A warehouse on Wabash Avenue",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 512",
-     "claim": "Kline Henry, foreman, T. R. Wolfinger, r. 5 Clark"
+     "locator": "p. 194",
+     "claim": "Chase Samuel B., (Chase Bros. & Co.), r. Lake"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Kline, foreman, living at 5 Clark (p. 512). He was born about 1817 in Connecticut. He works as a foreman, and the household lives near Lake Street and the river. On a working day he goes down town to a warehouse on Wabash Avenue. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Samuel B. Chase living at Lake (p. 194). He was born about 1817 in Connecticut. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_035_2",
-   "name": "Lucy Kline",
+   "name": "Lucy Chase",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1818 in Connecticut. She keeps house for her husband Henry and their family near Lake Street and the river. The family's church is Second Presbyterian."
+     "She was born about 1818 in Connecticut. She keeps house for her husband Samuel and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Dearborn Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_street_035_3",
-   "name": "Thomas Kline",
+   "name": "Thomas Chase",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

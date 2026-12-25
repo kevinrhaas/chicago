@@ -361,12 +361,14 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // 1871 leftovers rounds 2-4 (2026-12-20, #3059): Conley's Patch framed, Ogden's Grove hall, the
     // academies and Church of the Messiah take the generic buildings on their ground (2 houses fewer),
     // and the re-laid lots move the shops' occupancy readings.
-    '1871 shops': [9862, '858c399ad926e072fd39268c6e7889867c30e75609ca28b5459dee86820c5770'],
+    // North Clark Street drawn past the cemetery and the lines cleared (2026-12-25): seven lots set
+    // back, a few taken off the tracks, so the sampled houses and works and their occupancy move.
+    '1871 shops': [9862, '971e76dfcdddcec01add2adab38511fcab0faeae077e50d3750891c22b32a6cb'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [5040, '89cc5c4e946623eea8392790c3d59d714bc7e68ebbaea6f27a4d918122ad50a7'],
-    '1871 works': [9917, 'a1d0fdb52aac8a05dfda0a2cf25386878a67797ae14eb5c9d4d87ea2f63f79ab'],
+    '1871 houses': [5038, '85601e50472bea0ce7ac6b38cf257a3786a572c677a9c5eb8135328976571f0b'],
+    '1871 works': [9918, '361a9274a1383d841e35475dfbd77cf8656e681269a45afdb3015636d28550b8'],
   });
 });

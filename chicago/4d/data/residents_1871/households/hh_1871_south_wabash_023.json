@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_023",
  "scene": "1871",
- "name": "The Jewett household at 12 Peck ct.",
+ "name": "The Green household at 42 Harrison",
  "head": "hh_1871_south_wabash_023_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0159_001_s_02",
+   "place_or_structure_id": "context1871_core_0088_001_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas E. Jewett at 12 Peck ct. (p. 471); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mark T. Green at 42 Harrison (p. 373); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 471",
-   "claim": "The head of the household as the alphabetical directory prints them: Jewett Thomas E, no calling printed, r. 12 Peck ct.. The rest of the household is reconstructed."
+   "locator": "p. 373",
+   "claim": "The head of the household as the alphabetical directory prints them: Green Mark T, no calling printed, r. 42 Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_023_1",
-   "name": "Thomas E. Jewett",
+   "name": "Mark T. Green",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 471: printed 'Jewett Thomas E', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 373: printed 'Green Mark T', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 471)",
+     "value": "As Edwards' 1871 directory prints it (p. 373)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "12 Peck ct.",
+     "value": "42 Harrison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 471",
-     "claim": "Jewett Thomas E, no calling printed, r. 12 Peck ct."
+     "locator": "p. 373",
+     "claim": "Green Mark T, no calling printed, r. 42 Harrison"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas E. Jewett living at 12 Peck ct. (p. 471). He was born about 1838 in Michigan and came to Chicago about 1862. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mark T. Green living at 42 Harrison (p. 373). He was born about 1838 in Michigan and came to Chicago about 1862. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_023_2",
-   "name": "Jane Jewett",
+   "name": "Jane Green",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Michigan and came to Chicago about 1862. She keeps house for her husband Thomas and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1842 in Michigan and came to Chicago about 1862. She keeps house for her husband Mark and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_023_3",
-   "name": "Anna Jewett",
+   "name": "Anna Green",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_south_wabash_023_4",
-   "name": "Lucy Jewett",
+   "name": "Lucy Green",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

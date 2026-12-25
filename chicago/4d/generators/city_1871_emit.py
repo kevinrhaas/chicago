@@ -3843,11 +3843,15 @@ def generate():
         return not all(city.town(p) and city.park_free(p) and not city.park(p) and not any(inside(p,x["polygon"]) for x in UNBUILT_GROUND+city.exclusions) for p in pts)
     # A lot whose walls clear a track but whose porch or steps reach over it stands back (or, its
     # back steps over a track behind, forward) up to 4 m where there is room, and is taken off where not.
+    # A free-standing lot keeps its margin from the street's walk as it moves (check_city_1871.py).
+    def off_street(b):
+        if b.get("row")=="attached" and "_core_" in b["id"] or b.get("sanborn"):return True
+        return all(named.clear(p,1.98) for p in corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"]))
     near=Neighbours(buildings);cleared=[];city.rail_porches_moved=0
     for b in buildings:
         if building_on_track(b,track_bins):
             near.drop(b)
-            b=shifted(b,[s*k/2 for k in range(1,9) for s in (1,-1)],lambda x:not blocked(x),near)
+            b=shifted(b,[s*k/2 for k in range(1,9) for s in (1,-1)],lambda x:not blocked(x) and off_street(x),near)
             if b is None:
                 city.rail_clearance_omissions+=1
                 continue

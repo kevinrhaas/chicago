@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_123",
  "scene": "1871",
- "name": "Robert Stratford's lodging at 44 Adams",
+ "name": "Christopher Behan's lodging at 137 Clark",
  "head": "hh_1871_state_madison_123_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_002_s_r01",
+   "place_or_structure_id": "context1871_core_0052_033_n_r09",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Robert Stratford at 44 Adams (p. 863); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Christopher Behan at 137 Clark (p. 111); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 863",
-   "claim": "The head of the household as the alphabetical directory prints them: Stratford Robert, painter. Garland, Holmes <fc Co, r. 44 Adams. The rest of the household is reconstructed."
+   "locator": "p. 111",
+   "claim": "The head of the household as the alphabetical directory prints them: Behan Christopher, harnessmaker Boynton & Noyes, r. 137 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_123_1",
-   "name": "Robert Stratford",
+   "name": "Christopher Behan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "painter",
+    "value": "harnessmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 863."
+    "note": "As Edwards' 1871 directory prints the calling, p. 111."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 863: printed 'Stratford Robert', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 111: printed 'Behan Christopher', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 863)",
+     "value": "As Edwards' 1871 directory prints it (p. 111)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "44 Adams",
+     "value": "137 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Painter",
+     "value": "Harnessmaker",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "Garland, Holmes & Co, 50 N. Canal",
-     "grade": "reconstructed"
+     "value": "Boynton & Noyes, 91 Randolph",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 863",
-     "claim": "Stratford Robert, painter. Garland, Holmes <fc Co, r. 44 Adams"
+     "locator": "p. 111",
+     "claim": "Behan Christopher, harnessmaker Boynton & Noyes, r. 137 Clark"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Robert Stratford, painter, living at 44 Adams (p. 863). He was born about 1848 in Massachusetts. He works as a painter, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Garland, Holmes & Co, 50 N. Canal (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Christopher Behan, harnessmaker, living at 137 Clark (p. 111). He was born about 1848 in Massachusetts. He works as a harnessmaker, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Boynton & Noyes, 91 Randolph (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   }

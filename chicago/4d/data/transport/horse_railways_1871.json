@@ -126,7 +126,7 @@
    "asset_id": "mahoney_patrick_1835",
    "dress_of": [
     "hh_1871_dekoven_059_1",
-    "hh_1871_canal_street_020_1",
+    "hh_1871_canal_street_018_1",
     "hh_1871_city_13_001_1",
     "hh_1871_north_clark_011_1",
     "hh_1871_state_madison_033_1",
@@ -140,13 +140,13 @@
   "conductor": {
    "asset_id": "glessner_john_j_1904",
    "dress_of": [
-    "hh_1871_city_05_004_1",
-    "hh_1871_archer_road_015_1",
+    "hh_1871_city_04_003_1",
+    "hh_1871_archer_road_009_1",
     "hh_1871_south_wabash_041_1",
     "hh_1871_union_park_009_1",
-    "hh_1871_union_park_003_1",
-    "hh_1871_state_madison_107_1",
-    "hh_1871_west_madison_049_1",
+    "hh_1871_union_park_002_1",
+    "hh_1871_state_madison_106_1",
+    "hh_1871_west_madison_048_1",
     "hh_1871_north_clark_083_1",
     "hh_1871_west_madison_089_1",
     "hh_1871_north_clark_002_1"
@@ -14899,7 +14899,7 @@
     "depot": "union_depot_west_side_1871",
     "stand_from_door_m": [
      19.1,
-     17.9
+     19.2
     ],
     "way": "North on Fifth Avenue from the Briggs House, west over the Lake Street bridge, south on Clinton Street, east on Monroe and north up Canal Street past the depot, and back over the Madison Street bridge.",
     "headway_s": 570,
@@ -15141,6 +15141,54 @@
       -667.56
      ],
      [
+      -142.09,
+      -639.0
+     ],
+     [
+      -142.19,
+      -636.25
+     ],
+     [
+      -142.38,
+      -633.5
+     ],
+     [
+      -143.43,
+      -622.52
+     ],
+     [
+      -143.62,
+      -619.77
+     ],
+     [
+      -143.71,
+      -617.02
+     ],
+     [
+      -144.3,
+      -577.02
+     ],
+     [
+      -144.28,
+      -574.27
+     ],
+     [
+      -144.18,
+      -571.52
+     ],
+     [
+      -143.44,
+      -560.51
+     ],
+     [
+      -143.34,
+      -557.76
+     ],
+     [
+      -143.32,
+      -555.01
+     ],
+     [
       -143.46,
       -545.73
      ],
@@ -15267,9 +15315,9 @@
     ],
     "cusp_m": [
      0.0,
-     1518.02
+     1518.45
     ],
-    "length_m": 2355.51,
+    "length_m": 2355.6,
     "sources": [
      {
       "id": "edwards_chicago_directory_1871",

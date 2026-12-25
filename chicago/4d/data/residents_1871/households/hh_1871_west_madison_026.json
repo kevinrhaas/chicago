@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_026",
  "scene": "1871",
- "name": "The Miller household at Centre av.",
+ "name": "The Kirchhofer household at 205 Fulton",
  "head": "hh_1871_west_madison_026_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0050_001_s_05",
+   "place_or_structure_id": "context1871_core_0470_017_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick Miller at Centre av. (p. 629); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Kirchhofer at 205 Fulton (p. 508); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 629",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Frederick, (Warnc & Miller), r. Centre av.. The rest of the household is reconstructed."
+   "locator": "p. 508",
+   "claim": "The head of the household as the alphabetical directory prints them: Kirchhofer Henry, (H. Kirchhofer & Co.), r. 205 Fulton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_026_1",
-   "name": "Frederick Miller",
+   "name": "Henry Kirchhofer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 629: printed 'Miller Frederick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 508: printed 'Kirchhofer Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 629)",
+     "value": "As Edwards' 1871 directory prints it (p. 508)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Centre av.",
+     "value": "205 Fulton",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 629",
-     "claim": "Miller Frederick, (Warnc & Miller), r. Centre av."
+     "locator": "p. 508",
+     "claim": "Kirchhofer Henry, (H. Kirchhofer & Co.), r. 205 Fulton"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick Miller living at Centre av. (p. 629). He was born about 1829 in Bavaria and came to Chicago about 1849. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Henry Kirchhofer living at 205 Fulton (p. 508). He was born about 1829 in Bavaria and came to Chicago about 1849. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_026_2",
-   "name": "Johanna Miller",
+   "name": "Johanna Kirchhofer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Bavaria and came to Chicago about 1849. She keeps house for her husband Frederick and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a drug store on Wabash Avenue and along the street. The family's church is St. Michael's."
+     "She was born about 1832 in Bavaria and came to Chicago about 1849. She keeps house for her husband Henry and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a drug store on Wabash Avenue and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_026_3",
-   "name": "Carl Miller",
+   "name": "Carl Kirchhofer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_west_madison_026_4",
-   "name": "Ludwig Miller",
+   "name": "Ludwig Kirchhofer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -448,7 +448,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in County Roscommon, Ireland. She is the hired girl of the Miller household, living in, and has Sunday afternoons to herself."
+     "She was born about 1848 in County Roscommon, Ireland. She is the hired girl of the Kirchhofer household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

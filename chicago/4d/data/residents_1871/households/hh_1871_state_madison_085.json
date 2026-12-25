@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_085",
  "scene": "1871",
- "name": "The Pratt household at Wabash av., nw. cor. Washington",
+ "name": "The Fry household at 167 Clark",
  "head": "hh_1871_state_madison_085_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_025_s_r08",
+   "place_or_structure_id": "context1871_core_0052_032_n_r03",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Pratt at Wabash av., nw. cor. Washington (p. 728); the drawn home there: At the corner the book prints: the drawn home nearest the crossing, on the side it names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Fry at 167 Clark (p. 339); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 728",
-   "claim": "The head of the household as the alphabetical directory prints them: Pratt Joseph, manufacturer boots and shoes. 12 Wabash av, r. Wabash av., nw. cor. Washington. The rest of the household is reconstructed."
+   "locator": "p. 339",
+   "claim": "The head of the household as the alphabetical directory prints them: Fry John, (Davis & Fry, r. 167 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_085_1",
-   "name": "Joseph Pratt",
+   "name": "John Fry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 728: printed 'Pratt Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 339: printed 'Fry John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 728)",
+     "value": "As Edwards' 1871 directory prints it (p. 339)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Wabash av., nw. cor. Washington",
+     "value": "167 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the corner the book prints: the drawn home nearest the crossing, on the side it names",
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
      "grade": "inferred"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "12 Wabash av.",
-     "grade": "inferred"
+     "value": "An office at 210 W. Polk",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 728",
-     "claim": "Pratt Joseph, manufacturer boots and shoes. 12 Wabash av, r. Wabash av., nw. cor. Washington"
+     "locator": "p. 339",
+     "claim": "Fry John, (Davis & Fry, r. 167 Clark"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Pratt living at Wabash av., nw. cor. Washington (p. 728). He was born about 1823 in Connecticut and came to Chicago about 1858. On a working day he leaves home in the morning for work at 12 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Fry living at 167 Clark (p. 339). He was born about 1823 in Connecticut and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 210 W. Polk. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_085_2",
-   "name": "Sarah Pratt",
+   "name": "Sarah Fry",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Connecticut and came to Chicago about 1858. She keeps house for her husband Joseph and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a drug store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1831 in Connecticut and came to Chicago about 1858. She keeps house for her husband John and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a drug store on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_085_3",
-   "name": "Jane Pratt",
+   "name": "Jane Fry",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -349,7 +349,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in County Tipperary, Ireland. She is the hired girl of the Pratt household, living in, and has Sunday afternoons to herself."
+     "She was born about 1844 in County Tipperary, Ireland. She is the hired girl of the Fry household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

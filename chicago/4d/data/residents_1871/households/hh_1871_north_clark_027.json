@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_027",
  "scene": "1871",
- "name": "Edward Quinn's lodging at 129 Indiana",
+ "name": "Michael Kendall's lodging at 201 Cass",
  "head": "hh_1871_north_clark_027_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_005_n_06",
+   "place_or_structure_id": "context1871_core_0048_038_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Quinn at 129 Indiana (p. 735); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Kendall at 201 Cass (p. 498); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 735",
-   "claim": "The head of the household as the alphabetical directory prints them: Quinn Edward, musician, r. 129 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 498",
+   "claim": "The head of the household as the alphabetical directory prints them: Kendall Michael, no calling printed, r. 201 Cass. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_027_1",
-   "name": "Edward Quinn",
+   "name": "Michael Kendall",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 21,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "musician",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 735."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 735: printed 'Quinn Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 498: printed 'Kendall Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 735)",
+     "value": "As Edwards' 1871 directory prints it (p. 498)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "129 Indiana",
+     "value": "201 Cass",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Musician",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 735",
-     "claim": "Quinn Edward, musician, r. 129 Indiana"
+     "locator": "p. 498",
+     "claim": "Kendall Michael, no calling printed, r. 201 Cass"
     }
    ],
    "history": {
@@ -133,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Quinn, musician, living at 129 Indiana (p. 735). He was born about 1850 in County Limerick, Ireland and came to Chicago about 1866. He works as a musician, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Kendall living at 201 Cass (p. 498). He was born about 1850 in County Limerick, Ireland and came to Chicago about 1866. The family's church is Holy Family."
     ]
    }
   }
