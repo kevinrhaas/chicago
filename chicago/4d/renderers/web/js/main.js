@@ -11797,7 +11797,7 @@ async function boot() {
     const notes = [];
     const phase = helm.captainPhase; // T-4413 boats: riding while her captain sails her
     if (phase === 'alongside' || phase === 'moored') notes.push(t(`hud.pilot.${phase}`));
-    else if (helm.blocked && !phase) notes.push(t('hud.pilot.held', { why: helm.blocked }));
+    else if ((helm.blocked || (helm.easing && Math.abs(helm.speed) < 0.3)) && !phase) notes.push(t('hud.pilot.held', { why: helm.blocked || helm.easing }));
     else notes.push(t('hud.pilot.speed', { knots: (Math.abs(helm.speed) * 1.944).toFixed(1) }));
     notes.push(t(phase ? (touch ? 'hud.pilot.captain.touch' : 'hud.pilot.captain') : touch ? 'hud.pilot.stick' : 'hud.pilot.keys'));
     const verb = phase ? 'hud.pilot.riding' : c.kind === 'bark_canoe' || c.kind === 'dugout' ? 'hud.pilot.paddle'

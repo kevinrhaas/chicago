@@ -1234,6 +1234,22 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   /**
+   * The cars of trains on their trips within `r` m of (e, n): { e, n, de, dn (the way the car is going), speed,
+   * length }. Never a car standing in a yard: those kept a swing bridge beside a yard shut for good, and the
+   * visitor's boat at it (Kevin, 2026-12-25: "i got stuck at the bridge").
+   */
+  function runningNear(e, n, r) {
+    if (hide) return [];
+    const out = [];
+    for (const c of movingCars) {
+      if (Math.hypot(c.e - e, c.n - n) > r + c.length / 2) continue;
+      const k = (c.x.motion ?? 1) < 0 ? -1 : 1;
+      out.push({ e: c.e, n: c.n, de: Math.sin(c.yaw) * k, dn: -Math.cos(c.yaw) * k, speed: c.x.speed ?? 0, length: c.length });
+    }
+    return out;
+  }
+
+  /**
    * T-4141 (the owner's walkthrough, 2026-12-11: "the moving freight car passes through him"): whether
    * (e, n) is within `pad` m of a train on its trip (a car's body, CAR_HALF_W either side of its line,
    * its length end to end), this frame. The people keep off it (humans.js keepOff, crowd.js solid):
@@ -1478,6 +1494,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       if (!x || x.state !== 'shown' || x.head === null || !x.cons.cars[ref.car]) return null;
       return tripCar(x, ref.car, out);
     },
+    runningNear,
     /** Wave a moving train down: it pulls up and waits a while (`wait` s once stood) for the visitor. */
     waveDown(id, wait = 45) { const x = tripById.get(id); if (!x || x.state !== 'shown') return false; x.flag = wait; return true; },
     /** The visitor asks it to stop (true) or lets it go on (false). */

@@ -308,7 +308,11 @@ layer.dispose();
   ties.position.set(-80, 3.3, -202); railGroup.add(ties);
   let trainAt = null;   // a train's body at (e, n), or none
   let gates = null;   // T-4170: what the swing bridges tell the trains (the spans not shut)
-  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []),
+  // its way: toward the Kinzie crossing at `speed`; and a car standing in a yard beside it, which no bridge waits for
+  let trainSpeed = 5;
+  const trains = { runningNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r
+    ? [{ e: trainAt[0], n: trainAt[1], de: Math.sign(e - trainAt[0]), dn: Math.sign(n - trainAt[1]), speed: trainSpeed, length: 16 }] : []),
+    bodiesNear: (e, n) => [{ e: e + 60, n: n + 60, r: 1.4 }],
     setGates: (fn) => { gates = fn; } };
   const probs = [];
   const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
@@ -345,13 +349,13 @@ layer.dispose();
   const step = (k, dt = 0.1) => { for (let i = 0; i < k; i++) { pilot.update(dt); fleet.update(dt, cam); } };
   const put = (d) => { v.pose.e = across.e - Math.sin(across.bearing * DEG) * d; v.pose.n = across.n - Math.cos(across.bearing * DEG) * d; v.pose.bearing = across.bearing; };
   put(65);
-  trainAt = [kinzie.c[0] + kinzie.ue * 40, kinzie.c[1] + kinzie.un * 40];
+  trainAt = [kinzie.c[0] + kinzie.ue * 20, kinzie.c[1] + kinzie.un * 20];
   pilot.drive({ forward: 1, strafe: 0 });
   step(400);
   const reach = Math.hypot(v.pose.e - across.e, v.pose.n - across.n);
   ok(kinzie.target === 0 && kinzie.angle === 0 && helm.bridges.waiting(kinzie.id) === 'a train',
     `the railway bridge swung with a train on it (target ${kinzie.target}, angle ${kinzie.angle})`);
-  ok(reach > craft.beam / 2 && reach < 30 && heard.includes('Held: the bridge is closed'), `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
+  ok(reach > craft.beam / 2 && reach < 45 && pilot.easing === 'a train is on the bridge' && pilot.speed < 0.1, `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
   // The train gone, the bridge opens for her; she passes beside the pivot pier.
   trainAt = null;
   put(65);
