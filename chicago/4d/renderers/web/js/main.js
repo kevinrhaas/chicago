@@ -3388,7 +3388,7 @@ async function boot() {
           on: () => !lowMem && detailLevel !== 'light' && new URLSearchParams(location.search).get('generated') !== '0',
           load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } },
         // T-4581: the cloth patterns' texture array at half size on a phone or the light tier
-        clothSize: lowMem || detailLevel === 'light' ? 128 : 256,
+        clothSize: params.get('cloth') === '0' ? 0 : lowMem || detailLevel === 'light' ? 128 : 256,   // `?cloth=0`: plain cloth, as before T-4581
         fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces

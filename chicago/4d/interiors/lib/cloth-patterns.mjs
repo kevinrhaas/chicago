@@ -282,11 +282,18 @@ export const CLOTH = {
     },
   },
   // -- covers ----------------------------------------------------------------------------------
+  grape_border: {
+    what: 'the table cover\'s own border of grape leaves, in the cover\'s colours (the vine border\'s drawing)',
+    tile: [0.46, 0], border_only: true,
+    schemes: P([0x56693b, 0x23301d, 0x8c2f24, 0xc6ad74], [0x8a2b24, 0x2c3620, 0xc89a3e, 0x4c1612],
+      [0x3a5277, 0x1c283d, 0xb98a3c, 0xd9c9a2], [0x3c5a40, 0x18241a, 0x9b3b23, 0xc9a962]),
+    draw: (u, v) => CLOTH.vine_border.draw(u, v),
+  },
   broadcloth: {
     what: 'a centre table\'s broadcloth cover figured with small sprigs, the vine border round it (the 1869 guide\'s green cloth "figured with black")',
-    tile: [0.16, 0.16], border: 'vine_border', border_m: 0.16,
+    tile: [0.16, 0.16], border: 'grape_border', border_m: 0.16,
     schemes: P([0x3f5a32, 0x161c12, 0x6a7a4a, 0x000000], [0x7a2422, 0x241414, 0xa04434, 0],
-      [0x2e4466, 0x141a26, 0x55709a, 0], [0x5a3e26, 0x1e1610, 0x7a5a3a, 0]),
+      [0x2e4466, 0x141a26, 0x55709a, 0], [0x33503a, 0x141c14, 0x5c7c54, 0]),
     draw(u, v) {
       let sprig = 0;
       for (const [cx, cy, a] of [[0.25, 0.25, 0.4], [0.75, 0.75, 2.2]]) {
@@ -747,8 +754,15 @@ vec3 clothInk(int layer, int scheme, int k) {
 // brown) from its id. Papers stay at or under the library's paper ground, so they deepen and dye
 // it: the 1869 guide's buff parlour paper as the light ground, a small sprig in the chambers, a
 // stone-block paper in the hall, a damask in the dining and sitting rooms (reconstructed: the
-// guide names only the parlour's buff paper and its "dark, narrow border", which is not drawn).
-export const DWELLING_PATTERN = { plain: 0, carpet: 1, paper_parlor: 2, paper_chamber: 3, paper_hall: 4, paper_dining: 5 };
+// guide names only the parlour's buff paper and its "dark, narrow border"). The parlour's border
+// runs under its cornice (BORDER_M), and the curtains a room's windows hang (window.mjs) are the
+// guide's white muslin, dotted, with a strip of the house's colour in a hem at the inner edge and
+// the foot (HEM_M, the guide's inch).
+export const DWELLING_PATTERN = { plain: 0, carpet: 1, paper_parlor: 2, paper_chamber: 3, paper_hall: 4, paper_dining: 5,
+  muslin: 6, hem: 7, border: 8 };
+/** The parlour border's height under the cornice, and a curtain's coloured hem (m). */
+export const BORDER_M = 0.09;
+export const HEM_M = 0.025;
 const D = DWELLING_PATTERN;
 const PAPER_OF = { parlor: D.paper_parlor, chamber: D.paper_chamber, attic_chamber: D.paper_chamber, servants_room: D.paper_chamber,
   house_hall: D.paper_hall, stair_hall: D.paper_hall, dining_room: D.paper_dining, sitting_room: D.paper_dining };
@@ -765,8 +779,12 @@ export function dwellingFinish(room, finishes) {
   const out = {};
   if (f.floor === 'carpet_on_pine') Object.assign(out, { floor: D.carpet, floorClass: 'textile' });
   if (f.walls === 'wallpaper') Object.assign(out, { wall: PAPER_OF[room.kind] ?? D.paper_parlor, dado: false });
+  if (f.walls === 'wallpaper' && room.kind === 'parlor') out.border = D.border;
+  // the curtains its windows hang: muslin with the coloured hem (assemble.mjs hands this to window.mjs)
+  if (Object.keys(out).length && f.windows?.curtains) out.curtain = { cloth: D.muslin, hem: D.hem, hem_m: HEM_M };
   return Object.keys(out).length ? out : null;
 }
+const REPEAT_TILE_M = 1.2192;   // crosby-patterns.mjs REPEAT_M: a layer's side on a wall or floor
 // the textile scan's own mean (sRGB, models.json stand_in_colour): the carpet's inks are dyes over it
 const LINEN = [0.784, 0.729, 0.604];
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -783,6 +801,10 @@ const PAPERS = {
     [[0.5, 0.58, 0.7], [0.34, 0.4, 0.52], [0.84, 0.76, 0.56]], [[0.66, 0.52, 0.38], [0.46, 0.34, 0.24], [0.86, 0.74, 0.5]]],
 };
 const mixc = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+// a curtain hem's chambray, by scheme (sRGB, dyed over the linen), and the parlour border's maroon
+// and gilt over the paper ground (linear multipliers)
+const HEMS = [[0x2e, 0x58, 0x2a], [0x86, 0x1c, 0x22], [0x24, 0x44, 0x80], [0x5a, 0x34, 0x1c]];
+const BORDER = { ground: [0.3, 0.05, 0.08], line: [0.12, 0.03, 0.04], gilt: [0.95, 0.72, 0.32] };
 
 /** A dwelling's pattern array ({ size, depth, data }, RGBA layers of linear multipliers), made on the entry worker. */
 const DWELLING_MADE = new Map();   // scheme/size -> layers: four schemes, each drawn once per worker
@@ -845,6 +867,25 @@ function drawDwelling(s, size) {
       const inner = band(r - 0.12, 0.015) + disc(x, y * 0.7, 0.04);
       const corner = disc(seam(2 * u), seam(v) * 0.7, 0.08);
       put(D.paper_dining, i, j, mixc(mixc(g, f1, Math.max(med * (1 - clamp(inner)), corner)), f2, clamp(inner) * 0.7));
+    }
+    // the window curtains' muslin: white, with a woven dot set out in staggered rows
+    {
+      const row = Math.floor(16 * v), x = frac(16 * u + (row % 2) * 0.5) - 0.5, y = frac(16 * v) - 0.5;
+      const dot = disc(x, y, 0.2, 0.12);
+      put(D.muslin, i, j, mixc([1, 1, 1], [0.74, 0.74, 0.72], dot));
+    }
+    // their hem: a chambray of the house's colour, a coloured warp on a white weft
+    {
+      const c = over(HEMS[s], LINEN);
+      put(D.hem, i, j, c.map((x) => x * (0.82 + 0.18 * ((i + j) % 2))));
+    }
+    // the parlour paper's border, drawn in the foot of the tile (BORDER_M high): maroon between
+    // dark lines, a gilt lozenge every three inches
+    {
+      const t = v * REPEAT_TILE_M / BORDER_M;   // 0 at its foot, 1 at its head
+      const x = frac(16 * u) - 0.5, loz = fill(Math.abs(x) * 1.2 + Math.abs(t - 0.5) * 0.9 - 0.22, 0.06);
+      const edge = t < 0.16 || t > 0.84 ? 1 : 0;
+      put(D.border, i, j, mixc(mixc(BORDER.ground, BORDER.gilt, t <= 1 ? loz : 0), BORDER.line, edge));
     }
   }
   return { size, depth, data };

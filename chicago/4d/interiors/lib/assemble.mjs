@@ -27,7 +27,7 @@ import { shapedCeiling } from './shapes.mjs';
 import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
-import { dwellingFinish, dwellingPatterns } from './cloth-patterns.mjs';   // T-4581: a house's carpet and paper
+import { dwellingFinish, dwellingPatterns, BORDER_M } from './cloth-patterns.mjs';   // T-4581: a house's carpet and paper
 import { drawGuestDecor } from './hotel-guest-decor.mjs';
 import { drawHotelPublicDecor } from './hotel-public-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
@@ -905,7 +905,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
-            put: (cls, pts, uvs, nrm, tag, tint, normals) => B.poly(cls, L, pts, uvs, nrm, tag, tint, 0, 0, normals),
+            put: (cls, pts, uvs, nrm, tag, tint, normals, pattern) => B.poly(cls, L, pts, uvs, nrm, tag, tint, pattern ?? 0, 0, normals),
+            curtain: finish?.curtain,
             p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
@@ -1025,6 +1026,15 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ch = CORNICE.depth_m * k, cb = CORNICE.bed_m * k, cf = CORNICE.fascia_m, cp = CORNICE.proud_m * k;
           const l = Math.hypot(cp - cf, ch - cb), nCove = [inward[0] * (ch - cb) / l, -(cp - cf) / l, inward[1] * (ch - cb) / l];
           const y = (dv) => top + dv;
+          // T-4581: the parlour paper's narrow border, under the cornice's bed, a hair proud of the paper
+          if (finish?.border && finish.dado === false) {
+            const b1 = y(-ch), b0 = b1 - BORDER_M;
+            for (const st of strips) {
+              const bd = clip(clip(st, [0, 1, -b0]), [0, -1, b1]);
+              if (bd.length < 3 || area2(bd) <= AREA_EPS) continue;
+              B.poly(wc, L, bd.map(([u, v]) => off(u, v, 0.003)), bd.map(([u, v]) => [u, v - b0]), [inward[0], 0, inward[1]], TAG.wall, null, finish.border);
+            }
+          }
           for (const [u0, u1] of runs) {
             if (u1 - u0 < 0.05) continue;
             // Narrow ochre and umber lines below the plaster cove.

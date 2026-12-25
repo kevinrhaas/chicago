@@ -564,4 +564,19 @@ test('T-4581: a house\'s parlour takes its fitted carpet and its rooms their pap
   assert.ok(plain.every((v) => v === 255), 'the plain layer');
   assert.equal(C.dwellingPatterns(b.id).data.length, patterns.data.length);
   assert.equal(C.dwellingFinish({ kind: 'kitchen' }, { kitchen: { floor: 'pine_boards', walls: 'lime_plaster' } }), null, 'a kitchen keeps its boards and plaster');
+  // round 2: the windows' muslin with its coloured hem, and the parlour paper's border under the cornice
+  assert.ok(has('textile', C.DWELLING_PATTERN.muslin), 'the window curtains are muslin');
+  assert.ok(has('textile', C.DWELLING_PATTERN.hem), 'with a coloured hem');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.border), 'the parlour paper has its border');
+  const paper = classes.find((c) => c.material === 'wallpaper_ground');
+  let lo = Infinity, hi = -Infinity;
+  for (let v = 0; v < paper.pattern.length; v++) {
+    if (paper.pattern[v] !== C.DWELLING_PATTERN.border) continue;
+    lo = Math.min(lo, paper.uv[v * 2 + 1]); hi = Math.max(hi, paper.uv[v * 2 + 1]);
+  }
+  assert.ok(lo > -1e-6 && hi < C.BORDER_M + 1e-6 && hi - lo > C.BORDER_M / 2, `the border's own height ${lo}..${hi}`);
+  const f = C.dwellingFinish({ kind: 'parlor' }, { parlor: { floor: 'carpet_on_pine', walls: 'wallpaper', windows: { curtains: true } } });
+  assert.deepEqual(f.curtain, { cloth: C.DWELLING_PATTERN.muslin, hem: C.DWELLING_PATTERN.hem, hem_m: C.HEM_M });
+  assert.equal(C.dwellingFinish({ kind: 'chamber' }, { chamber: { walls: 'wallpaper', windows: { blind: [0.2, 0.6] } } }).curtain, undefined, 'no curtains, no muslin');
+  assert.equal(C.dwellingFinish({ kind: 'chamber' }, { chamber: { walls: 'wallpaper' } }).border, undefined, 'only the parlour paper is bordered');
 });
