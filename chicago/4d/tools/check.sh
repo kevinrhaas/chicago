@@ -5383,6 +5383,14 @@ step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and 
   node tools/test_midway_rides_1893.mjs
 step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
   node tools/test_round_normals_1893.mjs
+step "Grand Basin sculpture keeps its measured forms, and Columbian Fountain figures are turned round (T-4570)" \
+  node tools/test_basin_sculpture_1893.mjs
+step "Court of Honor statues, the Quadriga and the Administration groups wear closed round skins (T-4576)" \
+  node tools/test_fair_sculpture_skin_1893.mjs
+step "Lagoon hall domes, drums and figures follow their turned profiles (T-4576)" \
+  node tools/test_round_profile_1893.mjs
+step "State building domes, columns and carved masses are turned, Light stays cheap (T-4576)" \
+  node tools/test_state_turned_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -10665,6 +10673,21 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 # --part k/N slots.
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
+
+# T-4310 (People H25): the coachman's underarm with his arms raised (CPU, about 7 s). Raised forward
+# and out to the side, elbow straight and bent, nothing that lay under the livery coat at bind (his
+# skin, his shirt) shows at either armpit by more than 8 mm2 at LOD0 (human-pits.js CAP sinks the
+# skin over the shoulder under a close-cut coat). LOD1 is reported. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
+  node tools/qa_human_underarm_raise.mjs --check
+
+# T-4579: the 1835 town's buildings are walked into in the page: each planned from its exteriors
+# record by early.mjs on the worker, placed where buildings.js draws its model (footprint.centre_uv,
+# the plan's front on the GLB's -z), and furnished. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
+  node --test tools/test_interiors_early_entry.mjs
 
 check_summary
 exit $CHECK_FAILED

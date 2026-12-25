@@ -11,7 +11,9 @@
 //  - a frame the cards are not written (HALF_RATE_FROM) draws them where they got to and on
 //    through their poses, as the next written frame has them;
 //  - a carried bundle stays on its walker across the middle-to-card hand-over;
-//  - the phones' details keep their atlas bytes (and Full on a phone or weak computer too);
+//  - the memory diet (every phone, every weak computer) keeps its atlas bytes at every detail; Light
+//    and Balanced off it add one seated picture (round 7);
+//  - loads are drawn past LOAD_FAR_M while they still show (loadReach, round 7);
 //  - a cost log: projected height and atlas cost at 30, 50, 70 and 110 m on each detail.
 // What this cannot show: pixels. The card shader's dissolve, and a 4K lateral pan and follow,
 // need a GPU and a real display; see the PR for what remains open.
@@ -42,19 +44,32 @@ const full = cardLayout('full'), fullRun = cardLayout('full', { run: true });
 ok(full.walk === 8 && full.frames.slice(1).join() === '0,1,2,3,4,5,6,7', `Full bakes the eight shared walk samples (${full.frames.join()})`);
 ok(fullRun.run === 0 && fullRun.frames.join() === full.frames.join(), `and a running crowd bakes no run of its own at Full: the walk's nine poses (${fullRun.frames.join()})`);
 for (const tier of ['balanced', 'light']) {
-  const lay = cardLayout(tier, { run: true });
-  ok(lay.poses === 3 && lay.frames.join() === [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2].join(), `${tier} keeps idle and the same two strides (${lay.frames.join()})`);
+  // T-4319 round 7: off the memory diet (a desktop turned down) they add the seated picture after the
+  // walk; on it (every phone, every weak computer) the three poses they always had.
+  const lay = cardLayout(tier, { run: true }), diet = cardLayout(tier, { run: true, compact: true });
+  ok(lay.poses === 4 && lay.seat === 3 && lay.frames.join() === [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2].join(), `${tier} keeps idle and the same two strides, and a seated picture after them (${lay.frames.join()}; seat ${lay.seat})`);
+  ok(diet.poses === 3 && diet.seat === 0 && diet.frames.join() === lay.frames.join(), `${tier} on the memory diet: the three poses, no seated picture`);
 }
 const compactFull = cardLayout('full', { run: true, compact: true });
 ok(compactFull.poses === 3, 'Full chosen on a phone or weak computer (the memory diet) keeps the three as well');
 ok(cardLayout('full', { run: true, maxTexture: 2048 }).poses === 3, 'a GPU whose textures stop short of the wider row keeps the three');
 // The bytes before T-4319: CARD_YAWS x 3 cells a row, a picture and its half-size mask, with mips.
-const before = (tier, rows) => { const [w, h] = CARD_CELL[tier]; return Math.round((24 * w * rows * h * 4 + 24 * (w >> 1) * rows * (h >> 1) * 4) * 4 / 3); };
+const before = (tier, rows, poses = 3) => { const [w, h] = CARD_CELL[tier], c = poses * CARD_YAWS; return Math.round((c * w * rows * h * 4 + c * (w >> 1) * rows * (h >> 1) * 4) * 4 / 3); };
 for (const rows of [1, 13, 20]) for (const tier of ['balanced', 'light']) {
-  ok(cardAtlasBytes(cardLayout(tier, { run: true }), rows) === before(tier, rows), `${tier}: the atlas for ${rows} dresses is the bytes it was (${before(tier, rows)})`);
+  ok(cardAtlasBytes(cardLayout(tier, { run: true, compact: true }), rows) === before(tier, rows), `${tier} on the memory diet: the atlas for ${rows} dresses is the bytes it was (${before(tier, rows)})`);
+  ok(cardAtlasBytes(cardLayout(tier, { run: true }), rows) === before(tier, rows, 4), `${tier} off it: one pose more (${before(tier, rows, 4) - before(tier, rows)} bytes for ${rows})`);
 }
 ok(cardAtlasBytes(compactFull, 13) === before('full', 13), 'and so is Full on the memory diet');
 ok(main().every((s) => /compact: lowMem/.test(s)), 'main.js puts every crowd it makes on the memory diet with the rest of the page');
+{
+  // The memory diet is every touch device and every weak computer, whatever detail it runs at, so no
+  // phone draws Light's or Balanced's wider row (device-profile.js decide -> main.js lowMem).
+  const { decide } = await import(new URL('js/device-profile.js', web));
+  for (const cls of ['weak', 'standard', 'strong']) ok(decide(cls, { touch: true }).lowMemory, `a ${cls} phone or tablet is on the memory diet`);
+  ok(decide('weak').lowMemory && !decide('standard').lowMemory, 'and a weak computer; a standard one is not');
+  const src = fs.readFileSync(new URL('js/main.js', web), 'utf8');
+  ok(/const lowMem = coarse \|\| !!device\.choice\?\.lowMemory/.test(src), 'main.js: lowMem is a coarse pointer or the device\'s diet');
+}
 function main() {
   const src = fs.readFileSync(new URL('js/main.js', web), 'utf8');
   return [...src.matchAll(/createCrowd\(\{[^)]*?\}\)/gs)].map((m) => m[0]);
@@ -271,8 +286,8 @@ for (const [tier, lay] of [['full', full], ['light', cardLayout('light')]]) {
   layer.dispose();
 }
 
-// ── phone budgets, in the layer: Light's atlas is the size it was ─────────────────────────────
-for (const [tier, compact] of [['light', false], ['balanced', false], ['full', true]]) {
+// ── phone budgets, in the layer: on the memory diet the atlas is the size it was ───────────────
+for (const [tier, compact] of [['light', true], ['balanced', true], ['full', true]]) {
   const renderer = { getRenderTarget: () => null, getClearColor: (c) => c, getClearAlpha: () => 0, setRenderTarget() {}, setClearColor() {}, render() {} };
   const layer = crowd.createCrowd({ renderer, humans: { actors: [], assets: { acquire: () => new Promise(() => {}), release() {} } }, tier, compact, run: true,
     assetIds: Array.from({ length: 13 }, (_, i) => `d${i}`), days: { outdoors: () => [] } });
@@ -280,6 +295,36 @@ for (const [tier, compact] of [['light', false], ['balanced', false], ['full', t
   const [w, h] = CARD_CELL[tier];
   ok(JSON.stringify(layer.census().atlas) === JSON.stringify([24 * w, 13 * h]), `${tier}${compact ? ' (memory diet)' : ''}: the atlas is ${24 * w} x ${13 * h}, as before (${layer.census().atlas})`);
   layer.dispose();
+}
+// T-4319 round 7: off the diet, Light and Balanced carry the seated picture: one pose (8 cells) wider.
+for (const tier of ['light', 'balanced']) {
+  const renderer = { getRenderTarget: () => null, getClearColor: (c) => c, getClearAlpha: () => 0, setRenderTarget() {}, setClearColor() {}, render() {} };
+  const layer = crowd.createCrowd({ renderer, humans: { actors: [], assets: { acquire: () => new Promise(() => {}), release() {} } }, tier, compact: false, run: true,
+    assetIds: Array.from({ length: 13 }, (_, i) => `d${i}`), days: { outdoors: () => [] } });
+  layer.update(0.05, new THREE.PerspectiveCamera(62, 1.6));
+  const [w, h] = CARD_CELL[tier];
+  ok(JSON.stringify(layer.census().atlas) === JSON.stringify([32 * w, 13 * h]) && layer.census().cardPoses.seat === 3, `${tier} off the diet: the atlas is ${32 * w} x ${13 * h}, the seated picture last (${layer.census().atlas})`);
+  layer.dispose();
+}
+
+// ── loads past LOAD_FAR_M: drawn while they show, out to the far edge ─────────────────────────
+{
+  const { loadReach, LOADS, LOAD_MIN_PX } = crowd;
+  const pxPer = (H, fov = 62) => H / (2 * Math.tan((fov * Math.PI) / 360));
+  for (const tier of ['full', 'balanced', 'light']) for (const kind of Object.keys(LOADS)) {
+    for (const H of [1080, 2160]) {
+      const r = loadReach(kind, pxPer(H), tier), longest = Math.max(...LOADS[kind].size);
+      ok(r >= LOAD_FAR_M && r <= FAR[tier], `${tier} ${kind} at ${H}: between LOAD_FAR_M and the far edge (${r.toFixed(0)} m)`);
+      ok(r === FAR[tier] || r === LOAD_FAR_M || Math.abs((longest * pxPer(H)) / r - LOAD_MIN_PX) < 1e-9, `${tier} ${kind} at ${H}: dropped where it covers LOAD_MIN_PX, no sooner`);
+    }
+    ok(loadReach(kind, pxPer(2160), tier) >= loadReach(kind, pxPer(1080), tier), `${tier} ${kind}: a sharper screen draws it no nearer`);
+  }
+  ok(loadReach('bundle', pxPer(2160), 'full') > 500, `a bundle stays on its far walker past 500 m at 4K (${loadReach('bundle', pxPer(2160), 'full').toFixed(0)} m)`);
+  ok(loadReach('boards', pxPer(1080), 'light') === FAR.light, 'boards, 3.6 m long, are drawn to the far edge on any screen');
+  ok(loadReach('bundle', 0, 'full') === LOAD_FAR_M && loadReach('nothing', pxPer(1080)) === 0, 'no lens: LOAD_FAR_M, as before; no such load: none');
+  for (const H of [1080, 2160]) for (const kind of ['bundle', 'bed', 'boards']) {
+    log.push({ check: 'load-reach', kind, bufferHeight: H, full: +loadReach(kind, pxPer(H), 'full').toFixed(0), balanced: +loadReach(kind, pxPer(H), 'balanced').toFixed(0), light: +loadReach(kind, pxPer(H), 'light').toFixed(0), before: LOAD_FAR_M });
+  }
 }
 
 // ── the cost log: projected height and atlas cost at 30, 50, 70 and 110 m ────────────────────

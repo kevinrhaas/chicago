@@ -1,0 +1,55 @@
+{
+ "id": "1893-fireworks-finale",
+ "year": 1893,
+ "seconds": 7,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "The last minute of the Fourth of July show (21:59): high drone far out on the lake looking back through the bursts at the whole lit fair, searchlights fanning.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:5450,local_n:-11570,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('21:59',{date:'1893-07-04'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 5872.8,
+   "n": -11360.0,
+   "alt": 165,
+   "look": [
+    5230.0,
+    -11745.0,
+    25.0
+   ]
+  },
+  {
+   "e": 5835.7,
+   "n": -11347.8,
+   "alt": 158,
+   "look": [
+    5230.0,
+    -11745.0,
+    28.0
+   ]
+  },
+  {
+   "e": 5798.7,
+   "n": -11335.5,
+   "alt": 150,
+   "look": [
+    5230.0,
+    -11745.0,
+    31.0
+   ]
+  },
+  {
+   "e": 5761.6,
+   "n": -11323.2,
+   "alt": 142,
+   "look": [
+    5230.0,
+    -11745.0,
+    34.0
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';",
+ "note": "The finale's massed rockets (FIREWORK_BURSTS.finale) cannot be filmed: fireworks-1893.js keys the finale off the hour (end - minute <= 56 s) and the hour only takes HH:MM, so 21:59 is 60 s out and 22:00 is after the show. This take is the last regular minute."
+}

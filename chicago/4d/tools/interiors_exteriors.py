@@ -26,7 +26,8 @@ THE FRAME is the interior contract's (docs/INTERIORS.md): metres, `x` across the
 archetypes build their front on the footprint's max-y edge, so x = x_a - cx and
 z = cy - y_a about the footprint's bounding box.
 
-WHAT IT WRITES for each building: its footprint (box and polygon), wall height and
+WHAT IT WRITES for each building: its footprint (box and polygon, and `centre_uv`, the
+plan's centre in the record's own metres, T-4579), wall height and
 storeys, the levels an interior stands on (ground first, a level under a gable roof where
 the drawn roof is high enough to stand in), the roof, and every opening with its side,
 its edge along the wall, its sill and head, the level it opens from and the portal that
@@ -733,7 +734,11 @@ def read_building(sc, rec):
         "id": sc["id"], "archetype": arch, "function": fn,
         "construction": getattr(p, "construction", None),
         "footprint": {"width_m": r3(W), "depth_m": r3(D),
-                      "polygon": [P(x, y) for x, y in poly]},
+                      "polygon": [P(x, y) for x, y in poly],
+                      # T-4579: where the plan's centre stands in the record's own (u, v), the
+                      # frame the model is drawn and placed in (buildings.js), so the page can
+                      # stand the rooms in the drawn building (interiors/lib/early-entry.mjs)
+                      "centre_uv": [r3(cx), r3(cy)]},
         "wall_height_m": r3(p.wall_height_m),
         "stories": float(getattr(p, "stories", 1) or 1),
         "levels": [{"index": i, **L} for i, L in enumerate(levels)],

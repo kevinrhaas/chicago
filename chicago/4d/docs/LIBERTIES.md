@@ -46207,6 +46207,7 @@ The farm-box master's `photographic_acceptance` is set true on its record of mat
 **Ticket:** T-3553.
 **Review:** `renderers/web/js/human-drape.js`, `renderers/web/js/human-fair.js`, `renderers/web/js/human-trim.js`, `tools/test_human_drape.mjs`.
 **Recorded:** 2026-11-26 (T-3553).
+**Revised:** 2026-12-24 (T-4309). Leather and silk have their own surfaces in the cloths' one program (`renderers/web/js/fabric.js` `HIDES`, `SILK`): a hide's grain, the creases where a shoe bends and round the ankle, a shine read from the roughness the body's export gave its leather, scuffs where there is least of it, a deerskin's and a buff belt's matt nap, and a silk's brighter highlight. Every number of them is an authoring choice; no surviving boot, legging or dress of these people is claimed. A garment is drawn as deerskin or as silk only where the person's own dress record says so in words (`wornCloths`: "smoked deerskin leggings", "a suit of smoked deer-skin, hunting shirt and trousers", "a black silk dress"); the words themselves are the dress records' own reconstructions, under their own entries.
 
 ### L-board-climb-3560 — The visitor seen climbing up onto a carriage's box or into a wagon, and down again
 
@@ -50564,6 +50565,26 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Review:** Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor.
 **Recorded:** 2026-12-18.
 
+### L-1871-glass-interiors — How glass, mirrors, brass and painted iron answer the eye indoors
+
+**Decision:** In the 1871 interiors, shade glass, looking glasses, polished brass and copper, glazed crockery and marble, and painted iron by a finish of their own instead of as tinted cloth or plaster, and set two glass goblets beside the dishes on each hotel dining table.
+**What is attested:** Nothing about any one object's finish. The pieces themselves (the bank's counter "of iron and marble", the hotels' dining rooms, a barber's looking glass and bottles) stand on the entries that placed them.
+**What is reconstructed:** Every number of the response: each finish's roughness, how bright a window may show in it, the size and strength of its highlight, a silvered plate's reflectance, how much of the room is seen through a goblet and how far the line of sight bends in it. The highlight's direction is an estimate from the room's light, not a lamp's image, and a mirror shows a soft picture of its own room's walls and windows, not the furniture or the people in it. The goblets, their size (15 cm), form (a trumpet foot, six sides) and number are the common pressed-glass kind of the period; no account of the Sherman, Tremont or Palmer House's table glass was read. The bank counter's screen stays iron bars with brass wicket frames, unglazed, as L-1871-bank-field-leiter-interiors-4091 drew it.
+**How to resolve:** An interior photograph or a trade catalogue for any of these pieces would fix its finish; a hotel's inventory or bill of fare engraving its table setting.
+**Ticket:** none (interiors handover proposal A4).
+**Review:** Stand by a Sherman House dining table and step sideways: the goblets' highlight and what shows through them should move, and the dishes keep a soft shine. In the Palmer House barber shop, walk past the looking glass by the door and the one over the washstand. Look along the First National Bank's counter screen at its brass wickets.
+**Recorded:** 2026-12-24.
+
+### L-1871-bank-vault-store-goods-4091 — The bank's great safe and offices, and Field, Leiter & Co.'s goods
+**Decision:** Finish the First National Bank's vault and officers' rooms and Field, Leiter & Co.'s two sales floors as the photographic review of 22 December 2026 asked: the great safe with its doors, hinges and lock, account books open on the desks, and the store's cloth, counters and columns told apart at walking distance.
+**What is attested:** The Chicago Tribune of August 18, 1868 gives the bank's cash vault six by nine feet holding a safe of twelve tons. The Tribune of October 13, 1868 gives the store's walnut counters and low shelving, the first floor's silks, cloaks, shawls, curtain goods, suits, poplins, linens, ribbons and laces, gloves and hosiery, and the second floor's staple cotton goods, dress goods, silks and muslins.
+**What is inferred:** A safe of twelve tons is drawn about 1.5 m wide, 2.1 m high and 1.15 m deep, the size such a weight of iron asks.
+**What is reconstructed:** The safe's form and finish (a japanned iron body near black on a plinth under a cornice, two doors each on two great hinges, a gilt line round their panels, steel handles, a brass combination dial, a keyhole escutcheon and a maker's plate); the vault's iron lining; the vault's own door stood open square to the banking room's wall, with its bolts and wheel; the account books open on the president's, the cashier's and the bookkeepers' desks, their red and blue rules and entries, the closed ledgers and inkstands; the cashier's clerk's standing desk; how the goods lie (flat bolts stacked with their folded edges out, folded piles, muslins on rolls, a length unrolled over a counter or table), which goods stand where, and all their colours; the columns' dark bronze green and gilt bands; the walnut's shade; the second floor's tables in walnut.
+**How to resolve:** An interior view of either building, a description of the bank's safe or vault door by its maker or the press, or an account of how Field, Leiter & Co. shelved and showed their goods.
+**Ticket:** T-4091.
+**Review:** Stand in the bank's vault doorway and look at the safe; look into the president's and cashier's rooms from their doors. In Field, Leiter & Co., walk the first floor's north aisle along the shelving and climb to the second floor's tables.
+**Recorded:** 2026-12-24.
+
 ### L-1871-hotel-guest-floors-4089 — A guest floor in the Sherman House and the Tremont House
 **Decision:** Draw one guest floor in the Sherman House and one in the Tremont House, above their public floors, walkable from the grand hall and the exchange. The Palmer House keeps the guest floor drawn on 2026-12-17. The other guest floors, the service ranges and the courts behind the street ranges are not drawn.
 **What is attested:** Both houses were hotels with their guest rooms on the floors above the public rooms. The windows of these storeys, their spacing and their sizes come from the stereographs the exteriors are drawn from, and for the Tremont from Jevne & Almini's print.
@@ -50573,6 +50594,16 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4089.
 **Review:** In the Sherman House, climb from Clark Street to the grand hall and up the flight at its west end; walk the Clark Street corridor into a chamber and round the corner down the Randolph Street corridor. In the Tremont House, climb to the exchange and up the flight on its west side to the Dearborn Street corridor, and round into the Lake Street corridor.
 **Recorded:** 2026-12-19.
+
+### L-1871-hotelguest-interiors — Guest chambers set out one by one
+**Decision:** Set out every guest chamber of the Palmer, Sherman and Tremont houses by rule from its room number, so that no two neighbouring chambers repeat an arrangement: where the bedstead stands (its head to a side wall, to the pier beside or between the windows, or to the corridor wall beside the door), a double bedstead, a single one or two singles, a wardrobe or a bureau or both, a trunk, a small table and chair, a rocker, the colour of the drapes and the ground of the wall paper.
+**What is attested:** Nothing about any one chamber. The sources give the houses' public rooms and count their guest rooms; no inventory, plan or picture of a guest chamber in any of the three is on record here. The windows the furniture stands clear of come from the stereographs and prints the exteriors are drawn from.
+**What is inferred:** A single bedstead stands where a pier or the wall beside the door is too short for a double one, and the narrowest chamber of the Tremont House takes its bed along its side wall, because the measured window bays leave no other place for it.
+**What is reconstructed:** Every piece and its place in every chamber; which chambers have one bed and which two; the trunks, which stand for guests' luggage; the small work tables, candlesticks, looking glasses, pitchers and basins, towels, coverlets, bedside rugs and framed prints; six drape colours (crimson, green, blue, gold, plum, tobacco) and four paper grounds (the house's ivory, sage, rose and grey under the house's own print), chosen by room number. The furniture is the period kit's, as before; the earlier citation of the household guides for the kinds of piece is not carried to these chambers, whose pieces now state no source.
+**How to resolve:** A hotel inventory, an auction or insurance schedule, a guest's description or a photograph of a chamber in any of the three houses before the fire.
+**Ticket:** T-4089 (follow-up, stream `hotelguest`, 2026-12-24).
+**Review:** On each guest floor, walk the corridor and look into three or four chambers in a row: the bed should stand differently in each, and the drapes and paper should change from door to door.
+**Recorded:** 2026-12-24.
 
 ### L-1871-crosbys-upper-rooms-4087 — Crosby's art gallery, studios and offices
 **Decision:** Furnish the upper front rooms of Crosby's Opera House as they stood on October 8, 1871: the offices over the saloon, split along a hall behind them, the offices at either end on the second and third floors, and on the top floor Atkins's art gallery over the middle of the front, a hall from the stairs and a painter's studio at either end.
@@ -50618,6 +50649,17 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Review:** Climb the south portico on Washington Street to the main hall, go up the stair to the Circuit Court and look up into the dome. At the Chamber of Commerce, climb from the vestibule to the exchange hall and look south to the gallery.
 **Recorded:** 2026-12-18.
 
+### L-1871-hotel-public-rooms-fittings — What the hotels' offices, shops and tables hold
+
+**Decision:** Eight of the three hotels' public rooms are laid out by hand so that each shows its use: the Palmer's office, news stand, railroad ticket office and barber shop; the Tremont's oyster saloon, Emerson's shop and the Dearborn Street office; the Sherman's dining room.
+**What is attested:** Only the rooms' names and, for two, their sizes. The New Orleans Republican of October 19, 1870 puts the Palmer's office, railroad ticket office, news stand and barber shop on the street floor. The Chicago Tribune of January 22, 1861 names the Tremont's proposed rooms. The Tribune of July 8, 1861 gives the Sherman dining room as 40 by 108 feet. The Tremont's record gives Edward Emerson, hats and caps, at 85 Lake from the 1871 directory.
+**What is inferred:** That each room was fitted for its trade as such rooms commonly were in a first-class American hotel of about 1870.
+**What is reconstructed:** Every fitting and its place. The Palmer office's walnut counter and its marble top, the register, call bell, key rack, safe, guests' table and waiting trunks. The news stand's piles of papers, the papers hung over sticks, the weeklies and the shelves of books. The ticket office's wicket, ticket case, dating stamp and framed time-tables, which carry no road's name. The barber's four chairs with head and foot rests before their glasses (painted plates, not mirrors), the marble shelves of bottles and mugs, the towels and strops, the rack of customers' mugs and the striped pole at his door. The oyster saloon's marble counter, tins of oysters on ice, barrels in the shell, back bars and laid tables. The white cloths, castors, plates, napkins, knives, forks and goblets on the Tremont oyster tables and the Sherman dining tables, and the Sherman's sideboards with their urns and covered dishes. Emerson's shelves of silk hats, soft hats, caps, straw hats and band-boxes. The Dearborn Street office's desks, press, safe and cases, whose tenant is unknown. No inventory, bill of fare or picture of any of these rooms was found; colors, counts and arrangements are our choices.
+**How to resolve:** Find a dated interior view, an inventory or an auction notice for any of these rooms, or a hotel guide that describes its office and dining service.
+**Ticket:** T-4088.
+**Review:** At the Palmer, turn left inside the State Street door for the office, then walk through the exchange to the news stand, the ticket office and the barber. At the Tremont, climb to the exchange and enter the oyster saloon. At the Sherman, walk the long hall to the dining room.
+**Recorded:** 2026-12-24.
+
 ### L-1871-hotel-public-rooms-4088 — Guests at the Palmer, Sherman and Tremont houses
 
 **Decision:** Use the first Palmer House at State and Quincy. It opened September 26, 1870. The Tribune report the next morning and Andreas vol. 2 p. 509 support that reading. See RESEARCH/palmer_house_1871.md for the other site and date.
@@ -50639,6 +50681,17 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4086.
 **Review:** Enter the middle door on Washington Street, follow the aisle to the stage, then look back toward the circles.
 **Recorded:** 2026-12-15.
+
+### L-1871-crosbys-auditorium-match-4086 — Crosby’s auditorium matched to Leslie’s engraving, with the 1871 refit kept apart
+
+**Decision:** The October 1871 house keeps the 1866 engraving’s architecture and takes the refit’s finishes. The Tribune of July 16, 1871 hands the building to the decorators after the summer season; its September 29 report says work ran from mid-July and that the new house differed from the old “in all except architectural lines”. Upton (1903) places the first lighting on Sunday, October 8.
+**What is attested (1866, Leslie’s engraving):** the balcony and family circles stop short of the stack of boxes, the upper shorter than the lower, with tall round-headed panels and cartouches on the wall between; curtains looped back in each box. **(1866, Sheahan):** gallery fronts of open wire-work painted white and gold, cushioned. **(1871, the Tribune of September 29):** the parquette’s crimson plush chairs, the dress circle’s scarlet plush seats and the circles’ matching sofas; a low balustrade of black walnut with white posts round the orchestra.
+**What is inferred:** the wire-work kept its white and gold in 1871 (no change is reported); its cushion is crimson plush like the refit’s seats, not 1866’s blue silk; the box curtains are crimson like the boxes’ rep; the upper circle’s crimson rep is drawn as the scarlet of the sofas below.
+**What is reconstructed:** where the circles end (7 m and 5 m from the house’s middle, the lower circle still to the boxes), the panels’ size and ornament, the curtains’ cut, the balustrade’s height, line, post spacing and centre gap, and the dyes. The chairs keep the kit’s model, so their frames show wood where the Tribune reports gold leaf.
+**How to resolve:** a dimensioned seating plan or section of the house, a photograph of the refitted auditorium, or a second engraving from another side.
+**Ticket:** T-4086.
+**Review:** From the parquet’s east side look across to the west stack of boxes, stage to the right, as the engraving does; then look at the orchestra rail from the centre aisle.
+**Recorded:** 2026-12-24.
 
 ### L-1871-interior-cornice-soffit-4075 — Cornices, plastered stair soffits and bench tools in the 1871 rooms
 
@@ -52373,6 +52426,14 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4453.
 **Recorded:** 2026-12-20.
 
+### L-1871-drawn-lamps-4569 — The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces
+**Decision:** On computers, three kinds of 1871 lamp are drawn as a piece of the period-furniture collection in place of the lighting code's rods and globe: a four-globe brass gasolier where a gas house hangs a pendant over its parlour, sitting-room or dining table; a kerosene bracket lamp with a glass font and chimney where a room burns a wall bracket oil lamp; a tin and glass lantern on a hook where a loft, stable, cellar store or works floor burns one. The lamp's light is unchanged: the bake keeps its place, its candela and its colour, and the piece's glass shows the glow the globe showed.
+**Evidence:** Kevin, 2026-12-24 ("Keep at it", on the lamps left over from T-4453). The lamp kinds, their fuel and light are the lamp kit's (interiors/light/lamps.json); no record says which fitting a house or a loft held.
+**What is reconstructed:** The three pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449), their sizes (the gasolier 0.53 m across and 0.7 m tall, the bracket lamp 0.45 m, the lantern 0.35 m), the gasolier's four globes for one pendant's light, the wall each bracket lamp and lantern is put on (the one nearest its flame), the hook and the rod to the ceiling. A hotel's public rooms keep their branched gasoliers and every other lamp its drawn rods and shade.
+**How to resolve:** Draw the fittings from dated trade catalogues of gas fixtures and kerosene lamps, or from photographs of Chicago interiors before the fire, when found.
+**Ticket:** T-4569.
+**Recorded:** 2026-12-24.
+
 ### L-1871-stables-works-pieces-4577 — 1871 stables, carriage floors and workshops drawn from AI-drawn pieces, with four stable fittings added
 **Decision:** On computers, draw the 1871 carriage, feed box, hay rack, harness pegs, saddle bracket, tool rack, work table, hoist tackle and hot-air furnace from 3D pieces TRELLIS.2 made from AI-drawn reference pictures of the kind "American, about 1870" (tools/ai3d_pilot/inputs/1871/ai/works). The horse stall, oat bin and stock pile pieces came out wrong (a shallow broken box, a chest of drawers, an overhanging slab) and stay procedural. Every 1871 stable floor also gets an iron hay rack over its manger and a feed box, every harness room a saddle bracket on the wall, and every livery's carriage floor an oat bin. Phones and the Light tier keep the procedural models.
 **Evidence:** Kevin, 2026-12-24 ("Keep at it and work 10 streams in parallel"; the card "Run these ten furniture streams in parallel, each with its own ticket?", answer "Run all ten"). The Art Institute of Chicago and Metropolitan Museum open-access collections hold no carriage, stall or stable or works fitting photographed alone, so no museum photograph stands behind any of these pieces.
@@ -52643,3 +52704,82 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-1835-walk-in-4579 — Walking into the 1835 houses, stores and taverns
+
+**Decision:** Every 1835 building its archetype generator draws can be entered from the street at its drawn door, on a computer and a phone. Its rooms are those the 1835 room planner already lays out for it (L-interiors-generated-4055); they now stand inside the drawn building and are furnished from the 1835 room library. Pieces with a 3D model draw it on computers: a Windsor side chair from the Art Institute of Chicago's 1952.922 (D. E. Cutter, 1800-25), and ten pieces made from AI-drawn reference pictures (L-furniture-collection-4449): a barrel, a writing table, a kitchen dresser, a high stool, a trestle table, a settle, a sideboard, a plain table, a water pail and a wood box. Phones keep the procedural pieces.
+**Evidence:** The outside of each building is its own record's (doors, windows, storeys and roof as drawn). The museum chair is dated and measured by its museum; the drawn pieces are scaled to the heights the room library gives their kinds. No 1835 Chicago inventory, floor plan or interior view is used.
+**What is reconstructed:** Every room, partition, stair, use, finish, light and piece of furniture, and where each stands. Neither the museum chair nor any drawn piece is claimed to have stood in Chicago or at any address. The drawn references are reconstructions, not evidence. The opened door's leaf and its swing are illustrative.
+**How to resolve:** Compare with a dated Chicago or Old Northwest interior description, probate inventory or floor plan of the 1830s for the same kind of building, and replace the rooms or pieces that disagree.
+**Ticket:** T-4579.
+**Recorded:** 2026-12-24.
+
+### L-1871-surfaces-interiors — Wood grain, floor boards and cloth in the 1871 rooms
+
+**Decision:** Draw the furniture's wood with its grain along each leg, rail, stile, spindle and board, lay every floor and wall board as its own board, and let a cloth swing out as it falls over an edge.
+**Evidence:** None for any particular piece. The wood and boards are the library's two scans (Poly Haven Wood Floor Worn and Dark Wood, `interiors/materials/library.json`), each two metres square as scanned; the pine scan was measured here at thirteen boards to its two metres. No source describes the grain of a named chair, the boards of a named floor or the fall of a named cloth.
+**What is reconstructed:** Which way the grain runs on each member (along its length; upright on a case's side; round a hoop or a round top's edge), which board of the scan each member and each floor board is cut from (dealt by position, so no two neighbours match), the glued-up boards of a wide top or seat, the folds and lower corners of a table cover or coverlet, the strip joints of the hotels' parquet (drawn tight), and the hotels' carpet, paper and panel repeats redrawn finer to the same designs. Knots, figure and wear are the scans' own and mark no real board.
+**How to resolve:** Compare a surviving documented piece, floor or textile from one of these rooms, or a dated interior photograph sharp enough to read its boards.
+**Ticket:** T-4529.
+**Review:** On a phone, stand by a table in the Sherman House dining room and look down at a chair; then look along the floor of Crosby's art gallery hall and the O'Leary barn.
+**Recorded:** 2026-12-24.
+
+### L-1871-churches-interiors — Pew ends, pulpits, altars and the half-round lecture room in the two 1871 churches
+
+**Decision:** Give the pews of the Second Presbyterian Church and St. Michael's shaped ends, draw their pulpits, communion table, altars and retables with mouldings, and draw the Second Presbyterian's lecture room to a half-round outline. Follow-up to L-1871-church-naves-interiors-4092; the pew count and the aisles are unchanged.
+**What is attested:** Andreas (vol. 1, pp. 305-306) gives the Second Presbyterian Church a session room on the first floor and a semicircular lecture room on the second, galleries along the sides and the choir and organ gallery facing the pulpit. Andreas (vol. 2, p. 405) and the National Register nomination for the Old Town Triangle (item 8) give St. Michael's as L-1871-church-naves-interiors-4092 records. No source describes a pew, a pulpit, a table or an altar of either church in 1871, and no interior picture of either is known.
+**What is inferred:** Nothing new.
+**What is reconstructed:** The pews' ends (a scrolled arm with a pointed raised panel in the Second Presbyterian, a shouldered arm with a round-headed panel and a kneeling board in St. Michael's), their capped backs and book ledges, of the type and read off no picture. The Second Presbyterian's platform front, newels, pulpit desk, walnut screen with its buttresses, pinnacles and pointed head, and its communion table. The organ gallery's front in five bays so that no column stands in the middle aisle (it stood in four, a column in the aisle). The lecture room as a half-round of twelve straight sides, 7.98 m in radius, against the church's east wall and reaching the building's east end; its radius, its place over the session room, its benches in four arcs round a desk at the middle of the straight wall, and the two lobbies in the corners it leaves, each entered from a side gallery, are all reconstructed: Andreas gives only the word semicircular, and the building's outside is drawn square. St. Michael's high altar (plinth, arcaded front, two gradines, gabled tabernacle with a plain cross), its retables with round-arched empty niches, buttresses and pinnacles, the side altars' fronts, and its pulpit, moved from the middle of the west pews (its stem stood through a pew) to the nave's head on the west side of the sanctuary arch, with a stair from the west aisle; the sacristies' doors from the aisles, moved from behind the side altars to the ends of the wall aisles. No figure or statue is drawn; the crosses are plain.
+**How to resolve:** A photograph, plan or interior view of either church before the fire, a pew or fitting that survives from either, or a fuller description of the lecture room.
+**Ticket:** T-4092 (follow-up, 1871 interiors stream `churches`).
+**Review:** Enter the Second Presbyterian and look up the middle aisle at the pew ends, the communion table and the pulpit; climb to a side gallery and go through its lobby into the lecture room. In St. Michael's walk up the nave to the pulpit on the west side of the sanctuary arch (on the right from the nave) and the high altar beyond the rail.
+**Recorded:** 2026-12-24.
+
+### L-1871-works-equipment-4093b — The Water Works engines, the elevator's measures and the O'Leary barn made to stand and to be walked round
+
+**Decision:** Draw the working equipment of the Water Works engine room, the Galena elevator and the O'Leary barn as built things a visitor walks round, not through: the engines' joints bolted, the elevator's timbers upright with iron at their joints, the measures at the size Trollope gives, and the barn's stalls facing its aisle.
+**What is attested:** Trollope (North America, vol. 1, ch. XI) gives the measure of forty bushels into which the grain is run and weighed before the porter's eye, and the divided wooden trunk of the leg. Andreas (vol. 2, pp. 69-70) gives the engine room's size and the gallery round it from which the engines were watched; Andreas (vol. 2, pp. 707-708) gives the barn of sixteen by twenty feet, its cows, calf and horse and the litter on its floor.
+**What is inferred:** Forty bushels are 1.41 cubic metres, so the measure is drawn as a box 1.25 m square and 0.72 m deep on a hopper bottom 0.5 m deep (about 41 bushels); before, it held about three times that.
+**What is reconstructed:** Every bolt, nut, flange, base plate, plummer block, stuffing box, valve chest and crosshead on the beam engines; the flywheels' size (1.7 m radius at the Quintard engine's scale) and the beams' length, both held inside the room's back wall; the boarded floor round each engine's bed, black with oil, which keeps a visitor off the machinery; the gallery's nosing 0.3 m past the arcade wall on cast-iron consoles bolted to the wall; the elevator's iron post shoes, bolster straps and bolts, the legs' corner irons and boot doors, the measures' frames of ten-inch posts with their sills, girts, knee braces, iron straps and knife-edge bearers, the beam's iron pillar and counterpoise, and the worn and dusty boards round each post, leg, measure and garner; the barn's stall sizes (a cow's 1.1 by 1.5 m, the horse's 1.4 by 1.9 m), the aisle between them, the ladder and hatch in the north-east corner, the hay by the north door and the straw on the floor; the McLaughlins' bed with its head to the bedroom's back wall.
+**How to resolve:** A drawing or description of the Quintard or Pittsburgh engine, a section of a Chicago elevator's cupola of the 1860s showing its hopper scales, or an account of the O'Leary barn's stalls.
+**Ticket:** T-4093 (follow-up, 1871 interiors works stream).
+**Review:** Enter the Water Works, stand in the central aisle and try to walk into an engine; climb to the gallery and look at its edge. In the Galena elevator look at a leg on the working floor and a measure on the scale floor. Walk the barn's aisle from the south door to the north door.
+**Recorded:** 2026-12-24.
+
+### L-1871-civic-fittings-4090b — The Circuit Court's bench, bar and jury box, and the exchange's dais and quotation boards
+
+**Decision:** Fit the Court House's Circuit Court room as a court and the Chamber of Commerce's hall as an exchange, so a visitor can tell them apart without a label. The court has a judge's bench on a raised dais at the north end, a clerk's enclosure under it, a witness stand, a jury box against the east wall, and a bar with a gate across the room before the spectators' benches. The judges' chamber is moved behind the bench, and the County Superintendent's room takes its old place to the south. The exchange has the president's dais at the north end, two quotation blackboards under the gallery and dark iron treads on its four stairways.
+**What is attested:** The Chicago Tribune of February 24, 1870 describes the Recorder's Court fitted in the same building with "the raised platform for the Judge, enclosure for the Clerk, jurors, attorneys, witnesses, etc." and seats for eighty-four spectators. Andreas (vol. 2, p. 358) puts the president's desk "in the center of a dais at the north end" of the Board of Trade's hall and the secretary proclaiming the markets from its gallery. He also gives the stairways as iron. On p. 343 he names the Board's bulletin board in 1862-63.
+**What is inferred:** The Circuit Court room, described in 1853 without furniture, had the same fittings as the Recorder's Court. The Board kept a board for its markets in its 1865 hall.
+**What is reconstructed:** The forms, sizes and positions of the dais, bench, its panelled back and cornice, the enclosures, the witness stand, the jury box and its raised back row, and the bar and its balusters. Also the walnut and green baize, the judges' chamber's place, the dais's size, the boards' number, place, size and frame, and the chalk ruling. The chalked figures are marks and give no prices. The iron treads' colour is our choice, and the handrails stay the kit's wood.
+**How to resolve:** A print, photograph or description of the Circuit Court room or of the Board of Trade's hall between 1865 and 1871, or a plan of either.
+**Ticket:** T-4090 (follow-up).
+**Review:** In the Circuit Court, stand behind the spectators' benches and look north to the bench over the bar. In the exchange hall, look north from the floor to the dais, then south to the boards under the gallery.
+**Recorded:** 2026-12-24.
+
+### L-skin-pass-3553 — Skin light and pores
+
+**Decision:** Light every person's skin through a pre-integrated diffusion table indexed by the surface's curvature, and give it a generated pore and furrow tile. The method follows Humanoit (azakhary/humanoit, MIT): its diffusion table and pore generator, rewritten here.
+**Evidence:** The table integrates the published six-Gaussian skin profile (d'Eon, Luebke and Enderton, 2007) around a ring of each curvature. No period record shows any person's pores or how light falls through their skin.
+**What is reconstructed:** The pore tile is generated from a fixed seed, not measured from anyone's skin. The curvature comes from our people's meshes, which are coarser than a scan, so the response is spread three times wider than Humanoit's default to keep the warm band at a shadow's edge. Complexions keep their drawn tints.
+**How to resolve:** Compare close-ups against period photographs of known sitters under known light.
+**Ticket:** T-3553.
+**Recorded:** 2026-12-24.
+
+### L-eye-lid-shade-4298 — The lids' shade on the eye
+
+**Decision:** Shade the top of every person's eye under the upper lid, a little under the lower lid, and toward the corners, in the head's frame, so the shade stays put while the eye looks about. Sky and sun light are shaded alike; the catchlight low on the cornea is kept.
+**Evidence:** Portrait photographs of any period show the upper lid and lashes darkening the white and the top of the iris. No record measures any person's lids.
+**What is reconstructed:** The lids' lines are read off each face's own lid edges over its globe and arched to the corners by one rule for everyone. How dark the shade is, and the bright tear line drawn along the lower lid, are the same for everyone, not measured from anyone's eye.
+**How to resolve:** Compare close-ups against period portraits under known light.
+**Ticket:** T-4298.
+**Recorded:** 2026-12-24.
+
+### L-1893-carved-round-4576 — 1893's statues, domes and turned work modelled round, and the shapes that modelling had to choose
+
+**Decision:** Pieces of the 1893 fair that were drawn from sticks, cones, boxes or a few flat courses are modelled as round, carved or turned forms at the same places, heights and outlines: the Columbus Quadriga, the Peristyle's rooftop statues and the Administration Building's winged groups; the Lion Fountain's lions, eagles and festoons, the electric fountains' and basin terraces' balusters and the lamp globes; Diana and the roof figures on Agriculture and the statues, columns and arches of Machinery Hall; the domes, drums, figures and eagles of Choral Hall, Horticulture, Government, the Woman's Building, Illinois and Fisheries; the state buildings' domes, columns, posts and carved masses; domes and curved roofs of the foreign pavilions; the Midway's minarets, domes, vases and round towers, the Ferris Wheel's rims, and the Ice Railway and Captive Balloon park built as framed timber; the battleship Illinois, the Naval Pier, the caravels and the Viking ship's boats and gear; the carved poles, canoes, wigwams and big house roof on the South Pond, and the Forestry Building's trunks. Guatemala's four caps keep the eight facets with hip ridges that plate 78 of the Official Views shows and only curve in profile.
+**Evidence:** The sources already cited for each piece in docs/RESEARCH/worlds-fairs/1893/ (WHITE-CITY, ELEVATIONS, AMERICAS, GERMANY, MIDWAY, SHOWS-MIDWAY, NAVAL, PEOPLES-VILLAGES) fix where each stands, how high it rises and its outline; Arnold and Higinbotham, Official Views (`official_views_columbian_1893`), plate 78 for the Guatemala caps. Diana is Augustus Saint-Gaudens' first Madison Square Garden figure, moved to the Agricultural Building for the fair; she is an archer in every version of the work, and no fair photograph in the record resolves her bow at this size.
+**What is reconstructed:** All modelling inside those outlines: the statues' gowns, tunics, mantles, heads without faces and the feathering of wings; the lions' manes, the eagles' beaks and feather counts; the profile of the turned balusters; Diana's bow and arrow, their size and angle; the figures and eagles on the lagoon halls; the curve each dome takes between its measured heights; the Ice Railway and balloon park sheds' sills, corner boards, plank doors and two sashes, the trestle's braces, the fences' posts and cap boards, the gate boards lettered ICE RAILWAY and CAPTIVE BALLOON (the balloon board now blue, where its red read as brick) and the darker timber tints, which add to L-1893-midway-rides-4412; the Japanese Bazaar's timber paints; the Illinois's cowl ventilators, cranes, davits, boats' thwarts and gun bores, the caravels' furled sails and strakes, the Viking's two rowing boats and steering oar; and on the South Pond the poles' taper, cedar grain, drying checks, weathering and worn paint bands, the canoes' round hulls, the wigwams' bark and the big house's roof boards. No crest or carved figure is drawn on any pole: PEOPLES-VILLAGES.md records that none can be drawn from the sources held.
+**How to resolve:** Compare each piece with a close photograph of it (the sculpture plates in the Official Views and Shepp, Jackson's views of the Court, the Smithsonian and Field Museum records for the villages) and remodel what the picture shows; for the poles, only from a view that identifies the pole.
+**Ticket:** T-4576.
+**Recorded:** 2026-12-24.

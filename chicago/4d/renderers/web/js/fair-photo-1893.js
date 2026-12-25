@@ -33,7 +33,7 @@
 import * as THREE from 'three';
 import { photoStrip, PHOTO_LAYER as L, PHOTO_TILE_M, PHOTO_STRENGTH, PHOTO_RELIEF } from './photo-surfaces-1871.js';
 
-export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10 });
+export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staff: 4, ground: 5, vehicle: 6, brick: 7, frame: 8, cloth: 9, signpaint: 10, carved: 11 });
 
 /** Mesh name → family, first match wins. The record's own material where it states one
  *  (data/context/1893.json: the Grand "buff brick", Hotel Ingram "brick", the Epworth "staff"),
@@ -166,6 +166,13 @@ int fairPhotoLayer(int family, vec3 c, float ny, out float k) {
     if (top && brown) return ${L.boards};
     return ${L.metal};
   }
+  if (family == 11) {
+    // Carved staff (T-4570): a faint wander over the modelling and no masonry courses,
+    // which a curved figure cannot carry; the pool floor and the steps' treads keep their stone.
+    if (top || (c.g > c.r * 1.12 && c.b > c.r)) return ${L.stone};
+    k = 0.16;
+    return ${L.metal};
+  }
   if (family == 10) {
     // Smooth painted timber. Retain the faint surface variation of enamel
     // without projecting clapboard joints or masonry courses through the type.
@@ -265,7 +272,7 @@ const colour = /* glsl */`
         float u = fairUv.x + 0.55 * mod(course, 2.0);
         fairLine = 0.4 * (fpGroove(fpRepeat(fairUv.y, 0.56), 0.006, fairPx.y) + fpGroove(fpRepeat(u, 1.1), 0.006, fairPx.x));
         diffuseColor.rgb *= 0.92 + 0.16 * fpHash(vec2(floor(u / 1.1), course));
-      } else if (fairLayer == ${L.metal} && abs(fairN.y) > 0.22 && abs(fairN.y) < 0.96) {
+      } else if (fairLayer == ${L.metal} && vFairFamily < 9.5 && abs(fairN.y) > 0.22 && abs(fairN.y) < 0.96) {
         // standing seams down a tin roof, about 20 in apart
         fairLine = 0.35 * fpGroove(fpRepeat(fairUv.x, 0.5), 0.012, fairPx.x);
       } else if (fairLayer == ${L.brick}) {
