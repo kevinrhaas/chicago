@@ -62,6 +62,7 @@ import { createFireMap, minutesOf } from './fire-map.js';
 import { weather, spokedWheelGeometry } from './weathering.js';
 import { lightMaterial } from './figure-light.js';
 import { cardMaterial } from './crowd.js';
+import { createHand } from './horse-car-hand-1871.js'; // Kevin, 2026-12-25: the visitor drives the car
 import { roundBends, mitres } from './curve-line-1871.js';
 
 export const CELL_M = 256;
@@ -176,6 +177,8 @@ export function timeToCover(d, L, v) {
 export const STUB_MARGIN_S = 2;
 /** T-3868: the shortest stand at a stub: the team walked round the car and the men through it. */
 export const STAND_MIN_S = 24;
+/** A car waits this far (m) short of a stub another still stands at. */
+export const STUB_CLEAR_M = 27;
 
 /**
  * One line's timetable: car k's place at clock t (s). Returns { s, leg: 'out'|'back', dwell: null |
@@ -222,6 +225,14 @@ export function createTimetable(service, car) {
   const run = (u, L) => { const s = runDistance(u, L, v); return { s, speed: Math.min(v, (runDistance(u + .1, L, v) - s) / .1) }; };
   return {
     period: T, count, layover: D, stand: S, wait: W, hold,
+    /** The time (s into the round) the timetable has a car at `s` on `leg`, or `t` s into the stand at `dwell` ('a' | 'b'). */
+    timeAt({ s, leg, dwell = null, t = 0 }) {
+      const a = W + tIn, b = a + S + tOutMain + W + tIn;   // the two stands' starts
+      if (dwell) return (dwell === 'a' ? a : b) + Math.max(0, Math.min(S, t));
+      if (leg === 'out') return s <= outL - hold ? a + S + timeToCover(s, outL - hold, v) : b - tIn + timeToCover(s - (outL - hold), hold, v);
+      const from = service.length_m - hold;
+      return s <= from ? b + S + timeToCover(s - outL, backL - hold, v) : W + timeToCover(s - from, hold, v);
+    },
     place(t) {
       let u = ((t % T) + T) % T, r;
       // end a: waiting back at the hold point, running in, standing at the stub
@@ -773,9 +784,22 @@ export function lineEndPlan(car) {
 
 // ---- the car -------------------------------------------------------------------------------
 
+/** Kevin, 2026-12-25: the end doors of the car the visitor walks about in: half its width, and its head over the rail. */
+export const CAR_DOOR = Object.freeze({ half_m: .31, top_m: 2.36 });
+/** The floor of a horse car a visitor may walk (ride-walk.js floors: r to the car's right, f along its +z end), clear of
+ *  its benches, its end walls and its dashes by half a body: the gangway, the two doorways, the two platforms. */
+export function carFloors(car) {
+  const hw = car.width_m / 2, b = car.body_m / 2, p = b + car.platform_m, out = [[-(hw - .62), -(b - .2), hw - .62, b - .2]];
+  for (const s of [-1, 1]) {
+    const f = (a, c) => [Math.min(s * a, s * c), Math.max(s * a, s * c)];
+    const [d0, d1] = f(b - .3, b + .3), [q0, q1] = f(b + .2, p - .2);
+    out.push([-.15, d0, .15, d1], [-(hw - .33), q0, hw - .33, q1]);
+  }
+  return out;
+}
 /** The car's shape (x across, y up from the rail, z forward), in the company's colours. `wheels: false`
  *  leaves the wheelsets out for a running car, which turns its own (carWheelsetGeometry). */
-export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}) {
+export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true, open = false } = {}) {
   const parts = [];
   const C = k => new THREE.Color(k);
   const body = C(livery.body), panel = C(livery.panel), trim = C(livery.trim), glass = C('#1a1e21'),
@@ -842,6 +866,24 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
   // the ends: wall, door, two windows
   for (const s of [-1, 1]) {
     const z = s * Lb / 2;
+    if (open) {
+      // Kevin, 2026-12-25 ("walk around the car"): the car the visitor is in has its end doors slid back and
+      // its end windows clear, so there is a way through it from platform to platform
+      const D = CAR_DOOR.half_m, X = [[-hw, -.93, 0], [-.51, -D, 0], [D, .51, 0], [.93, hw, 0], [-.93, -.51, 1], [.51, .93, 1]];
+      for (const [x0, x1, win] of X) {
+        const w = x1 - x0, x = (x0 + x1) / 2;
+        box(w, yBelt - yLow, .05, x, (yLow + yBelt) / 2, z, panel);
+        if (!win) { box(w, yEave - yBelt, .05, x, (yBelt + yEave) / 2, z, body); continue; }
+        box(w, yWin - yBelt, .05, x, (yBelt + yWin) / 2, z, body);
+        box(w, yEave - yHead, .05, x, (yHead + yEave) / 2, z, body);
+      }
+      box(2 * D, yEave - CAR_DOOR.top_m, .05, 0, (CAR_DOOR.top_m + yEave) / 2, z, body);
+      box(2 * D + 1.3, .05, .04, D, CAR_DOOR.top_m + .02, z - s * .05, iron);     // the rail it runs on
+      const xd = 2 * D + .03, zd = z - s * .05;                                    // the door, slid along inside the end wall
+      box(2 * D, .68, .025, xd, .82 + .34, zd, wood); box(2 * D, .16, .025, xd, CAR_DOOR.top_m - .1, zd, wood);
+      for (const t of [-1, 1]) box(.07, .72, .025, xd + t * (D - .035), 1.84, zd, wood);
+      continue;
+    }
     box(W, yBelt - yLow, .05, 0, (yLow + yBelt) / 2, z, panel);
     box(W, yEave - yBelt, .05, 0, (yBelt + yEave) / 2, z, body);
     box(.62, 1.5, .02, 0, .82 + .75, z + s * .03, wood);                       // the door
@@ -897,6 +939,22 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
   const yHood = yC + .09;   // up behind the hood's ceiling
   const bulkhead = [[-hw, yEave - .01], [hw, yEave - .01], ...side, [cx, yHood], [-cx, yHood], ...side.slice().reverse().map(([x, y]) => [-x, y])];
   for (const s of [-1, 1]) slab(bulkhead, s * Lb / 2, body);
+  if (open) {
+    // inside: a bench down each side under the windows, its back to them, the poles and straps over the
+    // gangway and a lamp at each end (reconstructed: L-ride-walk)
+    const L = Lb - .9, cloth = C('#6e3a2c'), slat = C('#7d5c3a'), lampGlass = C('#d9c48c');
+    for (const s of [-1, 1]) {
+      const xw = s * (hw - .03), at = d => xw - s * d;
+      box(.42, .05, L, at(.21), 1.21, 0, cloth);
+      box(.4, .03, L, at(.21), 1.17, 0, slat);
+      box(.03, .36, L, at(.36), .97, 0, slat);
+      box(.05, .3, L, at(.03), 1.32, 0, cloth);
+      for (const z of [-L / 2, L / 2]) box(.44, .5, .03, at(.22), 1.05, z, slat);
+      cyl(.014, L, s * .5, 2.42, 0, brass, 'z', 6);
+      for (let z = -L / 2 + .35; z < L / 2; z += .55) { box(.02, .2, .035, s * .5, 2.32, z, iron); box(.02, .02, .12, s * .5, 2.21, z, iron); }
+    }
+    for (const z of [-L / 2 + .2, L / 2 - .2]) { cyl(.01, .2, 0, 2.95, z, brass, 'y', 6); cyl(.06, .16, 0, 2.78, z, lampGlass, 'y', 10); cyl(.075, .02, 0, 2.87, z, brass, 'y', 10); }
+  }
   // the platforms: floor, dashboard, step, brake staff, the hood's posts and the end grab rails
   for (const s of [-1, 1]) {
     const z0 = s * Lb / 2, z1 = s * (Lb / 2 + P);
@@ -1413,6 +1471,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     paintedGeom.set(companyId, g);
     return g;
   };
+  // Kevin, 2026-12-25: the car the visitor rides, its doors open and its inside drawn (one car at most)
+  const openGeom = new Map();
+  const openGeomFor = companyId => {
+    if (!openGeom.has(companyId)) openGeom.set(companyId, carGeometry(car, doc.companies[companyId].livery, doc.gauge_m, { wheels: false, open: true }));
+    return openGeom.get(companyId);
+  };
   carGeom.dispose();
   const letterMat = service => {
     if (!letterMats.has(service.id)) {
@@ -1506,7 +1570,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         return { asset, definition };
       }).catch(error => { problems.push(`horse railways: tack: ${error.message}`); return null; });
     }
-    return { spec, loader, recipe, walk, trot, url, tack };
+    return { spec, loader, recipe, walk, trot, clip, url, tack };
   })().catch(error => { tools = null; throw error; }));
 
   /**
@@ -1651,11 +1715,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const hook = { 1: ride(new THREE.Vector3(.27, 1.2, .74)), [-1]: ride(new THREE.Vector3(-.27, 1.2, .74)) };
         const head = bones.horse_head;
         const bit = head ? (() => { const local = head.worldToLocal(h.localToWorld(new THREE.Vector3(0, 1.36, 1.48))); return () => head.localToWorld(local.clone()); })() : null;
-        const gait = createHorseGait(h, { walk: T.walk, walkCycle_m: T.spec.stride_m, trot: T.trot, trotCycle_m: T.spec.trot_stride_m, rest: true });
+        const gaitOf = (more = {}) => createHorseGait(h, { walk: T.walk, walkCycle_m: T.spec.stride_m, trot: T.trot, trotCycle_m: T.spec.trot_stride_m, rest: true, ...more });
+        const gait = gaitOf();
         group.add(h);
         // T-3868: under the collar's throat, where the neck yoke hangs (without the fitted tack)
         const yoke = ride(new THREE.Vector3(0, .98, .86));
-        out.horses.push({ root: h, lods, gait, hook, bit, tack, yoke, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
+        out.horses.push({ root: h, lods, gait, gaitOf, hook, bit, tack, yoke, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
         out.coats.push(coat);
       }
     } catch (error) {
@@ -1993,6 +2058,49 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const ahead = line.omnibus ? line.path.at((pose.s + 3) % line.path.length, tmp2) : line.path.at(Math.min(line.path.length, pose.s + 3), tmp2);
     return onOpenSpan(printOf({ e: ahead.e, n: ahead.n, yaw: yawOf(ahead.de, ahead.dn) }, .2, line)) && !onOpenSpan(printOf(pose, 0, line));
   }
+  /** The loop distance the leg a car is on ends at. */
+  const legEnd = (line, pose) => (pose.s < line.cusp ? line.cusp : line.path.length);
+  /** Does `other` stand at the stub car c is running to, when the timetable would have had it gone? */
+  const stubTaken = (line, c, other) => {
+    const dw = other.pose?.dwell;
+    if (!dw || c.pose?.dwell || (dw.end === 'b') !== (c.pose.s < line.cusp)) return false;
+    return !!other.hand || !!c.hand || Math.abs(other.delay - c.delay) > 1;
+  };
+  /** Kevin, 2026-12-25: the clear way ahead of the car the visitor drives, out to `look` m: { m, why, soft }. */
+  function wayAhead(line, c, look) {
+    const pose = c.pose, L = line.path.length, env = envelopeOf(line);
+    let m = Infinity, why = null, soft = false;
+    const nearer = (d, w, s = false) => { if (d < m) { m = Math.max(0, d); why = w; soft = s; } };
+    for (const other of line.cars) {
+      if (other === c || !other.pose) continue;
+      if (line.omnibus) { const d = ((((other.pose.s - pose.s) % L) + L) % L); if (d > 0) nearer(d - 13, 'the omnibus ahead'); continue; }
+      const d = other.pose.s - pose.s;
+      if (d > 0 && !other.pose.dwell && (pose.s < line.cusp) === (other.pose.s < line.cusp)) nearer(d - 16, 'the car ahead');
+      if (!line.single && stubTaken(line, c, other)) nearer(legEnd(line, pose) - pose.s - STUB_CLEAR_M, 'the car ahead');
+    }
+    let list = [];
+    try { list = blockers() ?? []; } catch { list = []; }
+    const now = printOf(pose, 0, line), solid = [];
+    for (const o of list) {
+      const p = o?.print ?? o, x = Array.isArray(p) ? p[0] : p;
+      if (x?.corners && Math.hypot(x.corners[0][0] - pose.e, x.corners[0][1] - pose.n) < look + 20 && !overlaps(now, x)) solid.push([x, o?.word ?? 'a team', true]);
+    }
+    for (const other of lines) {
+      if (other === line || !(line.omnibus || other.omnibus)) continue;
+      for (const o of other.cars) if (o.built && o.pose && Math.hypot(o.pose.e - pose.e, o.pose.n - pose.n) < look + 20) {
+        const x = printOf(o.pose, 0, other);
+        if (!overlaps(now, x)) solid.push([x, wordOf(other), true]);
+      }
+    }
+    if (solid.length || gateList.length) for (let d = 1.5; d <= Math.min(look, m); d += 1.5) {
+      const s = line.omnibus ? (pose.s + d) % L : Math.min(legEnd(line, pose), pose.s + d), q = line.path.at(s, tmp2);
+      const mine = printOf({ e: q.e, n: q.n, yaw: yawOf(q.de, q.dn) }, .2, line);
+      if (gateList.length && onOpenSpan(mine) && !onOpenSpan(now)) { nearer(d - 2.5, 'the open bridge'); break; }
+      const hit = solid.find(([x]) => overlaps(mine, x));
+      if (hit) { nearer(d - 2.5, hit[1], hit[2]); break; }
+    }
+    return { m, why, soft };
+  }
   /** The car (or omnibus) of the line close ahead of car c on its track, as a word, or null. */
   function carAhead(line, c, pose) {
     if (!pose || pose.dwell || !((pose.tableSpeed ?? pose.speed) > .05)) return null;
@@ -2005,8 +2113,34 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       }
       const d = other.pose.s - pose.s;
       if (d > 0 && d < 22 && (pose.s < line.cusp) === (other.pose.s < line.cusp)) return 'the car ahead';
+      // Kevin, 2026-12-25: nor in to a stub where a car off its time (the visitor drove it) still stands
+      if (!line.single && stubTaken(line, c, other) && legEnd(line, pose) - pose.s < STUB_CLEAR_M) return 'the car ahead';
     }
     return null;
+  }
+
+  const floorsOfCar = carFloors(car);
+  const findCar = id => { for (const line of lines) for (const c of line.cars) if (`horse-car:${c.id}` === id) return { line, c }; return null; };
+  /** Kevin, 2026-12-25: the pair of a car the visitor drives gets its canter and gallop (fetched the first time). */
+  async function hurryGaits(c) {
+    try {
+      const T = await getTools(), [canter, gallop] = await (T.fast ??= Promise.all([T.clip?.('canter'), T.clip?.('gallop')]));
+      if (!canter || !c.hand) return;
+      for (const h of c.built?.horses ?? []) {
+        if (h.fast || !h.gaitOf) continue;
+        const d = h.gait.distance; h.gait.dispose();
+        h.gait = h.gaitOf({ canter, canterCycle_m: T.spec.canter_stride_m, ...(gallop ? { gallop, gallopCycle_m: T.spec.gallop_stride_m } : {}), gait_m: d }); h.fast = true;
+      }
+    } catch (error) { problems.push(`horse railways: gaits: ${error.message}`); }
+  }
+  /** Where the visitor stands driving: beside the driver on the leading platform; at a line end, once the
+   *  car has stood, through the car to the other one as the men go: { x, z, turn (0 the way it came .. 1 the way it leaves) }. */
+  function driverSpot(pose) {
+    const at = sigma => riderSpot(car, sigma), dw = pose.dwell;
+    if (!dw) return { ...at(pose.front), turn: 0, front: pose.front };
+    const came = dw.end === 'a' ? -1 : 1, t = dw.u * dw.span, q = smooth01((t - 3) / 8), a = at(came), b = at(-came);
+    const z = a.z + (b.z - a.z) * q, aisle = smooth01((car.body_m / 2 + car.platform_m * .5 - Math.abs(z)) / (car.platform_m * .5));
+    return { z, x: (q < .5 ? a.x : b.x) * (1 - aisle), turn: smooth01((t - .4) / 3), front: came };
   }
 
   function placeBuilt(line, c, dt, cameraPosition) {
@@ -2259,29 +2393,40 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     // Kevin, 2026-12-09 (BRAKE_S): a car's time slips at the rate its brake is on, which rises
     // toward 1 while it is held and falls back once its way is clear, so it slows to a stand and
     // gets away again instead of stopping dead in one frame and starting at full pace in the next
+    // (and a car the visitor drove on ahead of its time falls back to it as one behind makes it up)
+    const madeUp = (delay, by) => (Math.abs(delay) <= by ? 0 : delay - Math.sign(delay) * by);
     const brake = (b, on) => (paused ? b : Math.max(0, Math.min(1, b + (on ? 1 : -1) * dt / BRAKE_S)));
     for (const line of lines) {
       // T-3844: a single line's cars keep one time between them (they pass only at the turnouts the
       // timetable lays): while one is held, all of the line's cars stand, and the line makes it up
       // when none of its cars is near enough to be seen.
-      if (line.single) {
+      // Kevin, 2026-12-25: the visitor has the reins of one of them: the timetable is put where the car
+      // is (a single line's all together, so its cars still meet where they can pass)
+      const driven = line.cars.find(c => c.hand) ?? null;
+      if (driven) {
+        const own = driven.hand, u = line.table.timeAt({ s: own.s, leg: own.leg, dwell: own.dwell?.end ?? null, t: own.dwell?.t ?? 0 });
+        const off = clock + driven.k * line.service.headway_s + 30 - u, was = line.single ? line.delay : driven.delay, T = line.table.period;
+        const delay = off - T * Math.round((off - was) / T);
+        if (line.single) { line.delay = delay; line.brake = 0; line.holding = false; line.held = false; } else driven.delay = delay;
+      } else if (line.single) {
         line.brake = brake(line.brake ?? 0, line.holding);
         line.held = line.brake > 0;
         if (!paused) line.delay += dt * line.brake;
-        if (!line.holding && !line.brake && !line.cars.some(c => c.built) && line.delay > 0) line.delay = Math.max(0, line.delay - dt * .5);
+        if (!line.holding && !line.brake && !line.cars.some(c => c.built)) line.delay = madeUp(line.delay, dt * .5);
         line.holding = false;
       }
       for (const c of line.cars) {
-        if (!line.single) {
+        if (c.hand) { c.brake = 0; c.wantHold = false; }
+        else if (!line.single) {
           c.brake = brake(c.brake ?? 0, c.wantHold);
           if (!paused) c.delay += dt * c.brake;
           // a car out of sight makes up the time it lost (but never through the car ahead: below)
-          if (!c.built && !c.wantHold && !c.brake && c.delay > 0) c.delay = Math.max(0, c.delay - dt * .5);
+          if (!c.built && !c.wantHold && !c.brake) c.delay = madeUp(c.delay, dt * .5);
         }
-        c.place = line.table.place(clock + c.k * line.service.headway_s - (line.single ? line.delay : c.delay) + 30);
+        c.place = c.hand ? c.hand.place : line.table.place(clock + c.k * line.service.headway_s - (line.single ? line.delay : c.delay) + 30);
         c.pose = poseAt(line, c.place);
         c.pose.tableSpeed = c.place.speed;
-        c.pose.speed *= 1 - (line.single ? line.brake : c.brake);
+        if (!c.hand) c.pose.speed *= line.single && driven ? Math.min(1, driven.hand.v / driven.hand.crew) : 1 - (line.single ? line.brake : c.brake);
         if (!showCars || !cameraPosition) continue;
         const dist = Math.hypot(c.pose.e - cameraPosition.x, c.pose.n + cameraPosition.z);
         // the car a visitor rides is always kept (seat() marks it each frame), and a built car keeps
@@ -2293,7 +2438,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       // reappear right on top of us"): a car of a double line or an omnibus run out of sight is held
       // behind the car ahead too, as a drawn one is (wayClear). Before, only drawn cars were: a car
       // making up its time unseen ran on through the one ahead, standing or ridden, and was drawn there.
-      if (!line.single) for (const c of line.cars) if (!c.built) c.wantHold = !!carAhead(line, c, c.pose) || spanAhead(line, c.pose);
+      if (!line.single) for (const c of line.cars) if (!c.built && !c.hand) c.wantHold = !!carAhead(line, c, c.pose) || spanAhead(line, c.pose);
       // T-4170: a single line's cars stand together while one of them, drawn or not, waits for an open span
       else if (gateList.length && line.cars.some((c) => !c.built && spanAhead(line, c.pose))) line.holding = true;
     }
@@ -2318,7 +2463,11 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       // held by what is in its way: it pulls up and stands, and its time slips. It waits for a team,
       // a rider or the visitor HOLD_GIVE_UP_S at most, and for the car ahead as long as it stands
       // (Kevin, 2026-12-09: after 25 s a car ran on through the car in front, the one he rode).
-      if (!paused) {
+      if (!line.omnibus) {
+        const g = c.riddenAt != null && frame - c.riddenAt <= 2 ? openGeomFor(line.service.operator) : geomFor(line.service.operator);
+        if (c.built.body.geometry !== g) c.built.body.geometry = g;
+      }
+      if (!paused && !c.hand && !(line.single && line.cars.some(o => o.hand))) {
         const why = wayClear(line, c, c.pose);
         const behind = why === 'the car ahead' || why === 'the omnibus ahead' || why === 'the carriage ahead' || why === 'the open bridge' || why === 'a standing horse car';
         if (why && (behind || c.held < HOLD_GIVE_UP_S)) {
@@ -2409,12 +2558,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         // and facing with the body, which never turns: at a line end the eye stays where it is
         // (riderSpot) instead of jumping to the other platform and turning half round
         const sigma = Number.isFinite(u) && Math.abs(u) > 1e-6 ? Math.sign(u) : -p.front;
-        const spot = bus_ ? null : riderSpot(car, sigma);
+        const spot = bus_ ? null : c.hand ? driverSpot(p) : riderSpot(car, sigma);
         const local = bus_ ? new THREE.Vector3(.3, vc.box_m - .25, vc.body_m / 2 - .42) : new THREE.Vector3(spot.x, .72, spot.z);
         const at = local.applyMatrix4(b.root.matrixWorld);
         const yaw = bus_ ? p.yaw : p.bodyYaw;
         const de = Math.sin(yaw), dn = -Math.cos(yaw);
-        const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
+        const heading = ((Math.atan2(de, dn) * 180 / Math.PI) + 360 + (c.hand && spot ? (spot.front < 0 ? 180 : 0) + 180 * spot.turn : 0)) % 360;
         // Kevin, 2026-12-11 ("since it goes back and forth there is no way to get the actual behind
         // view"): the way the car goes, which on a double-ended car is its body's way only on the out
         // leg; at a line end it turns with the team (the view from behind swings round after it)
@@ -2427,6 +2576,46 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
           body: { e: p.e, n: p.n, y: b.root.position.y, length: bus_ ? vc.body_m + .9 : car.body_m + 2 * car.platform_m } };
       }
       return null;
+    },
+    /** Kevin, 2026-12-25: the floor of the horse car the visitor rides, to walk about (ride-walk.js); an omnibus is ridden on its box. */
+    room(id) {
+      const f = findCar(id);
+      if (!f || f.line.omnibus || !f.c.built || !f.c.pose || !running) return null;
+      const p = f.c.pose, heading = ((Math.atan2(Math.sin(p.bodyYaw), -Math.cos(p.bodyYaw)) * 180 / Math.PI) + 360) % 360;
+      return { e: p.e, n: p.n, heading, y: f.c.built.root.position.y + .76, floors: floorsOfCar };
+    },
+    /** Kevin, 2026-12-25 ("i could not switch to driving"): the reins of the car the visitor rides (transit-ride.js). */
+    controls(id) {
+      const f = findCar(id);
+      if (!f || !f.c.built || !running || f.line.standing || f.line.car === hacks) return null;
+      return { label: 'Take the reins', back: 'Hand back the reins', said: 'You have the reins', gave: 'The driver takes the reins', seat: f.line.omnibus ? 'box' : 'platform', verb: 'Driving' };
+    },
+    take(id) {
+      const f = findCar(id);
+      if (!f?.c.built || !f.c.place || f.line.cars.some(c => c.hand)) return false;
+      const { line, c } = f, vc = line.car ?? car;
+      const at = { ...c.place, speed: c.pose.speed };
+      // waiting its turn back from a stub: it stands on the track there, and may go on
+      c.hand = createHand({ v: vc.speed_m_s, accel: vc.speed_m_s / ACCEL_S, cusp: line.cusp, length: line.path.length,
+        change_s: line.omnibus ? 0 : lineEnd.total + .5, stand_s: line.table.stand }, at);
+      c.held = 0; c.why = null;
+      hurryGaits(c);
+      return true;
+    },
+    give(id) {
+      const f = findCar(id), own = f?.c.hand;
+      if (!own) return;
+      f.c.hand = null;
+      // the pair picks up from the pace they are at
+      const b = own.dwell ? 0 : Math.max(0, Math.min(1, 1 - own.v / own.crew));
+      if (f.line.single) f.line.brake = b; else f.c.brake = b;
+    },
+    drive(id, ctl, dt) {
+      const f = findCar(id), own = f?.c.hand;
+      if (!own || !f.c.pose) return null;
+      const throttle = Number.isFinite(ctl?.throttle) ? Math.max(-1, Math.min(1, ctl.throttle)) : 0;
+      own.step(dt, throttle, look => wayAhead(f.line, f.c, look));
+      return { speed: own.v, held: own.held, over: own.over };
     },
     /** Every car's place now ({ id, omnibus, built, e, n, speed }): for a stand or a test. */
     places() {
@@ -2464,6 +2653,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       for (const cell of cells) { cell.mesh.geometry.dispose(); cell.bed?.geometry.dispose(); cell.warped?.geometry.dispose(); }
       trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose(); busLettering?.dispose();
       for (const g of paintedGeom.values()) g.dispose();
+      for (const g of openGeom.values()) g.dispose();
       for (const g of busWheelGeom.values()) g.dispose();
       for (const g of carWheelGeom.values()) g.dispose();
       for (const m of bodyMats.values()) m.dispose();

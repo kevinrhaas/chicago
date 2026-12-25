@@ -12928,7 +12928,7 @@ async function boot() {
     if (transitRide.aboard && (travel.state.phase !== 'idle' || follow.active)) transitRide.leave('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving) && backends.name === 'touch' // T-4413 land
+    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving || transitRide.walkable) && backends.name === 'touch' // T-4413 land
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -12942,7 +12942,7 @@ async function boot() {
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
     api.trainRide?.drive(intent);
     // T-4413 land: at the wheel or the controller of what the visitor rides, the keys drive it
-    transitRide.steer(intent, visualDt);
+    transitRide.steer(intent, visualDt, walker.bearingDeg);
     if (api.ferrisRide?.active) {
       const near = api.ferrisRide.nearWheel();
       if (!near || intent.flying || (!gateOpen && !viewIsOwn())) {
