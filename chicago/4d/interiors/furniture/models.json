@@ -16386,12 +16386,12 @@
     "credit": "AI-drawn reference picture of a Gothic Revival oak pulpit on a column, of about 1870 (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     1.906,
-     4.6,
-     1.742
+     1.399,
+     2.7,
+     1.278
     ],
-    "media": "media/41cbd664811ecb0d588422c01590894a546090025ee973ae78739d06fe17c34a.glb",
-    "bytes": 567288
+    "media": "media/fa2d656713da58ac87e69387c2c865b1326589f3aacdb96d8171e117fed9d008.glb",
+    "bytes": 567340
    }
   },
   "washbasin_gfont_drawn": {

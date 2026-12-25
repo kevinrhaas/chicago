@@ -7288,15 +7288,15 @@
     "anchor": "centre",
     "at": [
      -4.625,
-     22.93
+     22.58
     ],
     "floor_m": 1,
-    "facing_deg": 0,
+    "facing_deg": 270,
     "footprint": [
-     2.5,
-     1.8
+     1.5,
+     1.5
     ],
-    "height_m": 4.6,
+    "height_m": 2.7,
     "blocks": false,
     "tags": [
      "fitting"

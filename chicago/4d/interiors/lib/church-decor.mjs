@@ -45,7 +45,7 @@ export function drawChurchDecor(B, plan, room, tags) {
       for (const [x, z] of ch.columns) column(P, x, z, y, spring);
       vaultRibs(P, room, ch.columns, spring, top);
       loftFront(P, room, ch.loft, y);
-      if (ch.pulpit && !off.has('pulpit')) pulpit(P, ch.pulpit, y);
+      if (ch.pulpit) pulpit(P, ch.pulpit, y, !off.has('pulpit'));
     }
     if (room.id === 'west_aisle' || room.id === 'east_aisle') aisleRibs(D(), room, ch.columns, top);
     if (room.id === 'sanctuary') {
@@ -330,21 +330,23 @@ function loftFront(D, room, loft, y) {
 /** The pulpit at the nave's head, on the west side of the sanctuary's arch: an eight-sided tub corbelled out
  *  from its stem, a sunk panel to each side between moulded rails, a back board up to the sounding
  *  board with its roof and plain cross, and a stair with a rail coming up from the aisle. */
-function pulpit(D, [x, z], y) {
+function pulpit(D, [x, z], y, tub = true) {
   const c = [x, z];
-  D.cyl('grained_wood', OAK_DK, 'y', c, 0.34, y, y + 0.1, 8, true);                      // the base
-  band(D, 'grained_wood', OAK, c, 0.3, 0.2, y + 0.1, y + 0.22);
-  D.cyl('grained_wood', OAK, 'y', c, 0.2, y + 0.22, y + 0.95, 8, false);                 // the stem
-  band(D, 'grained_wood', OAK_LT, c, 0.2, 0.42, y + 0.95, y + 1.1);                      // the corbelling, in two swells
-  band(D, 'grained_wood', OAK, c, 0.42, 0.66, y + 1.1, y + 1.3);
-  D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 1.3, y + 1.38, 8, true);                // the tub's base rail
-  D.cyl('grained_wood', OAK, 'y', c, 0.64, y + 1.38, y + 2.3, 8, false);                 // the tub
-  D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 2.3, y + 2.4, 8, true);                 // its top rail
-  for (let i = 0; i < 8; i++) {                                                          // a sunk panel to each side
-    const t0 = 2 * Math.PI * i / 8, t1 = 2 * Math.PI * (i + 1) / 8, tm = (t0 + t1) / 2, r = 0.64;
-    const a = [x + r * Math.cos(t0), z + r * Math.sin(t0)], b = [x + r * Math.cos(t1), z + r * Math.sin(t1)];
-    const P = (u, h) => [a[0] + (b[0] - a[0]) * u + 0.006 * Math.cos(tm), h, a[1] + (b[1] - a[1]) * u + 0.006 * Math.sin(tm)];
-    D.face('grained_wood', OAK_DK, [P(0.16, y + 1.48), P(0.84, y + 1.48), P(0.84, y + 2.2), P(0.16, y + 2.2)], [Math.cos(tm), 0, Math.sin(tm)]);
+  if (tub) {   // T-4599: a drawn tub on its stem stands here instead; the board, the sounding board and the stair stay
+    D.cyl('grained_wood', OAK_DK, 'y', c, 0.34, y, y + 0.1, 8, true);                      // the base
+    band(D, 'grained_wood', OAK, c, 0.3, 0.2, y + 0.1, y + 0.22);
+    D.cyl('grained_wood', OAK, 'y', c, 0.2, y + 0.22, y + 0.95, 8, false);                 // the stem
+    band(D, 'grained_wood', OAK_LT, c, 0.2, 0.42, y + 0.95, y + 1.1);                      // the corbelling, in two swells
+    band(D, 'grained_wood', OAK, c, 0.42, 0.66, y + 1.1, y + 1.3);
+    D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 1.3, y + 1.38, 8, true);                // the tub's base rail
+    D.cyl('grained_wood', OAK, 'y', c, 0.64, y + 1.38, y + 2.3, 8, false);                 // the tub
+    D.cyl('grained_wood', OAK_LT, 'y', c, 0.7, y + 2.3, y + 2.4, 8, true);                 // its top rail
+    for (let i = 0; i < 8; i++) {                                                          // a sunk panel to each side
+      const t0 = 2 * Math.PI * i / 8, t1 = 2 * Math.PI * (i + 1) / 8, tm = (t0 + t1) / 2, r = 0.64;
+      const a = [x + r * Math.cos(t0), z + r * Math.sin(t0)], b = [x + r * Math.cos(t1), z + r * Math.sin(t1)];
+      const P = (u, h) => [a[0] + (b[0] - a[0]) * u + 0.006 * Math.cos(tm), h, a[1] + (b[1] - a[1]) * u + 0.006 * Math.sin(tm)];
+      D.face('grained_wood', OAK_DK, [P(0.16, y + 1.48), P(0.84, y + 1.48), P(0.84, y + 2.2), P(0.16, y + 2.2)], [Math.cos(tm), 0, Math.sin(tm)]);
+    }
   }
   // the back board behind the preacher, and the sounding board with its valance, roof and cross
   D.box('grained_wood', OAK, x - 0.3, y + 2.4, z + 0.66, x + 0.3, y + 4.3, z + 0.73, false);

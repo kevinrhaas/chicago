@@ -374,7 +374,8 @@ export function stMichaels({ sidecarOf, library, WALL_M, SCHEMA }) {
       drawn.push(fitting(`side_altar_${k}_drawn`, k ? 'east_aisle' : 'west_aisle', 'side_altar', 'side_altars', [x, (sf + sw) / 2], FLOOR + 0.14, 270,
         [2.1, sw - sf], 4.26, [0, 1].map((i) => `side_candle_${k}_${i}`)));
     }
-    drawn.push(fitting('pulpit_drawn', 'nave', 'gothic_pulpit', 'pulpit', [pulpit[0], pulpit[1] + 0.35], FLOOR, 0, [2.5, 1.8], 4.6));
+    // the drawn tub on its stem stands in the blocks' tub, facing the pews; the blocks' stair, back board and sounding board stay
+    drawn.push(fitting('pulpit_drawn', 'nave', 'gothic_pulpit', 'pulpit', pulpit, FLOOR, 270, [1.5, 1.5], 2.7));
     drawn.push(fitting('font_drawn', 'vestibule', 'font', 'font', font, FLOOR, 90, [0.9, 0.9], 1.5));
     for (const [side, a, b] of [['w', rail.x0, rail.gate[0]], ['e', rail.gate[1], rail.x1]]) {
       const m = Math.max(1, Math.round((b - a) / 1.5)), len = (b - a) / m;
