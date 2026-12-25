@@ -28,7 +28,7 @@ const plan={
   heydey_1933:{budget:[1300,2700],moves:true,flags:2}, // T-4593: fence and rail, steps, name board, kiosk (was 900, 1500)
   rapids_1933:{budget:[900,1500],moves:true,flags:0},
   seminole_grounds_1933:{budget:[1800,3200],moves:false,flags:0},
-  egyptian_temple_1933:{budget:[2000,3500],moves:false,flags:0},
+  egyptian_temple_1933:{budget:[2300,3800],moves:false,flags:0},
   pabst_garden_1933:{budget:[800,1200],moves:true,flags:0},
   scout_camp_1933:{budget:[700,1100],moves:false,flags:1},
 };

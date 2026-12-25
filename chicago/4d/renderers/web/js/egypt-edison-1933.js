@@ -311,7 +311,8 @@ export function drawEdison(record,datum,bottom,api) {
   f.ledge(mid-1.2,mid+1.2,2.3,2.38,'#8a6b3f',.26);
   f.ledge(mid-1.9,mid+1.9,3.5,3.68,'#f6efde',.75,'#d8cfba');
   const word=signWriter(datum,api);
-  sign(word,f,'EDISON',mid,4.35,.62); sign(word,f,'MEMORIAL',mid,3.86,.36);
+  f.ledge(mid-2.05,mid+2.05,3.68,5.3,'#efe6d0',.07,'#cfc5ad');
+  sign(word,f,'EDISON',mid,4.55,.5); sign(word,f,'MEMORIAL',mid,3.98,.32);
 
   // ---- the garden: clipped edging and beds inside the parapet ---- //
   const bed=(e,n,w,d,yaw,tint)=>api.topiary?.push(['flowerbed',e,n,.42,yaw,tint,w,d,y-.012]);
