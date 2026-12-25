@@ -750,7 +750,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // (`turn`, KEY_TURN); `girth` the handle's radius where it is not a tool's usual.
       if (!k.open) {
         fist(s, grip, toWorldDir(axis), toWorldDir(palm), toWorldDir(new THREE.Vector3(...k.pole)), w, true,
-          { girth: k.girth ?? task.girth?.[s] ?? null, flip: !!k.flip, turn: k.turn ?? KEY_TURN, carry });
+          { girth: k.girth ?? task.girth?.[s] ?? null, flip: !!k.flip, turn: k.turn ?? KEY_TURN, carry, pin: !!task.pin });
         continue;
       }
       // An open hand (a rag, a brush's back): flat on it, the fingers loosely out.
@@ -1180,7 +1180,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
    * handle's middle there (gripShape). `carry`: the hold a tool is carried in, its own hold on the handle
    * (`grasp.carry`) apart from the work's.
    */
-  function fist(s, grip, axis, palm, pole, w, free = false, { girth = null, flip = true, turn = 0, carry = false } = {}) {
+  function fist(s, grip, axis, palm, pole, w, free = false, { girth = null, flip = true, turn = 0, carry = false, pin = false } = {}) {
     if (!(w > 1e-4)) return;
     const k = va.setFromMatrixColumn(sceneM, 0).length() || 1;
     const sh = bones[`upperarm_${s}`].getWorldPosition(new THREE.Vector3());
@@ -1210,7 +1210,17 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     // work's hand, its hold sought anew and taken at once, turned 43 deg round the pestle in the frame
     // the work was let go (a wrist 79 mm, tools/test_tool_grip.mjs).
     const Rs = (carry ? grasp.carry : grasp)[s];
-    if (free && !looking) {
+    // T-4317 (H32): `pin`: the hold it has is kept, not looked for (a long tool on its way between
+    // the carry and the work, the work's hands only part way on it: looked for there, a hold found
+    // anew was taken at once and changed from frame to frame, the hand 10 to 17 cm round the
+    // handle each time). It is looked for again from this hold once the work has the hands.
+    if (free && pin) {
+      const h = Rs.show ?? Rs.c ?? c;
+      c = { flip: flip && !!h.flip, roll: h.roll ?? 0, slant: h.slant ?? GRIP.slant, swivel: h.swivel ?? 0 };
+      Rs.c = Rs.was = c; Rs.t = time; Rs.at = time; Rs.settled = true;
+      Rs.show = { ...c, v: Rs.show?.v ?? {} }; Rs.showAt = time;
+    }
+    else if (free && !looking) {
       c = Rs.show ?? Rs.c ?? c;
       // T-4307: kept as the hold shown, so the hand eases from it once it is looked for again (regrip),
       // not snapped: a man walking up with an axe on his shoulder swung his arm 8 deg in one 120 Hz frame
@@ -1991,11 +2001,22 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         // The upper elbow hangs down by the side under the hand (the forearm rises into the fist); the
         // lower one goes out from the body.
         const pole = (s) => toWorldDir(s === topS ? new THREE.Vector3(s === 'r' ? -0.45 : 0.45, -1, -0.15) : new THREE.Vector3(s === 'r' ? -0.9 : 0.9, -0.4, -0.2));
+        // T-4317 (H32): but the hand that carries the tool upright, thumb to its end, and works it
+        // much as it lies there (`ln.thumb`, humans.js: a broom at a man's side, swept before him)
+        // keeps its thumb that way. Asked the other way round at the work, the one hand was asked
+        // for two opposite holds as the work eased in: it went from the one to the other and back
+        // in single frames on the way (the wrist 12 to 16 cm, the tool with it) and lay open
+        // across the handle between.
+        const thumbTo = (s, y) => (ln.thumb === s ? y.clone() : y.clone().negate());
+        const held = (s) => ({ girth: ln.girth ?? null, pin: !!ln.pin, ...(ln.thumb === s ? { flip: false } : null) });
         for (const [s, at, palmV] of hands) {
           const palm = palmOf(palmV);
           if (!palm) continue;
-          // Each fist round the handle, its thumb toward the head.
-          fist(s, fr.origin.clone().addScaledVector(fr.y, at * k), fr.y.clone().negate(), palm, pole(s), w, true, { girth: ln.girth ?? null });
+          // Each fist round the handle, its thumb toward the head. (T-4317: on the way to the work
+          // the fist that carries the tool goes round out from the body, `ln.round`, humans.js.)
+          const to = fr.origin.clone().addScaledVector(fr.y, at * k), round = ln.round?.[s];
+          if (round) to.add(toWorldPos(new THREE.Vector3(...round))).sub(toWorldPos(new THREE.Vector3()));
+          fist(s, to, thumbTo(s, fr.y), palm, pole(s), w, true, held(s));
         }
         // T-3553 (the owner, 2026-12-04: "the way they hold a broom ... looks wildly unnatural"): where an
         // arm could not reach its place on the handle (the lower hand, held at least `gap` below the
@@ -2005,6 +2026,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         // T-4317 (H32): eased in over the second half of the taking up. Brought round all at once at
         // the half, the fists (and the tool in them) went 20 to 50 degrees round in that one frame.
         const lay = smooth(clamp((w - 0.5) * 2, 0, 1));
+        // (Each of the six times the lower hand is put to the laid line, by so much that the six
+        // together come to `lay`: each put by `lay` itself, the six came to four fifths of it at a
+        // quarter and let go between one frame and the third after, the fists 16 cm with it.)
+        const layW = lay >= 1 ? 1 : 1 - Math.pow(1 - lay, 1 / 6);
         if (hands.length === 2 && lay > 1e-3) {
           // First the lower hand is brought to the handle as it will be laid (head to the upper fist): to
           // the place on it nearest the one asked (sLow) that its arm reaches.
@@ -2013,7 +2038,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           if (lowPalm && gt) {
             const fr2 = ln.frame(ln.tool, ln.headAt, gt, k), top = gt.clone().sub(fr2.origin).dot(fr2.y) / k;
             const up = bones[`upperarm_${lowS}`].getWorldPosition(new THREE.Vector3()), arm = (L[`upper_${lowS}`] + L[`lower_${lowS}`]) * k * 0.985;
-            const G = gripShape(lowS, GRIP.slant, ln.girth ?? null), { f, p } = gripFrameFor(lowS, fr2.y.clone().negate(), lowPalm);
+            const G = gripShape(lowS, GRIP.slant, ln.girth ?? null), { f, p } = gripFrameFor(lowS, thumbTo(lowS, fr2.y), lowPalm);
             const wristAt = (sv) => fr2.origin.clone().addScaledVector(fr2.y, sv * k).addScaledVector(f, -G.along * k).addScaledVector(p, -G.palm * k);
             const lo = spec.low, hi = Math.max(lo, top - spec.gap[0]);
             let best = null, bestCost = Infinity;
@@ -2022,7 +2047,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
               const cost = over * 10 + Math.abs(sv - sLow);
               if (cost < bestCost) { bestCost = cost; best = sv; }
             }
-            if (best !== null) fist(lowS, fr2.origin.clone().addScaledVector(fr2.y, best * k), fr2.y.clone().negate(), lowPalm, pole(lowS), lay, true, { girth: ln.girth ?? null });
+            if (best !== null) fist(lowS, fr2.origin.clone().addScaledVector(fr2.y, best * k), thumbTo(lowS, fr2.y), lowPalm, pole(lowS), layW, true, held(lowS));
           }
           // Where its arm falls short (the handle out to the far side of the body), the handle comes round
           // to it about its head on the ground: the upper hand onto the line from the head through the
@@ -2034,11 +2059,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
             const fT = ln.frame(ln.tool, ln.headAt, g1, k), d2 = g2.clone().sub(fT.origin), a2 = d2.dot(fT.y);
             if (d2.clone().addScaledVector(fT.y, -a2).length() < 0.002 * k) break;
             const fL = ln.frame(ln.tool, ln.headAt, g2, k), a1 = g1.clone().sub(fL.origin).dot(fL.y);
-            fist(topS, fL.origin.clone().addScaledVector(fL.y, a1), fL.y.clone().negate(), topPalm, pole(topS), 0.6 * lay, true, { girth: ln.girth ?? null });
+            fist(topS, fL.origin.clone().addScaledVector(fL.y, a1), thumbTo(topS, fL.y), topPalm, pole(topS), 0.6 * layW, true, held(topS));
             const g3 = api.gripFrame(topS).pos, fN = ln.frame(ln.tool, ln.headAt, g3, k);
             // Never closer to the upper fist than a hand's breadth (the two fists side by side).
             const aLow = Math.min(g2.clone().sub(fN.origin).dot(fN.y), g3.clone().sub(fN.origin).dot(fN.y) - HAND_APART * k);
-            fist(lowS, fN.origin.clone().addScaledVector(fN.y, aLow), fN.y.clone().negate(), lowPalm, pole(lowS), lay, true, { girth: ln.girth ?? null });
+            fist(lowS, fN.origin.clone().addScaledVector(fN.y, aLow), thumbTo(lowS, fN.y), lowPalm, pole(lowS), layW, true, held(lowS));
           }
         }
         taskLine = { tool: ln.tool, head, top: topS, low: lowS, sTop, sLow };
