@@ -658,6 +658,235 @@ const unstable = (over = {}) => ({
         (cc[2] || '').trim() === "${{ github.event_name == 'pull_request' }}", cc[2] || 'none');
 }
 
+/* 15b. WHICH PULL REQUESTS GET THE FULL GATE (owner, 2026-12-25: "check batches,
+ *      not every PR"). A draft or a held pull request gets one short `quick check`
+ *      job; the nine start when it is marked ready or `hold` comes off; a batch
+ *      always gets the nine. The rule lives in `if:` expressions on the jobs of
+ *      three workflows and in their concurrency groups, and an expression that is
+ *      wrong there is wrong silently: it skips a gate, or it cancels one.
+ *
+ *      So the expressions are not restated here. They are READ out of the
+ *      workflows and EVALUATED, each against the event GitHub would send, and the
+ *      table below is what must come out. Three questions in particular were asked
+ *      when this was built, and each has its rows:
+ *        - does marking a PR ready START the full gate;
+ *        - does a PR on `hold` stay parked when it is merely ready;
+ *        - can any label event cancel a gate that is running.
+ */
+{
+  const wf = (name) => readFileSync(path.resolve(import.meta.dirname,
+    '..', '..', '..', '.github', 'workflows', name), 'utf8');
+  // One job's body, comments dropped (a job ends at the next key at its indent).
+  const job = (y, id) => {
+    const lines = y.split('\n').filter((l) => !l.trimStart().startsWith('#'));
+    const at = lines.indexOf(`  ${id}:`);
+    if (at < 0) return '';
+    const rest = lines.slice(at + 1);
+    const end = rest.findIndex((l) => /^  [a-z][a-z0-9-]*:\s*$/.test(l));
+    return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+  };
+  const jobIf = (y, id) => (job(y, id).match(/^    if:\s*(.+)$/m) || [])[1] || '';
+  const group = (y) => (y.match(/^concurrency:\s*\n\s+group:\s*(.+)$/m) || [])[1] || '';
+
+  // GitHub's expression language, as far as these expressions use it. A property of
+  // nothing is null there and not an error, hence `?.`; `&&` and `||` hand back an
+  // operand as they do here; and comparing strings ignores case.
+  const same = (a, b) => (typeof a === 'string' && typeof b === 'string'
+    ? a.toLowerCase() === b.toLowerCase() : a === b);
+  const fns = {
+    always: () => true,
+    startsWith: (a, b) => String(a ?? '').toLowerCase().startsWith(String(b).toLowerCase()),
+    contains: (list, x) => (list || []).some((v) => same(v, x)),
+    format: (f, ...a) => f.replace(/\{(\d+)\}/g, (_, i) => String(a[Number(i)] ?? '')),
+    eq: same,
+  };
+  const evaluate = (expr, github) => {
+    const js = expr
+      .replace(/github\.event\.pull_request\.labels\.\*\.name/g, 'LABELS')
+      .replace(/\b(github(?:\.[a-z_]+)+)\s*(==|!=)\s*('[^']*')/g,
+               (_, lhs, op, rhs) => `${op === '!=' ? '!' : ''}eq(${lhs}, ${rhs})`)
+      .replace(/\bgithub(?:\.[a-z_]+)+/g, (m) => m.replace(/\./g, '?.'));
+    if (/[=!]=/.test(js)) throw new Error(`a comparison this reader does not know: ${expr}`);
+    const labels = (github.event?.pull_request?.labels || []).map((l) => l.name);
+    return new Function('github', 'LABELS', ...Object.keys(fns), `return (${js});`)(
+      github, labels, ...Object.values(fns));
+  };
+  // An `if:` is one expression, bare or wrapped; a group is text with expressions in it.
+  const cond = (text, github) => Boolean(evaluate(text.replace(/^\$\{\{\s*|\s*\}\}$/g, ''), github));
+  const fill = (text, github) => text.replace(/\$\{\{\s*(.+?)\s*\}\}/g, (_, e) => String(evaluate(e, github) ?? ''));
+
+  const pr = (action, over = {}, label = null) => ({
+    event_name: 'pull_request', ref: 'refs/pull/3301/merge', run_id: 777001,
+    event: {
+      action, ...(label ? { label: { name: label } } : {}),
+      pull_request: {
+        number: 3301, draft: false, title: 'T-4601: one house', labels: [],
+        head: { ref: 'steward/t-4601-one-house' }, ...over,
+        ...(over.labels ? { labels: over.labels.map((name) => ({ name })) } : {}),
+      },
+    },
+  });
+  const held = { labels: ['hold'] }, draft = { draft: true };
+  const batchByBranch = { head: { ref: 'steward/batch-2026-12-25-a' }, title: 'Batch of nine' };
+  // #3257's own shape on 2026-12-25: built by hand on a thread's branch, held, not a draft.
+  const batchByTitle = { head: { ref: 'claude/project-thread-iapsh5' }, title: 'Batch: furniture and people', labels: ['hold'] };
+
+  // [what, the event, 'full' | 'quick' | 'none', does it share the PR's own group]
+  const table = [
+    ['a push to dev',                              { event_name: 'push', ref: 'refs/heads/dev', run_id: 1, event: {} }, 'full', null],
+    ['a manual dispatch on a branch',              { event_name: 'workflow_dispatch', ref: 'refs/heads/steward/x', run_id: 2, event: {} }, 'full', null],
+    ['a DRAFT, opened',                            pr('opened', draft), 'quick', true],
+    ['a DRAFT, pushed to',                         pr('synchronize', draft), 'quick', true],
+    ['a draft that is also held, pushed to',       pr('synchronize', { ...draft, ...held }), 'quick', true],
+    ['a draft MARKED READY — this starts its gate', pr('ready_for_review'), 'full', true],
+    ['a ready PR, pushed to',                      pr('synchronize'), 'full', true],
+    ['a ready PR, opened ready',                   pr('opened'), 'full', true],
+    ['a ready PR, reopened',                       pr('reopened'), 'full', true],
+    ['a ready PR on HOLD, pushed to',              pr('synchronize', held), 'quick', true],
+    ['a held draft marked ready — still parked',   pr('ready_for_review', held), 'quick', true],
+    ['`hold` TAKEN OFF a ready PR — this starts its gate', pr('unlabeled', {}, 'hold'), 'full', true],
+    ['`Hold`, however it is cased, taken off',     pr('unlabeled', {}, 'Hold'), 'full', true],
+    ['`hold` taken off a draft',                   pr('unlabeled', draft, 'hold'), 'none', false],
+    ['another label taken off a ready PR',         pr('unlabeled', {}, 'stuck'), 'none', false],
+    ['another label taken off a held PR',          pr('unlabeled', held, 'resume'), 'none', false],
+    ['another label taken off a draft',            pr('unlabeled', draft, 'stuck'), 'none', false],
+    ['a BATCH by its branch, pushed to',           pr('synchronize', batchByBranch), 'full', true],
+    ['a batch by its branch, still a draft',       pr('opened', { ...batchByBranch, ...draft }), 'full', true],
+    ['a batch by its title, held (#3257)',         pr('synchronize', batchByTitle), 'full', true],
+    ['a batch by its title, held and a draft',     pr('synchronize', { ...batchByTitle, ...draft }), 'full', true],
+    ['a batch marked ready',                       pr('ready_for_review', batchByTitle), 'full', true],
+    ['`hold` taken off a batch — its gate is already running', pr('unlabeled', { ...batchByTitle, labels: [] }, 'hold'), 'none', false],
+    ['another label taken off a batch',            pr('unlabeled', batchByBranch, 'stuck'), 'none', false],
+    ['a title that merely mentions a batch',       pr('synchronize', { ...draft, title: 'T-4602: Batch: notes' }), 'quick', true],
+  ];
+
+  const gateY = wf('chicago-4d-check.yml');
+  const FULL = jobIf(gateY, 'check-part');
+  const types = (y) => (y.match(/^  pull_request:\s*\n(?:\s*#.*\n)*\s+types:\s*\[([^\]]+)\]/m) || [])[1] || '';
+  for (const [name, file] of [['the gate', 'chicago-4d-check.yml'],
+                              ['moving frames', 'chicago-4d-moving-frames.yml'],
+                              ['portable humans', 'chicago-4d-humans.yml']]) {
+    const t = types(wf(file)).split(',').map((x) => x.trim()).sort().join(' ');
+    check(`${name} hears a PR marked ready and a label coming off, besides every push`,
+          t === 'opened ready_for_review reopened synchronize unlabeled', t || 'no types found');
+  }
+  check('…and never a label going ON, which starts nothing',
+        !/\blabeled\b/.test(types(gateY).replace(/unlabeled/g, '')), types(gateY));
+  check('the eight parts, the browser room and `gate` carry ONE condition',
+        FULL.length > 100 && jobIf(gateY, 'browser-room') === FULL
+          && jobIf(gateY, 'gate') === `\${{ always() && (${FULL}) }}`);
+  check('…and `gate` still does not need the quick check',
+        /^    needs: \[check-part, browser-room\]$/m.test(job(gateY, 'gate')));
+
+  const wrong = [];
+  for (const [what, github, want, ownGroup] of table) {
+    const got = {
+      parts: cond(jobIf(gateY, 'check-part'), github),
+      room: cond(jobIf(gateY, 'browser-room'), github),
+      gate: cond(jobIf(gateY, 'gate'), github),
+      quick: cond(jobIf(gateY, 'quick'), github),
+    };
+    const kind = got.parts && got.room && got.gate && !got.quick ? 'full'
+      : !got.parts && !got.room && !got.gate && got.quick ? 'quick'
+      : !got.parts && !got.room && !got.gate && !got.quick ? 'none' : `MIXED ${JSON.stringify(got)}`;
+    if (kind !== want) wrong.push(`${what}: wanted ${want}, got ${kind}`);
+    if (ownGroup !== null) {
+      const g = fill(group(gateY), github);
+      const shares = g === 'chicago-4d-gate-pr-3301';
+      if (shares !== ownGroup) wrong.push(`${what}: concurrency group is ${g}`);
+      if (!shares && !/^chicago-4d-gate-pr-3301-label-777001$/.test(g)) wrong.push(`${what}: odd group ${g}`);
+    }
+  }
+  check(`the gate answers all ${table.length} kinds of event as the rule says`,
+        wrong.length === 0, wrong.join(' · '));
+  check('…a push to dev keeps its own group, by ref',
+        fill(group(gateY), table[0][1]) === 'chicago-4d-gate-refs/heads/dev',
+        fill(group(gateY), table[0][1]));
+  // THE ONE THAT MATTERS MOST: a run that starts no job must not share a group with
+  // a run that has jobs, or taking `stuck` off a PR cancels the gate it waited on.
+  const cancels = table.filter(([, g, want, own]) => own !== null && want === 'none'
+    && fill(group(gateY), g) === 'chicago-4d-gate-pr-3301').map(([w]) => w);
+  check('…and no event that starts nothing can cancel the gate that is running',
+        cancels.length === 0, cancels.join(' · '));
+  check('…while every event that starts a job DOES supersede the run before it',
+        table.every(([, g, want, own]) => own === null || want === 'none'
+          || fill(group(gateY), g) === 'chicago-4d-gate-pr-3301'));
+
+  // The two heavy browser workflows follow the gate, by the gate's own condition.
+  const mfY = wf('chicago-4d-moving-frames.yml'), huY = wf('chicago-4d-humans.yml');
+  check('moving frames runs where the gate runs: both jobs carry the gate\'s condition',
+        jobIf(mfY, 'moving-frames') === FULL && jobIf(mfY, 'upload-release-part') === FULL
+          && jobIf(mfY, 'upload-release') === `\${{ always() && (${FULL}) }}`);
+  check('portable humans runs where the gate runs, and keeps its own dispatch rule',
+        jobIf(huY, 'humans').startsWith(`(${FULL}) && (github.event_name != 'workflow_dispatch' || `),
+        jobIf(huY, 'humans').slice(0, 80));
+  const other = [];
+  for (const [file, y, base] of [['moving frames', mfY, 'chicago-4d-moving-frames-refs/pull/3301/merge'],
+                                 ['portable humans', huY, 'chicago-4d-humans-refs/pull/3301/merge']]) {
+    for (const [what, github, want, own] of table) {
+      if (own === null) continue;
+      const g = fill(group(y), github);
+      if ((g === base) !== (want !== 'none')) other.push(`${file}, ${what}: ${g}`);
+      if (g !== base && g !== `${base}-label-777001`) other.push(`${file}, ${what}: odd group ${g}`);
+    }
+  }
+  check('…and in neither can a label event that starts nothing cancel a running job',
+        other.length === 0, other.slice(0, 4).join(' · '));
+
+  // The reader itself, broken on purpose: a table that passes whatever the workflow
+  // says would be worth nothing.
+  const flipped = (text) => table.filter(([, github, want]) => {
+    const full = cond(text, github);
+    return full !== (want === 'full');
+  }).length;
+  check('this table refuses a condition that lets a draft through',
+        flipped(FULL) === 0 && flipped(FULL.replace('!github.event.pull_request.draft && ', '')) > 0);
+  check('…one that forgets `hold`',
+        flipped(FULL.replace(" && !contains(github.event.pull_request.labels.*.name, 'hold')", '')) > 0);
+  check('…one that gates a batch like any other PR',
+        flipped(FULL.replace("startsWith(github.event.pull_request.title, 'Batch:')", "startsWith(github.event.pull_request.title, 'No such:')")) > 0);
+  check('…and one that starts the nine for every label taken off',
+        flipped(FULL.replace(" && (github.event.action != 'unlabeled' || github.event.label.name == 'hold')", '')) > 0);
+
+  // A RUN THAT WAS NEVER ASKED LEAVES A `gate` CHECK THAT SAYS `skipped`, on top of
+  // whatever verdict the head already had. Both readers of "the newest gate" — this
+  // reporter's and the lap's — must look past it, or a label coming off a red PR
+  // hides its red. Their own jq is run here, on the check runs GitHub would list.
+  const verdictOf = (file, fn, runs) => {
+    const src = readFileSync(path.resolve(import.meta.dirname, '..', '..', '..', '.github', 'steward', file), 'utf8');
+    const jqf = (src.match(new RegExp(`\\n${fn}\\(\\) \\{[\\s\\S]*?--jq '([^']+)'`)) || [])[1];
+    if (!jqf) return 'NO FILTER FOUND';
+    const r = spawnSync('jq', ['-r', jqf], { input: JSON.stringify({ check_runs: runs }), encoding: 'utf8' });
+    return r.status === 0 ? r.stdout.trim().split('\t')[0] : `jq failed: ${r.stderr.trim()}`;
+  };
+  const g = (conclusion, at, status = 'completed') => ({ name: 'gate', status, conclusion, started_at: `2026-12-25T${at}:00Z` });
+  for (const [file, fn] of [['pr-stuck.sh', 'gate_verdict'], ['pr-lap.sh', 'lap_gate_verdict']]) {
+    const read = (runs) => verdictOf(file, fn, runs);
+    const got = [
+      read([g('failure', '10:00'), g('skipped', '11:00')]),
+      read([g('skipped', '11:00'), g('failure', '10:00')]),
+      read([g('success', '10:00'), g('skipped', '11:00')]),
+      read([g('skipped', '09:00'), g(null, '10:00', 'in_progress')]),
+      read([g('skipped', '09:00')]),
+      read([g('failure', '09:00'), g('success', '10:00')]),
+      read([{ ...g('failure', '12:00'), name: 'quick check' }, g('success', '10:00')]),
+    ].join(' | ');
+    check(`${file} reads the newest gate that was ASKED, never a skipped one over it`,
+          got === 'completed:failure | completed:failure | completed:success | in_progress:none |  | completed:success | completed:success',
+          got);
+  }
+
+  // The quick check's third question is a tool of its own, and this is where it is run.
+  const st = spawnSync('node', [path.resolve(import.meta.dirname, 'parse_changed.mjs'), '--self-test'],
+                       { encoding: 'utf8' });
+  check('the quick check\'s parse-what-changed tool passes its own self-test',
+        st.status === 0, (st.stdout + st.stderr).trim().split('\n').slice(-2).join(' | '));
+  const q = job(gateY, 'quick');
+  check('…and the quick check asks its three questions, with a base to ask them against',
+        /check-changelog-entry\.mjs/.test(q) && /changelog-entries\.mjs --check/.test(q)
+          && /parse_changed\.mjs/.test(q) && /fetch-depth: 0/.test(q) && /filter: blob:none/.test(q));
+}
+
 /* ------------------------------------------------------------------ T-1573
  * THE OTHER LABEL. `resume` is a RUN'S unfinished handoff, and until T-1573 it
  * did not exist: a run that could not finish applied `hold`, which every pass in

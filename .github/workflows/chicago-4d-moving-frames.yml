@@ -26,12 +26,21 @@ name: Chicago 4D — moving frames
 # during the 1904 detail switch. Run the existing CHECK_ONLY cases in parallel
 # and preserve the upload-release status for the merge gate.
 
+# 2026-12-25 (owner: "check batches, not every PR"). Skipped on a DRAFT and on a pull
+# request parked on `hold`, exactly as the dev gate's nine jobs are and for the same
+# reason (chicago-4d-check.yml, WHICH PULL REQUESTS GET THE FULL GATE): this is four
+# browser jobs of ten to twenty minutes each, and on 2026-12-25 it ran 106 times in a
+# day, nearly all on drafts whose heads moved before anyone read the result. It starts
+# when the draft is marked ready or `hold` comes off, runs on every push to a ready PR
+# and to a batch, and a label event that changes nothing starts no job and cancels
+# none. The condition is the gate's own, held to it by tools/test_pr_stuck.mjs.
 concurrency:
-  group: chicago-4d-moving-frames-${{ github.ref }}
+  group: chicago-4d-moving-frames-${{ github.ref }}${{ (github.event_name == 'pull_request' && github.event.action == 'unlabeled' && (github.event.label.name != 'hold' || github.event.pull_request.draft || startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, unlabeled]
     paths:
       - 'chicago/4d/renderers/web/js/**'
       - 'chicago/4d/data/flora/**'
@@ -42,6 +51,7 @@ on:
 
 jobs:
   moving-frames:
+    if: github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))
     runs-on: ubuntu-24.04
     # ~3 min setup + the walk's 14-20 min (2026-10-30).
     timeout-minutes: 40
@@ -72,6 +82,7 @@ jobs:
         run: node tools/measure_walk_frames.mjs --only desktop --verify --gate
 
   upload-release-part:
+    if: github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))
     strategy:
       fail-fast: false
       matrix:
@@ -134,7 +145,9 @@ jobs:
 
   upload-release:
     needs: upload-release-part
-    if: always()
+    # Skipped where its parts are, so a draft does not wear a red check for a question
+    # it was never asked; wherever the parts run, a failed or cancelled one fails this.
+    if: ${{ always() && (github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))) }}
     runs-on: ubuntu-24.04
     steps:
       - name: Require every upload scenario to pass
