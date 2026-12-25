@@ -20,9 +20,10 @@ const { dressHair } = await import(new URL('renderers/web/js/human-hair.js', her
 const model = await import(new URL('tools/measure_strand_edge_flicker.mjs', here));
 
 // --- the switch's address ---
-assert.equal(edge.resolveStrandEdgeMode(''), 'sharpened', 'today by default');
+assert.equal(edge.resolveStrandEdgeMode(''), 'filtered', 'filtered by default (T-4324 round 3, the rendered pans)');
+assert.equal(edge.resolveStrandEdgeMode('?hairedge=sharpened'), 'sharpened', 'today\'s edge by address');
 assert.equal(edge.resolveStrandEdgeMode('?hairedge=filtered'), 'filtered');
-assert.equal(edge.resolveStrandEdgeMode('?hairedge=yes&x=1'), 'sharpened');
+assert.equal(edge.resolveStrandEdgeMode('?hairedge=yes&x=1'), 'filtered');
 assert.equal(edge.resolveStrandEdgeMode(new URLSearchParams('hairedge=filtered')), 'filtered');
 assert.throws(() => edge.setStrandEdgeMode('temporal'));
 
@@ -87,13 +88,13 @@ function balanced(src, label) {
   return text;
 }
 
-// --- today's hair, untouched by default ---
+// --- today's hair, kept by ?hairedge=sharpened ---
 edge.setStrandEdgeMode('sharpened');
 const today = grow();
 assert(today?.mesh, 'hair grows');
 const todayMat = today.mesh.material;
 assert.equal(todayMat.alphaToCoverage, true); assert.equal(todayMat.alphaTest, .5); assert.equal(todayMat.alphaHash, false);
-assert.equal(todayMat.userData.chiStrandEdge, undefined, 'no edge uniform by default');
+assert.equal(todayMat.userData.chiStrandEdge, undefined, 'no edge uniform when sharpened');
 assert(!todayMat.customProgramCacheKey().includes(edge.STRAND_EDGE_KEY), 'today keeps its own program key');
 const todayFrag = compile(todayMat).fragmentShader;
 assert(todayFrag.includes('#include <alphatest_fragment>') && !todayFrag.includes('chiStrandSamples'), "today's fragment keeps three's chunk alone");

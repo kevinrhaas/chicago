@@ -1417,6 +1417,21 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     for (let k = 0; k < table.count; k++) cars.push({ id: `${service.id}:${k}`, k, delay: 0, held: 0, built: null, building: null, place: null, pose: null });
     lines.push({ service, path, table, cars, car: hacks, omnibus: true, kind: service.operator === 'carriage' ? 'carriage' : 'hack', cusp: service.cusp_m[1], single: false, delay: 0, holding: false, held: false });
   }
+  // T-4531: the vehicles standing at a stand all day (the file's `stands`: the Great Central Depot's
+  // carriage way), the town's own omnibus and hacks with their pairs and drivers, held at `stand_m`
+  // along their short straight. They are built, carded and kept clear of exactly as a running one at
+  // its stand is; they never move.
+  for (const service of doc.stands ?? []) {
+    const vehicle = service.vehicle === 'omnibus' ? bus : service.vehicle === 'hack' ? hacks : null;
+    if (!vehicle) continue;
+    const path = pathOf(service.loop, true);
+    const s = service.stand_m ?? 0;
+    const table = { period: service.headway_s, count: 1, layover: service.headway_s, stand: service.headway_s, wait: 0, hold: 0,
+      place: () => ({ s, leg: 'out', dwell: { u: .5, end: 'a', span: service.headway_s }, hold: null, speed: 0 }) };
+    const cars = [{ id: `${service.id}:0`, k: 0, delay: 0, held: 0, built: null, building: null, place: null, pose: null }];
+    lines.push({ service, path, table, cars, car: vehicle, omnibus: true, standing: true,
+      kind: vehicle === bus ? 'omnibus' : 'hack', cusp: service.cusp_m[1], single: false, delay: 0, holding: false, held: false });
+  }
   /** What a road vehicle of `line` is called: 'an omnibus', 'a hack', 'a carriage' (T-4141), else 'a horse car'. */
   const wordOf = line => (line?.kind === 'hack' ? 'a hack' : line?.kind === 'carriage' ? 'a carriage' : line?.omnibus ? 'an omnibus' : 'a horse car');
 

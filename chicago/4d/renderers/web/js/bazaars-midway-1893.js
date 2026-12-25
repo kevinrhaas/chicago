@@ -5,8 +5,11 @@ import { lettering } from './fair-signs-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 
 const cream='#f0dfba', white='#fff3d8', ochre='#ca974d', brass='#e0ba69';
-const red='#af392d', blue='#294860', wine='#74382d', dark='#382928';
-const wood='#825338', teak='#a37248', iron='#3a4042', shade='#292524';
+const red='#af392d', blue='#294860', wine='#74382d', dark='#382920';
+// T-4576: the three timber paints are swatches the fair's finish coat knows as wood
+// (fair-materials-1893.js), a shade from the ones drawn before. As plain red-browns the
+// posts, rails, gables and counters took the brick photograph: a bazaar of brick piers.
+const wood='#865c3a', teak='#977654', iron='#3a4042', shade='#292524';
 const slate='#605d54', tin='#949081', silk=['#954031','#ded1ac','#526776','#bb874b'];
 const pi=Math.PI, signs=[-1,1];
 
@@ -60,10 +63,19 @@ function kit(record,y,bottom,{light,strip,slab,vertex,walkEdges,stair},start) {
     return {p,panel,line,label};
   }
   const floor=bottom-y;
+  // T-4576: the display vessels are thrown ware, so turn them round: a
+  // foot ring, a swelling belly, a banded shoulder, a neck, a rolled lip
+  // and a dark mouth, on enough sides that the outline is a curve. The
+  // glaze colours and the sizes are the ones already here.
   function urn(x,z,h,s,c,trim) {
-    const profile=light?[[.17,0],[.31,.46,c],[.13,.82,trim],[.18,1,c]]:
-      [[.2,0],[.17,.1,trim],[.29,.3,c],[.32,.54,c],[.28,.62,trim],[.11,.81,c],[.12,.92,c],[.17,1,trim]];
-    ring(x,z,profile.map(([r,a,col])=>[s*r,h+s*a,col]),light?5:7);
+    // The small ware at the back of a shelf takes the shorter profile.
+    const profile=light?[[.19,0],[.17,.09,trim],[.29,.3,c],[.32,.5,c],[.27,.64,trim],[.12,.81,c],[.17,1,trim]]:
+      s<.95?[[.2,0],[.17,.1,trim],[.24,.21,c],[.3,.34,c],[.32,.48,c],[.31,.56,c],[.28,.63,trim],
+        [.2,.73,c],[.12,.81,c],[.115,.92,c],[.17,1,trim],[.11,.96,shade]]:
+      [[.2,0],[.2,.03,trim],[.17,.1,trim],[.225,.19,c],[.275,.28,c],[.308,.38,c],[.32,.48,c],
+       [.315,.55,c],[.292,.62,trim],[.24,.69,c],[.175,.75,c],[.125,.8,c],[.108,.86,c],
+       [.118,.92,c],[.15,.97,trim],[.17,1,trim],[.135,1,trim],[.11,.95,shade]];
+    ring(x,z,profile.map(([r,a,col])=>[s*r,h+s*a,col]),light?8:s<.95?10:s<1.2?12:16);
   }
   function pole(x,z,low,h) {
     post(x,z,.044,low,h,teak);
@@ -232,14 +244,19 @@ function india(record,datum,bottom,api) {
   for(const x of signs)for(const z of signs) {
     const u=x*5.26,v=7+z*5.43;
     post(u,v,.5,4.46,5.43,cream);
-    ring(u,v,[[.63,5.43],[.55,5.56,teak],[.44,5.8,tile],[.126,6.03,tile],[.035,6.34,brass]]);
+    ring(u,v,[[.63,5.43],[.55,5.56,teak],[.5,5.68,tile],[.4,5.82,tile],[.27,5.94,tile],
+      [.126,6.03,tile],[.035,6.34,brass]],light?8:16);
     const fly=pole(x*6.31,7+z*6.2,4.32,7.69);
     roofFlag(k.vertex,fly,at(x*6.31+1.49,7+z*6.2),datum+7.62,.91,light,
       {colors:[red,cream],bands:13,canton:blue,split:.39});
   }
-  ring(0,7,[[3.36,4.56],[3.44,4.99,stone],[3.38,5.14,teak],[3.11,6.15,cream],
-    [2.6,7.13,cream],[1.68,7.92,cream],[.75,8.2,stone],[.81,8.27,teak],[.42,8.34,tile],
-    [.23,8.68,teak],[.032,9.46,brass]],light?12:24);
+  // T-4576: the large dome swells in eight courses on thirty-two sides
+  // (four on twenty-four showed its corners against the sky).
+  ring(0,7,[[3.36,4.56],[3.44,4.99,stone],[3.38,5.14,teak],...(light?
+    [[3.11,6.15],[2.6,7.13],[1.68,7.92]]:
+    [[3.3,5.66],[3.11,6.15],[2.9,6.66],[2.6,7.13],[2.19,7.56],[1.68,7.92],[1.22,8.09]])
+    .map(([r,h])=>[r,h,cream]),[.75,8.2,stone],[.81,8.27,teak],[.42,8.34,tile],
+    [.23,8.68,teak],[.032,9.46,brass]],light?16:32);
 }
 
 // The paired Jarvis print shows the open court through the gate.
@@ -249,11 +266,15 @@ function japan(record,datum,bottom,api) {
   const {light,side,post,pole,face,ring,wall,box,floor,urn,at}=k;
   const f=side(0,0),steps=light?4:9;
   function lamp(x,z,y,color) {
-    const rows=[[.057,y-.37],[.162,y-.32,dark],[.211,y-.15,color],
-      [.157,y-.034,color],[.052,y,wood]];
-    ring(x,z,rows,light?4:7);
+    // T-4576: a paper lantern is a round, ribbed globe between two
+    // dark hoops, not a seven-sided spindle.
+    const rows=light?[[.057,y-.37],[.162,y-.32,dark],[.211,y-.15,color],
+      [.157,y-.034,color],[.052,y,wood]]:
+      [[.057,y-.37],[.092,y-.34,dark],[.15,y-.29,color],[.196,y-.235,color],
+       [.211,y-.17,color],[.198,y-.105,color],[.155,y-.055,color],[.09,y-.025,color],[.052,y,wood]];
+    ring(x,z,rows,light?6:10);
     if(!light) {
-      ring(x,z,[[.212,y-.19],[.212,y-.168,brass]],7);
+      ring(x,z,[[.212,y-.19],[.212,y-.168,brass]],10);
       post(x,z,.028,y-.461,y-.35,red);
     }
   }
