@@ -311,7 +311,7 @@ for(const tier of ['light','full']){
   const walk=el=>{setYearLight({moonlit:m=>m});const m=moonlitGrade(g(el),.52);setYearLight(fairLook);return m;};
   assert.ok(at(-12).moonKey<walk(-12).moonKey*.2&&at(-12).moonKey>0,'the Moon is a faint key');
   assert.ok(at(-12).moonKey<base(-12).moonKey*.5,'and fainter than the night the other years draw');
-  assert.ok(at(-12).fillK<base(-12).fillK*.35&&at(-12).moonSky<base(-12).moonSky*.6,'unlit ground and the sky fall dark');
+  assert.ok(at(-12).fillK<base(-12).fillK*.35&&at(-12).moonSky<walk(-12).moonSky*.6&&at(-12).moonSky<base(-12).moonSky,'unlit ground and the sky fall dark');
   for(const el of ELS.filter(e=>e<DAY_DEG)){
     const m=at(el),b=base(el);
     for(const k of ['sunK','fillK','envBoost','moonKey','moonSky'])assert.ok(m[k]<=b[k]+1e-12&&m[k]>=0,k+' never above the shared grade at '+el);

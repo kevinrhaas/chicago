@@ -173,7 +173,7 @@ if (!(T.NIGHT_KEY_DRAWN_MOONLESS > 0 && T.NIGHT_KEY_DRAWN_MOONLESS <= T.NIGHT_KE
   && T.NIGHT_KEY_DRAWN_FULL <= T.NIGHT_KEY_FULL * 0.5 && T.NIGHT_SKY_MOON_DRAWN < T.NIGHT_SKY_MOON)) fails.push('the drawn night is not darker than the walkable one');
 try {
   for (const el of [-30, -20, -12, -9, -7, -6, -2, 0, 10]) {
-    for (const share of [0, 0.25, 0.52, 1]) {
+    for (const share of [0, 0.25, 0.52, 0.6, 1]) {
       T.setYearLight(null);
       const drawn = T.moonlitGrade(T.gradeAt(el), share);
       let handed = null;
@@ -184,9 +184,11 @@ try {
       if (!(drawn.moonKey < walk.moonKey && drawn.moonSky <= walk.moonSky)) fails.push(`the drawn night is not darker at ${el}°, share ${share}`);
       // The key given up is partly handed back as shadowless sky fill, at full night only:
       // nothing of it until the sun is 7° under (every lamp is lit by then), whole from 11°.
+      // Less of it as the Moon takes the night over, and none from NIGHT_FILL_DRAWN_MOON up.
       const lift = drawn.envBoost / walk.envBoost;
-      if (el >= -7 ? lift !== 1 : !(lift > 1 && lift <= T.NIGHT_FILL_DRAWN + 1e-12)) fails.push(`the drawn night's fill is lifted ${lift} at ${el}°`);
-      if (el <= -11 && Math.abs(lift - T.NIGHT_FILL_DRAWN) > 1e-12) fails.push(`full night's fill is lifted ${lift}, not ${T.NIGHT_FILL_DRAWN}`);
+      const lifted = el < -7 && share < T.NIGHT_FILL_DRAWN_MOON;
+      if (lifted ? !(lift > 1 && lift <= T.NIGHT_FILL_DRAWN + 1e-12) : lift !== 1) fails.push(`the drawn night's fill is lifted ${lift} at ${el}°, share ${share}`);
+      if (el <= -11 && share === 0 && Math.abs(lift - T.NIGHT_FILL_DRAWN) > 1e-12) fails.push(`a moonless full night's fill is lifted ${lift}, not ${T.NIGHT_FILL_DRAWN}`);
       for (const k of Object.keys(walk)) {
         if (k !== 'moonKey' && k !== 'moonSky' && k !== 'envBoost' && drawn[k] !== walk[k]) fails.push(`the drawn night moves ${k} at ${el}°, share ${share}`);
       }
