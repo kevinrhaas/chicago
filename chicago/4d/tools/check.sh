@@ -5424,8 +5424,6 @@ step "1933 Central Station, its platforms and sheds, the Roosevelt Road, 23rd an
   node tools/test_surroundings_1933.mjs
 step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
   node tools/test_south_fabric_1933.mjs
-step "1933 small city pieces, rails and walks near the eye are all drawn, each once, and the far ones are not (T-4609)" \
-  node tools/test_reach_1933.mjs
 step "1933 South Side landmarks stand clear of the streets and the block fill (T-4401)" \
   python3 tools/test_south_landmarks_1933.py
 step "1933 Saturday crowd circuits are what fair_crowd_1933.mjs writes (T-4403)" \
@@ -10669,6 +10667,15 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 # --part k/N slots.
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
+
+# T-4598: the lagoon's floodlit fronts (shore-1933.js FRONTS) are worked out from the surveyed
+# footprints by tools/shore_fronts_1933.mjs; a footprint or floodlight change that leaves the
+# table behind fails here. Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 lagoon: the floodlit fronts whose light the water carries are the ones the footprints give (T-4598)" \
+  node tools/shore_fronts_1933.mjs --check
+
+step "1933 small city pieces, rails and walks near the eye are all drawn, each once, and the far ones are not (T-4609)" \
+  node tools/test_reach_1933.mjs
 
 check_summary
 exit $CHECK_FAILED

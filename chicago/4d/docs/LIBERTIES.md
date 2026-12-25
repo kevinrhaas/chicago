@@ -53130,3 +53130,237 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare close-ups against period portraits under known light.
 **Ticket:** T-4298.
 **Recorded:** 2026-12-24.
+
+### L-1933-belgian-village-4600 — The Belgian Village's houses, square and gates on a plot the plan leaves empty
+
+**Decision:** Forty-nine building parts stand on the Belgian plot as one place, belgian_village_1933: a church with apse and flèche, a cloister range, an inn with the north arch, a bastion, stepped- and neck-gabled houses, a scrolled gate arch with a slim turret, a town hall with a stair porch, two guild houses, a gothic house above a terrace, a white gatehouse on the west, a round tower and an arch on the drive lettered OLD BELGIUM. Three poles carrying platforms ringed with tubs, two trees in leaf on the terrace, clipped bays, tables, folding chairs, lamps and a flag furnish the square. The square is paved with setts and the fair's own walks stop at its gates. Lawn seats and shrubs were removed from the plot and one litter can moved 6 m to stand outside the wall.
+**Evidence:** sanborn_1933_century_progress, image 3: the plot, dashed and named, with no building. koss_century_progress_panorama_1933: the skyline from the west-northwest, read through a camera solved from seven landmarks (errors of 9 milliradians or less), gives each main roof's bearing and height. century_of_progress_1933_official_guide, pp. 124-125, 133, 217-218: the photograph of the square and the text. century_of_progress_1933_official_view_book, leaf 37: a painting, for roof colours. newberry_villages_1933: the square's round tower, brick house and raised house with pointed windows.
+**What is reconstructed:** Every building's footprint and depth, and the side of each building that no picture shows; the drive-side houses entirely; window and door positions; brick, stone and paint colours; the lettering on the arch and its wording; the furniture's count and places. The south end is compressed to stay inside the mapped plot. The mill and its bridge, named in the Guide, are not built.
+**How to resolve:** The concession's own plan or a later Sanborn revision; an air photograph of the village; a view from the drive.
+**Ticket:** T-4600.
+**Recorded:** 2026-12-25.
+
+### L-1933-moroccan-village-4600 — The Moroccan Village's court, gate and shops on a plot the plan leaves empty
+
+**Decision:** Twelve parts stand on the Moroccan plot as one place, moroccan_village_1933: white plastered ranges round a sandy court, a horseshoe gate on the drive lettered MOROCCO, one battlemented block, an arcade of four shops with awnings, three lattice kiosks, a restaurant with low tables, and carpets, brass trays and jars as goods, some of them laid out on the sand. No minaret is built, because no picture on file shows one.
+**Evidence:** sanborn_1933_century_progress, image 3: the plot, dashed and named, with no building. century_of_progress_1933_official_guide, pp. 95-96 and 217: a souk within plain white walls, a government exhibit and a restaurant. koss_century_progress_panorama_1933: long white walls and one battlemented block. newberry_villages_1933: the blue gate with red scallops, green doors, blue double doors, blue kiosks and the sandy court.
+**What is reconstructed:** Every footprint and height except the battlemented block's height; the gate's size, position and lettering; the number of shops, their awnings and goods; the kiosks' form; the restaurant's place; exact paint colours, since the card is a retouched print. The French Line exhibit in front is not built.
+**How to resolve:** The concession's own plan; a dated photograph from the drive; an air photograph.
+**Ticket:** T-4600.
+**Recorded:** 2026-12-25.
+
+### L-1933-states-portals-4601 — Blue eagle portals, tinted walls and roof rails on the Federal and States group
+
+**Decision:** Amends L-1933-wall-joints-4420 for the States Building and the Federal Building study's canopied wing doors. Each Federal wing's lagoon wall now carries one blue frame, 6.1 m wide and 4.1 m high, with two dark double doorways and a gilt eagle 5.9 m across on its lintel, 18 m from the outer end on the north and 15 m on the south; the wall is painted in grey-blue, green and cream fields under a white three-bar rail. The same portal, fields and rail are repeated on the outer walls of the Hall of States longer than 25 m, and the fields and rail alone on the shorter ones. A gold slab 0.95 m higher and wider than the wall stands behind the white nose at the west end of each court front. Pale blue flutes flank the Federal gate, and the panels beside its doors are painted blue instead of glazed.
+**Evidence:** century_of_progress_1933_official_view_book, leaf 59 (an artist's drawing): the portals, eagles, tinted fields, rails, gold slabs, blue fluted walls and blue panels, seen from the lagoon. century_of_progress_1933_official_guide, p. 87 photograph: a dark opening low in each wing towards its outer end, and the dark-edged slab above and beyond the south nose; p. 210: white foundation, blue walls.
+**What is reconstructed:** Every dimension; the eagles' feathers and relief; the door leaves; the exact tints; that the outer walls of the Hall of States, which no picture shows, repeat the lagoon wall's portals and fields. The lettering drawn beside the seal in leaf 59 is illegible and is left out, as are the three standing figures.
+**How to resolve:** A close photograph of either lagoon portal, and any view of the group from the north, east or south.
+**Ticket:** T-4601.
+**Recorded:** 2026-12-25.
+
+### L-1933-states-names-4601 — State names lettered on the terrace front of the Court of States
+
+**Decision:** Amends L-1933-exhibition-districts (blank court fronts). A cream front 0.95 m deep with a low kerb hangs from the edge of the court walk, and 21 bays carry an exhibitor's name in capitals 0.6 m high, eastward along the north wing: WISCONSIN, PUERTO RICO, ILLINOIS, (a blank bay either side of the arch), NEW YORK, IOWA, WASHINGTON, OHIO, NORTH DAKOTA, GEORGIA, CALIFORNIA, INDIANA, MINNESOTA; then westward along the south: TEXAS, MISSOURI, SOUTH DAKOTA, ARKANSAS, WEST VIRGINIA, MISSISSIPPI, MICHIGAN, COLORADO, FLORIDA. The other bays are left plain. The shields stay blank.
+**Evidence:** century_of_progress_1933_official_view_book, leaf 58: names on the terrace front under each bay; OKLAHOMA, NEW YORK, IOWA, WASHINGTON, OHIO, (…) DAKOTA and GEORGIA can be read on the left wing and MISSISSIPPI on the right. century_of_progress_1933_official_guide, pp. 89-91 and 212: the exhibitors in walking order, Wisconsin first at the west end of the north wing, and the same run from New York to Georgia.
+**What is reconstructed:** The letters' size, colour and style; which bay each southern exhibitor held; that the names were on the front on July 1. OKLAHOMA, and the drawing's other southern names, are left off because the guide lists no such exhibit.
+**How to resolve:** A photograph of the court fronts from the garden, or the exhibit space plan of the Hall of States.
+**Ticket:** T-4601.
+**Recorded:** 2026-12-25.
+
+### L-1933-foods-windows-4601 — Foods and Agriculture: window displays, terrace stairs, bright tubes and parasols
+
+**Decision:** Amends the Foods and Agricultural Building reconstruction (blank glazed bays and five pennants). Every bay of the ground-floor galleries is now a window on a low sill with a warm transom, or, one in four, two pairs of white doors. The windows hold tins, wheat sheaves, crates of fruit or shelves of jars in rotation, with no maker's name. Two stairs of 20 risers with red parapets climb to the edge of the 12-foot terrace, one at the south end of the first long gallery and one between the two round frames. Five bright tubes, 2.4 to 5.1 m high, stepped and bent over to the north, stand on the north end of the roof over a round boss, in place of the pennants. Eighteen or so canvas parasols stand on the terrace.
+**Evidence:** century_of_progress_1933_official_guide, p. 75 photograph: tall lights on a low sill behind the posts, the stairs with solid parapets beside the round frames, the tubes with finials and the boss; p. 73: roof terraces "fitted up as outdoor lounges"; pp. 73-77 and 208-209: the exhibits inside. century_of_progress_1933_official_view_book, leaves 64 and 65: the striped stairs, the tubes and the dark band with small bright lights.
+**What is reconstructed:** What stands in the windows; which bays are doors; the stairs' exact place, run and width; the tubes' heights and spacing; the parasols, their number and colours; that the red and blue are the brighter shades used. Visitors can climb the stairs but not cross the terrace.
+**How to resolve:** A close photograph of the arcade, or a view across the roof terrace during the season.
+**Ticket:** T-4601.
+**Recorded:** 2026-12-25.
+
+### L-1933-horticulture-ends-4601 — Horticulture's navy and yellow base round the hall, and two names
+
+**Decision:** Amends the Horticultural Building reconstruction (blank white end, garden and return walls, and a south front of glazed bays). A base 3.7 m high of navy blocks 0.7 m proud (0.36 m on the south front), covered in a broken fret, stands between yellow panels cut with the same lines, under a navy shelf, on the south front, both ends, the long wall facing the garden court and its north and east sides. Glazed doors open in the ends and three times in the garden wall, and clipped shrubs stand at the foot. FLORICULTURE stands in pale blue letters on the south front and HORTICULTURE over the garden wall's last doors.
+**Evidence:** century_of_progress_1933_official_view_book, scan 51: the fretted navy blocks and yellow panels on the south front, the same navy base turning the north end of the hall, the planting, and the pale blue FLORICULTURE on the south wing with the end of a second name on the north. The UIC drawing COP_17_0024_00000_068 (HORTICULTURE-VIEWS.md) has the same two words.
+**What is reconstructed:** That the base continues on the walls no picture shows; the fret's pattern; the doors in the ends and garden wall; that HORTICULTURE stood on the garden side (both drawings put it on the north front, where a 1933 postcard shows FLOWER SHOW instead, so it is not placed there); all sizes and shades.
+**How to resolve:** A photograph of the hall from its gardens or from the south.
+**Ticket:** T-4601.
+**Recorded:** 2026-12-25.
+
+### L-1933-soldier-field-front-4602 — Soldier Field's outer front carried from its surviving east side round the whole bowl
+
+**Decision:** The outer wall of the 1933 stadium is built in bays of about 12.8 m: three windows 1.3 m wide and 3.42 m high with metal grilles over a string course at 4.02 to 4.46 m, and in the base a pair of doors between two small lights, every opening cut 0.42 m deep. Each colonnade ends in an open pavilion 13 m long with four columns to a side, a pediment 1.45 m high standing on the 70 ft cornice, and a base 0.7 m forward with one framed window, one wide doorway and five discs. A frieze of triglyphs and discs, a green rail between the columns and low red tile roofs complete it. The same bays run round the curve and the west side.
+**Evidence:** kaufmann_fabry_century_progress_panorama_1933 shows the row of tall narrow windows in the bowl's wall and the south pavilion's open columns. commons_soldier_field_2023 shows the surviving 1924 east front and its south pavilion. sanborn_1933_century_progress gives the outline and the 40 and 70 ft heights.
+**What is reconstructed:** Every dimension (scaled by eye against the 40 ft wall); the number of bays and columns; that the base's doors, small lights, globe lamps, rail and their green stood so in 1933; the same order on the west side and round the curve; the reading of 70 ft as the cornice; the tile roofs' pitch.
+**How to resolve:** Holabird and Roche's 1924 elevations, or a dated 1930s photograph of the east front.
+**Ticket:** T-4602.
+**Recorded:** 2026-12-25.
+
+### L-1933-general-rear-4602 — The railroad side and rounded end of General Exhibits
+
+**Decision:** The rear gallery wall carries pale square louvres, pairs of service doors under small flat canopies, drain pipes, upright joints and a girt at door height. The end hall is one smooth pale curve with a set-back curb, a dark wall to the garden and recessed doors. Shop windows line the arcade.
+**Evidence:** kaufmann_fabry_century_progress_panorama_1933 shows the dark rear wall, pale louvres high on it, canopies at its foot and the plain rounded end. century_of_progress_1933_official_guide calls the arcade a double arcade of shops.
+**What is reconstructed:** Number, size and position of every louvre, door, pipe, joint and window; colors; the curb's setback.
+**How to resolve:** A closer dated photograph from the railroad side, or the architects' elevations.
+**Ticket:** T-4602.
+**Recorded:** 2026-12-25.
+
+### L-1933-garden-comfort-4602 — The Garden of Comfort's halls and kiosks
+
+**Decision:** The American Radiator hall has a gabled roof running north and south with its ridge 1.9 m above 22 ft eaves, a lower west wing with small paired windows, and fluted, glazed fronts to the garden. The long east hall and five kiosks have the same uprights, thin caps and glass.
+**Evidence:** kaufmann_fabry_century_progress_panorama_1933 (gable, wing, small windows); century_of_progress_1933_official_view_book leaf 22 (pale fronts, narrow uprights, shallow caps); sanborn_1933_century_progress (outlines, 22, 14 and 10 ft); century_of_progress_1933_official_guide p. 105 (two buildings, five kiosks).
+**What is reconstructed:** The ridge height and reading 22 ft as the eaves; bay counts, glazing and doors; the kiosks' whole design; colors.
+**How to resolve:** A photograph taken inside the garden in 1933.
+**Ticket:** T-4602.
+**Recorded:** 2026-12-25.
+
+### L-1933-host-house-back-4602 — The Illinois Host House's unpictured sides
+
+**Decision:** The west side repeats the pictured walls: silver sheets with battens, a wavy line under the coping, small square windows in threes, recessed doors and a clerestory on the raised hall.
+**Evidence:** century_of_progress_1933_official_guide p. 90 and century_of_progress_1933_official_view_book leaf 12 show these on the front and wings.
+**What is reconstructed:** Everything on the west side; window, batten and door counts and sizes elsewhere; the depth of the reveals.
+**How to resolve:** A photograph from the Soldier Field side.
+**Ticket:** T-4602.
+**Recorded:** 2026-12-25.
+
+### L-1933-firestone-walls-4602 — Firestone's outside walls
+
+**Decision:** The entrance has four pairs of doors under a 12.8 m canopy carrying ENTRANCE in standing letters. The north block has ribbon windows over a rust base and a terrace with two pipe rails. The garden walls are plain and jointed; the promenade walls have deep show windows.
+**Evidence:** century_of_progress_1933_official_guide p. 104 (drawing) and century_of_progress_1933_official_view_book leaf 22.
+**What is reconstructed:** Sizes, counts and colors; the show windows on the sides no picture shows; the rails and terrace depth. The Guide picture is a drawing and may differ from the building as built.
+**How to resolve:** A dated 1933 photograph of the promenade sides.
+**Ticket:** T-4602.
+**Recorded:** 2026-12-25.
+
+### L-1933-havoline-base-4602 — The foot of the Havoline Thermometer
+
+**Decision:** A signboard 2.36 m deep runs round the base. Below each scale it reads HAVOLINE / WAXFREE / MOTOR OIL. Dark glass and doors stand under it between posts. Stepped shoulders and a pier in front of the board stand on the three blind sides.
+**Evidence:** century_of_progress_1933_official_guide p. 103, a night photograph showing one lettered face, the shoulders, the pier and the dark glazed floor.
+**What is reconstructed:** All sizes and colors; the same words on all three scale faces; the middle line, which is hard to read in the scan; the window bars, doors and red bands.
+**How to resolve:** A daylight photograph of the base.
+**Ticket:** T-4602.
+**Recorded:** 2026-12-25.
+
+### L-1933-sears-rear-4602 — The rear of the Sears building and small openings at Religion
+
+**Decision:** The west side of Sears has sheet joints, louvres, drain pipes and two pairs of service doors under flat canopies. On the Hall of Religion's drive wall a shallow pier follows the three photographed window pairs, with framed service doors beyond it.
+**Evidence:** century_of_progress_1933_official_guide p. 101 describes a windowless building with a ventilation plant. The window pairs and the pier at Religion are in Newberry card 415785 (see RELIGION-VIEWS.md).
+**What is reconstructed:** The whole rear of Sears; the spacing of the window pairs; the service doors at Religion.
+**How to resolve:** A photograph of the Sears building from Soldier Field; a photograph of the south part of Religion's drive wall.
+**Ticket:** T-4602.
+**Recorded:** 2026-12-25.
+
+### L-1933-exhibited-trains-4603 — The exhibited trains' rooms, liveries, lettering and running gear
+
+**Decision:** Each coach in the Railroad Exhibition is a shell round a room: open sashes behind one clear pane, wood lining, a pale ceiling with lamps, two files of seats and roller blinds drawn to different heights. Bodies are painted Pullman green (Burlington, the Mexican train), blue (the Baltimore and Ohio cars) and crimson (the Royal Scot), lighter than the traced tones so that they read in shade. Burlington cars carry BURLINGTON ROUTE (and RAILWAY POST OFFICE on the first), the B&O cars BALTIMORE AND OHIO, the Mexican cars NACIONALES DE MEXICO, the British cars and tender L M S. The British cab carries 6100, a rounded roof and lined panels; three splashers run over its coupled wheels, the middle one named ROYAL SCOT. No. 3000 carries its number on the cab and BURLINGTON on the tender, the freight engine DELAWARE AND HUDSON.
+**Evidence:** The Newberry's side view of the Royal Scot, NBY 2779 (linked in RAIL-DISPLAY.md; it has no source record): the rounded cab roof, two cab windows, 6100, L M S, the lining, the arched name over a splasher, coal above the tender, the arc roof with ventilators and the lined first carriage. newberry_rail_display_2768: No. 3000 and the British front. century_of_progress_1933_official_guide, pp. 49-50 and 221: the railways, the Burlington consist and the Mexican President's private train.
+**What is reconstructed:** Every colour; all lettering but 6100, L M S and ROYAL SCOT; the rooms, seats, blinds and lamps; the trucks' frames, springs and boxes; the end doors and marker lamps; window counts and ventilator spacing.
+**How to resolve:** Side photographs of the Burlington, B&O and Mexican cars at the fair, or the railways' own exhibit leaflets.
+**Ticket:** T-4603.
+**Recorded:** 2026-12-25.
+
+### L-1933-air-show-front-4603 — The Air Show Building's blue front, white lantern and aeroplanes in the windows
+
+**Decision:** The hall is dark blue with silver ribs and high strips of sash. Its west front has an entrance recess between stepped piers under a bowed silver hood, AIR SHOW across the raised middle, and a wide window on each side with an aeroplane behind it: a Bleriot monoplane and an old Curtiss-type pusher biplane with red framing. The round cap is a white lantern with dark openings, a wide eave and a small crown.
+**Evidence:** newberry_rail_display_2791: plain dark walls on the hall in the building's place, an opening at the east end of its south wall, and a white round lantern with dark openings, a wide eave and a crown. sanborn_1933_century_progress gives the plan and heights. century_of_progress_1933_official_guide, p. 221, lists the Bleriot of the 1909 Channel flight and Tom Baldwin's "Red Devil", "Old Curtiss Type", among the machines inside.
+**What is reconstructed:** The whole west front, the hue (the print shows only that the walls are dark), the windows, doors and lettering; that any aeroplane could be seen from outside; the aeroplanes' details, drawn from the general form of their types, the Bleriot's tail shortened to the room.
+**How to resolve:** A photograph of the building from Leif Eriksen Drive.
+**Ticket:** T-4603.
+**Recorded:** 2026-12-25.
+
+### L-1933-home-rears-4603 — The plain sides of Home Planning Hall and the rear of Johns-Manville
+
+**Decision:** Home Planning Hall's sides and rear are white with orange base and coping bands, white pilasters, shallow orange slots between slim white fins, and an exit under a bowed marquee on each court side. The Johns-Manville rear carries three tall gridded lights in red frames over the low gallery, which has blue paired doors under a red hood and the side wings' red and white checks at its ends.
+**Evidence:** century_of_progress_1933_official_guide, p. 224, gives Home Planning Hall "White and orange"; p. 67 shows only its entrance front, whose fins, shoulders, dark marquee and slots are repeated. The Johns-Manville details repeat its front in century_of_progress_1933_official_view_book. sanborn_1933_century_progress gives both plans and heights.
+**What is reconstructed:** All of it: no picture on file shows any of these walls. The number of bays, the exits and the lights are estimates.
+**How to resolve:** A photograph from the lagoon side or the court south of the hall.
+**Ticket:** T-4603.
+**Recorded:** 2026-12-25.
+
+### L-1933-fort-yard-4604 — Fort Dearborn's log ranges, blockhouses and stone magazine after the Guide's plate
+
+**Decision:** The replica is drawn with round logs in 0.262 m courses (0.292 m on Light) over pale chinking, log ends of 0.19 to 0.34 m at the corners, 0.86 m doorways 1.1 m deep, 0.58 m sashes set behind the logs with one plank shutter each, beam ends over the doors and settles under the windows. The four ranges have hipped shingled roofs with eaves at 4.19 m and ridges at 5.95 m. The two blockhouses rise plumb to 4.45 m and carry a square log lookout 0.64 as wide, peaking at 8.1 m. The small pale building is a stone magazine with a semi-elliptical vault from 2.3 to 4.85 m, its arched end and door to the yard. A bell hangs on a 2.75 m post by the grass. This replaces the overhanging blockhouse stage and the pale gable drawn before.
+**Evidence:** century_of_progress_1933_official_guide, the plate on printed p. 128, shows each of these features on the east range, the north-east blockhouse and the pale building, and the bell in the foreground. sanborn_1933_century_progress gives the outlines and the 18, 20 and 14 ft marks.
+**What is reconstructed:** Every dimension, read by eye against the doors; that the longer north and west ranges and the south range repeat the east range's bay; the backs, with plain upper windows; the blockhouses' doors and loopholes; that the west blockhouse matches the east; the name magazine; the bell post's position, from an estimated camera; the round sharpened posts of the palisade; all colors. Roofs stand above Sanborn's marks, which are taken as nearer the wall heights.
+**How to resolve:** Photographs of the replica's outside, its gate and its other ranges, or the architect's drawings.
+**Ticket:** T-4604.
+**Recorded:** 2026-12-25.
+
+### L-1933-lincoln-timber-4604 — Hewn logs, lapped boards and a doorstep for the Lincoln group
+
+**Decision:** The birthplace has hewn logs in 0.262 m courses with dark cut ends, an unglazed window and doorway 0.8 and 1.2 m deep, a crib chimney of split logs and small poles, and before its door a sawn trunk, axe, pole and split wood. The Indiana home has close pale hewn logs and a boarded gable; the store has lapped boards; the tavern has hewn logs in lime, small sashes and a rubble chimney; the Wigwam's boards lap and its sashes sit 0.08 m behind their casings. The stockade behind the cabins is a row of round sharpened posts tied by two rails.
+**Evidence:** century_of_progress_1933_official_view_book, leaf 49 (the birthplace, its chimney, trunk and wood); century_of_progress_1933_official_guide, plate A-37 on p. 132 (the Indiana home's logs and gable, the store's boards); newberry_lincoln_group_1933 for the group, the tavern and the Wigwam as read in LINCOLN.md.
+**What is reconstructed:** The size and wander of each log and board; the trunk's exact place; the tavern's log form and shutters; the stockade's round section and rails; the depth of every opening; all colors but the birthplace's, which follow the View Book's color plate loosely.
+**How to resolve:** Close photographs of the tavern, the stockade and the Wigwam's walls.
+**Ticket:** T-4604.
+**Recorded:** 2026-12-25.
+
+### L-1933-sinclair-rock-4604 — Rounded sprayed rock and folded hides at Sinclair
+
+**Decision:** The hill, ledges and bank are built of smoothly shaded lumps, worn inward by up to about a quarter of their radius in beds and creases, in eight tones of the reddish stone. The Brontosaurus's skin is folded by up to 0.08 m down the flanks and round the limbs, with darker fold bottoms.
+**Evidence:** kf_sinclair_1933, the rear and entrance views: rounded swells, creases and overhangs in the rock and long folds in the hide.
+**What is reconstructed:** Each lump, crease and fold, and every tone. None is traced from a print. The poses, outlines and heights are unchanged.
+**How to resolve:** A sharper print of the entrance view and a color view of the stone.
+**Ticket:** T-4604.
+**Recorded:** 2026-12-25.
+
+### L-1933-lake-shore-4605 — Broken stone and a line of wash along the fair's Lake Michigan shore
+
+**Decision:** Amends L-1933-lagoon-banks-4598, which left the lake side of Northerly Island and the shore south of the lagoon as lawn running into the water. The waterline is the April 1933 Sanborn shore as the terrain already draws it. Along about 5.3 km of it, everywhere but the two beaches, a rubble apron lies on the foot of the bank from 2.8 m outside the waterline to about 4 to 6 m inside it and thins into the grass; separate quarry blocks 0.6 to 1.8 m across lie in loose courses on it. A moving line of broken water follows the whole edge. No wall, walk or rail is added.
+**Evidence:** The Keystone view over the island from the Sky Ride's west tower, reproduced by Chicagology and already cited in LAGOON.md, shows the picnic grounds ending at the lake in a low, pale, ragged edge with white water along it and no wall, promenade or rail. sanborn_1933_century_progress gives the shoreline.
+**What is reconstructed:** That the ragged pale edge is dumped stone; the blocks' size, tone and courses; the apron's width; that the same edge ran round the island's north tip and along the mainland south of the lagoon, which no picture on file shows; the strength and motion of the wash.
+**How to resolve:** A photograph taken on the lake shore of the grounds, or the South Park Commissioners' shore protection drawings for Northerly Island and Burnham Park.
+**Ticket:** T-4605.
+**Recorded:** 2026-12-25.
+
+### L-1933-jantzen-beach-4605 — Jantzen's Beach before the North Beach dressing rooms
+
+**Decision:** Sand is laid along about 200 m of the island's north-east shore, lakeward of the mapped dressing rooms, 12.5 m deep and sloping with the bank. On it stand fifteen striped umbrellas 2.3 m across, two white timber lifeguards' chairs 2.9 m high and nine pairs of folding chairs; about 17 m off the sand a timber stand on piles carries a low and a high springboard. Some chairs hold seated visitors in ordinary summer dress from the shared people layer. No bathers are staged and no lettering is added. Hollywood's plain strip of sand (L-1933-hollywood-beach-4434) takes the same sand and wash.
+**Evidence:** century_of_progress_1933_official_guide, p. 126: "Where the lake comes in to wash upon the north tip of Northerly island, Jantzen's Beach offers children or grown-ups a place to bathe safely", with "diving boards, and clean sands, and lifeguards, and gay umbrellas". sanborn_1933_century_progress maps the dressing rooms.
+**What is reconstructed:** The beach's exact place, length and depth; every furnishing's form, size, colour, count and position; the folding chairs, which the guide does not mention, and who sits in them; that the boards stood offshore on piles.
+**How to resolve:** A photograph of the beach, or the concession's lease plan (Century Beach, Inc.).
+**Ticket:** T-4605.
+**Recorded:** 2026-12-25.
+
+### L-1933-sky-ride-towers-4605 — The Sky Ride towers' legs, lift shafts and stations drawn to their photographs
+
+**Decision:** Amends the Sky Ride estimates of L-1933-exhibition-districts. The four legs of each tower, which had stopped on the station roof 4.7 m up, come down through it to concrete piers inside the traced outline. The lift shaft is white sheet in a grid of joints with two dark upright strips to a face, standing on two shallow steps over a white roof edge. The legs carry lacing over their lowest 22 m (40 m in Full), every panel a lighter tie across its middle, and every joint a splice box. The station walls have upright panels under a dark rail. AMOS 'N ANDY SKYRIDE stands in raised letters over the four lift doors of both stations.
+**Evidence:** The Keystone view reproduced by Chicagology (legs outside the station to the ground, white gridded shaft, stepped foot, white roof edge); Chicagology's entrance photograph (the wall of upright panels, the hoods, the raised name over the doors). Both are cited in LAGOON.md and SKYLINE-VIEWS.md.
+**What is reconstructed:** That both stations carried the wording of the one photograph, and carried it by 1 July 1933 (the print is undated); the letters' size and spacing; the piers; the lacing's pitch, the ties and splice boxes; the panel widths; the paint. The photograph's second sign, "ANDY TOWER", is left out because the print does not say which tower it is.
+**How to resolve:** A dated photograph of each station, or Robinson and Steinman's tower drawings.
+**Ticket:** T-4605.
+**Recorded:** 2026-12-25.
+
+### L-1933-plaza-walk-4606 — The walk from the North Entrance to the bridge rounds the loudspeaker stand
+
+**Decision:** Amends L-1933-north-plaza-stand-4590 and the line of the reconstructed walk "North Entrance to the bridge". The walk no longer runs through the centre of the plaza: from the west side it rounds the stand on the north, 8.7 m from its centre, and leaves between two flag poles on the east. The stand's hedge ring, 8 m across, is a solid round part of the North Entrance record.
+**Evidence:** century_of_progress_1933_official_guide, p. 195 (a loudspeaker of unusual size in the centre of a circle of flags); century_of_progress_1933_official_view_book, PDF p. 10 (a round stand in the middle of the plaza, people walking round it). sanborn_1933_century_progress draws the plaza open and marks no walk or stand in it.
+**What is reconstructed:** The line of the walk inside the plaza, the side on which it rounds the stand, and the outline a visitor is held off.
+**How to resolve:** A photograph or plan of the plaza floor that shows its paving and the stand's true diameter.
+**Ticket:** T-4606.
+**Recorded:** 2026-12-25.
+
+### L-1933-crowd-dress-4607 — The fair's crowd in one-piece frocks, close hats, straws and lighter summer suits
+
+**Decision:** Amends L-1933-fair-people-dress. A woman visitor whose hat in the clothing study is a cloche, or who has none, is drawn on the 1904 cook's body with its apron set aside: a one-piece frock to the calf, sleeves rolled to the elbow, the head cloth in her hat's colour or her hair's. One in a straw is drawn on the body with the straw boater, in a frock of one cloth or, for some in plain cloth, a white blouse and a skirt. The 1904 lady's jacket and picture hat are worn by no visitor. A suited man's hat keeps its own colour on the crowd's shared body (a pale straw toned down); every man in a jacket has a hat, one in seven a Panama, and bare heads go with shirtsleeves. Suit cloths are four dark, three mid and two light; one jacket in seven is over white trousers; white and black join the dress colours. Shoes are white, tan, oxblood or black. Boys wear a shirt, short trousers and white socks.
+**Evidence:** chicagology_midway_views (the Midway street photograph): one-piece dark dresses to the calf, white close hats, bare-headed women with short hair and short white sleeves, white shoes, a straw boater, felts, caps and pale hats over dark suits, a dark jacket over white trousers, a bare-headed man in his shirtsleeves. loc_chicago_midway_1933: a printed dark dress, a dark suit and brimmed hat, bare-headed men, pale shirts, loose trousers.
+**What is reconstructed:** Every person's outfit, the share of each garment and hat, the shades, the light suits and Panamas, the elbow sleeves, the boys' dress. The photograph's day is unknown and its cloth mostly dark; the lighter suits read a hot July Saturday. The women in white trousers it shows are not modelled.
+**How to resolve:** A dated July 1933 photograph of the crowd in daylight, large enough to count hats, sleeves and cloths.
+**Ticket:** T-4607.
+**Recorded:** 2026-12-25.
+
+### L-1933-hall-borders-4608 — Shrub borders at the halls' walls, hedges round the lawns and shrub groups on them
+
+**Decision:** Thirty-one fronts of the exhibition halls get a border of mixed shrubs 1.3 m deep and 0.7 to 1.15 m high (0.8 to 1.2 of that from length to length) on the paved strip at the wall's foot, about 4.7 km in all; General Motors' is a clipped hedge. Narrow evergreens 2.1 to 4.1 m high stand in the borders of eighteen of them, near the ends of a length and at least 15 m apart. Lawns in ten districts get clipped hedges 0.5 to 0.6 m high along the walks (about 2.8 km), open for about 4 m in every 17.5 m, with up to seven small groups each of shrubs, a young maple or elm with shrubs, or a flower bed. Doors, walks that reach a wall, Go to stands and their views stay clear.
+**Evidence:** century_of_progress_1933_official_guide: p. 78, "twenty acres of smooth, hedge-bordered lawn studded with green and flowering shrubs", and the transplanted maples and elms; p. 67, low planting along Home Planning Hall's outer walls and tall narrow evergreens at its entrance; p. 45, a long dense low planting at Travel and Transport; p. 51, trimmed planting before General Motors' showrooms; p. 76, low borders at the Dairy Building; p. 101, a bank of low shrubs and two upright trees at Sears. The Newberry card of the Hall of Religion's east entrance (already cited in the lagoon planting register) shows planting at a terrace wall's foot. sanborn_1933_century_progress gives the walls.
+**What is reconstructed:** Every site, length, depth, height, spacing, species and flower colour, on the pictured fronts too. That the other fronts, among them General Exhibits, the States, Federal, Electrical, Foods and Agriculture, Firestone and the Air Show, had borders of the same kind is an inference from the p. 78 text; no picture on file shows their feet closely.
+**How to resolve:** Vitale and Geiffert's planting plans, or the fair's Landscape Department records in the Century of Progress archive (University of Illinois Chicago); close photographs of the unpictured fronts.
+**Ticket:** T-4608.
+**Recorded:** 2026-12-25.
+
+### L-1933-rose-garden-4608 — The Century of Progress Rose Garden as eight beds behind Horticulture
+
+**Decision:** Eight rose beds 8.2 by 1.5 m in two files, in reds, pinks, cream and yellow, with a bench pair at each end, stand on the lawn east of the Horticultural Building's south wing at about E 2408, N −3531.
+**Evidence:** century_of_progress_1933_official_guide, p. 216, whose itinerary lists the Century of Progress Rose Garden among the outdoor gardens behind Horticulture, and pp. 80–81, which describe the rose collection and mention garden seats.
+**What is reconstructed:** The garden's site on that lawn, its plan, the number and size of the beds, their colours, and the benches. The memorial bush for Mayor Cermak is not marked, because nothing places it.
+**How to resolve:** A plan or photograph of the outdoor gardens in 1933.
+**Ticket:** T-4608.
+**Recorded:** 2026-12-25.
