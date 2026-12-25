@@ -44,7 +44,9 @@ for(const tier of ['light','full']){
     {createHedges,createFairFlowers,applyFairFinish,fairStem});
   const water=fair.meshes.find(m=>m.name.endsWith(':pool'));
   assert.equal(water.count,12);
-  assert.equal(fair.footprints.length,12);
+  // Twelve pools, and the waste cans the lawns register has since stood beside the walks.
+  const cans=rows.filter(([k])=>k==='can').length;
+  assert.equal(fair.footprints.length,12+cans);
   assert.equal(fair.stems.length,24);
   assert.equal(fair.meshes.find(m=>m.name.endsWith(':lamplight')).count,24);
   for(const m of fair.meshes){

@@ -63,6 +63,8 @@ export const FRAME_PAINT = [[.98, .97, .94], [.98, .97, .94], [.96, .95, .91], [
  *  over a stand-in's wall keeps clear of the plinth's face so the two never share a plane. */
 export const PLINTH_OUT_M = .04;
 export const PLINTH_CLEAR_M = .015;
+/** A valance tab's foot, half an ellipse in six from its left top corner to its right (city-fronts' `shade`). */
+const SCALLOP = [0, 1, 2, 3, 4, 5, 6].map(k => [.5 - .5 * Math.cos(Math.PI * k / 6), Math.sin(Math.PI * k / 6)]);
 const AWNING_TINT = [[.9, .89, .86], [.9, .86, .8], [.8, .82, .77], [.92, .85, .76], [.84, .8, .73]];
 
 export const jitterOf = (e, n) => ((Math.sin(e * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
@@ -158,33 +160,92 @@ function insidePts(e, n, pts) {
   return result;
 }
 
+/**
+ * The 1871 smooth sweep, third round (the owner, 2026-12-20: "anything that's supposed to be rounded
+ * and is faceted blocky"): a front's curves (window and arcade arches, cornice brackets, an awning's
+ * scallops and its roll) are laid at three levels over the SAME corners, by cell: every joint of the
+ * curve NEAR the eye (`near` metres, the `cap` nearest cells); every other joint past it (MID); and
+ * past `mid`, where a hood's 12 cm returns are a pixel deep, without those (FAR). One index holds
+ * [near][plain][far][mid], so a cell changes level by its draw range alone: no buffer rewritten, no
+ * draw added.
+ */
+export const FRONT_LEVELS = { full: { near: 40, mid: 80, cap: 9 }, balanced: { near: 30, mid: 60, cap: 6 }, light: { near: 6, mid: 35, cap: 1 } };
+const NEAR = 0, MID = 1, FAR = 2;
+/** One front mesh at a level (0 near, 1 mid, 2 far). */
+export function setFrontLevel(mesh, level) {
+  const lod = mesh.userData.lod;
+  if (!lod || lod.level === level) return;
+  lod.level = level;
+  if (level === NEAR) mesh.geometry.setDrawRange(0, lod.near + lod.plain);
+  else mesh.geometry.setDrawRange(lod.near, lod.plain + lod.far + (level === MID ? lod.mid : 0));
+  mesh.userData.triangles = mesh.geometry.drawRange.count / 3;
+}
+/** Each cell of fronts (`box`: x0, z0, x1, z1 on the ground) at the level its distance asks, with 5 m of slack going out. */
+export function levelFronts(cells, camera, detail) {
+  const { x, y, z } = camera.position, reach = FRONT_LEVELS[detail] ?? FRONT_LEVELS.full, close = [];
+  const away = ({ box: [x0, z0, x1, z1] }) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1), Math.max(0, y - 30));
+  for (const cell of cells) {
+    const d = away(cell);
+    cell.want = d < reach.mid + (cell.level <= MID ? 5 : 0) ? MID : FAR;
+    if (d < reach.near + (cell.level === NEAR ? 5 : 0)) close.push([Math.hypot((cell.box[0] + cell.box[2]) / 2 - x, (cell.box[1] + cell.box[3]) / 2 - z) - (cell.level === NEAR ? 5 : 0), cell]);
+  }
+  if (close.length > reach.cap) close.sort((a, b) => a[0] - b[0]);
+  for (const [, cell] of close.slice(0, reach.cap)) cell.want = NEAR;
+  for (const cell of cells) if (cell.want !== cell.level) { cell.level = cell.want; for (const mesh of cell.meshes) setFrontLevel(mesh, cell.level); }
+}
+
 class Buffer {
-  constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; this.i = []; this.near = []; this.far = []; this.mid = []; }
+  /** One corner a curve's levels share; its index. */
+  corner(p, n, uv, c) {
+    this.p.push(p[0], p[1], p[2]); this.n.push(n[0], n[1], n[2]); this.uv.push(uv[0], uv[1]); this.c.push(c[0], c[1], c[2]);
+    return this.vertices - 1;
+  }
+  /** A convex face over laid corners, wound to face `normal`, on `to` (one of this.near, far, mid). */
+  face(to, ids, normal) {
+    const at = (k, j) => this.p[ids[k] * 3 + j] - this.p[ids[0] * 3 + j], last = ids.length - 1;
+    const [ax, ay, az, bx, by, bz] = [at(1, 0), at(1, 1), at(1, 2), at(last, 0), at(last, 1), at(last, 2)];
+    const out = (ay * bz - az * by) * normal[0] + (az * bx - ax * bz) * normal[1] + (ax * by - ay * bx) * normal[2];
+    for (let k = 1; k < last; k++) to.push(ids[0], ids[out < 0 ? k + 1 : k], ids[out < 0 ? k : k + 1]);
+  }
+  /** Quads between two rows of corners: every joint near, every `step` joints on `to` past it. */
+  strip(a, b, normals, step = 2, to = this.far) {
+    const rung = (to, k, j) => this.face(to, [a[k], a[j], b[j], b[k]], Array.isArray(normals[0]) ? normals[k].map((v, i) => v + normals[j][i]) : normals);
+    for (let k = 0; k + 1 < a.length; k++) rung(this.near, k, k + 1);
+    for (let k = 0; k + step < a.length; k += step) rung(to, k, k + step);
+  }
   get vertices() { return this.p.length / 3; }
-  /** A quad (or triangle) wound to face `normal`; uvs follow the points. */
-  poly(points, uvs, normal, color) {
+  /**
+   * A quad (or triangle) wound to face `normal`; uvs follow the points. `round`: a normal for each
+   * point, where the face is one facet of a curve (an arch's hood, a rolled awning) and is to be
+   * lit as the curve; the face is still wound by `normal`.
+   */
+  poly(points, uvs, normal, color, round = null, to = this.i) {
     const [a, b, c] = points;
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    if (nx * normal[0] + ny * normal[1] + nz * normal[2] < 0) { points = [...points].reverse(); uvs = [...uvs].reverse(); }
+    if (nx * normal[0] + ny * normal[1] + nz * normal[2] < 0) { points = [...points].reverse(); uvs = [...uvs].reverse(); if (round) round = [...round].reverse(); }
     const base = this.vertices;
     for (let k = 0; k < points.length; k++) {
+      const n = round ? round[k] : normal;
       this.p.push(points[k][0], points[k][1], points[k][2]);
-      this.n.push(normal[0], normal[1], normal[2]);
+      this.n.push(n[0], n[1], n[2]);
       this.uv.push(uvs[k][0], uvs[k][1]);
       this.c.push(color[0], color[1], color[2]);
     }
-    for (let k = 1; k + 1 < points.length; k++) this.i.push(base, base + k, base + k + 1);
+    for (let k = 1; k + 1 < points.length; k++) to.push(base, base + k, base + k + 1);
   }
-  geometry() {
+  geometry(atlas = false) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', compactNormals(this.n));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    // the parts atlas's uvs lie in 0..1: two bytes each, which pays for the curves' extra corners
+    g.setAttribute('uv', atlas ? new THREE.Uint16BufferAttribute(this.uv.map(v => Math.round(v * 65535)), 2, true) : new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.setAttribute('_confidence', onesAttribute(this.vertices));
-    g.setIndex(this.vertices > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
+    const index = this.near.length ? this.near.concat(this.i, this.far, this.mid) : this.i;
+    g.setIndex(this.vertices > 65535 ? new THREE.Uint32BufferAttribute(index, 1) : new THREE.Uint16BufferAttribute(index, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
   }
@@ -645,7 +706,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
   const cells = new Map();
   // T-3968: keep only references and vertex ranges for signs that actually draw.
   const renderedKinds = new Map();
-  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0,
+  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, nearTriangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0,
     templates: 0, repeatedTemplates: looks.repeats, rolled: 0, walkBoards: 0, frameBoards: 0, blockingCourses: 0 };
   const atlasCells = fronts.atlas_cells ?? 4;
   const inset = 1.5 / 1024;
@@ -808,37 +869,64 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         // The arched head: wall spandrels fill the corners above the arc, and
         // a hood (K09: 0.26 m deep, 0.12 m proud) follows the arc over it.
         const R = (o.half * o.half + o.rise * o.rise) / (2 * o.rise), yc = o.yt + o.rise - R;
-        // T-3843: the light tier draws an arch in fewer segments (a segmental head in two), and a
-        // front away from its stop in fewer still; full and balanced keep six.
-        const K = !lite ? 6 : o.rise < o.half * .8 ? 2 : thin ? 3 : 4;
-        const phi = Math.asin(Math.min(1, o.half / R)), arc = [], hood = [];
+        // T-3843: the light tier draws an arch in fewer segments, and a front away from its stop in
+        // fewer still. The third smooth sweep: K pieces near the eye, K / 2 past it (FRONT_LEVELS);
+        // the light tier's outer fronts keep one count at both.
+        const K = (o.rise < o.half * .8 ? (lite ? 4 : 8) : lite ? 8 : 12) / (thin ? 2 : 1), step = thin ? 1 : 2;
+        // The hood's back and its underside are lit as the arc they follow (the arc's own normal at
+        // each joint), and the underside runs in to the glass as the opening's soffit.
+        const phi = Math.asin(Math.min(1, o.half / R)), [u0, v0, u1, v1] = cellUv('trim'), under = trimColor.map(v => v * .82);
+        const bw = buf(wall), bp = buf('parts'), rows = [[], [], [], [], [], [], []], out = [];
+        const flat = (a, y) => bw.corner(P(a, y, O), OUT, [a / span, -y / span], wallColor);
+        const ends = [flat(o.cx - o.half, o.crown), flat(o.cx + o.half, o.crown)];
         for (let k = 0; k <= K; k++) {
-          const f = -phi + 2 * phi * k / K;
-          arc.push([o.cx + R * Math.sin(f), yc + R * Math.cos(f)]);
-          hood.push([o.cx + (R + .2) * Math.sin(f), yc + (R + .2) * Math.cos(f)]);
+          const f = -phi + 2 * phi * k / K, sin = Math.sin(f), cos = Math.cos(f), n = [RIGHT[0] * sin, cos, RIGHT[2] * sin];
+          // (the hood's inner edge 5 mm inside the wall's, so the wall's edge never shows through its soffit)
+          const ri = R - .005, ai = o.cx + ri * sin, yi = yc + ri * cos, ah = o.cx + (R + .2) * sin, yh = yc + (R + .2) * cos;
+          const u = u0 + (u1 - u0) * [0, .5, 1, .5][k % 4];
+          out.push(n);
+          [flat(o.cx + R * sin, yc + R * cos),
+            bp.corner(P(ai, yi, O + .12), OUT, [u, v1], trimColor), bp.corner(P(ah, yh, O + .12), OUT, [u, v0], trimColor),
+            bp.corner(P(ah, yh, O), n, [u, v1], trimColor), bp.corner(P(ah, yh, O + .12), n, [u, v0], trimColor),
+            bp.corner(P(ai, yi, inner), neg(n), [u, v1], under), bp.corner(P(ai, yi, O + .12), neg(n), [u, v0], under),
+          ].forEach((id, j) => rows[j].push(id));
         }
-        for (let k = 0; k < K; k++) {
-          const corner = k < K / 2 ? [o.cx - o.half, o.crown] : [o.cx + o.half, o.crown];
-          const tri = [corner, arc[k], arc[k + 1]];
-          buf(wall).poly(tri.map(([a, y]) => P(a, y, O)), tri.map(([a, y]) => [a / span, -y / span]), OUT, wallColor);
-          const q = [arc[k], arc[k + 1], hood[k + 1], hood[k]];
-          const uv = cellUv('trim');
-          buf('parts').poly(q.map(([a, y]) => P(a, y, O + .12)), [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], OUT, trimColor);
-          const qt = [hood[k], hood[k + 1]];
-          const da = (qt[0][0] + qt[1][0]) / 2 - o.cx, dy = (qt[0][1] + qt[1][1]) / 2 - yc, dl = Math.hypot(da, dy) || 1;
-          const radial = [RIGHT[0] * da / dl, dy / dl, RIGHT[2] * da / dl];
-          buf('parts').poly([P(qt[0][0], qt[0][1], O), P(qt[1][0], qt[1][1], O), P(qt[1][0], qt[1][1], O + .12), P(qt[0][0], qt[0][1], O + .12)],
-            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], radial, trimColor);
-          // T-3947-fronts: the hood's underside along the arch, seen from the walk below.
-          const qi = [arc[k], arc[k + 1]];
-          buf('parts').poly([P(qi[1][0], qi[1][1], O), P(qi[0][0], qi[0][1], O), P(qi[0][0], qi[0][1], O + .12), P(qi[1][0], qi[1][1], O + .12)],
-            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], neg(radial), trimColor.map(v => v * .82));
-        }
+        // wall spandrels from the opening's upper corners to the arc
+        for (let k = 0; k < K; k++) bw.face(bw.near, [ends[k < K / 2 ? 0 : 1], rows[0][k], rows[0][k + 1]], OUT);
+        for (let k = 0; k < K; k += step) bw.face(bw.far, [ends[k < K / 2 ? 0 : 1], rows[0][k], rows[0][k + step]], OUT);
+        bp.strip(rows[1], rows[2], OUT, step);
+        bp.strip(rows[3], rows[4], out, step, bp.mid);
+        bp.strip(rows[5], rows[6], out.map(neg), step, bp.mid);
         if (style === 'round') box('trim', o.cx - .1, o.cx + .1, o.crown - .06, o.crown + .3, O, O + .16, trimColor, 'ftlr');
       }
       wallQuad(from, W, low, top, O);
     };
 
+    // K10's scrolled bracket on the wall line `a`, its foot on the wall at y0 (o0 out) and its head o1
+    // out under the soffit at y1. Near, the scroll in four; past that the taper the kit's own
+    // stand-in draws (city_context_emit.py bracket). The light tier draws the taper alone (four
+    // triangles for the eight of the plain block it was), which pays for its arches' near level.
+    const BRACKET = lite ? [[0, 0], [1, 1]] : [[0, 0], [.24, .2], [.38, .5], [.86, .72], [1, 1]];
+    const scroll = (a, half, y0, y1, o0, o1, color = trimColor) => {
+      const b = buf('parts'), [u0, v0, u1, v1] = cellUv('cornice'), S = BRACKET.length - 1;
+      const left = [], right = [], round = [], dy = y1 - y0, dOut = o1 - o0, sides = [[a - half, neg(RIGHT)], [a + half, RIGHT]];
+      const at = BRACKET.map(([x, y]) => [o0 + dOut * x, y0 + dy * y]);
+      at.forEach(([o, y], k) => {
+        // the normal of the curve through this joint's neighbours
+        const [pa, qa] = [at[Math.max(0, k - 1)], at[Math.min(S, k + 1)]], tO = qa[0] - pa[0], tY = qa[1] - pa[1], l = Math.hypot(tO, tY);
+        const n = [OUT[0] * tY / l, -tO / l, OUT[2] * tY / l], v = v1 + (v0 - v1) * k / S;
+        round.push(n);
+        left.push(b.corner(P(a - half, y, o), n, [u0, v], color)); right.push(b.corner(P(a + half, y, o), n, [u1, v], color));
+      });
+      for (let k = 0; k < S; k++) b.face(b.near, [left[k], left[k + 1], right[k + 1], right[k]], round[k].map((x, i) => x + round[k + 1][i]));
+      b.face(b.far, [left[0], left[S], right[S], right[0]], [OUT[0] * dy, -dOut, OUT[2] * dy]);
+      for (const [x, n] of sides) {
+        const corner = (o, y) => b.corner(P(x, y, o), n, [u0 + (u1 - u0) * (o - o0) / dOut, v1 + (v0 - v1) * (y - y0) / dy], trimColor);
+        const head = corner(o0, y1), edge = at.map(([o, y]) => corner(o, y));
+        for (let k = 0; k < S; k++) b.face(b.near, [head, edge[k], edge[k + 1]], n);
+        b.face(b.far, [head, edge[0], edge[S]], n);
+      }
+    };
     // T-3804: an iron railing from a0 to a1 at height y, `o` out: rails and posts.
     const balcony = (a0, a1, y, o, color) => {
       for (const yr of [y + .12, y + .55, y + 1]) box('iron', a0, a1, yr, yr + .05, o - .04, o, color, 'ftb');
@@ -918,24 +1006,30 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           // T-4144: the duck sags between the frame's head and its front rail (a hand's depth at the
           // middle of a deep awning), in two pieces of slope each lit as it lies.
           const yM = yTop + (yLow - yTop) * .55 - sag, oM = oIn + (oFar - oIn) * .55, uM = u0 + (u1 - u0) * .55;
+          // the two pieces of the sag are lit as one curve: they share their normal where they meet
+          const lit = (yA, oA, yB, oB) => { const l = Math.hypot(yA - yB, oB - oA) || 1; return [OUT[0] * (yA - yB) / l, (oB - oA) / l, OUT[2] * (yA - yB) / l]; };
+          const crease = lit(yTop, oIn, yLow, oFar);
           for (const [yA, oA, uA, yB, oB, uB] of sag > 0 ? [[yTop, oIn, u0, yM, oM, uM], [yM, oM, uM, yLow, oFar, u1]] : [[yTop, oIn, u0, yLow, oFar, u1]]) {
-            const rs = yA - yB, rn = oB - oA, Ls = Math.hypot(rs, rn) || 1;
-            const nUp = [OUT[0] * rs / Ls, rn / Ls, OUT[2] * rs / Ls], nDown = nUp.map(v => -v);
-            b.poly([P(x0, yB, oB), P(x1, yB, oB), P(x1, yA, oA), P(x0, yA, oA)], [[uB, va], [uB, vb], [uA, vb], [uA, va]], nUp, col);
-            b.poly([P(x0, yB, oB), P(x1, yB, oB), P(x1, yA, oA), P(x0, yA, oA)], [[uB, va], [uB, vb], [uA, vb], [uA, va]], nDown, back);
+            const nUp = lit(yA, oA, yB, oB), nDown = neg(nUp), low = sag > 0 && yB === yM ? crease : nUp, high = sag > 0 && yA === yM ? crease : nUp;
+            const round = [low, low, high, high];
+            b.poly([P(x0, yB, oB), P(x1, yB, oB), P(x1, yA, oA), P(x0, yA, oA)], [[uB, va], [uB, vb], [uA, vb], [uA, va]], nUp, col, round);
+            b.poly([P(x0, yB, oB), P(x1, yB, oB), P(x1, yA, oA), P(x0, yA, oA)], [[uB, va], [uB, vb], [uA, vb], [uA, va]], nDown, back, round.map(neg));
           }
           both([P(x0, yLow - vd, oFar), P(x1, yLow - vd, oFar), P(x1, yLow, oFar), P(x0, yLow, oFar)],
             [[u1, va], [u1, vb], [u1 - .02, vb], [u1 - .02, va]], OUT);
         }
         if (tooth > 0) {
-          // The scallops: a tab every 0.4 m below the valance, its foot narrower than its head (two
-          // triangles a face, which at the walk's distance reads as the photograph's rounded tabs and
-          // keeps within the 1871 Chromebook memory ceiling).
+          // The scallops: a tab every 0.4 m below the valance, its foot rounded in six near the eye;
+          // past that narrower than its head (two triangles a face), which at the walk's distance
+          // reads as the photograph's rounded tabs.
           const m = Math.max(2, Math.round((a1 - a0) / .4)), sw = (a1 - a0) / m, yb = yLow - vd;
           for (let k = 0; k < m; k++) {
             const x0 = a0 + k * sw, x1 = x0 + sw, v = vAt(x0 + sw / 2);
-            both([P(x0, yb, oFar), P(x1, yb, oFar), P(x1 - sw * .25, yb - tooth, oFar), P(x0 + sw * .25, yb - tooth, oFar)],
-              [[u1, v], [u1, v], [u1, v], [u1, v]], OUT);
+            for (const [n, c] of [[OUT, col], [neg(OUT), back]]) {
+              const tab = SCALLOP.map(([x, y]) => b.corner(P(x0 + sw * x, yb - tooth * y, oFar), n, [u1, v], c));
+              b.face(b.near, tab, n);
+              b.face(b.far, [tab[0], tab[2], tab[4], tab[6]], n);
+            }
           }
         }
         // The cheeks: a triangle of canvas under each end of the slope, from the wall's head to the valance's foot.
@@ -954,19 +1048,19 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       const arch = (x0, x1, ys, yc, top, o, color, band = .16) => {
         const half = (x1 - x0) / 2, rise = yc - ys, cx = x0 + half;
         if (rise < .05 || half < .1) return;
-        const R = (half * half + rise * rise) / (2 * rise), y0c = yc - R, phi = Math.asin(Math.min(1, half / R)), K = lite ? 4 : 6;
-        const arc = [], outer = [];
+        const R = (half * half + rise * rise) / (2 * rise), y0c = yc - R, phi = Math.asin(Math.min(1, half / R)), K = lite ? 8 : 12;
+        const [u0, v0, u1, v1] = cellUv('iron'), q = [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], lit = color.map(v => v * 1.06);
+        const b = buf('parts'), ends = [b.corner(P(x0, top, o), OUT, q[3], color), b.corner(P(x1, top, o), OUT, q[2], color)];
+        const fill = [], low = [], high = [];
         for (let k = 0; k <= K; k++) {
-          const f = -phi + 2 * phi * k / K;
-          arc.push([cx + R * Math.sin(f), y0c + R * Math.cos(f)]);
-          outer.push([cx + (R + band) * Math.sin(f), y0c + (R + band) * Math.cos(f)]);
+          const f = -phi + 2 * phi * k / K, sin = Math.sin(f), cos = Math.cos(f), u = u0 + (u1 - u0) * [0, .5, 1, .5][k % 4];
+          fill.push(b.corner(P(cx + R * sin, y0c + R * cos, o), OUT, [u, v1], color));
+          low.push(b.corner(P(cx + R * sin, y0c + R * cos, o + .03), OUT, [u, v1], lit));
+          high.push(b.corner(P(cx + (R + band) * sin, y0c + (R + band) * cos, o + .03), OUT, [u, v0], lit));
         }
-        const uv = cellUv('iron'), q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
-        for (let k = 0; k < K; k++) {
-          const tri = [[k < K / 2 ? x0 : x1, top], arc[k], arc[k + 1]];
-          buf('parts').poly(tri.map(([a, y]) => P(a, y, o)), q.slice(0, 3), OUT, color);
-          buf('parts').poly([arc[k], arc[k + 1], outer[k + 1], outer[k]].map(([a, y]) => P(a, y, o + .03)), q, OUT, color.map(v => v * 1.06));
-        }
+        for (let k = 0; k < K; k++) b.face(b.near, [ends[k < K / 2 ? 0 : 1], fill[k], fill[k + 1]], OUT);
+        for (let k = 0; k < K; k += 2) b.face(b.far, [ends[k < K / 2 ? 0 : 1], fill[k], fill[k + 2]], OUT);
+        b.strip(low, high, OUT);
         // The spandrel strip either side of the crown up to `top`.
         if (top > yc + band) buf('parts').poly([P(x0, yc + band, o), P(x1, yc + band, o), P(x1, top, o), P(x0, top, o)], q, OUT, color);
       };
@@ -1127,12 +1221,28 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
             const striped = ((tone >>> 4) & 3) === 0, col = AWNING_TINT[(tone >>> 5) % AWNING_TINT.length].map(v => v * .92);
             const uv = cellUv('awning', striped ? 0 : .5, striped ? .5 : 1), b = buf('parts'), q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
             const y0 = f.top - .24, y1 = f.top - .02, o0 = oIn - .02, o1 = oIn + .2;
-            b.poly([P(a0, y0, o1), P(a1, y0, o1), P(a1, y1, o1 - .04), P(a0, y1, o1 - .04)], q, OUT, col);
-            b.poly([P(a0, y1, o1 - .04), P(a1, y1, o1 - .04), P(a1, y1, o0), P(a0, y1, o0)], q, UP, col.map(v => v * 1.04));
+            // The 1871 smooth sweep, second round: the roll is lit as a roll. Each corner's normal
+            // points out from the roller's axis, so its three flat faces shade as one round. No
+            // triangle more, so the phones' tier has it too.
+            const turn = (y, o) => { const dy = y - (y0 + y1) / 2, dOut = o - (o0 + o1) / 2, l = Math.hypot(dy, dOut) || 1; return [OUT[0] * dOut / l, dy / l, OUT[2] * dOut / l]; };
+            const lowOut = turn(y0, o1), highOut = turn(y1, o1 - .04), highIn = turn(y1, o0), lowIn = turn(y0, o0);
+            b.poly([P(a0, y0, o1), P(a1, y0, o1), P(a1, y1, o1 - .04), P(a0, y1, o1 - .04)], q, OUT, col, [lowOut, lowOut, highOut, highOut], b.far);
+            b.poly([P(a0, y1, o1 - .04), P(a1, y1, o1 - .04), P(a1, y1, o0), P(a0, y1, o0)], q, UP, col.map(v => v * 1.04), [highOut, highOut, highIn, highIn], b.far);
             // (its underside and folded arms not on the light tier, which keeps to its triangles)
-            if (!lite) {
-              b.poly([P(a0, y0, o0), P(a1, y0, o0), P(a1, y0, o1), P(a0, y0, o1)], q, [0, -1, 0], col.map(v => v * .7));
-              for (const a of [a0 + .06, a1 - .06]) box('iron', a - .02, a + .02, y0 - .9, y0, O, O + .05, [.2, .2, .2], 'f');
+            if (!lite) b.poly([P(a0, y0, o0), P(a1, y0, o0), P(a1, y0, o1), P(a0, y0, o1)], q, [0, -1, 0], col.map(v => v * .7), [lowIn, lowIn, lowOut, lowOut], b.far);
+            if (!lite) for (const a of [a0 + .06, a1 - .06]) box('iron', a - .02, a + .02, y0 - .9, y0, O, O + .05, [.2, .2, .2], 'f');
+            // near the eye it is a round roll on the same roller, its two ends closed
+            {
+              const S = lite ? 8 : 14, yc = (y0 + y1) / 2, oc = (o0 + o1) / 2, rad = .11, ring = [[], []], normals = [];
+              for (let k = 0; k <= S; k++) {
+                const f = 2 * Math.PI * k / S, n = [OUT[0] * Math.cos(f), Math.sin(f), OUT[2] * Math.cos(f)], u = uv[0] + (uv[2] - uv[0]) * k / S;
+                normals.push(n);
+                [a0, a1].forEach((a, j) => ring[j].push(b.corner(P(a, yc + rad * n[1], oc + rad * Math.cos(f)), n, [u, uv[j ? 3 : 1]], col)));
+              }
+              for (let k = 0; k < S; k++) b.face(b.near, [ring[0][k], ring[0][k + 1], ring[1][k + 1], ring[1][k]], normals[k].map((v, i) => v + normals[k + 1][i]));
+              for (const [a, n] of [[a0, neg(RIGHT)], [a1, RIGHT]]) {
+                b.face(b.near, Array.from({ length: S }, (_, k) => b.corner(P(a, yc + rad * Math.sin(2 * Math.PI * k / S), oc + rad * Math.cos(2 * Math.PI * k / S)), n, [uv[0], uv[1]], col.map(v => v * .8))), n);
+              }
             }
             census.rolled++;
             return;
@@ -1306,19 +1416,9 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         }
       } else if (consoles) {
         // A tapered console bears on the frieze and meets the soffit. Its
-        // two triangular cheeks and sloping face cost four triangles in all.
+        // two triangular cheeks and sloping face cost four triangles in all (`scroll`, past the near level).
         const y0 = fz0 + .014, y1 = h - .12, o0 = O + .04, o1 = O + bd;
-        const len = Math.hypot(y1 - y0, o1 - o0);
-        const normal = [OUT[0] * (y1 - y0) / len, (o0 - o1) / len, OUT[2] * (y1 - y0) / len];
-        const [u, v, U, V] = cellUv('cornice'), b = buf('parts');
-        const cheek = [[u, V], [U, v], [u, v]], face = [[u, V], [U, V], [U, v], [u, v]];
-        const underside = trimColor.map(v => v * .62);
-        const bracket = a => {
-          const l = a - bwid, r = a + bwid;
-          b.poly([P(l, y0, o0), P(r, y0, o0), P(r, y1, o1), P(l, y1, o1)], face, normal, underside);
-          b.poly([P(l, y0, o0), P(l, y1, o1), P(l, y1, o0)], cheek, neg(RIGHT), trimColor);
-          b.poly([P(r, y0, o0), P(r, y1, o1), P(r, y1, o0)], cheek, RIGHT, trimColor);
-        };
+        const underside = trimColor.map(v => v * .62), bracket = a => scroll(a, bwid, y0, y1, o0, o1, underside);
         for (let i = 0; i < bays; i++) {
           bracket(i * bw + .19);
           bracket((i + 1) * bw - .19);
@@ -1332,7 +1432,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         const a = .15 + (w - .3) * k / count;
         if (frieze && Math.abs(a - w / 2) < zw / 2 + .12) continue;
         if (Math.abs(a - w / 2) < fasciaClear) continue;
-        box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, O, O + bd, trimColor, 'flrb');
+        scroll(a, bwid, fz0 + .02, h - .12, O + .04, O + bd);
       }
       const crown = heavy ? .34 : .22, reach = heavy ? .85 : .62;
       box('cornice', -.04, w + .04, h - .12, h + crown, 0, O + reach, trimColor, 'ftb');
@@ -1442,7 +1542,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
           if (timber && back > .6) {
             // Return the plain bed mould along an exposed clapboard flank.
             box('cornice', -.19, back, h - .26, h - .12, 0, os + .19, paint, 'flb');
-          } else for (let a = .4; a < back - .2; a += sideStep) box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, os, os + sideRise, trimColor, 'flrb');
+          } else for (let a = .4; a < back - .2; a += sideStep) scroll(a, bwid, fz0 + .02, h - .12, os + .04, os + sideRise);
           box('cornice', -reach, back, h - .12, h + crown, 0, reach, trimColor, 'ftblr');
         } else {
           // The cornice's return onto a party wall, and a stone coping along the wall's top.
@@ -1671,14 +1771,18 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     for (const [name, b] of Object.entries(cell.buffers)) {
       const material = materials.get(name);
       if (!material || !b.vertices) continue;
-      const mesh = new THREE.Mesh(b.geometry(), material);
+      const mesh = new THREE.Mesh(b.geometry(name === 'parts'), material);
       mesh.name = `context:1871:fronts:${cell.e},${cell.n}:${name}`;
       mesh.receiveShadow = true; mesh.castShadow = false; mesh.visible = false;
       mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed', ranges: cell.ranges[name] ?? [], part: name };
+      if (b.near.length) { mesh.userData.lod = { near: b.near.length, plain: b.i.length, far: b.far.length, mid: b.mid.length, level: -1 }; setFrontLevel(mesh, FAR); }
       if (cell.signRanges[name]?.length) mesh.userData.signRanges=cell.signRanges[name];
-      census.triangles += b.i.length / 3;
+      census.triangles += mesh.userData.triangles; census.nearTriangles += (b.i.length + b.near.length) / 3;
       cell.meshes.push(mesh); meshes.push(mesh);
     }
+    const boxes = cell.meshes.map(m => m.geometry.boundingBox);
+    cell.level = FAR;
+    cell.box = [Math.min(...boxes.map(b => b.min.x)), Math.min(...boxes.map(b => b.min.z)), Math.max(...boxes.map(b => b.max.x)), Math.max(...boxes.map(b => b.max.z))];
     delete cell.buffers; delete cell.ranges; delete cell.signRanges;
   }
   census.cells = cells.size;

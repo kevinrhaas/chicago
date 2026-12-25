@@ -653,14 +653,20 @@ function religion(record,datum,bottom,api) {
         panel(u-.06,u+.06,0,2.54,'#453a31',.11);
       }
       ribbon(f,stop+3.2,w-4.65,4.72);
-      for (const u of [w-2.38,w-1.62]) lancet(f,u,.28,1.02,2.14);
+      // Newberry 415785 has a dark shade over this window.
+      ledge(stop+3,w-4.45,5.74,5.86,'#453a31',.62,shadow);
+      for (const u of [w-2.45,w-1.55]) lancet(f,u,.42,1.14,2.32);
+      ledge(w-2.78,w-1.22,1.04,1.14,ivory,.13,'#aea48f');
     } else if (i===1) ribbon(f,11.6,w-1.7,4.44);
     else if (i===2 || i===4) {
-      // Three low pairs beyond the drive portal in Newberry 415785.
+      // T-4602: three low pairs beyond the drive portal, then a shallow
+      // pier, in Newberry 415785. The portal is at the wall's zero end.
       if (i===4) {
-        for (const dx of [3.8,9.7,15.6]) {
-          for (const shift of [-.47,.47]) lancet(f,w-dx+shift,.43,1.02,2.14);
+        for (const x of [3.8,9.7,15.6]) {
+          for (const shift of [-.47,.47]) lancet(f,x+shift,.43,1.14,2.32);
+          ledge(x-.78,x+.78,1.04,1.14,ivory,.13,'#aea48f');
         }
+        ledge(18.6,19.5,base,low+.2,white,.2,ivory);
       }
       const n=i===2 ? 13:5;
       const length=i===2 ? w-4:Math.min(w*.45,23);
@@ -669,8 +675,16 @@ function religion(record,datum,bottom,api) {
         const x=first+j*length/n;
         ribbon(f,x,x+length/n-.22,i===2 ? low-1.55:4);
       }
-      const x=i===2 ? w*.62:w*.4;
-      panel(x-1.5,x+1.5,0,2.95,blue,.04);
+      // Plain service doors, set in a frame under the red shade.
+      const x=i===2 ? w*.62:Math.max(w*.4,22.4);
+      panel(x-1.5,x+1.5,0,2.95,shadow,.03);
+      for (const side of [-1,1]) {
+        const u=x+side*.72;
+        panel(u-.66,u+.66,.06,2.82,blue,.05);
+        panel(u-.44,u+.44,1.1,2.55,glass,.07);
+        if (!light) panel(u-side*.52-.04,u-side*.52+.04,.95,1.25,honey,.1);
+        ledge(x+side*1.6-.12,x+side*1.6+.12,0,3.07,ivory,.16);
+      }
       ledge(x-2,x+2,2.95,3.19,red,.85,oxblood);
     }
   });

@@ -8,7 +8,8 @@ import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
 import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors,
-  drawHavoline, drawElectrical, drawAirShow } from './exhibition-facades-1933.js';
+  drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
+import { drawAirShow } from './air-show-1933.js';
 import { drawChrysler } from './chrysler-motors-1933.js';
 import { drawMuseum } from './museum-campus-1933.js';
 import { drawIslandExhibit } from './island-exhibits-1933.js';
@@ -44,6 +45,8 @@ import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp, dra
 import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
+import { drawBelgian } from './belgian-village-1933.js';
+import { drawMoroccan } from './moroccan-village-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -144,6 +147,8 @@ const facades = new Map([
   ['heydey_1933', drawHeydey],
   ['rapids_1933', drawRapids],
   ['seminole_grounds_1933', drawSeminoleGrounds],
+  ['belgian_village_1933', drawBelgian],
+  ['moroccan_village_1933', drawMoroccan],
 ]);
 
 const TILE = 300;

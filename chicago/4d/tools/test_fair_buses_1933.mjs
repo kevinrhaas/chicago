@@ -25,6 +25,13 @@ const platforms=doc.fair_walks.map(walk=>{
  for(let i=0;i<indices.length;i+=3)tris.push(new THREE.Triangle(...indices.slice(i,i+3).map(j=>pts[j])));
  return tris;
 }).flat();
+const {circuit}=await import('../renderers/web/js/bus-service-1933.js');
+const lanes=[circuit(false),circuit(true)];
+const onLane=(e,n)=>lanes.some(path=>path.some(([x,z],i)=>{
+ if(!i)return false;
+ const [a,b]=path[i-1],u=x-a,v=z-b,t=Math.max(0,Math.min(1,((e-a)*u+(-n-b)*v)/(u*u+v*v||1)));
+ return Math.hypot(e-a-u*t,-n-b-v*t)<2.2;
+}));
 let full;
 for(const detail of ['full','light']) {
  const result={pieces:[],footprints:[]};
@@ -75,15 +82,16 @@ for(const detail of ['full','light']) {
    if(id.endsWith('_stop'))stops.push(piece);
    else if(!id.startsWith('greyhound_rail_')) {
      coaches.push(piece);
-     for(const [e,n] of fps[0].pts)assert.ok(platforms.some(t=>t.containsPoint(new THREE.Vector3(e,0,-n))),id);
+     // T-4575: on a walk's paving, or out on the auto-liners' own lane (its corners within 2.2 m of the route).
+     for(const [e,n] of fps[0].pts)assert.ok(platforms.some(t=>t.containsPoint(new THREE.Vector3(e,0,-n)))||onLane(e,n),id);
    }
  }
- assert.equal(coaches.length,8);
+ assert.equal(coaches.length,14);
  assert.equal(stops.length,5);
  assert.equal(new Set(coaches.map(p=>p.geometry)).size,1);
  assert.ok(coaches.some(b=>b.position.x<1920 && b.position.z<2340));
  assert.ok(coaches.some(b=>b.position.x>2000 && b.position.x<2090 && b.position.z<2310));
- assert.ok(tris<46000);   // T-4447: rounded tractor corners and finer roof rolls (was 40000)
+ assert.ok(tris<76000);   // T-4447: rounded tractor corners and finer roof rolls (was 40000); T-4575: fourteen coaches (was 46000 for eight)
  if(detail==='full')full=result.footprints;
  else assert.deepEqual(result.footprints,full);
  console.log(detail,sites.length,'picks',result.footprints.length,'collision outlines',tris,'triangles');
