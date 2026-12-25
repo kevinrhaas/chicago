@@ -10676,6 +10676,13 @@ step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filter
 step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
   node tools/qa_human_underarm_raise.mjs --check
 
+# T-4579: the 1835 town's buildings are walked into in the page: each planned from its exteriors
+# record by early.mjs on the worker, placed where buildings.js draws its model (footprint.centre_uv,
+# the plan's front on the GLB's -z), and furnished. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
+  node --test tools/test_interiors_early_entry.mjs
+
 # T-4302 (People H16): a photographic face's eyebrow hairs root on its own brows. brows.json is
 # read from each library's sheets by tools/photo_face_brows.py (named by their bytes, so a rebuilt
 # library is caught), carried into runtime.json, and grown over by human-hair.js photoBrowPiece.
