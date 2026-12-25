@@ -1229,7 +1229,12 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   let decals = 0;
   const crossingMaterials = new Map();
   for (const mesh of meshes) {
-    const material = mesh.material, kind = String(material?.name ?? '').replace(/^1871_/, '');
+    const material = mesh.material;
+    let kind = String(material?.name ?? '').replace(/^1871_/, '');
+    // T-4625: the ground the Saturday night fire cleared (the emitter's flat `charred`) is the
+    // lots' own trodden earth, the yards' tile; what the fire left on it is fire-ground.js's
+    // (KIND.cleared), on the fire's own clock, so a summer's day there is earth and not ash.
+    if (kind === 'charred') kind = 'yard';
     if (!SURFACES[kind]) continue;
     const layers = mesh.userData?.layers ?? [];
     if (layers.length && layers.every(l => STREET_DECAL_ORDER[l] != null)) {

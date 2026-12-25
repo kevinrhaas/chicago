@@ -2021,6 +2021,13 @@ def build(check=False):
                    "where": L["where"], "says": says, "sources": L["sources"], "note": L.get("note", "")}
             if L.get("burned_1871") and year == "1871":
                 row["burned_1871"] = True
+            if year == "1871":
+                # T-4625: one whose middle stands on ground a fire had burned before the scene's
+                # own hour (the fire file's zones with `burnt_at`: the Saturday night fire of
+                # 7 October) is drawn as its ruin from then (landmarks.js setBurnt)
+                before = burnt_before(row["e"], row["n"])
+                if before:
+                    row["burnt_before"] = before
             if L.get("beyond_context"):
                 row["beyond_context"] = True
             if L.get("walk_parts"):      # T-3888 round 5: the walker meets its parts, not its whole box
@@ -2064,6 +2071,32 @@ def build(check=False):
         }
         outs[year] = doc
     return outs, problems
+
+
+_BURNT_ZONES = None
+
+
+def burnt_before(e, n):
+    """T-4625: the fire file's zone already burnt (`burnt_at`) that holds (e, n), as the
+    landmark's own note of it, or None. The same rule the Great Fire's clock applies at every
+    fire time (fire-map.js catchAt: such a zone's ground is burnt from `burnt_at`)."""
+    global _BURNT_ZONES
+    if _BURNT_ZONES is None:
+        fire = json.loads((ROOT / "data/fire/1871.json").read_text())
+        _BURNT_ZONES = [z for z in fire.get("zones", []) if z.get("burnt_at") and len(z.get("local") or []) >= 3]
+    for z in _BURNT_ZONES:
+        poly, inside = z["local"], False
+        for i in range(len(poly)):
+            (xi, yi), (xj, yj) = poly[i], poly[i - 1]
+            if (yi > n) != (yj > n) and e < (xj - xi) * (n - yi) / ((yj - yi) or 1e-12) + xi:
+                inside = not inside
+        if inside:
+            return {"zone": z["id"], "at": z["burnt_at"], "sources": z.get("sources", []),
+                    "note": "Its place in the scene lies on the ground the fire of Saturday night, 7 October 1871, "
+                            "burned (Clinton Street to the river, Adams Street to a quarter of a block north of Van Buren; "
+                            "Andreas vol. 2 pp. 705-706). That it stood inside those blocks rests on where this "
+                            "project places it, not on an account naming it."}
+    return None
 
 
 def main():

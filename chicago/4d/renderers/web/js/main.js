@@ -5938,6 +5938,38 @@ async function boot() {
         // (ball-game-1871.js, played by jaunt-stage.js) while the visitor is near the grounds.
         if (ballDoc.players) api.ballGame = ballGameRunner(ballDoc);
       }
+      // T-4625 (the owner's walkthrough audit, 2026-12-25: "the blocks west of the river near
+      // Jackson and Canal Streets are flat grey slabs"): the four blocks the Saturday night fire of
+      // 7 October burned, as the accounts leave them from that night: ash, chimneys, the works'
+      // broken walls, coal and lumber alight through the Sunday, and the Sunday's sightseers along
+      // the lots (saturday-fire-view.js; data/fire/1871_saturday.json). On the town's other days
+      // the ground is bare earth.
+      const saturdayDoc = await getOptional('fire/1871_saturday.json');
+      if (saturdayDoc?.zone?.local?.length >= 3) {
+        const engineMinute = () => { const m = fireState.engine?.minute; return m === null || m === undefined ? null : m; };
+        let saturday = null, saturdayLoading = null, saturdayClock = null;
+        let saturdayMod = null;
+        // the fire's own minute while a fire time is set; else the scene's day and hour
+        const sceneNow = () => engineMinute() ?? saturdayMod?.sceneMinute(world.sunDate ?? null, world.sunTime ?? null) ?? null;
+        const loadSaturday = () => saturdayLoading ??= import('./saturday-fire-view.js').then((mod) => {
+          saturdayMod = mod;
+          saturday = mod.createSaturdayFire({ doc: saturdayDoc, parent: scene3d, groundAt: (e, n) => terrain.surfaceHeight(e, n),
+            isWater: (e, n) => terrain.isWater(e, n), minute: sceneNow, engineOn: () => engineMinute() !== null,
+            tier: () => api.crowd?.tier ?? detailLevel, landmarks: () => contextCity?.landmarks ?? null, buildings: () => buildings,
+            trees: () => streetTrees, furniture: () => api.streetFurniture ?? null, people: inside?.people ?? [] });
+          saturdayClock = saturday.clock;
+          gateFrame.invalidate?.();
+          return saturday;
+        }).catch((err) => { console.warn('[saturday fire] not drawn:', err?.message ?? err); return null; });
+        api.crowd.addSource({ outdoors: (v, within, limit) => saturday?.outdoors(v, within, limit) ?? [] });
+        api.saturdayFire = {
+          get stats() { return saturday?.snapshot() ?? null; },
+          get clock() { return saturdayClock; },
+          ready: () => loadSaturday(),
+          warm: (seconds = 10) => saturday?.warm(seconds, camera),
+          update(dt, cam) { if (saturday) saturday.update(dt, cam); else void loadSaturday(); },
+        };
+      }
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
     }
@@ -13106,6 +13138,8 @@ async function boot() {
     api.postFire?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).
     api.fire?.update(frameDt, camera);
+    // T-4625: the Saturday night fire's burnt blocks, on the scene's day (after the fire's engine, which clears the ground it shares).
+    api.saturdayFire?.update(frameDt, camera);
     // T-3893: the town's own clock, when the visitor runs it.
     api.timeNav?.update(frameDt);
     // T-3524: the doors people hold open swing toward open, or shut behind them.

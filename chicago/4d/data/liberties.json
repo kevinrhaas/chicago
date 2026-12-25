@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1738,
+  "count": 1739,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -106030,6 +106030,52 @@
       ],
       "work_refs": [
         "T-4576"
+      ]
+    },
+    {
+      "id": "L-1871-saturday-fire-ground-4625",
+      "title": "The four blocks the Saturday night fire of 7 October 1871 burned, drawn as its burnt ground: ash, chimneys, the works' broken walls, coal and lumber alight through the Sunday, and the Sunday's sightseers",
+      "section": "per_subject",
+      "subjects": [
+        "lull_holmes_planing_mill_1871",
+        "national_elevator_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walkthrough audit, 2026-12-25: the blocks west of the river near Jackson and Canal Streets drew as flat grey slabs. They are the ground of the fire of Saturday night, 7 October, which the town already leaves empty of houses and the fire file already marks burnt at 22:30 that night. From that hour, on the town's 7 to 13 October days and at every fire time, the blocks are drawn burnt (the 1871 saturday data, the walkthrough's saturday fire 1871 code, the walkthrough's saturday fire view code): the lots, walks and roadways ash and cinders by the Great Fire's own ground shader; heaps of ash and charcoal on the house lots with the houses' chimneys standing or fallen; the coal heaps and burnt lumber piles between Canal Street and the river, and Chapin & Foss's yard, alight through the Sunday and its night and smoking after; the trees and wooden poles burnt; the landmarks whose middles stand on the fire's ground, and Lull & Holmes's planing mill where the fire began, left out for their ruins; the National Elevator left standing; the Fort Wayne tracks through the blocks kept clear; people along the lots' street fronts looking in through the Sunday. On the town's other days (its summer, winter and spring days) the same ground is bare yard earth."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "where the fire burned and when (the fire file's saturday fire zone and hour, from Andreas vol. 2 pp. 705-706 and p. 710: \"the area between Jackson and Adams streets and Clinton Street and the river\", begun at Lull & Holmes's planing mill, 209 South Canal Street, between ten and eleven); what stood there (\"The greater portion of the block was filled with lumber, sheds, outbuildings, and dwelling houses\", Andreas p. 705); the coal and lumber (\"Between Canal street and the river were a number of coal yards, and the extensive lumber yard of Chapin & Foss. The piles of coal and lumber burned all day on Sunday, and when night set in the sky reflected the brilliant light of the blazing mass below\", Sheahan and Upton 1871, pp. 63-64); the visitors and the families (\"The neighborhood was visited during the day by thousands of persons. About one hundred families were turned out of their homes by the fire\", the same pages); the south-west wind (Andreas p. 727); the mill \"two stories high, and built of brick\", \"Almost before the firemen reached the spot, the mill and contents were consumed\" (Andreas p. 705); that the National Elevator, south of the Adams Street bridge, was set alight several times that night and did not burn (Andreas p. 706), and burned in the Great Fire (the table of elevators destroyed, p. 373)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "everything about what lies where. The lots are stepped at twenty-five feet along each street front and each is dealt a house, a shed or bare ash by a seeded share; each house's heap, sills, chimney (standing in a little over half, else a stump and its fallen brick), fence stumps and back shed; how many coal heaps and burnt lumber piles lie behind the lots, their sizes and places; the piles in Chapin & Foss's yard; the works' and the mill's walls broken to seeded heights, highest at the corners, with the works' stacks left whole (that the mill's brick walls stood at all is its own record's inference); that the heaps sink from flame to embers by the Monday morning and smoke thinly through the days after; how many sightseers are drawn, where each stands and the hours they come and go; that the railway through the blocks was clear and running on the Sunday. The works placed on these blocks by the 1871 directory's street numbers stand where this project's numbering model puts them; that each was within the fire is that placement's inference, not an account's."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the town's emptied ground reaches a little past the fire's own polygon (a strip west of Clinton Street and a quarter block north of Van Buren Street), and that margin is bare earth with no houses until the town is laid again; the buildings that stood on the four blocks before 7 October are not drawn on the town's other days; the ruins are not solid to walk into; no sound of the heaps; the mill's ruin has no card of its own, and its whole form is still what stops a walker; the directory's second Lull & Holmes south of Van Buren Street is still drawn; the Great Fire reaches these blocks' edge on the Sunday night as the fire file already has it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or a drawing of the Saturday fire's ground on the Sunday; an insurance or assessors' list of what stood on each lot; a map placing the coal yards."
+        },
+        {
+          "label": "Review",
+          "text": "node the saturday fire test; stand in Canal Street at Jackson on Sunday 8 October at four and look round; then set the season to summer and look again."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4625)."
+        }
+      ],
+      "work_refs": [
+        "T-4625",
+        "T-4007"
       ]
     },
     {
