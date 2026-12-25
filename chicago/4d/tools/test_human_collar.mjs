@@ -322,7 +322,8 @@ for (const asset of ASSETS) for (const lod of [0, 1, 2, 3]) {
     // a piece listed to follow the garment beneath it is reweighted as that garment (weights
     // still summing to one); every other piece keeps its weights
     // (and a hanging tie's weight is taken off the arm, human-collar.js hangFromNeck, round 6)
-    const follows = HANG.test(names[k]) || LAYERS.some((L) => L.follow && L.over.test(names[k]) && names.some((n) => L.under.test(n)));
+    // (and a standing collar drawn under the jaw gives the head's weight to the neck, offHead, round 7)
+    const follows = HANG.test(names[k]) || JAW_COLLARS.test(names[k]) || LAYERS.some((L) => L.follow && L.over.test(names[k]) && names.some((n) => L.under.test(n)));
     if (s.sw && !follows) assert.deepEqual(g.attributes.skinWeight.array, s.sw, `${asset} LOD${lod} ${m.name}: skin weights kept`);
     if (s.si && !follows) assert.deepEqual(g.attributes.skinIndex.array, s.si, `${asset} LOD${lod} ${m.name}: skin indices kept`);
     if (follows) for (let i = 0; i < g.attributes.skinWeight.count; i++) { let t = 0; for (let c = 0; c < 4; c++) t += g.attributes.skinWeight.getComponent(i, c); assert(Math.abs(t - 1) < 0.01, `${asset} LOD${lod} ${m.name}: weights of ${i} sum to ${t}`); }
