@@ -24,13 +24,46 @@ function carriage({ aisle, cabin, rows = [], reach = 0, door = 0, end = 0, wide 
 }
 const span = (from, to, step) => Array.from({ length: Math.floor((to - from) / step + 1e-6) + 1 }, (_, i) => from + i * step);
 
+/** The coach's rows of benches: their z, for a coach `length` long. */
+export function benchRows(length = 16.4) {
+  const zb = length / 2 - 0.75, rows = [];
+  for (let z = -zb + 0.95; z < zb - 0.55; z += 0.95) rows.push(+z.toFixed(3));
+  return rows;
+}
+
+/** The z of the coach's side windows, as trains-1871.js coachGeometry cuts them (0.6 m openings). */
+export function windowRows(length = 16.4) {
+  const zb = length / 2 - 0.75, n = Math.round((2 * zb - 1.2) / 1.15), step = (2 * zb - 1.2) / n;
+  return Array.from({ length: n }, (_, i) => +(-zb + 0.6 + step * (i + 0.5)).toFixed(3));
+}
+
+/**
+ * Kevin, 2026-12-25 ("anything you can ride you should be able to walk around the vehicle like trains"): the floor a
+ * visitor may walk in a car (ride-walk.js: r to its right, f ahead), clear of the benches, the walls and the railings by
+ * half a body. A coach: its aisle, the knee room before each bench up to the window, the clear floor at either end, the
+ * two doorways and the two platforms. An engine: the cab's boards between the seat boxes and before the backhead.
+ */
+export function trainFloors(kind, length = 16.4) {
+  if (kind === 'loco') return [[-0.42, -4.6, 0.42, -3.6], [-0.95, -3.95, 0.95, -3.6]];
+  const zb = length / 2 - 0.75, zp = length / 2 - 0.05, rows = benchRows(length), out = [[-0.2, -(zb - 0.2), 0.2, zb - 0.2]];
+  for (const z of rows) for (const s of [-1, 1]) out.push([Math.min(s * 0.15, s * 1.12), z + 0.33, Math.max(s * 0.15, s * 1.12), z + 0.5]);
+  out.push([-1.12, -(zb - 0.2), 1.12, rows[0] - 0.45], [-1.12, rows.at(-1) + 0.33, 1.12, zb - 0.2]);
+  for (const s of [-1, 1]) {
+    const f = (a, b) => [Math.min(s * a, s * b), Math.max(s * a, s * b)], [d0, d1] = f(zb - 0.3, zb + 0.3), [p0, p1] = f(zb + 0.18, zp - 0.12);
+    out.push([-0.25, d0, 0.25, d1], [-1.1, p0, 1.1, p1]);
+  }
+  return out;
+}
+
 const plans = {
   /** The Ferris Wheel's car: one room, glass to the floor all round it. */
   ferris: () => [[-1.55, -3.65, 1.55, 3.65]],
   /** The Alley L's last coach (alley-train-1893.js): the aisle and the open platforms, L metres over all. */
   alley: (L = 14) => carriage({ aisle: 0.18, cabin: L / 2 - 1.17, door: 0.28, end: L / 2 - 0.3, wide: 0.95 }),
-  /** The Illinois Central's (ic-terminal-run-1893.js): the platform the visitor stands on and the aisle in from its door. */
-  ic: (L = 15) => carriage({ aisle: 0.2, cabin: L / 2 - 1.1, door: 0.28, end: L / 2 - 0.25, wide: 1.05 }),
+  /** The Illinois Central's (ic-terminal-run-1893.js): the same coach as 1871's. */
+  ic: (L) => trainFloors('coach', L),
+  /** The Moving Sidewalk: the boards before one of its linked benches, side to side (moving-sidewalk-1893.js). */
+  sidewalk: () => [[0.05, 0.55, 1.3, 1.0]],
   /** The Intramural's open car: a bay between two cross benches, side to side. */
   intramural: (f = 0) => [[-1.05, f - 0.1, 1.05, f + 0.14]],
   /** A cable train's grip car: the floor round the grip, and the running board along either side. */

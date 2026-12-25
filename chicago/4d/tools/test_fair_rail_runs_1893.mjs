@@ -20,6 +20,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const js = (f) => import(new URL('../renderers/web/js/' + f, import.meta.url).href);
+const THREE = await import('three');
 const { fairRail } = await js('fair-rail-1893.js');
 const { fairTransit1933 } = await js('fair-transit-1933.js');
 const pierMod = await js('landing-pier-1893.js');
@@ -302,6 +303,18 @@ function ride(ft, service, stop, seconds = 900) {
   const stop = ic.service.stops[3];
   const r = ride(ft, ic.service, stop, 1500);
   assert.ok(r.moved > 100, `ride an IC train out of the station (${r.moved.toFixed(0)} m)`);
+  // Kevin, 2026-12-25: walking in from the platform, the coach has an inside; it is not drawn from anywhere else
+  {
+    const car = ft.prepare(ft.boardable(stop.e, stop.n, 12, stop.y)[0]);
+    ic.service.riding(car.id, true); await ic.service.furnish();
+    const room = ft.room(car.id), h = room.heading * Math.PI / 180;
+    const cam = (f) => ({ position: { x: room.e + Math.sin(h) * f, y: room.y + 1.6, z: -(room.n + Math.cos(h) * f), isVector3: true } });
+    const look = (f) => { const c = new THREE.PerspectiveCamera(); const p = cam(f).position; c.position.set(p.x, p.y, p.z); c.updateMatrixWorld(); ic.watch(c); return !!ic.inside(); };
+    assert.equal(look(7.75), false, 'on the end platform the coach is seen from outside');
+    assert.equal(look(3), true, 'in the aisle, from inside');
+    assert.equal(look(20), false);
+    ic.service.riding(car.id, false); ft.release(car.id);
+  }
   const none = fairRail(doc, flat, 'light', null, [], { icRunning: false }).terminal;
   assert.equal(none.service.stops.length, 0, 'before 3 July no IC train runs into the station');
   said.push(`IC 8 trains, closest cars ${closest.toFixed(1)} m apart`);
@@ -368,6 +381,7 @@ function ride(ft, service, stop, seconds = 900) {
   const b = ft.seat(car.id);
   const d = Math.hypot(b.e - a.e, b.n - a.n);
   assert.ok(Math.abs(d - 4 * FAST_M_S) < 0.6, `the seat runs at six miles an hour (${d.toFixed(2)} m in 4 s)`);
+  floorCheck(ft, car, b);
   assert.ok(b.stop && !b.transfer && Math.hypot(b.stop.e - b.e, b.stop.n - b.n) < 4, 'step off anywhere onto the deck beside it');
   ft.release(car.id);
   assert.ok(run.riders().length > 100, 'riders sit on the benches');
@@ -517,5 +531,5 @@ function ride(ft, service, stop, seconds = 900) {
   said.push(`Cottage Grove ${cable.service.stops.length} stops, ${stop.name.split(' · ')[1]} to ${r.alighted.name.split(' · ')[1]}, ${went} in at the Midway, ${came} out`);
 }
 console.log('PASS 1893 rail runs —', said.join('; '));
-assert.ok(['Alley L train', 'Illinois Central train', 'cable car', 'Intramural train'].every((w) => walkable[w] > 0.8), JSON.stringify(walkable));
+assert.ok(['Alley L train', 'Illinois Central train', 'cable car', 'Intramural train', 'moving sidewalk'].every((w) => walkable[w] > 0.8), JSON.stringify(walkable));
 console.log('floors to walk (farthest one way, m):', JSON.stringify(walkable));

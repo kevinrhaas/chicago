@@ -38,10 +38,13 @@ import { bearingToYaw } from './angles.js';
 import { TOP_SCALE, brakes } from './drive-speed.js';
 import { nearestStand } from './nearest-stand.js';
 import { createRideWalk, SEATED } from './ride-walk.js';
+import { benchRows, trainFloors, windowRows } from './ride-floors.js';
 import { alongKeys } from './transport-interactions.js';
 import { createDriveView } from './drive-view.js';
 import { LANG } from './strings/index.js';
 import { tripWordsEs, yardCarEs } from './train-words-es.js'; // T-4170: the trains named in Spanish
+
+export { benchRows, trainFloors, windowRows };
 
 /** The visitor's hand on the throttle: `crew_m_s` the most an engineer of 1871 gives it (about 28 mph), and five times
  *  that for the visitor (Kevin, 2026-12-25; drive-speed.js), at the same pull and the same opening of the throttle, the
@@ -76,13 +79,6 @@ export function worldToCar(c, e, n, y, out = {}) {
 /** The compass bearing a car faces. */
 export const headingOf = c => ((180 - c.yaw / DEG) % 360 + 360) % 360;
 
-/** The coach's rows of benches: their z, for a coach `length` long. */
-export function benchRows(length = 16.4) {
-  const zb = length / 2 - 0.75, rows = [];
-  for (let z = -zb + 0.95; z < zb - 0.55; z += 0.95) rows.push(+z.toFixed(3));
-  return rows;
-}
-
 /**
  * The eye's way aboard, in the car's frame: [x, y, z] keys from beside the car (`ground: true`, its y the
  * standing eye over the ground there) up the steps to the seat. `side` +1 the car's left, -1 its right;
@@ -111,11 +107,6 @@ export function boardingKeys(kind, length, side, end, seatZ = null) {
     { x: s.x, y: s.y, z },
   ];
 }
-/** The z of the coach's side windows, as trains-1871.js coachGeometry cuts them (0.6 m openings). */
-export function windowRows(length = 16.4) {
-  const zb = length / 2 - 0.75, n = Math.round((2 * zb - 1.2) / 1.15), step = (2 * zb - 1.2) / n;
-  return Array.from({ length: n }, (_, i) => +(-zb + 0.6 + step * (i + 0.5)).toFixed(3));
-}
 /** The window seat the visitor takes, in the half of the coach they came in by: the eye square to a window, looking
  *  forward along the car and out through the windows ahead of it (SEATS.coach.look, right of the way it faces). */
 export function seatFor(length, end) {
@@ -123,24 +114,6 @@ export function seatFor(length, end) {
   let best = rows[0];
   for (const r of rows) if (Math.abs(r - want) < Math.abs(best - want)) best = r;
   return best;
-}
-
-/**
- * Kevin, 2026-12-25 ("anything you can ride you should be able to walk around the vehicle like trains"): the floor a
- * visitor may walk in a car (ride-walk.js: r to its right, f ahead), clear of the benches, the walls and the railings by
- * half a body. A coach: its aisle, the knee room before each bench up to the window, the clear floor at either end, the
- * two doorways and the two platforms. An engine: the cab's boards between the seat boxes and before the backhead.
- */
-export function trainFloors(kind, length = 16.4) {
-  if (kind === 'loco') return [[-0.42, -4.6, 0.42, -3.6], [-0.95, -3.95, 0.95, -3.6]];
-  const zb = length / 2 - 0.75, zp = length / 2 - 0.05, rows = benchRows(length), out = [[-0.2, -(zb - 0.2), 0.2, zb - 0.2]];
-  for (const z of rows) for (const s of [-1, 1]) out.push([Math.min(s * 0.15, s * 1.12), z + 0.33, Math.max(s * 0.15, s * 1.12), z + 0.5]);
-  out.push([-1.12, -(zb - 0.2), 1.12, rows[0] - 0.45], [-1.12, rows.at(-1) + 0.33, 1.12, zb - 0.2]);
-  for (const s of [-1, 1]) {
-    const f = (a, b) => [Math.min(s * a, s * b), Math.max(s * a, s * b)], [d0, d1] = f(zb - 0.3, zb + 0.3), [p0, p1] = f(zb + 0.18, zp - 0.12);
-    out.push([-0.25, d0, 0.25, d1], [-1.1, p0, 1.1, p1]);
-  }
-  return out;
 }
 
 /**
