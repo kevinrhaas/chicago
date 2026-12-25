@@ -609,12 +609,13 @@ export function seatJointFloor(material) {
  * @param {Map<string,object>} o.registry   from scene-loader
  * @param {object} o.confidence             from createConfidenceView
  * @param {object} o.terrain                from createTerrain (for ground height)
+ * @param {Function} [o.wear]               a year's wear, patched on each batch's material as it is made
  */
 export async function createBuildings({ registry, confidence, terrain, checkpoint = () => null,
   onProgress = () => {}, preserveMaterials = false, lowSpec = false, glass = DEFAULT_GLASS,
   spatialCells = null, collectViewBackings = false, shadowCasters = null,
   colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS,
-  releaseSource = null, landmarkInteriors = false }) {
+  releaseSource = null, landmarkInteriors = false, wear = null }) {
   const shellCut = landmarkInteriors ? createShellCut() : null;
   const group = new THREE.Group();
   group.name = 'structures';
@@ -978,6 +979,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // value is left where it is rather than whitened the way colour is:
         // it is a straight substitution, not a multiply, so the uniform is
         // simply never read once the patch is installed.
+        wear?.(material);
         shellCut?.patch(material);
         perVertexScalars(material);
         confidence.patch(material, { packed: PACKED_CONFIDENCE });

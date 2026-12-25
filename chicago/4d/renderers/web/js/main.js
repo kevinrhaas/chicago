@@ -3009,7 +3009,9 @@ async function boot() {
   // the Kinzie house and the cabins, entered through the doors the house-doors layer swings (doors_1812.json)
   const earlyInteriors = YEAR === '1835' || YEAR === '1812';
   const landmarkInteriors = (YEAR === '1871' || YEAR === '1904' || earlyInteriors) && params.get('interiors') !== '0';
-  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
+  // the owner, 2026-12-25: 1871's named buildings stood new among sooted fronts (structure-wear-1871.js)
+  const structureWear = YEAR === '1871' ? (await import('./structure-wear-1871.js')).wearStructure : null;
+  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors, wear: structureWear,
     shadowCasters,
     preserveMaterials: inspectionLod,
     // T-3012: every tier collects them now, Full too (refreshGlessnerOcclusion says
@@ -4852,7 +4854,7 @@ async function boot() {
           await rereadReleased(next, record.id);
           // Reapply the requested glass when swapping the full/light asset.
           // T-2183 defaults both to dark; an explicit comparison stays selected.
-          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain, landmarkInteriors,
+          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain, landmarkInteriors, wear: structureWear,
             shadowCasters, colourTwins: level !== 'full', farColourTier,
             checkpoint: switchCheckpoint, preserveMaterials: true, lowSpec: lowMem,
             collectViewBackings: true,
