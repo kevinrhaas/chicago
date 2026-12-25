@@ -21,6 +21,7 @@
 // an outer wall is the inside face only (the street renderer draws the outside).
 
 import { triangulate, signedArea, onSegment, strictlyInside } from './geometry.mjs';
+import { Planes } from './planes.mjs';
 import { dormers } from './exterior.mjs';
 import { drawWindow, windowsOf, PLAIN } from './window.mjs';
 import { shapedCeiling } from './shapes.mjs';
@@ -310,12 +311,27 @@ function breaksAlong(regions, p, d, len) {
   return us.filter((u, k) => k === 0 || u - us[k - 1] > 1e-9);
 }
 
+/** How far inside its room's outline a trim face looking out of the room is drawn. */
+const BACK_SET_M = 0.003;
+/** How far apart overlapping faces of a room's trim in one plane are set, and the surfaces it holds for. */
+const TRIM_STEP_M = 0.001;
+const STEPPED = new Set([TAG.trim, TAG.dressing, TAG.skirting, TAG.ceiling]);
+/** A room's walls as lines: [{ p, n }], n the unit normal out of the room. */
+function outwardWalls(poly) {
+  const ccw = signedArea(poly) > 0;
+  return poly.map((p, i) => {
+    const q = poly[(i + 1) % poly.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+    return { p, n: ccw ? [d[1], -d[0]] : [-d[1], d[0]] };
+  });
+}
+
 // --- the buffers being built ------------------------------------------------------------
 
 class Builder {
   // T-4069: with `byCell`, a part is a level's ROOM (its index in plan.rooms, set in `cell` as
   // each room and flight is emitted), so portal culling (cells.mjs) can hide a room whole.
-  constructor(debug, byCell = false) { this.parts = new Map(); this.debug = debug; this.byCell = byCell; this.cell = -1; }
+  constructor(debug, byCell = false) { this.parts = new Map(); this.debug = debug; this.byCell = byCell; this.cell = -1; this.walls = []; this.planes = new Planes(TRIM_STEP_M); }
   part(cls, level) {
     const cell = this.byCell ? this.cell : -1;
     const key = `${cls}|${level}|${cell}`;
@@ -350,6 +366,21 @@ class Builder {
       gx += (a[1] - b[1]) * (a[2] + b[2]); gy += (a[2] - b[2]) * (a[0] + b[0]); gz += (a[0] - b[0]) * (a[1] + b[1]);
     }
     if (Math.hypot(gx, gy, gz) / 2 < AREA_EPS) return;
+    // The back of a pilaster, a gallery front or a door's casing lies on its room's outline facing out, and
+    // a partition has no thickness: the back lay in the plane of the next room's wall and flickered through it.
+    if (tag === TAG.trim || tag === TAG.dressing) {
+      const w = this.walls.find((e) => e.n[0] * normal[0] + e.n[1] * normal[2] > 0.9999 &&
+        pts.every((q) => Math.abs((q[0] - e.p[0]) * e.n[0] + (q[2] - e.p[1]) * e.n[1]) < BACK_SET_M));
+      if (w) {
+        const back = BACK_SET_M + (pts[0][0] - w.p[0]) * w.n[0] + (pts[0][2] - w.p[1]) * w.n[1];
+        pts = pts.map((q) => [q[0] - w.n[0] * back, q[1], q[2] - w.n[1] * back]);
+      }
+    }
+    // and trim drawn over trim in one plane (a cap on a plinth, a rail across a stile) steps out over it
+    if (STEPPED.has(tag)) {
+      const out = this.planes.step(pts, normal) * TRIM_STEP_M;
+      if (out) pts = pts.map((q) => [q[0] + normal[0] * out, q[1] + normal[1] * out, q[2] + normal[2] * out]);
+    }
     if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); normals?.reverse(); tints?.reverse(); }
     const p = this.part(cls, level);
     const base = p.pos.length / 3;
@@ -777,7 +808,9 @@ function drawSunkSteps(B, r, y0, sunk, portals, tag) {
     // the riser at the tread's near edge, facing down the steps
     const face = alongX ? [[x0, y], [x1, y], [x1, yUp], [x0, yUp]] : [[z0, y], [z1, y], [z1, yUp], [z0, yUp]];
     const nrm = alongX ? [0, 0, dir] : [dir, 0, 0];
-    B.poly('grained_wood', r.level, face.map(([u, v]) => (alongX ? [u, v, w0] : [w0, v, u])), face, nrm, tag.stair);
+    // the top riser stands against the wall under the doorway's sill, a hair in front of it
+    const at = k === 1 ? w0 + dir * BACK_SET_M : w0;
+    B.poly('grained_wood', r.level, face.map(([u, v]) => (alongX ? [u, v, at] : [at, v, u])), face, nrm, tag.stair);
   }
 }
 
@@ -822,6 +855,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const sunk = r.sunk_m > 0 ? r.sunk_m : 0;
     const lv = levels[r.level], L = r.level, y0 = lv.floor_m - sunk;
     B.cell = roomIndex.get(r.id);
+    B.walls = outwardWalls(r.polygon);
+    B.planes = new Planes(TRIM_STEP_M);
     if (sunk && r.steps?.polygon) drawSunkSteps(B, r, y0, sunk, plan.portals ?? [], TAG);
     if (r.platform) drawStage(B, r, y0, TAG);
     const finish = hotel ? hotelFinish(r) : crosby ? houseFinish(r) : dwellingFinish(r, finishes);
@@ -974,7 +1009,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       }
       // the skirting: the strips' foot, stood proud of the wall, with its top; cut where they are
       const skirtCls = 'pine_boards';   // the floors' class: no draw of its own
-      const { height_m: sh, proud_m: so } = SKIRTING;
+      // drawn a hair prouder than the 2 cm trim boards, so the two never share a face
+      const sh = SKIRTING.height_m, so = SKIRTING.proud_m + 0.0014;
       const off = (u, v, o) => { const [x, z] = at(u); return [x + inward[0] * o, y0 + v, z + inward[1] * o]; };
       for (const s of strips) {
         const sk = clip(s, [0, -1, sh]);

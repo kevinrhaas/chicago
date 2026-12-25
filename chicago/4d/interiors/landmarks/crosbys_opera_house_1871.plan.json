@@ -20654,7 +20654,7 @@
    "anchor": "centre",
    "at": [
     22.2,
-    -13
+    -13.5
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
@@ -20904,7 +20904,7 @@
    "anchor": "centre",
    "at": [
     22.2,
-    -13
+    -13.5
    ],
    "floor_m": 10.2,
    "facing_deg": 180,
@@ -21254,7 +21254,7 @@
    "anchor": "centre",
    "at": [
     -22.2,
-    -13
+    -13.5
    ],
    "floor_m": 5.6,
    "facing_deg": 0,
@@ -21504,7 +21504,7 @@
    "anchor": "centre",
    "at": [
     -22.2,
-    -13
+    -13.5
    ],
    "floor_m": 10.2,
    "facing_deg": 0,
@@ -21753,7 +21753,7 @@
    "piece": "letter_press",
    "anchor": "centre",
    "at": [
-    10.465,
+    10.065,
     -14.8
    ],
    "floor_m": 10.2,
@@ -22003,7 +22003,7 @@
    "piece": "letter_press",
    "anchor": "centre",
    "at": [
-    1.6,
+    1.2,
     -14.8
    ],
    "floor_m": 10.2,
@@ -22203,7 +22203,7 @@
    "piece": "letter_press",
    "anchor": "centre",
    "at": [
-    -7.265,
+    -7.665,
     -14.8
    ],
    "floor_m": 10.2,

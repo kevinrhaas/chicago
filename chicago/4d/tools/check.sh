@@ -10307,6 +10307,11 @@ step "Interior surfaces from the materials library at every tier, period glass, 
 # kit's textures under the kit's, the fit onto the street's reading argued, the browser reading held.
 step "One walkable interior is priced per 1871 tier: building, kit, draws and triangles (T-4056)" \
   node --test tools/test_interiors_ceilings.mjs
+# T-4529 (Kevin, 2026-12-25, "i like this brick but when i look over it its pixely"): two faces drawn
+# in one plane flicker through each other. No authored seat stands in another or through a wall, and no
+# wall, trim or piece in the 14 landmarks and two buildings of every kit shares a plane with another.
+step "Nothing in an 1871 room flickers: no seat stands in another, no two surfaces share a plane (T-4529)" \
+  node --test tools/test_interiors_overlaps.mjs
 # T-4060: the 1868-9 Sanborn sheets of the business district, pinned by street crossings
 # to the 1871 plan's streets, only where the atlas's rights are cleared.
 step "1868-9 Sanborn sheet registration rederives from its dated readings (T-4060)" \

@@ -159,9 +159,9 @@ export function secondPresbyterian({ sidecarOf, library, WALL_M, SCHEMA }) {
   const platform = { x0: -2.2, x1: 2.2, z0: r3(EZ - 2.6), z1: EZ, h: 0.75 };
   seat('pulpit', 'church', 0, 'pulpit', [0, r3(EZ - 1.2)], 270, [1.4, 0.9], 1.1, ['pulpit'], [ANDREAS_V1]);
   P.seats.at(-1).floor_m = platform.h;
-  seat('pulpit_platform', 'church', 0, 'stair_rail', [0, r3(EZ - 1.3)], 0, [4.4, 2.6], 0.02, ['platform']);
+  seat('pulpit_platform', 'church', 0, 'stair_rail', [0, r3(EZ - 1.3)], 90, [4.4, 2.6], 0.02, ['platform']);
   const table = { x: 0, z: r3(EZ - 3.6), w: 1.8, d: 0.8, h: 0.8 };   // the communion table (church-decor.mjs draws it)
-  seat('communion_table', 'church', 0, 'stair_rail', [table.x, table.z], 0, [table.w, table.d], 0.02, ['table']);
+  seat('communion_table', 'church', 0, 'stair_rail', [table.x, table.z], 90, [table.w, table.d], 0.02, ['table']);
   for (const [k, x] of [[0, -1.4], [1, 1.4]]) seat(`elder_chair_${k}`, 'church', 0, 'hall_chair', [x, r3(EZ - 3.0)], 270, [0.55, 0.55], 1.2, ['chair']);
   let n = 0;
   const z0 = r3(WG + 0.6), z1 = r3(EZ - 4.8);
@@ -187,7 +187,7 @@ export function secondPresbyterian({ sidecarOf, library, WALL_M, SCHEMA }) {
     P.seats.at(-1).floor_m = r3(G0 + 0.22 * (2 - r));
   }
   // the session room's table and the lecture room's benches
-  seat('session_table', 'session_room', 0, 'long_table', [0, r3((EZ + Z) / 2)], 0, [4.0, 1.2], 0.76, ['table']);
+  seat('session_table', 'session_room', 0, 'long_table', [0, r3((EZ + Z) / 2)], 90, [4.0, 1.2], 0.76, ['table']);
   for (let i = 0; i < 6; i++) seat(`session_chair_${i}`, 'session_room', 0, 'hall_chair', [r3(-1.5 + (i % 3) * 1.5), r3((EZ + Z) / 2 + (i < 3 ? -1.0 : 1.0))], i < 3 ? 90 : 270, [0.5, 0.5], 1.0, ['chair']);
   seat('session_bookcase', 'session_room', 0, 'bookcase', [-6.0, r3(Z - 0.25)], 270, [1.4, 0.45], 2.2, ['bookcase']);
   // the lecture room's benches stand in arcs round the desk at the middle of its straight wall,
@@ -298,17 +298,17 @@ export function stMichaels({ sidecarOf, library, WALL_M, SCHEMA }) {
   n += pews(P, 'east_aisle', 0, NX + 0.6, X - 1.1, z0, z1, { piece: 'oak_pew', prefix: 'aisle_e' });
   // the altar rail, the high altar on its steps, the side altars at the aisles' ends, the pulpit
   const rail = { z: r3(SZ + 0.9), x0: r3(-NX + 0.4), x1: r3(NX - 0.4), gate: [-0.8, 0.8] };
-  seat('altar_rail_w', 'sanctuary', 0, 'stair_rail', [r3((rail.x0 + rail.gate[0]) / 2), rail.z], 0, [r3(rail.gate[0] - rail.x0), 0.3], 0.02, ['rail']);
-  seat('altar_rail_e', 'sanctuary', 0, 'stair_rail', [r3((rail.gate[1] + rail.x1) / 2), rail.z], 0, [r3(rail.x1 - rail.gate[1]), 0.3], 0.02, ['rail']);
+  seat('altar_rail_w', 'sanctuary', 0, 'stair_rail', [r3((rail.x0 + rail.gate[0]) / 2), rail.z], 90, [r3(rail.gate[0] - rail.x0), 0.3], 0.02, ['rail']);
+  seat('altar_rail_e', 'sanctuary', 0, 'stair_rail', [r3((rail.gate[1] + rail.x1) / 2), rail.z], 90, [r3(rail.x1 - rail.gate[1]), 0.3], 0.02, ['rail']);
   const altar = { x: 0, z: r3(Z - 1.6), w: 3.6, steps: 3 };
-  seat('high_altar', 'sanctuary', 0, 'stair_rail', [0, r3(Z - 1.6)], 0, [6.0, 3.0], 0.02, ['altar']);
+  seat('high_altar', 'sanctuary', 0, 'stair_rail', [0, r3(Z - 1.6)], 90, [6.0, 3.0], 0.02, ['altar']);
   const sideAltars = [[r3(-(X + NX) / 2), r3(SZ - 0.7)], [r3((X + NX) / 2), r3(SZ - 0.7)]];
-  for (const [k, [x, z]] of sideAltars.entries()) seat(`side_altar_${k}`, k ? 'east_aisle' : 'west_aisle', 0, 'stair_rail', [x, z], 0, [2.6, 1.2], 0.02, ['altar']);
+  for (const [k, [x, z]] of sideAltars.entries()) seat(`side_altar_${k}`, k ? 'east_aisle' : 'west_aisle', 0, 'stair_rail', [x, z], 90, [2.6, 1.2], 0.02, ['altar']);
   // the pulpit at the nave's head, on the west side of the sanctuary's arch, clear of the pews; its stair comes
   // up from the west aisle through the last arch of the arcade
   const pulpit = [r3(-NX + 1.0), r3(SZ - 1.3)];
   seat('pulpit', 'nave', 0, 'stair_rail', pulpit, 0, [1.4, 1.4], 0.02, ['pulpit']);
-  seat('pulpit_stair', 'west_aisle', 0, 'stair_rail', [r3(-NX - 0.6), pulpit[1]], 0, [1.2, 0.8], 0.02, ['stair']);
+  seat('pulpit_stair', 'west_aisle', 0, 'stair_rail', [r3(-NX - 0.6), pulpit[1]], 90, [1.2, 0.8], 0.02, ['stair']);
   const font = [r3(-X + 1.6), r3(VZ - 2.0)];
   seat('font', 'vestibule', 0, 'stair_rail', font, 0, [1.0, 1.0], 0.02, ['font']);
   // the sacristies: vestment presses, a table, a chair, a basin stand
@@ -316,7 +316,7 @@ export function stMichaels({ sidecarOf, library, WALL_M, SCHEMA }) {
     const xm = r3(s * (X + NX) / 2);
     seat(`${rid}_press`, rid, 0, 'cabinet', [xm, r3(Z - 0.35)], 270, [2.4, 0.6], 1.0, ['press']);
     seat(`${rid}_wardrobe`, rid, 0, 'wardrobe', [r3(s * (X - 0.35)), r3(SZ + 2.0)], s > 0 ? 180 : 0, [1.4, 0.6], 2.1, ['wardrobe']);
-    seat(`${rid}_table`, rid, 0, 'kitchen_table', [xm, r3(SZ + 3.0)], 0, [1.4, 0.8], 0.76, ['table']);
+    seat(`${rid}_table`, rid, 0, 'kitchen_table', [xm, r3(SZ + 3.0)], 90, [1.4, 0.8], 0.76, ['table']);
     seat(`${rid}_chair`, rid, 0, 'chair', [r3(xm + 0.2), r3(SZ + 2.2)], 90, [0.45, 0.45], 0.9, ['chair']);
   }
   seat('bell_rope_mat', 'tower_base', 0, 'coir_mat', [r3((TX + X) / 2), r3((F + VZ) / 2)], 0, [1.2, 0.9], 0.01, ['mat']);

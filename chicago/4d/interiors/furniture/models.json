@@ -3480,6 +3480,33 @@
    "reference": "works_type",
    "note": "T-4079: a hand-fired boiler set in brick, its iron front and fire doors to the room, its shell's crown over the setting and the stack's foot behind"
   },
+  "long_boiler": {
+   "family": "plant",
+   "size": [
+    3.2,
+    8.3,
+    6.4
+   ],
+   "params": {
+    "style": "long_boiler",
+    "brick": 4
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "A works' long boiler in its brick setting, its iron front and doors to the firing floor, its shell and steam dome over the coping and its uptake to the roof (the Water Works' boiler rooms; the form is reconstructed)"
+  },
   "steam_engine": {
    "family": "plant",
    "size": [
@@ -16280,7 +16307,8 @@
   "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
   "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed).",
   "partners_desk": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's partners' desk (Glessner 1923), drawn after descriptions.",
-  "wing_chair": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's wing chair, drawn after descriptions."
+  "wing_chair": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4583, the Glessner library's wing chair, drawn after descriptions.",
+  "brick_boiler": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: the Water Works' boilers (T-4093, Andreas, vol. 2, p. 69), long shells set in brick (their form is reconstructed)."
  },
  "kinds": {
   "almanac": [
@@ -18045,6 +18073,15 @@
      1904
     ],
     "model": "boiler"
+   }
+  ],
+  "brick_boiler": [
+   {
+    "years": [
+     1854,
+     1904
+    ],
+    "model": "long_boiler"
    }
   ],
   "steam_engine": [
