@@ -1858,7 +1858,7 @@ export function instancesOf(plan, kit, flights = []) {
         matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
     }
     // T-4581: a kind whose entry names a pattern is drawn with it, in its room's colour scheme
-    const cloth = m.entry?.pattern ? clothOf(m.entry.pattern, { building: plan.building ?? '', room: thing.room ?? '', at: thing.at }) : null;
+    const cloth = m.entry?.pattern ? clothOf(m.entry.pattern, { building: plan.building ?? '', room: thing.room ?? '', at: thing.at, year }) : null;
     list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry, cloth,
       centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
       small: layer === 'small' || layer === 'wall' ? 1 : 0 });

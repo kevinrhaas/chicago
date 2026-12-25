@@ -16,10 +16,13 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
-import { CLOTH_KEY, clothBytes, clothPatch } from './cloth-patterns.mjs';
+import { CLOTH_KEY, CLOTH_NAMES, PRINT_NAMES, clothBytes, clothPatch } from './cloth-patterns.mjs';
+import { PRINT_BASE, PRINT_MAX, printLayout } from './prints.mjs';
 import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, CONTACT_SHAPE, classesOf, tintOf } from './models.mjs';
 
 export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
+/** The printed papers' words and setting, for the page that paints them (interior-prints.js). */
+export * as PRINTS from './prints.mjs';
 
 /**
  * The page's model kit: shared geometry, built on demand.
@@ -161,11 +164,44 @@ vec2 genRunK() {
 /** How far past its procedural model's footprint a generated piece may reach, scaled to its height. */
 export const FIT_SPILL = 1.15;
 
-export function createModelKit(THREE, kit, generated = null, { finishes = false } = {}) {
+export function createModelKit(THREE, kit, generated = null, { finishes = false, year = null, paintPrints = null, releasePrints = null } = {}) {
   const geos = new Map();   // model id -> Map cls -> BufferGeometry
   const glbs = new Map();   // model id -> Promise, then { geometry, material, triangles, bytes } or null
   let bytes = 0, triangles = 0, glbBytes = 0, glbTriangles = 0;
   let cloth = null;   // T-4581: { texture, bytes } once the patterns are drawn (setCloth)
+  // the year's printed papers (prints.mjs): one 8-bit picture, painted (`paintPrints(year)`, the
+  // page's) when a building that hangs one is first furnished; blank paper until it is
+  let prints = null, printsBytes = 0, printsAsked = null, disposed = false;
+  const printUniforms = () => {
+    if (prints) return prints;
+    const texture = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat);
+    texture.minFilter = texture.magFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+    texture.name = 'interior_prints';
+    prints = { uPrint: { value: texture }, uPrintTexels: { value: new THREE.Vector2(1, 1) },
+      uPrintCell: { value: Array.from({ length: PRINT_MAX }, () => new THREE.Vector4(0, 0, 1, 1)) },
+      uPrintInk: { value: Array.from({ length: PRINT_MAX }, () => new THREE.Vector2(0, CLOTH_NAMES.length)) } };
+    const laid = printLayout(year);
+    laid.cells.forEach((c, i) => {
+      prints.uPrintCell.value[i].set(c.x / laid.w, c.y / laid.h, c.w / laid.w, c.h / laid.h);
+      prints.uPrintInk.value[i].y = CLOTH_NAMES.length + PRINT_NAMES.indexOf(c.print.kind);
+    });
+    return prints;
+  };
+  function setPrints(p) {
+    if (!p?.data || disposed) return;
+    const u = printUniforms(), t = u.uPrint.value;
+    t.dispose();   // another size: the one texel's storage goes
+    t.image = { data: p.data, width: p.w, height: p.h };
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = 4;
+    releasePrints?.(t);
+    t.needsUpdate = true;
+    u.uPrintTexels.value.set(p.w, p.h);
+    p.heads.forEach((h, i) => { u.uPrintInk.value[i].x = h; });
+    printsBytes = Math.round(p.w * p.h * 4 / 3);
+  }
   const drawsGenerated = () => !!generated && (typeof generated.on !== 'function' || generated.on());
   /** Where a piece's GLB is fetched (2026-12-20): the published page takes it from the media host
    * (generated.hosted: models.json hosting.public_base + glb.media, content-addressed and immutable, so the
@@ -288,11 +324,18 @@ export function createModelKit(THREE, kit, generated = null, { finishes = false 
     cloth = { texture, bytes: clothBytes(p.size) };
   }
   return {
-    kit, geometryOf, preload, generatedOf, setCloth,
+    kit, geometryOf, preload, generatedOf, setCloth, printUniforms,
+    /** Have the year's printed papers painted, once; the promise settles when they are drawn or cannot be. */
+    wantPrints() {
+      return (printsAsked ??= paintPrints ? Promise.resolve().then(() => paintPrints(year)).then(setPrints)
+        .catch((error) => { generated?.problems?.push(`interiors: printed papers: ${error?.message ?? error}`); }) : Promise.resolve());
+    },
+    /** The printed papers under way or painted: a promise, or null while no building has hung one. */
+    get printsAsked() { return printsAsked; },
     /** T-4581: the cloth patterns' texture array, or null until they are drawn. */
     get cloth() { return cloth?.texture ?? null; },
     /** What the models built so far hold (CPU; the GPU holds as much again once drawn). */
-    get bytes() { return bytes + (cloth?.bytes ?? 0); },
+    get bytes() { return bytes + (cloth?.bytes ?? 0) + printsBytes; },
     get models() { return geos.size; },
     get triangles() { return triangles; },
     /** What the generated pieces loaded so far hold: { models, bytes (GPU, textures with mips), triangles }. */
@@ -304,6 +347,7 @@ export function createModelKit(THREE, kit, generated = null, { finishes = false 
         for (const g of v.companions.values()) g?.dispose();
       }
       cloth?.texture.dispose(); cloth = null;
+      prints?.uPrint.value.dispose(); prints = null; printsBytes = 0; disposed = true;
       geos.clear(); glbs.clear(); bytes = 0; triangles = 0; glbBytes = 0; glbTriangles = 0;
     },
   };
@@ -346,7 +390,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       if (!g.boundingBox) g.computeBoundingBox();
       const b = g.boundingBox, fam = modelKit.kit.models[model]?.family;
       const params = { texture: modelKit.cloth, min: b.min.clone(), ext: new THREE.Vector3().subVectors(b.max, b.min),
-        plane: fam === 'flat' || fam === 'drape' ? 0 : 1 };
+        plane: fam === 'flat' || fam === 'drape' ? 0 : 1, prints: modelKit.printUniforms() };
       const patch = (shader, renderer) => { scan ? scan.patch(shader, renderer) : base.onBeforeCompile?.(shader, renderer); clothPatch(shader, params); };
       const surfaceKey = (scan?.key ?? '') + '+' + CLOTH_KEY;
       m.interiorSurface = { ...(scan ?? {}), key: surfaceKey, patch };
@@ -382,6 +426,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     const patterned = !gen && !!d.cloth && !!modelKit.cloth;
     const geo = gen ? gen.geometry : patterned ? clothGeometry(modelKit.geometryOf(d.model, d.cls), cap) : modelKit.geometryOf(d.model, d.cls);
     if (patterned) d = { ...d, tints: d.ctints };
+    if (patterned && d.cloth.some((v, i) => i % 2 === 0 && v >= PRINT_BASE)) modelKit.wantPrints();
     const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : patterned ? clothMaterialOf(d.cls, d.model) : materialOf(d.cls), cap);
     mesh.name = `interior_furniture:${d.model}:${d.cls}`;
     mesh.renderOrder = renderOrder;

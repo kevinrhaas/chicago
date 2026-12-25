@@ -56,7 +56,8 @@ async function load({ building, hour = null, prepare = null, plain = false, gene
   const contextCity = { footprintsNear: () => [row], floorHeight: () => null };
   entry = createInteriorEntry({ THREE, scene, walker, contextCity, world, libs, problems,
     // T-4581: the cloth's patterns (cloth: false, the flat colours: the "before")
-    clothSize: cloth ? 256 : 0,
+    // (a number: that many texels a side, 128 as a phone draws them)
+    clothSize: typeof cloth === 'number' ? cloth : cloth ? 256 : 0,
     // the period-furniture collection's GLBs, as main.js hands them in (generated: false, the procedural "before")
     generated: generated ? { base: new URL('../interiors/furniture/generated/', location.href).href, on: () => true,
       load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } } : null,
@@ -69,6 +70,7 @@ async function load({ building, hour = null, prepare = null, plain = false, gene
   entry.scan();
   await entry.pending;
   for (let i = 0; i < 4000 && !(entry.census.light.relights >= 1); i++) tick();
+  await entry.printsReady;
   return { plan: view.plan, census: summary() };
 }
 
