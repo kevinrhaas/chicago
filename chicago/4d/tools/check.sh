@@ -10716,5 +10716,14 @@ step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's 
 step "Face pages in a dense crowd: prefetch never displaces a held page, a wearer at the 6 m edge or out of view for a few frames keeps theirs, and three modelled three-minute crowds keep repeat uploads low with faces within 3 m sharp under the 28 MB cap (T-4292)" \
   node tools/test_photo_face_crowd.mjs
 
+# T-4302 (People H16): a photographic face's eyebrow hairs root on its own brows. brows.json is
+# read from each library's sheets by tools/photo_face_brows.py (named by their bytes, so a rebuilt
+# library is caught), carried into runtime.json, and grown over by human-hair.js photoBrowPiece.
+# About a second each. Added at the end to keep earlier steps in their --part k/N slots.
+step "Each photo-face library's brows.json is of its own sheets, with a well-formed entry for every face (T-4302)" \
+  python3 tools/photo_face_brows.py --check
+step "A photographic face's eyebrow hairs root inside its own brows' band and nowhere else, read from runtime.json by one zone in the reader and the renderer (T-4302)" \
+  node tools/test_photo_face_brows.mjs
+
 check_summary
 exit $CHECK_FAILED

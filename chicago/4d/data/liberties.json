@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1743,
+  "count": 1744,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -106200,6 +106200,40 @@
       ],
       "work_refs": [
         "T-4294"
+      ]
+    },
+    {
+      "id": "L-photo-brows-4302",
+      "title": "Eyebrow hairs over a face's photographed brows",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Near a person who wears a photographic face, grow fine hairs over the eyebrows in the picture, rooted only where the picture's own brow lies."
+        },
+        {
+          "label": "Evidence",
+          "text": "Each face's sheet shows its brows (the photo face brows tool reads their band, colour and strength from it). A colour picture gives the hairs their colour."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The single hairs, their length, lie and number are drawn, not photographed. A monochrome portrait gives no colour: its brow hairs take the person's hair colour, darkened as far as the picture's brow stands against its skin. Where whiskers set the facial hairs' colour, the brows are toned from it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a close colour photograph of the person; replace the read band or the colour for that face."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4302"
       ]
     },
     {
