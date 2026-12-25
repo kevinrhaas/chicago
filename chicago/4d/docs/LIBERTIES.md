@@ -53652,3 +53652,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A photograph of the Lake Front grounds in play in 1871, of the Lake Park shore from the water, or of a North Side street end on the beach would settle the wear, the stone and the walks' ends.
 **Ticket:** T-4630.
 **Recorded:** 2026-12-25.
+
+### L-drive-top-speed — Everything the visitor drives runs up to five times its old top speed, finds its way past what stops it, and can be left anywhere
+
+**Decision:** The owner asked on 2026-12-25 for "your top speed to be 5x the current top speed ... on everything you can pilot, boats, trains, et al", with "about the same throttle"; for something "to help avoid getting stuck" at a bridge; and that "you should always be able to exit driving or riding ... land someone on the nearest walkable shore area". This is play, never a claim about how fast anything ran. Anything still in its own crew's hands keeps its period pace.
+**Evidence:** None is claimed for these speeds. The vehicles' own paces keep their own sources and liberties (L-vessels-3612, L-fleet-helm-1871-3553, L-lagoon-helm-1933-4413, L-1871-train-ride-3945, L-1893-rail-runs-4414, L-1933-land-drive-4413, L-board-drive-3557).
+**What is reconstructed:** The top of the throttle, five times what it was, reached at the old rate of gain. The brakes, which grow with the speed (to 10 m/s² at most) so that a vehicle stands in a length the visitor can judge and never passes a buffer, a closed bridge or what it follows. The wider turns at speed. A horse and a team have a fifth gait, "flat out", past any real gallop, their legs capped at what a leg can do. An 1871 swing bridge opens earlier for a fast boat and waits only for a train that is truly coming; a boat that touches a pier, a wharf or another hull with its helm held is worked round to open water; a 1933 car boxed in at the kerb is backed and steered out. Where nothing walkable lies beside a vehicle, the visitor who gets off is set down on the nearest ground that can be walked on, however far that is, without the walk down being shown.
+**How to resolve:** Nothing to resolve: the paces a crew keeps are the record's, and the visitor's are a game.
+**Review:** `node tools/test_fleet_1871.mjs`, `node tools/test_train_ride_1871.mjs`, `node tools/test_land_drive_1933.mjs`, `node tools/test_transit_ride.mjs`.
+**Recorded:** 2026-12-25.
