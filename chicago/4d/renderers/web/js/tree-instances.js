@@ -709,6 +709,52 @@ export function stemOf(spec, x, z, scale = 1) {
   return { h, turn, pick };
 }
 
+/**
+ * T-4533 — NEIGHBOURS, NOT TWINS. A file of street trees whose variants were dealt at random
+ * stands two of one crown side by side about one time in three (`nv` 3), and on a house street
+ * of identical boxed trees that reads as a stamp. This keeps each tree's authored variant where
+ * no tree already dealt within `radius` metres has it, and otherwise gives it the variant whose
+ * nearest twin is farthest off, so the trees of a file and its yards alternate their crowns.
+ * Dealt in index order, on a hashed grid: deterministic, a few milliseconds for the 88,000
+ * outer trees. Returns each tree's variant in [0, nv).
+ * @param {number} n trees
+ * @param {(i: number) => number} xOf metres east
+ * @param {(i: number) => number} zOf metres (any second horizontal axis)
+ * @param {(i: number) => number} wantOf the authored variant (any integer)
+ */
+export function spreadVariants(n, xOf, zOf, wantOf, nv, radius = 14) {
+  const out = new Uint8Array(n);
+  if (!(nv >= 2) || !(n > 0)) {
+    for (let i = 0; i < n && nv >= 1; i++) out[i] = ((wantOf(i) | 0) % nv + nv) % nv;
+    return out;
+  }
+  const head = new Map(), next = new Int32Array(n).fill(-1);
+  const xs = new Float64Array(n), zs = new Float64Array(n);
+  const cellOf = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
+  const near = new Float64Array(nv), r2 = radius * radius;
+  for (let i = 0; i < n; i++) {
+    const x = xOf(i), z = zOf(i);
+    xs[i] = x; zs[i] = z;
+    const cx = Math.floor(x / radius), cz = Math.floor(z / radius);
+    near.fill(Infinity);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      for (let j = head.get(cellOf(cx + dx, cz + dz)) ?? -1; j >= 0; j = next[j]) {
+        const d = (xs[j] - x) ** 2 + (zs[j] - z) ** 2;
+        if (d < r2 && d < near[out[j]]) near[out[j]] = d;
+      }
+    }
+    let v = ((wantOf(i) | 0) % nv + nv) % nv;
+    if (near[v] !== Infinity) {
+      for (let u = 0; u < nv; u++) if (near[u] > near[v]) v = u;
+    }
+    out[i] = v;
+    const c = cellOf(cx, cz);
+    next[i] = head.get(c) ?? -1;
+    head.set(c, i);
+  }
+  return out;
+}
+
 function hashString(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
