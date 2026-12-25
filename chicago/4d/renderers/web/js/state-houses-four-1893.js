@@ -2,6 +2,7 @@
 // Seven elevations in Shepp's World's Fair Photographed. See
 // state-houses-four-1893.md for the conflicts between the views and plan.
 import { pavilionShop } from './american-pavilions-1893.js';
+import { turned, sidesFor } from './state-turned-1893.js';
 
 const white='#fff6df',cream='#ecdec2',buff='#cbb08b',stone='#a59680';
 const ink='#353535',slate='#596168',zinc='#737a77',oak='#755340';
@@ -24,7 +25,8 @@ function house(args,i) {
   const stars=(pt,y,w)=>p.flag(pt,y,w,[red,white],{bands:13,canton:blue,stars:true});
   const pole=(pt,y,h)=>walls(row(4,2*pi).map(t=>[pt[0]+.047*Math.cos(t),pt[1]+.047*Math.sin(t)]),y,h,ink);
   function post(pt,r,y,h,c=white) {
-    const q=row(light?4:8,2*pi).map(t=>[pt[0]+r*Math.cos(t),pt[1]+r*Math.sin(t)]);
+    // T-4576: twelve sides (six on Light, lit as a curve; four stood as square sticks).
+    const q=row(light?6:12,2*pi).map(t=>[pt[0]+r*Math.cos(t),pt[1]+r*Math.sin(t)]);
     if(light) walls(q,y,h,c);
     else loft(q,[1.38,y],[1.38,y+.19,buff],[1,y+.29,c],[.91,h-.27,c],[1.42,h-.11,cream],[1.42,h,c]);
   }
@@ -86,7 +88,9 @@ function arkansas(...args) {
   walls(high,8.42,10.36,cream,zinc);
   band(q,8.03,.37);
   band(high,9.91,.39);
-  loft(oval(0,8.44,4.2,4.2,light?8:16),[1,10.36],[.85,11.19,zinc],[.51,11.82,slate],[0,12.04,zinc]);
+  // T-4576: the low dome is turned through its three sections, not stacked cones.
+  loft(oval(0,8.44,4.2,4.2,sidesFor(light,12,4.2)),...turned(4.2,light?2:4,
+    [[1,10.36],[.85,11.19,zinc],[.51,11.82,slate],[0,12.04,zinc]]));
   pole(xy(0,3.61),10.36,15.65);
   for(let i=0;i<4;i++) {
     const g=frame(i,q);
@@ -367,7 +371,9 @@ function kansas(...args) {
   const upper=box(-14.3,14.45,5.97,28.93);
   walls(upper,7.41,10.11,cream);
   loft(upper,[1.062,10.11],[.88,11.07,slate]);
-  loft(oval(0,16.6,9.22,6.47,light?10:18),[1,11.06],[.93,11.53,zinc],[.68,12.18,'#94abae'],[0,12.73,'#abc0be']);
+  // T-4576: the glazed ellipse rises in one curve; it was three flat rings of eighteen panes.
+  loft(oval(0,16.6,9.22,6.47,sidesFor(light,14,7.8)),...turned(7.8,light?2:4,
+    [[1,11.06],[.93,11.53,zinc],[.68,12.18,'#94abae'],[0,12.73,'#abc0be']]));
   for(let i=0;i<pts.length;i++) {
     const g=frame(i),r=g.w/2;
     for(const y of [0,.59,1.18,1.77,2.36]) g.panel(-r,r,-.029,y,y+.059,stone);

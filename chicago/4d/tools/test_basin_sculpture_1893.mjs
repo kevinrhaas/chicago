@@ -51,6 +51,21 @@ function carvedBarge(mesh) {
   assert.ok(from > 0 && a.slice(from).every(v => v === FAMILY.carved) && a.slice(0, from).every(v => v === FAMILY.staff));
   assert.ok((n - from) / n > .6, 'the barge and figures are most of the fountain');
 }
+// T-4576: the lion fountain marks its own too. The podium, pier and obelisk come first and
+// stay staff (their courses); the lions, eagles, festoons and scrolls after them are carved.
+function carvedLions(mesh) {
+  const f = mesh.geometry.attributes.aFairFamily, y = mesh.geometry.attributes.position;
+  assert.ok(f, 'the lion fountain carries its own surface byte');
+  const a = f.array, from = a.indexOf(FAMILY.carved);
+  assert.equal(a[0], FAMILY.staff, 'the podium is staff');
+  assert.ok(from > 0 && a.slice(from).every(v => v === FAMILY.carved) && a.slice(0, from).every(v => v === FAMILY.staff));
+  let shaft = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (y.getY(i) > 7.2) { shaft++; assert.equal(a[i], FAMILY.staff, 'the obelisk shaft keeps its courses'); }
+    else if (a[i] === FAMILY.carved) assert.ok(y.getY(i) > 1.5, 'carving stands on the podium');
+  }
+  assert.ok(shaft > 8 && (a.length - from) / a.length > .5, 'the lions and eagles are most of its vertices');
+}
 // Independent neutral arm lengths from lady_1812. Both banks of oars
 // should take the same skeleton, including the hands high on the shafts.
 for (const side of [-1,1]) {
@@ -162,9 +177,11 @@ function obelisk(mesh, site) {
 // Before the sculptural pass the three solids plus Columbia's spray cost
 // 105,217 / 28,869 triangles. T-4570 turned Columbia's figures round (every rod and
 // oval at the sides its girth needs, roundCount; flat mane locks), restated as
-// 231,437 / 43,663.
+// 231,437 / 43,663. T-4576 did the same for the lion fountain (its lions' masses and limbs
+// at roundCount, lofted mane locks, feathered eagles on round globes, round festoons),
+// restated as 275,427 / 45,551.
 // Allow 10% for carving and tessellation changes.
-const baseline = { full: 231437, light: 43663 };
+const baseline = { full: 275427, light: 45551 };
 const full = new Map();
 for (const detail of ['full','light']) {
   const { pieces } = grandBasin({ sites, water_m: water }, detail);
@@ -198,6 +215,7 @@ for (const detail of ['full','light']) {
     near(max.y, summit, .1, site.id + ' summit');
     check(mesh, site, detail);
     if (site.model === 'columbia') carvedBarge(mesh);
+    else if (site.model === 'obelisk') carvedLions(mesh);
     else assert.ok(!mesh.geometry.attributes.aFairFamily, site.id + ' takes its family from its name');
   }
   console.log('1893 basin', detail, total, 'triangles including spray');
