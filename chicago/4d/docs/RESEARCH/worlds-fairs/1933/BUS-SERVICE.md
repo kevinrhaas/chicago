@@ -2,7 +2,7 @@
 
 At **North Entrance · mainland** the bus turns into the Soldier Field lane. At **North Entrance · island** it crosses the lagoon and passes Adler Planetarium. Choose a stop in Go to, then Interact to board or wait for the next coach. The seat faces the open side of the bus. Ask to get off during the journey and the bus takes you to the next stop.
 
-This extends the [original vehicle study](GREYHOUND.md). Eight moving coaches replace the eight parked examples. Five run on the mainland and three serve Northerly Island. The 35 boarding positions include both directions at several places. They are a reconstruction of convenient stops. No complete July timetable or station list has been found.
+This extends the [original vehicle study](GREYHOUND.md). Fourteen moving coaches replace the eight parked examples (eight until T-4575). Ten run on the mainland and four serve Northerly Island. The round-7 audit found Leif Eriksen Drive and the lanes beside it nearly bare of the trailer coaches the guide photographs; the number in service on July 1 is not recorded, and fourteen is illustrative (L-1933-greyhound-fleet-4575). The 35 boarding positions include both directions at several places. They are a reconstruction of convenient stops. No complete July timetable or station list has been found.
 
 ## What the records establish
 

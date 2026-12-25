@@ -28,6 +28,11 @@
 //    forward than its front line (LIVERY.burr and 3 mm);
 //  - John J. Glessner: both armholes seamed at the nearest level; his waistcoat closed at the far
 //    levels (the skin showed through it under the lapels cut again).
+// And under every sleeve (People H25, T-4310; human-drape.js SHOULDER): on each body level above,
+// on Philip Peck (his tailcoat at a walk was the report) and on the 1812 working woman, no
+// triangle of the upper arm's skin is left under the sleeve (shoulder joint + 8 cm to the elbow,
+// all three corners weighted ARM_SKIN or more to the arm), the wrist at the cuff stays, and her
+// forearm below her three-quarter sleeve stays (FOREARM_KEPT triangles at least on each arm).
 // and an 1812 working woman's short gown's skirt left under her apron by the fairing (APRON_KEEP
 // of the points under it before).
 // T-3553 round 7 (the owner 2026-11-26: "sweep all of the people and clothing and remove these
@@ -343,6 +348,38 @@ function checkCuffs(mesh, tag) {
   }
 }
 
+/** The skin's triangles left on each arm after the cull: [left, right] of { upper, fore, wrist }
+ *  (shoulder joint + 8 cm to the elbow; the elbow to half way down the forearm; from there on). */
+export const ARM_SKIN = 0.9, FOREARM_KEPT = 60;
+const ARM_BONE = /^(upperarm|lowerarm|hand)_[lr]$/;
+function armSkin(scene) {
+  const m = meshesOf(scene).find((x) => x.material?.name === 'skin'), sk = m.skeleton;
+  const J = (n) => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.findIndex((b) => b.name === n)].clone().invert());
+  const P = m.geometry.attributes.position, si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, arm = sk.bones.map((b) => ARM_BONE.test(b.name));
+  const ix = m.geometry.index.array, c = new THREE.Vector3(), v = new THREE.Vector3(), k = J('upperarm_l').distanceTo(J('upperarm_r')) / 0.4;
+  return ['l', 'r'].map((s) => {
+    const S = J(`upperarm_${s}`), O = J(`upperarm_${s === 'l' ? 'r' : 'l'}`), E = J(`lowerarm_${s}`), H = J(`hand_${s}`), e = S.distanceTo(E), h = E.distanceTo(H);
+    const n = { upper: 0, fore: 0, wrist: 0 };
+    for (let t = 0; t < ix.length; t += 3) {
+      c.set(0, 0, 0); let w = 1;
+      for (let j = 0; j < 3; j++) { const i = ix[t + j]; c.add(v.fromBufferAttribute(P, i)); let a = 0; for (let q = 0; q < 4; q++) if (arm[si.getComponent(i, q)]) a += sw.getComponent(i, q); w = Math.min(w, a); }
+      c.multiplyScalar(1 / 3);
+      const d = c.distanceTo(S);
+      if (w < ARM_SKIN || d > e + h + 0.02 || c.distanceTo(O) < d) continue;
+      if (d >= 0.08 * k && d <= e) n.upper++; else if (d > e && d <= e + h * 0.5) n.fore++; else if (d > e + h * 0.5) n.wrist++;
+    }
+    return n;
+  });
+}
+function checkArmSkin(scene, tag) {
+  const arms = armSkin(scene);
+  for (const [i, n] of arms.entries()) {
+    assert.equal(n.upper, 0, `${tag}: ${n.upper} triangles of the ${i ? 'right' : 'left'} upper arm's skin left under the sleeve`);
+    assert(n.wrist > 0, `${tag}: the ${i ? 'right' : 'left'} wrist's skin stays at the cuff`);
+  }
+  return arms;
+}
+
 const lines = [];
 let measured = 0;
 for (const [asset, lods] of BODIES) for (const lod of lods) {
@@ -361,6 +398,7 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   }
   assert(longest <= STEP_MS, `${tag}: longest step ${longest.toFixed(0)} ms (at most ${STEP_MS})`);
   assert((after.userData.chicagoLayover?.evened ?? []).length > 0, `${tag}: garment outlines evened`);
+  checkArmSkin(after, tag);
   const p0 = pokes(before), p1 = pokes(after);
   assert(p1 <= p0 * POKE_KEEP + POKE_SLACK, `${tag}: shows through at ${p1} points in three poses (before: ${p0})`);
   let note = '';
@@ -525,6 +563,11 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   measured++;
   lines.push(`  ${tag.padEnd(40)} shows through ${String(p1).padStart(5)} (before ${String(p0).padStart(5)}), longest step ${longest.toFixed(0)} ms${note ? `, ${note}` : ''}`);
 }
+// Under a sleeve: the report's tailcoat, and a three-quarter sleeve that keeps the forearm below it.
+for (const [asset, forearm] of [['peck_philip_1835', 0], ['woman_working_1812', FOREARM_KEPT]]) {
+  const scene = await load(asset, 0); dress(scene, asset, true);
+  for (const [i, n] of checkArmSkin(scene, `${asset} lod0`).entries()) assert(n.fore >= forearm, `${asset} lod0: ${n.fore} triangles of the ${i ? 'right' : 'left'} forearm's skin kept below the sleeve (at least ${forearm})`);
+}
 // Patrick's neckerchief is a separate, seam-split mesh. Both rims must
 // remain continuous when its UV islands are placed back on the same edge.
 {
@@ -600,4 +643,4 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   assert(/engraveSilver\(gltf\.scene\);\s*if \(!globalThis\.CHICAGO_NO_DRAPE\) \{\s*await sliced\(fairOuterSteps\(gltf\.scene\)\);\s*await sliced\(refineTrimsSteps\(gltf\.scene\)\);\s*await sliced\(settleOnBodySteps\(gltf\.scene\)\);\s*await sliced\(layOverSteps\(gltf\.scene\)\);\s*await sliced\(tuckPitsSteps\(gltf\.scene, gltf\.animations, THREE\)\);\s*await sliced\(bindLayersSteps\(gltf\.scene\)\);\s*await sliced\(cullHiddenSteps\(gltf\.scene\)\);\s*await sliced\(coverGlovedHandsSteps\(gltf\.scene\)\);\s*\}\s*(?:splitLapelSilk\(gltf\.scene\); cutSackSkirts\(gltf\.scene\);[^\n]*\s*)?return gltf;/.test(humans), 'parse() dresses the shared source after the fittings, then covers closed gloves, a slice at a time');
 }
 for (const l of lines) console.log(l);
-console.log(`human-drape: ${measured} body levels hung, faired and trimmed; nothing shows through more, rows whole, steps short; lapels, buttons, collar and seams on John Glessner's coat; Frances Glessner's collar under her chin: PASS`);
+console.log(`human-drape: ${measured} body levels hung, faired and trimmed; nothing shows through more, no upper arm's skin left under a sleeve, rows whole, steps short; lapels, buttons, collar and seams on John Glessner's coat; Frances Glessner's collar under her chin: PASS`);

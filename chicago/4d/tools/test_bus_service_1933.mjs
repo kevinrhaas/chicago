@@ -69,7 +69,7 @@ for(const detail of ['full','light']){
   addFairBuses(result,f.sample,null,detail,doc);
   const service=result.pieces.find(r=>r.piece.fairService).piece.fairService;
   const cars=service.cars();
-  assert.equal(cars.length,8);
+  assert.equal(cars.length,14);
   assert.equal(service.stops.length,35);
   assert.equal(service.routes.length,2);
   for(const s of service.stops){

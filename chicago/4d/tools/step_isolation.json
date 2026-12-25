@@ -5876,6 +5876,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/shore_fronts_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/site_films_ingest.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6202,6 +6206,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bus_service_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_cairo_detail_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6503,6 +6511,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_day_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_grounds_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6879,6 +6891,10 @@
       "wrote_ignored": []
     },
     "tools/test_historical_photo_faces.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_history_group_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8350,6 +8366,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_reach_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_readables.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8579,6 +8599,10 @@
       "wrote_ignored": []
     },
     "tools/test_south_fronts_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_fronts_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8983,6 +9007,10 @@
       "wrote_ignored": []
     },
     "tools/test_village_arcade_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_villages_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
