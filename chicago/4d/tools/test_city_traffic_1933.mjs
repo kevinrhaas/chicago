@@ -42,6 +42,11 @@ const movers = traffic.vehicles.filter((v) => !v.parked);
 const buses = movers.filter((v) => v.kind === 'bus');
 for (const street of ['Michigan Avenue', 'South Park Avenue'])
   assert.ok(buses.filter((v) => v.label === street).length >= 3, `motor coaches on ${street}`);
+// T-4610: private cars pass the fair on the Inner Drive and use the Outer Drive; no truck does.
+const boulevard = movers.filter((v) => v.drive);
+assert.ok(boulevard.filter((v) => v.street === 'Inner Drive').length >= 90, 'cars on the Inner Drive');
+assert.ok(boulevard.filter((v) => /^Outer Drive/.test(v.street)).length >= 35, 'cars on the Outer Drive');
+assert.ok(boulevard.every((v) => v.kind !== 'truck' && !v.official), 'private cars only on the boulevards');
 assert.ok(census.turning >= 40, `cars turning at corners (${census.turning} routes)`);
 assert.equal(movers.filter((v) => v.turns).length, census.turning, 'one car on each turning route');
 

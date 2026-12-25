@@ -196,6 +196,21 @@ for(const detail of ['full','light']) {
     const C=S.PARK.columbus.line;
     assert.ok(Math.min(...C.slice(1).map((b,k)=>segDist(e,n,[...C[k],...b])))>S.PARK.columbus.width/2+3,`a tree on Columbus Drive at ${e.toFixed(1)},${n.toFixed(1)}`);
   }
+  // T-4610: the Outer Drive, the half-moon and the Inner Drive under the viaduct are clear of
+  // trees and of the viaduct's bents, with 4.5 m under its girders.
+  {
+    const L=await import('../renderers/web/js/lake-shore-drive-1933.js');
+    for(const id of ['east','east_west_leg','east_east_leg','inner_north']) {
+      const d=L.drive(id);
+      for(const crowns of groves) for(let i=0;i<crowns.count;i++) {
+        crowns.getMatrixAt(i,mat); pos.setFromMatrixPosition(mat);
+        assert.ok(L.lineDist(pos.x,-pos.z,d.axis)>d.width_m/2+1.5,`a tree on ${id}`);
+      }
+      for(const f of bridge.footprints) for(const [e,n] of f.pts) assert.ok(L.lineDist(e,n,d.axis)>d.width_m/2+.2,`${f.id} on ${id}`);
+    }
+    for(const [e,n] of L.stations(L.drive('inner_north').axis,1).map(q=>[q.e,q.n])) for(const o of [-6.8,6.8])
+      if(n>-2167&&n<-2146) assert.ok(roosevelt.height(roosevelt.project(e+o,n))-1.25-field.sample(e+o,n)>=4.5,`low over the Inner Drive at ${e+o}`);
+  }
   // T-4424: the steel walk over the Inner Drive at 23rd Street: over the
   // drive and the fence with 4.6 m beneath, posts off the roadway, each stair
   // down one tread at a time to the ground.

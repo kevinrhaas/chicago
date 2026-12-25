@@ -6,6 +6,7 @@
 // surroundings-1933.js draws the East Drive in Grant Park, edges-1933.js the Inner Drive and
 // Leif Eriksen Drive south of the fair, city-traffic-1933.js the cars.
 import {EDGES} from './edges-1933-data.js';
+import {fairLight} from './fair-lighting-1933.js';
 
 const hyp=Math.hypot;
 /** The terrain's measured box, half a cell in: beyond it the ground drawn is its skirt. */
@@ -41,6 +42,7 @@ export function stations(line,step) {
 /** The strip from o0 to o1 metres right of a line, as quads [a,b,c,d] of [x,y,z], draped `lift`
  *  over the ground; `keep(e,n)` false leaves a piece out (a kerb across another roadway). */
 export function band(at,o0,o1,ground,lift,keep) {
+  if(o0>o1) [o0,o1]=[o1,o0];   // the quads face up whichever side they lie
   const out=[],p=(q,o)=>{ const e=q.e+q.re*o,n=q.n+q.rn*o; return [e,ground(e,n)+lift,-n]; };
   const m=(o0+o1)/2;
   for(let i=1;i<at.length;i++) {
@@ -61,6 +63,20 @@ export function spaced(line,every,o,keep=()=>true,from=every/2) {
     next+=every;
   }
   return out;
+}
+
+/** The globes of the park lamps come on with the fair's own lights at dusk (`fairLight`). `where`
+ *  is a shader test picking the glass out of a mesh that holds the posts and kerbs too. */
+export function lampsAtDusk(material,where='1.') {
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey;
+  material.onBeforeCompile=(shader,renderer)=>{
+    before?.call(material,shader,renderer);
+    shader.uniforms.uParkLamps=fairLight;
+    shader.fragmentShader='uniform float uParkLamps;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>\n  totalEmissiveRadiance+=uParkLamps*${where}*vec3(1.,.72,.36)*2.1;`);
+  };
+  material.customProgramCacheKey=()=>(key?.call(material)??'')+'|park-lamps-1933:'+where;
+  return material;
 }
 
 // ---- the cars' way -------------------------------------------------------------------------

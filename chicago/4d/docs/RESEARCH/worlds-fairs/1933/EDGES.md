@@ -14,7 +14,7 @@ Between the Illinois Central and the exhibition buildings, from 16th to 31st Str
 `tools/edges_1933.py` reads the pixel readings in `data/traces/century_progress_1933/edges_inputs.json`, turns them into local metres with the plan's registration (`registration.json`), and writes `renderers/web/js/edges-1933-data.js`. `renderers/web/js/edges-1933.js` builds from that file.
 
 - **Fence.** The traced line, resampled every 3 m. Where the pen line falls on a walk the model already paves, the panel is set back toward the drive until it clears (at most 6 m). The panels are 2.25 m high and alternate light and dark. Height, panel width and colours are estimates. The fence is a walking barrier.
-- **Inner Drive.** One 14 m carriageway set 3 m outside the fence, ending at 27th Street. The plan's two curbs and the tapering wedge between them are not traced.
+- **Inner Drive.** One 14 m carriageway set 3 m outside the fence. The April plan's name for it ends at 27th Street; since T-4610 the model carries it on, north to Grant Park and south to the South Entrance, on the July 1933 chart ([LAKE-SHORE-DRIVE.md](LAKE-SHORE-DRIVE.md)). The plan's two curbs and the tapering wedge between them are not traced.
 - **Parking fields.** Two lots fill the ground between the railway ballast (plus 4 m) and the drive (less 3 m). The first runs from 16th to about 22nd Street, which takes in the guide's 16th–18th lot, the plan's 19th Street entrance and the Koss rows south of the bridge. The second, from 23rd to about 27th, is built on the plan's second entrance alone; the guide does not name it. Cars stand nose to nose in double ranks across the lot, 2.65 m apart, with 6.5 m aisles. About 5,200 cars are shown, at 82% and 60% occupancy. A pay booth stands either side of each entrance. The Koss pylon stands just inside the 19th Street entrance; its height (about 18 m) and form are read from the panorama, and its lettering is not legible. Lamp standards stand along every third aisle.
 - **18th Street footbridge.** A lattice span 7.3 m above the highest ground under it, from 18th Street and Calumet to the lot beside the drive. It crosses the Illinois Central at chainage about 1267 m, in the gap the catenary already leaves for it. The bents stand where both legs clear every reconstructed track centre by 1.75 m. The tracks are dense west of the main line, so one span is 67 m and has a deeper girder there. Stairs go down at both ends and south to the 18th Street platform. Deck and treads are walkable.
 
@@ -127,16 +127,18 @@ Limits: the number of tracks and platforms, their widths and lengths, the sheds'
 On the skirt north of the terrain, from the 1938 aerial read against Michigan Avenue and Roosevelt Road, and the CPL history of Grant Park (the South Park Commissioners' drives and ornamental viaducts of the 1910s and 1920s):
 
 - The Illinois Central's tracks carry on north past the park beside Michigan Avenue, as fourteen tracks in two groups with room between them for bridge piers. The aerial shows a wide bundle here; the count and spacing are reconstructed.
-- Columbus Drive at e 1440 (the aerial gives 1423 against Michigan Avenue and about 1458 against the fountain; the frame is not rectified), with walks and lamp posts, turning east at its south end along the Roosevelt Road viaduct's north side to the road past the Field Museum, as the aerial shows.
+- The Inner Drive at e 1440 (Columbus Drive from August 1933) (the aerial gives 1423 against Michigan Avenue and about 1458 against the fountain; the frame is not rectified), with walks and lamp posts, turning east at its south end along the Roosevelt Road viaduct's north side to the road past the Field Museum, as the aerial shows.
 - Seventh Street (named Balbo Drive in 1934) carried from Michigan Avenue over the tracks on a viaduct, built by the same rules as the others, and on east through the park.
 - Michigan Avenue continued along the park with its east walk; gravel cross walks meeting at Buckingham Fountain.
 - Park lamp posts with a single globe about every 30 m. No photograph of the 1933 posts was used; their form is reconstructed.
 
-Not built: the outer drive by the lake north of the Field Museum, the formal gardens' own paths and the rose gardens, the 1926 parking lot at Monroe Street.
+- The Outer Drive by the lake and its half-moon before the Field Museum (T-4610, [LAKE-SHORE-DRIVE.md](LAKE-SHORE-DRIVE.md)).
+
+Not built: the formal gardens' own paths and the rose gardens, the 1926 parking lot at Monroe Street.
 
 ## The steel walk over the Inner Drive at 23rd Street
 
-The April 1933 plan writes STEEL WALK OVER DRIVE at 23rd Street. The model builds a footbridge at n −3880, in the open ground between the two parking fields where the 23rd Street viaduct comes down: a 29 m span over the 14 m Inner Drive and the fair's fence on two lattice trusses, 4.6 m over the roadway, with a straight stair at each end. Its place along the drive, its height, trusses, posts and stairs are reconstructed. The walk at 31st Street, which the plan also marks, is not built: the model's Inner Drive ends at 27th Street.
+The April 1933 plan writes STEEL WALK OVER DRIVE at 23rd Street. The model builds a footbridge at n −3880, in the open ground between the two parking fields where the 23rd Street viaduct comes down: a 29 m span over the 14 m Inner Drive and the fair's fence on two lattice trusses, 4.6 m over the roadway, with a straight stair at each end. Its place along the drive, its height, trusses, posts and stairs are reconstructed. The walk at 31st Street, which the plan also marks, is the east end of the 31st Street viaduct ([SOUTH-ACCESS.md](SOUTH-ACCESS.md)); the Inner Drive passes under it (T-4610).
 
 The Western Midway boundary walk curves past the foot of the east stair. Its old line met the side of the flight at tread 19, too low to walk underneath. The revised 5 m path meets the bottom tread at E 2020.68 m across the full 2.6 m stair width. The forecourt lamps stand 27 m apart to clear the span. These dimensions describe the reconstruction. The April plan does not establish the exact paving or lamp positions.
 

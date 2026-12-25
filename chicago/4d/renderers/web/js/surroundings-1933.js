@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import {applySurface1933,surfaceCodes,ASPHALT,CONCRETE,GRAVEL,METAL} from './ground-materials-1933.js';
 import {FarSwap} from './reach-1933.js';
-import {drive,stations,band,spaced,lineDist} from './lake-shore-drive-1933.js';
+import {drive,stations,band,spaced,lineDist,lampsAtDusk} from './lake-shore-drive-1933.js';
 
 const habs='habs_il_1106_illinois_central_station', det='detroit_publishing_illinois_central_depot',
   aerial='ilhap_cook_1938_bwq_8_50', rand='rand_mcnally_1893_downtown_views', koss='koss_century_progress_panorama_1933',
@@ -827,7 +827,7 @@ function parkDrives(field,confidence,light) {
   const post=new THREE.CylinderGeometry(.07,.1,1,light?5:6,1,true),globe=new THREE.SphereGeometry(.24,light?5:8,light?3:6);
   for(const geo of [post,globe]) geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1),1));
   const posts=new THREE.InstancedMesh(post,material(confidence,{vertexColors:false,color:0x343a35,roughness:.6,metalness:.3}),lamps.length);
-  const globes=new THREE.InstancedMesh(globe,material(confidence,{vertexColors:false,color:0xf1ead6,roughness:.3}),lamps.length);
+  const globes=new THREE.InstancedMesh(globe,lampsAtDusk(material(confidence,{vertexColors:false,color:0xf1ead6,roughness:.3})),lamps.length);
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3();
   lamps.forEach(([e,n],i)=>{
     const y=ground(e,n);

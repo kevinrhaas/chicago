@@ -124,3 +124,7 @@ northern area.
 ### The visitor's car never freezes a junction (T-4425, round 3)
 
 A car the visitor drives, or leaves in the roadway, is a loose obstacle. Room ahead of a vehicle is measured to where its nose would first touch that car's outline along its own path, so a car alongside is not "in front". A vehicle held more than 5 s by a loose car gives back the crossings, turning places and streetcar blocks it has not yet reached, and takes them again under the ordinary rules. A vehicle queued on the visitor's car gets no first-come precedence at a crossing. `test_land_drive_1933` asserts that everything within 40 m of the visitor's car moves on within a minute, except what is queued on the car itself.
+
+## Private cars on the lakefront drives (T-4610)
+
+About 175 sedans and coupes run on the public drives, one to about 95 m of lane. One loop follows the Inner Drive from Grant Park round the west side of the fair to Leif Eriksen Drive south of Oakwood Boulevard and back. Two more go down the Outer Drive, round the half-moon before the Field Museum and back. None enters the fair, none parks and none is a truck. Their way comes from `lake-shore-drive-1933.js`, not from the street network, because it runs past the measured ground. The evidence is in [LAKE-SHORE-DRIVE.md](LAKE-SHORE-DRIVE.md); the numbers are liberties (L-1933-drive-traffic-4610).

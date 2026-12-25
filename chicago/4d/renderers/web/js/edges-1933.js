@@ -8,7 +8,7 @@ import { smoothRuns } from './smooth-normals.js';
 import {parkedCar} from './approaches-1933.js';
 import {EDGES} from './edges-1933-data.js';
 import {nearRange} from './reach-1933.js';
-import {drive as publicDrive,stations,band,spaced,lineDist,skirtOf} from './lake-shore-drive-1933.js';
+import {drive as publicDrive,stations,band,spaced,lineDist,skirtOf,lampsAtDusk} from './lake-shore-drive-1933.js';
 import {applySurface1933,surfaceCodes,CAR_TRIM,ASPHALT,CONCRETE,GRAVEL,ENAMEL} from './ground-materials-1933.js';
 
 const sanborn='sanborn_1933_century_progress', guide='century_of_progress_1933_official_guide',
@@ -415,7 +415,9 @@ export async function edges1933(ground,confidence,detail) {
     const free=(e,n)=>lineDist(e,n,park)>6.8&&lineDist(e,n,approach)>5.2;
     const west=(e,n)=>free(e,n)&&!(n<-3796&&n>-3903)&&EDGES.entrances.every(([x,y])=>Math.hypot(e-x,n-y)>13);
     quads(band(at,half,half+.3,base,.13,west),curb);
-    quads(band(at,-half-.3,-half,base,.13,free),curb);
+    // The fence steps toward the drive where it clears the fair's walks: no kerb behind it.
+    const F=EDGES.fence,fenceE=n=>{ const i=F.findIndex(p=>p[1]<n); return i<1?Infinity:F[i][0]+(F[i-1][0]-F[i][0])*(n-F[i][1])/(F[i-1][1]-F[i][1]||1); };
+    quads(band(at,-half-.3,-half,base,.13,(e,n)=>free(e,n)&&e<fenceE(n)-.3),curb);
     quads(band(at,half+.3,half+2.7,base,.11,west),walk);
     const turn=stations(lower,cut);
     quads(band(turn,-half,half,base,.09),asphalt);
@@ -432,8 +434,8 @@ export async function edges1933(ground,confidence,detail) {
       footprints.push({id:'inner_drive_lamp_'+footprints.length,pts:[[e-.16,n-.16],[e+.16,n-.16],[e+.16,n+.16],[e-.16,n+.16]],top:h+4.6});
     }
     const g=surfaceCodes(W.geometry(),new Map([[asphalt,ASPHALT],[curb,CONCRETE],[walk,CONCRETE]]),CONCRETE);
-    const m=new THREE.Mesh(g,applySurface1933(material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
-      {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}));
+    const m=new THREE.Mesh(g,lampsAtDusk(applySurface1933(material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
+      {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}),'step(.75,vColor.r)'));
     m.name='context:fair:edges:drive-walks';
     m.receiveShadow=true;
     pieces.push({mesh:m,record:record('lakefront_drive_kerbs_1933','Inner Drive and Leif Eriksen Drive · kerbs, walks and lamps',

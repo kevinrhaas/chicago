@@ -141,4 +141,27 @@ assert.equal(EDGES.gates.length,1);
   for(const i of EDGES.fence_gaps) assert.ok([EDGES.fence[i],EDGES.fence[i+1]].every(([,n])=>n<=g.a[1]+.01&&n>=g.b[1]-.01), 'gap '+i+' inside the gate');
 }
 assert.ok(EDGES.bridge.longest_span_m<=70);
+// T-4610: the lakefront drives. The Inner Drive is one unbroken road from Grant Park to the South
+// Entrance approach, off every track and outside the fence, and the approach the cars take is the
+// one south-access-1933.js builds.
+{
+  const {driveLoops1933,driveHeight,lineDist,drive}=await import('../renderers/web/js/lake-shore-drive-1933.js');
+  const {PARK}=await import('../renderers/web/js/surroundings-1933.js');
+  const {southAccess}=await import('../renderers/web/js/south-access-1933.js');
+  const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  assert.ok(gap(drive('inner_north').axis.at(-1),EDGES.drive.axis[0])<.1 && gap(EDGES.drive.axis.at(-1),drive('inner_south').axis[0])<.1,'the Inner Drive is unbroken');
+  assert.ok(gap(drive('inner_south').axis.at(-1),EDGES.traffic.approach[0])<.1,'it joins the approach');
+  const way=[...drive('inner_north').axis,...EDGES.drive.axis,...drive('inner_south').axis];
+  for(const [e,n] of way) assert.ok(trackDist(e,n)>10,`the Inner Drive by a track at ${e},${n}`);
+  for(const [e,n] of EDGES.fence) assert.ok(lineDist(e,n,way)>5.4,`the fence on the Inner Drive at ${e},${n}`);
+  const decks=southAccess(field.sample,null,'light').decks.filter(d=>d.id.startsWith('south_access_park:deck')),y=driveHeight(field.sample);
+  const A=EDGES.traffic.approach;
+  for(let i=2;i<A.length;i++) {
+    const e=(A[i-1][0]+A[i][0])/2,n=(A[i-1][1]+A[i][1])/2,deck=decks.find(d=>inside(e+.3,n,d.pts));
+    assert.ok(deck && Math.abs(deck.heightAt(e+.3,n)-y(e,n))<.1,`a car rides the approach's deck at ${e},${n}`);
+  }
+  const loops=driveLoops1933(PARK.columbus.line);
+  assert.equal(loops.length,3);
+  for(const {pts} of loops) for(const [e,n] of pts) assert.ok(!parts.some(p=>inside(e,n,p)) && lineDist(e,n,EDGES.fence)>2,`a car through a hall or the fence at ${e},${n}`);
+}
 console.log('edges 1933 OK');

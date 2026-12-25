@@ -908,6 +908,17 @@ async function places1933(ground) {
       throw new Error(id + ': expected a clear view of the mapped ' + kind);
     out.push({ ...row(place, stand), pitch_deg: kind === 'table' ? -3 : -10 });
   }
+  // T-4610. The lakefront drives, each from its own walk, looking along the roadway.
+  for (const [id, label, sub, stand, look, keywords] of [
+    ['outer_drive_1933', 'Outer Drive (Lake Shore Drive today)', 'Grant Park, by the lake', [1702.5, -1990], [1714, -1940],
+      'lake shore drive lakeshore lsd east drive leif eriksen ericson boulevard'],
+    ['inner_drive_1933', 'Inner Drive at 31st Street', 'The motorists\u2019 way round the fair', [2280.6, -5262], [2288, -5320],
+      'lake shore drive lakeshore lsd leif eriksen ericson boulevard through traffic'],
+  ]) {
+    const place = { id, label, sub, at: look, glyph: 'arch', from: 'fair:' + id, poly: rect1904(...look, 1, 1, 0) };
+    if (!dry(stand) || !clearTo(stand, look, place, obstacles)) throw new Error(id + ': the given stand is not clear');
+    out.push({ ...row(place, stand), pitch_deg: -2, keywords });
+  }
   const byId = new Map(out.map(p => [p.id, p]));
   for (const { terms, sites } of survey.search_groups) {
     for (const id of sites) {
