@@ -590,6 +590,7 @@ export function createCardDraw(cards, room, { name = 'tree-cards', conf = 0.5, n
   mesh.castShadow = cast; mesh.receiveShadow = true;
   // A picture is never aimed at: a far tree has no card to open (street-trees.js pickAt).
   mesh.raycast = () => {};
+  mesh.userData.shapes = cards.shapes;
   return { mesh, array, buffer, room,
     dispose() { geometry.dispose(); mats.card.dispose(); mats.depth.dispose(); mats.distance.dispose(); } };
 }
