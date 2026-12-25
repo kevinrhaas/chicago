@@ -14946,7 +14946,13 @@
   "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
-  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed)."
+  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed).",
+  "high_altar": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's high altar and its reredos; form reconstructed, without figures.",
+  "side_altar": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's side altars; form reconstructed, without figures.",
+  "gothic_pulpit": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's pulpit on its column; form reconstructed.",
+  "font": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's font; form reconstructed.",
+  "altar_rail": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's altar rail, in sections; form reconstructed.",
+  "organ_case": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, the Second Presbyterian Church's organ case, a tower either side of the great window (Andreas, vol. 1); form reconstructed."
  },
  "kinds": {
   "almanac": [
@@ -20078,6 +20084,60 @@
      1904
     ],
     "model": "washboard"
+   }
+  ],
+  "high_altar": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "pulpit"
+   }
+  ],
+  "side_altar": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "pulpit"
+   }
+  ],
+  "gothic_pulpit": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "pulpit"
+   }
+  ],
+  "font": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "washbasin"
+   }
+  ],
+  "altar_rail": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "stair_rail"
+   }
+  ],
+  "organ_case": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "wardrobe"
    }
   ]
  },
