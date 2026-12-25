@@ -394,6 +394,27 @@ if(vFairFace.w>=0.) {
       fairBump-=.32*sign(cell)*rebate*step(panel,panel.yx);
       st=mix(st,st.yx,step(21.,abs(cell.x)));
       glass=.52*smoothstep(62.,65.,atlas.y);
+      // T-4621: hardware. A pull on a plate on each meeting stile at hand height, and the
+      // knuckles of three hinges on each hanging stile, sized in metres whatever the
+      // opening's size (the atlas stretches with the door; the wall's own metres do not).
+      vec2 perM=footprint/max(px,vec2(1e-5));
+      if(pxDoor<1.2 && perM.x>4. && perM.y>4.) {
+        float leaf=mod(atlas.x,112.);
+        vec2 hand=vec2(abs(leaf-56.)/perM.x,atlas.y/perM.y);
+        float stile=7./perM.x;
+        float blurM=pxDoor/perM.y;
+        vec2 plate=vec2(min(.045,stile*.36),.17)-abs(hand-vec2(stile*.5,1.08));
+        float onPlate=smoothstep(-blurM,blurM,min(plate.x,plate.y));
+        vec2 pull=vec2(min(.014,stile*.12),.11)-abs(hand-vec2(stile*.5,1.08));
+        float onPull=smoothstep(-blurM,blurM,min(pull.x,pull.y));
+        float hang=min(leaf,112.-leaf)/perM.x;
+        float knuckle=min(min(abs(hand.y-.24),abs(hand.y-1.12)),abs(hand.y-2.0));
+        float onHinge=smoothstep(-blurM,blurM,min(.016-abs(hang-.016),.06-knuckle));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.085,.06),max(onPlate,onHinge)*.9);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.36,.15),onPull);
+        glass*=1.-max(onPlate,onHinge);
+        wood*=1.-onPull;
+      }
     }
   #endif
   if(wood>.0) {
@@ -575,7 +596,7 @@ function coat(material,mode,tile) {
       .replace('#include <color_fragment>','#include <color_fragment>'+surfaces)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+bump);
   };
-  material.customProgramCacheKey=()=>key+'|fair-finish-1893-2:'+mode;
+  material.customProgramCacheKey=()=>key+'|fair-finish-1893-3:'+mode;
   material.needsUpdate=true;
 }
 
