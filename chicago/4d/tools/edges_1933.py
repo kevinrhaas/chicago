@@ -24,6 +24,7 @@ from shapely.prepared import prep
 ROOT = Path(__file__).resolve().parent.parent
 TRACE = ROOT / 'data/traces/century_progress_1933'
 OUT = ROOT / 'renderers/web/js/edges-1933-data.js'
+DRIVES = TRACE / 'drives_1933.json'  # T-4610: the drives the April plan does not carry
 
 DRIVE_GAP_M, DRIVE_WIDTH_M, LOT_VERGE_M, BALLAST_CLEAR_M = 3.0, 14.0, 3.0, 4.0
 TRACK_CLEAR_M = 5.5  # from any track centre: half a car, the step and a walk
@@ -110,6 +111,51 @@ def offset_west(points, distance):
 
 def r(v, k=2):
     return round(v, k)
+
+
+def rounded(line, passes=3):
+    """Chaikin's corner cutting: a drive's bends rounded off, its ends kept."""
+    for _ in range(passes):
+        out = [line[0]]
+        for a, b in zip(line, line[1:]):
+            out += [(a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25),
+                    (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75)]
+        line = out + [line[-1]]
+    return [[r(x), r(y)] for x, y in LineString(line).simplify(.08).coords]
+
+
+def drives(axis):
+    """T-4610: the lakefront drives of drives_1933.json, those of the Inner Drive joined to the plan's."""
+    out = []
+    for item in json.loads(DRIVES.read_text())['lines']:
+        line = [tuple(p) for p in item['line']]
+        if item.get('joins') == 'axis_start':
+            line.append(tuple(axis[0]))
+        if item.get('joins') == 'axis_end':
+            line.insert(0, tuple(axis[-1]))
+        out.append({'id': item['id'], 'name': item['name'], 'width_m': item['width_m'],
+                    'axis': rounded(line) if len(line) > 2 else [[r(x), r(y)] for x, y in line]})
+    return out
+
+
+def traffic():
+    """T-4610: the ring the East Drive's cars go round, bends rounded, and the approach the drive joins."""
+    spec = json.loads(DRIVES.read_text())['traffic']
+    ring = [tuple(p) for p in spec['ring']]
+    return {'ring': [list(ring[0])] + rounded(ring[1:-1]) + [list(ring[-1])],
+            'approach': spec['approach'], 'approach_datum': spec['approach_datum_en']}
+
+
+def drive_problems(data, rails, ballast):
+    """Each added drive clear of the railway's tracks and ballast and of the fence."""
+    problems, fence = [], LineString(data['fence'])
+    for item in data['drives']:
+        line, half = LineString(item['axis']), item['width_m'] / 2
+        for what, shape, room in (('a track', rails, 4), ('the ballast', ballast, 1), ('the fence', fence, 1.5)):
+            gap = line.distance(shape) - half
+            if gap < room:
+                problems.append(f"{item['id']} runs {gap:.1f} m from {what}")
+    return problems
 
 
 def build():
@@ -227,6 +273,7 @@ def build():
     return {
         'fence': [[r(x), r(y)] for x, y in nudged], 'fence_gaps': gaps, 'gates': gates,
         'drive': {'axis': [[r(x), r(y)] for x, y in drive_axis], 'width_m': DRIVE_WIDTH_M},
+        'drives': drives(drive_axis), 'traffic': traffic(),
         'entrances': entrances, 'lots': lots,
         'bridge': {'west': [we, wn], 'east': [ee, en], 'deck_m': bridge['deck_m'],
                    'half_m': DECK_HALF_M, 'bents': [r(t) for t in bents], 'valid': len(valid), 'longest_span_m': r(max(spans))},
@@ -252,6 +299,8 @@ def main():
     for lot in data['lots']:
         if len(lot['rows']) < 10:
             problems.append(f"{lot['id']} has only {len(lot['rows'])} rows")
+    doc = json.loads((ROOT / 'data/context/1933.json').read_text())
+    problems += drive_problems(data, tracks(doc), Polygon(doc['rail_yards']['ballast'][0]))
     if args.check:
         if not OUT.exists() or OUT.read_text() != text:
             problems.append(f'{OUT.relative_to(ROOT)} is stale; run python3 tools/edges_1933.py')

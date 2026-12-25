@@ -10,6 +10,15 @@ Stand at east 2591.5 m, north −5718.75 m, facing 260.8° with a 27° upward ti
 * [Page 47](https://archive.org/details/officialguideboo00centu/page/n54/mode/1up) shows crossed diagonals below the high windows, a dark band of narrow vertical divisions and a side projection with two light stripes that turn at the shoulder. The model includes the diagonal grille, bars, folded side returns and a continuous underside to the canopy.
 * [Page 221](https://archive.org/details/officialguideboo00centu/page/n234/mode/1up) labels the east bus entrance and the south entrance. A north opening also appears in plan. The treatment repeats on the three existing frontages by inference. The guide lists green for the dome, gold for the base, silver for the roof and red and blue for the walls. The exact shades and distribution across the wings are conjectural. The guide gives 124 feet here and 125 feet on page 47. The latter remains the roof dimension in the model.
 
+### The drum's wall (T-4572)
+
+The traced footprint gives the drum 36 corners, a regular figure of radius about 49.07 m.
+The wall above the storefront, the bands above it and the roof are now drawn on the circle
+through those corners, in 108 sides on Full and 72 on Light; the storefront base keeps the
+traced corners. The footprint, the radius and the 38.1 m height are unchanged. Reading the
+36 straight sides as the trace's own, and the wall as round, is a liberty
+(L-1933-round-forms-4572): no page cited here was measured for it.
+
 ## The long wings
 
 [Page 46](https://archive.org/details/officialguideboo00centu/page/n53/mode/1up) shows four pale courses over three, rounded ends, projecting heads and slanted supports on individual feet. The upper shelf projects farther than the lower one. The model repeats this arrangement on the long eastern faces toward the fair. The photograph identifies no compass direction, so that choice and its extent are inferred. The rear retains the earlier window arrangement.

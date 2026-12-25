@@ -101,6 +101,26 @@ for(const detail of ['full','light']) {
   if(outlines)assert.deepEqual(outlines,footprints);
   outlines=footprints;
   const n=pieces.reduce((q,r)=>q+r.mesh.geometry.attributes.position.count/3,0);
-  assert.ok(n<(detail==='light'?48000:90000));
+  // T-4572 moved this ceiling from 48,000 / 90,000 (the meshes were 45,728 / 81,298): every
+  // coach now has a lofted clerestory roof with rounded ends and round wheels on its trucks,
+  // where each had three boxes for a roof and a box for a truck, and the cars at Central
+  // Station's platforms have underframe tanks, steps and set-back sash. Measured 64,608 on
+  // Light and 118,770 on Full, in the same three draws.
+  assert.ok(n<(detail==='light'?66000:121000),`${detail}: ${n} triangles`);
   console.log(detail,n,'triangles',footprints.length,'obstacles, four camera positions');
+}
+
+// T-4572: the parked car's budget. It was 2,574 triangles on Full and 722 on Light; with round
+// wheels and tyres, a spare, round lamps and a modelled cabin behind open windows it is 4,192
+// and 1,142. The lots draw it by the hundred near the eye, so hold it there.
+{
+  const {parkedCar}=await import(new URL('js/approaches-1933.js',web));
+  for(const light of [false,true]) {
+    let n=0;
+    parkedCar({block(x,y,z){n+=10+(z>.01?2:0);},solid(){},quad(){n+=2;},tri(){n+=1;},pos:(x,y,z)=>[x,z,-y],light},0,0,1,0xff0000);
+    // T-4589: the Light fenders are turned in six chords, not four (72 triangles more: 1,214);
+    // the lots now draw at most 150 of it at once, where they drew a whole tile of up to 312.
+    assert.ok(n>(light?900:3500)&&n<=(light?1230:4300),`parked car ${light?'light':'full'}: ${n} triangles`);
+    console.log('parked car',light?'light':'full',n,'triangles');
+  }
 }
