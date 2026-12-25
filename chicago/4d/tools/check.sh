@@ -5385,6 +5385,12 @@ step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep 
   node tools/test_round_normals_1893.mjs
 step "Grand Basin sculpture keeps its measured forms, and Columbian Fountain figures are turned round (T-4570)" \
   node tools/test_basin_sculpture_1893.mjs
+step "Court of Honor statues, the Quadriga and the Administration groups wear closed round skins (T-4576)" \
+  node tools/test_fair_sculpture_skin_1893.mjs
+step "Lagoon hall domes, drums and figures follow their turned profiles (T-4576)" \
+  node tools/test_round_profile_1893.mjs
+step "State building domes, columns and carved masses are turned, Light stays cheap (T-4576)" \
+  node tools/test_state_turned_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -10667,6 +10673,44 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 # --part k/N slots.
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
+
+# T-4598: the lagoon's floodlit fronts (shore-1933.js FRONTS) are worked out from the surveyed
+# footprints by tools/shore_fronts_1933.mjs; a footprint or floodlight change that leaves the
+# table behind fails here. Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 lagoon: the floodlit fronts whose light the water carries are the ones the footprints give (T-4598)" \
+  node tools/shore_fronts_1933.mjs --check
+
+step "1933 small city pieces, rails and walks near the eye are all drawn, each once, and the far ones are not (T-4609)" \
+  node tools/test_reach_1933.mjs
+
+# Round 9 (T-4600, T-4603, T-4604, T-4608): the new 1933 modules' own tests, each a second or
+# two, and the Greyhound lanes' clearance (the planting of T-4608 stood in them until the
+# fold). Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 Belgian and Moroccan villages stand on their plots, clear of each other and of the walks into them (T-4600)" \
+  node tools/test_villages_1933.mjs
+step "1933 Fort Dearborn, the Lincoln group and the Sinclair rock keep their logs, openings and outlines (T-4604)" \
+  node tools/test_history_group_1933.mjs
+step "1933 south end: the exhibited trains, Home Planning, Johns-Manville and the Air Show keep their fronts (T-4603)" \
+  node tools/test_south_fronts_1933.mjs
+step "1933 hall borders, hedges and beds keep off walks, doors and stands (T-4608)" \
+  node tools/test_fair_grounds_1933.mjs
+step "1933 Greyhound lanes are clear of every wall, post and planting along both circuits (T-4575, T-4608)" \
+  node tools/test_bus_service_1933.mjs
+
+# T-4310 (People H25): the coachman's underarm with his arms raised (CPU, about 7 s). Raised forward
+# and out to the side, elbow straight and bent, nothing that lay under the livery coat at bind (his
+# skin, his shirt) shows at either armpit by more than 8 mm2 at LOD0 (human-pits.js CAP sinks the
+# skin over the shoulder under a close-cut coat). LOD1 is reported. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
+  node tools/qa_human_underarm_raise.mjs --check
+
+# T-4579: the 1835 town's buildings are walked into in the page: each planned from its exteriors
+# record by early.mjs on the worker, placed where buildings.js draws its model (footprint.centre_uv,
+# the plan's front on the GLB's -z), and furnished. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
+  node --test tools/test_interiors_early_entry.mjs
 
 check_summary
 exit $CHECK_FAILED

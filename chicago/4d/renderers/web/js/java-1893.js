@@ -561,8 +561,11 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
 
   // Official Views plate 96: low post ring on the oval edge, short raised
   // ridge and a deeply overhanging thatched roof with a ragged skirt.
+  // T-4576: the roof and floor follow the oval on twice as many sides
+  // (sixteen showed corners at the eave); the post ring keeps its count,
+  // and the skirt and tufts are spread over the finer sides.
   function fale(x,z,w,h) {
-    const n=light?8:16;
+    const n=light?12:32, every=light?1:2;
     const at=(i,t,y=1.61+t*(h-1.61),r=1)=>{
       const a=(i+.5)*2*PI/n;
       const f=(1-t)*r;
@@ -578,17 +581,17 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
       face(wood,at(i,0,1.39),at(i+1,0,1.39),at(i+1,0),at(i,0));
       face(straw,at(i,.976),at(i+1,.976),[x,h,z]);
       face(rope,at(i,0,1.39),[x,h-.22,z],at(i+1,0,1.39));
+      if(!light)for(let j=0;j<2;j++) {
+        const u=i+j/2;
+        face((i+j)%2?straw:rush,at(u,0,1.56),at(u+.27,0,1.25+.079*sin(3*i+j),1.018),at(u+.5,0,1.56));
+      }
       if(!light)for(let j=0;j<3;j++) {
-        const u=i+j/3;
-        face((i+j)%2?straw:rush,at(u,0,1.56),at(u+.18,0,1.25+.079*sin(3*i+j),1.018),at(u+.333,0,1.56));
-      }
-      if(!light)for(let j=0;j<5;j++) {
-        const u=i+.077+j*.198,t=.268+.16*cos(i*3.27+j*1.58);
+        const u=i+.12+j*.33,t=.268+.16*cos(i*3.27+j*1.58);
         const tuft=(a,b)=>at(a,b,1.61+b*(h-1.61),1.021);
-        face(j%3?'#b79161':'#987246',tuft(u,t),tuft(u+.064,t),tuft(u-.032,t+.22));
-        face(j%3?'#9e754e':'#b48c56',tuft(u,t+.436),tuft(u+.056,t+.436),tuft(u+.12,t+.547));
+        face(j%3?'#b79161':'#987246',tuft(u,t),tuft(u+.128,t),tuft(u-.064,t+.22));
+        face(j%3?'#9e754e':'#b48c56',tuft(u,t+.436),tuft(u+.112,t+.436),tuft(u+.24,t+.547));
       }
-      rod(at(i,0,base,.827),at(i,0,1.83,.827),.081,wood);
+      if(i%every===0)rod(at(i,0,base,.827),at(i,0,1.83,.827),.081,wood);
       face(mat,at(i,0,1.17,.834),at(i+1,0,1.17,.834),at(i+1,0,1.58,.834),at(i,0,1.58,.834));
       face(ash,at(i,0,.04,.932),at(i+1,0,.04,.932),[x,.04,z]);
       face(rope,at(i,0,base,.932),at(i+1,0,base,.932),at(i+1,0,.04,.932),at(i,0,.04,.932));

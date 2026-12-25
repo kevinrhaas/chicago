@@ -21,10 +21,13 @@
  * sleeve over it keeps its armholes as cut. Positions (and the normals round them) only; no point, face or
  * draw call is added, and weights are not changed.
  *
+ * Then the skin over each shoulder is given its corrective under a close-cut coat (CAP, People H25;
+ * kept on the geometry and laid on per person by sinkShoulders).
+ *
  * Runs once per loaded body at every level, after layOver and before bindLayers and cullHidden.
- * Returns { tucked: [{ mesh, points, max }] } on root.userData.chicagoPits.
+ * Returns { tucked: [{ mesh, points, max }], sunk?: [{ mesh, points, max }] } on root.userData.chicagoPits.
  */
-import { kit, layerRank } from './human-drape.js';
+import { kit, layerRank, HIDEABLE } from './human-drape.js';
 
 /** Points along each clip the figure is posed at. */
 export const POSES = 4;
@@ -112,6 +115,95 @@ function posesOf(root, skeleton, clips, THREE) {
   restore();
   for (const j of joints.values()) j.divideScalar(Math.max(1, mats.length));
   return { mats, joints };
+}
+
+/** People H25 (T-4310): the skin over the shoulder sinks in under a sleeved coat. With the arms
+ * raised out to the side the shoulder's linear blend draws the coat's shoulder in faster than the
+ * top of the upper arm, and the body's skin, 4 to 5 cm under the coat at bind with nearly the
+ * coat's own weights, came out through it behind the arm (tools/qa_human_underarm_raise.mjs: up to
+ * 236 mm2 on the 1904 coachman at 45 degrees with the elbow bent, 108 mm2 at LOD1). What a skinned
+ * asset would carry as a corrective shape is worked out here once per parse: every point of skin
+ * within `reach` of a shoulder joint (scaled by the shoulders' width) that has some of its weight on
+ * the arm (`arm`) and whose normal meets the coat within `cover` is to move in along its normal by
+ * `sink`, fully to `reach` and fading to nothing by `reach` + `fade`, and never past `axis` of its
+ * distance to the upper arm's bone (so the arm under the sleeve never turns inside out). Only skin
+ * the coat covers at bind moves, so nothing a visitor sees at rest changes: the neck, the hands and
+ * the cuffs keep their places.
+ *
+ * The parse's own positions are NOT moved: each person's build is fitted from the body as drawn
+ * (human-variation.js maps the body onto its kit, and carries every garment by the skin under it,
+ * by position), and skin moved before that fit dented the coat's shoulder over it. So the offsets
+ * are kept on the skin's geometry (userData.chicagoShoulderSink: vertex indices and local offsets,
+ * plain numbers so the cloth worker's delta carries them), and sinkShoulders() lays them onto a
+ * person's own varied body once its fit is made (humans.js, after vary). A body no build varies
+ * keeps its skin as drawn. */
+export const CAP = Object.freeze({ reach: 0.12, fade: 0.04, arm: 0.02, cover: 0.12, sink: 0.04, axis: 0.6 });
+/** The coats it is made for: the coachman's livery coat and the 1812 regulars' coats, cut close
+ * over a padded shoulder. A frock coat or a tailcoat (Glessner, Peck, the 1812 trader) is cut
+ * with its sleeve set lower, and sinking the skin under it let more of what is under the coat show
+ * where its sleeve parts from the body on a forward reach (the same tool, 328 to 460 mm2 on the
+ * trader at LOD1), so they keep their skin as drawn. */
+export const CAP_COATS = /_(livery_)?coat_body_lod\d+$/;
+const NOT_CAP = /frock_coat/;
+/** The near levels only, where the pit is seen at all: at LOD2 the private's coarser coat came
+ * through his collar on a reach once the skin under it lay deeper (tools/test_human_neckwear_motion.mjs). */
+export const CAP_LODS = 1;
+
+function sinkShoulderSkin(body, coats, armOf, THREE) {
+  const sk = body.skeleton, at = (n) => { const k = sk.bones.findIndex((b) => b.name === n); return k < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[k].clone().invert()); };
+  const S = { l: [at('upperarm_l'), at('lowerarm_l')], r: [at('upperarm_r'), at('lowerarm_r')] };
+  if (!S.l[0] || !S.l[1] || !S.r[0] || !S.r[1]) return { points: 0, max: 0 };
+  const scale = S.l[0].distanceTo(S.r[0]) / ADULT_SHOULDERS_M, reach = CAP.reach * scale, fade = CAP.fade * scale;
+  const casts = coats.map((c) => kit.triangleGrid(kit.bindPositions(c), Int32Array.from(c.geometry.index.array), 0.03));
+  const W = kit.weldMeshes([body]), N = kit.graphNormals(W.P, W.tris, W.G), P0 = W.P.slice();
+  const si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight;
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), line = new THREE.Line3();
+  let points = 0, max = 0;
+  const moved = [];
+  for (let g = 0; g < W.G; g++) {
+    p.fromArray(W.P, g * 3);
+    const side = p.distanceToSquared(S.l[0]) < p.distanceToSquared(S.r[0]) ? 'l' : 'r', far = p.distanceTo(S[side][0]);
+    if (far >= reach + fade) continue;
+    const i = W.members[g][0][1];
+    let arm = 0; for (let k = 0; k < 4; k++) if (armOf[si.getComponent(i, k)]) arm += sw.getComponent(i, k);
+    if (!(arm > CAP.arm)) continue;
+    const nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
+    if (!casts.some((cast) => Number.isFinite(cast(p.x + nx * 6e-4, p.y + ny * 6e-4, p.z + nz * 6e-4, nx, ny, nz, CAP.cover)))) continue;
+    line.set(S[side][0], S[side][1]).closestPointToPoint(p, true, q);
+    const d = Math.min(CAP.sink * scale * (1 - smooth((far - reach) / fade)), CAP.axis * p.distanceTo(q));
+    if (!(d > 1e-4)) continue;
+    W.P[g * 3] -= nx * d; W.P[g * 3 + 1] -= ny * d; W.P[g * 3 + 2] -= nz * d;
+    moved.push(g); points++; max = Math.max(max, d);
+  }
+  if (!points) return { points, max };
+  // Each moved point's offset in the geometry's own units (the bind matrix's inverse, as a direction).
+  const Binv = new THREE.Matrix3().setFromMatrix4(body.bindMatrix.clone().invert()), index = [], offset = [];
+  for (const g of moved) {
+    q.set(W.P[g * 3] - P0[g * 3], W.P[g * 3 + 1] - P0[g * 3 + 1], W.P[g * 3 + 2] - P0[g * 3 + 2]).applyMatrix3(Binv);
+    for (const [, i] of W.members[g]) { index.push(i); offset.push(+q.x.toPrecision(5), +q.y.toPrecision(5), +q.z.toPrecision(5)); }
+  }
+  body.geometry.userData.chicagoShoulderSink = { index, offset };
+  return { points, max: +max.toFixed(4) };
+}
+
+const sunkAttributes = new WeakSet();
+/** Lay the shoulder corrective (sinkShoulderSkin) onto a person's own body: each skin mesh of
+ * `scene` whose geometry is not `sources.get(mesh)` (the parse's, before the person's build) but
+ * a varied copy of it takes the source's offsets, once per copy (copies are shared by everyone of
+ * the same person). Returns the count of meshes changed. */
+export function sinkShoulders(scene, sources) {
+  let n = 0;
+  scene.traverse((m) => {
+    if (!m.isSkinnedMesh || m.material?.name !== 'skin') return;
+    const src = sources.get(m), sink = src?.userData?.chicagoShoulderSink, pos = m.geometry?.attributes?.position;
+    if (!sink || !pos || m.geometry === src || pos === src.attributes.position || sunkAttributes.has(pos) || pos.count !== src.attributes.position.count) return;
+    for (let k = 0; k < sink.index.length; k++) {
+      const i = sink.index[k];
+      pos.setXYZ(i, pos.getX(i) + sink.offset[k * 3], pos.getY(i) + sink.offset[k * 3 + 1], pos.getZ(i) + sink.offset[k * 3 + 2]);
+    }
+    pos.needsUpdate = true; sunkAttributes.add(pos); n++;
+  });
+  return n;
 }
 
 export function* tuckPitsSteps(root, clips = [], THREE = null) {
@@ -215,6 +307,14 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     mesh.geometry.computeBoundingSphere(); mesh.geometry.computeBoundingBox();
     report.tucked.push({ mesh: mesh.name, points: moved.length, max: +max.toFixed(4) });
     yield;
+  }
+  const body = meshes.find((m) => m.material?.name === 'skin');
+  const coats = meshes.filter((m) => m !== body && sleeves.get(m) && layerRank(m) === 4 && CAP_COATS.test(m.name ?? '') && !NOT_CAP.test(m.name ?? '') && !HIDEABLE.test(m.name ?? '')
+    && !m.material?.transparent && !(m.material?.alphaTest > 0) && m.material?.opacity !== 0);
+  if (body && coats.length && +(/_lod(\d+)$/.exec(body.name ?? '')?.[1] ?? 0) <= CAP_LODS && !body.skeleton.bones.some((b, i) => sk.bones[i] !== b)) {
+    yield;
+    const sunk = sinkShoulderSkin(body, coats, armOf, THREE);
+    if (sunk.points) report.sunk = [{ mesh: body.name, ...sunk }];
   }
   root.userData.chicagoPits = report;
   return report;

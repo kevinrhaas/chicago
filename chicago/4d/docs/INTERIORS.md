@@ -531,6 +531,32 @@ outbuilding and log house and the fort's eight buildings, among them the barrack
 officers' and commanding officer's quarters, both blockhouses and the magazine, and the
 Kinzie house.
 
+**Walked into (T-4579, 2026-12-24).** In 1835 the page enters every building whose record has
+a street door on a floor, as 1871's and 1904's are entered: `main.js` reads
+`interiors/exteriors/1835.json` (published since T-4579) and hands `interior-entry.js` one row
+per building drawn in the town, `{ early: { ex } }`, with no context kit (`contextRows: false`).
+The entry worker plans it there with `generateEarlyPlan` (`interiors/lib/early-entry.mjs`),
+then walks, assembles and furnishes it as an authored plan, 40 m out as everywhere else.
+
+- **The frame.** The exteriors' plan frame (x = u - cx, z = cy - v) is the GLB's translated
+  only, never mirrored (unlike 1904's shells): the tool now writes each footprint's
+  `centre_uv`, and `earlyRecord()` places the plan by the matrix buildings.js draws the model
+  with, refusing one drawn mirrored or tipped. `tools/test_interiors_early_entry.mjs` checks
+  every footprint corner of both scenes lands in its sidecar's box and every front door on its
+  front, and plans a sample of 1835 with doors and parts.
+- **Several parts.** A compound building (T-4108) is held by its parts' own outlines, and the
+  model and ground are cut one box a part.
+- **The door.** The entry hangs its own leaf (the house-doors layer does not draw 1835's
+  doors as leaves) and names it Front door or Back door.
+- **The pieces.** Eleven 1835 pieces draw a 3D model on computers (`models.json`, files
+  `generated/1835/`, hosted with the collection): the Art Institute's Windsor side chair
+  (1952.922), which replaces the drawn Windsor whose front supports stopped short of its arms,
+  and ten drawn pieces, `<kind>_d1835` (barrel, desk, dresser, high stool, long table, settle,
+  sideboard, plain table, water pail, wood box). The Met chest of drawers (34.100.10) ran out of
+  memory on the L4 and stays procedural until it is made.
+- **Not yet.** The Lake House frame (`hotel_under_construction`) stays shut; people are not
+  drawn indoors; 1812 joins on its own (the same path, switched on by its year).
+
 ## Buildings of several parts (T-4108)
 
 A building drawn as a main body with wings (a tavern's rear ell or cross wing, a log

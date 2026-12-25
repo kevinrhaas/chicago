@@ -522,11 +522,26 @@ function drawTower({ light, face, xy, vertex, datum, stone, trim, recess, slate,
   // The upright flag above the cross gable appears in plate 72.
   ring(4,[[21,.051],[30.27,.051,slate],[30.42,.13,gold],[30.57,0,gold]],13.24,-4.76);
   fly(u=>[13.24,-4.76,21+9.32*u],4.08,.09);
-  ring(8,[[40.91,.01],[40.91,1.24,shadow],[41.14,1.31,slate],[41.3,1.15,metal],
-    [41.92,1.34,metal],[42.34,1.21,metal],[42.88,.57,metal],[43.24,.28,metal],
-    [43.58,.19,metal],[43.83,.23,gold],[44.03,.15,gold],[45.38,.09,slate],
+  // T-4576: plate 72's bulbous cap was an octagon of five flat courses.
+  // Full turns its cornice and bulb on sixteen sides and springs the bulb
+  // through the same heights (Catmull-Rom, ends held); the thin stem and
+  // gilt knobs above stay eight-sided, as does all of it in Light.
+  const bulb=[[41.3,1.15],[41.92,1.34],[42.34,1.21],[42.88,.57],[43.24,.28],[43.58,.19]];
+  const stem=[[43.83,.23,gold],[44.03,.15,gold],[45.38,.09,slate],
     [45.46,.17,gold],[45.58,.15,gold],[45.68,.057,slate],[47.75,.057,slate],
-    [48.41,.29,gold],[49,0,gold]]);
+    [48.41,.29,gold],[49,0,gold]];
+  const eaves=[[40.91,.01],[40.91,1.24,shadow],[41.14,1.31,slate],[41.3,1.15,metal]];
+  if (light) ring(8,[...eaves,...bulb.slice(1).map(([h,r])=>[h,r,metal]),...stem]);
+  else {
+    const rows=[], at=k=>bulb[Math.max(0,Math.min(bulb.length-1,k))];
+    for (let i=1;i<bulb.length;i++) for (const t of [.5,1]) {
+      const [a,b,c,d]=[at(i-2),at(i-1),at(i),at(i+1)];
+      const mix=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-3*c[k]+d[k]-a[k])*t**3);
+      rows.push([mix(0),mix(1),metal]);
+    }
+    ring(16,[...eaves,...rows]);
+    ring(8,[bulb.at(-1),...stem]);
+  }
   if (!light) {
     for (let i=0;i<8;i++) {
       const a=i*pi/4+pi/8;
