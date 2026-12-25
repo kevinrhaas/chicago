@@ -558,12 +558,12 @@
    "anchor": "centre",
    "at": [
     -1.86,
-    -2.2
+    -2.21
    ],
    "floor_m": 0.6,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
-    1.35,
+    1.32,
     1.9
    ],
    "height_m": 1,

@@ -501,6 +501,13 @@
    "kind": "common goods",
    "what": "the turned and stacked forms of small household things",
    "opened": false
+  },
+  "pew_type": {
+   "title": "Church pews with shaped ends of the type: a scrolled or shouldered end board with a sunk or fielded panel, a capped back, a book ledge (surviving pews of the type)",
+   "date": "1840s-1870s",
+   "kind": "museum pieces",
+   "what": "the end board's outline, its panel and the back's capping; no pew of either church is known, and nothing was read off a picture",
+   "opened": false
   }
  },
  "models": {
@@ -2742,6 +2749,55 @@
     }
    },
    "reference": "church_1833"
+  },
+  "pew_scroll": {
+   "family": "seat",
+   "size": [
+    4.8,
+    0.95,
+    0.62
+   ],
+   "params": {
+    "style": "pew",
+    "ends": "scroll",
+    "panel": "lancet"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "pew_type"
+  },
+  "pew_shoulder": {
+   "family": "seat",
+   "size": [
+    4.8,
+    0.95,
+    0.62
+   ],
+   "params": {
+    "style": "pew",
+    "ends": "shoulder",
+    "panel": "round",
+    "kneeler": true
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      1.35,
+      1.35,
+      1.3
+     ]
+    }
+   },
+   "reference": "pew_type"
   },
   "settee": {
    "family": "seat",
@@ -5408,7 +5464,8 @@
    "params": {
     "profile": "compote",
     "n": 2,
-    "seg": 8
+    "seg": 8,
+    "glasses": 2
    },
    "materials": {
     "body": {
@@ -5417,6 +5474,14 @@
       0.94,
       0.89,
       0.77
+     ]
+    },
+    "glass": {
+     "wants": "bottle_glass",
+     "colour": [
+      0.8,
+      0.86,
+      0.83
      ]
     }
    },
@@ -6472,12 +6537,7 @@
      ]
     },
     "face": {
-     "wants": "paper_print",
-     "colour": [
-      0.72,
-      0.68,
-      0.58
-     ]
+     "wants": "mirror_glass"
     }
    },
    "reference": "textiles_type",
@@ -14616,16 +14676,106 @@
     "media": "media/f4c364c59a7a79d450e0b3f55bd5accc3116ddc827953339552dec38841262a5.glb",
     "bytes": 295880
    }
+  },
+  "gasolier_drawn": {
+   "family": "vessel",
+   "size": [
+    0.532,
+    0.7,
+    0.532
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/gasolier_drawn.glb",
+    "source": "reconstructed:ai-drawn reference gasolier",
+    "credit": "AI-drawn reference picture of an 1870s three- or four-arm brass gas chandelier with frosted globes (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.532,
+     0.7,
+     0.532
+    ],
+    "media": "media/cfb5678e273e486469cd1492c9d2706ab082b21595de32eb2c32a5e0ff233b67.glb",
+    "bytes": 776280
+   }
+  },
+  "bracket_lamp_drawn": {
+   "family": "vessel",
+   "size": [
+    0.116,
+    0.45,
+    0.169
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/bracket_lamp_drawn.glb",
+    "source": "reconstructed:ai-drawn reference bracket_lamp",
+    "credit": "AI-drawn reference picture of an 1870s kerosene wall bracket lamp with a glass font and chimney (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.116,
+     0.45,
+     0.169
+    ],
+    "media": "media/bf72afc49c507125c83cb91b617d43e7e4c1f7f80d9e0eb537264284ae065b16.glb",
+    "bytes": 636792
+   }
+  },
+  "lantern_drawn": {
+   "family": "vessel",
+   "size": [
+    0.158,
+    0.35,
+    0.126
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/lantern_drawn.glb",
+    "source": "reconstructed:ai-drawn reference lantern",
+    "credit": "AI-drawn reference picture of an 1870s tin and glass kerosene lantern with a wire guard and bail (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.158,
+     0.35,
+     0.126
+    ],
+    "media": "media/04e521c10ba8d26267a99a9ea027f88a1e92ce87ccb31da761a2a65e5441c8f5.glb",
+    "bytes": 579012
+   }
   }
  },
  "authored_kinds": {
   "walnut_counter": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s black walnut counters (Chicago Tribune, 1868).",
   "walnut_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s walnut shelving (Chicago Tribune, 1868).",
   "walnut_low_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s low walnut shelving (Chicago Tribune, 1868).",
-  "dress_goods_navy": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_claret": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "walnut_table": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, the tables Field, Leiter & Co.'s second-floor goods are shown on, in walnut (reconstructed).",
   "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
   "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed)."
  },
@@ -17305,6 +17455,19 @@
     "model": "parlor_chair_g1871",
     "hotel": {
      "model": "hotel_side_chair"
+    },
+    "theatre": {
+     "model": "parlor_chair_g1871",
+     "materials": {
+      "cloth": {
+       "wants": "upholstery",
+       "colour": [
+        0.55,
+        0.05,
+        0.08
+       ]
+      }
+     }
     }
    },
    {
@@ -17865,6 +18028,19 @@
         0.605,
         0.665,
         0.365
+       ]
+      }
+     }
+    },
+    "theatre": {
+     "model": "settee_gsettee_aic103857",
+     "materials": {
+      "cloth": {
+       "wants": "upholstery",
+       "colour": [
+        0.7,
+        0.09,
+        0.07
        ]
       }
      }
@@ -19238,17 +19414,17 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      },
      "top": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -19265,9 +19441,9 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -19284,85 +19460,36 @@
      "body": {
       "material": "pine_boards",
       "tint": [
-       0.46,
-       0.31,
-       0.22
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_navy": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.2,
-       0.22,
-       0.34
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_claret": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.44,
-       0.14,
-       0.16
-      ]
-     }
-    }
-   }
-  ],
-  "dress_goods_brown": [
-   {
-    "years": [
-     1840,
-     1904
-    ],
-    "model": "cloth_bolts",
-    "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.42,
-       0.3,
+       0.34,
+       0.25,
        0.2
       ]
      }
     }
    }
   ],
-  "dress_goods_grey": [
+  "walnut_table": [
    {
     "years": [
      1840,
      1904
     ],
-    "model": "cloth_bolts",
+    "model": "long_table",
     "materials": {
-     "body": {
-      "wants": "cotton_muslin",
-      "colour": [
-       0.5,
-       0.48,
-       0.45
+     "top": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
+      ]
+     },
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.34,
+       0.25,
+       0.2
       ]
      }
     }
@@ -19374,7 +19501,7 @@
      1840,
      1904
     ],
-    "model": "pew",
+    "model": "pew_scroll",
     "materials": {
      "frame": {
       "material": "pine_boards",
@@ -19393,7 +19520,7 @@
      1840,
      1904
     ],
-    "model": "pew",
+    "model": "pew_shoulder",
     "materials": {
      "frame": {
       "material": "pine_boards",
@@ -19627,5 +19754,67 @@
  "hosting": {
   "public_base": "https://pub-f67d07c4cd6144e9b478b7f268f5495d.r2.dev/",
   "note": "The generated pieces (glb) are fetched from here as glb.media (content-addressed); tools/stamp_furniture_media.py, chicago-4d-furniture-host.yml."
+ },
+ "lamp_bodies": {
+  "note": "T-4569: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims.",
+  "gas_pendant": [
+   {
+    "model": "gasolier_drawn",
+    "years": [
+     1850,
+     1895
+    ],
+    "rooms": [
+     "parlor",
+     "sitting_room",
+     "dining_room"
+    ],
+    "hang": "ceiling",
+    "anchor": [
+     0,
+     0.305,
+     0
+    ],
+    "globes": 4,
+    "glass_alpha": 1.0,
+    "glass_r": 0.116
+   }
+  ],
+  "oil_lamp_bracket": [
+   {
+    "model": "bracket_lamp_drawn",
+    "years": [
+     1860,
+     1900
+    ],
+    "hang": "wall",
+    "anchor": [
+     0,
+     0.69,
+     0.166
+    ],
+    "back": -0.5,
+    "glass_alpha": 0.5,
+    "glass_r": 0.05,
+    "glow_falloff_m": 0.08
+   }
+  ],
+  "lantern": [
+   {
+    "model": "lantern_drawn",
+    "years": [
+     1850,
+     1900
+    ],
+    "hang": "hook",
+    "anchor": [
+     0,
+     0.35,
+     0
+    ],
+    "glass_alpha": 0.5,
+    "glass_r": 0.055
+   }
+  ]
  }
 }

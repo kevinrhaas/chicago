@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Euler, Matrix4, Vector3 } from 'three';
 
 // MacMonnies' Columbian Fountain. Local +Z points toward the Republic.
 // The basin dimensions follow Flinn's Official Guide, pp. 38–40. Hull sheer,
@@ -758,6 +758,21 @@ function heralds(g,light,f) {
 }
 // Four pairs around the forward arc. The stereo cascade view shows fish
 // tails breaking the surface, raised hooves and riders leaning hard back.
+// A lock of mane or a fin: an oval run from a to b, thin across the body and broad
+// in the plane the lock sweeps through.
+function lock(g,a,b,across,broad,thin,color,light) {
+  const A=new Vector3(...a), B=new Vector3(...b), dir=B.clone().sub(A);
+  const len=dir.length();
+  if (len<1e-6) return;
+  dir.divideScalar(len);
+  const z=new Vector3().crossVectors(across,dir).normalize();
+  const x=new Vector3().crossVectors(dir,z);
+  const e=new Euler().setFromRotationMatrix(new Matrix4().makeBasis(x,dir,z),'XYZ');
+  // a flat lock needs no more sides than this, whatever its length
+  (g.raw ?? g).oval(A.add(B).multiplyScalar(.5).toArray(),[thin,len*.56,broad],color,
+    light?6:10,light?3:5,[e.x,e.y,e.z,'XYZ']);
+}
+
 function outriders(g,light,f) {
   const {mass,link,joint,arm,head}=f;
   for (const s of sides) {
@@ -774,13 +789,15 @@ function outriders(g,light,f) {
         link(p(0,1.537,.832),p(0,2.465,.691),.674,.467);
         link(p(0,2.426,.696),p(0,3.364+rise,.984),.476,.343);
         mass(p(0,2.581,.727),[.447,.676,.493]);
-        // Crest and flicked mane.
+        // Crest and flicked mane: flat, overlapping locks streaming back from the
+        // neck (T-4570; round cones read as a row of spikes).
+        const across=new Vector3(...p(1,0,0)).sub(new Vector3(...p(0,0,0)));
         for (let i=0;i<(light?3:7);i++) {
           const t=i/(light?3:7);
           const y=3.47+rise-1.39*t;
           const crest=p(.106*sin(i+2),y+.044-.399*t,.019-.134*t);
-          link(p(.09*sin(i),y,.791-.15*t),crest,.226,.117,i%2?STONE:CLOTH);
-          link(crest,p(.214*sin(i),y+.32-.514*t,-.281-.084*t),.121,.013,STONE);
+          lock(g,p(.09*sin(i),y,.791-.15*t),crest,across,.2,.085,i%2?STONE:CLOTH,light);
+          lock(g,crest,p(.214*sin(i),y+.32-.514*t,-.281-.084*t),across,.12,.05,STONE,light);
         }
         // A bent neck and long, tapered muzzle.
         const chin = .532+.174*kick;
@@ -886,14 +903,38 @@ function wake(g, light, f) {
   }
 }
 
+// T-4570: the figures were turned from six-sided rods and six-by-four ovals, so limbs read
+// as hexagonal sticks and heads as wedges from the basin rim. Every rod and oval of the barge
+// and its figures gets at least the sides its girth needs to look round at that distance;
+// a count already finer is kept. Light keeps its own, lower floor.
+export function roundCount(r, sides, stacks, light) {
+  const ring = light ? (r >= .12 ? 8 : 6) : (r >= .3 ? 20 : r >= .12 ? 16 : r >= .05 ? 12 : 8);
+  const band = light ? (r >= .12 ? 4 : 3) : (r >= .3 ? 10 : r >= .12 ? 8 : 6);
+  return [Math.max(sides, ring), Math.max(stacks, band)];
+}
+function carved(g, light) {
+  return { ...g, raw: g,
+    rod: (p, end, r0, r1, color, sides = 8, caps = true) =>
+      g.rod(p, end, r0, r1, color, roundCount(Math.max(r0, r1), sides, 0, light)[0], caps),
+    oval: (p, dims, color, sides = 10, stacks = 6, rotation) => {
+      const [ring, band] = roundCount(Math.max(...dims), sides, stacks, light);
+      return g.oval(p, dims, color, ring, band, rotation);
+    },
+  };
+}
+
 export function drawColumbia(g,light) {
   basin(g,light);
   columns(g,light);
-  barge(g,light);
-  const f = sculptor(g,light);
-  rowers(g,light,f);
-  throne(g,light,f);
-  heralds(g,light,f);
-  outriders(g,light,f);
-  wake(g,light,f);
+  // Everything from here is modelled staff: the barge and its figures (grand-basin-1893.js
+  // marks these vertices carved, so they take no masonry courses; the basin and columns do).
+  g.carvedFrom = g.count();
+  const c = carved(g,light);
+  barge(c,light);
+  const f = sculptor(c,light);
+  rowers(c,light,f);
+  throne(c,light,f);
+  heralds(c,light,f);
+  outriders(c,light,f);
+  wake(c,light,f);
 }
