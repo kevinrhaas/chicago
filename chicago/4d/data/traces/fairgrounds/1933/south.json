@@ -1783,7 +1783,7 @@
           ],
           "height_m": 17.374,
           "style": "artdeco",
-          "wall": "#f8e5c8",
+          "wall": "#5d9b8f",
           "roof": "#48768a",
           "base_m": 7.315
         },
@@ -1827,7 +1827,7 @@
           ],
           "height_m": 53.95,
           "style": "tower",
-          "wall": "#d5c59a",
+          "wall": "#4c8f84",
           "roof": "#934635",
           "base_m": 17.374
         }
