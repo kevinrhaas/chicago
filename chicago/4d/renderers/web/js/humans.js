@@ -2716,7 +2716,7 @@ export class HumanActor {
     // T-4309: a garment their record calls deerskin or silk is drawn as that, not as its body's cloth.
     wearCloths(scene, dress?.worn);
     clothHuman(scene);
-    // T-4324 (People H39): `?laceedge=filtered` filters the lace trims' net and flowers (human-thin-edge.js); off by default.
+    // T-4324 (People H39): the lace trims' net and flowers are filtered (human-thin-edge.js); on unless `?laceedge=today`.
     if (laceEdgeMode() === 'filtered') stabiliseLace(scene);
     foldRelief(scene);
     if (year >= 1920 && dress?.finery) fitPrints(scene);

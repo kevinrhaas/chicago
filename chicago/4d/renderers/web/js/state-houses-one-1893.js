@@ -3,6 +3,7 @@
 // Union News sets out the terrace boundaries. Dimensions in metres.
 // See STATE-HOUSES-ONE.md for the individual views and scale decisions.
 import { pavilionShop } from './american-pavilions-1893.js';
+import { turned, sidesFor } from './state-turned-1893.js';
 
 const ivory='#fff6e5', ashlar='#e7ddc8', buff='#d7c6aa', shadow='#a2947e';
 const iron='#394044', bronze='#755937', gold='#c49c4e', glass='#789297';
@@ -27,7 +28,9 @@ function house(args) {
     function column(x,z,r,y,h,color=ivory) {
       const cap=h-r*1.45;
       block(x,z,r*1.29,y,y+r*.47,buff);
-      const shape=loop(xy,x,z,r,light?5:9);
+      // T-4576: fourteen sides and up (nine showed their flats against the sky);
+      // six on Light, the fewest that are lit as a curve.
+      const shape=loop(xy,x,z,r,sidesFor(light,6,r,14));
       loft(shape,[1,y+r*.47],[.87,cap,color],[1.25,h-.25*r,ashlar]);
       block(x,z,1.26*r,h-.25*r,h,color);
       if(!light) {
@@ -59,11 +62,14 @@ function house(args) {
     }
     // A small projecting mass for figurative carving and raised fruit.
     function boss(x,y,z,rx,ry,rz,c) {
-      const a=Array.from({length:light?5:8},(_,i)=>{
-        const t=2*pi*i/(light?5:8);
+      // T-4576: turned through its four sections, so the lions, busts and fruit are
+      // modelled masses and not crystals.
+      const n=light?5:12;
+      const a=Array.from({length:n},(_,i)=>{
+        const t=2*pi*i/n;
         return xy(x+rx*Math.cos(t),z+rz*Math.sin(t));
       });
-      loft(a,[0.38,y-ry],[1,y-ry*.15,c],[.83,y+.52*ry,c],[0,y+ry,c]);
+      loft(a,...turned(Math.max(rx,rz),light?1:2,[[0.38,y-ry],[1,y-ry*.15,c],[.83,y+.52*ry,c],[0,y+ry,c]]));
     }
     function balusters(l,r,z,y,h) {
       const n=Math.max(2,Math.round((r-l)/(light?.72:.37)));
@@ -579,8 +585,9 @@ function newYork(...args) {
       const x=k*d, z=5.48, h=y+(d===8.08?2.19:2.31);
       loft(loop(xy,x,z,.31,light?5:8),[.73,y],[1,y+.41,shadow],[1.08,y+.49,buff]);
       block(x,z,.039,y+.49,h,bronze);
-      loft(loop(xy,x,z,.6,light?6:9),[.32,h-.42],[1,h-.18,'#34452b'],
-        [.92,h+.21,'#485830'],[.46,h+.44,'#576732']);
+      // T-4576: the clipped bay heads are turned balls, not nine-sided lanterns.
+      loft(loop(xy,x,z,.6,light?6:14),...turned(.6,light?1:3,[[.32,h-.42],[1,h-.18,'#34452b'],
+        [.92,h+.21,'#485830'],[.46,h+.44,'#576732'],[0,h+.5,'#576732']]));
     }
   }
   entry.bead(0,9.5,-.31,2.68,.102,ivory,0,pi);
@@ -597,10 +604,10 @@ function newYork(...args) {
   }
   function topiary(f,x,z,y,tall) {
     f.block(x,z,.39,y,y+1.29,ashlar);
-    const p=loop(f.xy,x,z,.42,light?4:7);
+    const p=loop(f.xy,x,z,.42,light?5:12);   // T-4576: was 4 and 7
     loft(p,[.6,y+1.29],[1,y+1.76,shadow],[1.13,y+1.88,buff]);
-    loft(p,[.77,y+1.87],[1.04,y+2.39,'#456036'],[.81,y+2.74,'#354e2e'],
-      [0,y+(tall?3.63:3.01),'#304b30']);
+    loft(p,...turned(.42,light?1:2,[[.77,y+1.87],[1.04,y+2.39,'#456036'],[.81,y+2.74,'#354e2e'],
+      [0,y+(tall?3.63:3.01),'#304b30']],true));
   }
   // The two balconies under the outer pediments stand proud of the
   // stringcourse. The lower windows have shorter, paired consoles.
@@ -869,9 +876,11 @@ function pennsylvania(...args) {
     g.balusters(-half,half,.11,6.42,1);
   }
   function statue(x,z,y,h) {
-    const p=loop(xy,x,z,h*.16,light?4:7);
-    loft(p,[.91,y],[.71,y+h*.51,ashlar],[.96,y+h*.77,ivory],[.39,y+h*.82,buff]);
-    loft(p,[.33,y+h*.8],[.51,y+h*.93,ashlar],[0,y+h,ivory]);
+    // T-4576: drapery, shoulders and head turned in one line each (they were two
+    // seven-sided cones); the views give no more of these figures than a silhouette.
+    const p=loop(xy,x,z,h*.16,light?6:12);
+    loft(p,...turned(h*.16,light?1:3,[[.91,y],[.71,y+h*.51,ashlar],[.96,y+h*.77,ivory],[.39,y+h*.82,buff]],true));
+    loft(p,...turned(h*.16,light?1:3,[[.33,y+h*.8],[.51,y+h*.93,ashlar],[0,y+h,ivory]]));
     if(!light) for(const k of sides) face(buff,
       [x+k*.11*h,y+.74*h,z],[x+k*.185*h,y+.61*h,z-.11*h],[x,y+.47*h,z-.18*h]);
   }
