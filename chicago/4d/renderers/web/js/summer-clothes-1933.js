@@ -22,10 +22,11 @@ export function summerClothes({part,role,sex,child,variant,skin,cloth,accent,lig
       (visitor && [0,1,3,5,6,8,10].includes(variant))),
     dress=female&&!work&&!police&&!soldier, print=dress&&visitor&&variant%3===1,
     short=child||(!jacket&&(dress||food||work||variant%3!==0)),
-    trouser=police||soldier||role==='waiter'?coal:role==='vendor'?0x3a4149:cloth,
+    trouser=police||soldier||role==='waiter'?coal:role==='vendor'?0x3a4149:
+      visitor&&jacket&&variant===6?linen:cloth,
     blouse=work?mix(cloth,ivory,.32):(!female&&visitor&&!jacket?[ivory,0xc8d4dd,bone][variant%3]:cloth),
     trim=police?0x18395d:accent, piped=light?6:10,
-    shoes=(work || formal)?coal:variant%3===0?oxblood:variant%3===1&&visitor?linen:0x302829,
+    shoes=(work || formal)?coal:variant%3===0?oxblood:variant%3===1&&visitor?linen:female&&visitor?0x9a7350:0x302829,
     hose=mix(skin,0xb98261,.22);
   const batches=new Map(), materials=new Map();
   // Build a single indexed surface per colour on each moving piece.

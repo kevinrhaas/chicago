@@ -46,7 +46,8 @@ const terrain = {surfaceHeight:field.sample,walkHeight:field.sample,isWater:(e,n
 const {bearingToYaw}=await import('../renderers/web/js/terrain.js');
 const move={forward:1,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
 
-for(const detail of ['full','light']){
+// --light or --full tests that setting alone.
+for(const detail of ['full','light'].filter(t=>process.argv.length<3||process.argv.includes('--'+t))){
   const original=globalThis.fetch;
   let city;
   try{
@@ -62,7 +63,10 @@ for(const detail of ['full','light']){
   assert.deepEqual(down.intersectObjects(surfaces,false).map(h=>h.object.name),['context:fair:leif_eriksen']);
   const camera=new THREE.PerspectiveCamera();
   const walker=createWalker({camera,terrain,decks:city.decks,spawn:scene.spawn});
-  walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  // T-4606. A Greyhound coach stops across a walk for fourteen seconds and drives on. It is
+  // no part of the plan, and here its clock stands still, so the walks are tested without the
+  // vehicles that move (bus-service-1933.js marks their outlines `moving`).
+  walker.setContextFootprints((e,n)=>city.footprintsNear(e,n).filter(f=>!f.moving));
   const {state}=walker;
   function walk(line){
     assert.ok(line.length>=2 && line.every(p=>p.every(Number.isFinite)));
@@ -78,6 +82,14 @@ for(const detail of ['full','light']){
       }
     }
     return null;
+  }
+  // T-4606. From the public start, straight ahead: in through the gate and across the plaza,
+  // sliding round the loudspeaker stand in the middle of the flag circle, to the far side.
+  walker.teleport(scene.spawn);
+  {
+    let seconds=0;
+    for(;state.n>-2302 && seconds<120;seconds+=.05) walker.update(.05,move);
+    assert.ok(state.n<=-2302,detail+': the walk in from the start stops at '+state.e.toFixed(1)+','+state.n.toFixed(1));
   }
   // The north entrance is now the public start. Exercise the stepped
   // Time-Fortune aisle separately from the old Hall court arrival test.

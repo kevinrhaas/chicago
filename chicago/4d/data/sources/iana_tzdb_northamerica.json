@@ -1,0 +1,12 @@
+{
+  "id": "iana_tzdb_northamerica",
+  "type": "dataset",
+  "citation": "IANA Time Zone Database, file northamerica.",
+  "url": "https://data.iana.org/time-zones/tzdb/northamerica",
+  "locator": "Rule Chicago, 1922-1966; Zone America/Chicago.",
+  "tier": 4,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-24."
+}

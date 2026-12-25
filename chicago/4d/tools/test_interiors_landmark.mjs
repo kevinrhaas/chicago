@@ -565,7 +565,10 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
       stocked('writing_room', 'library_table', 'ledger');
       stocked('business_office', 'shop_counter', 'ledger');
     } else if (name === 'Tremont') {
-      stocked('emerson', 'show_case', 'sewing_basket', 'hat_stand');
+      stocked('emerson', 'show_case', 'shop_counter', 'ledger', 'hat_stand');
+      // T-4529: hats and caps, not a milliner's workroom
+      const emerson = props.kind.filter((k, j) => plan.rooms[props.room[j]].id === 'emerson');
+      for (const piece of ['sewing_basket', 'cloth_bolts', 'work_table']) assert.ok(!emerson.includes(piece), 'emerson holds ' + piece);
       stocked('beers', 'show_case', 'coat_on_peg', 'cloth_bolts');
       stocked('north_store', 'show_case', 'hardware');
       stocked('south_store', 'show_case', 'cloth_bolts');

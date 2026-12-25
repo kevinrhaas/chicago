@@ -101,7 +101,7 @@ export function drawStalls(record,datum,bottom,api) {
     for (const s of [-1,1]) {
       const height=s>0?4.26:4.58;
       const trunk=t=>s>0?w-1.36-.78*t+.09*Math.sin(t*3.14):.165-1.33*t*t;
-      const sides=light?6:9, rings=light?14:28;
+      const sides=light?8:10, rings=light?14:28;   // T-4572: was 6 and 9 sides
       const stem=(t,j,lip)=>{
         const a=j*2*Math.PI/sides;
         const r=.124-.048*t+.035*(1-t)**12+.041*t**8+lip;

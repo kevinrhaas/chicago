@@ -542,7 +542,9 @@ export function dressPlan(plan, opts) {
     const li = layerIx.get(keyOf(r));
     if (li === undefined) continue;
     // T-4083: a room put to a business's use (business.mjs placeBusiness) takes its trade's family
-    const fam = r.use?.dressing && kit.families[r.use.dressing] ? { name: r.use.dressing, entries: kit.families[r.use.dressing] } : familyOf(kit, plan.year, r.kind);
+    const named = r.use?.dressing && kit.families[r.use.dressing] ? { name: r.use.dressing, entries: kit.families[r.use.dressing] } : familyOf(kit, plan.year, r.kind);
+    // T-4529: a room laid out by hand may leave pieces of its family out (`use.without`)
+    const fam = named && r.use?.without?.length ? { name: named.name, entries: named.entries.filter((e) => !r.use.without.includes(e.piece)) } : named;
     if (!fam) unmapped.add(r.kind);
     // Reserve space for the named business's display before placing general
     // goods. "on" names a surface tag, "each" a particular furniture model.

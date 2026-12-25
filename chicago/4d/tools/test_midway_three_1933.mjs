@@ -25,7 +25,7 @@ const ground=(e,n)=>terrain.sample(e,n);
 const sources=new Set(fs.readdirSync(new URL('data/sources/',root)).map(f=>f.replace(/\.json$/,'')));
 // Triangles per record [light, full], whether it moves, and the flags it flies.
 const plan={
-  heydey_1933:{budget:[900,1500],moves:true,flags:2},
+  heydey_1933:{budget:[1300,2700],moves:true,flags:2}, // T-4593: fence and rail, steps, name board, kiosk (was 900, 1500)
   rapids_1933:{budget:[900,1500],moves:true,flags:0},
   seminole_grounds_1933:{budget:[1800,3200],moves:false,flags:0},
   egyptian_temple_1933:{budget:[700,1600],moves:false,flags:0},
