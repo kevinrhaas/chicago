@@ -161,6 +161,17 @@ function still(geometry, start = 0, count = Infinity) {
   return g;
 }
 
+/**
+ * Lets go of a `still` geometry. Three frees a geometry's buffers with it, and these are the live
+ * mesh's own. Before that mesh is first drawn they may go (`free`): its first draw uploads them
+ * again, which is when a phone lets go of the page's copy (upload-release.js). After it they may
+ * not: the mesh would draw from nothing, and a released array could never be uploaded again.
+ */
+function letGo(g, free) {
+  if (!free) { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); g.setIndex(null); }
+  g.dispose();
+}
+
 const COPY_VERTEX = 'varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 /** The scratch is drawn at twice a tile with four samples a pixel; the sheet takes its mean. */
 const copyMaterial = (half) => new THREE.ShaderMaterial({
@@ -224,9 +235,11 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
     uniforms.uCardMap.value = map.texture; uniforms.uCardAux.value = aux.texture;
   };
 
-  /** Take every picture. Yields between trees while the town is still loading. */
+  /** Take every picture, a tree at a time with `pause` between. A newer bake ends an older one. */
+  let baking = 0;
   const bake = async (pause = () => null) => {
     if (!renderer || disposed) return;
+    const mine = ++baking, first = stats.bakes === 0;
     const t0 = performance.now();
     look = lookNow();
     const { tw, th, cellW, cellH, cols } = layout;
@@ -289,7 +302,7 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
     };
     for (let k = 0; k < total; k++) {
       const wait = pause(); if (wait) await wait;
-      if (disposed) break;
+      if (disposed || mine !== baking) break;
       const prev = { target: renderer.getRenderTarget(), face: renderer.getActiveCubeFace?.(), mip: renderer.getActiveMipmapLevel?.(),
         alpha: renderer.getClearAlpha(), auto: renderer.autoClear, shadow: renderer.shadowMap.autoUpdate, xr: renderer.xr?.enabled };
       renderer.getClearColor(clear);
@@ -300,8 +313,9 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
         renderer.autoClear = prev.auto; renderer.shadowMap.autoUpdate = prev.shadow; if (renderer.xr) renderer.xr.enabled = prev.xr;
       }
     }
-    if (!disposed) for (const rt of [map, aux]) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; }
-    for (const x of [bw, bl, copy, copyHalf, scratch, quad.geometry, ...own]) x.dispose();
+    if (!disposed && mine === baking) for (const rt of [map, aux]) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; }
+    for (const x of [bw, bl, copy, copyHalf, scratch, quad.geometry]) x.dispose();
+    for (const g of own) letGo(g, first);
     stats.bakes++; stats.bakeMs = Math.round(performance.now() - t0);
   };
 
@@ -351,7 +365,7 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
       if (!look || !renderer) return false;
       const now = lookNow();
       if (!now.some((v, i) => Math.abs(v - look[i]) > 0.06)) return false;
-      void bake();
+      void bake(nextFrame);   // a tree a frame, the walk going on
       return true;
     },
     dispose() {
@@ -362,6 +376,7 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
     },
   };
 }
+const nextFrame = () => new Promise((r) => { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => r()); else setTimeout(r, 16); });
 const NEUTRAL = new Float32Array([0.5, 0.5, 0.5, 0]);
 
 /* ---- the card --------------------------------------------------------------- */
