@@ -1871,3 +1871,16 @@ Illinois and caravels) and #3059 (the 1871 leftovers) add about 0.8 MiB more.
 The owner's decision card (recommended "Raise to 798 MB"). The allowance moves to
 **798 MiB**: 798 + 138.5 = 936.5 MiB, 17 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 30. The evening's people and furniture PRs, 798 -> 800 MiB (T-4296, 2026-12-24)
+
+Dev stood at about 794.8 MiB. The photographed faces' close-up tiles (#3251, T-4296: 408 WebP
+tiles, 3.0 MiB) read 797.82 MiB against 798 with dev under them, 0.18 MiB of headroom. Still
+in flight: furniture batch #3257 (2.24 MiB of models, which go to the media host, and 0.13 MiB
+on the site), the 90-piece furniture batch after it (taken as the same shape, about 0.2 MiB on
+the site) and the 1871 table lamps (#3259, 0.01 MiB). Together they would read about 798.2.
+
+The owner's decision card (recommended "Raise to 800 MB"; the other choices were 803, keeping
+798 and re-saving the close-ups softer for about 1.1 MiB, and keeping 798 and holding #3251).
+The allowance moves to **800 MiB**: 800 + 138.5 = 938.5 MiB, 15 MiB under the deploy's
+1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.
