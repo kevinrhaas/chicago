@@ -29194,6 +29194,18 @@ night (0.7 of the old key, not the hundredth starlight would give) and its ceili
 Moon (1.7), the fixed south-east key while the Moon is down, and the eye's exposure; the night is
 still lit for walking, and airglow and each night's weather are still unknown. L-moon-stars-4032
 records the drawing.
+**Revised:** 2026-12-25 (T-4639) — the night is drawn darker in every year but 1933. The limits
+above lit pale walls and paving like a dim blue day (the 1893 fair's staff fronts, pictures 93-92
+and 93-93 of the 2026-12-24 audit), and the owner, asked whether the shared night should fall
+darker everywhere, answered "Sure if you think it will look better". The key that is drawn is now
+0.25 of the old key on a moonless night (was 0.7) and 0.55 under a full Moon (was 1.7), and a full
+Moon brightens the night sky's own colour by 0.8 (was 1.8). Cutting the key alone left the moonless
+ground of 1812 black, so part of it is handed back as shadowless sky light: at full night the sky's
+baked fill is multiplied by 1.6, under any Moon. The eye's exposure and the hour the lamps light are unchanged, so
+every lamp, fire, lit window and star is as bright as before. Still chosen, not measured: how dark
+the unlit town falls, and how much of its light is the sky's. The old limits are kept as the
+walkable night a year's own look starts from (1933, L-1933-night-dark-4595 and its shares,
+unchanged) and the indoor lamps are scaled against (`interiors/lib/light.mjs`).
 
 ### L-moon-stars-4032 — The Moon and the stars: computed places, drawn with chosen sizes
 **Decision:** by night the sky draws the Moon where it stood at the scene's (or the Season's, or a
