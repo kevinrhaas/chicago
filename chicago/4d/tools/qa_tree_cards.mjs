@@ -107,7 +107,7 @@ try {
           read.push(`${show.padEnd(8)} col ${c} cover ${(n / span / span).toFixed(3)} rgb ${s.map((v) => Math.round(v / Math.max(1, n))).join(',')}`);
         }
       }
-      const sheets = [cards.map, cards.aux].map((rt) => {
+      const sheets = (light ? [] : [cards.map, cards.aux]).map((rt) => {
         const px = new Uint8Array(rt.width * rt.height * 4); renderer.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, px);
         const k = document.createElement('canvas'); k.width = rt.width; k.height = rt.height;
         const im = k.getContext('2d').createImageData(rt.width, rt.height);

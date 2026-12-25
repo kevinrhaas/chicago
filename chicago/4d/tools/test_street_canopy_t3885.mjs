@@ -60,11 +60,11 @@ for (const [v, shape] of forest.cards.shapes.entries()) {
 assert.equal(forest.cards.shapes[0].fromM, 44, 'the picture is taken from where the mesh takes over');
 // A mip never mixes two pictures: every tile, its half-height row and its half-size depth divide by the last mip's texel.
 for (const [tw, th] of Object.values(TILE)) assert.ok([tw, th / 2].every((t) => Number.isInteger(t / 2 ** (MAX_LOD - 1))), `${tw}x${th} mips cleanly`);
-// Twelve trees of a city, by detail, against the sheet's own reading.
-for (const [detail, mb] of [['full', 50], ['balanced', 36], ['light', 13]]) {
+// Twelve trees of a city and their burnt outlines, by detail, against the sheet's own reading.
+for (const [detail, mb] of [['full', 50], ['balanced', 36], ['light', 6]]) {
   const l = sheetLayout(12, detail);
   assert.ok(l.fits && l.W === l.cols * VIEWS * l.tw && l.cols * l.rows >= 12, `${detail}: twelve trees fit a 4096 px sheet`);
-  assert.ok(l.bytes < mb * 1048576, `${detail}: ${(l.bytes / 1048576).toFixed(1)} MB`);
+  assert.ok(l.bytes + l.woodBytes < mb * 1048576, `${detail}: ${((l.bytes + l.woodBytes) / 1048576).toFixed(1)} MB`);
 }
 const eye = new THREE.Vector3(0, 1.7, 0);
 forest.update(eye); forest.settle();

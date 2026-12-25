@@ -91,9 +91,18 @@ try {
       const card2 = read(shot(scene, camera), empty); as(mid - 8);
       const mesh2 = read(shot(scene, camera), empty);
       seasonUniforms.uChiDry.value = was;
-      out.push({ detail, bare, meshes, meshIsCard, far, cardIsCard, released, retaken: forest.cards.stats.bakes - bakes,
+      // The fire goes through: the wood alone, charred, in its own small sheet.
+      const bytes = forest.cards.stats.bytes, retaken = forest.cards.stats.bakes - bakes; let burnt = null;
+      if (!bare) {
+        forest.setBare(() => true);
+        for (let i = 0; i < 200 && forest.cards.stats.bakes < bakes + 2; i++) await new Promise((r) => setTimeout(r, 20));
+        as(mid - 8); const m = read(shot(scene, camera), empty); as(mid + 20); const c = read(shot(scene, camera), empty);
+        burnt = { cover: c.n / m.n, place: alike(c.cells, m.cells), light: c.rgb.map((v, k) => +(v / m.rgb[k]).toFixed(2)),
+          leafed: m.n / mesh.n, more: forest.cards.stats.bytes / bytes };
+      }
+      out.push({ detail, bare, meshes, meshIsCard, far, cardIsCard, released, retaken,
         cover: card.n / mesh.n, place: alike(card.cells, mesh.cells), light: card.rgb.map((v, c) => +(v / mesh.rgb[c]).toFixed(2)),
-        meshAfter: mesh2.n / mesh.n, cardAfter: card2.n / card.n, bytes: forest.cards.stats.bytes });
+        meshAfter: mesh2.n / mesh.n, cardAfter: card2.n / card.n, bytes, burnt });
       scene.remove(forest.group); forest.dispose();
     }
     return out;
@@ -108,6 +117,12 @@ try {
     assert.ok(r.released && r.retaken === 1, `${what}: retaken over released arrays`);
     assert.ok(Math.abs(r.meshAfter - 1) < 0.05, `${what}: the mesh is whole after a retake (${r.meshAfter.toFixed(2)})`);
     assert.ok(Math.abs(r.cardAfter - 1) < 0.1, `${what}: so is its picture (${r.cardAfter.toFixed(2)})`);
+    if (r.burnt) {
+      assert.ok(r.burnt.leafed < 0.6, `${what}: the fire takes the leaves (${r.burnt.leafed.toFixed(2)})`);
+      assert.ok(r.burnt.cover > 0.8 && r.burnt.place > 0.5, `${what}: burnt, its limbs stand where the mesh's do (${r.burnt.cover.toFixed(2)}, ${r.burnt.place.toFixed(2)})`);
+      r.burnt.light.forEach((v) => assert.ok(v > 0.75 && v < 1.3, `${what}: burnt, it is as dark, ${r.burnt.light}`));
+      assert.ok(r.burnt.more < 1.5, `${what}: the burnt trees' pictures are a small sheet beside the leafed ones (${r.burnt.more.toFixed(2)})`);
+    }
   }
   assert.deepEqual([...new Set(errors)], []);
   console.log('TREE CARDS BROWSER PASS');

@@ -42,7 +42,9 @@ const UPPER = 1.08;
 const UPPER_M = 70, EYE_M = 1.7;
 /** A picture's size in texels (width, height) by detail. The upper row is half as tall. Both divide
  *  by 2^MAX_LOD, so a mip texel never mixes two pictures. */
-export const TILE = { full: [128, 176], balanced: [112, 144], light: [64, 96] };
+export const TILE = { full: [128, 176], balanced: [112, 144], light: [56, 80] };
+/** Light keeps its sheet at four bits a channel (`packed`): a phone counts the pictures against the tab's own limit. */
+const packedAt = (detail) => detail === 'light';
 export const MAX_LOD = 4;
 /** Texels kept clear round each picture, at its own size. */
 const PAD = 0.04;
@@ -62,8 +64,10 @@ export function sheetLayout(n, detail = 'full', maxTexture = 4096) {
   const cols = Math.max(1, Math.min(n, Math.floor(maxTexture / w)));
   const rows = Math.max(1, Math.ceil(n / cols));
   const W = cols * w, H = rows * h;
-  // Colour at full size, depth and facing at half, each with its mips.
-  return { tw, th, cellW: w, cellH: h, cols, rows, W, H, fits: H <= maxTexture, bytes: Math.round(W * H * 4 * 1.25 * 4 / 3) };
+  // Colour at full size, depth and facing at half, each with its mips; the burnt trees' outlines, one byte a texel.
+  const texels = W * H * 4 / 3;
+  return { tw, th, cellW: w, cellH: h, cols, rows, W, H, fits: H <= maxTexture,
+    bytes: Math.round(texels * 1.25 * (packedAt(detail) ? 2 : 4)), woodBytes: Math.round(texels) };
 }
 
 /** How high (radians) over a tree's middle the lower row's eye stands, and how far from it. */
@@ -129,7 +133,7 @@ function bakeMaterial(base, leaves) {
   m.alphaToCoverage = false;
   if (leaves) m.alphaTest = PICTURE_CUT;
   m.fog = false; m.envMap = null; m.toneMapped = false;
-  const uDepth = { value: new THREE.Vector2(0, 1) };
+  const uDepth = { value: { to: new THREE.Vector4(0, 0, 1, 0), D: 1 } };
   m.userData = { uDepth };
   m.onBeforeCompile = (shader, renderer) => {
     base.onBeforeCompile.call(base, shader, renderer);
@@ -139,10 +143,10 @@ function bakeMaterial(base, leaves) {
     const cut = shader.fragmentShader.indexOf(at);
     if (cut < 0) throw new Error('tree cards: missing opaque_fragment');
     shader.fragmentShader = `layout(location = 1) out highp vec4 chiCardAux;
-uniform vec2 uCardDepth;
+uniform struct { vec4 to; float D; } uCardDepth;
 ${shader.fragmentShader.slice(0, cut)}
-  // vViewPosition is minus the view-space position, so z grows away from the camera.
-  chiCardAux = vec4(normalize(normal).xy * .5 + .5, clamp((uCardDepth.x - vViewPosition.z) / uCardDepth.y * .5 + .5, 0., 1.),
+  // vViewPosition is minus the view-space position.
+  chiCardAux = vec4(normalize(normal).xy * .5 + .5, clamp((uCardDepth.to.w - dot(vViewPosition, uCardDepth.to.xyz)) / uCardDepth.D * .5 + .5, 0., 1.),
     ${leaves ? 'clamp(chiMembrane * .5, .12, 1.)' : '0.'});
   gl_FragColor = vec4(clamp(diffuseColor.rgb, 0., 1.), 1.);
 }`;
@@ -173,14 +177,25 @@ function letGo(g, free) {
 }
 
 const COPY_VERTEX = 'varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0., 1.); }';
-/** The scratch is drawn at twice a tile with four samples a pixel; the sheet takes its mean. */
-const copyMaterial = (half) => new THREE.ShaderMaterial({
+/**
+ * The scratch is drawn at twice a tile with four samples a pixel; the sheet takes its mean. `what`:
+ * the colour, the half-size `aux`, or a burnt tree's `wood`, its cover alone.
+ *
+ * Packed, four bits a channel hold the colour's square root (its darks are where leaves live) and
+ * the aux with its neutral on a whole step, each dithered so a flat colour stays flat at a distance.
+ */
+const DITHER = `
+vec4 chiDither(vec4 v) { return clamp(v + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)) + vec4(0., .31, .57, .83))) - .5) / 15., 0., 1.); }`;
+const copyMaterial = (what, packed) => new THREE.ShaderMaterial({
   uniforms: { uFrom: { value: null } }, depthTest: false, depthWrite: false, toneMapped: false,
   vertexShader: COPY_VERTEX,
-  fragmentShader: half ? `uniform sampler2D uFrom; varying vec2 vAt;
-void main() { vec2 p = 1. / vec2(textureSize(uFrom, 0));
-  gl_FragColor = .25 * (texture2D(uFrom, vAt + p) + texture2D(uFrom, vAt - p) + texture2D(uFrom, vAt + vec2(p.x, -p.y)) + texture2D(uFrom, vAt + vec2(-p.x, p.y))); }`
-    : 'uniform sampler2D uFrom; varying vec2 vAt; void main() { gl_FragColor = texture2D(uFrom, vAt); }',
+  fragmentShader: `uniform sampler2D uFrom; varying vec2 vAt;${DITHER}
+void main() { ${what === 'aux' ? `vec2 p = 1. / vec2(textureSize(uFrom, 0));
+  gl_FragColor = .25 * (texture2D(uFrom, vAt + p) + texture2D(uFrom, vAt - p) + texture2D(uFrom, vAt + vec2(p.x, -p.y)) + texture2D(uFrom, vAt + vec2(-p.x, p.y)));
+  ${packed ? 'gl_FragColor = chiDither((gl_FragColor * 14. + 1.) / 15.);' : ''}`
+    : what === 'wood' ? 'gl_FragColor = vec4(texture2D(uFrom, vAt).a);'
+      : `gl_FragColor = texture2D(uFrom, vAt);
+  ${packed ? 'float a = gl_FragColor.a; gl_FragColor = a > .02 ? vec4(chiDither(vec4(sqrt(gl_FragColor.rgb / a) * a, 0.)).rgb, a) : vec4(0.);' : ''}`} }`,
 });
 
 /**
@@ -199,67 +214,67 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
   const n = templates.length;
   const lowSpec = detail === 'light';
   const maxTexture = Math.min(8192, renderer?.capabilities?.maxTextureSize ?? 4096);
-  // T-3751: a tree the fire has been through is its wood alone. Those pictures are a second set of
-  // rows, taken the first time a fire bares a tree and not before.
-  let bareRows = false;
-  let layout = sheetLayout(n, detail, maxTexture);
+  const packed = packedAt(detail);
+  const layout = sheetLayout(n, detail, maxTexture);
   const uniforms = {
-    uCardMap: { value: null }, uCardAux: { value: null },
+    uCardMap: { value: null }, uCardAux: { value: null }, uCardWood: { value: null },
     uCardGrid: { value: new THREE.Vector4() },
     uCardShape: { value: templates.map((t) => new THREE.Vector4(t.shape.R, t.shape.H, t.shape.crown[0], t.shape.crown[3])) },
     uCardCrown: { value: templates.map((t) => new THREE.Vector4(t.shape.crown[1], t.shape.crown[2], t.shape.seen[0][0], t.shape.seen[1][0])) },
     uCardSpan: { value: templates.map((t) => new THREE.Vector4(t.shape.seen[0][1], t.shape.seen[0][2], t.shape.seen[1][1], t.shape.seen[1][2])) },
     uCardFrom: { value: templates[0]?.shape.fromM ?? 44 },
-    uCardRows: { value: n },
     uCardBare: { value: new THREE.Vector3(0.16, 0.13, 0.1) },
   };
   const stats = { templates: n, bytes: 0, bakes: 0, bakeMs: 0, layout };
-  let map = null, aux = null, look = null, disposed = false;
+  // T-3751: a tree the fire has been through is its wood alone. `wood` is that outline and nothing
+  // else (charred wood is one colour), taken the first time a fire bares a tree and not before.
+  let map = null, aux = null, wood = null, look = null, disposed = false;
 
-  const target = (W, H, srgb, name) => {
-    const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: true,
-      minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  const target = (W, H, name, { srgb = false, ...of } = {}) => {
+    const rt = new THREE.WebGLRenderTarget(W, H, { type: packed ? THREE.UnsignedShort4444Type : THREE.UnsignedByteType, depthBuffer: false,
+      generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, ...of });
     if (srgb) rt.texture.colorSpace = THREE.SRGBColorSpace;
     rt.texture.name = name;
     return rt;
   };
-  const allocate = () => {
-    layout = sheetLayout(bareRows ? 2 * n : n, detail, maxTexture);
-    stats.layout = layout; stats.bytes = renderer ? layout.bytes : 0;
-    if (!layout.fits) problems.push(`tree cards: ${n} trees do not fit a ${maxTexture} px sheet`);
-    uniforms.uCardGrid.value.set(layout.cols, layout.rows, layout.tw, layout.th);
-    if (!renderer) return;
-    map?.dispose(); aux?.dispose();
-    map = target(layout.W, layout.H, true, 'tree_cards');
-    aux = target(layout.W / 2, layout.H / 2, false, 'tree_cards_depth');
+  if (!layout.fits) problems.push(`tree cards: ${n} trees do not fit a ${maxTexture} px sheet`);
+  uniforms.uCardGrid.value.set(layout.cols, layout.rows, layout.tw, layout.th);
+  if (renderer) {
+    stats.bytes = layout.bytes;
+    map = target(layout.W, layout.H, 'tree_cards', { srgb: !packed });
+    aux = target(layout.W / 2, layout.H / 2, 'tree_cards_depth');
     uniforms.uCardMap.value = map.texture; uniforms.uCardAux.value = aux.texture;
-  };
+  }
 
-  /** Take every picture, a tree at a time with `pause` between. A newer bake ends an older one. */
-  let baking = 0;
-  const bake = async (pause = () => null) => {
+  /**
+   * Take every picture, a tree at a time with `pause` between; `burnt`, the outlines of the wood
+   * alone. A newer bake ends an older one of its own kind.
+   */
+  const baking = { leafed: 0, burnt: 0 };
+  const bake = async (pause = () => null, burnt = false) => {
     if (!renderer || disposed) return;
-    const mine = ++baking, first = stats.bakes === 0;
+    const kind = burnt ? 'burnt' : 'leafed', mine = ++baking[kind], first = stats.bakes === 0;
     const t0 = performance.now();
-    look = lookNow();
+    if (!burnt) look = lookNow();
     const { tw, th, cellW, cellH, cols } = layout;
     const bw = bakeMaterial(woodMat, false), bl = bakeMaterial(leafMat, true);
     const scratch = new THREE.WebGLRenderTarget(tw * 2, th * 2, { count: 2, samples: 4, type: THREE.UnsignedByteType,
       depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     scratch.textures[0].colorSpace = THREE.SRGBColorSpace;
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
-    const copy = copyMaterial(false), copyHalf = copyMaterial(true);
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copy); quad.frustumCulled = false;
+    // Where each picture goes: the sheet, its material, the scratch it is read from, how much smaller it is.
+    const copies = burnt ? [[wood, copyMaterial('wood'), scratch.textures[0], 1]]
+      : [[map, copyMaterial('colour', packed), scratch.textures[0], 1], [aux, copyMaterial('aux', packed), scratch.textures[1], 2]];
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copies[0][1]); quad.frustumCulled = false;
     const copyScene = new THREE.Scene(); copyScene.add(quad);
     const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const own = [];
-    const clear = new THREE.Color();
-    const total = bareRows ? 2 * n : n;
+    const clear = new THREE.Color(), across = new THREE.Vector3();
     const draw = (k) => {
-      const t = templates[k % n], bare = k >= n;
+      const t = templates[k];
       const { R, H } = t.shape;
       const parts = [[t.wood, bw]];
-      if (!bare && t.leaves.count > 3) parts.push([t.leaves, bl]);
+      if (!burnt && t.leaves.count > 3) parts.push([t.leaves, bl]);
       const meshes = parts.map(([part, mat]) => {
         const g = still(part.geometry, part.start, part.count); own.push(g);
         const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; scene.add(mesh);
@@ -269,7 +284,6 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
       const x0 = (k % cols) * cellW, y0 = Math.floor(k / cols) * cellH;
       for (let row = 0; row < 2; row++) {
         const { el, far } = eyeOf(H, t.shape.fromM, row), [hx, lo, hi] = t.shape.seen[row];
-        for (const m of [bw, bl]) m.userData.uDepth.value.set(far, D);
         // The tile's frame, a clear rim included, on the plane through the tree's middle.
         const near = Math.max(0.5, far - D - 1), k0 = near / far, rim = PAD / (1 - 2 * PAD);
         for (let v = 0; v < VIEWS; v++) {
@@ -279,6 +293,13 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
           cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
           cam.position.set(Math.sin(a) * Math.cos(el) * far, H / 2 + Math.sin(el) * far, Math.cos(a) * Math.cos(el) * far);
           cam.up.set(0, 1, 0); cam.lookAt(0, H / 2, 0);
+          // How far a texel stands before the tree's middle: at eye level off the upright plane through
+          // its axis, where a trunk and the sky beside it both read nought, so no bearing moves a trunk.
+          cam.updateMatrixWorld();
+          across.set(Math.sin(a) * (row ? Math.cos(el) : 1), row ? Math.sin(el) : 0, Math.cos(a) * (row ? Math.cos(el) : 1));
+          const start = cam.position.dot(across) - (H / 2) * across.y;
+          across.transformDirection(cam.matrixWorldInverse);
+          for (const m of [bw, bl]) { m.userData.uDepth.value.to.set(across.x, across.y, across.z, start); m.userData.uDepth.value.D = D; }
           renderer.setRenderTarget(scratch);
           renderer.setClearColor(0x000000, 0);
           renderer.clear(true, true, false);
@@ -287,8 +308,8 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
           gl.clearBufferfv(gl.COLOR, 1, NEUTRAL);
           renderer.render(scene, cam);
           const x = x0 + v * tw, y = y0 + (row ? th : 0), h = row ? th / 2 : th;
-          const last = k === total - 1 && row === 1 && v === VIEWS - 1;
-          for (const [to, mat, tex, s] of [[map, copy, scratch.textures[0], 1], [aux, copyHalf, scratch.textures[1], 2]]) {
+          const last = k === n - 1 && row === 1 && v === VIEWS - 1;
+          for (const [to, mat, tex, s] of copies) {
             mat.uniforms.uFrom.value = tex; quad.material = mat;
             to.viewport.set(x / s, y / s, tw / s, h / s); to.scissor.copy(to.viewport); to.scissorTest = true;
             renderer.setRenderTarget(to);
@@ -300,9 +321,9 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
       }
       for (const mesh of meshes) scene.remove(mesh);
     };
-    for (let k = 0; k < total; k++) {
+    for (let k = 0; k < n; k++) {
       const wait = pause(); if (wait) await wait;
-      if (disposed || mine !== baking) break;
+      if (disposed || mine !== baking[kind]) break;
       const prev = { target: renderer.getRenderTarget(), face: renderer.getActiveCubeFace?.(), mip: renderer.getActiveMipmapLevel?.(),
         alpha: renderer.getClearAlpha(), auto: renderer.autoClear, shadow: renderer.shadowMap.autoUpdate, xr: renderer.xr?.enabled };
       renderer.getClearColor(clear);
@@ -313,8 +334,8 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
         renderer.autoClear = prev.auto; renderer.shadowMap.autoUpdate = prev.shadow; if (renderer.xr) renderer.xr.enabled = prev.xr;
       }
     }
-    if (!disposed && mine === baking) for (const rt of [map, aux]) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; }
-    for (const x of [bw, bl, copy, copyHalf, scratch, quad.geometry]) x.dispose();
+    if (!disposed && mine === baking[kind]) for (const [rt] of copies) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissorTest = false; }
+    for (const x of [bw, bl, scratch, quad.geometry, ...copies.map((c) => c[1])]) x.dispose();
     for (const g of own) letGo(g, first);
     stats.bakes++; stats.bakeMs = Math.round(performance.now() - t0);
   };
@@ -324,7 +345,7 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
     material.defines = { ...(material.defines ?? {}), CHI_CARDS: n };
     confidence?.patch(material);
     if (!depth) patchLeafLight(material, { lowSpec: true, mask: 'chiMembrane' });
-    patchCard(material, { ...uniforms, uCardBand: { value: new THREE.Vector2(near, far) } }, { depth, soft: samples, lowSpec });
+    patchCard(material, { ...uniforms, uCardBand: { value: new THREE.Vector2(near, far) } }, { depth, soft: samples, lowSpec, packed });
     return material;
   };
   const materials = new Set();
@@ -348,17 +369,17 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
     return out;
   };
 
-  allocate();
   await bake(checkpoint);
   return {
-    stats, uniforms, materialsFor, get map() { return map; }, get aux() { return aux; },
+    stats, uniforms, materialsFor, get map() { return map; }, get aux() { return aux; }, get wood() { return wood; },
     shapes: templates.map((t) => t.shape), count: n,
     /** Take the burnt trees' pictures (their wood alone), once. */
     needBare() {
-      if (bareRows) return;
-      bareRows = true;
-      allocate();
-      void bake();
+      if (wood || !renderer || disposed) return;
+      wood = target(layout.W, layout.H, 'tree_cards_wood', { format: THREE.RedFormat, type: THREE.UnsignedByteType });
+      uniforms.uCardWood.value = wood.texture;
+      stats.bytes += layout.woodBytes;
+      void bake(undefined, true);
     },
     /** Take the pictures again if the Season's own look has moved since they were taken. */
     refresh() {
@@ -370,7 +391,7 @@ export async function createTreeCards({ renderer = null, woodMat, leafMat, templ
     },
     dispose() {
       disposed = true;
-      map?.dispose(); aux?.dispose();
+      map?.dispose(); aux?.dispose(); wood?.dispose();
       for (const m of materials) m.dispose();
       materials.clear();
     },
@@ -382,7 +403,7 @@ const NEUTRAL = new Float32Array([0.5, 0.5, 0.5, 0]);
 /* ---- the card --------------------------------------------------------------- */
 
 const SHARED = /* glsl */`
-uniform vec4 uCardGrid; uniform vec2 uCardBand; uniform float uCardRows;
+uniform vec4 uCardGrid; uniform vec2 uCardBand;
 uniform vec4 uCardShape[CHI_CARDS], uCardCrown[CHI_CARDS], uCardSpan[CHI_CARDS]; uniform float uCardFrom;
 `;
 const VARY = /* glsl */`
@@ -428,7 +449,7 @@ const VERTEX = /* glsl */`
   float chiRise = smoothstep(.32, .78, asin(clamp(chiD.y, -1., 1.)));
   // A hair under zero wraps to VIEWS itself, which is the first bearing again.
   vCardView = vec4(mod(floor(chiAz), ${VIEWS}.), smoothstep(.3, .7, fract(chiAz)), chiRise, aCardB.y);
-  vCardBody = vec4(R, H, chiRow + chiBurnt * uCardRows, chiBurnt);
+  vCardBody = vec4(R, H, chiRow, chiBurnt);
   vCardLeaf = vec4(chiShape.z, uCardCrown[chiT].xy, chiShape.w * aCardB.x * (1. - chiBurnt));
   vCardYaw = vec4(cy, uCardCrown[chiT].zw); vCardSpan = uCardSpan[chiT];
   vCardFade = aCardB.w;
@@ -439,9 +460,11 @@ const VERTEX = /* glsl */`
 }
 `;
 
+/** A trunk's own colour before the fire's (`uCardBare`) is laid over it. */
+const BURNT = 'vec3(.2, .16, .12)';
 /** The two pictures either side of the eye, each read where the fragment's ray lands in it. */
 const LOOKUP = /* glsl */`
-uniform sampler2D uCardMap, uCardAux;
+uniform sampler2D uCardMap, uCardAux, uCardWood;
 vec4 chiCardTexel(vec2 uv, float view, float upper, float lod, bool deep) {
   // Clear of the tile's rim by half a texel of the mip read, so no neighbour bleeds in.
   vec2 tile = vec2(uCardGrid.z, uCardGrid.w * (upper > .5 ? .5 : 1.));
@@ -451,7 +474,21 @@ vec4 chiCardTexel(vec2 uv, float view, float upper, float lod, bool deep) {
   vec2 cell = vec2(mod(row, uCardGrid.x), floor(row / uCardGrid.x));
   vec2 px = vec2(view * tile.x, upper > .5 ? uCardGrid.w : 0.) + f * tile;
   vec2 at = (cell + px / vec2(${VIEWS}. * uCardGrid.z, 1.5 * uCardGrid.w)) / uCardGrid.xy;
-  return deep ? textureLod(uCardAux, at, max(0., lod - 1.)) : textureLod(uCardMap, at, lod);
+  bool burnt = vCardBody.w > .5;
+  if (deep) {
+    vec4 g = textureLod(uCardAux, at, max(0., lod - 1.));
+#ifdef CHI_CARD_PACKED
+    g = (g * 15. - 1.) / 14.;
+#endif
+    // Charred wood keeps the tree's own depth; its facing and leaves went with the crown.
+    return burnt ? vec4(.5, .5, g.z, 0.) : g;
+  }
+  if (burnt) return vec4(${BURNT}, 1.) * textureLod(uCardWood, at, lod).r;
+  vec4 c = textureLod(uCardMap, at, lod);
+#ifdef CHI_CARD_PACKED
+  c.rgb *= c.rgb / max(c.a, 1e-3);
+#endif
+  return c;
 }
 void chiCardView(float view, float upper, float lod, vec3 from, vec3 ray, inout vec4 colour, inout float cover, inout vec4 facing, inout vec3 at, float share) {
   float R = vCardBody.x, H = vCardBody.y, a = view * ${(2 * Math.PI / VIEWS).toFixed(8)};
@@ -461,14 +498,16 @@ void chiCardView(float view, float upper, float lod, vec3 from, vec3 ray, inout 
   vec3 v = vec3(sin(a) * cos(el), sin(el), cos(a) * cos(el)), r = vec3(cos(a), 0., -sin(a)), u = cross(v, r);
   vec3 span = upper > .5 ? vec3(vCardYaw.w, vCardSpan.zw) : vec3(vCardYaw.z, vCardSpan.xy);
   float D = length(vec2(R, H * .5));
-  float into = min(dot(ray, v), -.2), start = dot(from, v);
+  // The plane its depths are told from (bake): upright through the axis, or square to the eye above.
+  vec3 plane = upper > .5 ? v : vec3(sin(a), 0., cos(a));
+  float into = min(dot(ray, plane), -.2), start = dot(from, plane);
   // Far off the bearing it was taken from, a picture's near leaves hide what the ray would meet:
   // there it is laid flat instead of guessed at.
-  float trust = smoothstep(.84, .96, -into);
+  float trust = smoothstep(.84, .96, -dot(ray, v));
   float z = 0.; vec3 p; vec2 uv;
   for (int i = 0; i <= CHI_CARD_STEPS; i++) {
     p = from + ray * ((z - start) / into);
-    uv = vec2(dot(p, r), dot(p, u)) * away / (away - z);
+    uv = vec2(dot(p, r), dot(p, u)) * away / (away - dot(p, v));
     uv = vec2(uv.x / span.x * .5 + .5, (uv.y - span.y) / (span.z - span.y));
     // The crown's mass, not each leaf's own depth: a ray settles on it without tearing the spray.
     if (i < CHI_CARD_STEPS) z = (chiCardTexel(uv, view, upper, min(lod + CHI_CARD_WIDE, ${MAX_LOD}.), true).z * 2. - 1.) * D * trust;
@@ -520,7 +559,7 @@ vec4 chiCard(out vec3 facing, out float leaf, out vec3 at) {
 float chiCardNoise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 `;
 
-function patchCard(material, uniforms, { depth, soft, lowSpec }) {
+function patchCard(material, uniforms, { depth, soft, lowSpec, packed }) {
   const prior = material.onBeforeCompile;
   const priorKey = material.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey
     ? String(prior) : material.customProgramCacheKey();
@@ -541,7 +580,7 @@ function patchCard(material, uniforms, { depth, soft, lowSpec }) {
 }
 #endif
 #include <shadowmap_vertex>`)}`;
-    let f = `#define CHI_CARD_WIDE 2.\n#define CHI_CARD_STEPS ${depth || lowSpec ? 1 : 2}\n${depth ? '' : '#define CHI_CARD_LIT\n'}${SHARED}${VARY}${LOOKUP}
+    let f = `#define CHI_CARD_WIDE 2.\n#define CHI_CARD_STEPS ${depth || lowSpec ? 1 : 2}\n${depth ? '' : '#define CHI_CARD_LIT\n'}${packed ? '#define CHI_CARD_PACKED\n' : ''}${SHARED}${VARY}${LOOKUP}
 ${depth ? '' : 'uniform vec3 uCardBare;\nfloat chiMembrane = 0.; vec3 chiCardN; vec3 chiCardP;\n'}${shader.fragmentShader}`;
     f = f.replace('void main() {', `void main() {
   float chiN = chiCardNoise(gl_FragCoord.xy);
@@ -550,8 +589,8 @@ ${depth ? '' : 'uniform vec3 uCardBare;\nfloat chiMembrane = 0.; vec3 chiCardN; 
     f = f.replace('#include <map_fragment>', `
   vec3 chiFace; float chiLeaf; vec3 chiAt;
   vec4 chiTree = chiCard(chiFace, chiLeaf, chiAt);
-  // Bare twigs are finer than the sheet's texels: their part-cover is drawn a little heavier.
-  if (vCardLeaf.w <= 0.) chiTree.a = min(1., chiTree.a * ${depth ? '2.6' : '1.35'});
+  // Winter's twigs are finer than the sheet's texels: their part-cover is drawn a little heavier.
+  if (vCardLeaf.w <= 0.) chiTree.a = min(1., chiTree.a * ${depth ? '2.6' : '(vCardBody.w > .5 ? 1. : 1.35)'});
   ${depth ? 'diffuseColor.a = chiTree.a;' : `
   if (vCardBody.w > .5) chiTree.rgb *= uCardBare;
   diffuseColor = vec4(chiTree.rgb, chiTree.a);
@@ -582,7 +621,7 @@ ${depth ? '' : 'uniform vec3 uCardBare;\nfloat chiMembrane = 0.; vec3 chiCardN; 
     }
     shader.fragmentShader = `#define CHI_CARD_SHADE ${OWN_SHADE}\n${f}`;
   };
-  material.customProgramCacheKey = () => `${priorKey}|tree-card-${depth ? 'd' : 'c'}${soft ? 's' : ''}${lowSpec ? 'l' : ''}`;
+  material.customProgramCacheKey = () => `${priorKey}|tree-card-${depth ? 'd' : 'c'}${soft ? 's' : ''}${lowSpec ? 'l' : ''}${packed ? 'p' : ''}`;
   material.needsUpdate = true;
 }
 /** How strongly a crown shades itself, set beside its own mesh (tools/qa_tree_cards.mjs). */
