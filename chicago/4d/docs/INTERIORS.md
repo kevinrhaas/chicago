@@ -548,6 +548,12 @@ then walks, assembles and furnishes it as an authored plan, 40 m out as everywhe
   model and ground are cut one box a part.
 - **The door.** The entry hangs its own leaf (the house-doors layer does not draw 1835's
   doors as leaves) and names it Front door or Back door.
+- **The pieces.** Eleven 1835 pieces draw a 3D model on computers (`models.json`, files
+  `generated/1835/`, hosted with the collection): the Art Institute's Windsor side chair
+  (1952.922), which replaces the drawn Windsor whose front supports stopped short of its arms,
+  and ten drawn pieces, `<kind>_d1835` (barrel, desk, dresser, high stool, long table, settle,
+  sideboard, plain table, water pail, wood box). The Met chest of drawers (34.100.10) ran out of
+  memory on the L4 and stays procedural until it is made.
 - **Not yet.** The Lake House frame (`hotel_under_construction`) stays shut; people are not
   drawn indoors; 1812 joins on its own (the same path, switched on by its year).
 
