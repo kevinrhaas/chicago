@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-2804: the cloth patch for portable humans' plain garments (renderers/web/js/fabric.js).
-// It must: clothe exactly the garments of the real driver exports (never skin, hair,
-// eyes or shoes); add no texture; splice into three's own standard shader at
+// It must: clothe exactly the garments, hats and (T-4309) leathers of the real driver exports
+// (never skin, hair or eyes); add no texture; splice into three's own standard shader at
 // every anchor it names; chain beneath and above another hook (confidence.js)
 // with a program key that names the chain; and share one program across cloths.
 import fs from 'node:fs/promises';
@@ -11,7 +11,7 @@ const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', h
 const THREE = await import(threeURL);
 const data = text => `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`;
 const source = (await fs.readFile(new URL('renderers/web/js/fabric.js', here), 'utf8')).replace("from 'three'", `from '${threeURL}'`);
-const { clothFor, patchFabric, clothHuman, CLOTHS, HATS, hatBand, HAT_BAND } = await import(data(source));
+const { clothFor, patchFabric, clothHuman, CLOTHS, HATS, hatBand, HAT_BAND, HIDES, SILK, NECK_SILK, POLISH, polishOf, hideFor, hideBoxes, wornCloths, wearCloths } = await import(data(source));
 
 const materialNames = async asset => {
   const bytes = await fs.readFile(new URL(`assets/humans/web/${asset}.glb`, here));
@@ -24,7 +24,9 @@ for (const asset of ['anonymous_working_driver_1904.lod0', 'anonymous_working_dr
   const root = new THREE.Group();
   for (const name of names) root.add(new THREE.Mesh(new THREE.BufferGeometry(), Object.assign(new THREE.MeshStandardMaterial(), { name })));
   const clothed = clothHuman(root).sort();
-  assert.deepEqual(clothed, names.filter(n => n.startsWith('garment_') || (n.startsWith('headwear__') && clothFor({ name: n }))).sort(), `${asset}: exactly the garments and hats are clothed`);
+  assert.deepEqual(clothed, names.filter(n => n.startsWith('garment_') || (/^(headwear__|footwear|accessory__)/.test(n) && clothFor({ name: n }))).sort(), `${asset}: exactly the garments, hats and leathers are clothed`);
+  assert(clothed.some(n => n.startsWith('footwear')), `${asset}: their shoes are leather (T-4309)`);
+  for (const n of clothed) assert(!/^(skin|hair|eyes)/.test(n), `${asset}: ${n} is no cloth`);
   assert(clothed.length >= 3, `${asset}: shirt, waistcoat and trousers`);
   root.traverse(o => { if (o.isMesh) assert.equal(o.material.map ?? null, null, 'no texture added'); });
   console.log(`${asset}: clothed ${clothed.join(', ')}`);
@@ -32,7 +34,7 @@ for (const asset of ['anonymous_working_driver_1904.lod0', 'anonymous_working_dr
 assert.equal(clothFor({ name: 'garment_outer__waistcoat_wool' }), CLOTHS.wool);
 assert.equal(clothFor({ name: 'garment_upper__shirt_linen' }), CLOTHS.linen);
 assert.equal(clothFor({ name: 'garment_lower__highwaist_pantaloons' }), CLOTHS.cotton_twill);
-for (const name of ['skin', 'hair__makehuman_short04', 'footwear__closed_leather_shoes', 'eyes__iris', '', 'headwear__plume_white_1812', 'accessory__picture_hat_trim_t3553']) assert.equal(clothFor({ name }), null, name);
+for (const name of ['skin', 'hair__makehuman_short04', 'eyes__iris', 'accessory__braces_brown', 'accessory__gilt_buttons', '', 'headwear__plume_white_1812', 'accessory__picture_hat_trim_t3553']) assert.equal(clothFor({ name }), null, name);
 // T-3553 round 8: hats have their own surfaces (felt, silk plush, straw, a grosgrain band; caps of linen, a knitted tuque of wool).
 for (const [name, cloth] of [['headwear__derby_felt', HATS.felt], ['headwear__lady_hat_black', HATS.felt], ['headwear__round_hat_t3522', HATS.felt],
   ['headwear__silk_top_hat_1904', HATS.plush], ['headwear__top_hat_black', HATS.plush], ['headwear__toque_hat_t3522', HATS.plush],
@@ -85,10 +87,74 @@ for (const marker of ['chiFabricPerturb( - vViewPosition', 'roughnessFactor = cl
   assert.equal(shader.fragmentShader.split(marker).length, 2, `spliced once: ${marker}`);
 }
 assert(shader.vertexShader.includes('vChiFabricP = position;'));
-assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiFabric', 'chiFabricWear', 'chiFin', 'chiFinBand', 'chiFinBandRgb', 'chiFinPat', 'chiFinPatRgb']);
+assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiFabric', 'chiFabricWear', 'chiFin', 'chiFinBand', 'chiFinBandRgb', 'chiFinPat', 'chiFinPatRgb', 'chiHide', 'chiHideBox', 'chiLustre']);
+// T-4309: a cloth is no hide and has no lustre (drawn as before).
+assert(shader.uniforms.chiHide.value.toArray().every(v => v === 0) && shader.uniforms.chiHideBox.value.toArray().every(v => v === 0) && shader.uniforms.chiLustre.value === 0, 'a wool is no hide');
 // T-3553: a plain cloth's finery is all zeros (drawn exactly as before).
 assert(shader.uniforms.chiFin.value.toArray().every(v => v === 0) && shader.uniforms.chiFinPat.value.x === 0, 'no finery by default');
-assert.equal(wool.customProgramCacheKey(), 'chicago4d-confidence|chicago-fabric-v2', 'the key names the chain');
+assert.equal(wool.customProgramCacheKey(), 'chicago4d-confidence|chicago-fabric-v3', 'the key names the chain');
+
+// T-4309 (People H24): leather, deerskin and silk, in the same program.
+{
+  for (const [name, hide] of [['footwear__black_boots', HIDES.leather], ['footwear__brown_work_boots_1904', HIDES.leather], ['footwear', HIDES.leather],
+    ['footwear__moccasins_smoked_1812', HIDES.buckskin], ['garment_lower__trousers_deerskin_1812', HIDES.buckskin],
+    ['accessory__belt_leather_1904', HIDES.strap], ['accessory__black_leather_1812', HIDES.strap], ['accessory__cartridge_box_black', HIDES.strap],
+    ['accessory__leather_stock_black', HIDES.strap], ['accessory__crossbelts_white', HIDES.buff]]) {
+    assert.equal(hideFor(name), hide, name); assert.equal(clothFor({ name }), hide, name);
+  }
+  for (const name of ['garment_outer__frock_coat_black', 'accessory__silk_tie_black', 'headwear__derby_felt', 'skin', 'accessory__braces_black_1904']) assert.equal(hideFor(name), null, name);
+  // polish is the export's own roughness: a gentleman's boot full, a settler's shoe almost none
+  assert.equal(polishOf(.32), 1); assert.equal(polishOf(POLISH.bright), 1); assert.equal(polishOf(.88), POLISH.least);
+  assert(polishOf(.45) > polishOf(.5) && polishOf(.5) > polishOf(.55), 'duller as the export is rougher');
+  const hideOf = (name, roughness, userData = {}) => {
+    const m = Object.assign(new THREE.MeshStandardMaterial({ roughness }), { name, userData });
+    patchFabric(m);
+    return { m, sh: compile(m) };
+  };
+  const boot = hideOf('footwear__black_boots', .38), work = hideOf('footwear__closed_leather_shoes', .88), moc = hideOf('footwear__moccasins_smoked_1812', .8);
+  const [bg, bc, bp, bn] = boot.sh.uniforms.chiHide.value.toArray(), [wg, wc, wp, wn] = work.sh.uniforms.chiHide.value.toArray();
+  assert(bp === 1 && bn === 0 && wp === POLISH.least && wg > bg && wc > bc && wn === 0, 'a worked shoe has less polish, more grain and deeper creases');
+  assert.deepEqual(moc.sh.uniforms.chiHide.value.toArray(), [...HIDES.buckskin.hide], 'a deerskin has a nap and no polish');
+  assert(moc.m.roughness >= HIDES.buckskin.rough && boot.m.roughness === .38, 'a nap is matt; a boot keeps its own roughness');
+  assert.equal(boot.sh.fragmentShader, compile(wool).fragmentShader.replace('// prior\n', ''), 'a leather is drawn by the cloths\' one program');
+  for (const marker of ['if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 )', 'roughnessFactor = clamp( roughnessFactor + chiHideRough, 0.16, 1.0 );',
+    'reflectedLight.directSpecular *= chiLus;']) assert.equal(boot.sh.fragmentShader.split(marker).length, 2, `spliced once: ${marker}`);
+  // a silk's lustre: a tie, a top hat's plush, a dress the record calls silk; never a wool or a hide
+  assert(NECK_SILK.lustre > 0 && HATS.plush.lustre > 0 && SILK.lustre > 0 && !CLOTHS.wool.lustre && !CLOTHS.cotton_twill.lustre && !HATS.felt.lustre && !HIDES.leather.lustre);
+  assert.equal(hideOf('accessory__silk_tie_black', .45).sh.uniforms.chiLustre.value, NECK_SILK.lustre);
+  // the foot of a tall boot is the lower of its two pieces, whichever is met first
+  for (const order of [[0, 1], [1, 0]]) {
+    const m = Object.assign(new THREE.MeshStandardMaterial(), { name: 'footwear__black_top_boots' });
+    const piece = (y0, y1, z0, z1) => new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-.1, y0, z0, .1, y1, z1, 0, y0, z1], 3)), m);
+    const pieces = [piece(-.95, -.8, -.11, .17), piece(-.87, -.5, -.15, .06)], root = new THREE.Group();
+    root.add(pieces[order[0]], pieces[order[1]]);
+    assert.equal(hideBoxes(root), 1);
+    const [y, z, k, w] = m.userData.chiHideBox;
+    assert(Math.abs(y + .95) < 1e-6 && Math.abs(z + .11) < 1e-6 && Math.abs(k - 1 / .28) < 1e-4 && w === 0, 'measured on the foot');
+    assert.equal(hideBoxes(root), 0, 'measured once');
+    clothHuman(root);
+    assert.deepEqual(compile(m).uniforms.chiHideBox.value.toArray(), m.userData.chiHideBox);
+  }
+  // what a record's words say a garment is made of (wornCloths), by the garment they name
+  assert.deepEqual(wornCloths('a natural straw hat with a brown band; a suit of smoked deer-skin, hunting shirt and trousers; a leather belt; pale moccasins'), { lower: 'buckskin', upper: 'buckskin' });
+  assert.deepEqual(wornCloths('a shirt of red-and-white check; a breechcloth of black stroud; smoked deerskin leggings; a leather belt'), { lower: 'buckskin' });
+  assert.deepEqual(wornCloths('a black silk dress and a check apron'), { upper: 'silk', lower: 'silk' });
+  for (const worn of ['a black silk neckerchief; a blue calico shirt', 'grey trousers and a black silk hat', 'a leather belt; loose natural linen trousers', '', null, undefined]) assert.deepEqual(wornCloths(worn), {}, String(worn));
+  const figure = new THREE.Group(), named = (name) => { const m = Object.assign(new THREE.MeshStandardMaterial(), { name }); figure.add(new THREE.Mesh(new THREE.BufferGeometry(), m)); return m; };
+  const dressTop = named('garment_upper__plain_dress'), dressSkirt = named('garment_lower__plain_dress'), apron = named('garment_outer__plain_apron'), skin = named('skin');
+  wearCloths(figure, 'a black silk dress and a check apron');
+  assert.equal(clothFor(dressTop), SILK); assert.equal(clothFor(dressSkirt), SILK); assert.equal(clothFor(apron), CLOTHS.cotton_twill, 'her apron is her apron');
+  assert.equal(skin.userData.chiCloth, undefined);
+  const silk = Object.assign(new THREE.MeshStandardMaterial({ roughness: .9 }), { name: 'garment_upper__plain_dress', userData: { chiCloth: 'silk' } });
+  patchFabric(silk);
+  assert(silk.roughness === SILK.rough_to && compile(silk).uniforms.chiLustre.value === SILK.lustre, 'a silk is never as matt as a cotton');
+  const figured = named('garment_lower__lady_skirt_black'); figured.userData.chiFinery = { fin: [0, 1, 1, .6] };
+  wearCloths(figure, 'a grey figured silk dress worked with jet beads');
+  assert.equal(clothFor(figured), CLOTHS.cotton_twill, 'a silk by its finery is not silked twice');
+  const legging = named('garment_lower__leggings_stroud_scarlet_1812'), cloth = named('garment_lower__breechcloth_broadcloth_blue_1812');
+  wearCloths(figure, 'a breechcloth of blue broadcloth; smoked deerskin leggings');
+  assert.equal(clothFor(legging), HIDES.buckskin); assert.equal(clothFor(cloth), CLOTHS.wool, 'his breechcloth stays broadcloth');
+}
 
 // A hook chained above (as confidence.js chains) still sees the anchors it needs.
 for (const anchor of ['#include <begin_vertex>']) assert(shader.vertexShader.includes(anchor));
