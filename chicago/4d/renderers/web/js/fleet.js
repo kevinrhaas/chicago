@@ -39,6 +39,7 @@ import { vesselMaterial, vesselLight } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
 import { createFleetHelm, easeHeel } from './fleet-helm.js';
 import { patchRiverWater } from './river-water-1871.js';
+import { createWakes } from './wakes-1871.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -196,8 +197,12 @@ export function createFleet({
     const was = tier;
     if (!coarse && Object.hasOwn(NEAR_M, level)) tier = level;
     river?.setClouds(tier !== 'light');
+    wakes.setDetail(tier);
     if (tier !== was) retier = RETIER_S;
   };
+  // Kevin, 2026-12-25: "the boats are missing their wakes" (wakes-1871.js). routeAt is hoisted, below.
+  const wakes = createWakes({ light: vesselLight, routeAt: (route, s) => routeAt(route, s), detail: tier });
+  group.add(wakes.mesh);
   const mat = fleetMaterial(confidence);
   const depthMat = fleetDepthMaterial();
   const rope = fleetRopeMaterial();
@@ -402,6 +407,8 @@ export function createFleet({
       v.d = Math.hypot(v.pose.e - ce, v.pose.n - cn);
     }
     helm.update(dt, camera, { pilotNow: pilot()?.craft ?? null });
+    const sailingNow = day && !winter && fireMin === null;
+    wakes.update(dt, camera, vessels, (v) => !!v.rec.route && sailingNow && !helm.isAway(v), helm.isAway);
     // The nearest take the full template, coming in over a band whose outer edge is the near
     // reach or, where more hulls than the cap lie inside it, the cap-th nearest's distance (which
     // moves smoothly as the visitor walks, so no hull leaves the near set at a stroke).
@@ -649,12 +656,12 @@ export function createFleet({
   out.craftOf = (id) => { const v = byId.get(id); return v ? helm.craftOf(v) : null; };
   Object.defineProperty(out, 'nav', { get: () => helm.nav, configurable: true });
   out.helm = helm;
-  out.fleet = { routeAt, vessels, meshes, census: out.census };
+  out.fleet = { routeAt, vessels, meshes, wakes, census: out.census };
   out.dispose = () => {
     unsub?.();
     for (const m of meshes.values()) if (m) { m.mesh.geometry.dispose(); m.mesh.dispose?.(); }
     for (const set of [still, fine, moving]) set.geo.dispose();
-    mat.dispose(); rope.dispose();
+    mat.dispose(); rope.dispose(); wakes.dispose();
     helm.dispose();
   };
   group.userData.census = out.census;
