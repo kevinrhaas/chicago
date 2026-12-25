@@ -21789,27 +21789,6 @@
    {
     "years": [
      1800,
-     1859
-    ],
-    "model": "scales"
-   },
-   {
-    "years": [
-     1860,
-     1895
-    ],
-    "model": "scales_gscales_drawn"
-   },
-   {
-    "years": [
-     1896,
-     1904
-    ],
-    "model": "scales"
-   },
-   {
-    "years": [
-     1800,
      1811
     ],
     "model": "scales"
@@ -21824,6 +21803,20 @@
    {
     "years": [
      1813,
+     1859
+    ],
+    "model": "scales"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "scales_gscales_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "scales"
@@ -22876,13 +22869,6 @@
    {
     "years": [
      1813,
-     1904
-    ],
-    "model": "tool_rack"
-   },
-   {
-    "years": [
-     1800,
      1859
     ],
     "model": "tool_rack"
