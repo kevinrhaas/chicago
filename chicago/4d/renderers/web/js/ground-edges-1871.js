@@ -68,6 +68,57 @@ const ringOf = (poly) => {
   return s < 0 ? pts.reverse() : pts;   // anticlockwise in (e, n): the outside is on the right of each edge
 };
 
+const put = (S, [e, n, h, a], c, lay) => { S.pos.push(e, h, -n); S.col.push(c[0], c[1], c[2], Math.round(a * 255)); S.lay.push(lay); };
+// a quad from two cross-sections, each vertex [e, n, height, alpha], wound to face up
+const quad = (S, A, B, C, D, c, lay) => {
+  for (const [p, q, r] of [[A, B, C], [A, C, D]]) {
+    const up = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    if (Math.abs(up) < 1e-7) continue;
+    for (const v of up > 0 ? [p, q, r] : [p, r, q]) put(S, v, c, lay);
+  }
+};
+const soup = () => ({ pos: [], col: [], lay: [] });
+/** The earth on the planks of one step of a walk's side: its edge from p to q, the lot out along (oe, on). */
+const treadStep = (S, p, q, oe, on, top, c, lay) => {
+  const at = ([e, n], d, al) => [e + oe * d, n + on * d, top + 0.003, al];
+  quad(S, at(p, 0, 0.8), at(p, -TREAD_M, 0), at(q, -TREAD_M, 0), at(q, 0, 0.8), c, lay);
+};
+/**
+ * The same earth on the walks' raised stretches (street-surfaces-1871.js gradeSteps), which are laid
+ * after the ground: `laid` is where it lies on the walks under them. Made out here so that what is
+ * kept until the streets exist is that short list alone: a function made inside groundEdges keeps
+ * the whole ground build's working arrays with it, 100 MB and more through the city's load.
+ */
+function raisedTread(laid, level, seg) {
+  return (floors) => {
+    const S = soup(); const at = binned(laid);
+    floors.forEach((f, i) => {
+      // of a stretch raised two steps only its top one: the step under it is the next floor's support
+      const up = floors[i + 1];
+      if (!(f.y > level + 0.05)) return;             // a stone crossing's ribbon, not a raised walk
+      if (up && up.y > f.y && Math.hypot(up.a[0] - f.a[0], up.a[1] - f.a[1]) < 0.5) return;
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
+      if (!(L >= 0.5)) return;
+      const ue = (f.b[0] - f.a[0]) / L, un = (f.b[1] - f.a[1]) / L, half = f.width_m / 2;
+      const steps = Math.max(1, Math.ceil(L / seg));
+      for (const s of [1, -1]) {
+        const oe = -un * s, on = ue * s;
+        const pt = (t) => [f.a[0] + ue * L * t + oe * half, f.a[1] + un * L * t + on * half];
+        for (let k = 0; k < steps; k++) {
+          const m = pt((k + 0.5) / steps);
+          const under = at(m[0], m[1]).find(({ p, q, oe: e, on: n }) => {
+            if (e * oe + n * on < 0.95 || Math.abs((m[0] - p[0]) * e + (m[1] - p[1]) * n) > 0.4) return false;
+            const along = (m[0] - p[0]) * (q[0] - p[0]) + (m[1] - p[1]) * (q[1] - p[1]);
+            return along >= -0.01 && along <= (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + 0.01;
+          });
+          if (under) treadStep(S, pt(k / steps), pt((k + 1) / steps), oe, on, f.y, under.c, under.lay);
+        }
+      }
+    });
+    return S;
+  };
+}
+
 /**
  * @param {object} doc       data/landmarks/1871.json, its parks curved as the ground lays them
  * @param {object} o
@@ -82,7 +133,6 @@ const ringOf = (poly) => {
  *   the walks' raised stretches (street-surfaces-1871.js gradeSteps), which are laid later
  */
 export function groundEdges(doc, { y, wet, colour, layer, walks = null, detail = 'full' }) {
-  const soup = () => ({ pos: [], col: [], lay: [] });
   const ground = soup(), tread = soup(); let treadOn = null;
   const kinds = doc.ground_kinds ?? {};
   const seg = SEG_M[detail] ?? SEG_M.full;
@@ -98,15 +148,6 @@ export function groundEdges(doc, { y, wet, colour, layer, walks = null, detail =
     let top = null;
     for (const p of at(e, n)) if ((!top || p.rank > top.rank) && inside(p.pts, e, n)) top = p;
     return top;
-  };
-  const put = (S, [e, n, h, a], c, lay) => { S.pos.push(e, h, -n); S.col.push(c[0], c[1], c[2], Math.round(a * 255)); S.lay.push(lay); };
-  // a quad from two cross-sections, each vertex [e, n, height, alpha], wound to face up
-  const quad = (S, A, B, C, D, c, lay) => {
-    for (const [p, q, r] of [[A, B, C], [A, C, D]]) {
-      const up = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-      if (Math.abs(up) < 1e-7) continue;
-      for (const v of up > 0 ? [p, q, r] : [p, r, q]) put(S, v, c, lay);
-    }
   };
   const rgb = (k) => { const c = colour(k); return [c.r, c.g, c.b].map((x) => Math.min(255, Math.round(x * 255))); };
 
@@ -154,21 +195,22 @@ export function groundEdges(doc, { y, wet, colour, layer, walks = null, detail =
     };
     // (a beach's sand is banked by landmarks.js bankWalks, T-4630)
     const lots = polys.filter((p) => p.drawn && p.kind !== 'sand');
-    // the working grounds' own boxes first: most of the city's walks are nowhere near one
-    const strips = [];
+    // only walks near a working ground: most of the city's are nowhere near one
+    const reach = lots.reduce((B, { box }) => [Math.min(B[0], box[0]), Math.min(B[1], box[1]), Math.max(B[2], box[2]), Math.max(B[3], box[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    const near = [];
     for (const w of walks) {
       if (!w?.a || !w?.b || !(w.width_m > 0)) continue;
       const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 0.05)) continue;
       const r = w.width_m / 2;
-      strips.push({ w, L, box: [Math.min(w.a[0], w.b[0]) - r, Math.min(w.a[1], w.b[1]) - r, Math.max(w.a[0], w.b[0]) + r, Math.max(w.a[1], w.b[1]) + r] });
+      const box = [Math.min(w.a[0], w.b[0]) - r, Math.min(w.a[1], w.b[1]) - r, Math.max(w.a[0], w.b[0]) + r, Math.max(w.a[1], w.b[1]) + r];
+      if (box[2] > reach[0] - 2 && box[0] < reach[2] + 2 && box[3] > reach[1] - 2 && box[1] < reach[3] + 2) near.push({ w, L, box });
     }
-    const reach = lots.reduce((B, { box }) => [Math.min(B[0], box[0]), Math.min(B[1], box[1]), Math.max(B[2], box[2]), Math.max(B[3], box[3])], [Infinity, Infinity, -Infinity, -Infinity]);
-    const near = strips.filter(({ box }) => box[2] > reach[0] - 2 && box[0] < reach[2] + 2 && box[3] > reach[1] - 2 && box[1] < reach[3] + 2);
     const pavedAt = binned(near.filter(({ L }) => L < 2000));
     const paved = (e, n) => pavedAt(e, n).some(({ w, L }) => {
       const de = (w.b[0] - w.a[0]) / L, dn = (w.b[1] - w.a[1]) / L; const t = (e - w.a[0]) * de + (n - w.a[1]) * dn;
       return t >= 0 && t <= L && Math.abs((e - w.a[0]) * dn - (n - w.a[1]) * de) < w.width_m / 2 + 0.05;
     });
+    const laid = [];
     const earthAt = (w, L, foot, S) => {
       const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, half = w.width_m / 2;
       const steps = Math.max(1, Math.ceil(L / seg));
@@ -182,28 +224,17 @@ export function groundEdges(doc, { y, wet, colour, layer, walks = null, detail =
           const { c, lay } = lookOf(lot.kind);
           const row = (d, up, al) => [t0, t1].map((t) => { const p = pt(t, d); return [p[0], p[1], y(p[0], p[1], up), al]; });
           const [a0, a1] = row(0.012, FOOT.rise, 1), [b0, b1] = row(FOOT.mid, FOOT.midRise, 0.72), [c0, c1] = row(FOOT.out, 0, 0);
-          if (foot) { quad(foot, a0, b0, b1, a1, c, lay); quad(foot, b0, c0, c1, b1, c, lay); }
+          quad(foot, a0, b0, b1, a1, c, lay); quad(foot, b0, c0, c1, b1, c, lay);
           if (!S) continue;
-          const top = (d, al) => [t0, t1].map((t) => { const p = pt(t, d); return [p[0], p[1], w.y + 0.003, al]; });
-          const [d0, d1] = top(0, 0.8), [e0, e1] = top(-TREAD_M, 0);
-          quad(S, d0, e0, e1, d1, c, lay);
+          const p = pt(t0, 0), q = pt(t1, 0);
+          treadStep(S, p, q, oe, on, w.y, c, lay);
+          laid.push({ p, q, oe, on, c, lay, box: [Math.min(p[0], q[0]) - 0.5, Math.min(p[1], q[1]) - 0.5, Math.max(p[0], q[0]) + 0.5, Math.max(p[1], q[1]) + 0.5] });
         }
       }
     };
     const planks = detail === 'light' ? null : tread;     // a phone keeps its planks' plain edge
     for (const { w, L } of near) if (w.kind === 'walk' && Number.isFinite(w.y) && L >= 0.5) earthAt(w, L, ground, planks);
-    if (planks) treadOn = (floors) => {
-      const S = soup(); const level = near.find(({ w }) => w.kind === 'walk')?.w.y ?? Infinity;
-      floors.forEach((f, i) => {
-        // of a stretch raised two steps only its top one: the step under it is the next floor's support
-        const up = floors[i + 1];
-        if (!(f.y > level + 0.05)) return;             // a stone crossing's ribbon, not a raised walk
-        if (up && up.y > f.y && Math.hypot(up.a[0] - f.a[0], up.a[1] - f.a[1]) < 0.5) return;
-        const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
-        if (L >= 0.5) earthAt(f, L, null, S);
-      });
-      return S;
-    };
+    if (planks) treadOn = raisedTread(laid, near.find(({ w }) => w.kind === 'walk')?.w.y ?? Infinity, seg);
   }
   return { ground, tread, treadOn };
 }
