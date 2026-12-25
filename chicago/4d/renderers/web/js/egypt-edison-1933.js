@@ -80,7 +80,7 @@ export function drawEgyptian(record,datum,bottom,api) {
   const curve=light?[[.06,.12],[.24,.12+.6*rise],[.8,high-.16]]:[[.06,.12],[.1,.12+.35*rise],[.28,.12+.68*rise],[.8,high-.16]];
   for (let i=1;i<curve.length;i++) {
     const [d0,y0]=curve[i-1], [d1,y1]=curve[i], A=y=>y>high/2?y:top+y;
-    course(loop(d0,A(y0),...box),loop(d1,A(y1),...box),light?.9:.32,[blue,'#c9b184',red,'#c9b184']);
+    course(loop(d0,A(y0),...box),loop(d1,A(y1),...box),light?.42:.3,['#5d6b84','#c4b28a','#8f5a45','#c4b28a']);
   }
   course(loop(.84,high-.16,...box),loop(.84,high,...box),99,['#d8c79f']);
   k.cap(loop(.84,high-.16,...box).map(p=>p.slice(0,2)),high-.16,'#a08a62',true);
@@ -104,7 +104,7 @@ export function drawEgyptian(record,datum,bottom,api) {
   // The way through to the hypostyle hall: a pale frame round a lamplit opening.
   const c=X/2;
   k.quad(W(c-1.3,floor,deep-.05),W(c+1.3,floor,deep-.05),W(c+1.3,4.1,deep-.05),W(c-1.3,4.1,deep-.05),'#c9b184');
-  k.quad(W(c-1,floor,deep-.09),W(c+1,floor,deep-.09),W(c+1,3.8,deep-.09),W(c-1,3.8,deep-.09),'#5a3214');
+  k.quad(W(c-1,floor,deep-.09),W(c+1,floor,deep-.09),W(c+1,3.8,deep-.09),W(c-1,3.8,deep-.09),'#8a6238');
   const N=light?8:14;
   const cone=(p,r0,r1,y0,y1,tint)=>{
     const lo=k.circle(p,r0,N), up=k.circle(p,r1,N);
@@ -281,7 +281,9 @@ export function drawEdison(record,datum,bottom,api) {
     const rim=[at(-.04,.09),at(w+.04,.09),at(w+.04,-thick-.09),at(-.04,-thick-.09)].map(q=>[q[0],q[1]]);
     k.box(rim,high,high+.12,coping,'#efe7d3');
     // A stone plinth course at the foot, and shallow piers down the wall.
-    strip(at(0,.07),at(w,.07),foot,level(a)*.5+level(b)*.5+.35,'#a9a08c');
+    const p0=at(0,.07), p1=at(w,.07), rise=q=>Math.max(level(q),-.55)-datum+.32;
+    k.quad([...p0,foot-datum],[...p1,foot-datum],[...p1,rise(b)],[...p0,rise(a)],'#a9a08c');
+    k.quad([...p0,rise(a)],[...p1,rise(b)],[...at(w,0),rise(b)],[...at(0,0),rise(a)],'#cfc6b0');
     if (!light) for (let t=1.2;t<w-.4;t+=2.4) {
       const q=frame(at(t-.18,0),at(t+.18,0));
       q.panel(0,q.w,foot-datum,high,'#d3c9b3',.08);
