@@ -123,10 +123,23 @@ export function crowdHeadroom(stager = null) {
  * boundary from flickering across it.
  */
 export const FADE_S = 0.6;
+/**
+ * T-4614: the fair's thinning ring (T-4562), metres past its near edge: someone nearer than the
+ * first is not drawn as a shared body, someone past the second is, and between them they stay as
+ * they were. `was` is 0 or 1 (null: never weighed, so by which side of the ring's middle).
+ */
+export const COARSE_RING_M = Object.freeze([0, 3]);
+export function coarseGoal(past, was = null) {
+  if (past < COARSE_RING_M[0]) return 0;
+  if (past > COARSE_RING_M[1]) return 1;
+  return was ?? (past < (COARSE_RING_M[0] + COARSE_RING_M[1]) / 2 ? 0 : 1);
+}
 export const CROSS_S = 0.5;
 export const HYST_M = 3;
 /** A hand-over refused (too many built, a jaunt holding the town) is asked again after (s). */
 export const HAND_RETRY_S = 2;
+/** T-4614: with nobody else to make whole, one alike to a whole figure is made this far from them or further (m). */
+export const ALIKE_APART_M = 8;
 /** T-3553: how many hand-overs are asked for a sort (SORT_S), nearest first. */
 export const HAND_PER_SORT = 2;
 /** T-3553: flying, the hand-over is asked only for those within this of the eye (height counted). */
@@ -534,13 +547,19 @@ export const figureDrawn = (a) => !!a?.inRange && !!a.body;
 
 export function tierWeights(v, t) { return { mid: v * (1 - t), far: v * t }; }
 
-/** The 4x4 ordered-dither threshold shared by both tiers' shaders (complementary fades). */
-const DITHER_GLSL = /* glsl */`
+/**
+ * The dither threshold shared by both tiers' shaders (complementary fades: whatever the function,
+ * the body is drawn where it is under the weight and the card where it is over it).
+ * T-4614 (the owner's walkthrough audit, 2026-12-24: "people fade in as checkerboard ghost figures
+ * at mid-distance"): this was a 4x4 ordered matrix, which at half weight IS a checkerboard, two
+ * pixels to the square, and read as one on a figure a hundred pixels tall. It is interleaved
+ * gradient noise now (Jimenez, "Next Generation Post Processing in Call of Duty: Advanced
+ * Warfare", SIGGRAPH 2014): every pixel its own threshold, evenly spread and with no square cell,
+ * so someone part-way through a fade is a fine grain and not a pattern.
+ */
+export const DITHER_GLSL = /* glsl */`
 float crowdDither(vec2 p) {
-  ivec2 q = ivec2(mod(p, 4.0));
-  int i = q.x + q.y * 4;
-  float m[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
-  return (m[i] + 0.5) / 16.0;
+  return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715))));
 }`;
 
 /**
@@ -1532,6 +1551,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-4404: a source's anonymous person may carry their own looks (complexion, hair).
         p.ownLooks = o.looks ?? null;
         p.wholeNear = !!walkers && o.wholeNear;
+        // T-4614: what a glance takes in of them (the source's word), or null.
+        p.alike = o.alike ?? null;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
@@ -1590,6 +1611,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.wholeNear = !!walkers && o.wholeNear;
+        // T-4614: what a glance takes in of them (the source's word), or null.
+        p.alike = o.alike ?? null;
         p.farOnly = o.far === true;
         // T-4175: a source's standing people may jump up at a moment of its own (`bounce(key)`, metres
         // over where they stand: the ball grounds' crowd at a home hit), drawn here only.
@@ -2373,9 +2396,22 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           };
           // Retire only one extra rig at a time when frames get expensive.
           if (walkers.count > walkers.cap) releaseWorst(null);
+          // T-4614 (the owner's walkthrough audit, 2026-12-24: "crowd clones stand side by side:
+          // identical men in bowlers, near-identical women in white blouses and boaters"): of
+          // those a source says are alike at a glance (`alike`), one is a whole figure at a
+          // time. Whoever is alike to a figure already standing waits as those past the cap wait,
+          // and the next nearest is made instead, so the two dozen about the visitor are two
+          // dozen different people wherever their walks take them. Where nobody else is to be
+          // made (a quiet walk, rigs to spare), one alike is made after all, ALIKE_APART_M from
+          // their double or more.
+          const worn = new Map();
+          for (const q of people.values()) if (q.walker && q.alike && !q.gone) (worn.get(q.alike) ?? worn.set(q.alike, []).get(q.alike)).push(q);
+          const double = (p, apart = Infinity) => !!p.alike && !!worn.get(p.alike)?.some((q) => q !== p && q.walker && Math.hypot(q.e - p.e, q.n - p.n) < apart);
           // A spectator at our elbow has the same claim as someone walking by.
-          for (const p of ranked) {
+          for (const pass of [0, 1]) for (const p of ranked) {
             if (walkers.count > walkers.cap || asked >= HAND_PER_SORT) break;
+            if (pass) { if (asked > 0) break; if (!double(p) || double(p, ALIKE_APART_M)) continue; }
+            else if (double(p)) continue;
             // T-4425: one seated (a height of their own) is never made a standing whole figure.
             if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.fixedY != null || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
@@ -2392,7 +2428,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const w = p.route ? walkers.take(p, p.look?.scale ?? stature(p.lookKey ?? p.key)) : walkers.stand(p, y, p.look?.scale ?? stature(p.lookKey ?? p.key));
             if (w) {
               if (p.spacing) { w.actor.spaceE = p.spacing.spaceE; w.actor.spaceN = p.spacing.spaceN; p.spacing = null; }
+              // T-4614: not drawn here until now (the fair's people wait unseen for a figure): nobody
+              // has seen where they stand, so beside the visitor they stand clear (human-spacing.js).
+              w.actor.cameUnseen = !(p.wm > 0 || p.wf > 0);
               p.walker = w;
+              if (p.alike) (worn.get(p.alike) ?? worn.set(p.alike, []).get(p.alike)).push(p);
               if (p.route) stats.walkers = (stats.walkers ?? 0) + 1;
               else stats.standers = (stats.standers ?? 0) + 1;
             } else p.refused = clock;
@@ -2516,11 +2556,21 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // logical route and visibility alive so a free slot can still take
         // this walker. Use the actual position after this step, not the
         // last sort's distance. Stagger the fade by party to avoid a ring.
+        // T-4614 (the owner's walkthrough audit, 2026-12-24: "people fade in as checkerboard ghost
+        // figures at mid-distance, in every 1893 crowd"): the thinning was a weight across three
+        // metres of distance, so whoever stood in that ring stood half-dissolved for as long as
+        // the visitor stood still, a ring of dotted figures 14 to 26 m out. It is in TIME now, as
+        // every other fade here is (FADE_S): whole beyond the ring, gone inside it, and between
+        // the two as they last were (COARSE_RING_M), so nobody flickers on its edge.
         if (p.wholeNear && p.wm + p.wf > 0) {
           const dy = visitor?.flying ? eye.y - (p.y ?? heightAt(p.e, p.n) ?? eye.y) : 0;
           const distance = Math.sqrt((p.e - eye.x) ** 2 + (p.n + eye.z) ** 2 + dy ** 2);
           const near = (tier === 'full' ? 14 : tier === 'balanced' ? 16 : 18) + 9 * p.phase;
-          p.coarseWeight = Math.min(1, Math.max(0, (distance - near) / 3));
+          const to = coarseGoal(distance - near, p.coarseTo);
+          // Not weighed last frame (new here, or back from a whole figure): as they are to be.
+          const fresh = p.coarseWeight == null || still || !(clock - (p.coarseAt ?? -Infinity) < 0.5);
+          p.coarseTo = to; p.coarseAt = clock;
+          p.coarseWeight = fresh ? to : to ? Math.min(1, p.coarseWeight + step / FADE_S) : Math.max(0, p.coarseWeight - step / FADE_S);
           p.wm *= p.coarseWeight;
           p.wf *= p.coarseWeight;
         }
