@@ -21,7 +21,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: chicago-4d-furniture-host
+  # one group per ref: GitHub keeps one pending run per group, so a PR push cancelled the
+  # waiting dev run (2026-12-25). Runs on different refs may overlap safely: uploads are
+  # content-addressed (head-object, then put only a missing key) and never delete.
+  group: chicago-4d-furniture-host-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:

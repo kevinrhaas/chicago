@@ -62,6 +62,7 @@ import { createFireMap, minutesOf } from './fire-map.js';
 import { weather, spokedWheelGeometry } from './weathering.js';
 import { lightMaterial } from './figure-light.js';
 import { cardMaterial } from './crowd.js';
+import { roundBends, mitres } from './curve-line-1871.js';
 
 export const CELL_M = 256;
 const TRACK_ORDER = STREET_DECAL_ORDER.crossings + 0.05;
@@ -270,6 +271,10 @@ export function inService(hours, hour, date) {
 
 // ---- the track -----------------------------------------------------------------------------
 
+/** A corner's bend: at most 2.4 m of the straight either side, in steps of 4 degrees, so a rail keeps
+ *  within a hand's breadth of every recorded point (tools/test_curve_lines_1871.mjs). */
+const TRACK_BEND = Object.freeze({ reach: 2.4, step: 4, least: 1.5 });
+
 /** A small seeded number in [0, 1) for a string (FNV-1a, then an xorshift; fire-map.js hash01's). */
 function seeded(key) {
   let h = 2166136261 >>> 0;
@@ -285,7 +290,8 @@ function seeded(key) {
 export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
   const pieces = [];
   (doc.rails ?? []).forEach((rail, r) => {
-    const grade = gradeOf(rail), pts = rail.pts;
+    // 1871 smooth sweep, third round: a corner's points as one curve, its pieces mitred where they meet
+    const grade = gradeOf(rail), pts = roundBends(rail.pts, TRACK_BEND), across = mitres(pts);
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(L / 24));
@@ -295,7 +301,7 @@ export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
         const p = [a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0], q = [a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1];
         const me = (p[0] + q[0]) / 2, mn = (p[1] + q[1]) / 2;
         const t = warpAt ? warpAt(me, mn) : null;
-        pieces.push({ key: `${r}:${i}:${k}`, p, q, grade, cell: `${Math.floor(me / CELL_M)},${Math.floor(mn / CELL_M)}`,
+        pieces.push({ key: `${r}:${i}:${k}`, p, q, grade, pm: k ? null : across[i - 1], qm: k === steps - 1 ? across[i] : null, cell: `${Math.floor(me / CELL_M)},${Math.floor(mn / CELL_M)}`,
           warpAt: Number.isFinite(t) ? t : null });
       }
     }
@@ -303,13 +309,14 @@ export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
   return pieces;
 }
 
-/** Push a flat ribbon from a to b, `off` right of it and `w` wide, `y` over the roadway, wound to face up. */
-function ribbonInto(out, a, b, off, w, y, height, color, grade) {
+/** Push a flat ribbon from a to b, `off` right of it and `w` wide, `y` over the roadway, wound to face up;
+ *  `am` and `bm` (curve-line-1871.js mitres) turn its ends to meet the ribbons before and after round a bend. */
+function ribbonInto(out, a, b, off, w, y, height, color, grade, am = null, bm = null) {
   const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn);
   if (L < 0.01) return;
   const rx = dn / L, rn = -de / L; // right of a→b
-  const p = (q, o) => [q[0] + rx * o, q[1] + rn * o];
-  const a0 = p(a, off - w / 2), a1 = p(a, off + w / 2), b0 = p(b, off - w / 2), b1 = p(b, off + w / 2);
+  const p = (q, o, m) => [q[0] + (m?.[0] ?? rx) * o, q[1] + (m?.[1] ?? rn) * o];
+  const a0 = p(a, off - w / 2, am), a1 = p(a, off + w / 2, am), b0 = p(b, off - w / 2, bm), b1 = p(b, off + w / 2, bm);
   const ya = height(a[0], a[1]) + y, yb = height(b[0], b[1]) + y;
   for (const [q, yy] of [[a0, ya], [b1, yb], [b0, yb], [a0, ya], [a1, ya], [b1, yb]]) {
     out.pos.push(q[0], yy, -q[1]); out.col.push(color.r, color.g, color.b); out.conf.push(grade);
@@ -356,17 +363,17 @@ export function trackGeometries(doc, height, { gradeOf = () => 1, warpAt = null,
   const w = doc.horse_path?.width_m ?? 1.95;
   const tone = horsePathTone(doc);
   const pieceInto = (out, pc) => {
-    if (merged) ribbonInto(out, pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade);
-    for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, merged ? 0.1 : 0.15, 0.006, height, merged ? RAIL_MULTIPLY : RAIL_DARK, pc.grade);
-    if (!merged) for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade);
+    if (merged) ribbonInto(out, pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade, pc.pm, pc.qm);
+    for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, merged ? 0.1 : 0.15, 0.006, height, merged ? RAIL_MULTIPLY : RAIL_DARK, pc.grade, pc.pm, pc.qm);
+    if (!merged) for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade, pc.pm, pc.qm);
   };
   const out = [];
   for (const [key, c] of cells) {
     const bands = { pos: [], col: [], conf: [] }, heads = { pos: [], col: [], conf: [] };
     if (merged) for (const pc of c.fixed) pieceInto(bands, pc);
     else for (const pc of c.fixed) for (const side of [-1, 1]) {
-      ribbonInto(bands, pc.p, pc.q, side * half, 0.15, 0.006, height, RAIL_DARK, pc.grade);
-      ribbonInto(heads, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade);
+      ribbonInto(bands, pc.p, pc.q, side * half, 0.15, 0.006, height, RAIL_DARK, pc.grade, pc.pm, pc.qm);
+      ribbonInto(heads, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade, pc.pm, pc.qm);
     }
     const fixedVerts = (bands.pos.length + heads.pos.length) / 3;
     c.warp.sort((x, y) => y.warpAt - x.warpAt);
@@ -395,7 +402,7 @@ export function horsePathGeometries(doc, height, pieces) {
   const cells = new Map();
   for (const pc of pieces) {
     if (!cells.has(pc.cell)) cells.set(pc.cell, { pos: [], col: [], conf: [] });
-    ribbonInto(cells.get(pc.cell), pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade);
+    ribbonInto(cells.get(pc.cell), pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade, pc.pm, pc.qm);
   }
   const out = new Map();
   for (const [key, c] of cells) out.set(key, bufferOf(c.pos, c.col, c.conf));
@@ -413,14 +420,16 @@ export function roadbedGeometry(doc, height) {
   const w = bed.width_m ?? 7, tone = new THREE.Color().setRGB(...(bed.tone ?? [0.70, 0.56, 0.40]), THREE.SRGBColorSpace);
   const edge = tone.clone().multiplyScalar(0.86), crown = tone.clone().multiplyScalar(1.06);
   const out = { pos: [], col: [], conf: [] };
-  for (const run of runs) {
+  for (const line of runs) {
+    const run = roundBends(line, { ...TRACK_BEND, step: 8 }), across = mitres(run);
     for (let i = 1; i < run.length; i++) {
       const a = run[i - 1], b = run[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 4));
       for (let k = 0; k < n; k++) {
         const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
         const q = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n];
-        for (const side of [-1, 1]) ribbonInto(out, p, q, side * w * 0.36, w * 0.28, 0.03, height, edge, 1);
-        ribbonInto(out, p, q, 0, w * 0.44, 0.032, height, crown, 1);
+        const pm = k ? null : across[i - 1], qm = k === n - 1 ? across[i] : null;
+        for (const side of [-1, 1]) ribbonInto(out, p, q, side * w * 0.36, w * 0.28, 0.03, height, edge, 1, pm, qm);
+        ribbonInto(out, p, q, 0, w * 0.44, 0.032, height, crown, 1, pm, qm);
       }
     }
   }
@@ -445,7 +454,7 @@ export function warpedPieceInto(out, pc, half, height, { lift = 0.6, thin = fals
     // the stringer, burnt black under where the rail lay
     const band = { pos: out.pos, col: out.col, conf: out.conf };
     const n0 = out.pos.length;
-    ribbonInto(band, pc.p, pc.q, side * half, 0.17, 0.006, height, char, pc.grade);
+    ribbonInto(band, pc.p, pc.q, side * half, 0.17, 0.006, height, char, pc.grade, pc.pm, pc.qm);
     for (let i = n0; i < out.pos.length; i += 3) out.nor.push(0, 1, 0);
     const rnd = seeded(`${pc.key}:${side}`);
     // the arches along the piece: [start, span, height, lean]
@@ -776,6 +785,18 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
     if (ry) g.rotateY(ry);
     g.translate(x, y, z); paint(g, color); parts.push(g);
   };
+  // the 1871 smooth sweep, round 3 (2026-12-24): the roof, its hoods and the dashes are bent sheets, lit as the curves they
+  // are; paid for by faces nobody sees (the panes' and deck lights' backs), so the car costs less than it did at every tier.
+  // A sheet's outward side is (along its rows) x (along its columns).
+  const sheet = (rows, color) => {
+    const g = new THREE.BufferGeometry(), n = rows[0].length, idx = [];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(rows.flat(2), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(rows.length * n * 2), 2));
+    for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; idx.push(a, b, b + 1, a, b + 1, a + 1); }
+    g.setIndex(idx); g.computeVertexNormals(); paint(g, color); parts.push(g);
+  };
+  /** One upright face on the side s at x, h high and d long about (y, z). */
+  const pane = (s, x, y, z, h, d, color) => sheet([[[x, y - h / 2, z + s * d / 2], [x, y + h / 2, z + s * d / 2]], [[x, y - h / 2, z - s * d / 2], [x, y + h / 2, z - s * d / 2]]], color);
   const cyl = (r, len, x, y, z, color, axis = 'x', seg = 14) => {
     const g = new THREE.CylinderGeometry(r, r, len, seg);
     if (axis === 'x') g.rotateZ(Math.PI / 2); else if (axis === 'z') g.rotateX(Math.PI / 2);
@@ -811,7 +832,7 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
     }
     for (let i = 0; i < n; i++) {
       const zc = -Lb / 2 + end + i * (ww + post) + ww / 2;
-      box(.02, yHead - yWin, ww, s * (hw - .03), (yWin + yHead) / 2, zc, glass);
+      pane(s, s * (hw - .02), (yWin + yHead) / 2, zc, yHead - yWin, ww, glass);
       box(.04, .035, ww, s * (hw - .01), yWin + (yHead - yWin) * .62, zc, body);   // the sash's meeting rail
     }
     box(.05, yLetter - yHead, Lb, s * hw, (yHead + yLetter) / 2, 0, body);
@@ -829,25 +850,36 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
   }
   // the roof: a low arch from the eaves to the clerestory, the clerestory's deck lights, its roof
   const RL = Lb + 2 * P * .92, cx = .7, yC = 2.84, yCT = 3.08;
-  const arch = (x0, y0, x1, y1, len, color, steps = 3) => {
-    for (let k = 0; k < steps; k++) {
-      const f0 = k / steps, f1 = (k + 1) / steps;
-      const ax = x0 + (x1 - x0) * f0, bx = x0 + (x1 - x0) * f1;
-      const ay = y0 + (y1 - y0) * Math.sin(f0 * Math.PI / 2), by = y0 + (y1 - y0) * Math.sin(f1 * Math.PI / 2);
-      const g = new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay) + .01, .04, len);
-      g.rotateZ(Math.atan2(by - ay, bx - ax)); g.translate((ax + bx) / 2, (ay + by) / 2, 0); paint(g, color); parts.push(g);
-    }
-  };
-  arch(hw + .06, yEave + .06, cx, yC, RL, roof); arch(-hw - .06, yEave + .06, -cx, yC, RL, roof);
-  const CL = Lb - .2;
+  const CL = Lb - .2, zr = RL / 2, z0 = CL / 2 + .02, xt = cx + .02;
+  const bend = (x0, y0, x1, y1, n) => Array.from({ length: n + 1 }, (_, k) => [x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * Math.sin(k / n * Math.PI / 2)]);
+  const run = (pts, za, zb, dy = 0) => pts.map(([x, y]) => [[x, y + dy, za], [x, y + dy, zb]]);
   for (const s of [-1, 1]) {
-    box(.04, yCT - yC, CL, s * cx, (yC + yCT) / 2, 0, body);
-    for (let i = 0; i < 8; i++) box(.02, .13, .34, s * (cx + .015), (yC + yCT) / 2, -CL / 2 + .3 + i * (CL - .6) / 7, glass);
-    // the clerestory's ends sweep down to the hoods
-    box(1.42, .04, .9, 0, yC + .1, s * (CL / 2 + .38), roof, {});
+    const side = bend(s * (hw + .06), yEave + .06, s * cx, yC, 6); if (s > 0) side.reverse();   // from -x to +x
+    sheet(run(side, zr, -zr, .02), roof); sheet(run(side, -zr, zr, -.02), roof);
+    for (const t of [-1, 1]) sheet(side.map(([x, y]) => [[x, y - t * .02, t * zr], [x, y + t * .02, t * zr]]), roof);
+    pane(s, s * (hw + .06), yEave + .06, 0, .04, RL, roof);
+  }
+  const top = [...bend(-xt, yCT + .02, 0, yCT + .12, 4), ...bend(xt, yCT + .02, 0, yCT + .12, 4).slice(0, -1).reverse()];
+  sheet(run(top, z0, -z0), roof);
+  for (const s of [-1, 1]) {
+    pane(s, s * (cx + .02), (yC + yCT) / 2, 0, yCT - yC, CL, body);
+    for (let i = 0; i < 8; i++) pane(s, s * (cx + .025), (yC + yCT) / 2, -CL / 2 + .3 + i * (CL - .6) / 7, .13, .34, glass);
+    // the clerestory's ends sweep down to the hoods: level off its roof, level again over the platform's end
+    const cols = [0, 1, 2, 3, 4, 5].map(k => {
+      const u = k / 5, q = .5 + .5 * Math.cos(Math.PI * u);
+      return top.map(([x, y]) => [x, yC + .02 + (y - yC - .02) * (q + (1 - q) * .25), s * (z0 + (zr - z0) * u)]);
+    });
+    const o = s > 0 ? cols.slice().reverse() : cols;
+    sheet(top.map((_, i) => o.map(c => c[i])), roof);
+    for (const t of [0, top.length - 1]) {                                      // its cheeks, down to the deck
+      const cheek = cols.map(c => [[c[t][0], yC - .02, c[t][2]], c[t]]);
+      sheet(s * (t ? 1 : -1) > 0 ? cheek.reverse() : cheek, roof);
+    }
+    const lip = cols[5].map(p => [[p[0], yC - .02, p[2]], p]);
+    sheet(s > 0 ? lip : lip.reverse(), roof);
+    sheet([[[-xt, yC - .02, s * Lb / 2 - .1], [-xt, yC - .02, s * zr]], [[xt, yC - .02, s * Lb / 2 - .1], [xt, yC - .02, s * zr]]].map(q => (s > 0 ? q : q.reverse())), roof);   // the hood's ceiling
   }
   box(1.42, .05, CL + .04, 0, yCT, 0, body);
-  arch(cx + .02, yCT, 0, yCT + .1, CL + .04, roof); arch(-cx - .02, yCT, 0, yCT + .1, CL + .04, roof);
   // Kevin, 2026-12-09 ("I am not sure you would see through the top of it like that, transparent
   // nothing there"): the car's ends are closed above the eaves, the end wall carried up under the
   // roof's arch to the hood, and the clerestory's end under its own roof, so nobody sees the sky
@@ -862,29 +894,36 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
     return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * Math.sin(f * Math.PI / 2)];
   });
   const side = archPts(hw, yEave + .05, cx, yC - .01);
-  const yHood = yC + .09;   // the underside of the hood's plate over the platform
+  const yHood = yC + .09;   // up behind the hood's ceiling
   const bulkhead = [[-hw, yEave - .01], [hw, yEave - .01], ...side, [cx, yHood], [-cx, yHood], ...side.slice().reverse().map(([x, y]) => [-x, y])];
-  const top = archPts(cx, yCT, 0, yCT + .09, 4);
-  const cap = [[-cx, yC + .07], [cx, yC + .07], ...top, ...top.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
-  for (const s of [-1, 1]) {
-    slab(bulkhead, s * Lb / 2, body);
-    slab(cap, s * (CL / 2 + .02), body);
-  }
+  for (const s of [-1, 1]) slab(bulkhead, s * Lb / 2, body);
   // the platforms: floor, dashboard, step, brake staff, the hood's posts and the end grab rails
   for (const s of [-1, 1]) {
     const z0 = s * Lb / 2, z1 = s * (Lb / 2 + P);
     box(W - .22, .08, P, 0, .68, (z0 + z1) / 2, wood);
-    box(W - .26, .86, .04, 0, .72 + .43, z1, panel);                            // the dash
-    for (const x of [-1, 1]) box(.04, .86, .36, x * (hw - .15), .72 + .43, z1 - s * .17, panel, { ry: 0 });
-    box(W - .2, .04, .05, 0, 1.6, z1, brass);                                    // the dash rail
+    // the dash, one sheet bent round the platform's corners, and the rail along its top
+    const xd = hw - .13, rd = .17, bent = (off) => {
+      const out = [[-xd + off, z1 - s * .35]];
+      for (const x of [-1, 1]) for (let k = 0; k <= 4; k++) {
+        const a = (x < 0 ? k : 4 - k) / 4 * Math.PI / 2;
+        out.push([x * (xd - rd + (rd - off) * Math.cos(a)), z1 + s * (.02 - rd + (rd - off) * Math.sin(a))]);
+      }
+      out.push([xd - off, z1 - s * .35]);
+      return s > 0 ? out : out.reverse();
+    };
+    const dash = (pts, ya, yb, color) => sheet(pts.map(([x, z]) => [[x, ya, z], [x, yb, z]]), color);
+    dash(bent(0), .72, 1.58, panel); dash(bent(.035).reverse(), .72, 1.58, panel);
+    const rail = [[-.012, 1.575], [-.004, 1.612], [.039, 1.612], [.047, 1.575]].map(([off, y]) => bent(off).map(([x, z]) => [x, y, z]));
+    sheet(rail[0].map((_, i) => rail.map(c => c[i])), brass);
+    for (const e of [0, 11]) sheet((e ? [0, 1] : [1, 0]).map(k => [.72, 1.58].map(y => { const [x, z] = bent(k * .035)[e]; return [x, y, z]; })), panel);
     for (const x of [-1, 1]) {
       // the step: an iron tread hung on two straps under the platform's side, 0.4 m up
       box(.2, .03, .42, x * (hw - .02), .4, (z0 + z1) / 2, iron);
       for (const dz of [-.18, .18]) box(.025, .26, .03, x * (hw - .1), .53, (z0 + z1) / 2 + dz, iron);
-      cyl(.018, 1.9, x * (hw - .1), .72 + .95, z0 + s * .04, brass, 'y', 6);    // the grab rail
+      cyl(.018, 1.9, x * (hw - .1), .72 + .95, z0 + s * .04, brass, 'y', 8);    // the grab rail
     }
     cyl(.016, 1.05, .55, .72 + .52, z1 - s * .22, iron, 'y', 6);                // the brake staff
-    cyl(.12, .025, .55, 1.27, z1 - s * .22, iron, 'y', 12);                     // its wheel
+    cyl(.12, .025, .55, 1.27, z1 - s * .22, iron, 'y', 18);                     // its wheel
     cyl(.035, .3, 0, .62, z1 + s * .12, iron, 'z', 6);                          // the drawbar
   }
   const merged = mergeGeometries(parts.map(g => (g.index ? g.toNonIndexed() : g)), false);
@@ -1280,6 +1319,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   if (bedGeometry) {
     const bedMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_roadbed', vertexColors: true, roughness: .97, metalness: 0,
       polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
+    // the rails lie on it (drawn after it, 2 cm lower): without this the earth covered its own track
+    bedMat.depthWrite = false;
     confidence?.patch?.(bedMat);
     meshOf(bedGeometry, bedMat, 'horse-railway:roadbed', TRACK_ORDER - .04);
   }

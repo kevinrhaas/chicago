@@ -428,8 +428,11 @@ export function poleGeometry(m) {
     return { wood: merge(wood), glass: glass.length ? merge(glass) : null };
   };
   // Past the near ring a pole is a few pixels wide: six sides, so it is not a square post edge-on.
+  // T-4534 (the State Street walk): it keeps every crossarm, as the near level has them. With the
+  // top arm alone, each pole walked up to turned from a T into a ladder of five at the near ring;
+  // only the pins and insulators, a pixel or less out there, are left to the near level.
   const farWood = [at(new THREE.CylinderGeometry(rt, rb, H, 6), H / 2)];
-  if (arms) farWood.push(at(new THREE.BoxGeometry(0.1, 0.12, armL), armY));
+  for (let k = 0; k < arms; k += 1) farWood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), armY - k * step));
   return {
     close: level(20, 10),
     near: level(10, 6),

@@ -60,10 +60,13 @@ export const FINISH_OF_PAINT_CLASS = Object.freeze({ cast_iron: 'painted_iron' }
 /**
  * The finish of a decor painter's tint on a class that is not the metal's own, where the batches
  * have none: the brass of commerce-decor.mjs and works-decor.mjs on the plaster, and the bank
- * counter's bronzed and black iron on the fine wood (commerce-decor.mjs IRON_CLS).
+ * counter's bronzed and black iron on the fine wood (commerce-decor.mjs IRON_CLS), and the
+ * crystal of a hotel table's goblets.
  */
 export const FINISH_OF_PAINT = Object.freeze({
   'lime_plaster|214,174,96': 'metal',
+  // T-4529: the goblets at a hotel table's places (hotel-public-decor.mjs GOBLET_TINT)
+  'lime_plaster|206,218,222': 'glass',
   'grained_wood|66,46,28': 'painted_iron', 'grained_wood|50,38,28': 'painted_iron',
 });
 

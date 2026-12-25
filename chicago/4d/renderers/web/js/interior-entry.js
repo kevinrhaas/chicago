@@ -700,7 +700,10 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         continue;
       }
       const hw = fp.width_m / 2 - GROUND_CUT_INSET_M, hd = fp.depth_m / 2 - GROUND_CUT_INSET_M;
-      cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m,
+      // T-4632: and how high another building's pieces are cut out of it: to its eave (the storeys' own heights where a plan names none)
+      const storeys = x.res.plan.levels.filter((l) => !l.roof), last = storeys[storeys.length - 1] ?? lv;
+      const eave = Number.isFinite(fp.eave_m) ? fp.eave_m : last.floor_m + (last.height_m ?? 0);
+      cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m, top_y: x.frame.y + eave,
         pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
     }
     try { groundCut(cuts); } catch (error) { problems.push(`interiors: ground cut: ${error.message}`); }
@@ -864,6 +867,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   census.light = { bakes: 0, baked: 0, bakeMs: [], bakeSlices: [], relights: 0, relightMs: [], relightSlices: [],
     sliceMsMax: 0, sliceMs: [], meterMsMax: 0, probes: 0, gpuBytes: 0, stops: null };
   let stopsNow = null;
+  const balanceNow = [1, 1, 1];   // T-4529: the eye's white balance, eased with its stops
   function lightUp(entry) {
     if (!lightOn) return;
     const plan = entry.res.plan, panes = entry.res.mesh.daylight?.panes ?? [];
@@ -1015,17 +1019,28 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   function meter(dt, d) {
     if (!world?.setIndoorStops || !d) return;
     const s = visitor();
-    let target = null;
+    let target = null, hue = null;
     for (const x of live()) {
       const v = x.light?.value;
       if (!v || s.flying || !D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
       const start = Array.isArray(x.view?.start) ? x.view.start : null;
       const reading = start?.length ? LI.meterView(v.meter, start[0], x.view.rooms ?? [start[0]]) : null;
-      if (reading) target = LI.meterStops(reading, d.exposure);
+      if (reading) { target = LI.meterStops(reading, d.exposure); hue = reading.hue ?? null; }
       break;
     }
+    const ease = 1 - Math.exp(-Math.max(0, dt) / LI.ADAPT_S);
+    // T-4529: the eye's white balance follows its room as its stops do, and lets go on the street
+    if (LI.balanceOf) {
+      const want = target === null ? [1, 1, 1] : LI.balanceOf(hue);
+      for (let c = 0; c < 3; c++) {
+        const next = balanceNow[c] + (want[c] - balanceNow[c]) * ease;
+        balanceNow[c] = Math.abs(want[c] - next) < 1e-3 ? want[c] : next;
+      }
+      for (const x of live()) x.light?.draw?.setBalance?.(balanceNow);
+      census.light.balance = balanceNow.map((v) => Math.round(v * 1000) / 1000);
+    }
     if (target === null) return;
-    stopsNow = stopsNow === null ? target : stopsNow + (target - stopsNow) * (1 - Math.exp(-Math.max(0, dt) / LI.ADAPT_S));
+    stopsNow = stopsNow === null ? target : stopsNow + (target - stopsNow) * ease;
     census.light.stops = stopsNow;
     world.setIndoorStops(Math.round(stopsNow * 100) / 100);
   }

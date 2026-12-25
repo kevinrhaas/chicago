@@ -6,6 +6,12 @@
 // the pool's UVs, and hides the atlas board under it by pointing its corners at a clear texel the
 // atlas keeps for that (city-signs-1871.js HIDE_COL). Walking on, a board leaves the pool and its
 // atlas copy comes back. The same paint routine letters both, so a board only gets crisper.
+//
+// T-4534 (the State Street walk, 2026-12-24): the swap itself was one frame, so a board went from
+// a smear to sharp lettering in a step a visitor walking up to it saw. The sharp copy now dissolves
+// in over its atlas copy (FADE_MS, an ordered dither, drawn a hair in front) and the atlas copy is
+// hidden only once it is covered; walking away, the atlas copy comes back first and the sharp one
+// dissolves out over it before its place in the pool is given back.
 import * as THREE from 'three';
 import { paintSignAt } from './city-signs-1871.js';
 import { onesAttribute } from './shared-ones.js';
@@ -21,6 +27,31 @@ const PAD = 2;          // clear texels round each board in the pool
 const GAIN = 1.1;       // repaint only when the screen wants more than the atlas holds
 const STEP = 1.5;       // densities come in steps of half again
 const TICK_MS = 120;
+export const FADE_MS = 450;   // T-4534: the sharp copy dissolves in and out over this long
+
+/** T-4534: the pool material dissolves each board by its own `closeupFade` (0 gone, 1 whole) through a
+ * 4 x 4 ordered dither, and is drawn a hair in front of the atlas copy it covers. */
+export function fadeCloseupMaterial(material) {
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = -1;
+  material.polygonOffsetUnits = -4;
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = function (shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = 'attribute float closeupFade;\nvarying float vCloseupFade;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvCloseupFade = closeupFade;');
+    shader.fragmentShader = 'varying float vCloseupFade;\n' + shader.fragmentShader.replace('#include <alphatest_fragment>',
+      `#include <alphatest_fragment>
+\t{
+\t\tvec2 q = mod(floor(gl_FragCoord.xy), 4.0), lo = mod(q, 2.0), hi = floor(q / 2.0);
+\t\tfloat b = 4.0 * (2.0 * abs(lo.x - lo.y) + lo.y) + 2.0 * abs(hi.x - hi.y) + hi.y;
+\t\tif (vCloseupFade < 1.0 && vCloseupFade * 16.0 <= b + 0.5) discard;
+\t}`);
+  };
+  const key = material.customProgramCacheKey;
+  material.customProgramCacheKey = function () { return `${key.call(this)}|closeupFade`; };
+  return material;
+}
 
 /** The density step (texels a metre) to letter a board at, or 0 when its atlas copy will do. */
 export function closeupDensity(base, wanted, cap) {
@@ -89,15 +120,16 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
   pool.colorSpace = THREE.SRGBColorSpace; pool.anisotropy = 4; pool.generateMipmaps = true;
   pool.minFilter = THREE.LinearMipmapLinearFilter; pool.magFilter = THREE.LinearFilter;
   pool.needsUpdate = true;
-  const material = makeMaterial(pool);
+  const material = fadeCloseupMaterial(makeMaterial(pool));
   const shelves = createShelves(W, H);
   const scratch = canvas2d(4, 4);
   const scratchTex = scratch ? new THREE.CanvasTexture(scratch) : null;
   const at = new THREE.Vector2();
-  const census = { boards: 0, waiting: 0, painted: 0, poolRows: 0, poolMiB: +(W * H * 4 * 4 / 3 / 1048576).toFixed(1) };
+  const census = { boards: 0, fading: 0, waiting: 0, painted: 0, poolRows: 0, poolMiB: +(W * H * 4 * 4 / 3 / 1048576).toFixed(1) };
   const entries = new Map();      // range -> entry
   const pending = [];             // entries painted on the scratch side, waiting for the GPU
-  const overlays = new Map();     // source mesh -> { mesh, dirty }
+  const overlays = new Map();     // source mesh -> { mesh, dirty, fades }
+  const leaving = new Set();      // T-4534: boards let go softly, dissolving out over their atlas copy
   let screenH = 900, last = -Infinity, lastAt = null;
 
   // One empty, always-drawn mesh carries the uploads: it renders first and has the renderer.
@@ -167,14 +199,38 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
     uv.needsUpdate = true; e.hidden = true;
   };
   const show = (e) => { if (e.hidden) { setUvs(e.mesh, e.range, e.uvs); e.hidden = false; } };
-  const release = (e) => {
-    show(e); shelves.give(e.rect); if (entries.get(e.range) === e) entries.delete(e.range);
-    e.state = 'gone'; e.canvas = null;
+  const release = (e, now = null) => {
+    show(e); if (entries.get(e.range) === e) entries.delete(e.range);
+    // a sharper copy let go before it was up takes the copy it was to replace with it
+    if (e.replaces) { const old = e.replaces; e.replaces = null; release(old, now); }
+    // T-4534: a board walked out of reach dissolves out over its atlas copy, now back under it,
+    // and keeps its place in the pool until it has gone; any other release is at once.
+    if (now != null && (e.state === 'up' || e.state === 'superseded') && e.fade > 0) {
+      e.state = 'leaving'; e.fadeDir = -1; e.fadeAt = now; leaving.add(e);
+    } else {
+      if (e.state !== 'gone') shelves.give(e.rect);
+      leaving.delete(e);
+      e.state = 'gone'; e.canvas = null;
+    }
     const o = overlays.get(e.mesh); if (o) o.dirty = true;
+  };
+  // T-4534: move every dissolving board on, hide an atlas copy once its sharp copy covers it, and
+  // give back the pool place of a board that has dissolved out.
+  const fadeOn = (now) => {
+    for (const e of [...entries.values(), ...leaving]) {
+      if (!e.fadeDir) continue;
+      e.fade = Math.min(1, Math.max(0, e.fade + e.fadeDir * (now - e.fadeAt) / FADE_MS));
+      e.fadeAt = now;
+      if (e.fadeDir > 0 && e.fade >= 1) { e.fadeDir = 0; hide(e); }
+      if (e.fadeDir < 0 && e.fade <= 0) { e.fadeDir = 0; release(e); continue; }
+      const o = overlays.get(e.mesh);
+      if (o) o.fades = true;
+    }
   };
 
   const rebuild = (mesh, o) => {
-    const list = [...entries.values()].filter(e => e.mesh === mesh && e.state === 'up');
+    const list = [...entries.values(), ...leaving].filter(e => e.mesh === mesh && /^(up|leaving|superseded)$/.test(e.state));
+    o.list = list;
     o.mesh.geometry.dispose();
     const g = new THREE.BufferGeometry();
     o.mesh.geometry = g;
@@ -187,7 +243,7 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
     }
     const src = mesh.geometry.attributes, tris = trianglesOf(mesh);
     const count = list.reduce((n, e) => n + e.range.v1 - e.range.v0 + 1, 0);
-    const P = new Float32Array(count * 3), UV = new Float32Array(count * 2);
+    const P = new Float32Array(count * 3), UV = new Float32Array(count * 2), F = new Float32Array(count);
     const nIn = src.normal, Nrm = new nIn.array.constructor(count * nIn.itemSize);
     const idx = [];
     let base = 0;
@@ -204,11 +260,14 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
         UV[k * 2 + 1] = (r.y + PAD + 0.5 + fv * (e.h - 1)) / H;
       }
       for (const t of tris.get(e.range) ?? []) idx.push(base + t - v0);
+      e.slot = base;
+      F.fill(e.fade, base, base + v1 - v0 + 1);
       base += v1 - v0 + 1;
     }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(Nrm, nIn.itemSize, nIn.normalized));
     g.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
+    g.setAttribute('closeupFade', new THREE.BufferAttribute(F, 1));
     g.setAttribute('_confidence', onesAttribute(count));
     g.setIndex(idx);
     g.computeBoundingSphere();
@@ -245,12 +304,21 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
     if (!camera || !scratch) return;
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const pos = camera.getWorldPosition(new THREE.Vector3());
-    // fresh uploads: swap them in (the atlas copy goes, the pool copy comes)
+    // fresh uploads: dissolve them in over the atlas copy, which goes once they cover it (T-4534)
+    fadeOn(now);
     for (const e of entries.values()) {
       if (!e.fresh) continue;
-      e.fresh = false; hide(e); overlayFor(e.mesh).dirty = true;
+      e.fresh = false; e.fade = 0; e.fadeDir = 1; e.fadeAt = now; overlayFor(e.mesh).dirty = true;
+      // a board lettered again, sharper, takes over from its sharp copy where that had got to
+      // (sharp to sharper needs no dissolve); the old copy and its pool place go now
+      if (e.replaces) {
+        const old = e.replaces; e.replaces = null;
+        e.fade = old.fade; e.fadeDir = old.fadeDir > 0 || old.fade < 1 ? 1 : 0;
+        release(old);
+        if (e.fade >= 1) hide(e);
+      }
     }
-    for (const e of entries.values()) if (e.range.burnt || !e.mesh.visible) release(e);
+    for (const e of [...entries.values(), ...leaving]) if (e.range.burnt || !e.mesh.visible) release(e);
     if (now - last >= TICK_MS || (lastAt && lastAt.distanceToSquared(pos) > 0.25)) {
       last = now; lastAt = pos.clone();
       const K = screenH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov ?? 60) / 2));
@@ -270,9 +338,17 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
       }
       want.sort((a, b) => a.dist - b.dist);
       const keep = new Set(want.map(x => x.range));
-      for (const e of [...entries.values()]) if (!keep.has(e.range)) release(e);
+      for (const e of [...entries.values()]) if (!keep.has(e.range)) release(e, now);
       let paints = 0;
+      // T-4534: a board turned back to while it dissolves out dissolves back in, from where it had got to
+      const going = new Map([...leaving].filter(o => o.state === 'leaving').map(o => [o.range, o]));
       for (const x of want) {
+        const back = !entries.has(x.range) && going.get(x.range);
+        if (back) {
+          leaving.delete(back); entries.set(x.range, back);
+          back.state = 'up'; back.fadeDir = 1; back.fadeAt = now; back.dist = x.dist;
+          continue;
+        }
         const e = entries.get(x.range);
         // a board already lettered keeps its density unless the screen now wants two steps more than it
         // asked for then (a long board held to the pool's width would otherwise be lettered every tick)
@@ -282,29 +358,54 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
         if (f * x.base < x.base * GAIN) continue;
         const w = Math.round(x.range.sign.texW * f), h = Math.round(x.range.sign.texH * f);
         let rect = shelves.take(w + PAD * 2, h + PAD * 2);
-        // no room: let go of the farthest boards in the pool until there is
-        while (!rect) {
+        // no room: let go of the farthest boards in the pool until there is. T-4534: one drawn sharp
+        // dissolves out over its atlas copy first (on Full's State Street the farthest board in the pool
+        // can be a few metres off and in view), so this board waits for its place, and while any board
+        // is dissolving out (its place about to come free) no other is let go for it.
+        while (!rect && !leaving.size) {
           const far = [...entries.values()].filter(o => o !== e).sort((a, b) => b.dist - a.dist)[0];
           if (!far || far.dist <= x.dist) break;
-          release(far);
+          release(far, now);
+          if (far.state !== 'gone') break;
           rect = shelves.take(w + PAD * 2, h + PAD * 2);
         }
         if (!rect) continue;
-        if (e) release(e);
-        const next = { mesh: x.mesh, range: x.range, d: f * x.base, want: x.d, dist: x.dist, rect, w, h, state: 'new', hidden: false, uvs: null };
+        const next = { mesh: x.mesh, range: x.range, d: f * x.base, want: x.d, dist: x.dist, rect, w, h, state: 'new', hidden: false, uvs: null,
+          fade: 0, fadeDir: 0, fadeAt: now, replaces: null };
+        // T-4534: a board lettered again keeps its sharp copy drawn until the sharper one is up
+        // (letting it go first showed the smear for a frame or two between them)
+        if (e) {
+          if (e.replaces) { const older = e.replaces; e.replaces = null; release(older); }
+          entries.delete(e.range); leaving.add(e); e.fadeDir = 0;
+          if (e.state === 'up') {
+            e.state = 'superseded'; next.replaces = e;
+            next.hidden = e.hidden; next.uvs = e.uvs; e.hidden = false;
+          } else release(e);
+        }
         entries.set(x.range, next);
         paint(next); paints++;
       }
       for (const x of want) { const e = entries.get(x.range); if (e) e.dist = x.dist; }
     }
-    for (const [mesh, o] of overlays) if (o.dirty) { o.dirty = false; rebuild(mesh, o); o.mesh.userData.triangles = (o.mesh.geometry.index?.count ?? 0) / 3; }
+    for (const [mesh, o] of overlays) {
+      if (o.dirty) { o.dirty = false; o.fades = false; rebuild(mesh, o); o.mesh.userData.triangles = (o.mesh.geometry.index?.count ?? 0) / 3; }
+      else if (o.fades) {
+        o.fades = false;
+        const attr = o.mesh.geometry.attributes.closeupFade;
+        if (attr) {
+          for (const e of o.list ?? []) attr.array.fill(e.fade, e.slot, e.slot + e.range.v1 - e.range.v0 + 1);
+          attr.needsUpdate = true;
+        }
+      }
+    }
     census.boards = [...entries.values()].filter(e => e.state === 'up').length;
+    census.fading = [...entries.values(), ...leaving].filter(e => e.fadeDir).length;
     census.waiting = pending.length;
     census.poolRows = shelves.used();
   };
 
   const dispose = () => {
-    for (const e of [...entries.values()]) release(e);
+    for (const e of [...entries.values(), ...leaving]) release(e);
     for (const [, o] of overlays) { o.mesh.removeFromParent(); o.mesh.geometry.dispose(); }
     overlays.clear();
     uploader.removeFromParent(); uploader.geometry.dispose(); uploader.material.dispose();

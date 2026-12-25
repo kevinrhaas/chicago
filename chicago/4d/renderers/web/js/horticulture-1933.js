@@ -148,7 +148,10 @@ function wing(face,part,datum,api,north) {
   const h=part.height_m, sill=3.68;
   const screen=w*(north ? .57 : .43);
   panel(0,w,0,sill,ink,.04);
-  for (let i=0;i<8;i++) {
+  // T-4601. South of the entrance leaf 51 shows navy blocks between yellow panels. The
+  // glazed bays stay on the north front, where the postcard has them.
+  if (!north) base(face,datum,api,{out:.36});
+  else for (let i=0;i<8;i++) {
     const l=i*w/8, r=l+w/8;
     ledge(l,l+.54,.02,sill,brass,.32,ash);
     panel(l+.54,r,.38,sill-.18,glass,.08);
@@ -184,6 +187,7 @@ function wing(face,part,datum,api,north) {
       {width:end-2.37,gap:.3,space:.95,depth:.13,radius:.071,glyphs:showCaps});
     grille(face,end-3.11);
   }
+  else shelfName(face,datum,api,'FLORICULTURE',w*.79,w*.36,1.5,1.15);
   const inner=trellis(screen,false);
   const outer=trellis(w*(north ? .38 : .62),true);
   api.walkEdges(part,[...part.pts,part.pts[0]],inner,outer);
@@ -242,6 +246,73 @@ function portal(face,datum,api) {
     shrub(x+1.47,3.35,1.19,.93,4.81,moss);
     shrub(x-1.47,3.35,1.19,.93,4.81,moss);
   }
+}
+
+// T-4601. View Book leaf 51 (scan) carries the front's dark base round the north end: navy
+// blocks worked all over in a maze of low relief, set forward of yellow panels cut with the
+// same lines, a navy shelf above and planting at their feet. The other outside walls had no
+// picture and stood blank; they take the same base, by inference (L-1933-horticulture-ends-4601).
+const navy='#2b3d7c', fret='#6d86c4', sun='#e2c13f', cut='#a98a22', sky='#7fb4bd';
+function maze({panel},l,r,lo,hi,out,tint,light,seed) {
+  // One stroke to a cell, upright or level, joined end to end into a broken fret.
+  const pitch=light ? .8 : .44, t=light ? .09 : .05;
+  const n=Math.max(1,Math.round((r-l)/pitch)), m=Math.max(1,Math.round((hi-lo)/pitch));
+  const a=(r-l)/n, b=(hi-lo)/m;
+  for (let i=0;i<n;i++) for (let j=0;j<m;j++) {
+    const k=(i*7+j*13+i*j*5+seed*3)%5;
+    const x=l+i*a, y=lo+j*b;
+    if (k<2) panel(x+a/2-t/2,x+a/2+t/2,y,y+b,tint,out);
+    else if (k<4) panel(x,x+a,y+b/2-t/2,y+b/2+t/2,tint,out);
+  }
+}
+function base(face,datum,api,{x0=0,x1=face.w,doors=[],plant=false,beds=true,out=.7}={}) {
+  const {panel,ledge}=face, {light}=api, sill=3.68;
+  const {shrub,planted}=garden(face,datum,api);
+  ledge(x0,x1,sill,sill+.22,navy,out+.22,'#141d3f');
+  panel(x0,x1,-.2,sill,sun,.03);
+  const n=Math.max(1,Math.round((x1-x0)/5.8)), pitch=(x1-x0)/n;
+  for (let i=0;i<n;i++) {
+    const a=x0+i*pitch, l=a+pitch*.15, r=a+pitch*.85;
+    const door=doors.find(d=>d>=a && d<a+pitch);
+    maze(face,a+.06,l-.06,.3,sill-.1,.045,cut,light,i);
+    maze(face,r+.06,a+pitch-.06,.3,sill-.1,.045,cut,light,i+3);
+    if (door===undefined) {
+      ledge(l,r,-.2,sill,navy,out,'#121a38');
+      maze(face,l+.08,r-.08,.2,sill-.12,out+.012,fret,light,i);
+      if (plant) {
+        const c=(l+r)/2;
+        shrub(c-pitch*.17,1.06,.95,.38,1.5+.3*(i%3),i%2 ? moss : laurel);
+        shrub(c+pitch*.17,1.06,.95,.38,1.3+.3*((i+1)%3),i%2 ? laurel : moss);
+        if (beds) planted('flowerbed',c,1.62,pitch*.66,.4,.36,['#f4e2c0','#df7963','#e3b243'][i%3],.02);
+      }
+      continue;
+    }
+    // Two glazed pairs between navy piers, under the shelf.
+    for (const m of [-1,1]) {
+      const p=(m<0 ? l : r);
+      ledge(p-.42,p+.42,-.2,sill,navy,.7,'#121a38');
+      maze(face,p-.36,p+.36,.2,sill-.12,.712,fret,light,i+m);
+    }
+    const c=(l+r)/2, half=(r-l)/2-.42;
+    panel(c-half,c+half,0,sill,'#18202f',.06);
+    for (let k=0;k<4;k++) {
+      const u=c-half+half*(k+.5)/2;
+      panel(u-half*.225,u+half*.225,.06,2.4,'#d9d2bd',.09);
+      panel(u-half*.16,u+half*.16,.66,2.22,'#35505a',.11);
+      const g=u+(k%2 ? -1 : 1)*half*.19;
+      panel(g-.025,g+.025,1,1.45,brass,.14);
+      panel(u-half*.22,u+half*.22,2.56,sill-.18,'#35505a',.08);
+    }
+    ledge(c-half,c+half,2.42,2.54,brass,.2,ash);
+    ledge(c-half-.2,c+half+.2,-.2,.05,ash,1.1);
+  }
+}
+// The two drawings (leaf 51 and UIC 1533) stand pale blue capitals on the shelf, against the
+// white wall. The 1933 postcard shows the north front lettered FLOWER SHOW instead, so
+// FLORICULTURE goes only on the south front, where no photograph contradicts it.
+function shelfName(face,datum,api,text,x,width,size=1.55,out=.3) {
+  const at={xy:(u,d)=>face.xy(u,d+out)};
+  signWriter(datum,api)(at,text,x-width/2,3.92,size,sky,{width,gap:.26,radius:.105,depth:.12});
 }
 
 // Breaks in the east division line on sheet 2. Locations and lengths
@@ -350,7 +421,13 @@ export function drawHorticulture(record,datum,bottom,api) {
         if (k===2 && i>0) wing(face,part,datum,api,i===1);
         else if (i===0 || k===0 || (k===3 && i===1) || (k===1 && i===3)) {
           if (i>0 && k===0) gardenDoors(face,i,light);
-          panel(0,w,0,.52,ash,.05);
+          else if (i===0 && k===2) {
+            // The long wall on the garden court: three ways in, the name over the last. No
+            // flower beds: the promenade's visitors stand 1.5 m from it.
+            base(face,datum,api,{doors:[w*.17,w*.46,w*.75],plant:true,beds:false});
+            shelfName(face,datum,api,'HORTICULTURE',w*.745,15.5);
+          } else if (!(i===0 && k===3)) base(face,datum,api,{doors:w>30 ? [w*.3,w*.7] : [w*.5],plant:true});
+          panel(0,w,0,.52,ash,.02);
           ledge(0,w,h-.29,h-.1,ash,.22);
           if (!light) {
             for (let x=2;x<w-.04;x+=3.6) panel(x,x+.035,.52,h-.29,ash,.03);

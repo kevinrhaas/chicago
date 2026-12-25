@@ -37,55 +37,162 @@ export function drawHollywoodStudios(record,datum,bottom,api) {
   const [drum,long,low,sets,theatre,fountain]=record.parts;
   const g=bottom-datum;
   const crimson='#9b1f2b', vermilion='#c3311f', wine='#8d1d29', roof='#5e4a48', gold='#e9a23b';
+  const foot='#6a1820', line='#8a1a22', shadow='#6b1118';
   // The drum: the Sound Stage.
   const dc=mean(drum.pts), dr=Math.hypot(drum.pts[0][0]-dc[0],drum.pts[0][1]-dc[1]);
-  const D=light?24:40, ring=k.circle(dc,dr,D);
+  const D=light?32:48, ring=k.circle(dc,dr,D);
   k.ring(ring,g,drum.height_m,crimson);
   k.cap(ring,drum.height_m,roof);
   frustum(k,dc,dr+.02,dr+.18,drum.height_m-.5,drum.height_m,'#82182a',D);
-  // SOUND STAGE stands on the rim, centred to the north-west.
+  // T-4592: a dark base course, and the two slim pale conduits the View Book's
+  // drawing runs up the drum's flanks.
+  k.ring(k.circle(dc,dr+.05,D),g,.55,foot);
+  for (const t of [.38*Math.PI,1.17*Math.PI])
+    k.post([dc[0]+(dr+.07)*Math.cos(t),dc[1]+(dr+.07)*Math.sin(t)],.045,4.85,drum.height_m-.6,'#d8a9a4',4);
+  // SOUND STAGE stands on the rim, centred on the approach walk (T-4592).
   const round=(r,th0)=>({xy:(x,d)=>[dc[0]+(r+d)*Math.cos(th0+x/r),dc[1]+(r+d)*Math.sin(th0+x/r)]});
   const ss='SOUND STAGE', sz=1.7;
-  word(round(dr-.1,.75*Math.PI),ss,-measure(ss,sz)/2,drum.height_m+.05,sz,gold,{depth:.14});
+  word(round(dr-.1,.86*Math.PI),ss,-measure(ss,sz)/2,drum.height_m+.05,sz,gold,{depth:.14});
   // The blue canopy round the drum's foot, on slim columns, glazed doors under it.
-  const from=.25*Math.PI, to=1.15*Math.PI, A=light?12:22;
-  const arcAt=(r,f)=>{const t=from+(to-from)*f; return [dc[0]+r*Math.cos(t),dc[1]+r*Math.sin(t)];};
-  const out=dr+4.2, y0=4.3, y1=4.95;
+  const from=.25*Math.PI, to=1.15*Math.PI, A=light?16:28;
+  const angle=f=>from+(to-from)*f;
+  const arcAt=(r,f)=>{const t=angle(f); return [dc[0]+r*Math.cos(t),dc[1]+r*Math.sin(t)];};
+  const out=dr+4.2, y0=4.3, y1=4.85, navy='#2a5679', blue='#2d5f86', pale='#9cc3dc';
   for (let i=0;i<A;i++) {
     const f0=i/A, f1=(i+1)/A;
     const a0=arcAt(dr,f0), a1=arcAt(dr,f1), b0=arcAt(out,f0), b1=arcAt(out,f1);
     k.quad([...a0,y0],[...a1,y0],[...b1,y0],[...b0,y0],'#5f87a8');
-    k.quad([...b1,y1],[...a1,y1],[...a0,y1],[...b0,y1],'#2a5679');
-    k.quad([...b0,y0],[...b1,y0],[...b1,y1],[...b0,y1],'#2d5f86');
-    if (!(i%(light?3:4))) k.post(arcAt(out-.35,f0),.11,g,y0,'#2d5f86',light?4:6);
-    // The glazed base under the canopy: dark glass between pale mullions.
-    const c0=arcAt(dr+.05,f0), c1=arcAt(dr+.05,f1);
-    k.quad([...c0,.1],[...c1,.1],[...c1,3.7],[...c0,3.7],i%2?'#26323f':'#2d3a48');
-    if (!light) { const m=arcAt(dr+.08,f0); k.post(m,.05,.1,3.7,'#d9d2c4',4); }
+    k.quad([...b1,y1],[...a1,y1],[...a0,y1],[...b0,y1],navy);
+    k.quad([...b0,y0],[...b1,y0],[...b1,y1],[...b0,y1],blue);
+    // A pale edge along the fascia's foot catches the light, as drawn.
+    const c0=arcAt(out+.03,f0), c1=arcAt(out+.03,f1);
+    k.quad([...c0,y0-.02],[...c1,y0-.02],[...c1,y0+.1],[...c0,y0+.1],pale);
+    if (!(i%(light?2:4))) k.post(arcAt(out-.55,f0),.1,g,y0,pale,light?5:8);
+    // The glazed base under the canopy: dark glass between pale mullions,
+    // over a low sill, with a pale transom rail at door height.
+    const g0=arcAt(dr+.05,f0), g1=arcAt(dr+.05,f1);
+    k.quad([...g0,.55],[...g1,.55],[...g1,3.8],[...g0,3.8],i%2?'#26323f':'#2d3a48');
+    const r0=arcAt(dr+.09,f0), r1=arcAt(dr+.09,f1);
+    k.quad([...r0,2.55],[...r1,2.55],[...r1,2.68],[...r0,2.68],'#d9d2c4');
+    k.quad([...r0,3.8],[...r1,3.8],[...r1,y0],[...r0,y0],'#3d6f95');
+    if (!light || !(i%2)) { const m=arcAt(dr+.09,f0); k.post(m,.055,.55,3.8,'#d9d2c4',4); }
   }
-  // The long block, HOLLYWOOD in raised letters on its west roof edge and
-  // speed lines across the face below them (View Book).
-  const [le0,le1,ln0,ln1]=extent(long.pts);
-  k.box(long.pts,g,long.height_m,vermilion,roof);
-  const west={xy:(x,d)=>[le0-d,ln1-x]}, W=ln1-ln0;
-  const P=(x,d,y)=>[...west.xy(x,d),y];
-  for (let j=0;j<5;j++) {
-    const y=long.height_m-1.0-j*.55;
-    k.quad(P(1.2,.04,y),P(W-6,.04,y),P(W-6,.04,y+.2),P(1.2,.04,y+.2),'#8a1a22');
+  // The canopy's two ends, closed.
+  for (const [f,flip] of [[0,false],[1,true]]) {
+    const a=arcAt(dr,f), b=arcAt(out,f);
+    if (flip) k.quad([...b,y0],[...a,y0],[...a,y1],[...b,y1],blue);
+    else k.quad([...a,y0],[...b,y0],[...b,y1],[...a,y1],blue);
   }
+  // The entrance: three pairs of doors in the glazed base where the approach
+  // walk arrives, pale frames and brass push bars.
+  const doorAt=.7;
+  for (let j=-1;j<=1;j++) {
+    const t=angle(doorAt)+j*2.25/dr, half=.95/dr, r=dr+.12;
+    const P=(a,y)=>[dc[0]+r*Math.cos(a),dc[1]+r*Math.sin(a),y];
+    k.quad(P(t-half,.06),P(t+half,.06),P(t+half,2.5),P(t-half,2.5),'#1d2731');
+    for (const a of [t-half,t,t+half])
+      k.post([dc[0]+(r+.02)*Math.cos(a),dc[1]+(r+.02)*Math.sin(a)],.045,.06,2.55,'#d9d2c4',4);
+    if (!light) for (const s of [-1,1]) {
+      const a=t+s*half*.5, w=half*.36, q=(b,y)=>[dc[0]+(r+.05)*Math.cos(b),dc[1]+(r+.05)*Math.sin(b),y];
+      k.quad(q(a-w,1.02),q(a+w,1.02),q(a+w,1.1),q(a-w,1.1),'#c9a24a');
+    }
+  }
+  // The dark board the drawing hangs under the canopy's edge, right of the
+  // doors; it carries no wording we can read, so none is lettered.
+  {
+    const t=angle(.84), r=out-.8, c=[dc[0]+r*Math.cos(t),dc[1]+r*Math.sin(t)];
+    const tx=-Math.sin(t), ty=Math.cos(t), nx=Math.cos(t), ny=Math.sin(t);
+    const at=(u,d)=>[c[0]+tx*u+nx*d,c[1]+ty*u+ny*d];
+    k.box([at(-1.7,-.07),at(1.7,-.07),at(1.7,.07),at(-1.7,.07)],2.4,3.95,'#4a1820','#3a1218');
+    k.quad([...at(-1.55,.08),2.55],[...at(1.55,.08),2.55],[...at(1.55,.08),3.8],[...at(-1.55,.08),3.8],'#5d2028');
+    for (const u of [-1.5,1.5]) k.post(at(u,0),.03,3.95,y0,pale,4);
+  }
+  // The pale swept screen that closes the canopy against the long studio.
+  {
+    const t=angle(1), S=light?4:7, p=i=>{
+      const f=i/S, r=out-(out-dr-.2)*f, y=y0*(1-(1-f)*(1-f));
+      return [dc[0]+r*Math.cos(t),dc[1]+r*Math.sin(t),y];
+    };
+    for (let i=0;i<S;i++) {
+      const a=p(i), b=p(i+1);
+      k.two([a[0],a[1],0],[b[0],b[1],0],b,a,pale,'#7fa9c4');
+    }
+  }
+  // The long block, HOLLYWOOD in raised letters on its west roof edge. T-4592:
+  // the drawing rules the top fifth of the wall with fine lines over one firm
+  // shadow line, so the frieze stands proud and is ruled; a base course and a
+  // coping finish each studio wall.
+  const [le0,le1,ln0,ln1]=extent(long.pts), H=long.height_m;
+  k.box(long.pts,g,H,vermilion,roof);
+  const dress=(f,h,x0,x1,wall,frieze,base=true)=>{
+    if (base) f.panel(x0,x1,0,.55,foot,.03);
+    f.ledge(x0,x1,h-.16,h+.04,wall,.1,shadow);
+    if (!frieze) return;
+    const lo=h-frieze;
+    f.ledge(x0,x1,lo,h-.16,wall,.14,shadow);
+    const n=light?5:9;
+    for (let j=0;j<n;j++) {
+      const y=lo+.22+j*(frieze-.6)/(n-1);
+      f.panel(x0,x1,y,y+(light?.1:.07),line,.155);
+    }
+    f.panel(x0,x1,lo-.14,lo,shadow,.02);
+  };
+  const westFace=frame([le0,ln1],[le0,ln0]), eastFace=frame([le1,ln0],[le1,ln1]), W=westFace.w;
+  dress(westFace,H,0,W,vermilion,2.9);
+  dress(eastFace,H,0,W,vermilion,2.9);
+  dress(frame([le1,ln1],[le0,ln1]),H,0,3.7,vermilion,2.9);
+  dress(frame([le0,ln0],[le1,ln0]),H,0,le1-le0,vermilion,2.9,false);
   const hw='HOLLYWOOD', hs=2.9;
-  word(west,hw,(W-measure(hw,hs))/2,long.height_m+.05,hs,'#e8892f',{depth:.22});
-  // Doors along the west face, under small hoods.
-  for (const x of light?[W*.45]:[W*.3,W*.62]) {
-    k.quad(P(x-1.3,.03,0),P(x+1.3,.03,0),P(x+1.3,.03,2.8),P(x-1.3,.03,2.8),'#3a1d20');
-    k.box([west.xy(x-1.6,0),west.xy(x+1.6,0),west.xy(x+1.6,1.0),west.xy(x-1.6,1.0)],3.0,3.25,'#7d1a22');
-  }
-  // The lower block beyond.
-  k.box(low.pts,g,low.height_m,wine,roof);
+  word({xy:(x,d)=>westFace.xy(x,d)},hw,(W-measure(hw,hs))/2,H+.05,hs,'#e8892f',{depth:.22});
+  // A door in a face: a dark leaf or pair under a small hood, as drawn at the
+  // long block's foot.
+  const door=(f,x,w,h,hood=true)=>{
+    f.panel(x-w/2,x+w/2,0,h,'#3a1d20',.035);
+    f.panel(x-w/2-.09,x-w/2,0,h+.09,shadow,.05);
+    f.panel(x+w/2,x+w/2+.09,0,h+.09,shadow,.05);
+    f.panel(x-w/2-.09,x+w/2+.09,h,h+.09,shadow,.05);
+    if (w>1.6) f.panel(x-.03,x+.03,0,h,'#241214',.045);
+    if (hood) f.ledge(x-w/2-.35,x+w/2+.35,h+.22,h+.42,'#7d1a22',1.0,shadow);
+  };
+  for (const x of light?[W*.55]:[W*.55,W*.86]) door(westFace,x,2.4,2.7);
+  // The court side: two tall scene doors on an overhead track, and a stage door.
+  const scene=(f,x)=>{
+    f.panel(x-2.3,x+2.3,0,5.4,'#8f2218',.04);
+    f.ledge(x-4.7,x+2.5,5.4,5.62,'#4a2a2a',.16,'#3a2020');
+    if (!light) for (let j=-1;j<=1;j++) f.panel(x+j*1.15-.03,x+j*1.15+.03,.1,5.4,shadow,.05);
+    f.panel(x-2.3,x+2.3,0,.3,'#4a2a2a',.05);
+  };
+  scene(eastFace,W*.3); scene(eastFace,W*.72);
+  door(eastFace,W*.52,1.1,2.3);
+  // The lower block beyond, plain as drawn, with its own base, coping and doors.
+  const [we0,we1,wn0,wn1]=extent(low.pts), h2=low.height_m;
+  k.box(low.pts,g,h2,wine,roof);
+  const lowWest=frame([we0,wn1],[we0,wn0]), lowEast=frame([we1,wn0],[we1,wn1]), lowSouth=frame([we0,wn0],[we1,wn0]);
+  for (const f of [lowWest,lowEast,lowSouth]) dress(f,h2,0,f.w,wine,0);
+  door(lowWest,lowWest.w*.5,2.0,2.6);
+  door(lowSouth,lowSouth.w*.3,1.1,2.3);
+  if (!light) scene(lowEast,lowEast.w*.5);
   // The sets round the court behind: a frontier street front, a mission gable
   // and a pedimented front (guide p. 216: buildings of different periods).
-  const [se0,,sn0,sn1]=extent(sets.pts), he=sets.height_m;
+  const [se0,se1,sn0,sn1]=extent(sets.pts), he=sets.height_m;
   k.box(sets.pts,g,he,'#d9c7a3','#6f6a62');
+  // T-4592: the sets' backs and ends, toward the island's lake walk, are what
+  // a set is behind its front: canvas flats on a timber frame, braced to the
+  // ground (reconstructed; no picture shows this side).
+  const timber='#a98558', canvas='#cfbf9c';
+  for (const [a,b,braced] of [[[se1,sn0],[se1,sn1],true],[[se1,sn1],[se0,sn1],false],[[se0,sn0],[se1,sn0],false]]) {
+    const f=frame(a,b), n=Math.max(2,Math.round(f.w/(light?4:2)));
+    f.panel(0,f.w,0,he,canvas,.02);
+    for (let i=0;i<=n;i++) {
+      const x=Math.min(f.w-.07,Math.max(.07,i*f.w/n));
+      f.panel(x-.06,x+.06,0,he,timber,.05);
+      if (braced && i%2 && i<n) {
+        const y=he*.64, p=d=>f.xy(x-.05,d), q=d=>f.xy(x+.05,d);
+        k.two([...p(.06),y],[...q(.06),y],[...q(2.3),g+.1],[...p(2.3),g+.1],timber,'#8a6c47');
+      }
+    }
+    for (const y of [.14,he*.34,he*.67,he-.14]) f.panel(0,f.w,y-.06,y+.06,timber,.055);
+  }
   const fe=frame([se0,sn1],[se0,sn0]);
   const sheet=(f,pts,tint,d=.02)=>{
     const p=pts.map(([x,y])=>[...f.xy(x,d),y]);
@@ -109,6 +216,24 @@ export function drawHollywoodStudios(record,datum,bottom,api) {
   ft.ledge(mid-6.4,mid+6.4,4.2,5.9,'#7a1f24',.25);
   word({xy:(x,d)=>ft.xy(x,.25+d)},'SPECTACULUM',mid-measure('SPECTACULUM',1.0)/2,4.55,1.0,'#f6e7c1',{depth:.08});
   ft.panel(mid-3,mid+3,0,2.9,'#3b3030',.04);
+  // T-4592: the theatre's other walls: a base course, a coping, and plain
+  // pilaster strips with a dark framed poster case in each bay (no wording).
+  const [,,tn0]=extent(theatre.pts), th=theatre.height_m;
+  for (const [a,b] of [[[te0,tn1],[te0,tn0]],[[te0,tn0],[te1,tn0]],[[te1,tn0],[te1,tn1]],[[te1,tn1],[te0,tn1]]]) {
+    const f=frame(a,b), front=a[1]===tn1 && b[1]===tn1, bays=Math.round(f.w/5);
+    f.panel(0,f.w,0,.5,'#8b8577',.03);
+    f.ledge(0,f.w,th-.2,th+.05,'#d9d3c3',.12,'#b9b3a3');
+    if (front) continue;
+    for (let i=0;i<=bays;i++) {
+      const x=Math.min(f.w-.35,Math.max(.35,i*f.w/bays));
+      f.ledge(x-.3,x+.3,.5,th-.2,'#f2eee2',.1,'#cfc9b9');
+      if (i<bays && !light) {
+        const c=(i+.5)*f.w/bays;
+        f.panel(c-.75,c+.75,1.3,3.3,'#4a2f2a',.03);
+        f.panel(c-.62,c+.62,1.43,3.17,'#b9a889',.045);
+      }
+    }
+  }
   // The fountain on the lawn: a round basin and tall white jets.
   const fc=mean(fountain.pts), fr=Math.hypot(fountain.pts[0][0]-fc[0],fountain.pts[0][1]-fc[1]);
   const F=light?12:20, basin=k.circle(fc,fr,F);
