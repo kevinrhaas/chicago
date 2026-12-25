@@ -976,6 +976,12 @@ off, and then nothing loads and the page is what it was.
   when Open door will work. The mask hides the leaf from the street, and a line drawn on the leaf
   with it, so an interior door's line is drawn on a hidden box the opening's size 1 cm in front of
   the mask. Settings › Display › Nearby people, Glow on doors you can open, on by default.
+  The line is depth-tested, so a mark behind a wall shows nothing and is still a draw. A door
+  names its mark only where the eye could see it (`interior-entry.js markSeen`): from the street
+  always; from within its own building never (the mark stands outside the wall, and from the rooms
+  the leaf and the wall cover it); from another building's rooms where their openings look out on
+  it (the outlook). From the slice's first-floor stair hall the nearest doors' lines had been
+  five of a phone's 60 draws inside, none of them seen (the interior-memory gate, 2026-12-25).
 - **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
   a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
   0.6, so a room keeps about its light while the street seen back through the door reads
@@ -1107,9 +1113,13 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   a hotel's blinds' share and scaled by the hour's `sunK`. A side fades in from the glass, out
   where the light lands, to nothing at its long edges and edge on, and thins at the eye and far
   off, so a beam reads soft and never as a box. The shafts are built with the hour's patches a
-  window a slice (`projectingShafts`), committed with them, shown on the levels in view and
-  counted with the sun's draws (one a level). They add no light to the rooms: the patches and
-  the grid already carry all the sun that comes in. They take no shadow of furniture, of a
+  window a slice (`projectingShafts`) and committed with them as ONE mesh, both sides drawn in one
+  pass (`forceSinglePass`), its index running level by level: `showSun` draws the run from the
+  lowest level in view to the highest and counts it as the one draw it is. (A mesh a level,
+  left to three's two passes for a see-through two-sided material, was two draws a level where
+  the page counted one: the slice's stair hall, which sees three floors, drew 63 of a phone's 60
+  draws inside, and the interior-memory gate went red on 2026-12-25.) They add no light to the
+  rooms: the patches and the grid already carry all the sun that comes in. They take no shadow of furniture, of a
   column or of an L-shaped room's partition, and they hop one opening only.
 - **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
   (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`

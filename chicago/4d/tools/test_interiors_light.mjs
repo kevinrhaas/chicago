@@ -1106,6 +1106,75 @@ test("the sun's shafts run from a sunlit window's glass to a floor or a wall, in
   console.log(`# sun shafts: ${shafts} prism-hours over ${hours} building-hours`);
 });
 
+test("every level's shafts are one draw in one pass, a level's run of it shown with its rooms (lit.mjs stageShaft, commitSun, showSun)", async () => {
+  const { toBatchedMeshes } = await import('../interiors/lib/batched.mjs');
+  // The interior-memory gate, 2026-12-25: a phone's stair hall drew 63 of its 60 draws inside. The
+  // shafts were a mesh a level, each see-through and two-sided, so three drew each twice (back
+  // faces, then front) where the page counted one. They are one mesh now, drawn in one pass, its
+  // levels in order along its index; showSun() answers the draws it makes and draws the run from
+  // the lowest level in view to the highest.
+  const p = slice;
+  let hh = null, out = null, day = null, keyPlan = null;
+  for (const h of HOURS) {
+    const d = streetAt(h).day;
+    if (!(d.sunK > 0)) continue;
+    const kp = L.toPlanDir(p.frame, d.keyDir), o = DL.sunShafts(p.mesh.daylight, kp.map((v) => -v), p.plan);
+    if (o.length > (out?.length ?? 1)) { hh = h; out = o; day = d; keyPlan = kp; }
+  }
+  assert.ok(out, 'the slice has an hour with shafts on two levels or more');
+  const materials = new Map(p.mesh.classes.map(({ material }) => [material, new THREE.MeshStandardMaterial({ name: material })]));
+  const batches = toBatchedMeshes(THREE, p.mesh, (cls) => materials.get(cls));
+  const group = new THREE.Group();
+  const light = LT.createEntryLight({ THREE, group, batches });
+  const bake = L.createLightBake({ plan: p.plan, panes: p.mesh.daylight.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const job = L.job(L.relighting(bake, p.plan, { daylight: { ...day, keyPlan }, finishes, panes: p.mesh.daylight.panes }));
+  while (!job.step());
+  light.apply(job.value, bake.layout);
+  for (const g of out) light.stageShaft(g, day.key, day.sunK);
+  assert.equal(group.children.filter((o) => o.userData.interiorSun).length, 0, 'nothing of the hour is in the scene until it is committed');
+  assert.equal(light.commitSun(), 1, `${hh}: ${out.length} levels' shafts are one mesh`);
+  const [mesh] = group.children.filter((o) => o.userData.interiorSun?.cls === 'shaft');
+  assert.ok(mesh.material.forceSinglePass && mesh.material.side === THREE.DoubleSide && mesh.material.transparent,
+    'both sides of a shaft in one draw: three draws a see-through two-sided material twice unless told');
+  const runs = mesh.userData.interiorSun.runs, levels = out.map((g) => g.level).sort((a, b) => a - b);
+  assert.deepEqual(runs.map((r) => r.level), levels, 'the levels in order along the index');
+  const index = mesh.geometry.index.array, pos = mesh.geometry.attributes.position, sh = mesh.geometry.attributes.ipShaft;
+  assert.equal(index.length, out.reduce((a, g) => a + g.index.length, 0));
+  for (const r of runs) {
+    const g = out.find((x) => x.level === r.level), base = index[r.start] - g.index[0];
+    assert.equal(r.count, g.index.length);
+    for (let i = 0; i < g.index.length; i++) {
+      const v = index[r.start + i];
+      assert.equal(v - base, g.index[i], 'a level keeps its own triangles');
+      assert.deepEqual([pos.getX(v), pos.getY(v), pos.getZ(v)], [...g.position.subarray(g.index[i] * 3, g.index[i] * 3 + 3)]);
+      assert.deepEqual([sh.getX(v), sh.getY(v), sh.getZ(v)], [g.along[g.index[i]], g.across[g.index[i]], Math.fround(g.gain[g.index[i]])]);
+    }
+  }
+  const range = () => [mesh.geometry.drawRange.start, mesh.geometry.drawRange.count];
+  assert.equal(light.showSun(true, null), 1, 'every level in view: one draw');
+  assert.deepEqual(range(), [0, index.length]);
+  for (const r of runs) {
+    assert.equal(light.showSun(true, new Set([r.level])), 1);
+    assert.deepEqual(range(), [r.start, r.count], `level ${r.level} alone: its own run`);
+  }
+  const lo = runs[0], hi = runs[runs.length - 1];
+  assert.equal(light.showSun(true, new Set([lo.level, hi.level])), 1);
+  assert.deepEqual(range(), [lo.start, hi.start + hi.count - lo.start], 'from the lowest level in view to the highest');
+  assert.equal(light.showSun(true, new Set([levels[levels.length - 1] + 7])), 0, 'no level of its own in view: not drawn');
+  assert.equal(mesh.visible, false);
+  assert.equal(light.showSun(false, null), 0, 'hidden with the rooms');
+  // the next hour's take the last hour's place, one mesh again
+  for (const g of out.slice(0, 1)) light.stageShaft(g, day.key, day.sunK);
+  assert.equal(light.commitSun(), 1);
+  assert.equal(group.children.filter((o) => o.userData.interiorSun).length, 1);
+  assert.equal(mesh.parent, null, "the last hour's shafts are gone");
+  light.dispose();
+  assert.equal(group.children.filter((o) => o.userData.interiorSun).length, 0);
+  for (const b of batches) b.dispose();
+  for (const m of materials.values()) m.dispose();
+});
+
 test("a gallery window's sun clears the gallery front and crosses the church (daylight.mjs sunShafts, a `void` opening)", () => {
   // A church's gallery opens to the nave by a `void` portal over its panelled front. The band of a
   // gallery window whose light clears that front (SHAFT.rail_m) is carried on to the nave's floor

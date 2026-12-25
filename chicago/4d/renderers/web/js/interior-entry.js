@@ -572,6 +572,20 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     entry.group.add(mask);
     return mask;
   }
+  /**
+   * Whether a doorway's mark could show its line to the eye now (the sphere `r` about world e, y, n).
+   * From the street, always. From within the door's own building (`within`: the eye for which its
+   * shut leaf is drawn, leaves()), never: the mark stands outside the wall, before the mask, and from
+   * the rooms the leaf and the wall cover it. From the rooms of another building, where their
+   * openings look out on it (the outlook, T-4070). The line is depth-tested, so a mark behind a wall
+   * showed nothing and was still a draw: from a stair hall that saw none of them, the nearest doors'
+   * lines were five of a phone's 60 draws inside (the interior-memory gate, 2026-12-25).
+   */
+  function markSeen(entry, within, e, y, n, r) {
+    if (within) return false;
+    if (!look.at || look.at === entry || !look.draw) return true;
+    return !!look.draw(e, y, -n, r);
+  }
   function hang(entry, d) {
     const leaf = D.leafOf(entry.res.plan, d);
     const h = leaf.head - leaf.foot;
@@ -612,7 +626,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       // T-4097: the building's own door, so the walls (sound-walls.js) hear the street through it as it opens
       id: `interior:${entry.id}:${d.portal}`, structureId: entry.id, kind: 'door', name: side === 0 || side === 'front' ? 'Front door' : side === 1 || side === 'back' ? 'Back door' : 'Door',
       states: ['closed', 'open'], state: 'closed', at: [me, mn], reach: D.REACH_M, swing: 0,
-      outline: () => mark,   // the doorway, in front of the mask (use-outline.js); Kevin 2026-12-11
+      // the doorway, in front of the mask (use-outline.js); Kevin 2026-12-11. Only where the eye could see it (markSeen)
+      outline: () => (markSeen(entry, seenFrom, me, entry.frame.y + (leaf.foot + leaf.head) / 2, mn, Math.hypot(len, h) / 2) ? mark : null),
       actions: {
         closed: [{ id: 'open', label: 'Open door', to: 'open',
           steps: [{ label: 'Opening', seconds: D.SWING_S, run: (t) => setSwing(t) }] }],
