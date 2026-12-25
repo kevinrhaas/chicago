@@ -59,7 +59,7 @@ import { tripWordsEs } from './train-words-es.js'; // T-4170: the trains named i
 import { prepareStaticTemplate } from './upload-release.js';
 import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
   flatGeometry, locoFarGeometry, farBoxGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry,
-  locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS } from './train-stock-1871.js';
+  locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS, BRAKE_WHEEL_SIDES, ROUND } from './train-stock-1871.js';
 
 /** How near the eye a car is drawn in full (else as its far box), its wheels turn, it smokes and is lettered. */
 export const NEAR_M = Object.freeze({ full: 340, balanced: 250, light: 160 });
@@ -75,6 +75,11 @@ export const LETTER_M = Object.freeze({ full: 240, balanced: 170, light: 110 });
 export const FINE_WHEEL_M = Object.freeze({ full: 40, balanced: 28, light: 0 });
 /** The most fine wheelsets drawn at once (the axles within FINE_WHEEL_M of the eye; past it the plain set is drawn). */
 const FINE_WHEEL_CAP = 96;
+/** The 1871 smooth sweep, round 3 (2026-12-24): within this of a car's side the car is drawn from its near shape (the
+ *  builders' ROUND.near: its roof's arcs, tank, boiler and pipes in more chords and sides), at most FINE_CAR_CAP of a
+ *  kind at once; past either, its usual one. Light (phones) never draws it. */
+export const FINE_CAR_M = Object.freeze({ full: 20, balanced: 14, light: 0 });
+export const FINE_CAR_CAP = 6;
 /** Past this a train may appear or be drawn away even inside the frustum (smaller than a pixel or two in the haze). */
 export const VANISH_M = 2600;
 /** T-4141: half a car's width (m), with its steps and eaves: the body people keep off (trainAt), as the walker's discs (bodiesNear, 1.42 m). */
@@ -87,7 +92,8 @@ const WHITE = C('#ffffff');
 
 // ---- geometry: the stock, built in train-stock-1871.js (T-4121) ------------------------------
 export { DRIVER_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry, flatGeometry,
-  locoFarGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, coachMidGeometry, boxMidGeometry, flatMidGeometry };
+  locoFarGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, coachMidGeometry, boxMidGeometry, flatMidGeometry,
+  BRAKE_WHEEL_SIDES };
 /** Which fuel a road's engines burn (the spec's `fuel`, a road's own or its parent's): the Illinois Central's and the Burlington's coal, the rest wood (L-1871-locomotive-4121). */
 export const fuelOfRoad = (road, roads = []) => road?.fuel ?? roads.find(r => r.id === road?.road)?.fuel ?? 'wood';
 /**
@@ -293,18 +299,21 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const stacksUsed = [...new Set(stackOf.values())], arched = [...roofOf.values()].includes('arched');
 
   // the meshes: each kind near (the engine and tender once per fuel), the far boxes, the far engines, the drivers, the motion
-  const kinds = { ...Object.fromEntries(stacksUsed.map(st => [`loco_${st}`, locoGeometry({ stack: st })])),
-    tender_coal: tenderGeometry({ fuel: 'coal' }), tender_wood: tenderGeometry({ fuel: 'wood' }),
-    coach: coachGeometry({ length: stock.coach.length_m }),
-    baggage: coachGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxGeometry(), flat: flatGeometry(),
-    flat_lumber: flatGeometry('lumber'), flat_cordwood: flatGeometry('cordwood') };
+  const brakeSides = BRAKE_WHEEL_SIDES;   // the 1871 smooth sweep, round 2: the hand brakes' wheels read round up close
+  // round 3: every car's roof, tank and load built round (ROUND.car), and again finer for the few beside the eye (ROUND.near)
+  const shapes = (round) => ({ ...Object.fromEntries(stacksUsed.map(st => [`loco_${st}`, () => locoGeometry({ stack: st, round })])),
+    tender_coal: () => tenderGeometry({ fuel: 'coal', round, brakeSides }), tender_wood: () => tenderGeometry({ fuel: 'wood', round, brakeSides }),
+    coach: () => coachGeometry({ length: stock.coach.length_m, round, brakeSides }),
+    baggage: () => coachGeometry({ length: stock.baggage.length_m, baggage: true, round, brakeSides }), box: () => boxGeometry({ round, brakeSides }), flat: () => flatGeometry(null, { round }),
+    flat_lumber: () => flatGeometry('lumber', { round }), flat_cordwood: () => flatGeometry('cordwood', { round }),
+    // T-4157: the arched-roof cars, for the roads that ran them
+    ...(arched ? { coach_arched: () => coachGeometry({ length: stock.coach.length_m, roof: 'arched', round, brakeSides }),
+      baggage_arched: () => coachGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched', round, brakeSides }) } : {}) });
+  const kinds = Object.fromEntries(Object.entries(shapes(ROUND.car)).map(([k, f]) => [k, f()]));
   const midKinds = { coach: coachMidGeometry({ length: stock.coach.length_m }),
     baggage: coachMidGeometry({ length: stock.baggage.length_m, baggage: true }), box: boxMidGeometry(), flat: flatMidGeometry(),
     flat_lumber: flatMidGeometry('lumber'), flat_cordwood: flatMidGeometry('cordwood') };
   if (arched) {
-    // T-4157: the arched-roof cars, for the roads that ran them
-    kinds.coach_arched = coachGeometry({ length: stock.coach.length_m, roof: 'arched' });
-    kinds.baggage_arched = coachGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
     midKinds.coach_arched = coachMidGeometry({ length: stock.coach.length_m, roof: 'arched' });
     midKinds.baggage_arched = coachMidGeometry({ length: stock.baggage.length_m, baggage: true, roof: 'arched' });
   }
@@ -336,6 +345,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     if (b === k) farCap += MOVING_MAX * (consistMax[k] ?? 0);
   }
   farCap += MOVING_MAX;   // the tenders
+  // the near shapes: each built the first time a car of its kind comes that close
+  const fineShapes = shapes(ROUND.near), fineMeshes = {};
+  const fineMesh = (k) => (fineMeshes[k] ??= instanced(fineShapes[k](), Math.min(FINE_CAR_CAP, meshes[k].instanceMatrix.count), `trains:${k}-fine`, true, true));
   const midMeshes = {};
   // the standing cars by their mesh (a road's arched cars on their own), so each middle-distance mesh holds its own
   const midCounts = {};
@@ -902,6 +914,13 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const tripSeed = new WeakMap();
   let tripSeeds = 0;
   const seedOfTrip = (x) => { if (!tripSeed.has(x)) tripSeed.set(x, 1000 + 37 * ++tripSeeds); return tripSeed.get(x); };
+  /** Whether the eye is within `r` of the car standing at `m`, `length` long: its distance to the car's middle line. */
+  const besideEye = (m, length, r) => {
+    const q = m.elements, dx = cam.x - q[12], dz = cam.z - q[14];
+    if (!r || Math.hypot(dx, dz) > r + length / 2) return false;
+    const along = Math.max(-length / 2, Math.min(length / 2, dx * q[8] + dz * q[10]));
+    return Math.hypot(dx - along * q[8], dz - along * q[10]) < r;
+  };
   function drawCar(kind, roadId, m, e, n, color, tier, roll = null, loco = false, seed = 0) {
     const d = Math.hypot(e - cam.x, n + cam.z);
     if (d < NEAR_M[tier]) {
@@ -912,7 +931,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         if (d < LETTER_M[tier]) letter(kind, roadId, m);
         return;
       }
-      put(meshes[mk], m, color, seed);
+      if (!besideEye(m, stock[kind]?.length_m ?? 10, FINE_CAR_M[tier]) || put(fineMesh(mk), m, color, seed) < 0) put(meshes[mk], m, color, seed);
       roll ??= 0;
       for (const { z, r } of AXLES[mk]) {
         // the wheelset is drawn at 0.42 m; an engine truck's smaller wheels are the same set scaled about its axle
@@ -1120,7 +1139,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     if (/freight/i.test(s)) return s.replace(/,.*$/, '').replace(/ freight$/i, '');
     return s.replace(/, [^,]*divisions?$/, '').replace(/ (Railroad|Railway)$/, '');
   };
-  const drawnMeshes = () => [...Object.values(meshes), ...Object.values(midMeshes), farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads,
+  const drawnMeshes = () => [...Object.values(meshes), ...Object.values(fineMeshes), ...Object.values(midMeshes), farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads,
     wheelsets, wheelsetsFine, smoke, letters].filter(Boolean);
   function update(dt, camera, { paused = false } = {}) {
     // T-4170: the swing spans not shut this frame
@@ -1530,7 +1549,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     /** The trip the visitor is aboard, for the smoke and the console. */
     get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {
-      for (const g of [...Object.values(kinds), ...Object.values(midKinds)]) g.dispose();
+      for (const g of [...Object.values(kinds), ...Object.values(midKinds), ...Object.values(fineMeshes).map(m => m.geometry)]) g.dispose();
       for (const m of [farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads, wheelsets, wheelsetsFine, smoke, letters].filter(Boolean)) m.geometry.dispose();
       countryMesh?.geometry.dispose();
       for (const m of shared) { m.map?.dispose?.(); m.dispose(); }

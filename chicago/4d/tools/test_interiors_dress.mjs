@@ -35,7 +35,7 @@ import { formOf } from '../interiors/lib/exterior.mjs';
 import { GRADES, PORTALS } from '../interiors/lib/plan.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { furnishPlan, holdFurniture, slotCells } from '../interiors/lib/furnish.mjs';
-import { dressPlan, familyOf, holdDressing, LAYERS, PLACES } from '../interiors/lib/dress.mjs';
+import { dressPlan, familyOf, holdDressing, LAYERS, PLACES, CURTAIN } from '../interiors/lib/dress.mjs';
 import { instancesOf } from '../interiors/lib/models.mjs';
 import { asPlaced, sightline } from '../interiors/lib/critic.mjs';
 import { bakeWalk, reach } from '../interiors/lib/walk.mjs';
@@ -288,6 +288,36 @@ test('the same plan is dressed the same way every time', () => {
   assert.equal(JSON.stringify(dress(plan, 1871, form).plan.fittings), JSON.stringify(dress(plan, 1871, form).plan.fittings));
 });
 
+// T-4632 (the walkthrough audit, 2026-12-24: "a window blind floats clear of the wall"): the kit's
+// curtain was one closed sheet across the whole window, under the window's own blind.
+test('a window\'s curtains are drawn back: a panel each side of the opening, none across its glass (T-4632)', () => {
+  let panels = 0, windows = 0;
+  for (const t of kit1871.templates) {
+    const g = plan1871(buildings.find((b) => b.kit === t.id && plan1871(b)) ?? {});
+    if (!g) continue;
+    const d = dress(g.plan, 1871, g.template);
+    for (const f of d.plan.fittings.filter((x) => x.piece === 'curtains')) {
+      const p = d.plan.portals.find((x) => x.id === f.on), r = d.plan.rooms.find((x) => x.id === f.room);
+      assert.equal(p?.kind, 'window', `${f.id} hangs at a window`);
+      const [a, b] = p.edge, len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+      const s = (f.at[0] - a[0]) * u[0] + (f.at[1] - a[1]) * u[1], lo = s - f.footprint[0] / 2, hi = s + f.footprint[0] / 2;
+      // over the opening by its lap at most, at one side or the other, and no wider than a panel
+      const over = Math.max(0, Math.min(hi, len) - Math.max(lo, 0));
+      assert.ok(over <= CURTAIN.lap_m + 2e-3, `${g.plan.building} ${f.id}: ${over.toFixed(3)} m of it across the opening`);
+      assert.ok(f.footprint[0] <= CURTAIN.beside_m + CURTAIN.lap_m + 2e-3 && f.footprint[0] >= CURTAIN.least_m - 2e-3, `${f.id} is ${f.footprint[0]} m wide`);
+      assert.ok(f.base_m >= (p.sill_m ?? 0), `${f.id} hangs from over the stool`);
+      // inside its room's wall, clear of the wall's ends
+      const off = (f.at[0] - a[0]) * -u[1] + (f.at[1] - a[1]) * u[0];
+      assert.ok(Math.abs(Math.abs(off) - CURTAIN.out_m) < 2e-3, `${f.id} hangs ${Math.abs(off).toFixed(3)} m off its wall`);
+      assert.ok(strictlyInside(f.at, r.polygon), `${f.id} hangs inside ${r.id}`);
+      panels++;
+    }
+    windows += new Set(d.plan.fittings.filter((x) => x.piece === 'curtains').map((x) => `${x.room}:${x.on}`)).size;
+  }
+  assert.ok(panels >= 20 && windows >= 10, `${panels} panels at ${windows} windows`);
+  assert.ok(panels <= 2 * windows, 'two panels a window at most');
+});
+
 const tally = { plans: 0, rooms: 0, fittings: 0, full: 0, three: 0 };
 function count(plan, d) {
   tally.plans++; tally.rooms += plan.rooms.length; tally.fittings += d.plan.fittings.length; tally.full += d.report.full;
@@ -361,6 +391,29 @@ test('1904, sampled: houses and carriage houses dressed, every object graded and
   console.log(`# dressed ${tally.plans} plans, ${tally.rooms} rooms, ${tally.fittings} fittings; ${tally.full} rooms in all four layers, ${tally.three} in three or more`);
   // most rooms carry three layers or more; the bare minimum is the acceptance's, checked above
   assert.ok(tally.three >= tally.rooms * 0.95, `${tally.three} of ${tally.rooms} rooms in three layers or more`);
+});
+
+// T-4588: the 1904 round centre table is 0.75 m across in the 1 m slot every centre table shares
+// (dressing-kit.json `tops`): it takes no cover (a square cloth hid the whole piece) and what is
+// set on it stands inside its round top, not out over the slot's corners.
+test('1904: a round centre table stays bare of a cover and holds its things within its own top', () => {
+  const shells = read('interiors/shells/1904.json');
+  let tables = 0, things = 0;
+  for (const h of shells.houses.filter((_, i) => i % 2 === 0)) {
+    const r = generateMansionPlan(h, lib[1904], [], { sourceIds });
+    if (!r.ok) continue;
+    const d = dress(r.plan, 1904);
+    for (const s of d.plan.slots.filter((x) => x.piece === 'center_table')) {
+      tables++;
+      for (const f of d.plan.fittings.filter((x) => x.on === s.id && x.place !== 'under')) {
+        assert.notEqual(f.piece, 'table_cover', `${h.id}: a cover on ${s.id}`);
+        const reach = Math.hypot(f.at[0] - s.at[0], f.at[1] - s.at[1]) + Math.hypot(f.footprint[0], f.footprint[1]) / 2;
+        assert.ok(reach <= 0.375 + 1e-6, `${h.id}: ${f.piece} reaches ${reach.toFixed(3)} m from the middle of ${s.id}`);
+        things++;
+      }
+    }
+  }
+  assert.ok(tables >= 20 && things >= 20, `${tables} centre tables, ${things} things on them`);
 });
 
 test('the checks bite: a listed tag, a stain over nothing and a thing standing in a door are found', () => {

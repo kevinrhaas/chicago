@@ -41,6 +41,7 @@ import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and
 import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
 import { validatePlan } from './plan.mjs';          // T-4086: an authored landmark's plan, checked
 import { housePlan } from './prairie-1904.mjs';     // T-4440: a 1904 Prairie Avenue house, planned here
+import { earlyPlan } from './early-entry.mjs';      // T-4579: an 1835 (or 1812) building, planned here
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
 export const PREFETCH_M = 40;
@@ -160,12 +161,13 @@ export function drawnFittings(plan, models) {
  * kits (T-4116, optional: { period, dressing, models, trades? }, the period, dressing and model kits,
  * and the trades table), business (T-4083, optional: business.mjs businessOf's answer), authored (T-4086, optional plan in place of a template),
  * mansion (T-4440, optional: { shell, people }, a 1904 house's shell and census, planned by mansion.mjs
- * on the worker and then entered as an authored plan is) }.
+ * on the worker and then entered as an authored plan is), early (T-4579, optional: { ex }, an 1835 or 1812
+ * building's record in interiors/exteriors/<year>.json, planned by early.mjs here and entered the same way) }.
  * Answers { ok, building, plan, form, bake, mesh, stoop, furniture, ms } or { ok: false, errors }.
  * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
  * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
  */
-export function prepareEntry({ building, template, library, kits = null, business = null, authored = null, mansion = null, drawn = false }) {
+export function prepareEntry({ building, template, library, kits = null, business = null, authored = null, mansion = null, early = null, drawn = false }) {
   const t0 = Date.now();
   // T-4440: a 1904 house's rooms are planned from its shell here, off the main thread, then taken as authored
   if (!authored && mansion?.shell) {
@@ -174,8 +176,18 @@ export function prepareEntry({ building, template, library, kits = null, busines
     if (!m.ok) return { ok: false, building: building?.id, errors: m.errors?.length ? m.errors : ['no plan'] };
     authored = m.plan;
   }
+  // T-4579: an 1835 or 1812 building's rooms planned from what its archetype draws, then taken as authored.
+  // A building of several parts is framed on its whole box while its plan's footprint is its main
+  // body's (compound.mjs), so only its id is held to the record (the plan was made from it just now).
+  let held = building;
+  if (!authored && early?.ex) {
+    const m = earlyPlan(early.ex, library);
+    if (!m.ok) return { ok: false, building: building?.id, errors: m.errors };
+    authored = m.plan;
+    if (Array.isArray(m.plan.parts) && m.plan.parts.length > 1) held = { id: building?.id };
+  }
   // T-4086: a landmark's rooms are authored (interiors/landmarks/<year>.json), checked, never generated
-  const g = authored ? authoredPlan(authored, building) : planFor(building, template, library);
+  const g = authored ? authoredPlan(authored, held) : planFor(building, template, library);
   if (!g?.ok) return { ok: false, building: building?.id, errors: g?.errors ?? ['no plan'] };
   // T-4083: a shop block's rooms put to its business's use (its trade's furnishing and dressing)
   if (!authored && business && kits?.trades && shopPlans(template)) g.plan = placeBusiness(g.plan, business, kits.trades, { kit: building.kit });
@@ -305,7 +317,11 @@ export function entryWalk(entry, frame, opts = {}) {
   // street door, where the walk (including the shut leaf) takes over before capsule push-out.
   function withinShell(e, n) {
     const [x, z] = toPlan(frame, e, n), fp = entry.plan.footprint;
-    if (Math.abs(x) <= fp.width_m / 2 && Math.abs(z) <= fp.depth_m / 2) return true;
+    // T-4579: an early building of several parts (compound.mjs) stands in its parts' own outlines;
+    // its footprint is its main body's, which need not stand on the frame's centre
+    const parts = Array.isArray(entry.plan.parts) && entry.plan.parts.length > 1 ? entry.plan.parts : null;
+    if (parts) { if (parts.some((q) => Array.isArray(q.polygon) && inRing(x, z, q.polygon))) return true; }
+    else if (Math.abs(x) <= fp.width_m / 2 && Math.abs(z) <= fp.depth_m / 2) return true;
     // T-4440: and a part standing out of the main body (a 1904 house's rear wings)
     if (Array.isArray(fp.parts) && fp.parts.some((q) => Array.isArray(q.polygon) && inRing(x, z, q.polygon))) return true;
     return doorEdges.some(({ edge: [a, b] }, i) => {

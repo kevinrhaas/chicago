@@ -99,8 +99,10 @@
     "shop": [{"piece": "coir_mat"}, {"piece": "rush_mat"}, {"piece": "cloth_bolts", "n": 6}, {"piece": "curtains", "years": [1800, 1839]}, {"piece": "window_shade"}, {"piece": "notice", "n": 2}, {"piece": "wall_clock"}, {"piece": "almanac"}, {"piece": "shelf_goods", "n": 14}, {"piece": "hardware", "n": 3}, {"piece": "crockery", "n": 3}, {"piece": "weights"}, {"piece": "ledger"}, {"piece": "spittoon"}, {"piece": "coal_scuttle"}, {"piece": "wood_basket"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "bar": [{"piece": "rush_mat"}, {"piece": "coir_mat"}, {"piece": "coat_on_peg"}, {"piece": "notice", "n": 2}, {"piece": "almanac"}, {"piece": "looking_glass"}, {"piece": "bottles", "n": 2}, {"piece": "spittoon", "n": 2}, {"piece": "wood_basket"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "office": [{"piece": "window_shade"}, {"piece": "curtains", "years": [1800, 1849]}, {"piece": "coat_on_peg"}, {"piece": "rag_rug", "years": [1800, 1849], "floor_not": ["earth", "cement", "brick", "stone", "tile", "marble"]}, {"piece": "wall_map"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "ledger"}, {"piece": "books"}, {"piece": "shelf_goods"}, {"piece": "spittoon"}, {"piece": "coal_scuttle"}, {"piece": "wood_basket"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
+    "bank_office": [{"piece": "window_shade"}, {"piece": "wall_map"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "ledger"}, {"piece": "books"}, {"piece": "shelf_goods"}, {"piece": "spittoon"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "workroom": [{"piece": "coat_on_peg", "n": 2}, {"piece": "sacking"}, {"piece": "window_shade"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "bench_tools"}, {"piece": "sewing_basket"}, {"piece": "shelf_goods"}, {"piece": "coal_scuttle"}, {"piece": "wood_basket"}, {"piece": "broom"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "store": [{"piece": "sacking", "n": 2}, {"piece": "coat_on_peg"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "shelf_goods", "n": 2}, {"piece": "hardware"}, {"piece": "broom"}, {"piece": "coal_scuttle"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "floor_wear"}, {"piece": "soot_stain"}],
+    "vault": [{"piece": "ledger", "n": 2}, {"piece": "shelf_goods"}, {"piece": "threshold_scuff"}],
     "stable": [{"piece": "horse_blanket"}, {"piece": "coat_on_peg"}, {"piece": "bridle_on_peg"}, {"piece": "almanac"}, {"piece": "stable_bucket"}, {"piece": "broom"}, {"piece": "coal_scuttle"}, {"piece": "straw_litter"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "water_stain"}, {"piece": "soot_stain"}],
     "school": [{"piece": "coat_on_peg", "n": 2}, {"piece": "curtains"}, {"piece": "school_map", "n": 2}, {"piece": "scripture_text", "n": 2}, {"piece": "globe"}, {"piece": "hymn_books"}, {"piece": "slates"}, {"piece": "wood_basket"}, {"piece": "coal_scuttle"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "meeting": [{"piece": "coat_on_peg"}, {"piece": "rush_mat"}, {"piece": "coir_mat"}, {"piece": "scripture_text", "n": 2}, {"piece": "notice"}, {"piece": "hymn_books", "n": 2}, {"piece": "candlestick"}, {"piece": "wood_basket"}, {"piece": "coal_scuttle"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
@@ -120,6 +122,7 @@
     "milliner": [{"piece": "carpet_square"}, {"piece": "window_shade"}, {"piece": "curtains"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "framed_print"}, {"piece": "cloth_bolts", "n": 4}, {"piece": "shelf_goods", "n": 6}, {"piece": "sewing_basket", "n": 2}, {"piece": "looking_glass"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "tobacco": [{"piece": "coir_mat"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "shelf_goods", "n": 14}, {"piece": "ledger"}, {"piece": "spittoon", "n": 2}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "drygoods": [{"piece": "coir_mat"}, {"piece": "window_shade"}, {"piece": "notice", "n": 2}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "cloth_bolts", "n": 10}, {"piece": "shelf_goods", "n": 8}, {"piece": "ledger"}, {"piece": "spittoon"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
+    "drygoods_store": [{"piece": "coir_mat"}, {"piece": "window_shade"}, {"piece": "notice", "n": 2}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "shelf_goods", "n": 8}, {"piece": "ledger"}, {"piece": "spittoon"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "shoes": [{"piece": "coir_mat"}, {"piece": "window_shade"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "shelf_goods", "n": 16}, {"piece": "bench_tools"}, {"piece": "ledger"}, {"piece": "spittoon"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "tailor": [{"piece": "rag_rug"}, {"piece": "window_shade"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "cloth_bolts", "n": 8}, {"piece": "sewing_basket", "n": 2}, {"piece": "looking_glass"}, {"piece": "ledger"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
     "confectioner": [{"piece": "coir_mat"}, {"piece": "window_shade"}, {"piece": "curtains"}, {"piece": "notice"}, {"piece": "almanac"}, {"piece": "wall_clock"}, {"piece": "crockery", "n": 6}, {"piece": "shelf_goods", "n": 8}, {"piece": "table_cover"}, {"piece": "weights"}, {"piece": "coal_scuttle"}, {"piece": "stand_wear"}, {"piece": "path_wear"}, {"piece": "threshold_scuff"}, {"piece": "soot_stain"}],
@@ -234,9 +237,9 @@
     "scale_floor": "store",
     "garner_floor": "store",
     "banking_room": "office_hall",
-    "bank_vault": "store",
-    "bank_office": "office",
-    "sales_floor": "drygoods",
+    "bank_vault": "vault",
+    "bank_office": "bank_office",
+    "sales_floor": "drygoods_store",
     "cloak_room": "milliner",
     "church_nave": "meeting",
     "church_gallery": "meeting",
@@ -245,5 +248,8 @@
     "sacristy": "office",
     "lecture_room": "school"
   },
-  "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}}
+  "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}},
+  "tops": [
+    {"host": "center_table", "years": [1895, 1904], "top": [0.53, 0.53], "bare": true, "why": "T-4588: the round oak centre table of about 1900 is 0.75 m across in the 1 m slot every centre table shares; what is set on it stands within the square its round top holds, and it takes no cover, so the top shows."}
+  ]
 }

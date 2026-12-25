@@ -1,0 +1,21 @@
+{
+  "id": "chicago_century_of_progress_events_1933",
+  "type": "book",
+  "citation": "Chicago: A Century of Progress, 1833-1933. Chicago: Marquette Publishing Co., 1933.",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "University of Illinois Urbana-Champaign (Internet Archive)",
+  "url": "https://archive.org/details/chicagocenturyof00chic",
+  "locator": "The programme of Italian Day, 3 August.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Out-of-copyright status not checked; read for facts only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "Italian Day, 3 August 1933, was to include the dedication of \"the new Columbus Drive which was formerly known as the inner drive\"."
+  ],
+  "what_it_does_not_supply": [
+    "The drive's line, width or traffic."
+  ]
+}

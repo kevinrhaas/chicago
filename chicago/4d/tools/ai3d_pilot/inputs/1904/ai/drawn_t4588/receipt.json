@@ -1,0 +1,32 @@
+[
+  {
+    "name": "washstand_d1904-r2-s7",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2aafc-d490-77c0-abd3-d249f75419e3",
+    "seed": 7,
+    "prompt": "A single quartersawn golden oak bedroom commode chest, a low cabinet with one long drawer over two panelled doors, brass pulls, a plain white marble slab top with a low white marble backsplash along the back edge, the top bare and empty, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 570783,
+    "list_usd": 0.025
+  },
+  {
+    "name": "washstand_d1904-r2-s4588",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2aafc-d448-7bd0-86c5-81b0be9a7adb",
+    "seed": 4588,
+    "prompt": "A single quartersawn golden oak bedroom commode chest, a low cabinet with one long drawer over two panelled doors, brass pulls, a plain white marble slab top with a low white marble backsplash along the back edge, the top bare and empty, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 689088,
+    "list_usd": 0.025
+  },
+  {
+    "name": "washstand_d1904-r2-s1904",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a2aafc-d453-7c12-89b1-cf7f75a8b110",
+    "seed": 1904,
+    "prompt": "A single quartersawn golden oak bedroom commode chest, a low cabinet with one long drawer over two panelled doors, brass pulls, a plain white marble slab top with a low white marble backsplash along the back edge, the top bare and empty, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 541528,
+    "list_usd": 0.025
+  }
+]

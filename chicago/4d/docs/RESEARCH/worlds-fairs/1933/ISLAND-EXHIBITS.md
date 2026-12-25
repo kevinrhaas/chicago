@@ -46,3 +46,9 @@ These are starting viewpoints for comparison in local east and north metres, wit
 | Host House from the southeast | 1931 | −2687 | 327.1° | 10.9° |
 
 Both graphics settings use the same footprints and heights. Light keeps the stepped roofs, relief outlines, canopy profiles and lettering while reducing the number of curve segments, panel joints and glazing bars. The three records remain exterior reconstructions. Roof terraces and interiors have no visitor access in this pass.
+
+## The Foods front again (T-4601)
+
+Read closely, the p. 75 photograph shows more than the first pass drew. Behind the slim posts stands a run of tall lights on a low sill. Beside each round frame a stair with solid parapets climbs to the roof terrace; View Book leaf 64 shows the same two flights as dark stripes. Over the north end the "small flags" are five bright tubes, tallest at the north, bent over and tipped with finials, above a round boss that ends the three roof mouldings; leaf 64 draws them too. The model now has the lights as show windows, both stairs (20 risers, walkable to the terrace edge) and the tubes. The goods in the windows and the parasols on the terrace are reconstructed from the guide's words (L-1933-foods-windows-4601).
+
+For the Dairy, the guide's own view from the south (east 2343, north −2470, bearing 335°) shows the tower, balcony and stair; the east wall is a plain service side in the construction photograph and stays so.

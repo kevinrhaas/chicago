@@ -341,7 +341,7 @@ export function waterLidMaterial() {
 /* -------------------------------------------------------------------------- */
 
 class Parts {
-  constructor() { this.geos = []; this.lines = []; this.weldSeams = false; }
+  constructor() { this.geos = []; this.lines = []; this.weldSeams = false; this.sparSteps = 4; }
 
   /** A grid of points P(i, j) (rows × cols), smooth-shaded, one kind and colour function. */
   grid(rows, cols, P, { kind, color, surf, flip = false, wrap = false }) {
@@ -386,7 +386,7 @@ class Parts {
   }
 
   /** A tube along a polyline of [x,y,z] with radii per point. */
-  tube(pts, radii, { kind = SURF.spar, color, sides = 7 }) {
+  tube(pts, radii, { kind = SURF.spar, color, sides = 7, caps = '' }) {
     const n = pts.length;
     const frames = [];
     for (let i = 0; i < n; i++) {
@@ -414,12 +414,29 @@ class Parts {
         pts[i][1] + (u.y * Math.cos(a) + v.y * Math.sin(a)) * R,
         pts[i][2] + (u.z * Math.cos(a) + v.z * Math.sin(a)) * R];
     }, { kind, color, wrap: this.weldSeams, surf: (p, ti, tj) => [alongAt[Math.round(ti * (n - 1))], tj * 2 * Math.PI * r(Math.round(ti * (n - 1)))] });
+    // The cut ends ('a' the first, 'b' the last): a flat disc, so a spar is not a pipe.
+    for (const [on, i, face] of [['a', 0, -1], ['b', n - 1, 1]]) {
+      if (!caps.includes(on)) continue;
+      const [u, v] = frames[i], R = r(i), nn = new THREE.Vector3().crossVectors(u, v);
+      const nx = nn.dot(new THREE.Vector3(...pts[n - 1]).sub(new THREE.Vector3(...pts[0]))) * face > 0 ? 1 : -1;
+      const pos = [], nrm = [], col = [], srf = [], knd = [];
+      for (let k = 1; k < sides - 1; k++) for (const q of nx > 0 ? [0, k, k + 1] : [0, k + 1, k]) {
+        const c = Math.cos(q / sides * 2 * Math.PI) * R, s = Math.sin(q / sides * 2 * Math.PI) * R;
+        pos.push(pts[i][0] + u.x * c + v.x * s, pts[i][1] + u.y * c + v.y * s, pts[i][2] + u.z * c + v.z * s);
+        nrm.push(nn.x * nx, nn.y * nx, nn.z * nx); col.push(...color); srf.push(c, s); knd.push(kind);
+      }
+      const g = new THREE.BufferGeometry();
+      for (const [name, a, size] of [['position', pos, 3], ['normal', nrm, 3], ['color', col, 3], ['aSurf', srf, 2], ['aKind', knd, 1]]) {
+        g.setAttribute(name, new THREE.Float32BufferAttribute(a, size));
+      }
+      this.geos.push(g);
+    }
     return this;
   }
 
   /** A straight spar from a to b, radius ra to rb. */
   spar(a, b, ra, rb = ra, opts = {}) {
-    const steps = 4;
+    const steps = this.sparSteps;
     const pts = [], rs = [];
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
@@ -543,9 +560,13 @@ function sectionPoint(ln, t, s, side = 1) {
 /**
  * Plank the topsides and bottom of a hull. `paint(y, t)` is the colour at height y; the surface
  * coordinate is (along, girth) so the strakes run fore and aft and their seams follow the girth.
- * A transom closes the stern when the lines leave it open.
+ * A transom closes the stern when the lines leave it open. `at` (stations + 1 values of t) puts the
+ * stations where the plan curves instead of evenly; `transom` 'section' cuts the transom to the end
+ * section itself, planked and painted as the hull, and 'none' leaves it out of a stern the planking
+ * closes round.
  */
-function plankHull(parts, ln, paint, { transomPaint = null, stations = 28, girth = 12 } = {}) {
+function plankHull(parts, ln, paint, { transomPaint = null, stations = 28, girth = 12, at = null, transom = 'flat' } = {}) {
+  const tOf = (ti) => (at ? at[Math.round(ti * stations)] : ti * 0.995);
   for (const side of [1, -1]) {
     // Girth arc length per (station, s), for the strakes' run.
     const girthAt = (t, s) => {
@@ -558,12 +579,18 @@ function plankHull(parts, ln, paint, { transomPaint = null, stations = 28, girth
       }
       return acc;
     };
-    parts.grid(stations, girth, (ti, sj) => sectionPoint(ln, ti * 0.995, sj, side), {
+    parts.grid(stations, girth, (ti, sj) => sectionPoint(ln, tOf(ti), sj, side), {
       kind: SURF.hullPlank,
       color: (p, ti) => paint(p[1], ti),
-      surf: (p, ti, sj) => [p[0], girthAt(ti * 0.995, sj)],
+      surf: (p, ti, sj) => [p[0], girthAt(tOf(ti), sj)],
       flip: side < 0,
     });
+  }
+  if (transom === 'none') return;
+  if (transom === 'section') {
+    parts.grid(girth, 1, (i, j) => { const p = sectionPoint(ln, at ? at[stations] : 0.995, i); return [p[0], p[1], p[2] * (1 - 2 * j)]; },
+      { kind: SURF.hullPlank, color: (p) => (transomPaint ?? paint)(p[1], 1), surf: (p) => [p[2], p[1]] });
+    return;
   }
   // The transom: a flat panel across the stern, from the counter up to the sheer.
   const t = 0.995;
