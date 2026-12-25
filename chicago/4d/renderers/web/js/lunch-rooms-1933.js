@@ -181,17 +181,19 @@ function walgreen(record,datum,bottom,api) {
   }
   const write=signWriter(datum,api);
   // The word stands on the canopy's edge, one letter to a tangent.
-  function around(text,r,a0,pitch,y,size,width,style) {
+  function around(text,r,a0,pitch,y,size,width,style,tint=cream) {
     [...text].forEach((ch,i)=>{
       if(ch===' ') return;
       const f=face(r,a0+i*pitch,Math.asin(width/2/r)/rad);
-      write(f,ch,0,y,size,cream,{radius:.085,width:f.w,gap:0,...style});
+      write(f,ch,0,y,size,tint,{radius:.085,width:f.w,gap:0,...style});
     });
   }
   const bar=light ? 7.5 : 3.75;
   for(let a=FRONT-22.5;a<FRONT+22.4;a+=bar)
     face(8.62,a+bar/2,bar/2).panel(0,2*8.62*Math.tan(bar/2*rad),lip,lip+.07,iron,0);
-  around('WALGREEN',8.62,FRONT-3.5*5.4,5.4,lip+.07,.86,.62,{depth:.12});
+  // Pale faces in dark metal troughs, as the photograph's outlines read.
+  around('WALGREEN',8.6,FRONT-3.5*5.4,5.4,lip+.03,.95,.7,{depth:.03,radius:.135},iron);
+  around('WALGREEN',8.62,FRONT-3.5*5.4,5.4,lip+.07,.86,.6,{depth:.12,radius:.07});
 
   // The lettered shaft over the drum.
   const shaft=2.25, high=15, band=12.45, sides=light ? 24 : 40;

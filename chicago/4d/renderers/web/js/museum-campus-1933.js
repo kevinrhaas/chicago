@@ -565,7 +565,7 @@ function aquariumApproach(ctx) {
   const rise=sheddTerrace, y=datum+rise;
   // Preserve the mapped outline while opening up the southern platform.
   api.walkEdges(body,[...p.slice(0,13),...p.slice(15),p[0]],edge);
-  api.slab(edge,y,stone);
+  api.slab(edge,y,'#c4b8a2');
   api.decks.push({id:record.id+':promenade',kind:'terrace',noFall:true,pts:edge,y});
   const lower=frame(edge.at(-1),edge[0]);
   steps(ctx,lower,'forecourt',rise,5.85,lower.w,stone,body);
