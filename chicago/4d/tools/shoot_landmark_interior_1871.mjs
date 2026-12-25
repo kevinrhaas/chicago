@@ -1,6 +1,7 @@
 // Capture a landmark from the published tree. Usage after tools/publish.sh:
 // node tools/shoot_landmark_interior_1871.mjs OUT [mobile|desktop] [parquet,box,...] [palmer|sherman|tremont|<landmark id>]
 // For a hotel, use room ids or "all" for a view in every room.
+// QUERY=generated=0 draws the furniture collection's pieces procedurally (a "before", T-4580).
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -64,7 +65,7 @@ try {
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
   page.on('console', m => { if (m.type() === 'error') console.error(m.text().slice(0, 300)); });
-  await page.goto(origin + '/1871/?seed=4086', { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/1871/?seed=4086' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { polling: 250 });
   await page.evaluate(() => {
     const a = window.__chicago4d;

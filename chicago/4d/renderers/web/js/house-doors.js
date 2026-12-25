@@ -432,6 +432,26 @@ export function registerDoorPlans(doorsFile) {
   return n;
 }
 
+/**
+ * T-4583: a hung door (the Glessner House's Prairie Avenue door: its photo-matched leaf, swung by
+ * Interact) as interior-entry.js binds a passage: the rooms behind it open when it does. Its
+ * leaf stands at the thing's `at`, 0.4 m before the face. One adapter a door, so a binding keeps it.
+ */
+const asPassage = new WeakMap();
+export function doorAsPassage(thing) {
+  if (!thing?.id || !Array.isArray(thing.at)) return null;
+  let p = asPassage.get(thing);
+  if (!p) {
+    p = { id: thing.id, structureId: thing.structureId, name: thing.name, hung: true,
+      get swing() { return thing.swing ?? 0; },
+      isOpen: () => thing.state === 'open' && !thing.running,
+      way: () => Object.assign([], { leaf: { e: thing.at[0], n: thing.at[1] } }),
+      outline: () => thing.outline?.() ?? [] };
+    asPassage.set(thing, p);
+  }
+  return p;
+}
+
 /** The door plans a record carries: HOUSE_DOORS' own, and the registered ones. */
 export function doorPlansOf(record) {
   if (!record?.sidecar) return [];

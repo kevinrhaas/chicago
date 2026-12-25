@@ -2860,6 +2860,13 @@
       "measured": "2026-12-20",
       "finding": "Run bare it prints the library's summary; --check validates data/humans/motion_library/manifest.json against its schema and re-reads the embedded clips' accessor bounds and extras in assets/humans/web; --self-test mutates in-memory copies. All three write nothing (git status --porcelain identical before and after). It declares no write mode: the comparison it reads is written by tools/motion_reference_compare.mjs --write (T-4312)."
     },
+    "photo_face_brows.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-24",
+      "finding": "Reproduces on T-4302: a bare run in 3.7 s rewrites assets/humans/web/photo_faces/{pilot,children,historical}/brows.json byte for byte (same SHA-256 before and after, 411 faces) from each library's committed page_NN_face_full.jpg sheets and review.json; it writes nothing else. --check does not decode the sheets again: it holds the format, the zone, the face order and the sheets' SHA-256 values, so another JPEG decoder's bits do not fail it.",
+      "placed": "Follows tools/photo_face_library.py and tools/historical_photo_faces.py (which write the sheets it reads; both pending) and precedes tools/photo_face_runtime.mjs (which carries brows.json into runtime.json), so this stage is not appended to the manifest on its own."
+    },
     "fair_woods_1893.py": {
       "placement": "pending",
       "write_mode": "(bare)",

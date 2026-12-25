@@ -1207,9 +1207,29 @@ assembles and furnishes it as an authored plan (`interiors/lib/prairie-1904.mjs`
   own model is cut round an eye inside (buildings.js shell cut, up to eight boxes: the main body
   and each wing standing out of it), and the rooms' own windows look on the street. The walker
   holds a visitor by the rooms' walls anywhere inside the main body or a wing (`withinShell`).
-- **Not yet.** Glessner House stays the authored tier's; the carriage houses are planned
-  (`coach.mjs`) but not entered; the household is not drawn indoors (in 1904 the town's days walk
-  them in and out of their own doors, and inside the door they are not drawn).
+- **Not yet.** The carriage houses are planned (`coach.mjs`) but not entered; the household is
+  not drawn indoors (in 1904 the town's days walk them in and out of their own doors, and inside
+  the door they are not drawn).
+
+**The Glessner House** (T-4583, `interiors/lib/glessner-1904.mjs`, written to
+`interiors/landmarks/glessner_house.plan.json` and registered in `interiors/landmarks/1904.json`
+by `tools/build_landmark_interiors_1904.mjs`). Richardson's house is authored, as the 1871
+landmarks are, and placed the same way (landmark.mjs `landmarkRecord`, front `E`, the register's
+`box` the rectangle of the north range the rooms fill). Its principal floor is drawn from the
+HABS first-floor plan (IL-1015 sheet 2) in the survey's own feet (W west of the Prairie face, S
+south of the 18th Street face): the library with its alcove under the main stair, the entrance
+down at the Prairie Avenue door's sill with its steps up to the hall floor, the stair hall, the
+hall and its bow, the parlour, the dining room and its bay, the corridor along 18th Street, and
+the upper hall the main stair climbs to. The bow and bay follow the sidecar footprint's measured
+outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), so the
+exterior's glass and window backing are cut away round a visitor; the house's four boxes (the
+range, the east wing, the bow and the bay) share a cut group, so from inside any of them all four
+give way (buildings.js shell cut, T-4583). Furniture is authored: what Glessner's The Story of a
+House (1923) puts in each room, including the library's partners' desk and a wing chair (drawn
+after descriptions, models.json authored kinds `partners_desk` and `wing_chair`); positions are
+reconstructed (L-1904-glessner-rooms-4583). The kitchen wing, the south wing's rooms, the
+courtyard and the bedrooms stay shut. `tools/test_interiors_glessner.mjs` walks in from Prairie
+Avenue to the library.
 
 **Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
 and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
@@ -1243,7 +1263,7 @@ with why.
 On 2026-12-08, all 65 K01 houses and one of the four K16 houses plan, with 378 of the
 census's 402 people in them; 96 of the 98 carriage houses plan (the draft draws no door on
 two Indiana Avenue coach houses, 2011 and 2017). Left, each named in the test: Glessner House
-(authored), the K16 houses 2000 and 2010 (their street doors in a front block), the K16
+(authored, entered since T-4583 from its own plan), the K16 houses 2000 and 2010 (their street doors in a front block), the K16
 cottage at 1638 (a form whose openings are not read yet) and the Robbins house, 2126, whose
 district draft draws no door on its walls. The 1904 anachronism list
 (`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
