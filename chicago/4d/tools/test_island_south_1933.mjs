@@ -98,7 +98,8 @@ for (const s of seats) {
 }
 // The seated visitors: every seat is on a real seat, facing the way it faces.
 const rows=doc.fair_furnishings;
-const all=seatsOf(rows,[pergola]);
+// The Belgian Village's café chairs are checked against the drawing in test_city_doors_1933.mjs.
+const all=seatsOf(rows,[pergola]).filter(s=>!s.key.startsWith('village:'));
 const count=kind=>rows.filter(r=>r[0]===kind).length;
 assert.equal(all.length,4*(count('table')+count('lido'))+2*count('bench')+count('chair')+10);
 const near=(s,[kind,e,n])=>Math.hypot(s.at[0]-e,s.at[1]-n)<1e-6&&s.key.startsWith(kind);
