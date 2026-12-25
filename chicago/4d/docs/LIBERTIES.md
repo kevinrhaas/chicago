@@ -53651,3 +53651,63 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4617.
 **Review:** Stand at 4806 E, −10932 N and look north at the pavilion beside plate 75.
 **Recorded:** 2026-12-25.
+
+### L-1893-venice-murano-4618 — Venice and Murano built from one sentence of a guide
+
+**Decision:** Draw the Venice-Murano Company's glass works as an Italian-Gothic hall of pale plaster in place of a plain red gabled hall: an arcade of pointed windows with enamel heads, an enamel frieze under a cornice of Venetian merlons, a gabled centre toward the Midway with the door, the company's name and an enamel roundel, and a gilt winged lion on the gable. The record's outline does not move.
+**Evidence:** *A Week at the Fair* (`week_at_fair_1893`), p. 240: "a building in the Italian-Gothic style, richly decorated with glass enamel, and surmounted by the winged lion of St. Mark, the emblem of Venice". Flinn's *Official Guide* (`flinn_1893_official_guide`), p. 24, for the Venice-Murano Company's glassware exhibit at 25 cents.
+**What is reconstructed:** Everything but the style, the enamel and the lion: every dimension, the number of bays, the pale plaster and the enamel's blue, red and gold, the merlons, the gabled centre, the wording and place of the name, and the three walls away from the Midway. No photograph of the building was found.
+**How to resolve:** A photograph or engraving of the building (the Chicago History Museum, the Library of Congress or the company's own publications), or the concession's drawings.
+**Ticket:** T-4618.
+**Review:** Stand at 3870 E, −11106 N and look south at the front.
+**Recorded:** 2026-12-25.
+
+### L-1893-ic-midway-4618 — The railway's bridge over the Midway given girders, floor beams and posts
+
+**Decision:** Face the Illinois Central's bridge over the Midway with painted plate girders, cross it with floor beams, stand a row of posts under it before each retaining wall and give each wall a bridge seat, in place of a bare dark slab between the two walls.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 98, "The Midway, from Ferris Wheel, looking east", which shows a pale structure of several bays closing the Midway's east end.
+**What is reconstructed:** That the pale structure is this bridge and not a gateway beside it; the number of bays (the plate shows about five; only two rows of posts stand here, 1.6 m before the walls, because the fair's compiled walks and its crowd use the whole width between); the girders' depth, the posts' section and the paint. The stepped edge of the bridge's shadow on the walls is the shadow map's grain and is not changed here.
+**How to resolve:** The Illinois Central's 1892–93 track-elevation drawings, or a photograph taken at the Midway's east entrance.
+**Ticket:** T-4618.
+**Review:** Stand at 3965 E, −11100 N and look east.
+**Recorded:** 2026-12-25.
+
+### L-1893-cairo-street-4618 — The Street in Cairo on bare ground, its great doors folded open
+
+**Decision:** Lay bare trodden ground over the lane and the court between the Cairo buildings, where the fair's walks left lawn between two paths, and stand a pair of panelled leaves folded back in each doorway more than 1.5 m wide, where the opening was one flat dark shape.
+**Evidence:** The parade lantern slide attributed to C. D. Arnold and the procession view cited in `docs/RESEARCH/worlds-fairs/1893/CAIRO-DETAIL.md`, which show the whole width between the house fronts as bare ground crowded with people and animals. *Official Views* (`official_views_columbian_1893`), plate 103, for the shadowed arches.
+**What is reconstructed:** The ground's extent, which follows the registered outlines of the four buildings, and its colour. The door leaves: the photographs show the arches in shadow and do not show their doors, so the leaves, their panels and their colour are ours. The crowd still keeps to the compiled walks.
+**How to resolve:** A close photograph of one of the tall doorways, and a recompiled walk layer that makes the street one surface.
+**Ticket:** T-4618.
+**Review:** Stand at 3273 E, −11046 N and look east and west along the street.
+**Recorded:** 2026-12-25.
+
+### L-1893-persian-lights-4618 — The Persian Palace glazed toward the Eiffel model and at the rear
+
+**Decision:** Turn the west wing's side lights to face out, frame every side light with a sill, jambs and a transom, and repeat the lights along the rear walls of both wings, where the west wall stood blank toward the model Eiffel Tower and the rear stood blank toward Cairo.
+**Evidence:** The Underwood & Underwood stereograph cited in `docs/RESEARCH/worlds-fairs/1893/TURKISH-MIDWAY.md`, which shows the front's two tiers of window bays. It does not show the sides or the rear.
+**What is reconstructed:** Every side and rear light: their number, size and frames repeat the front's bays. The west lights were already modelled and were hidden by their winding.
+**How to resolve:** A photograph of the Persian Palace from the west or from Cairo's side.
+**Ticket:** T-4618.
+**Review:** Stand at 3262 E, −11078 N and look east; then at 3273 E, −11046 N and look south.
+**Recorded:** 2026-12-25.
+
+### L-1893-vienna-boards-4618 — The Vienna Café's end and rear walls painted as timber
+
+**Decision:** Paint the café's end and rear walls a timber brown and frame their windows, in place of the recorded tan, which the model coursed as ashlar on a timber chalet.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 105, which shows the west front as a timber chalet with galleries, awnings and fretwork (read in `docs/RESEARCH/worlds-fairs/1893/WEST-FORK.md`). It does not show the end or rear walls.
+**What is reconstructed:** The brown, the window frames and hoods, and that the hidden walls were boarded like the front.
+**How to resolve:** A photograph of the café from the north, south or east.
+**Ticket:** T-4618.
+**Review:** Stand at 3141 E, −11085 N and look south at the north end.
+**Recorded:** 2026-12-25.
+
+### L-1893-ice-board-4618 — The Ice Railway's board lettered on both faces
+
+**Decision:** Letter the board over the Ice Railway's gate on its platform side as well as toward the Midway, where the back was a blank blue panel on two posts.
+**Evidence:** None for the back. The gate and its board were already a reconstruction (L-1893-midway-rides-4412).
+**What is reconstructed:** The lettering on the back.
+**How to resolve:** A photograph of the Ice Railway's entrance.
+**Ticket:** T-4618.
+**Review:** Stand at 3144 E, −11166 N and look north through the gate.
+**Recorded:** 2026-12-25.

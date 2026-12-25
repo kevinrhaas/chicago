@@ -369,6 +369,8 @@ export function iceRailway(record,datum,api) {
   for(const e of [3141.3,3146.7])k.block(e,-11157.8,.12,.12,y0,y0+4.2,'#efe6d2');
   k.wall([3141.1,-11157.8],[3146.9,-11157.8],y0+3.3,y0+4.1,'#25466b');
   nameBoard(k,'ICE RAILWAY',3144,-11157.8,y0+3.5,4.7,.4,-1,TRIM);
+  // T-4618: the board read blank from the platform side. It carries the name on both faces.
+  nameBoard(k,'ICE RAILWAY',3144,-11157.8,y0+3.5,4.7,.4,1,TRIM);
   // The refrigerating plant in the loop's east end, with its stack.
   // T-4576: a framed shed and a round iron flue, where a box carried a square post.
   const py=base(3207,-11176.5);
