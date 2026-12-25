@@ -14769,6 +14769,68 @@
     "media": "media/04e521c10ba8d26267a99a9ea027f88a1e92ce87ccb31da761a2a65e5441c8f5.glb",
     "bytes": 579012
    }
+  },
+  "table_lamp_drawn": {
+   "family": "vessel",
+   "size": [
+    0.152,
+    0.5,
+    0.152
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/table_lamp_drawn.glb",
+    "source": "reconstructed:ai-drawn reference table_lamp",
+    "credit": "AI-drawn reference picture of an 1870s kerosene table lamp with a milk-glass font, brass burner and glass chimney on a black iron foot (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence); its glass came back in shards, so the piece is re-turned about its upright axis from the model's own outline and colours (tools/ai3d_pilot/polish_lathe.py)",
+    "size": [
+     0.152,
+     0.5,
+     0.152
+    ],
+    "media": "media/b7dc5ea567d29020f76d7dc48d87cb2fed1c75f541774f143fcd8473948cfbfa.glb",
+    "bytes": 116692
+   }
+  },
+  "gas_bracket_drawn": {
+   "family": "vessel",
+   "size": [
+    0.141,
+    0.3,
+    0.303
+   ],
+   "params": {
+    "profile": "candlestick",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/gas_bracket_drawn.glb",
+    "source": "reconstructed:ai-drawn reference gas_bracket",
+    "credit": "AI-drawn reference picture of an 1870s brass gas wall bracket with a scrolled arm and a frosted glass shade (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot); its wall plate came back tilted and ragged, so a round plate of the same width and colour is turned in its place (tools/ai3d_pilot/polish_backplate.py)",
+    "size": [
+     0.141,
+     0.3,
+     0.303
+    ],
+    "media": "media/7d11523c811492df28d46905d913eac371f95234e7f1e781628256471b96b89d.glb",
+    "bytes": 339420
+   }
   }
  },
  "authored_kinds": {
@@ -19756,7 +19818,7 @@
   "note": "The generated pieces (glb) are fetched from here as glb.media (content-addressed); tools/stamp_furniture_media.py, chicago-4d-furniture-host.yml."
  },
  "lamp_bodies": {
-  "note": "T-4569: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims.",
+  "note": "T-4569, T-4586: lamp kinds drawn as a collection piece in place of lamp-draw.mjs's rods and globe (lamp-draw.mjs lampBodyOf). anchor: the flame, fractions of glb.size (x, z from the middle, y from the foot); back: a wall body's back (fraction of its depth); glass_alpha: the GLB colour region that is glass; glass_r: the glass's radius the glow is spread over (m); globes: how many globes share the lamp's light; glow_falloff_m: glass farther from the flame dims. hang stand (T-4586): a table lamp, its foot on the surface the furnishing set its lamp on; only a lamp that carries `on` takes it.",
   "gas_pendant": [
    {
     "model": "gasolier_drawn",
@@ -19824,6 +19886,42 @@
      0.065,
      0.05
     ]
+   }
+  ],
+  "oil_lamp": [
+   {
+    "model": "table_lamp_drawn",
+    "years": [
+     1860,
+     1900
+    ],
+    "hang": "stand",
+    "anchor": [
+     0,
+     0.58,
+     0
+    ],
+    "glass_alpha": 0.5,
+    "glass_r": 0.03,
+    "glow_falloff_m": 0.18
+   }
+  ],
+  "gas_bracket": [
+   {
+    "model": "gas_bracket_drawn",
+    "years": [
+     1850,
+     1900
+    ],
+    "hang": "wall",
+    "anchor": [
+     0,
+     0.735,
+     0.292
+    ],
+    "back": -0.5,
+    "glass_alpha": 0.5,
+    "glass_r": 0.064
    }
   ]
  }

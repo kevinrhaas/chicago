@@ -1146,7 +1146,7 @@ test('the drawn lamps stand where their lamps burn, their glass burning with the
     assert.ok(lamps.lamps[kind], `${kind}: a lamp kind`);
     assert.ok(models.models[b.model]?.glb?.size, `${b.model}: a generated piece with its size`);
     assert.ok(b.anchor[1] > 0 && b.anchor[1] < 1 && Math.abs(b.anchor[0]) < 0.5 && Math.abs(b.anchor[2]) < 0.5, `${b.model}: its flame inside it`);
-    assert.ok(['ceiling', 'wall', 'hook'].includes(b.hang) && b.glass_r > 0.02 && b.glass_r < 0.2, `${b.model}: hang and glass`);
+    assert.ok(['ceiling', 'wall', 'hook', 'stand'].includes(b.hang) && b.glass_r > 0.02 && b.glass_r < 0.2, `${b.model}: hang and glass`);
   }
   const bake = L.createLightBake({ plan, panes: [], kit: lamps, finishes });
   while (!bake.done) bake.step();
