@@ -186,3 +186,42 @@ Against a different man with a library face and short hair (Joseph Daniels) the 
 took 18 % longer. A software renderer weighs work differently from a graphics card, so these say
 only that the photo face's shader is not the problem. Memory is: see above. A timing on a real
 card (a computer or phone in the owner's hands) is still to do before photo faces go wide.
+
+## Close-up tiles for the library faces (T-4296)
+
+A library face (`assets/humans/web/photo_faces/{pilot,children,historical}`) rides a 256 px tile
+on a shared 1024 px page. Measured on the head, that tile lays about 760 texels along a metre of
+eyelid or lip (an eye is 23 texels wide), while the portraits it is baked from hold 950 to 1,400
+pixels along the same metre. So up close on a sharp screen the tile ran out before the photograph.
+
+`python3 tools/photo_face_closeups.py` bakes each face again through the same texture path, from
+the library's own pinned `recipe.json`, onto one 512 px picture (`closeups/<face id>.webp`, about
+7 KB, 3 MB for all 408) and writes `closeups.json` beside it. It adds no detail the source does
+not have and rebuilds nothing else. So that a face does not change tone as its close-up arrives,
+each close-up keeps its page tile's own broad colour and adds only what is finer than about a
+centimetre (`page_drift` in the file: about 1 level of 255 once matched, 3.5 before). Each row of `closeups.json` records the source pixels and tile texels per
+metre along the weakest central feature, before and after, and which of the two limits the face
+now (`limited_by`). A portrait with no more than its page tile already holds is marked
+`insufficient_source` and gets no file (three of 411 on 2026-12-24). `--report` prints the
+measurement without writing.
+
+| at 1.5 m (2026-12-24, 411 faces) | drawn px per metre | faces with one source texel per pixel, before | after |
+|---|---|---|---|
+| phone 390x780, Low or High sharpness | 242 / 485 | 411 / 410 | 411 / 410 |
+| desktop 1280x800 and 1920x1080 | 512 / 692 | 410 | 410 |
+| laptop 1728x1000 at 2x, Medium sharpness | 960 | 0 | 320 |
+| the same at High sharpness | 1,281 | 0 | 10 |
+| 4K desktop 2560x1440 at 1.5x | 1,383 | 0 | 8 |
+
+The last two rows are the sources' own ceiling (a median of 1,017 pixels to the metre): sharper
+than that needs larger original portraits, not a larger tile.
+
+The walk shows a close-up only while the screen can tell (`renderers/web/js/photo-face-closeups.js`):
+once a head is drawn at 80 % of the page tile's 760 texels to the metre. A phone at its starting
+sharpness reaches that about 0.6 m from a face, a 1080p desktop inside about 1.7 m, a
+high-density laptop inside about 2.4 m, and the picture of your own person (Settings › You, the
+character creator) at once. One
+close-up (1.4 MB with its mip levels) is resident on a limited device and four on a capable
+computer, in the same kind of cache as the face pages; a face keeps its page tile until its
+close-up has arrived. After rebuilding a library, run the tool again:
+`tools/test_photo_face_closeups.mjs` refuses close-ups baked from another recipe or other pages.

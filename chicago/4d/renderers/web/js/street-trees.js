@@ -39,7 +39,7 @@ import { TreeInstances, createGrownTreeMaterials, spreadVariants } from './tree-
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
 import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
-import { streetHabit1871 } from './street-trees-1871.js';
+import { cappedHabit1871, crownCapAt } from './street-trees-1871.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -534,7 +534,9 @@ export async function createStreetTrees({
   const fair = String(doc.scene ?? sceneId) === '1933' ? await import('./fair-trees-1933.js') : null;
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
   // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
-  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => streetHabit1871(s, m, d) : (s) => s;
+  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => cappedHabit1871(s, m, d)
+    // T-4613: the 1893 fair's trees keep their own habit, their crowns closed from above
+    : jackson ? (s, m, d) => (s && crownCapAt(d) > 0 ? { ...s, crownCap: crownCapAt(d) } : s) : (s) => s;
   // T-4180 (visible): the habit read back by the critic's frames (tools/critic_looks.mjs), so a
   // run shows whether the build it shot draws these trees; null in every other year.
   stats.habit = String(doc.scene ?? sceneId) === '1871'

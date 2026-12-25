@@ -65,6 +65,19 @@ The guide gives the scale and the practice (pp. 28–29), not a plan, so everyth
 * **The southern battery.** Twenty-four beams stand in one fixed fan from a row on the lawn between the South Entrance road and the shore, east of Domestic Animals. The guide puts the battery at the south end of the grounds and gives nothing else; the site, the fan and the colour are estimates.
 * **Reflections.** The lit towers' reflections in the lagoon break into short, ragged dashes. Since T-4598 the walk lamps near either bank, the landings' lamps and the forty nearest floodlit fronts also lie on the lagoon as long streaks towards the viewer, as the p. 28 view shows them ([the banks and the lights on the water](LAGOON.md#the-banks-and-the-lights-on-the-water); L-1933-lagoon-lights-4598).
 
+## Lantern light (T-4638)
+
+A walk at 21:30 through what round 9 built found black courts, black trains and black drives between lit buildings. No photograph on file shows any of these places at night, so all of this is a liberty (L-1933-villages-lamplight-4638, L-1933-history-lamplight-4638, L-1933-train-lamplight-4638, L-1933-drive-lamplight-4638, L-1933-forecourt-light-4638).
+
+* **How it works.** The lamps a scene module draws are laid down in one list (`night-lamps-1933.js`). They join the walk lamps' single halo draw and the small light map that already lights the visitors (`figure-light.js`). Floors, walls and trains near them read that map, so their light has a real place, falls off with distance and keeps the surface's grain. No light is added to the scene.
+* **The villages.** Lanterns by the doors light the setts and the sandy court. Windows, open shops and latticed openings are lamplit rooms. Gables and roofs fade into the dark.
+* **Fort Dearborn and the Lincoln group.** A tin lantern hangs by each door, and the rooms behind are lit.
+* **The exhibited trains.** Shaded lamps hang under the two long sheds. The car interiors are lit. The names over the entrance stay dark against the sky, as the daylight photographs show dark letters and no lamps.
+* **The drives.** The posts throw a pool on the walk and the roadway. Moving cars show head lamps, a tail lamp and a beam on the road. Parked cars are dark.
+* **Air Show, Sky Ride entrances, Brown Derby.** Lit names, canopies and forecourts after the Guide's general account of clear exterior lighting (pp. 28-29).
+* **The walks.** Paving takes a faint light from lamps up to about 16 m away, so it is dim between pools and not black. Lawns stay dark.
+* **Left dark.** Jantzen's Beach and the stone shore: nothing on file says that they were lit or open at night.
+
 ## The evening, the dark and the air (T-4595)
 
 The round-7 audit found three things wrong with the light itself: 19:45 drew like noon, the night read as a blue day with hard moon shadows, and from the air the far half of the grounds was a blue wall. All three come from the light and air every year of the walk shares, which is graded so a visitor can walk an unlit 1835 prairie by the Moon. The fair asks for something else, so the 1933 scene now hands that shared light a look of its own (`renderers/web/js/fair-air-1933.js`). No other year loads it, and from a sun 14° up the 1933 day is the shared day, number for number.

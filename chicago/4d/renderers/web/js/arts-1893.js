@@ -655,27 +655,80 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     ring(.91*cos(a),.91*sin(a),top+1.91,top+2.43,.32,.14,5,bronze);
   }
 
-  // The guide and map disagree on annex dimensions. Use the recorded
-  // outlines, with restrained blind panels along the detached galleries.
-  for(const part of [west,east,westLink,eastLink]) {
-    const pts=part.pts,h=part.height_m;
-    slab(pts,datum+h,'#9c9a8e');
-    for(let i=0;i<pts.length;i++) {
-      const w=frame(pts[i],pts[(i+1)%pts.length],.022);
-      reveal(w,.11,h);
-      panel(0,w,.1,base,h,wall);
-      panel(0,w,.04,h-1.14,h-.39,stone);
-      panel(0,w,.03,.03,.78,stone);
-      const n=Math.floor(w/5.18);
-      for(let j=0;j<n;j++) {
-        const x=(j+.5)*w/n;
-        if(j===Math.floor(n/2))sash(x-1.12,x+1.12,.03,.7,4.86,true);
-        else panel(x-1.67,x+1.67,.03,1.85,h-2.1,stone);
-        if(!light) {
-          panel(x-1.19,x+1.19,.018,h-3.75,h-2.42,recess);
-          panel(x-1.79,x+1.79,.011,h-2.42,h-2.24,trim);
+  // The guide and map disagree on annex dimensions, so the recorded
+  // outlines stand. Official Views, plate 59, shows the east link beyond
+  // the main block as an open colonnade under the same attic of crossed
+  // grilles, with a lion before it, and the annex behind as a pilastered
+  // wall at one eave under low pale roofs. Picture galleries were lit from
+  // above, so the fields between pilasters are blind. Both annexes repeat
+  // the one the plate shows.
+  const pale='#b9b7ab';
+  function order(w,h,open) {
+    const k=h/12.9, deep=open?2.7*k:.3, top=8.94*k;
+    reveal(w,deep+.1,h);
+    panel(0,w,deep,base,h,open?recess:wall);
+    panel(0,w,deep-.1,.03,open?1.5*k:.9*k,stone);
+    face(stone,[0,top,.2],[0,top,deep],[w,top,deep],[w,top,.2]);
+    const n=Math.max(1,Math.round(w/(open?3.4*k:4.7*k))), dx=w/n;
+    if(w>8) {
+      if(open) {
+        panel(0,w,deep-.06,6.9*k,7.8*k,dusk);
+        for(let i=0;i<n;i++)ionic(dx*(i+.5),.94*k,.47*k,top,.437*k,false);
+        for(const x of [0,w])box(Math.max(0,x-.5*k),Math.min(w,x+.5*k),.2,deep,.03,top,wall);
+      } else for(let i=0;i<=n;i++) {
+        const x=i*dx, a=Math.max(0,x-.5*k), b=Math.min(w,x+.5*k);
+        box(a,b,.06,deep,.03,top,trim);
+        const c=Math.max(0,a-.1), d=Math.min(w,b+.1);
+        panel(c,d,.02,top-.62*k,top,stone);
+        panel(c,d,.02,.03,.9*k,stone);
+        if(i===n)break;
+        const l=x+1.05*k, r=x+dx-1.05*k, mid=x+dx/2;
+        if(i===Math.floor(n/2)&&w>30) {
+          sash(mid-1.12,mid+1.12,deep-.04,.5,4.2,true);
+          panel(mid-1.5,mid+1.5,deep-.1,4.2,4.62,trim);
+          if(!light)pediment(mid,1.72,deep-.1,4.62,.9,false);
+        } else if(r-l>1.2) {
+          panel(l,r,deep-.04,2*k,7.5*k,trim);
+          panel(l+.2,r-.2,deep-.08,2*k+.2,7.5*k-.2,stone);
         }
       }
     }
+    // Entablature, the attic of crossed grilles and the cornice.
+    box(0,w,.2,deep+.1,top,h,wall);
+    panel(0,w,.06,9.61*k,9.84*k,stone);
+    panel(0,w,.1,10.84*k,11.1*k,recess);
+    panel(0,w,.04,12.62*k,h,trim);
+    if(w<=8)return;
+    const grid=n*2;
+    for(let i=0;i<grid;i++) {
+      const a=i*w/grid+.13, b=(i+1)*w/grid-.13, lo=11.37*k, hi=12.41*k;
+      panel(a,b,.13,lo,hi,recess);
+      if(light)continue;
+      beam(a,lo,b,hi,.05,.09,trim);
+      beam(a,hi,b,lo,.05,.1,trim);
+    }
+  }
+  for(const part of [west,east,westLink,eastLink]) {
+    const pts=part.pts,h=part.height_m,annex=part===west||part===east;
+    slab(pts,datum+h,'#9c9a8e');
+    let long=0,deep=0,at=0;
+    for(let i=0;i<pts.length;i++) {
+      const p=pts[i],q=pts[(i+1)%pts.length];
+      const w=frame(p,q,.022), south=(q[0]-p[0])/w>.7;
+      order(w,h,!annex&&south&&w>8);
+      if(annex&&south&&w>long){long=w;at=i;}
+      if(annex&&!south&&w>deep&&Math.abs(q[1]-p[1])/w>.7)deep=w;
+    }
+    if(!annex||!long||!deep)continue;
+    // Low hipped roof behind the attic, with the shallow cap that plate
+    // 59 shows over the middle of the annex.
+    const w=frame(pts[at],pts[(at+1)%pts.length]), s=1.9, d=deep, rise=h+2.3;
+    const A=[s,h+.05,s],B=[w-s,h+.05,s],C=[w-s,h+.05,d-s],D=[s,h+.05,d-s];
+    const E=[d/2,rise,d/2],F=[w-d/2,rise,d/2];
+    face(pale,A,B,F,E);face(pale,B,C,F);face(pale,C,D,E,F);face(pale,D,A,E);
+    const cap=light?8:12;
+    ring(w/2,d/2,rise-.5,rise+.5,7.2,6.9,cap,trim);
+    ring(w/2,d/2,rise+.5,rise+1.9,6.9,4.2,cap,pale);
+    ring(w/2,d/2,rise+1.9,rise+2.5,4.2,0,cap,pale);
   }
 }

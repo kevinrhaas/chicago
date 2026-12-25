@@ -45,6 +45,60 @@ function doubleDoors(face,x,width,threshold,top,light,pane=glass) {
   }
 }
 
+// T-4624. The sides that face a public walk. Joints of the flush sheathing: the Koss
+// panorama resolves level courses on the Czechoslovak hall's south wall.
+function courses({w,panel},lo,hi,tint,light,out=.013) {
+  for(let y=lo+1.22;y<hi-.3;y+=light?2.44:1.22) panel(0,w,y,y+.028,tint,out);
+  if(light) return;
+  const n=Math.max(1,Math.round(w/3.66));
+  for(let k=1;k<n;k++) panel(k*w/n-.013,k*w/n+.013,lo,hi,tint,out);
+}
+
+// A plain service entrance: a pair of flush doors under a slab hood, on a step.
+function serviceDoors(face,x,paint,trim,light) {
+  const {panel,ledge}=face;
+  ledge(x-1.25,x+1.25,0,.14,'#a39d8f',.95);
+  panel(x-1.02,x+1.02,.14,2.52,trim,.03);
+  for(const [a,b] of [[x-.93,x-.02],[x+.02,x+.93]]) {
+    panel(a,b,.14,2.42,paint,.045);
+    panel(a+.24,b-.24,1.45,2.12,'#2d3b43',.056);
+    if(!light) panel(a+.08,b-.08,.2,.44,silver,.056);
+  }
+  if(!light) for(const u of [x-.12,x+.09]) panel(u,u+.03,1.02,1.3,silver,.062);
+  ledge(x-1.35,x+1.35,2.62,2.74,trim,.85,slate);
+}
+
+// Clipped shrubs in a low bed along a wall, from l to r.
+function hedge(ctx,f,l,r,part) {
+  const {datum,bottom,frame,api}=ctx, {slab,strip}=api, length=r-l;
+  // Keep the root balls in a continuous low bed. The clipped foliage
+  // uses the same instanced close-up shoots as Horticulture.
+  const bed=[f.xy(l,.93),f.xy(r,.93),f.xy(r,.05),f.xy(l,.05)];
+  slab(bed,datum+.061,'#46392b');
+  frame(f.xy(l,.87),f.xy(r,.87)).ledge(0,length,.061,.102,'#766d57',.08);
+  for(let j=0;j<4;j++) strip(bed[j],bed[(j+1)%4],bottom,datum+.061,'#4d473b');
+  const count=Math.round(length/.83);
+  for(let k=0;k<count;k++) {
+    const t=l+length*(k+.5)/count;
+    const [e,z]=f.xy(t,.49),[u,v]=f.xy(t+1,.49);
+    const size=.422+.043*Math.sin(k*12), height=.68+.12*Math.cos(2.7*k);
+    api.topiary?.push(['topiary',e,z,height,Math.atan2(z-v,u-e)*180/Math.PI,'#365729',size,.33,datum+.06]);
+    const ring=(width,depth)=>Array.from({length:6},(_,j)=>{
+      const a=j*Math.PI/3+.21*Math.sin(k);
+      return f.xy(t+width*size*Math.cos(a),.49-depth*Math.sin(a));
+    });
+    const base=ring(.66,.21), shoulder=ring(.95,.29), crown=ring(.69,.22);
+    const thick=datum+height*.35, high=datum+height*.89;
+    for(let j=0;j<6;j++) {
+      const l=(j+1)%6;
+      strip(base[j],base[l],datum+.06,thick,'#203820',shoulder[l],shoulder[j]);
+      strip(shoulder[j],shoulder[l],thick,high,j%2?'#304b29':'#254731',crown[l],crown[j]);
+    }
+    api.peak(crown,high,[e,z],datum+height,'#4d6a37');
+  }
+  api.walkEdges(part,[f.xy(l),f.xy(l,.9),f.xy(r,.9),f.xy(r)]);
+}
+
 function sweden(ctx) {
   const {record,datum,api,frame,word,shell}=ctx;
   const [gallery,hall]=record.parts;
@@ -62,6 +116,39 @@ function sweden(ctx) {
       face.ledge(0,face.w,.62,.67,slate,.08);
     }
     face.panel(0,face.w,0,.64,dark,.018);
+  });
+  // T-4624. The Koss panorama looks at the hall's south wall over the Czechoslovak roof: a
+  // plain pale plane under a deep dark eave, without an opening. So the flanks stay plain and
+  // carry only their sheathing joints. The low gallery behind, 33 m along the drive, is not in
+  // any picture; the front's square windows, doors and base are carried round it.
+  for(const j of [0,2]) courses(frame(hall.pts[j],hall.pts[j+1]),.7,h-.9,'#d6ae45',light);
+  courses(frame(hall.pts[1],hall.pts[2]),gallery.height_m,h-.9,'#d6ae45',light);
+  const low=gallery.height_m;
+  api.walkEdges(gallery,[...gallery.pts,gallery.pts[0]]);
+  gallery.pts.forEach((a,j)=>{
+    const f=frame(a,gallery.pts[(j+1)%4]);
+    f.panel(0,f.w,0,.5,dark,.018);
+    f.ledge(0,f.w,low-.16,low,slate,.2,dark);
+    courses(f,.5,low-.2,'#cfa23c',light);
+    if(j===3) return;                               // the hall stands against it
+    if(j!==1) {                                     // the two ends
+      serviceDoors(f,f.w/2,slate,ivory,light);
+      return;
+    }
+    const doors=[f.w*.27,f.w*.73];
+    for(const x of doors) serviceDoors(f,x,slate,ivory,light);
+    for(const [from,to] of [[1.1,doors[0]-2],[doors[0]+2,doors[1]-2],[doors[1]+2,f.w-1.1]]) {
+      const n=Math.max(2,Math.floor((to-from)/1.48)),x0=(from+to-n*1.48)/2;
+      for(let i=0;i<n;i++) {
+        const x=x0+(i+.5)*1.48;
+        f.panel(x-.71,x+.71,2.52,3.7,shade,.024);
+        f.panel(x-.59,x+.59,2.61,3.61,i%2?'#213540':'#263c4a',.031);
+        if(!light) for(const e of [x-.71,x+.62]) f.ledge(e,e+.09,2.52,3.7,ivory,.12,'#796d51');
+      }
+      f.ledge(x0-.04,x0+n*1.48+.04,2.45,2.53,ivory,.16);
+      f.ledge(x0-.04,x0+n*1.48+.04,3.69,3.76,light?ivory:silver,.13);
+      hedge(ctx,f,from-.3,to+.3,gallery);
+    }
   });
   const front=frame(hall.pts[3],hall.pts[0]);
   const {w,panel,ledge,xy}=front;
@@ -188,9 +275,69 @@ function czechoslovakia(ctx) {
     }
     f.ledge(a,f.w,4.08,4.25,ivory,.39,silver);
   }
+  czechBack(ctx,hall,cafe);
   const entry=frame(cafe.pts[0],cafe.pts[1]);
   doubleDoors(entry,1.45,2.22,.05,2.78,light);
   entry.ledge(0,2.9,2.78,2.99,ivory,1.13,silver);
+}
+
+// T-4624. The south and west sides, from the Koss panorama (19,820 px scan, x 3050-3470,
+// y 1660-1730): the hall's south wall a plain middle tone in level courses, a line of dark
+// letters under its top a little over half its length; its west end, over the low roof, glazed
+// in a white grid; the low room with a pale coping, a dark strip under it and a white canopy
+// edge below. The letters cannot be read; the name on the north wall is repeated. The colour
+// is the orange the View Book plate gives the hall's edge (LIBERTIES).
+function czechBack(ctx,hall,cafe) {
+  const {api,datum,frame,word}=ctx, {light}=api;
+  const h=hall.height_m,low=cafe.height_m,paint='#cfa27c',pane='#5f7885';
+  const south=frame(hall.pts[2],hall.pts[3]);
+  south.panel(0,south.w,0,h,paint,.012);
+  courses(south,.45,h-.3,'#b98e6a',light,.022);
+  south.panel(0,south.w,0,.45,dark,.026);
+  south.ledge(0,south.w,h-.22,h,ivory,.14,silver);
+  const label='CESKOSLOVENSKO',pitch=8.9/label.length;
+  for(let i=0;i<label.length;i++) word(south,label[i],3.2+i*pitch,7.85,.84,dark);
+  const mark=(x,y)=>api.vertex(south.xy(x,.14),datum+y,dark);
+  for(const dir of [-1,1]) {                        // the caron
+    const c=3.2+.31,tip=c+dir*.2,a=[[c,8.77],[tip,8.93],[tip,9.03]],b=[[c,8.77],[tip,9.03],[c,8.87]];
+    for(const t of [a,b]) for(const [x,y] of dir<0?[t[0],t[2],t[1]]:t) mark(x,y);
+  }
+  const west=frame(hall.pts[1],hall.pts[2]),lo=low+.12,hi=h-.3,n=8;
+  west.panel(0,west.w,lo,hi,ivory,.02);
+  for(let i=0;i<n;i++) for(let j=0;j<3;j++) {
+    const x=i*west.w/n,y=lo+j*(hi-lo)/3;
+    west.panel(x+.06,x+west.w/n-.06,y+.06,y+(hi-lo)/3-.06,pane,.034);
+  }
+  west.ledge(0,west.w,h-.27,h,ivory,.19,silver);
+  // The low room: three walls to the south.
+  for(const [j,doors] of [[6,[.5]],[7,[]],[8,[.18,.5,.82]]]) {
+    const f=frame(cafe.pts[j],cafe.pts[j+1]);
+    // The hall stands on this wall's east end.
+    const w=j===8?Math.min(f.w,Math.hypot(hall.pts[2][0]-cafe.pts[8][0],hall.pts[2][1]-cafe.pts[8][1])-.1):f.w;
+    f.panel(0,w,0,.34,dark,.02);
+    f.panel(0,w,3.32,4.3,shade,.018);
+    f.ledge(0,w,low-.42,low,ivory,.22,silver);
+    const bays=Math.max(1,Math.round(w/2.3)),step=w/bays;
+    const open=doors.map(t=>Math.floor(t*bays));
+    for(let i=0;i<bays;i++) {
+      const x=i*step;
+      f.panel(x+.06,x+step-.06,3.4,4.24,pane,.034);
+      if(open.includes(i)) {
+        doubleDoors(f,x+step/2,Math.min(2,step-.2),.05,2.6,light);
+        continue;
+      }
+      f.panel(x+.1,x+step-.1,.86,2.6,pane,.03);
+      f.ledge(x+.06,x+step-.06,.78,.86,ivory,.1);
+      if(!light) f.panel(x+step/2-.025,x+step/2+.025,.86,2.6,ivory,.045);
+    }
+    // The white canopy over the terrace doors, on thin posts.
+    if(j===7) { f.ledge(0,w,2.78,3.02,ivory,.3,silver); continue; }
+    f.ledge(0,w,2.78,3.02,ivory,1.35,silver);
+    if(!light) for(let i=0;i<=bays;i+=2) {
+      const x=Math.min(w-.1,Math.max(.1,i*step)),post=frame(f.xy(x-.035,1.2),f.xy(x+.035,1.2));
+      post.ledge(0,.07,0,2.78,slate,.07);
+    }
+  }
 }
 
 // A glazed disk sits behind the raised coaming. Sweep the ring in the
@@ -287,32 +434,7 @@ function hull(ctx,wing) {
       if(!light && k) f.panel(x-pitch*.5,x-pitch*.5+.023,.22,h-.54,'#8f4138',.023);
     }
     if(i!==4 && i!==8) continue;
-    // Keep the root balls in a continuous low bed. The clipped foliage
-    // uses the same instanced close-up shoots as Horticulture.
-    const bed=[f.xy(0,.93),f.xy(f.w,.93),f.xy(f.w,.05),f.xy(0,.05)];
-    slab(bed,datum+.061,'#46392b');
-    frame(f.xy(0,.87),f.xy(f.w,.87)).ledge(0,f.w,.061,.102,'#766d57',.08);
-    for(let j=0;j<4;j++) strip(bed[j],bed[(j+1)%4],bottom,datum+.061,'#4d473b');
-    const count=Math.round(f.w/.83);
-    for(let k=0;k<count;k++) {
-      const t=f.w*(k+.5)/count;
-      const [e,z]=f.xy(t,.49),[u,v]=f.xy(t+1,.49);
-      const r=.422+.043*Math.sin(k*12), height=.68+.12*Math.cos(2.7*k);
-      api.topiary?.push(['topiary',e,z,height,Math.atan2(z-v,u-e)*180/Math.PI,'#365729',r,.33,datum+.06]);
-      const ring=(width,depth)=>Array.from({length:6},(_,j)=>{
-        const a=j*Math.PI/3+.21*Math.sin(k);
-        return f.xy(t+width*r*Math.cos(a),.49-depth*Math.sin(a));
-      });
-      const base=ring(.66,.21), shoulder=ring(.95,.29), crown=ring(.69,.22);
-      const thick=datum+height*.35, high=datum+height*.89;
-      for(let j=0;j<6;j++) {
-        const l=(j+1)%6;
-        strip(base[j],base[l],datum+.06,thick,'#203820',shoulder[l],shoulder[j]);
-        strip(shoulder[j],shoulder[l],thick,high,j%2?'#304b29':'#254731',crown[l],crown[j]);
-      }
-      api.peak(crown,high,[e,z],datum+height,'#4d6a37');
-    }
-    api.walkEdges(wing,[f.xy(0),f.xy(0,.9),f.xy(f.w,.9),f.xy(f.w)]);
+    hedge(ctx,f,0,f.w,wing);
   }
 }
 
@@ -342,7 +464,7 @@ function flankFlags(ctx,face,wing) {
 }
 
 function italy(ctx) {
-  const {record,datum,api,frame,shell,word}=ctx;
+  const {record,datum,bottom,api,frame,shell,word}=ctx;
   const [wing,entry,hall]=record.parts;
   const {light,strip,slab}=api;
   hull(ctx,wing);
@@ -376,6 +498,36 @@ function italy(ctx) {
       }
     }
     side.ledge(0,side.w,hallTop-.08,hallTop,'#dedbcf',.077,slate);
+  }
+
+  // T-4624. The rounded end over the lagoon. The guide seats the Italian restaurant here to
+  // "view the lagoon" (p. 196 and the restaurant pages); no picture of it is on file. The two
+  // window bands of the photographed sides run on round it, over a glazed dining room.
+  const curve=[3,4,5,6,7,8,0].map(k=>hall.pts[k]);
+  for(let k=0;k+1<curve.length;k++) {
+    const f=frame(curve[k],curve[k+1]);
+    // The hall was drawn from the wing roof up, which left this end hanging in the air.
+    strip(curve[k],curve[k+1],bottom,datum+wing.height_m,ivory);
+    if(f.w<1) continue;
+    ribbons(f,.06,f.w-.06);
+    f.ledge(0,f.w,hallTop-.08,hallTop,'#dedbcf',.077,slate);
+    f.panel(0,f.w,0,.5,shade,.02);
+    f.ledge(0,f.w,3.62,3.8,ivory,.42,silver);
+    const n=Math.max(1,Math.round(f.w/1.25));
+    for(let q=0;q<n;q++) {
+      const x=q*f.w/n;
+      f.panel(x+.05,x+f.w/n-.05,.86,3.52,'#22313a',.03);
+      f.panel(x+.1,x+f.w/n-.1,.92,2.55,q%2?'#3c4f59':'#33454f',.042);
+      f.panel(x+.1,x+f.w/n-.1,2.63,3.46,'#567188',.042);
+    }
+    f.ledge(0,f.w,.78,.87,silver,.12);
+  }
+  // The rear of the raised middle and of the wings behind it, plain to the same joints.
+  for(const j of [14,15,16]) {
+    const f=frame(wing.pts[j],wing.pts[j+1]);
+    f.panel(0,f.w,0,.4,shade,.02);
+    if(j===15) for(const t of [.14,.86]) serviceDoors(f,t*f.w,slate,ivory,light);
+    else serviceDoors(f,(j===14?.72:.28)*f.w,slate,ivory,light);
   }
 
   const face=frame(wing.pts[6],wing.pts[7]);

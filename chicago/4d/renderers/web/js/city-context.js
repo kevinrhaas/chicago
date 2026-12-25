@@ -41,7 +41,7 @@ import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
 import { loadFakeRooms } from './fake-rooms-1871.js';
 import { createCheckpoint } from './boot-phases.js';
-import { patchFireGround, groundKind } from './fire-ground.js';
+import { patchFireGround, groundKind, KIND as GROUND_KIND } from './fire-ground.js';
 
 /** T-4025: the colour a placement wears for a tone (city-context.js place): its facade's tint, a
  * frame house's paint, else the plain tone (rounded, as a key). */
@@ -927,6 +927,16 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       const kind=groundKind(mesh.userData?.layers ?? [],mesh.material?.name);
       if (kind!==null && patchFireGround(mesh.material,kind)) burns[mesh.material.name]=kind;
     }
+    // T-4631 (the walkthrough of 2026-12-24: "the burnt district is clean dark ground with neat
+    // rectangles"): the bare ground between the burnt buildings, where no yard is laid over it (the
+    // lumber district, the open lots), lay pale and swept. It burns as the backs of the lots do:
+    // cinders and ash, strewn, by the fire's own minute at each place. The ground's materials are
+    // the ones that carry its picture (terrain.js groundMaterial); the water is not one.
+    let bare=0;
+    terrain?.group?.traverse?.((o)=>{
+      for (const m of [].concat(o.material ?? [])) if (m?.userData?.groundTex && patchFireGround(m,GROUND_KIND.yard)) bare++;
+    });
+    if (bare) burns['terrain']=GROUND_KIND.yard;
     out.census.fireGround=burns;
   }
   await pause();

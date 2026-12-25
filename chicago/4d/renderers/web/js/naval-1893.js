@@ -457,8 +457,8 @@ function caravel(K,c,light,ropes,W) {
   }
   K.bar([-L/2-.3,0,railAt(-1)],[-L/2-.3,0,railAt(-1)+1.6],.1,0x2c2620);
   lathe(K,-L/2-.3,0,railAt(-1)+1.6,[[0,.12,0x2c2620],[.1,.24,0xd9c48a],[.62,.27,0x2c2620],[.74,.1,0x2c2620],[.86,0,0x2c2620]],6);   // T-4576: a six-sided lantern, a box before
-  K.bar([-L/2+.6,0,railAt(-1)],[-L/2+.6,0,railAt(-1)+5],.1,0x2c2620);
-  K.wall(-L/2+.55,0,-L/2-1.9,0,railAt(-1)+3.6,railAt(-1)+5,c.name==='Santa Maria'?0xc33b2d:0xd9b44a);
+  // T-4616: a staff stood here with a blank red (or yellow) board for a flag. Official Views,
+  // plates 85 and 86, show the three sterns with the lantern and no ensign staff, so it is gone.
   return {masts,deckAt,railAt,half};
 }
 

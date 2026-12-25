@@ -102,6 +102,8 @@ const view = {
   load, shoot, problems,
   get plan() { const x = [...(entry?.entries?.values?.() ?? [])][0]; return x?.res?.plan ?? entry?.held?.()?.[0]?.res?.plan ?? null; },
   get census() { return entry ? summary() : null; },
+  /** The stops the eye is opened by at the last shot (interior-entry.js meter), for a shot's report. */
+  get stops() { return entry?.census?.light?.stops ?? null; },
   get business() { return view.plan?.business ?? null; },
   /** The prepared building's inspectable things: { piece, room (plan.rooms index), c [x, y, z], u [x, z], hw, hh, hd }. */
   get things() {

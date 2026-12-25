@@ -99,6 +99,13 @@ export function detailAssetUrl(record, detail, bases) {
   return new URL(relative, bases.assetBase);
 }
 
+/** T-4640: the same record's lighter model, when `detail` asked for more than it and the
+ * record has one; null otherwise. The model to draw when the full one does not arrive. */
+export function lighterAssetUrl(record, detail, bases) {
+  if (!hasInspectionLod(record) || detailAssetPath(record, detail) !== record.sidecar.asset) return null;
+  return detailAssetUrl(record, 'light', bases);
+}
+
 /** A serial, latest-request-wins transaction. Preparation never removes the visible
  * model. Superseded work is disposed; a failed request leaves the committed tier. */
 export function createLatestDetailSwitch({ initial, prepare, commit, discard, onError }) {
@@ -525,12 +532,27 @@ export async function loadScene(year, bases = resolveBases(), {
   // a pool would bound. The harness reads the peak as `bootPool`.
   const held = { bytes: 0, assets: 0, peakBytes: 0, peakAssets: 0 };
   async function loadDetailAsset(record, level) {
-    const assetUrl = detailAssetUrl(record, level, bases);
-    const key = String(assetUrl);
+    let assetUrl = detailAssetUrl(record, level, bases);
+    let key = String(assetUrl);
     let got = bank(record) ? assetBytes.get(key) : null;
     let holding = 0;
+    // T-4640: why the full model was passed over for the lighter one, or null.
+    let lighterBecause = null;
     if (!got) {
-      got = await fetchAsset(assetUrl);
+      try {
+        got = await fetchAsset(assetUrl);
+      } catch (error) {
+        // T-4640: the full model of a house that has a lighter one may live on the media
+        // host (published-assets.js). If it does not arrive from there or from this
+        // site, the house is drawn with its lighter model, which ships on the site,
+        // and the page says so. Any other building still fails by name.
+        const lighter = lighterAssetUrl(record, level, bases);
+        if (!lighter) throw error;
+        lighterBecause = error.message;
+        assetUrl = lighter;
+        key = String(lighter);
+        got = await fetchAsset(assetUrl);
+      }
       bytes += got.buffer.byteLength;
       holding = got.buffer.byteLength;
       held.bytes += holding;
@@ -575,7 +597,7 @@ export async function loadScene(year, bases = resolveBases(), {
       // A 200 response can still contain a damaged GLB. Bank only bytes that
       // decoded, and evict any failed cached parse so retry can fetch repaired data.
       if (bank(record)) assetBytes.set(key, got);
-      return { gltf, assetUrl: key, assetDetail: level,
+      return { gltf, assetUrl: key, assetDetail: level, lighterBecause,
         assetIsPlaceholder: !!header?.asset?.extras?.placeholder,
         assetRetried: got.retried, loadFailed: null,
         texturesLost: texturesLost.length ? [...texturesLost] : null, texturesReread,
@@ -670,6 +692,10 @@ export async function loadScene(year, bases = resolveBases(), {
       texturesLost = got.texturesLost;
       texturesReread = got.texturesReread;
       texturesWhy = got.texturesWhy ?? null;
+      if (got.lighterBecause) {
+        problems.push(`${id}: its full model ${sidecar.asset} did not arrive (${got.lighterBecause}) — `
+          + 'the building is drawn with its lighter model');
+      }
       if (got.assetIsPlaceholder) {
         assetIsPlaceholder = true;
         problems.push(`${id}: rendering a PLACEHOLDER asset (${sidecar.asset}) — `

@@ -34,6 +34,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from hosted_models import hosted_files
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT.parent.parent / "site" / "4d"
 # THE BUDGET IS READ FROM THE GATE, NOT RESTATED HERE. This tool hardcoded 32.0
@@ -99,7 +101,10 @@ def duplicate_groups(files: list[Path], floor: int = DUPE_FLOOR):
 
 
 def report(site: Path, out=sys.stdout) -> int:
-    files = walk(site)
+    # T-4640: a model the media host serves is in the mirror and not in a deployed tree,
+    # so it is not in this report's total or its groups; it is named at the end.
+    hosted = hosted_files(site)
+    files = [p for p in walk(site) if p not in hosted]
     total = sum(p.stat().st_size for p in files)
     budget = int(BUDGET_MB * 1048576)
 
@@ -131,6 +136,12 @@ def report(site: Path, out=sys.stdout) -> int:
         print(f"  {mb(wasted)} wasted — {len(paths)} x {mb(size)}", file=out)
         for p in paths:
             print(f"      {p.relative_to(site)}", file=out)
+
+    print("\nON THE MEDIA HOST, NOT IN THE DEPLOYED TREE OR ANY FIGURE ABOVE (T-4640)", file=out)
+    if not hosted:
+        print("  none", file=out)
+    for p, size in hosted.items():
+        print(f"  {mb(size)}  {p.relative_to(site)}", file=out)
     return total
 
 

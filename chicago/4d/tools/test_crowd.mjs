@@ -1263,4 +1263,78 @@ for (const fail of [false, true]) {
   held.dispose(); again.dispose();
 }
 
+// ── T-3553 (Kevin, 2026-12-25, South Water Street of 1871: "people in my view generate spawn in
+// front of my eyes like fade in from nowehere"): on open ground nobody comes or goes in sight ──
+{
+  const ring = [[-4, 20], [-4, 60], [4, 60], [4, 20], [-4, 20]], line = [[-2, 20], [-2, 40]], house = [[6, 30], [6, 45]];
+  const row = (person, path, more = {}) => ({ person, asset_id: `dress_${person}`, d: 20, activity: 'walk', far: true, phase: 0.1,
+    at: { e: path[0][0], n: path[0][1], heading_deg: 0 }, path, minute: 600, pace: 2, ends_m: 1.2, ...more });
+  let rows = [row('town', house, { housed: true })];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => rows });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  const look = (north) => { camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, north ? -10 : 10); camera.updateMatrixWorld(true); };
+  const run = (s) => { for (let k = 0; k < s * 10; k++) layer.update(0.1, camera, { e: 0, n: 0 }); };
+  const drawn = (key) => layer.sample(50).find((p) => p.key === key && p.fade > 0) ?? null;
+  look(true); run(1);
+  rows = [rows[0], row('round', ring, { returnPath: ring, circuit: true }), row('stay', line, { open: [true, true] })];
+  run(6);
+  ok(!drawn('round') && !drawn('stay'), 'one listed anew with no door to come out of is not drawn while the visitor looks');
+  look(false); run(1);
+  ok(drawn('round') && drawn('stay'), 'they are there once the visitor looks away');
+  look(true);
+  const round = [];
+  for (let k = 0; k < 40; k++) { run(1.5); round.push(drawn('round')); }
+  ok(round.every(Boolean), 'one going round has no end to go at');
+  const steps = round.map((p, i) => (i ? Math.hypot(p.e - round[i - 1].e, p.n - round[i - 1].n) : 0));
+  ok(Math.max(...steps) <= 3.2, `and never jumps (${Math.max(...steps).toFixed(2)} m in 1.5 s at 2 m/s)`);
+  const stood = drawn('stay');
+  ok(stood && Math.hypot(stood.e + 2, stood.n - 40) < 0.1, 'one whose way ends in the open stands at its end while looked at');
+  rows = [rows[0]];
+  run(6);
+  ok(drawn('round') && drawn('stay'), 'no longer listed, they stay while they are looked at');
+  look(false); run(6);
+  ok(!drawn('round') && !drawn('stay'), 'and are gone once they are not');
+  layer.dispose();
+}
+
+// And out of a door close by, handed to their whole figure while its body still loads, they are
+// drawn whole from the doorway on, never left a ghost of themselves along the walk.
+{
+  const door = [[0, 12], [0, 9.8], [3, 9], [40, 9]];
+  let actor = null, body = null;
+  const createActor = (instance) => (actor = { id: instance.id, instance, e: instance.placement.local_e, n: instance.placement.local_n, heading: 0, body: null, disposed: false,
+    root: new THREE.Object3D(), path: null, place() {}, walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; return true; },
+    update(dt) {
+      this.body = body;
+      let left = this.path.speed * dt;
+      while (left > 0 && this.path.leg < this.path.pts.length - 1) {
+        const b = this.path.pts[this.path.leg + 1], d = Math.hypot(b.e - this.e, b.n - this.n);
+        if (d <= left) { this.e = b.e; this.n = b.n; left -= d; this.path.leg++; } else { this.e += (b.e - this.e) * left / d; this.n += (b.n - this.n) * left / d; left = 0; }
+      }
+      this.path.arrived = this.path.leg >= this.path.pts.length - 1;
+    },
+    dispose() { this.disposed = true; this.root.removeFromParent(); } });
+  let rows = [];
+  const layer = crowd.createCrowd({ humans: { actors: [], shown: true, assets: { acquire() { return new Promise(() => {}); }, release() {} }, createActor }, days: { outdoors: () => [] }, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => [...rows, { person: 'far', asset_id: 'dress_far', d: 300, activity: 'walk', far: true, at: { e: 0, n: 300, heading_deg: 0 }, path: [[0, 300], [90, 300]], minute: 600, pace: 1 }] });
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 2000);
+  camera.position.set(0, 1.7, 0); camera.lookAt(0, 1.7, -10); camera.updateMatrixWorld(true);
+  const step = () => layer.update(0.1, camera, { e: 0, n: 0 });
+  for (let k = 0; k < 10; k++) step();
+  rows = [{ person: 'out', asset_id: 'dress_out', d: 10, activity: 'walk', far: true, at: { e: 0, n: 12, heading_deg: 180 }, path: door, housed: true, ends_m: 0.6, minute: 600, pace: 1.4 }];
+  let ghost = 0, seen = 0, waited = 0;
+  for (let k = 0; k < 120; k++) {
+    if (k === 80) body = {};
+    step();
+    const p = layer.sample(10).find((x) => x.key === 'out');
+    if (!p || p.walker === 'shown') continue;
+    if (p.walker === 'waiting') waited++;
+    if (p.n < 9.8) { seen++; if (!(p.fade >= 1)) ghost++; }
+  }
+  ok(waited > 10 && seen > 10 && ghost === 0, `out of a door they are whole while their figure loads (${ghost} of ${seen} frames faint, ${waited} waiting)`);
+  ok(actor && !actor.disposed && actor.body, 'and their figure takes over once it stands');
+  layer.dispose();
+}
+
 console.log(`test_crowd: PASS (${checks} checks)`);

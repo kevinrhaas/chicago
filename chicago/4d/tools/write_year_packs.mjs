@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // write_year_packs.mjs — the per-year packs a visitor can keep on the device (T-2561).
 //
-//   node tools/write_year_packs.mjs <site/4d>      # publish.sh runs it last
+//   node tools/write_year_packs.mjs <site/4d>      # a DEPLOY's last listing (see below)
+//   node tools/write_year_packs.mjs --mirror <site/4d>   # publish.sh runs it last
 //   node tools/write_year_packs.mjs --self-test    # check.sh: the rules, no site needed
 //   node tools/write_year_packs.mjs --check <site/4d>   # every listed file is what it says
 //
@@ -29,6 +30,17 @@
 // in every pack, because every year's cards and layers read from it and a pack
 // that missed one file would fail offline at the moment a visitor opens that card.
 // Checked against a recorded 1835 boot: all 687 GLBs it loaded are in 1835's pack.
+//
+// A MODEL ON THE MEDIA HOST (T-4640, tools/hosted_assets.mjs). A model the site's
+// data/hosted-assets.json lists is in its year's pack at its own address whether or not
+// the file is in the tree: its hash, size and sheets come from that catalogue, the pack
+// carries the catalogue (`hosted`), and year-pack.js downloads the bytes from the media
+// host and stores them under the logical address, so a kept year still draws the model
+// offline. AND THIS IS WHERE A DEPLOY LEAVES THE FILE OUT. Both deploys (deploy.yml here,
+// kevinrhaas/chicago-dev) run the bare `write_year_packs.mjs SITE` as their last listing
+// of the tree they upload, so the bare form removes each hosted model that is the hosted
+// object, after the packs are written. publish.sh passes --mirror, which keeps the file:
+// the local mirror is whole, and every harness loads the model from it as before.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -36,6 +48,7 @@ import { fileURLToPath } from 'node:url';
 import { expandYearPack, FAIR_PACK_BASE, planUpdate } from '../renderers/web/js/year-pack.js';
 import { sheetsNamedBy } from './share_glb_sheets.mjs';
 import { createAssetAliasContract, validateAssetAliases, assetAliasIdInput } from '../renderers/web/js/published-assets.js';
+import { readCatalogue as readHostedCatalogue, stripHosted } from './hosted_assets.mjs';
 
 export const ASSET_ALIAS_CAPABILITY = 'c4d-published-assets/1';
 
@@ -215,13 +228,18 @@ export function writeYearPacks(site, options = {}) {
     if (!existsSync(path.join(site, year))) mkdirSync(path.join(site, year), { recursive: true });
     writeFileSync(path.join(site, year, 'app.webmanifest'), `${JSON.stringify(appManifest(year), null, 1)}\n`);
   }
+  // T-4640: a hosted model is listed whether or not its file is in this tree.
+  const hosted = hostedOf(site);
+  const absent = (rel) => !!hosted?.assets[rel] && !existsSync(path.join(site, rel));
   const files = [...new Set([...listFiles(site).filter((rel) => !rel.startsWith('packs/')),
-    ...Object.keys(aliases?.catalogue.aliases || {})])].sort();
+    ...Object.keys(aliases?.catalogue.aliases || {}), ...Object.keys(hosted?.assets || {})])].sort();
   const read = (rel) => aliases ? aliases.bytes(rel) : readFileSync(path.join(site, rel));
   const owners = glbOwners(files, (rel) => read(rel).toString('utf8'),
-    (rel) => sheetsNamedBy(aliases?.catalogue.aliases[rel] ? aliases.canonicalRoot : site, rel));
+    (rel) => absent(rel) ? hosted.assets[rel].sheets ?? []
+      : sheetsNamedBy(aliases?.catalogue.aliases[rel] ? aliases.canonicalRoot : site, rel));
   const sums = new Map();
   const sum = (rel) => sums.get(rel) || sums.set(rel, (() => {
+    if (absent(rel)) return [hosted.assets[rel].sha256.slice(0, HASH_HEX), hosted.assets[rel].bytes];
     const bytes = read(rel);
     return [hashOf(bytes), bytes.length];
   })()).get(rel);
@@ -231,7 +249,7 @@ export function writeYearPacks(site, options = {}) {
     const id = hashOf(list.map((f) => f.join(' ')).join('\n') + (aliases ? `\naliases ${aliases.catalogue.id}` : ''));
     const bytes = list.reduce((s, f) => s + f[2], 0);
     return { year, id, count: list.length, bytes, network_first: NETWORK_FIRST, files: list,
-      ...(aliases ? { assetAliases: aliases.catalogue } : {}) };
+      ...hostedFor(hosted, list), ...(aliases ? { assetAliases: aliases.catalogue } : {}) };
   });
   const summary = {};
   const base = packs.find(pack => pack.year === FAIR_PACK_BASE);
@@ -245,9 +263,27 @@ export function writeYearPacks(site, options = {}) {
   return summary;
 }
 
+/** T-4640: the site's hosted-model catalogue as written (with each model's sheets), or null. */
+function hostedOf(site) {
+  const catalogue = readHostedCatalogue(site);
+  return catalogue && Object.keys(catalogue.assets).length ? catalogue : null;
+}
+
+/** The part of the catalogue a pack's own files need: where year-pack.js downloads them from. */
+function hostedFor(hosted, list) {
+  if (!hosted) return {};
+  const assets = Object.fromEntries(list.filter(([rel]) => hosted.assets[rel]).map(([rel]) => {
+    const { media, sha256, bytes } = hosted.assets[rel];
+    return [rel, { media, sha256, bytes }];
+  }));
+  return Object.keys(assets).length
+    ? { hosted: { schema: 1, public_base: hosted.public_base, origins: hosted.origins, assets } } : {};
+}
+
 /** The shipped packs list what ships: every entry exists, at its hash and size. */
 export function checkYearPacks(site, options = {}) {
   const aliases = publicationAliases(site, options);
+  const hosted = hostedOf(site);
   const problems = [];
   const killed = existsSync(SW_OFF);
   if (readFileSync(path.join(site, 'sw.js'), 'utf8') !== swText(killed)) {
@@ -264,8 +300,16 @@ export function checkYearPacks(site, options = {}) {
     if (summary[year]?.id !== pack.id) problems.push(`packs/index.json does not carry ${year}'s pack id`);
     const identity = hashOf(pack.files.map(f => f.join(' ')).join('\n') + (aliases ? `\naliases ${aliases.catalogue.id}` : ''));
     if (identity !== pack.id) problems.push(`${year}: the expanded inventory does not match its pack id`);
+    if (JSON.stringify(pack.hosted || null) !== JSON.stringify(hostedFor(hosted, pack.files).hosted || null))
+      problems.push(`${year}: the pack does not carry the site's hosted-model catalogue for its own files`);
     for (const [rel, hash, size] of pack.files) {
       const abs = path.join(aliases?.catalogue.aliases[rel] ? aliases.canonicalRoot : site, rel);
+      // T-4640: a deployed tree holds no file for a hosted model; the catalogue speaks for it.
+      const host = hosted?.assets[rel];
+      if (host && !existsSync(abs)) {
+        if (host.bytes !== size || host.sha256.slice(0, HASH_HEX) !== hash) problems.push(`${year}: ${rel} is not the hosted model its pack entry describes`);
+        continue;
+      }
       if (!existsSync(abs)) { problems.push(`${year}: ${rel} is in the pack and not in its declared source`); continue; }
       const bytes = aliases ? aliases.bytes(rel) : readFileSync(abs);
       if (bytes.length !== size || hashOf(bytes) !== hash) problems.push(`${year}: ${rel} is not the file its pack entry describes`);
@@ -377,6 +421,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   else {
     const checking = args[0] === '--check';
     if (checking) args.shift();
+    // T-4640: publish.sh's mirror keeps its hosted models; a deploy's bare listing leaves them out.
+    const mirror = args[0] === '--mirror';
+    if (mirror) args.shift();
     const site = path.resolve(args.shift() || path.join(ROOT4D, '../../site/4d'));
     const options = {};
     while (args.length) {
@@ -394,6 +441,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const summary = writeYearPacks(site, options);
       for (const [year, s] of Object.entries(summary))
         console.log(`   pack ${year}: ${s.count} files, ${(s.bytes / 1e6).toFixed(1)} MB`);
+      if (!mirror) {
+        const { removed, kept } = stripHosted(site);
+        for (const f of removed) console.log(`   hosted on the media host, left out of this tree: ${f.rel} (${(f.bytes / 1048576).toFixed(3)} MiB)`);
+        for (const why of kept) console.log(`   hosted models: ${why}`);
+      }
     }
   }
 }

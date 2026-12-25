@@ -35,7 +35,7 @@ for (const tier of ['light','full']) {
     return position.count/3;
   });
   assert.equal(pieces.length,2);
-  assert.ok(stats[0]<(tier==='light' ? 4100 : 4900) && stats[1]<=70);
+  assert.ok(stats[0]<(tier==='light' ? 4600 : 5600) && stats[1]<=70);
   assert.equal(shell.material.transparent,false);
   assert.equal(wall.material.transparent,true);
   assert.equal(wall.material.depthWrite,false);
@@ -43,7 +43,7 @@ for (const tier of ['light','full']) {
   assert.equal(pieces[1].pick(0).id,id);
   // Measure depth perpendicular to each surveyed face. Positive is
   // behind that face. Test the pane and the visible object separately.
-  function inspect(part,index,frac,y) {
+  function inspect(part,index,frac,y,both=true) {
     const [a,b]=[part.pts[index],part.pts[(index+1)%part.pts.length]];
     const dir=new Vector3(b[0]-a[0],0,a[1]-b[1]);
     const out=new Vector3(-dir.z,0,dir.x).normalize();
@@ -54,11 +54,16 @@ for (const tier of ['light','full']) {
       assert.ok(hit,mesh.name+' at '+[index,frac,y]);
       return hit.distance-1.8;
     };
-    return [depth(shell),depth(wall)];
+    return [depth(shell),both ? depth(wall) : null];
   }
   const [jamb,door]=inspect(main,0,.35,1.52);
   assert.ok(door>.6 && door<.7 && jamb>door+.4,'recessed door glass');
   assert.ok(inspect(main,0,.47,1.1)[0]<door-.1,'pull stands proud');
+  // T-4624: the sitting porch. Its boarded wall stands a metre behind the traced face, the
+  // white rods cross in front of it, and the glazed door is lamplit.
+  const wide=main.pts.length-1, [boards]=inspect(main,wide,.09,2.3,false), [boss]=inspect(main,wide,.344,1.42,false);
+  assert.ok(boards>.9 && boards<1.05,'porch wall '+boards);
+  assert.ok(boss>.7 && boss<.85,'crossed rods '+boss);
   const [screen,ribbon]=inspect(main,9,.35,1.65);
   assert.ok(ribbon>.05 && screen>ribbon+.25,'ribbon reveal');
   const [blind,pane]=inspect(main,11,.36,4.71);
