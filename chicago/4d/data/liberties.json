@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1736,
+  "count": 1739,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104732,6 +104732,41 @@
       ]
     },
     {
+      "id": "L-1904-household-pieces-4588",
+      "title": "Prairie Avenue rooms get a centre table, love seat, footstool, settee, hat stand, rocker, high chair and cradle",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Furnish the 1904 Prairie Avenue houses' rooms with eight more period pieces (interiors/library/the rooms 1904 data): in the parlour a round centre table, a love seat (in 40% of parlours where it fits) and a footstool (60%); a settee in the library; a hat stand in the reception hall; a rocking chair in the sitting room; a high chair (25%) and a cradle (15%) in the nursery. Each is drawn on computers from an AI-drawn reference piece \"American, about 1900\", except the love seat and the cradle, which keep the period kit's plain models (the love seat's piece ran out of memory in the making, the cradle's came out half its length). So are a new washstand (the drawing's pitcher and bowl trimmed off the piece: the room sets its own), an umbrella stand, and a water closet made again from earlier work's drawing; the wine bin ran out of memory again and stays plain. These pieces carry smooth normals (the polish normals tool), which is what the faceted water closet of earlier work lacked."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (the card \"Run these ten furniture streams in parallel, each with its own piece of work?\", \"Run all ten\"; stream 6, the 1904 leftovers). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record of these houses says which room held which piece."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every placement and share (seeded by house and room, as the period kit does), the pieces' forms (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”) and their sizes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Furnish a house's rooms from an inventory, a probate record or an interior photograph of that house, when one is read; replace a drawn piece with one made from a photograph of a dated piece of its kind."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4449",
+        "T-4588"
+      ]
+    },
+    {
       "id": "L-1871-drawn-lamps-4569",
       "title": "The 1871 gasolier, bracket lamp and lantern drawn from AI-drawn pieces",
       "section": "per_subject",
@@ -105733,6 +105768,40 @@
       ]
     },
     {
+      "id": "L-1835-walk-in-4579",
+      "title": "Walking into the 1835 houses, stores and taverns",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Every 1835 building its archetype generator draws can be entered from the street at its drawn door, on a computer and a phone. Its rooms are those the 1835 room planner already lays out for it (“Generated interiors are reconstructions”); they now stand inside the drawn building and are furnished from the 1835 room library. Pieces with a 3D model draw it on computers: a Windsor side chair from the Art Institute of Chicago's 1952.922 (D. E. Cutter, 1800-25), and ten pieces made from AI-drawn reference pictures (“Period furniture made 3D from museum photographs and AI-drawn references”): a barrel, a writing table, a kitchen dresser, a high stool, a trestle table, a settle, a sideboard, a plain table, a water pail and a wood box. Phones keep the procedural pieces."
+        },
+        {
+          "label": "Evidence",
+          "text": "The outside of each building is its own record's (doors, windows, storeys and roof as drawn). The museum chair is dated and measured by its museum; the drawn pieces are scaled to the heights the room library gives their kinds. No 1835 Chicago inventory, floor plan or interior view is used."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every room, partition, stair, use, finish, light and piece of furniture, and where each stands. Neither the museum chair nor any drawn piece is claimed to have stood in Chicago or at any address. The drawn references are reconstructions, not evidence. The opened door's leaf and its swing are illustrative."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare with a dated Chicago or Old Northwest interior description, probate inventory or floor plan of the 1830s for the same kind of building, and replace the rooms or pieces that disagree."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4579"
+      ]
+    },
+    {
       "id": "L-1871-surfaces-interiors",
       "title": "Wood grain, floor boards and cloth in the 1871 rooms",
       "section": "per_subject",
@@ -105962,6 +106031,40 @@
       ],
       "work_refs": [
         "T-4298"
+      ]
+    },
+    {
+      "id": "L-1893-carved-round-4576",
+      "title": "1893's statues, domes and turned work modelled round, and the shapes that modelling had to choose",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Pieces of the 1893 fair that were drawn from sticks, cones, boxes or a few flat courses are modelled as round, carved or turned forms at the same places, heights and outlines: the Columbus Quadriga, the Peristyle's rooftop statues and the Administration Building's winged groups; the Lion Fountain's lions, eagles and festoons, the electric fountains' and basin terraces' balusters and the lamp globes; Diana and the roof figures on Agriculture and the statues, columns and arches of Machinery Hall; the domes, drums, figures and eagles of Choral Hall, Horticulture, Government, the Woman's Building, Illinois and Fisheries; the state buildings' domes, columns, posts and carved masses; domes and curved roofs of the foreign pavilions; the Midway's minarets, domes, vases and round towers, the Ferris Wheel's rims, and the Ice Railway and Captive Balloon park built as framed timber; the battleship Illinois, the Naval Pier, the caravels and the Viking ship's boats and gear; the carved poles, canoes, wigwams and big house roof on the South Pond, and the Forestry Building's trunks. Guatemala's four caps keep the eight facets with hip ridges that plate 78 of the Official Views shows and only curve in profile."
+        },
+        {
+          "label": "Evidence",
+          "text": "The sources already cited for each piece in the research notes on worlds fairs (WHITE-CITY, ELEVATIONS, AMERICAS, GERMANY, MIDWAY, SHOWS-MIDWAY, NAVAL, PEOPLES-VILLAGES) fix where each stands, how high it rises and its outline; Arnold and Higinbotham, Official Views (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plate 78 for the Guatemala caps. Diana is Augustus Saint-Gaudens' first Madison Square Garden figure, moved to the Agricultural Building for the fair; she is an archer in every version of the work, and no fair photograph in the record resolves her bow at this size."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "All modelling inside those outlines: the statues' gowns, tunics, mantles, heads without faces and the feathering of wings; the lions' manes, the eagles' beaks and feather counts; the profile of the turned balusters; Diana's bow and arrow, their size and angle; the figures and eagles on the lagoon halls; the curve each dome takes between its measured heights; the Ice Railway and balloon park sheds' sills, corner boards, plank doors and two sashes, the trestle's braces, the fences' posts and cap boards, the gate boards lettered ICE RAILWAY and CAPTIVE BALLOON (the balloon board now blue, where its red read as brick) and the darker timber tints, which add to “The Midway's Ice Railway and Captive Balloon: where each stands in its lot, the trestle, the sleds, the balloon, and the visitor's turn at the brake or the winch”; the Japanese Bazaar's timber paints; the Illinois's cowl ventilators, cranes, davits, boats' thwarts and gun bores, the caravels' furled sails and strakes, the Viking's two rowing boats and steering oar; and on the South Pond the poles' taper, cedar grain, drying checks, weathering and worn paint bands, the canoes' round hulls, the wigwams' bark and the big house's roof boards. No crest or carved figure is drawn on any pole: the project's notes on peoples villages records that none can be drawn from the sources held."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare each piece with a close photograph of it (the sculpture plates in the Official Views and Shepp, Jackson's views of the Court, the Smithsonian and Field Museum records for the villages) and remodel what the picture shows; for the poles, only from a view that identifies the pole."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4576"
       ]
     },
     {

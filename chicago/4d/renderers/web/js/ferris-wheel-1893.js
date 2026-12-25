@@ -249,14 +249,19 @@ export function createCustom(building, ground, confidence, detail, access={}) {
       const outer=point(angle,rim,z);
       const inner=point(angle,inside,z);
       if (light) {
-        beam(outer,point(next,rim,z),.51,edge);
-        beam(inner,point(next,inside,z),.35,iron);
+        // T-4576: the two rims are circles, not 36-sided polygons: each panel's chord is bent
+        // in two here and in four on Full (a 144-gon, the kink under 3 degrees).
+        const mid=angle+step/2;
+        beam(outer,point(mid,rim,z),.51,edge);
+        beam(point(mid,rim,z),point(next,rim,z),.51,edge);
+        beam(inner,point(mid,inside,z),.35,iron);
+        beam(point(mid,inside,z),point(next,inside,z),.35,iron);
       } else {
         // Open web and twin flanges of the two circular trusses.
         for (const [radius,depth] of [[rim,.55],[inside,.35]]) {
           for (const s of [-1,1]) {
             const r=radius+s*depth/2;
-            beam(point(angle,r,z),point(next,r,z),.128,edge);
+            for (let j=0;j<4;j++) beam(point(angle+step*j/4,r,z),point(angle+step*(j+1)/4,r,z),.128,edge);
           }
           const count=radius===rim ? 12 : 8;
           for (let j=0; j<count; j++) {

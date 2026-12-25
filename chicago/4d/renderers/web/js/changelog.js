@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 4155, ts: '2026-12-25T03:27:04.798Z', date: 'Dec 24, 2026, 9:27 PM CT', title: 'Walk into the 1835 houses, stores and taverns', kind: 'feature',
+    items: [
+      'Every 1835 building\'s front door opens: step in, climb the stairs and walk through its rooms.',
+      'The rooms are furnished for 1835, with new period pieces made from museum photographs and drawings.',
+    ] },
+  { v: 4154, ts: '2026-12-25T03:27:04.798Z', date: 'Dec 24, 2026, 9:27 PM CT', title: 'No skin showing in the coachman\'s armpit', kind: 'fix',
+    items: [
+      'The 1904 coachman\'s livery coat no longer shows his skin at the armpit, standing or with his arms raised.',
+      'The 1812 regulars\' coats show less at the armpit when they lift their arms.',
+    ] },
   { v: 4153, ts: '2026-12-25T02:20:21.779Z', date: 'Dec 24, 2026, 8:20 PM CT', title: 'Far people sit and carry their loads at every detail', kind: 'improvement',
     items: [
       'Seated people far off now sit on their benches at Balanced and Light on computers, not just at Full.',
