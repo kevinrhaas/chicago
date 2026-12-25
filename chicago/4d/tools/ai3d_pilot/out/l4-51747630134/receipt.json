@@ -1,0 +1,110 @@
+[
+  {
+    "name": "high_altar_drawn-s1",
+    "seconds": 376,
+    "bytes": 12788360,
+    "height_m": 8.4,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/high_altar-s1.jpg",
+    "kind": "high_altar",
+    "seed": 1
+  },
+  {
+    "name": "high_altar_drawn-s2",
+    "seconds": 219,
+    "bytes": 11056632,
+    "height_m": 8.4,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/high_altar-s2.jpg",
+    "kind": "high_altar",
+    "seed": 1
+  },
+  {
+    "name": "side_altar_drawn-s1",
+    "seconds": 133,
+    "bytes": 9911408,
+    "height_m": 4.26,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/side_altar-s1.jpg",
+    "kind": "side_altar",
+    "seed": 1
+  },
+  {
+    "name": "side_altar_drawn-s2",
+    "seconds": 86,
+    "bytes": 9404768,
+    "height_m": 4.26,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/side_altar-s2.jpg",
+    "kind": "side_altar",
+    "seed": 1
+  },
+  {
+    "name": "gothic_pulpit_drawn-s1",
+    "seconds": 73,
+    "bytes": 8582028,
+    "height_m": 4.6,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/gothic_pulpit-s1.jpg",
+    "kind": "gothic_pulpit",
+    "seed": 1
+  },
+  {
+    "name": "gothic_pulpit_drawn-s2",
+    "seconds": 77,
+    "bytes": 8928980,
+    "height_m": 4.6,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/gothic_pulpit-s2.jpg",
+    "kind": "gothic_pulpit",
+    "seed": 1
+  },
+  {
+    "name": "font_drawn-s1",
+    "seconds": 123,
+    "bytes": 8515148,
+    "height_m": 1.5,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/font-s1.jpg",
+    "kind": "font",
+    "seed": 1
+  },
+  {
+    "name": "font_drawn-s2",
+    "seconds": 87,
+    "bytes": 9786904,
+    "height_m": 1.5,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/font-s2.jpg",
+    "kind": "font",
+    "seed": 1
+  },
+  {
+    "name": "altar_rail_drawn-s1",
+    "seconds": 104,
+    "bytes": 7913016,
+    "height_m": 0.84,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/altar_rail-s1.jpg",
+    "kind": "altar_rail",
+    "seed": 1
+  },
+  {
+    "name": "altar_rail_drawn-s2",
+    "seconds": 94,
+    "bytes": 7991900,
+    "height_m": 0.84,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/altar_rail-s2.jpg",
+    "kind": "altar_rail",
+    "seed": 1
+  },
+  {
+    "name": "organ_case_drawn-s1",
+    "seconds": 200,
+    "bytes": 13391792,
+    "height_m": 6.48,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/organ_case-s1.jpg",
+    "kind": "organ_case",
+    "seed": 1
+  },
+  {
+    "name": "organ_case_drawn-s2",
+    "seconds": 195,
+    "bytes": 13109416,
+    "height_m": 6.48,
+    "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-umhejs/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/church_fittings/organ_case-s2.jpg",
+    "kind": "organ_case",
+    "seed": 1
+  }
+]
