@@ -254,9 +254,77 @@ export const PHOTO_FACIAL = Object.freeze({
   moustache: Object.freeze({ length_cm: .7, width_mm: .7, density_width_mm: 1.1, tip_mm: 2.6, jitter_deg: 14, max_cards: Object.freeze({ 0: 260, 1: 110 }) }),
   // A photographed beard keeps its fine ribbons (finer than .36 mm, tools/test_human_hair.mjs).
   beard: Object.freeze({ length_cm: 1.2, width_mm: .25, density_width_mm: .65, tip_mm: 2, jitter_deg: 10, max_cards: Object.freeze({ 0: 800, 1: 360 }) }),
+  // T-4302 (Kevin, 2026-12-25: "fix this … the full beards for Buckingham and F. R. Otis and
+  // Kimball's moustache"). A person whose OWN look wears a beard (photoLook) grows it as one:
+  // the face picture fades into the body's skin toward its edge, so the painted beard dies away
+  // over the chin and jaw, and fine short ribbons could not carry a full beard there. Locks as
+  // long as a worn beard, rooted over the whole reviewed outline, hang below the jaw.
+  beard_full: Object.freeze({ length_cm: 3, width_mm: .7, density_width_mm: .9, tip_mm: 7, jitter_deg: 18, curl: .12, max_cards: Object.freeze({ 0: 3600, 1: 1200 }) }),
+  // …and a look's full moustache is longer and thicker over the lip than a trimmed one.
+  moustache_full: Object.freeze({ length_cm: 1.15, width_mm: .7, density_width_mm: .95, tip_mm: 3.4, jitter_deg: 16, max_cards: Object.freeze({ 0: 420, 1: 170 }) }),
+  // A full moustache also covers the lip from under the nose, across the middle. A portrait taken
+  // from the side (William W. Kimball's) lays its reviewed outline on the face as two thin tufts at
+  // the corners of the mouth; the look's own full moustache fills the lip between them, never
+  // wider across the face than the reviewed outline reaches and never lower down it.
+  lip: Object.freeze({ length_cm: 1.3, width_mm: .7, density_width_mm: .95, cover: 3.5, jitter_deg: 16, max_cards: Object.freeze({ 0: 520, 1: 200 }) }),
+  // A full beard runs on from the pictured cheeks along the jaw and up before the ears, where
+  // the face picture shows nothing (it ends at about the cheekbone). These roots lie only
+  // BESIDE the reviewed outline's own reach across the face (and below its reach down the chin),
+  // so the reviewed outline alone still decides every hair on the pictured face.
+  sides: Object.freeze({ length_cm: 1.6, width_mm: .7, density_width_mm: .9, cover: 5, jitter_deg: 20, curl: .2, max_cards: Object.freeze({ 0: 1500, 1: 480 }),
+    region_cm: Object.freeze({ x: [3.5, 8.6], y: [-15, 1], z_min: -7.6, z_max: 1.5, top: Object.freeze([[3.5, -7.8], [4.6, -6.9], [6, -5.6], [7, -4.4], [7.8, -2.4], [8.6, -1]]) }) }),
 });
 
-export function photoFacialPiece(record) {
+/**
+ * What a person's own look says of their whiskers, for the hairs grown over their photograph:
+ * the photograph says where they grow, the look how full they are worn. `facial` is the look's
+ * list (hairFor), read before a photographic face clears it.
+ */
+export function photoLook(facial) {
+  const names = facial ?? [];
+  return { beard: names.some(n => /^beard/.test(n)), moustache_full: names.some(n => /^moustache_(full|heavy)/.test(n)) };
+}
+
+/** T-4302: a full beard's run along the jaw and before the ears, outside the face picture. */
+export function photoBeardSides(record) {
+  const b = record?.uv_box;
+  if (record?.kind !== 'beard' || !Array.isArray(record.colour_linear) || !Array.isArray(b) || b.length !== 4) return null;
+  const S = PHOTO_FACIAL.sides;
+  return { region_cm: S.region_cm, facing: 'side', exact: true, even: .6,
+    length_cm: S.length_cm, fall: 1, outward: .06, lift_mm: { root: 1, tip: 5 }, width_mm: S.width_mm, density_width_mm: S.density_width_mm,
+    cover: S.cover, spread: .22, jitter_deg: S.jitter_deg, curl: S.curl, feather_cm: { top: 1.2, out: 1 },
+    contains: uv => !!uv && (uv.y < b[1] || uv.y > b[3] || uv.x > b[2]),
+    max_cards: S.max_cards, colour: record.colour_linear };
+}
+
+/** T-4302: a full moustache's hairs across the lip from under the nose, within the reviewed outline's reach. */
+export function photoLipPiece(record) {
+  const b = record?.uv_box, full = FACIAL_HAIR.moustache_full;
+  if (record?.kind !== 'moustache' || !Array.isArray(record.colour_linear) || !Array.isArray(b) || b.length !== 4 || !full) return null;
+  const S = PHOTO_FACIAL.lip;
+  return { region_cm: full.region_cm, facing: 'front', exact: true, even: .65,
+    length_cm: S.length_cm, fall: 1, outward: full.outward, lift_mm: { root: 1, tip: PHOTO_FACIAL.moustache_full.tip_mm }, width_mm: S.width_mm,
+    density_width_mm: S.density_width_mm, cover: S.cover, spread: .2, jitter_deg: S.jitter_deg, curl: .035,
+    // Across the face no wider than the reviewed outline, and down it no lower (the tile's u runs down the face).
+    contains: uv => !!uv && uv.y >= b[1] && uv.y <= b[3] && uv.x <= b[0] + .75 * (b[2] - b[0]),
+    max_cards: S.max_cards, colour: record.colour_linear };
+}
+/**
+ * Every whisker piece a photographic face grows, in growing order, as [name, piece] pairs: the
+ * reviewed outline's own hairs and, for a named person's own portrait, what their look adds.
+ * `look` is photoLook() of the person's own facial list.
+ */
+export function photoWhiskers(photo, look = null) {
+  const record = photo?.facial_hair, main = photoFacialPiece(record, look), out = [];
+  if (!main) return out;
+  out.push(['photo_facial', main]);
+  if (!photo.historical) return out;
+  const sides = look?.beard ? photoBeardSides(record) : null, lip = look?.moustache_full ? photoLipPiece(record) : null;
+  if (sides) out.push(['photo_beard_sides', sides]);
+  if (lip) out.push(['photo_lip', lip]);
+  return out;
+}
+export function photoFacialPiece(record, look = null) {
   if (!record || record.edge !== 48 || !['moustache','beard'].includes(record.kind)) return null;
   const {uv_box:box,colour_linear:colour}=record;
   if(!Array.isArray(box)||box.length!==4||!box.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||box[2]<=box[0]||box[3]<=box[1]
@@ -273,11 +341,11 @@ export function photoFacialPiece(record) {
   // millimetre wide carry strands too fine for any pixel, so they gave way to their mean and the
   // moustache read as a painted patch; a lock of PHOTO_FACIAL.width_mm resolves its strands and
   // catches its light along them. Its hairs reach down over the lip line as the photograph's do.
-  const m=record.kind==='moustache'?PHOTO_FACIAL.moustache:PHOTO_FACIAL.beard;
-  return { region_cm:{x:[0,10],y:[-18,1],z_min:-7.5},facing:'front',exact:true,even:.65,
+  const m=record.kind==='moustache'?(look?.moustache_full?PHOTO_FACIAL.moustache_full:PHOTO_FACIAL.moustache):(look?.beard?PHOTO_FACIAL.beard_full:PHOTO_FACIAL.beard);
+  return { region_cm:{x:[0,10],y:[-18,1],z_min:-7.5},facing:m===PHOTO_FACIAL.beard_full?'outline':'front',exact:true,even:.65,
     length_cm:m.length_cm,fall:1,outward:record.kind==='moustache'?.65:.1,
     // Clear the skin's existing fine relief; sub-relief roots z-fight into dots.
-    lift_mm:{root:1,tip:m.tip_mm},width_mm:m.width_mm,density_width_mm:m.density_width_mm,cover:3.5,spread:.2,jitter_deg:m.jitter_deg,curl:.035,
+    lift_mm:{root:1,tip:m.tip_mm},width_mm:m.width_mm,density_width_mm:m.density_width_mm,cover:3.5,spread:.2,jitter_deg:m.jitter_deg,curl:m.curl??.035,
     uv_box:box,contains,max_cards:m.max_cards,colour,
     root_shade:colour.reduce((a,b)=>a+b,0)/3>.25?.9:.75 };
 }
@@ -290,7 +358,7 @@ export function photoFacialPiece(record) {
  * holds the two alike). A fainter brow grows fewer hairs (`cover`), a narrower one shorter ones.
  */
 /** The pieces a photographic face brings itself: read from `style[name]`, not from FACIAL_HAIR. */
-const PHOTO_PIECES = Object.freeze(['photo_facial', 'photo_brows']);
+const PHOTO_PIECES = Object.freeze(['photo_facial', 'photo_beard_sides', 'photo_lip', 'photo_brows']);
 export const PHOTO_BROWS = Object.freeze({
   zone: Object.freeze({ across: Object.freeze([.292, .388]), sides: Object.freeze([Object.freeze([.265, .49]), Object.freeze([.51, .735])]), places: 20, levels: 16 }),
   face_mask: Object.freeze({ centre: Object.freeze([0.859375, 0.515625]), half: Object.freeze([0.125, 0.125]) }),
@@ -703,7 +771,7 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       let piece = PHOTO_PIECES.includes(name) ? style[name] : FACIAL_HAIR[name];
       if (!piece) continue;
       const wasExact=piece.exact;
-      const balanced = name==='photo_facial'||/^(moustache|beard|side_whiskers)/.test(name);
+      const balanced = name==='photo_facial'||name==='photo_beard_sides'||name==='photo_lip'||/^(moustache|beard|side_whiskers)/.test(name);
       // The visitor's own whiskers (`fine_facial`, humans.js; Kevin 2026-12-07 "i have mustache
       // selected in the character builder and i dont see a mustache"): a broad-card piece of the
       // town's grown as the photographed beards are (beard_full_1904's recipe), in the same place,
@@ -768,6 +836,8 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
         const t = Math.min(1, Math.max(0, (x - r.x[0]) / (r.x[1] - r.x[0]))), mid = (r.y[0] + r.y[1]) / 2 - (r.droop ?? 0) * t * t;
         const half = (r.y[1] - r.y[0]) / 2 * Math.sqrt(Math.max(0, 1 - t * t * .75));
         if (Math.abs(y - mid) > half + m || y > topAt(x) + m) return false;
+        // T-4302: a worn beard's reviewed outline (`facing: 'outline'`) is rooted wherever it lies, round onto the side of the cheek.
+        if (piece.facing === 'outline') return n.dot(f.z) > -.3;
         return piece.facing === 'front' ? n.dot(f.z) > .35 : Math.abs(n.dot(f.x)) > .3 && n.dot(f.z) > -.3;
       };
       // An exact piece (T-3456) is kept point by point, not by whole triangles: a band a few
@@ -1390,12 +1460,15 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   // Default photographic faces already own their brows, lashes and facial hair.
   // A second moustache/beard grows over a different photographed outline and
   // spills onto the cheeks. A visitor retains their explicit facial-hair choice.
+  const look = photoLook(style.facial);
   if (photo) style = { ...style, facial: photo.customize_colour
     ? (style.facial ?? []).filter(name => !/^(brow|lash)/.test(name)) : [] };
   // The photographic undercoat and these fine strands use ONE reviewed UV
   // envelope. An unrelated procedural beard must never be layered over it.
-  const photoPiece=lod<=1&&!photo?.customize_colour&&photoFacialPiece(photo?.facial_hair);
-  if(photoPiece&&lod<=1)style={...style,facial:['photo_facial'],photo_facial:photoPiece};
+  // T-4302: a named person's own portrait whose look wears a beard carries it on along the jaw,
+  // and one whose look wears a full moustache has it across the whole lip (photoWhiskers).
+  const whiskers = lod <= 1 && !photo?.customize_colour ? photoWhiskers(photo, look) : [];
+  if (whiskers.length) style = { ...style, facial: whiskers.map(([name]) => name), ...Object.fromEntries(whiskers) };
   // T-4302: and its own eyebrows, as hairs over the picture's (after the whiskers, whose roots
   // the seed has already placed). A visitor who set their own colours keeps the picture's alone.
   const browPiece = lod <= 1 && !photo?.customize_colour && photoBrowPiece(photo?.brows);
@@ -1452,7 +1525,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     const shared = style.photo_facial?.colour;
     style = { ...style, photo_brows: { ...B, colour: own, tone: shared ? Math.min(1.2, Math.max(.08, luma(own) / Math.max(1e-4, luma(shared)))) : null } };
   }
-  const key = `${person ?? 'anon'}|${lod}|${style.cut}|${(style.facial ?? []).join('+')}|${style.tail_cm ?? 0}${style.no_scalp ? '|grown' : ''}${style.photo_facial?'|photo:'+photo.id:''}${style.photo_brows?`|brows:${photo.id}:${style.photo_brows.colour.map(v=>v.toFixed(3))}`:''}${style.fine_facial?'|fine':''}`;
+  const key = `${person ?? 'anon'}|${lod}|${style.cut}|${(style.facial ?? []).join('+')}|${style.tail_cm ?? 0}${style.no_scalp ? '|grown' : ''}${style.photo_facial?'|photo:'+photo.id+(look.beard?':b':'')+(look.moustache_full?':m':''):''}${style.photo_brows?`|brows:${photo.id}:${style.photo_brows.colour.map(v=>v.toFixed(3))}`:''}${style.fine_facial?'|fine':''}`;
   let cache = built.get(hair.geometry);
   if (!cache) {
     cache = new Map();

@@ -28,8 +28,8 @@
     256,
     213
    ],
-   "bytes": 16673,
-   "sha256": "df14bcd6b6636e10086494304a671db51412c25ad1aa333985aef2ab9368eb65",
+   "bytes": 16651,
+   "sha256": "ee3f9e702c5436245b27b76123b6686d8b6e6c5ff9f45fe1e2f3f4a7465f253b",
    "gpu_bytes_rgba8_mipmaps": 290816
   }
  },
@@ -49,8 +49,8 @@
       1024,
       1024
      ],
-     "bytes": 171657,
-     "sha256": "2c7172e1eabbaf6afc3bfc4fd0b529222e220b75be148a3cfbd7d6937e0f77d3",
+     "bytes": 171626,
+     "sha256": "c21caf890d6311f78e1a2f2cc8efdb67de289b4bd7fd146aa20f0c68793363df",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -59,8 +59,8 @@
       512,
       512
      ],
-     "bytes": 51501,
-     "sha256": "4aaba2964aad8ca4f11649c8ef83aa336588283025e21b3457f9202a0114e04e",
+     "bytes": 51471,
+     "sha256": "141b4966986e6a47086b4bcae017186a359d988fab29e42d1b4c76d5a97769f4",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -628,7 +628,7 @@
      0.9125,
      0.5489583333333333
     ],
-    "roots": "AAAAAAB4AAAAAAf8AAAAAD/8AAAAAP/8AAAAAf/8AAAAB//4AAAAH/+AAAAA//8AAAAH//4AAAf///4AAH////4AAP////4AAf////+AAf////+AA/////8AA/////gAA////+AAB////+AAB////+AAD////8AAH////4AAP////wAAf////wAA/////gAA/////gAAf////wAAP////wAAH////4AAD////+AAB////+AAB////+AAA/////gAA/////4AA/////+AAf/////AAf////+AAP////8AAD////4AAAP///4AAAAD//4AAAAA//4AAAAAH/8AAAAAB//4AAAAAf/8AAAAAP/8AAAAAD/8AAAAAAf8AAAAAAAw",
+    "roots": "AAAAAABwAAAAAAf8AAAAAD/8AAAAAP/8AAAAAf/8AAAAB//4AAAAH/+AAAAA//8AAAAH//4AAAf///4AAH////4AAP////4AAf////+AAf////+AA/////8AA/////gAA////+AAB////+AAB////+AAD////8AAH////4AAP////wAAf////wAA/////gAA/////gAAf////wAAP////wAAH////4AAD////+AAB////+AAB////+AAA/////gAA/////4AA/////+AAf/////AAf////+AAP////8AAD////4AAAP///4AAAAD//4AAAAA//4AAAAAH/8AAAAAB//4AAAAAf/8AAAAAP/8AAAAAD/8AAAAAAf8AAAAAAAw",
     "colour_linear": [
      0.44,
      0.41,
@@ -2682,7 +2682,7 @@
      0.9052083333333334,
      0.559375
     ],
-    "roots": "AAAAAAcAAAAAAf+AAAAD///gAAH////wAAH////wAAP////4AAf////4AAf////4AAf////wAAf////4AAP////4AAf////8AAf////+AA//////AB/////+AD/////+AD/////8AD/////wAP/////gA//////gD/////+AH/////8Af/////4A//////4A//////4AP/////4AH/////8AB/////+AAf/////gAP/////wAD/////wAD/////8AD/////+AB//////AAf/////AAf////+AAf////8AAP////4AAf////4AAf////4AAf////4AAP////4AAP////wAAH////wAAH////wAAAA///gAAAAAP+AAAAAAAYA",
+    "roots": "AAAAAAcAAAAAAP+AAAAD///gAAH////wAAH////wAAP////4AAf////4AAf////4AAf////wAAf////4AAP////4AAf////8AAf////+AA//////AB/////+AD/////+AD/////8AD/////wAP/////gA//////gD/////+AH/////8Af/////4A//////4A//////4AP/////4AH/////8AB/////+AAf/////gAP/////wAD/////wAD/////8AD/////+AB//////AAf/////AAf////+AAf////8AAP////4AAf////4AAf////4AAf////4AAP////4AAP////wAAH////wAAH////wAAAA///gAAAAAP+AAAAAAAYA",
     "colour_linear": [
      0.24,
      0.18,
@@ -5661,9 +5661,9 @@
     0.3108370375401526
    ],
    "hair_rgb": [
-    0.15,
-    0.12,
-    0.095
+    0.44,
+    0.41,
+    0.36
    ],
    "hair_shell": {
     "centre_m": [
@@ -5764,11 +5764,11 @@
      0.9072916666666666,
      0.5520833333333334
     ],
-    "roots": "AAAB/AAAAAA//8AAAAP///gAAD////gAA/////gAD/////wAH/////4AP/////8AH/////+AH/////+AH/////+AD/////+AD/////+AD/////+AB//////AA//////AAf/////gAP/////wAD/////gAB/////gAAf////wAAD////wAAAH///gAAAA///gAAAB//wAAAAf/4AAAAH//wAAAA///4AAAB///8AAAD////wAAP/////AA//////wB//////wD//////wD//////gD//////gH//////wP//////wP//////AP//////AP//////AP//////wD//////4Af/////wAD////8AAAP///gAAAA//4AAAAAAAAAA",
+    "roots": "AAAB/AAAAAA//8AAAAP///gAAD////gAA/////gAD/////wAH/////4AP/////8AH/////+AH/////+AH/////+AD/////+AD/////+AD//////AB//////AA//////AAf/////gAP/////wAD/////gAB/////gAAf////wAAD////wAAAH///gAAAA///gAAAB//wAAAAf/4AAAAH//wAAAA///4AAAB///8AAAD////gAAP/////AA//////wB//////wD//////wD//////gD//////gH//////wP//////wP//////AP//////AP//////AP//////wD//////4Af/////wAD////8AAAP///gAAAA//4AAAAAAAAAA",
     "colour_linear": [
-     0.15,
-     0.12,
-     0.095
+     0.44,
+     0.41,
+     0.36
     ]
    },
    "historical": {
@@ -5834,9 +5834,9 @@
     },
     "before_height": 0.9768,
     "before_hair_rgb": [
-     0.15,
-     0.12,
-     0.095
+     0.44,
+     0.41,
+     0.36
     ],
     "before_facial_hair": [
      "moustache_full"
@@ -6382,7 +6382,7 @@
      0.91875,
      0.553125
     ],
-    "roots": "AAAAABAAAAAAAPwAAAAAA/8AAAAAH//AAAAA///wAAAB///wAAAD///4AAAH///8AAAH///8AAAP///8AAAf+A//AAAf+AH/AAB/8AAAAAP/4AAAAB//4AAAAH//4AAAAP//gAAAAf//AAAAA///AAAAB///gAAAB///AAAAD//8AAAAP//8AAAA///8AAAA///8AAAAf//8AAAAH//8AAAAB//+AAAAB///AAAAA///AAAAAf//AAAAAf//gAAAAH//wAAAAD//4AAAAA//4AAAAAH/4AAAAAA/+AAAAAAf+AB/AAAf+D/+AAAP///8AAAH///8AAAD///8AAAB///wAAAA///wAAAAf//gAAAAB/+AAAAAA/wAAAAAAHgA",
+    "roots": "AAAAABAAAAAAAPwAAAAAA/8AAAAAH//AAAAA///wAAAB///wAAAD///4AAAH///8AAAH///8AAAP///8AAAf+A//AAAf+AH/AAB/8AAAAAP/4AAAAB//4AAAAH//4AAAAP//gAAAAf//AAAAA///AAAAB///gAAAB///AAAAD//8AAAAP//8AAAA///8AAAA///8AAAAf//8AAAAH//8AAAAB//+AAAAB///AAAAA///AAAAAf//AAAAAf//gAAAAH//wAAAAD//4AAAAA//4AAAAAH/4AAAAAA/+AAAAAAf+AB/AAAf+D/+AAAP///8AAAH///8AAAD///8AAAB///4AAAA///wAAAAf//gAAAAB/+AAAAAA/wAAAAAAHgA",
     "colour_linear": [
      0.062,
      0.036,
@@ -7417,7 +7417,7 @@
      0.9135416666666667,
      0.5510416666666667
     ],
-    "roots": "AAAAACAAAAAAA/8AAAAAD/+AAAAAf//gAAAD///4AAAP///8AAA////+AAD////8AA/////8AH////gAAf////gAA/////AAD////+AAD////8AAD////8AAD////wAAD////AAAD///8AAAD///8AAAD///8AAAH///8AAAP///4AAAP///4AAA////4AAA////4AAAP///4AAAP///4AAAH///8AAAD///8AAAD///8AAAD///+AAAD////gAAD////4AAH////8AAD////8AAD////+AAA/////AAAf////AAAH////gAAAf///j8AAD////8AAA////8AAAP///8AAAD///4AAAAf//AAAAAD/+AAAAAA/8AAAAAAAAA",
+    "roots": "AAAAACAAAAAAA/8AAAAAD/+AAAAAf//gAAAD///4AAAP///8AAA////+AAD////+AA/////8AH////gAAf////gAA/////AAD////+AAD////8AAD////8AAD////wAAD////AAAD///8AAAD///8AAAD///8AAAH///8AAAP///4AAAP///4AAA////4AAA////4AAAP///4AAAP///4AAAH///8AAAD///8AAAD///8AAAD///+AAAD////gAAD////4AAH////8AAD////8AAD////+AAA/////AAAf////AAAH////gAAAf///j8AAD////8AAA////8AAAP///8AAAD///4AAAAf//AAAAAD/+AAAAAA/8AAAAAAAAA",
     "colour_linear": [
      0.44,
      0.41,
@@ -8329,7 +8329,7 @@
      0.928125,
      0.625
     ],
-    "roots": "AAAA4D/AAAAD///wAAAP///4AAA////8AAA////4AAA////wAAA////gAAB////gAAB///+AAAD///+AAAD///+AAAP////AAAf////gAA/////gAB/////gAB/////AAH////8AAf////4AB/////wAH//8AAAAf//4AAAAf//AAAAAP//AAAAA//+AAAAA//+AAAAAf//AAAAAf//gAAAAf//8AAAAH//8ADAAB/////wAAf////4AAH////8AAB/////AAB/////gAA/////gAAf////gAAP////AAAH///+AAAD///+AAAB///+AAAB////gAAA////gAAA////wAAA////4AAA////8AAAP///+AAAD///+AAAAAB/4",
+    "roots": "AAAA4D/AAAAD///wAAAP///4AAA////8AAA////4AAA////wAAA////gAAA////gAAB///+AAAD///+AAAD///+AAAP////AAAf////gAA/////gAB/////gAB/////AAH////8AAf////4AB/////wAH//8AAAAf//4AAAAf//AAAAAP//AAAAA//+AAAAA//+AAAAAf//AAAAAf//gAAAAf//8AAAAH//8ADAAB/////wAAf////4AAH////8AAB/////AAB/////gAA/////gAAf////gAAP////AAAH///+AAAD///+AAAB///+AAAB////gAAA////gAAA////wAAA////4AAA////8AAAP///+AAAD///+AAAAAB/4",
     "colour_linear": [
      0.44,
      0.41,
@@ -9833,7 +9833,7 @@
   "renderers/web/js/human-variation.js": "959eab5a21b337e70e5717a402f5ed07cbfe2941ea1e8fd3f5e286b0514f9e13",
   "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49",
   "renderers/web/js/human-hair-styles.js": "22921660e2a98ed1236919c22ebb9806e7345d301eddf932de7387d9fa790965",
-  "assets/humans/web/hm08_variation_persons.json": "bc8b771761f39b0adc871d6fecd89c4d45f8d94ef01f6a0a7bd10415cdcfdbe5",
+  "assets/humans/web/hm08_variation_persons.json": "3ad5abdffa8947acd28516513009647d72bdb93ec82535d6cf7c1a54faaac6aa",
   "data/humans/variation/fits/glessner_john_j.json": "fe467d7b57439631829291c336ef5b94ff50692844e37f9a791471573ad211cf",
   "data/humans/variation/portraits/glessner_john_j.json": "5410bbb90884433d2a6d9400f01fa6c821a366efce101547b27d217e3c9a584f",
   "data/humans/variation/fits/glessner_williamson_martha_l.json": "4a59e2ef41273088618c40dd4b48ddc8a425678cf23632cf146209964b4f328b",
@@ -9918,5 +9918,5 @@
   ],
   "request": "Apply all existing person photographs to their matching people; keep explicit stand-in labels."
  },
- "recipe_sha256": "e68628aed1f22f3205e2ef1588086c1e08e8f5cfb040407927246e1fb7351c5a"
+ "recipe_sha256": "e7915443c6ddc7e714b93a683d8641b34a5d20cb14637d39fe70a832fe88962f"
 }
