@@ -55,7 +55,7 @@ export function consist(coaches = COACHES) {
  * `lines`: doc.fair_rail.lines; `path(points)`: fair-rail-1893.js's path; `ground(e, n)`;
  * `H`: the rail's height over its tie; `running`: whether the express trains come in today.
  */
-export function icTerminalRun({ lines, path, ground, H, light = false, running = true }) {
+export function icTerminalRun({ lines, path, ground, H, light = false, running = true, confidence = null }) {
   const terminals = lines.filter((l) => /^terminal_\d+$/.test(l.id));
   const liftOf = (id) => 0.115 + (lines.findIndex((l) => l.id === id) % 5) * 0.004;
   const { list: cars, length: trainLength } = consist();
@@ -142,6 +142,7 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
     flipY = new THREE.Matrix4().makeRotationY(Math.PI);
   const frames = tracks.map(() => cars.map(() => new THREE.Matrix4()));
   const shown = tracks.map(() => false);
+  let within = -1; // the track whose last coach the visitor's eye is inside of: its outside is not drawn
   const motion = locoMotion(0);
   let nW = 0;
   function wheels(m, list, roll) {
@@ -169,7 +170,7 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
         const m = t.gone ? hide : f;
         if (c.kind === 'loco') locos.setMatrixAt(i, m);
         else if (c.kind === 'tender') tenders.setMatrixAt(i, m);
-        else coachMesh.setMatrixAt(nC++, m);
+        else coachMesh.setMatrixAt(nC++, i === within && j === cars.length - 1 ? hide : m);
         if (t.gone) { for (let q = 0; q < axlesOf[c.kind].length; q++) wheelsets.setMatrixAt(nW++, hide); }
         else wheels(f, axlesOf[c.kind], t.roll);
       });
@@ -215,7 +216,8 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
     return { id: ids[i], name: 'Illinois Central', word: 'Illinois Central train', speed: t.v, stop: at,
       nextStop: t.dir > 0 && !t.gone ? tr.stop : null, halfWidth: 1.5, seated: false,
       e: s.e, n: s.n, y: s.y, heading: deg(look.e - s.e, look.n - s.n), travel: way, end: t.gone,
-      body: { e: mid.e, n: mid.n, y: mid.y, length: trainLength }, height: 4.2 };
+      body: { e: mid.e, n: mid.n, y: mid.y, length: trainLength }, height: 4.2,
+      floor: t.driven ? null : { plan: 'ic', length: COACH_L, ...worldOf(last, 0, 1.25, 0), heading: deg(look.e - s.e, look.n - s.n) } };
   }
   let current = [];
   const riding = new Set();
@@ -284,7 +286,36 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
     ex.watch(view.seen);
     return ex;
   });
+  // Kevin, 2026-12-25 ("anything you can ride you should be able to walk around the vehicle"): the inside of the
+  // last coach, the 1871 ride's own (the same stock), built the first time a visitor boards and drawn, in place of
+  // the coach's outside, only while their eye is in it.
+  let inside = null, furnishing = null;
+  function furnish() {
+    furnishing ??= import('./train-ride-1871.js').then(({ coachInteriorGeometry, coachFill }) => {
+      const mat = new THREE.MeshStandardMaterial({ name: '1893_ic_coach_inside', vertexColors: true, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide });
+      coachFill(mat); confidence?.patch?.(mat);
+      inside = new THREE.Mesh(coachInteriorGeometry(COACH_L), mat);
+      inside.name = 'context:fair:rail:ic-coach-inside'; inside.matrixAutoUpdate = false; inside.frustumCulled = false;
+      inside.receiveShadow = true; inside.visible = false;
+      inside.userData = { layer: 'vehicles', confidence: 'reconstructed', liberty: 'L-ride-walk' };
+      coachMesh.parent?.add(inside);
+    }).catch(() => { furnishing = null; });
+    return furnishing;
+  }
+  const back = new THREE.Matrix4();
+  function lookIn(camera) {
+    let now = -1;
+    if (inside && camera?.position) for (const id of riding) {
+      const i = index(id), f = frames[i]?.[cars.length - 1];
+      if (!f || !shown[i]) continue;
+      v.copy(camera.position).applyMatrix4(back.copy(f).invert());
+      if (Math.abs(v.x) < 1.42 && Math.abs(v.z) < COACH_L / 2 - 0.77 && v.y > 1.3 && v.y < 4.2) now = i;
+    }
+    if (inside) { inside.visible = now >= 0; if (now >= 0) { inside.matrix.copy(frames[now][cars.length - 1]); inside.matrixWorldNeedsUpdate = true; } }
+    if (now !== within) { within = now; place(); }
+  }
   const service = {
+    furnish,
     stops: tracks.map((tr) => tr.stop),
     routes: [],
     cars: () => current,
@@ -297,13 +328,13 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
       return ok;
     },
     hold(id, on) { tracks[index(id)]?.line.hold(0, on); },
-    riding(id, on) { if (on) riding.add(id); else riding.delete(id); },
+    riding(id, on) { if (on) { riding.add(id); furnish(); } else riding.delete(id); },
     controls: () => ({ name: 'throttle', taken: 'You have the engine’s throttle', back: 'The engineer takes the throttle back' }),
     drive(id, on) { tracks[index(id)]?.line.drive(0, on); refresh(); },
     throttle(id, f) { tracks[index(id)]?.line.throttle(0, f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'cab' });
+  service.driver = handOver(service, { seat: 'cab', pace: CRUISE_M_S });
   service.boarding = exchanges; // for the shot tools and tests
 
   // ---- people: the engine crews; passengers waiting on the platforms, and stepping out and in ----
@@ -329,6 +360,7 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
     meshes: [locos, tenders, coachMesh, wheelsets, drivers, sideRods, mainRods, crossheads],
     service, lines: tracks.map((t) => t.line), routes: tracks.map((t) => t.route), crews, riders: () => [], frames, trainLength,
     waiting: gather('standing'), walkers: gather('walking'), rising: gather('rising'), exchanges, doors,
-    watch: (camera) => view.look(camera),
+    watch: (camera) => { view.look(camera); lookIn(camera); },
+    inside: () => (inside?.visible ? inside : null),
   };
 }

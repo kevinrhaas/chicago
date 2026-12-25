@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1924,
+  "count": 1926,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -112620,6 +112620,78 @@
         {
           "label": "Review",
           "text": "Stand at e 1555, n 560, 150 m up, facing south-east at 14:30 on 15 July 1871."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-drive-top-speed",
+      "title": "Everything the visitor drives runs up to five times its old top speed, finds its way past what stops it, and can be left anywhere",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner asked on 2026-12-25 for \"your top speed to be 5x the current top speed... on everything you can pilot, boats, trains, et al\", with \"about the same throttle\"; for something \"to help avoid getting stuck\" at a bridge; and that \"you should always be able to exit driving or riding... land someone on the nearest walkable shore area\". This is play, never a claim about how fast anything ran. Anything still in its own crew's hands keeps its period pace."
+        },
+        {
+          "label": "Evidence",
+          "text": "None is claimed for these speeds. The vehicles' own paces keep their own sources and liberties (“The vessels of 1835 and 1812: the Marine Journal's schooners rigged and crewed, a harbour circuit, and the helm of any boat”, “Any 1871 hull taken out by the visitor, the swing bridges turned for her, and every hull's paint worn”, “Taking the helm of a 1933 lagoon launch or gondola”, “Boarding, riding and driving any 1871 train”, “The 1893 trains and the Moving Sidewalk running, with their riders and crews”, “Riding and driving the 1933 land vehicles”, “The visitor climbs up beside a driver and takes the reins of his team”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The top of the throttle, five times what it was, reached at the old rate of gain. The brakes, which grow with the speed (to 10 m/s² at most) so that a vehicle stands in a length the visitor can judge and never passes a buffer, a closed bridge or what it follows. The wider turns at speed. A horse and a team have a fifth gait, \"flat out\", past any real gallop, their legs capped at what a leg can do. An 1871 swing bridge opens earlier for a fast boat and waits only for a train that is truly coming; a boat that touches a pier, a wharf or another hull with its helm held is worked round to open water; a 1933 car boxed in at the kerb is backed and steered out. Where nothing walkable lies beside a vehicle, the visitor who gets off is set down on the nearest ground that can be walked on, however far that is, without the walk down being shown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Nothing to resolve: the paces a crew keeps are the record's, and the visitor's are a game."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test, node the train ride 1871 test, node the land drive 1933 test, node the transit ride test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-ride-walk",
+      "title": "The visitor may walk about inside what they ride, and take its controls or give them back",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner asked on 2026-12-25: \"anything you can ride you should be able to walk around the vehicle like trains or the ferris wheel or rail cars and you should be able to interact and switch to driving and back and forth between driving and riding\". So whoever is aboard a car with a floor may leave their place and walk it while it moves, and where a crew works a car the visitor may take its reins, throttle or controller and hand them back. A ride that is a seat only (a sedan, a rolling chair, an ice sled, a gondola, a saddle) stays a seat, and nobody drives the Ferris Wheel from inside its car."
+        },
+        {
+          "label": "Evidence",
+          "text": "The cars' lengths, widths, benches, doors and platforms keep their own sources and liberties (“Boarding, riding and driving any 1871 train”, “The 1893 trains and the Moving Sidewalk running, with their riders and crews”, “Riders stepping off and on at the Alley L terminal, the Terminal Station and the cable car corners”, “Riding and driving the 1933 land vehicles”). A company's rules on standing or walking through a moving car are not claimed."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Where a visitor may set foot in each car (the walkthrough's ride floors code, `trainFloors`, `carFloors`), clear of its benches and rails by half a body. The inside of the 1871 horse car the visitor is in: a bench down each side, poles and straps, a lamp at each end, a painted ceiling and end doors slid open, drawn plain because no picture of the inside of a Chicago horse car of 1871 is in the project's sources. Coach doors that stand open for the visitor's way through, and the step from one coach's platform to the next. The Illinois Central's 1893 coach, inside, is the 1871 ride's own coach. A horse car's and an omnibus's driver steps aside while the visitor has the reins, and the car makes up its time-table gently after they are handed back."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph or a builder's drawing of the inside of a Chicago City Railway car of about 1871 would settle its benches, lamps, straps and doors."
+        },
+        {
+          "label": "Review",
+          "text": "node the horse car hand 1871 test, node the train ride 1871 test, node the ferris ride 1893 test, node the fair rail runs 1893 test, node the fair transit 1933 test."
         },
         {
           "label": "Recorded",

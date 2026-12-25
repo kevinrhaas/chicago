@@ -23,10 +23,31 @@ const { createWalker } = await import('../renderers/web/js/walker.js');
 const { createTransitRide } = await import('../renderers/web/js/transit-ride.js');
 const { createInteractions } = await import('../renderers/web/js/interact.js');
 const { WALK } = await import('../renderers/web/js/travel-settings.js');
-const { speedStep, laneStep, PACES } = await import('../renderers/web/js/land-drive-1933.js');
+const { speedStep, laneStep, runTo, PACES } = await import('../renderers/web/js/land-drive-1933.js');
 
 // ---- the pure steps
 {
+  // Kevin, 2026-12-25: "i would like your top speed to be 5x the current top speed", "keep it about the same throttle"
+  const OLD = { greyhound: [4.5, 7.5], coach: [8, 11], car: [9, 13], truck: [7, 10], streetcar: [7.6, 10], electric: [14, 16.5], miniature: [2.2, 3.2], walked: [1.1, 1.6], pulled: [1.3, 3.2] };
+  for (const [k, p] of Object.entries(PACES)) {
+    assert.ok(Math.abs(p.vmax - 5 * OLD[k][0]) < 1e-9 && Math.abs(p.fast - 5 * OLD[k][1]) < 1e-9, k + ': five times its old top');
+    const v = { speed: 0 };
+    let t = 0, m = 0;
+    for (; v.speed < p.fast - 1e-6 && t < 300; t += 0.1) { const was = v.speed; speedStep(v, { throttle: 1, fast: true }, p, 0.1); assert.ok(v.speed - was <= p.accel * 0.1 + 1e-9, k + ' gathers no quicker'); }
+    assert.ok(v.speed > p.fast - 1e-3, k + ' gets to its top');
+    // the brake down, it stands within the room it is given, never past it
+    const need = p.fast * p.fast / (2 * p.brake);
+    for (t = 0; v.speed > 0 && t < 120; t += 0.1) m += speedStep(v, { throttle: -1, noBack: true }, p, 0.1);
+    assert.ok(t < 40 && m < need / 2, `${k}: stands in ${t.toFixed(0)} s, ${m.toFixed(0)} m`);
+    v.speed = p.fast; m = 0;
+    const room = 1.6 * need / 2;
+    for (t = 0; t < 120; t += 0.1) m += speedStep(v, { throttle: 1, fast: true }, p, 0.1, room - m);
+    assert.ok(m <= room + 1e-6 && v.speed < 0.3, `${k}: held open at its top, it is brought up short of what is ahead (${(room - m).toFixed(1)} m)`);
+  }
+  // an electric train: held open, on through the stations; let go, to the next it can stop at
+  assert.equal(runTo([40, 900, 2000], { throttle: 1 }, { speed: 60 }, PACES.electric), 2000);
+  assert.equal(runTo([40, 900, 2000], { throttle: 0 }, { speed: 60 }, PACES.electric), 900);
+  assert.equal(runTo([40, 900, 2000], { throttle: 0 }, { speed: 5 }, PACES.electric), 40);
   const st = { speed: 0 };
   let s = 0;
   for (let i = 0; i < 100; i++) s += speedStep(st, { throttle: 1 }, PACES.car, 0.1);
@@ -62,7 +83,7 @@ walker.setContextFootprints((e, n) => city.footprintsNear(e, n));
 const fair = city.fairTransit, traffic = city.cityTraffic;
 assert.ok(fair && traffic, 'the 1933 transit and traffic');
 let clock = 0;
-const ride = createTransitRide({ sources: () => [fair, traffic.ride], now: () => clock, groundAt: (e, n) => walker.surfaceAt(e, n) });
+const ride = createTransitRide({ sources: () => [fair, traffic.ride], now: () => clock, standable: dry, groundAt: (e, n) => walker.surfaceAt(e, n) });
 const acts = createInteractions();
 acts.add(ride.thing);
 const state = walker.state;
@@ -136,8 +157,17 @@ for (const [stopId, word] of Object.entries(wanted)) {
   assert.ok(acts.act(ride.thing, 'board').ok);
   settle();
   assert.deepEqual(ride.thing.actions.on.map((a) => a.id), ['alight'], 'the Sky Ride has no controls');
-  ride.leave('travel', { land: false });
+  // Kevin, 2026-12-25: "you should always be able to exit ... land someone on the nearest walkable shore area": high over
+  // the lagoon, between its towers, Get off now is offered and puts the visitor down on dry ground
+  for (let i = 0; i < 400 && !ride.offNow; i++) tick(0.25);
+  for (let i = 0; i < 80; i++) tick(0.25);
+  assert.deepEqual(ride.thing.actions.on.map((a) => a.id), ['alight', 'off-now'], 'between stops: off at the next, or now');
+  const over = { ...fair.seat(ride.aboard.id) };
+  assert.ok(acts.act(ride.thing, 'off-now').ok);
+  tick(0.05);
   settle();
+  assert.equal(ride.aboard, null, 'off between its towers');
+  assert.ok(dry(state.e, state.n) && Math.hypot(state.e - over.e, state.n - over.n) < 400 && state.eyeY < over.y, 'down on dry ground');
   report.push('Sky Ride ride-only');
 }
 
@@ -276,10 +306,12 @@ assert.ok(!parked.driven);
 report.push(`parked ${parked.kind} driven ${drove.toFixed(0)} m, on the roadway every step`);
 
 // a car standing at a crossing: ridden beside its driver, who keeps the wheel
+const queuedOnVisitor = (o) => { for (let x = o, k = 0; x && k < 12; x = x.by, k++) if (x === parked) return true; return false; };
 let auto = null;
 for (let i = 0; i < 400 && !auto; i++) {
   tick(0.25);
-  auto = traffic.vehicles.find((v) => !v.parked && !v.official && v.kind !== 'streetcar' && v.kind !== 'bus' && v.speed < 0.1 && v.lod === 'near' && boardBeside(v));
+  // (not one queued behind the visitor's own car, left in the roadway above: that waits for it)
+  auto = traffic.vehicles.find((v) => !v.parked && !v.official && v.kind !== 'streetcar' && v.kind !== 'bus' && v.speed < 0.1 && v.lod === 'near' && !queuedOnVisitor(v) && boardBeside(v));
   if (!auto) { const v = traffic.vehicles.find((x) => !x.parked && !x.official && x.kind !== 'streetcar' && x.kind !== 'bus' && x.speed < 0.1); if (v) { camera.position.set(v.e, 2, -v.n); camera.updateMatrixWorld(); } }
 }
 assert.ok(auto, 'boarded a car standing at a crossing');
@@ -309,5 +341,23 @@ assert.notEqual(coach.s, c0, 'the coach goes on with the visitor aboard');
 ride.leave('travel', { land: false });
 settle();
 report.push(`motor coach ${coach.label} ridden`);
+// Kevin, 2026-12-25 ("is there something wyou can add to help avoid getting stuck like this"): a car boxed in at the
+// kerb by the one parked ahead, its throttle only held open, is worked out round it and away
+{
+  const boxed = traffic.vehicles.filter((v) => v.parked && !v.loose && v.kind === 'sedan' && Math.hypot(v.e - state.e, v.n - state.n) > 60)
+    .filter((v) => traffic.vehicles.some((o) => { const z = (o.e - v.e) * v.u + (o.n - v.n) * v.v; return o.parked && !o.loose && z > 0 && z - o.length / 2 - v.length / 2 < 6.5 && Math.abs((o.e - v.e) * v.v - (o.n - v.n) * v.u) < 1.2; }))
+    .filter((v, i, all) => i % Math.ceil(all.length / 6) === 0);
+  assert.ok(boxed.length >= 4, 'cars boxed in at the kerb: ' + boxed.length);
+  let out = 0;
+  for (const v of boxed) {
+    traffic.ride.take(v.id);
+    let ran = 0;
+    for (let i = 0; i < 400; i++) ran += Math.max(0, traffic.ride.drive(v.id, { throttle: 1, steer: 0 }, 0.05).speed * 0.05);
+    if (ran > 40) out++;
+    traffic.ride.give(v.id);
+  }
+  assert.ok(out >= boxed.length - 1, `${out} of ${boxed.length} boxed-in cars got away`);
+  report.push(`${out} of ${boxed.length} boxed-in cars worked out from the kerb`);
+}
 city.dispose();
 console.log('test_land_drive_1933: ' + report.join('; '));

@@ -346,6 +346,42 @@ ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is n
   cam.position.set(-3000, 1.6, 3000); cam.updateMatrixWorld();
   step(3);
   ok(moored.pose.e === moored.rec.e && moored.pose.n === moored.rec.n && helm.census.home === 1, 'she did not go home');
+  // Kevin, 2026-12-25 ("there are time when piloting something like i got stuck at the bridge here"): a tug held at
+  // full ahead and steered roughly up the river's middle gets through every main stem bridge, both ways, however
+  // it is aimed at the pier, and at far more than her old top speed.
+  let peak = 0, swept = 0;
+  // (this test's water is open all round, so the river's middle is the line through the bridge)
+  const line = (r, b) => Array.from({ length: 41 }, (_, k) => [r.c[0] + Math.sin(b * DEG) * (k - 20) * 10, r.c[1] + Math.cos(b * DEG) * (k - 20) * 10]);
+  const stem = helm.bridges.rows.filter((r) => !r.rail && Math.abs(r.un) > 0.7 && r.c[0] > -900 && r.c[0] < 900 && r.c[1] > -80);
+  for (const r of stem) for (const dir of [1, -1]) for (const aim of [0, 0.27]) {
+    const bearing = Math.atan2(r.ue, r.un) / DEG + 90 * dir;
+    const way = line(r, bearing), pier = 20;
+    if (pilot.active) pilot.leave({ land: false });
+    for (const x of helm.bridges.rows) { x.angle = 0; x.target = 0; x.waiting = false; }
+    pilot.take(craft); moored.speed = 0;
+    let i = -1;
+    for (let k = Math.max(0, pier - 16); k < pier - 5 && i < 0; k++) {
+      const b = Math.atan2(way[k + 1][0] - way[k][0], way[k + 1][1] - way[k][1]) / DEG;
+      if (!blockedAt(fleet.nav, craft, ...way[k], b, { ground: fleet.bed, hulls: () => fleet.hulls() })) { i = k; Object.assign(moored.pose, { e: way[k][0], n: way[k][1], bearing: b }); }
+    }
+    if (i < 0) continue;
+    let through = false, t = 0;
+    for (; t < 180 && !through; t += 0.1) {
+      const p2 = moored.pose;
+      while (i < way.length - 1 && Math.hypot(way[i][0] - p2.e, way[i][1] - p2.n) < 35) i++;
+      const to = [way[i][0] + (Math.abs(i - pier) < 6 ? r.ue * r.span * aim : 0), way[i][1] + (Math.abs(i - pier) < 6 ? r.un * r.span * aim : 0)];
+      const err = ((Math.atan2(to[0] - p2.e, to[1] - p2.n) / DEG - p2.bearing + 540) % 360 + 360) % 360 - 180;
+      pilot.drive({ forward: 1, strafe: Math.abs(err) > 10 ? Math.sign(err) * 0.95 : 0 });
+      step(1);
+      peak = Math.max(peak, pilot.speed);
+      through = (p2.e - r.c[0]) * Math.sin(bearing * DEG) + (p2.n - r.c[1]) * Math.cos(bearing * DEG) > r.W / 2 + craft.length / 2 + 12;
+    }
+    ok(through, `the tug stuck at ${r.id} (${dir > 0 ? 'one' : 'other'} way, aimed ${aim}, held by ${pilot.blocked})`);
+    swept++;
+  }
+  ok(swept >= 12, `only ${swept} passages of the main stem's bridges tried`);
+  ok(peak > 9, `the tug made no more than ${peak.toFixed(1)} m/s between the bridges`);
+  if (pilot.active) pilot.leave({ land: false });
   ok(helmProblems.length === 0, `helm problems: ${helmProblems.join('; ')}`);
   fleet.dispose();
 }
@@ -367,7 +403,11 @@ layer.dispose();
   ties.position.set(-80, 3.3, -202); railGroup.add(ties);
   let trainAt = null;   // a train's body at (e, n), or none
   let gates = null;   // T-4170: what the swing bridges tell the trains (the spans not shut)
-  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []),
+  // its way: toward the Kinzie crossing at `speed`; and a car standing in a yard beside it, which no bridge waits for
+  let trainSpeed = 5;
+  const trains = { runningNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r
+    ? [{ e: trainAt[0], n: trainAt[1], de: Math.sign(e - trainAt[0]), dn: Math.sign(n - trainAt[1]), speed: trainSpeed, length: 16 }] : []),
+    bodiesNear: (e, n) => [{ e: e + 60, n: n + 60, r: 1.4 }],
     setGates: (fn) => { gates = fn; } };
   const probs = [];
   const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
@@ -404,13 +444,13 @@ layer.dispose();
   const step = (k, dt = 0.1) => { for (let i = 0; i < k; i++) { pilot.update(dt); fleet.update(dt, cam); } };
   const put = (d) => { v.pose.e = across.e - Math.sin(across.bearing * DEG) * d; v.pose.n = across.n - Math.cos(across.bearing * DEG) * d; v.pose.bearing = across.bearing; };
   put(65);
-  trainAt = [kinzie.c[0] + kinzie.ue * 40, kinzie.c[1] + kinzie.un * 40];
+  trainAt = [kinzie.c[0] + kinzie.ue * 20, kinzie.c[1] + kinzie.un * 20];
   pilot.drive({ forward: 1, strafe: 0 });
   step(400);
   const reach = Math.hypot(v.pose.e - across.e, v.pose.n - across.n);
   ok(kinzie.target === 0 && kinzie.angle === 0 && helm.bridges.waiting(kinzie.id) === 'a train',
     `the railway bridge swung with a train on it (target ${kinzie.target}, angle ${kinzie.angle})`);
-  ok(reach > craft.beam / 2 && reach < 30 && heard.includes('Held: the bridge is closed'), `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
+  ok(reach > craft.beam / 2 && reach < 45 && pilot.easing === 'a train is on the bridge' && pilot.speed < 0.1, `she went through the railway bridge or never reached it (${reach.toFixed(1)} m off, heard ${heard.join(' / ')})`);
   // The train gone, the bridge opens for her; she passes beside the pivot pier.
   trainAt = null;
   put(65);

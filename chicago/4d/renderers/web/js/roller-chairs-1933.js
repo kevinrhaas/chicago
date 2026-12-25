@@ -348,7 +348,7 @@ function hire(ride,{body,wheels},ground) {
         if(driven.s>distance-.02&&Math.abs(driven.speed)<.05&&ctl?.throttle>.12){place(distance,0);park(1-end);driven.s=0;}
         driven.s+=speedStep(driven,ctl,rickshaw?PACES.pulled:PACES.walked,dt,distance-driven.s,driven.s);
         place(driven.s,driven.speed);
-        return {speed:driven.speed,held:null};
+        return {speed:driven.speed,held:null,over:driven.over};
       },
       give(key) {
         if(key!==id||!driven)return;
