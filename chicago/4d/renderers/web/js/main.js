@@ -4808,6 +4808,16 @@ async function boot() {
         if (!lowMem && String(detailAssetUrl(record, level, bases)) !== record.assetUrl) {
           next.asset = await loaded.loadDetailAsset(record, level);
           if (next.asset.assetIsPlaceholder) throw new Error('the requested detail asset is a placeholder');
+        }
+        // T-4640: the full model did not arrive and the loader gave the lighter one,
+        // which is the one already standing: nothing to swap, and no town to rebuild.
+        // Everything else the level changes still applies.
+        if (next.asset && next.asset.assetUrl === record.assetUrl) {
+          console.warn(`4D Chicago: ${record.id} keeps its lighter model (${next.asset.lighterBecause})`);
+          disposeLoadedAsset(next.asset.gltf);
+          next.asset = null;
+        }
+        if (next.asset) {
           next.registry = new Map([...loaded.registry].map(([id, row]) => [id, { ...row }]));
           Object.assign(next.registry.get(record.id), next.asset,
             { node: null, instanceId: null, sourceReleased: false });

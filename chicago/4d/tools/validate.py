@@ -35,6 +35,7 @@ from associations import (ASSOCIATION_KINDS, ASSOCIATION_RESOLUTION, HOME_KINDS,
 from exclusion_scope import ruled_for, scenes_of
 from scene_selection import selection_errors, structure_is_selected
 from heightfield import Heightfield
+from hosted_models import hosted_files
 from migrate_attribute_tiers import check_tier_block
 from reconstruct_residents_1835 import (PROGRAMME as RECONSTRUCTION_PROGRAMME,
                                         check_reconstructed_person)
@@ -7368,8 +7369,15 @@ def run_site_check(rep: Report) -> None:
         return
     check_downtown_publication(site, rep)
     files = [p for p in site.rglob("*") if p.is_file()]
-    total = sum(p.stat().st_size for p in files)
+    # T-4640: the budget is about what a deploy uploads to Pages. A model the media host
+    # serves is in this mirror for the harnesses and is left out of the uploaded tree
+    # (tools/hosted_assets.mjs), so it is left out of the total, and the note says so.
+    hosted = hosted_files(site)
+    total = sum(p.stat().st_size for p in files if p not in hosted)
     mb = total / (1024 * 1024)
+    if hosted:
+        rep.note(f"site check: {len(hosted)} model(s), {sum(hosted.values()) / 1048576:.2f} MB, are served "
+                 f"by the media host and are not in the deployed tree or this total (T-4640)")
     if mb > SITE_BUDGET_MB:
         rep.error("site", f"published tree is {mb:.1f} MB, over the {SITE_BUDGET_MB} MB budget — "
                           f"GitHub Pages cannot serve Git LFS objects, so this has to stay lean. "

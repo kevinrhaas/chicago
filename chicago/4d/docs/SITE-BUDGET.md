@@ -1913,3 +1913,56 @@ smaller (1904: 544.6 -> 493.3 MB); with §30's close-up tiles the tree reads abo
 allowance stays at §30's 800 MiB. Storage only; every
 other gate is unchanged, and no pixel a visitor sees moves.
 
+## 32. The Glessner house's full model leaves the site, 795.3 -> 761.3 MiB (T-4640, 2026-12-25)
+
+The owner, 2026-12-25, on a tree at 795 of 798 MiB: *"Yes you can do this"*, to moving large
+files to the media storage, and then *"can we use the existing media repo"*. So the existing
+media host is used as it is: the R2 bucket the audio (§ 16), the films (§ 20), the narration and
+the furniture already load from, at its present address. Nothing was bought and no DNS changed.
+
+**What moved.** One file: `data/gltf/glessner_house__as_built_1887.glb`, 35,670,040 bytes
+(34.018 MiB), the largest file on the site. Only Full detail draws it. Its lighter model
+(5.0 MiB), which every other tier and every phone draws, stays on the site, and so do the
+shared sheets both models name.
+
+| | MiB |
+|---|---|
+| dev's tree, 2026-12-25 (9a476d653) | 795.29 |
+| the same tree as a deploy uploads it | 761.27 |
+| budget (unchanged by this section) | 798 |
+
+**How it is served.** `tools/hosted-assets.json` lists the model; `tools/hosted_assets.mjs
+--stamp` records its published bytes (the web derivative as `share_glb_sheets.mjs` rewrote it)
+by SHA-256; `.github/workflows/chicago-4d-hosted-assets.yml` uploads that object as
+`media/<sha256>.glb` and reads it back from the public address, by plain requests and from a
+real browser on the production and dev origins. `publish.sh` writes `data/hosted-assets.json`,
+and the page (`renderers/web/js/published-assets.js`) asks the media host for a listed model,
+holds the answer to the listed hash and size, and parses it against its site address, so its
+sheets are still read from the site.
+
+**The mirror is whole; a deploy leaves the file out.** `publish.sh` still writes the model into
+`site/4d`, so the gate, every harness and a page on localhost load it as before (the host
+allows only the two site origins, and the page does not ask it from any other). Both deploys
+(`deploy.yml` here, kevinrhaas/chicago-dev) run the bare `write_year_packs.mjs SITE` as their
+last listing of the tree they upload; that is where a hosted model leaves the tree, and only a
+file that is byte for byte the hosted object is removed. `publish.sh` passes `--mirror`.
+`validate.py` and `site_budget.py` count what a deploy uploads, so they leave the same file out
+(`tools/hosted_models.py`).
+
+**If the host refuses.** The page asks the model's own site address next. A kept year answers
+there, because the offline download stores the hosted bytes under that address
+(`year-pack.js`, the pack's `hosted`), and so does any tree that still holds the file. If
+neither answers, the house is drawn with its lighter model and the page's problem list says
+so. A model whose mirror bytes are not the stamped ones (a re-bake, a change in what it shares)
+is left out of the catalogue and stays on the site in every tier until it is stamped and
+uploaded; `hosted_assets.mjs --check` fails the gate with the command.
+
+**The address is one setting.** `tools/audio-hosting.json` `public_base`. Cloudflare calls the
+bucket's `r2.dev` address a rate-limited development endpoint, and it has been production's
+media address since § 16. A custom domain needs the domain to be a zone in the same Cloudflare
+account (a CNAME from another DNS provider needs their Business plan); `polecat.live`'s DNS is
+at GoDaddy and stays there by the owner's word, so the address is unchanged. Moving later means
+changing that one line and running the hosting workflows: the objects are named by content.
+
+**Photo-face pages** (the other candidate) were measured again and left: once PR #3251 stops
+publishing the workshop pictures, about 8 MiB of them is still published.

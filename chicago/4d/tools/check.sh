@@ -6143,6 +6143,25 @@ step "year packs: every file a pack lists ships at the hash it lists (T-2561)" \
 step "publication aliases retain exact bytes, logical LOD identities, year membership and strict source integrity (T-2795)" \
   node tools/test_published_assets.mjs --check
 
+# T-4640: a model the media host serves instead of the site (the Glessner house's full
+# model, 34 MiB of an 815 MiB ceiling). The self-tests hold the rules: a model enters the
+# catalogue only at its stamped bytes and with its fallback on the site, a deploy removes
+# only the file that is the hosted object, and the budget leaves out only that file. The
+# steps hold this tree to them: the stamp, the mirror and the published catalogue agree,
+# and the page asks the host, then the site, and never parses bytes that are not the listed
+# ones. chicago-4d-hosted-assets.yml uploads the object and reads it back from the host.
+selftest "hosted models: the catalogue, a stale stamp, the fallback and a deploy's strip (T-4640)" \
+  node tools/hosted_assets.mjs --self-test
+
+selftest "hosted models: only the hosted object leaves the site budget (T-4640)" \
+  python3 tools/hosted_models.py --self-test
+
+step "hosted models: each is stamped, in the mirror at its hash and listed with its fallback on the site (T-4640)" \
+  node tools/hosted_assets.mjs --check
+
+step "hosted models: the page asks the media host, then the site, holds the bytes, and a deployed tree's packs are the mirror's (T-4640)" \
+  node tools/test_hosted_assets.mjs
+
 # The front doors on chicago.polecat.live (/4d/, /4d/<year>/) are walk/index.html with
 # a <base href> into walk/. Their self-test holds the one thing that can go wrong with
 # that shape: a <base> that is not the first child of <head>, or a planned year with

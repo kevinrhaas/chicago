@@ -4479,6 +4479,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/hosted_assets.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/hosted_models.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/house_the_present_1835.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6959,6 +6967,10 @@
       "wrote_ignored": []
     },
     "tools/test_horticulture_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_hosted_assets.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
