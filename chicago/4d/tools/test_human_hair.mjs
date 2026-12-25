@@ -354,8 +354,9 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
     'subpixel strands average both taper and pigment');
   assert(fragment.includes('chiCards.z - vChiSkinP.y'), 'shade follows the active hat band');
   assert(shader.vertexShader.includes('attribute vec3 chiStrandT;') && shader.vertexShader.includes('tObj = ( skinMatrix * vec4( tObj, 0.0 ) ).xyz;'));
-  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiSkinRest']);
-  assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v3-motion');
+  // T-4324 round 3: the filtered strand edge (human-strand-edge.js) is on by default, so its samples uniform and key ride along.
+  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiSkinRest', 'chiStrandSamples']);
+  assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v3-motion|strand-edge-h39-v1');
   assert(shader.uniforms.chiHairMotion, 'the near scalp has its own motion uniform');
   // A hat put on later: strands above its band are cut; taken off, none are.
   skeleton.bones[1].rotation.set(0, 0, 0); root.updateMatrixWorld(true);

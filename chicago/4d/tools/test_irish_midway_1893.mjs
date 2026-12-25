@@ -45,6 +45,20 @@ for(const [id,path] of Object.entries(routes)) {
       const [hit]=new THREE.Raycaster(en(p,50),down).intersectObject(piece);
       assert.ok(hit&&hit.point.y>11.5&&pick(hit.faceIndex).id===id,id+' roof at '+p);
     }
+    if(id==='midway_34'){
+      // T-4576: each Cashel turret carries its own crown. The merlons' tops
+      // ring a turret cap; one turret's used to stand 1.19 m west, in the air.
+      const caps=[],teeth=[];
+      for(let i=0;i<position.count;i++){
+        const h=position.getY(i)-1.718,n=-position.getZ(i);
+        if(n<-11150)continue;
+        if(Math.abs(h-15.53)<.005)caps.push([position.getX(i),n]);
+        else if(Math.abs(h-15.21)<.005)teeth.push([position.getX(i),n]);
+      }
+      assert.ok(caps.length&&teeth.length>=64,'Cashel turret crowns '+[caps.length,teeth.length]);
+      for(const [e,n] of teeth)
+        assert.ok(caps.some(c=>Math.hypot(c[0]-e,c[1]-n)<1.3),'merlon off its turret at '+[e,n]);
+    }
     const [e0,n0]=path[0];
     const rows=doc.fair_furnishings.filter(([kind,e,n])=>
       ['awning','lantern','bench','kiosk'].includes(kind)&&Math.abs(e-e0)<14&&Math.abs(n-n0)<36);

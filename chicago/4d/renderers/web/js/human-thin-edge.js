@@ -5,8 +5,10 @@
  * PR #3128 gave hair cards a filtered edge (`?hairedge=filtered`, human-strand-edge.js). The people's
  * other thin edges are the spectacles' wire, the lace trims' net and flowers, and the fingers.
  * tools/measure_thin_edge_flicker.mjs models each under the same 1440p and 4K pans as the hair; this
- * module holds the two switches that model sizes. Neither is on by default: until matched pans on real
- * hardware are read, a visitor sees exactly what they saw before.
+ * module holds the two switches that model sizes. Both are ON BY DEFAULT since the rendered pans
+ * (T-4324 round 3, tools/pan_edge_flicker.mjs: the real figure through the real renderer on a 4x
+ * canvas, 1440p, 4K and a phone): the rims' excess flicker fell 65 to 77 % and the lace's 48 to 69 %.
+ * `?rimedge=today` and `?laceedge=today` draw them as before, for comparison.
  *
  *  - `?rimedge=filtered`: a spectacle wire narrower than RIM_MIN_PX on the page's multisampled canvas
  *    is drawn RIM_MIN_PX across, at the opacity that keeps its coverage (the "phone-wire" method): a
@@ -48,12 +50,12 @@ const chosen = { rimedge: null, laceedge: null };
 function resolve(key, search) {
   try {
     const params = search instanceof URLSearchParams ? search : new URLSearchParams(search ?? '');
-    return params.get(key) === 'filtered' ? 'filtered' : 'today';
-  } catch { return 'today'; }
+    return params.get(key) === 'today' ? 'today' : 'filtered';
+  } catch { return 'filtered'; }
 }
-/** The rims' mode a page asks for: `filtered` only by `?rimedge=filtered`. */
+/** The rims' mode a page asks for: `today` only by `?rimedge=today`, otherwise `filtered`. */
 export const resolveRimEdgeMode = (search) => resolve('rimedge', search);
-/** The lace's mode a page asks for: `filtered` only by `?laceedge=filtered`. */
+/** The lace's mode a page asks for: `today` only by `?laceedge=today`, otherwise `filtered`. */
 export const resolveLaceEdgeMode = (search) => resolve('laceedge', search);
 
 function mode(key) {

@@ -27,6 +27,7 @@ import * as THREE from 'three';
 import {kit,material} from './edges-1893.js';
 import {ropeMaterial} from './vessel-model.js';
 import {onView} from './fair-calendar-1893.js';
+import {FAMILY} from './fair-photo-1893.js';
 
 const RAND='rand_mcnally_handbook_1893', VIEWS='official_views_columbian_1893',
   ZEESE='loc_zeese_souvenir_map_1893', CONCAS='chicagology_caravels_1893';
@@ -109,12 +110,72 @@ function lathe(K,x,y,z0,rings,sides=10) {
     for(let i=0;i<sides;i++) K.quad(at(za,ra,i),at(za,ra,i+1),at(zb,rb,i+1),at(zb,rb,i),ta);
   }
 }
-// A small boat on a frame already placed: length along x, keel at z.
-function boat(K,x,y,z,len,beam,hullTint,inside=0x8a6e4e) {
-  const n=6, sec=[];
-  for(let i=0;i<=n;i++) { const t=-1+2*i/n, w=beam/2*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(t),2.6)))+.02;
-    sec.push([[x+t*len/2,y-w,z+.7],[x+t*len/2,y-w*.6,z],[x+t*len/2,y+w*.6,z],[x+t*len/2,y+w,z+.7]]); }
-  for(let i=0;i<n;i++) for(let j=0;j<3;j++) K.quad(K.pos(...sec[i][j]),K.pos(...sec[i+1][j]),K.pos(...sec[i+1][j+1]),K.pos(...sec[i][j+1]),j===1?inside:hullTint);
+// T-4576: turned work. K.bar is a square bar, and her guns, davits, cranes and staffs and the
+// caravels' masts and yards were drawn with it. `turned` is a round bar between two local points
+// whose radius follows `profile` ([part of the way 0..1, radius, tint from here on]); `swept`
+// carries a round section along a bent line (`eased`: the line through its points, rounded).
+// Ten sides and up are lit round (round-normals-1893.js); under 1.2 m across, six.
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const vunit=(a)=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; };
+const vside=(d)=>vunit(vcross(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1]));
+function ringOf(K,c,u,v,r,sides) {
+  const out=[];
+  for(let i=0;i<=sides;i++) { const t=i/sides*Math.PI*2, a=Math.cos(t)*r, b=Math.sin(t)*r;
+    out.push(K.pos(c[0]+u[0]*a+v[0]*b,c[1]+u[1]*a+v[1]*b,c[2]+u[2]*a+v[2]*b)); }
+  return out;
+}
+const skin=(K,A,B,tint)=>{ for(let i=0;i+1<A.length;i++) K.quad(A[i],A[i+1],B[i+1],B[i],tint); };
+export function turned(K,a,b,profile,tint,sides=10) {
+  const d=vunit(vsub(b,a)), u=vside(d), v=vcross(d,u);
+  let last=null, t=tint;
+  for(const [f,r,next] of profile) {
+    const ring=ringOf(K,[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f],u,v,r,sides);
+    if(last) skin(K,last,ring,t);
+    last=ring; t=next??t;
+  }
+}
+export function swept(K,pts,radius,tint,sides=8,mouth=null) {
+  let u=null, last=null, d=null;
+  for(let i=0;i<pts.length;i++) {
+    d=vunit(vsub(pts[Math.min(pts.length-1,i+1)],pts[Math.max(0,i-1)]));
+    u=u?vunit(vsub(u,d.map((x)=>x*vdot(u,d)))):vside(d);   // carried along, never spun
+    const ring=ringOf(K,pts[i],u,vcross(d,u),typeof radius==='number'?radius:radius[i],sides);
+    if(last) skin(K,last,ring,tint);
+    last=ring;
+  }
+  // an open mouth (a ventilator's cowl): dark, drawn in to a point a little way down the throat
+  if(mouth!=null) { const e=pts.at(-1), c=K.pos(e[0]-d[0]*.25,e[1]-d[1]*.25,e[2]-d[2]*.25); skin(K,last,last.map(()=>c),mouth); }
+}
+export function eased(pts,cuts=3) {
+  const out=[], P=(i)=>pts[Math.max(0,Math.min(pts.length-1,i))];
+  for(let i=0;i+1<pts.length;i++) for(let k=0;k<cuts;k++) { const t=k/cuts, a=P(i-1),b=P(i),c=P(i+1),e=P(i+2);
+    out.push([0,1,2].map((j)=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-e[j])*t*t+(3*b[j]-a[j]-3*c[j]+e[j])*t*t*t))); }
+  out.push(pts.at(-1));
+  return out;
+}
+// A flat round face about c, in the plane of u and v.
+function disc(K,c,u,v,r,tint,sides=10) {
+  const ring=ringOf(K,c,u,v,r,sides), m=K.pos(...c);
+  for(let i=0;i+2<ring.length;i+=2) K.quad(m,ring[i],ring[i+1],ring[i+2],tint);
+}
+// A small boat on a frame already placed: length along x, keel at z. T-4576: a round bilge on
+// `n` frames, a floor and thwarts inside her and a capped gunwale, where three flat faces were.
+function boat(K,x,y,z,len,beam,hullTint,inside=0x8a6e4e,n=6) {
+  const sec=[], form=[[1,.7],[.97,.42],[.84,.18],[.5,.03],[0,0],[-.5,.03],[-.84,.18],[-.97,.42],[-1,.7]];
+  const wide=(t)=>beam/2*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(t),2.6)))+.02;
+  for(let i=0;i<=n;i++) { const t=-1+2*i/n, w=wide(t), lift=.22*Math.pow(Math.abs(t),3);   // her sheer, and the keel rising to the ends
+    sec.push(form.map(([a,b])=>[x+t*len/2,y+a*w,z+b+lift*(1.6-b)])); }
+  for(let i=0;i<n;i++) {
+    for(let j=0;j+1<form.length;j++) K.quad(K.pos(...sec[i][j]),K.pos(...sec[i+1][j]),K.pos(...sec[i+1][j+1]),K.pos(...sec[i][j+1]),hullTint);
+    // the bottom boards inside her, between the turns of the bilge
+    const a=sec[i],b=sec[i+1];
+    K.quad(K.pos(a[6][0],a[6][1],a[6][2]+.06),K.pos(b[6][0],b[6][1],b[6][2]+.06),K.pos(b[2][0],b[2][1],b[2][2]+.06),K.pos(a[2][0],a[2][1],a[2][2]+.06),inside);
+    for(const j of [0,8]) { const k=j?-1:1;
+      K.quad(K.pos(...a[j]),K.pos(...b[j]),K.pos(b[j][0],b[j][1]-k*.07,b[j][2]),K.pos(a[j][0],a[j][1]-k*.07,a[j][2]),inside); }
+  }
+  for(const f of n>6?[-.5,-.17,.17,.5]:[-.4,.4]) { const w=wide(f)*.95, xx=x+f*len/2;
+    K.quad(K.pos(xx-.12,y-w,z+.56),K.pos(xx+.12,y-w,z+.56),K.pos(xx+.12,y+w,z+.56),K.pos(xx-.12,y+w,z+.56),inside); }
 }
 // A flag on a staff: stripes and a canton (the ensign), or one colour.
 function flag(K,x,y,z,w,h,stripes) {
@@ -123,15 +184,33 @@ function flag(K,x,y,z,w,h,stripes) {
   K.wall(x,y+.01,x-w*.42,y+.01,z-h*4/7,z,0x22325f);
 }
 
+// T-4576: which photographed surface a piece wears is read from its name (fair-photo-1893.js),
+// and `naval1893` says iron: right for her cement sides, turrets and guns, wrong for a planked
+// deck. This writes the byte a vertex itself, wood where the paint is one of `woods`.
+function wearing(geometry,base,woods=[]) {
+  const c=geometry.attributes.color, fam=new Uint8Array(c.count).fill(base), k=new THREE.Color();
+  for(const hex of woods) { k.setHex(hex);
+    for(let i=0;i<c.count;i++) if(Math.abs(c.getX(i)-k.r)+Math.abs(c.getY(i)-k.g)+Math.abs(c.getZ(i)-k.b)<1e-3) fam[i]=FAMILY.wood; }
+  geometry.setAttribute('aFairFamily',new THREE.BufferAttribute(fam,1));
+  return geometry;
+}
+// A piece drawn in a ship's own frame (K.frame(0,0,level,0,1): object x across her, z along
+// her), stood where she lies. The boards of a deck are laid in object space, so they now run
+// fore and aft whichever way she heads; in the scene's frame they ran north and south.
+function berth(mesh,at,F) { if(mesh) { mesh.position.set(at[0],0,-at[1]); mesh.rotation.y=Math.atan2(-F.a,F.b); mesh.updateMatrixWorld(true); } return mesh; }
+
 /** The Illinois, her pier and her gangway. */
 function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,confidence) {
   const {length:L,deck:D}=ILLINOIS, white=0xe7e4dc, shade=0xcfcbc1, dark=0x34332f, wood=0xb39e7c;
   const n=light?18:34, xs=[];
   for(let i=0;i<=n;i++) xs.push(-1+2*i/n);
   const half=illinoisHalf;
+  // T-4576: on even frames her round stern closed in one 3 m step to a point; the last frame at
+  // each end is cut where the curve turns fastest, so the counter and the bow come round.
+  const hs=[...xs.slice(0,1),...(light?[-.985]:[-.997,-.987,-.967]),...xs.slice(1,-1),...(light?[.985]:[.967,.987,.997]),...xs.slice(-1)];
   // The hull: brick sides in cement, slightly drawn in at the deck, and her deck of planks.
-  for(let i=0;i<n;i++) {
-    const t0=xs[i],t1=xs[i+1],x0=t0*L/2,x1=t1*L/2,h0=half(t0),h1=half(t1);
+  for(let i=0;i+1<hs.length;i++) {
+    const t0=hs[i],t1=hs[i+1],x0=t0*L/2,x1=t1*L/2,h0=half(t0),h1=half(t1);
     for(const s of [1,-1]) {
       K.quad(K.pos(x0,s*h0,-1.3),K.pos(x1,s*h1,-1.3),K.pos(x1,s*h1,.35),K.pos(x0,s*h0,.35),shade);
       K.quad(K.pos(x0,s*h0,.35),K.pos(x1,s*h1,.35),K.pos(x1,s*h1*.97,D),K.pos(x0,s*h0*.97,D),white);
@@ -143,7 +222,8 @@ function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,con
     for(let x=-44;x<=44;x+=3.6) {
       const t=x/(L/2), h=half(t)*.985+.03;
       if(h<2) continue;
-      K.wall(x-.22,s*h,x+.22,s*h,3.0,3.4,dark);
+      if(light) K.wall(x-.22,s*h,x+.22,s*h,3.0,3.4,dark);
+      else disc(K,[x,s*h,3.2],[1,0,0],[0,0,1],.23,dark,10);   // T-4576: a scuttle is round
     }
     for(const x of [-8.4,3.9]) { const h=ILLINOIS.beam/2+.04; K.wall(x-1.4,s*h,x+1.4,s*h,2.4,3.8,0x8f8c84); K.wall(x-.5,s*(h+.02),x+.5,s*(h+.02),2.8,3.4,dark); }
   }
@@ -151,42 +231,57 @@ function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,con
   K.block(-.5,0,D,41,15.2,2.6,white);
   K.block(1.5,0,D+2.6,22,6.4,2.2,0x6d6a62);
   K.block(1.5,0,D+4.8,22.4,6.8,.18,0xbdb8ac);
-  const tur=(x,y,z,r,h,cap)=>lathe(K,x,y,z,[[0,r,white],[h,r,white],[h+cap,r*.72,shade],[h+cap+.05,0,shade]],light?10:16);
+  // T-4576: the turrets on twice the sides, their crowns turned over in a curve (the 8-inch
+  // ones are domed on plate 69) where one cone stood; the guns round, tapering to a swell at
+  // the muzzle with a bore in it, where square bars were.
+  const crown=(r,h,cap)=>{ const k=light?3:6, out=[], dome=cap>1;
+    for(let i=1;i<=k;i++) { const a=i/k*Math.PI/2; out.push([h+cap*Math.sin(a),r*(dome?Math.cos(a):.72+.28*Math.cos(a)),i<k?white:shade]); }
+    return dome?out:[...out,[h+cap+.05,0,shade]]; };
+  const tur=(x,y,z,r,h,cap)=>lathe(K,x,y,z,[[0,r,white],[h,r,white],...crown(r,h,cap)],light?14:32);
+  const gun=(a,b,r,sides)=>{ const len=Math.hypot(...vsub(b,a)), m=.45/len;
+    turned(K,a,b,[[0,r],[.1,r],[.3,r*.84],[1-2.4*m,r*.6],[1-1.6*m,r*.7],[1,r*.7],[1,r*.4,0x161614],[1-m,r*.4,0x161614],[1-m,0]],dark,sides); };
   for(const [x,dir] of [[-26.6,-1],[23.4,1]]) {
     tur(x,0,D,4.5,3.4,.5);
-    for(const y of [-.95,.95]) K.bar([x+dir*3.8,y,D+2.1],[x+dir*13.2,y,D+2.35],.8,dark);
+    for(const y of [-.95,.95]) gun([x+dir*3.8,y,D+2.1],[x+dir*13.2,y,D+2.35],.5,light?8:14);
     footprints.push({id:'battleship_illinois_1893:turret:'+(dir>0?'fore':'aft'),pts:hullOutline(()=>4.6,9.2,F.w(x,0),ILLINOIS.heading,0,8),top:level+D+3.9});
   }
   for(const x of [-13.9,9.5]) for(const s of [1,-1]) {
     tur(x,s*5.6,D+2.6,3.0,2.0,1.4);
-    for(const y of [-.55,.55]) K.bar([x,s*(5.6+2.5)+y,D+3.7],[x,s*(5.6+8.9)+y,D+4.0],.5,dark);
+    for(const y of [-.55,.55]) gun([x,s*(5.6+2.5)+y,D+3.7],[x,s*(5.6+8.9)+y,D+4.0],.31,light?6:12);
   }
   footprints.push({id:'battleship_illinois_1893:superstructure',pts:[F.w(-21,-7.7),F.w(20,-7.7),F.w(20,7.7),F.w(-21,7.7)],top:level+D+2.6});
   // Two funnels with a light band, ventilators, the boat cranes and the boats between them.
   for(const x of [-6.4,9.0]) {
-    lathe(K,x,0,D+2.6,[[0,1.35,dark],[9.3,1.35,dark],[9.3,1.4,0xd6d2c8],[10.3,1.4,0xd6d2c8],[10.3,1.35,dark],[12.3,1.35,dark]],light?10:14);
+    lathe(K,x,0,D+2.6,[[0,1.35,dark],[9.3,1.35,dark],[9.3,1.4,0xd6d2c8],[10.3,1.4,0xd6d2c8],[10.3,1.35,dark],[12.3,1.35,dark]],light?14:28);
   }
-  for(const [x,y] of [[-9.5,2.4],[-9.5,-2.4],[12.4,2.6],[12.4,-2.6],[-1.2,3.1],[-1.2,-3.1]])
-    lathe(K,x,y,D+4.8,[[0,.32,white],[1.5,.32,white],[1.7,.55,white],[2.2,.55,0x2a2926]],6);
+  // T-4576: each ventilator a round trunk bent over to a bell mouth facing forward (a six-sided
+  // post with a drum on it before); the boat cranes and the davits round and bent in a curve.
+  for(const [x,y] of [[-9.5,2.4],[-9.5,-2.4],[12.4,2.6],[12.4,-2.6],[-1.2,3.1],[-1.2,-3.1]]) {
+    const z=D+4.8, k=light?3:6, line=[[x,y,z],[x,y,z+1.3]], rad=[.3,.3];
+    for(let i=1;i<=k;i++) { const a=i/k*Math.PI/2; line.push([x+.5*(1-Math.cos(a)),y,z+1.3+.5*Math.sin(a)]); rad.push(.3+.28*Math.pow(i/k,1.6)); }
+    swept(K,line,rad,white,light?6:12,0x2a2926);
+  }
+  const bn=light?6:12;
   for(const s of [1,-1]) {
     const p=[[1.5,s*2.4,D+4.8],[1.5,s*2.4,D+9.6],[1.5,s*3.4,D+11.0],[1.5,s*5.0,D+11.4],[1.5,s*6.0,D+10.6]];
-    for(let i=0;i+1<p.length;i++) K.bar(p[i],p[i+1],.34,dark);
-    boat(K,1.5,s*5.4,D+2.75,8.5,1.9,0xece9e1);
-    boat(K,-44,s*(half(-44/(L/2))+.9),D+1.3,7.0,1.7,0xece9e1);
-    K.bar([-41,s*(half(-41/(L/2))-.2),D],[-41,s*(half(-41/(L/2))+1),D+2.8],.16,dark);
-    K.bar([-47,s*(half(-47/(L/2))-.2),D],[-47,s*(half(-47/(L/2))+1),D+2.8],.16,dark);
+    if(light) swept(K,p,.17,dark,5);
+    else swept(K,[p[0],[1.5,s*2.4,D+7.2],...eased(p.slice(1),4)],.17,dark,8);
+    boat(K,1.5,s*5.4,D+2.75,8.5,1.9,0xece9e1,0x8a6e4e,bn);
+    boat(K,-44,s*(half(-44/(L/2))+.9),D+1.3,7.0,1.7,0xece9e1,0x8a6e4e,bn);
+    for(const x of [-41,-47]) { const h=half(x/(L/2)), d=[[x,s*(h-.2),D],[x,s*(h-.12),D+1.5],[x,s*(h+.3),D+2.55],[x,s*(h+1),D+2.8]];
+      swept(K,light?d:eased(d,3),.08,dark,light?4:6); }
   }
   // The military mast with its two fighting tops, the bridge before it, and the searchlights.
-  lathe(K,17,0,D+2.6,[[0,.85,dark],[16.6,.7,dark]],light?8:12);
-  for(const [z,r] of [[11.2,2.3],[16.8,1.8]]) lathe(K,17,0,D+z,[[0,r*.8,dark],[.15,r,dark],[1.0,r,dark],[1.0,r*.2,dark]],light?10:16);
-  K.bar([17,0,D+19.2],[17,0,D+25.2],.28,dark);
-  K.bar([17,-2.4,D+22.6],[17,2.4,D+22.6],.14,dark);
+  lathe(K,17,0,D+2.6,[[0,.85,dark],[16.6,.7,dark]],light?8:18);
+  for(const [z,r] of [[11.2,2.3],[16.8,1.8]]) lathe(K,17,0,D+z,[[0,r*.8,dark],[.15,r,dark],[1.0,r,dark],[1.0,r*.2,dark]],light?12:28);
+  turned(K,[17,0,D+19.2],[17,0,D+25.2],[[0,.15],[1,.08],[1,0]],dark,light?5:8);                  // T-4576: the topmast and its yard round
+  turned(K,[17,-2.4,D+22.6],[17,2.4,D+22.6],[[0,.04],[.5,.075],[1,.04]],dark,light?4:6);
   K.block(13.6,0,D+2.6,3.2,4.2,2.6,white);
   K.block(13.6,0,D+5.2,3.6,14,.2,0x8c877c);
-  for(const s of [1,-1]) for(const [x,y,z] of [[13.6,s*6.3,D+5.4],[-9.5,s*5.2,D+2.6]]) lathe(K,x,y,z,[[0,.45,dark],[.9,.45,dark],[.9,.6,0x9c988c],[1.1,0,0x9c988c]],8);
+  for(const s of [1,-1]) for(const [x,y,z] of [[13.6,s*6.3,D+5.4],[-9.5,s*5.2,D+2.6]]) lathe(K,x,y,z,[[0,.45,dark],[.9,.45,dark],[.9,.6,0x9c988c],[1.1,0,0x9c988c]],light?8:12);
   // Staffs and flags: the ensign astern, the jack at the bow.
-  K.bar([-L/2+1.2,0,D],[-L/2+1.2,0,D+7.5],.14,dark); flag(K,-L/2+1.1,0,D+7.4,3.2,1.8,true);
-  K.bar([L/2-1.5,0,D],[L/2-1.5,0,D+4.2],.12,dark); flag(K,L/2-1.6,0,D+4.1,1.5,1.0,false);
+  turned(K,[-L/2+1.2,0,D],[-L/2+1.2,0,D+7.5],[[0,.08],[1,.05],[1,0]],dark,6); flag(K,-L/2+1.1,0,D+7.4,3.2,1.8,true);
+  turned(K,[L/2-1.5,0,D],[L/2-1.5,0,D+4.2],[[0,.07],[1,.045],[1,0]],dark,6); flag(K,L/2-1.6,0,D+4.1,1.5,1.0,false);
   // Accommodation ladders down her starboard side to the water, and boats lying off.
   for(const x of [-33,29]) {
     const h=half(x/(L/2));
@@ -194,7 +289,7 @@ function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,con
     K.bar([x-1.6,-(h+.2),D],[x+1.8,-(h+.5),.6],.12,dark); K.bar([x-1.6,-(h+1.4),D],[x+1.8,-(h+1.7),.6],.12,dark);
     K.block(x+2.6,-(h+1.1),.1,2.2,1.6,.4,0x6a5a48);
   }
-  for(const [x,y,l] of [[-30,-16.5,6.5],[6,-15.5,7],[14,-17.8,8.5]]) boat(K,x,y,-.25,l,1.9,0xefece4);
+  for(const [x,y,l] of [[-30,-16.5,6.5],[6,-15.5,7],[14,-17.8,8.5]]) boat(K,x,y,-.25,l,1.9,0xefece4,0x8a6e4e,bn);
   // Rails along her deck edge (wire, drawn as lines).
   const W=(x,y,z)=>{ const [e,nn]=F.w(x,y); return [e,level+z,-nn]; };
   for(const s of [1,-1]) {
@@ -217,7 +312,8 @@ function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,con
 
   // The pier: plank deck on piles, a rail and lamps along its lake side.
   const P=kit(), PL=NAVAL_PIER.line, pd=level+NAVAL_PIER.deck;
-  const outline=pierOutline(), m=PL.length;
+  // T-4576: the pier is drawn in her frame, x along her, so its deck boards lie across it.
+  const world=pierOutline(), outline=world.map(([e,nn])=>F.inv(e,nn)), m=PL.length;
   const root=ground(...PL[0]);
   const deckH=(i)=>i===0?Math.max(pd,root):pd;
   P.frame(0,0,0,1,0);
@@ -228,7 +324,7 @@ function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,con
       P.quad([p0[0],deckH(i)-.35,-p0[1]],[p1[0],deckH(i+1)-.35,-p1[1]],[p1[0],deckH(i+1),-p1[1]],[p0[0],deckH(i),-p0[1]],0x6f5f48);
       const seg=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]), k=Math.max(1,Math.round(seg/4));
       for(let j=0;j<k;j++) { const f=j/k, e=p0[0]+(p1[0]-p0[0])*f, nn=p0[1]+(p1[1]-p0[1])*f;
-        P.bar([e,nn,-1.2+level],[e,nn,deckH(i)-.3],.32,0x4e4234); }
+        turned(P,[e,nn,-1.2+level],[e,nn,deckH(i)-.3],[[0,.17],[1,.15]],0x4e4234,light?5:8); }   // T-4576: a pile is a round log
     }
   }
   // Lamps on posts at both ends of her and along the lake edge (plate 69).
@@ -239,17 +335,18 @@ function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,con
     for(let j=(i===2?1:0);j<k;j++) lampAt.push([a[0]+dx*j/k-dy/seg*off,a[1]+dy*j/k+dx/seg*off]);
     if(i+2===m) lampAt.push([b[0]-dy/seg*off,b[1]+dx/seg*off]);
   }
-  for(const [e,nn] of lampAt) {
-    const [lx,ly]=F.inv(e,nn);
+  for(const at of lampAt) {
+    const [lx,ly]=F.inv(...at), e=lx, nn=ly;
     if(lx>-43&&lx<-24&&ly<14) continue;   // not on the gangway
-    P.bar([e,nn,pd],[e,nn,pd+3.4],.16,0x2c2b28);
+    turned(P,[e,nn,pd],[e,nn,pd+3.4],[[0,.1],[.06,.1],[.1,.07],[1,.055]],0x2c2b28,light?5:8);
     P.block(e,nn,pd+3.3,.46,.46,.6,0xe8dfc4);
     P.block(e,nn,pd+3.9,.56,.56,.12,0x2c2b28);
   }
-  add(P.geometry(),material(confidence,{roughness:.95}),'naval-pier',record);
-  for(let i=1;i+1<m;i++) { const a=outline[2*m-1-i], b=outline[2*m-2-i];
+  const pier=add(wearing(P.geometry(),FAMILY.wood),material(confidence,{roughness:.95}),'naval-pier',record);
+  if(pier) { pier.position.set(ILLINOIS.e,0,-ILLINOIS.n); pier.rotation.y=Math.atan2(F.b,F.a); pier.updateMatrixWorld(true); }
+  for(let i=1;i+1<m;i++) { const a=world[2*m-1-i], b=world[2*m-2-i];
     ropes.push(a[0],pd+1.0,-a[1],b[0],pd+1.0,-b[1]); }
-  decks.push({id:'battleship_illinois_1893:pier',y:pd,pts:outline,
+  decks.push({id:'battleship_illinois_1893:pier',y:pd,pts:world,
     heightAt:(e,nn)=>{ const a=PL[0],b=PL[1],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;
       const t=((e-a[0])*dx+(nn-a[1])*dy)/L2; return t<1&&root>pd?root+(pd-root)*Math.max(0,t):pd; }});
 
@@ -278,15 +375,23 @@ function caravel(K,c,light,ropes,W) {
   const deckAt=(t)=>c.poop&&t<c.poop.from?c.poop.z:t<c.quarter.from?c.quarter.z:c.fore&&t>c.fore.from?c.fore.z:c.waist;
   const railAt=(t)=>deckAt(t)+(deckAt(t)===c.waist?c.rail-c.waist+.5*t*t:1.0)+(t>.5&&!c.fore?(t-.5)*1.4:0);
   const hull=c.hull, upper=c.upper, wale=0x2a1f16, deckWood=0x9b8160;
+  // T-4576: her sides were three flat bands of one paint each, the rail stepping frame by frame.
+  // They are laid in strakes now, plank by plank in two tones, the bilge turned under, and the
+  // rail runs fair along each deck (it still steps where a castle begins).
+  const hull2=tint(hull,.86), upper2=tint(upper,.88), tw=c.waist+.2, low=Math.max(2,Math.round((tw-.3)/.3));
   for(let i=0;i<n;i++) {
-    const t0=ts[i],t1=ts[i+1],x0=t0*L/2,x1=t1*L/2,h0=half(t0),h1=half(t1),r0=railAt((t0+t1)/2);
+    const t0=ts[i],t1=ts[i+1],x0=t0*L/2,x1=t1*L/2,h0=half(t0),h1=half(t1),dm=deckAt((t0+t1)/2);
+    const rr=(t)=>dm+(dm===c.waist?c.rail-c.waist+.5*t*t:1.0)+(t>.5&&!c.fore?(t-.5)*1.4:0), ra=rr(t0), rb=rr(t1);
+    const up=Math.max(2,Math.round(((ra+rb)/2-tw)/.36));
     for(const s of [1,-1]) {
-      K.quad(K.pos(x0,s*h0*.7,-1.4),K.pos(x1,s*h1*.7,-1.4),K.pos(x1,s*h1,.3),K.pos(x0,s*h0,.3),0x2b241d);
-      K.quad(K.pos(x0,s*h0,.3),K.pos(x1,s*h1,.3),K.pos(x1,s*h1,c.waist+.2),K.pos(x0,s*h0,c.waist+.2),hull);
-      K.quad(K.pos(x0,s*h0,c.waist+.2),K.pos(x1,s*h1,c.waist+.2),K.pos(x1,s*h1*.86,r0),K.pos(x0,s*h0*.86,r0),upper);
+      const band=(za0,zb0,f0,za1,zb1,f1,paint)=>K.quad(K.pos(x0,s*h0*f0,za0),K.pos(x1,s*h1*f0,zb0),K.pos(x1,s*h1*f1,zb1),K.pos(x0,s*h0*f1,za1),paint);
+      band(-1.4,-1.4,.6,-.4,-.4,.93,0x2b241d); band(-.4,-.4,.93,.3,.3,1,0x2b241d);
+      for(let k=0;k<low;k++) { const z0=.3+(tw-.3)*k/low, z1=.3+(tw-.3)*(k+1)/low; band(z0,z0,1,z1,z1,1,k%2?hull2:hull); }
+      for(let k=0;k<up;k++) { const f0=k/up, f1=(k+1)/up;
+        band(tw+(ra-tw)*f0,tw+(rb-tw)*f0,1-.14*f0,tw+(ra-tw)*f1,tw+(rb-tw)*f1,1-.14*f1,k%2?upper2:upper); }
       for(const z of [1.0,c.waist+.1]) K.quad(K.pos(x0,s*(h0+.05),z),K.pos(x1,s*(h1+.05),z),K.pos(x1,s*(h1+.05),z+.22),K.pos(x0,s*(h0+.05),z+.22),wale);
       // rail cap
-      K.quad(K.pos(x0,s*h0*.86,r0),K.pos(x1,s*h1*.86,r0),K.pos(x1,s*(h1*.86-.18),r0),K.pos(x0,s*(h0*.86-.18),r0),0x3a2a1c);
+      K.quad(K.pos(x0,s*h0*.86,ra),K.pos(x1,s*h1*.86,rb),K.pos(x1,s*(h1*.86-.18),rb),K.pos(x0,s*(h0*.86-.18),ra),0x3a2a1c);
     }
     const d=deckAt((t0+t1)/2);
     const k=d>c.waist?.84:.95;
@@ -303,7 +408,7 @@ function caravel(K,c,light,ropes,W) {
     K.wall(x,-h*.7,x,h*.7,-1.4,.3,0x2b241d); K.wall(x,-h,x,h,.3,railAt(-1),upper);
     K.wall(x-.03,-h*.5,x-.03,h*.5,railAt(-1)-1.8,railAt(-1)-.5,0x8a6a3e); }
   K.bar([L/2-.2,0,-1.2],[L/2+.9,0,railAt(1)+.4],.3,hull);
-  if(c.bowsprit) K.bar([L/2-2,0,railAt(1)-.4],[L/2+c.bowsprit*.8,0,railAt(1)+1.8],.28,0x5a4630);
+  if(c.bowsprit) turned(K,[L/2-2,0,railAt(1)-.4],[L/2+c.bowsprit*.8,0,railAt(1)+1.8],[[0,.15],[1,.09],[1,0]],0x5a4630,light?5:8);
   // Vertical skids down the waist (plates 85 and 86).
   for(let x=-L*.3;x<=L*.3;x+=1.6) for(const s of [1,-1]) { const h=half(x/(L/2))+.08; K.bar([x,s*h,.6],[x,s*h,c.waist+.7],.12,wale); }
   // Shields along the Santa Maria's castle rail (plate 85).
@@ -317,20 +422,30 @@ function caravel(K,c,light,ropes,W) {
     K.quad(K.pos(xa,0,z+.5),K.pos(xb,0,z+.5),K.pos(xb,hb,z),K.pos(xa,ha,z),0xe9e3d3);
     for(const x of [xa,xb]) for(const s of [1,-1]) K.bar([x,s*half(x/(L/2))*.85,c.waist],[x,s*half(x/(L/2))*.85,z],.08,0x5a4630); }
   // Masts, tops, yards with their sails furled, a stern lantern.
-  const masts=[];
+  // T-4576: the masts and yards are round spars tapering to their ends, and each furled sail a
+  // roll of canvas drawn in where its gaskets tie it to the yard; all of them were square bars.
+  // The tops are tubs on sixteen staves with a floor in them.
+  const masts=[], spar=0x5b4630, round=light?6:10;
+  const furl=(a,b,r)=>{ const k=light?4:Math.max(5,Math.round(Math.hypot(...vsub(b,a))/1.3)), prof=[[.02,r*.25]];
+    for(let i=0;i<k;i++) { const f0=.04+.92*i/k, f1=.04+.92*(i+1)/k, w=f1-f0;
+      prof.push([f0+w*.06,r*.6],[f0+w*.3,r*(.92+.16*hash(i,a[2],r))],[f1-w*.3,r*(.92+.16*hash(i+7,a[2],r))],[f1-w*.06,r*.6]); }
+    prof.push([.98,r*.25]);
+    turned(K,a,b,prof,0xe2d8c0,light?5:8); };
   for(const [k,m] of c.masts.entries()) {
-    const x=m.x*L/2, base=deckAt(m.x);
-    K.bar([x,0,base-.5],[x,0,m.h],m.h>15?.42:.32,0x5b4630);
+    const x=m.x*L/2, base=deckAt(m.x), R=m.h>15?.23:.18;
+    turned(K,[x,0,base-.5],[x,0,m.h],[[0,R],[.5,R*.92],[1,R*.55],[1,0]],spar,round);
     masts.push({x,h:m.h});
-    if(m.top) { for(let i=0;i<10;i++) { const a0=i/10*Math.PI*2,a1=(i+1)/10*Math.PI*2, r=.95;
-      K.quad(K.pos(x+Math.cos(a0)*r,Math.sin(a0)*r,m.top),K.pos(x+Math.cos(a1)*r,Math.sin(a1)*r,m.top),K.pos(x+Math.cos(a1)*r*1.1,Math.sin(a1)*r*1.1,m.top+1.2),K.pos(x+Math.cos(a0)*r*1.1,Math.sin(a0)*r*1.1,m.top+1.2),i%2?0xe8e0cc:0x2b2620); } }
+    if(m.top) { const st=light?10:16, r=.95;
+      for(let i=0;i<st;i++) { const a0=i/st*Math.PI*2,a1=(i+1)/st*Math.PI*2;
+        K.quad(K.pos(x+Math.cos(a0)*r,Math.sin(a0)*r,m.top),K.pos(x+Math.cos(a1)*r,Math.sin(a1)*r,m.top),K.pos(x+Math.cos(a1)*r*1.1,Math.sin(a1)*r*1.1,m.top+1.2),K.pos(x+Math.cos(a0)*r*1.1,Math.sin(a0)*r*1.1,m.top+1.2),i%2?0xe8e0cc:0x2b2620); }
+      disc(K,[x,0,m.top+.04],[1,0,0],[0,1,0],r,0x6a5238,st); }
     for(const [z,len,kind] of m.yards) {
       if(kind==='lateen') {
         const a=[x+len*.42,0,z-len*.32], b=[x-len*.5,0,z+len*.5];
-        K.bar(a,b,.18,0x5b4630); K.bar([a[0],.18,a[2]+.1],[b[0],.18,b[2]+.1],.36,0xe2d8c0);
+        turned(K,a,b,[[0,.05],[.42,.1],[1,.04]],spar,light?5:8); furl([a[0],.2,a[2]+.1],[b[0],.2,b[2]+.1],.19);
         ropes.push(...W(a[0],0,a[2]),...W(x+len*.6,0,deckAt((x+len*.6)/(L/2))+.6));
       } else {
-        K.bar([x,-len/2,z],[x,len/2,z],.2,0x5b4630); K.bar([x+.18,-len/2*.92,z-.12],[x+.18,len/2*.92,z-.12],.36,0xe2d8c0);
+        turned(K,[x,-len/2,z],[x,len/2,z],[[0,.05],[.5,.11],[1,.05]],spar,light?5:8); furl([x+.2,-len/2*.92,z-.12],[x+.2,len/2*.92,z-.12],.19);
         for(const s of [1,-1]) ropes.push(...W(x,s*len/2,z),...W(x,0,Math.min(m.h,z+3.2)));
       }
     }
@@ -341,7 +456,7 @@ function caravel(K,c,light,ropes,W) {
     ropes.push(...W(x,0,m.h-.4),...W(fwd,0,k===0?c.masts[1].h*.6:railAt(1)+1.4));
   }
   K.bar([-L/2-.3,0,railAt(-1)],[-L/2-.3,0,railAt(-1)+1.6],.1,0x2c2620);
-  K.block(-L/2-.3,0,railAt(-1)+1.6,.5,.5,.8,0xd9c48a);
+  lathe(K,-L/2-.3,0,railAt(-1)+1.6,[[0,.12,0x2c2620],[.1,.24,0xd9c48a],[.62,.27,0x2c2620],[.74,.1,0x2c2620],[.86,0,0x2c2620]],6);   // T-4576: a six-sided lantern, a box before
   K.bar([-L/2+.6,0,railAt(-1)],[-L/2+.6,0,railAt(-1)+5],.1,0x2c2620);
   K.wall(-L/2+.55,0,-L/2-1.9,0,railAt(-1)+3.6,railAt(-1)+5,c.name==='Santa Maria'?0xc33b2d:0xd9b44a);
   return {masts,deckAt,railAt,half};
@@ -375,9 +490,9 @@ export async function naval1893(ground,confidence,detail,{level=0.193}={}) {
     [RAND,VIEWS,ZEESE]);
   {
     const F=frameOf([ILLINOIS.e,ILLINOIS.n],ILLINOIS.heading), K=kit(), ropes=[];
-    K.frame(ILLINOIS.e,ILLINOIS.n,level,F.a,F.b);
+    K.frame(0,0,level,0,1);
     const {gangwayFoot}=battleship(K,F,light,level,ground,add,ropes,footprints,decks,illinoisRecord,confidence);
-    add(K.geometry(),material(confidence,{roughness:.82}),'illinois',illinoisRecord);
+    berth(add(wearing(K.geometry(),FAMILY.iron,[0xb39e7c]),material(confidence,{roughness:.82}),'illinois',illinoisRecord),[ILLINOIS.e,ILLINOIS.n],F);
     lines('illinois-rails',ropes,illinoisRecord);
     ships.push({id:illinoisRecord.id,at:[ILLINOIS.e,ILLINOIS.n],gangwayFoot,outline:hullOutline(illinoisHalf,ILLINOIS.length,[ILLINOIS.e,ILLINOIS.n],ILLINOIS.heading)});
   }
@@ -393,9 +508,13 @@ export async function naval1893(ground,confidence,detail,{level=0.193}={}) {
     const rec=record(c.id,c.name,caravelNote[c.id],[VIEWS,RAND,CONCAS]);
     const F=frameOf(c.at,c.heading), K=kit(), ropes=[];
     const W=(x,y,z)=>{ const [e,n]=F.w(x,y); return [e,level+z,-n]; };
-    K.frame(c.at[0],c.at[1],level,F.a,F.b);
+    K.frame(0,0,level,0,1);
     const s=caravel(K,c,light,ropes,W);
-    add(K.geometry(),material(confidence,{roughness:.9}),c.id,rec);
+    // T-4576: a caravel is timber. Her name says iron (fair-photo-1893.js), which pitted her sides
+    // like plate: her topside strakes and decks wear wood (plank laps, boards), and her inward-
+    // leaning upper works, spars, awning and shields the smooth painted finish, since a face that
+    // leans in reads as a roof there and would be shingled.
+    berth(add(wearing(K.geometry(),FAMILY.signpaint,[c.hull,tint(c.hull,.86),0x9b8160]),material(confidence,{roughness:.9}),c.id,rec),c.at,F);
     lines(c.id+'-rigging',ropes,rec);
     for(const m of s.masts) footprints.push({id:c.id+':mast:'+m.x.toFixed(1),pts:hullOutline(()=>.35,.7,F.w(m.x,0),c.heading,0,4),top:level+m.h});
     // Her deck, to walk: the waist level, and the castles up a short stair across the break.

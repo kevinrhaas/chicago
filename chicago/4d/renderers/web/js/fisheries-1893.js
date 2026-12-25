@@ -528,7 +528,9 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
   function archRun(a,b,innerA,innerB,count,ledge,open) {
     const span=length(a,b), pitch=span/count;
     const f=(x,t)=>mix(mix(a,b,x/span),mix(innerA,innerB,x/span),t);
-    const radius=pitch*(open ? .382 : .268), steps=light?4:7;
+    // T-4576: seven chords drew each round head as half a fourteen-sided figure at arm's
+    // length on the arcade walk; eleven in Full.
+    const radius=pitch*(open ? .382 : .268), steps=light?4:11;
     const sill=open ? 1.35 : 1.94, spring=open ? 4.63 : 4.56;
     function course(x,y,lo,hi,color) {
       pane(f(x,0),f(y,0),lo,hi,color);
@@ -604,9 +606,9 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
         const m=x+sign*(radius+.145);
         pane(f(m-.17,-.12),f(m+.17,-.12),spring-.15,spring+.025,relief);
         if(light) continue;
-        const h=spring-.38, u=f(m-.13,0),v=f(m+.13,0),mid=f(m,-.146);
-        pane(u,mid,postBase,h,sand);
-        pane(mid,v,postBase,h,chalk);
+        // T-4576: each half column was a wedge of two flat faces; turn it in six.
+        const h=spring-.38, round=k=>f(m-.13*Math.cos(k*Math.PI/6),-.146*Math.sin(k*Math.PI/6));
+        for(let k=0;k<6;k++) pane(round(k),round(k+1),postBase,h,k<3?sand:chalk);
         pane(f(m-.125,-.08),f(m+.125,-.08),h,spring-.15,
              sand,f(m+.17,-.16),f(m-.17,-.16));
       }
