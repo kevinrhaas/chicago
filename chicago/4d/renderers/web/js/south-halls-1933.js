@@ -48,9 +48,12 @@ function builder(building, ground, light) {
       quad(P(...a, y0), P(...b, y0), P(...b, y1), P(...a, y1), [along, y0], [along + len, y0], [along + len, y1], [along, y1], wall, ref);
       along += len;
     }
-    if (!top) return;
-    const ref = P(...centroid(ring), y1 - 1);
-    for (const t of THREE.ShapeUtils.triangulateShape(v2(ring), [])) tri(...t.map(i => P(...ring[i], y1)), ...t.map(i => ring[i]), top, ref);
+    const lid = (y, m, inside) => {
+      const ref = P(...centroid(ring), inside);
+      for (const t of THREE.ShapeUtils.triangulateShape(v2(ring), [])) tri(...t.map(i => P(...ring[i], y)), ...t.map(i => ring[i]), m, ref);
+    };
+    if (top) lid(y1, top, y1 - 1);
+    if (y0 > 2 && top) lid(y0, wall, y0 + 1);        // a projecting crown is seen from below
   }
   // The wall a to b of a counter-clockwise plan: t along it, d out from it, y up.
   function face(a, b) {
@@ -98,7 +101,7 @@ function builder(building, ground, light) {
   const faces = ring => ccw(ring).map((a, i, r) => face(a, r[(i + 1) % r.length]));
   const ring = (e, n, r, k = light ? 14 : 24) => Array.from({ length: k }, (_, i) => [e + r * Math.cos(2 * Math.PI * i / k), n + r * Math.sin(2 * Math.PI * i / k)]);
   function cone(e, n, r, y, apex, m) {
-    const c = ring(e, n, r), ref = P(e, n, y - .5), slope = Math.hypot(r, apex - y);
+    prism(ring(e, n, r), y - .12, y, m); const c = ring(e, n, r), ref = P(e, n, y - .5), slope = Math.hypot(r, apex - y);
     c.forEach((a, i) => { const b = c[(i + 1) % c.length], w = 2 * Math.PI * r / c.length; tri(P(...a, y), P(...b, y), P(e, n, apex), [i * w, 0], [i * w + w, 0], [i * w + w / 2, slope], m, ref); });
   }
   const square = (e0, n0, e1, n1) => [[e0, n0], [e1, n0], [e1, n1], [e0, n1]];
@@ -673,7 +676,7 @@ vec3 hallBrick(vec3 tint, vec2 p, vec2 aa) {
   c *= 1. + (hallNoise(p * vec2(1.7, 2.6)) - .5) * .2 + (hallNoise(p * vec2(5.1, 7.3)) - .5) * .17;
   float course = fract(p.y / .414);
   c *= 1. - far * .075 * fBox((course - .5) * .414, .034, max(px, .012)) * (1. - smoothstep(.12, .3, px));
-  return c * (.95 + .1 * hallNoise(vec2(p.x * 1.3, p.y * .12)));
+  return c * (1.12 + .12 * hallNoise(vec2(p.x * 1.3, p.y * .12)));
 }
 vec3 hallAshlar(vec3 tint, vec2 p, float px) {
   vec2 size = vec2(.92, .46), g = p / size; g.x += .5 * mod(floor(g.y), 2.);
