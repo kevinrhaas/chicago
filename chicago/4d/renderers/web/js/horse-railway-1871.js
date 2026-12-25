@@ -943,6 +943,15 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true, open 
     // inside: a bench down each side under the windows, its back to them, the poles and straps over the
     // gangway and a lamp at each end (reconstructed: L-ride-walk)
     const L = Lb - .9, cloth = C('#6e3a2c'), slat = C('#7d5c3a'), lampGlass = C('#d9c48c');
+    // the ceiling, painted as the ends are, up to the clerestory; its sides and their deck lights, and its ends
+    const sky = C('#b9c8c2');
+    for (const s of [-1, 1]) {
+      const curve = bend(s * hw, yEave + .02, s * cx, yC - .04, 6); if (s > 0) curve.reverse();
+      sheet(run(curve, -Lb / 2 + .03, Lb / 2 - .03), body);
+      pane(-s, s * cx, (yC + yCT) / 2 - .02, 0, yCT - yC + .06, Lb, body);
+      for (let i = 0; i < 8; i++) pane(-s, s * (cx - .006), (yC + yCT) / 2, -CL / 2 + .3 + i * (CL - .6) / 7, .13, .34, sky);
+      box(2 * cx + .04, yCT - yC + .06, .04, 0, (yC + yCT) / 2, s * (CL / 2), body);
+    }
     for (const s of [-1, 1]) {
       const xw = s * (hw - .03), at = d => xw - s * d;
       box(.42, .05, L, at(.21), 1.21, 0, cloth);

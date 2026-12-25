@@ -53661,3 +53661,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Nothing to resolve: the paces a crew keeps are the record's, and the visitor's are a game.
 **Review:** `node tools/test_fleet_1871.mjs`, `node tools/test_train_ride_1871.mjs`, `node tools/test_land_drive_1933.mjs`, `node tools/test_transit_ride.mjs`.
 **Recorded:** 2026-12-25.
+
+### L-ride-walk — The visitor may walk about inside what they ride, and take its controls or give them back
+
+**Decision:** The owner asked on 2026-12-25: "anything you can ride you should be able to walk around the vehicle like trains or the ferris wheel or rail cars and you should be able to interact and switch to driving and back and forth between driving and riding". So whoever is aboard a car with a floor may leave their place and walk it while it moves, and where a crew works a car the visitor may take its reins, throttle or controller and hand them back. A ride that is a seat only (a sedan, a rolling chair, an ice sled, a gondola, a saddle) stays a seat, and nobody drives the Ferris Wheel from inside its car.
+**Evidence:** The cars' lengths, widths, benches, doors and platforms keep their own sources and liberties (L-1871-train-ride-3945, L-1893-rail-runs-4414, L-1893-termini-riders-4414, L-1933-land-drive-4413). A company's rules on standing or walking through a moving car are not claimed.
+**What is reconstructed:** Where a visitor may set foot in each car (`ride-floors.js`, `trainFloors`, `carFloors`), clear of its benches and rails by half a body. The inside of the 1871 horse car the visitor is in: a bench down each side, poles and straps, a lamp at each end, a painted ceiling and end doors slid open, drawn plain because no picture of the inside of a Chicago horse car of 1871 is in the project's sources. Coach doors that stand open for the visitor's way through, and the step from one coach's platform to the next. The Illinois Central's 1893 coach, inside, is the 1871 ride's own coach. A horse car's and an omnibus's driver steps aside while the visitor has the reins, and the car makes up its time-table gently after they are handed back.
+**How to resolve:** A photograph or a builder's drawing of the inside of a Chicago City Railway car of about 1871 would settle its benches, lamps, straps and doors.
+**Review:** `node tools/test_horse_car_hand_1871.mjs`, `node tools/test_train_ride_1871.mjs`, `node tools/test_ferris_ride_1893.mjs`, `node tools/test_fair_rail_runs_1893.mjs`, `node tools/test_fair_transit_1933.mjs`.
+**Recorded:** 2026-12-25.

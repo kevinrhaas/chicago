@@ -920,6 +920,8 @@ step "1871 locomotive smoke follows the town wind and stays in place on pause at
   node docs/RESEARCH/T-4486/plume.mjs --check
 step "Any 1871 train can be boarded, ridden and driven: a yard coach boarded and left, a made-up train leaves with the visitor inside its coach, the cab's throttle taken, kept to an 1871 engine's pace and brought up short of the line's end, handed back, a moving train waved down, the visitor put down off the track (T-3945)" \
   node tools/test_train_ride_1871.mjs
+step "An 1871 horse car or omnibus in the visitor's hands: five times its crew's pace, never into the car ahead, round at the line's end, handed back onto its time-table; its floor inside walked end to end" \
+  node tools/test_horse_car_hand_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
