@@ -6885,6 +6885,62 @@
    "level": 1
   },
   "pews": 118,
+  "drawn": [
+   {
+    "id": "organ_tower_0",
+    "room": "gallery_west",
+    "group": "authored",
+    "piece": "organ_case",
+    "anchor": "centre",
+    "at": [
+     -0.75,
+     -20.955
+    ],
+    "floor_m": 4.6,
+    "facing_deg": 90,
+    "footprint": [
+     2.56,
+     2.13
+    ],
+    "height_m": 6.48,
+    "blocks": true,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "organ_towers",
+    "drops": []
+   },
+   {
+    "id": "organ_tower_1",
+    "room": "gallery_west",
+    "group": "authored",
+    "piece": "organ_case",
+    "anchor": "centre",
+    "at": [
+     4.25,
+     -20.955
+    ],
+    "floor_m": 4.6,
+    "facing_deg": 90,
+    "footprint": [
+     2.56,
+     2.13
+    ],
+    "height_m": 6.48,
+    "blocks": true,
+    "tags": [
+     "fitting"
+    ],
+    "grade": "reconstructed",
+    "sources": [],
+    "basis": "reconstructed",
+    "replaces": "organ_towers",
+    "drops": []
+   }
+  ],
   "galleries": {
    "level": 1,
    "bay_m": [

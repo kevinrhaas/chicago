@@ -418,7 +418,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         : r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
       if (disposed) return;
       const lighting = lightOn && DL ? { lamps: libs.lamps, day: daylightNow() } : null;
-      const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, ...payload });
+      // T-4599: a visit that draws the period-furniture collection takes an authored fitting's drawn piece for its blocks
+      const drawn = !!(FD && generated && (typeof generated.on !== 'function' || generated.on()));
+      const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, drawn, ...payload });
       // the generated pieces its rooms hold, fetched before it is installed (they fall back to the
       // procedural models on their own: this never fails the building)
       // and its drawn lamps (T-4569: lamp-draw.mjs lampBodyModels; without them the lamps keep their rods)

@@ -39,7 +39,7 @@ import * as M from '../interiors/lib/models.mjs';
 import { createModelKit, furnitureOf, fitGenerated, fitOf, runPatch, RUN_MIN, fitBays, baysIn } from '../interiors/lib/furniture-draw.mjs';
 import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
-import { prepareEntry } from '../interiors/lib/door.mjs';
+import { prepareEntry, drawnFittings } from '../interiors/lib/door.mjs';
 import { cellGraph, visibleRooms, drawnOf } from '../interiors/lib/cells.mjs';
 import { asPlaced } from '../interiors/lib/critic.mjs';
 
@@ -74,7 +74,8 @@ test('every kind the kits place has a model in every year it is placed', () => {
   const authored = new Set(Object.keys(mk.authored_kinds ?? {}));
   assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k) && !authored.has(k)), [], 'entries for kinds the kits do not hold');
   const seated = new Set(fs.readdirSync(path.join(ROOT, 'interiors/landmarks')).filter((f) => f.endsWith('.plan.json'))
-    .flatMap((f) => (read(`interiors/landmarks/${f}`).seats ?? []).map((s) => s.piece)));
+    // T-4599: and the fittings a drawn piece stands in for (a plan's church.drawn)
+    .flatMap((f) => { const p = read(`interiors/landmarks/${f}`); return [...(p.seats ?? []), ...(p.church?.drawn ?? [])].map((s) => s.piece); }));
   assert.deepEqual([...authored].filter((k) => !mk.kinds[k] || all.includes(k) || !seated.has(k)), [], 'authored kinds with no model, held by a kit, or seated by no landmark plan');
   const undated = [];
   for (const [kind, years] of placed) for (const y of years) if (!M.modelFor(mk, kind, y)) undated.push(`${kind} ${y}`);
@@ -499,6 +500,52 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
     assert.equal(m.material.customProgramCacheKey(), `k-${m.userData.furniture.cls}`);
   }
   c.dispose(); modelKit.dispose();
+});
+
+// T-4599: the churches' fittings (church-decor.mjs's blocks) as drawn pieces of the collection
+test('a church fitting takes its drawn piece on a visit that draws the collection, and its blocks on any other', () => {
+  const tris = (res) => res.mesh.stats.triangles;
+  for (const [id, want, dropped] of [
+    ['st_michaels_church_1871', ['high_altar', 'side_altars', 'pulpit', 'font', 'altar_rail'], 10],
+    ['second_presbyterian_church_1871', ['organ_towers'], 0],
+  ]) {
+    const plan = read(`interiors/landmarks/${id}.plan.json`);
+    const fittings = plan.church.drawn;
+    assert.ok(fittings.length >= want.length, `${id}: fittings`);
+    for (const f of fittings) {
+      // a fitting blocks only where its blocks had no seat of their own to hold the visitor off (the organ)
+      assert.equal(f.blocks, f.piece === 'organ_case', f.id);
+      assert.ok(plan.rooms.some((r) => r.id === f.room), `${f.id}: room ${f.room}`);
+      // its piece is a generated one in 1871, at the size of the blocks it replaces (within the fit's reach)
+      const spec = mk.models[M.modelFor(mk, f.piece, 1871)?.id];
+      assert.ok(spec?.glb?.size, `${f.piece}: no drawn piece in 1871`);
+      assert.match(spec.glb.source, /^reconstructed:/, `${f.piece}: an AI-drawn reference is reconstructed`);
+      const [W, H, D] = spec.glb.size, [w, d] = f.footprint;
+      assert.ok(W <= w * 1.16 && W >= w * 0.6, `${f.id}: ${W} m across a ${w} m place`);
+      assert.ok(D <= d * 1.51, `${f.id}: ${D} m deep in a ${d} m place`);
+      assert.ok(H <= f.height_m * 1.15 && H >= f.height_m * 0.6, `${f.id}: ${H} m tall for ${f.height_m} m`);
+    }
+    // off (a phone, ?generated=0): the plan as it was, every block drawn, no fitting seated
+    const off = prepareEntry({ building: { id }, authored: plan, library: libraries[1871], kits });
+    assert.equal(off.plan.church.drawing, undefined);
+    // on: the decor named, the fittings seated, what stood on the blocks gone, fewer triangles in the rooms
+    const on = prepareEntry({ building: { id }, authored: plan, library: libraries[1871], kits, drawn: true });
+    assert.deepEqual(on.plan.church.drawing, want);
+    assert.deepEqual(on.furniture.missing, []);
+    assert.ok(tris(on) < tris(off), `${id}: the blocks are left out`);
+    const f = drawnFittings(plan, mk);
+    assert.equal(f.seats.length, plan.seats.length + fittings.length - dropped);
+    for (const s of f.seats) assert.ok(!('replaces' in s) && !('drops' in s), s.id);
+    const models = new Set(fittings.map((x) => M.modelFor(mk, x.piece, 1871).id));
+    for (const m of models) {
+      assert.ok(on.furniture.models.includes(m), `${m} drawn`);
+      assert.ok(!off.furniture.models.includes(m), `${m} not drawn off`);
+    }
+    // a kit with no such piece changes nothing
+    const bare = structuredClone(mk);
+    for (const m of models) delete bare.models[m].glb;
+    assert.equal(drawnFittings(plan, bare).plan, plan);
+  }
 });
 
 // --- T-4581: the cloth's period patterns and the houses' carpet and paper (cloth-patterns.mjs) ---
