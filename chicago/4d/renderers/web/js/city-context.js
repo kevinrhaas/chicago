@@ -29,11 +29,14 @@ export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
 import { neighbourhoodFronts } from './neighbourhood-fronts-1871.js';
-import { buildFrontsAsync, houseBlindOverrides, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { buildFrontsAsync, houseBlindOverrides, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, levelFronts, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { bridgeHouses, collectHouseFrames } from './bridge-houses-1871.js';
+import { roundPivotPiers, PIER_SIDES } from './bridge-piers-1871.js';
+import { takeBridgeCurves, bridgeCurveMesh } from './bridge-curves-1871.js';
+import { swingBridgeRows } from './swing-bridges-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
 import { loadFakeRooms } from './fake-rooms-1871.js';
@@ -802,6 +805,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const PLANK_FLOOR=new Map();
   let walkMaterial=null;
   out.census.infrastructureSourceMeshes=0;
+  const pivots=doc.scene==='1871' ? (doc.bridges ?? []).map(b=>b.center).filter(c=>Array.isArray(c) && c.length>=2) : [];
+  out.census.pivotPiers=0; out.census.pivotPierTriangles=0;
+  const swingRows=doc.scene==='1871' ? swingBridgeRows(doc) : [], bridgeCurves=[];
   out.census.infrastructureTriangles=0;
   for (const asset of streets) {
     remember(asset.scene);
@@ -840,9 +846,20 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     });
     for (const batch of batches.values()) {
       const decal=[...batch.layers].some((l)=>STREET_DECAL_ORDER[l]!=null);
-      const geometry=mergeGeometries(batch.parts,false);
+      let geometry=mergeGeometries(batch.parts,false);
       for (const part of batch.parts) part.dispose();
       if (!geometry) throw Error('1871 infrastructure: incompatible portable geometry attributes');
+      // the swing bridges' round stone pivot piers, turned round and shaded as a curve (bridge-piers-1871.js)
+      if (pivots.length && batch.layers.has('bridge_piers') && batch.material.name==='1871_stone') {
+        const round=roundPivotPiers(geometry,pivots,PIER_SIDES[detail] ?? PIER_SIDES.full);
+        if (round) { geometry.dispose(); geometry=round.geometry; out.census.pivotPiers+=round.piers; out.census.pivotPierTriangles+=round.triangles; }
+      }
+      // their bowed chords, round rods and lamp posts, drawn as curves in meshes of their own (bridge-curves-1871.js)
+      const curved=swingRows.length && batch.layers.has('bridge_trusses') ? /^1871_(timber|iron)$/.exec(batch.material.name ?? '')?.[1] : null;
+      if (curved) {
+        const took=takeBridgeCurves(geometry,swingRows,curved);
+        if (took) { geometry.dispose(); geometry=took.geometry; bridgeCurves.push(bridgeCurveMesh(took.taken,curved,batch.material,detail)); }
+      }
       geometry.computeBoundingBox(); geometry.computeBoundingSphere(); geometries.add(geometry);
       // Kevin, 2026-12-06, on the State Street bridge: "some pixely surfaces show ... they flash and
       // flicker". Each bridge's edge stringers (city_1871_emit.py draw_bridge) lie with their tops
@@ -896,6 +913,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.bridgeHouses=houses.count;
     out.census.infrastructureTriangles+=houses.userData.triangles;
   }
+  for (const mesh of bridgeCurves) {
+    remember(mesh);
+    infrastructureMeshes.push(mesh); group.add(mesh);
+    out.census.infrastructureTriangles+=mesh.userData.triangles;
+  }
+  out.census.bridgeCurves=bridgeCurves.map(m=>m.userData.bridges);
   // Kevin 2026-12-11: the burnt district's walks, crossings, kerbs and roadways burn with it
   // (fire-ground.js): plank charred and gone to ash, stone smoked, the dirt strewn with brick.
   if (doc.scene==='1871') {
@@ -957,6 +980,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // Nothing is added, moved or redrawn differently: the same triangles, fewer of them sent.
   const infraCellM=2*(doc.tile_m ?? 500);
   for (let i=infrastructureMeshes.length-1;i>=0;i--) {
+    if (infrastructureMeshes[i].selectBridges) continue;   // it sends the bridges in view only, itself
     const mesh=infrastructureMeshes[i], pieces=splitByCell(mesh.geometry,infraCellM,6000);
     if (!pieces) continue;
     group.remove(mesh); geometries.delete(mesh.geometry); mesh.geometry.dispose();
@@ -1663,6 +1687,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     let detailTriangles=0, detailMeshes=0;
     if (fronts) {
+      levelFronts(fronts.cells,camera,detail);
       for (const cell of fronts.cells) {
         // T-3863: a cell the fire has burnt keeps no whole fronts (the stand-ins below take its char).
         if (detailHide && cell.burnt===undefined) { try { cell.burnt=!!detailHide(cell); } catch { cell.burnt=false; } }
@@ -1679,7 +1704,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
     houses?.selectHouses(frustum,camera.position,nearReach+tileM*.35);
-    if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
+    for (const mesh of bridgeCurves) mesh.selectBridges(frustum,camera.position);
+    if (riverFront) { const seen=riverFront.update(camera,frustum,fireActive); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
     // T-4001: at `light` the walks' kerb boards, crossing planks, kerbstones and gutters, a few
     // centimetres each, draw only in the kilometre cells within LIGHT_EDGE_REACH_M of the eye.
     {

@@ -6178,6 +6178,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bodies_round_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_boot_forecast.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6187,6 +6191,14 @@
       "wrote_ignored": []
     },
     "tools/test_botanical_detail.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_bridge_curves_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_bridge_piers_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6410,6 +6422,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_curve_lines_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_daybook.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6431,6 +6447,10 @@
       "wrote_ignored": []
     },
     "tools/test_dev_smoke_state.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_dock_heaps_round_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6654,6 +6674,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fleet_rounds_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_flight_clearance.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6694,7 +6718,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_front_levels_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_frontage_faces.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fronts_round_shading_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7434,6 +7466,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_interiors_soft_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_irish_midway_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7818,6 +7854,18 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_hidden_faces_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_landmark_round_walls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_landmark_rounds_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_lantern_light_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7883,6 +7931,10 @@
       "wrote_ignored": []
     },
     "tools/test_lots_1871_wind.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lots_round_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8274,6 +8326,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_pile_close_level_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_places.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8383,6 +8439,10 @@
       "wrote_ignored": []
     },
     "tools/test_quay_access_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_quay_near_level_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

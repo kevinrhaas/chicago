@@ -7933,6 +7933,94 @@ step "every dressed landmark mesh carries its confidence grade at every tier (T-
 selftest "the dress-confidence check fires on the e485fe1656 pole and insulators and a wrong grade (T-4018)" \
   node tools/test_landmark_dress_confidence.mjs --self-test
 
+# The owner, 2026-12-20: "anything that's supposed to be rounded and is faceted blocky, please
+# improve the fidelity of it" (the 1871 smooth sweep, second round). Four round things of the
+# generic 1871 town, each fixed in the renderer with no baked file changed: the swing bridges'
+# stone pivot piers (sixteen flat walls in the city's file; turned to forty and shaded round at
+# load, bridge-piers-1871.js), the landmarks' cylinders (stacks, tanks, gas holders: sides by
+# radius and walls lit as curves, landmarks.js) and their openings' arch heads (the outward face
+# alone, on nine chords for the two faces' five, landmark-openings.js), the lake front's piles (a
+# finer pile in the cells nearest the eye, railway-decks.js) and the fronts' arch hoods and rolled
+# awnings (lit as curves at no triangle more, city-fronts.js). Light (phones) draws no triangle
+# more in any of them.
+# The third round (2026-12-24): what bends in plan. Rails, park drives, walks and pond banks were
+# drawn as the straight lines between their recorded points; curve-line-1871.js draws the bends
+# through them, and a railway's straight runs in longer pieces, so the rails cost a third as much.
+step "1871's rails, park drives and pond banks bend without elbows, keep every recorded point, and cost fewer pieces than before" \
+  node tools/test_curve_lines_1871.mjs
+selftest "the curve check fires on the lines as recorded, on unmitred rails and on a park left in slabs" \
+  node tools/test_curve_lines_1871.mjs --self-test
+step "1871's 22 pivot piers are turned round at load: whole drums only, rest piers untouched, Light's triangles unmoved" \
+  node tools/test_bridge_piers_1871.mjs
+selftest "the pivot-pier check fires on drums left as baked, a drum missed and walls not lit round" \
+  node tools/test_bridge_piers_1871.mjs --self-test
+# Round 3 (2026-12-24): the same bridges' bowed chords, iron rods and lamp posts, taken out of the
+# city's file at load and drawn as curves, finer by the eye (bridge-curves-1871.js). The tunnels'
+# vaults, bore, shafts and stairs are held by test_tunnels_1871.mjs (T-3887's step).
+step "1871's swing bridges' arches, rods and lamp posts are curves: whole members only, no triangle more far off, finer only on the bridges by the eye" \
+  node tools/test_bridge_curves_1871.mjs
+selftest "the bridge-curve check fires on a finer far level, a wrong light and bridges sent out of view" \
+  node tools/test_bridge_curves_1871.mjs --self-test
+step "1871's landmark cylinders follow radius and are lit round, its arch heads are one fine outward face; Light and 1904 draw no triangle more" \
+  node tools/test_landmark_round_walls.mjs
+selftest "the round-wall check fires on a build with its turns wiped" \
+  node tools/test_landmark_round_walls.mjs --self-test
+# Third round (2026-12-24): the docks' goods, drays, posts and piles have a near level of their own
+# (river-front-1871.js nearLevel), paid for by plainer merged cells.
+step "1871's quays draw round casks, sacks, bales and wheels only near the eye, under a cap, folded out of their cells and left to the fire; Light unmoved" \
+  node tools/test_quay_near_level_1871.mjs
+selftest "the quays' near-level check fires on a burst cap, a cell left unfolded and a fire not seen" \
+  node tools/test_quay_near_level_1871.mjs --self-test
+# Third round (2026-12-24): the port's hulls curve at bow and stern, close on the stem, and cost less.
+step "1871's hulls curve at bow and stern and close there, nothing stands out through a bow, no template costs more" \
+  node tools/test_fleet_rounds_1871.mjs
+selftest "the hull check fires on even stations, an open stern, a windlass through the bow and a dearer template" \
+  node tools/test_fleet_rounds_1871.mjs --self-test
+# Round 3 (2026-12-24), the back lots and the docks' heaps: casks belly, buggy tops and coach bodies
+# curve, a near-only level for the rest, and no tier pays for it past that level.
+step "1871's back-lot casks, wheels and carriages are round near the eye, never close on Light, and cost no more past it" \
+  node tools/test_lots_round_1871.mjs
+step "1871's dock coal is turned fine only near the eye, and a stand draws only its view's tiles of the heaps" \
+  node tools/test_dock_heaps_round_1871.mjs
+# Round 3 (2026-12-24): what is soft or hollow indoors (bedding, coats, curtains, stuffed seats,
+# plaster coves) shades as a curve, and Crosby's 350 chairs and 147 settees cost no more.
+step "1871's indoor cloth, stuffing and plaster coves shade as curves, at the triangles they had" \
+  node tools/test_interiors_soft_1871.mjs
+selftest "the soft-shading check fires on faces each lit by its own normal" \
+  node tools/test_interiors_soft_1871.mjs --self-test
+step "the baked 1871 landmarks: portal arches fine on both twins, the depot's shed roof one curve, dark panels plain, the Court House dome and the graves' mounds round" \
+  python3 tools/test_landmark_rounds_1871.py
+selftest "the baked rounds' check fires on old heads, slab ends in the roof, outlined panels and hipped mounds" \
+  python3 tools/test_landmark_rounds_1871.py --self-test
+# Round 3 (2026-12-24): what no eye can see is not drawn (the backs of the openings' flat pieces,
+# faces inside another solid), a far cell leaves off what is under a third of a pixel, and that pays
+# for the water tanks' conical roofs and round spouts and the coal yards' mounded heaps.
+step "1871's landmarks leave off only faces proved hidden; tank roofs are cones, coal heaps mounds; fewer triangles at every tier, 1904 as it was" \
+  node tools/test_landmark_hidden_faces_1871.mjs
+selftest "the hidden-face proof fires on walls moved from behind their windows and solids taken away" \
+  node tools/test_landmark_hidden_faces_1871.mjs --self-test
+step "the lake front's piles wear the finer pile only in the two nearest cells within reach, never on Light" \
+  node tools/test_pile_close_level_1871.mjs
+selftest "the pile close level's cap binds and a cell left fine is put back on Light" \
+  node tools/test_pile_close_level_1871.mjs --self-test
+step "the 1871 fronts' arch hoods and rolled awnings are lit as curves" \
+  node tools/test_fronts_round_shading_1871.mjs
+selftest "the fronts' round-shading check fires on flat-lit hoods and rolls" \
+  node tools/test_fronts_round_shading_1871.mjs --self-test
+# Round 3 (2026-12-24), the bodies of the rolling stock and road vehicles: the cars' roofs, hoods and
+# tanks drawn as curves at no triangle more on any tier, a finer shape only beside the eye.
+step "1871's cars, horse cars and buggies have round roofs, hoods and tanks and cost no more; the near shapes only beside the eye, never on Light" \
+  node tools/test_bodies_round_1871.mjs
+selftest "the round-bodies check fires on the flat roofs as they were" \
+  node tools/test_bodies_round_1871.mjs --self-test
+# The third round of the same sweep: the generic fronts' curves (window and arcade arches, cornice
+# brackets, awning scallops and rolls) at three levels over the same corners, changed by the draw
+# range alone (city-fronts.js FRONT_LEVELS), measured on the real downtown at seven corners.
+step "the 1871 fronts' curves are finer near the eye, and every tier's fronts draw fewer triangles than before the sweep" \
+  node tools/test_front_levels_1871.mjs
+selftest "the front-level check fires on fronts all left near and on an uncapped near level" \
+  node tools/test_front_levels_1871.mjs --self-test
+
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
 # and the slab dropped off the curb. The test slices the shipped helpers out of
