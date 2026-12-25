@@ -141,7 +141,7 @@ Read the ship shape in plan. A low bow faces the Midway. The deck steps up beyon
 
 ![Carter’s Temple of Mystery · reconstructed exterior](views/carters_mystery_show.jpg)
 
-A striped headdress breaks the upper sign in two. Smaller masks sit above the posters on either side of the ticket booth. The official guide confirms Carter’s show in 1933. The street scene is undated. Its lettering may show a later finish, and the paint is inferred.
+A striped headdress breaks the upper sign in two. A dark winged emblem is painted above each poster case on either side of the ticket booth (the picture here predates T-4593 and still shows the pale masks first drawn there). The official guide confirms Carter’s show in 1933. The street scene is undated. Its lettering may show a later finish, and the paint is inferred.
 
 [The Midway, street photograph](<https://chicagology.com/centuryprogress/1933fair13/>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 

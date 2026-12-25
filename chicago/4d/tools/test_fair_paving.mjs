@@ -73,7 +73,12 @@ print(json.dumps([pack_walk(layer) for layer in json.load(sys.stdin)]))
         assert.ok(attr.array.every(Number.isFinite));
       }
       assert.ok(_confidence.array.every(v=>v===1));
-      assert.ok(geometry.index.array.every((v,i)=>v<position.count && (i>=faces.length || faces[i]===v)));
+      // T-4609: a layer drawn only near the eye (1933's edging, reach-1933.js nearRange) keeps
+      // every triangle but orders them by place, so the triangles are compared as a set.
+      assert.ok(geometry.index.array.every(v=>v<position.count));
+      const triangles=list=>{const out=[];for(let i=0;i+2<list.length;i+=3)out.push(list[i]+','+list[i+1]+','+list[i+2]);return out;};
+      const drawn=new Set(triangles(geometry.index.array));
+      assert.ok(triangles(faces).every(t=>drawn.has(t)));
       for (let i=0; i<coords.length/2; i++) {
         const e=coords[i*2]/100,n=coords[i*2+1]/100;
         assert.equal(position.getX(i),Math.fround(e));

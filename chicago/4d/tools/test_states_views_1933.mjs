@@ -46,7 +46,10 @@ for (const tier of ['full','light']) {
   for (const [i,j,x] of [[0,9,4.626],[1,7,5.847],[1,0,5.922],[2,10,6.873],[2,9,4.578],[3,10,3.765]]) {
     const probe=wall(i,j);
     near(probe(x,1.8).depth,.06);  // lower opening
-    near(probe(x,2.9).depth,.7);   // terrace
+    // T-4601: the lettered front hangs at the edge of the walk, 1.32 m out on the north
+    // wing and 2.28 m on the south; a letter may stand under the ray.
+    const front=probe(x,2.9).depth-(i<2 ? 1.32 : 2.28);
+    assert.ok(front>.05 && front<.1,tier+' terrace front '+front);
     near(probe(x,4.7).depth,.236); // central pier
     for(const side of [-1,1]) {
       const pane=probe(x+side*.95,4.7);

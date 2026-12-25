@@ -5,22 +5,75 @@ import * as THREE from 'three';
 import {electricService} from './rail-service-1933.js';
 import {applySurface1933,GRAVEL} from './ground-materials-1933.js';
 
-function bedTexture(spec) {
-  const width=256, height=128, pixels=new Uint8Array(width*height*4);
-  const [length,breadth]=spec.tie_m;
+// T-4571. One track's width of bed, eight ties long: crushed stone ballast
+// with the ties bedded in it. Every stone is drawn once from a seeded roll,
+// so the bed carries no lattice; the stones wrap at the tile's edges. The
+// ballast is darker with oil and brake dust between the rails and rusty
+// beside them. Stone sizes, tones and staining are estimates.
+function bedTexture(spec,light) {
+  const width=light ? 256 : 512, height=width/2, count=width*height;
+  const [length,breadth,spacing]=spec.tie_m, across=spec.pitch_m, along=spacing*8;
+  const mx=across/width, my=along/height; // metres per pixel
+  let seed=19330601;
+  const roll=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+  const top=new Float32Array(count).fill(-1), tone=new Float32Array(count), tint=new Float32Array(count);
+  // 25 to 60 mm stone, packed: the tallest stone at a pixel shows.
+  const stones=Math.round(across*along/(.045*.045)*2.2);
+  for (let n=0;n<stones;n++) {
+    const cx=roll()*across, cy=roll()*along, r1=.014+.02*roll()**1.5, r2=r1*(.6+.4*roll());
+    const turn=Math.PI*roll(), c=Math.cos(turn), si=Math.sin(turn), power=1.4+roll();
+    const lift=.5+.5*roll(), shade=.8+.36*roll(), warm=.5*(roll()-.5);
+    const rx=Math.ceil(r1/mx)+1, ry=Math.ceil(r1/my)+1;
+    const px=Math.floor(cx/mx), py=Math.floor(cy/my);
+    for (let dy=-ry;dy<=ry;dy++) for (let dx=-rx;dx<=rx;dx++) {
+      const ux=(px+dx+.5)*mx-cx, uy=(py+dy+.5)*my-cy;
+      const u=(ux*c+uy*si)/r1, v=(uy*c-ux*si)/r2;
+      const d=Math.abs(u)**power+Math.abs(v)**power;
+      if (d>=1) continue;
+      const k=((py+dy)%height+height)%height*width+((px+dx)%width+width)%width;
+      const h=lift*Math.sqrt(1-d);
+      if (h>top[k]) { top[k]=h; tone[k]=shade*(.82+.18*Math.sqrt(1-d)); tint[k]=warm; }
+    }
+  }
+  // Each tie its own tone and its own slightly ragged edge.
+  const ties=Array.from({length:8},()=>({shade:.82+.34*roll(),skew:(roll()-.5)*.03,
+    shift:(roll()-.5)*.05,split:roll()<.4 ? roll() : -1}));
+  const fibre=Float32Array.from({length:8*64},()=>roll()-.5);
+  const pixels=new Uint8Array(count*4);
   for (let y=0;y<height;y++) {
+    const v=(y+.5)/height*8, row=Math.floor(v), tie=ties[row];
     for (let x=0;x<width;x++) {
-      const dx=Math.abs((x+.5)/width-.5)*spec.pitch_m;
-      const dy=Math.abs(((y+.5)/height*8)%1-.5)*spec.tie_m[2];
-      const tie=dx<length/2 && dy<breadth/2;
-      const grain=((x*1151+y*391+x*y*7)%47)-23;
-      const chair=Math.abs(dx-spec.gauge_m/2)<.155 && dy<.094;
-      const board=(Math.floor(y/16)*37%19)-9;
-      const streak=((Math.floor(x/24)*11+y*23)%17)-8;
-      const shade=tie ? grain*.43+streak+board : grain;
-      const tint=tie ? (chair ? [61,55,50] : [94,72,54]) : [106,102,96];
-      const i=(y*width+x)*4;
-      for (let c=0;c<3;c++) pixels[i+c]=tint[c]+shade;
+      const k=y*width+x, i=k*4;
+      const sx=((x+.5)/width-.5)*across; // metres from the track's centre
+      const dx=Math.abs(sx-tie.shift), dy=Math.abs((v-row-.5)*spacing-tie.skew*sx);
+      const speck=roll()-.5;
+      // Stain: dark between the rails, rust beside each rail, dust beyond.
+      const off=Math.abs(Math.abs(sx)-spec.gauge_m/2);
+      const oil=Math.max(0,1-Math.abs(sx)/(spec.gauge_m*.42));
+      const rust=Math.max(0,1-off/.22);
+      let r,g,b;
+      if (dx<length/2 && dy<breadth/2) {
+        const plate=off<.1;
+        // The grain runs the tie's length; a check or two splits the end.
+        const line=Math.floor((dy/breadth+.5)*7.99);
+        const grain=fibre[row*64+line*8+Math.floor((sx/across+.5)*7.99)]+.6*fibre[(row*64+line+Math.floor((sx/across+.5)*63.9))%512];
+        const check=tie.split>=0 && Math.abs(dy/breadth-(tie.split-.5)*.6)<.035 && dx>length/2-.5 ? .55 : 1;
+        const edge=Math.min(length/2-dx,breadth/2-dy)<.012 ? .78 : 1;
+        const s=tie.shade*(1+.22*grain+.1*speck)*check*edge*(1-.25*oil);
+        if (plate) { r=62*s+14*rust; g=53*s+5*rust; b=48*s; }
+        else { r=97*s+10*rust; g=76*s+3*rust; b=58*s; }
+      } else {
+        const stone=top[k]>-1;
+        // Deep shadow between stones, and against a tie's side.
+        const beside=dx<length/2+.03 && dy<breadth/2+.035 ? .8 : 1;
+        const s=(stone ? tone[k]*(1+.1*speck) : .58+.1*speck)*beside*(1-.3*oil);
+        r=(124+16*(stone ? tint[k] : 0))*s+22*rust*(stone ? 1 : .5);
+        g=120*s+8*rust*(stone ? 1 : .5);
+        b=(113-14*(stone ? tint[k] : 0))*s;
+      }
+      pixels[i]=Math.max(0,Math.min(255,r));
+      pixels[i+1]=Math.max(0,Math.min(255,g));
+      pixels[i+2]=Math.max(0,Math.min(255,b));
       pixels[i+3]=255;
     }
   }
@@ -30,6 +83,7 @@ function bedTexture(spec) {
   texture.generateMipmaps=true;
   texture.minFilter=THREE.LinearMipmapLinearFilter;
   texture.magFilter=THREE.LinearFilter;
+  texture.anisotropy=light ? 2 : 8;
   texture.needsUpdate=true;
   return texture;
 }
@@ -241,13 +295,16 @@ export function railYards(spec,ground,confidence,detail) {
     confidence?.patch(material);
     // T-4451: the cinder bed between and beside the tracks, as loose stone.
     if (name==='cinders') applySurface1933(material,{layer:GRAVEL,light:detail==='light',wear:true,strength:.9,crack:0,seam:0,oil:.25});
+    // T-4571: a slow change of tone and a second, finer grain in the world's
+    // own metres, so one track's bed does not read as the next one's copy.
+    if (name==='ties') applySurface1933(material,{layer:GRAVEL,light:detail==='light',strength:.3,relief:.6,rough:.3,broad:.22});
     const piece=new THREE.Mesh(geo,material);
     piece.name='context:fair:railway:'+name;
     piece.receiveShadow=true;
     return piece;
   }
   const pieces=[mesh('cinders',cinders,{color:0x625c55,roughness:1}),
-    mesh('ties',bed,{map:bedTexture(spec),roughness:1},uv),
+    mesh('ties',bed,{map:bedTexture(spec,detail==='light'),roughness:1},uv),
     mesh('steel',rails,{color:0x979591,roughness:.43,metalness:.36})];
   if (main.at(-1)?.distance>=5460) {
     const wire=suburbanWire(main,spec.pitch_m,ground,detail==='light');

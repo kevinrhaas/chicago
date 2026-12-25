@@ -15,7 +15,12 @@ const isWater=(e,n)=>field.sample(e,n)<water-.1;
 const terrain={surfaceHeight:field.sample,isWater,walkHeight:(e,n)=>isWater(e,n)?water+4:field.sample(e,n)};
 for(const tier of ['full','light']){
   const flags=[];
-  const {pieces,decks,rails,update}=lagoonBoats(field.sample,null,tier,{fly(...args){flags.push(args)}});
+  const {pieces:all,decks,rails,update,shore}=lagoonBoats(field.sample,null,tier,{fly(...args){flags.push(args)}});
+  // T-4598: the banks ride in the same pieces (context.js adds, counts and picks those) and
+  // are checked by tools/test_shore_1933.mjs; the boats and landings are the rest.
+  const pieces=all.filter(p=>!shore.pieces.includes(p));
+  assert.equal(all.length-pieces.length,shore.pieces.length);
+  assert.equal(shore.pieces.length,3); // the lagoon's banks, the lake's stone, the beach (T-4605)
   assert.equal(flags.length,16);
   assert.equal(flags.find(f=>f[5])?.[5].sheet,1);
   const apron={id:'electrical_court:gate:0',kind:'landing',noFall:true,y:water+.76,
@@ -40,7 +45,7 @@ for(const tier of ['full','light']){
     }
     // Reflection input agrees with the actual boat. Cast from above
     // to distinguish the enclosed canopy from the low open launch.
-    const moving=record.id.startsWith('lagoon_launch_');
+    const moving=record.id.startsWith('lagoon_launch_')||record.id.startsWith('lagoon_gondola_');   // T-4575
     const gate=record.id==='lagoon_gate';
     const shuttle=record.id.startsWith('lagoon_shuttle_');
     assert.equal(hulls.length,gate||shuttle||moving ? 1 : 0);
@@ -64,8 +69,11 @@ for(const tier of ['full','light']){
     }
   }
   // T-4436: the third excursion launch (one draw) adds 572 triangles on light, 925 on full.
-  assert.ok(triangles<=(tier==='light'?21500:35000),tier+' lagoon detail budget');
-  const accessible=pieces.filter(p=>!/^lagoon_(launch|shuttle)_/.test(p.record.id));
+  console.log(tier,'lagoon triangles',triangles);
+  // T-4575: five hired gondolas on the water share one hull and one oar geometry; the pin
+  // moves from 21500 / 35000 to cover their triangles.
+  assert.ok(triangles<=(tier==='light'?26000:39500),tier+' lagoon detail budget');
+  const accessible=pieces.filter(p=>!/^lagoon_(launch|shuttle|gondola)_/.test(p.record.id));
   assert.equal(accessible.length,7);
   for(const {mesh,record} of accessible){
     const ship=record.id==='lagoon_byrd_1933';

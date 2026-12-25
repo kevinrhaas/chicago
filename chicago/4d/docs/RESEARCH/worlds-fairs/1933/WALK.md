@@ -23,6 +23,18 @@ At the [ride stands](STALLS.md#between-the-bus-station-and-the-rides), a paved a
 
 At walking height, plaster grain now varies across long walls. The renderer shifts the sampling position on the existing stucco scan and holds panel joints in place. It uses the same number of texture samples.
 
+### Round 7 surfaces (T-4571)
+
+The round-7 audit walked up to the walls and found that plaster "smears into long streaks close up" (the Sears wall, the Pabst Casino's curved front, a Midway wall). The cause was in the renderer, not in a finish: the grain was laid out from each corner's shading normal, and since round walls were given smoothed normals the three corners of one triangle disagreed. Each face now carries its own flat frame (its facing in 256 compass steps and its tilt), the same at all three corners, so the grain holds its scale on flat and round walls alike. A wall's second axis is exactly plumb, so courses and sheet joints stay level round a drum; each facet of a drum still starts its own run along the wall.
+
+Other changes from the same audit, all estimates with no new source ([LIBERTIES](../../../LIBERTIES.md): L-1933-fair-finishes-4571, L-1933-ground-surfaces-4571):
+
+- **Cement and asphalt.** The long wavy dark lines on the plazas and the Midway are gone. Cement shows tooled joints, 2 m one way and 4 m the other (the module the walks' relief map already had), and each flag is a slightly different pour; this is drawn on the phone's tier too. Cut-in repair patches no longer appear in cement. Asphalt keeps a few short, straight hairlines in some stretches.
+- **Glass by day.** Panes hold the sky: pale toward the horizon, bluer overhead, the ground's tone where a pane looks down, stronger the flatter the view, and present in shade. The Pabst Casino's windows and Time-Fortune's end shop windows, which were lit as glass at night and painted board by day, are glass by day as well.
+- **The Illinois Central bed.** The ties sit in crushed stone drawn stone by stone from one seeded roll, darker between the rails and rusty beside them, in place of a short repeating pattern.
+- **The Seminole Village front.** Its thatched screens read as narrow fronds running down the screen, and its painted banners as scenic paint, in place of one long plank.
+- **The railways' own kit and the south approach.** The Illinois Central electrics, the elevated's viaducts, stations and cars and the Cermak motor coach are steel with timber decks, seats and sashes; the south approach bridge is concrete with cut-stone trim. They had fallen to painted wallboard.
+
 Doors that opened straight onto lawn now have a walk (T-4435). Every building gets a 1.8 m apron; beyond it, a door of the North Beach dressing rooms, Enchanted Island, Travel and Transport, the pageant's toilets, south stage and grandstand or the air show building that faces grass gets a straight 2.4 m footway to the nearest mapped walk, where one lies within 22 m and the line crosses no other building or water (`door_walks`, tools/fair_walks.py; L-1933-door-walks-4435). The Pabst Casino has no walk within reach, most of Travel and Transport's east lawn lies 34 to 46 m from one, and the Electrical Group's shoreline radio booths stand on the bank's slope, where the walks are kept off: those are not linked. The Boy Scouts' tents lose their aprons and stand on the camp's grass.
 
 The banners on the Avenue of Flags no longer end in a ragged red-and-yellow smear: their gold hem now begins at a straight line, and the cloth's painted fraying is not sampled under it (fair-flags-1933.js).
