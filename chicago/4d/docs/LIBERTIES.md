@@ -52698,6 +52698,42 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
 
+### L-1871-far-sign-height-4530 — Where a far shop board hangs below the upper windows
+
+**Decision:** A shop board drawn on a far front (beyond the detail ring, which on phones is most of Lake Street) hangs from just above the shop's door head up to 3 cm under the first upper storey's sills, and shrinks from 0.61 m to as little as 0.40 m where that band is narrow. Its lettering is fitted to the board it gets. The near fronts keep their own boards.
+**Evidence:** The tenants and their trades are the directory's (L-1871-lake-shops-4481 and the storefront names of T-4120). No photograph of these far fronts is read for the board's height; the band it fills is the stand-in front's own, between its shop cornice and its first upper sills (city_context_emit.py storey bands).
+**What is reconstructed:** The exact mounting height, the 3 cm clearance, the board's depth on each far front and the 0.40 m least height. The tenant names on the boards keep their directory evidence.
+**How to resolve:** Read a board's top against the sills in a dated photograph of the front, where one exists, and set that front's board from it.
+**Ticket:** T-4530.
+**Recorded:** 2026-12-24.
+
+### L-1871-depot-stands-4531 — The omnibus and three hacks waiting at the Great Central Depot
+
+**Decision:** One Parmelee omnibus and three hacks stand in the carriage way along the passenger house's east front, each the town's own period vehicle with its pair and driver, spaced to leave the three east doors and a lane to the shed wall clear. They replace the stand-in boxes drawn there before.
+**Evidence:** Edwards 1871: Parmelee's omnibuses run "to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train". The hack rates of the 1871 ordinances (L-1871-hacks-4141) and the omnibus runs (L-1871-omnibus-runs-3898).
+**What is reconstructed:** The stand's place, how many vehicles wait, their order, which way they face, the omnibus's board and the fact that they stand all day.
+**How to resolve:** A dated view of the depot's front, or an ordinance naming its stand, would set the place and the number.
+**Ticket:** T-4531.
+**Recorded:** 2026-12-24.
+
+### L-1871-seminary-verge-4533 — The rank grass along the Seminary's open ground, and neighbouring street trees
+
+**Decision:** Where the open ground about the Chicago Theological Seminary meets the Washington Street and Reuben Street walks, a strip of weeds and rank grass four to eight metres wide runs along the walk and fades over 3.5 m into the bare earth. The ground stays open. Separately, the 1871 street and yard trees are dealt their drawn crown so that a tree's near neighbours (within 14 m) do not repeat it where another crown is free; a tree keeps its authored crown otherwise.
+**Evidence:** Andreas (vol. 2, p. 438) places the Seminary's ground, Philo Carpenter's 1862 gift on the north-west corner of Ashland and Warren avenues. No source describes the ground's surface or plants it. The trees' places are unchanged (L-1871-outer-street-trees-3885).
+**What is reconstructed:** The strip, its width, its ragged inner edge, the weeds themselves, and which of the three drawn crowns each tree shows.
+**How to resolve:** A view of the Seminary's corner before 1871 would show its ground; a dated photograph of a planted street would show how alike its trees grew.
+**Ticket:** T-4533.
+**Recorded:** 2026-12-24.
+
+### L-1835-walk-in-4579 — Walking into the 1835 houses, stores and taverns
+
+**Decision:** Every 1835 building its archetype generator draws can be entered from the street at its drawn door, on a computer and a phone. Its rooms are those the 1835 room planner already lays out for it (L-interiors-generated-4055); they now stand inside the drawn building and are furnished from the 1835 room library. Pieces with a 3D model draw it on computers: a Windsor side chair from the Art Institute of Chicago's 1952.922 (D. E. Cutter, 1800-25), and ten pieces made from AI-drawn reference pictures (L-furniture-collection-4449): a barrel, a writing table, a kitchen dresser, a high stool, a trestle table, a settle, a sideboard, a plain table, a water pail and a wood box. Phones keep the procedural pieces.
+**Evidence:** The outside of each building is its own record's (doors, windows, storeys and roof as drawn). The museum chair is dated and measured by its museum; the drawn pieces are scaled to the heights the room library gives their kinds. No 1835 Chicago inventory, floor plan or interior view is used.
+**What is reconstructed:** Every room, partition, stair, use, finish, light and piece of furniture, and where each stands. Neither the museum chair nor any drawn piece is claimed to have stood in Chicago or at any address. The drawn references are reconstructions, not evidence. The opened door's leaf and its swing are illustrative.
+**How to resolve:** Compare with a dated Chicago or Old Northwest interior description, probate inventory or floor plan of the 1830s for the same kind of building, and replace the rooms or pieces that disagree.
+**Ticket:** T-4579.
+**Recorded:** 2026-12-24.
+
 ### L-1871-surfaces-interiors — Wood grain, floor boards and cloth in the 1871 rooms
 
 **Decision:** Draw the furniture's wood with its grain along each leg, rail, stile, spindle and board, lay every floor and wall board as its own board, and let a cloth swing out as it falls over an edge.
@@ -52757,4 +52793,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **What is reconstructed:** The lids' lines are read off each face's own lid edges over its globe and arched to the corners by one rule for everyone. How dark the shade is, and the bright tear line drawn along the lower lid, are the same for everyone, not measured from anyone's eye.
 **How to resolve:** Compare close-ups against period portraits under known light.
 **Ticket:** T-4298.
+**Recorded:** 2026-12-24.
+
+### L-1893-carved-round-4576 — 1893's statues, domes and turned work modelled round, and the shapes that modelling had to choose
+
+**Decision:** Pieces of the 1893 fair that were drawn from sticks, cones, boxes or a few flat courses are modelled as round, carved or turned forms at the same places, heights and outlines: the Columbus Quadriga, the Peristyle's rooftop statues and the Administration Building's winged groups; the Lion Fountain's lions, eagles and festoons, the electric fountains' and basin terraces' balusters and the lamp globes; Diana and the roof figures on Agriculture and the statues, columns and arches of Machinery Hall; the domes, drums, figures and eagles of Choral Hall, Horticulture, Government, the Woman's Building, Illinois and Fisheries; the state buildings' domes, columns, posts and carved masses; domes and curved roofs of the foreign pavilions; the Midway's minarets, domes, vases and round towers, the Ferris Wheel's rims, and the Ice Railway and Captive Balloon park built as framed timber; the battleship Illinois, the Naval Pier, the caravels and the Viking ship's boats and gear; the carved poles, canoes, wigwams and big house roof on the South Pond, and the Forestry Building's trunks. Guatemala's four caps keep the eight facets with hip ridges that plate 78 of the Official Views shows and only curve in profile.
+**Evidence:** The sources already cited for each piece in docs/RESEARCH/worlds-fairs/1893/ (WHITE-CITY, ELEVATIONS, AMERICAS, GERMANY, MIDWAY, SHOWS-MIDWAY, NAVAL, PEOPLES-VILLAGES) fix where each stands, how high it rises and its outline; Arnold and Higinbotham, Official Views (`official_views_columbian_1893`), plate 78 for the Guatemala caps. Diana is Augustus Saint-Gaudens' first Madison Square Garden figure, moved to the Agricultural Building for the fair; she is an archer in every version of the work, and no fair photograph in the record resolves her bow at this size.
+**What is reconstructed:** All modelling inside those outlines: the statues' gowns, tunics, mantles, heads without faces and the feathering of wings; the lions' manes, the eagles' beaks and feather counts; the profile of the turned balusters; Diana's bow and arrow, their size and angle; the figures and eagles on the lagoon halls; the curve each dome takes between its measured heights; the Ice Railway and balloon park sheds' sills, corner boards, plank doors and two sashes, the trestle's braces, the fences' posts and cap boards, the gate boards lettered ICE RAILWAY and CAPTIVE BALLOON (the balloon board now blue, where its red read as brick) and the darker timber tints, which add to L-1893-midway-rides-4412; the Japanese Bazaar's timber paints; the Illinois's cowl ventilators, cranes, davits, boats' thwarts and gun bores, the caravels' furled sails and strakes, the Viking's two rowing boats and steering oar; and on the South Pond the poles' taper, cedar grain, drying checks, weathering and worn paint bands, the canoes' round hulls, the wigwams' bark and the big house's roof boards. No crest or carved figure is drawn on any pole: PEOPLES-VILLAGES.md records that none can be drawn from the sources held.
+**How to resolve:** Compare each piece with a close photograph of it (the sculpture plates in the Official Views and Shepp, Jackson's views of the Court, the Smithsonian and Field Museum records for the villages) and remodel what the picture shows; for the poles, only from a view that identifies the pole.
+**Ticket:** T-4576.
 **Recorded:** 2026-12-24.

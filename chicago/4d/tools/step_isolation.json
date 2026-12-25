@@ -5386,6 +5386,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_human_underarm_raise.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_people_momentum.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6543,6 +6547,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_routes_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_sculpture_skin_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8470,6 +8478,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_round_profile_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_route_jobs.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8675,6 +8687,10 @@
       "wrote_ignored": []
     },
     "tools/test_state_pavilions_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_state_turned_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

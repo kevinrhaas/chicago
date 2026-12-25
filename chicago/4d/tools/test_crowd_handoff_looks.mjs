@@ -46,6 +46,7 @@ const { COMPLEXION_TINT } = await import(new URL('js/human-looks.js', web));
 const { HAIR_COLOURS } = await import(new URL('js/human-hair-styles.js', web));
 const { HumanActor } = await import(new URL('js/humans.js', web));
 const { parseVariationKit } = await import(new URL('js/human-variation.js', web));
+const GW = await import(new URL('js/garment-weather.js', web));  // T-4328
 hooks.deregister();
 
 let checks = 0;
@@ -197,7 +198,11 @@ async function walk(who, i) {
       // can alias; the crowd draws that mean): the ground mixed toward the figure's colour.
       const f = o.material.userData?.chiFinery, c = o.material.color.toArray();
       const k = f?.pat?.[0] > 0 ? FABRIC_MEAN[f.pat[0] - 1] * f.pat[2] : 0;
-      out.set(o.material.name, c.map((x, i) => x + (f?.patRgb?.[i] - x) * k || x));
+      const drawn = c.map((x, i) => x + (f?.patRgb?.[i] - x) * k || x);
+      // T-4328: and as the person's weather leaves it, on average (garment-weather.js), which the
+      // middle body and the card draw from the same state.
+      const g = actor.garmentWeather?.garment(o.material.name);
+      out.set(o.material.name, g ? GW.weatheredColour(g, drawn) : drawn);
     });
     return out;
   }
