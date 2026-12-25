@@ -310,10 +310,11 @@ export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGroun
       }
       if (!fend) return false;
     }
-    const d = FEND_M_S * dt;
-    for (const x of [d * 0.6, 0, -d * 0.6]) {
+    // sliding along it she keeps the way of her old top speed; else at a walk
+    const d = FEND_M_S * dt, slide = Math.min(speed, 0.5 * (rules?.kinds?.[craft.kind] ?? DEFAULT_KIND).max_speed_m_s);
+    for (const x of [slide * dt, d * 0.6, 0, -d * 0.6]) {
       if (!free(x, fend.side * d)) continue;
-      speed = Math.min(speed, FEND_M_S);
+      speed = Math.min(speed, Math.max(x / dt, FEND_M_S));
       craft.move({ e: p.e + fe * x + fn * fend.side * d, n: p.n + fn * x - fe * fend.side * d, bearing: p.bearing }, { speed, rudder });
       return true;
     }
