@@ -5,7 +5,7 @@
  * The bays are fitted to the card across the traced width. See BURNHAM.md. */
 import { facadeFrame } from './exhibition-facades-1933.js';
 
-const white='#fff8e6', silver='#cfd6d4', ash='#a9b2b2', dark='#243849', shade='#383738', chrome='#bfc8c5';
+const white='#fff8e6', silver='#e3e7e2', ash='#a9b2b2', dark='#243849', shade='#383738', chrome='#bfc8c5';
 
 export function drawAdministrationFront(record,datum,bottom,api) {
   const {strip,slab,vertex,light}=api, frame=facadeFrame(datum,api);
@@ -43,7 +43,7 @@ export function drawAdministrationFront(record,datum,bottom,api) {
       for(const u of [-pitch/2+.1,-.42,.42,pitch/2-.1])
         if(!light || Math.abs(u)<1) ledge(x+u-.035,x+u+.035,lip+.42,h-.25,chrome,.04,ash);
       // The sash, deep between the fins, with its cross bars.
-      panel(x-slot,x+slot,.19,lip,'#39474b',-deep+.02);
+      panel(x-slot,x+slot,.19,lip,'#22303a',-deep+.02);
       for(let y=2.45;y<lip-.4;y+=2.2) panel(x-slot,x+slot,y,y+.07,chrome,-deep+.05);
       if(!light) for(const u of [-slot+.04,slot-.04]) panel(x+u-.03,x+u+.03,.19,lip,chrome,-deep+.05);
       if(door) {
