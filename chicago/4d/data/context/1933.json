@@ -12,9 +12,11 @@
     "century_of_progress_1933_official_guide",
     "century_progress_visitor_guide_june_1933",
     "chicago_building_footprints_2026",
+    "chicago_century_of_progress_events_1933",
     "chicago_downtown_survey_1933",
     "chicago_landmarks_motor_row_district",
     "chicago_landmarks_soldiers_home",
+    "chicago_plan_commission_outer_drive_1929",
     "chicago_soldiers_home_parcel",
     "chicago_tribune_1922_07_06_pullman_wrecked",
     "chicago_tribune_field_1905_prairie_1935_1955",
@@ -34,6 +36,7 @@
     "chicagology_donnelley_aerial_1935",
     "chicagology_edson_keith_1906_esther_club",
     "chicagology_field_school_prairie",
+    "chicagology_getting_to_the_fair_1933",
     "chicagology_mcbirney_1625_lifespan",
     "chicagology_mercy_hospital",
     "chicagology_plymouth_old_st_marys",
@@ -46,6 +49,7 @@
     "commons_overton_hygienic_2008",
     "commons_quinn_chapel_2013",
     "commons_victory_monument_2007",
+    "cpl_lake_shore_drive_streets",
     "crt_worlds_fair_service_1933",
     "gatlin_programme_1919_field_jr_plate",
     "ghm_george_glessner_ic_train_18th",
@@ -78,6 +82,7 @@
     "jevne_almini_1866_plymouth_congregational_plate",
     "kaufmann_fabry_century_progress_panorama_1933",
     "koss_century_progress_panorama_1933",
+    "leif_ericson_drive_tribune_1927",
     "levy_1812_prairie_photo",
     "loc_chicago_white_pages_1932_m_z",
     "loc_chicago_white_pages_1933_09_lyngd_z",
@@ -4808,6 +4813,729 @@
           -7132.99,
           "illinois_central_rail",
           "Illinois Central Railroad corridor"
+        ]
+      ]
+    },
+    {
+      "id": "park_drives",
+      "width_m": 13.6,
+      "lift_m": 0.02,
+      "color": "#5f5c58",
+      "map_street": true,
+      "width_note": "The Inner Drive's band; the East Drive in Grant Park is drawn 30.5 m wide.",
+      "width_confidence": "reconstructed",
+      "rows": [
+        [
+          1705.04,
+          -2946.68,
+          1704.18,
+          -2994.29,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1704.18,
+          -2994.29,
+          1826.86,
+          -3203.18,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1826.86,
+          -3203.18,
+          1840.54,
+          -3243.84,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1840.54,
+          -3243.84,
+          1870.99,
+          -3353.1,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1870.99,
+          -3353.1,
+          1874.17,
+          -3369.92,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1874.17,
+          -3369.92,
+          1873.27,
+          -3425.66,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1873.27,
+          -3425.66,
+          1875.52,
+          -3487.34,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1875.52,
+          -3487.34,
+          1926.94,
+          -3654.6,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1926.94,
+          -3654.6,
+          1984.26,
+          -3831.05,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1984.26,
+          -3831.05,
+          2010.51,
+          -3945.0,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          2010.51,
+          -3945.0,
+          2028.14,
+          -4005.95,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          2028.14,
+          -4005.95,
+          2055.01,
+          -4081.05,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          2055.01,
+          -4081.05,
+          2055.45,
+          -4102.97,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          2055.45,
+          -4102.97,
+          2051.82,
+          -4184.1,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          2051.82,
+          -4184.1,
+          2054.48,
+          -4227.72,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          2054.48,
+          -4227.72,
+          2131.99,
+          -4490.46,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          2131.99,
+          -4490.46,
+          2225.09,
+          -4797.25,
+          "inner_drive",
+          "Inner Drive"
+        ],
+        [
+          1440.0,
+          -2090.0,
+          1434.29,
+          -2116.12,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1434.29,
+          -2116.12,
+          1431.9,
+          -2135.12,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1431.9,
+          -2135.12,
+          1431.74,
+          -2154.14,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1431.74,
+          -2154.14,
+          1433.92,
+          -2168.53,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1433.92,
+          -2168.53,
+          1438.28,
+          -2183.06,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1438.28,
+          -2183.06,
+          1445.29,
+          -2199.56,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1445.29,
+          -2199.56,
+          1479.42,
+          -2269.52,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1479.42,
+          -2269.52,
+          1487.59,
+          -2290.03,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1487.59,
+          -2290.03,
+          1494.58,
+          -2310.98,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1494.58,
+          -2310.98,
+          1500.38,
+          -2332.38,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1500.38,
+          -2332.38,
+          1506.98,
+          -2362.75,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1506.98,
+          -2362.75,
+          1511.13,
+          -2390.31,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1511.13,
+          -2390.31,
+          1513.7,
+          -2417.12,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1513.7,
+          -2417.12,
+          1520.88,
+          -2457.62,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1520.88,
+          -2457.62,
+          1538.97,
+          -2536.12,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1538.97,
+          -2536.12,
+          1568.62,
+          -2645.73,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1568.62,
+          -2645.73,
+          1606.14,
+          -2767.56,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1606.14,
+          -2767.56,
+          1627.47,
+          -2840.69,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1627.47,
+          -2840.69,
+          1638.62,
+          -2872.38,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1638.62,
+          -2872.38,
+          1651.05,
+          -2895.91,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1651.05,
+          -2895.91,
+          1660.03,
+          -2907.06,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1660.03,
+          -2907.06,
+          1677.12,
+          -2924.54,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          1677.12,
+          -2924.54,
+          1705.04,
+          -2946.68,
+          "inner_north",
+          "Inner Drive"
+        ],
+        [
+          2225.09,
+          -4797.25,
+          2264.32,
+          -4946.95,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2264.32,
+          -4946.95,
+          2273.7,
+          -4990.7,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2273.7,
+          -4990.7,
+          2278.97,
+          -5024.69,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2278.97,
+          -5024.69,
+          2282.58,
+          -5070.62,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2282.58,
+          -5070.62,
+          2288.02,
+          -5174.14,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2288.02,
+          -5174.14,
+          2290.11,
+          -5320.94,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2290.11,
+          -5320.94,
+          2292.34,
+          -5382.5,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2292.34,
+          -5382.5,
+          2296.07,
+          -5426.33,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2296.07,
+          -5426.33,
+          2300.7,
+          -5453.59,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2300.7,
+          -5453.59,
+          2310.88,
+          -5491.56,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2310.88,
+          -5491.56,
+          2420.48,
+          -5814.56,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2420.48,
+          -5814.56,
+          2448.75,
+          -5902.88,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2448.75,
+          -5902.88,
+          2458.09,
+          -5928.39,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2458.09,
+          -5928.39,
+          2470.56,
+          -5956.59,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2470.56,
+          -5956.59,
+          2495.12,
+          -6003.94,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2495.12,
+          -6003.94,
+          2625.73,
+          -6231.12,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2625.73,
+          -6231.12,
+          2682.39,
+          -6322.5,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2682.39,
+          -6322.5,
+          2792.55,
+          -6491.45,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2792.55,
+          -6491.45,
+          2811.16,
+          -6513.72,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2811.16,
+          -6513.72,
+          2825.36,
+          -6527.39,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2825.36,
+          -6527.39,
+          2841.0,
+          -6540.12,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2841.0,
+          -6540.12,
+          2871.28,
+          -6562.78,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2871.28,
+          -6562.78,
+          2898.81,
+          -6581.69,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2898.81,
+          -6581.69,
+          2920.62,
+          -6595.12,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2920.62,
+          -6595.12,
+          2937.88,
+          -6603.42,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2937.88,
+          -6603.42,
+          2947.06,
+          -6608.91,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          2947.06,
+          -6608.91,
+          2988.0,
+          -6642.0,
+          "inner_south",
+          "Inner Drive"
+        ],
+        [
+          3091.6,
+          -6800.3,
+          3139.42,
+          -6877.16,
+          "eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          3139.42,
+          -6877.16,
+          3290.836,
+          -7137.0,
+          "eriksen_south",
+          "Leif Eriksen Drive"
+        ],
+        [
+          1721.0,
+          -1965.0,
+          1721.0,
+          -2046.0,
+          "east",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1721.0,
+          -2030.0,
+          1707.06,
+          -2045.2,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1707.06,
+          -2045.2,
+          1697.31,
+          -2051.39,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1697.31,
+          -2051.39,
+          1680.39,
+          -2058.86,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1680.39,
+          -2058.86,
+          1672.09,
+          -2063.53,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1672.09,
+          -2063.53,
+          1664.36,
+          -2069.14,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1664.36,
+          -2069.14,
+          1653.81,
+          -2079.31,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1653.81,
+          -2079.31,
+          1647.89,
+          -2087.08,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1647.89,
+          -2087.08,
+          1641.09,
+          -2100.02,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1641.09,
+          -2100.02,
+          1637.93,
+          -2109.5,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1637.93,
+          -2109.5,
+          1632.7,
+          -2132.0,
+          "east_west_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1721.0,
+          -2030.0,
+          1735.21,
+          -2045.48,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1735.21,
+          -2045.48,
+          1746.05,
+          -2052.8,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1746.05,
+          -2052.8,
+          1770.17,
+          -2065.95,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1770.17,
+          -2065.95,
+          1778.79,
+          -2072.59,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1778.79,
+          -2072.59,
+          1786.35,
+          -2080.17,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1786.35,
+          -2080.17,
+          1795.67,
+          -2093.02,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1795.67,
+          -2093.02,
+          1802.19,
+          -2105.72,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1802.19,
+          -2105.72,
+          1805.86,
+          -2118.0,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
+        ],
+        [
+          1805.86,
+          -2118.0,
+          1808.5,
+          -2136.0,
+          "east_east_leg",
+          "Outer Drive (East Drive)"
         ]
       ]
     }
@@ -57645,7 +58373,7 @@
     ],
     [
       "can",
-      2047.89,
+      2048.6,
       -3984.43,
       0.8,
       0,
@@ -68195,32 +68923,12 @@
     ],
     [
       "hedge",
-      2372.55,
-      -2663.98,
+      2372.93,
+      -2662.77,
       0.55,
       287.44,
       null,
-      11.6,
-      0.62
-    ],
-    [
-      "hedge",
-      2363.97,
-      -2680.33,
-      0.55,
-      302.31,
-      null,
-      13.55,
-      0.62
-    ],
-    [
-      "hedge",
-      2356.91,
-      -2696.9,
-      0.55,
-      277.63,
-      null,
-      11.58,
+      9.08,
       0.62
     ],
     [
@@ -68241,16 +68949,6 @@
       334.08,
       null,
       4.44,
-      0.62
-    ],
-    [
-      "hedge",
-      2350.43,
-      -2702.99,
-      0.55,
-      95.8,
-      null,
-      11.85,
       0.62
     ],
     [
@@ -68308,46 +69006,6 @@
       2356.58,
       -2651.14,
       0.86,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "deciduous",
-      2355.27,
-      -2685.25,
-      8.72,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      2354.84,
-      -2683.97,
-      1.12,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      2354.25,
-      -2686.14,
-      0.95,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      2356.59,
-      -2685.49,
-      1.04,
       0,
       null,
       0,
@@ -68472,6 +69130,16 @@
       null,
       0,
       0
+    ],
+    [
+      "flowerbed",
+      2345.32,
+      -2674.81,
+      0.42,
+      177.79,
+      "#d9704f",
+      3.4,
+      1.5
     ],
     [
       "hedge",
@@ -69515,16 +70183,6 @@
     ],
     [
       "hedge",
-      1880.08,
-      -3369.14,
-      0.55,
-      265.09,
-      null,
-      13.44,
-      0.62
-    ],
-    [
-      "hedge",
       1881.73,
       -3386.49,
       0.55,
@@ -69654,86 +70312,6 @@
       0
     ],
     [
-      "deciduous",
-      1863.72,
-      -3370.29,
-      8.39,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      1862.61,
-      -3369.52,
-      1.17,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      1863.62,
-      -3371.64,
-      0.77,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      1864.81,
-      -3369.5,
-      1.16,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      1878.03,
-      -3479.02,
-      1.7,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      1879.07,
-      -3479.52,
-      1.2,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      1878.0,
-      -3477.87,
-      0.8,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
-      "shrub",
-      1877.12,
-      -3479.72,
-      1.01,
-      0,
-      null,
-      0,
-      0
-    ],
-    [
       "shrub",
       1837.18,
       -3440.91,
@@ -69768,6 +70346,46 @@
       1837.06,
       -3439.77,
       1.18,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1824.84,
+      -3404.86,
+      9.09,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      1825.39,
+      -3403.63,
+      0.95,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      1823.51,
+      -3405.1,
+      0.9,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      1825.86,
+      -3405.75,
+      0.98,
       0,
       null,
       0,
@@ -70269,16 +70887,6 @@
       -3689.36,
       0.42,
       174.21,
-      "#d9704f",
-      3.4,
-      1.5
-    ],
-    [
-      "flowerbed",
-      1956.8,
-      -3738.28,
-      0.42,
-      260.49,
       "#d9704f",
       3.4,
       1.5

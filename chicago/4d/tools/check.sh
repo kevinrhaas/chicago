@@ -10677,5 +10677,19 @@ step "1933 lagoon: the floodlit fronts whose light the water carries are the one
 step "1933 small city pieces, rails and walks near the eye are all drawn, each once, and the far ones are not (T-4609)" \
   node tools/test_reach_1933.mjs
 
+# Round 9 (T-4600, T-4603, T-4604, T-4608): the new 1933 modules' own tests, each a second or
+# two, and the Greyhound lanes' clearance (the planting of T-4608 stood in them until the
+# fold). Added at the end to keep earlier steps in their --part k/N slots.
+step "1933 Belgian and Moroccan villages stand on their plots, clear of each other and of the walks into them (T-4600)" \
+  node tools/test_villages_1933.mjs
+step "1933 Fort Dearborn, the Lincoln group and the Sinclair rock keep their logs, openings and outlines (T-4604)" \
+  node tools/test_history_group_1933.mjs
+step "1933 south end: the exhibited trains, Home Planning, Johns-Manville and the Air Show keep their fronts (T-4603)" \
+  node tools/test_south_fronts_1933.mjs
+step "1933 hall borders, hedges and beds keep off walks, doors and stands (T-4608)" \
+  node tools/test_fair_grounds_1933.mjs
+step "1933 Greyhound lanes are clear of every wall, post and planting along both circuits (T-4575, T-4608)" \
+  node tools/test_bus_service_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

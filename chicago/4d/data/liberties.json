@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1805,
+  "count": 1808,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -108249,6 +108249,108 @@
       ],
       "work_refs": [
         "T-4608"
+      ]
+    },
+    {
+      "id": "L-1933-outer-drive-4610",
+      "title": "The Outer Drive in Grant Park and the half-moon before the Field Museum",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The Outer Drive (\"East Drive\" on the 1933 road map) runs down Grant Park by the lake as one asphalt roadway 30.48 m wide between walks of 6.1 m, from the park's north edge in the scene to n −2046. There it parts into two curved legs 15 m wide that meet the museum's front road, with a lawn half-moon between them. Single-globe park lamps stand every 30 m at the kerbs, and light at dusk with the fair's own lamps, as Grant Park's other lamps now do. Seventh Street and the fountain's east walk now run on to it. The park's other drive is named the Inner Drive, not Columbus Drive."
+        },
+        {
+          "label": "Evidence",
+          "text": "Chicago Plan Commission. The Outer Drive along the Lake Front, Chicago (a 100-foot roadway and two 20-foot walks south of Randolph Street); U.S. Lake Survey. Chicago Harbor, chart 752, July 1933 (the line, the parting and the half-moon, Seventh Street reaching the drive); Rand McNally & Company. Cities Service Pictorial Road Map: Chicago and… (the name East Drive); Chicago: A Century of Progress, 1833-1933 (the inner drive was to be dedicated as Columbus Drive on 3 August 1933)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The legs' width, rounding and walks, read by eye from the chart's double line; kerbs, paving, lamp form and spacing; that the 1929 widths hold as far as the museum. The line is good to a few metres."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A South Park Commissioners' plan of the Field Museum approach, or a 1933 aerial photograph of Grant Park."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4610"
+      ]
+    },
+    {
+      "id": "L-1933-inner-drive-through-4610",
+      "title": "The Inner Drive carried round the whole fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The fair's west fence and the Inner Drive”, whose Inner Drive ran only from 18th to 27th Street. The drive now runs from Grant Park under the Roosevelt Road viaduct, past the Field Museum and Soldier Field, along the fair's fence, past 31st Street and the Travel and Transport Building, and joins the South Entrance approach at n −6642. Leif Eriksen Drive goes on from the Oakwood turn to the scene's south edge. All are 14 m wide with 0.3 m kerbs. The railway side has a 2.4 m walk and lamps every 48 m, open at the parking entrances and the 23rd Street forecourt. One viaduct bent was moved off the roadway. Six shrubs, borders and beds that stood on the drawn drive were removed."
+        },
+        {
+          "label": "Evidence",
+          "text": "U.S. Lake Survey. Chicago Harbor, chart 752, July 1933 and Rand McNally & Company. Cities Service Pictorial Road Map: Chicago and… (a continuous road outside the fair's west side, rejoining Leif Eriksen Drive south of the South Entrance and going on south); Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (the name, to about 27th Street, and a walk over the drive at 31st Street); A Century of Progress. Official Guide, Book of the Fair p. 143 (no private vehicles inside)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Width, paving, kerbs, walk and lamps. The line is set 5 to 20 m from the chart's where that would run on the model's stadium walk, the fence, the ballast or the 31st Street walk's posts. That through traffic went this way is an inference from the maps."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A park board plan or an aerial photograph of 1933 along the fair's west side; a newspaper notice of the route for motorists."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4610"
+      ]
+    },
+    {
+      "id": "L-1933-drive-traffic-4610",
+      "title": "Private cars on the public drives",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "About 175 private cars, sedans and coupes, run on the Inner Drive, on Leif Eriksen Drive south of the fair, and on the Outer Drive and round the half-moon in two lanes one way. They keep to the right, about one to 95 m of lane at up to some 27 mph, stop for people in the road, and turn back at the scene's edges. There are no trucks, parked cars or buses on them. Inside the fair only official vehicles run, as before."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair p. 143; Chicago Tribune, 19 April 1933, transcribed in \"Getting to the Fair\"… (cars set passengers down before the Field Museum, no parking there; the parking was reached from the Inner Drive); Chicago Plan Commission. The Outer Drive along the Lake Front, Chicago (boulevard traffic kept apart from commercial traffic)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The number, makes, colours, speed and lanes of the cars; the one-way circuit of the half-moon; that no truck used the drives."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1933 traffic count or a photograph of either drive during the fair."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4610"
       ]
     },
     {
