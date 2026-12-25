@@ -46,12 +46,15 @@ const NAMED = [
   [/hotel_59th|hotel_ingram|yards:brick|neighbors:[^:]+:\d+:\d+:brick/, FAMILY.brick],
   [/neighbors:[^:]+:\d+:\d+:frame|neighbors:cottage|yards:frame|worlds_inn/, FAMILY.frame],
   [/cobb_lecture_hall|divinity_hall|graduate_hall|hotel_epworth/, FAMILY.stone],
-  [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893/, FAMILY.signpaint],
+  // T-4619: the Ferris Wheel car's inside is painted joinery seen from an arm's length; by colour
+  // alone its cream posts took clapboard and its ochre lining coursed stone, magnified.
+  [/fair_directions_1893|tea_boards_1893|midway_services_1893|basin_lawn_notice_1893|ferris-wheel-1893:cabin$/, FAMILY.signpaint],
   [/crossing:timber|context:fair:boat:|gondola|viking|landing|context:fair:lake:|edges1893:(stands|fence|gate)|yards:shed|villages1893|australian|rolling-chair-stations|rolling_chair_office|terminal-sheds|intramural-stations|wild_west|siam/, FAMILY.wood],
   [/captive-balloon/, FAMILY.cloth],
 ];
-/** Never patched: people, plants, cloth, flags, water, light and effects. */
-const SKIP = /(^|[:_-])(figures?|attendants?|people|crowd|visitors?|trees?|palms?|flowers?|hedges?|grass|lawns?|plants?|flags?|us_flag|bunting|banners?|rope|cloth|awnings?|water|ripples|wake|spray|jets?|glow|lamp-light|illumination|fireworks?|smoke|steam|shadows?|sky|name-cards)([:_-]|$)/i;
+/** Never patched: people, plants, cloth, flags, water, light and effects; and (T-4619) the Ice
+ *  Railway's sheet of ice and its snow, which are no building material. */
+const SKIP = /(^|[:_-])(figures?|attendants?|people|crowd|visitors?|trees?|palms?|flowers?|hedges?|grass|lawns?|plants?|flags?|us_flag|bunting|banners?|rope|cloth|awnings?|water|ripples|wake|spray|jets?|glow|lamp-light|illumination|fireworks?|smoke|steam|shadows?|sky|name-cards|ice-floor)([:_-]|$)/i;
 
 export function familyOf(name) {
   for (const [re, family] of NAMED) if (re.test(name)) return family;

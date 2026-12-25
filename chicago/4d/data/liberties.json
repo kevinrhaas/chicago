@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1822,
+  "count": 1825,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -108891,6 +108891,120 @@
       ],
       "work_refs": [
         "T-4610"
+      ]
+    },
+    {
+      "id": "L-1893-ferris-cabin-4619",
+      "title": "Inside a Ferris Wheel car: how the forty chairs stand, who rides, the conductor's place and the visitor's",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The car a visitor rides in has forty revolving wire chairs in four rows of ten, two rows a side with an aisle from door to door; each chair is a floor plate, a post, a round wooden seat and a hooped wire back, left turned a little as its last rider left it. Seventeen chairs are taken (twelve on the light grade) by seated fairgoers in the fair's own dress, and a conductor stands beside the north door. The visitor stands at the sill of the fourth east window, with an empty chair behind them and one empty at each elbow, and first looks south of east between the rim and the next car. The other thirty-five cars stay closed masses, as before. The car's posts and lining are drawn as smooth paint."
+        },
+        {
+          "label": "Evidence",
+          "text": "Chicago Tribune, June 18, 1893, account of the Ferris Wheel on the Midway…, How Passengers Are Carried: \"It has a door and five broad plate glass windows on each side. It contains forty revolving chairs, made of wire and screwed to the floor.\" and \"It is provided with a conductor to open the doors, preserve order, and give information.\" The car's size (27 by 13 by 9 feet) is from the same account."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The chairs' arrangement, pattern, size and the way each is turned; how many are taken, by whom and in what dress; the conductor's place, dress and that he stands; the visitor's standing place and first look. The account says \"the windows will be covered with an iron grating\"; neither the grating nor the plate glass is drawn, so the view out is open."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph or engraving of a car's interior in 1893 (the builder's or a guide's) would fix the chairs' pattern and arrangement and whether the grating was fitted."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's ferris cabin 1893 code, the walkthrough's ferris wheel 1893 code, the rides 4619 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4619"
+      ]
+    },
+    {
+      "id": "L-1893-ice-sheet-4619",
+      "title": "The Ice Railway's trough: a polished sheet of ice, snow on the boards, and the haul cable lying on the climb",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The floor of the Ice Railway's trough is a sheet of ice of its own: glossy, pale, with two darker lanes where the sleds' runners go and frosted patches between. Snow lies along the tops of the side boards and is banked against their inner faces. The haul cable follows the slope of the climb. Before, the ice was a pale top face in the halls' batch and was drawn as coursed stone, and the cable was drawn level in four-metre lengths and showed as dashes."
+        },
+        {
+          "label": "Evidence",
+          "text": "“The Midway's Ice Railway and Captive Balloon: where each stands in its lot, the trestle, the sleds, the balloon, and the visitor's turn at the brake or the winch” records what is attested of the ride (Wade's handbook pp. 214-215 and the Chicago Dispatch: a track with artificial ice). No source describes the look of the ice."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The ice's colour, gloss, runner lanes and frost; the snow and where it lies; the cable's section."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the Ice Railway's track in the summer of 1893."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's midway rides 1893 code, the rides 4619 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4619"
+      ]
+    },
+    {
+      "id": "L-1893-balloon-restaurant-4619",
+      "title": "The balloon park restaurant's tables, benches and diners",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The open hall at the back of the Captive Balloon park, drawn bare, is laid with thirty-two trestle tables with a bench either side (sixteen on the light grade), two to a bay in two bands, and about seventy diners sit at them (about thirty on the light grade) in the fair's own dress. Nothing is served and no one waits on them."
+        },
+        {
+          "label": "Evidence",
+          "text": "Stuart C. Wade, Rand, McNally & Co.'s Handbook of the World's Columbian…, pp. 212-213: a restaurant in the balloon park, seating 3,000. “The Midway's Ice Railway and Captive Balloon: where each stands in its lot, the trestle, the sleds, the balloon, and the visitor's turn at the brake or the winch” records that the hall itself, its place and its size are reconstructed and smaller than 3,000 seats would need."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The furniture's kind, number and places; that the tables were trestles with benches and not chairs; how many dine and where they sit."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph or plan of the balloon park, or a description of its restaurant."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's midway rides 1893 code, the rides 4619 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4619"
       ]
     },
     {
