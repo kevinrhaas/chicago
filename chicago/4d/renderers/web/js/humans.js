@@ -562,17 +562,17 @@ export const LINE_EASE_S = 1.1;
 // On that way the turn out of a skirt (keepToolOut) is taken only near the carry (`near` of the
 // swing), at `rate` radians a second, and so for `after_s` once it is put by.
 const SWING_TILT = Object.freeze({ near: 0.35, rate: 2.5, push: 0.5, after_s: 0.5 });
-// And a handle brought across the body upright leans out before it by up to `most` (of its length,
-// level), found in `step`s and taken at `rate` a second.
-const SWING_LEAN = Object.freeze({ most: 0.72, step: 0.06, rate: 1.6, work: 0.45, side: 1, ahead: 0 });
+// And a handle brought across the body upright leans out from it by up to `most` (of its length,
+// level), found in `step`s and taken at `rate` a second: out to the carrying side (`side`, `ahead`:
+// the way, in the figure's frame; leaned out ahead, a man's broom came back through his head as he
+// shouldered it), let go over the last `work` of the way to the work, and at `rest` a second once
+// it is carried.
+const SWING_LEAN = Object.freeze({ most: 0.72, step: 0.06, rate: 1.6, work: 0.45, side: 1, ahead: 0, rest: 0.7 });
 // What more of a handle is let through the fist, at most, to keep its end out of the figure (m).
 const SWING_SLIP = 0.09;
 // A tool brought across upright: how far the fist goes round out from the body mid-way (m), the
 // way out in the figure's frame (to the carrying side and ahead).
 const SWING_ROUND = Object.freeze({ m: 0.3, side: 0.7, ahead: 0.7 });
-// The half turn of a head about its handle is always taken the one way: the cut between the two
-// ways round is put here (radians), away from the half turn itself.
-const SWING_ROLL_CUT = 0.6;
 const HEAD_CLEAR_M = 0.19;
 // How fast a carried long tool's head follows the level lie about its handle (radians a second, the
 // handle level; steadyRoll).
@@ -2154,10 +2154,10 @@ export class HumanActor {
               // it along the way the handle goes, and what turn about the handle is then left to the
               // work's lie is taken evenly over the swing. (Held to the figure's breadth, it went
               // round as fast again where the handle passed across her: 40 to 60 degrees in a frame.)
-              const N = 24;
+              const N = 24, dn = SWING_D;
               const way = (t, into) => into.copy(d0).lerp(d1, t).addScaledVector(viaN, opp * Math.sin(Math.PI * t)).normalize();
               const lx = SWING_B.copy(carried.x).applyQuaternion(TASK_Q2.setFromUnitVectors(carried.y, d0));
-              const dp = SWING_C.copy(d0), dn = SWING_D;
+              const dp = SWING_C.copy(d0);
               const go = (t0, t1) => {
                 const n = Math.max(1, Math.ceil(N * Math.abs(t1 - t0)));
                 for (let i = 1; i <= n; i++) { way(t0 + (t1 - t0) * i / n, dn); lx.applyQuaternion(TASK_Q2.setFromUnitVectors(dp, dn)); dp.copy(dn); }
@@ -2165,12 +2165,17 @@ export class HumanActor {
               go(0, ed);
               const here = SWING_E.copy(lx);
               go(ed, 1);
-              // (At the work's lie as it is drawn: `worked`, brought to the lie the swing ends on.)
-              const x1 = SWING_F.copy(worked.x).applyQuaternion(TASK_Q2.setFromUnitVectors(worked.y, d1));
-              // (Half round: always the one way, not whichever is a hair shorter this frame; and the
-              // way it set out, kept to the end of the swing.)
-              let dr = Math.atan2(dn.crossVectors(lx, x1).dot(d1), lx.dot(x1)) - SWING_ROLL_CUT;
-              dr = dr - 2 * Math.PI * Math.floor((dr + Math.PI) / (2 * Math.PI)) + SWING_ROLL_CUT;
+              // (Level on the lie the swing ends on, as the work will draw it, lineFrame. Not the
+              // work's frame as it is now, brought round to that lie: the line to the upper fist is far
+              // from it on the way, and the turn left over, taken from it, grew to 210 degrees on the
+              // way up where 140 brought the same rake down.)
+              const x1 = SWING_F.crossVectors(d1, dn.set(0, 1, 0));
+              if (x1.lengthSq() < 1e-6) x1.copy(worked.x).applyQuaternion(TASK_Q2.setFromUnitVectors(worked.y, d1));
+              x1.normalize();
+              // (The shorter way round: the longer way, a broom went three quarters round on its
+              // handle as she lifted it, broad, edge-on, broad. And the way it set out, kept to the
+              // end of the swing, not whichever is a hair shorter this frame.)
+              let dr = Math.atan2(dn.crossVectors(lx, x1).dot(d1), lx.dot(x1));
               const rolls = (s.swingRoll ??= {}), had = rolls[side];
               if (had !== undefined) dr += 2 * Math.PI * Math.round((had - dr) / (2 * Math.PI));
               rolls[side] = dr;
@@ -2242,8 +2247,8 @@ export class HumanActor {
         placeLine(g, carried);
         if (s.swingRun) s.swingRun[side] = 0;
         if (s.swingRoll) delete s.swingRoll[side];
-        // (What lean the swing brought it in with is let go at its rate, not in the one frame.)
-        if (s.swingLean?.[side] > 0) this.leanTool(g, c.pos, s.swingLean[side] = Math.max(0, s.swingLean[side] - SWING_LEAN.rate * Math.max(0, dt)), side);
+        // (What lean the swing brought it in with is let go gently, SWING_LEAN.rest, not in the one frame.)
+        if (s.swingLean?.[side] > 0) this.leanTool(g, c.pos, s.swingLean[side] = Math.max(0, s.swingLean[side] - SWING_LEAN.rest * Math.max(0, dt)), side);
         // (Just put by, the arm still going to its side: the turn and the hand's push out are taken
         // as in the swing.)
         const push0 = s.tilt?.[side]?.push?.m ?? 0;
