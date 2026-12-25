@@ -29,6 +29,10 @@ The gate faces the drive and opens onto a sandy court. A battlemented block stan
 
 No picture on file shows a minaret, so the village has none.
 
+## After dark (T-4638)
+
+Lanterns by the doors light both courts, and the windows and open shops are lamplit. Every picture on file is by day, so the lighting is reconstructed ([the night study](NIGHT.md#lantern-light-t-4638); L-1933-villages-lamplight-4638).
+
 ## Not built
 
 * The mill and the bridge near it. The Guide mentions both and no picture places them.

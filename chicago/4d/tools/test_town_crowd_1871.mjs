@@ -358,5 +358,83 @@ for (const tier of ['full', 'balanced', 'light']) {
     'returning to the same block keeps the exact paths');
 }
 
+// ── T-3553 (Kevin, 2026-12-25, South Water Street by LaSalle: "people in my view generate spawn in
+// front of my eyes like fade in from nowehere"): with the city's doors, on the real streets, every
+// walk begins and ends inside a building, or goes round with no end at all, and as many are out.
+{
+  const { createStreetDoors, within } = await import(new URL('../renderers/web/js/street-doors-1871.js', import.meta.url).href);
+  const { CityPlacement } = await import(new URL('../renderers/web/js/city-footprints-1871.js', import.meta.url).href);
+  const fc = await import(new URL('../renderers/web/js/fire-crowd.js', import.meta.url).href);
+  const { createFireMap, minutesOf } = await import(new URL('../renderers/web/js/fire-map.js', import.meta.url).href);
+  const af = await import(new URL('../renderers/web/js/after-fire.js', import.meta.url).href);
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const kit = new Map(read('../data/context/1871/kit.json').templates.map((t) => [t.id, t]));
+  const CELL = 64, cells = new Map();
+  const put = (r, e, n, rad) => {
+    for (let i = Math.floor((e - rad) / CELL); i <= Math.floor((e + rad) / CELL); i++) for (let k = Math.floor((n - rad) / CELL); k <= Math.floor((n + rad) / CELL); k++) {
+      const q = `${i},${k}`;
+      if (!cells.has(q)) cells.set(q, []);
+      cells.get(q).push(r);
+    }
+  };
+  for (const b of ctx.buildings) {
+    const r = new CityPlacement(b, kit.get(b.kit), b.e, b.n, b.width_m, b.depth_m, b.eave_m, b.base_m, b.bearing_deg ?? 0, b.id, b.district);
+    put(r, r.e, r.n, r.radius);
+  }
+  for (const l of read('../data/landmarks/1871.json').landmarks) {
+    const es = l.pts.map((p) => p[0]), ns = l.pts.map((p) => p[1]);
+    const e = (Math.min(...es) + Math.max(...es)) / 2, n = (Math.min(...ns) + Math.max(...ns)) / 2;
+    put({ id: `landmark:${l.id}`, pts: l.pts, landmark: true }, e, n, Math.max(Math.max(...es) - e, Math.max(...ns) - n));
+  }
+  const near = (e, n) => cells.get(`${Math.floor(e / CELL)},${Math.floor(n / CELL)}`) ?? [];
+  const doors = createStreetDoors({ near, along: fc.alongChain });
+  const indoors = ([e, n]) => near(e, n).some((r) => within(r, e, n));
+  const places = { 'South Water and LaSalle': { e: 470, n: 8 }, 'Franklin at South Water': { e: 203, n: 4 }, 'the Court House': { e: 580, n: -408 }, 'the West Side': { e: -800, n: -500 }, 'the North Side': { e: 700, n: 900 } };
+  const townWith = (d) => createTownCrowd({ streets, hour: () => 14.5, date: () => '1871-07-15', people: inside.people, tier: () => 'full', doors: d });
+  const plain = townWith(null), housed = townWith(doors);
+  for (const [name, at] of Object.entries(places)) {
+    const was = plain.outdoors(at, 600, 1560), now = housed.outdoors(at, 600, 1560);
+    const out = (rows) => rows.reduce((k, o) => k + (o.circuit ? 0 : !indoors(o.path[0]) + !indoors(o.path.at(-1))), 0);
+    ok(out(now) === 0, `${name}: every way with an end has it inside a building (${out(now)} in the open; ${out(was)} before)`);
+    ok(now.length >= was.length * 0.98, `${name}: as many people are out (${now.length} of ${was.length})`);
+    ok(now.every((o) => o.circuit ? o.returnPath === o.path && Math.hypot(o.path[0][0] - o.path.at(-1)[0], o.path[0][1] - o.path.at(-1)[1]) < 1e-6 : o.housed), `${name}: one with no door walks a closed way`);
+  }
+  const all = townWith(doors).outdoors(places['South Water and LaSalle'], 600, Infinity);
+  assert.deepEqual(housed.outdoors(places['South Water and LaSalle'], 600, 1560), all.slice(0, 1560));
+  checks++;
+
+  // Kevin again, 2026-12-25, White Street by the lake ("again people disappearing at the end of walks"):
+  // at both ends of every street in the city, not only where he stood.
+  {
+    const city = townWith(doors), seen = new Map();
+    let ends = 0;
+    for (const c of fc.streetChains(streets)) for (const p of [c.pts[0], c.pts.at(-1)]) {
+      ends++;
+      for (const o of city.outdoors({ e: p[0], n: p[1] }, 90, Infinity)) seen.set(o.person, o);
+    }
+    const loose = [...seen.values()].filter((o) => !o.circuit && !(indoors(o.path[0]) && indoors(o.path.at(-1))));
+    ok(ends > 2000 && seen.size > 50000 && loose.length === 0, `nobody's walk ends in the open at any of the city's ${ends} street ends (${loose.length} of ${seen.size})`);
+    report.push(`street ends: ${ends}, ${seen.size} people, ${loose.length} whose walk ends in the open, ${[...seen.values()].filter((o) => o.circuit).length} who walk round`);
+  }
+
+  // The fire night and the days after: out of houses that stand, or an end the crowd layer keeps out of sight (`open`).
+  const fire = createFireMap(read('../data/fire/1871.json')), clock = af.afterClock();
+  const catchAt = (e, n) => fire.catchAt(e, n), burnt = ([e, n], m) => { const t = catchAt(e, n); return t !== null && Number.isFinite(t) && t <= m; };
+  const after = { density: (b, m) => af.afterDensity(b, m, clock), kinds: af.AFTER_CROWD.kinds };
+  for (const [name, at, iso, days] of [['the night at the Court House', places['the Court House'], '1871-10-09T01:30', null],
+    ['the burnt streets after', places['the Court House'], '1871-10-11T10:00', after], ['the West Side after', places['the West Side'], '1871-10-11T10:00', after]]) {
+    const m = minutesOf(iso), make = (d) => fc.createFireCrowd({ streets, catchAt, minute: () => m, people: inside.people, after: () => days, doors: d }).outdoors(at, 600, 1560);
+    const was = make(null), now = make(doors);
+    let loose = 0, ruined = 0, open = 0;
+    for (const o of now) if (!o.circuit) [o.path[0], o.path.at(-1)].forEach((p, i) => {
+      if (o.open?.[i]) open++;
+      else if (!indoors(p)) loose++;
+      else if (burnt(p, i ? m : m - fc.LAST_OUT_MIN)) ruined++;
+    });
+    ok(loose === 0 && ruined === 0, `${name}: out of houses standing and in at them (${loose} loose, ${ruined} burnt, ${open} ends kept out of sight)`);
+    ok(now.length >= was.length * 0.98, `${name}: as many people (${now.length} of ${was.length})`);
+  }
+}
+
 for (const line of report) console.log(`  ${line}`);
 console.log(`test_town_crowd_1871: ${checks} checks ok`);

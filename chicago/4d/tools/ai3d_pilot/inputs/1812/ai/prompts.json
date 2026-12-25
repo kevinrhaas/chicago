@@ -12,6 +12,24 @@
     "washstand": "pine washstand with a plain cream earthenware basin set into its square top and a lower shelf",
     "kettle": "squat black cast iron hearth kettle with curved spout and upright iron bail handle",
     "water_pail": "tapered coopered wooden bucket with dark iron hoops and one bail handle",
-    "wood_box": "open pine firewood box, simple plank sides, empty"
+    "wood_box": "open pine firewood box, simple plank sides, empty",
+    "settle": "tall plain pine high-backed settle with a solid board back and solid shaped board ends, open plank seat, worn dull red paint",
+    "dresser": "plain pine open kitchen dresser, a lower cupboard with two plain board doors, three open plate shelves above with a few pewter plates standing on them, simple flat cornice",
+    "double_bunk": "two-tier soldiers' barracks bunk of rough hewn pine posts and plank side boards, each tier with a straw-filled linen tick and a grey wool blanket, no ladder",
+    "mess_table": "long plain scrubbed pine trestle table, a thick plank top on two trestle legs joined by a stretcher",
+    "arms_rack": "freestanding pine arms rack holding six flintlock muskets standing upright side by side, notched upper board and a plank base",
+    "powder_keg": "small coopered oak gunpowder keg standing upright, bound with split wooden hoops, plain wooden head",
+    "workbench": "heavy joiner's workbench with a thick hardwood plank top, a wooden screw face vise at one end and four stout square legs with low stretchers",
+    "tool_rack": "plank board wall tool rack with wooden pegs holding a felling axe, a frame saw, a long auger and a hammer",
+    "forge": "small blacksmith's forge: waist-high fieldstone hearth with a hooded stone chimney stack, a large leather bellows beside it",
+    "horse_stall": "one wooden horse stall, a tall plank partition wall with a heavy hewn front post and a hay rack at its head, rough sawn boards",
+    "manger": "rough plank wooden manger trough standing on four short legs, slatted hay rack above it",
+    "feed_bin": "pine plank grain feed bin with a sloping hinged lid closed, iron strap hinges",
+    "trade_counter": "short section of a plain trading-post store counter, a solid vertical board front and a thick plank top, unpainted pine",
+    "wall_shelves": "open plank wall shelving unit with four plain pine shelves on board uprights, empty",
+    "scales": "merchant's beam balance with two hanging copper pans on chains from an iron beam on a turned wooden post standing on a square wooden base",
+    "bale": "fur trade bale: a tight rectangular bundle of pressed beaver pelts wrapped in coarse canvas and tied with rope",
+    "barrel": "oak barrel standing upright with split wooden hoops and a closed head",
+    "keg": "small oak keg standing upright with split wooden hoops and a wooden bung"
   }
 }

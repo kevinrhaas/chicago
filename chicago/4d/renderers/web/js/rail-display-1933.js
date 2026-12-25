@@ -1,6 +1,7 @@
 /** Railroad Exhibition. Sanborn image 5, Official Guide pp. 49–50,
  * 220–221 and Newberry 2768, 2791. See RAIL-DISPLAY.md. */
 import { signWriter } from './exhibition-signs-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 
 const black='#1f2526', iron='#373e40', steel='#81969e', nickel='#d4d6d2';
 const glass='#315264', timber='#655442', ivory='#f6e7c7', brass='#d2a65a';
@@ -258,6 +259,16 @@ function shelter(part,datum,api,west,adjacent) {
       }
       if (!light && side===1) box(t-.12,t+.12,-.34,.34,h-.6,h-.4,'#727c74');
     }
+  }
+  // T-4638. Shaded lamps hung under the roof by the bents, over the boarding edges by turns.
+  // No picture shows the sheds lit (L-1933-train-lamplight-4638).
+  const lit=lampRow('travel_rail_exhibit_1933:'+(west?'west':'east')), hung=light?8:10;
+  for (let i=0;i<hung;i++) {
+    const t=1+(l-2)*(i+.5)/hung, u=(i%2?1:-1)*r*.56, n=light?6:12;
+    if (!light) box(t-.012,t+.012,u-.012,u+.012,h-.6,h-.22,iron);
+    axis.cylinder(2,h-.62,h-.55,t,u,.25,'#3f5b46',n);
+    axis.cylinder(2,h-.8,h-.62,t,u,.12,'#f7edd2',n);
+    lit(...axis.xy(t,u),{y:datum+h-.72,halo:1.05,s:1.25});
   }
   if (west) {
     sign(axis,signWriter(datum,api),light);

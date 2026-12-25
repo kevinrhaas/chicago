@@ -110,5 +110,21 @@
   "made_by": 1805,
   "dimensions": "56 x 31 x 21 3/4 in. (142.2 x 78.7 x 55.2 cm)",
   "true_height_m": 1.422
+ },
+ {
+  "piece": "washstand_met354",
+  "kind": "washstand",
+  "source": "met354",
+  "title": "Basin stand",
+  "maker": "William Hook (Salem, Massachusetts)",
+  "object_url": "https://www.metmuseum.org/art/collection/search/354",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/DP-16170-007.jpg",
+  "height_m": 1.054,
+  "credit": "Basin stand, William Hook, 1810–15 (The Metropolitan Museum of Art 10.125.342, public domain)",
+  "public_domain": true,
+  "made_by": 1815,
+  "dimensions": "41 1/2 x 22 x 16 in. (105.4 x 55.9 x 40.6 cm)",
+  "true_height_m": 1.054,
+  "stream": "T-4585"
  }
 ]

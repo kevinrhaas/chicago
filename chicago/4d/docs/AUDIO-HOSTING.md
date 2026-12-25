@@ -136,3 +136,14 @@ secrets, never in browser code or the catalogue.
 
 This prepares a choice; it does not claim a live bucket, working media hostname,
 raised budget, production promotion or completed release gate.
+
+## Models on the same host (T-4640, 2026-12-25)
+
+The host now also serves one scene model, the Glessner house's full model (34 MiB), listed in
+`tools/hosted-assets.json` and uploaded by `chicago-4d-hosted-assets.yml` with
+`Cache-Control: public, max-age=31536000, immutable` and `Content-Type: model/gltf-binary`.
+Unlike audio it is in the year packs: a kept year downloads it from the host and stores it
+under its site address. `docs/SITE-BUDGET.md` § 32 has the whole arrangement, including what a
+visitor gets when the host refuses. The address is still this file's `public_base` setting in
+`tools/audio-hosting.json`; the custom-domain note above still stands, and the owner chose on
+2026-12-25 to keep the present address and leave `polecat.live`'s DNS at GoDaddy.

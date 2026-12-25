@@ -4483,6 +4483,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/hosted_assets.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/hosted_models.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/house_the_present_1835.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5386,6 +5394,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_fire_look_t4631.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_human_cloth_weight.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6106,6 +6118,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_air_view_4613.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_americas_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6278,6 +6294,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chrysler_pool_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_chrysler_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6287,6 +6307,10 @@
       "wrote_ignored": []
     },
     "tools/test_city_context_kit_names.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_doors_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6379,6 +6403,10 @@
       "wrote_ignored": []
     },
     "tools/test_context_reuse_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_court_4615.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6538,6 +6566,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_districts.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_grounds_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6583,6 +6615,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_walk_ends_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_water_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6639,6 +6675,10 @@
       "wrote_ignored": []
     },
     "tools/test_fire_ground.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fire_look_t4631.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6963,6 +7003,10 @@
       "wrote_ignored": []
     },
     "tools/test_horticulture_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_hosted_assets.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7870,6 +7914,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lantern_light_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_circuit_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7942,6 +7990,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lunch_rooms_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_machinery_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7971,6 +8023,10 @@
       "wrote_ignored": []
     },
     "tools/test_midcity_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_midway_4618.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8019,6 +8075,10 @@
       "wrote_ignored": []
     },
     "tools/test_narration.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_nash_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8086,6 +8146,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_north_4617.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_north_inlet_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8150,6 +8214,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_paving_data_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_pedestrian_ground.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8211,6 +8279,10 @@
       "wrote_ignored": []
     },
     "tools/test_person_stories.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_phone_memory_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8490,6 +8562,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_rides_4619.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_riding.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8650,6 +8726,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_small_pavilions_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_soot_mud_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8666,7 +8746,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_south_4616.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_south_additions_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_churches_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8683,6 +8771,14 @@
       "wrote_ignored": []
     },
     "tools/test_south_fronts_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_halls_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_hospitals_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8827,6 +8923,10 @@
       "wrote_ignored": []
     },
     "tools/test_sub_pixel.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_surfaces_4621.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -9335,6 +9435,10 @@
       "wrote_ignored": []
     },
     "tools/test_photo_face_brows.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_closeups.mjs": {
       "wrote": [],
       "wrote_ignored": []
     }

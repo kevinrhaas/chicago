@@ -1,3 +1,7 @@
+## The Great Fire's night (T-4631)
+
+At any fire hour the sky is night under a pall of smoke lit from below, and the clouds no longer stand white in moonlight over it. Smoke goes up in broad banks that lean down the gale, walls near the fire take its light on every side, burnt lots keep embers, heaps, lying timbers and corner stubs of wall, and the lamps the fire has reached are out. 1871's gaslight is yellow on every night. Checked in the cloud on a software renderer at Full and at Light on a 390x780 phone (`node tools/qa_fire_look_t4631.mjs`); not yet seen on a real phone or a real graphics card. The pall, the light and every heap are reconstructed (L-1871-fire-look-4631).
+
 ## Clothes in the rain, near and far (T-4328)
 
 People down the street wear the same damp, mud, dust and wear as their whole figure up close: the middle bodies and the cards take each person's own garment state (garment-weather.js `personWeather`, `crowdSlotColours`), so walking up to someone in the rain changes no shade. A coachman's livery coat and hat soak and dry like the rest of his clothes, and passengers inside a closed cab stay dry. Unverified: frame time and memory on a real GPU (the pictures are SwiftShader), and shelter under awnings is not modelled; the distant teams' cards (traffic-cards.js) still take no weather.

@@ -16,6 +16,8 @@
 export const GLOBE_M = { stand: 0.06, wall: 0.065, hung: 0.085 };
 /** A fitting's rods (m): their radius, a stand's column under its chimney, a bracket's drop to its arm. */
 export const ROD = { r: 0.012, column: 0.24, foot_r: 0.06, foot_h: 0.02, drop: 0.14, arm_max: 0.45, canopy_r: 0.05 };
+/** A standing lamp's flame over its foot (m): the column under its chimney and the chimney's seat (fittingOf). */
+export const STAND_FLAME_M = GLOBE_M.stand * 0.8 + ROD.column;
 /** A globe's shading toward its rim: its edge at `edge` of its face, by cos^k of the view. */
 export const GLOBE_SHADE = { edge: 0.4, k: 0.6 };
 /** The shade's turned profile, [radius, height] in units of its belly radius about the flame. */
@@ -131,11 +133,15 @@ export function nearestWall(room, x, z) {
 // hook in that wall (`hang: 'hook'`, a lantern by its bail); the flame
 // (`anchor`, fractions of glb.size: x and z from its middle, y from its foot) where the bake burns it.
 
+// T-4586: a body that stands (`hang: 'stand'`, its foot on the surface the furniture set its lamp on, `lamp.on`)
+// serves only a lamp on a surface; the same kind set by a wall for want of one takes the kind's next body
+// (a table lamp with no table is a bracket lamp on the wall).
 /** A lamp's drawn body (a models.json lamp_bodies entry) in this room and year, or null. */
 export function lampBodyOf(models, lamp, room, year) {
   for (const b of models?.lamp_bodies?.[lamp.kind] ?? []) {
     if (b.years && !(year >= b.years[0] && year <= b.years[1])) continue;
     if (b.rooms && !b.rooms.includes(room?.kind)) continue;
+    if ((b.hang === 'stand') !== !!lamp.on) continue;   // T-4586
     if (!models.models?.[b.model]?.glb) continue;
     return b;
   }
@@ -166,6 +172,12 @@ export function bodyPlace(plan, room, lamp, body, size) {
     const at = [best.w[0] - back * nx - ax * nz, y - ay, best.w[1] - back * nz + ax * nx];
     return { yaw, at, top: at[1] + size[1], stem: [] };
   }
+  if (body.hang === 'stand') {
+    // T-4586: its foot on the surface under its flame (STAND_FLAME_M under it, door.mjs), turned by its place
+    // so a row of them does not stand alike
+    const foot = y - STAND_FLAME_M, yaw = (Math.round((x * 7.3 + z * 3.1) * 4) % 4) * Math.PI / 2;
+    return { yaw, at: [x, foot, z], top: foot + size[1], stem: [] };
+  }
   if (body.hang === 'hook') {
     // hung by its bail from a hook driven into the wall nearest it, its front to the room
     const best = nearestWall(room, x, z);
@@ -189,6 +201,8 @@ export const BODY_REACH_M = 0.15;
 // glass nearest the flame fullest, falling off over glow_falloff_m (a bracket lamp's oil font below
 // its chimney), never under GLASS_NEAR_MIN of it.
 export const GLASS_NEAR_MIN = 0.3;
+/** A drawn body's glass (of its room's key radiance): burning at most `burn`, `warm` of the flame's colour; out, `out`. */
+export const BODY_GLASS = { burn: 14, warm: 0.75, out: 3 };
 function bodyGlass(body, size) {
   const glassHigh = (body.glass_alpha ?? 1) > 0.75;
   const anchor = body.anchor.map((f, i) => (f * size[i]).toFixed(4)).join(', ');
@@ -263,8 +277,14 @@ export function fittingOf(plan, room, lamp, mount, arms = null) {
   }
   // a stand lamp: its column under the chimney and its foot
   const base = y - g * 0.8 - ROD.column;
-  return [{ a: [x, base, z], b: [x, y - g * 0.8, z], r: ROD.r * 1.6 },
+  const rods = [{ a: [x, base, z], b: [x, y - g * 0.8, z], r: ROD.r * 1.6 },
     { a: [x, base, z], b: [x, base + ROD.foot_h, z], r: ROD.foot_r }];
+  // T-4586: a lamp with no surface to stand on (lamp.on) is set by a wall: it stands on a bracket out of it
+  if (!lamp.on) {
+    const best = nearestWall(room, x, z);
+    if (best && best.d > 0.02 && best.d <= ROD.arm_max) rods.push({ a: [best.w[0], base - ROD.r, best.w[1]], b: [x, base - ROD.r, z], r: ROD.r });
+  }
+  return rods;
 }
 
 /**
@@ -290,7 +310,7 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
     if (place) {
       const d = drawn.get(body.model) ?? drawn.set(body.model, { body, g, size, list: [] }).get(body.model);
       d.list.push({ lamp, room, place });
-      for (const rod of place.stem) rods.push({ ...rod, room });
+      for (const rod of place.stem) rods.push({ ...rod, room, tint: body.metal ?? null });   // T-4586: its rod and hook in its own metal
       continue;
     }
     const arms = groups[room].has(lamp.id) ? branches(lamp.at) : null;
@@ -357,6 +377,8 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
     m4.toArray(rodM, i * 16);
   });
   const glow = new Float32Array(globes.length * 3).fill(GLASS_OUT * 0.05);
+  // T-4586: a drawn body's rod, canopy and hook in the body's metal (lamp_bodies `metal`, over the fittings' class)
+  const rodTint = rods.some((r) => r.tint) ? Float32Array.from(rods.flatMap((r) => r.tint ?? [1, 1, 1])) : null;
   function pack(mesh, list, mats, rooms, colours = null) {
     const im = mesh.instanceMatrix.array;
     const ic = colours ? mesh.instanceColor?.array : null;
@@ -377,6 +399,7 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
   }
   const c0 = new THREE.Color();
   for (let i = 0; i < globes.length; i++) globeMesh.setColorAt(i, c0.setRGB(glow[i * 3], glow[i * 3 + 1], glow[i * 3 + 2]));
+  if (rodTint) for (let i = 0; i < rods.length; i++) rodMesh.setColorAt(i, c0.setRGB(rodTint[i * 3], rodTint[i * 3 + 1], rodTint[i * 3 + 2]));
   // T-4569: the drawn bodies, one instanced draw a model, their glass glowing by instance colour
   const bodyDraws = [...drawn.values()].map(({ body, g, size, list }) => {
     const mat = g.material.clone();
@@ -409,7 +432,7 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
       lastRooms = rooms;
       let n = 0;
       if (globes.length) n += pack(globeMesh, globes, globeM, rooms, glow) > 0 ? 1 : 0;
-      if (rods.length) n += pack(rodMesh, rods, rodM, rooms) > 0 ? 1 : 0;
+      if (rods.length) n += pack(rodMesh, rods, rodM, rooms, rodTint) > 0 ? 1 : 0;
       for (const d of bodyDraws) n += pack(d.mesh, d.items, d.mats, rooms, d.colours) > 0 ? 1 : 0;
       return n;
     },
@@ -419,16 +442,22 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0, 
      * area; one out, frosted glass in its room's light.
      */
     glow(value, scale) {
-      const burn = (list, into) => list.forEach((g, i) => {
+      const burn = (list, into, body = false) => list.forEach((g, i) => {
         const on = !!value?.lit?.[g.room];
         const key = value?.meter?.[g.room]?.key ?? 0;
+        // T-4586: a body's glass is modelled, so it keeps its roundness and its flame's colour: burning, no
+        // brighter than BODY_GLASS.burn of its room's key (the globe's radiance clipped it to a flat white
+        // disc), its colour BODY_GLASS.warm of the way from white to the flame's; out, paler than a globe
+        const full = (g.lamp.candela * g.share * scale) / (Math.PI * g.r * g.r);
+        const top = Math.max(...g.lamp.rgb), cap = body && on ? Math.min(full * top, BODY_GLASS.burn * key) : 0;
         for (let c = 0; c < 3; c++) {
-          into[i * 3 + c] = on ? (g.lamp.candela * g.share * g.lamp.rgb[c] * scale) / (Math.PI * g.r * g.r) : GLASS_OUT * key;
+          into[i * 3 + c] = !on ? (body ? BODY_GLASS.out : GLASS_OUT) * key
+            : body ? cap * (1 - BODY_GLASS.warm + BODY_GLASS.warm * g.lamp.rgb[c] / top) : full * g.lamp.rgb[c];
         }
       });
       burn(globes, glow);
       if (globes.length) pack(globeMesh, globes, globeM, lastRooms, glow);
-      for (const d of bodyDraws) { burn(d.items, d.colours); pack(d.mesh, d.items, d.mats, lastRooms, d.colours); }
+      for (const d of bodyDraws) { burn(d.items, d.colours, true); pack(d.mesh, d.items, d.mats, lastRooms, d.colours); }
     },
     /** What a globe (or a drawn body's glass) shows now (linear rgb), by lamp id: for the tests and the sign-off. */
     glowOf(id) {

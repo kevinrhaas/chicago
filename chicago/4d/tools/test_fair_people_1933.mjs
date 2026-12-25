@@ -14,6 +14,7 @@ const THREE=await import(new URL('three.module.js',vendor));
 const {GLTFLoader}=await import(new URL('addons/loaders/GLTFLoader.js',vendor));
 const {MeshoptDecoder}=await import(new URL('addons/libs/meshopt_decoder.module.js',vendor));
 const {fairPeople1933,createFairPeople1933}=await import(new URL('renderers/web/js/fair-people-1933.js',here));
+const {placeLoops1933}=await import(new URL('renderers/web/js/fair-crowd-1933.js',here));
 globalThis.self??=globalThis;
 function geometryOnly(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -41,6 +42,10 @@ function checkOutings(states){
   for(const [path,group] of groups){
     const length=path.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot(x-path[i][0],y-path[i][1]),0);
     const duration=length/group[0].person.speed+10;
+    // T-4636: through a village gate and on the North Bridge's 3 m foot strips the two lanes of a
+    // walk are 1 to 1.1 m apart, so people pass at arm's length there and nowhere else.
+    const id=group[0].person.id,tight=id.startsWith('place_1933_')&&placeLoops1933[+id.split('_')[2]][6]<.85;
+    const apart=tight?.95:1.7;
     let paused=false,resumed=false;
     for(let t=0;t<duration;t+=.2){
       for(const [i,a] of group.entries()){
@@ -55,7 +60,7 @@ function checkOutings(states){
         if(i===0 && paused && a.walking && !a.pitch)resumed=true;
         for(let j=0;j<i;j++){
           const b=group[j];
-          assert.ok(Math.hypot(a.e-b.e,a.n-b.n)>1.7,person.id+' circuit spacing');
+          assert.ok(Math.hypot(a.e-b.e,a.n-b.n)>apart,person.id+' circuit spacing');
         }
       }
     }
