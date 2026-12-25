@@ -43,7 +43,9 @@ defaults:
 
 jobs:
   host:
-    runs-on: ubuntu-latest
+    # Pinned: this job installs Playwright's chromium, which refuses ubuntu-26.04, the image
+    # `ubuntu-latest` names since 2026-10-26 (T-3169, tools/check_runner_images.py).
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       HAVE_R2: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ENDPOINT != '' }}
