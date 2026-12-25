@@ -387,7 +387,7 @@ export function lakeShore(ground, confidence, detail, runs, level) {
 
   // The blocks themselves, laid only near the eye: the apron stands for them farther off.
   const reach = light ? 95 : 190, rows = light ? [-.75, .75, 2.2] : [-.95, .35, 1.6, 2.9];
-  const capacity = light ? 420 : 1000;
+  const capacity = light ? 420 : 960;
   const blockMat = new T.MeshStandardMaterial({ map: stoneTexture(), roughness: .95 });
   confidence?.patch(blockMat);
   const blocks = new T.InstancedMesh(blockGeometry(light), blockMat, capacity);
