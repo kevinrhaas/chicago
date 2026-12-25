@@ -14616,6 +14616,670 @@
     "media": "media/f4c364c59a7a79d450e0b3f55bd5accc3116ddc827953339552dec38841262a5.glb",
     "bytes": 295880
    }
+  },
+  "settle_gsettle_d1812": {
+   "family": "seat",
+   "size": [
+    1.5,
+    1.2,
+    0.5
+   ],
+   "params": {
+    "style": "settle"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "waubun_1856",
+   "glb": {
+    "file": "1812/settle_d1812.glb",
+    "source": "reconstructed:ai-drawn reference settle",
+    "credit": "Settle, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Settle",
+    "size": [
+     1.06,
+     1.5,
+     0.54
+    ],
+    "turn": 270,
+    "media": "media/5de95157da76f8d55c75fcbcd2421bd9d454381cb86ad976aa875a4814e1bf0b.glb",
+    "bytes": 290692
+   }
+  },
+  "dresser_gdresser_d1812": {
+   "family": "carcase",
+   "size": [
+    1.2,
+    2.0,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 2,
+    "upper": {
+     "frac": 0.55,
+     "depth": 0.45,
+     "shelves": 3
+    },
+    "cornice": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869",
+   "glb": {
+    "file": "1812/dresser_d1812.glb",
+    "source": "reconstructed:ai-drawn reference dresser",
+    "credit": "Open dresser, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Open dresser",
+    "size": [
+     1.244,
+     2.1,
+     0.622
+    ],
+    "media": "media/ab8a676b94247fc20c81cc6bdf585cda06472bc416ac878c04fa34cc44377528.glb",
+    "bytes": 419976
+   }
+  },
+  "double_bunk_gdouble_bunk_d1812": {
+   "family": "bed",
+   "size": [
+    1.0,
+    1.6,
+    1.9
+   ],
+   "params": {
+    "style": "double_bunk",
+    "rail_h": 0.35,
+    "mattress": 0.08
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "barracks",
+   "glb": {
+    "file": "1812/double_bunk_d1812.glb",
+    "source": "reconstructed:ai-drawn reference double_bunk",
+    "credit": "Soldiers' double bunk, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Soldiers' double bunk",
+    "size": [
+     1.013,
+     1.7,
+     1.754
+    ],
+    "turn": 90,
+    "media": "media/cf9b010eb4640319ea77a0588321da56f2c2affebba6da56b32cecb6c525a756.glb",
+    "bytes": 1270404
+   }
+  },
+  "mess_table_gmess_table_d1812": {
+   "family": "table",
+   "size": [
+    2.4,
+    0.75,
+    0.8
+   ],
+   "params": {
+    "legs": "trestle"
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "barracks",
+   "glb": {
+    "file": "1812/mess_table_d1812.glb",
+    "source": "reconstructed:ai-drawn reference mess_table",
+    "credit": "Trestle mess table, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Trestle mess table",
+    "size": [
+     2.072,
+     0.74,
+     1.375
+    ],
+    "media": "media/5b50fa697d888ec12353c388d59f0aa3bcaa0b565b627ae6b45f8d4fc74e68c1.glb",
+    "bytes": 322076
+   }
+  },
+  "arms_rack_garms_rack_d1812": {
+   "family": "shelving",
+   "size": [
+    1.5,
+    1.8,
+    0.4
+   ],
+   "params": {
+    "shelves": 2,
+    "uprights": 6,
+    "back": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "barracks",
+   "glb": {
+    "file": "1812/arms_rack_d1812.glb",
+    "source": "reconstructed:ai-drawn reference arms_rack",
+    "credit": "Arms rack, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Arms rack",
+    "size": [
+     1.115,
+     1.6,
+     0.558
+    ],
+    "media": "media/93271562957717adca4598a6bb6fd4cd09bf83076f29f80fc2433c7d48af6edb.glb",
+    "bytes": 461504
+   }
+  },
+  "powder_keg_gpowder_keg_d1812": {
+   "family": "vessel",
+   "size": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "params": {
+    "profile": "keg",
+    "hoops": [
+     0.12,
+     0.5,
+     0.88
+    ],
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "tousard_1809",
+   "note": "a powder keg is hooped in wood, not iron, against the spark",
+   "glb": {
+    "file": "1812/powder_keg_d1812.glb",
+    "source": "reconstructed:ai-drawn reference powder_keg",
+    "credit": "Powder keg, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Powder keg",
+    "size": [
+     0.354,
+     0.45,
+     0.354
+    ],
+    "media": "media/56a4c29dc5066f56f138b982c09c1857c6231b1ff692b284118a1d58282e258d.glb",
+    "bytes": 362828
+   }
+  },
+  "workbench_gworkbench_d1812": {
+   "family": "table",
+   "size": [
+    2.4,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "legs": "square",
+    "leg_t": 0.09,
+    "top_t": 0.07,
+    "overhang": 0.08,
+    "apron": 0.0,
+    "stretcher": true,
+    "vise": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/workbench_d1812.glb",
+    "source": "reconstructed:ai-drawn reference workbench",
+    "credit": "Joiner's workbench, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Joiner's workbench",
+    "size": [
+     2.281,
+     0.85,
+     0.706
+    ],
+    "media": "media/f0989e7961eaba746fb814411da489461a8c80e1557889ae86932d7dd3a9b7c4.glb",
+    "bytes": 428260
+   }
+  },
+  "tool_rack_gtool_rack_d1812": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tools"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/tool_rack_d1812.glb",
+    "source": "reconstructed:ai-drawn reference tool_rack",
+    "credit": "Tool rack, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Tool rack",
+    "size": [
+     0.955,
+     0.95,
+     0.155
+    ],
+    "media": "media/d17f4439cb898f8efd14b1d876eaafdeeeb3233c879ac26ca1ac6533f95237d4.glb",
+    "bytes": 322808
+   }
+  },
+  "forge_gforge_d1812": {
+   "family": "fireplace",
+   "size": [
+    1.2,
+    0.9,
+    1.0
+   ],
+   "params": {
+    "style": "forge"
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/forge_d1812.glb",
+    "source": "reconstructed:ai-drawn reference forge",
+    "credit": "Blacksmith's forge, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Blacksmith's forge",
+    "size": [
+     1.371,
+     1.9,
+     0.759
+    ],
+    "media": "media/5ce1346abda8d28eb8f8d9fda73dc9d77aa7b77eec0606df690f06d49303368b.glb",
+    "bytes": 421776
+   }
+  },
+  "manger_gmanger_d1812": {
+   "family": "stable",
+   "size": [
+    1.2,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "style": "manger"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1812/manger_d1812.glb",
+    "source": "reconstructed:ai-drawn reference manger",
+    "credit": "Manger, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Manger",
+    "size": [
+     0.906,
+     0.95,
+     0.606
+    ],
+    "media": "media/a28b8e44ac5978f91a66911d84e631d3266d153eed3657eed3e325383c1e3114.glb",
+    "bytes": 385148
+   }
+  },
+  "trade_counter_gtrade_counter_d1812": {
+   "family": "carcase",
+   "size": [
+    2.4,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.06,
+    "rows": 1,
+    "cols": 3,
+    "top_t": 0.05,
+    "overhang": 0.02
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/trade_counter_d1812.glb",
+    "source": "reconstructed:ai-drawn reference trade_counter",
+    "credit": "Trading-post counter, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Trading-post counter",
+    "size": [
+     1.613,
+     0.95,
+     0.765
+    ],
+    "media": "media/58ba43c3a482a8700152a4b016901ce97ecb2fff5c0fdc100397b777838e94c1.glb",
+    "bytes": 363020
+   }
+  },
+  "wall_shelves_gwall_shelves_d1812": {
+   "family": "shelving",
+   "size": [
+    2.0,
+    2.4,
+    0.4
+   ],
+   "params": {
+    "shelves": 6,
+    "back": true,
+    "top": true
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "pattern_books",
+   "glb": {
+    "file": "1812/wall_shelves_d1812.glb",
+    "source": "reconstructed:ai-drawn reference wall_shelves",
+    "credit": "Wall shelves, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Wall shelves",
+    "size": [
+     0.998,
+     1.9,
+     0.333
+    ],
+    "media": "media/7d17e6791d807b49705899e55815f87d4551166395d3e4262ff26ea372d7c56b.glb",
+    "bytes": 264172
+   }
+  },
+  "scales_gscales_d1812": {
+   "family": "machine",
+   "size": [
+    0.5,
+    0.9,
+    0.4
+   ],
+   "params": {
+    "style": "scales"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "metal": {
+     "wants": "brass"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/scales_d1812.glb",
+    "source": "reconstructed:ai-drawn reference scales",
+    "credit": "Beam scales, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Beam scales",
+    "size": [
+     0.694,
+     0.9,
+     0.254
+    ],
+    "media": "media/c31f425c8327ed1623106b5973763f078860e6f6b7eb090e241a6ffc9a963ebe.glb",
+    "bytes": 737956
+   }
+  },
+  "bale_gbale_d1812": {
+   "family": "bale",
+   "size": [
+    1.0,
+    0.6,
+    0.6
+   ],
+   "params": {},
+   "materials": {
+    "cloth": {
+     "wants": "canvas"
+    },
+    "band": {
+     "wants": "rope"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1812/bale_d1812.glb",
+    "source": "reconstructed:ai-drawn reference bale",
+    "credit": "Fur bale, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Fur bale",
+    "size": [
+     0.833,
+     0.5,
+     0.621
+    ],
+    "media": "media/4f13a5102fae0683347c8b21b0363dc7fb2ff3f0a742aed22051c3c016460b17.glb",
+    "bytes": 565944
+   }
+  },
+  "barrel_gbarrel_d1812": {
+   "family": "vessel",
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "profile": "barrel",
+    "hoops": [
+     0.08,
+     0.28,
+     0.72,
+     0.92
+    ],
+    "seg": 10
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "grained_wood",
+     "tint": [
+      1.6,
+      1.45,
+      1.2
+     ]
+    }
+   },
+   "reference": "carbutt_lake",
+   "note": "a dry barrel (flour, crackers, nails) bound with split wooden hoops, as most were; the keg and tub are iron-hooped",
+   "glb": {
+    "file": "1812/barrel_d1812.glb",
+    "source": "reconstructed:ai-drawn reference barrel",
+    "credit": "Barrel, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Barrel",
+    "size": [
+     0.669,
+     0.85,
+     0.663
+    ],
+    "media": "media/0061fbf4dbc8d4f4adf84c126bff34958c796544de3f9a5c8763f69079403ead.glb",
+    "bytes": 482456
+   }
+  },
+  "keg_gkeg_d1812": {
+   "family": "vessel",
+   "size": [
+    0.45,
+    0.6,
+    0.45
+   ],
+   "params": {
+    "profile": "keg",
+    "hoops": [
+     0.12,
+     0.88
+    ],
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "carbutt_lake",
+   "glb": {
+    "file": "1812/keg_d1812.glb",
+    "source": "reconstructed:ai-drawn reference keg",
+    "credit": "Keg, c. 1812. Reconstructed from an AI drawing for the 1812 collection (not evidence).",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "label": "Keg",
+    "size": [
+     0.352,
+     0.5,
+     0.363
+    ],
+    "media": "media/9d800adbe8ad335bbaa58ba5b5f8e54425ae014794ed9a34cafacb44c47b628d.glb",
+    "bytes": 551480
+   }
+  },
+  "washstand_plain_gwashstand_met354": {
+   "family": "carcase",
+   "size": [
+    0.8,
+    0.8,
+    0.45
+   ],
+   "params": {
+    "legs": 0.5,
+    "rows": 1,
+    "cols": 1,
+    "splash": 0.12,
+    "top_t": 0.025
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "beecher_1869",
+   "glb": {
+    "file": "1812/washstand_met354.glb",
+    "source": "met:354",
+    "credit": "Basin stand, William Hook, 1810–15 (The Metropolitan Museum of Art 10.125.342, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "label": "Basin stand",
+    "size": [
+     0.561,
+     1.054,
+     0.484
+    ],
+    "media": "media/727b923f95caf787465dadd2bad44b3cd347c37f112314d1151b93dc5cbb2265.glb",
+    "bytes": 403584
+   }
   }
  },
  "authored_kinds": {
@@ -14643,6 +15307,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "arms_rack"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "arms_rack_garms_rack_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "arms_rack"
@@ -14652,6 +15330,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "bale"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "bale_gbale_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "bale"
@@ -14670,6 +15362,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "barrel"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "barrel_gbarrel_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "barrel"
@@ -15891,6 +16597,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "double_bunk"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "double_bunk_gdouble_bunk_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "double_bunk"
@@ -15900,6 +16620,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "dresser"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "dresser_gdresser_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "dresser"
@@ -16205,6 +16939,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "forge"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "forge_gforge_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "forge"
@@ -16768,6 +17516,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "keg"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "keg_gkeg_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "keg"
@@ -17029,6 +17791,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "manger"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "manger_gmanger_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "manger"
@@ -17093,6 +17869,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "mess_table"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "mess_table_gmess_table_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "mess_table"
@@ -17520,6 +18310,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "powder_keg"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "powder_keg_gpowder_keg_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "powder_keg"
@@ -17709,6 +18513,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "scales"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "scales_gscales_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "scales"
@@ -17959,6 +18777,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "settle"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "settle_gsettle_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "settle"
@@ -18591,6 +19423,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "tool_rack"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "tool_rack_gtool_rack_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "tool_rack"
@@ -18648,6 +19494,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "trade_counter"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "trade_counter_gtrade_counter_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "trade_counter"
@@ -18786,6 +19646,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "wall_shelves"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "wall_shelves_gwall_shelves_d1812"
+   },
+   {
+    "years": [
+     1813,
      1904
     ],
     "model": "wall_shelves"
@@ -18848,6 +19722,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "washstand_plain"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "washstand_plain_gwashstand_met354"
+   },
+   {
+    "years": [
+     1813,
      1834
     ],
     "model": "washstand_plain"
@@ -19087,6 +19975,20 @@
    {
     "years": [
      1800,
+     1811
+    ],
+    "model": "workbench"
+   },
+   {
+    "years": [
+     1812,
+     1812
+    ],
+    "model": "workbench_gworkbench_d1812"
+   },
+   {
+    "years": [
+     1813,
      1859
     ],
     "model": "workbench"
