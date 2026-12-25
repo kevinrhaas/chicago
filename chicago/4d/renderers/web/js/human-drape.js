@@ -583,6 +583,44 @@ export const COVERED_M = 0.08, LIFT_M = 0.0006, CONE_DEG = 50, CONE_N = 6, MARGI
  * skin kept there came through it as the arms swung (T-3553, 2026-11-29: once laid flat, a
  * working man's braces no longer hid it). */
 export const TIGHT_M = 0.03, TIGHT_CONE_DEG = 20;
+/** People H25 (T-4310): the skin of the arm, and of the body round the pit, under a sleeve. A
+ * coat stands 4 to 8 cm off the body's shoulder and upper arm (its own shoulder, cut and padded),
+ * further than COVERED_M and far wider than the cone; where a sleeve joins the body the cone's
+ * rays leave into the garment's own hollow; and the skin of the pit's hollow faces along the
+ * sleeve, so its normal runs down the inside of it and meets nothing. All of that skin was kept,
+ * and it is weighted to the arm alone where the cloth over it shares the chest, so as an arm
+ * swung forward or lifted it came out through the cloth behind the pit and on the shoulder (Philip
+ * Peck's tailcoat at a walk, the 1904 boys' jackets, Mattie Williamson's bodice standing still;
+ * tools/qa_human_underarm_raise.mjs). So a point of the skin from the shoulder joint to `past`
+ * beyond the elbow, and no nearer than `cuff` to the sleeve's end, that has `arm` or more of its
+ * weight on the arm, or lies within `pit` of the joint at its height or under it, is also covered
+ * when its normal alone meets that sleeve's piece within `cover`, or when the piece shuts it in:
+ * `shut` or more of the fourteen directions AROUND meet it within `across`. Lengths are scaled by
+ * the shoulders' width; a sleeve is a piece's points weighted `sleeve` or more to the arm, and its
+ * end the furthest of them from the shoulder joint. The neck and the chest in an open front are
+ * neither on the arm nor shut in, a short sleeve's arm and every cuff are past its reach, and all
+ * keep the rule above; the margin still keeps a band under every edge. Looking straight down a
+ * loose sleeve from the hand, the forearm now ends inside it and the sleeve's own inside shows. */
+export const SHOULDER = Object.freeze({ past: 0.08, cuff: 0.08, arm: 0.1, pit: 0.2, cover: 0.25, across: 0.6, shut: 12, sleeve: 0.5 });
+/** The six axes and eight diagonals: the directions a point is tried in to see whether cloth shuts it in. */
+const AROUND = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
+  ...[-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x / Math.sqrt(3), y / Math.sqrt(3), z / Math.sqrt(3)])))]);
+const ARM_BONE = /^(upperarm|lowerarm|hand)_[lr]$/;
+const ADULT_SHOULDERS_M = 0.4;
+/** How far a piece's sleeves reach from each shoulder joint at bind: [left, right] (0: no sleeve). */
+function sleeveEnds(mesh, P, JL, JR) {
+  const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, bones = mesh.skeleton?.bones;
+  if (!si || !sw || !bones) return [0, 0];
+  const arm = bones.map((b) => ARM_BONE.test(b.name)); let l = 0, r = 0;
+  for (let i = 0; i < sw.count; i++) {
+    let w = 0; for (let q = 0; q < 4; q++) if (arm[si.getComponent(i, q)]) w += sw.getComponent(i, q);
+    if (w < SHOULDER.sleeve) continue;
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    const dl = (x - JL.x) ** 2 + (y - JL.y) ** 2 + (z - JL.z) ** 2, dr = (x - JR.x) ** 2 + (y - JR.y) ** 2 + (z - JR.z) ** 2;
+    if (dl < dr) l = Math.max(l, dl); else r = Math.max(r, dr);
+  }
+  return [Math.sqrt(l), Math.sqrt(r)];
+}
 /** Which pieces may cover which: a mesh is covered only by a piece of a higher rank (skin under
  * shirts, shirts under trousers and braces, those under waistcoats, waistcoats under coats,
  * aprons, belts and wraps). Read from the piece's own name first (an 1812 coat is cut from a
@@ -670,6 +708,37 @@ export function* cullHiddenSteps(root) {
         all = hit(x, y, z, nx * cc + tx * ca + bx * sa, ny * cc + ty * ca + by * sa, nz * cc + tz * ca + bz * sa, ff);
       }
       covered[g] = all ? 1 : 0;
+    }
+    // The skin of each arm under a sleeve (SHOULDER).
+    const sk = mesh.skeleton, jointAt = (n) => { const k = sk?.bones.findIndex((b) => b.name === n) ?? -1; return k < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[k].clone().invert()); };
+    const JL = skin ? jointAt('upperarm_l') : null, JR = JL && jointAt('upperarm_r'), EL = JR && jointAt('lowerarm_l'), ER = EL && jointAt('lowerarm_r');
+    if (ER) {
+      yield;
+      const scale = JL.distanceTo(JR) / ADULT_SHOULDERS_M, cover = SHOULDER.cover * scale, pit = SHOULDER.pit * scale, across = SHOULDER.across * scale;
+      const elbow = [JL.distanceTo(EL) + SHOULDER.past * scale, JR.distanceTo(ER) + SHOULDER.past * scale];
+      // Each piece's reach down either arm: to past the elbow, or short of its own sleeve's end.
+      const sleeves = others.map((c) => { const ends = sleeveEnds(c, bind.get(c), JL, JR); return { cast: casts.get(c), reach: [0, 1].map((k) => Math.min(elbow[k], ends[k] - SHOULDER.cuff * scale)) }; })
+        .filter((c) => c.reach[0] > 0 || c.reach[1] > 0);
+      const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, armBone = sk.bones.map((b) => ARM_BONE.test(b.name));
+      const p = new THREE.Vector3();
+      if (sleeves.length) for (let g = 0; g < W.G; g++) {
+        if (covered[g]) continue;
+        p.fromArray(W.P, g * 3);
+        const dl = p.distanceTo(JL), dr = p.distanceTo(JR), k = dl < dr ? 0 : 1, far = k ? dr : dl;
+        if (far > elbow[k]) continue;
+        const i = W.members[g][0][1];
+        let arm = 0; for (let q = 0; q < 4; q++) if (armBone[si.getComponent(i, q)]) arm += sw.getComponent(i, q);
+        // The arm itself, or the body's side, back and chest round the pit (at the joint's height or under it).
+        if (arm < SHOULDER.arm && !(far <= pit && p.y <= (k ? JR.y : JL.y))) continue;
+        const mine = sleeves.filter((c) => far <= c.reach[k]);
+        if (!mine.length) continue;
+        const meets = (dx, dy, dz, reach) => mine.some((c) => Number.isFinite(c.cast(p.x + dx * LIFT_M, p.y + dy * LIFT_M, p.z + dz * LIFT_M, dx, dy, dz, reach)));
+        // Under the sleeve's piece along its own normal, or shut in by it: the pit's hollow faces along
+        // the sleeve, and its normal runs down the inside of it and meets nothing.
+        if (meets(N[g * 3], N[g * 3 + 1], N[g * 3 + 2], cover)) { covered[g] = 1; continue; }
+        let n = 0; for (const d of AROUND) if (meets(d[0], d[1], d[2], across)) n++;
+        if (n >= SHOULDER.shut) covered[g] = 1;
+      }
     }
     const seeds = []; for (let g = 0; g < W.G; g++) if (!covered[g]) seeds.push(g);
     const D = distanceFrom(W, seeds);
