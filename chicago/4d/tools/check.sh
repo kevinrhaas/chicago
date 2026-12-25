@@ -605,6 +605,8 @@ step "All six planting calendars, weather effects and close tree leaf families" 
   node tools/test_botanical_detail.mjs
 step "Broadleaf forks, blades and seasonal attachment (T-4286)" \
   node tools/test_tree_forms_t4286.mjs
+step "From the air: sooted tin roofs, closed crowns, the haze as the sky shows it, no wave lattice (T-4613)" \
+  node tools/test_air_view_4613.mjs
 step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
   node tools/test_flower_forms_t4286.mjs
 step "Dated litter, damp shade and folded ground debris (T-4286)" \
@@ -5362,6 +5364,12 @@ step "South sidewalks connect across the blocks and keep trees and lamps clear (
   node tools/test_south_walks_1893.mjs
 step "Illinois Central Station connects both approaches to the platform stairs (T-4281)" \
   node tools/test_south_station_1893.mjs
+step "1893 south grounds: La Rábida, Krupp, the Leather hall, the Cliff Dwellers' rock, the Maya ruin casts and the Annex's shed roofs (T-4616)" \
+  node tools/test_south_4616.mjs
+step "1893 north grounds: the Fine Arts annexes, the landing boards, the Japanese Tea Garden, the Puck Building and the gate booths (T-4617)" \
+  node tools/test_north_4617.mjs
+step "1893 Midway: Venice and Murano, the Persian Palace's lights, the Vienna Café's timber, the Street in Cairo's ground, the railway's bridge over the Midway and the Ice Railway's board (T-4618)" \
+  node tools/test_midway_4618.mjs
 step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
   node tools/test_prairie_houses_1893.mjs
 step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \
@@ -5387,10 +5395,14 @@ step "Eight Midway concessions keep their gates and distinctive fronts in both d
   node tools/test_midway_fronts_1893.mjs
 step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
   node tools/test_midway_rides_1893.mjs
+step "A Ferris Wheel car has its forty chairs, riders and conductor; the Ice Railway runs on ice; the balloon park restaurant is laid (T-4619)" \
+  node tools/test_rides_4619.mjs
 step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
   node tools/test_round_normals_1893.mjs
 step "Grand Basin sculpture keeps its measured forms, and Columbian Fountain figures are turned round (T-4570)" \
   node tools/test_basin_sculpture_1893.mjs
+step "1893 water mirrors the halls and shelves at earth banks; the Grand Basin stands in a masonry wall with landing steps (T-4612)" \
+  node tools/test_fair_water_1893.mjs
 step "Court of Honor statues, the Quadriga and the Administration groups wear closed round skins (T-4576)" \
   node tools/test_fair_sculpture_skin_1893.mjs
 step "Lagoon hall domes, drums and figures follow their turned profiles (T-4576)" \
@@ -10349,6 +10361,8 @@ step "Exposition windows and entrances have depth in both detail tiers (T-4230)"
   node tools/test_fair_openings.mjs
 step "Both fairs' pavement meets the ground without raising the walking surface (T-4231)" \
   node tools/test_fair_paving.mjs
+step "The 1893 fair's stone holds close up, its flat windows have sashes and its ground shows stones and tread (T-4621)" \
+  node tools/test_surfaces_4621.mjs
 step "The July 1 fair inventories keep the dated evidence and exclusions (T-4233)" \
   python3 tools/check_fair_dates.py
 step "Dated exposition flags use the right stars for the day (T-4233)" \
@@ -10548,6 +10562,8 @@ step "Lowney’s 1893 shop retains an open columned walk and a recessed glazing 
   node tools/test_lowney_1893.mjs
 step "1893 Choral Hall has four flights and sixteen reachable doors (T-4466)" \
   node tools/test_choral_hall_1893.mjs
+step "1893 Court of Honor: Music Hall and the Casino, plain staff walls, the Terminal yard's cinders, the Peristyle bridge's balustrade (T-4615)" \
+  node tools/test_court_4615.mjs
 step "1893 Merchant Tailors keeps the public bridge approach and both stairways clear (T-4467)" \
   node tools/test_merchant_tailors_1893.mjs
 step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \

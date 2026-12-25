@@ -143,6 +143,11 @@ export const PANO_GLSL = /* glsl */`
   // Height over the curved earth of a point within a few hundred km of the town.
   float chiHeight(vec3 p) { return p.y + dot(p.xz, p.xz) / (2.0 * ${R_GLSL}); }`;
 
+/** T-4621: the clear gap round the sun. How far the finer noise moves its edge (as a share
+ *  of the radius either way), the share of the radius that stays clear whatever the noise, and
+ *  the furthest the edge may start, in radii. */
+export const SUN_GAP = Object.freeze({ ragged: 0.9, clear: 0.6, far: 2.9 });
+
 // The march. One texel = one ray from uEye.
 const MARCH_FS = /* glsl */`
   precision highp float;
@@ -178,7 +183,19 @@ const MARCH_FS = /* glsl */`
     float c = a * 0.65 + b * 0.35;
     // The sun is kept clear: no cloud stands between it and the eye. The gap's edge
     // is the field's own noise, so it reads as a break in the cloud, not a circle.
-    float hole = mix(1.0, smoothstep(uHoleR, uHoleR * 2.0, length(xz - uHoleXZ) * (0.75 + 0.5 * b)), uHoleK);
+    // T-4621: that noise is 17 km across, so over a gap of a few hundred metres it was
+    // one value and the edge a circle ("the sun's glow punches a hard round hole in the
+    // clouds", audit 93-15). A finer field (features of some hundreds of metres) now
+    // pushes the edge in and out by more than the gap's own width: tongues of cloud reach
+    // toward the sun and bays open away from it. The disc keeps SUN_GAP.clear of the
+    // radius clear whatever the noise. Read only near the gap: one fetch there, none elsewhere.
+    float hole = 1.0;
+    float gap = length(xz - uHoleXZ);
+    if (uHoleK > 0.0 && gap < uHoleR * 6.0) {
+      float f = texture(uNoise, vec3(q / 2900.0 + uSeed * 2.3, 0.19)).r;
+      float reach = clamp(0.75 + 0.5 * b + ${SUN_GAP.ragged.toFixed(2)} * (f - 0.5), ${(1 / SUN_GAP.far).toFixed(4)}, ${(1 / SUN_GAP.clear).toFixed(4)});
+      hole = mix(1.0, smoothstep(uHoleR, uHoleR * 2.0, gap * reach), uHoleK);
+    }
     return sat(remap(c, 1.0 - uCoverage * 1.25, 1.0, 0.0, uWeatherK)) * hole;
   }
 

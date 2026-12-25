@@ -53396,6 +53396,24 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Recorded:** 2026-12-24.
 **Recorded:** 2026-12-25.
 
+### L-1893-basin-quay-4612 — The Grand Basin's masonry wall, terrace and landing steps
+
+**Decision:** Stand the Grand Basin's recorded balustrades on a masonry wall at the waterline, with a coping, a paved terrace behind it at the court's paving level, a solid pedestal at each joint and a flight of steps down to a landing in each of the three openings the record leaves. The lamps, benches and urns recorded on the bank stand on the terrace.
+**Evidence:** William Henry Jackson's 1893 photographs "Manufactures Building, from Casino", "North Front of Agricultural Building" and "Water Gate and Peristyle, from Grand Basin" (Wikimedia Commons, from Ball State University) show a white wall rising straight from the water round the Basin with the promenade at its top, balustrades between pedestals, and steps down to landings where launches and gondolas lie. docs/RESEARCH/worlds-fairs/1893/GRAND-BASIN.md, "The embankment".
+**What is reconstructed:** The wall's height over the water (1.5 m, the paving level the scene already uses), its coping and plain face, the terrace's width (the terrain's own bank, 7 to 9 m), the pedestals, and the steps: nine risers, their tread, the landing's size and its height over the water. The balustrades are moved about a metre to the waterline. The long stretches of the north bank, which the photographs show with a light rail and posts, keep the stone balustrade the scene records; the sculpture groups beside the landings and the low posts of the south bank are not drawn; the canals keep sloped banks.
+**How to resolve:** A section or working drawing of the Basin's wall from the Department of Works, or measured close photographs of each bank, would fix the heights, the rails and the landings.
+**Ticket:** T-4612.
+**Recorded:** 2026-12-25.
+
+### L-1893-water-mirror-4612 — The 1893 water's mirrored halls, wakes and shallows
+
+**Decision:** Mirror the fair's halls in its water as boxes on their recorded footprints, heights and wall colours, ruffled near the eye; draw a bow wave and trail astern of a launch or gondola under way; show the bed through the first half metre of water along earth banks; keep a share of the sky in the water seen from straight above.
+**Evidence:** Jackson's 1893 photographs of the Court of Honor (as above) show the walls, the Republic's pier and the buildings mirrored in the Basin, broken by a light ruffle. The footprints, heights and colours are the scene's own records. No record measures the water's surface, a wake or the banks' shallows on any day.
+**What is reconstructed:** How strongly the water mirrors and how the ruffle breaks the image; the arcade drawn in a mirrored wall (one bay every 7.3 m on every large hall); the rule that a hall is hidden when a wooded shore of 40 m or more lies between it and the eye; the wake's angle, length and brightness, scaled by the craft's speed; the shallows' depth of view (0.5 m), colour and lapping edge, on the terrain's own bed; the 30% of sky kept from above. Lamps and lit windows are not mirrored after dark.
+**How to resolve:** Compare against dated photographs taken across each water at a known hour; a wake against a photograph of a launch under way.
+**Ticket:** T-4612.
+**Recorded:** 2026-12-25.
+
 ### L-1933-belgian-village-4600 — The Belgian Village's houses, square and gates on a plot the plan leaves empty
 
 **Decision:** Forty-nine building parts stand on the Belgian plot as one place, belgian_village_1933: a church with apse and flèche, a cloister range, an inn with the north arch, a bastion, stepped- and neck-gabled houses, a scrolled gate arch with a slim turret, a town hall with a stair porch, two guild houses, a gothic house above a terrace, a white gatehouse on the west, a round tower and an arch on the drive lettered OLD BELGIUM. Three poles carrying platforms ringed with tubs, two trees in leaf on the terrace, clipped bays, tables, folding chairs, lamps and a flag furnish the square. The square is paved with setts and the fair's own walks stop at its gates. Lawn seats and shrubs were removed from the plot and one litter can moved 6 m to stand outside the wall.
@@ -54001,6 +54019,344 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Review:** the fire roam at the Court House (e 586, n -399, 01:30), the Water Works (e 1090, n 1100, 03:30), 80 m over DeKoven Street (e -319, n -2150, 21:45), 220 m over downtown (e 900, n -200, 01:30), 120 m over the burnt West Side (e -100, n -1900, 03:30) and in DeKoven Street at 03:30 and 21:45 (e -319, n -1975), and Lake Street on an ordinary night at 22:00, at Full and at Light on a 390x780 phone: `node tools/qa_fire_look_t4631.mjs`; `node tools/test_fire_look_t4631.mjs`.
 **Recorded:** 2026-12-25 (T-4631).
 @@REC@@
+**Recorded:** 2026-12-24.
+
+### L-skylight-colour-4611 — The colour of the sky's fill light in 1871, 1893 and 1933
+
+**Decision:** In the 1871, 1893 and 1933 scenes the light the sky casts into shade is drawn at the colour of daylight at 12,000 K: blue over red 2.0 on a white card. The renderer's analytic sky, left to itself, casts a fill of blue over red 4.2, which no daylight reaches, and on the pale paving of the two fairs every shadow drew teal and in the 1871 streets shaded walls drew navy (walkthrough audit, 2026-12-24). The amount of fill is unchanged, and so are the sky a visitor sees, the sun, the night sky and every surface colour. 1812, 1835 and 1904 keep the sky's own fill, which their walls, sward and photograph matches were measured under.
+**Evidence:** None for the day: no record gives the colour of the sky on 8 October 1871, 1 July 1893 or 1 July 1933. The bound is colorimetry, not history: the CIE daylight locus (CIE 15, Colorimetry) runs from blue over red 1.0 at 6,500 K to 2.8 at 25,000 K in linear sRGB, and clear-sky skylight sits toward its blue end.
+**What is reconstructed:** The figure 12,000 K, for all three scenes and every daylight hour; that one figure serves a July morning and an October afternoon alike; and, in 1871, how warm the streets now read, since that scene's declared 6x sky makes the fill most of its light.
+**How to resolve:** Measure the fill the way `tools/light_probe.mjs` does and set each scene's `lighting.skylight_cct_k` from a sky model that scatters more than once, or from the hour's own sky colour; then ask the same of 1812, 1835 and 1904.
+**Ticket:** T-4611.
+**Recorded:** 2026-12-24.
+### L-1871-tin-roof-paint-4613 — The paint on the 1871 landmarks' tin roofs
+
+**Decision:** Give each of the 176 landmark tin roofs in the 1871 scene one of three sooted paints, dealt from its record id: a dull red oxide (56 %), the same paint gone brown (30 %) and a dull green (14 %). The kit buildings' red-oxide tin is dulled to match. Before, every one wore a single clean red sheet drawn for 1904, and from the air the business district read as crimson slabs.
+**Evidence:** The landmark records say `tin` and nothing of its paint. National Park Service Preservation Brief 4 (Sweetser, 1978) says tin roofs "were kept well-painted, usually red", with a green imitating copper's patina as a known alternative; it is a general statement of practice and names no building here (docs/RESEARCH/tin-roofs-1871-4613.md). No view of the city before the fire is in colour.
+**What is reconstructed:** The shares of the three paints, the brown, how far soot dulls and darkens each, the lightness each roof takes within its paint, and which building wears which.
+**How to resolve:** A description, bill or specification naming the roof paint of an 1871 landmark, or a hand-coloured view by someone who saw the city before the fire.
+**Ticket:** T-4613.
+**Review:** In 1871, rise to about 220 m over the Court House and look north and east across the business district.
+**Recorded:** 2026-12-25.
+
+### L-air-haze-as-shown-4613 — The haze from the air takes the horizon as the sky shows it
+
+**Decision:** With the eye above 30 m by day, the distance haze leans toward the colour of the horizon as it is drawn, clouds included, each bearing averaged with its neighbours; all of it by 300 m. On the ground, at night and in 1933 nothing changes. Before, the haze took the clear sky's horizon at every height, and on a clouded afternoon in 1871 the far city ended in a slate band darker than the sky above it, which hid the clouds.
+**Evidence:** None for any day's air. The two colours are read from the scene's own sky: on 8 October 1871 at 16:00 the clear horizon due north reads sRGB (107, 116, 133) and the horizon shown above it (174, 187, 206).
+**What is reconstructed:** That haze seen from above is lit by the sky as it stands; the share taken at each height; the averaging across bearings; and the re-reading every 45 seconds as the clouds drift.
+**How to resolve:** Compare with balloon or aerial photographs of a hazy city under broken cloud, for how the far ground meets the horizon.
+**Ticket:** T-4613.
+**Review:** In 1871, rise to about 220 m and look level in each direction: the far city fades pale into the sky and the clouds stand above it.
+**Recorded:** 2026-12-25.
+
+### L-lake-waves-bent-4613 — The open water's waves bent by a slow swell
+
+**Decision:** The waves that tilt the sky's reflection on open water are bent by a slow swell and come and go in gusts, so no two patches match. Before, they were two straight wave trains, and from the air the lake showed a regular checker about 48 m by 37 m.
+**Evidence:** None measured. Open water does not repeat in a grid; that is all this rests on.
+**What is reconstructed:** The swell's length and bearing, the gusts' size and strength, and the second wave train added to each direction. The waves' height and the distance at which they fade are as they were.
+**How to resolve:** Compare with photographs of Lake Michigan from the shore and from the air in a light wind.
+**Ticket:** T-4613.
+**Review:** In 1871, rise to about 200 m over Lake Park and look east across the lake. The basin inside the breakwater is a different water and is not changed here.
+**Recorded:** 2026-12-25.
+
+### L-crowns-closed-from-above-4613 — Planted trees' crowns closed from above at a distance
+
+**Decision:** The street trees of 1871 and the planted trees of the 1893 fair, at the two coarse levels they are drawn at from far off, carry two level layers of their own leaf across the crown. Before, a far crown was a few masses hung round an open middle, each turned to be seen from the walk; from the air the trunk showed down the centre and the trees read as palms.
+**Evidence:** None for any one tree. A broadleaf crown in leaf is closed seen from above; the layers use each species' own leaf picture already in the scene.
+**What is reconstructed:** The layers' heights in the crown (about half way and near the top), their spread, their tilt and their ragged rim. Near trees, bare trees, the 1933 fair's trees and every tree at a phone's light detail are as they were.
+**How to resolve:** Draw far crowns from a measured crown shape for each species, which would replace both the masses and these layers.
+**Ticket:** T-4613.
+**Review:** In 1893, rise to about 140 m over the state buildings and look down at the young trees; then stand on the walk beneath them and look up.
+**Recorded:** 2026-12-25.
+
+### L-1893-music-hall-casino-4615 — Music Hall and the Casino drawn from four photographs, and what the photographs do not show
+
+**Decision:** Draw Music Hall and the Casino as the classical pair their photographs show, in place of the shared hall style's box of slot windows under a flat lid: three storeys under a giant Corinthian order, a columned loggia on the Court end, a modillion cornice, a balustrade with figures and obelisks, and a low roof with a raised lantern. One drawer serves both, on the traced footprints and to the recorded heights, which do not move.
+**Evidence:** The Presto halftone of Music Hall (Abbott, *Musical Instruments at the World's Columbian Exposition*, p. 258), Field Museum Library print GN90799d_CON_014w, and Arnold and Higinbotham, *Official Views* (`official_views_columbian_1893`), plates 16 and 27, of the Casino; Flinn's guide (`flinn_1893_official_guide`), pp. 41–42, for the matched pair. Read in docs/RESEARCH/worlds-fairs/1893/MUSIC-HALL.md.
+**What is reconstructed:** Every height below the 21 m parapet (scaled from the halftone); the widths of bays, openings, pilasters and the loggia; the lake end and the Peristyle side, which repeat the Court end and the north side; the Casino's lantern, taken from Music Hall's; which long-side openings are doors; the figures, plain draped forms about 3.7 m high with no subject; the obelisks' height.
+**How to resolve:** Atwood's elevations of either building, or a measured photograph of the lake end, the Peristyle side or the Casino's roof.
+**Ticket:** T-4615.
+**Review:** Stand at 5105 E, −11765 N and look at Music Hall's Court end beside plate 16; then at 5150 E, −11655 N for the north side beside the Presto halftone.
+**Recorded:** 2026-12-25.
+
+### L-1893-court-staff-and-doors-4615 — The Court's staff halls keep plain plaster, Manufactures' side doors are divided, and the Peristyle bridge's balustrade runs down its approaches
+
+**Decision:** (1) A wall of Manufactures, Electricity, Mines, Machinery, Agriculture, the colonnade between them, Music Hall, the Casino or the Stock Pavilion takes no photographed masonry, board or brick surface, whatever tone it is drawn in. (2) The side entrances of Manufactures' great portals have two pairs of doors about 3 m high under a transom light, where one pair of leaves was stretched over the whole 4.3 by 5.3 m opening. (3) The bridge before the Peristyle's arch carries its staff balustrade down both approach slopes, where a thin metal pipe rail stood.
+**Evidence:** (1) Flinn's guide, pp. 37–38, on the staff facing of the Court's halls (docs/RESEARCH/worlds-fairs/1893/COURT-SURFACES.md) and the Field Museum's Stock Pavilion print (SOUTH-ELEVATIONS.md). (2) *Official Views*, plates 3 and 5 (MANUFACTURES-VIEWS.md), show the side arches and do not resolve their doors. (3) *Official Views*, plate 13, shows a balustrade with pedestals rising with the approach beside the arch (MUSIC-HALL.md).
+**What is reconstructed:** (1) Which records count as staff halls is this list; the two annexes behind Machinery and Agriculture are left out because no source read here gives their facing. (2) The doors' number, height, the transom and the mullion between the pairs. (3) The balustrade's pedestal spacing (about 2.8 m), five balusters to a bay, and its profile, which is the bridge's own.
+**How to resolve:** A close photograph of a Manufactures side entrance with its doors shut, and of the Peristyle bridge's approach from the side.
+**Ticket:** T-4615.
+**Review:** Stand at 4990 E, −11815 N and look north at Manufactures' south portal; stand at 5215 E, −11815 N and look east at the Peristyle bridge.
+**Recorded:** 2026-12-25.
+
+### L-1893-terminal-yard-cinders-4615 — Cinders between the Terminal Station's tracks
+
+**Decision:** Fill the Terminal Station's yard with one sheet of cinders from track to track across the 35-track fan and 3.2 m beyond its outer tracks. Each track lay on its own ribbon of ballast with the park's mown lawn between them.
+**Evidence:** None for the surface. The fan is the traced one (data/traces/fairgrounds/1893/rail-yard.json: the Union News plan and the guide's 35 tracks) and does not move. No photograph of the yard's ground has been read; a working yard of this size was filled ground, as the lakefront yard is drawn (L-ic-tracks-2478).
+**What is reconstructed:** That the ground was cinders, its tone, how far it ran beyond the outer tracks, and that it was level with the park's grade.
+**How to resolve:** A photograph of the Terminal Station's train sheds or yard that shows the ground between the tracks.
+**Ticket:** T-4615.
+**Review:** Stand on a platform at 4394 E, −12121 N and look south along the tracks, or fly over the fan from the station.
+**Recorded:** 2026-12-25.
+
+### L-1893-la-rabida-4616 — The Convent of La Rábida drawn from two photographs, and its cloister laid out on the plan
+
+**Decision:** Draw the convent as its photographs show it, in place of an olive stone box with tall sheets of glass: plastered white walls two low storeys high with a few small dark openings, hipped roofs of clay tile, a square bell tower in two arched stages and a low lantern over the chapel. The record's outline and heights do not move.
+**Evidence:** Arnold and Higinbotham, *Official Views* (`official_views_columbian_1893`), plate 84, and the W. B. Conkey halftone in *Views of the World's Fair and Midway Plaisance* (1894). Read in docs/RESEARCH/worlds-fairs/1893/SOUTH-GROUNDS.md.
+**What is reconstructed:** Every dimension below the record's heights (the 7.4 m eave, the 3.8 m range, the tower's 16.4 m). The cloister: ranges are laid one deep round the traced outline and the courts are the ground left inside, with an arcade and a planted bed that no picture read here shows. That the tower and lantern stand at the church's lake end. The rooms behind the walls are not claimed. Plate 84 shows weathered plaster with stone surrounds; the walls are drawn a cleaner white.
+**How to resolve:** A plan of the Chicago copy, or a photograph into its court or of its landward side.
+**Ticket:** T-4616.
+**Review:** Stand at 5272 E, −11943 N and look south-east at the convent beside plate 84; rise over 5300 E, −11975 N to see the courts.
+**Recorded:** 2026-12-25.
+
+### L-1893-krupp-4616 — The Krupp Gun pavilion drawn from plate 87, its other three sides repeated
+
+**Decision:** Draw the pavilion's end toward the convent as plate 87 shows it: a battlemented range with shields, grouped windows and two arched portals under scrolled gables with eagles, the tall tower lettered KRUPP at the lake corner, the gun hall's arched gable lettered DEUTSCHLAND behind, a slim turret at the other corner. A plain hall with four equal corner towers stood there. The record's rectangle and heights do not move.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plates 87 and 84. Read in docs/RESEARCH/worlds-fairs/1893/SOUTH-GROUNDS.md.
+**What is reconstructed:** Every dimension, read off the plate against the record's 34 m front and its 15.6 m and 23.6 m heights. The two long sides and the far end, which no picture read here shows, repeat the front's range, and the far corners carry the slim turret. The eagles, the shields and the arms on the tower are plain forms. The colours, from a monochrome plate.
+**How to resolve:** A photograph of the pavilion's lake side or its south end, or Krupp's own drawings of the building.
+**Ticket:** T-4616.
+**Review:** Stand at 5332 E, −12052 N and look south-east at the pavilion beside plate 87.
+**Recorded:** 2026-12-25.
+
+### L-1893-leather-4616 — The Shoe and Leather Building drawn from an edge of plate 87 and one interior
+
+**Decision:** Draw the hall as a basilican section: two-storey aisles with pilasters and groups of narrow windows, lean-to roofs, a clerestory and the nave's low gable. One buff box under a gable stood there. The record's rectangle and its 16.1 m ridge do not move.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 87, whose left edge shows the hall's north end and lake side; "In Shoe and Leather Building" in the Werner Company's *Columbian Gallery* (1893), Field Museum print GN90799d_CG_153w, for the nave, galleries and clerestory. Read in docs/RESEARCH/worlds-fairs/1893/SOUTH-GROUNDS.md.
+**What is reconstructed:** Every dimension (the 5.7 m bay, the storey heights, the 9.6 m aisles). The south end and the west side, which repeat the pictured sides. The doors in the ends and at the middle of each side. The flagstaffs' number and height.
+**How to resolve:** A photograph of the whole lake side or of the south end.
+**Ticket:** T-4616.
+**Review:** Stand at 5510 E, −12195 N and look south-west at the hall's lake side.
+**Recorded:** 2026-12-25.
+
+### L-1893-cliff-dwellers-4616 — The Cliff Dwellers' rock, its surface generated
+
+**Decision:** Draw the Cliff Dwellers exhibit as the artificial rock plate 90 shows, over the two recorded outlines: sheer and fissured at the north end, a crest falling away south, ledges all over, a cave mouth on the west side where visitors went in, two flagstaffs. Two flat-topped walls of tan ashlar stood there. The outline is the rock's foot and the recorded heights are its summit and shoulder.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 90. The Anthropological Building behind the sheer end in the plate fixes that end as the north one. Read in docs/RESEARCH/worlds-fairs/1893/SOUTH-GROUNDS.md.
+**What is reconstructed:** The surface itself: every ledge, bed and cleft is drawn from seeded noise, not surveyed. The rock's colours, from a monochrome plate. How far the crest falls. The cave's width, height and depth; nothing is drawn inside it.
+**How to resolve:** Further photographs of the rock from the south and east, or the H. Jay Smith Exploring Company's own views and plan.
+**Ticket:** T-4616.
+**Review:** Stand at 5392 E, −12428 N and look east at the rock beside plate 90.
+**Recorded:** 2026-12-25.
+
+### L-1893-yucatan-ruins-4616 — The Ruins of Yucatan drawn as fragments of the casts, placed by us
+
+**Decision:** Draw the outdoor Maya casts as broken fragments: on each of the plan's three strips a block wall with a doorway, a heavy moulding and a mosaic face above it, its ends falling away as rubble; on the plan's circle a low mound of rubble with a corbelled arch across it. A seven-metre drum and three boxes of tan ashlar stood there. The outlines do not move.
+**Evidence:** Flinn's guide (`flinn_1893_official_guide`), pp. 56–57: portions of six ruins of Labna and Uxmal, among them the Labna portal and the "straight arch" of Uxmal, cast in staff by Edward H. Thompson. Frederick Starr, "Anthropology at the World's Fair", *Popular Science Monthly* 43 (1893), p. 612, and the Field Museum Library's "Cast of Mayan ruins, World's Columbian Exposition exhibit", for how two fragments and an arch looked. Read in docs/RESEARCH/worlds-fairs/1893/SOUTH-GROUNDS.md.
+**What is reconstructed:** Which cast stood on which outline: the guide counts six sections and the plan has four outlines, so two sections are not drawn. That the arch stood on the circle; what the circle on the plan was is not known. Every dimension; the fragments rise to about 5 m and the arch to about 9 m, over the record's guessed 4 m and 7 m, as the photographs show them against the visitors. The mosaic, a pattern of blocks in the casts' manner that copies no facade. The two monoliths are not drawn.
+**How to resolve:** A photograph or plan of the whole outdoor exhibit that places the six sections, such as the Peabody Museum's or Putnam's records of Department M.
+**Ticket:** T-4616.
+**Review:** Stand at 5440 E, −12398 N and look north at the fragments.
+**Recorded:** 2026-12-25.
+
+### L-1893-transport-annex-4616 — The Transportation Annex roofed as sheds sixty-four feet wide
+
+**Decision:** Roof the Annex's two outlines with sheds sixty-four feet wide running east and west side by side, each under its own low gable, in grey painted metal. One flat red-brown lid covered each outline and read as a plank deck under the elevated railroad's terminal. The outlines, the walls and the 11.2 m height do not move, and no caravel carries the flat board that stood on a staff at its stern.
+**Evidence:** Rand, McNally & Co., *A Week at the Fair* (1893), the article on the Transportation Building (pp. 45–47): "a triangular annex covering about nine acres, and consisting of one-story buildings sixty-four feet wide, set side by side", with a railway track every sixteen feet. For the caravels, *Official Views* (`official_views_columbian_1893`), plates 85 and 86, which show no board at a stern. Read in docs/RESEARCH/worlds-fairs/1893/SOUTH-GROUNDS.md.
+**What is reconstructed:** That the sheds ran east and west and where the row starts. The gables' pitch and the 7.8 m eave; the ridges are held at the record's height so that nothing rises into the elevated railroad's floor over the roof. The roofing and its colour. Skylights or monitors, if there were any, are not drawn. No picture of the roof was found.
+**How to resolve:** A bird's-eye photograph of the Annex, or the Transportation Department's plan of its sheds and tracks.
+**Ticket:** T-4616.
+**Review:** Rise 55 m over 4130 E, −11960 N and look north-east over the roofs to the elevated terminal.
+**Recorded:** 2026-12-25.
+
+### L-1893-fine-arts-annexes-4617 — The Fine Arts annexes and links given the palace's order, the west repeating the east
+
+**Decision:** Draw the two annexes and the links that join them to the Palace of Fine Arts with the palace's own order in place of plain walls: the links open toward the lagoon as colonnades, the other walls with pilasters and blind fields, a door in the middle bay of each long wall, the entablature, and an attic of recessed fields with crossed grilles. Each annex has a low hipped roof and a shallow cap. The record's outlines and heights do not move.
+**Evidence:** Arnold and Higinbotham, *Official Views* (`official_views_columbian_1893`), plate 59, "Palace of Fine Arts", which shows the east link and the east annex. Read in docs/RESEARCH/worlds-fairs/1893/NORTH-GROUNDS.md.
+**What is reconstructed:** Every dimension below the record's 9 m and 12 m, set as a share of the palace's own 12.9 m order. The west annex and link, which no picture read here shows, repeat the east. The walls that do not face the lagoon, their blind fields and their doors. The roofs' pitch and the cap's size. No pedimented frontispiece is drawn on either annex, because the plate does not show one.
+**How to resolve:** Atwood's elevations of the annexes, or a photograph of the west annex or of either annex's north side.
+**Ticket:** T-4617.
+**Review:** Stand at 4500 E, −10790 N and look west and east along the palace's north side at the two annexes beside plate 59.
+**Recorded:** 2026-12-25.
+
+### L-1893-landing-board-4617 — The electric launches' fare board set beside the walk at the two landings
+
+**Decision:** Stand the launches' fare board on two short posts beside the walk at each boarding place, lettered on both faces, in place of a board hung on a frame 3.3 m high across the walk whose blank back faced the lagoon.
+**Evidence:** *Official Views*, plates 43 ("Horticultural Building from Wooded Island") and 45 ("Woman's Building"), show each landing's quay without any frame across it. The fare is Flinn's (`flinn_1893_official_guide`).
+**What is reconstructed:** That a fare board stood at a landing at all, its place, size, colours and wording. The plates show none that can be read.
+**How to resolve:** A close photograph of an electric launch landing with its notices.
+**Ticket:** T-4617.
+**Review:** Stand at 4422 E, −11383 N before Horticulture and at 4361 E, −11097 N before the Woman's Building and look toward the lagoon.
+**Recorded:** 2026-12-25.
+
+### L-1893-japanese-tea-4617 — The Japanese Tea Garden drawn from two plates, its buildings placed inside the recorded rectangle
+
+**Decision:** Draw the tea garden as plates 49 and 50 show it, in place of one brick-red block with arched windows: an open pavilion on posts at the water side under a hipped roof with striped awnings and JAPANESE TEA HOUSE on a dark board; a long low open hall behind under a green roof; a two-storey house with a pent roof, a band of paper screens and a hip-and-gable roof; two stone lanterns; a bamboo fence. The record's rectangle and its 8 m do not move.
+**Evidence:** *Official Views*, plates 49 ("View of Japanese Tea Garden from Lagoon") and 50 ("The Japanese Tea Garden"). Rand, McNally & Co., *A Week at the Fair* (`week_at_fair_1893`), pp. 168–169, for two buildings of Japanese woods and bamboo, the larger with a green bamboo roof.
+**What is reconstructed:** Every dimension, read off the plates against the record's 23 by 29 m. Where each building stands inside the rectangle, taking plate 49 as a view from the west across the canal. Every colour but the green roof, the awnings' red stripe included. The sides no plate shows. The guide counts two buildings and plate 49 shows three roofs; all three are drawn. The whole rectangle stays one footprint, so the garden is looked into and not walked.
+**How to resolve:** A plan of the concession, or photographs of it from the land side.
+**Ticket:** T-4617.
+**Review:** Stand at 4540 E, −10975 N on the walk west of the garden and look east at it beside plate 49.
+**Recorded:** 2026-12-25.
+
+### L-1893-puck-4617 — The Puck Building drawn from one photograph, in the record's red
+
+**Decision:** Draw the Puck Building as its photograph shows it, in place of a plain red hall: one tall storey of smooth tinted plaster with white window frames, cartouches, garlands, frieze, cornice and balustrade; a portico of twisted columns on tall pedestals in the bay of the record's outline; a bronze group over the portico and a small domed turret on the roof. The record's outline and its 10 m do not move.
+**Evidence:** A photograph reproduced in Stanley Appelbaum, *The Chicago World's Fair of 1893: A Photographic Record* (Dover, 1980), seen as the Driehaus Museum reproduces it in "World's Fair Puck" (https://driehausmuseum.org/blog/view/worlds-fair-puck). *A Week at the Fair* (`week_at_fair_1893`), pp. 154–155, for Henry Baerer's bronze group of Puck with Humor and Satire crowning the portico.
+**What is reconstructed:** Every dimension. The wall's colour: the print is monochrome and shows only that the wall is darker than its ornament, so the record's red is kept, greyed two parts in three so that it wears smooth plaster and not courses of brick or stone. The two sides the photograph does not show, which repeat the long side. That the portico stands in the outline's north bay. The group is a plain bronze mass, not a likeness, and the turret's place on the roof is a guess from one view.
+**How to resolve:** A colour description of the building in *World's Fair Puck* or a guide, a second photograph, or McKim, Mead and White's drawings.
+**Ticket:** T-4617.
+**Review:** Stand at 4360 E, −11170 N and look south-west at the portico and the long side beside the photograph.
+**Recorded:** 2026-12-25.
+
+### L-1893-gate-booths-4617 — The street gates' ticket booths glazed between posts under pale roofs
+
+**Decision:** Draw each ticket booth at the street gates with corner posts and slim posts between the lights of its glazed band, a base of sunk panels, a pale roof and a small monitor, and paint the gate sheds' roofs the same pale colour, in place of a solid dark band under a dark green roof.
+**Evidence:** Newberry Library lantern slide NBY 8739, "Entrance at 60th Street" (`newberry_nby_8739_60th_street_entrance`), which shows the booths and sheds painted light throughout.
+**What is reconstructed:** The number of lights a side, the panels' size, and that every gate's booths matched those at 60th Street. The slide is monochrome, so the cream is ours.
+**How to resolve:** The Department of Works' drawing of the standard ticket booth, or photographs of the other gates.
+**Ticket:** T-4617.
+**Review:** Stand at 4215 E, −10560 N inside the 57th Street gate and look at the booths.
+**Recorded:** 2026-12-25.
+
+### L-1893-haiti-boards-4617 — Haiti's walls and pedestals paled so that they wear clapboard
+
+**Decision:** Paint the Haitian pavilion's walls a pale cream and the pedestals under its columns a pale buff, in place of a warm peach wall that the model coursed as ashlar and red-brown pedestals that it laid as brick. The drawing itself does not change.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 75, "Government Buildings, Sweden, Hayti and New South Wales", which shows lapped siding on the walls and pale panelled pedestals.
+**What is reconstructed:** Both colours. The plate is monochrome and shows a light-toned boarded wall; no source read here names its paint.
+**How to resolve:** A description of the pavilion's colours in a guide or in the Haitian commission's report.
+**Ticket:** T-4617.
+**Review:** Stand at 4806 E, −10932 N and look north at the pavilion beside plate 75.
+**Recorded:** 2026-12-25.
+
+### L-1893-venice-murano-4618 — Venice and Murano built from one sentence of a guide
+
+**Decision:** Draw the Venice-Murano Company's glass works as an Italian-Gothic hall of pale plaster in place of a plain red gabled hall: an arcade of pointed windows with enamel heads, an enamel frieze under a cornice of Venetian merlons, a gabled centre toward the Midway with the door, the company's name and an enamel roundel, and a gilt winged lion on the gable. The record's outline does not move.
+**Evidence:** *A Week at the Fair* (`week_at_fair_1893`), p. 240: "a building in the Italian-Gothic style, richly decorated with glass enamel, and surmounted by the winged lion of St. Mark, the emblem of Venice". Flinn's *Official Guide* (`flinn_1893_official_guide`), p. 24, for the Venice-Murano Company's glassware exhibit at 25 cents.
+**What is reconstructed:** Everything but the style, the enamel and the lion: every dimension, the number of bays, the pale plaster and the enamel's blue, red and gold, the merlons, the gabled centre, the wording and place of the name, and the three walls away from the Midway. No photograph of the building was found.
+**How to resolve:** A photograph or engraving of the building (the Chicago History Museum, the Library of Congress or the company's own publications), or the concession's drawings.
+**Ticket:** T-4618.
+**Review:** Stand at 3870 E, −11106 N and look south at the front.
+**Recorded:** 2026-12-25.
+
+### L-1893-ic-midway-4618 — The railway's bridge over the Midway given girders, floor beams and posts
+
+**Decision:** Face the Illinois Central's bridge over the Midway with painted plate girders, cross it with floor beams, stand a row of posts under it before each retaining wall and give each wall a bridge seat, in place of a bare dark slab between the two walls.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 98, "The Midway, from Ferris Wheel, looking east", which shows a pale structure of several bays closing the Midway's east end.
+**What is reconstructed:** That the pale structure is this bridge and not a gateway beside it; the number of bays (the plate shows about five; only two rows of posts stand here, 1.6 m before the walls, because the fair's compiled walks and its crowd use the whole width between); the girders' depth, the posts' section and the paint. The stepped edge of the bridge's shadow on the walls is the shadow map's grain and is not changed here.
+**How to resolve:** The Illinois Central's 1892–93 track-elevation drawings, or a photograph taken at the Midway's east entrance.
+**Ticket:** T-4618.
+**Review:** Stand at 3965 E, −11100 N and look east.
+**Recorded:** 2026-12-25.
+
+### L-1893-cairo-street-4618 — The Street in Cairo on bare ground, its great doors folded open
+
+**Decision:** Lay bare trodden ground over the lane and the court between the Cairo buildings, where the fair's walks left lawn between two paths, and stand a pair of panelled leaves folded back in each doorway more than 1.5 m wide, where the opening was one flat dark shape.
+**Evidence:** The parade lantern slide attributed to C. D. Arnold and the procession view cited in `docs/RESEARCH/worlds-fairs/1893/CAIRO-DETAIL.md`, which show the whole width between the house fronts as bare ground crowded with people and animals. *Official Views* (`official_views_columbian_1893`), plate 103, for the shadowed arches.
+**What is reconstructed:** The ground's extent, which follows the registered outlines of the four buildings, and its colour. The door leaves: the photographs show the arches in shadow and do not show their doors, so the leaves, their panels and their colour are ours. The crowd still keeps to the compiled walks.
+**How to resolve:** A close photograph of one of the tall doorways, and a recompiled walk layer that makes the street one surface.
+**Ticket:** T-4618.
+**Review:** Stand at 3273 E, −11046 N and look east and west along the street.
+**Recorded:** 2026-12-25.
+
+### L-1893-persian-lights-4618 — The Persian Palace glazed toward the Eiffel model and at the rear
+
+**Decision:** Turn the west wing's side lights to face out, frame every side light with a sill, jambs and a transom, and repeat the lights along the rear walls of both wings, where the west wall stood blank toward the model Eiffel Tower and the rear stood blank toward Cairo.
+**Evidence:** The Underwood & Underwood stereograph cited in `docs/RESEARCH/worlds-fairs/1893/TURKISH-MIDWAY.md`, which shows the front's two tiers of window bays. It does not show the sides or the rear.
+**What is reconstructed:** Every side and rear light: their number, size and frames repeat the front's bays. The west lights were already modelled and were hidden by their winding.
+**How to resolve:** A photograph of the Persian Palace from the west or from Cairo's side.
+**Ticket:** T-4618.
+**Review:** Stand at 3262 E, −11078 N and look east; then at 3273 E, −11046 N and look south.
+**Recorded:** 2026-12-25.
+
+### L-1893-vienna-boards-4618 — The Vienna Café's end and rear walls painted as timber
+
+**Decision:** Paint the café's end and rear walls a timber brown and frame their windows, in place of the recorded tan, which the model coursed as ashlar on a timber chalet.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 105, which shows the west front as a timber chalet with galleries, awnings and fretwork (read in `docs/RESEARCH/worlds-fairs/1893/WEST-FORK.md`). It does not show the end or rear walls.
+**What is reconstructed:** The brown, the window frames and hoods, and that the hidden walls were boarded like the front.
+**How to resolve:** A photograph of the café from the north, south or east.
+**Ticket:** T-4618.
+**Review:** Stand at 3141 E, −11085 N and look south at the north end.
+**Recorded:** 2026-12-25.
+
+### L-1893-ice-board-4618 — The Ice Railway's board lettered on both faces
+
+**Decision:** Letter the board over the Ice Railway's gate on its platform side as well as toward the Midway, where the back was a blank blue panel on two posts.
+**Evidence:** None for the back. The gate and its board were already a reconstruction (L-1893-midway-rides-4412).
+**What is reconstructed:** The lettering on the back.
+**How to resolve:** A photograph of the Ice Railway's entrance.
+**Ticket:** T-4618.
+**Review:** Stand at 3144 E, −11166 N and look north through the gate.
+**Recorded:** 2026-12-25.
+
+### L-1893-ferris-cabin-4619 — Inside a Ferris Wheel car: how the forty chairs stand, who rides, the conductor's place and the visitor's
+
+**Decision:** The car a visitor rides in has forty revolving wire chairs in four rows of ten, two rows a side with an aisle from door to door; each chair is a floor plate, a post, a round wooden seat and a hooped wire back, left turned a little as its last rider left it. Seventeen chairs are taken (twelve on the light tier) by seated fairgoers in the fair's own dress, and a conductor stands beside the north door. The visitor stands at the sill of the fourth east window, with an empty chair behind them and one empty at each elbow, and first looks south of east between the rim and the next car. The other thirty-five cars stay closed masses, as before. The car's posts and lining are drawn as smooth paint.
+**Evidence:** tribune_ferris_wheel_1893, How Passengers Are Carried: "It has a door and five broad plate glass windows on each side. It contains forty revolving chairs, made of wire and screwed to the floor." and "It is provided with a conductor to open the doors, preserve order, and give information." The car's size (27 by 13 by 9 feet) is from the same account.
+**What is reconstructed:** The chairs' arrangement, pattern, size and the way each is turned; how many are taken, by whom and in what dress; the conductor's place, dress and that he stands; the visitor's standing place and first look. The account says "the windows will be covered with an iron grating"; neither the grating nor the plate glass is drawn, so the view out is open.
+**How to resolve:** A photograph or engraving of a car's interior in 1893 (the builder's or a guide's) would fix the chairs' pattern and arrangement and whether the grating was fitted.
+**Ticket:** T-4619.
+**Review:** `renderers/web/js/ferris-cabin-1893.js`, `renderers/web/js/ferris-wheel-1893.js`, `tools/test_rides_4619.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-ice-sheet-4619 — The Ice Railway's trough: a polished sheet of ice, snow on the boards, and the haul cable lying on the climb
+
+**Decision:** The floor of the Ice Railway's trough is a sheet of ice of its own: glossy, pale, with two darker lanes where the sleds' runners go and frosted patches between. Snow lies along the tops of the side boards and is banked against their inner faces. The haul cable follows the slope of the climb. Before, the ice was a pale top face in the halls' batch and was drawn as coursed stone, and the cable was drawn level in four-metre lengths and showed as dashes.
+**Evidence:** L-1893-midway-rides-4412 records what is attested of the ride (Wade's handbook pp. 214-215 and the Chicago Dispatch: a track with artificial ice). No source describes the look of the ice.
+**What is reconstructed:** The ice's colour, gloss, runner lanes and frost; the snow and where it lies; the cable's section.
+**How to resolve:** A photograph of the Ice Railway's track in the summer of 1893.
+**Ticket:** T-4619.
+**Review:** `renderers/web/js/midway-rides-1893.js`, `tools/test_rides_4619.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-balloon-restaurant-4619 — The balloon park restaurant's tables, benches and diners
+
+**Decision:** The open hall at the back of the Captive Balloon park, drawn bare, is laid with thirty-two trestle tables with a bench either side (sixteen on the light tier), two to a bay in two bands, and about seventy diners sit at them (about thirty on the light tier) in the fair's own dress. Nothing is served and no one waits on them.
+**Evidence:** wade_rand_mcnally_handbook_wce_1893, pp. 212-213: a restaurant in the balloon park, seating 3,000. L-1893-midway-rides-4412 records that the hall itself, its place and its size are reconstructed and smaller than 3,000 seats would need.
+**What is reconstructed:** The furniture's kind, number and places; that the tables were trestles with benches and not chairs; how many dine and where they sit.
+**How to resolve:** A photograph or plan of the balloon park, or a description of its restaurant.
+**Ticket:** T-4619.
+**Review:** `renderers/web/js/midway-rides-1893.js`, `tools/test_rides_4619.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-window-panes-4621 — Sashes, lights, blinds and curtains on the 1893 windows that were one flat pane
+
+**Decision:** On the 1893 pieces drawn through the photographed-surface pass (the hotels, the university halls, the stands, the steamer and the smaller buildings), each window was one flat dark blue rectangle. Each such rectangle now shows a painted sash frame, a meeting rail across the middle (a grid of lights when the opening is wider than 1.7 m or taller than 2.9 m, two lights across when wider than 0.72 m), glass that differs a little from light to light and pales toward the top, a shadow under the head and beside the jambs, and behind some windows a holland blind drawn part of the way down or curtains parted at the sides. A drab rectangle of exactly a building's window size, which the builders already used for a drawn blind and which read as a bricked-up opening once it took the brick photograph, is drawn as a window with its blind down. Full detail only; the district halls (their own sash atlas) and the Woodlawn houses (modelled sashes) are unchanged.
+**Evidence:** The walkthrough audit of 2026-12-24, finding 93-11. Double-hung sash windows with roller blinds are the ordinary window of an 1890s American hotel or flat building; no source fixes the windows of these particular buildings pane by pane.
+**What is reconstructed:** Every division of every such window (the layout follows only from the opening's size), the sash paint (cream), the depth of the reveal, and which windows have a blind or curtains and how far each blind is drawn (62 in 100 a blind, 55 in 100 curtains, by a hash of the window's place).
+**How to resolve:** A photograph of each building's front in 1893 that shows its sashes; replace the size rule with the counted lights for that building.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-openings-1893.js`, `renderers/web/js/fair-photo-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-door-hardware-4621 — Pulls and hinges on the fair halls' doors
+
+**Decision:** The panelled doors of the district halls (the sash atlas of fair-materials-1893.js) gain a brass pull on a dark plate on each meeting stile at 1.08 m, and three dark hinge knuckles on each hanging stile at 0.24 m, 1.12 m and 2.0 m. The hardware is sized in metres whatever the size of the opening.
+**Evidence:** The walkthrough audit of 2026-12-24, finding 93-11 ("every door a flat dark panel"); the doors already had panels, glazing and a reveal. No source describes the hardware of any hall's doors.
+**What is reconstructed:** That the doors had pulls and butt hinges of this kind, and their size, height, number and metal.
+**How to resolve:** A close photograph of a hall's entrance doors in 1893, or the Construction Department's hardware schedule.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-materials-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-paving-tread-4621 — Stones underfoot and the crowd's tread on the fair's walks and the Midway's roadway
+
+**Decision:** The surfaces of L-1893-walk-surfaces-4417 are unchanged in kind (asphalt courts, macadam promenades, gravel paths, plank walks) and still have no joints. Seen from standing height each now shows its aggregate at its own size: sand of 8 mm on the asphalt, gravel of 12 mm, broken stone of 22 mm on the macadam and 30 mm on the worn road, each stone its own tone with darker fines between. Where the crowd is thickest (the same four places where fair-throng-1893.js puts more people: the Court of Honor, the Terminal plaza, the Midway and the Wooded Island's walks) the ground is darker and smoother in drifts a few metres across, by up to a fifth. The Midway's roadway and the streets, which are not fair walks and were drawn as plain dirt, take the macadam's stones and the same tread. The light tier draws the tread and not the stones.
+**Evidence:** Higinbotham's table of grounds ("beach, brick, asphalt, plank, macadam") and the Court of Honor plates, as recorded in `docs/RESEARCH/worlds-fairs/1893/GROUND.md`; the walkthrough audit of 2026-12-24, finding 93-07. The busy places are those fair-throng-1893.js reads from the Official Views plates for the crowd's density. No source gives the size of the stone or shows where the surfaces were worn.
+**What is reconstructed:** The stone sizes and tones; that wear shows as darker, smoother drifts; where the drifts lie and how dark they are; that the Midway's roadway was rolled stone like the promenades (the Plaisance was a park drive before the fair; its fair-time surface is not recorded here).
+**How to resolve:** A close ground-level photograph of a Court walk and of the Midway's roadway in the summer of 1893, or the Department of Works' paving specification.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-paving-1893.js`, `renderers/web/js/fair-photo-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-close-grain-4621 — A fine grain on photographed 1893 surfaces at arm's length
+
+**Decision:** The photographed surfaces of L-1893-photo-surfaces-4450 are 512-pixel scans laid at their real size, so within about a metre one pixel of the scan covers many pixels of the screen and its relief, taken from the screen's own slopes, broke into sparkling facets (audit finding 93-12, the Leather Building and the Intramural trestle's posts). Up close the scan is now read smoothly between its pixels, its relief falls away as it is magnified (to no less than 0.16 of itself), and a generated grain of 1 to 3 mm takes its place on every surface but painted iron.
+**Evidence:** None for the grain: it is a drawing device that stands in for detail the scans do not hold.
+**What is reconstructed:** The grain's size and strength.
+**How to resolve:** Scans of higher resolution, or a detail layer photographed from period stone, brick and timber.
+**Ticket:** T-4621.
+**Review:** `renderers/web/js/fair-photo-1893.js`, `tools/test_surfaces_4621.mjs`.
+**Recorded:** 2026-12-25.
+
+### L-1893-night-glass-4622 — Glass roofs and windows at night, and the arc lamps' pools
+
+**Decision:** Amends L-1893-hall-lamps-4441 and L-1893-illumination-4416. (1) A lit hall's glass roof no longer glows as one even sheet: it is dark glass with a faint light, a brighter spot over each lamp on a square grid 11 m apart, and dark glazing bars every 2.4 m; only the faces that look up are treated as roof. Its mean glow is about a fifth of what it was. (2) A hall's window glow is lower (0.22 for 0.3), brighter toward the window's head and uneven from one bay to the next. (3) An arc post's pool on the walk reaches 2.1 times the post's height, 13 m at most, a little brighter at the foot, and is drawn on top of the walk.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 7-10, 36-39): the square feet each evening arc light lit in the halls, 951 to 1,964, which is one lamp to every 9.4 to 13.5 m; pp. 29-31: the outside arc lamps on posts about 75 ft apart ([NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md)). The walkthrough audit of 2026-12-24 (finding 93-90, the roofs glowing as flat cream slabs; 93-91, no pools under the arc lamps).
+**What is reconstructed:** The roof's levels, the size of the spot over a lamp, that the lamps hang on a square grid in line with the map's east and north, the glazing bars and their spacing; the windows' level and unevenness; the pool's reach, brightness and fall. No night photograph of a hall's roof from above exists to match.
+**How to resolve:** A night photograph of a hall's glass, a roof plan giving the glazing bars, or Barrett's wiring plans giving where the arc lamps hung.
+**Ticket:** T-4622.
+**Recorded:** 2026-12-25.
 
 ### L-1871-landmarks-4629 — The cathedral's bell-cote, the two works, their yards and smoke, the cemetery's grass and the moved stands
 
