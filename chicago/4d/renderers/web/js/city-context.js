@@ -1382,16 +1382,15 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     mesh.userData.treeCount=t.vegetation?rows.length:0;
     tile.nearMeshes.push(mesh); meshes.push(mesh); group.add(mesh);
   };
-  const makeWaiting=tile=>{
-    const waiting=tile.nearWaiting;
-    if (!waiting.length) return;
-    tile.nearWaiting=[];
-    for (const [name,rows] of waiting) {
+  const makeWaiting=(tile,most=Infinity)=>{
+    for (let made=0; made<most && tile.nearWaiting.length; made++) {
+      const [name,rows]=tile.nearWaiting.pop();
       makeNear(tile,name,rows);
       const triangles=templates.get(name).triangles.near*rows.length;
       waitingMeshes--; waitingTriangles-=triangles;
     }
   };
+  const NEAR_AHEAD_M=90;   // how far before its near reach a waiting tile starts to be made
   // The first group of each kit form is made with the city, so its materials are there for the
   // program warm-up and the season, and the kit's bounds are read before its arrays can go.
   const madeForms=new Set();
@@ -1717,11 +1716,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // downtown its near commercial blocks were about 180,000 of the phone's triangles.
     const nearReach=detail==='light'?260:detail==='balanced'?650:850;
     let activeTriangles=0, activeMeshes=0, activeBuildings=0, activeTrees=0, nearTiles=0, farTiles=0;
+    let early=true;
     for (const tile of tiles.values()) {
       const distance=Math.hypot(tile.e-camera.position.x,-tile.n-camera.position.z,camera.position.y);
       const near=distance<nearReach+tileM*.35;
       let inView=false;
+      // One group a frame while the tile is still ahead, so arriving at it makes little or nothing.
       if (near) makeWaiting(tile);
+      else if (early && tile.nearWaiting.length && distance<nearReach+tileM*.35+NEAR_AHEAD_M) { makeWaiting(tile,1); early=false; }
       tile.farMesh.visible=!near;
       // T-4001: past FAR_MINOR_M at `light` a far tile draws without its one-storey forms
       // (a cottage there is two or three pixels high, mostly behind the rows before it)
