@@ -304,6 +304,12 @@ export const PEOPLE_ULTRA = Object.freeze({
   strideM: Object.freeze([Object.freeze([45, 2]), Object.freeze([75, 3])]),
   /** The groomed heads (human-hair-dynamics.js HAIR_QUALITY; Full: 16 heads, 220k, 24 m). */
   hair: Object.freeze({ heads: 24, triangles: 330000, distance: 36, motion_m: 0.008 }),
+  /**
+   * T-4300: near faces with their own lips, brows, cheeks and lids (human-expression.js). Full's
+   * 32 MiB holds two such heads; four lod0 heads measured 73 to 91 MiB with Three's morph
+   * textures, so Ultra holds four in 96 MiB (Full: 4 heads, 32 MiB, two articulated).
+   */
+  expressions: Object.freeze({ heads: 4, bytes: 96 * 1024 ** 2 }),
 });
 
 /** Whether this device's people may take Ultra's budget: a strong computer offered Ultra, never touch. */

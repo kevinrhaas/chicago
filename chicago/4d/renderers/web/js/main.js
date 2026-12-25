@@ -145,6 +145,7 @@ import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions, setHumanPixelScale, setHumanPeopleBudget, humanPeopleBudget } from './humans.js';
 import { photoFaceTextureStats } from './human-skin.js';
+import { loadSkinPores } from './skin-light.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
@@ -2850,6 +2851,9 @@ async function boot() {
   confidence.setGhostAsDither([...FURNITURE_LAYERS, GROWN_TIMBER_LAYER]);
   // T-2647: the looks the visitor last chose (X-RAY's ghosts), before anything is drawn coloured.
   restoreLooks(confidence, safeStorage());
+
+  // T-3553: the skin's pores (skin-light.js), half a megabyte, fetched once beside the ground.
+  void loadSkinPores(bases.assetBase);
 
   // The ground, the river, and the heightfield the walker stands on, all from
   // the scene's terrain epoch. Awaited: everything after this asks it how high
@@ -10737,9 +10741,11 @@ async function boot() {
     attend: (id) => api.days?.attend?.(id) ?? null,
     face: (id) => {
       const a = api.humans?.get?.(id);
-      if (!a || a.indoors || (a.path && !a.path.arrived)) return;
+      if (!a || a.indoors || (a.path && !a.path.arrived && !a.path.pauseStand)) return;
       const to = (Math.atan2(walker.state.e - a.e, walker.state.n - a.n) * 180 / Math.PI + 360) % 360;
-      if (Math.abs((((to - (a.heading ?? 0)) % 360) + 540) % 360 - 180) > 40) a.turnTo?.(to);
+      // (Held mid-walk, T-4314: the pause is faced round, the walk kept.)
+      const from = a.path?.pauseStand ? a.path.pauseHeading : a.heading ?? 0;
+      if (Math.abs((((to - from) % 360) + 540) % 360 - 180) > 40) { if (!a.pausePath?.(to)) a.turnTo?.(to); }
     },
   });
   api.attention = attention;

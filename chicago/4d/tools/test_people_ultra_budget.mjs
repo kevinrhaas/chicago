@@ -235,10 +235,10 @@ const { standaloneExpressionPool } = expressionTestScope(engine, THREE);
 /** One sealed copy of humans.js's distance block: its own budget, its own update and prune. */
 function engineScope() {
   const code = [constants, park, lid, choose, mend].join('\n').replace(/^export /gm, '');
-  return new Function('THREE', 'standaloneExpressionPool', 'setUltraHairQuality', `${code}
+  return new Function('THREE', 'standaloneExpressionPool', 'setUltraHairQuality', 'setUltraExpressionBudget', `${code}
     return { setBudget: setHumanPeopleBudget,
       update: function (dt, cameraPosition, visualDt = dt) {${update}},
-      prune: function (all = false) {${prune}} };`)(THREE, standaloneExpressionPool, () => null);
+      prune: function (all = false) {${prune}} };`)(THREE, standaloneExpressionPool, () => null, () => false);
 }
 
 /** A drawn figure whose level loads at once (the old one parked, as show() parks it). */
