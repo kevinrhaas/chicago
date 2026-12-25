@@ -46207,6 +46207,7 @@ The farm-box master's `photographic_acceptance` is set true on its record of mat
 **Ticket:** T-3553.
 **Review:** `renderers/web/js/human-drape.js`, `renderers/web/js/human-fair.js`, `renderers/web/js/human-trim.js`, `tools/test_human_drape.mjs`.
 **Recorded:** 2026-11-26 (T-3553).
+**Revised:** 2026-12-24 (T-4309). Leather and silk have their own surfaces in the cloths' one program (`renderers/web/js/fabric.js` `HIDES`, `SILK`): a hide's grain, the creases where a shoe bends and round the ankle, a shine read from the roughness the body's export gave its leather, scuffs where there is least of it, a deerskin's and a buff belt's matt nap, and a silk's brighter highlight. Every number of them is an authoring choice; no surviving boot, legging or dress of these people is claimed. A garment is drawn as deerskin or as silk only where the person's own dress record says so in words (`wornCloths`: "smoked deerskin leggings", "a suit of smoked deer-skin, hunting shirt and trousers", "a black silk dress"); the words themselves are the dress records' own reconstructions, under their own entries.
 
 ### L-board-climb-3560 — The visitor seen climbing up onto a carriage's box or into a wagon, and down again
 
@@ -52643,3 +52644,21 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-skin-pass-3553 — Skin light and pores
+
+**Decision:** Light every person's skin through a pre-integrated diffusion table indexed by the surface's curvature, and give it a generated pore and furrow tile. The method follows Humanoit (azakhary/humanoit, MIT): its diffusion table and pore generator, rewritten here.
+**Evidence:** The table integrates the published six-Gaussian skin profile (d'Eon, Luebke and Enderton, 2007) around a ring of each curvature. No period record shows any person's pores or how light falls through their skin.
+**What is reconstructed:** The pore tile is generated from a fixed seed, not measured from anyone's skin. The curvature comes from our people's meshes, which are coarser than a scan, so the response is spread three times wider than Humanoit's default to keep the warm band at a shadow's edge. Complexions keep their drawn tints.
+**How to resolve:** Compare close-ups against period photographs of known sitters under known light.
+**Ticket:** T-3553.
+**Recorded:** 2026-12-24.
+
+### L-eye-lid-shade-4298 — The lids' shade on the eye
+
+**Decision:** Shade the top of every person's eye under the upper lid, a little under the lower lid, and toward the corners, in the head's frame, so the shade stays put while the eye looks about. Sky and sun light are shaded alike; the catchlight low on the cornea is kept.
+**Evidence:** Portrait photographs of any period show the upper lid and lashes darkening the white and the top of the iris. No record measures any person's lids.
+**What is reconstructed:** The lids' lines are read off each face's own lid edges over its globe and arched to the corners by one rule for everyone. How dark the shade is, and the bright tear line drawn along the lower lid, are the same for everyone, not measured from anyone's eye.
+**How to resolve:** Compare close-ups against period portraits under known light.
+**Ticket:** T-4298.
+**Recorded:** 2026-12-24.
