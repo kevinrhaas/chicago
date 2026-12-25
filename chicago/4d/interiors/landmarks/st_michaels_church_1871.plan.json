@@ -7323,7 +7323,7 @@
     "facing_deg": 270,
     "footprint": [
      1.475,
-     0.3
+     0.5
     ],
     "height_m": 0.84,
     "blocks": false,
@@ -7350,7 +7350,7 @@
     "facing_deg": 270,
     "footprint": [
      1.475,
-     0.3
+     0.5
     ],
     "height_m": 0.84,
     "blocks": false,
@@ -7377,7 +7377,7 @@
     "facing_deg": 270,
     "footprint": [
      1.475,
-     0.3
+     0.5
     ],
     "height_m": 0.84,
     "blocks": false,
@@ -7404,7 +7404,7 @@
     "facing_deg": 270,
     "footprint": [
      1.475,
-     0.3
+     0.5
     ],
     "height_m": 0.84,
     "blocks": false,
@@ -7431,7 +7431,7 @@
     "facing_deg": 270,
     "footprint": [
      1.475,
-     0.3
+     0.5
     ],
     "height_m": 0.84,
     "blocks": false,
@@ -7458,7 +7458,7 @@
     "facing_deg": 270,
     "footprint": [
      1.475,
-     0.3
+     0.5
     ],
     "height_m": 0.84,
     "blocks": false,

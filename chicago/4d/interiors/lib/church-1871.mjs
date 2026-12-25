@@ -41,7 +41,7 @@ function pews(P, rid, level, x0, x1, z0, z1, { pitch = 0.95, facing = 90, prefix
  * T-4599. A fitting church-decor.mjs draws from blocks, as a piece of the period-furniture collection
  * stands in its place on a computer (door.mjs prepareEntry, `drawn`): the seat it is drawn at, the
  * decor it `replaces` and the seats it `drops` (candlesticks that stood on the blocks; the drawn
- * altar carries its own). It never blocks: the fitting's own seat already holds the visitor off.
+ * altar carries its own). It blocks only where no seat of the blocks' own already holds the visitor off.
  */
 const fitting = (id, rid, piece, replaces, at, floor_m, facing_deg, footprint, height_m, drops = []) => ({
   id, room: rid, group: 'authored', piece, anchor: 'centre', at: at.map(r3), floor_m: r3(floor_m), facing_deg,
@@ -201,9 +201,10 @@ export function secondPresbyterian({ sidecarOf, library, WALL_M, SCHEMA }) {
 
   // T-4599: the organ's two towers either side of the great window (church-decor.mjs organCase), each a drawn piece
   const organ = { x: 1.75, z: r3(F + 0.9), w: 2.4, gap: 2.6, level: 1 };
-  const organBack = -22.2 + 0.18, organFront = organ.z + 0.55;
-  const organTowers = [-1, 1].map((sgn, k) => fitting(`organ_tower_${k}`, 'gallery_west', 'organ_case', 'organ_towers',
-    [organ.x + sgn * (organ.gap + organ.w) / 2, (organBack + organFront) / 2], levels[1].floor_m, 90, [organ.w + 0.16, organFront - organBack + 0.08], 6.48));
+  // a drawn tower stands 2.13 m out from the wall (a case of that depth; the blocks were 1.3 m), and holds the visitor off
+  const organBack = -22.2 + 0.18, organDeep = 2.13;
+  const organTowers = [-1, 1].map((sgn, k) => ({ ...fitting(`organ_tower_${k}`, 'gallery_west', 'organ_case', 'organ_towers',
+    [organ.x + sgn * (organ.gap + organ.w) / 2, organBack + organDeep / 2], levels[1].floor_m, 90, [organ.w + 0.16, organDeep], 6.48), blocks: true }));
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'Second Presbyterian Church',
     note: "Entered by any of the three doors on Wabash Avenue (the Michigan Avenue door at the east end is not drawn on the exterior). Andreas (vol. 1, pp. 305-306) gives the lofty interior with walls fifty feet high, galleries along the sides and the choir and organ gallery facing the pulpit, a clock, seats for eighteen hundred, stained glass, the session room and the semicircular lecture room. No picture of the interior is known: the galleries' depth, the stairs, the vestibule, the pews, the pulpit's platform and the colours are reconstructed. See L-1871-church-naves-interiors-4092.",
@@ -347,7 +348,7 @@ export function stMichaels({ sidecarOf, library, WALL_M, SCHEMA }) {
     drawn.push(fitting('font_drawn', 'vestibule', 'font', 'font', font, FLOOR, 90, [0.9, 0.9], 1.5));
     for (const [side, a, b] of [['w', rail.x0, rail.gate[0]], ['e', rail.gate[1], rail.x1]]) {
       const m = Math.max(1, Math.round((b - a) / 1.5)), len = (b - a) / m;
-      for (let i = 0; i < m; i++) drawn.push(fitting(`altar_rail_${side}_${i}_drawn`, 'sanctuary', 'altar_rail', 'altar_rail', [a + len * (i + 0.5), rail.z], FLOOR, 270, [len, 0.3], 0.84));
+      for (let i = 0; i < m; i++) drawn.push(fitting(`altar_rail_${side}_${i}_drawn`, 'sanctuary', 'altar_rail', 'altar_rail', [a + len * (i + 0.5), rail.z], FLOOR, 270, [len, 0.5], 0.84));
     }
   }
   const plan = {

@@ -6715,16 +6715,16 @@
     "anchor": "centre",
     "at": [
      -0.75,
-     -21.375
+     -20.955
     ],
     "floor_m": 4.6,
     "facing_deg": 90,
     "footprint": [
      2.56,
-     1.37
+     2.13
     ],
     "height_m": 6.48,
-    "blocks": false,
+    "blocks": true,
     "tags": [
      "fitting"
     ],
@@ -6742,16 +6742,16 @@
     "anchor": "centre",
     "at": [
      4.25,
-     -21.375
+     -20.955
     ],
     "floor_m": 4.6,
     "facing_deg": 90,
     "footprint": [
      2.56,
-     1.37
+     2.13
     ],
     "height_m": 6.48,
-    "blocks": false,
+    "blocks": true,
     "tags": [
      "fitting"
     ],

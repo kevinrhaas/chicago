@@ -446,8 +446,8 @@ test('a church fitting takes its drawn piece on a visit that draws the collectio
     const fittings = plan.church.drawn;
     assert.ok(fittings.length >= want.length, `${id}: fittings`);
     for (const f of fittings) {
-      // a fitting never blocks (its blocks' own seat holds the visitor off) and stands in its room
-      assert.equal(f.blocks, false, f.id);
+      // a fitting blocks only where its blocks had no seat of their own to hold the visitor off (the organ)
+      assert.equal(f.blocks, f.piece === 'organ_case', f.id);
       assert.ok(plan.rooms.some((r) => r.id === f.room), `${f.id}: room ${f.room}`);
       // its piece is a generated one in 1871, at the size of the blocks it replaces (within the fit's reach)
       const spec = mk.models[M.modelFor(mk, f.piece, 1871)?.id];
