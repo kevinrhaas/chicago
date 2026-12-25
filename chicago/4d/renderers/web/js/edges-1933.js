@@ -8,10 +8,14 @@ import { smoothRuns } from './smooth-normals.js';
 import {parkedCar} from './approaches-1933.js';
 import {EDGES} from './edges-1933-data.js';
 import {nearRange} from './reach-1933.js';
+import {drive as publicDrive,stations,band,spaced,lineDist,skirtOf} from './lake-shore-drive-1933.js';
 import {applySurface1933,surfaceCodes,CAR_TRIM,ASPHALT,CONCRETE,GRAVEL,ENAMEL} from './ground-materials-1933.js';
 
 const sanborn='sanborn_1933_century_progress', guide='century_of_progress_1933_official_guide',
-  koss='koss_century_progress_panorama_1933', kaufmann='kaufmann_fabry_century_progress_panorama_1933';
+  koss='koss_century_progress_panorama_1933', kaufmann='kaufmann_fabry_century_progress_panorama_1933',
+  chart='us_lake_survey_chicago_harbor_july_1933', roadMap='rand_mcnally_century_progress_road_map_1933',
+  tribune='chicagology_getting_to_the_fair_1933', centennial='chicago_century_of_progress_events_1933',
+  naming='leif_ericson_drive_tribune_1927', cplDrive='cpl_lake_shore_drive_streets';
 // A summer Saturday's cars (T-4436): about a third still black, the rest the darker factory
 // lacquers of 1928-33 (maroons, Brewster and moss greens, gunmetal and navy blues, the sand
 // and drab tans), each on black fenders. The mix is reconstructed (LIBERTIES).
@@ -387,12 +391,55 @@ export async function edges1933(ground,confidence,detail) {
     const q=[side(i,1),side(i+1,1),side(i+1,-1),side(i,-1)];
     for(const j of [0,1,2,0,2,3]) { const [e,n]=q[j]; road.push(e,ground(e,n)+.08,-n); }
   }
+  // T-4610. The drive ran on past both ends of the plan's: north under the Roosevelt Road
+  // viaduct to Grant Park, south past 31st Street and the Travel and Transport Building to join
+  // Leif Eriksen Drive below the South Entrance (the July 1933 chart and the 1933 road map).
+  const base=skirtOf(ground),north=publicDrive('inner_north').axis,south=publicDrive('inner_south').axis,
+    lower=publicDrive('eriksen_south').axis,cut=light?12:6;
+  const strip=line=>{ for(const q of band(stations(line,cut),-half,half,base,.08)) for(const j of [0,1,2,0,2,3]) road.push(...q[j]); };
+  strip(north); strip(south);
   const driveRecord=record('fair_inner_drive_1933','Inner Drive',
-    'The April 1933 plan draws an Inner Drive just outside the fair fence from Soldier Field to about 27th Street, with the parking entrances opening off it. Only official vehicles entered the grounds. Its single carriageway, width and paving are estimates.',[sanborn,guide]);
+    'The public road past the fair. The fence kept motorists off Leif Eriksen Drive, and the 1933 road map and the July 1933 harbor chart both draw a road outside it, from Grant Park and Soldier Field along the Illinois Central to join Leif Eriksen Drive just south of the South Entrance. The April 1933 plan names it Inner Drive as far as about 27th Street and marks the parking entrances off it. That through traffic went this way is read from the maps; no text found says so. Its single carriageway, width, paving, walk and lamps are estimates.',
+    [sanborn,chart,roadMap,guide,tribune,centennial]);
   const drive=surface('inner-drive',road,4,0x5f5c58,confidence,3);
   applySurface1933(drive.material,{layer:ASPHALT,light,wear:true,relief:1.1});
   pieces.push({mesh:drive,record:driveRecord});
   textures.push(texture(drive,'pbr/roadway/sheet_asphalt',0xb3ada4));
+  {
+    // Kerbs both sides, a cement walk and lamps on the railway side, open at the parking
+    // entrances and the 23rd Street forecourt; and Leif Eriksen Drive on to the south.
+    const W=kit(),asphalt=0x5f5c58,curb=0xcfc8b8,walk=0xb9b2a2,post=0x343a35,globe=0xf1ead6;
+    const quads=(list,tint)=>{ for(const q of list) W.quad(...q,tint); };
+    const whole=[...north,...axis.slice(1),...south.slice(1)],at=stations(whole,cut);
+    const approach=EDGES.traffic.approach,park=[[1440,-1050],[1440,-2095],[1455,-2118],[1480,-2124],[1540,-2123]];
+    const free=(e,n)=>lineDist(e,n,park)>6.8&&lineDist(e,n,approach)>5.2;
+    const west=(e,n)=>free(e,n)&&!(n<-3796&&n>-3903)&&EDGES.entrances.every(([x,y])=>Math.hypot(e-x,n-y)>13);
+    quads(band(at,half,half+.3,base,.13,west),curb);
+    quads(band(at,-half-.3,-half,base,.13,free),curb);
+    quads(band(at,half+.3,half+2.7,base,.11,west),walk);
+    const turn=stations(lower,cut);
+    quads(band(turn,-half,half,base,.09),asphalt);
+    const below=(e,n)=>n<-6890;
+    for(const s of [-1,1]) {
+      quads(band(turn,s*half,s*(half+.3),base,.13,below),curb);
+      quads(band(turn,s*(half+.3),s*(half+3.3),base,.11,below),walk);
+    }
+    const spots=[...spaced(whole,48,half+1.1,west),...spaced(lower,48,half+1.1,below),...spaced(lower,48,-half-1.1,below,48)];
+    for(const [e,n] of spots) {
+      const h=base(e,n);
+      W.frame(e,n,h);
+      W.block(0,0,0,.3,.3,.45,0x8f897c); W.block(0,0,.45,.14,.14,3.65,post); W.block(0,0,4.1,.42,.42,.46,globe,.7);
+      footprints.push({id:'inner_drive_lamp_'+footprints.length,pts:[[e-.16,n-.16],[e+.16,n-.16],[e+.16,n+.16],[e-.16,n+.16]],top:h+4.6});
+    }
+    const g=surfaceCodes(W.geometry(),new Map([[asphalt,ASPHALT],[curb,CONCRETE],[walk,CONCRETE]]),CONCRETE);
+    const m=new THREE.Mesh(g,applySurface1933(material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
+      {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}));
+    m.name='context:fair:edges:drive-walks';
+    m.receiveShadow=true;
+    pieces.push({mesh:m,record:record('lakefront_drive_kerbs_1933','Inner Drive and Leif Eriksen Drive · kerbs, walks and lamps',
+      'South of Oakwood Boulevard the lakefront drive went on toward Jackson Park, as the July 1933 harbor chart draws it. In 1927 the South Park board named it for Leif Ericson from 23rd Street to Jackson Park; people went on saying the Outer Drive, and it became Lake Shore Drive in 1946. The kerbs, walks, lamps and paving are estimates.',
+      [chart,roadMap,naming,cplDrive])});
+  }
 
   // --- Parked cars (T-4589). Every car stands in its tile's far mesh; the ones near the eye
   // are drawn from a pool for each nearer level (CarField): on Light the modelled car within

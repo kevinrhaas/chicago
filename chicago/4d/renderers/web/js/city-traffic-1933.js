@@ -44,6 +44,8 @@ import { reducedMotion } from './motion.js';
 import { bicycleStep, sampleOf } from './team-drive.js';
 import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
 import { ReachField, nearRange } from './reach-1933.js';
+import { driveLoops1933, driveHeight } from './lake-shore-drive-1933.js';
+import { PARK } from './surroundings-1933.js';
 
 /** Metres within which a vehicle is drawn whole, by scene detail (beyond: the plain model). */
 export const NEAR_M = Object.freeze({ full: 130, balanced: 100, light: 60 });
@@ -94,6 +96,7 @@ const SOURCES = {
   street: ['usgs_jackson_park_quadrangle_1929', 'century_of_progress_1933_official_guide'],
   csl: ['csl_routes_1933_chicagorailfan', 'trolley_dodger_csl_cars', 'century_of_progress_1933_official_guide'],
   cmc: ['csl_routes_1933_chicagorailfan', 'chicagorailfan_cmc_roster', 'carter_cmc_double_deck_postcard_1920s'],
+  drive: ['us_lake_survey_chicago_harbor_july_1933', 'rand_mcnally_century_progress_road_map_1933', 'century_of_progress_1933_official_guide', 'chicagology_getting_to_the_fair_1933', 'chicago_plan_commission_outer_drive_1929'],
 };
 
 /* ---------------------------------------------------------------------------------------- */
@@ -271,7 +274,8 @@ export function streetNetwork(doc, footprints = []) {
   const at0 = Object.fromEntries(doc.fields.map((k, i) => [k, i]));
   const groups = new Map();
   for (const batch of doc.batches ?? []) {
-    if (!batch.map_street) continue;
+    // (the lakefront drives have their own loops, `driveLoops1933`: they run on past the measured ground)
+    if (!batch.map_street || batch.id === 'park_drives') continue;
     for (const row of batch.rows) {
       if (batch.id === 'streets' && !gradeStreet(row, at0)) continue;
       const name = row[at0.name], key = GENERIC.test(name) ? row[at0.route_id] : name;
@@ -1225,7 +1229,11 @@ function lineFromLegs(spec, pieces) {
  */
 export function cityTraffic1933(doc, ground, confidence, detail = 'full', footprints = [], { reduce = reducedMotion } = {}) {
   const net = streetNetwork(doc, footprints);
-  const pieces = net.pieces;
+  // T-4610: and the public lakefront drives, where the scene has them: the Inner Drive round the fair and the East Drive.
+  const drives = (doc.batches ?? []).some((b) => b.id === 'park_drives') ? driveLoops1933(PARK.columbus.line) : [];
+  const drivePieces = drives.map((d) => ({ id: `drive:${d.id}`, name: d.street, kind: 'drive', width: 13.6, line: measure(d.line), loop: measure(d.pts) }));
+  const pieces = [...net.pieces, ...drivePieces];
+  const roadHeight = drives.length ? driveHeight(ground) : null;
   const publicPieces = pieces.filter((p) => p.kind === 'public');
   const joins = junctions(publicPieces);
   const random = rng(0.4404);
@@ -1253,6 +1261,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const atJoin = (q) => joins.some((j) => hyp(j.e - q[0], j.n - q[1]) < 16);
   const autoLoops = pieces.map((p) => {
     let line = p.line;
+    if (p.kind === 'drive') return null;   // below, after the turning cars
     if (p.kind === 'public') {
       // ...and further where another street runs close by (an acute corner), so the turn is clear of it.
       const others = publicPieces.filter((o) => o !== p);
@@ -1331,6 +1340,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     autoLoops.push({ piece: { kind: 'public', name: ma.piece.name, line }, route: { j, names: [ma.piece.name, mb.piece.name], turnS: nearestS(line, j.e, j.n) },
       line, loop: loopOf(line, LANE, 'loop') });
   }
+  for (const p of drivePieces) autoLoops.push({ piece: p, line: p.line, loop: { ...p.loop, turnS: [] } });
   function stationsFor(loop, members) {
     const out = [];
     for (const j of junctionState) {
@@ -1413,6 +1423,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   // Automobiles and trucks: one every ~125 m of loop on through streets, ~250 m on the others
   // (T-4437: was 190 and 380; the streets by the fair read almost empty).
   for (const a of autoLoops) {
+    if (a.piece.kind === 'drive') continue;
     const official = a.piece.kind === 'official';
     const per = official ? 260 : THROUGH.has(a.piece.name) ? 125 : 250;
     const count = a.route ? 1 : Math.max(official ? 1 : 0, Math.round(a.loop.length / per));
@@ -1442,6 +1453,17 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
         u: side > 0 ? q.u : -q.u, v: side > 0 ? q.v : -q.v, length: KINDS[kind].length, half: KINDS[kind].half, street: p.name,
         paint: kind === 'truck' ? TRUCK_PAINTS[Math.floor(random() * TRUCK_PAINTS.length)] : PAINTS[Math.floor(random() * PAINTS.length)] });
       s += KINDS[kind].length;
+    }
+  }
+  // T-4610: private cars on the lakefront drives, one about every 95 m of lane; no trucks (the
+  // park boards kept commercial traffic off their boulevards) and none parked.
+  for (const a of autoLoops) {
+    if (a.piece.kind !== 'drive') continue;
+    const count = Math.round(a.loop.length / 95);
+    for (let i = 0; i < count; i++) {
+      const v = addVehicle(random() < 0.3 ? 'coupe' : 'sedan', a.loop, (i + random() * 0.6) * a.loop.length / count,
+        { stations: a.stations, street: a.piece.name, paint: PAINTS[Math.floor(random() * PAINTS.length)], skin: SKINS[Math.floor(random() * SKINS.length)], drive: true });
+      if (v) v.cruise *= 1.15;
     }
   }
   // ...and never where any moving path (a turn, another street's lane) comes within reach.
@@ -1597,6 +1619,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     l.zones = [zoneAt(P[0][0], P[0][1], X + 8), zoneAt(P[P.length - 1][0], P[P.length - 1][1], X + 8)];
   }
   for (const a of autoLoops) {
+    if (a.piece.kind === 'drive') continue;   // its turns are its own, off every other street
     const P = a.line.pts;
     for (const q of [P[0], P[P.length - 1]]) zoneAt(q[0], q[1], 13);
   }
@@ -1976,7 +1999,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const col = new THREE.Color(), eye = new THREE.Vector3(), seat = new THREE.Vector3();
   const heightOf = (v, e, n) => {
     if (v.yAt && hyp(v.yAt[0] - e, v.yAt[1] - n) < 1.5) return v.y;
-    v.yAt = [e, n]; v.y = ground(e, n) + 0.06; return v.y;
+    v.yAt = [e, n]; v.y = v.drive ? roadHeight(e, n) : ground(e, n) + 0.06; return v.y;
   };
   // Parked vehicles are laid into the front of each instanced mesh only when the eye has moved
   // a few metres (their level of detail can change); the moving ones follow them every frame,
@@ -2075,13 +2098,15 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       note: `The 1933 Surface Lines map marks ${v.label} as a Chicago Motor Coach route. The company ran double-deck buses built by Yellow Coach; its first had open tops and later ones were closed in. The dark green and gold follow a 1920s postcard of its buses. The model, the number of buses, their stops at each corner and the turning points at the edge of the modelled city are liberties.` }),
     official: () => ({ id: 'fair_service_vehicle_1933', label: 'Exposition service vehicle · Leif Eriksen Drive', confidence: 'reconstructed', source_ids: ['century_of_progress_1933_official_guide'],
       note: 'The Official Guide (p. 143) admits no vehicles to the grounds except official ones. These trucks and cars stand for the fair’s own service traffic on the drive. Their makes, colours, number and loads are liberties.' }),
+    drive: (v) => ({ id: 'lakefront_drive_traffic_1933', label: `Private ${KINDS[v.kind].word} · ${v.street}`, confidence: 'reconstructed', source_ids: SOURCES.drive,
+      note: 'No private cars were allowed inside the fair, so motorists passed it on the Inner Drive, outside the fence, and met Leif Eriksen Drive again beyond the South Entrance. In Grant Park they had the Outer Drive too, and could set passengers down before the Field Museum. The two 1933 maps show the way; how many cars, their makes, colours and speed are liberties.' }),
     auto: (v) => ({ id: v.parked ? 'parked_automobile_1933' : 'south_side_traffic_1933', label: `${v.parked ? 'Parked ' : ''}${KINDS[v.kind].word} · ${v.street ?? 'South Side street'}`, confidence: 'reconstructed', source_ids: SOURCES.street,
       note: 'Cars and trucks of 1928–31 on the South Side’s streets in July 1933. The Official Guide (p. 143) tells motorists to park outside the grounds, west of the Illinois Central. The vehicles’ makes, colours, numbers, parking and right of way are liberties.' }),
   };
   const pickTargets = [];
   for (const kind of kinds) for (const lod of ['near', 'far']) {
     const mesh = meshes[kind][lod];
-    pickTargets.push({ mesh, pick: (_face, i) => { const v = mesh.owners[i]; return !v ? null : v.kind === 'streetcar' ? notes.streetcar(v) : v.kind === 'bus' ? notes.bus(v) : v.official ? notes.official(v) : notes.auto(v); } });
+    pickTargets.push({ mesh, pick: (_face, i) => { const v = mesh.owners[i]; return !v ? null : v.kind === 'streetcar' ? notes.streetcar(v) : v.kind === 'bus' ? notes.bus(v) : v.official ? notes.official(v) : v.drive ? notes.drive(v) : notes.auto(v); } });
   }
 
   // A knot that no rule untangles (rare: three streets at one corner) is cleared out of sight:

@@ -9,11 +9,14 @@
 import * as THREE from 'three';
 import {applySurface1933,surfaceCodes,ASPHALT,CONCRETE,GRAVEL,METAL} from './ground-materials-1933.js';
 import {FarSwap} from './reach-1933.js';
+import {drive,stations,band,spaced,lineDist} from './lake-shore-drive-1933.js';
 
 const habs='habs_il_1106_illinois_central_station', det='detroit_publishing_illinois_central_depot',
   aerial='ilhap_cook_1938_bwq_8_50', rand='rand_mcnally_1893_downtown_views', koss='koss_century_progress_panorama_1933',
   guide='century_of_progress_1933_official_guide', usgs='usgs_jackson_park_quadrangle_1929',
-  park='chicago_park_district_buckingham_fountain', cpl='cpl_grant_park_history_1915_1930';
+  park='chicago_park_district_buckingham_fountain', cpl='cpl_grant_park_history_1915_1930',
+  chart='us_lake_survey_chicago_harbor_july_1933', roadMap='rand_mcnally_century_progress_road_map_1933',
+  outer='chicago_plan_commission_outer_drive_1929', centennial='chicago_century_of_progress_events_1933';
 
 // Rand McNally 1893: 212 ft on the park front, 178 ft deep, main roof 157 ft,
 // tower 225 ft. The 1938 aerial puts the head house about 50 m east of
@@ -35,11 +38,12 @@ export const ARCADE={base:9.4,tiers:[10.6,14.1,17.6,21.1,24.6],tier:2.5,spring:2
 // (cermak-transfer-1933.js), down into the open ground between the two
 // parking fields. Deck top 9.2 m over the rails; a
 // ramp is a filled embankment between walls where it is under 5 m high and
-// open on bents above that. `clear` keeps bents off the streets beneath.
+// open on bents above that. `clear` keeps bents off the streets beneath
+// (Michigan Avenue's walk, and the Inner Drive: T-4610).
 export const VIADUCTS=[
   {id:'roosevelt_viaduct_1933',label:'Roosevelt Road viaduct (the 12th Street bridge)',
     axis:[[1146,-2160],[1392,-2160],[1530,-2139.6]],width:16,rise:9.2,level:[1254,1388],
-    clear:[[1244,1263]],stair:{top:[1381.3,-2167.5],dir:[.322,-.947],width:2.4}},
+    clear:[[1244,1263],[1423,1453]],stair:{top:[1381.3,-2167.5],dir:[.322,-.947],width:2.4}},
   {id:'twentythird_viaduct_1933',label:'23rd Street viaduct',
     axis:[[1700,-3909.8],[1975,-3909.8]],width:14,rise:9.2,level:[1700,1848],
     stair:{top:[1700,-3909.8],dir:[-1,0],width:3.2,end:true}},
@@ -698,9 +702,12 @@ function steelWalk(ground,confidence,light) {
 // --- Grant Park's drives, walks and lamps north of the terrain (T-4424) -----
 // The 1938 aerial, read against Michigan Avenue and Roosevelt Road: the
 // Illinois Central's tracks run on north past the park in a wide bundle
-// between Michigan Avenue and the park; Columbus Drive runs north through the
-// park east of them and, at its south end, turns east along the viaduct's
-// north side to the road past the Field Museum; Seventh Street (Balbo Drive
+// between Michigan Avenue and the park; the Inner Drive (Columbus Drive from
+// 3 August 1933: T-4610) runs north through the park east of them and, at its
+// south end, passes under the viaduct and round the fair, with a branch east
+// along the viaduct's north side to the road past the Field Museum; the East
+// Drive, the Outer Drive to Chicago, runs by the lake down to a half-moon
+// before the museum (lake-shore-drive-1933.js); Seventh Street (Balbo Drive
 // from 1934) crosses from Michigan Avenue over the tracks; the fountain sits
 // on cross walks. Positions are read loosely (the frame is not rectified) and
 // every width, the lamps and the bridge are reconstructed.
@@ -708,9 +715,11 @@ export const PARK={
   tracks:{first:1260,count:14,pitch:4.3,gap:{after:7,m:4.4},n:[-1962.5,-1050]},
   michigan:{e:1139.3,width:10.5,n:[-1965.3,-1050]},
   columbus:{line:[[1440,-1050],[1440,-2095],[1455,-2118],[1480,-2124],[1540,-2123],[1590,-2130],[1630,-2137]],width:14,walk:3},
-  seventh:{n:-1522,east:1660},
+  seventh:{n:-1522,east:1706},   // to the East Drive (the July 1933 chart: T-4610)
   lampEvery:30,
 };
+/** T-4610: the East Drive's walks (20 ft in 1929), and the half-moon's outer walk (reconstructed). */
+export const EAST={walk:6.1,legWalk:3};
 export const SEVENTH={id:'seventh_street_viaduct_1933',label:'Seventh Street viaduct (Balbo Drive from 1934)',
   axis:[[1146,-1522],[1436,-1522]],width:16,rise:7.5,level:[1250,1330]};
 function skirtGround(field) {
@@ -729,10 +738,10 @@ function parkDrives(field,confidence,light) {
   const ground=skirtGround(field),K=kit(),T=PARK.tracks;
   const asphalt=0x5d5952,walk=0xb9b2a2,gravel=0xc9bfa8,cinder=0x5f5a53,steelRail=0x8f8c86,curb=0xcfc8b8;
   // A strip along a polyline, draped every few metres on the ground.
-  const ribbon=(line,o0,o1,lift,tint)=>{
+  const ribbon=(line,o0,o1,lift,tint,step=light?12:6)=>{
     for(let i=0;i+1<line.length;i++) {
       const [a,b]=[line[i],line[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ue=(b[0]-a[0])/l,un=(b[1]-a[1])/l;
-      const ve=-un,vn=ue,steps=Math.max(1,Math.ceil(l/(light?12:6)));
+      const ve=-un,vn=ue,steps=Math.max(1,Math.ceil(l/step));
       for(let k=0;k<steps;k++) {
         const t0=k/steps*l,t1=(k+1)/steps*l;
         const pt=(t,o)=>{ const e=a[0]+ue*t+ve*o,n=a[1]+un*t+vn*o; return [e,ground(e,n)+lift,-n]; };
@@ -740,27 +749,53 @@ function parkDrives(field,confidence,light) {
       }
     }
   };
-  // The Illinois Central past the park: cinders, and the rails of each track.
+  // The Illinois Central past the park: cinders, and the rails of each track. The skirt is
+  // level along a north-south line, so these lie in one piece each (T-4610).
   const east=parkTrackEastings(),mid=(east[0]+east.at(-1))/2,half=(east.at(-1)-east[0])/2+2.6;
-  ribbon([[mid,T.n[1]],[mid,T.n[0]]],-half,half,.04,cinder);
+  ribbon([[mid,T.n[1]],[mid,T.n[0]]],-half,half,.04,cinder,1e4);
   for(const e of east) {
-    for(const s of [-1,1]) ribbon([[e,T.n[1]],[e,T.n[0]]],s*.72-.04,s*.72+.04,.2,steelRail);
+    for(const s of [-1,1]) ribbon([[e,T.n[1]],[e,T.n[0]]],s*.72-.04,s*.72+.04,.2,steelRail,1e4);
   }
   // Michigan Avenue on along the park, with its east walk.
   const M=PARK.michigan,ml=[[M.e,M.n[1]],[M.e,M.n[0]]];
-  ribbon(ml,-M.width/2,M.width/2,.06,asphalt);
-  ribbon(ml,M.width/2,M.width/2+3,.1,walk);
-  // Columbus Drive and its walks; Seventh Street east of the viaduct.
-  const C=PARK.columbus,hw=C.width/2;
+  ribbon(ml,-M.width/2,M.width/2,.06,asphalt,1e4);
+  ribbon(ml,M.width/2,M.width/2+3,.1,walk,1e4);
+  // The Inner Drive and its walks; Seventh Street east of the viaduct. Its
+  // kerb and walk open where the road under the viaduct leaves it (T-4610).
+  const C=PARK.columbus,hw=C.width/2,quads=(list,tint)=>{ for(const q of list) K.quad(...q,tint); };
+  const under=drive('inner_north').axis,open=(e,n)=>lineDist(e,n,under)>hw-.2;
   ribbon(C.line,-hw,hw,.06,asphalt);
+  const cl=stations(C.line,3);
   for(const s of [-1,1]) {
-    ribbon(C.line,s*hw,s*(hw+.3),.12,curb);
-    ribbon(C.line,s*(hw+.3),s*(hw+.3+C.walk),.1,walk);
+    quads(band(cl,s*hw,s*(hw+.3),ground,.12,open),curb);
+    quads(band(cl,s*(hw+.3),s*(hw+.3+C.walk),ground,.1,open),walk);
   }
+  // T-4610. The East Drive by the lake: a 100 ft roadway between 20 ft walks
+  // (Chicago Plan Commission, 1929), parting before the Field Museum round a
+  // half-moon that the museum's front road closes.
+  const E=drive('east'),W=EAST.walk,eh=E.width_m/2,legs=[drive('east_west_leg'),drive('east_east_leg')];
+  const museumRoad=[[1458.3,-2140.9],[1630.6,-2137.2],[1722.2,-2139.1],[1801.3,-2141.1]];
+  const roads=[[E.axis,eh],...legs.map(l=>[l.axis,l.width_m/2]),[museumRoad,5.25]];
+  const kerbKeep=not=>(e,n)=>roads.every(([l,h],i)=>i===not||lineDist(e,n,l)>h-.05);
+  const north=stations([E.axis[0],[E.axis[0][0],-1990]],200),south=stations([[E.axis[0][0],-1990],E.axis[1]],light?6:3);
+  quads(band([...north,...south.slice(1)],-eh,eh,ground,.07),asphalt);
+  for(const l of legs) quads(band(stations(l.axis,light?6:3),-l.width_m/2,l.width_m/2,ground,.06),asphalt);
+  [E,...legs].forEach((l,i)=>{
+    const h=l.width_m/2,w=i?EAST.legWalk:W,keep=kerbKeep(i);
+    for(const s of [-1,1]) {
+      // The straight in long pieces (the skirt is level along it), short ones by the half-moon.
+      const parts=i?[[stations(l.axis,light?6:3),keep]]:[[north,null],[south,keep]];
+      for(const [at,k] of parts) {
+        quads(band(at,s*h,s*(h+.3),ground,.13,k),curb);
+        // No walk inside the half-moon but its kerb: the island is lawn.
+        if(!i||s===(i===1?1:-1)) quads(band(at,s*(h+.3),s*(h+.3+w),ground,.1,k),walk);
+      }
+    }
+  });
   const sev=[[SEVENTH.axis.at(-1)[0],PARK.seventh.n],[PARK.seventh.east,PARK.seventh.n]];
   ribbon(sev,-SEVENTH.width/2+2.2,SEVENTH.width/2-2.2,.06,asphalt);
   for(const s of [-1,1]) ribbon(sev,s*(SEVENTH.width/2-2.2),s*SEVENTH.width/2,.1,walk);
-  // The fountain's cross walks: west to Columbus Drive, east toward the
+  // The fountain's cross walks: west to the Inner Drive, east to the East Drive toward the
   // lake, north and south between the groves.
   const F=FOUNTAIN,r=F.pool+12;
   for(const line of [[[C.line[0][0]+hw+3.3,F.n],[F.e-r+1,F.n]],[[F.e+r-1,F.n],[PARK.seventh.east,F.n]],
@@ -779,6 +814,9 @@ function parkDrives(field,confidence,light) {
   along([[F.e,F.n+r],[F.e,F.n+200]],5.6);
   along([[F.e,F.n-r],[F.e,PARK.seventh.n+10]],-5.6);
   along(ml,M.width/2+.7);
+  // T-4610: the East Drive's, at the kerbs of both walks, and round the half-moon.
+  for(const s of [-1,1]) for(const [e,n] of spaced(E.axis,PARK.lampEvery,s*(eh+1.1),kerbKeep(0))) lamps.push([e,n]);
+  legs.forEach((l,i)=>{ for(const [e,n] of spaced(l.axis,PARK.lampEvery,(i?-1:1)*(l.width_m/2+1.1),kerbKeep(i+1))) lamps.push([e,n]); });
   // T-4451: asphalt carriageways, cement walks and kerbs, gravel paths, cinders and rails.
   const drives=surfaceCodes(K.geometry(),new Map([[asphalt,ASPHALT],[walk,CONCRETE],[curb,CONCRETE],
     [gravel,GRAVEL],[cinder,GRAVEL],[steelRail,METAL]]),CONCRETE);
@@ -786,7 +824,7 @@ function parkDrives(field,confidence,light) {
     {codes:true,layer:CONCRETE,light,wear:true,crack:.4,oil:.15,seam:.3}));
   mesh.name='context:fair:surroundings:grant-park-drives';
   mesh.receiveShadow=true;
-  const post=new THREE.CylinderGeometry(.07,.1,1,6),globe=new THREE.SphereGeometry(.24,light?6:8,light?4:6);
+  const post=new THREE.CylinderGeometry(.07,.1,1,light?5:6,1,true),globe=new THREE.SphereGeometry(.24,light?5:8,light?3:6);
   for(const geo of [post,globe]) geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1),1));
   const posts=new THREE.InstancedMesh(post,material(confidence,{vertexColors:false,color:0x343a35,roughness:.6,metalness:.3}),lamps.length);
   const globes=new THREE.InstancedMesh(globe,material(confidence,{vertexColors:false,color:0xf1ead6,roughness:.3}),lamps.length);
@@ -800,14 +838,13 @@ function parkDrives(field,confidence,light) {
   posts.name='context:fair:surroundings:grant-park-lamp-posts';
   globes.name='context:fair:surroundings:grant-park-lamp-globes';
   // Where no tree may stand: the tracks, the drives and their walks, the cross walks.
-  const segDist=(e,n,a,b)=>{ const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((e-a[0])*dx+(n-a[1])*dy)/(dx*dx+dy*dy))); return Math.hypot(e-a[0]-t*dx,n-a[1]-t*dy); };
-  const lineDist=(e,n,line)=>Math.min(...line.slice(1).map((b,i)=>segDist(e,n,line[i],b)));
   const avoid=(e,n)=>(n>T.n[0]-20&&Math.abs(e-mid)<half+3)||lineDist(e,n,C.line)<hw+C.walk+2.5||
     lineDist(e,n,ml)<M.width/2+4.5||lineDist(e,n,[SEVENTH.axis[0],sev[1]])<SEVENTH.width/2+2.5||
-    lineDist(e,n,[[C.line[0][0],F.n],[PARK.seventh.east,F.n]])<7.5||lineDist(e,n,[[F.e,F.n+200],[F.e,PARK.seventh.n]])<7.5;
-  const record={id:'grant_park_drives_1933',label:'Grant Park · drives, walks and lamps',confidence:'reconstructed',
-    note:'Grant Park south of Congress Street as the 1938 aerial photograph shows it: the Illinois Central\'s tracks running north past the park beside Michigan Avenue, Columbus Drive through the park turning east along the Roosevelt Road viaduct toward the Field Museum, Seventh Street crossing the tracks on a viaduct, and cross walks meeting at Buckingham Fountain. The South Park Commissioners laid out the drives and built the viaducts in the 1910s and 1920s. Widths, the number of tracks, the lamp posts and their spacing are estimates.',
-    source_ids:[aerial,cpl,park]};
+    lineDist(e,n,[[C.line[0][0],F.n],[PARK.seventh.east,F.n]])<7.5||lineDist(e,n,[[F.e,F.n+200],[F.e,PARK.seventh.n]])<7.5||
+    lineDist(e,n,E.axis)<eh+W+2.5||legs.some(l=>lineDist(e,n,l.axis)<l.width_m/2+EAST.legWalk+2.5)||lineDist(e,n,under)<hw+3;
+  const record={id:'grant_park_drives_1933',label:'Grant Park · Inner Drive, walks and lamps',confidence:'reconstructed',
+    note:'Grant Park south of Congress Street: the Illinois Central\'s tracks beside Michigan Avenue, the Inner Drive (renamed Columbus Drive a month later, on 3 August 1933), Seventh Street on its viaduct, cross walks meeting at Buckingham Fountain and, by the lake, the Outer Drive, "East Drive" on the 1933 road map. The Outer Drive\'s 100-foot roadway and 20-foot walks are the Chicago Plan Commission\'s figures of 1929, and the July 1933 harbor chart gives its line and the half-moon before the Field Museum. It is Lake Shore Drive today, but in 1933 it ended at the river: the bridge to the North Side opened in 1937. Other widths, the number of tracks, the lamp posts and their spacing are estimates.',
+    source_ids:[chart,outer,roadMap,centennial,aerial,cpl,park]};
   return {pieces:[{mesh,record},{mesh:posts,record,instances:lamps.length},{mesh:globes,record,instances:lamps.length}],avoid,lamps:lamps.length,ground};
 }
 
@@ -945,9 +982,9 @@ function grantPark(field,confidence,light,avoid=()=>false) {
   }
   row(1166,-2070,1166,-1210,light?16:11);
   row(1336,-1960,1336,-1210,light?18:12);   // east of the tracks (T-4424)
-  row(1424,-1960,1424,-1210,light?18:12);   // both sides of Columbus Drive
+  row(1424,-1960,1424,-1210,light?18:12);   // both sides of the Inner Drive
   row(1456,-1960,1456,-1210,light?18:12);
-  row(1680,-1960,1680,-1210,light?18:12);
+  row(1680,-1960,1680,-1210,light?18:12);   // west of the East Drive
   for(let k=0;k<(light?30:70);k++) spots.push([1180+hash(k,3)*260,-2080+hash(7,k)*120]);
   const kept=spots.filter(([e,n])=>!(Math.abs(e-F.e)<F.pool+16&&Math.abs(n-F.n)<F.pool+16)&&!avoid(e,n));
   // T-4590. A crown is rounded leaf masses, not a faceted ball: each mass is
