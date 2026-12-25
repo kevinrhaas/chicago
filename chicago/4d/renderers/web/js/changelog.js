@@ -1,4 +1,62 @@
 export const CHANGELOG = [ // newest first
+  { v: 4218, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Prairie Avenue parlours, halls and nurseries get period furniture', kind: 'feature',
+    items: [
+      'Parlours gain a round centre table, a love seat and a footstool; libraries a carved settee.',
+      'Halls get a bentwood hat stand, sitting rooms a rocker, nurseries a high chair and cradle.',
+      'Washstands, umbrella stands and water closets are now drawn in full detail.',
+    ] },
+  { v: 4217, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: '1871 shops and saloons get carved counters and shelving', kind: 'improvement',
+    items: [
+      'Shop counters, bars, back bars, wall shelving and shoe-store pigeonholes run the length of the room in repeated bays.',
+      'Barbers get a red plush chair; grocers a balance with weights.',
+    ] },
+  { v: 4216, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Walk into the Glessner House', kind: 'feature',
+    items: [
+      'In 1904 the Prairie Avenue door opens on the entrance, hall, library, parlour and dining room.',
+      'The library holds a partners\' desk and a green leather wing chair.',
+    ] },
+  { v: 4215, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Carpets, curtains, quilts and wallpaper show period patterns', kind: 'feature',
+    items: [
+      'Rugs, carpets, table covers, coverlets, curtains, shades and framed prints inside houses are drawn in patterns of their years.',
+      '1871 parlours have fitted carpet, and the rooms are papered.',
+    ] },
+  { v: 4214, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Pews, pulpits and long tables in 1871 halls', kind: 'feature',
+    items: [
+      'The Second Presbyterian Church\'s walnut pews and pulpit, and St. Michael\'s oak pews, are drawn from period-style 3D pieces.',
+      'The Court House\'s judge\'s bench, spectators\' benches and jury tables, and the Board of Trade\'s sample tables, get them too.',
+      'A long pew or table keeps its carved ends and stretches only its plain middle to fit its row.',
+    ] },
+  { v: 4213, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'People stand on the ground, near and far, indoors too', kind: 'improvement',
+    items: [
+      'A soft shade under every person\'s feet, in sun, shade, lamplight and on indoor floors.',
+      'People past 30 m and the crowd now throw their own shadow on sunlit ground.',
+    ] },
+  { v: 4212, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Tools swing in the hand; far maids drop the basket', kind: 'fix',
+    items: [
+      'Far off, a Prairie Avenue maid without her market basket is drawn without it, as she is up close.',
+      'A broom, rake or hoe is swung from the carry to the work and back, held all the way, never through its bearer.',
+    ] },
+  { v: 4211, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Hairlines, eyebrows and moustaches look like real hair up close', kind: 'polish',
+    items: [
+      'Temples and the hair\'s edge thin out strand by strand instead of showing the painted cap.',
+      'Bald crowns keep a full fringe, and moustaches show fine bristles in every light.',
+      'Photographed faces grow fine eyebrow hairs over their own brows.',
+    ] },
+  { v: 4210, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Try a closer look at John Glessner and Mary Reynolds', kind: 'improvement',
+    items: [
+      'Add ?closeup=h08 to the address to see lash lines, softer hairlines and collars that sit on the neck.',
+      'Without it, everyone looks exactly as before.',
+    ] },
+  { v: 4209, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Faces in a dense crowd stay sharp instead of flickering', kind: 'fix',
+    items: [
+      'On a strong computer, sharp faces in a thick crowd, like the 1871 fire route, no longer reload every few seconds.',
+      'Someone talking to you aloud keeps a sharp face.',
+      'A face turning sharp fades in instead of snapping.',
+    ] },
+  { v: 4208, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Runners close their hands', kind: 'improvement',
+    items: [
+      'People who break into a run now carry their hands in a gentle fist, thumb over the fingers, instead of with straight fingers.',
+    ] },
   { v: 4207, ts: '2026-12-25T10:52:29.953Z', date: 'Dec 25, 2026, 4:52 AM CT', title: '1871 rooms: no white floors, no neighbours inside', kind: 'fix',
     items: [
       'Inside an 1871 building, a yard\'s ground, next door\'s steps and walls no longer show in the room.',
