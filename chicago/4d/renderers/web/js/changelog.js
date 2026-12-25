@@ -1,4 +1,69 @@
 export const CHANGELOG = [ // newest first
+  { v: 4153, ts: '2026-12-25T02:20:21.779Z', date: 'Dec 24, 2026, 8:20 PM CT', title: 'Far people sit and carry their loads at every detail', kind: 'improvement',
+    items: [
+      'Seated people far off now sit on their benches at Balanced and Light on computers, not just at Full.',
+      'Bundles, beds and boards stay on far walkers for as long as they can be seen, not only to 260 m.',
+    ] },
+  { v: 4152, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: 'People pull up, round corners and ease into turns', kind: 'improvement',
+    items: [
+      'Someone you stop to look at pulls up over a step or two and turns to you, where they used to freeze in mid-stride.',
+      'A walker rounds a corner on a curve, where the walk used to snap to its new line.',
+      'Turns gather and settle, and the body leans into a start and tips into a corner.',
+    ] },
+  { v: 4151, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: 'Hands close round their tools instead of through them', kind: 'fix',
+    items: [
+      'Fingers wrap each handle at its own thickness, so hoes, brooms, axes and pestles sit in the palm with no fingertips poking through.',
+      'Fingers ease onto a handle instead of snapping between poses, and a tool no longer leans out of the hand holding it.',
+    ] },
+  { v: 4150, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: 'Arms raised overhead keep full shoulders', kind: 'fix',
+    items: [
+      'A person reaching up no longer pinches the shoulder or tears the sleeve at the armpit.',
+      'Hands stay exactly where they were; the turn is shared along a straight arm.',
+    ] },
+  { v: 4149, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: '1871\'s showpiece rooms: sunbeams, fittings, finer wood and brass', kind: 'improvement',
+    items: [
+      'Sunlit windows throw soft shafts of light across the rooms, moving with the hour.',
+      'Crosby\'s auditorium follows its 1866 engraving; the courtroom, exchange hall, bank vault and Water Works have their fittings.',
+      'Hotel offices, shops and dining rooms show their trade, and every guest chamber is arranged differently.',
+      'The two churches have shaped pew ends, moulded altars and a half-round lecture room.',
+      'Wood grain follows the furniture, floor boards stop repeating, and brass and glass catch the light.',
+    ] },
+  { v: 4148, ts: '2026-12-24T22:59:37.545Z', date: 'Dec 24, 2026, 4:59 PM CT', title: 'Leather, deerskin and silk look like themselves', kind: 'improvement',
+    items: [
+      'Boots and shoes show grain, creases where the foot bends, and a shine that depends on how polished they are.',
+      'Deerskin leggings, hunting shirts and moccasins are matt and napped.',
+      'Silk dresses, ties and top hats catch the sun more brightly than wool or cotton.',
+    ] },
+  { v: 4147, ts: '2026-12-24T22:59:37.545Z', date: 'Dec 24, 2026, 4:59 PM CT', title: 'Glessner\'s collar clears his chin; maid\'s frills bend smoothly', kind: 'fix',
+    items: [
+      'John Glessner\'s high shirt collar now stops just under his jaw, so his chin lies over it instead of cutting a torn edge into it.',
+      'The maid\'s apron frills bend round her shoulder as one strip when she raises or reaches, instead of crumpling.',
+    ] },
+  { v: 4146, ts: '2026-12-24T22:59:37.545Z', date: 'Dec 24, 2026, 4:59 PM CT', title: 'Eyes look wet and fit each face', kind: 'improvement',
+    items: [
+      'A thin bright tear line runs along the lower lid.',
+      'The lid\'s shade on the eye follows each person\'s own lids, arching to the corners.',
+    ] },
+  { v: 4145, ts: '2026-12-24T22:59:37.545Z', date: 'Dec 24, 2026, 4:59 PM CT', title: 'Eyes sit under their lids', kind: 'improvement',
+    items: [
+      'The upper lid shades the top of the eye and the iris, as in a photograph, and the shade stays put as people look about.',
+    ] },
+  { v: 4144, ts: '2026-12-24T22:59:37.545Z', date: 'Dec 24, 2026, 4:59 PM CT', title: 'Faces look more like real skin up close', kind: 'improvement',
+    items: [
+      'Fine pores and furrows show on cheeks, noses and foreheads close up.',
+      'Light softens and warms where it turns into shadow, as it does through real skin.',
+    ] },
+  { v: 4143, ts: '2026-12-24T21:34:08.240Z', date: 'Dec 24, 2026, 3:34 PM CT', title: 'The Columbian Fountain\'s sea horses and figures look carved', kind: 'change',
+    items: [
+      'Limbs, bodies and heads on MacMonnies\' fountain are round now, not six-sided sticks.',
+      'The sea horses\' manes stream back in flat locks instead of spikes.',
+      'The figures show a fine carved finish without stone courses; the basin keeps its stonework.',
+    ] },
+  { v: 4142, ts: '2026-12-24T19:23:22.521Z', date: 'Dec 24, 2026, 1:23 PM CT', title: '1871 gasoliers, bracket lamps and lanterns drawn as real fittings', kind: 'feature',
+    items: [
+      'Gas-lit 1871 parlours, sitting rooms and dining rooms hang a four-globe brass gasolier.',
+      'Kerosene bracket lamps sit on their walls, and lofts, stables and cellars hang a tin lantern.',
+    ] },
   { v: 4141, ts: '2026-12-24T18:42:32.493Z', date: 'Dec 24, 2026, 12:42 PM CT', title: 'A new trailer and shows on the home page', kind: 'feature',
     items: [
       'The trailer catches the White Stockings mid-game and Buffalo Bill\'s Wild West.',

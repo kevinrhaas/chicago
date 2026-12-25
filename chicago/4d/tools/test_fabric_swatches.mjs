@@ -122,6 +122,27 @@ const MIRROR = Object.freeze({
     'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) * 1.12, worn * 0.18 );',
     'chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;',
     'chiFabricGloss = worn;',
+    // T-4309: the hide block (identity for a cloth: chiHide all zeros)
+    'if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {',
+    'float pebble = mix( 0.5, chiFabricNoise( p * 700.0 + 5.1 ), clamp( 2.0 - hpx * 1750.0, 0.0, 1.0 ) );',
+    'float dressing = mix( 0.5, chiFabricNoise( p * 150.0 + 2.3 ), clamp( 2.0 - hpx * 375.0, 0.0, 1.0 ) );',
+    'float shod = step( 1e-6, chiHideBox.z );',
+    'float along = clamp( ( p.z - chiHideBox.y ) * chiHideBox.z, 0.0, 1.0 );',
+    'float above = ( p.y - chiHideBox.x ) * chiHideBox.z;',
+    'float low = 1.0 - smoothstep( 0.36, 0.5, above );',
+    'float bend = shod * smoothstep( 0.46, 0.58, along ) * ( 1.0 - smoothstep( 0.72, 0.84, along ) ) * smoothstep( 0.05, 0.11, above ) * low;',
+    'float ankle = shod * smoothstep( 0.26, 0.34, above ) * ( 1.0 - smoothstep( 0.52, 0.7, above ) );',
+    'float cap = shod * max( smoothstep( 0.80, 0.90, along ) * low, ( 1.0 - smoothstep( 0.08, 0.18, along ) ) * ( 1.0 - smoothstep( 0.18, 0.3, above ) ) );',
+    'float cz = chiFabricNoise( vec3( p.x * 14.0, p.y * 30.0, p.z * 120.0 ) );',
+    'float cy = chiFabricNoise( vec3( p.x * 16.0, p.y * 120.0, p.z * 16.0 ) + 3.3 );',
+    'float creased = ( bend * smoothstep( 0.72, 0.98, 1.0 - abs( 2.0 * cz - 1.0 ) ) + ankle * smoothstep( 0.72, 0.98, 1.0 - abs( 2.0 * cy - 1.0 ) ) ) * chiHide.y * clamp( 2.0 - hpx * 300.0, 0.0, 1.0 );',
+    'float worked = ( bend + 0.7 * ankle ) * min( chiHide.y, 1.0 );',
+    'float scuff = smoothstep( 0.56, 0.84, chiFabricNoise( p * 37.0 + 9.7 ) + 0.2 * cap - 0.3 * chiHide.z ) * step( 1e-6, chiHide.x ) * ( 1.0 - chiHide.w );',
+    'float lay = chiFabricNoise( p * 21.0 + 4.4 );',
+    'diffuseColor.rgb *= 1.0 - 0.10 * chiHide.x * ( 0.5 - pebble ) * 2.0 - 0.3 * creased - 0.06 * worked + chiHide.w * 0.14 * ( lay - 0.5 ) * 2.0;',
+    'diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.7 + vec3( 0.035, 0.03, 0.024 ), scuff * 0.42 );',
+    'chiFabricH += ( pebble - 0.5 ) * chiHide.x * 0.0002 - creased * 0.0005;',
+    'chiHideRough = ( dressing - 0.5 ) * 0.1 * step( 1e-6, chiHide.x ) + 0.18 * worked + 0.3 * creased + 0.3 * scuff - chiHide.z * ( 0.03 + 0.09 * cap ) + chiHide.w * 0.5;',
   ],
   folds: [
     'if ( chiFolds > 0.5 ) {',
@@ -165,8 +186,11 @@ const MIRROR = Object.freeze({
   ],
   roughness: [
     'roughnessFactor = clamp( roughnessFactor - chiFabricGloss * 0.12, 0.35, 1.0 );',
-    'roughnessFactor = clamp( roughnessFactor * ( 1.0 - 0.45 * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );',
+    'roughnessFactor = clamp( roughnessFactor * ( 1.0 - 0.6 * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );',
+    'roughnessFactor = clamp( roughnessFactor + chiHideRough, 0.16, 1.0 );',
   ],
+  // T-4309: a silk's lustre, after the sheen
+  lustre: ['float chiLus = 1.0 + chiLustre + chiFin.w * 2.2;', 'reflectedLight.directSpecular *= chiLus;', 'reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );', 'float chiHideRough = 0.0;'],
   normal: ['normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ), faceDirection );'],
   sheen: [
     'float chiRim = pow( 1.0 - clamp( abs( dot( normalize( vViewPosition ), normal ) ), 0.0, 1.0 ), 3.0 );',
@@ -195,7 +219,7 @@ function checkMirror(fragment, folds) {
   same(color, folds ? MIRROR.color.concat(MIRROR.folds) : MIRROR.color, 'plain cloth colour and relief');
   same(rough, MIRROR.roughness, 'roughness');
   same(sheen, MIRROR.sheen, 'sheen');
-  for (const s of [...MIRROR.normal, ...MIRROR.functions]) assert(squash(fragment).includes(squash(s)), `fabric.js no longer reads: ${s}`);
+  for (const s of [...MIRROR.normal, ...MIRROR.functions, ...MIRROR.lustre]) assert(squash(fragment).includes(squash(s)), `fabric.js no longer reads: ${s}`);
   // three's own lighting, as ported below
   assert.equal(THREE.REVISION, '185');
   const chunks = squash(THREE.ShaderChunk.common + THREE.ShaderChunk.lights_physical_pars_fragment + THREE.ShaderChunk.lights_physical_fragment
@@ -297,6 +321,7 @@ function prepare(material, albedo = null, { runtime = true } = {}) {
     out.fabric = u.chiFabric.value.toArray(); out.wear = u.chiFabricWear.value.toArray(); out.folds = u.chiFolds?.value ?? 0;
     out.foldEnd = u.chiFoldEnd?.value ?? 0;
     out.fin = u.chiFin.value.toArray(); out.pat = u.chiFinPat.value.toArray();
+    out.hide = u.chiHide.value.toArray(); out.hideBox = u.chiHideBox.value.toArray(); out.lustre = u.chiLustre.value;
     assert(out.pat.every((v) => v === 0) && u.chiFinBand.value.every((b) => b.z === 0), `${m.name}: no pattern or trims, so the finery block is identity`);
   }
   return out;
@@ -330,7 +355,8 @@ function surface(mat, W, H, geom, sub = 1) {
       const here = C[i];
       // roughness: fabric.js's two clamps (no finery gloss on these swatches)
       let r = clamp(mat.roughness - here.gloss * 0.12, 0.35, 1);
-      r = clamp(r * (1 - 0.45 * mat.fin[3]) - 0, 0.16, 1);
+      r = clamp(r * (1 - 0.6 * mat.fin[3]) - 0, 0.16, 1);
+      r = clamp(r + here.hideRough, 0.16, 1);
       // the tipped normal: chiFabricPerturb( -vViewPosition, normal, dH, faceDirection = 1 )
       const o = q0(i);
       const sx = G[o + 1].P.map((v, k) => v - G[o].P[k]), sy = G[o + W].P.map((v, k) => v - G[o].P[k]);
@@ -338,7 +364,7 @@ function surface(mat, W, H, geom, sub = 1) {
       const r1 = cross(sy, g.N), r2 = cross(g.N, sx), det = dot(sx, r1);
       const grad = r1.map((v, k) => Math.sign(det) * (dH[0] * v + dH[1] * r2[k]));
       const normal = norm(g.N.map((v, k) => Math.abs(det) * v - grad[k]));
-      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9 });
+      S[i].push({ diffuse: here.diffuse, roughness: r, normal, P: g.P, metal: mat.metalness, geoRough: geo[i], sheen: mat.wear[0] + mat.fin[3] * 0.35 + mat.pat[3] * 0.9, lustre: 1 + mat.lustre + mat.fin[3] * 2.2 });
     });
   }
   return S;
@@ -415,7 +441,34 @@ function colourAndHeight(mat, g, rate, hpx) {
       H -= .0023 * furrow;
     }
   }
-  return { diffuse: d, H, gloss: worn };
+  // T-4309: the hide block
+  let hideRough = 0;
+  const [hg, hc, hp, hn] = mat.hide;
+  if (hg + hc + hp + hn > 0) {
+    const mixf = (a, b, t) => a + (b - a) * t, step = (e, x) => (x >= e ? 1 : 0);
+    const pebble = mixf(0.5, noise(p[0] * 700 + 5.1, p[1] * 700 + 5.1, p[2] * 700 + 5.1), clamp(2 - hpx * 1750, 0, 1));
+    const dressing = mixf(0.5, noise(p[0] * 150 + 2.3, p[1] * 150 + 2.3, p[2] * 150 + 2.3), clamp(2 - hpx * 375, 0, 1));
+    const [by, bz, bk] = mat.hideBox;
+    const shod = step(1e-6, bk);
+    const along = clamp((p[2] - bz) * bk, 0, 1), above = (p[1] - by) * bk;
+    const low = 1 - smooth(0.36, 0.5, above);
+    const bend = shod * smooth(0.46, 0.58, along) * (1 - smooth(0.72, 0.84, along)) * smooth(0.05, 0.11, above) * low;
+    const ankle = shod * smooth(0.26, 0.34, above) * (1 - smooth(0.52, 0.7, above));
+    const cap = shod * Math.max(smooth(0.80, 0.90, along) * low, (1 - smooth(0.08, 0.18, along)) * (1 - smooth(0.18, 0.3, above)));
+    const cz = noise(p[0] * 14, p[1] * 30, p[2] * 120);
+    const cy = noise(p[0] * 16 + 3.3, p[1] * 120 + 3.3, p[2] * 16 + 3.3);
+    const creased = (bend * smooth(0.72, 0.98, 1 - Math.abs(2 * cz - 1)) + ankle * smooth(0.72, 0.98, 1 - Math.abs(2 * cy - 1))) * hc * clamp(2 - hpx * 300, 0, 1);
+    const worked = (bend + 0.7 * ankle) * Math.min(hc, 1);
+    const scuff = smooth(0.56, 0.84, noise(p[0] * 37 + 9.7, p[1] * 37 + 9.7, p[2] * 37 + 9.7) + 0.2 * cap - 0.3 * hp) * step(1e-6, hg) * (1 - hn);
+    const lay = noise(p[0] * 21 + 4.4, p[1] * 21 + 4.4, p[2] * 21 + 4.4);
+    const kh = 1 - 0.10 * hg * (0.5 - pebble) * 2 - 0.3 * creased - 0.06 * worked + hn * 0.14 * (lay - 0.5) * 2;
+    d = d.map((c) => c * kh);
+    const bare = [0.035, 0.03, 0.024];
+    d = d.map((c, i) => mixf(c, c * 1.7 + bare[i], scuff * 0.42));
+    H += (pebble - 0.5) * hg * 0.0002 - creased * 0.0005;
+    hideRough = (dressing - 0.5) * 0.1 * step(1e-6, hg) + 0.18 * worked + 0.3 * creased + 0.3 * scuff - hp * (0.03 + 0.09 * cap) + hn * 0.5;
+  }
+  return { diffuse: d, H, gloss: worn, hideRough };
 }
 function geoRough(quad) {
   const dx = quad[1].N.map((v, i) => Math.abs(v - quad[0].N[i])), dy = quad[2].N.map((v, i) => Math.abs(v - quad[0].N[i]));
@@ -455,10 +508,11 @@ function light(s, L) {
     const Fms = (f0 * fvx + fvy) * (f0 * flx + fly) * Favg / (1 - (1 - EssV) * (1 - EssL) * Favg + 1e-6);
     const spec = Fd * VD + Fms * (1 - EssV) * (1 - EssL);
     let directDiffuse = dotNL * sun[i] * diffC / Math.PI;
-    const directSpecular = dotNL * sun[i] * spec;
+    const lus = s.lustre ?? 1;
+    const directSpecular = dotNL * sun[i] * spec * lus;
     const radiance = GROUND_L[i] + (SKY_L[i] - GROUND_L[i]) * kR, irr = Math.PI * (GROUND_L[i] + (SKY_L[i] - GROUND_L[i]) * kI);
     const [smet, mmet] = ms(dc[i]);
-    const indirectSpecular = radiance * (sdie + (smet - sdie) * metal) + (mdie + (mmet - mdie) * metal) * irr / Math.PI;
+    const indirectSpecular = (radiance * (sdie + (smet - sdie) * metal) + (mdie + (mmet - mdie) * metal) * irr / Math.PI) * (1 + 0.5 * (lus - 1));
     let indirectDiffuse = diffC * (1 - (sdie + mdie)) * irr / Math.PI;
     if (s.sheen != null) { indirectDiffuse += (dc[i] * 2 + 0.035) * s.sheen * rim; directDiffuse *= 1 + s.sheen * rim; }
     out[i] = directDiffuse + indirectDiffuse + directSpecular + indirectSpecular;

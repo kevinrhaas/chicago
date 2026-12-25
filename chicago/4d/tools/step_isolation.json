@@ -5386,6 +5386,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_human_underarm_raise.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_people_momentum.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6127,6 +6131,10 @@
       "wrote_ignored": []
     },
     "tools/test_ball_game_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_basin_sculpture_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

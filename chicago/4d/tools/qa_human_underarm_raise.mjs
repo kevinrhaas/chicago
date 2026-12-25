@@ -23,17 +23,16 @@
 //   node tools/qa_human_underarm_raise.mjs [asset ...]   (default: the 1904 coachman; a report, exit 0)
 //   UNDERARM_ROWS=1 prints every raise.
 //
-// Status (T-4310, 2026-12-24): a report with no gate mode, because it fails on dev (the lines marked
-// OVER name every raise past GAP_MM2). Hanging
-// and raised forward (30 to 160 degrees, elbow straight or bent) the armpit nearly holds: 0 to 4 mm2 at
-// LOD0, up to 8 mm2 at LOD1 but for forward 60 (20 mm2). Raised out to the side it does not: 45 degrees
-// (elbow bent 60) shows 236 mm2 at LOD0 and 84 to 108 mm2 at LOD1, 135 degrees 72 to 76 mm2, 90 degrees nothing. What
-// shows is the body's own skin at the top of the upper arm, 3 to 4 cm from the shoulder joint, seen from
-// behind the side; it lies 4 to 5 cm under the coat at bind with nearly the coat's own weights (upper arm
-// 0.75 to 0.9, clavicle, spine), and neither the pit tuck (human-pits.js, skipped or opened by its
-// pit_open morph) nor anything human-skirt.js drives changes it. It is the shoulder's linear blend
-// skinning with the arm raised sideways, which wants corrective shapes baked with the asset or a
-// different skinning there: left open on T-4310.
+// Status (T-4310, 2026-12-24): on dev before this check existed, raised out to the side the coachman's own
+// skin at the top of the upper arm (3 to 4 cm from the shoulder joint, 4 to 5 cm under the coat at bind, with
+// nearly the coat's weights) came through behind the arm: 236 mm2 at LOD0 (45 degrees, elbow bent 60), 84 to
+// 108 mm2 at LOD1, 72 to 76 mm2 at 135 degrees. It is the shoulder's linear blend skinning, which a corrective
+// shape baked with the asset would answer; human-pits.js CAP makes that corrective at load instead (the skin
+// over the shoulder sinks in under a close-cut coat). After: LOD0 at most 4 mm2 in every raise; LOD1 at most
+// 4 mm2 in every raise but one, side 135 elbow 60 (36 mm2, the same as before), which is not the armpit: the
+// skin under the jaw, seen from below inside the standing collar once the shoulders lift with the arms.
+//
+//   --check  fails when any raise at LOD0 shows more than GAP_MM2 (LOD1 still reported); check.sh runs it.
 //
 // What this cannot say: whether the raised arm reads right to an eye on a device, the shading of
 // a fold, or how a real coat's armhole strains. Those stay a human review (PEOPLE-REALISM.md).
@@ -61,7 +60,7 @@ async function modURL(file) {
 }
 const js = async (name) => import(await modURL(new URL(`renderers/web/js/${name}`, here)));
 const args = process.argv.slice(2);
-const picked = args.filter((a) => !a.startsWith('--'));
+const picked = args.filter((a) => !a.startsWith('--')), CHECK = args.includes('--check');
 
 // ---- the page's dress(), pass for pass -----------------------------------------------------
 const humansSrc = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'utf8');
@@ -83,10 +82,20 @@ for (const p of PAGE_PASSES) assert(FROM[p], `humans.js dress() runs ${p}: this 
 const PASS = {};
 for (const p of PAGE_PASSES) PASS[p] = (await js(FROM[p]))[p];
 const sceneOf = (asset) => (/_1812/.test(asset) ? '1812' : /_1835/.test(asset) ? '1835' : '1904');
+const { sinkShoulders } = await js('human-pits.js');
+assert(/sinkShoulders\(scene, drawn\)/.test(humansSrc), 'humans.js lays the shoulder corrective on each varied body (sinkShoulders after vary)');
 function dress(gltf, asset) {
   for (const p of PAGE_PASSES) {
     const r = p === 'tuckPitsSteps' ? PASS[p](gltf.scene, gltf.animations, THREE) : PASS[p](gltf.scene, { sceneId: sceneOf(asset) });
     if (r && typeof r.next === 'function') for (;;) { if (r.next().done) break; }
+  }
+  // Every figure in town is then given its own build (human-variation.js), a copy of the body's
+  // positions, and humans.js lays the shoulder corrective on that copy (human-pits.js sinkShoulders).
+  // Here the copy is the body as drawn: what the build itself changes is not this tool's question.
+  if (!process.env.UNDERARM_NO_SINK) {
+    const drawn = new Map();
+    gltf.scene.traverse((o) => { if (o.isSkinnedMesh && matName(o) === 'skin') { drawn.set(o, o.geometry); o.geometry = o.geometry.clone(); } });
+    sinkShoulders(gltf.scene, drawn);
   }
   return gltf;
 }
@@ -319,3 +328,8 @@ for (const asset of picked.length ? picked : ROLES) {
 }
 for (const f of failures) console.log(`OVER ${f}`);
 console.log(`T-4310 underarm, arms raised (a report): ${report.length} bodies and levels x ${RAISES.length} raises x ${VIEWS.length * 2} views, ${failures.length} raise(s) showing more than ${GAP_MM2} mm2 of what is under the coat at the armpit`);
+if (CHECK) {
+  const near = failures.filter((f) => / LOD0: /.test(f));
+  if (near.length) { console.log(`FAIL T-4310 underarm: ${near.length} raise(s) at LOD0 over ${GAP_MM2} mm2`); process.exit(1); }
+  console.log(`PASS T-4310 underarm: no raise at LOD0 shows more than ${GAP_MM2} mm2 of what is under the coat at either armpit`);
+}

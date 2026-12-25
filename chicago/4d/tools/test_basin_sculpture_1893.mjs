@@ -26,7 +26,31 @@ function near(value, target, tolerance, label) {
   assert.ok(Math.abs(value-target) <= tolerance, `${label}: got ${value}, expected ${target} ± ${tolerance} m`);
 }
 
-const { rowingPose } = await import('../renderers/web/js/columbian-fountain-1893.js');
+const { rowingPose, roundCount } = await import('../renderers/web/js/columbian-fountain-1893.js');
+// T-4570: a figure's rods and ovals are never the old hexagons on Full: a horse body takes
+// 20 sides, a limb 16, a wrist 12, a rein 8; a finer count is kept; Light has its own floor.
+assert.deepEqual(roundCount(1.5,9,5,false), [20,10], 'sea horse body');
+assert.deepEqual(roundCount(.2,6,4,false), [16,8], 'limb');
+assert.deepEqual(roundCount(.07,6,3,false), [12,6], 'wrist');
+assert.deepEqual(roundCount(.024,6,0,false)[0], 8, 'rein');
+assert.deepEqual(roundCount(.2,24,12,false), [24,12], 'a finer count is kept');
+assert.deepEqual(roundCount(.2,4,3,true), [8,4], 'Light limb');
+assert.deepEqual(roundCount(.05,4,3,true), [6,3], 'Light small piece');
+// Carved staff wears a faint grain, not ashlar courses (fair-photo-1893.js); the
+// Republic's gilding and the lion fountain's obelisk keep the staff surface.
+const { familyOf, FAMILY } = await import('../renderers/web/js/fair-photo-1893.js');
+for (const id of ['republic','lion_fountain','north','columbia']) assert.equal(familyOf('context:fair:basin:grand_basin_'+id), FAMILY.staff, id);
+// ...and Columbia marks its own vertices: the basin and flanking columns staff, the barge
+// and every figure after them carved (checked per mesh below).
+function carvedBarge(mesh) {
+  const f = mesh.geometry.attributes.aFairFamily;
+  assert.ok(f, 'Columbia carries its own surface byte');
+  const a = f.array, n = a.length;
+  assert.equal(a[0], FAMILY.staff, 'the basin is staff');
+  const from = a.indexOf(FAMILY.carved);
+  assert.ok(from > 0 && a.slice(from).every(v => v === FAMILY.carved) && a.slice(0, from).every(v => v === FAMILY.staff));
+  assert.ok((n - from) / n > .6, 'the barge and figures are most of the fountain');
+}
 // Independent neutral arm lengths from lady_1812. Both banks of oars
 // should take the same skeleton, including the hands high on the shafts.
 for (const side of [-1,1]) {
@@ -136,8 +160,11 @@ function obelisk(mesh, site) {
 }
 
 // Before the sculptural pass the three solids plus Columbia's spray cost
-// 105,217 / 28,869 triangles. Allow 20% for carving and tessellation changes.
-const baseline = { full: 105217, light: 28869 };
+// 105,217 / 28,869 triangles. T-4570 turned Columbia's figures round (every rod and
+// oval at the sides its girth needs, roundCount; flat mane locks), restated as
+// 231,437 / 43,663.
+// Allow 10% for carving and tessellation changes.
+const baseline = { full: 231437, light: 43663 };
 const full = new Map();
 for (const detail of ['full','light']) {
   const { pieces } = grandBasin({ sites, water_m: water }, detail);
@@ -145,7 +172,7 @@ for (const detail of ['full','light']) {
   assert.deepEqual(pieces.filter(p => p.site).map(p => p.site.model).sort(), Object.keys(targets).sort());
   const counts = pieces.map(checkGeometry);
   const total = counts.reduce((a,b) => a+b, 0);
-  assert.ok(total <= baseline[detail]*1.2, detail + ' triangle count ' + total);
+  assert.ok(total <= baseline[detail]*1.1, detail + ' triangle count ' + total);
   for (const [i,{ mesh, site }] of pieces.entries()) {
     assert.ok(mesh.visible, mesh.name);
     if (detail === 'full') full.set(mesh.name, counts[i]);
@@ -170,6 +197,8 @@ for (const detail of ['full','light']) {
     const { summit, check } = targets[site.model];
     near(max.y, summit, .1, site.id + ' summit');
     check(mesh, site, detail);
+    if (site.model === 'columbia') carvedBarge(mesh);
+    else assert.ok(!mesh.geometry.attributes.aFairFamily, site.id + ' takes its family from its name');
   }
   console.log('1893 basin', detail, total, 'triangles including spray');
   for (const { mesh } of pieces) mesh.geometry.dispose();

@@ -76,7 +76,7 @@
   {
    "id": "office",
    "level": 0,
-   "kind": "office",
+   "kind": "hotel_hall",
    "label": "Hotel office",
    "polygon": [
     [
@@ -97,8 +97,9 @@
     ]
    ],
    "ceiling": {
-    "form": "flat",
-    "height_m": 4.9
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.2
    },
    "grade": "inferred",
    "sources": [
@@ -224,28 +225,7 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "The news stand is placed in a passage serving the other street-floor businesses.",
-   "use": {
-    "furnishing": [
-     "counter_run",
-     "bookcases",
-     "library_table",
-     "stool",
-     "name_board"
-    ],
-    "dressing": "books",
-    "display": [
-     {
-      "piece": "books",
-      "on": "counter",
-      "n": 3
-     },
-     {
-      "piece": "ledger",
-      "on": "table"
-     }
-    ]
-   }
+   "note": "The news stand is placed in a passage serving the other street-floor businesses."
   },
   {
    "id": "telegraph",
@@ -332,31 +312,7 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "Room and floor from the opening account. Position and size reconstructed.",
-   "use": {
-    "furnishing": [
-     "counter_run",
-     "stool",
-     "letter_files",
-     "standing_desk",
-     "safe",
-     "hall_settle",
-     "name_board"
-    ],
-    "dressing": "office",
-    "display": [
-     {
-      "piece": "ledger",
-      "on": "counter",
-      "n": 2
-     },
-     {
-      "piece": "shelf_goods",
-      "on": "pigeonholes",
-      "n": 3
-     }
-    ]
-   }
+   "note": "Room and floor from the opening account. Position and size reconstructed."
   },
   {
    "id": "barber",
@@ -396,20 +352,9 @@
      "barber_chairs",
      "washstand",
      "benches",
-     "stove",
-     "hall_table"
+     "stove"
     ],
-    "dressing": "barber",
-    "display": [
-     {
-      "piece": "pitcher_basin"
-     },
-     {
-      "piece": "bottles",
-      "on": "table",
-      "n": 2
-     }
-    ]
+    "dressing": "barber"
    }
   },
   {
@@ -694,7 +639,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_202",
@@ -727,7 +676,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_203",
@@ -760,7 +713,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_204",
@@ -793,7 +750,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_hall",
@@ -860,7 +821,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_206",
@@ -893,7 +858,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_207",
@@ -926,7 +895,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_208",
@@ -959,7 +932,11 @@
    "sources": [
     "new_orleans_republican_1870_10_19_palmer_house"
    ],
-   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed.",
+   "use": {
+    "furnishing": [],
+    "dressing": "audience"
+   }
   },
   {
    "id": "guest_stairs",
@@ -4117,6 +4094,5476 @@
    "sources": []
   }
  ],
- "fittings": [],
- "seats": []
+ "fittings": [
+  {
+   "id": "guest_201_d_coverlet1",
+   "room": "guest_201",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    7.705,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_201_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_201_d_bedside_rug1",
+   "room": "guest_201",
+   "layer": "textile",
+   "piece": "bedside_rug",
+   "place": "front",
+   "at": [
+    7.805,
+    -22.233
+   ],
+   "floor_m": 10.4,
+   "base_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    1.1
+   ],
+   "height_m": 0.01,
+   "on": "guest_201_bedstead1",
+   "blocks": false,
+   "tags": [
+    "rug",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_201_d_pitcher_basin1",
+   "room": "guest_201",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    9.609,
+    -24.445
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_201_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_201_d_towel1",
+   "room": "guest_201",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    9.229,
+    -24.425
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 90,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_201_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_201_d_looking_glass1",
+   "room": "guest_201",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    9.489,
+    -24.65
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.9500000000000001,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_201_washstand1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_201_d_candlestick1",
+   "room": "guest_201",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    11.02,
+    -24.145
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.75,
+   "facing_deg": 90,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_201_sewing_table1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_201_d_framed_print1",
+   "room": "guest_201",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    10.974,
+    -19.145
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_202_d_coverlet1",
+   "room": "guest_202",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    5.97,
+    -20.125
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.3,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_202_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_202_d_bedside_rug1",
+   "room": "guest_202",
+   "layer": "textile",
+   "piece": "bedside_rug",
+   "place": "front",
+   "at": [
+    4.85,
+    -20.225
+   ],
+   "floor_m": 10.4,
+   "base_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    1.1
+   ],
+   "height_m": 0.01,
+   "on": "guest_202_bedstead1",
+   "blocks": false,
+   "tags": [
+    "rug",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_202_d_pitcher_basin1",
+   "room": "guest_202",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    0.235,
+    -19.67
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_202_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_202_d_towel1",
+   "room": "guest_202",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    0.255,
+    -19.29
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_202_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_202_d_looking_glass1",
+   "room": "guest_202",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    0.03,
+    -22.572
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.25,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_202_bureau1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_202_d_candlestick1",
+   "room": "guest_202",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    0.33,
+    -22.902
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_202_bureau1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_202_d_candlestick2",
+   "room": "guest_202",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    5.42,
+    -24.145
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.75,
+   "facing_deg": 90,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_202_sewing_table1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_202_d_framed_print1",
+   "room": "guest_202",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    6.675,
+    -21.9
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_202_d_framed_print2",
+   "room": "guest_202",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    1.474,
+    -19.145
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_203_d_coverlet1",
+   "room": "guest_203",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    -6.145,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_203_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_203_d_bedside_rug1",
+   "room": "guest_203",
+   "layer": "textile",
+   "piece": "bedside_rug",
+   "place": "front",
+   "at": [
+    -6.045,
+    -22.233
+   ],
+   "floor_m": 10.4,
+   "base_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    1.1
+   ],
+   "height_m": 0.01,
+   "on": "guest_203_bedstead1",
+   "blocks": false,
+   "tags": [
+    "rug",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_203_d_pitcher_basin1",
+   "room": "guest_203",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    -6.915,
+    -22.27
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_203_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_203_d_towel1",
+   "room": "guest_203",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    -6.895,
+    -21.89
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_203_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_203_d_looking_glass1",
+   "room": "guest_203",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    -3.575,
+    -24.65
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.25,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_203_bureau1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_203_d_candlestick1",
+   "room": "guest_203",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    -3.245,
+    -24.35
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.1,
+   "facing_deg": 90,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_203_bureau1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_203_d_candlestick2",
+   "room": "guest_203",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    -0.255,
+    -23.17
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.75,
+   "facing_deg": 180,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_203_sewing_table1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_203_d_framed_print1",
+   "room": "guest_203",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    -7.125,
+    -21.066
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_203_d_framed_print2",
+   "room": "guest_203",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    -0.025,
+    -21.9
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_204_d_coverlet1",
+   "room": "guest_204",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    -8.155,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 180,
+   "footprint": [
+    1.3,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_204_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_204_d_bedside_rug1",
+   "room": "guest_204",
+   "layer": "textile",
+   "piece": "bedside_rug",
+   "place": "front",
+   "at": [
+    -8.255,
+    -22.233
+   ],
+   "floor_m": 10.4,
+   "base_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    1.1
+   ],
+   "height_m": 0.01,
+   "on": "guest_204_bedstead1",
+   "blocks": false,
+   "tags": [
+    "rug",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_204_d_pitcher_basin1",
+   "room": "guest_204",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    -11.945,
+    -23.77
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_204_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_204_d_towel1",
+   "room": "guest_204",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    -11.925,
+    -23.39
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_204_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_204_d_looking_glass1",
+   "room": "guest_204",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    -12.15,
+    -22.65
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.25,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_204_bureau1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_204_d_candlestick1",
+   "room": "guest_204",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    -11.85,
+    -22.98
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_204_bureau1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_204_d_framed_print1",
+   "room": "guest_204",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    -7.175,
+    -21.9
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_204_d_framed_print2",
+   "room": "guest_204",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    -12.155,
+    -21.066
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_205_d_coverlet1",
+   "room": "guest_205",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    7.705,
+    -14.69
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_205_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_205_d_bedside_rug1",
+   "room": "guest_205",
+   "layer": "textile",
+   "piece": "bedside_rug",
+   "place": "front",
+   "at": [
+    7.805,
+    -13.57
+   ],
+   "floor_m": 10.4,
+   "base_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    1.1
+   ],
+   "height_m": 0.01,
+   "on": "guest_205_bedstead1",
+   "blocks": false,
+   "tags": [
+    "rug",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_205_d_pitcher_basin1",
+   "room": "guest_205",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    11.87,
+    -11.835
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_205_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_205_d_towel1",
+   "room": "guest_205",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    11.49,
+    -11.855
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 270,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_205_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_205_d_looking_glass1",
+   "room": "guest_205",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    12.15,
+    -15.271
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.25,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_205_bureau1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_205_d_candlestick1",
+   "room": "guest_205",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    11.85,
+    -15.601
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.1,
+   "facing_deg": 180,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_205_bureau1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_205_d_candlestick2",
+   "room": "guest_205",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    11.645,
+    -13.92
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.75,
+   "facing_deg": 180,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_205_sewing_table1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_205_d_framed_print1",
+   "room": "guest_205",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    6.725,
+    -16.42
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_205_d_framed_print2",
+   "room": "guest_205",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    10.974,
+    -17.755
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_206_d_coverlet1",
+   "room": "guest_206",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    1.23,
+    -16.775
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 90,
+   "footprint": [
+    1.3,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_206_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_206_d_bedside_rug1",
+   "room": "guest_206",
+   "layer": "textile",
+   "piece": "bedside_rug",
+   "place": "front",
+   "at": [
+    2.35,
+    -16.675
+   ],
+   "floor_m": 10.4,
+   "base_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    1.1
+   ],
+   "height_m": 0.01,
+   "on": "guest_206_bedstead1",
+   "blocks": false,
+   "tags": [
+    "rug",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_206_d_pitcher_basin1",
+   "room": "guest_206",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    6.465,
+    -17.47
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_206_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_206_d_towel1",
+   "room": "guest_206",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    6.445,
+    -17.09
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_206_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_206_d_looking_glass1",
+   "room": "guest_206",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    0.53,
+    -13.902
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.25,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_206_bureau1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_206_d_candlestick1",
+   "room": "guest_206",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    0.83,
+    -13.572
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_206_bureau1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_206_d_candlestick2",
+   "room": "guest_206",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    6.445,
+    -13.265
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.75,
+   "facing_deg": 180,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_206_sewing_table1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_206_d_framed_print1",
+   "room": "guest_206",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    6.675,
+    -14.69
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_207_d_coverlet1",
+   "room": "guest_207",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    -0.505,
+    -12.33
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 180,
+   "footprint": [
+    1.3,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_207_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_207_d_bedside_rug1",
+   "room": "guest_207",
+   "layer": "textile",
+   "piece": "bedside_rug",
+   "place": "front",
+   "at": [
+    -0.605,
+    -13.45
+   ],
+   "floor_m": 10.4,
+   "base_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    1.1
+   ],
+   "height_m": 0.01,
+   "on": "guest_207_bedstead1",
+   "blocks": false,
+   "tags": [
+    "rug",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_207_d_pitcher_basin1",
+   "room": "guest_207",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    0.265,
+    -13.628
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_207_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_207_d_towel1",
+   "room": "guest_207",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    0.245,
+    -13.248
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_207_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_207_d_looking_glass1",
+   "room": "guest_207",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    0.47,
+    -13.508
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.9500000000000001,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_207_washstand1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_207_d_framed_print1",
+   "room": "guest_207",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    0.475,
+    -14.69
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_207_d_framed_print2",
+   "room": "guest_207",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    -3.275,
+    -13.763
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_208_d_coverlet1",
+   "room": "guest_208",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    -6.175,
+    -12.13
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_208_bedstead1",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_208_d_coverlet2",
+   "room": "guest_208",
+   "layer": "textile",
+   "piece": "coverlet",
+   "place": "cover",
+   "at": [
+    -6.175,
+    -13.88
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.6,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    1.85
+   ],
+   "height_m": 0.02,
+   "on": "guest_208_bedstead2",
+   "blocks": false,
+   "tags": [
+    "coverlet",
+    "wool",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "wool_ingrain"
+  },
+  {
+   "id": "guest_208_d_pitcher_basin1",
+   "room": "guest_208",
+   "layer": "small",
+   "piece": "pitcher_basin",
+   "place": "on",
+   "at": [
+    -3.535,
+    -12.15
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "on": "guest_208_washstand1",
+   "blocks": false,
+   "tags": [
+    "pitcher",
+    "basin",
+    "earthenware"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "earthenware"
+  },
+  {
+   "id": "guest_208_d_towel1",
+   "room": "guest_208",
+   "layer": "textile",
+   "piece": "towel",
+   "place": "cover",
+   "at": [
+    -3.555,
+    -11.77
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.28,
+    0.35
+   ],
+   "height_m": 0.01,
+   "on": "guest_208_washstand1",
+   "blocks": false,
+   "tags": [
+    "towel",
+    "linen",
+    "textile"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "linen"
+  },
+  {
+   "id": "guest_208_d_looking_glass1",
+   "room": "guest_208",
+   "layer": "wall",
+   "piece": "looking_glass",
+   "place": "over",
+   "at": [
+    -3.33,
+    -13.016
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.25,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.7,
+   "on": "guest_208_bureau1",
+   "blocks": false,
+   "tags": [
+    "looking_glass",
+    "glass",
+    "frame"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "mirror_glass"
+   ]
+  },
+  {
+   "id": "guest_208_d_candlestick1",
+   "room": "guest_208",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    -3.63,
+    -13.346
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.1,
+   "facing_deg": 180,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_208_bureau1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_208_d_candlestick2",
+   "room": "guest_208",
+   "layer": "small",
+   "piece": "candlestick",
+   "place": "on",
+   "at": [
+    -6.925,
+    -12.885
+   ],
+   "floor_m": 10.4,
+   "base_m": 0.75,
+   "facing_deg": 0,
+   "footprint": [
+    0.12,
+    0.12
+   ],
+   "height_m": 0.3,
+   "on": "guest_208_sewing_table1",
+   "blocks": false,
+   "tags": [
+    "candlestick",
+    "candle",
+    "brass"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "brass"
+  },
+  {
+   "id": "guest_208_d_framed_print1",
+   "room": "guest_208",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    -7.155,
+    -15.617
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  },
+  {
+   "id": "guest_208_d_framed_print2",
+   "room": "guest_208",
+   "layer": "wall",
+   "piece": "framed_print",
+   "place": "wall",
+   "at": [
+    -3.325,
+    -14.69
+   ],
+   "floor_m": 10.4,
+   "base_m": 1.35,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.03
+   ],
+   "height_m": 0.6,
+   "blocks": false,
+   "tags": [
+    "print",
+    "frame",
+    "paper"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed",
+   "material": "grained_wood",
+   "also": [
+    "paper_print"
+   ]
+  }
+ ],
+ "seats": [
+  {
+   "id": "office_counter",
+   "room": "office",
+   "group": "authored",
+   "piece": "shop_counter",
+   "anchor": "centre",
+   "at": [
+    -8.5,
+    -14.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    6,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_back_counter",
+   "room": "office",
+   "group": "authored",
+   "piece": "shop_counter",
+   "anchor": "centre",
+   "at": [
+    -8.5,
+    -11.87
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    3.8,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_clock",
+   "room": "office",
+   "group": "authored",
+   "piece": "wall_clock",
+   "anchor": "centre",
+   "at": [
+    -8.5,
+    -11.66
+   ],
+   "floor_m": 2.55,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.12
+   ],
+   "height_m": 0.7,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_ledger_0",
+   "room": "office",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    -11.87
+   ],
+   "floor_m": 0.915,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_ledger_1",
+   "room": "office",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -9.2,
+    -11.87
+   ],
+   "floor_m": 0.915,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_ledger_2",
+   "room": "office",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    -11.87
+   ],
+   "floor_m": 0.915,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_safe",
+   "room": "office",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -11.65,
+    -12.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.8,
+    0.8
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_stool",
+   "room": "office",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    -13.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_table",
+   "room": "office",
+   "group": "authored",
+   "piece": "library_table",
+   "anchor": "centre",
+   "at": [
+    -8.3,
+    -19.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.9
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_chair_0",
+   "room": "office",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -8.3,
+    -20.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_chair_1",
+   "room": "office",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -8.3,
+    -18.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_table_ledger",
+   "room": "office",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -8.6,
+    -19.6
+   ],
+   "floor_m": 0.76,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_settle",
+   "room": "office",
+   "group": "authored",
+   "piece": "hall_settle",
+   "anchor": "centre",
+   "at": [
+    -11.82,
+    -19.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    0.6
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "settle"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_trunk_0",
+   "room": "office",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "centre",
+   "at": [
+    -5.2,
+    -23.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_trunk_1",
+   "room": "office",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "centre",
+   "at": [
+    -5.3,
+    -22.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_trunk_2",
+   "room": "office",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "centre",
+   "at": [
+    -6.3,
+    -23.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_counter",
+   "room": "news",
+   "group": "authored",
+   "piece": "shop_counter",
+   "anchor": "centre",
+   "at": [
+    2.6,
+    12
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    6,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_bookcase",
+   "room": "news",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    3.78,
+    12
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.4
+   ],
+   "height_m": 2,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_0_0",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    10.95
+   ],
+   "floor_m": 0.5,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_0_1",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    11.65
+   ],
+   "floor_m": 0.5,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_0_2",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    12.35
+   ],
+   "floor_m": 0.5,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_0_3",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    13.05
+   ],
+   "floor_m": 0.5,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_1_0",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    10.95
+   ],
+   "floor_m": 0.95,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_1_1",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    11.65
+   ],
+   "floor_m": 0.95,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_1_2",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    12.35
+   ],
+   "floor_m": 0.95,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_1_3",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    13.05
+   ],
+   "floor_m": 0.95,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_2_0",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    10.95
+   ],
+   "floor_m": 1.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_2_1",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    11.65
+   ],
+   "floor_m": 1.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_2_2",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    12.35
+   ],
+   "floor_m": 1.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_books_2_3",
+   "room": "news",
+   "group": "authored",
+   "piece": "books",
+   "anchor": "centre",
+   "at": [
+    3.8,
+    13.05
+   ],
+   "floor_m": 1.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.24
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_stool",
+   "room": "news",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    3.3,
+    15.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_ledger",
+   "room": "news",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    2.7,
+    14.75
+   ],
+   "floor_m": 0.965,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "news_settle",
+   "room": "news",
+   "group": "authored",
+   "piece": "hall_settle",
+   "anchor": "centre",
+   "at": [
+    -3.68,
+    12
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    0.6
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "settle"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_counter",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "shop_counter",
+   "anchor": "centre",
+   "at": [
+    -8.5,
+    22.38
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    6,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_ledger_0",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -8.5,
+    22.5
+   ],
+   "floor_m": 0.965,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_ledger_1",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "ledger",
+   "anchor": "centre",
+   "at": [
+    -6.2,
+    22.5
+   ],
+   "floor_m": 0.965,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.35
+   ],
+   "height_m": 0.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_letter_case",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "letter_case",
+   "anchor": "centre",
+   "at": [
+    -11.55,
+    24.46
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1,
+    0.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_safe",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -6.1,
+    24.23
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.8,
+    0.8
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_stool",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -8.5,
+    23.33
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_settle",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "hall_settle",
+   "anchor": "centre",
+   "at": [
+    -11.82,
+    17.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    0.6
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "settle"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_map",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "wall_map",
+   "anchor": "centre",
+   "at": [
+    -4.02,
+    20.3
+   ],
+   "floor_m": 1.25,
+   "facing_deg": 180,
+   "footprint": [
+    1.5,
+    0.03
+   ],
+   "height_m": 1.1,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "ticket_clock",
+   "room": "tickets",
+   "group": "authored",
+   "piece": "wall_clock",
+   "anchor": "centre",
+   "at": [
+    -9.5,
+    24.62
+   ],
+   "floor_m": 2.5,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.12
+   ],
+   "height_m": 0.7,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_chair_0",
+   "room": "barber",
+   "group": "authored",
+   "piece": "barber_chair",
+   "anchor": "centre",
+   "at": [
+    5.5,
+    11.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.8,
+    0.9
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_chair_1",
+   "room": "barber",
+   "group": "authored",
+   "piece": "barber_chair",
+   "anchor": "centre",
+   "at": [
+    7.3,
+    11.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.8,
+    0.9
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_chair_2",
+   "room": "barber",
+   "group": "authored",
+   "piece": "barber_chair",
+   "anchor": "centre",
+   "at": [
+    9.1,
+    11.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.8,
+    0.9
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_chair_3",
+   "room": "barber",
+   "group": "authored",
+   "piece": "barber_chair",
+   "anchor": "centre",
+   "at": [
+    10.9,
+    11.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.8,
+    0.9
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_bottles",
+   "room": "barber",
+   "group": "authored",
+   "piece": "bottles",
+   "anchor": "centre",
+   "at": [
+    6.4,
+    12.86
+   ],
+   "floor_m": 1.02,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.16
+   ],
+   "height_m": 0.26,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_washstand",
+   "room": "barber",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "centre",
+   "at": [
+    10.6,
+    1.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.9,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_basin",
+   "room": "barber",
+   "group": "authored",
+   "piece": "pitcher_basin",
+   "anchor": "centre",
+   "at": [
+    10.6,
+    1.25
+   ],
+   "floor_m": 0.8,
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.35
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_wash_glass",
+   "room": "barber",
+   "group": "authored",
+   "piece": "looking_glass",
+   "anchor": "centre",
+   "at": [
+    10.6,
+    1.03
+   ],
+   "floor_m": 1.25,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.04
+   ],
+   "height_m": 0.7,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_stove",
+   "room": "barber",
+   "group": "authored",
+   "piece": "box_stove",
+   "anchor": "centre",
+   "at": [
+    8.1,
+    1.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.65,
+    0.65
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "stove"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_bench",
+   "room": "barber",
+   "group": "authored",
+   "piece": "bench",
+   "anchor": "centre",
+   "at": [
+    4.24,
+    9.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.4,
+    0.4
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_hat_stand",
+   "room": "barber",
+   "group": "authored",
+   "piece": "hat_stand",
+   "anchor": "centre",
+   "at": [
+    4.3,
+    8
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1.9,
+   "blocks": true,
+   "tags": [
+    "stand"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_wait_0",
+   "room": "barber",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    11.68,
+    5.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_wait_1",
+   "room": "barber",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    11.68,
+    5.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "barber_wait_2",
+   "room": "barber",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    11.68,
+    6.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_201_bedstead1",
+   "room": "guest_201",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    7.705,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.4,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_201_washstand1",
+   "room": "guest_201",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    9.489,
+    -24.425
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_201_wardrobe1",
+   "room": "guest_201",
+   "group": "authored",
+   "piece": "wardrobe",
+   "anchor": "wall",
+   "at": [
+    7.03,
+    -21.344
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "wardrobe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_201_sewing_table1",
+   "room": "guest_201",
+   "group": "authored",
+   "piece": "sewing_table",
+   "anchor": "wall",
+   "at": [
+    10.9,
+    -24.145
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.45
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "table",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_201_chair1",
+   "room": "guest_201",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    11.925,
+    -21.622
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_201_rocking_chair1",
+   "room": "guest_201",
+   "group": "authored",
+   "piece": "rocking_chair",
+   "anchor": "centre",
+   "at": [
+    10.536,
+    -21.9
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 242,
+   "footprint": [
+    0.6,
+    0.9
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "rocker"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_bedstead1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    5.97,
+    -20.125
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_washstand1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    0.255,
+    -19.55
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_wardrobe1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "wardrobe",
+   "anchor": "wall",
+   "at": [
+    0.33,
+    -21.344
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "wardrobe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_bureau1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "bureau",
+   "anchor": "wall",
+   "at": [
+    0.28,
+    -22.572
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "bureau",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_trunk1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "wall",
+   "at": [
+    5.97,
+    -21.43
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk",
+    "leather"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_sewing_table1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "sewing_table",
+   "anchor": "wall",
+   "at": [
+    5.3,
+    -24.145
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.45
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "table",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_chair1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    0.255,
+    -23.45
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_rocking_chair1",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "rocking_chair",
+   "anchor": "centre",
+   "at": [
+    1.876,
+    -23.123
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 242,
+   "footprint": [
+    0.6,
+    0.9
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "rocker"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_202_chair2",
+   "room": "guest_202",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    2.451,
+    -19.375
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_bedstead1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    -6.145,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.4,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_washstand1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    -6.895,
+    -22.15
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_wardrobe1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "wardrobe",
+   "anchor": "wall",
+   "at": [
+    -0.63,
+    -19.45
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "wardrobe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_bureau1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "bureau",
+   "anchor": "wall",
+   "at": [
+    -3.575,
+    -24.4
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 90,
+   "footprint": [
+    1,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "bureau",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_trunk1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "wall",
+   "at": [
+    -4.84,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk",
+    "leather"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_sewing_table1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "sewing_table",
+   "anchor": "wall",
+   "at": [
+    -0.255,
+    -23.29
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.45
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "table",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_chair1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    -0.255,
+    -22.67
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_rocking_chair1",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "rocking_chair",
+   "anchor": "centre",
+   "at": [
+    -2.002,
+    -23.123
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 242,
+   "footprint": [
+    0.6,
+    0.9
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "rocker"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_203_chair2",
+   "room": "guest_203",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    -6.895,
+    -19.375
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_204_bedstead1",
+   "room": "guest_204",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    -8.155,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    1.4,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_204_washstand1",
+   "room": "guest_204",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    -11.925,
+    -23.65
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_204_wardrobe1",
+   "room": "guest_204",
+   "group": "authored",
+   "piece": "wardrobe",
+   "anchor": "wall",
+   "at": [
+    -8.375,
+    -19.45
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "wardrobe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_204_bureau1",
+   "room": "guest_204",
+   "group": "authored",
+   "piece": "bureau",
+   "anchor": "wall",
+   "at": [
+    -11.9,
+    -22.65
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "bureau",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_204_trunk1",
+   "room": "guest_204",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "wall",
+   "at": [
+    -9.46,
+    -23.353
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk",
+    "leather"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_204_chair1",
+   "room": "guest_204",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    -11.925,
+    -21.622
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_205_bedstead1",
+   "room": "guest_205",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    7.705,
+    -14.69
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.4,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_205_washstand1",
+   "room": "guest_205",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    11.75,
+    -11.855
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_205_wardrobe1",
+   "room": "guest_205",
+   "group": "authored",
+   "piece": "wardrobe",
+   "anchor": "wall",
+   "at": [
+    7.03,
+    -13.322
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "wardrobe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_205_bureau1",
+   "room": "guest_205",
+   "group": "authored",
+   "piece": "bureau",
+   "anchor": "wall",
+   "at": [
+    11.9,
+    -15.271
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    1,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "bureau",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_205_trunk1",
+   "room": "guest_205",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "wall",
+   "at": [
+    9.01,
+    -14.69
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk",
+    "leather"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_205_sewing_table1",
+   "room": "guest_205",
+   "group": "authored",
+   "piece": "sewing_table",
+   "anchor": "wall",
+   "at": [
+    11.645,
+    -13.8
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.45
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "table",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_205_chair1",
+   "room": "guest_205",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    6.955,
+    -15.926
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_bedstead1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    1.23,
+    -16.775
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 90,
+   "footprint": [
+    1.4,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_washstand1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    6.445,
+    -17.35
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_wardrobe1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "wardrobe",
+   "anchor": "wall",
+   "at": [
+    0.83,
+    -15.109
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "wardrobe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_bureau1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "bureau",
+   "anchor": "wall",
+   "at": [
+    0.78,
+    -13.902
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "bureau",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_trunk1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "wall",
+   "at": [
+    6.42,
+    -16.42
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk",
+    "leather"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_sewing_table1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "sewing_table",
+   "anchor": "wall",
+   "at": [
+    6.445,
+    -13.145
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.45
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "table",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_chair1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    6.445,
+    -13.765
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_rocking_chair1",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "rocking_chair",
+   "anchor": "centre",
+   "at": [
+    4.964,
+    -13.33
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 118,
+   "footprint": [
+    0.6,
+    0.9
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "rocker"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_206_chair2",
+   "room": "guest_206",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    2.252,
+    -17.525
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_207_bedstead1",
+   "room": "guest_207",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    -0.505,
+    -12.33
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    1.4,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_207_washstand1",
+   "room": "guest_207",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    0.245,
+    -13.508
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_207_wardrobe1",
+   "room": "guest_207",
+   "group": "authored",
+   "piece": "wardrobe",
+   "anchor": "wall",
+   "at": [
+    -2.97,
+    -15.308
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "wardrobe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_207_trunk1",
+   "room": "guest_207",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "wall",
+   "at": [
+    -3.02,
+    -17.3
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk",
+    "leather"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_207_chair1",
+   "room": "guest_207",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    -3.045,
+    -14.403
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_207_rocking_chair1",
+   "room": "guest_207",
+   "group": "authored",
+   "piece": "rocking_chair",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    -14.381
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 118,
+   "footprint": [
+    0.6,
+    0.9
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "rocker"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_208_bedstead1",
+   "room": "guest_208",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    -6.175,
+    -12.13
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_208_bedstead2",
+   "room": "guest_208",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "wall",
+   "at": [
+    -6.175,
+    -13.88
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    1,
+    1.95
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "bed",
+    "bedstead",
+    "walnut"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_208_washstand1",
+   "room": "guest_208",
+   "group": "authored",
+   "piece": "washstand",
+   "anchor": "wall",
+   "at": [
+    -3.555,
+    -12.03
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.8,
+    0.45
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "washstand",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_208_bureau1",
+   "room": "guest_208",
+   "group": "authored",
+   "piece": "bureau",
+   "anchor": "wall",
+   "at": [
+    -3.58,
+    -13.016
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    1,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "bureau",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_208_trunk1",
+   "room": "guest_208",
+   "group": "authored",
+   "piece": "trunk",
+   "anchor": "wall",
+   "at": [
+    -4.87,
+    -12.13
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.5
+   ],
+   "height_m": 0.6,
+   "blocks": true,
+   "tags": [
+    "trunk",
+    "leather"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_208_sewing_table1",
+   "room": "guest_208",
+   "group": "authored",
+   "piece": "sewing_table",
+   "anchor": "wall",
+   "at": [
+    -6.925,
+    -13.005
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.45
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "table",
+    "walnut",
+    "surface"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "guest_208_chair1",
+   "room": "guest_208",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "wall",
+   "at": [
+    -3.555,
+    -14.999
+   ],
+   "floor_m": 10.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "fixtures": [
+  {
+   "room": "office",
+   "kind": "counter_front",
+   "at": [
+    -8.5,
+    -14.2
+   ],
+   "facing_deg": 270,
+   "w": 6,
+   "top": "marble",
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "office",
+   "kind": "register",
+   "at": [
+    -7.7,
+    -14.22
+   ],
+   "facing_deg": 270,
+   "y": 0.965,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "office",
+   "kind": "counter_front",
+   "at": [
+    -8.5,
+    -11.87
+   ],
+   "facing_deg": 270,
+   "w": 3.8,
+   "d": 0.5,
+   "h": 0.9,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "office",
+   "kind": "key_rack",
+   "at": [
+    -8.5,
+    -11.6
+   ],
+   "facing_deg": 270,
+   "w": 3.6,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "news",
+   "kind": "counter_front",
+   "at": [
+    2.6,
+    12
+   ],
+   "facing_deg": 180,
+   "w": 6,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "news",
+   "kind": "news_counter",
+   "at": [
+    2.6,
+    12
+   ],
+   "facing_deg": 180,
+   "y": 0.965,
+   "w": 5.7,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "news",
+   "kind": "news_rack",
+   "at": [
+    4,
+    9.3
+   ],
+   "facing_deg": 180,
+   "w": 1.9,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "news",
+   "kind": "news_rack",
+   "at": [
+    4,
+    14.7
+   ],
+   "facing_deg": 180,
+   "w": 1.9,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "news",
+   "kind": "news_rack",
+   "at": [
+    -4,
+    9.6
+   ],
+   "facing_deg": 0,
+   "w": 1.5,
+   "rows": 2,
+   "y0": 1.1,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "news",
+   "kind": "barber_pole",
+   "at": [
+    4,
+    4.72
+   ],
+   "facing_deg": 180,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "counter_front",
+   "at": [
+    -8.5,
+    22.38
+   ],
+   "facing_deg": 270,
+   "w": 6,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "wicket",
+   "at": [
+    -8.5,
+    22.38
+   ],
+   "facing_deg": 270,
+   "y": 0.965,
+   "w": 5.9,
+   "openings": [
+    -1.5,
+    1.5
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "ticket_case",
+   "at": [
+    -9.5,
+    24.68
+   ],
+   "facing_deg": 270,
+   "w": 2.8,
+   "cols": 14,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -4,
+    16.25
+   ],
+   "facing_deg": 180,
+   "w": 0.72,
+   "k": 0,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -4,
+    21.72
+   ],
+   "facing_deg": 180,
+   "w": 0.72,
+   "k": 1,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -10.9,
+    13
+   ],
+   "facing_deg": 90,
+   "w": 0.72,
+   "k": 2,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -9.9,
+    13
+   ],
+   "facing_deg": 90,
+   "w": 0.72,
+   "k": 3,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -8.9,
+    13
+   ],
+   "facing_deg": 90,
+   "w": 0.72,
+   "k": 4,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -12.18,
+    14.4
+   ],
+   "facing_deg": 0,
+   "w": 0.72,
+   "k": 1,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -12.18,
+    15.3
+   ],
+   "facing_deg": 0,
+   "w": 0.72,
+   "k": 2,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -12.18,
+    19.6
+   ],
+   "facing_deg": 0,
+   "w": 0.72,
+   "k": 3,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "tickets",
+   "kind": "timetable",
+   "at": [
+    -12.18,
+    20.5
+   ],
+   "facing_deg": 0,
+   "w": 0.72,
+   "k": 4,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    5.5,
+    13
+   ],
+   "facing_deg": 270,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_shelf",
+   "at": [
+    5.5,
+    13
+   ],
+   "facing_deg": 270,
+   "y": 0.98,
+   "w": 1.1,
+   "k": 0,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    5.5,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    7.3,
+    13
+   ],
+   "facing_deg": 270,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_shelf",
+   "at": [
+    7.3,
+    13
+   ],
+   "facing_deg": 270,
+   "y": 0.98,
+   "w": 1.1,
+   "k": 1,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    7.3,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    9.1,
+    13
+   ],
+   "facing_deg": 270,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_shelf",
+   "at": [
+    9.1,
+    13
+   ],
+   "facing_deg": 270,
+   "y": 0.98,
+   "w": 1.1,
+   "k": 2,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    9.1,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_glass",
+   "at": [
+    10.9,
+    13
+   ],
+   "facing_deg": 270,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_shelf",
+   "at": [
+    10.9,
+    13
+   ],
+   "facing_deg": 270,
+   "y": 0.98,
+   "w": 1.1,
+   "k": 3,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_rest",
+   "at": [
+    10.9,
+    11.35
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "barber_pole",
+   "at": [
+    4,
+    4.5
+   ],
+   "facing_deg": 0,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "room": "barber",
+   "kind": "mug_rack",
+   "at": [
+    6.2,
+    1
+   ],
+   "facing_deg": 90,
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ]
 }

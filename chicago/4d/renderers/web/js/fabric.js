@@ -38,6 +38,16 @@
  * The person's numbers are set by human-finery.js on their own material clone (`chiFinery` in
  * its userData) before it is patched. All zeros draw the plain cloth exactly as before.
  *
+ * T-4309 (People H24, the owner 2026-12-24: "make everyone photo perfect"): LEATHER and SILK. A
+ * boot, a shoe, a belt and a deerskin legging were drawn as the export left them, one smooth
+ * colour: black boots a plastic with one white blob of light, brown ones and every moccasin a
+ * clay. In the same program (uniforms, never code) a hide now has its own surface (HIDES): no
+ * weave; the pebble of its grain; a shine that is uneven, bright on a blacked toe cap and heel,
+ * dull and creased across the vamp where the foot bends and round the ankle, knocked off in
+ * scuffs at the toe; a brain-tanned deerskin's matt nap, lying lighter and darker as it was last
+ * brushed. And a silk (a dress the record calls silk, a tie, a top hat's plush) answers the sun
+ * with a brighter highlight than any wool or cotton (`lustre`), so it moves as the light does.
+ *
  * Per-cloth differences are UNIFORMS, never code, so every cloth compiles
  * one program (see wall-relief.js on three's program cache). The cache key
  * names the chain, as confidence.js requires of a hook it chains beneath.
@@ -74,7 +84,7 @@ export const CLOTHS = Object.freeze({
  */
 export const HATS = Object.freeze({
   felt: Object.freeze({ pitch_m: .0012, weave: 0, heather: .08, rumple: .3, sheen: .55, twill: 0, rough: .86 }),
-  plush: Object.freeze({ pitch_m: .0012, weave: 0, heather: .03, rumple: .12, sheen: .8, twill: 0, rough: .34 }),
+  plush: Object.freeze({ pitch_m: .0012, weave: 0, heather: .03, rumple: .12, sheen: .8, twill: 0, rough: .34, lustre: 1.2 }),
   straw: Object.freeze({ pitch_m: .003, weave: 1.1, heather: .22, rumple: .35, sheen: .12, twill: 0, rough: .7 }),
   ribbon: Object.freeze({ pitch_m: .0009, weave: .9, heather: .03, rumple: .15, sheen: .3, twill: 0, rough: .55 }),
 });
@@ -90,14 +100,106 @@ export function hatFor(name) {
 /** T-3553 (men's ties, the owner 2026-11-29: "vary the tie patterns"): a man's silk at his neck
  * (a four-in-hand, a stock or cravat, a frock coat's lapel facings), a fine-ribbed silk, so the
  * figure a tie is dealt (human-menswear.js) is drawn on it as on any cloth; a neckerchief a cotton. */
-export const NECK_SILK = Object.freeze({ pitch_m: .0009, weave: .5, heather: .03, rumple: .4, sheen: .3, twill: 1 });
+export const NECK_SILK = Object.freeze({ pitch_m: .0009, weave: .5, heather: .03, rumple: .4, sheen: .3, twill: 1, lustre: 1.6 });
+/**
+ * T-4309 (H24): a silk the record names (WORN below): a dress silk's fine plain weave, hardly any
+ * heather (a reeled thread takes its dye evenly), crisp small rumples, and its lustre. `rough_to`
+ * is the most roughness it is drawn with (a silk is never as matt as the cotton its body's
+ * material was exported as). A garment's finery `silk` (human-finery.js) is the same answer by
+ * degrees, on any cloth. Reconstructed (liberty L-drape-3553).
+ */
+export const SILK = Object.freeze({ pitch_m: .0007, weave: .35, heather: .025, rumple: .7, sheen: .26, twill: 0, lustre: 1, rough_to: .6 });
+/** How much brighter than a wool's a full finery silk's highlight is drawn (by its `silk`, 0..1). */
+export const FINERY_LUSTRE = 2.2;
+/**
+ * T-4309 (H24): hide. `hide` is [grain, crease, polish, nap]:
+ *   grain   the pebble of the skin, a cell about a millimetre and a half, tipped into the
+ *           shading normal and a little darker in its pores; faded before it can alias;
+ *   crease  footwear only: the creases across the vamp where the foot bends and the wrinkles
+ *           round the ankle, by the shoe's own length and height (hideBox), duller and darker
+ *           in them; the bent leather stays duller at any range, the creases themselves fade;
+ *   polish  blacking and a brush: 1 a gentleman's boot, 0 none. Read from the export's own
+ *           roughness (polishOf), so a coachman's top boots shine and a settler's shoes do not.
+ *           The toe cap and the heel are brightest; the less polish, the more scuffs;
+ *   nap     a brain-tanned deerskin, a soldier's whitened buff belts: matt, no gloss anywhere,
+ *           lighter and darker in hand-wide patches as the nap lies.
+ * No texture, no geometry, no program of its own. Reconstructed: no surviving boot of these
+ * people is claimed (liberty L-drape-3553).
+ */
+export const HIDES = Object.freeze({
+  leather: Object.freeze({ pitch_m: .001, weave: 0, heather: .05, rumple: .2, sheen: 0, twill: 0, hide: Object.freeze([1, 1, 1, 0]) }),
+  strap: Object.freeze({ pitch_m: .001, weave: 0, heather: .07, rumple: .15, sheen: 0, twill: 0, hide: Object.freeze([1, 0, 1, 0]) }),
+  buckskin: Object.freeze({ pitch_m: .001, weave: 0, heather: .1, rumple: .9, sheen: .3, twill: 0, rough: .92, hide: Object.freeze([.5, .5, 0, 1]) }),
+  buff: Object.freeze({ pitch_m: .001, weave: 0, heather: .05, rumple: .3, sheen: .2, twill: 0, rough: .9, hide: Object.freeze([.4, 0, 0, .6]) }),
+});
+/** A leather's polish from the roughness its export gave it: .38 and under a full shine, .6 and over almost none. */
+export const POLISH = Object.freeze({ bright: .38, dull: .6, least: .12 });
+export function polishOf(roughness) {
+  const r = Number.isFinite(roughness) ? roughness : POLISH.dull;
+  return Math.min(1, Math.max(POLISH.least, (POLISH.dull - r) / (POLISH.dull - POLISH.bright)));
+}
+export function hideFor(name) {
+  if (/^footwear/.test(name)) return /moccasin/.test(name) ? HIDES.buckskin : HIDES.leather;
+  if (/^accessory__crossbelts/.test(name)) return HIDES.buff;
+  if (/^accessory__(.*leather|belt_|cartridge_box)/.test(name)) return HIDES.strap;
+  if (/^garment_.*(deerskin|buckskin|leather)/.test(name)) return HIDES.buckskin;
+  return null;
+}
+/**
+ * T-4309 (H24): what a person's own record says a garment is made of, where its body's material
+ * is named for another cloth. The bodies are few and every person's dress is a recolouring of
+ * one (human-wear.js), so an engage's "suit of smoked deer-skin" was drawn on a calico shirt's
+ * weave and a Potawatomi man's "smoked deerskin leggings" on scarlet stroud's twill, and a
+ * "black silk dress" as the cotton print its body wears. Read from the record's own words
+ * (`worn`), by the garment they name; nothing is guessed where the words do not say.
+ * Returns { slot: 'buckskin' | 'silk' } for slots `upper`, `lower`, `outer`.
+ */
+export const WORN = Object.freeze({
+  hide: /deer-?skin|buckskin/,
+  lower: /(leggings?|trousers|breeches|pantaloons)/,
+  upper: /(hunting[- ]shirt|shirt|frock)/,
+  silk: /silk (dress|gown)/,
+});
+export function wornCloths(worn) {
+  const out = {};
+  for (const part of String(worn ?? '').toLowerCase().split(/[;]/)) {
+    if (WORN.hide.test(part)) {
+      // "a suit of smoked deer-skin, hunting shirt and trousers" names both
+      if (WORN.lower.test(part)) out.lower = 'buckskin';
+      if (WORN.upper.test(part)) out.upper = 'buckskin';
+    }
+    if (WORN.silk.test(part)) { out.upper ??= 'silk'; out.lower ??= 'silk'; }
+  }
+  return out;
+}
+/** Tag a figure's own garment materials with their record's cloth (wornCloths), before clothHuman. */
+export function wearCloths(root, worn) {
+  const by = wornCloths(worn);
+  if (!root || !Object.keys(by).length) return by;
+  root.traverse((node) => {
+    if (!node.isMesh) return;
+    for (const m of Array.isArray(node.material) ? node.material : [node.material]) {
+      const slot = /^garment_(upper|lower|outer)__/.exec(m?.name ?? '')?.[1];
+      // a dress's apron is its own cotton, whatever the dress is
+      if (!slot || !by[slot] || /apron|blanket|breechcloth/.test(m.name)) continue;
+      // a dress whose finery already says how much of a silk it is (human-finery.js) is not silked twice
+      if (by[slot] === 'silk' && m.userData?.chiFinery?.fin?.[3] > 0) continue;
+      m.userData = { ...m.userData, chiCloth: by[slot] };
+    }
+  });
+  return by;
+}
 export function clothFor(material) {
   const name = material?.name ?? '';
   if (/^headwear__/.test(name)) return HATS[material.userData?.chiHat] ?? hatFor(name);
   if (/^accessory__(silk_tie|lapel_silk|silk_stock|cravat)/.test(name)) return NECK_SILK;
   if (/^accessory__neckerchief/.test(name)) return CLOTHS.linen;
+  const hide = hideFor(name);
+  if (hide) return hide;
   if (!/^garment_/.test(name)) return null;
-  if (/deerskin|buckskin|leather/.test(name)) return null;   // hide has no weave (T-3466)
+  const said = material.userData?.chiCloth;
+  if (said === 'buckskin') return HIDES.buckskin;
+  if (said === 'silk') return SILK;
   if (/wool|stroud|broadcloth|coat|waistcoat|vest|jacket/.test(name)) return CLOTHS.wool;
   if (/linen|shirt/.test(name)) return CLOTHS.linen;
   return CLOTHS.cotton_twill;
@@ -115,13 +217,16 @@ export function metalFor(material) {
   return material;
 }
 
-const KEY = 'chicago-fabric-v2';
+const KEY = 'chicago-fabric-v3';
 const VERTEX = `
   vChiFabricP = position;
   vChiFabricN = normal;`;
 const DECLARE = `
 uniform vec4 chiFabric;
 uniform vec2 chiFabricWear;
+uniform vec4 chiHide;         // a hide's grain, crease, polish, nap (0 0 0 0: a cloth)
+uniform vec4 chiHideBox;      // footwear: its foot (y), its heel (z), 1 / its length, 0
+uniform float chiLustre;      // how much brighter than a wool's its highlight is (a silk)
 uniform vec4 chiFin;          // garment's own y from, y to (bind units), units a metre, silk
 uniform vec4 chiFinPat;       // pattern kind, repeat (bind units), contrast, velvet
 uniform vec3 chiFinPatRgb;
@@ -180,6 +285,7 @@ float chiFinDamask( vec2 q ) {
 // After the garment's colour is known: weave, heather and wear; the height
 // the normal is tipped by is kept for the normal step below.
 const COLOR = `
+  float chiHideRough = 0.0;
   float chiFabricH = 0.0;
   float chiFabricGloss = 0.0;
   {
@@ -216,6 +322,35 @@ const COLOR = `
     // millimetre of thread relief, a millimetre or two of rumple.
     chiFabricH = weave * chiFabric.y * 0.0004 + ( rumple - 0.5 ) * chiFabric.w * 0.6;
     chiFabricGloss = worn;
+    if ( chiHide.x + chiHide.y + chiHide.z + chiHide.w > 0.0 ) {
+      // T-4309 (H24): a hide. Its grain, a pebble a millimetre and a half across, and the
+      // uneven take of its dressing at a finger's width: neither a cloth's.
+      float pebble = mix( 0.5, chiFabricNoise( p * 700.0 + 5.1 ), clamp( 2.0 - hpx * 1750.0, 0.0, 1.0 ) );
+      float dressing = mix( 0.5, chiFabricNoise( p * 150.0 + 2.3 ), clamp( 2.0 - hpx * 375.0, 0.0, 1.0 ) );
+      // Footwear: along the foot from heel (0) to toe (1), and how far up from its sole, in foot lengths.
+      float shod = step( 1e-6, chiHideBox.z );
+      float along = clamp( ( p.z - chiHideBox.y ) * chiHideBox.z, 0.0, 1.0 );
+      float above = ( p.y - chiHideBox.x ) * chiHideBox.z;
+      float low = 1.0 - smoothstep( 0.36, 0.5, above );
+      float bend = shod * smoothstep( 0.46, 0.58, along ) * ( 1.0 - smoothstep( 0.72, 0.84, along ) ) * smoothstep( 0.05, 0.11, above ) * low;
+      float ankle = shod * smoothstep( 0.26, 0.34, above ) * ( 1.0 - smoothstep( 0.52, 0.7, above ) );
+      float cap = shod * max( smoothstep( 0.80, 0.90, along ) * low, ( 1.0 - smoothstep( 0.08, 0.18, along ) ) * ( 1.0 - smoothstep( 0.18, 0.3, above ) ) );
+      // The creases: lines across the foot where it bends, and round the ankle, a centimetre apart.
+      float cz = chiFabricNoise( vec3( p.x * 14.0, p.y * 30.0, p.z * 120.0 ) );
+      float cy = chiFabricNoise( vec3( p.x * 16.0, p.y * 120.0, p.z * 16.0 ) + 3.3 );
+      float creased = ( bend * smoothstep( 0.72, 0.98, 1.0 - abs( 2.0 * cz - 1.0 ) ) + ankle * smoothstep( 0.72, 0.98, 1.0 - abs( 2.0 * cy - 1.0 ) ) )
+        * chiHide.y * clamp( 2.0 - hpx * 300.0, 0.0, 1.0 );
+      float worked = ( bend + 0.7 * ankle ) * min( chiHide.y, 1.0 );
+      // Scuffs: the dressing knocked off, most where there is least of it, and at the toe and heel.
+      float scuff = smoothstep( 0.56, 0.84, chiFabricNoise( p * 37.0 + 9.7 ) + 0.2 * cap - 0.3 * chiHide.z ) * step( 1e-6, chiHide.x ) * ( 1.0 - chiHide.w );
+      // A nap lies lighter or darker as it was last brushed.
+      float lay = chiFabricNoise( p * 21.0 + 4.4 );
+      diffuseColor.rgb *= 1.0 - 0.10 * chiHide.x * ( 0.5 - pebble ) * 2.0 - 0.3 * creased - 0.06 * worked + chiHide.w * 0.14 * ( lay - 0.5 ) * 2.0;
+      diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.7 + vec3( 0.035, 0.03, 0.024 ), scuff * 0.42 );
+      chiFabricH += ( pebble - 0.5 ) * chiHide.x * 0.0002 - creased * 0.0005;
+      chiHideRough = ( dressing - 0.5 ) * 0.1 * step( 1e-6, chiHide.x ) + 0.18 * worked + 0.3 * creased + 0.3 * scuff
+        - chiHide.z * ( 0.03 + 0.09 * cap ) + chiHide.w * 0.5;
+    }
   }
   float chiFinGloss = 0.0;
   {
@@ -343,7 +478,8 @@ const COLOR = `
   }`;
 const ROUGHNESS = `
   roughnessFactor = clamp( roughnessFactor - chiFabricGloss * 0.12, 0.35, 1.0 );
-  roughnessFactor = clamp( roughnessFactor * ( 1.0 - 0.45 * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );`;
+  roughnessFactor = clamp( roughnessFactor * ( 1.0 - 0.6 * chiFin.w ) - chiFinGloss * 0.3, 0.16, 1.0 );
+  roughnessFactor = clamp( roughnessFactor + chiHideRough, 0.16, 1.0 );`;
 const NORMAL = `
   normal = chiFabricPerturb( - vViewPosition, normal, vec2( dFdx( chiFabricH ), dFdy( chiFabricH ) ), faceDirection );`;
 // A cloth's sheen: fibres catch light at grazing angles, a little, from the sky.
@@ -354,6 +490,11 @@ const SHEEN = `
     // and a little of the light itself, so a black cloth's nap still shows its form edge-on
     reflectedLight.indirectDiffuse += ( diffuseColor.rgb * 2.0 + 0.035 ) * chiShe * chiRim;
     reflectedLight.directDiffuse *= 1.0 + chiShe * chiRim;
+    // T-4309 (H24): a silk's lustre: its smooth thread throws back more of the sun than a spun
+    // yarn's, so its highlight is brighter and moves as the light does.
+    float chiLus = 1.0 + chiLustre + chiFin.w * ${FINERY_LUSTRE.toFixed(1)};
+    reflectedLight.directSpecular *= chiLus;
+    reflectedLight.indirectSpecular *= 1.0 + 0.5 * ( chiLus - 1.0 );
   }`;
 const ANCHORS = ['#include <color_fragment>', '#include <roughnessmap_fragment>',
   '#include <normal_fragment_maps>', '#include <lights_fragment_end>'];
@@ -400,6 +541,10 @@ export function patchFabric(material) {
   if (patched.has(material)) return cloth;
   patched.add(material);
   if (cloth.rough && 'roughness' in material) material.roughness = Math.max(material.roughness ?? 0, cloth.rough);
+  if (cloth.rough_to && 'roughness' in material) material.roughness = Math.min(material.roughness ?? 1, cloth.rough_to);
+  // T-4309: a leather's polish is its export's own roughness (polishOf); a nap has none.
+  const hide = cloth.hide ? [cloth.hide[0], cloth.hide[1], cloth.hide[2] * polishOf(material.roughness), cloth.hide[3]] : [0, 0, 0, 0];
+  if (cloth.hide && !cloth.hide[3]) { hide[0] *= 1.5 - .5 * hide[2]; hide[1] *= 1.4 - .4 * hide[2]; }
   const prior = material.onBeforeCompile;
   const hadKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey');
   const priorKey = hadKey ? String(material.customProgramCacheKey())
@@ -409,6 +554,9 @@ export function patchFabric(material) {
       portableCoatThreads(material) ? 0 : cloth.weave,
       portableCoatThreads(material) && material.map ? 0 : cloth.heather, cloth.rumple * .01) },
     chiFabricWear: { value: new THREE.Vector2(cloth.sheen, cloth.twill) },
+    chiHide: { value: new THREE.Vector4(...hide) },
+    chiHideBox: { value: new THREE.Vector4(...(material.userData?.chiHideBox ?? [0, 0, 0, 0])) },
+    chiLustre: { value: cloth.lustre ?? 0 },
     ...fineryUniforms(material.userData?.chiFinery),
   };
   material.onBeforeCompile = (shader, renderer) => {
@@ -484,9 +632,37 @@ export function hatBand(mesh, root = null) {
   return { foot, half };
 }
 
+/**
+ * T-4309 (H24): a shoe's or boot's own foot, heel and length in its bind pose, for its creases
+ * (the vamp bends about two thirds of the way from heel to toe; the ankle wrinkles a third of a
+ * foot's length above the sole). The bodies stand facing +z. A tall boot is two pieces of one
+ * material, the foot and the leg: the foot is the lower. Kept on the material (`chiHideBox`:
+ * foot y, heel z, 1 / length, 0, in the mesh's own units) before it is patched; a material some
+ * other figure's shoes already measured is left as it is (the figures of an export are one size
+ * in their bind pose).
+ */
+export function hideBoxes(root) {
+  const lowest = new Map();
+  root?.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!m || m.userData?.chiHideBox || !/^footwear/.test(m.name ?? '') || !hideFor(m.name)) continue;
+      const g = mesh.geometry;
+      if (!g?.attributes?.position) continue;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox;
+      if (!(b.max.z - b.min.z > 1e-6) || (lowest.get(m)?.min.y ?? Infinity) <= b.min.y) continue;
+      lowest.set(m, b);
+    }
+  });
+  for (const [m, b] of lowest) m.userData = { ...m.userData, chiHideBox: [b.min.y, b.min.z, 1 / (b.max.z - b.min.z), 0] };
+  return lowest.size;
+}
+
 /** Every plain garment under a loaded human, and its metal fittings (metalFor). Returns the names of the materials clothed. */
 export function clothHuman(root) {
   const names = new Set();
+  hideBoxes(root);
   root?.traverse(node => {
     if (!node.isMesh) return;
     hatBand(node, root);
