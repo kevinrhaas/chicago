@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1834,
+  "count": 1835,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104972,6 +104972,40 @@
       ],
       "work_refs": [
         "T-4586"
+      ]
+    },
+    {
+      "id": "L-1871-stables-works-pieces-4577",
+      "title": "1871 stables, carriage floors and workshops drawn from AI-drawn pieces, with four stable fittings added",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "On computers, draw the 1871 carriage, feed box, hay rack, harness pegs, saddle bracket, tool rack, work table, hoist tackle and hot-air furnace from 3D pieces TRELLIS.2 made from AI-drawn reference pictures of the kind \"American, about 1870\" (the works tool). The horse stall, oat bin and stock pile pieces came out wrong (a shallow broken box, a chest of drawers, an overhanging slab) and stay procedural. Every 1871 stable floor also gets an iron hay rack over its manger and a feed box, every harness room a saddle bracket on the wall, and every livery's carriage floor an oat bin. Phones and the Light grade keep the procedural models."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-24 (\"Keep at it and work 10 streams in parallel\"; the card \"Run these ten furniture streams in parallel, each with its own piece of work?\", answer \"Run all ten\"). The Art Institute of Chicago and Metropolitan Museum open-access collections hold no carriage, stall or stable or works fitting photographed alone, so no museum photograph stands behind any of these pieces."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every piece's form, proportions, finish and size (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”), the closed rockaway chosen to stand for every family carriage, and the four added fittings and their places (the period kit's own rules)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace a piece with one made from a photograph of a dated object of its kind (a carriage maker's catalogue, a surviving rockaway, a stable fittings catalogue), or a record of a Chicago stable's or shop's fittings, when one is found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4577"
       ]
     },
     {
