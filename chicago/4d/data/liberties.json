@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1835,
+  "count": 1836,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -109398,6 +109398,44 @@
       ],
       "work_refs": [
         "T-4630"
+      ]
+    },
+    {
+      "id": "L-1871-wakes-3553",
+      "title": "The wakes behind the 1871 hulls under way",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner, 2026-12-25: \"i think the boats are missing their wakes in 1871\". Every hull that moves (the tugs on their round, the schooner on the tow line, the schooners in the offing, and any hull the visitor takes out or rides) trails a wake along the way she came: the ship waves spreading astern, white water at her bow and churned behind her, and a smoothed lane after the foam has gone. A hull at rest has none."
+        },
+        {
+          "label": "Evidence",
+          "text": "None is claimed for any one vessel. The waves' wedge (19.5 degrees either side of the track) and their lengths for a given speed are the physics of deep-water ship waves (Kelvin's), not a source on Chicago. The hulls, their rounds and their speeds keep their own record (“The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses”, “Any 1871 hull taken out by the visitor, the swing bridges turned for her, and every hull's paint worn”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "How high the waves stand, how white the water is and how long it lasts (the foam for ten seconds or so, the smoothed lane for about a minute); that a tug's, a propeller's or a side-wheeler's screw or paddles churn it two to three times as white as a sailing hull; that the river's banks and shallow bed do not bend, slow or throw back the waves."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of a tug or a propeller under way on the river or off the piers in the 1860s or 1870s would settle how white and how long her wake was."
+        },
+        {
+          "label": "Review",
+          "text": "node the fleet 1871 test; the walkthrough's wakes 1871 code (`CHURN`, `wakeStrength`, life s). Stand 150 m over e 1700, n 330 at 14:30 on 15 July 1871 and look south-east over the harbour."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
       ]
     },
     {

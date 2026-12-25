@@ -53652,3 +53652,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** A photograph of the Lake Front grounds in play in 1871, of the Lake Park shore from the water, or of a North Side street end on the beach would settle the wear, the stone and the walks' ends.
 **Ticket:** T-4630.
 **Recorded:** 2026-12-25.
+
+### L-1871-wakes-3553 — The wakes behind the 1871 hulls under way
+
+**Decision:** The owner, 2026-12-25: "i think the boats are missing their wakes in 1871". Every hull that moves (the tugs on their round, the schooner on the tow line, the schooners in the offing, and any hull the visitor takes out or rides) trails a wake along the way she came: the ship waves spreading astern, white water at her bow and churned behind her, and a smoothed lane after the foam has gone. A hull at rest has none.
+**Evidence:** None is claimed for any one vessel. The waves' wedge (19.5 degrees either side of the track) and their lengths for a given speed are the physics of deep-water ship waves (Kelvin's), not a source on Chicago. The hulls, their rounds and their speeds keep their own record (L-fleet-1871-3877, L-fleet-helm-1871-3553).
+**What is reconstructed:** How high the waves stand, how white the water is and how long it lasts (the foam for ten seconds or so, the smoothed lane for about a minute); that a tug's, a propeller's or a side-wheeler's screw or paddles churn it two to three times as white as a sailing hull; that the river's banks and shallow bed do not bend, slow or throw back the waves.
+**How to resolve:** A photograph of a tug or a propeller under way on the river or off the piers in the 1860s or 1870s would settle how white and how long her wake was.
+**Ticket:** T-3553.
+**Review:** `node tools/test_fleet_1871.mjs`; `renderers/web/js/wakes-1871.js` (`CHURN`, `wakeStrength`, `LIFE_S`). Stand 150 m over e 1700, n 330 at 14:30 on 15 July 1871 and look south-east over the harbour.
+**Recorded:** 2026-12-25.

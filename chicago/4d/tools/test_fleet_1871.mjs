@@ -16,6 +16,7 @@
  *   - on the fire clock the named losses char and burn down to the deck, the other hulls on
  *     quays the fire reached are gone before it comes, and those beyond it stay;
  *   - a pick on a hull answers with its own card, naming her if a source does;
+ *   - every hull under way trails a wake, and none at rest does (Kevin, 2026-12-25);
  *   - nothing pops (T-3553): the lines are the same at both details and carry their thickness and
  *     a line down each spar; walking up the river at Full, Balanced and Light no hull's share of
  *     the near template or of being drawn jumps in a step, and every drawn rigged hull has lines.
@@ -476,6 +477,83 @@ layer.dispose();
   ok(hers, 'her own wear seed is not drawn with her');
   ok(take.pose.y === take.heave, 'the helm eye does not ride her heave');
   ok(probs.length === 0, `schooner helm problems: ${probs.join('; ')}`);
+  fleet.dispose();
+}
+
+// --- 4c. the wakes (wakes-1871.js, Kevin 2026-12-25: "i think the boats are missing their wakes in 1871") ---
+// Every hull under way trails one from the first frame, astern of her and inside Kelvin's wedge, with
+// nothing left of it at its end; none lies behind a hull at rest; it goes with the evening, comes with a
+// hull taken out, bends where she turns, holds at the helm's fastest, and is gone after she stops.
+{
+  const { WEDGE, MAX_WAKES, wakeStrength } = await import('../renderers/web/js/wakes-1871.js');
+  ok(Math.abs(Math.atan(WEDGE) / DEG - 19.47) < 0.01, 'the wedge is not Kelvin\'s');
+  ok(wakeStrength(0, 22) === 0 && wakeStrength(3.2, 22) > 0.7 && wakeStrength(16, 22) > wakeStrength(3.2, 22) && wakeStrength(16, 22) <= 1.5, 'a wake does not grow with her way');
+  let hr = 16;
+  const probs = [];
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
+    hour: () => hr, season: () => 'summer', fire: () => null });
+  const { wakes } = fleet.fleet, geo = wakes.mesh.geometry;
+  const eye = new THREE.PerspectiveCamera(50, 16 / 9, 1, 8000);
+  eye.position.set(1900, 150, -150); eye.updateMatrixWorld();
+  const run = (n, dt = 0.1) => { for (let i = 0; i < n; i++) fleet.update(dt, eye); };
+  const RINGS = geo.getAttribute('position').count / MAX_WAKES / 5;
+  // Ribbon k's points: where, how far astern and abeam, age, and how much is left of it there.
+  const ribbon = (k) => Array.from({ length: RINGS * 5 }, (_, i) => {
+    const j = k * RINGS * 5 + i, g = (name, c) => geo.getAttribute(name).array[j * geo.getAttribute(name).itemSize + c];
+    return { e: g('position', 0), n: -g('position', 2), y: g('position', 1), x: g('aWake', 0), side: g('aWake', 1), age: g('aWake', 3), left: g('aTrack', 3), made: g('aHull', 2) };
+  });
+  const sound = (what) => {
+    for (const a of ['position', 'aWake', 'aHull', 'aTrack', 'aRun']) {
+      const { array, itemSize } = geo.getAttribute(a), n = wakes.census.wakes * RINGS * 5 * itemSize;
+      for (let i = 0; i < n; i++) if (!Number.isFinite(array[i])) ok(false, `${what}: ${a}[${i}] is ${array[i]}`);
+    }
+    for (let k = 0; k < wakes.census.wakes; k++) {
+      const r = ribbon(k);
+      ok(r.slice(-5).every((p) => p.left === 0), `${what}: ribbon ${k} ends at a stroke`);
+      ok(r.every((p) => p.y > 0 && p.y < 0.1), `${what}: ribbon ${k} does not lie on the water`);
+    }
+  };
+  run(1);
+  const goers = fleet.vessels.filter((v) => v.rec.route);
+  ok(wakes.mesh.visible && wakes.census.wakes === goers.length, `${wakes.census.wakes} wakes for ${goers.length} hulls under way`);
+  sound('at the opening');
+  goers.forEach((v, k) => {
+    const r = ribbon(k), f = [Math.sin(v.pose.bearing * DEG), Math.cos(v.pose.bearing * DEG)];
+    ok(Math.hypot(r[2].e - v.pose.e, r[2].n - v.pose.n) < v.L * 0.51, `${v.id}: her wake does not start at her bow`);
+    ok(r.some((p) => p.left > 0.9 && p.x > v.L * 2), `${v.id}: no wake laid astern of her at the opening`);
+    ok(r.filter((p) => p.x > v.L * 0.6 && p.x < v.L * 1.4).every((p) => (p.e - v.pose.e) * f[0] + (p.n - v.pose.n) * f[1] < 6), `${v.id}: her wake runs ahead of her`);
+  });
+  run(300);
+  ok(wakes.census.wakes === goers.length, 'a wake was lost as she went');
+  sound('under way');
+  // the evening: they lie still, and what they left fades within its life
+  hr = 21; run(1);
+  ok(wakes.census.wakes === goers.length, 'the wakes went at a stroke with the evening');
+  run(500, 0.25);
+  ok(wakes.census.wakes === 0 && !wakes.mesh.visible, `${wakes.census.wakes} wakes behind hulls at rest`);
+  // a moored tug taken out by the visitor and driven fast, turning hard
+  const v = fleet.vessels.find((x) => x.kind === 'tug' && x.rec.state === 'moored'), craft = fleet.craftOf(v.id);
+  craft.begin();
+  const p = { e: 2200, n: -300, bearing: 90 };
+  craft.move(p); run(1);
+  ok(wakes.census.wakes === 0, 'a hull set down elsewhere trailed a wake across the town');
+  for (const [u, turn] of [[3, 0], [16, 0], [16, 13], [5, -13]]) {
+    for (let i = 0; i < 120; i++) {
+      p.bearing = (p.bearing + turn * 0.1 + 360) % 360;
+      p.e += Math.sin(p.bearing * DEG) * u * 0.1; p.n += Math.cos(p.bearing * DEG) * u * 0.1;
+      craft.move(p, { speed: u }); run(1);
+    }
+    ok(wakes.census.wakes === 1, `at ${u} m/s, turning ${turn} a second, ${wakes.census.wakes} wakes`);
+    sound(`at ${u} m/s, turning ${turn}`);
+    ok(ribbon(0)[0].made > 0.7, `at ${u} m/s her wake is made at ${ribbon(0)[0].made}`);
+  }
+  // she stops: it fades where it lies, and is let go
+  run(400, 0.25);
+  ok(wakes.census.wakes === 0, 'her wake outlived her stopping');
+  // far off, none
+  hr = 16; eye.position.set(-9000, 150, -150); eye.updateMatrixWorld(); run(2);
+  ok(wakes.census.wakes === 0, 'wakes drawn from 10 km off');
+  ok(probs.length === 0, `wake problems: ${probs.join('; ')}`);
   fleet.dispose();
 }
 
