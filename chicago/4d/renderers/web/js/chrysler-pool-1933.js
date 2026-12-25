@@ -156,22 +156,29 @@ function poolShader(shader) {
       }
       return h;
     }
-    vec3 poolSeen(vec3 r,vec2 at,out float glow){
+    // How much of a span centred on zero is seen, its edges softened over w metres.
+    float poolIn(float x,float half_,float w){return 1.-smoothstep(half_-w,half_+w,abs(x));}
+    vec3 poolSeen(vec3 r,vec2 at,float w0,float spread,out float glow){
       // at: metres along and across the pool's axis from the showroom's middle.
       glow=0.;
       vec3 sky=mix(vec3(.60,.74,.86),vec3(.20,.40,.68),smoothstep(.02,.75,r.y));
       float ru=dot(vec2(r.x,-r.z),${v2(U)}), rl=dot(vec2(r.x,-r.z),${v2(L)});
       if(ru>=-.02)return sky;
       float t=(29.-at.x)/ru, h=t*r.y, l=at.y+t*rl;
-      if(abs(l)<27.&&h<7.32){
-        float band=step(3.3,h)*step(h,3.75)+step(7.,h);
-        glow=1.-band;
-        return mix(vec3(.10,.13,.15),vec3(.82,.79,.72),band);
-      }
-      t=(12.-at.x)/ru; h=t*r.y; l=abs(at.y+t*rl);
-      if(l>4.6&&l<19.&&h<35.36)return vec3(.80,.77,.70)*(l<9.5&&fract(l*1.05)<.3&&h<31.?.42:1.);
-      if(l>=19.&&l<39.&&h<30.48)return vec3(.80,.77,.70)*(l<24.&&fract(l*1.19)<.35?.45:1.);
-      return sky;
+      // Widen the edges to what one pixel of ruffled water takes in.
+      float w=w0+min(9.,t*spread);
+      float room=poolIn(l,27.,w)*(1.-smoothstep(7.32-w,7.32+w,h));
+      float band=clamp(poolIn(h-3.5,.23,.1+w*.12)+smoothstep(7.-w*.2,7.+w*.2,h),0.,1.);
+      vec3 front=mix(vec3(.10,.13,.15),vec3(.82,.79,.72),band);
+      glow=room*(1.-band);
+      t=(12.-at.x)/ru; h=t*r.y; l=abs(at.y+t*rl); w=w0+min(16.,t*spread);
+      float tall=poolIn(l-11.8,7.2,w)*(1.-smoothstep(35.36-w,35.36+w,h));
+      float wing=poolIn(l-29.,10.,w)*(1.-smoothstep(30.48-w,30.48+w,h));
+      // The dark window strips keep their share of the light once they are too fine to tell apart.
+      float strips=mix(step(fract(l*1.05),.3),.3,min(1.,w*.8))*poolIn(l-7.,2.5,.3)*tall
+        +mix(step(fract(l*1.19),.35),.35,min(1.,w*.8))*poolIn(l-21.5,2.5,.3)*wing*(1.-tall);
+      vec3 far=mix(sky,vec3(.80,.77,.70)*(1.-.56*clamp(strips,0.,1.)),max(tall,wing));
+      return mix(far,front,room);
     }
   `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     float poolGlow=0.;
@@ -181,18 +188,18 @@ function poolShader(shader) {
       // Rings spread from each jet's splash.
       vec2 en=vec2(p.x-${E.toFixed(3)},-p.y-(${N.toFixed(3)}));
       vec2 at=vec2(dot(en,${v2(U)}),dot(en,${v2(L)}));
-      float foam=0.;
+      float foam=0., near=1.-smoothstep(6.,24.,length(vPool-cameraPosition));
       ${poolJets.map(u=>`{vec2 d=at-vec2(${u.toFixed(2)},0.); float r=length(d);
         vec2 way=(${v2(U)}*d.x+${v2(L)}*d.y)/max(r,.01); way.y*=-1.;
         slope+=way*.085*cos(5.2*r-26.*t)*exp(-.42*r);
-        foam+=smoothstep(1.5,.3,r)*(.5+.5*sin(41.*p.x+30.*t)*sin(37.*p.y-22.*t));}`).join('\n')}
+        foam+=smoothstep(1.5,.3,r)*(.5+.5*near*sin(41.*p.x+30.*t)*sin(37.*p.y-22.*t));}`).join('\n')}
       vec3 eye=normalize(vPool-cameraPosition);
       float px=length(vPool-cameraPosition);
-      slope*=1.-.72*smoothstep(18.,110.,px);
+      slope*=1.-.86*smoothstep(5.,80.,px);
       vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
       vec3 r=reflect(eye,n); r.y=abs(r.y);
       float f=.05+.95*pow(1.-max(0.,dot(-eye,n)),4.2);
-      vec3 seen=poolSeen(r,at,poolGlow);
+      vec3 seen=poolSeen(r,at,.8+.05*px,1.3*fwidth(r.y),poolGlow);
       poolGlow*=f;
       // The painted basin shows through where the eye looks down into it.
       vec3 floorTint=mix(vec3(.10,.27,.29),vec3(.16,.36,.36),.5+.5*sin(9.*(slope.x+slope.y)*6.));
