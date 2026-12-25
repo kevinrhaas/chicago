@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_109",
  "scene": "1871",
- "name": "The Graves household at 182 State",
+ "name": "The Ross household at 112 Adams",
  "head": "hh_1871_state_madison_109_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_029_s_r04",
+   "place_or_structure_id": "context1871_core_0040_020_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Harry Graves at 182 State (p. 371); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Harry W. Ross at 112 Adams (p. 769); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 371",
-   "claim": "The head of the household as the alphabetical directory prints them: Graves Harry, (Hoback & Graves), r. 182 State. The rest of the household is reconstructed."
+   "locator": "p. 769",
+   "claim": "The head of the household as the alphabetical directory prints them: Ross Harry W., jlasscutter, George A. Misch & Bro, r. 112 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_109_1",
-   "name": "Harry Graves",
+   "name": "Harry W. Ross",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 371: printed 'Graves Harry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 769: printed 'Ross Harry W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 371)",
+     "value": "As Edwards' 1871 directory prints it (p. 769)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "182 State",
+     "value": "112 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 10 Madison",
+     "value": "A manufacturer's shop at 50 W. Randolph",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 371",
-     "claim": "Graves Harry, (Hoback & Graves), r. 182 State"
+     "locator": "p. 769",
+     "claim": "Ross Harry W., jlasscutter, George A. Misch & Bro, r. 112 Adams"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Harry Graves living at 182 State (p. 371). He was born about 1813 in New York and came to Chicago about 1849. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Harry W. Ross living at 112 Adams (p. 769). He was born about 1813 in New York and came to Chicago about 1849. On a working day he leaves home in the morning for work at a manufacturer's shop at 50 W. Randolph. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_109_2",
-   "name": "Anna Graves",
+   "name": "Anna Ross",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,7 +207,7 @@
   },
   {
    "id": "hh_1871_state_madison_109_3",
-   "name": "Clara Graves",
+   "name": "Clara Ross",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

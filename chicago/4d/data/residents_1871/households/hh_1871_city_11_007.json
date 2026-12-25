@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_city_06_007",
+ "id": "hh_1871_city_11_007",
  "scene": "1871",
- "name": "The Murphy household at 760 Indiana av.",
- "head": "hh_1871_city_06_007_1",
- "division": "city_06",
+ "name": "The Rvan household at 501 Hubbard",
+ "head": "hh_1871_city_11_007_1",
+ "division": "city_11",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0097_010_n_02",
+   "place_or_structure_id": "context1871_core_0483_011_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Murphy at 760 Indiana av. (p. 655); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Rvan at 501 Hubbard (p. 777); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
-  "value": "1850",
+  "value": "1857",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 655",
-   "claim": "The head of the household as the alphabetical directory prints them: Murphy William, laborer, r. 760 Indiana av.. The rest of the household is reconstructed."
+   "locator": "p. 777",
+   "claim": "The head of the household as the alphabetical directory prints them: Rvan John, laborer, r. 501 Hubbard. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_city_06_007_1",
-   "name": "William Murphy",
+   "id": "hh_1871_city_11_007_1",
+   "name": "John Rvan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,9 +52,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "59-59",
-    "low": 59,
-    "high": 59,
+    "value": "40-40",
+    "low": 40,
+    "high": 40,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 655."
+    "note": "As Edwards' 1871 directory prints the calling, p. 777."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 655: printed 'Murphy William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 777: printed 'Rvan John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 655)",
+     "value": "As Edwards' 1871 directory prints it (p. 777)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "760 Indiana av.",
+     "value": "501 Hubbard",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -106,30 +106,30 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 59",
+     "value": "About 40",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Limerick, Ireland",
+     "value": "New Hampshire",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish (read from the printed name)",
+     "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "The yard of South Side Gas Works",
+     "value": "A commission house at 72 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 655",
-     "claim": "Murphy William, laborer, r. 760 Indiana av."
+     "locator": "p. 777",
+     "claim": "Rvan John, laborer, r. 501 Hubbard"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Murphy, laborer, living at 760 Indiana av. (p. 655). He was born about 1812 in County Limerick, Ireland and came to Chicago about 1850. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John Rvan, laborer, living at 501 Hubbard (p. 777). He was born about 1831 in New Hampshire and came to Chicago about 1857. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a commission house at 72 W. Lake. The family's church is Second Presbyterian."
     ]
    }
   },
   {
-   "id": "hh_1871_city_06_007_2",
-   "name": "Sarah Murphy",
+   "id": "hh_1871_city_11_007_2",
+   "name": "Abby Rvan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -154,9 +154,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "56-56",
-    "low": 56,
-    "high": 56,
+    "value": "35-35",
+    "low": 35,
+    "high": 35,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -176,7 +176,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -186,17 +186,17 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 56",
+     "value": "About 35",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Limerick, Ireland",
+     "value": "New Hampshire",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "American-born",
      "grade": "reconstructed"
     },
     {
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in County Limerick, Ireland and came to Chicago about 1850. She keeps house for her husband William and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1836 in New Hampshire and came to Chicago about 1857. She keeps house for her husband John and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Madison Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
-   "id": "hh_1871_city_06_007_3",
-   "name": "Honora Murphy",
+   "id": "hh_1871_city_11_007_3",
+   "name": "Frances Rvan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -228,9 +228,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
+    "value": "16-16",
+    "low": 16,
+    "high": 16,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -250,7 +250,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -260,17 +260,17 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 17",
+     "value": "About 16",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Illinois",
+     "value": "New Hampshire",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "American-born",
      "grade": "reconstructed"
     }
    ],
@@ -281,13 +281,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Illinois and born in Chicago."
+     "She was born about 1855 in New Hampshire and came to Chicago about 1857."
     ]
    }
   },
   {
-   "id": "hh_1871_city_06_007_4",
-   "name": "Timothy Murphy",
+   "id": "hh_1871_city_11_007_4",
+   "name": "Horace Rvan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -304,7 +304,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "newsboy",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -324,7 +324,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -339,17 +339,22 @@
     },
     {
      "label": "Born",
-     "value": "Illinois",
+     "value": "New Hampshire",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "American-born",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Clerk",
+     "value": "Newsboy",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A corner by a hardware store on Lake Street",
      "grade": "reconstructed"
     }
    ],
@@ -360,87 +365,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1857 in New Hampshire and came to Chicago about 1857. He lives at home and works as a newsboy. On a working day he calls the papers at a corner by a hardware store on Lake Street."
     ]
    }
   },
   {
-   "id": "hh_1871_city_06_007_5",
-   "name": "Rose Murphy",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "13-13",
-    "low": 13,
-    "high": 13,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 13",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1858 in Illinois and born in Chicago."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_city_06_007_6",
-   "name": "Matthew Murphy",
+   "id": "hh_1871_city_11_007_5",
+   "name": "Walter Rvan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -450,9 +381,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "11-11",
-    "low": 11,
-    "high": 11,
+    "value": "12-12",
+    "low": 12,
+    "high": 12,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -472,7 +403,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -482,7 +413,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 11",
+     "value": "About 12",
      "grade": "reconstructed"
     },
     {
@@ -492,7 +423,7 @@
     },
     {
      "label": "Community",
-     "value": "Irish",
+     "value": "American-born",
      "grade": "reconstructed"
     },
     {
@@ -508,7 +439,160 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1860 in Illinois and born in Chicago."
+     "He was born about 1859 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_11_007_6",
+   "name": "George Rvan",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "10-10",
+    "low": 10,
+    "high": 10,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 10",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1861 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_11_007_10",
+   "name": "Lyman Kellogg",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "26-26",
+    "low": 26,
+    "high": 26,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 26",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Massachusetts",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Sailor",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1845 in Massachusetts. He boards with the Rvan household and works as a sailor."
     ]
    }
   }

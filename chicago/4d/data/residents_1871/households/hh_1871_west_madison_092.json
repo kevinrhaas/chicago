@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_092",
  "scene": "1871",
- "name": "The White household at 38 W. Madison",
+ "name": "The Fox household at 275 W. Madison",
  "head": "hh_1871_west_madison_092_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0177_000_n_02",
+   "place_or_structure_id": "context1871_core_0661_005_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas H. White at 38 W. Madison (p. 945); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Fox at 275 W. Madison (p. 331); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 945",
-   "claim": "The head of the household as the alphabetical directory prints them: White Thomas H., tea merchant, r. 38 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 331",
+   "claim": "The head of the household as the alphabetical directory prints them: Fox Robert, (G. Fox & Bro.\\, r. 275 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_092_1",
-   "name": "Thomas H. White",
+   "name": "Robert Fox",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 945: printed 'White Thomas H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 331: printed 'Fox Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 945)",
+     "value": "As Edwards' 1871 directory prints it (p. 331)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "38 W. Madison",
+     "value": "275 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 137 Chicago",
+     "value": "An office at 240 Maxwell",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 945",
-     "claim": "White Thomas H., tea merchant, r. 38 W. Madison"
+     "locator": "p. 331",
+     "claim": "Fox Robert, (G. Fox & Bro.\\, r. 275 W. Madison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas H. White living at 38 W. Madison (p. 945). He was born about 1822 in New Hampshire and came to Chicago about 1855. On a working day he leaves home in the morning for work at a clothing store at 137 Chicago. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert Fox living at 275 W. Madison (p. 331). He was born about 1822 in New Hampshire and came to Chicago about 1855. On a working day he leaves home in the morning for work at an office at 240 Maxwell. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_092_2",
-   "name": "Mary White",
+   "name": "Mary Fox",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in New Hampshire and came to Chicago about 1855. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1826 in New Hampshire and came to Chicago about 1855. She keeps house for her husband Robert and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_092_3",
-   "name": "Emma White",
+   "name": "Emma Fox",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -349,7 +349,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1850 in Württemberg. She is the hired girl of the White household, living in, and has Sunday afternoons to herself."
+     "She was born about 1850 in Württemberg. She is the hired girl of the Fox household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

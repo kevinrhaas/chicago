@@ -97,13 +97,8 @@ ACCEL_S = 4.0              # renderers/web/js/horse-railway-1871.js ACCEL_S: the
 HORSE_NOSE_M = 1.4         # a leader's nose ahead of its middle (the renderer's car envelope)
 HOLD_CLEAR_M = 1.5         # kept between a waiting car's leaders and the crossover
 LIBERTY_3868 = "L-1871-horse-railways-3868"
-# T-4168: the plan breaks North Clark Street along the old City Cemetery's front, and the join
-# across the break ran the single track straight over the graves. The cemetery's parcels on the
-# plan stop "east of the actual North Clark alignment" (plan.json city_cemetery_remnants), so the
-# street's line past the cemetery is its west front, moved out by CEMETERY_FRONT_M
-PLAN = ROOT / "data" / "context" / "1871" / "plan.json"
-CEMETERY_PARCEL = "city_cemetery_remnants"
-CEMETERY_FRONT_M = 4.5     # the track's centre this far west of the parcel's front (graves 3 m inside it)
+# T-4168, 2026-12-25: North Clark Street past the old City Cemetery is the plan's own overlay street
+# (plan.json north_clark_street_1870_cemetery), and the single track runs in it as in any other
 LIBERTY_4168 = "L-1871-north-clark-cemetery-front-4168"
 
 EDWARDS = {"id": "edwards_chicago_directory_1871", "locator": "City Railway and Omnibus Routes, printed p. 53"}
@@ -279,12 +274,11 @@ HORSE_PATH = {
               "reconstructed (L-1871-horse-railways-3844)."),
     "sources": [{"id": "andreas_1885_v2", "locator": "City Railways, p. 121"}],
 }
-# T-4168: where a track lies off the drawn streets (North Clark past the cemetery, a join round a
-# park) it has a roadbed of its own: a band of packed earth under it, drawn over the ground
+# T-4168: where a track lies off the drawn streets (a join round a corner the plan leaves open) it has a roadbed of its own: a band of packed earth under it, drawn over the ground
 ROADBED = {
     "width_m": 7.0, "tone": [0.70, 0.56, 0.40], "grade": "reconstructed", "liberty": LIBERTY_4168,
     "basis": ("A horse railway is laid in a street; where the plan the city is drawn on has no street under a track "
-              "(it breaks North Clark Street along the old City Cemetery's front) the track gets a roadway of packed "
+              "(the turn from North Clark Street to North Avenue at the old City Cemetery's corner) the track gets a roadway of packed "
               "earth about the width of a country road, so it never runs over grass or graves. Its width and tone are "
               "reconstructed (L-1871-north-clark-cemetery-front-4168)."),
 }
@@ -637,37 +631,7 @@ def load_plan():
         if d.get("kind") == "bridge" and d.get("axis_endpoints"):
             a, b = d["axis_endpoints"]
             by[f"bridge:{d['id']}"] = [(tuple(a), tuple(b))]
-    front = cemetery_front()
-    if front and "North Clark Street" in by:
-        by["North Clark Street"] += list(zip(front, front[1:]))
     return by
-
-
-def cemetery_front():
-    """T-4168: North Clark Street's line past the old City Cemetery, where the plan draws no street:
-    the cemetery parcel's west front (from its south-west corner at North Avenue round to its
-    north-west corner), moved CEMETERY_FRONT_M west, its ends carried onto the street's runs"""
-    if not PLAN.exists():
-        return None
-    park = next((q for q in json.loads(PLAN.read_text()).get("parks", []) if q.get("id") == CEMETERY_PARCEL), None)
-    if not park:
-        return None
-    poly = [tuple(q) for q in park["polygon"]]
-    if poly[0] == poly[-1]:
-        poly = poly[:-1]
-    n = len(poly)
-    mx = (min(q[0] for q in poly) + max(q[0] for q in poly)) / 2
-    west = [q[0] < mx for q in poly]
-    first = next(i for i in range(n) if west[i] and not west[i - 1])
-    run = []
-    for k in range(n):
-        if not west[(first + k) % n]:
-            break
-        run.append(poly[(first + k) % n])
-    run.sort(key=lambda q: q[1])     # south to north
-    # moved h to the right of a northward run's direction is east, into the parcel: move it left
-    moved = offset(run, -CEMETERY_FRONT_M)
-    return [(round(q[0], 2), round(q[1], 2)) for q in moved]
 
 
 def seg_closest(p, a, b):

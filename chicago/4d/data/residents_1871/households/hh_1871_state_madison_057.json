@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_057",
  "scene": "1871",
- "name": "Benjamin H. Jones's lodging at 160 Clark",
+ "name": "Gabriel Kopp's lodging at 119 LaSalle",
  "head": "hh_1871_state_madison_057_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_032_s_r03",
+   "place_or_structure_id": "context1871_core_0045_002_s_r09",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Benjamin H. Jones at 160 Clark (p. 480); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Gabriel Kopp at 119 LaSalle (p. 519); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 480",
-   "claim": "The head of the household as the alphabetical directory prints them: Jones Benjamin H., flexible hsiud stamps, room 16, 104 Clark, r. 160 Clark. The rest of the household is reconstructed."
+   "locator": "p. 519",
+   "claim": "The head of the household as the alphabetical directory prints them: Kopp Gabriel, (Hirschfeld & KoppK, r. 119 LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_057_1",
-   "name": "Benjamin H. Jones",
+   "name": "Gabriel Kopp",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 480: printed 'Jones Benjamin H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 519: printed 'Kopp Gabriel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 480)",
+     "value": "As Edwards' 1871 directory prints it (p. 519)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "160 Clark",
+     "value": "119 LaSalle",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "16 Clark",
-     "grade": "inferred"
+     "value": "A bank at 60 N. Clark",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 480",
-     "claim": "Jones Benjamin H., flexible hsiud stamps, room 16, 104 Clark, r. 160 Clark"
+     "locator": "p. 519",
+     "claim": "Kopp Gabriel, (Hirschfeld & KoppK, r. 119 LaSalle"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Benjamin H. Jones living at 160 Clark (p. 480). He was born about 1836 in Scotland and came to Chicago about 1862. On a working day he leaves home in the morning for work at 16 Clark (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints Gabriel Kopp living at 119 LaSalle (p. 519). He was born about 1836 in Scotland and came to Chicago about 1862. On a working day he leaves home in the morning for work at a bank at 60 N. Clark. The family's church is St. James's."
     ]
    }
   }

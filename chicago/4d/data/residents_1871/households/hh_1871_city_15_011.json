@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_west_madison_101",
+ "id": "hh_1871_city_15_011",
  "scene": "1871",
- "name": "The Masters household at 169 W. Randolph",
- "head": "hh_1871_west_madison_101_1",
- "division": "west_madison",
+ "name": "The Kassey household at 87 Coolidge",
+ "head": "hh_1871_city_15_011_1",
+ "division": "city_15",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s6_t0028",
+   "place_or_structure_id": "context1871_core_0440_002_s_08",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Masters at 169 W. Randolph (p. 612); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jeremiah Kassey at 87 Coolidge (p. 488); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
-  "value": "1867",
+  "value": "1866",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 612",
-   "claim": "The head of the household as the alphabetical directory prints them: Masters Thomas, clerk, r. 169 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 488",
+   "claim": "The head of the household as the alphabetical directory prints them: Kassey Jeremiah, shoemaker, r. 87 Coolidge. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_west_madison_101_1",
-   "name": "Thomas Masters",
+   "id": "hh_1871_city_15_011_1",
+   "name": "Jeremiah Kassey",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,17 +52,17 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "53-53",
-    "low": 53,
-    "high": 53,
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "shoemaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 612."
+    "note": "As Edwards' 1871 directory prints the calling, p. 488."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,55 +81,55 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 612: printed 'Masters Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 488: printed 'Kassey Jeremiah', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 612)",
+     "value": "As Edwards' 1871 directory prints it (p. 488)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "169 W. Randolph",
+     "value": "87 Coolidge",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Shoemaker",
      "grade": "attested"
     },
     {
      "label": "Age in 1871",
-     "value": "About 53",
+     "value": "About 28",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Norway",
+     "value": "County Waterford, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Scandinavian (read from the printed name)",
+     "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 616 State",
+     "value": "A smithy at 367 22d",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 612",
-     "claim": "Masters Thomas, clerk, r. 169 W. Randolph"
+     "locator": "p. 488",
+     "claim": "Kassey Jeremiah, shoemaker, r. 87 Coolidge"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Masters, clerk, living at 169 W. Randolph (p. 612). He was born about 1818 in Norway and came to Chicago about 1867. He works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a hardware and stove store at 616 State. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Jeremiah Kassey, shoemaker, living at 87 Coolidge (p. 488). He was born about 1843 in County Waterford, Ireland and came to Chicago about 1866. He works as a shoemaker, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a smithy at 367 22d. The family's church is Holy Family."
     ]
    }
   },
   {
-   "id": "hh_1871_west_madison_101_2",
-   "name": "Gunhild Masters",
+   "id": "hh_1871_city_15_011_2",
+   "name": "Hannah Kassey",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -154,9 +154,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "49-49",
-    "low": 49,
-    "high": 49,
+    "value": "20-20",
+    "low": 20,
+    "high": 20,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -176,7 +176,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names her: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -186,17 +186,17 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 49",
+     "value": "About 20",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Norway",
+     "value": "County Waterford, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Scandinavian",
+     "value": "Irish",
      "grade": "reconstructed"
     },
     {
@@ -212,32 +212,27 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Norway and came to Chicago about 1867. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
+     "She was born about 1851 in County Waterford, Ireland and came to Chicago about 1866. She keeps house for her husband Jeremiah and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
-   "id": "hh_1871_west_madison_101_3",
-   "name": "Olaf Masters",
-   "relationship": "son",
+   "id": "hh_1871_city_15_011_3",
+   "name": "Alice Kassey",
+   "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "male",
+   "sex": "female",
    "age_band": {
-    "value": "17-17",
-    "low": 17,
-    "high": 17,
+    "value": "1-1",
+    "low": 1,
+    "high": 1,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "errand boy",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -255,7 +250,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -265,27 +260,22 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 17",
+     "value": "About one",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Norway",
+     "value": "Illinois",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Scandinavian",
+     "value": "Irish",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Errand boy",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A boot and shoe store on Randolph Street",
+     "value": "At home",
      "grade": "reconstructed"
     }
    ],
@@ -296,7 +286,81 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Norway and came to Chicago about 1867. He lives at home and works as an errand boy. On a working day he goes down town to a boot and shoe store on Randolph Street."
+     "She was born about 1870 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_15_011_4",
+   "name": "Kate Kassey",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "0-0",
+    "low": 0,
+    "high": 0,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "Under one",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At home",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1871 in Illinois and born in Chicago."
     ]
    }
   }

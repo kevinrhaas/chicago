@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_129",
  "scene": "1871",
- "name": "John W. Scribner's lodging at Madison",
+ "name": "Daniel Bremner's lodging at Washington av.",
  "head": "hh_1871_state_madison_129_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_008_n_r03",
+   "place_or_structure_id": "context1871_core_0007_000_s_r10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John W. Scribner at Madison (p. 807); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Daniel Bremner at Washington av. (p. 147); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 807",
-   "claim": "The head of the household as the alphabetical directory prints them: Scribner John W., cllv. Lyon & Uealy, r. Madison. The rest of the household is reconstructed."
+   "locator": "p. 147",
+   "claim": "The head of the household as the alphabetical directory prints them: Bremner Daniel, (Bremn-r & Co.\\, r. Washington av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_129_1",
-   "name": "John W. Scribner",
+   "name": "Daniel Bremner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 807: printed 'Scribner John W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 147: printed 'Bremner Daniel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 807)",
+     "value": "As Edwards' 1871 directory prints it (p. 147)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Madison",
+     "value": "Washington av.",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank at 162 LaSalle",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 807",
-     "claim": "Scribner John W., cllv. Lyon & Uealy, r. Madison"
+     "locator": "p. 147",
+     "claim": "Bremner Daniel, (Bremn-r & Co.\\, r. Washington av."
     }
    ],
    "history": {
@@ -122,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John W. Scribner living at Madison (p. 807). He was born about 1843 in Westphalia and came to Chicago about 1862. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Daniel Bremner living at Washington av. (p. 147). He was born about 1843 in Westphalia and came to Chicago about 1862. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
     ]
    }
   }

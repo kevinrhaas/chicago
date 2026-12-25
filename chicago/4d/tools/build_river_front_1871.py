@@ -47,6 +47,8 @@ DOC = ROOT / "data/context/1871.json"
 PLAN = ROOT / "data/context/1871/plan.json"
 WALLS = ROOT / "data/context/1871/street_walls.json"
 LANDMARKS = ROOT / "data/landmarks/1871.json"
+TRACKS = ROOT / "data/railway/1871.json"   # the laid tracks (tools/lay_railways_1871.py)
+TRACK_CLEAR_M = 2.4                        # generators/city_1871_emit.py RAIL_CLEAR_M
 HF = ROOT / "data/terrain/epochs/e1871_prefire/heightfield.json"
 OUT = ROOT / "data/context/1871/river_front_1871.json"
 SPOTS = ROOT / "data/context/1871/river_work_spots.json"
@@ -175,6 +177,13 @@ class Site:
             r = (rw.get("width_m") or 5) / 2 + 3
             for a, b in zip(pts, pts[1:]):
                 self.lines.add((a, b, r), min(a[0], b[0]) - r, max(a[0], b[0]) + r, min(a[1], b[1]) - r, max(a[1], b[1]) + r)
+        # the tracks as they are laid, which the plan's traced railway lines run up to 30 m off (the
+        # owner, 2026-12-25: "no lines should be blocked by buildings")
+        for tr in json.loads(TRACKS.read_text())["tracks"]:
+            pts = tr["centreline_local_m"]
+            for a, b in zip(pts, pts[1:]):
+                self.lines.add((a, b, TRACK_CLEAR_M), min(a[0], b[0]) - TRACK_CLEAR_M, max(a[0], b[0]) + TRACK_CLEAR_M,
+                               min(a[1], b[1]) - TRACK_CLEAR_M, max(a[1], b[1]) + TRACK_CLEAR_M)
         for d in self.doc["walk_decks"]:
             # a bridge's approach and its landing stay open ground, as the views show them
             self.add_poly(d["pts"], 6.0 if d["kind"] == "bridge" else 0.6)
@@ -584,7 +593,7 @@ def build():
                 "what work each kind is. Local ENU metres; heading clockwise from north.",
         "ticket": "T-3947", "scene": "1871", "liberty": LIBERTY, "confidence": "reconstructed", "sources": SOURCES,
         "generated_by": "tools/build_river_front_1871.py",
-        "inputs_sha256": hashlib.sha256(DOC.read_bytes() + LANDMARKS.read_bytes() + (WALLS.read_bytes() if WALLS.exists() else b"") + Path(__file__).read_bytes()).hexdigest(),
+        "inputs_sha256": hashlib.sha256(DOC.read_bytes() + LANDMARKS.read_bytes() + TRACKS.read_bytes() + (WALLS.read_bytes() if WALLS.exists() else b"") + Path(__file__).read_bytes()).hexdigest(),
         "census": {"south_water_fronts": sw, "bank_warehouses": bw, "dressed_buildings": len(dressed), "work_spots": len(spots),
                    "by_kind": dict(sorted(collections.Counter(s["kind"] for s in spots).items())),
                    "derricks": len(props["derricks"]), "freight": len(props["freight"]), "walk_goods": len(props["walk_goods"]), "yard": len(props["yard"])},

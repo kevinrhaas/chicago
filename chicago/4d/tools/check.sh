@@ -10849,5 +10849,15 @@ step "A photographic face's eyebrow hairs root inside its own brows' band and no
 step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
   node tools/test_stack_smoke_1871.mjs
 
+# The owner, 2026-12-25, riding the North Clark Street horse car through house after house: "no lines
+# should be blocked by buildings", "breaking through porches too". Every horse-car track, omnibus and
+# hack round and railway track of 1871, as wide as what runs on it, is swept over every building with
+# its porch and steps, every landmark, fence, lamp, post and tree (about 25 s). Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "Nothing in the 1871 city stands on a line a car, omnibus, hack or train runs: buildings with their porches and steps, landmarks, fences, lamps, posts and trees" \
+  python3 tools/check_1871_lines_clear.py
+selftest "the 1871 lines check refuses a track through a house, through a porch alone and through a fence, and passes one through its gate" \
+  python3 tools/check_1871_lines_clear.py --self-test
+
 check_summary
 exit $CHECK_FAILED

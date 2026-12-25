@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_075",
  "scene": "1871",
- "name": "The Wall household at 503 S. Jefferson",
+ "name": "The Myers household at Maxwell",
  "head": "hh_1871_dekoven_075_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_017_s_02",
+   "place_or_structure_id": "context1871_core_0123_000_s_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Wall at 503 S. Jefferson (p. 919); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Myers at Maxwell (p. 657); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 919",
-   "claim": "The head of the household as the alphabetical directory prints them: Wall Thomas, moulder, r. 503 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 657",
+   "claim": "The head of the household as the alphabetical directory prints them: Myers Frank, teamster, Kellogi; & Co, r. Maxwell. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_075_1",
-   "name": "Thomas Wall",
+   "name": "Frank Myers",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "moulder",
+    "value": "teamster",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 919."
+    "note": "As Edwards' 1871 directory prints the calling, p. 657."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 919: printed 'Wall Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 657: printed 'Myers Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 919)",
+     "value": "As Edwards' 1871 directory prints it (p. 657)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "503 S. Jefferson",
+     "value": "Maxwell",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Moulder",
+     "value": "Teamster",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 1013 State",
+     "value": "A commission house's door on Lake Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 919",
-     "claim": "Wall Thomas, moulder, r. 503 S. Jefferson"
+     "locator": "p. 657",
+     "claim": "Myers Frank, teamster, Kellogi; & Co, r. Maxwell"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Wall, moulder, living at 503 S. Jefferson (p. 919). He was born about 1836 in Bohemia and came to Chicago about 1859. He works as a moulder, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a smithy at 1013 State. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints Frank Myers, teamster, living at Maxwell (p. 657). He was born about 1836 in Bohemia and came to Chicago about 1859. He works as a teamster, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_075_2",
-   "name": "Anna Wall",
+   "name": "Anna Myers",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Bohemia and came to Chicago about 1859. She keeps house for her husband Thomas and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
+     "She was born about 1841 in Bohemia and came to Chicago about 1859. She keeps house for her husband Frank and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_075_3",
-   "name": "Magdalena Wall",
+   "name": "Magdalena Myers",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

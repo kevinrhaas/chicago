@@ -23,6 +23,9 @@ import struct
 import sys
 import zlib
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from building_reach_1871 import entrance_boxes  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "data/context/1871/plan.json"
 # T-3684: the inner city's streets are the platted lines, drawn on the City's
@@ -270,6 +273,61 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
     return False
 
 
+#: a porch, a stoop or a flight of steps stands clear of a laid track's cars by this, from its
+#: centreline (the owner, 2026-12-25: "breaking through porches too"): half a coach and 0.4 m
+ENTRANCE_RAIL_CLEAR_M = 1.9
+
+
+def building_on_track(b, bins):
+    """Do a building's walls, its porch or stoop or its steps stand within a laid track's clearance?"""
+    return (on_track(corners(b["e"], b["n"], b["width_m"], b["depth_m"], b["bearing_deg"])[:4], bins)
+            or any(on_track(q, bins, ENTRANCE_RAIL_CLEAR_M) for q in entrance_boxes(b)))
+
+
+def _apart(p, q):
+    """Two convex footprints share no ground (separating axes)."""
+    for poly in (p, q):
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            nx, ny = a[1] - b[1], b[0] - a[0]
+            u = [x * nx + y * ny for x, y in p]
+            v = [x * nx + y * ny for x, y in q]
+            if max(u) <= min(v) or max(v) <= min(u):
+                return True
+    return False
+
+
+class Neighbours:
+    """The buildings by 50 m cell, for a lot moved among them."""
+    def __init__(self, buildings):
+        self.cells = collections.defaultdict(dict)
+        for b in buildings:
+            self.add(b)
+
+    def add(self, b):
+        self.cells[math.floor(b["e"] / 50), math.floor(b["n"] / 50)][b["id"]] = b
+
+    def drop(self, b):
+        self.cells[math.floor(b["e"] / 50), math.floor(b["n"] / 50)].pop(b["id"], None)
+
+    def room(self, b, gap=.6):
+        """No other building within `gap` of this footprint."""
+        mine = corners(b["e"], b["n"], b["width_m"] + 2 * gap, b["depth_m"] + 2 * gap, b["bearing_deg"])[:4]
+        i, j = math.floor(b["e"] / 50), math.floor(b["n"] / 50)
+        return all(o["id"] == b["id"] or _apart(mine, corners(o["e"], o["n"], o["width_m"], o["depth_m"], o["bearing_deg"])[:4])
+                   for x in range(i - 1, i + 2) for y in range(j - 1, j + 2) for o in self.cells[x, y].values())
+
+
+def shifted(b, steps, clear, near):
+    """The building moved along its own depth by the first of `steps` (metres back from its street)
+    that is `clear` and leaves room round it, or None. Its id, form and front stay its own."""
+    r = math.radians(b["bearing_deg"])
+    for k in steps:
+        moved = dict(b, e=round(b["e"] - math.sin(r) * k, 2), n=round(b["n"] - math.cos(r) * k, 2))
+        if clear(moved) and near.room(moved):
+            return moved
+    return None
+
+
 ROLLING_MILL = ROOT / "data/structures/union_rolling_mill_1871.json"
 
 
@@ -293,7 +351,7 @@ def inputs_sha():
     # The street cut reads just the yard extent. A card text edit must not
     # invalidate the city, terrain, or water meshes.
     h.update(encoded({"union_rolling_mill_bounds": rolling_mill_bounds()}))
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE, SANBORN_DRAW) if SANBORN.exists() else ()):
+    for p in (Path(__file__), Path(__file__).with_name("building_reach_1871.py"), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE, SANBORN_DRAW) if SANBORN.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(_sanborn_bytes() if p == SANBORN else p.read_bytes())
     return h.hexdigest()
@@ -1854,7 +1912,9 @@ class City:
         map for its horse railway; Sedgwick Street north of Division is T-3896's), laid
         over the finished city: drawn on their spline through the traced points as
         every mapped arterial is, and joined to the network, with the generic lots and
-        trees on their courses taken off. Nothing else moves. Returns (buildings, trees)."""
+        trees on their courses taken off. Nothing else moves, but where an overlay says
+        `set_back_m`: a lot fronting on it stands back from it by up to that much, where the
+        ground behind is free, and only then is taken off. Returns (buildings, trees)."""
         if not self.overlays:return buildings,trees
         pieces=self.arterial_pieces(self.core,self.overlays)
         index=SpatialLines(pieces)
@@ -1862,7 +1922,27 @@ class City:
             c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
             edge=[(p[0]+(q[0]-p[0])*k/6,p[1]+(q[1]-p[1])*k/6) for p,q in zip(c[:4],c[1:4]+c[:1]) for k in range(6)]+[c[4]]
             return all(index.clear(p,2) for p in edge)
-        kept=[b for b in buildings if clear_lot(b)]
+        reach=[(a,b,r["set_back_m"]) for r in pieces if r.get("set_back_m") for a,b in zip(r["points"],r["points"][1:])]
+        def fronts_on(b):
+            """How far a lot facing a street that sets its lots back may go, or 0."""
+            f=(math.sin(math.radians(b["bearing_deg"])),math.cos(math.radians(b["bearing_deg"])))
+            best=min(((segdist((b["e"],b["n"]),a,q),a,q,m) for a,q,m in reach),default=None)
+            if best is None or best[0]>40:return 0
+            _,a,q,m=best;L=math.dist(a,q)
+            return m if abs(f[0]*(q[1]-a[1])-f[1]*(q[0]-a[0]))/L>.8 else 0
+        def free(b):
+            c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
+            return clear_lot(b) and self.lot_clear(c,block=True)
+        near=Neighbours(buildings) if reach else None
+        kept=[];self.overlay_set_back=0
+        for b in buildings:
+            if not clear_lot(b):
+                near and near.drop(b)
+                far=fronts_on(b) if reach else 0
+                b=shifted(b,range(1,far+1),free,near) if far else None
+                if b is None:continue
+                near.add(b);self.overlay_set_back+=1
+            kept.append(b)
         self.overlay_omissions=len(buildings)-len(kept)
         trees=[t for t in trees if index.clear((t["e"],t["n"]),8)]
         self.arterial_runs=self.arterial_runs+pieces
@@ -3731,9 +3811,9 @@ def generate():
     # T-3944 (the owner, 2026-12-01: "the train ends at a wall?"): a generic lot a laid track
     # runs through is dropped, as a slip's is, and so is a tree on the track.
     track_bins=track_segments_1871()
-    railed=[b for b in buildings if on_track(corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])[:4],track_bins)]
+    railed={b["id"] for b in buildings if on_track(corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])[:4],track_bins)}
     city.rail_clearance_omissions=len(railed)
-    buildings=[b for b in buildings if b not in railed]
+    buildings=[b for b in buildings if b["id"] not in railed]
     trees=[t for t in trees if not on_track([(t["e"]-.5,t["n"]-.5),(t["e"]+.5,t["n"]-.5),(t["e"]+.5,t["n"]+.5),(t["e"]-.5,t["n"]+.5)],track_bins,1.6)]
     # Reject trees whose trunk is in a building. Spatially indexed once, not an
     # all-pairs search across tens of thousands of parcels and plants.
@@ -3757,17 +3837,32 @@ def generate():
     named=SpatialLines([{"points":[s["a"],s["b"]],"width_m":s["width_m"],"walk_m":s["walk_m"]} for s in segments if s["alignment"]!="reconstructed_grid"])
     def blocked(b):
         c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
-        if city.under_bridge(c[:4],.5) or in_approach(b) or on_dock(b) or in_slip(b) or on_track(c[:4],track_bins):return True
+        if city.under_bridge(c[:4],.5) or in_approach(b) or on_dock(b) or in_slip(b) or building_on_track(b,track_bins):return True
         if any(not named.clear(p,SANBORN_WALK_EDGE_M) or city.field_height(*p)<b["base_m"]-.01 for p in c[:4]):return True
         pts=[(p[0]+(q[0]-p[0])*k/4,p[1]+(q[1]-p[1])*k/4) for p,q in zip(c[:4],c[1:4]+c[:1]) for k in range(4)]+[c[4]]
         return not all(city.town(p) and city.park_free(p) and not city.park(p) and not any(inside(p,x["polygon"]) for x in UNBUILT_GROUND+city.exclusions) for p in pts)
+    # A lot whose walls clear a track but whose porch or steps reach over it stands back (or, its
+    # back steps over a track behind, forward) up to 4 m where there is room, and is taken off where not.
+    near=Neighbours(buildings);cleared=[];city.rail_porches_moved=0
+    for b in buildings:
+        if building_on_track(b,track_bins):
+            near.drop(b)
+            b=shifted(b,[s*k/2 for k in range(1,9) for s in (1,-1)],lambda x:not blocked(x),near)
+            if b is None:
+                city.rail_clearance_omissions+=1
+                continue
+            near.add(b);city.rail_porches_moved+=1
+        cleared.append(b)
+    buildings=cleared
     sanborn=lay_sanborn(buildings,trees,city,blocked)
     drawn_report=None
     if sanborn is not None:
         buildings,trees,sanborn,drawn_report=sanborn
     city.conleys_patch_framed=frame_conleys_patch(buildings)
+    left=[b["id"] for b in buildings if building_on_track(b,track_bins)]
+    if left:raise ValueError(f"1871: buildings, porches or steps stand on a laid track: {left[:20]}")
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
-    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"lumber_yard_omissions":city.lumber_yard_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"conleys_patch_framed":city.conleys_patch_framed,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
+    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"lumber_yard_omissions":city.lumber_yard_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"rail_porches_moved":city.rail_porches_moved,"overlay_lots_set_back":city.overlay_set_back,"conleys_patch_framed":city.conleys_patch_framed,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
     doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":city.easing_by_kept_id(),"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"

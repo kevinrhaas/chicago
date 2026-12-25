@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_045",
  "scene": "1871",
- "name": "The Perry household at 167 Lake av.",
+ "name": "The Lit household at 131 5th av.",
  "head": "hh_1871_court_house_045_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_010_s_r03",
+   "place_or_structure_id": "context1871_core_0074_033_n_r01",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Samuel D. Perry at 167 Lake av. (p. 710); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Solomon Lit at 131 5th av. (p. 556); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 710",
-   "claim": "The head of the household as the alphabetical directory prints them: Perry Samuel D., paying teller. Mechanics' Nat. i3ank, r. 167 Lake av.. The rest of the household is reconstructed."
+   "locator": "p. 556",
+   "claim": "The head of the household as the alphabetical directory prints them: Lit Solomon, (Lit <fc Co.), r. 131 5th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_045_1",
-   "name": "Samuel D. Perry",
+   "name": "Solomon Lit",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 710: printed 'Perry Samuel D.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 556: printed 'Lit Solomon', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 710)",
+     "value": "As Edwards' 1871 directory prints it (p. 556)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "167 Lake av.",
+     "value": "131 5th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 710",
-     "claim": "Perry Samuel D., paying teller. Mechanics' Nat. i3ank, r. 167 Lake av."
+     "locator": "p. 556",
+     "claim": "Lit Solomon, (Lit <fc Co.), r. 131 5th av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Samuel D. Perry living at 167 Lake av. (p. 710). He was born about 1830 in Massachusetts and came to Chicago about 1853. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Solomon Lit living at 131 5th av. (p. 556). He was born about 1830 in Massachusetts and came to Chicago about 1853. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_045_2",
-   "name": "Ellen Perry",
+   "name": "Ellen Lit",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Samuel and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1835 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Solomon and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_045_3",
-   "name": "William Perry",
+   "name": "William Lit",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +291,7 @@
   },
   {
    "id": "hh_1871_court_house_045_4",
-   "name": "Elizabeth Perry",
+   "name": "Elizabeth Lit",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +360,7 @@
   },
   {
    "id": "hh_1871_court_house_045_5",
-   "name": "Frances Perry",
+   "name": "Frances Lit",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

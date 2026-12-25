@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_036",
  "scene": "1871",
- "name": "Peter Masterson's lodging at 19 Pearson",
+ "name": "Henry Eaton's lodging at 218 Oak",
  "head": "hh_1871_north_clark_036_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0158_006_s_06",
+   "place_or_structure_id": "context1871_core_0153_015_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Masterson at 19 Pearson (p. 612); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Eaton at 218 Oak (p. 287); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 612",
-   "claim": "The head of the household as the alphabetical directory prints them: Masterson Peter, jr. painter, r. 19 Pearson. The rest of the household is reconstructed."
+   "locator": "p. 287",
+   "claim": "The head of the household as the alphabetical directory prints them: Eaton Henry, laborer, r. 218 Oak. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_036_1",
-   "name": "Peter Masterson",
+   "name": "Henry Eaton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 35,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 287."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,23 +76,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 612: printed 'Masterson Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 287: printed 'Eaton Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 612)",
+     "value": "As Edwards' 1871 directory prints it (p. 287)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "19 Pearson",
+     "value": "218 Oak",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -105,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 415 Illinois",
+     "value": "A brick building going up on the North Side near the Water Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 612",
-     "claim": "Masterson Peter, jr. painter, r. 19 Pearson"
+     "locator": "p. 287",
+     "claim": "Eaton Henry, laborer, r. 218 Oak"
     }
    ],
    "history": {
@@ -122,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Masterson living at 19 Pearson (p. 612). He was born about 1836 in New York. On a working day he leaves home in the morning for work at works at 415 Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Henry Eaton, laborer, living at 218 Oak (p. 287). He was born about 1836 in New York. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a brick building going up on the North Side near the Water Works. The family's church is Second Presbyterian."
     ]
    }
   }
