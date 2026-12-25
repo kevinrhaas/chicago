@@ -122,6 +122,8 @@ export const MASK_ORDER = -19;
 /** The mask stands this far proud of the wall's face: past the detailed shopfront's door, drawn
  *  6 cm out (city-fronts.js), short of its piers, cornice and boards (16 cm and more). */
 const MASK_PROUD_M = 0.1;
+/** The printed papers' picture on a phone or the light tier, against its full size. */
+const PRINT_SCALE_LIGHT = 0.7;
 
 /**
  * Load the interiors' code and data (dev tree: chicago/4d/interiors/ beside data/).
@@ -247,7 +249,15 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   let modelKit = null;
   // A4 (interiors/lib/finish.mjs): glass, metal and glaze answer the eye in 1871's rooms only
   const finishes = library?.year === 1871;
-  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null, { finishes }));
+  let letGo = null;   // a phone lets the painted papers go once the GPU has them
+  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null, { finishes, year: library?.year ?? null,
+    // the notices', almanacs' and cards' words, set in type when a room first hangs one (interior-prints.js)
+    paintPrints: clothSize > 0 && FD.PRINTS ? async (year) => {
+      const page = await import('./interior-prints.js');
+      if (clothSize < 256) letGo = page.releaseAfterUpload;
+      return page.paintPrints(FD.PRINTS, year, clothSize < 256 ? PRINT_SCALE_LIGHT : 1);
+    } : null,
+    releasePrints: (texture) => letGo?.(texture) }));
   // T-4581: the cloth's patterns, drawn once on the entry worker while the visitor is still in the street;
   // a building installed before they arrive draws its cloth in flat colours, as before
   const clothReady = FD && clothSize > 0 && libs.job?.clothOffThread
@@ -1249,6 +1259,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     get pending() { return pending?.promise ?? null; },
     /** T-4581: settles once the cloth's patterns are drawn (or will not be). */
     clothReady,
+    /** The printed notices and almanacs being painted or done (a promise), or null while no room hangs one. */
+    get printsReady() { return modelKit?.printsAsked ?? null; },
     /** T-4069: draw the rooms in view now (update() does it every frame). */
     cull,
     /**

@@ -1,0 +1,25 @@
+{
+  "id": "chicago_revised_code_1897",
+  "type": "legal",
+  "citation": "The Revised Code of Chicago. Edited and revised by William G. Beale, Corporation Counsel. Chicago: W. B. Conkey Company, 1897.",
+  "author": "City of Chicago (William G. Beale, Corporation Counsel)",
+  "date": "1897",
+  "describes_date": "the general ordinances of the City of Chicago in force in 1897",
+  "repository": "Library of Congress, digitized by the Internet Archive (LCCN 11005582)",
+  "url": "https://archive.org/details/revisedcodeofchi00chic",
+  "archived_url": "https://archive.org/download/revisedcodeofchi00chic/revisedcodeofchi00chic_djvu.txt",
+  "locator": "Section 667, 'Ashes in wooden vessel prohibited'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A municipal publication of 1897; public domain in the United States. The Library of Congress knows of no copyright restriction.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-25 (T-4581) in the Internet Archive's OCR text of the Library of Congress copy (the djvu.txt at archived_url). The page images were not opened.",
+  "note": "Section 667: 'No person shall keep ashes in any barrel, box or other wooden vessel, or on any wooden floor in any building, under a penalty of not more than five dollars for each offense.' The code printed next is the Revised Municipal Code of 1905, so this one is taken as the code of 1904; whether section 667 was amended between 1897 and 1904 was not checked.",
+  "what_it_supplies": [
+    "The wording of the city's rule on keeping ashes in wooden vessels, printed on the 1904 cellars' notice"
+  ],
+  "what_it_does_not_supply": [
+    "Whether the rule was printed as a notice, how such a notice looked, or where one hung"
+  ]
+}
