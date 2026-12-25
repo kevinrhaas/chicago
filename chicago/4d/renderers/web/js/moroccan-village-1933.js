@@ -24,7 +24,7 @@ export function drawMoroccan(record,datum,bottom,api) {
   const at=Object.fromEntries(names.map((n,i)=>[n,record.parts[i]]));
   const o=k.inside(at.back_range.pts), S=(s,t)=>o.at(s+2,t-53.3);
   const R=(s0,s1,t0,t1)=>[S(s0,t0),S(s1,t0),S(s1,t1),S(s0,t1)];
-  api.slab(k.ccw([[2,58],[33.6,58],[33.6,63.4],[33.6,81],[31,81.6],[24,85],[24,88.4],[14,88.4],[14,83.6],[2,83.6]].map(q=>S(...q))),datum+.115,sand);
+  api.slab(k.ccw(record.floor),datum+.1,sand);
 
   // Stepped battlements along a parapet, both faces and the caps.
   function battlement(pts,y,h=.72,tint=white) {
@@ -208,6 +208,13 @@ export function drawMoroccan(record,datum,bottom,api) {
   for (const n of ['wall_north','wall_south_west','wall_south','wall_east']) {
     const {pts,height_m:h}=at[n]; k.box(pts,k.low,h-.5,white,shade); battlement(pts,h-.5,.5);
   }
+  // Carpets laid out on the sand, with pots and trays on them.
+  const goods=[[6.2,61.2,1.4,2.1,0],[8.4,61,1.5,2,3],[24,60.8,1.5,2.2,4],[26.4,61.4,1.4,2,1],[6.4,70.6,1.5,2.2,2]];
+  goods.forEach(([s,t,a,b,i])=>{
+    for (const [f,y,c] of [[1,.114,i],[.8,.124,i+2],[.62,.134,i]]) k.cap(R(s-a/2*f,s+a/2*f,t-b/2*f,t+b/2*f),y,cloth[c%6]);
+    for (let j=0;j<(light ? 3 : 5);j++) { const c=S(s-.42*a+j*a*.84/(light ? 2 : 4),t+(j%2 ? .3 : -.1)*b);
+      if (j%2) k.turned(c,light ? 8 : 14,[[.1,k.low,brass],[.24,.2,brass],[.26,.22,brass],[0,.18,brass]]); else jar(c,.5,[clay,'#5f7f86',brass][(i+j)%3]); }
+  });
   // Stock set out in the court.
   for (const [s,t,q] of [[4.4,75.4,1],[5.1,75.1,.8],[4.6,74.6,.7],[13.6,74.9,1.05],[26.6,59.2,1],[27.4,59.4,.8],[24.6,77.6,1.1]]) jar(S(s,t),q,q>.9 ? clay : '#5f7f86');
 }

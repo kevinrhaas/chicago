@@ -469,12 +469,12 @@ def main():
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
     # T-4600: the Belgian and Moroccan villages. The lawn furniture laid on their
     # plots while they stood bare gives way to them (compile_planting reads this).
-    from fair_villages_1933 import add_villages, village_trees
+    from fair_villages_1933 import add_villages, village_courts, village_trees
     village_ground = add_villages(runtime, water)
     from fair_walks import compile_walks, drive_curbs
     drive = next(b for b in runtime["batches"] if b["id"] == "leif_eriksen")
     drive["curbs_cm"] = drive_curbs(drive["rows"], drive["width_m"])
-    runtime["fair_walks"] = compile_walks("1933", runtime, water)
+    runtime["fair_walks"] = compile_walks("1933", runtime, water, courts=village_courts())
     from fair_planting import compile_planting
     runtime["fair_furnishings"] = compile_planting("1933", runtime, water, cleared=village_ground) + village_trees()
     wayfinding(runtime)

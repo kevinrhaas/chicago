@@ -12,6 +12,7 @@
     {
       "id": "belgian_village_1933",
       "label": "Belgian Village",
+      "floor": [[-8.3, 16.2], [-8.3, 24.8], [1, 30], [14, 36.6], [27, 42], [38, 42.4], [48, 47], [56, 47], [66, 52.5], [78, 57], [88, 55], [97, 49.8], [107, 43.6], [115, 43.6], [118.5, 38], [113, 20], [107.6, 6], [92, 5.6], [60, 5.6], [42, 8.4], [14.4, 8.6], [1, 8.6]],
       "note": "For 25 cents a visitor stepped into a Flemish town of the 1500s: a market square with folk dancing, a town hall, a church, crow-stepped houses and Restaurant Leopold. The April map shows only the empty plot. The skyline here follows a 1933 panorama of the fair and the square follows the photograph in the Official Guide. Backs, colours and most of the drive side are reconstructed.",
       "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide", "century_of_progress_1933_official_view_book", "koss_century_progress_panorama_1933", "newberry_villages_1933"],
       "parts": [
@@ -69,6 +70,7 @@
     {
       "id": "moroccan_village_1933",
       "label": "Moroccan Village",
+      "floor": [[2, 58], [33.6, 58], [33.6, 63.4], [33.6, 81], [31, 81.6], [24, 85], [24, 88.4], [14, 88.4], [14, 83.6], [2, 83.6]],
       "note": "Entry was free to this white-walled court of shops across the drive from the Streets of Paris. The guide describes a souk selling leather, carpets, brass and perfume, a government exhibit, and a restaurant with music and dancing. The April map shows only the empty plot. A 1933 panorama shows white walls and a battlemented block over the roofs. The plan of the court is reconstructed.",
       "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide", "koss_century_progress_panorama_1933", "newberry_villages_1933"],
       "parts": [

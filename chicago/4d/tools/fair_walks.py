@@ -355,7 +355,7 @@ def door_walks(year, context, survey, buildings, wet, slope=None):
     return out
 
 
-def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=()):
+def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(), courts=None):
     sources = ROOT / 'data/traces/fairgrounds' / year
     epoch = ROOT / 'data/terrain/epochs' / context['terrain_epoch']
     field = read(epoch / 'heightfield.json')
@@ -453,6 +453,9 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     slopes = unary_union([*banks, sloped]).difference(land).intersection(domain)
     shoulders = slopes.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
     available = set_precision(open_ground.union(shoulders), .01)
+    if courts is not None:
+        # T-4600: a village court has its own floor, so no walk or wall apron is laid over it.
+        available = set_precision(available.difference(courts), .01)
     slopes = set_precision(slopes.buffer(.5), .01)
     tolerance = .018 if curved_bands else .06
     plans = {}

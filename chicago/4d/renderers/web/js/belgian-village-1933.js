@@ -29,9 +29,7 @@ export function drawBelgian(record,datum,bottom,api) {
   const P=(s,t,y)=>[...S(s,t),y];
 
   // The square and the lanes: small setts over the whole precinct.
-  const floor=[[-8.3,16.2],[-8.3,24.8],[1,30],[14,36.6],[27,42],[38,42.4],[48,47],[56,47],[66,52.5],[78,57],
-    [88,55],[97,49.8],[107,43.6],[115,43.6],[118.5,38],[113,20],[107.6,6],[92,5.6],[60,5.6],[42,8.4],[14.4,8.6],[1,8.6]];
-  api.slab(k.ccw(floor.map(([s,t])=>S(s,t))),datum+.115,setts);
+  api.slab(k.ccw(record.floor),datum+.1,setts);
 
   // The common house: walls, roof, gables, rows of casements and a door.
   function house(name,{axis,eave,gable='plain',back=gable,trim=stone,fronts={},over=.28,rows=1,door={},bands=true,timber,tall=1.25}) {
@@ -357,7 +355,7 @@ export function drawBelgian(record,datum,bottom,api) {
         if (side==='E' && i===3) k.door(f,x,1.7,3,{kind:'point',stone:dressed});
         else k.lancet(f,x,.95,1.5,2.2,'point','#39474b',dressed,{band:.16});
         k.window(f,x,4.15,1.6,1.9,{cols:2,stone:dressed});
-        if (!light) k.lancet(f,x,.95,.02,2.2,'point',dressed,dressed,{band:.04});
+        if (!light && !(side==='E' && i===3)) f.ledge(x-.045,x+.045,.95,3.3,dressed,.08);
       }
       f.eave=eave; for (const x of [2.6,5.6,11.4,14.4]) k.dormer(f,x,8,1,1,(ridge-eave)/4.5,wall,roof);
     }
@@ -509,7 +507,8 @@ export function drawBelgian(record,datum,bottom,api) {
     const c=S(s,t), n=light ? 8 : 14;
     k.turned(c,n,[[.2,k.low,clay],[.3,.45,clay],[.33,.5,clay],[0,.5,oak]]);
     k.turned(c,6,[[.04,.5,oak],[.04,1.9,oak]]);
-    for (const [y,r] of [[1,.44],[1.85,.36]]) k.turned(c,n,[[0,y-r,green],[r*.7,y-r*.7,green],[r,y,green],[r*.7,y+r*.7,green],[0,y+r,green]]);
+    for (const [y,r] of [[1,.44],[1.85,.36]]) k.turned(c,light ? 10 : 18,(light ? [0,.25,.5,.75,1] : [0,.12,.25,.38,.5,.62,.75,.88,1])
+      .map((q,i,all)=>[i%(all.length-1) ? r*Math.sin(q*Math.PI) : 0,y-r*Math.cos(q*Math.PI),green]));
   };
   for (const q of [[87.6,35.2],[87.6,36.6],[65.6,33.6],[65.6,38.4],[85.4,14.2],[104.2,44.7],[115.6,44.4]]) topiary(...q);
   // The flag on the guild houses: black, yellow and red, hung from a slanted staff.

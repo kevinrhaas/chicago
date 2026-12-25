@@ -73,7 +73,7 @@ def add_villages(runtime, water):
             raise ValueError(f"{item['id']} meets water, a drive or a neighbour")
         ground.append(plot.buffer(.6))
         lagoon['buildings'].append({'id': item['id'], 'label': item['label'], 'note': item['note'],
-                                    'parts': parts, 'source_ids': item['source_ids'], 'confidence': 'reconstructed'})
+                                    'floor': [at(s, t) for s, t in item['floor']], 'parts': parts, 'source_ids': item['source_ids'], 'confidence': 'reconstructed'})
     return unary_union(ground)
 
 
@@ -82,3 +82,10 @@ def village_trees():
     doc = read(TRACE)
     place = village_frame(doc)
     return [['deciduous', *place(s, t), h, 0, None, 0, 0] for s, t, h in doc['trees']['at']]
+
+
+def village_courts():
+    """The setts and the sand inside the gates, which the fair's own paving leaves alone."""
+    doc = read(TRACE)
+    at = village_frame(doc)
+    return unary_union([Polygon([at(s, t) for s, t in b['floor']]) for b in doc['buildings']])
