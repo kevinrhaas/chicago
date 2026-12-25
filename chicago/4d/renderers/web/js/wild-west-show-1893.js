@@ -59,7 +59,7 @@ const EASE = 1.7;
 // The Buffalo Hunt (bison-1893.js runs the herd): as the race ends the buffalo come in
 // through the scenery and go twice round the arena's north half. Cody has left the review
 // early for the middle of the arena and drawn rein there (`wait`); the racers ease off their
-// finish and come across to him at a walk (`pass`), below the herd's ring. As the herd goes
+// finish and come across to him at a walk (`meet`), below the herd's ring. As the herd goes
 // by they ride in on its outside: Cody beside its leader, the four behind him. `back` is how
 // far behind the leader each keeps and `off` how far outside the herd's line. Near the end
 // they `drop` back behind the last animal and come across (`end`) to its inside, so that
@@ -68,7 +68,7 @@ const EASE = 1.7;
 const HUNTERS = [CODY, 3, 4, 5, 6];
 const CHASE = { back: [2, 9, 13.5, 18.5, 23], off: [4.6, 6.4, 8.8, 6.2, 9], drop: [17, 17, 17, 17, 17], end: [-2, 3, -2, 3, -2],
   join: [68, 69.6, 70.1, 70.6, 71.1], wait: { x: 16, z: 12 }, early: 4.2, reach: 10, start: 62.4,
-  pass: [{ x: 6, z: 17 }, { x: 1, z: 18.6 }, { x: -4, z: 17 }, { x: -9, z: 18.6 }], cross: 8.5, walk: 4.5,
+  meet: [{ x: 6, z: 17 }, { x: 1, z: 18.6 }, { x: -4, z: 17 }, { x: -9, z: 18.6 }], cross: 8.5, walk: 4.5,
   leave: (288 + 720) * Math.PI / 180, takes: 10.5 };
 
 // Laps ridden by a time: a canter in review; the racers gallop from the west side on.
@@ -161,7 +161,7 @@ const PLAN = Array.from({ length: CAST }, (_, i) => {
   }
   // The racers do not halt: off their finish they ease to a walk across the arena, and from
   // there come up to the herd.
-  const w = CHASE.pass[q], t3 = t2 + CHASE.cross, slow = { x: CHASE.walk, z: 0 }, T = t4 - t3;
+  const w = CHASE.meet[q], t3 = t2 + CHASE.cross, slow = { x: CHASE.walk, z: 0 }, T = t4 - t3;
   const e0 = 1.7, e1 = .55, g0 = .55, g1 = 1.7;
   return { t0, t1, t2, out, hunter: h, legs: [
     leg(t2, t3, [leave, plus(leave, lv, CHASE.cross / (3 * e0)), plus(w, slow, -CHASE.cross / (3 * e1)), w], (u) => eased(u, [e0, e1])),
