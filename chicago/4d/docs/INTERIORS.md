@@ -1074,7 +1074,9 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   with `along` (0 at the glass, 1 where the light lands), `across` (0 and 1 on a side's long
   edges) and `gain` (the upright sides of a row of windows are dimmed by the root of the row's
   count, so a row seen along its length does not stack to white). `lit.mjs stageShaft` draws
-  them as faint additive air in the key light's hue, not tone mapped (`SHAFT_OUT`: the eye's
+  them as faint air in the key light's hue, laid on as a screen (each side adds its light times
+  what the picture behind still lacks of white: summed, a row of windows whitened a pale wall and
+  hid the windows themselves, as in the Chamber's stair hall), not tone mapped (`SHAFT_OUT`: the eye's
   exposure opens by stops in a dim room, and air scaled by it burned out), less the glass's and
   a hotel's blinds' share and scaled by the hour's `sunK`. A side fades in from the glass, out
   where the light lands, to nothing at its long edges and edge on, and thins at the eye and far
@@ -1345,6 +1347,13 @@ normal and roughness from the materials library (`interiors/materials/library.js
   own start along the grain; colour, relief and roughness move together and are read with the
   unshuffled UVs' gradients (`textureGrad`), so no coarse seam runs along a joint. The hotels'
   parquet (`batched.mjs`) swaps the first `vIMUv / uIMTile` for its own strip, as before.
+- **The boards' lengths (T-4529).** A dealt board still ran the whole floor and the scan came
+  round on it every two metres. A plain floor's boards (a room's face that looks up; never a
+  wall's, a ceiling's, a placed piece's or a printed floor's) are cut to lengths
+  (`surfaces.mjs LENGTHS`): a butt joint about every 0.8 of the tile, moved up to a tenth either
+  way, so a length is 1.2 to 2 m and never longer than the scan; each length takes its own board
+  of the scan and its own start, and the joint is a dark line 3 mm wide, thinned by the pixel's
+  size so it does not crawl far off. `lengthAt` is the same rule for the tests.
 - **A placed piece (T-4529).** An instanced draw starts each instance at its own place in the
   scan (from where it stands; a whole number of boards across the grain), so the chairs round a
   table are not copies of one piece of wood; a `textile` piece scales its UVs with its instance,
@@ -2308,7 +2317,9 @@ views judge only the street front.
 **Matched to the engraving (2026-12-24).** The refit changed the finishes, not the
 architecture, so the 1866 cut still sets the shapes. The balcony circle now ends 7 m from
 the middle of the house and the family circle 5 m; the parquet circle still runs to the
-boxes. The bare wall between carries tall round-headed panels with cartouches, as in the
+boxes. The three circles' fronts sweep round the back of the house as a horseshoe (half an
+ellipse in eight straight runs, set by eye against the cut) where they stood as three straight
+sides, and the parquet's 350 chairs stand in twelve rows inside it. The bare wall between carries tall round-headed panels with cartouches, as in the
 cut, and every box has a pair of curtains looped back under a valance. The circle fronts
 are Sheahan’s white and gold wire-work over the dim circle behind, with a crimson cushion.
 From the 1871 report: the parquet chairs are dyed crimson and the circles’ sofas scarlet

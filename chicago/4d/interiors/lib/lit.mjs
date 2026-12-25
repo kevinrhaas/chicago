@@ -306,19 +306,31 @@ export function patchShader(shader, uniforms, { sun = false, room = false } = {}
   return shader;
 }
 
-/** The sun shafts' brightness: what the air of a shaft's side adds to the picture at its brightest,
- * a linear value before the display's encoding (0.02 is about 0.15 of white on the screen). The
- * shafts are not tone mapped: the eye's exposure inside opens by stops for a dim room, and air
- * scaled by it burned out; at 0.05 a row of windows seen along their shafts stacked to white. */
-export const SHAFT_OUT = 0.02;
+/** The sun shafts' brightness: what the air of a shaft's side adds to a black picture at its
+ * brightest, a linear value before the display's encoding (0.03 is about 0.19 of white on the
+ * screen). The shafts are not tone mapped: the eye's exposure inside opens by stops for a dim
+ * room, and air scaled by it burned out. Summed plainly, 0.05 stacked a row of windows to white
+ * and 0.02 still milked a pale wall seen through three shafts (SHAFT_SCREEN). */
+export const SHAFT_OUT = 0.03;
+/** How far a shaft's light is screened and not summed: a side adds its light times
+ * (1 - SHAFT_SCREEN x the picture behind it), so lit air shows in full against a dark dado or a
+ * shadowed nave, at about a third over sunlit plaster (a soft band, where the sum clipped to
+ * white), and a window's own view of the street is not lost behind its beam. */
+export const SHAFT_SCREEN = 0.75;
 
-/** The sun shafts' material: additive, unlit, both sides, its colour the air's own (stageShaft).
- * A side fades in from the glass and out where the light lands, to nothing at its two long edges
- * and where it is seen edge on, so a shaft reads as soft air and never as a box; it thins at the
- * eye (no veil over the room from inside a shaft) and far off (a long row's shafts do not pile up). */
+/** The sun shafts' material: unlit, both sides, its colour the air's own (stageShaft). A side
+ * fades in from the glass and out where the light lands, to nothing at its two long edges and
+ * where it is seen edge on, so a shaft reads as soft air and never as a box; it thins at the eye
+ * (no veil over the room from inside a shaft) and far off (a long row's shafts do not pile up).
+ * It is laid on part screened (SHAFT_SCREEN): the blend keeps the picture behind less the side's
+ * alpha, which the shader sets from the side's own light. Summed, a row of windows' sides
+ * stacked over a pale wall to a milk that hid the windows themselves (the Chamber's stair hall,
+ * 2026-12-24). */
 export function shaftMaterial(THREE) {
   const m = new THREE.MeshBasicMaterial({ color: 0x000000, name: 'interior_sun_shaft', transparent: true,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'attribute vec3 ipShaft;\nvarying vec3 vIPShaft;\nvarying vec3 vIPN;\nvarying vec3 vIPEye;\nvoid main() {')
@@ -326,14 +338,16 @@ export function shaftMaterial(THREE) {
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', 'varying vec3 vIPShaft;\nvarying vec3 vIPN;\nvarying vec3 vIPEye;\nvoid main() {')
       .replace('#include <opaque_fragment>', `float ipFace = abs( dot( normalize( vIPN ), normalize( vIPEye ) ) );
-\tfloat ipEnds = smoothstep( 0.0, 0.1, vIPShaft.x ) * ( 1.0 - smoothstep( 0.55, 1.0, vIPShaft.x ) );
+\tfloat ipEnds = smoothstep( 0.0, 0.3, vIPShaft.x ) * ( 1.0 - smoothstep( 0.55, 1.0, vIPShaft.x ) );
 \tfloat ipSide = sin( 3.14159265 * clamp( vIPShaft.y, 0.0, 1.0 ) );
 \tfloat ipFar = length( vIPEye );
 \tfloat ipReach = smoothstep( 0.6, 3.0, ipFar ) * mix( 1.0, 0.4, smoothstep( 8.0, 24.0, ipFar ) );
 \toutgoingLight *= ipFace * ipEnds * ipSide * vIPShaft.z * ipReach;
-\t#include <opaque_fragment>`);
+\t#include <opaque_fragment>`)
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+\tgl_FragColor.a = ${SHAFT_SCREEN.toFixed(3)} * dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );`);
   };
-  m.customProgramCacheKey = () => 'interior-sun-shaft-5';
+  m.customProgramCacheKey = () => 'interior-sun-shaft-7';
   return m;
 }
 
