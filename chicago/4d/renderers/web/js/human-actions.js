@@ -227,14 +227,16 @@ export const CARRY_ARM = Object.freeze({ swingPerShare: 1.0, minSwing: 0.7, outP
  * the elbows bent near a right angle and swings the arms from the shoulder, further the faster,
  * each with the opposite leg as on the walk: furthest back as its own foot lands, furthest
  * forward as the other does, the elbow opening a little behind and closing in front, the hands
- * loosely closed and coming in toward the middle of the chest as they come forward. No arm
+ * in a gentle fist (`curl`, past a loose hand's 1; the thumb laid over the fingers, `thumb`; the
+ * owner, 2026-12-24: at 0.55 the fingers stood out straight) and coming in toward the middle of
+ * the chest as they come forward. No arm
  * motion was in the running dataset the legs come from: these numbers are reconstructed
  * (liberty L-human-gait-3472), from 28 degrees each way at a jog to 42 at a sprint, about a mean 10 degrees back. A woman in a
  * full skirt swings less.
  */
 export const RUN_ARM = Object.freeze({
   mean_deg: -10, amp_deg: Object.freeze([28, 42]), at_m_s: Object.freeze([2.5, 6.0]),
-  elbow_deg: Object.freeze([82, 94]), elbowSwing_deg: 12, lag: 0.03, curl: 0.55, inward: 0.35, skirt: 0.7,
+  elbow_deg: Object.freeze([82, 94]), elbowSwing_deg: 12, lag: 0.03, curl: 1.15, thumb: 1, inward: 0.35, skirt: 0.7,
 });
 /** A periodic table of 21 values (0..100 % of the cycle, the last repeating the first) at cycle fraction `c`. */
 function cycleAt(table, c) {
@@ -1774,8 +1776,13 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           // release on the return. Let the index start before the little
           // finger at each reversal. Both follow the stride even on a held frame.
           const closing = A.curl + (RUN_ARM.curl - A.curl) * rr + (0.04 - 0.02 * rr) * sweep;
-          curl(s, closing, gw, 0, 'loose', 0.36 * (2 * back - 1));
-          thumbIn(s, 0.8 + 0.1 * clamp((L.handLen - 0.12) / 0.03, 0, 1) + (free ? 0.009 * (1 + release) * L.longHand * (1 - rr) : 0), gw);
+          curl(s, closing, gw, 0, 'loose', 0.36 * (2 * back - 1) * (1 - rr));
+          // The owner, 2026-12-24: runners "hold their fingers out straight ... when people run they put
+          // their hands in a gentle fist". The walk's loose, spread hand gives way to the fist as the run
+          // comes in: the fingers closed together (no cascade, no spread) and the thumb laid over them.
+          if (rr > 1e-3) { handAsk[s].loose *= 1 - rr * Math.min(1, gw); }
+          const thumbWalk = 0.8 + 0.1 * clamp((L.handLen - 0.12) / 0.03, 0, 1) + (free ? 0.009 * (1 + release) * L.longHand * (1 - rr) : 0);
+          thumbIn(s, thumbWalk + (RUN_ARM.thumb - thumbWalk) * rr, gw);
         }
       } else { gaitArm.l = 0; gaitArm.r = 0; }
 
