@@ -18301,6 +18301,33 @@
     "media": "media/a312c452f525ef7a0dbb4f8e99fc0380fe80110491dbc09deb57973fae5921db.glb",
     "bytes": 892260
    }
+  },
+  "long_boiler": {
+   "family": "plant",
+   "size": [
+    3.2,
+    8.3,
+    6.4
+   ],
+   "params": {
+    "style": "long_boiler",
+    "brick": 4
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "A works' long boiler in its brick setting, its iron front and doors to the firing floor, its shell and steam dome over the coping and its uptake to the roof (the Water Works' boiler rooms; the form is reconstructed)"
   }
  },
  "authored_kinds": {
@@ -18317,7 +18344,8 @@
   "gothic_pulpit": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's pulpit on its column; form reconstructed.",
   "font": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's font; form reconstructed.",
   "altar_rail": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, St. Michael's altar rail, in sections; form reconstructed.",
-  "organ_case": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, the Second Presbyterian Church's organ case, a tower either side of the great window (Andreas, vol. 1); form reconstructed."
+  "organ_case": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json church.drawn), never by a kit, and only on a visit that draws the period-furniture collection: T-4599, the Second Presbyterian Church's organ case, a tower either side of the great window (Andreas, vol. 1); form reconstructed.",
+  "brick_boiler": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: the Water Works' boilers (T-4093, Andreas, vol. 2, p. 69), long shells set in brick (their form is reconstructed)."
  },
  "kinds": {
   "almanac": [
@@ -24604,6 +24632,15 @@
      1904
     ],
     "model": "wardrobe"
+   }
+  ],
+  "brick_boiler": [
+   {
+    "years": [
+     1854,
+     1904
+    ],
+    "model": "long_boiler"
    }
   ]
  },

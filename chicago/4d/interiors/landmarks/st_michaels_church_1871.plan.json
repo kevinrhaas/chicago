@@ -6309,7 +6309,7 @@
     24.78
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     4.425,
     0.3
@@ -6334,7 +6334,7 @@
     24.78
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     4.425,
     0.3
@@ -6359,7 +6359,7 @@
     28.58
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     6,
     3
@@ -6384,7 +6384,7 @@
     23.18
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     2.6,
     1.2
@@ -6409,7 +6409,7 @@
     23.18
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     2.6,
     1.2
@@ -6459,7 +6459,7 @@
     22.58
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.2,
     0.8
@@ -6559,7 +6559,7 @@
     26.88
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.4,
     0.8
@@ -6659,7 +6659,7 @@
     26.88
    ],
    "floor_m": 1,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.4,
     0.8

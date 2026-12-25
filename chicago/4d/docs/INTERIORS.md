@@ -2500,6 +2500,17 @@ the street. The room batches include the decorative surfaces, and the walk and
 mesh use the same platform dimensions. The theatre-only rooms stay out of the
 street window atlas.
 
+A seat's `facing_deg` turns from +x toward +z and its `footprint` is [across its front, front to
+back]. So a piece against a room's low-z wall faces 90, against the high-z wall 270, against the
+low-x wall 0 and the high-x wall 180. The Water Works' boilers were written with 0 for +z: each stood
+sideways, through the next one and the walls, and their brick backs shared one plane and flickered
+(T-4529). `node --test tools/test_interiors_overlaps.mjs` holds every seat clear of the walls and of
+the others, and every surface of the rooms clear of sharing a plane with another. The code keeps
+them apart in three places: `models.mjs` sets a piece's own coplanar faces a fraction of a millimetre
+apart (`FACE_STEP_M`) and moves a piece whose side reaches its room's outline 4 mm in (`WALL_CLEAR`:
+a partition has no thickness, so its back showed through the next room's wallpaper), and
+`assemble.mjs` does the same for trim (`TRIM_STEP_M`, `BACK_SET_M`).
+
 Run `node --test tools/test_interiors_landmark.mjs` for placement, openings,
 travel, light and draw counts. After publishing, run
 `node tools/shoot_landmark_interior_1871.mjs /tmp/crosby mobile` or replace

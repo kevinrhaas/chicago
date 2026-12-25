@@ -2898,7 +2898,7 @@
     12.9
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     4.4,
     2.6
@@ -2923,7 +2923,7 @@
     10.6
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.8,
     0.8
@@ -6194,7 +6194,7 @@
     18.19
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     4,
     1.2

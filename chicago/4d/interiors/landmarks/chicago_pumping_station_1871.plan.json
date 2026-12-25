@@ -3678,11 +3678,11 @@
    "piece": "workbench",
    "anchor": "centre",
    "at": [
-    12,
+    16.4,
     2.875
    ],
    "floor_m": 0,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     2.4,
     0.75
@@ -3707,7 +3707,7 @@
     3.125
    ],
    "floor_m": 0,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     1.6,
     0.25
@@ -3728,11 +3728,11 @@
    "piece": "workbench",
    "anchor": "centre",
    "at": [
-    -16,
+    -16.8,
     2.875
    ],
    "floor_m": 0,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     2.4,
     0.75
@@ -3775,19 +3775,19 @@
    "id": "boilers_north_boiler_0",
    "room": "boilers_north",
    "group": "authored",
-   "piece": "boiler",
+   "piece": "brick_boiler",
    "anchor": "centre",
    "at": [
     8.687,
     8.825
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     3.153,
     6.4
    ],
-   "height_m": 2.6,
+   "height_m": 8.3,
    "blocks": true,
    "tags": [
     "boiler"
@@ -3802,19 +3802,19 @@
    "id": "boilers_north_boiler_1",
    "room": "boilers_north",
    "group": "authored",
-   "piece": "boiler",
+   "piece": "brick_boiler",
    "anchor": "centre",
    "at": [
     12.54,
     8.825
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     3.153,
     6.4
    ],
-   "height_m": 2.6,
+   "height_m": 8.3,
    "blocks": true,
    "tags": [
     "boiler"
@@ -3829,19 +3829,19 @@
    "id": "boilers_north_boiler_2",
    "room": "boilers_north",
    "group": "authored",
-   "piece": "boiler",
+   "piece": "brick_boiler",
    "anchor": "centre",
    "at": [
     16.393,
     8.825
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     3.153,
     6.4
    ],
-   "height_m": 2.6,
+   "height_m": 8.3,
    "blocks": true,
    "tags": [
     "boiler"
@@ -3863,7 +3863,7 @@
     14.825
    ],
    "floor_m": 0,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     10.56,
     1.2
@@ -3906,19 +3906,19 @@
    "id": "boilers_south_boiler_0",
    "room": "boilers_south",
    "group": "authored",
-   "piece": "boiler",
+   "piece": "brick_boiler",
    "anchor": "centre",
    "at": [
     -9.313,
     8.825
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     3.153,
     6.4
    ],
-   "height_m": 2.6,
+   "height_m": 8.3,
    "blocks": true,
    "tags": [
     "boiler"
@@ -3933,19 +3933,19 @@
    "id": "boilers_south_boiler_1",
    "room": "boilers_south",
    "group": "authored",
-   "piece": "boiler",
+   "piece": "brick_boiler",
    "anchor": "centre",
    "at": [
     -5.46,
     8.825
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     3.153,
     6.4
    ],
-   "height_m": 2.6,
+   "height_m": 8.3,
    "blocks": true,
    "tags": [
     "boiler"
@@ -3960,19 +3960,19 @@
    "id": "boilers_south_boiler_2",
    "room": "boilers_south",
    "group": "authored",
-   "piece": "boiler",
+   "piece": "brick_boiler",
    "anchor": "centre",
    "at": [
     -1.607,
     8.825
    ],
    "floor_m": 0,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     3.153,
     6.4
    ],
-   "height_m": 2.6,
+   "height_m": 8.3,
    "blocks": true,
    "tags": [
     "boiler"
@@ -3994,7 +3994,7 @@
     14.825
    ],
    "floor_m": 0,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     10.56,
     1.2
@@ -4044,7 +4044,7 @@
     -13.225
    ],
    "floor_m": 5.487,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.8,
     1
@@ -4069,7 +4069,7 @@
     -12.325
    ],
    "floor_m": 5.487,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     0.4,
     0.4
@@ -4094,7 +4094,7 @@
     -13.225
    ],
    "floor_m": 5.487,
-   "facing_deg": 0,
+   "facing_deg": 90,
    "footprint": [
     1.8,
     1
@@ -4119,7 +4119,7 @@
     -12.325
    ],
    "floor_m": 5.487,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     0.4,
     0.4
@@ -4141,10 +4141,10 @@
    "anchor": "centre",
    "at": [
     -5.8,
-    -10.125
+    -10.155
    ],
    "floor_m": 5.487,
-   "facing_deg": 180,
+   "facing_deg": 270,
    "footprint": [
     1.6,
     0.55
@@ -4165,11 +4165,11 @@
    "piece": "bookcase",
    "anchor": "centre",
    "at": [
-    -8.6,
-    -11.425
+    -8.74,
+    -12.425
    ],
    "floor_m": 5.487,
-   "facing_deg": 270,
+   "facing_deg": 0,
    "footprint": [
     1.4,
     0.45

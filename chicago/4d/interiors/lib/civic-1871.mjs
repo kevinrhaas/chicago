@@ -326,16 +326,16 @@ export function courtHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     const cxr = (x0 + x1) / 2, czr = (z0 + z1) / 2, alongX = x1 - x0 >= z1 - z0;
     const side = Math.ceil((n - 2) / 2), len = Math.min(side * 0.62 + 0.4, (alongX ? x1 - x0 : z1 - z0) - 2.4);
     const step = len / side;
-    seat(`${rid}_table`, rid, level, 'long_table', [cxr, czr], alongX ? 0 : 90, [len, 1.0], 0.76, ['table', 'jury']);
+    seat(`${rid}_table`, rid, level, 'long_table', [cxr, czr], alongX ? 90 : 0, [len, 1.0], 0.76, ['table', 'jury']);
     let k = 0;
     for (const sgn of [-1, 1]) for (let i = 0; i < side && k < n - 2; i++, k++) {
       const u = -len / 2 + step * (i + 0.5), w = sgn * 0.82;
       seat(`${rid}_chair_${k}`, rid, level, 'office_chair', alongX ? [cxr + u, czr + w] : [cxr + w, czr + u],
-        alongX ? (sgn < 0 ? 0 : 180) : (sgn < 0 ? 90 : 270), [0.5, 0.5], 1.0, ['chair', 'jury']);
+        alongX ? (sgn < 0 ? 90 : 270) : (sgn < 0 ? 0 : 180), [0.5, 0.5], 1.0, ['chair', 'jury']);
     }
     for (const sgn of [-1, 1]) seat(`${rid}_chair_end_${sgn > 0 ? 1 : 0}`, rid, level, 'office_chair',
       alongX ? [cxr + sgn * (len / 2 + 0.5), czr] : [cxr, czr + sgn * (len / 2 + 0.5)],
-      alongX ? (sgn < 0 ? 90 : 270) : (sgn < 0 ? 0 : 180), [0.5, 0.5], 1.0, ['chair', 'jury']);
+      alongX ? (sgn < 0 ? 0 : 180) : (sgn < 0 ? 90 : 270), [0.5, 0.5], 1.0, ['chair', 'jury']);
   }
   // a gas pendant to each quarter of the room and one under the dome's light
   for (const [x, z] of [[cx, 0], [cx - 3.5, -7.5], [cx + 3.5, -7.5], [cx - 3.5, 7.5], [cx + 3.5, 7.5]]) {
