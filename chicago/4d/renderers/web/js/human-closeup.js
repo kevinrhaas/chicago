@@ -58,7 +58,7 @@ export const CLOSEUP = Object.freeze({
   // are `along_per_m` long and `across_per_m` fine (noise cells a metre). A fringe undercoat takes
   // `undercoat` of the cards' colour. A cap's outline thins to `thin` at most: it never recedes.
   // A fringe's undercoat (a loose hull under a hat) is cut back fully over `fringe_reach_cm`.
-  edge: Object.freeze({ bare_cm: 0.8, over_cm: 1.0, lift_cm: 6, scalp_cm: 1.2, reach_cm: 0.8, thin: 0.45, fringe_reach_cm: 1.4, across_per_m: 900, along_per_m: 90, undercoat: 0.82 }),
+  edge: Object.freeze({ bare_cm: 0.8, over_cm: 1.0, lift_cm: 6, scalp_cm: 1.2, square_cm: 0.5, reach_cm: 0.8, thin: 0.35, fringe_reach_cm: 1.4, across_per_m: 900, along_per_m: 90, undercoat: 0.82 }),
   // The collar's top edge stands `gap_m` off the neck; `ease` of the way there; its height smoothed
   // over `smooth` passes of half its neighbours'; the row below takes `follow` of the move.
   collar: Object.freeze({ gap_m: 0.004, layer_m: 0.002, ease: 0.85, pull_m: 0.006, smooth: 4, follow: 0.5, reach_m: 0.05 }),
@@ -157,9 +157,10 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
  * Per skin vertex: (lash line, socket shade, hair root nearness), each 0..1; the root channel
  * runs on to 2 on scalp a cap stands over. `roots` is a flat
  * array of root points in the same metric frame as the skin's bind pose; skin a cap covers
- * (`cover`, capCover) is a root itself.
+ * (`cover`, capCover) is a root itself, unless `grows` is false (a fringe's undercoat under a hat
+ * hangs over the ears and cheeks, where no hair grows).
  */
-export function bakeCloseup(skin, root, roots, S = metric(skin, root), cover = null) {
+export function bakeCloseup(skin, root, roots, S = metric(skin, root), cover = null, { grows = true } = {}) {
   const f = headFrame(skin, root);
   const out = new Float32Array(S.count * 3);
   if (f) {
@@ -188,7 +189,7 @@ export function bakeCloseup(skin, root, roots, S = metric(skin, root), cover = n
     }
   }
   const all = [...(roots ?? [])];
-  if (cover) for (let i = 0; i < S.count; i++) if (cover[i] === 1 || cover[i] === 2) all.push(S.P[3 * i], S.P[3 * i + 1], S.P[3 * i + 2]);
+  if (cover && grows) for (let i = 0; i < S.count; i++) if (cover[i] === 1 || cover[i] === 2) all.push(S.P[3 * i], S.P[3 * i + 1], S.P[3 * i + 2]);
   if (all.length) {
     const near = nearest(all, 0.01), R = CLOSEUP.roots;
     for (let i = 0; i < S.count; i++) {
@@ -210,7 +211,7 @@ export function bakeCloseup(skin, root, roots, S = metric(skin, root), cover = n
           const k = 1 - d2 / r2;
           w += k; if (cover[j] === 2) scalp += k;
         }
-        const under = smooth(0.2, 0.75, w ? scalp / w : 0);
+        const under = smooth(0.45, 0.9, w ? scalp / w : 0);
         if (under > 0) out[3 * i + 2] = 1 + under;
       }
     }
@@ -232,9 +233,10 @@ const SKIN_FRAGMENT = `
     diffuseColor.rgb *= mix( vec3( 1.0 ), chiH08Socket, chiH08.y * h.y );
     float speck = smoothstep( 0.35, 0.75, chiSkinNoise( vChiSkinP * chiH08.w ) );
     speck = mix( speck, 0.5, smoothstep( 0.02, 0.08, cmPix ) );
-    float under = clamp( h.z - 1.0, 0.0, 1.0 );
-    under *= 0.9 + 0.1 * speck;
-    float r = max( min( h.z, 1.0 ) * chiH08.z * ( 0.6 + 0.4 * speck ), under * ${CLOSEUP.roots.under.toFixed(2)} ) * ( 1.0 - chiLikeHair );
+    // Both fall off fast from the hair: a wide fall reads as the hair's shadow on the face.
+    float under = smoothstep( 0.45, 1.0, clamp( h.z - 1.0, 0.0, 1.0 ) ) * ( 0.9 + 0.1 * speck );
+    float grown = min( h.z, 1.0 ); grown *= grown * grown;
+    float r = max( grown * chiH08.z * ( 0.6 + 0.4 * speck ), under * ${CLOSEUP.roots.under.toFixed(2)} ) * ( 1.0 - chiLikeHair );
     diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ${CLOSEUP.roots.shade.toFixed(2)}, chiH08Root, ${CLOSEUP.roots.toward.toFixed(2)} ), r );
   }
 `;
@@ -373,13 +375,18 @@ export function capCover(S, C, { full = true } = {}) {
     const [, d] = onCap(x, y, z, 3);
     if (d > 0.06) continue;
     const nx = S.N[3 * i], ny = S.N[3 * i + 1], nz = S.N[3 * i + 2];
-    let covered = 0;
+    let covered = 0, square = 0;
     // Walk out along the normal: the cap stands over this skin if its surface passes within
-    // `over_cm` of that line anywhere up to `lift_cm` out.
-    for (let t = stride * 0.5; t <= lift && !covered; t += stride) covered = onCap(x + nx * t, y + ny * t, z + nz * t, 1)[1] < aside ? 1 : 0;
-    // Scalp only where the cap lies close on it: skin a full cap merely overhangs (a temple
+    // `over_cm` of that line anywhere up to `lift_cm` out, and squarely over it within `square_cm`.
+    for (let t = stride * 0.5; t <= lift && !square; t += stride) {
+      const near = onCap(x + nx * t, y + ny * t, z + nz * t, 1)[1];
+      if (near < aside) covered = 1;
+      if (near < E.square_cm / 100) square = 1;
+    }
+    // Scalp only where the cap lies close and squarely on it (its tint must end inside the cap's
+    // outline, or it reads as the hair's shadow on the brow): skin a full cap merely overhangs (a temple
     // under a pompadour) is seen from the front, and stays skin.
-    out[i] = covered ? (full && d < E.scalp_cm / 100 ? 2 : 1) : (d < E.bare_cm / 100 ? 1 : 0);
+    out[i] = covered ? (full && square && d < E.scalp_cm / 100 ? 2 : 1) : (d < E.bare_cm / 100 ? 1 : 0);
   }
   return out;
 }
@@ -607,7 +614,7 @@ export function refineCloseup(scene, { hair = null } = {}) {
   const roots = cardRoots(hair?.face);
   const cardColour = hair?.mesh?.material?.color ?? hair?.face?.material?.color ?? null;
   const colour = cardColour ? [cardColour.r, cardColour.g, cardColour.b] : [0.06, 0.045, 0.035];
-  const bake = bakeCloseup(skin, scene, roots, S, cover);
+  const bake = bakeCloseup(skin, scene, roots, S, cover, { grows: covering === cap });
   for (let i = 0; i < bake.length; i += 3) { if (bake[i] > 0.05) done.lash++; if (bake[i + 2] > 0.05) done.roots++; }
   const g = wrap(skin.geometry);
   g.setAttribute('chiH08', new THREE.Float32BufferAttribute(bake, 3));
