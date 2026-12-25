@@ -1029,6 +1029,8 @@ step "The Great Fire's buildings come down in pieces: a frame house's roof falls
   node tools/test_fire_collapse.mjs
 step "The burnt district's streets burn with the fire: plank walks char and go to ash, kerbs, flags and roads are smoked and strewn, wires are cut and most poles burnt down where the front has passed and not before; the burn texture matches the fire map's clock; the far twins of the named buildings keep the soot flag (Kevin 2026-12-11)" \
   node tools/test_fire_ground.mjs
+step "The Great Fire's night: clouds lose the Moon's light under a city alight, a pall of smoke down the gale, the fire's light on every wall and the cool key given up beside it, banks of smoke with round billows, embers, rubble, wall stubs and dead lamps on the burnt ground, yellow gaslight in 1871 (T-4631)" \
+  node tools/test_fire_look_t4631.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Walking up a flight the eye glides up the line of the nosings, not a riser at a time, and settles on the landing; a lone curb keeps its quick ease (Kevin 2026-12-17, the Palmer guest stair filmed)" \
@@ -5598,6 +5600,9 @@ selftest "…and its own checks fire when broken" \
 
 selftest "1871 Great Fire picture harness keeps its stands inside the fire" \
   node tools/qa_city_fire_1871.mjs --self-test
+
+selftest "The Great Fire's night pictures (T-4631) read a white cloud and a hard horizon line as such" \
+  node tools/qa_fire_look_t4631.mjs --self-test
 
 # T-3751 (the owner, 2026-11-26: "Ensure the visual state of the environment corresponds to the
 # chronology and events described in the narration"): each Great Fire stop's landmark is burning,

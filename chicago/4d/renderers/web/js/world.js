@@ -115,6 +115,8 @@ export const VEIL_LIFT = 1.15;
  * exposure it did plus the fill, which is only ever brighter in shade.
  */
 const BASE_EXPOSURE = 0.95;
+/** T-4631: the share of the night sky's fill a city alight takes, beside the fire (setFireKey). Reconstructed. */
+export const FIRE_FILL_TAKE = 0.6;
 const MAX_BRIGHTNESS_STOPS = 2;
 /** T-3428: the share of the aid's stops each of the three takes. */
 const BRIGHT_EXPOSURE_SHARE = 0.5;
@@ -1289,7 +1291,17 @@ ${SKY_COMPOSITE_GLSL}
   // T-4161: a lightning flash lights the town from the whole sky for a moment; by night it is
   // most of the light there is, by day a lift a storm's gloom makes plain.
   const flashLift = () => (flash > 0 ? 1 + flash * (2.5 + 14 * (grade?.night ?? 0)) : 1);
-  const envNow = () => ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill() * flashLift() * coal.fill;
+  // T-4631: what a city alight leaves of the night key (1: all of it; setFireKey), and of the
+  // night sky's blue fill with it (FIRE_FILL_TAKE of what the key gives up: a wall turned from
+  // the fire stood lavender in it; city-fire.js lights it from the lit smoke instead).
+  let fireKey = 1;
+  const fireFill = () => 1 - FIRE_FILL_TAKE * (1 - fireKey);
+  // The key as it stands: the scene's own, less the coal smoke's share (T-4180), then the fire's.
+  const setKey = () => {
+    light.intensity = keyIntensity * coal.sun;
+    light.intensity *= fireKey;
+  };
+  const envNow = () => ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill() * fireFill() * flashLift() * coal.fill;
   const skyNow = () => sceneSkyExposure * skyHold() * (flash > 0 ? 1 + flash * (1.5 + 8 * (grade?.night ?? 0)) : 1);
   const exposureNow = () => BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt * indoorExposure();
   // T-3428: the aid's fill lift, and what the sky and the haze are scaled by so they
@@ -1359,8 +1371,8 @@ ${SKY_COMPOSITE_GLSL}
       light.color.copy(nightColor);
       keyIntensity = NIGHT_KEY * grade.nightK * grade.moonKey;
     }
-    // T-4180: what of the key the 1871 coal smoke leaves (1 elsewhere)
-    light.intensity = keyIntensity * coal.sun;
+    // T-4180: what of the key the 1871 coal smoke leaves (1 elsewhere); T-4631: and the Great Fire
+    setKey();
     // T-4162: the clouds take the Moon's light while it is up (sky-clouds.js lightNow), as
     // strong against the noon sun as the night key is: a moonlit cloud is as bright as a
     // moonlit wall.
@@ -1381,7 +1393,7 @@ ${SKY_COMPOSITE_GLSL}
     // value. Exactly 1 whenever the sun is fully up and the fill whole.
     let display = 1;
     if (grade.sunK < 1 || grade.fillK < 1) {
-      const flat = light.intensity * Math.max(0, Math.sin(keyElevation * DEG)) + 0.9 * grade.fillK;
+      const flat = keyIntensity * coal.sun * Math.max(0, Math.sin(keyElevation * DEG)) + 0.9 * grade.fillK;   // T-4631: the hour's key, whatever a fire leaves of it
       const ref = SUN_INTENSITY * 0.5 + 0.9;
       display = Math.min(1, Math.pow(Math.max(0, flat / ref) * grade.adapt, 1 / 2.2));
     }
@@ -1460,7 +1472,7 @@ ${SKY_COMPOSITE_GLSL}
         && n.tint.every((v, i) => v === coal.tint[i])) return false;
       Object.assign(coal, n);
       if (scene.fog) scene.fog.density = hazeDensityNow();
-      light.intensity = keyIntensity * coal.sun;
+      setKey();
       light.shadow.intensity = coal.shadow;
       scene.environmentIntensity = envNow();
       groundMat.color.copy(groundRadianceFor(keyElevation, grade.fillK));
@@ -1468,6 +1480,23 @@ ${SKY_COMPOSITE_GLSL}
       return true;
     },
     get coalSmoke() { return { ...coal, tint: coal.tint.slice() }; },
+    /**
+     * T-4631: the share of the key light a city alight leaves, 0..1 (1: all of it). By night the
+     * key is the Moon's or the walkable night's cool light from the south-east; beside the Great
+     * Fire the eye is full of the fire and sees none of it, and the walls it lit stood cold
+     * blue-grey between orange neighbours (the walkthrough of 2026-12-24, the Court House wing).
+     * city-fire.js says how much is left, each frame, and puts its own light in its place.
+     * Stepped (1/50), so a steady fire writes nothing; the hour's own key is untouched.
+     */
+    setFireKey(k) {
+      const v = Math.round(Math.min(1, Math.max(0, Number.isFinite(Number(k)) ? Number(k) : 1)) * 50) / 50;
+      if (v === fireKey) return false;
+      fireKey = v;
+      setKey();
+      scene.environmentIntensity = envNow();
+      return true;
+    },
+    get fireKey() { return fireKey; },
     /**
      * T-4161: a lightning flash, 0 (none) to 1 (a near strike): the sky's fill and the sky itself
      * lifted for its moment (lightning.js drives the envelope). Two uniforms; cheap each frame.

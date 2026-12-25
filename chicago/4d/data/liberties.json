@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1871,
+  "count": 1872,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -110563,11 +110563,49 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-25."
+          "text": "2026-12-25. @@REC@@"
         }
       ],
       "work_refs": [
         "T-4638"
+      ]
+    },
+    {
+      "id": "L-1871-fire-look-4631",
+      "title": "The Great Fire's night: a pall of smoke over a dark sky, the fire's light on every wall, the burnt ground left smouldering, and yellow gaslight",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's walkthrough of 2026-12-24 found bright daytime clouds over the fire at 1:30 and 3:30 am, the fire sky from the air \"a flat orange band that ends in a hard straight line above a dark city\", the smoke thin leaning ribbons, walls that ignored the firelight and stood cold blue-grey beside orange neighbours, the burnt district clean dark ground with neat rectangles and its gas lamps still lit, and gaslight cold white. The acceptance: at any fire hour the sky is night with smoke lit from below, from the ground and from the air, with no daytime cloud and no straight edge; smoke rolls as a mass that leans with the wind; every wall in reach of the fire takes its light; burnt ground shows rubble, standing wall fragments, embers and smoke, with its lamps out; gaslight is warm. the walkthrough's sky clouds code takes the Moon's light off the clouds as the city burns (93 % of it once the fire is big), in the sky and in the water's picture of it. the walkthrough's city fire code draws the fire's glow as lit haze that hides the night behind it (added to the sky it went pale pink), a pall of smoke 420 m up over the burning ground and down the gale from it, near black and lit orange from below, and, from over the roofs, the same haze along the horizon on the sky's side and the far city's; it lights every wall and roof from the lit smoke overhead (a light from the whole sky, no shadow) and gives up to 92 % of the night's cool key light and up to 60 % of the blue sky's fill for it beside the fire (the walkthrough's world code `setFireKey`, fire fill take); it sends one broad bank of smoke up from each 240 m of ground alight and a low grey one from ground already burnt (both thin out as the visitor walks in under them, where a flat sheet of smoke would show its edge), keeps embers in a burnt lot's ash while its ruin smokes (none after the rain), and burns the landmarks' own grounds to cinders with their buildings; the walkthrough's city context code does the same for the bare ground between the lots (the lumber district's yards, open lots), which stood pale and clean from the air. the walkthrough's fire front code counts a column's billows up its widening length, so they are round at its top as at its foot. the walkthrough's fire ruins code lays, on the fire night itself, a charred heap, lying timbers and a few standing posts on each burnt frame lot and two or three stepped corner stubs of wall where a brick or stone building's walls came down, with beds of embers on each heap while its ruin smokes and a soft glow in the air over each bed (flat on the heap, a bed is a sliver from the street), out to 460 m about the visitor (340 m at Balanced, 190 m on a phone). the walkthrough's street furniture code puts out the halo and pool of every lamp the fire has reached, burns 1871's gas yellow, and turns its lantern panes and halos down (0.4 and 0.45 against 1.4 and 1.1), since pane and halo together drew white whatever the flame's colour."
+        },
+        {
+          "label": "Not invented",
+          "text": "the gale from the south-west that the pall and the banks lean down (Andreas vol. 2 p. 727; the 1871 fire data wind); where and when each building burns and falls and when the rain came (the fire map, unchanged); that the smoke had not cleared nor the cellars stopped burning for days after (Colbert and Chamberlin p. 324, as the 1871 after data cites it for the after-fire roam's cellars); that the night had no Moon until a waning crescent rose at 00:33 on 9 October (the sky's own ephemeris, the sky ephemeris test); that the street lamps burned coal gas."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the pall's height, width, reach (6.5 km to 1/e), billows and colours; how much of the Moon's light the clouds and walls lose and how near the fire; the strength and colour of the light from the lit smoke; the banks' sizes and the burnt ground's smoke; how long and how many embers a lot and a heap keep, and the size and strength of their glow; that bare ground burns to cinders like a yard; every heap, timber, post and wall stub on the burnt lots, their counts and sizes (a wall stub 2 to 9 m high, 2.5 to 7 m long); that every lamp in the fire is out at once; the gaslight's colour, drawn at about 2,800 K (an open fish-tail flame is nearer 2,000 K: drawn less red so that it tells from the fire), and its lanterns' brightness."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a drawing or description made on the night, of the sky's colour and the smoke's height, would set the pall; the photographs of the days after (already used for the after-fire roam) show ruins cold, not on the night. A measured spectrum of an 1870s street burner would set the lamp colour."
+        },
+        {
+          "label": "Review",
+          "text": "the fire roam at the Court House (e 586, n -399, 01:30), the Water Works (e 1090, n 1100, 03:30), 80 m over DeKoven Street (e -319, n -2150, 21:45), 220 m over downtown (e 900, n -200, 01:30), 120 m over the burnt West Side (e -100, n -1900, 03:30) and in DeKoven Street at 03:30 and 21:45 (e -319, n -1975), and Lake Street on an ordinary night at 22:00, at Full and at Light on a 390x780 phone: node the qa fire look t4631 tool; node the fire look t4631 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25 (T-4631)."
+        }
+      ],
+      "work_refs": [
+        "T-4631"
       ]
     },
     {
