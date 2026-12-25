@@ -25,6 +25,7 @@
 // usual litter"), the McLaughlins in the front house and the O'Learys behind. Rooms and furniture
 // are reconstructed.
 import { planner, openings, drawOrder, faceAt, rect, bounds, r3, REC } from './civic-1871.mjs';
+import { engineMeasures, binPosts, measureAt } from './works-decor.mjs';
 
 const ANDREAS_WW = 'andreas_1885_v2_water_works';
 const ANDREAS = 'andreas_1885_v2';
@@ -178,6 +179,13 @@ export function pumpingStation({ sidecarOf, library, WALL_M, SCHEMA }) {
     { id: 'pittsburgh', x: -6.4, scale: 1.12, label: 'The Pittsburgh engine (1871), nearly ready' },
     { id: 'old_east', x: -15.2, scale: 0.72, label: 'Engine of the old works' },
   ].map((e) => ({ ...e, z: ez }));
+  // T-4093 follow-up: each engine's floor, bed, rail, flywheel and pedestals, held off the walk (a
+  // visitor walked through the engines): the engineer's boarded floor round the bed, black with oil
+  // (reconstructed; the room's paving is brick)
+  for (const e of engines) {
+    const m = engineMeasures(e, centre);
+    seat(`${e.id}_bed`, 'engine_room', 0, 'grease_stain', [r3((m.x0 + m.x1) / 2), r3((m.z0 + m.z1) / 2)], 0, [r3(m.z1 - m.z0), r3(m.x1 - m.x0)], 0.01, ['wear', 'engine']);
+  }
   // a workbench, the engineers' tool rack and oil cans on the aisles; the boilers and their coal
   seat('bench_w', 'aisle_n', 0, 'workbench', [12, MB - 0.45], 180, [2.4, 0.75], 0.9, ['bench']);
   seat('tools_w', 'aisle_n', 0, 'tool_rack', [8.6, MB - 0.2], 180, [1.6, 0.25], 1.6, ['rack']);
@@ -307,6 +315,16 @@ export function galenaElevator({ sidecarOf, library, WALL_M, SCHEMA }) {
     seat(`teller_desk_${i}`, 'scale_floor', 3, 'standing_desk', [r3(L.x - 2.6), r3(L.z + 3.2)], 90, [1.2, 0.6], 1.1, ['desk'], [TROLLOPE]);
     seat(`teller_stool_${i}`, 'scale_floor', 3, 'high_stool', [r3(L.x - 3.2), r3(L.z + 3.2)], 90, [0.4, 0.4], 0.75, ['stool']);
   }
+  // T-4093 follow-up: the machinery's floor held off the walk (a visitor walked through the legs,
+  // the posts, the measures and the garners): the boards round each worn and grimed with grain dust
+  const wf = P.rooms.find((r) => r.id === 'working_floor');
+  for (const [k, [x, z]] of binPosts(wf, P.stairs).posts.entries()) seat(`post_wear_${k}`, 'working_floor', 0, 'stand_wear', [r3(x), r3(z)], 0, [0.5, 0.5], 0.01, ['wear']);
+  for (const L of legs) seat(`${L.id}_boot_wear`, 'working_floor', 0, 'floor_wear', [L.x, r3(L.z - 0.05)], 0, [1.3, 1.7], 0.01, ['wear']);
+  for (const L of legs.filter((l) => l.head)) {
+    const m = measureAt(L), gz = L.z + 2.3;
+    seat(`${L.id}_scale_wear`, 'scale_floor', 3, 'floor_wear', [r3((m.x0 + m.x1) / 2), r3((m.z0 + m.z1) / 2)], 0, [r3(m.z1 - m.z0), r3(m.x1 - m.x0)], 0.01, ['wear']);
+    seat(`${L.id}_garner_wear`, 'garner_floor', 4, 'floor_wear', [r3(L.x + 0.05), r3((L.z - 0.5 + gz + 1.05) / 2)], 0, [r3(gz + 1.05 - L.z + 0.5), 2.2], 0.01, ['wear']);
+  }
   seat('drive_shaft', 'garner_floor', 4, 'line_shafting', [r3((CX0 + CX1) / 2), r3(CZ0 + 0.6)], 0, [r3(CX1 - CX0 - 1.0), 0.4], 0.5, ['shafting']);
   seat('engine', 'engine_house', 0, 'steam_engine', [r3((X1 + EX1) / 2 + 0.8), r3(EZ0 + 2.0)], 0, [3.4, 1.6], 1.8, ['engine']);
   seat('boiler', 'engine_house', 0, 'boiler', [r3((X1 + EX1) / 2 + 0.8), r3(EZ1 - 1.5)], 0, [4.6, 1.9], 2.3, ['boiler']);
@@ -365,8 +383,10 @@ export function olearyCottage({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('rear_kitchen', 0, 'kitchen', "The O'Learys' kitchen", rect(rb[0], RZ, rb[2], rb[3]), { sources: [ANDREAS, MOUNTFORD], ...oil, ceiling: { form: 'flat', height_m: r3(rear.storeys[1] - 0.3) } });
   room('rear_bedroom', 0, 'chamber', "The O'Learys' bedroom", rect(rb[0], rb[1], rb[2], RZ), { sources: [ANDREAS], ...oil, ceiling: { form: 'flat', height_m: r3(rear.storeys[1] - 0.3) } });
   join('rear_kitchen', 'rear_bedroom', [[0.4, RZ], [1.2, RZ]], 'doorway', 2.0);
-  // the McLaughlins' bed against the bedroom's back wall, clear of its door (T-4093 review)
-  P.seat('mclaughlin_bed', 'front_bedroom', 0, 'bedstead', [r3(fb[0] + 0.72), -2.2], 180, [1.35, 1.9], 1.0, ['bed']);
+  // the McLaughlins' bed against the bedroom's back wall, clear of its door (T-4093 review); its head
+  // to that wall and its foot to the street (T-4093 follow-up: facing west it stood 0.23 m into the
+  // side wall, its headboard across the room). A three-quarter bed, 4 ft 4 in by 6 ft 3 in.
+  P.seat('mclaughlin_bed', 'front_bedroom', 0, 'bedstead', [r3(fb[0] + 0.72), r3(fb[3] - 0.99)], 270, [1.32, 1.9], 1.0, ['bed']);
   openings(P, {
     blocks, toPlan, levels, name: "O'Leary cottages", sources: [MOUNTFORD],
     faces: [[0, 'S'], [0, 'E'], [0, 'W'], [1, 'E'], [1, 'N'], [1, 'W']],
@@ -405,18 +425,30 @@ export function olearyBarn({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('stable', 0, 'stable_floor', 'Stable', rect(-X, -Z, X, Z),
     { sources: [ANDREAS], grade: 'inferred', lampsEvery: 0, ceiling: { form: 'open_joists', height_m: r3(barn.storeys[0] - 0.25) } });
   P.lamps.push({ id: 'lantern_1', room: 'stable', kind: 'lantern', fixed: true, at: [0.3, 1.85, -0.6], tags: ['kerosene'], ...REC });
-  // several cows in stalls along the west wall, the horse's stall on the east, the calf loose
+  // several cows in stalls along the west wall, the horse's stall on the east, the calf loose.
+  // T-4093 follow-up: a stall's open end faces the aisle (facing_deg is the way its front looks, its
+  // depth along it): the cows' stalls faced north and overlapped each other by half a metre, the
+  // horse's faced the north door. A cow's stall 3 ft 7 in wide and 5 ft deep, a horse's 4 ft 7 in by
+  // 6 ft 3 in (the barn is 14 by 18 feet inside); the aisle between them about 2 ft 9 in.
   for (let i = 0; i < 4; i++) {
-    seat(`cow_stall_${i}`, 'stable', 0, 'horse_stall', [r3(-X + 0.85), r3(-Z + 0.65 + i * 1.18)], 270, [1.15, 1.7], 1.4, ['stall', 'cow'], [ANDREAS]);
+    seat(`cow_stall_${i}`, 'stable', 0, 'horse_stall', [r3(-X + 0.76), r3(-Z + 0.62 + i * 1.14)], 0, [1.1, 1.52], 1.35, ['stall', 'cow'], [ANDREAS]);
   }
-  seat('horse_stall', 'stable', 0, 'horse_stall', [r3(X - 0.8), 0.55], 90, [1.3, 1.6], 1.5, ['stall', 'horse'], [ANDREAS]);
-  seat('feed', 'stable', 0, 'feed_bin', [0.05, r3(-Z + 0.35)], 0, [0.8, 0.6], 0.8, ['feed']);
-  seat('hay', 'stable', 0, 'hay', [r3(X - 0.45), r3(Z - 0.45)], 90, [0.8, 0.7], 0.8, ['hay'], [ANDREAS]);
+  seat('horse_stall', 'stable', 0, 'horse_stall', [r3(X - 0.95), 0.55], 180, [1.4, 1.9], 1.5, ['stall', 'horse'], [ANDREAS]);
+  seat('feed', 'stable', 0, 'feed_bin', [-0.25, r3(-Z + 0.3)], 90, [0.7, 0.55], 0.8, ['feed']);
+  // the hay forked down from the loft lies in the corner by the north door, clear of its way
+  seat('hay', 'stable', 0, 'hay', [r3(-X + 0.45), r3(Z - 0.4)], 0, [0.7, 0.8], 0.8, ['hay'], [ANDREAS]);
   seat('pail_1', 'stable', 0, 'pail', [r3(X - 0.3), -1.2], 0, [0.3, 0.3], 0.3, ['pail']);
-  seat('pail_2', 'stable', 0, 'stable_bucket', [-0.4, 1.4], 0, [0.35, 0.35], 0.35, ['pail']);
-  seat('fork', 'stable', 0, 'pitchfork', [r3(X - 0.1), -0.4], 90, [0.2, 1.4], 1.8, ['fork']);
-  seat('pegs', 'stable', 0, 'harness_pegs', [r3(X - 0.08), 1.6], 90, [1.0, 0.15], 1.6, ['harness']);
-  seat('litter', 'stable', 0, 'straw', [0.0, 0.2], 0, [1.3, 2.4], 0.05, ['litter'], [ANDREAS]);
+  seat('pail_2', 'stable', 0, 'stable_bucket', [r3(X - 0.35), -2.15], 0, [0.35, 0.35], 0.35, ['pail']);
+  // the fork and the harness hang on the east wall (they stood stretched along the floor)
+  seat('fork', 'stable', 0, 'pitchfork', [r3(X - 0.06), -0.75], 180, [0.3, 0.1], 1.6, ['fork']);
+  Object.assign(P.seats.at(-1), { anchor: 'hung', mount_m: 0.1, blocks: false });
+  seat('pegs', 'stable', 0, 'harness_pegs', [r3(X - 0.06), 1.75], 180, [1.0, 0.1], 0.6, ['harness']);
+  Object.assign(P.seats.at(-1), { anchor: 'hung', mount_m: 1.25, blocks: false });
+  // "the usual litter": straw trodden flat on the floor, under foot, not a heap across the aisle
+  seat('litter', 'stable', 0, 'straw_litter', [-0.25, 0.1], 90, [0.9, 3.6], 0.01, ['litter'], [ANDREAS]);
+  P.seats.at(-1).blocks = false;
+  // the hay dropped through the hatch at the ladder's foot, which keeps a visitor off the ladder
+  seat('hay_fall', 'stable', 0, 'straw_litter', [r3(X - 0.5), r3(Z - 0.72)], 180, [0.7, 0.6], 0.01, ['litter']);
   openings(P, {
     blocks, toPlan, levels, name: "O'Leary barn", sources: [],
     faces: [[0, 'S'], [0, 'N']],
@@ -431,7 +463,10 @@ export function olearyBarn({ sidecarOf, library, WALL_M, SCHEMA }) {
     grade: 'reconstructed', sources: [ANDREAS],
     footprint: { width_m: r3(2 * X), depth_m: r3(2 * Z), eave_m: r3(barn.storeys[0] + barn.storeys[1]) },
     walk_cell_m: 0.1, levels, rooms: P.rooms, portals: P.portals, stairs: P.stairs, lamps: P.lamps,
-    slots: [], fittings: [], seats: P.seats, loft: { ladder: [r3(X - 1.15), 0, r3(Z - 0.3)], hatch: rect(r3(X - 1.9), r3(Z - 0.9), r3(X - 1.0), r3(Z - 0.1)) },
+    slots: [], fittings: [], seats: P.seats,
+    // the ladder to the loft in the north-east corner beside the horse's stall (it stood in the north
+    // doorway), the hatch over it
+    loft: { ladder: [r3(X - 0.62), 0, r3(Z - 0.72)], hatch: rect(r3(X - 1.2), r3(Z - 1.2), r3(X - 0.3), r3(Z - 0.25)) },
   };
   return { id, front: 'S', wall_m: WALL_M, box: BOX, plan };
 }
