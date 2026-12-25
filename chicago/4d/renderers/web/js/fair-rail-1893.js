@@ -8,6 +8,7 @@ import { terminalSheds } from './terminal-sheds-1893.js';
 import { intramural } from './intramural-1893.js';
 import { alleyRun } from './alley-run-1893.js';
 import { icTerminalRun } from './ic-terminal-run-1893.js';
+import { terminalYardQuads } from './terminal-yard-1893.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -22,7 +23,7 @@ const icHalf=14.75;
 // a mipmapped strip here carries all the tie tops and their shadows. The
 // extruded rails stay visible even when the individual ties blend together.
 function surface(kind,light) {
-  const stone=kind==='stone', open=kind==='open';
+  const stone=kind==='stone', open=kind==='open', cinder=kind==='cinder';
   const size=light?128:256, pixels=new Uint8Array(size*size*4);
   let seed=1893;
   const jitter=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
@@ -30,7 +31,12 @@ function surface(kind,light) {
   for (let j=0;j<size;j++) for (let i=0;i<size;i++) {
     const u=i/size,v=j/size;
     let rgb, lightness, alpha=255;
-    if (stone) {
+    if (cinder) {
+      // T-4615: the Terminal yard's filled ground, 4 m to the repeat: dark cinders with
+      // paler ash trodden into them (the tone is back-yards.js' earth_and_cinders).
+      rgb=[78,73,67];
+      lightness=jitter()*46+9*Math.sin(u*37+v*11)*Math.sin(v*29-u*7);
+    } else if (stone) {
       const course=Math.floor(v*8), brick=u*4+(course%2)*.5;
       const seam=Math.min(brick%1,v*8%1);
       rgb=[150,135,116];
@@ -207,6 +213,57 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[],{icR
       if (spur&&sign===1&&ic.at(mid).n<-11228&&ic.at(mid).n>-11356) continue;
       span(g,a,b,x-.19,x+.19,-.025,.32,bridge?IRON:STONE);
       span(g,a,b,x-.24,x+.24,.32,.45,bridge?DARK:'#c6b8a0');
+    }
+  }
+
+  // T-4618: the bridge over the Midway was a bare dark slab between the two walls. Arnold
+  // & Higinbotham, Official Views 98, shows a pale structure of several bays closing the
+  // Midway's east end. Painted plate girders now face the bridge, floor beams cross under
+  // it, a row of posts stands before each wall, clear of the walks, and each wall has its seat.
+  // The count of bays, the sections and the paint are estimates (L-1893-ic-midway-4618).
+  const midway=cuts.find(c=>c.id==='midway_spine');
+  if (midway) {
+    const PAINT='#e4dccb', SEAT='#c6b8a0', deep=-1.9;
+    const sec=s=>{ const p=ic.at(s); return (x,y)=>pt(p,x,bed+y); };
+    const from=midway.s-midway.half, to=midway.s+midway.half;
+    const steps=light?5:10;
+    for (let i=0;i<steps;i++) {
+      const a=sec(from+(to-from)*i/steps), b=sec(from+(to-from)*(i+1)/steps);
+      for (const sign of sides) {
+        const x=icHalf*sign;
+        span(g,a,b,x-.07,x+.07,deep,.45,PAINT);
+        for (const y of [deep,.33]) span(g,a,b,x-.24,x+.24,y,y+.12,PAINT);
+      }
+    }
+    const ribs=light?10:20;
+    for (let i=0;i<=ribs;i++) {
+      const s=from+(to-from)*i/ribs;
+      const a=sec(s-.045), b=sec(s+.045);
+      for (const sign of sides) {
+        const x=sign*(icHalf+.15);
+        span(g,a,b,x-.09,x+.09,deep+.12,.33,PAINT);
+      }
+      if (i%2===0) span(g,sec(s-.13),sec(s+.13),-icHalf+.1,icHalf-.1,-1.3,-.68,IRON);
+    }
+    for (const s of [from,to]) {
+      const inward=s===from?1:-1;
+      const a=sec(s-.25*inward), b=sec(s+.4*inward);
+      const [p,q]=inward>0?[a,b]:[b,a];
+      span(g,p,q,-icHalf-.22,icHalf+.22,deep-.42,deep,SEAT);
+      for (const sign of sides) span(g,p,q,sign*icHalf-.45,sign*icHalf+.45,-6.25,deep-.42,SEAT);
+    }
+    for (const offset of [-15.4,15.4]) {
+      const s=midway.s+offset, p=ic.at(s), a=sec(s), yaw=Math.atan2(-p.z,p.x);
+      span(g,sec(s-.3),sec(s+.3),-icHalf+.1,icHalf-.1,deep-.38,deep,PAINT);
+      for (let x=-13.5;x<=13.5;x+=light?9:4.5) {
+        const [e,,z]=a(x,0), floor=ground(e,-z), top=bed+deep-.38, h=top-floor;
+        g.box([e,floor+h/2,z],[.42,h,.42],PAINT,yaw);
+        g.box([e,floor+.3,z],[.62,.6,.62],SEAT,yaw);
+        if (!light) g.box([e,top-.12,z],[.6,.24,.6],PAINT,yaw);
+        const corners=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([u,v])=>
+          [e+.31*(p.x*u-p.z*v),0,z+.31*(p.z*u+p.x*v)]);
+        footprint('midway-post',corners,top);
+      }
     }
   }
 
@@ -603,6 +660,28 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[],{icR
     }
   }
   add(g.geometry(),'structure');
+  {
+    // T-4615: cinders from track to track across the Terminal's fan, under the ballast.
+    const xyz=[],uv=[],up=[],tri=[];
+    for (const corners of terminalYardQuads(doc.fair_rail.lines)) {
+      const i=xyz.length/3;
+      for (const [e,n] of corners) { xyz.push(e,ground(e,n)+.085,-n); uv.push(e/4,n/4); up.push(0,1,0); }
+      tri.push(i,i+1,i+2,i,i+2,i+3);
+    }
+    if (tri.length) {
+      const yard=new THREE.BufferGeometry();
+      yard.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+      yard.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      yard.setAttribute('normal',new THREE.Float32BufferAttribute(up,3));
+      yard.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(xyz.length/3).fill(1),1));
+      yard.setIndex(tri);
+      const map=surface('cinder',light);
+      const material=new THREE.MeshStandardMaterial({map,side:THREE.DoubleSide,roughness:.97});
+      material.addEventListener('dispose',()=>map.dispose());
+      confidence?.patch(material);
+      add(yard,'yard',material);
+    }
+  }
   for (const [kind,skin] of [['stone',wall],['ballast',ballast],['open',open]]) {
     const map=surface(kind,light);
     const material=new THREE.MeshStandardMaterial({map,side:THREE.DoubleSide,roughness:.96,

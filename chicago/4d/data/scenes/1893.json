@@ -5,7 +5,9 @@
   "terrain_epoch": "e1893_jackson_park",
   "released": false,
   "lighting": {
-    "local_time": "10:30"
+    "local_time": "10:30",
+    "note": "Mid-morning, 1 July 1893, in local mean solar time at the datum. The sky's fill is drawn at the colour of 12,000 K daylight (lighting.skylight_cct_k, liberty L-skylight-colour-4611): a reconstruction bounded by the CIE daylight locus, not a record of that day's sky.",
+    "skylight_cct_k": 12000
   },
   "layers": [
     "terrain",

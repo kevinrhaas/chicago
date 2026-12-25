@@ -5,10 +5,14 @@ import { createBoardWay, eyeOf, eyeTo } from './board-way.js';
 import { reducedMotion } from './motion.js';
 import { createRideWalk } from './ride-walk.js';
 import { floorsOf } from './ride-floors.js';
+import { CABIN } from './ferris-cabin-1893.js';
 
 const dockSeconds = 6, tourSeconds = 100;
-// Stand by the last east window, facing between the rim and the corner post.
-const seat = car => ({ e:car.e+1.5, n:car.n-3.1, y:car.y+1.55 });
+// T-4619: stand at the sill of the fourth east window, in front of a chair of one's own, so
+// that no window post crosses the view; the first look is between the rim and the next car.
+const seat = car => ({ e:car.e+CABIN.stand.x, n:car.n-CABIN.stand.z, y:car.y+1.55 });
+// Down the aisle between the chairs, then across to the window (and back the same way).
+const aisle = car => ({ e:car.e, n:car.n-CABIN.stand.z, y:car.y+1.55 });
 const hint = label => ({label, action:null});
 
 function platform(w, s) {
@@ -110,7 +114,7 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
     car=at;
     if (face) afoot.stop();
     const q=afoot.seatOf(stand(car),room(car),1.55);
-    eyeTo(walker,{ e:q.e, n:q.n, y:q.y+1.55, bearing:face ? 129 : -s.yaw*180/Math.PI, pitch:face ? -Math.PI/15 : s.pitch },1.55);
+    eyeTo(walker,{ e:q.e, n:q.n, y:q.y+1.55, bearing:face ? CABIN.face_deg : -s.yaw*180/Math.PI, pitch:face ? -Math.PI/15 : s.pitch },1.55);
   }
 
   // A motion-reduced visitor can look freely from one still view.
@@ -139,7 +143,7 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
       const car=held.ride(index,0,'north');
       phase='boarding';
       const line={e:car.e,n:car.n+6.45,y:car.y+eyeHeight()};
-      if (!way.begin({from:eyeOf(walker),nodes:[line,{...line,n:car.n+3.7},seat(car)],endBearing:129})) top();
+      if (!way.begin({from:eyeOf(walker),nodes:[line,{...line,n:car.n+3.7},{...aisle(car),y:line.y},seat(car)],endBearing:CABIN.face_deg})) top();
     } else {
       // Finish skips the remaining turns, never the safe landing.
       const car=held.ride(index,held.duration,'south');
@@ -147,7 +151,7 @@ export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduc
       afoot.stop();
       phase='leaving';
       const end=landing();
-      if (!way.begin({dir:'off',from:eyeOf(walker),nodes:[{...end,n:car.n-3.65},end]})) cancel();
+      if (!way.begin({dir:'off',from:eyeOf(walker),nodes:[{...aisle(car),y:end.y},{...end,n:car.n-3.65},end]})) cancel();
     }
     return true;
   }

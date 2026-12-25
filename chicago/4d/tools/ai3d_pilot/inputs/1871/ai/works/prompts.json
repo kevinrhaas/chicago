@@ -1,0 +1,22 @@
+{
+ "note": "Stream 4 (T-4577, Kevin's card 'Run all ten', 2026-12-24): 1871 stables, lofts and works pieces no museum photograph covers (AIC and Met searches found no carriage, stall or works fitting photographed alone). AI-drawn references, marked reconstructed, not evidence; same template as ../prompts.json.",
+ "template": "A single {what}, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+ "pieces": {
+  "horse_stall": "single empty wooden horse stall in a stable, three-quarter view from the open gangway end, about nine feet deep: two long side partitions of horizontal pine planks chest high, the front post of each partition rising higher, a wooden manger box fixed across the far end wall, plank floor, no horse",
+  "feed_box": "small plain pine feed chest for a stable with a hinged board lid and iron strap hinges, standing on the floor",
+  "oat_bin": "long pine oat bin for a carriage-house stable, a wooden box with a sloping lid hinged in two halves, plain boards painted dull red",
+  "hay_rack": "wrought-iron hay rack that hangs on a stable wall, a half-round open basket of upright iron bars curving out from a flat wall-mounted iron frame, empty, seen from the front, no stand",
+  "carriage": "family rockaway carriage of the 1870s, a closed black-painted wooden body with a fixed roof extending over the driver's seat, glass side windows, four tall spoked wheels painted dark red with iron tyres, wooden shafts in front, no horse, side three-quarter view",
+  "harness_pegs": "wall board of plain pine with a row of four stout turned wooden pegs, a set of black leather driving harness and a horse collar hanging from the pegs",
+  "saddle_peg": "wall-mounted wooden saddle bracket: a short flat pine board fixed flat to a wall with a single stout wooden arm sticking straight out from it, a plain brown leather riding saddle resting on the arm, nothing on the floor",
+  "tool_rack": "plain pine wall rack board with carpenter's hand tools hung in a row from pegs and iron hooks: two handsaws, a brace, chisels, a mallet, a try square",
+  "work_table": "long plain pine work table for a workshop on four square legs with a low shelf of boards underneath, a worn scrubbed top, empty",
+  "bench_tools": "row of five hand tools laid flat side by side: a claw hammer, a chisel, a file, pincers and a rasp, iron with wooden handles",
+  "furnace": "brick-set hot-air house furnace for a cellar, a square red brick casing about chest high with a cast-iron fire door and ash door in front and round tin hot-air pipes rising from its top",
+  "line_shafting": "short section of factory overhead line shafting: a long round iron shaft carried by two cast-iron hangers hanging from a squared timber beam above, with two flat iron belt pulleys on the shaft",
+  "hoist_tackle": "rope block and tackle hanging: two wooden pulley blocks with iron straps one above the other, thick hemp rope running between them through the sheaves, an iron hook at the top block and an iron hook at the bottom block",
+  "woodpile": "neat stack of split cordwood for stoves, logs about two feet long piled in a straight-sided stack waist high",
+  "skids": "two heavy squared oak timber skids lying parallel on the ground, rough-hewn and worn",
+  "stock_pile": "stack of wide flat sawn pine boards about twelve feet long, piled flat one on another in neat layers with thin cross strips between each layer, seen from the side"
+ }
+}

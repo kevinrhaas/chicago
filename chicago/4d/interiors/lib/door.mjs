@@ -38,6 +38,7 @@ import { dressPlan, holdDressing } from './dress.mjs';
 import { instancesOf } from './models.mjs';
 import { packInspect } from './inspect.mjs';
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
+import { STAND_FLAME_M } from './lamp-draw.mjs';   // T-4586
 import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
 import { validatePlan } from './plan.mjs';          // T-4086: an authored landmark's plan, checked
 import { housePlan } from './prairie-1904.mjs';     // T-4440: a 1904 Prairie Avenue house, planned here
@@ -186,6 +187,11 @@ export function prepareEntry({ building, template, library, kits = null, busines
     const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
     // T-4086: an authored plan's own seats (an opera house's rows), set after the rooms are furnished
     if (authored && Array.isArray(g.plan.seats) && g.plan.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...g.plan.seats] };
+    // T-4586: the page lights and draws the lamps where the furniture puts them (a table lamp on its table,
+    // one pendant over the room's table), not spread again without it (light.mjs lampsOf), which hung every
+    // table lamp beside a wall. A lamp on a surface (`on`) burns its flame's height over it.
+    g.plan = { ...g.plan, furnished: d.plan.furnished,
+      lamps: (d.plan.lamps ?? []).map((l) => (l.on ? { ...l, at: [l.at[0], Math.round((l.at[1] + STAND_FLAME_M) * 1000) / 1000, l.at[2]] } : l)) };
     furniture = instancesOf(d.plan, kits.models, bake.flights);
     inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
     bake = holdDressing(bake, d.plan);

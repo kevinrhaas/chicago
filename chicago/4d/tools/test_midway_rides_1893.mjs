@@ -174,8 +174,11 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
 {
   const s=rides.balloon.ride, car=s.cars()[0];
   s.waitFor('captive_balloon'); s.update(.1);
-  const crews=s.crews(null,0), riders=s.riders(null,0);
+  // T-4619: the same list carries the diners at the park restaurant's tables, seated
+  // (tools/test_rides_4619.mjs has them); in the car everyone stands.
+  const crews=s.crews(null,0), riders=s.riders(null,0).filter(r=>r.kind!=='seated');
   assert.equal(crews.length,1,'the aeronaut');
+  assert.equal(riders.length,4,'four passengers at the rail');
   assert.ok(crews[0].kind==='standing' && riders.every(r=>r.kind==='standing'));
   for(const f of [...crews,...riders]){
     const e=f.m.elements, x=e[12], y=e[13], n=-e[14];

@@ -10,6 +10,8 @@
  *   floor: { plan, e, n, y, heading, length? }
  * A ride with a seat and no floor (a rolling chair, an ice sled, a saddle, a sedan) has no plan.
  */
+import { CABIN, cabinChairs, cabinTaker } from './ferris-cabin-1893.js';
+
 const mirror = (list) => list.flatMap(([a, b, c, d]) => [[a, b, c, d], [-c, b, -a, d]]);
 /** Aisle, the knee room before each row of cross benches, and an end platform past a doorway at each end asked for. */
 function carriage({ aisle, cabin, rows = [], reach = 0, door = 0, end = 0, wide = 0, ends = [1, -1] }) {
@@ -55,9 +57,29 @@ export function trainFloors(kind, length = 16.4) {
   return out;
 }
 
+/**
+ * The Ferris Wheel's car (ferris-cabin-1893.js), r east and f north: the aisle between its forty chairs, across
+ * at either end (short of the conductor by the north door), the sill of each window whose chairs nobody has taken,
+ * and between two such chairs to it.
+ */
+function ferrisFloors() {
+  const [r0] = CABIN.rows, aisle = r0 - CABIN.chair / 2 - 0.2, end = CABIN.length / 2 - 0.2, sill = CABIN.stand.x;
+  const out = [[-aisle, -end, aisle, end], [-sill, -end, sill, -end + 0.1], [-aisle, end - 0.1, sill, end]];
+  const free = cabinChairs().filter((c) => c.row === 1 && cabinTaker(c) < 0), half = CABIN.pitch / 2;
+  for (const s of [-1, 1]) {
+    const at = free.filter((c) => c.x * s > 0).map((c) => -c.z).sort((a, b) => a - b), last = (CABIN.per - 1) * half;
+    for (const [i, f] of at.entries()) {
+      const near = Math.abs(f + last) < 0.01 ? -end : f - half + 0.12, far = Math.abs(f - last) < 0.01 && s > 0 ? end : f + half - 0.12;
+      out.push([Math.min(s * (sill - 0.05), s * (sill + 0.05)), near, Math.max(s * (sill - 0.05), s * (sill + 0.05)), far]);
+      if (at[i + 1] - f > CABIN.pitch + 0.01 || at[i + 1] === undefined) continue;
+      out.push([Math.min(0, s * (sill + 0.05)), f + half - 0.13, Math.max(0, s * (sill + 0.05)), f + half + 0.13]);
+    }
+  }
+  return out;
+}
+
 const plans = {
-  /** The Ferris Wheel's car: one room, glass to the floor all round it. */
-  ferris: () => [[-1.55, -3.65, 1.55, 3.65]],
+  ferris: () => ferrisFloors(),
   /** The Alley L's last coach (alley-train-1893.js): the aisle and the open platforms, L metres over all. */
   alley: (L = 14) => carriage({ aisle: 0.18, cabin: L / 2 - 1.17, door: 0.28, end: L / 2 - 0.3, wide: 0.95 }),
   /** The Illinois Central's (ic-terminal-run-1893.js): the same coach as 1871's. */
