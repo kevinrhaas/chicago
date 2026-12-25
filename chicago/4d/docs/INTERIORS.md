@@ -801,6 +801,10 @@ dressing kit, `interiors/furniture/dressing-kit.json`: 65 pieces in four layers.
   the washstand, sacking over the goods, bolts of cloth on a shop's shelves, a coat on a peg.
 - **On the walls**: prints, a looking glass over the washstand, bureau or sideboard, a sampler,
   an almanac, printed notices, a map, a clock, a school's maps and scripture texts.
+  The notices, almanacs and texts carry real words: `interiors/lib/prints.mjs` holds each year's
+  rules, verses and calendar, and `renderers/web/js/interior-prints.js` sets them in the shop
+  signs' typefaces into one 8-bit picture a year (1.2 MiB with its mips; 0.6 on a phone), painted when a
+  building that hangs one is first entered (L-readable-prints-4581).
 - **Small objects**: books, crockery, a pitcher and basin, a ledger, goods on the shelves, scale
   weights, tools on the bench, a kettle on the stove, a globe and hymn books, a potted plant;
   and on the floor beside a piece a spittoon, a coal scuttle or a firewood basket, a broom.

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1835,
+  "count": 1836,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -108045,7 +108045,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. Lettering is drawn as rows of marks and cannot be read. The parlour paper's maroon border is not drawn."
+          "text": "Every figure, repeat and colour. Each house takes one colour scheme of four, chosen from its id. A room or a picture takes its scheme the same way. The pictures are generic landscapes, portraits and lettering. They copy no particular print, sampler, notice or map. The notices, almanacs and texts carry real words since 2026-12-25 (“The words on the notices, almanacs, scripture cards and samplers indoors”). The parlour paper's maroon border is not drawn."
         },
         {
           "label": "How to resolve",
@@ -108054,6 +108054,40 @@
         {
           "label": "Recorded",
           "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4581"
+      ]
+    },
+    {
+      "id": "L-readable-prints-4581",
+      "title": "The words on the notices, almanacs, scripture cards and samplers indoors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Print the papers on the walls of the 1812, 1835, 1871 and 1904 interiors in words a visitor can read. A notice quotes a rule of its own time. An almanac shows the true calendar of its year. A scripture card carries a verse, and a sampler the alphabet, the numerals and a maker's line."
+        },
+        {
+          "label": "Evidence",
+          "text": "1871's notices quote the city's rules on hackney fares, carrying fire and ashes, gunpowder and cruelty to animals (Laws and Ordinances Governing the City of Chicago, January 1, 1873). 1835's quote the village ordinances on stove pipes, fire arms, hogs and the streets, signed by Thomas J. V. Owen, President (The Chicago Democrat. Vol. I, No. 1. Chicago, Ill.: John Calhoun, Tuesday…). 1812's quote the Act of March 16, 1802 on the soldier's ration and clothing (An Act fixing the military peace establishment of the United States, ch. 9, 16…, An Act Establishing Rules and Articles for the Government of the Armies of the…). 1904's quotes section 667 of the city's code on ashes (The Revised Code of Chicago. Edited and revised by William G. Beale…). The verses are Psalm 23:1 and Genesis 16:13 in the Authorized Version."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That any of these rules was printed as a wall notice, and that one hung in a given room. The rules are shortened to fit the sheet, with words left out and no mark where they were. The 1873 compilation prints no date for the sections on fire, ashes and cruelty, so their standing in October 1871 is inferred. The headings, layout, typefaces and coloured first lines are ours: modern revivals of fat face, slab and grotesque type. The almanac is a single sheet of twelve months in place of a real almanac's title page. The sampler's name, Ann, is invented and stands for nobody."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Find a surviving Chicago handbill, posted ordinance, sheet almanac or sampler of each year, and set its own words and type."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
         }
       ],
       "work_refs": [

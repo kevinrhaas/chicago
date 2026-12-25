@@ -7,8 +7,8 @@
 // small picture (a single 8-bit channel: how much ink lies at a point).
 //
 // THE WORDS ARE THE RECORD'S. A notice quotes a rule in force in its year, from a source this
-// project holds (`source`), with the scanner's slips corrected and cuts marked by a dash or left at
-// a sentence's end; its heading is the rule's own. An almanac is that year's true calendar,
+// project holds (`source`), with the scanner's slips corrected and the rule shortened to fit the
+// sheet. An almanac is that year's true calendar,
 // reckoned here. A card is a verse of the Authorized Version. That any of them hung on this wall,
 // and how it was set, is ours (docs/LIBERTIES.md L-readable-prints-4581).
 //
