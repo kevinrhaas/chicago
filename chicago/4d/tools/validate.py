@@ -352,7 +352,12 @@ WIDE_RANGE_YEARS = 12
 # Batch #3073 (seven PRs, 2026-12-19), 795 -> 798 MiB: dev stood at 794.2 and the batch read
 # 795.2, with #3064 and #3059 to follow. 798 + 138.5 = 936.5 MiB, 17 MiB under the deploy's
 # 953.674 MiB limit. docs/SITE-BUDGET.md §29.
-SITE_BUDGET_MB = 798
+# T-4296, 2026-12-24, 798 -> 800 MiB: the owner's card choice "Raise to 800 MB" for the
+# evening's asset PRs. Dev stood at about 794.8; the photographed faces' close-up tiles (#3251)
+# add 3.0 and read 797.82, and the furniture batches (#3257 and the 90-piece one, their models on
+# the media host) and the 1871 lamps (#3259) add about 0.4 more. 800 + 138.5 = 938.5 MiB, 15 MiB
+# under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §30.
+SITE_BUDGET_MB = 800
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).

@@ -10836,5 +10836,12 @@ step "Each photo-face library's brows.json is of its own sheets, with a well-for
 step "A photographic face's eyebrow hairs root inside its own brows' band and nowhere else, read from runtime.json by one zone in the reader and the renderer (T-4302)" \
   node tools/test_photo_face_brows.mjs
 
+# T-4296 (People H10): each photographed face's 512 px close-up tile against its list, its
+# library's recipe and pages, and the cache and binding that show it only while the screen can
+# tell (Node, about 1 s; no image is decoded or re-encoded). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Photo-face close-ups: 408 tiles are the files their lists name for the libraries committed now, none claims more than its source portrait, and a close-up is shown only over a photograph a head is drawn large enough to need, one resident on a limited device and four on a capable computer (T-4296)" \
+  node tools/test_photo_face_closeups.mjs
+
 check_summary
 exit $CHECK_FAILED

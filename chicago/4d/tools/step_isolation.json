@@ -9325,6 +9325,10 @@
     "tools/test_photo_face_brows.mjs": {
       "wrote": [],
       "wrote_ignored": []
+    },
+    "tools/test_photo_face_closeups.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
     }
   }
 }
