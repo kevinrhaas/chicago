@@ -1,9 +1,0 @@
-{
-  "title": "1871 rooms: no white floors, no neighbours inside",
-  "kind": "fix",
-  "items": [
-    "Inside an 1871 building, a yard's ground, next door's steps and walls no longer show in the room.",
-    "A patch of sun on a floor keeps its boards or carpet in place of pure white.",
-    "Curtains hang drawn back beside a window, so its blind no longer floats."
-  ]
-}
