@@ -30,7 +30,7 @@
  *  - a suit's derby is set aside on the figure's own levels (0 to 2) and kept, in his own hat's
  *    colour, on the level the shared body is made from;
  *  - shoes are the study's (white, tan, oxblood, black), and boys wear a shirt and short trousers.
- * The Midway street photograph (chicagology_1933_midway; docs/RESEARCH/worlds-fairs/1933/VISITORS.md)
+ * The Midway street photograph (chicagology_midway_views; docs/RESEARCH/worlds-fairs/1933/VISITORS.md)
  * shows them: dark one-piece dresses to the calf under white close hats, bare-headed women with short
  * hair in short white sleeves, a straw boater and white hats over dark suits, a man in his shirtsleeves.
  *

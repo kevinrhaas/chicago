@@ -21,6 +21,27 @@ In the [Library of Congress Midway photograph](https://www.loc.gov/pictures/item
 
 Two [additional views of the Midway](https://chicagology.com/centuryprogress/1933fair13/) help explain the contrast between the open walk and busy counters. At Carter's Temple of Mystery, groups cluster around the box office. In the southward view near Flying Turns, light shirts, skirts and trousers stand out against the dark entrance. Neither exposure is securely dated. The summer colors, fabric patterns, shoes and differing cuts are interpretations. These pictures cannot supply an attendance count or the makeup of the crowd on July 1.
 
+### Why the crowd read as 1900, and what changed (T-4607)
+
+The round-9 audit found the crowd nearer 1900 than 1933. A count over the fair's 9,100 people, and a drawing of the shared bodies the crowd uses past a few metres, showed why. The clothing study gave the right outfits, but the shared body can only change a garment's colour, never its shape:
+
+- All 4,346 women visitors had a wide 1904 hat at a distance, though the study gives 42 per cent no hat and 33 per cent a close one. The picture hat of the 1904 lady's body was drawn in hair colour where she had none, and the errand girl's body always kept its boater.
+- 1,782 of those women wore that errand girl's white blouse over a coloured skirt, the look of 1900.
+- All 2,659 visitors in suits wore a derby in hair brown, whether their own hat was a boater, a felt or none.
+- Everyone's shoes were black, and six of the nine suit cloths were dark.
+
+The [Midway street photograph](https://chicagology.com/centuryprogress/1933fair13/) ([copy](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg)), enlarged, is the closest view of the crowd on file. It shows women in dark one-piece dresses to the calf, two of them walking arm in arm at the lower right, one in a white close hat; two bare-headed young women with short hair in white short-sleeved tops, wide white trousers and white shoes; men in dark suits with a white-banded straw boater, felts, caps and pale hats; one man in a dark jacket over white trousers; and, by Carter's booth, a bare-headed man in a white shirt and dark trousers. No wide picture hat and no white blouse over a long skirt can be made out.
+
+So each visitor now walks on a body whose shape is right for them:
+
+- A woman with a close hat or none walks on the 1904 cook's body with the apron set aside. Its print dress makes a one-piece frock with sleeves rolled to the elbow, and its head cloth takes the hat's colour, or her hair's.
+- A woman in a straw walks on the body with the straw, in a frock of one cloth, or a white blouse on some of the plain ones.
+- A man's hat keeps its own colour on the shared body. Bare heads go with shirtsleeves; every man in a jacket has a hat, one in seven of them a Panama.
+- Suits keep four dark cloths of nine and gain light grey and linen. One jacket in seven is worn over white trousers. The dresses gain the photograph's white and black.
+- Shoes are white, tan, oxblood or black. The boys wear a shirt, short trousers and white socks.
+
+The women in white trousers are not modelled: no woman's body on the rigs has trousers. The photograph, whose day is unknown, is mostly dark cloth; the light suits, the Panamas and the share of each garment are a reading of a hot July Saturday and are reconstructed (L-1933-crowd-dress-4607).
+
 ## Who worked where
 
 | Where to look | What the evidence supports |
