@@ -51,6 +51,13 @@ const floors = R.carFloors(car), flat = { e: 0, n: 0, heading: 0, y: 0, floors }
   for (let k = 0; k < 400 && at.f < car.body_m / 2 + car.platform_m * .5; k++) { at = W.stepAboard(flat, at.r, at.f, 0, .05); assert.ok(W.onFloor(flat, at.r, at.f)); }
   assert.ok(at.f > car.body_m / 2 + car.platform_m * .45, `walked through to the far platform (${at.f.toFixed(2)})`);
   assert.ok(!W.onFloor(flat, .8, 0) && !W.onFloor(flat, .8, car.body_m / 2) && !W.onFloor(flat, 0, 9), 'not over a bench, through the end wall or off the car');
+  // and from either corner of the back platform, looking up to 15 degrees off the car's line, in at the door
+  for (const side of [-1, 1]) for (const off of [-15, -4, 0, 4, 15]) {
+    const a = off * Math.PI / 180;
+    let q = { r: side * (car.width_m / 2 - .34), f: -(car.body_m / 2 + car.platform_m * .8) };
+    for (let k = 0; k < 160; k++) { q = W.stepAboard(flat, q.r, q.f, .05 * Math.sin(a), .05 * Math.cos(a)); assert.ok(W.onFloor(flat, q.r, q.f)); }
+    assert.ok(q.f > 0, `in from the ${side < 0 ? 'left' : 'right'} corner at ${off} degrees (${q.r.toFixed(2)}, ${q.f.toFixed(2)})`);
+  }
 }
 
 const speedOf = { peak: {} };

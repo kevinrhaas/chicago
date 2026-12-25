@@ -163,7 +163,7 @@ for(const detail of ['full','light']){
       walked[word]=[+(r1-r0).toFixed(1),+(f1-f0).toFixed(1),Math.round(rode)];
       assert.ok(ride.thing.actions.on.some(a=>a.id==='sit'));
       assert.ok(acts.act(ride.thing,'sit').ok);
-      for(let i=0;i<30;i++)tick(.1);
+      for(let i=0;i<30 || (ride.stepping && i<150);i++)tick(.1);
       const seat2=source.seat(carId);
       assert.ok(!ride.walking && Math.hypot(state.e-seat2.e,state.n-seat2.n)<.05,word+' seated again');
       // on to a fresh leg, so that what follows is not cut short by the next stop

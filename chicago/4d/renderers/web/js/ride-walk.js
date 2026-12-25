@@ -46,22 +46,30 @@ export function nearestFloor(room, r, f) {
   }
   return best;
 }
+const SLIPS = Array.from({ length: 19 }, (_, i) => +((i + 1) * 0.05).toFixed(2)).flatMap((q) => [q, -q]);
 /** A step (dr, df) from (r, f): whole, else slid along whatever is in the way. Short steps, so no bench is stepped through. */
 export function stepAboard(room, r, f, dr, df) {
-  const k = Math.max(1, Math.ceil(Math.hypot(dr, df) / 0.1));
+  const k = Math.max(1, Math.ceil(Math.hypot(dr, df) / 0.1)), x = dr / k, y = df / k, slip = Math.hypot(x, y);
+  // a doorway or the aisle a little to one side: the shoulder is turned into it. Along the car that is as far
+  // as from a platform's corner, or a window seat, to the way through.
+  const along = Math.abs(y) >= Math.abs(x);
+  const doorway = () => {
+    const way = SLIPS.find((q) => Math.abs(q) <= (along ? 0.95 : 0.5) && (along ? onFloor(room, r + q, f + y) && onFloor(room, r + q, f)
+      : onFloor(room, r + x, f + q) && onFloor(room, r, f + q)));
+    if (way === undefined) return false;
+    const go = Math.sign(way) * Math.min(Math.abs(way), slip);
+    if (!(along ? onFloor(room, r + go, f) : onFloor(room, r, f + go))) return false;
+    if (along) r += go; else f += go;
+    return true;
+  };
   for (let i = 0; i < k; i++) {
-    if (onFloor(room, r + dr / k, f + df / k)) { r += dr / k; f += df / k; }
-    else if (Math.abs(dr) > 1e-9 && onFloor(room, r + dr / k, f)) r += dr / k;
-    else if (Math.abs(df) > 1e-9 && onFloor(room, r, f + df / k)) f += df / k;
-    else {
-      // a doorway or the aisle a little to one side: the shoulder is turned into it
-      const across = Math.abs(df) >= Math.abs(dr), slip = Math.hypot(dr, df) / k;
-      const way = [0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4, 0.5, -0.5].find((q) => (across ? onFloor(room, r + q, f + df / k) && onFloor(room, r + q, f)
-        : onFloor(room, r + dr / k, f + q) && onFloor(room, r, f + q)));
-      if (way === undefined) break;
-      const go = Math.sign(way) * Math.min(Math.abs(way), slip);
-      if (across) { if (onFloor(room, r + go, f)) r += go; else break; } else if (onFloor(room, r, f + go)) f += go; else break;
-    }
+    if (onFloor(room, r + x, f + y)) { r += x; f += y; continue; }
+    // walking all but straight at a wall, the way through it comes before sliding along it
+    const straight = Math.min(Math.abs(x), Math.abs(y)) < 0.35 * Math.max(Math.abs(x), Math.abs(y));
+    if (straight && !onFloor(room, along ? r : r + x, along ? f + y : f) && doorway()) continue;
+    if (Math.abs(x) > 1e-9 && onFloor(room, r + x, f)) r += x;
+    else if (Math.abs(y) > 1e-9 && onFloor(room, r, f + y)) f += y;
+    else if (straight || !doorway()) break;
   }
   return { r, f };
 }
