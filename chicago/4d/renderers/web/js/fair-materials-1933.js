@@ -343,7 +343,7 @@ const planks=pigments([0xba966b,0xb59065]); // Dance Ship
 // Painted Owens-Illinois glass bricks scatter reflections. Keep their
 // mortar and clear doorway glazing separate. Role 15 preserves their
 // unlit night surface without taking a new texture layer or attribute.
-const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50]);
+const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50,0xe2a13f]);
 const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',

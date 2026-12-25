@@ -83,6 +83,47 @@ export function createCustom(building, ground, confidence, detail, access) {
       band(x-.06,x+.06,d-.06,.12,y+.07,y+.62,metal);
       band(x-.38,x+.38,d-.3,.6,y+.62,y+.68,stone);
     }
+    function porch(band,w,a) {
+      const high=a-.43, back=-1.02, split=w*.64;
+      // Boarded wall in warm grey with shadow joints, and a skirting.
+      band(.22,w-.2,back,.05,.07,high,0xb9ac94);
+      for(let y=.55,j=0;y<high-.1;y+=light ? .52 : .26,j++) band(.22,split,back+.05,.006,y,y+.022,0x7d725f);
+      band(.22,w-.2,back+.05,.03,.07,.2,trim);
+      // The glazed garden door into the house, its room seen lamplit behind the glass.
+      band(split+.06,w-.24,back+.05,.05,.07,high-.08,cream);
+      band(split+.13,w-.31,back+.1,.012,.24,high-.17,0x8a6a48);
+      band(split+.13,w-.31,back+.11,.01,1.35,high-.17,0xd9b981);
+      for(const y of [.86,1.33,1.8]) band(split+.1,w-.28,back+.11,.03,y,y+.035,cream);
+      band(split+.17,split+.2,back+.14,.04,1.0,1.25,metal);
+      // Square tiles in two tones over the slab.
+      const n=light ? 5 : 9;
+      for(let i=0;i<n;i++) for(let j=0;j<(light ? 2 : 3);j++) {
+        const m=light ? 2 : 3, x=.16+(w-.32)*i/n, d=-.98+.96*j/m;
+        band(x,x+(w-.32)/n-.012,d,.96/m-.012,.07,.082,(i+j)%2 ? 0xc9714f : 0xe5d6b8);
+      }
+      // The pale ceiling and its flush fitting.
+      band(.2,w-.16,-1.0,.98,high-.05,high-.012,0xe9dfc8);
+      band(w/2-.42,w/2+.42,-.62,.26,high-.13,high-.05,0xfaedcf);
+      band(w/2-.46,w/2+.46,-.66,.34,high-.075,high-.045,metal);
+      // Tubular armchairs either side of a round-cornered table.
+      const tube=(x,face)=>{
+        const f=face, s=.027, y=.082, box=(l,r,d,q,lo,hi,t)=>band(Math.min(l,r),Math.max(l,r),d,q,lo,hi,t);
+        for(const d of [-.66,-.16]) {
+          box(x-f*.26,x-f*.26+s,d,s,y,y+.80,cream);            // rear upright
+          box(x+f*.26,x+f*.26+s,d,s,y,y+.60,cream);            // front leg
+          box(x-f*.26,x+f*.26,d,s,y+.585,y+.61,cream);         // the arm
+          box(x-f*.26,x+f*.26,d,s,y,y+.025,cream);             // the runner
+        }
+        box(x-f*.24,x+f*.25,-.64,.48,y+.36,y+.44,0xc65b3f);
+        box(x-f*.27,x-f*.21,-.64,.48,y+.46,y+.82,0xb04a33);
+      };
+      const mid=w*.40;
+      tube(mid-.78,1); tube(mid+.78,-1);
+      band(mid-.32,mid+.32,-.66,.5,.72,.755,cream);
+      for(const x of [mid-.28,mid+.255]) for(const d of [-.64,-.2]) band(x,x+.025,d,.025,.08,.72,cream);
+      band(mid-.07,mid+.07,-.47,.14,.755,.90,0x5d8a8e);       // a jug on the table
+      if(!light) { band(mid+.14,mid+.2,-.4,.06,.755,.85,0xd8e4e0); band(mid-.2,mid-.14,-.52,.06,.755,.85,0xd8e4e0); }
+    }
     prism(hangar.pts, -.6, a, stone, metal);
     sides(hangar.pts, (w, band) => {
       if (w < 3) return;
@@ -116,15 +157,19 @@ export function createCustom(building, ground, confidence, detail, access) {
             for (const y of [.90,1.24]) band(x-.017,x+.017,-.63,.11,y,y+.03,metal);
           }
         } else {
-          // Light furniture is visible against the dark braced bay.
-          chair(band,1.06,-.5,.07);
-          table(band,2.05,-.46,.07);
+          // T-4624. The guide photograph's sitting porch: a pair of white tubular armchairs
+          // at a white table under the overhang. The wall behind is drawn as a finished one,
+          // boarded, with a glazed door beside it, a tiled floor and a lit ceiling fitting.
+          porch(band,w,a);
           // The fine cross braces sit against the dark rear of the bay.
-          for (const [start, end] of [[.18, a - .49], [a - .49, .18]]) {
-            const l = xy(.4, -.91), r = xy(w - .4, -.91);
-            vertex(l, start, metal); vertex(r, end, metal); vertex(r, end + .11, metal);
-            vertex(l, start, metal); vertex(r, end + .11, metal); vertex(l, start + .11, metal);
+          // They cross the boarded half of the bay only, as slim white rods, and meet at a boss.
+          const rod=.045, reach=w*.6;
+          for (const [start, end] of [[.3, a - .56], [a - .56, .3]]) {
+            const l = xy(.3, -.80), r = xy(reach, -.80);
+            vertex(l, start, cream); vertex(r, end, cream); vertex(r, end + rod, cream);
+            vertex(l, start, cream); vertex(r, end + rod, cream); vertex(l, start + rod, cream);
           }
+          band((.3+reach)/2-.07,(.3+reach)/2+.07,-.82,.05,(a-.26)/2-.05,(a-.26)/2+.09,cream);
         }
       } else if (i>=2 && i<=5) {
         // Behind the hangar wall.

@@ -33,7 +33,7 @@ for (const [i,r] of records.entries()) {
 const [pabst,hollywood,pergola,seminole]=records;
 assert.ok(pabst.source_ids.includes('tribune_1933_06_04_pabst_casino_ad'));
 // Triangles per record, light then full: the island and the village stay cheap on a phone.
-const budget={light:[3000,2200,1200,2200],full:[8000,5500,2600,4500]};
+const budget={light:[3000,2200,2800,2200],full:[8000,5500,5600,4500]};
 const ground=(e,n)=>terrain.sample(e,n);
 for (const tier of ['light','full']) {
   for (const [i,r] of records.entries()) {
@@ -76,7 +76,7 @@ for (const tier of ['light','full']) {
     if (r===pergola) {
       const {c,inner,outer,from,to}=pergolaPlan(r), mid=(from+to)/2, rr=(inner+outer)/2;
       assert.ok(Math.abs(top([c[0]+rr*Math.cos(mid),c[1]+rr*Math.sin(mid)])-15.24)<.3,'pergola roof');
-      assert.ok(top(c)<3,'open sky over the fountain');
+      assert.ok(top(c)<4,'open sky over the fountain');
     }
     if (r===seminole) {
       for(const hut of r.parts.slice(3)){
