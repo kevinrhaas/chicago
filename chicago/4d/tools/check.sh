@@ -10849,5 +10849,13 @@ step "A photographic face's eyebrow hairs root inside its own brows' band and no
 step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
   node tools/test_stack_smoke_1871.mjs
 
+# Kevin, 2026-12-25 (A. L. Katz, 255 Lake: "this building here looks pretty bogus"; J. Kennedy, 29 North
+# State: "another transparent building"): a level look from the street meets every kit shop's front, a
+# one-storey shop's glass and door run up to its signboard and its name hangs whole on it, a frame store
+# wears boards, and a shop in a detail ring stands in its own form's body (Node, under a second).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "No 1871 shop can be seen through from the street, and a one-storey shop is a whole shop: its glass, door, signboard, boards and body are its own" \
+  node tools/test_one_storey_shops_1871.mjs
+
 check_summary
 exit $CHECK_FAILED
