@@ -14616,6 +14616,323 @@
     "media": "media/f4c364c59a7a79d450e0b3f55bd5accc3116ddc827953339552dec38841262a5.glb",
     "bytes": 295880
    }
+  },
+  "carriage_gcarriage_drawn": {
+   "family": "wheeled",
+   "size": [
+    1.7,
+    1.8,
+    3.6
+   ],
+   "params": {
+    "style": "carriage"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.45,
+      0.42,
+      0.42
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "note": "a top buggy of the kind the 1902 catalogue sells, standing without its horse",
+   "glb": {
+    "file": "1871/carriage_drawn.glb",
+    "source": "reconstructed:ai-drawn reference carriage",
+    "credit": "AI-drawn reference picture of an 1870s closed rockaway carriage (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.731,
+     2.0,
+     2.511
+    ],
+    "media": "media/975e547514110b9546a2a8bf735672c248e28f37696386e766b4a555d4b229ae.glb",
+    "bytes": 910364
+   }
+  },
+  "feed_box_gfeed_box_drawn": {
+   "family": "chest",
+   "size": [
+    0.8,
+    0.6,
+    0.5
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/feed_box_drawn.glb",
+    "source": "reconstructed:ai-drawn reference feed_box",
+    "credit": "AI-drawn reference picture of an 1870s feed box (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.929,
+     0.6,
+     0.479
+    ],
+    "media": "media/e49f0b847877c8140cf9f1439109701fb999757ed28df92ce977fad51f2b1723.glb",
+    "bytes": 351292
+   }
+  },
+  "furnace_brick_gfurnace_drawn": {
+   "family": "stove",
+   "size": [
+    1.2,
+    1.5,
+    1.2
+   ],
+   "params": {
+    "style": "furnace",
+    "pipe": 0
+   },
+   "materials": {
+    "iron": {
+     "material": "brick"
+    }
+   },
+   "reference": "beecher_1869",
+   "note": "a brick-set hot-air furnace: its casing drawn in brick, its ducts in the same class",
+   "glb": {
+    "file": "1871/furnace_drawn.glb",
+    "source": "reconstructed:ai-drawn reference furnace",
+    "credit": "AI-drawn reference picture of an 1870s brick-set hot-air furnace (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.148,
+     1.5,
+     0.891
+    ],
+    "media": "media/f8e6d5f8f0a474c780ba49b735c5ee68c7d30292c6819d8bf7935b02f6ecdc9b.glb",
+    "bytes": 1382452
+   }
+  },
+  "harness_pegs_gharness_pegs_drawn": {
+   "family": "hung",
+   "size": [
+    1.2,
+    0.6,
+    0.1
+   ],
+   "params": {
+    "style": "pegs"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/harness_pegs_drawn.glb",
+    "source": "reconstructed:ai-drawn reference harness_pegs",
+    "credit": "AI-drawn reference picture of an 1870s harness pegs with harness (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.75,
+     0.9,
+     0.186
+    ],
+    "media": "media/51d161ff1cc1bea15227d9e3c57fb213c1c61a000d9a8445aa9679f321acbbe4.glb",
+    "bytes": 850528
+   }
+  },
+  "hay_rack_ghay_rack_drawn": {
+   "family": "hung",
+   "size": [
+    1.0,
+    0.6,
+    0.2
+   ],
+   "params": {
+    "style": "hay_rack"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/hay_rack_drawn.glb",
+    "source": "reconstructed:ai-drawn reference hay_rack",
+    "credit": "AI-drawn reference picture of an 1870s iron hay rack (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.872,
+     0.6,
+     0.533
+    ],
+    "media": "media/c02b023cc6046761601b4661f915b01da3d77d58a37c1484ce057ba747486b17.glb",
+    "bytes": 449256
+   }
+  },
+  "hoist_tackle_ghoist_tackle_drawn": {
+   "family": "hung",
+   "size": [
+    0.6,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tackle"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "rope": {
+     "wants": "rope"
+    },
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/hoist_tackle_drawn.glb",
+    "source": "reconstructed:ai-drawn reference hoist_tackle",
+    "credit": "AI-drawn reference picture of an 1870s block and tackle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.214,
+     0.8,
+     0.17
+    ],
+    "media": "media/af7c1e5bf8e75f7966af698c1b92ff09ba1881ba680a9becf7a3a33395b20cd9.glb",
+    "bytes": 545132
+   }
+  },
+  "saddle_peg_gsaddle_peg_drawn": {
+   "family": "hung",
+   "size": [
+    0.5,
+    0.3,
+    0.2
+   ],
+   "params": {
+    "style": "peg"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "stable_type",
+   "glb": {
+    "file": "1871/saddle_peg_drawn.glb",
+    "source": "reconstructed:ai-drawn reference saddle_peg",
+    "credit": "AI-drawn reference picture of an 1870s saddle bracket with saddle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.644,
+     0.5,
+     0.157
+    ],
+    "media": "media/fe00adf59bb3c28a335701fb02809f8b51135526797bafc9fa02f6126fb5334d.glb",
+    "bytes": 617184
+   }
+  },
+  "tool_rack_gtool_rack_drawn": {
+   "family": "hung",
+   "size": [
+    1.5,
+    0.8,
+    0.1
+   ],
+   "params": {
+    "style": "tools"
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/tool_rack_drawn.glb",
+    "source": "reconstructed:ai-drawn reference tool_rack",
+    "credit": "AI-drawn reference picture of an 1870s tool rack (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.965,
+     0.9,
+     0.085
+    ],
+    "media": "media/57e94fa56cd2c2056d022df3df6b2f2bda1ebe283c64238c77a5522f15cb4895.glb",
+    "bytes": 548504
+   }
+  },
+  "work_table_gwork_table_drawn": {
+   "family": "table",
+   "size": [
+    2.0,
+    0.76,
+    0.9
+   ],
+   "params": {
+    "legs": "square",
+    "shelf": true,
+    "leg_t": 0.07
+   },
+   "materials": {
+    "top": {
+     "material": "pine_boards"
+    },
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/work_table_drawn.glb",
+    "source": "reconstructed:ai-drawn reference work_table",
+    "credit": "AI-drawn reference picture of an 1870s work table (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.474,
+     0.76,
+     0.895
+    ],
+    "turn": 90,
+    "media": "media/baa3a69d9959717a271239c97a0494881c863dfc56bd126cd963b402d34497f6.glb",
+    "bytes": 400068
+   }
   }
  },
  "authored_kinds": {
@@ -15228,6 +15545,20 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "carriage"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "carriage_gcarriage_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "carriage"
@@ -16113,13 +16444,20 @@
    {
     "years": [
      1800,
-     1894
+     1859
     ],
     "model": "feed_box"
    },
    {
     "years": [
-     1895,
+     1860,
+     1895
+    ],
+    "model": "feed_box_gfeed_box_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "feed_box_gfeed_box_d1904"
@@ -16361,6 +16699,20 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "furnace_brick"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "furnace_brick_gfurnace_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "furnace_brick"
@@ -16531,6 +16883,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "harness_pegs"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "harness_pegs_gharness_pegs_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "harness_pegs"
@@ -16581,13 +16947,20 @@
    {
     "years": [
      1800,
-     1894
+     1859
     ],
     "model": "hay_rack"
    },
    {
     "years": [
-     1895,
+     1860,
+     1895
+    ],
+    "model": "hay_rack_ghay_rack_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "hay_rack_ghay_rack_d1904"
@@ -16664,6 +17037,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "hoist_tackle"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "hoist_tackle_ghoist_tackle_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "hoist_tackle"
@@ -17640,6 +18027,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "saddle_peg"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "saddle_peg_gsaddle_peg_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "saddle_peg"
@@ -18591,6 +18992,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "tool_rack"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "tool_rack_gtool_rack_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "tool_rack"
@@ -19078,6 +19493,20 @@
    {
     "years": [
      1836,
+     1859
+    ],
+    "model": "work_table"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "work_table_gwork_table_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "work_table"
