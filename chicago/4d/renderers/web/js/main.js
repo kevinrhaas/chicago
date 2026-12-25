@@ -150,9 +150,10 @@ import { photoFaceTextureStats } from './human-skin.js';
 import { loadSkinPores } from './skin-light.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd, MID } from './crowd.js';
-import { createFireCrowd } from './fire-crowd.js';
+import { createFireCrowd, alongChain } from './fire-crowd.js';
 import { createFireRefuges, clearOfRefugeWalls } from './fire-refuges.js';
 import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
+import { createStreetDoors } from './street-doors-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
@@ -5896,12 +5897,16 @@ async function boot() {
     // by the same layer within its tier's caps. The city before the fire has none.
     if (daysScene === '1871' && typeof contextCity?.streetRows === 'function') {
       let fireCrowd = null;
+      // T-3553 (Kevin, 2026-12-25: "people in my view generate spawn in front of my eyes"): the street
+      // crowds' people come out of and go in at the buildings' own doors (street-doors-1871.js).
+      const streetDoors = typeof contextCity.footprintsNear === 'function'
+        ? createStreetDoors({ near: (e, n) => contextCity.footprintsNear(e, n), placed: footprints, along: alongChain }) : null;
       api.crowd.addSource({
         outdoors: (v, within, limit) => {
           const engine = fireState.engine;
           if (!engine || engine.minute === null || engine.minute === undefined) return [];
           fireCrowd ??= createFireCrowd({ streets: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n),
-            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
+            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel, doors: streetDoors,
             // T-3863: in the days after, the burnt streets' sightseers and errands (after-fire.js).
             after: () => api.postFire?.crowd ?? null });
           return fireCrowd.outdoors(v, within, limit);
@@ -5950,7 +5955,7 @@ async function boot() {
               people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
               off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
               rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null,
-              posts: walkPosts(), windows: contextCity.shopWindows });
+              posts: walkPosts(), windows: contextCity.shopWindows, doors: streetDoors });
           }
           return townCrowd.outdoors(v, within, limit);
         },
