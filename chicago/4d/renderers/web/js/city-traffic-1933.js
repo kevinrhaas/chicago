@@ -2361,6 +2361,50 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     }
     return false;
   }
+  /** The car's plan at (e, n) facing (u, w), clear by `pad` of every vehicle in `list` (as rows of discs along each). */
+  function clearOf(v, e, n, u, w, list, pad = 0.15) {
+    for (const o of list) {
+      const away = v.length / 2 + o.length / 2 + v.half + o.half;
+      if (Math.abs(o.e - e) + Math.abs(o.n - n) > 1.5 * away) continue;
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+        const x = a / 2 * (v.length / 2 - v.half), y = b / 2 * (o.length / 2 - o.half);
+        if (hyp(o.e + y * o.u - e - x * u, o.n + y * o.v - n - x * w) < v.half + o.half + pad) return false;
+      }
+    }
+    return true;
+  }
+  /**
+   * Kevin, 2026-12-25 ("is there something wyou can add to help avoid getting stuck like this"): held
+   * at a stand by a parked car or a kerb with the throttle open, the car is worked out of it: back a
+   * little if it must, out round what holds it and straight again. The legs [{ steer, ds }] of the
+   * shortest such way that is clear all along, or null.
+   */
+  function wayOut(v) {
+    const wb = WHEELBASE[v.kind] ?? 2.63, ra = wb / 2, step = 0.4;
+    const about = [...cellsAhead(grid, CELL, v.e, v.n, v.u, v.v, 20), ...cellsAhead(parkedCells, 40, v.e, v.n, v.u, v.v, 20)].filter((o) => o !== v);
+    const start = sampleOf(v.e - ra * v.u, v.n - ra * v.v, yawOf(v), 0);
+    const run = (from, steer, metres) => {
+      let s = from;
+      for (let k = Math.ceil(Math.abs(metres) / step); k > 0; k--) {
+        s = bicycleStep(s, steer, Math.sign(metres) * step, wb);
+        const u = s.forwardE, w = s.forwardN, e = s.e + ra * u, n = s.n + ra * w;
+        if (!roadClear(v, e, n, u, w) || !clearOf(v, e, n, u, w, about)) return null;
+      }
+      return s;
+    };
+    let best = null;
+    for (const back of [0, 1.2, 2.4, 4, 6]) for (const bs of back ? [0, 0.4, -0.4] : [0]) {
+      const a = back ? run(start, bs, -back) : start;
+      if (!a) continue;
+      for (const f of [0.3, -0.3, 0.52, -0.52]) for (const m of [3.2, 4.8, 6.4]) {
+        const cost = 2 * back + m;
+        if (best && cost >= best.cost) continue;
+        const b = run(a, f, m), c = b && run(b, -f, m), d = c && run(c, 0, 4);
+        if (d) best = { cost, legs: [...(back ? [{ steer: bs, ds: -back }] : []), { steer: f, ds: m }, { steer: -f, ds: m }] };
+      }
+    }
+    return best?.legs ?? null;
+  }
   function rDrive(id, ctl, dt) {
     const v = byId.get(id);
     if (!v?.driven) return null;
@@ -2380,16 +2424,39 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       v.speed = Math.abs(d.speed);
     } else {
       const pace = paceOf(v);
+      const wb = WHEELBASE[v.kind] ?? 2.63;
+      // held at a stand with the throttle open: after a second and a half it is worked out of there
+      const open = ctl?.throttle > 0.12;
+      if (!open) { d.legs = null; d.stuck = 0; }
+      else if (!d.legs) {
+        d.stuck = Math.abs(d.speed) < 0.15 && (d.kerb || ahead1.room < 1) && !/someone/.test(ahead1.why ?? '') ? (d.stuck ?? 0) + dt : 0;
+        if (d.stuck > 1.5) { d.stuck = 0; d.legs = wayOut(v); }
+      }
+      if (d.legs) {
+        const leg = d.legs[0], go = Math.sign(leg.ds) * Math.min(Math.abs(leg.ds), 1.6 * dt);
+        const s = bicycleStep(sampleOf(v.e - wb / 2 * v.u, v.n - wb / 2 * v.v, yawOf(v), 0), leg.steer, go, wb);
+        const u = s.forwardE, w = s.forwardN, e = s.e + wb / 2 * u, n = s.n + wb / 2 * w;
+        const about = [...cellsAhead(grid, CELL, v.e, v.n, v.u, v.v, 0)].filter((o) => o !== v);
+        const people = stand.some((b) => hyp(b.e - e, b.n - n) < v.length / 2 + 0.6 && hyp(b.e - v.e, b.n - v.n) > v.half + 0.2 && Math.sign((b.e - v.e) * v.u + (b.n - v.n) * v.v) === Math.sign(go));
+        if (!people && roadClear(v, e, n, u, w) && clearOf(v, e, n, u, w, about, 0.1)) {
+          v.e = e; v.n = n; v.u = u; v.v = w; v.yAt = null; d.steer = leg.steer; d.speed = go / dt; leg.ds -= go;
+          if (Math.abs(leg.ds) < 1e-6) { d.legs.shift(); if (!d.legs.length) d.legs = null; }
+          v.speed = Math.abs(d.speed); v.pe = v.e; v.pn = v.n; v.pu = v.u; v.pv = v.v;
+          return { speed: d.speed, held: null };
+        }
+        d.legs = null; d.speed = 0;
+      }
       const ds = speedStep(d, ctl, pace, dt, ahead1.room, behind.room);
       if (ctl?.throttle > 0.12 && ahead1.room < 1) held = ahead1.why;
       if (ctl?.throttle < -0.12 && d.speed <= 0 && behind.room < 1) held = behind.why;
       // the wheel: eased toward its lock, less of it the faster the car goes
       // (past 13 m/s, what turns it no harder than it did there)
-      const pull = Math.abs(d.speed), wb = WHEELBASE[v.kind] ?? 2.63;
+      const pull = Math.abs(d.speed);
       const lock = Math.min(STEER_MAX * (1 - 0.6 * Math.min(1, pull / 13)), pull > 13 ? Math.atan(wb * 14.6 / (pull * pull)) : STEER_MAX);
       const want = -Math.max(-1, Math.min(1, ctl?.steer ?? 0)) * lock, rate = 1.6 * dt;
       d.steer += Math.max(-rate, Math.min(rate, want - d.steer));
       // a metre at a time, however fast it goes, so the kerb is met where it is
+      d.kerb = false;
       for (let k = 0, steps = Math.ceil(Math.abs(ds)); k < steps; k++) {
         // the rear axle (1.32 m behind the middle) on the bicycle model of team-drive.js
         const ra = wb / 2;
@@ -2402,7 +2469,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
           const u = nx.forwardE, w = nx.forwardN, e = nx.e + ra * u, n = nx.n + ra * w;
           if (roadClear(v, e, n, u, w)) { v.e = e; v.n = n; v.u = u; v.v = w; v.yAt = null; moved = true; if (OFF_KERB.includes(steer)) d.speed -= Math.sign(d.speed) * Math.min(Math.abs(d.speed), 6 * dt / steps); break; }
         }
-        if (!moved) { d.speed = 0; held = 'the kerb'; break; }
+        if (!moved) { d.speed = 0; d.kerb = true; held = 'the kerb'; break; }
       }
       v.speed = Math.abs(d.speed);
     }

@@ -426,9 +426,10 @@ function testCars(record,base,light) {
       if(k!==rider){advance(k,dt,limitAt(k.s));continue;}
       if(held)continue;
       if(driven){
-        wanted=Math.max(0,Math.min(TEST_TRACK.drive_max_m_s,wanted+input*5*dt));
+        // (never far ahead of the car: let go or braked, it answers at once however fast it was asked to go)
+        wanted=Math.max(0,Math.min(TEST_TRACK.drive_max_m_s,k.v+11,(input<0 ? Math.min(wanted,k.v) : wanted)+input*5*dt));
         // The car keeps its lane; above the turn's speed it slows itself.
-        advance(k,dt,Math.min(wanted,driveCap(k.s)));
+        advance(k,dt,input<0 ? 0 : Math.min(wanted,driveCap(k.s)));
         continue;
       }
       if(phase==='dwell'){
