@@ -289,10 +289,10 @@ function czechoslovakia(ctx) {
 // is the orange the View Book plate gives the hall's edge (LIBERTIES).
 function czechBack(ctx,hall,cafe) {
   const {api,datum,frame,word}=ctx, {light}=api;
-  const h=hall.height_m,low=cafe.height_m,paint='#c07f55';
+  const h=hall.height_m,low=cafe.height_m,paint='#cfa27c',pane='#5f7885';
   const south=frame(hall.pts[2],hall.pts[3]);
   south.panel(0,south.w,0,h,paint,.012);
-  courses(south,.45,h-.3,'#a86b46',light,.022);
+  courses(south,.45,h-.3,'#b98e6a',light,.022);
   south.panel(0,south.w,0,.45,dark,.026);
   south.ledge(0,south.w,h-.22,h,ivory,.14,silver);
   const label='CESKOSLOVENSKO',pitch=8.9/label.length;
@@ -302,11 +302,11 @@ function czechBack(ctx,hall,cafe) {
     const c=3.2+.31,tip=c+dir*.2,a=[[c,8.77],[tip,8.93],[tip,9.03]],b=[[c,8.77],[tip,9.03],[c,8.87]];
     for(const t of [a,b]) for(const [x,y] of dir<0?[t[0],t[2],t[1]]:t) mark(x,y);
   }
-  const west=frame(hall.pts[1],hall.pts[2]),lo=low+.12,hi=h-.3,n=6;
+  const west=frame(hall.pts[1],hall.pts[2]),lo=low+.12,hi=h-.3,n=8;
   west.panel(0,west.w,lo,hi,ivory,.02);
   for(let i=0;i<n;i++) for(let j=0;j<3;j++) {
     const x=i*west.w/n,y=lo+j*(hi-lo)/3;
-    west.panel(x+.06,x+west.w/n-.06,y+.06,y+(hi-lo)/3-.06,(i+j)%3?glass:sky,.034);
+    west.panel(x+.06,x+west.w/n-.06,y+.06,y+(hi-lo)/3-.06,pane,.034);
   }
   west.ledge(0,west.w,h-.27,h,ivory,.19,silver);
   // The low room: three walls to the south.
@@ -321,12 +321,12 @@ function czechBack(ctx,hall,cafe) {
     const open=doors.map(t=>Math.floor(t*bays));
     for(let i=0;i<bays;i++) {
       const x=i*step;
-      f.panel(x+.06,x+step-.06,3.4,4.24,i%2?blue:glass,.034);
+      f.panel(x+.06,x+step-.06,3.4,4.24,pane,.034);
       if(open.includes(i)) {
         doubleDoors(f,x+step/2,Math.min(2,step-.2),.05,2.6,light);
         continue;
       }
-      f.panel(x+.1,x+step-.1,.86,2.6,i%2?glass:blue,.03);
+      f.panel(x+.1,x+step-.1,.86,2.6,pane,.03);
       f.ledge(x+.06,x+step-.06,.78,.86,ivory,.1);
       if(!light) f.panel(x+step/2-.025,x+step/2+.025,.86,2.6,ivory,.045);
     }

@@ -13,7 +13,7 @@ Between the Illinois Central and the exhibition buildings, from 16th to 31st Str
 
 `tools/edges_1933.py` reads the pixel readings in `data/traces/century_progress_1933/edges_inputs.json`, turns them into local metres with the plan's registration (`registration.json`), and writes `renderers/web/js/edges-1933-data.js`. `renderers/web/js/edges-1933.js` builds from that file.
 
-- **Fence.** The traced line, resampled every 3 m. Where the pen line falls on a walk the model already paves, the panel is set back toward the drive until it clears (at most 6 m). The panels are 2.25 m high and alternate light and dark. Height, panel width and colours are estimates. The fence is a walking barrier.
+- **Fence.** The traced line, resampled every 3 m. Where the pen line falls on a walk the model already paves, the panel is set back toward the drive until it clears (at most 6 m). The fence is a walking barrier. T-4624 redraws the panels from the full Koss scan ([below](#the-fence-from-the-full-scan-t-4624)).
 - **Inner Drive.** One 14 m carriageway set 3 m outside the fence. The April plan's name for it ends at 27th Street; since T-4610 the model carries it on, north to Grant Park and south to the South Entrance, on the July 1933 chart ([LAKE-SHORE-DRIVE.md](LAKE-SHORE-DRIVE.md)). The plan's two curbs and the tapering wedge between them are not traced.
 - **Parking fields.** Two lots fill the ground between the railway ballast (plus 4 m) and the drive (less 3 m). The first runs from 16th to about 22nd Street, which takes in the guide's 16th–18th lot, the plan's 19th Street entrance and the Koss rows south of the bridge. The second, from 23rd to about 27th, is built on the plan's second entrance alone; the guide does not name it. Cars stand nose to nose in double ranks across the lot, 2.65 m apart, with 6.5 m aisles. About 5,200 cars are shown, at 82% and 60% occupancy. A pay booth stands either side of each entrance. The Koss pylon stands just inside the 19th Street entrance; its height (about 18 m) and form are read from the panorama, and its lettering is not legible. Lamp standards stand along every third aisle.
 - **18th Street footbridge.** A lattice span 7.3 m above the highest ground under it, from 18th Street and Calumet to the lot beside the drive. It crosses the Illinois Central at chainage about 1267 m, in the gap the catenary already leaves for it. The bents stand where both legs clear every reconstructed track centre by 1.75 m. The tracks are dense west of the main line, so one span is 67 m and has a deeper girder there. Stairs go down at both ends and south to the 18th Street platform. Deck and treads are walkable.
@@ -24,6 +24,20 @@ Between the Illinois Central and the exhibition buildings, from 16th to 31st Str
 - The plan's sheet edge in image 2 lies at the model's Illinois Central centreline near 16th Street and about 60 m east of it at 23rd. The registration is anchored in the north, and the model's track layout is reconstructed, so the lot's west edge follows the model's ballast rather than the sheet edge.
 - The layout of rows, the number of cars, their colours, the surface (shown as crushed stone), the booths and lamps are reconstructed.
 - Not built here: the steel walks over the drive, attendants and drivers in the lot, and the commercial lots west of the railroad. Central Station and the 12th and 23rd Street bridges follow below (T-4418).
+
+## The fence from the full scan (T-4624)
+
+The owner saw "a run of alternating black and pale flat panels with no posts, rails or texture". The alternation is in both photographs; the black was not. Read on the Library of Congress master of the [Koss panorama](https://www.loc.gov/pictures/item/2007663371/) (19,820 px wide; the fence runs from about x 1,900 to 18,600):
+
+| In the print | Where (px) | In the walk |
+| --- | --- | --- |
+| Panels about 2.8 times as long as high where the fence stands square to the camera (145 by 52) | x 9,350–11,300, y 2,740–2,800 | Two 3 m sheets to a panel, 2.25 m high (2.7 to 1). They were 3 m, half the length. |
+| Two flat tones: near white, and a middle grey about as dark as the grass bank, nowhere black | the same | Cream and a grey-blue. |
+| A thin pale capping along the top of every panel, on the darker ones too | x 11,190–11,810, y 2,480–2,680 | A pale turned-down capping. |
+| Each panel keeps one slope and its top steps at the joint where the ground falls | x 10,300–12,000 | One slope to a panel, a step at the joint. |
+| A faint upright seam near the middle of a panel; no post on the drive's side | x 11,470 | Sheets lap; posts and rails are on the fair's side only. |
+
+The April plan's words STEEL FENCE give the material. No photograph shows the fair's side, or resolves the sheets close up. The posts, three rails (two on Light), raking stays, the 30-inch laps and rivets, the dust along the foot and the hue of the darker paint are reconstructed (L-1933-boundary-fence-4624). Along Firestone the print also shows a lower wire fence on pipe posts just inside the wall; it is not built.
 
 ## Fair hardware (T-4436)
 
@@ -90,7 +104,7 @@ The heights are fractions of the Rand McNally main roof read off the photograph 
 
 **Grant Park's trees** were balls of twenty flat faces. Each crown is now rounded leaf masses, pushed in and out by a slow ripple, shaded smooth and paler above than beneath. The trees within 300 m of the station (232 m in the Light tier), which a visitor can walk under, take several masses each (six in Full, three in Light) and a loose outer layer of leaves round every mass; the far groves take one mass. Every crown carries a drawn sheet of small leaves, light over dark (made in code, no image file); on the near trees the gaps between the leaves are cut out, so the far side of the crown and the sky show through, and the outer layer keeps only the thickest clumps. The forms are reconstructed; no photograph of an individual park tree was read (L-1933-grant-park-crowns-4590).
 
-The 23rd Street entrance's framed fence panels and dressed booths are described in VISITORS.md (L-1933-fence-frames-4575).
+The 23rd Street entrance's dressed booths are described in VISITORS.md (L-1933-fence-frames-4575). Its framed fence panels gave way to the fence of T-4624, whose frame is on the fair's side.
 
 ## Limits
 
