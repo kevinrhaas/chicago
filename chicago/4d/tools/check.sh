@@ -10668,6 +10668,14 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4310 (People H25): the coachman's underarm with his arms raised (CPU, about 7 s). Raised forward
+# and out to the side, elbow straight and bent, nothing that lay under the livery coat at bind (his
+# skin, his shirt) shows at either armpit by more than 8 mm2 at LOD0 (human-pits.js CAP sinks the
+# skin over the shoulder under a close-cut coat). LOD1 is reported. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
+  node tools/qa_human_underarm_raise.mjs --check
+
 # T-4302 (People H16): a photographic face's eyebrow hairs root on its own brows. brows.json is
 # read from each library's sheets by tools/photo_face_brows.py (named by their bytes, so a rebuilt
 # library is caught), carried into runtime.json, and grown over by human-hair.js photoBrowPiece.
