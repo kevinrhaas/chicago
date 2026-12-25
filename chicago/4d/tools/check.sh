@@ -5385,6 +5385,8 @@ step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep 
   node tools/test_round_normals_1893.mjs
 step "Grand Basin sculpture keeps its measured forms, and Columbian Fountain figures are turned round (T-4570)" \
   node tools/test_basin_sculpture_1893.mjs
+step "1893 water mirrors the halls and shelves at earth banks; the Grand Basin stands in a masonry wall with landing steps (T-4612)" \
+  node tools/test_fair_water_1893.mjs
 step "Court of Honor statues, the Quadriga and the Administration groups wear closed round skins (T-4576)" \
   node tools/test_fair_sculpture_skin_1893.mjs
 step "Lagoon hall domes, drums and figures follow their turned profiles (T-4576)" \

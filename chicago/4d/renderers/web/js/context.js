@@ -904,7 +904,23 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       ]);
       plantings={createFairFlowers,createHedges,applyFairFinish,topiary,...trees};
     }
-    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
+    // T-4612: the Grand Basin's masonry embankment under its balustrades (basin-quay-1893.js); the
+    // furnishings that stand on its terrace are set on it, not on the bank beneath.
+    let quayGround = ground, quayRows = out.doc.fair_furnishings;
+    if (historic && out.doc.fair_basin) {
+      const { basinQuay1893 } = await import('./basin-quay-1893.js');
+      const quay = basinQuay1893(out.doc.fair_furnishings, ground, out.doc.fair_basin, confidence, detail);
+      if (quay.mesh) {
+        out.group.add(quay.mesh);
+        meshes.push(quay.mesh);
+        out.census.triangles += quay.mesh.geometry.index.count / 3;
+        (out.decks ??= []).push(...quay.decks);
+        footprints.push(...quay.footprints);
+        quayGround = quay.ground;
+        quayRows = quay.rows;
+      }
+    }
+    const furnishings = furnishFair(quayRows, quayGround, confidence, detail,
       fairYear, flags, plantings, wind?.tagFairCloth, vergeFeet, out.doc.picnic_lunches);
     if (fairYear==='1933') {
       const {createFairDirections,updateFairDirections}=await import('./fair-directions-1933.js');
@@ -1141,6 +1157,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
       reflect(camera);
+    };
+  }
+  if (historic && water) {
+    // T-4612: the palaces mirrored in the fair's water, a wake astern of a craft with way on.
+    const {fairWater1893} = await import('./fair-water-1893.js');
+    const mirror = fairWater1893(water, out.doc, smallCraft, out.group, detail, ground);
+    const before = out.update;
+    out.update = (dt, camera, windMps) => {
+      before?.(dt, camera, windMps);
+      mirror(dt, camera);
     };
   }
   // A stair can be entered at its foot and left at any level landing.
