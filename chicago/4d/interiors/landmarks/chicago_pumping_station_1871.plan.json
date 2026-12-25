@@ -3568,6 +3568,110 @@
  "fittings": [],
  "seats": [
   {
+   "id": "old_west_bed",
+   "room": "engine_room",
+   "group": "authored",
+   "piece": "grease_stain",
+   "anchor": "centre",
+   "at": [
+    15.399,
+    -3.079
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    7.058,
+    3.434
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear",
+    "engine"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "quintard_bed",
+   "room": "engine_room",
+   "group": "authored",
+   "piece": "grease_stain",
+   "anchor": "centre",
+   "at": [
+    6.55,
+    -2.925
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    8.5,
+    4.4
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear",
+    "engine"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "pittsburgh_bed",
+   "room": "engine_room",
+   "group": "authored",
+   "piece": "grease_stain",
+   "anchor": "centre",
+   "at": [
+    -6.271,
+    -2.859
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    8.368,
+    4.814
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear",
+    "engine"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "old_east_bed",
+   "room": "engine_room",
+   "group": "authored",
+   "piece": "grease_stain",
+   "anchor": "centre",
+   "at": [
+    -15.001,
+    -3.079
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    7.058,
+    3.434
+   ],
+   "height_m": 0.01,
+   "blocks": true,
+   "tags": [
+    "wear",
+    "engine"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
    "id": "bench_w",
    "room": "aisle_n",
    "group": "authored",

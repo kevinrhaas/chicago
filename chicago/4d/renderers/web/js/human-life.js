@@ -56,6 +56,14 @@ const DEG = Math.PI / 180;
  *  step before the body, the trunk following (reconstructed; no reference capture yet). */
 const LEAD = Object.freeze({ head: 0.6, chest: 0.2, max: 40 * Math.PI / 180, omega: 9 });
 
+/** T-4314: the trunk shows the body's momentum. Getting up to pace it leans forward by
+ *  `pitch` degrees for each m/s^2, and comes upright (back from the walk's lean) the same way as
+ *  it brakes, up to `pitch_max`; round a corner it leans to the inside by `roll` of the angle
+ *  that balances the turn (the arctangent of speed x turning rate over g), up to `roll_max`,
+ *  the head kept level over it. Eased at `omega` (1/s). The sizes are reconstructed (a share of
+ *  the statics, as a walker leans from the ankles more than the back); no capture of our own. */
+export const MOMENTUM = Object.freeze({ pitch: 2.2, pitch_max: 4, roll: 0.6, roll_max: 6, omega: 7 });
+
 /**
  * T-4299 (People H13): eyes, lids and head moving together among other people (reconstructed;
  * tools/test_human_gaze_scenes.mjs plays a dialogue, a passing visitor and a talking group).
@@ -805,6 +813,8 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
   // T-4314 (People H29): the turn ahead (humans.js `turnLead`), which the head and chest lead.
   const turnLead = S();
   const walkLean = S(); // the trunk's forward lean on the walk, radians
+  const momPitch = S(), momRoll = S(); // T-4314: the trunk's lean with a change of speed, and into a turn
+  let momV = null;                     // the gait's speed a frame ago
   const vf = new THREE.Vector3();
   const v = new THREE.Vector3();
   const born = ledgerNow;
@@ -905,7 +915,7 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
      * naturalStanding identifies idle_natural_v1. busy keeps the shoulders
      * steady for a task, a grasp or a planted hand.
      */
-    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null, lead = 0, naturalStanding = false, busy = false, basket = false } = {}) {
+    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null, lead = 0, turnRate = 0, naturalStanding = false, busy = false, basket = false } = {}) {
       if (!bound) return;
       // T-3553: a held posture ({ kind, w }), and how much of a lifeless stillness it asks.
       const pose = posture?.frame && posture.frame.w > 0 ? { def: { frame: posture.frame }, w: clamp(posture.frame.w, 0, 1) }
@@ -1122,9 +1132,19 @@ export function createHumanLife({ id = 'human', scene = null, age = null } = {})
       // T-4316: the trunk leans to balance what is carried (away from a hand's load, forward under
       // one on the back), not in a held posture; the head is kept level over it.
       const free = (pose ? 1 - pose.w : 1) * calm;
+      // T-4314: and with its momentum: forward getting up to pace, upright as it brakes, and to
+      // the inside of a corner it walks round (`turnRate`, degrees a second, + to the right).
+      const accel = gait && momV !== null && dt > 0 ? clamp((vNow - momV) / dt, -4, 4) : 0;
+      momV = gait ? vNow : null;
+      // (Not with a tool or a load in the hands: the arms are placed on the thing, and a
+      // shouldered broom's forearm, which already flips now and then, flipped more often under it.)
+      const unladen = busy ? 0 : free;
+      const mPitch = spring(momPitch, gw * clamp(accel * MOMENTUM.pitch, -MOMENTUM.pitch_max, MOMENTUM.pitch_max) * DEG * unladen, MOMENTUM.omega, dt);
+      const bank = Math.atan2(vNow * fin(turnRate) * DEG, 9.81) / DEG * MOMENTUM.roll;
+      const mRoll = spring(momRoll, gw * clamp(bank, -MOMENTUM.roll_max, MOMENTUM.roll_max) * DEG * unladen, MOMENTUM.omega, dt);
       // T-4316: and forward up a slope, a little back down one (the gait's grade, SLOPE_LEAN).
-      const lRoll = spring(loadLean.roll, load.roll * DEG * free, 3, dt), lPitch = spring(loadLean.pitch, load.pitch * DEG * free, 3, dt)
-        + spring(loadLean.slope, gw * slopeLean(gait ? fin(gait.grade, 0) : 0) * DEG * free, 3, dt);
+      const lRoll = spring(loadLean.roll, load.roll * DEG * free, 3, dt) + mRoll, lPitch = spring(loadLean.pitch, load.pitch * DEG * free, 3, dt)
+        + spring(loadLean.slope, gw * slopeLean(gait ? fin(gait.grade, 0) : 0) * DEG * free, 3, dt) + mPitch;
       // Standing at ease, the upper back rounds slightly above a supported
       // lower back. Leave the clip in charge of the shape under a load,
       // when sitting, or when the hands must reach a particular spot.
