@@ -10712,5 +10712,37 @@ step "The coachman's underarm with his arms raised forward and out to the side: 
 step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
   node --test tools/test_interiors_early_entry.mjs
 
+
+# Round 10 of the 1933 fill-out (T-4623, T-4624, T-4634 to T-4638). The owner's walkthrough found the
+# South Side landmarks untextured and several fair backs blank; these keep what was built: stone, brick
+# and glazed openings on every side, the pool, the lunch rooms, people at the doors, lamps after dark.
+# Three older 1933 tests that had gone red unseen (fair districts, Nash, paving data) are repaired and
+# gated, and a phone's 1933 memory path has a test. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "1933 South Side churches: stone, towers and glazed windows on every side (T-4623)" \
+  node tools/test_south_churches_1933.mjs
+step "1933 South Side halls: the Coliseum, the armory and the Lakeside Press keep their fronts (T-4623)" \
+  node tools/test_south_halls_1933.mjs
+step "1933 South Side hospitals keep brick, sash and closed walls on every side (T-4623)" \
+  node tools/test_south_hospitals_1933.mjs
+step "1933 small pavilions: the Edison terrace meets the bank, Egypt has its back (T-4624)" \
+  node tools/test_small_pavilions_1933.mjs
+step "Chrysler's fountain pool keeps its stepped coping, water and four jets (T-4634)" \
+  node tools/test_chrysler_pool_1933.mjs
+step "1933 lunch rooms and Administration front (T-4635)" \
+  node tools/test_lunch_rooms_1933.mjs
+step "1933 people at the village courts, the beach, the bridges and the landmarks' doors (T-4636)" \
+  node tools/test_city_doors_1933.mjs
+step "1933 lanterns light the villages, the fort, the trains and the drives (T-4638)" \
+  node tools/test_lantern_light_1933.mjs
+step "1893 and 1933 fair districts: maps, walks, picks and plantings in both tiers (T-4637)" \
+  node tools/test_fair_districts.mjs
+step "1933 Nash tower stands clear, its doors open (T-4637)" \
+  node tools/test_nash_1933.mjs
+step "1933 paving decodes to its source geometry (T-4637)" \
+  node tools/test_paving_data_1933.mjs
+step "1933 on a phone lets its page arrays go and still taps, walks and maps (T-4637)" \
+  node tools/test_phone_memory_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

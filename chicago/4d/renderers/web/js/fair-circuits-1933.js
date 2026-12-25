@@ -178,7 +178,8 @@ const axes = [
   ["Maya Temple to bus station",2378.9,-5268.53,2387.01,-5192.29],
   ["31st Street arrival walk",2317.44,-5321.64,2382.62,-5320.88],
   ["Chrysler viewing terrace steps",2372.9,-5401.36,2393.33,-5466.02],
-  ["South passage to the bus loop",2449.27,-5419.66,2420.57,-5430.94],
+  // T-4634: stops at the east side of Chrysler's pool, which lies across the old line.
+  ["South passage to the bus loop",2449.27,-5419.66,2429.5,-5427.82],
   ["Bus station return loop",2460.84,-5422.09,2477.75,-5443.16],
   ["Chrysler rotunda circuit",2485.29,-5509.9,2476.16,-5530.51],
   ["Travel and Transport gallery terrace",2423.4,-5557.6,2443.92,-5621.2],

@@ -6258,6 +6258,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chrysler_pool_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_chrysler_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6267,6 +6271,10 @@
       "wrote_ignored": []
     },
     "tools/test_city_context_kit_names.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_doors_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6507,6 +6515,10 @@
       "wrote_ignored": []
     },
     "tools/test_fair_day_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_districts.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7806,6 +7818,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lantern_light_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_circuit_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7871,6 +7887,10 @@
       "wrote_ignored": []
     },
     "tools/test_lowney_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lunch_rooms_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7951,6 +7971,10 @@
       "wrote_ignored": []
     },
     "tools/test_narration.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_nash_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8082,6 +8106,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_paving_data_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_pedestrian_ground.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8143,6 +8171,10 @@
       "wrote_ignored": []
     },
     "tools/test_person_stories.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_phone_memory_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8566,6 +8598,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_small_pavilions_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_soot_mud_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8586,6 +8622,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_south_churches_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_south_fabric_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8599,6 +8639,14 @@
       "wrote_ignored": []
     },
     "tools/test_south_fronts_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_halls_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_hospitals_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
