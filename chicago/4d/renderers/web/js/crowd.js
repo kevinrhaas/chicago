@@ -58,6 +58,7 @@ import { HAIR_COLOURS } from './human-hair-styles.js';
 import { figureLightShader } from './figure-light-shader.js';
 import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
 import { shadeCrowdMesh } from './figure-shade.js';
+import { layContact } from './figure-contact.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 // T-4328 (People H43): a far person's clothes take the same weather as their whole figure's.
 import { personWeather, crowdSlotColours, jobOf } from './garment-weather.js';
@@ -786,12 +787,13 @@ function vatVertex(shader, body, { instanced = true } = {}) {
   shader.uniforms.uFrame = shader.uniforms.uFrame ?? { value: WALK_FRAMES };
   // T-4319: the body's seated frame (after the run), held as the idle is; none: never reached.
   shader.uniforms.uSeatF = { value: body.seatFrame >= 0 ? body.seatFrame : 1e4 };
+  if (!instanced) shader.uniforms.uGone = shader.uniforms.uGone ?? { value: new THREE.Vector4(-1, -1, -1, -1) };
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>
 uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame; uniform float uSeatF;
 attribute float aRegion; attribute float aLift;
 ${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone; varying float vCrowdCloth;'
-    : 'attribute vec4 aMask; varying vec4 vCrowdMask;'}
+    : 'attribute vec4 aMask; varying vec4 vCrowdMask; uniform vec4 uGone; varying float vCrowdGone;'}
 varying float vCrowdFade;
 vec3 crowdVat(float f) {
   float k = f * uReps + float(gl_VertexID);
@@ -816,7 +818,9 @@ vCrowdGone = 0.0;
 vCrowdCloth = 0.0;
 if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0;
   if (crowdRegion < 0.5 && own.a > 1.1 && own.a < 1.5) vCrowdCloth = 1.0; }`
-    : 'if (crowdRegion > 1.5) vColor.rgb = vec3(' + DEFAULT_HAIR.map((x) => x.toFixed(4)).join(', ') + ');'}`);
+    : `if (crowdRegion > 1.5) vColor.rgb = vec3(${DEFAULT_HAIR.map((x) => x.toFixed(4)).join(', ')});
+vec4 crowdOff = abs(uGone - vec4(crowdSlot));
+vCrowdGone = crowdSlot > -0.5 && min(min(crowdOff.x, crowdOff.y), min(crowdOff.z, crowdOff.w)) < 0.5 ? 1.0 : 0.0;`}`);
 }
 
 /**
@@ -902,7 +906,11 @@ function midMaterial(body, dress) {
   return m;
 }
 
-/** The bake's unlit material: the body as its colours, posed at uFrame. */
+/**
+ * The bake's unlit material: the body as its colours, posed at uFrame. T-4317: the slots in
+ * `uGone` (a carried piece a dress sets down: dressSlots flag 2) are left out of the picture and
+ * its mask, for the card row of the people who leave them out (crowd.js `cutRow`).
+ */
 function bakeMaterial(body) {
   const uFrame = { value: WALK_FRAMES }, uMaskPass = { value: 0 };
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -911,10 +919,11 @@ function bakeMaterial(body) {
     vatVertex(shader, body, { instanced: false });
     // The mask pass (T-3553): which of the card's slots each pixel is, one channel a slot.
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uMaskPass; varying vec4 vCrowdMask;')
+      .replace('#include <common>', '#include <common>\nuniform float uMaskPass; varying vec4 vCrowdMask; varying float vCrowdGone;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vCrowdGone > 0.5) discard;')
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uMaskPass > 0.5) gl_FragColor = vCrowdMask;');
   };
-  m.customProgramCacheKey = () => 'crowd-bake-v3';
+  m.customProgramCacheKey = () => 'crowd-bake-v4';
   m.userData.uFrame = uFrame;
   m.userData.uMaskPass = uMaskPass;
   return m;
@@ -1210,7 +1219,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     cardMesh.raycast = () => {};
     shadeCrowdMesh(cardMesh, 'card');  // T-4323: takes the sun's shade, casts none
     group.add(cardMesh);
-    for (const b of bodies.values()) { b.baked = false; b.bakeAt = 0; }
+    for (const b of bodies.values()) { b.baked = false; b.bakeAt = 0; for (const c of b.cut?.values() ?? []) { c.baked = false; c.bakeAt = 0; } }
     return true;
   }
   function disposeAtlas() {
@@ -1223,7 +1232,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // compiled the same shader again, a blocking compile mid-walk for each one that joined the
   // crowd. The GLSL does not depend on the dress (vatVertex's are all uniforms), so the
   // pictures are the same.
-  const bakeUniforms = { uVat: { value: null }, uVatW: { value: 1 }, uReps: { value: 1 }, uFrame: { value: WALK_FRAMES }, uMaskPass: { value: 0 } };
+  const bakeUniforms = { uVat: { value: null }, uVatW: { value: 1 }, uReps: { value: 1 }, uFrame: { value: WALK_FRAMES }, uMaskPass: { value: 0 },
+    uGone: { value: new THREE.Vector4(-1, -1, -1, -1) } };
   let bakeKept = null;
   function bakeMaterialFor(body) {
     if (!bakeKept) {
@@ -1324,6 +1334,29 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (to < total) return false;
     stats.baked++;
     return true;
+  }
+
+  /**
+   * T-4317 (H32, "the far card still shows the basket"): a card is one picture a body, so every
+   * errand figure past the middle tier's far edge carried the market basket, set down or not. A
+   * dress that leaves slots out (`look.gone`: dressSlots flag 2) takes a row of its own, the same
+   * body baked with those slots discarded (bake material `uGone`), baked after the body's own row
+   * and drawn only once whole. Returns { id, state } (the row's id, its { baked, bakeAt }); null
+   * for a dress that leaves nothing out.
+   */
+  function cutRow(dressId, b, gone) {
+    if (!gone) return null;
+    const key = gone.join(','), id = `${dressId}#cut:${key}`;
+    if (!rows.has(id)) rows.set(id, rows.size);
+    b.cut ??= new Map();
+    let state = b.cut.get(key);
+    if (!state) b.cut.set(key, state = { baked: false, bakeAt: 0 });
+    return { id, state, gone };
+  }
+  function bakeCut(row, body) {
+    const g = bakeUniforms.uGone.value;
+    g.set(row.gone[0] ?? -1, row.gone[1] ?? -1, row.gone[2] ?? -1, row.gone[3] ?? -1);
+    try { row.state.baked = bake(row.id, body, row.state); } finally { g.set(-1, -1, -1, -1); }
   }
 
   /** Load, merge and animate one dress's shared body, once; then its InstancedMesh. */
@@ -1491,8 +1524,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const scale = stature(key);
     const season = humans?.season ?? 'summer';
     const slots = body ? dressSlots(body, wornDress(kit?.persons?.[dressOf]?.dress ?? null, actor), { season, skin, hair }) : null;
-    let card = null;
+    let card = null, gone = null;
     if (slots) {
+      // T-4317: the slots this dress leaves out (a carried piece set down), up to four: the card
+      // row baked without them (`cutRow`), the body's one picture being every other wearer's.
+      for (let k = 0; k < CROWD_SLOTS; k++) if (slots[k * 4 + 3] > 1.5) (gone ??= []).push(k);
+      if (gone?.length > 4) gone.length = 4;
       card = new Float32Array(CARD_SLOTS * 3);
       body.slots.slice(0, CARD_SLOTS).forEach((sl, k) => {
         if (slots[k * 4 + 3] > 0.5 && slots[k * 4 + 3] < 1.5) for (let c = 0; c < 3; c++) card[k * 3 + c] = slots[k * 4 + c] - sl.base[c];
@@ -1502,7 +1539,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const drawn = looks?.complexion?.drawn || looks?.hair?.drawn ? { ...(looks.complexion?.drawn ? { complexion: { drawn: looks.complexion.drawn } } : {}),
       ...(looks.hair?.drawn ? { hair: { drawn: looks.hair.drawn } } : {}) } : null;
     // Someone in their own dress wears it as the figure does: no shade over it.
-    return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, season, body, drawn,
+    return { skin, hair, cloth: 0.86 + hash01(`c:${key}`) * 0.26, scale, looked: !!kit, slots, card, gone, season, body, drawn,
       shade: slots ? 1 : 0.92 + hash01(`c:${key}`) * 0.26 * 0.3 };
   }
 
@@ -2295,6 +2332,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       }
       const f0 = performance.now();
       const caps = CAPS[tier] ?? CAPS.full;
+      const midFar = (MID[tier] ?? MID.full)[1];
       // Who is in a tier, nearest first, read again every SORT_S (or once the eye has moved
       // SORT_MOVE_M); the fades themselves run every frame, in time.
       // A turn can expose a whole new street without moving a metre. Start
@@ -2613,15 +2651,24 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           [dressId, b] = stand;
           standIns++;
         } else p.body = b;
+        if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
+          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
+        // T-4317: the card row a dress that leaves pieces out is drawn from (null: the body's own).
+        const cut = cutRow(dressId, b, p.look.gone);
         // At most one dress's pictures baked a frame (CARD_BAKE_CELLS pictures, and their masks).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
           const k0 = performance.now();
           b.baked = bake(dressId, b.body, b); baked++;
           bakeMs += performance.now() - k0;
+        } else if (haveAtlas && b.baked && cut && !cut.state.baked && baked < 1 && bakeReady(b.body)) {
+          const k0 = performance.now();
+          bakeCut(cut, b.body); baked++;
+          bakeMs += performance.now() - k0;
         }
+        const rowBaked = b.baked && (!cut || cut.state.baked);
         // Logical visibility also drives routes and hand-offs. If loading took longer
         // than its fade, start the visual fade when the GPU can actually draw them.
-        if (renderer && !still && p.wf > 0 && !(b.baked && cardsReady())) {
+        if (renderer && !still && p.wf > 0 && !(rowBaked && cardsReady())) {
           if (p.wm === 0) {
             p.reveal = 0; p.wf = 0;
             if (!half && nFar < caps.far) { waiting++; waitingWhy.cards++; }
@@ -2680,8 +2727,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
           if (sitY != null) p.yd = sitY;
         }
-        if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
-          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
+        // T-4323: the ground under them (figure-contact.js): a contact shade at the feet and, as no
+        // crowd figure casts into the sun's shadow map, a shadow of their own on sunlit ground. At
+        // the ground they stand or sit over (not the seat), as much there as they are drawn.
+        // Past the middle tier the patch has faded out (contactFade), so a card there lays none.
+        if (!(p.d > midFar + 2 * HYST_M)) layContact(p.e, sitAt != null ? p.y : p.yd, -p.n, p.look?.scale ?? 1, p.wm + p.wf, false);
         const want = (p.heading ?? 0) + (p.steer ?? 0);
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) { p.hd = ((want % 360) + 360) % 360; p.turn = 0; }
         else ({ hd: p.hd, dir: p.turn } = turnToward(p.hd, want, Math.min(TURN_DEG_S * step, TURN_FRAME_DEG), p.turn ?? 0));
@@ -2735,15 +2785,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (ws) row.set(ws.slots, o); else if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
           nMid++;
         }
-        if (!half && wf > 0 && !(haveAtlas && b.baked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
-        if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
+        if (!half && wf > 0 && !(haveAtlas && rowBaked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
+        if (!half && wf > 0 && haveAtlas && rowBaked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
           if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
           // T-4319: the seated picture hangs SEAT_CARD_DROP_M below the seat's reference; with no seated
           // picture (a GPU too narrow for the row), the standing one set into the seat to the hip.
           if (seatFrame >= 0) cardAttrs.pos.setY(i, p.yd - (layout.seat ? SEAT_CARD_DROP_M : (b.body.hipY ?? 0.93) - SEAT_HIP_M) * p.look.scale);
-          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols, Math.min(1, wf), p.look.shade);
+          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(cut ? cut.id : dressId) * cardCols, Math.min(1, wf), p.look.shade);
           // T-4319: the pose along the walk (or run) the middle body is on, with its rate, and the
           // settle into standing eased over CARD_STOP_S; the way they are going, metres a second,
           // for the frames the cards are not written. A gap, or a jump, starts them afresh.

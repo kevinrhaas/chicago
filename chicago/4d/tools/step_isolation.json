@@ -2696,6 +2696,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_landmark_interiors_1904.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_landmarks.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6598,6 +6602,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_contact_h38.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_figure_glow_h38.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7031,6 +7039,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_child_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_closeup.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8206,6 +8218,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_face_crowd.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_deployment.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9299,6 +9315,14 @@
       "wrote_ignored": []
     },
     "{}": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/photo_face_brows.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_face_brows.mjs": {
       "wrote": [],
       "wrote_ignored": []
     }

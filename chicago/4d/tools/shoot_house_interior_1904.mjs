@@ -1,9 +1,11 @@
 // T-4440: a 1904 Prairie Avenue house walked into, from the published tree. Usage after tools/publish.sh:
 // node tools/shoot_house_interior_1904.mjs OUT [mobile|desktop] [house id] [views]
+// (T-4583: or the Glessner House, glessner_house, by its hung front door.)
 // Views: street_shut (the front door shut, from the walk below its stoop), street_open (open, the hall
 // behind it), then one per room kind of the principal floor (parlor, library, dining_room, hall, ...)
 // or a room id; "rooms" for every room of the principal floor. `QUERY=interiors=0` takes the
 // street views of the town as it was (the door with its dark vestibule, nothing behind it).
+// `at:<piece>` (T-4588) is a view of the first piece of that kind in the house, from in front of it.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -67,9 +69,10 @@ try {
     document.exitPointerLock?.();
     for (let el = a.renderer.domElement; el && el !== document.body; el = el.parentElement)
       for (const sib of el.parentElement.children) if (sib !== el) sib.style.setProperty('visibility', 'hidden', 'important');
-    const p = a.houseDoors.passage(id + ':front');
+    // T-4583: a passage's way, or a hung door's (the Glessner House's Prairie Avenue door) walk up to it
+    const p = a.houseDoors.passage(id + ':front') ?? a.houseDoors.get?.(id + ':front');
     if (!p) throw Error('no front door for ' + id);
-    const way = p.way();
+    const way = p.way ? p.way() : Object.assign(p.path({ inside: 0 }), { leaf: { e: p.at[0], n: p.at[1] } });
     window.__shoot = { id, way, door: p.id };
     return { rows: ie?.landmarks?.length ?? 0, held: !!ie, way: way.length, problems: a.problems.filter((q) => /interior/i.test(q)) };
   }, house);
@@ -171,6 +174,29 @@ try {
         const [e, n] = D.toWorld(entry.frame, ...view), [te, tn] = D.toWorld(entry.frame, tx, tz);
         out[`${r.kind}-${r.id}`] = { e, n, y: entry.frame.y + l.floor_m, te, tn, pitch: -6 };
       }
+      // T-4588: `at:<piece>` stands in front of the first piece of that kind (any floor), 2.4 m off, looking at it
+      const pack = entry.res.inspect;
+      for (const w of want.filter((q) => q.startsWith('at:'))) {
+        const kind = w.slice(3), pi = pack?.names.indexOf(kind) ?? -1;
+        let b = -1;
+        for (let k = 0; k < (pack?.n ?? 0) && b < 0; ++k) if (pack.piece[k] === pi && pack.room[k] < plan.rooms.length) b = k;
+        if (b < 0) { console.log('no piece ' + kind); continue; }
+        const [bx, by, bz, ux, uz] = pack.box.subarray(b * 9, b * 9 + 5), ri = pack.room[b], r = plan.rooms[ri];
+        const l = bake.layers.find((q) => q.level === r.level && q.room.some((k) => k === ri)), free = l && seen.get(l.key);
+        if (!l || !free) continue;
+        const gx = bx - uz * 2.4, gz = bz + ux * 2.4;   // the piece's front: n = [-u.z, u.x] turned back from u = [n.z, -n.x]
+        let best = Infinity, view = null;
+        for (let j = 0; j < l.room.length; ++j) {
+          if (!free[j] || l.room[j] !== ri) continue;
+          const x = bake.x0 + (j % bake.columns + 0.5) * bake.cell, z = bake.z0 + (Math.floor(j / bake.columns) + 0.5) * bake.cell;
+          const off = Math.hypot(x - bx, z - bz), d = Math.hypot(x - gx, z - gz) + (off < 1.6 ? 10 : 0);
+          if (d < best) { best = d; view = [x, z]; }
+        }
+        if (!view) continue;
+        const [e, n] = D.toWorld(entry.frame, ...view), [te, tn] = D.toWorld(entry.frame, bx, bz);
+        const dist = Math.hypot(view[0] - bx, view[1] - bz), eye = 1.68, mid = by - l.floor_m;
+        out[`at-${kind}-${r.kind}`] = { e, n, y: entry.frame.y + l.floor_m, te, tn, pitch: Math.atan2(mid - eye, dist) * 180 / Math.PI };
+      }
       // and the front room's window, from inside: the street through it, the house's own walls given way
       const fr = plan.rooms.map((r, i) => [r, i]).filter(([r]) => r.level === principal && r.id !== front?.rooms?.find((q) => q !== 'outside'))
         .map(([r, i]) => [r, i, r.polygon.reduce((a, q) => a + q[1], 0) / r.polygon.length]).sort((a, b) => a[2] - b[2])[0];
@@ -186,7 +212,24 @@ try {
       for (let k = 0; k < 4000 && light && (!light.draw.lit || light.job); ++k) ie.update(1 / 60);
       return out;
     }, want);
-    for (const [name, v] of Object.entries(views)) await shoot(name, v);
+    // T-4588: the views are kept beside the pictures, and `VIEWS=<that file>` takes the same ones again
+    // (a "before" from where a piece will stand, in a tree that does not place it yet)
+    const taken = process.env.VIEWS ? JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8')) : views;
+    fs.writeFileSync(path.join(out, `views-${house}.json`), JSON.stringify(taken, null, 1) + '\n');
+    for (const [name, v] of Object.entries(taken)) await shoot(name, v);
+  }
+  // T-4583: VIEWS='[{"name", "at": [x, z], "to": [x, z], "floor": m over the base, "pitch"}]' in the plan's frame
+  if (process.env.VIEWS) {
+    const spec = JSON.parse(process.env.VIEWS);
+    const views = await page.evaluate(async (spec) => {
+      const a = window.__chicago4d, ie = a.interiorEntry, entry = ie.entries.get(window.__shoot.id);
+      const D = await import(new URL('../interiors/lib/door.mjs', location.href));
+      const light = entry.light;
+      for (let k = 0; k < 4000 && light && (!light.draw.lit || light.job); ++k) ie.update(1 / 60);
+      return spec.map((v) => { const [e, n] = D.toWorld(entry.frame, ...v.at), [te, tn] = D.toWorld(entry.frame, ...v.to);
+        return [v.name, { e, n, y: entry.frame.y + v.floor, te, tn, pitch: v.pitch ?? -4 }]; });
+    }, spec);
+    for (const [name, v] of views) await shoot(name, v);
   }
   console.log('pageerrors', errors.length);
   assert.deepEqual(errors, []);

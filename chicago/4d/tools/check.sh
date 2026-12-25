@@ -10157,6 +10157,10 @@ step "Authored landmark plans agree with their builders (T-4086)" \
   node tools/build_landmark_interiors_1871.mjs --check
 step "Crosby’s entry, tiers and raised stage work inside the landmark shell (T-4086)" \
   node --test tools/test_interiors_landmark.mjs
+step "The Glessner House's rooms agree with their builder (T-4583)" \
+  node tools/build_landmark_interiors_1904.mjs --check
+step "The Glessner House's rooms stand in the house and are walked into from Prairie Avenue (T-4583)" \
+  node --test tools/test_interiors_glessner.mjs
 
 # T-4055, T-4057: an interior plan is checked against its own geometry and against the
 # outside the town already draws (storey bands and bay kinds, ported and cross-checked
@@ -10792,6 +10796,13 @@ step "1933 Greyhound lanes are clear of every wall, post and planting along both
 # steps in their --part k/N slots.
 step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
   node tools/qa_human_underarm_raise.mjs --check
+# T-4323 (People H38): every person drawn stands on the ground (figure-contact.js): a contact shade at
+# the feet at every distance, indoors and out, and a shadow of their own on sunlit ground where the
+# body casts nothing into the sun's map; one draw. The patch against the vendored three, the shapes,
+# the layer, the 30 m casting edge and the wiring (Node, about 2 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Every person drawn stands on the ground: one draw lays a contact shade at the feet of whole figures, the crowd and the people indoors, and its own shadow on sunlit ground only where the body casts none, the same shade across the 30 m casting edge (T-4323)" \
+  node tools/test_figure_contact_h38.mjs
 
 # T-4579: the 1835 town's buildings are walked into in the page: each planned from its exteriors
 # record by early.mjs on the worker, placed where buildings.js draws its model (footprint.centre_uv,
@@ -10799,6 +10810,31 @@ step "The coachman's underarm with his arms raised forward and out to the side: 
 # --part k/N slots.
 step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
   node --test tools/test_interiors_early_entry.mjs
+
+# T-4294 (People H08): the paired close-up candidate (?closeup=h08, human-closeup.js) is off by
+# default, touches only John Glessner's and Mary Reynolds' near levels, eases a collar out of the
+# neck and smooths its edge without writing the shared source, tells covered scalp from bare skin
+# and is wired after the hair and cloth, before the eyes are fitted (under a second). Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Close-up candidate (?closeup=h08): off by default, only John's and Mary's near levels, collars eased to their gap and smoothed with the shared source unwritten, covered scalp told from bare skin, wired after hair and cloth and before the eyes (T-4294)" \
+  node tools/test_human_closeup.mjs
+
+# T-4292 (People H06), Mac check 2026-12-24: face pages in a dense crowd. Four cases, one per cause
+# of the 1871 fire route's churn (prefetch flicker, fourth and fifth trading places, the 6 m edge, a
+# head out of view for a few frames), then three modelled three-minute crowds gated on repeat
+# uploads AND the share of faces within 3 m drawn sharp, under the 28 MB cap (Node, about 2 s).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Face pages in a dense crowd: prefetch never displaces a held page, a wearer at the 6 m edge or out of view for a few frames keeps theirs, and three modelled three-minute crowds keep repeat uploads low with faces within 3 m sharp under the 28 MB cap (T-4292)" \
+  node tools/test_photo_face_crowd.mjs
+
+# T-4302 (People H16): a photographic face's eyebrow hairs root on its own brows. brows.json is
+# read from each library's sheets by tools/photo_face_brows.py (named by their bytes, so a rebuilt
+# library is caught), carried into runtime.json, and grown over by human-hair.js photoBrowPiece.
+# About a second each. Added at the end to keep earlier steps in their --part k/N slots.
+step "Each photo-face library's brows.json is of its own sheets, with a well-formed entry for every face (T-4302)" \
+  python3 tools/photo_face_brows.py --check
+step "A photographic face's eyebrow hairs root inside its own brows' band and nowhere else, read from runtime.json by one zone in the reader and the renderer (T-4302)" \
+  node tools/test_photo_face_brows.mjs
 
 check_summary
 exit $CHECK_FAILED
