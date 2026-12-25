@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4153, ts: '2026-12-25T02:20:21.779Z', date: 'Dec 24, 2026, 8:20 PM CT', title: 'Far people sit and carry their loads at every detail', kind: 'improvement',
+    items: [
+      'Seated people far off now sit on their benches at Balanced and Light on computers, not just at Full.',
+      'Bundles, beds and boards stay on far walkers for as long as they can be seen, not only to 260 m.',
+    ] },
   { v: 4152, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: 'People pull up, round corners and ease into turns', kind: 'improvement',
     items: [
       'Someone you stop to look at pulls up over a step or two and turns to you, where they used to freeze in mid-stride.',
