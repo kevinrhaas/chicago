@@ -79,6 +79,28 @@ motor cars of about 1940 at the kerb. It stood on 1 July 1933. The present light
 **Not seen in any picture:** the south and east sides of both. Quinn's are common brick (the NR form
 says "brick and rusticated gray-stone"); Olivet's repeat the stone and openings of its north side.
 
+## The halls redrawn in their materials (T-4623, round 10)
+
+**Why the Coliseum still read flat.** T-4426 matched the Coliseum's shape to the Lawrence photograph, but the landmark
+module gave every wall one plain colour. The brick shader ran only on walls that asked for it (the Binga Arcade's
+sides), and never on Light. The photo match compared a GLB of plain colours, so it could not show the fault.
+
+Five buildings are now drawn by `south-halls-1933.js`, one mesh each, on Light as well as Full: the Coliseum, the
+Eighth Regiment Armory, the Lakeside Press, the Overton Hygienic and the Chicago Bee. One shader lays rock-faced ashlar,
+brick, cut stone, carved terra cotta, roofing and windows (a reveal, sash or steel bars, doors, glass that throws back the
+sky by day and is lit by night). Plans and records are unchanged. Check: `tools/test_south_halls_1933.mjs`.
+
+| id | Read again from its photograph | Changed from the earlier drawing |
+| --- | --- | --- |
+| `chicago_coliseum_1933` | `commons_chicago_coliseum_lawrence_c1906` | Four segmental-headed doors up steps with stone buttresses; peaked gables over the hall's windows (they were round), with three small arched windows below each, not five; a full stepped gable; corbelled tower crowns; stacked crenellated terraces and a smooth stone panel round the main arch; COLISEUM on its board; flagpoles. The hall's west wall is buff brick: it prints nearly as light as the stone, while the red chimney prints dark. The block that stood for the eagle is gone; only its pedestal is drawn |
+| `eighth_regiment_armory_1933` | `commons_eighth_regiment_armory_1915` | Round banded turrets (they were square) either side of the arched entrance, a niche gable between them, two bays south and three north, arched ground-floor windows, a stair bay with its door, and the drill hall's pale gable across the whole depth with its fire escape |
+| `lakeside_press_1933` | `commons_calumet_plant_photos_2008` (A, B, D) | The arch closes the seventh storey, not the eighth, which has square-headed lights above it; steel sash with its small panes; a limestone lintel band with medallions; the tower's three window stacks, balcony and arched stages |
+| `overton_hygienic_1933` | `commons_overton_hygienic_2008` | Paired windows on two floors and rows of four on the top floor; three-light corner pavilions; the name panel; white shop surrounds and the State Street entrance |
+| `chicago_bee_1933` | `commons_chicago_bee_2007` (file 3) | Fifteen windows a floor in their real grouping (1, 3, 2, 3, 2, 3, 1), reeded and carved green panels, the reeded band, the black and gold base, three shops and four doors |
+
+Estimated: see L-1933-coliseum-front-4623, L-1933-eighth-armory-front-4623, L-1933-lakeside-press-front-4623,
+L-1933-overton-front-4623 and L-1933-chicago-bee-front-4623. No new source was added.
+
 ## Michael Reese Hospital, 1 July 1933 (gaps-3b)
 
 Eight records, from the Sanborn vol. 3 sheet 128 in its 1911 edition (`sanborn_1911_chicago_v3_sheet_128`) and as corrected to 1950 (`sanborn_1950_chicago_v3_sheet_128`). The 1950 sheet prints most buildings' dates. Anything it dates after July 1933 is left off; what it leaves undated is taken from the 1911 sheet.
