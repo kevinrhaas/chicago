@@ -565,6 +565,58 @@ HACK_RUNS = [
      "stands": [[1104.0, -600.0], [640.0, -412.0]],
      "way": "East along Washington Street, south down Michigan Avenue by the lake, west along Adams Street and north up LaSalle."},
 ]
+# T-4531: the depot's carriage way, between the Great Central's passenger house and its train shed
+# (great_central_depot_passenger_house_1871's east front): a Parmelee omnibus and three hacks standing
+# for the trains, in the house's own frame (x east from its west wall, y north from its south end; its
+# east wall at x 14, the shed's west wall at x 30). Each stands with its pair heads north on the house
+# side, the lane between it and the shed left open, and clear of the three doors in the east front
+# (bays 4, 11 and 17 of 22: y 18.3, 46.0 and 69.7, each 2.6 m wide). `y` is the body's centre.
+DEPOT_STAND_HOUSE = "great_central_depot_passenger_house_1871"
+DEPOT_STANDS = [
+    {"id": "stand_central_depot_omnibus", "vehicle": "omnibus", "operator": "parmelee", "x": 17.25, "y": 24.0,
+     "name": "A Parmelee omnibus waiting at the Great Central Depot",
+     "board": "PARMELEE'S LINE \u2014 ALL HOTELS"},
+    {"id": "stand_central_depot_hack_1", "vehicle": "hack", "operator": "hack", "x": 17.0, "y": 35.0,
+     "name": "A hack waiting at the Great Central Depot", "board": "A hack waiting at the Great Central Depot"},
+    {"id": "stand_central_depot_hack_2", "vehicle": "hack", "operator": "hack", "x": 17.0, "y": 50.85,
+     "name": "A hack waiting at the Great Central Depot", "board": "A hack waiting at the Great Central Depot"},
+    {"id": "stand_central_depot_hack_3", "vehicle": "hack", "operator": "hack", "x": 17.0, "y": 58.85,
+     "name": "A hack waiting at the Great Central Depot", "board": "A hack waiting at the Great Central Depot"},
+]
+DEPOT_STAND_BASIS = ("Hacks and the hotel omnibuses met the trains at a great depot's door (Edwards 1871: Parmelee's "
+                     "omnibuses run 'to the railroad depots on the departure of each train, and from the depots to the "
+                     "hotels on the arrival of each train'). These four stand in the carriage way along the passenger "
+                     "house's east front, the town's own omnibus and hack with their pairs and drivers on the box; "
+                     "the stand's place, how many stand there and which way they face are reconstructed "
+                     "(L-1871-depot-stands-4531).")
+LIBERTY_4531 = "L-1871-depot-stands-4531"
+# how far back and on along the bearing a stand's straight runs from the body's centre (the renderer
+# walks a vehicle's horses ahead of it along its line; it never moves)
+STAND_BACK_M, STAND_ON_M = 10.0, 30.0
+
+
+def depot_stands():
+    side = json.loads((ROOT / "data" / "sidecars" / "1871" / f"{DEPOT_STAND_HOUSE}.json").read_text())
+    pl = side["placement"]
+    r = math.radians(pl["rotation_deg"])
+    ux, uy = (math.cos(r), -math.sin(r)), (math.sin(r), math.cos(r))
+    out = []
+    for st in DEPOT_STANDS:
+        e = pl["local_e"] + ux[0] * st["x"] + uy[0] * st["y"]
+        n = pl["local_n"] + ux[1] * st["x"] + uy[1] * st["y"]
+        a = (e - uy[0] * STAND_BACK_M, n - uy[1] * STAND_BACK_M)
+        b = (e + uy[0] * STAND_ON_M, n + uy[1] * STAND_ON_M)
+        L = STAND_BACK_M + STAND_ON_M
+        out.append({"id": st["id"], "operator": st["operator"], "vehicle": st["vehicle"], "name": st["name"],
+                    "board": st["board"], "standing": True, "at": [r2(e), r2(n)], "bearing_deg": pl["rotation_deg"],
+                    "way": "Standing in the depot's carriage way for the trains.", "headway_s": 86400, "cars": 1,
+                    "grade": "reconstructed", "liberty": LIBERTY_4531,
+                    "basis": DEPOT_STAND_BASIS, "loop": rnd([a, b]), "cusp_m": [0.0, round(L, 2)],
+                    "length_m": round(2 * L, 2), "stand_m": STAND_BACK_M,
+                    "sources": [EDWARDS, HACK_SOURCE]})
+    return out
+
+
 HACK_BASIS = ("The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House "
               "square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan "
               "Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed "
@@ -1586,6 +1638,8 @@ def build():
         # T-4141
         "hacks": {**HACKS, "proprietors": HACK_PROPRIETORS, "livery_grade": "reconstructed", "liberty": LIBERTY_4141,
                   "basis_runs": HACK_BASIS, "runs": hack_runs(plan)},
+        # T-4531
+        "stands": depot_stands(),
     }
 
 
