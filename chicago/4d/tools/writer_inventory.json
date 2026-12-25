@@ -2859,6 +2859,13 @@
       "write_mode": null,
       "measured": "2026-12-20",
       "finding": "Run bare it prints the library's summary; --check validates data/humans/motion_library/manifest.json against its schema and re-reads the embedded clips' accessor bounds and extras in assets/humans/web; --self-test mutates in-memory copies. All three write nothing (git status --porcelain identical before and after). It declares no write mode: the comparison it reads is written by tools/motion_reference_compare.mjs --write (T-4312)."
+    },
+    "fair_woods_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-25",
+      "finding": "Reproduces: a bare run rewrote data/street_trees/1893.json with the same md5 (8742cd7e) and changed no other file; a perturbed output (y_m set to 1.73) failed --check, and the bare write repaired it byte for byte (T-4620).",
+      "placed": "Reads data/context/1893.json (the neighbourhood, its outskirts, the fair's walks, furnishings and districts), renderers/web/js/edges-1893-data.js and the existing data/street_trees/1893.json head, so it must follow build_fair_context_1893.py and edges_1893.py; its slot in the manifest order is not yet measured."
     }
   }
 }
