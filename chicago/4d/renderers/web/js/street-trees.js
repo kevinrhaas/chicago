@@ -38,7 +38,7 @@ import { TREE_ALPHA_CUTOFF, patchTreeWind } from './tree-surface.js';
 import { TreeInstances, createGrownTreeMaterials, spreadVariants } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
-import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
+import { createStreetCanopy, decodeOuter, DISTANT_REACH_M } from './street-canopy.js';
 import { streetHabit1871 } from './street-trees-1871.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
@@ -489,7 +489,7 @@ function treeCard(t, doc) {
  */
 export async function createStreetTrees({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full',
-  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [], trackTreeShadows = null,
+  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [], trackTreeShadows = null, renderer = null,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertStreetTrees({ mode, detail });
@@ -645,13 +645,14 @@ export async function createStreetTrees({
             slot0 += k;
           }
           const pause = grow(); if (pause) await pause;
-          candidate = await grown.build({ ...mats, checkpoint: grow, keep: poolK ? ['far', 'distant'] : null,
+          candidate = await grown.build({ ...mats, checkpoint: grow, keep: poolK ? [] : null,
+            // Past the mid ring a tree is a soft picture of itself (tree-cards.js), in every year and Season.
+            cards: { renderer, problems },
             season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
           for (const { g, spec: kSpec, start, k } of candidate ? kinds : []) {
             const canopy = createStreetCanopy({ rows: g.rows, spec: kSpec, templates: candidate.templatesFor?.(kSpec),
-              materials: mats, rings: { far: rings.distant ?? 420 }, reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full,
-              blobM: BLOB_FROM_M[wantDetail] ?? BLOB_FROM_M.full, confidence, castShadow: true,
-              lowSpec: lowSpec || wantDetail === 'light', problems });
+              cards: candidate.cards, rings: { far: rings.distant ?? 420 },
+              reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full, castShadow: true, problems });
             nextCanopies.push({ id: g.id, canopy, pool: { assigned: new Map(),
               free: Array.from({ length: k }, (_, i) => start + i).reverse(),
               at: null, radius: (rings.mid ?? 40) + POOL_PAST_MID_M, k } });

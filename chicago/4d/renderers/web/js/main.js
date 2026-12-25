@@ -3409,6 +3409,7 @@ async function boot() {
     checkpoint: bootCheckpoint, levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
     trackTreeShadows: lighting !== 'original' ? world.trackTreeShadows : null,
     contextTrees: (level) => contextCity.treeStems?.(level) ?? [],
+    renderer,   // tree-cards.js: a far tree is a picture taken of its own mesh
   });
   scene3d.add(streetTrees.group);
   api.streetTrees = streetTrees;
