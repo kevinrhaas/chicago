@@ -1,0 +1,9 @@
+{
+  "title": "1893 after dark: the Basin's lamps, lamp pools, glass roofs",
+  "kind": "fix",
+  "items": [
+    "The Basin's line of lamps now runs along its balustrades instead of crossing them in dashes.",
+    "Arc lamps throw pools of white light on the walks; before, the paving hid them.",
+    "Glass roofs show their lamps and bars at night instead of glowing as flat cream slabs."
+  ]
+}
