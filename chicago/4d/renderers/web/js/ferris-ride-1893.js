@@ -223,7 +223,7 @@ export function mountFerris({ ride, canUse, hud, column, menuOpen }) {
     if (action === 'booth') hud.say('North entrance. Choose Pay 50¢ to buy a ticket for two turns.');
     if (action === 'pay') hud.say('Climb any north staircase or choose Go to boarding gate.');
     if (action === 'gate') hud.say('Choose Board when the car stops.');
-    if (action === 'board') hud.say('Look around as you ride. Step off on the south side.');
+    if (action === 'board') hud.say('Walk about the car as you ride. Step off on the south side.');
     paint();
     return 'close';
   }
