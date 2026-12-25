@@ -16,7 +16,11 @@ const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 
 const dataBase = new URL('../data/', import.meta.url);
+// `node tools/test_fair_districts.mjs 1933` checks one fair; without a year, both.
+const only = process.argv[2];
+assert.ok(!only || only==='1893' || only==='1933');
 for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1933','century-of-progress-fairgrounds']]) {
+  if (only && only!==sceneId) continue;
   const scene = JSON.parse(await readFile(new URL('scenes/'+sceneId+'.json',dataBase)));
   const tour = JSON.parse(await readFile(new URL('jaunts/'+jaunt+'.json',dataBase)));
   const field = await loadHeightfield(scene.terrain_epoch);
@@ -55,7 +59,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         if (!p.base_m) assert.ok(ids.has(b.id+':'+(i+1)));
       }
     }
-    for (const mesh of city.group.children) {
+    // Moving exhibits (the Buffalo Bill riders, the ships under way) hang in groups of their own
+    // now, so everything with a geometry is looked for at any depth.
+    const drawn = [];
+    city.group.traverse(o => { if (o.geometry) drawn.push(o); });
+    for (const mesh of drawn) {
       const positions = mesh.geometry.getAttribute('position');
       assert.ok(positions.array.every(Number.isFinite),mesh.name);
       if (mesh.name.startsWith('context:fair:district:')) {
@@ -109,7 +117,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
       // At the Court the street flags and flags on the buildings must
       // respond to the same gust. Non-cloth vertices have a zero span.
-      const cloth=city.group.children.filter(m=>m.geometry.hasAttribute('aFairCloth'));
+      const cloth=drawn.filter(m=>m.geometry.hasAttribute('aFairCloth'));
       assert.ok(cloth.some(m=>m.name.includes(':district:')));
       assert.ok(cloth.some(m=>m.name.includes(':administration-')));
       assert.equal(cloth.filter(m=>m.isInstancedMesh).reduce((n,m)=>n+m.count,0),95);
@@ -253,7 +261,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       }
     }
     const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));
-    assert.equal(paving.length,5);
+    // T-4417 gave 1893 its plank sidewalks (laid two ways) and trodden earth beside the first four.
+    assert.deepEqual(paving.map(m=>m.name.split(':').at(-1)).sort(),(sceneId==='1893'
+      ? ['asphalt','edging','gravel','macadam','plank_ew','plank_ns','worn']
+      : ['court','edging','path','promenade','terrace']));
     for (const {geometry,material} of paving) {
       const pos=geometry.getAttribute('position');
       assert.equal(pos.count,geometry.getAttribute('uv').count);
@@ -319,7 +330,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       {
         const angle=Math.atan2(.397,.9178),u=Math.cos(angle),v=Math.sin(angle);
         const at=(x,z)=>[5378.69+x*u+z*v,-11874.615+x*v-z*u];
-        const lake=city.group.children.filter(m=>m.name.startsWith('context:fair:lake:'));
+        const lake=drawn.filter(m=>m.name.startsWith('context:fair:lake:'));
         for(const id of ['great_landing_pier','moving_sidewalk','christopher_columbus']) {
           assert.ok(lake.some(m=>m.name.endsWith(':'+id)));
           assert.ok(city.fairRecord(id)?.sidecar.research_note,id);
@@ -347,8 +358,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           }
           assert.ok(s.e>=end && samples>15,'incomplete crossing');
         }
-        const craft=lake.filter(m=>/:(lagoon_|christopher_columbus)/.test(m.name));
-        assert.equal(craft.length,7);
+        // T-4407 put ten launches and gondolas on their own rounds (context:fair:boat:), four boats
+        // stayed at their moorings, and the Viking joined the Columbus. All sixteen must float.
+        const craft=drawn.filter(m=>/:(lagoon_|christopher_columbus$|viking_ship$)|^context:fair:boat:[^:]+$/.test(m.name));
+        assert.equal(craft.length,16);
         for(const m of craft) {
           const p=m.geometry.getAttribute('position');
           const v=new THREE.Vector3();
@@ -661,7 +674,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       console.log('1893',detail,'Stock Pavilion',stock.toFixed(1),'m and south exhibits',southWalk.toFixed(1),'m');
       const fork=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-fork.json',dataBase)));
       const [north,south]=fork.map(f=>f.geometry.coordinates);
-      const avenue=walk(north,'Midway promenade');
+      // The fair's fence crosses the avenue's surveyed end between the Cottage Grove gate's booths,
+      // so the walk starts a step inside it (the way in through the gate is walked above).
+      const first=north.findIndex(([e])=>e>2573.5), [a,b]=[north[first-1],north[first]];
+      const inside=[2573.5,a[1]+(b[1]-a[1])*(2573.5-a[0])/(b[0]-a[0])];
+      const avenue=walk([inside,...north.slice(first)],'Midway promenade');
       const branch=walk(south,'south of the wheel');
       assert.ok(avenue>1600 && branch>125);
       console.log('1893',detail,'Midway',avenue.toFixed(1),'m and south fork',branch.toFixed(1),'m');
@@ -700,12 +717,36 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     }
     walker.teleport(scene.spawn);
     camera.updateMatrixWorld();
+    // T-4405 moved 1933's arrival from the Hall of Science out to the North Entrance, where its booths
+    // stand ahead (T-4442). A tap names those; the Hall is asked for from its own court.
+    if (sceneId==='1933') {
+      assert.equal(city.pickAt({x:0,y:.1},camera)?.id,'north_entrance_booths');
+      walker.teleport(scene.anchors.find(a=>a.id==='jaunt_hall_of_science_court'));
+      camera.updateMatrixWorld();
+    }
     assert.equal(city.pickAt({x:0,y:.1},camera)?.id,city.doc.fair_landmark.id);
     assert.ok(details.length>5);
     assert.ok(city.treeStems().length>0);
-    const raised = sceneId==='1933' ? 22 : 0;
-    assert.equal(city.census.raisedPlantings ?? 0,raised);
-    assert.equal(city.treeStems().length+all,city.doc.fair_furnishings.length+raised);
+    // Beds and climbers that come from a building's plan, not the records: 22 until T-4601 gave
+    // Horticulture's terrace rail twenty more boxes. Halls gain some every round, so what is held
+    // is that every one counted is drawn.
+    const raised = city.census.raisedPlantings ?? 0;
+    assert.ok(sceneId==='1933' ? raised>=42 : raised===0);
+    // Two kinds are drawn as more than one instance a record: a border along a hall is one mass to
+    // each 2.4 m of it (T-4608), and a Lido table has a tray to each guest (T-4506). Both are
+    // counted from the records, so nothing else can be lost or doubled among them.
+    const drawnAs = kind => details.filter(m=>m.name.split(':')[3]===kind).reduce((n,m)=>n+m.count,0);
+    const borders = city.doc.fair_furnishings.filter(f=>f[0]==='border');
+    const lengths = borders.reduce((n,f)=>n+Math.max(1,Math.round(f[6]/2.4)),0);
+    const trays = drawnAs('lido_refreshment');
+    assert.equal(drawnAs('border'),lengths);
+    if (sceneId==='1933') assert.equal(raised,drawnAs('vine')+drawnAs('flowerbed')
+      -city.doc.fair_furnishings.filter(f=>f[0]==='flowerbed').length);
+    assert.ok(sceneId==='1933' ? borders.length>600 && trays>0 : !borders.length && !trays);
+    // T-4576: on Full an 1893 balustrade up close is its rails and fifteen turned balusters.
+    const turned = sceneId==='1893' && detail==='full'
+      ? 15*city.doc.fair_furnishings.filter(f=>f[0]==='balustrade').length : 0;
+    assert.equal(city.treeStems().length+all-lengths-trays-turned,city.doc.fair_furnishings.length-borders.length+raised);
     city.update(.016,camera);
     assert.ok(instances()>0 && instances()<all);
     for (const mesh of details) assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
@@ -715,7 +756,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     // All 1933 shoots share one masked material. Moving from Horticulture
     // to the north beds must trade the architectural screens for low sprays.
     const shoots=details.filter(m=>m.name.endsWith(':shoots'));
-    assert.equal(shoots.length,sceneId==='1933'?3:0);
+    assert.equal(shoots.length,sceneId==='1933'?4:0); // (the fourth: T-4608's hall borders)
     if (sceneId==='1933') {
       for (const mesh of shoots) {
         assert.ok(mesh.isInstancedMesh && mesh.material.alphaTest>0);
@@ -726,9 +767,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         city.update(.016,camera);
         return shoots.filter(m=>m.count>0).map(m=>m.name.split(':').at(-2)).sort();
       };
-      assert.deepEqual(near(2340,-3438),['topiary']);
+      // T-4608's borders stand near the halls on Full's longer reach.
+      assert.deepEqual(near(2340,-3438),detail==='full'?['border','topiary']:['topiary']);
       // The planted border and roof tubs at Sears share the topiary draw.
-      assert.deepEqual(near(1938,-2523),['hedge','shrub','topiary']);
+      assert.deepEqual(near(1938,-2523),['border','hedge','shrub','topiary']);
     }
     walker.teleport(scene.spawn);
     city.update(.016,camera);

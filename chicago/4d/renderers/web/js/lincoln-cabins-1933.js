@@ -2,6 +2,7 @@
 // 414889. See LINCOLN.md for the proposed order and the gate clearances.
 import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 import { logWork, tone } from './log-walls-1933.js';
 
 const mix=(a,b,t=.5)=>a.map((x,i)=>x+(b[i]-x)*t);
@@ -408,7 +409,7 @@ function cabin(ctx,part,i) {
 }
 
 export function drawLincolnCabins(record,datum,bottom,api) {
-  const ctx={...api,at:h=>datum+h,frame:facadeFrame(datum,api),bottom,logs:logWork(datum,api),
+  const ctx={...api,at:h=>datum+h,frame:facadeFrame(datum,api),bottom,logs:logWork(datum,api,lampRow(record.id)),
     word:signWriter(datum,{vertex:api.vertex,light:true})};
   record.parts.forEach((part,i)=>cabin(ctx,part,i));
   ctx.logs.round(()=>gate(ctx,record.parts[0].pts[3]),62,180);

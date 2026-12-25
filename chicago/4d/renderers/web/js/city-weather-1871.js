@@ -550,7 +550,7 @@ function fragmentBody(atlas, front) {
         float lum = dot(cwR, vec3(0.2126, 0.7152, 0.0722));
         if (v < 0.4) k = vec3(3.1, 3.05, 3.15);                    // tar and gravel, the gravel's grey
         else if (v < 0.68) k = vec3(1.55, 1.5, 1.45);              // tar, gone brown-black
-        else if (v < 0.86) { cwR = vec3(lum) * vec3(4.2, 1.35, 0.9); }  // tin, red-oxide paint
+        else if (v < 0.86) { cwR = vec3(lum) * vec3(3.0, 1.7, 1.0); }  // tin, red-oxide paint under soot (T-4613: was a clean red, crimson from the air)
         else { cwR = vec3(lum) * vec3(3.2, 3.25, 3.25); }           // tin, grey paint or bare
       } else if (vCwId.w > 1.5) {
         k = mix(vec3(0.9, 0.88, 0.84), vec3(1.32, 1.3, 1.28), v);  // shingles: brown to silvered grey

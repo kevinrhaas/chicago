@@ -35,6 +35,7 @@ from associations import (ASSOCIATION_KINDS, ASSOCIATION_RESOLUTION, HOME_KINDS,
 from exclusion_scope import ruled_for, scenes_of
 from scene_selection import selection_errors, structure_is_selected
 from heightfield import Heightfield
+from hosted_models import hosted_files
 from migrate_attribute_tiers import check_tier_block
 from reconstruct_residents_1835 import (PROGRAMME as RECONSTRUCTION_PROGRAMME,
                                         check_reconstructed_person)
@@ -352,7 +353,12 @@ WIDE_RANGE_YEARS = 12
 # Batch #3073 (seven PRs, 2026-12-19), 795 -> 798 MiB: dev stood at 794.2 and the batch read
 # 795.2, with #3064 and #3059 to follow. 798 + 138.5 = 936.5 MiB, 17 MiB under the deploy's
 # 953.674 MiB limit. docs/SITE-BUDGET.md §29.
-SITE_BUDGET_MB = 798
+# T-4296, 2026-12-24, 798 -> 800 MiB: the owner's card choice "Raise to 800 MB" for the
+# evening's asset PRs. Dev stood at about 794.8; the photographed faces' close-up tiles (#3251)
+# add 3.0 and read 797.82, and the furniture batches (#3257 and the 90-piece one, their models on
+# the media host) and the 1871 lamps (#3259) add about 0.4 more. 800 + 138.5 = 938.5 MiB, 15 MiB
+# under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §30.
+SITE_BUDGET_MB = 800
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
@@ -7363,8 +7369,15 @@ def run_site_check(rep: Report) -> None:
         return
     check_downtown_publication(site, rep)
     files = [p for p in site.rglob("*") if p.is_file()]
-    total = sum(p.stat().st_size for p in files)
+    # T-4640: the budget is about what a deploy uploads to Pages. A model the media host
+    # serves is in this mirror for the harnesses and is left out of the uploaded tree
+    # (tools/hosted_assets.mjs), so it is left out of the total, and the note says so.
+    hosted = hosted_files(site)
+    total = sum(p.stat().st_size for p in files if p not in hosted)
     mb = total / (1024 * 1024)
+    if hosted:
+        rep.note(f"site check: {len(hosted)} model(s), {sum(hosted.values()) / 1048576:.2f} MB, are served "
+                 f"by the media host and are not in the deployed tree or this total (T-4640)")
     if mb > SITE_BUDGET_MB:
         rep.error("site", f"published tree is {mb:.1f} MB, over the {SITE_BUDGET_MB} MB budget — "
                           f"GitHub Pages cannot serve Git LFS objects, so this has to stay lean. "

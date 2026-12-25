@@ -127,6 +127,29 @@ for(const detail of ['full','light']) {
     assert.ok(Math.abs(last-field.sample(...out.decks.filter(d=>d.id.includes(':'+label+':')).at(-1).pts[1]))<.3, label+' reaches the ground');
   }
   for(const fp of out.footprints) assert.ok(fp.pts.every(([e,n])=>Number.isFinite(e)&&Number.isFinite(n)&&field.contains(e,n)), fp.id);
+  // T-4624: the fence the Koss panorama shows. Two flat tones in panels of two sheets, a pale
+  // cap over both, no iron on the drive's side, and never a gap under a panel or a low top.
+  {
+    const mesh=out.pieces.find(p=>p.record.id==='fair_fence_1933').mesh,P=mesh.geometry.attributes.position,
+      S=mesh.geometry.attributes.aSheet,C=mesh.geometry.attributes.color,tones=new Map();
+    let shortest=9,tallest=0;
+    for(let i=0;i<P.count;i+=3) {                      // by triangle: nearRange sorts them
+      if(S.getZ(i)<.5||S.getZ(i)>1.5) continue;               // the painted face
+      const key=[C.getX(i),C.getY(i),C.getZ(i)].map(v=>v.toFixed(3)).join();
+      tones.set(key,(tones.get(key)??0)+1);
+      for(const k of [0,1,2]) {
+        const h=P.getY(i+k)-field.sample(P.getX(i+k),-P.getZ(i+k));
+        if(S.getY(i+k)<0) assert.ok(h<.01,'a gap under the fence');
+        else { shortest=Math.min(shortest,h); tallest=Math.max(tallest,h); }
+        assert.ok(S.getX(i+k)<=9.5,'a panel is two sheets');
+      }
+    }
+    assert.equal(tones.size,2,'two tones'); const [x,y]=[...tones.values()];
+    assert.ok(x>600&&y>600,'about as many of each: '+[x,y]);
+    assert.ok(shortest>1.95&&tallest<3.2,`panel tops ${shortest.toFixed(2)} to ${tallest.toFixed(2)} m over the ground`);
+    const tris=P.count/3; assert.ok(tris<(detail==='light'?48e3:80e3),'fence triangles '+tris);
+    console.log(`${detail}: fence ${tris} triangles, tops ${shortest.toFixed(2)}-${tallest.toFixed(2)} m`);
+  }
   if(counts) assert.equal(out.footprints.length,counts);
   counts=out.footprints.length;
   console.log(`${detail}: ${cars} cars (${checked} checked clear of tracks and halls), ${out.footprints.length} obstacles, ${out.decks.length} walkable decks`);

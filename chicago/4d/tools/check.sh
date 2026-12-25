@@ -605,6 +605,8 @@ step "All six planting calendars, weather effects and close tree leaf families" 
   node tools/test_botanical_detail.mjs
 step "Broadleaf forks, blades and seasonal attachment (T-4286)" \
   node tools/test_tree_forms_t4286.mjs
+step "From the air: sooted tin roofs, closed crowns, the haze as the sky shows it, no wave lattice (T-4613)" \
+  node tools/test_air_view_4613.mjs
 step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
   node tools/test_flower_forms_t4286.mjs
 step "Dated litter, damp shade and folded ground debris (T-4286)" \
@@ -1033,6 +1035,8 @@ step "The Great Fire's buildings come down in pieces: a frame house's roof falls
   node tools/test_fire_collapse.mjs
 step "The burnt district's streets burn with the fire: plank walks char and go to ash, kerbs, flags and roads are smoked and strewn, wires are cut and most poles burnt down where the front has passed and not before; the burn texture matches the fire map's clock; the far twins of the named buildings keep the soot flag (Kevin 2026-12-11)" \
   node tools/test_fire_ground.mjs
+step "The Great Fire's night: clouds lose the Moon's light under a city alight, a pall of smoke down the gale, the fire's light on every wall and the cool key given up beside it, banks of smoke with round billows, embers, rubble, wall stubs and dead lamps on the burnt ground, yellow gaslight in 1871 (T-4631)" \
+  node tools/test_fire_look_t4631.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Walking up a flight the eye glides up the line of the nosings, not a riser at a time, and settles on the landing; a lone curb keeps its quick ease (Kevin 2026-12-17, the Palmer guest stair filmed)" \
@@ -5360,6 +5364,12 @@ step "South sidewalks connect across the blocks and keep trees and lamps clear (
   node tools/test_south_walks_1893.mjs
 step "Illinois Central Station connects both approaches to the platform stairs (T-4281)" \
   node tools/test_south_station_1893.mjs
+step "1893 south grounds: La Rábida, Krupp, the Leather hall, the Cliff Dwellers' rock, the Maya ruin casts and the Annex's shed roofs (T-4616)" \
+  node tools/test_south_4616.mjs
+step "1893 north grounds: the Fine Arts annexes, the landing boards, the Japanese Tea Garden, the Puck Building and the gate booths (T-4617)" \
+  node tools/test_north_4617.mjs
+step "1893 Midway: Venice and Murano, the Persian Palace's lights, the Vienna Café's timber, the Street in Cairo's ground, the railway's bridge over the Midway and the Ice Railway's board (T-4618)" \
+  node tools/test_midway_4618.mjs
 step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
   node tools/test_prairie_houses_1893.mjs
 step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \
@@ -5385,10 +5395,14 @@ step "Eight Midway concessions keep their gates and distinctive fronts in both d
   node tools/test_midway_fronts_1893.mjs
 step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
   node tools/test_midway_rides_1893.mjs
+step "A Ferris Wheel car has its forty chairs, riders and conductor; the Ice Railway runs on ice; the balloon park restaurant is laid (T-4619)" \
+  node tools/test_rides_4619.mjs
 step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
   node tools/test_round_normals_1893.mjs
 step "Grand Basin sculpture keeps its measured forms, and Columbian Fountain figures are turned round (T-4570)" \
   node tools/test_basin_sculpture_1893.mjs
+step "1893 water mirrors the halls and shelves at earth banks; the Grand Basin stands in a masonry wall with landing steps (T-4612)" \
+  node tools/test_fair_water_1893.mjs
 step "Court of Honor statues, the Quadriga and the Administration groups wear closed round skins (T-4576)" \
   node tools/test_fair_sculpture_skin_1893.mjs
 step "Lagoon hall domes, drums and figures follow their turned profiles (T-4576)" \
@@ -5602,6 +5616,9 @@ selftest "…and its own checks fire when broken" \
 
 selftest "1871 Great Fire picture harness keeps its stands inside the fire" \
   node tools/qa_city_fire_1871.mjs --self-test
+
+selftest "The Great Fire's night pictures (T-4631) read a white cloud and a hard horizon line as such" \
+  node tools/qa_fire_look_t4631.mjs --self-test
 
 # T-3751 (the owner, 2026-11-26: "Ensure the visual state of the environment corresponds to the
 # chronology and events described in the narration"): each Great Fire stop's landmark is burning,
@@ -6146,6 +6163,25 @@ step "year packs: every file a pack lists ships at the hash it lists (T-2561)" \
 
 step "publication aliases retain exact bytes, logical LOD identities, year membership and strict source integrity (T-2795)" \
   node tools/test_published_assets.mjs --check
+
+# T-4640: a model the media host serves instead of the site (the Glessner house's full
+# model, 34 MiB of an 815 MiB ceiling). The self-tests hold the rules: a model enters the
+# catalogue only at its stamped bytes and with its fallback on the site, a deploy removes
+# only the file that is the hosted object, and the budget leaves out only that file. The
+# steps hold this tree to them: the stamp, the mirror and the published catalogue agree,
+# and the page asks the host, then the site, and never parses bytes that are not the listed
+# ones. chicago-4d-hosted-assets.yml uploads the object and reads it back from the host.
+selftest "hosted models: the catalogue, a stale stamp, the fallback and a deploy's strip (T-4640)" \
+  node tools/hosted_assets.mjs --self-test
+
+selftest "hosted models: only the hosted object leaves the site budget (T-4640)" \
+  python3 tools/hosted_models.py --self-test
+
+step "hosted models: each is stamped, in the mirror at its hash and listed with its fallback on the site (T-4640)" \
+  node tools/hosted_assets.mjs --check
+
+step "hosted models: the page asks the media host, then the site, holds the bytes, and a deployed tree's packs are the mirror's (T-4640)" \
+  node tools/test_hosted_assets.mjs
 
 # The front doors on chicago.polecat.live (/4d/, /4d/<year>/) are walk/index.html with
 # a <base href> into walk/. Their self-test holds the one thing that can go wrong with
@@ -10330,6 +10366,8 @@ step "Exposition windows and entrances have depth in both detail tiers (T-4230)"
   node tools/test_fair_openings.mjs
 step "Both fairs' pavement meets the ground without raising the walking surface (T-4231)" \
   node tools/test_fair_paving.mjs
+step "The 1893 fair's stone holds close up, its flat windows have sashes and its ground shows stones and tread (T-4621)" \
+  node tools/test_surfaces_4621.mjs
 step "The July 1 fair inventories keep the dated evidence and exclusions (T-4233)" \
   python3 tools/check_fair_dates.py
 step "Dated exposition flags use the right stars for the day (T-4233)" \
@@ -10529,6 +10567,8 @@ step "Lowney’s 1893 shop retains an open columned walk and a recessed glazing 
   node tools/test_lowney_1893.mjs
 step "1893 Choral Hall has four flights and sixteen reachable doors (T-4466)" \
   node tools/test_choral_hall_1893.mjs
+step "1893 Court of Honor: Music Hall and the Casino, plain staff walls, the Terminal yard's cinders, the Peristyle bridge's balustrade (T-4615)" \
+  node tools/test_court_4615.mjs
 step "1893 Merchant Tailors keeps the public bridge approach and both stairways clear (T-4467)" \
   node tools/test_merchant_tailors_1893.mjs
 step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \
@@ -10845,6 +10885,43 @@ step "Each photo-face library's brows.json is of its own sheets, with a well-for
 step "A photographic face's eyebrow hairs root inside its own brows' band and nowhere else, read from runtime.json by one zone in the reader and the renderer (T-4302)" \
   node tools/test_photo_face_brows.mjs
 
+# T-4296 (People H10): each photographed face's 512 px close-up tile against its list, its
+# library's recipe and pages, and the cache and binding that show it only while the screen can
+# tell (Node, about 1 s; no image is decoded or re-encoded). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Photo-face close-ups: 408 tiles are the files their lists name for the libraries committed now, none claims more than its source portrait, and a close-up is shown only over a photograph a head is drawn large enough to need, one resident on a limited device and four on a capable computer (T-4296)" \
+  node tools/test_photo_face_closeups.mjs
+
+# Round 10 of the 1933 fill-out (T-4623, T-4624, T-4634 to T-4638). The owner's walkthrough found the
+# South Side landmarks untextured and several fair backs blank; these keep what was built: stone, brick
+# and glazed openings on every side, the pool, the lunch rooms, people at the doors, lamps after dark.
+# Three older 1933 tests that had gone red unseen (fair districts, Nash, paving data) are repaired and
+# gated, and a phone's 1933 memory path has a test. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "1933 South Side churches: stone, towers and glazed windows on every side (T-4623)" \
+  node tools/test_south_churches_1933.mjs
+step "1933 South Side halls: the Coliseum, the armory and the Lakeside Press keep their fronts (T-4623)" \
+  node tools/test_south_halls_1933.mjs
+step "1933 South Side hospitals keep brick, sash and closed walls on every side (T-4623)" \
+  node tools/test_south_hospitals_1933.mjs
+step "1933 small pavilions: the Edison terrace meets the bank, Egypt has its back (T-4624)" \
+  node tools/test_small_pavilions_1933.mjs
+step "Chrysler's fountain pool keeps its stepped coping, water and four jets (T-4634)" \
+  node tools/test_chrysler_pool_1933.mjs
+step "1933 lunch rooms and Administration front (T-4635)" \
+  node tools/test_lunch_rooms_1933.mjs
+step "1933 people at the village courts, the beach, the bridges and the landmarks' doors (T-4636)" \
+  node tools/test_city_doors_1933.mjs
+step "1933 lanterns light the villages, the fort, the trains and the drives (T-4638)" \
+  node tools/test_lantern_light_1933.mjs
+step "1893 and 1933 fair districts: maps, walks, picks and plantings in both tiers (T-4637)" \
+  node tools/test_fair_districts.mjs
+step "1933 Nash tower stands clear, its doors open (T-4637)" \
+  node tools/test_nash_1933.mjs
+step "1933 paving decodes to its source geometry (T-4637)" \
+  node tools/test_paving_data_1933.mjs
+step "1933 on a phone lets its page arrays go and still taps, walks and maps (T-4637)" \
+  node tools/test_phone_memory_1933.mjs
 # T-4629 (the owner's audit of 1871, 2026-12-24: the works were "plain two-storey brick sheds with one
 # or two stacks"; the ticket asks for "their yards, stacks and smoke"): every stack the 1871 landmarks
 # list as smoking is a tower its structure's record marks so, where the record puts it; the reaper

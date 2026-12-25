@@ -415,7 +415,8 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
   /** The listing rows for one person (and their companion), crowd.js's shape. */
   function rows(p, d, minute) {
     if (p.path === undefined) p.path = p.post ? null : stretchOf(p);
-    const base = { far: true, wholeNear: true, minute, d };
+    // `drawnFar`: not yet listed, they are the far layer's (specks, below), so are nobody new.
+    const base = { far: true, wholeNear: true, drawnFar: true, minute, d };
     const out = [];
     // T-4614: `alike`, what a glance takes in of them (crowd.js makes one of those alike whole at a time).
     const row = (key, asset, dress, extra) => ({ ...base, person: key, asset_id: asset, role: p.role,

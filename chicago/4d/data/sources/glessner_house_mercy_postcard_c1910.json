@@ -1,0 +1,20 @@
+{
+  "id": "glessner_house_mercy_postcard_c1910",
+  "type": "photograph",
+  "citation": "Glessner House, 'Mercy Hospital': colour postcard 'Mercy Hospital, 26th St. and Calumet Ave., Chicago', about 1910, with a caption.",
+  "date": "c. 1910",
+  "describes_date": "1870 building with 1890s additions",
+  "url": "https://www.glessnerhouse.org/mercy-hospital",
+  "locator": "Whole card, from the south-east; the caption dates the building to 1870, two 26th Street additions to the 1890s, a Prairie Avenue one to 1908, and the demolition to 1968.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "cross_check",
+  "verified": true,
+  "note": "Read 2026-12-25 at 1595 px. Red brick with white hoods over round-headed windows, a stone cellar storey, pavilions with tall gables, slate mansards with dormers, a hip-roofed tower with an open arcade and cross, and a columned porch.",
+  "what_it_supplies": [
+    "The 1870 building's Calumet Avenue and 26th Street fronts, roofs and colours."
+  ],
+  "what_it_does_not_supply": [
+    "The Prairie Avenue and later wings, or a 1933 photograph."
+  ]
+}
