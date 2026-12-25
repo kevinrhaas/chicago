@@ -62,8 +62,8 @@ It cannot tell which side of a hall is its entrance. The fair records carry no d
 
 | Moved to | Places |
 | --- | --- |
-| The front its picture shows | Adler Planetarium's steps; Dairy (guide, p. 76); Foods and Agriculture; the Court of States; the Illinois Host House (guide, p. 90); the first General Exhibits pavilion (guide, pp. 97 and 99); American Radiator's garden front; the Hall of Science's north court; Christian Science; the Italian and Japanese pavilions; the Maya Temple's stair |
-| The front, from a blank side or rear | The Midway Funhouse, the Egyptian temple, the Lincoln Group's birthplace cabin, the scout camp's tent street, the archery ground, Johns-Manville |
+| The front its picture shows | Adler Planetarium's steps; Dairy (guide, p. 76); Foods and Agriculture; the Court of States; the Illinois Host House (guide, p. 90); the first General Exhibits pavilion (guide, pp. 97 and 99); American Radiator's garden front; the Hall of Science's north court; Christian Science; the Italian and Japanese pavilions; the Maya Temple's stair; Johns-Manville's curved front; the Royal Scot at the railroad exhibition |
+| The front, from a blank side or rear | The Midway Funhouse, the Egyptian temple, the Lincoln Group's birthplace cabin, the scout camp's tent street, the archery ground |
 | Farther back | The Field Museum's portico, Soldier Field's colonnade |
 | The street front, off the grounds | The Chicago Bee, Olivet Baptist, Quinn Chapel, the Eighth Regiment Armory, the Soldiers' Home |
 

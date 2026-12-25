@@ -815,7 +815,7 @@ async function places1933(ground) {
     // T-4606. Every stand was pictured from the built scene (tools/check_goto_stands_1933.mjs).
     // These faced a blank side or the back of their building; each now looks at its front.
     adler_planetarium: { part: 0, stand: [2522.0, -2279.0], look: [2553.0, -2279.5] },
-    dairy_exhibit: { part: 0, stand: [2343.0, -2470.0], look: [2326.9, -2435.5] },
+    dairy_exhibit: { part: 0, stand: [2338.0, -2461.0], look: [2327.5, -2437.5] },
     states_building: { part: 0, stand: [2424.0, -2745.0], look: [2457.1, -2711.9] },
     foods_agriculture: { part: 0, stand: [2388.0, -2480.0], look: [2403.3, -2492.9] },
     illinois_host_house: { part: 0, stand: [1936.0, -2660.0], look: [1918.07, -2647.65] },
@@ -826,7 +826,8 @@ async function places1933(ground) {
     scout_camp_1933: { part: 0, stand: [2462.0, -2942.0], look: [2486.0, -2942.0] },
     egyptian_temple_1933: { part: 0, stand: [2393.0, -3568.5], look: [2406.0, -3568.5] },
     maya_temple: { part: 0, stand: [2344.3, -5262.0], look: [2344.0, -5281.0] },
-    johns_manville: { part: 3, stand: [2204.0, -4738.0], look: [2221.3, -4728.0] },
+    johns_manville: { part: 0, stand: [2254.0, -4722.0], look: [2239.6, -4720.2] },
+    travel_rail_exhibit_1933: { part: 0, stand: [2537.6, -5815.4], look: [2534.5, -5830.0] },
     italian_pavilion: { part: 0, stand: [1992.0, -2788.4], look: [2012.0, -2788.1] },
     japanese_pavilion: { part: 0, stand: [1788.0, -2960.0], look: [1788.0, -2979.0] },
     christian_science_pavilion: { part: 0, stand: [1987.0, -3355.0], look: [2003.0, -3352.2] },
