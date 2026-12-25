@@ -503,6 +503,10 @@ const lanternLit=new Set(['belgian_village_1933','moroccan_village_1933','fort_d
   'rutledge_tavern_1933','wigwam_1933','travel_rail_exhibit_1933','air_show']);
 const lamplitRoom=pigments([0x5a3214,0x3a2010]);
 const airLetters=pigments([0xfff8e6]);
+// The Brown Derby and its shops take the fair's clear exterior wash (Guide pp. 28-29), its name and
+// its windows light; they stood as black boxes in Hollywood's lit street.
+const derby=new Set(['hollywood_1933','hollywood_beach_1933','hollywood_shops_1933']);
+const derbyLetters=pigments([0xf3e4bd]), derbyGlass=pigments([0x2f3a40]);
 function lanterns(id,paint,layer,up,low) {
   if(lampGlass.has(paint))return 7;
   if(id==='travel_rail_exhibit_1933'&&(carWood.has(paint)||carCloth.has(paint)||carCeiling.has(paint)))return 4;
@@ -512,6 +516,11 @@ function lanterns(id,paint,layer,up,low) {
 }
 function lighting(id,paint,layer,up,low,lit,edge) {
   if(lanternLit.has(id))return lanterns(id,paint,layer,up,low);
+  if(derby.has(id)) {
+    if(id==='hollywood_beach_1933'&&derbyLetters.has(paint)&&Math.abs(up)<.65&&low>2.6)return 11;
+    if(derbyGlass.has(paint)&&Math.abs(up)<.65)return 9;
+    lit=true;
+  }
   if(id==='motor_showroom_1933')return showroomLamp.has(paint)?11:up>.5?4:10;
   if(midway.has(id) && midwayBulb.has(paint))return 7;
   if(id==='pabst_casino_1933' && pabstGlass.has(paint) && Math.abs(up)<.65)return 9;

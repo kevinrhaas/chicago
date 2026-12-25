@@ -6,7 +6,9 @@
 // surroundings-1933.js draws the East Drive in Grant Park, edges-1933.js the Inner Drive and
 // Leif Eriksen Drive south of the fair, city-traffic-1933.js the cars.
 import {EDGES} from './edges-1933-data.js';
-import {fairLight} from './fair-lighting-1933.js';
+import * as THREE from 'three';
+import {fairLight,fairGain} from './fair-lighting-1933.js';
+import {lampRow} from './night-lamps-1933.js';
 
 const hyp=Math.hypot;
 /** The terrain's measured box, half a cell in: beyond it the ground drawn is its skirt. */
@@ -53,13 +55,16 @@ export function band(at,o0,o1,ground,lift,keep) {
   return out;
 }
 
-/** Points every `every` metres along a line, `o` metres to its right, where `keep` allows. */
+/** The places of the drives' lamps: points every `every` metres along a line, `o` metres to its
+ *  right, where `keep` allows. T-4638: each is laid down to be lit, so the lamp has its glow and
+ *  its pool on the walk and the roadway after dark (its globe stood lit over black ground). */
 export function spaced(line,every,o,keep=()=>true,from=every/2) {
   const at=stations(line,2),out=[];
+  const lit=lampRow(`drive:${line[0]}:${line.length}:${o.toFixed(2)}:${from}`),held=skirtOf((e,n)=>[e,n]);
   let next=from;
   for(const q of at) if(q.s>=next) {
     const e=q.e+q.re*o,n=q.n+q.rn*o;
-    if(keep(e,n)) out.push([e,n,q.re,q.rn]);
+    if(keep(e,n)) { out.push([e,n,q.re,q.rn]); lit(e,n,{h:4.32,halo:1.7,pool:11,s:1.7,at:held(e,n)}); }
     next+=every;
   }
   return out;
@@ -121,5 +126,105 @@ export function driveHeight(field) {
       if(d<best[0]) best=[d,datum+h0+(h1-h0)*u];
     }
     return best[0]<5.5?best[1]+.02:ground(e,n)+.1;
+  };
+}
+
+// ---- the cars' lamps (T-4638) --------------------------------------------------------------
+/** Head lamps [x forward, half their spread, height], where the tail lamp is [x, y, height], and
+ *  how far the beam reaches, for each of city-traffic-1933.js's bodies (its own lamps' places). */
+const CAR_LAMPS={
+  sedan:[[1.96,.46,1.02],[-1.95,.6,.8]], coupe:[[1.96,.46,1.02],[-1.95,.6,.8]],
+  truck:[[2.66,.46,1.12],[-2.84,.72,.82]], bus:[[4.62,.62,1.45],[-4.74,.95,1.05]],
+  streetcar:[[7.6,0,1.7],[-7.6,0,1.7]],
+};
+/** The moving cars' lamps after dark: one instanced draw of four quads a car (two head lamps and a
+ *  tail lamp that face the eye, and the two beams lying together on the road ahead), none by day.
+ *  No light is added to the scene. `begin()`, `add(kind, matrix)` for each car on the move,
+ *  `end()`, every frame. How bright and how far is reconstructed (L-1933-drive-lamplight-4638). */
+export function carLamps(confidence,capacity=160) {
+  const p=[],k=[],idx=[];
+  // position.xy is the quad's corner; aPart: 0, 1 the head lamps, 2 the tail lamp, 3 the beam.
+  for(const part of [0,1,2,3]) {
+    const b=p.length/3;
+    for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]) { p.push(x,y,0); k.push(part); }
+    idx.push(b,b+1,b+2,b,b+2,b+3);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute('aPart',new THREE.Float32BufferAttribute(k,1));
+  g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(k.length).fill(1),1));
+  g.setIndex(idx);
+  const head=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(THREE.DynamicDrawUsage);
+  const tail=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('aHead',head); g.setAttribute('aTail',tail);
+  const material=new THREE.ShaderMaterial({
+    uniforms:{uFairLight:fairLight,uFairGain:fairGain},
+    transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,
+    vertexShader:`
+      attribute float aPart;
+      attribute vec3 aHead,aTail;
+      varying vec4 vLamp;
+      void main(){
+        #include <begin_vertex>
+        mat4 car=modelMatrix*instanceMatrix;
+        vec3 ahead=normalize(car[0].xyz);
+        vec3 at; float size=0.,look=1.;
+        if(aPart>2.5){
+          // The road ahead: narrow at the bumper, 4.6 m across and 17 m out at its end.
+          float t=.5+.5*position.y;
+          at=(car*vec4(aHead.x+17.*t,.13+.05*t,position.x*mix(.75,2.9,t),1.)).xyz;
+        }else{
+          vec3 lamp=aPart>1.5?vec3(aTail.x,aTail.z,-aTail.y):vec3(aHead.x,aHead.z,(aPart*2.-1.)*aHead.y);
+          at=(car*vec4(lamp,1.)).xyz;
+          vec3 eye=cameraPosition-at;
+          float far=length(eye),facing=dot(eye/max(far,.01),ahead)*(aPart>1.5?-1.:1.);
+          look=smoothstep(-.05,.55,facing);
+          // No smaller than a point of light from down the drive.
+          size=(aPart>1.5?.17:.42)*(1.+.011*far);
+          if(aPart>.5&&aPart<1.5&&aHead.y<=0.)look=0.; // a streetcar has one
+        }
+        vec4 view=viewMatrix*vec4(at,1.);
+        view.xy+=position.xy*size;
+        gl_Position=projectionMatrix*view;
+        vLamp=vec4(position.xy,aPart,look*(1.-smoothstep(330.,520.,length(view.xyz))));
+      }`,
+    fragmentShader:`
+      uniform float uFairLight,uFairGain;
+      varying vec4 vLamp;
+      void main(){
+        #include <clipping_planes_fragment>
+        vec3 tint=vec3(1.,.86,.6); float amount;
+        if(vLamp.z>2.5){
+          float t=.5+.5*vLamp.y;
+          amount=.30*smoothstep(0.,.16,t)*pow(1.-t,1.3)*(1.-vLamp.x*vLamp.x);
+        }else{
+          float r=dot(vLamp.xy,vLamp.xy);
+          if(r>1.)discard;
+          amount=.95*exp(-26.*r)+.22*exp(-5.*r)*(1.-r);
+          if(vLamp.z>1.5)tint=vec3(1.,.09,.05);
+        }
+        gl_FragColor=vec4(tint,min(1.,amount*vLamp.w*uFairLight*uFairGain));
+      }`,
+  });
+  material.forceSinglePass=true;
+  confidence?.patch(material);
+  const mesh=new THREE.InstancedMesh(g,material,capacity);
+  mesh.name='context:fair:city-traffic:lamps';
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled=false; mesh.visible=false; mesh.count=0; mesh.renderOrder=3;
+  mesh.raycast=()=>{};
+  let n=0;
+  return {
+    mesh,
+    begin() { n=0; },
+    add(kind,matrix) {
+      const at=CAR_LAMPS[kind];
+      if(!at||n>=capacity||!(fairLight.value>0)) return;
+      mesh.setMatrixAt(n,matrix); head.setXYZ(n,...at[0]); tail.setXYZ(n,...at[1]); n++;
+    },
+    end() {
+      mesh.count=n; mesh.visible=n>0;
+      if(n) mesh.instanceMatrix.needsUpdate=head.needsUpdate=tail.needsUpdate=true;
+    },
   };
 }

@@ -2,6 +2,7 @@ import { applyFairFinish } from './fair-materials-1933.js';
 import { smoothRuns } from './smooth-normals.js';
 import { skyPassengers } from './sky-passengers-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { lampRow } from './night-lamps-1933.js';
 import { skyService, fleet, panels, track, tail, trackHeight, cableDrop, lowerFloor, upperFloor } from './sky-service-1933.js';
 /** 1933 Sky Ride. Two surveyed towers, a loop of suspended cars and the
  * open span below them. The visitor guide gives 628 ft overall and a 200 ft ride level. Truss
@@ -135,6 +136,12 @@ export function createCustom(building, ground, confidence, detail) {
   // the four lift doors along the left of an open, covered queue. The
   // facing and dimensions within the two traced stations are estimates.
   function station(x, base, dir) {
+    // T-4638: after dark the canopy's lit panels light the queue under it and the walk before it.
+    const lit=lampRow('sky_ride_1933:'+dir);
+    for (const u of [-4.6,4.6]) for (const v of [5,9.6]) {
+      const a=x+dir*u, b=dir*v;
+      lit(west.e+a*de-b*dn,west.n+a*dn+b*de,{y:base+4,halo:0,s:.95});
+    }
     const local = (u,v,h) => [x+dir*u,dir*v,base+h];
     const block = (u,v,h,l,w,d,tint) => box(...local(u,v,h),l,w,d,tint);
     // The six landing slabs face the queue and the header over the lifts.
