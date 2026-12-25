@@ -404,8 +404,8 @@ export const EDGES_RENDER_ORDER = 0.5;
 export const TREAD_RENDER_ORDER = 10.305;
 export const TREAD_RAISED_RENDER_ORDER = 10.325;   // and on a raised stretch's planks (10.32), under raised flags (10.33)
 const EDGE_CELL_M = 250;
-/** How far off a cell's worn edges are drawn, metres: a metre of fray is a pixel or two past this.
- *  And that much more for every metre the eye is over 20 m (GROUND_REACH_RISE). */
+/** How far off a cell's worn edges are drawn, metres: a metre of fray is a pixel or two past this,
+ *  along the ground or from the air, so the whole city seen from above draws none of them. */
 const EDGE_REACH_M = { full: 420, balanced: 300, light: 160 };
 // T-3888: a kind with a `layer` lies that many steps over the plain ground, so a path, a coal
 // heap's spread or a ball field's diamond reads over the yard or the turf it is laid on without
@@ -2106,11 +2106,12 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       if (m.visible) shown += 1;
     }
     const cy = camera.position.y;
-    const edgeFar = (EDGE_REACH_M[groundTier] ?? EDGE_REACH_M.full) + Math.max(0, cy - 20) * GROUND_REACH_RISE;
+    const edgeFar = EDGE_REACH_M[groundTier] ?? EDGE_REACH_M.full;
     for (const m of edgeMeshes) {
       const b = m.geometry.boundingBox;
       const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
-      m.visible = dx * dx + dz * dz < edgeFar * edgeFar && (!boxed || inView(m));
+      const dy = Math.max(cy - b.max.y, 0);
+      m.visible = dx * dx + dy * dy + dz * dz < edgeFar * edgeFar && (!boxed || inView(m));
     }
     for (const m of landmarkMeshes) {
       const b = m.geometry.boundingBox;
