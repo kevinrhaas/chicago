@@ -3002,7 +3002,9 @@ async function boot() {
     : null;
   // T-4440 (Kevin 2026-12-19): and the 1904 Prairie Avenue houses, walked into at their own front doors
   // T-4579: and 1835's town (interiors/lib/early-entry.mjs; written for 1812's too, which joins with its own stream)
-  const earlyInteriors = YEAR === '1835';
+  // T-4585: and the 1812 fort and settlement (its own stream): the fort's quarters, barracks and blockhouses,
+  // the Kinzie house and the cabins, entered through the doors the house-doors layer swings (doors_1812.json)
+  const earlyInteriors = YEAR === '1835' || YEAR === '1812';
   const landmarkInteriors = (YEAR === '1871' || YEAR === '1904' || earlyInteriors) && params.get('interiors') !== '0';
   let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
     shadowCasters,
