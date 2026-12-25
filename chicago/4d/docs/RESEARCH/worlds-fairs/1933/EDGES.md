@@ -98,6 +98,7 @@ The 23rd Street entrance's framed fence panels and dressed booths are described 
 - The viaduct's width, height, ramps, bents, parapets and lamps, the 23rd Street viaduct's whole line, the stair, the station's colours, window count, roof pitches and the east range's details are reconstructed. No photograph of the viaducts' structure in 1933 was found.
 - The 23rd Street viaduct ends in the open ground between the parking fields; T-4424 adds the plan's steel walk over the drive beside it (below). The guide's streetcars crossing it are not shown, and its line is straight along 23rd Street where the 1938 aerial bends it east-north-east.
 - Grant Park north of the terrain is a far view on the flat skirt. Tree positions are read loosely from the 1938 aerial. T-4424 adds its drives, walks and lamps (below).
+- A parked car more than 450 m off on Light (800 m on Full) is a plain ten-triangle block in its own paint, and the fence is drawn to 1,000 m (1,800 m) (T-4609).
 - Images at images.chicagohistory.org were not used.
 
 Run `node tools/test_surroundings_1933.mjs` from `chicago/4d` to check the station, the columns, the grades, the stair and the fountain.
