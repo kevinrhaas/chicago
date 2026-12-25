@@ -1,0 +1,8 @@
+{
+  "title": "Arms raised overhead keep full shoulders",
+  "kind": "fix",
+  "items": [
+    "A person reaching up no longer pinches the shoulder or tears the sleeve at the armpit.",
+    "Hands stay exactly where they were; the turn is shared along a straight arm."
+  ]
+}

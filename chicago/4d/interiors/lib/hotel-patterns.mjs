@@ -3,7 +3,14 @@
 // Republican, October 12, 1870). The repeats, colours, panelling, dining floors
 // and use of those materials in other hotels are reconstructions.
 // Four feet square on the same metre UVs as the underlying scans (batched.mjs).
-export const HOTEL_PATTERN = { plain: 0, marble: 1, panel: 2, paper: 3, carpet: 4, parquet: 5 };
+// T-4529: drawn at 256 texels a repeat (4.8 mm each): at 128 a carpet's outline
+// was two texels wide and crawled in steps at walking distance.
+import { GUEST_PAPERS, guestScheme } from './hotel-guest-floor.mjs';
+
+export const HOTEL_PATTERN = { plain: 0, marble: 1, panel: 2, paper: 3, carpet: 4, parquet: 5,
+  // T-4089: the guest chambers' papers, the house's print on other grounds (GUEST_PAPERS 1..3)
+  paper_sage: 6, paper_rose: 7, paper_grey: 8 };
+const GUEST_PAPER = [HOTEL_PATTERN.paper, HOTEL_PATTERN.paper_sage, HOTEL_PATTERN.paper_rose, HOTEL_PATTERN.paper_grey];
 const P = HOTEL_PATTERN;
 const schemes = {
   palmer_house_1871:  { ground: [105, 8, 21], ink: [123, 49, 31], tile: [28, 43, 37], cuts: 4, petals: 8, lozenge: true },
@@ -21,8 +28,13 @@ export function hotelFinish(room) {
   const wall = { panel: P.panel, wall: P.paper };
   // T-4089: the guest floors keep the house's paper and dado. Chambers are carpeted wall to wall;
   // corridors and stair halls stay boarded under a runner.
-  if (room.id?.startsWith('guest_')) return room.kind === 'chamber'
-    ? { ...wall, floor: P.carpet, floorClass: 'textile', windows: CHAMBER_WINDOWS } : wall;
+  // A chamber's drapes and its paper's ground go by its number (hotel-guest-floor.mjs guestScheme).
+  if (room.id?.startsWith('guest_')) {
+    if (room.kind !== 'chamber') return wall;
+    const scheme = guestScheme(room.id);
+    return { ...wall, wall: GUEST_PAPER[scheme?.paper ?? 0], floor: P.carpet, floorClass: 'textile',
+      windows: scheme ? { ...CHAMBER_WINDOWS, drape_tint: scheme.drape } : CHAMBER_WINDOWS };
+  }
   switch (room.kind) {
     case 'hotel_hall':
     case 'hotel_lobby':
@@ -57,7 +69,7 @@ const white = [255, 255, 255], ivory = [244, 222, 181], ochre = [222, 131, 42];
 export function hotelPatterns(building, plan) {
   if (!Object.hasOwn(schemes, building)) return null;
   const { ground, ink, tile, cuts, petals, lozenge } = schemes[building];
-  const size = 128, depth = Object.keys(P).length;
+  const size = 256, depth = Object.keys(P).length;
   const data = new Uint8ClampedArray(size * size * depth * 4);
   let seed = 4088;
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
@@ -109,7 +121,16 @@ export function hotelPatterns(building, plan) {
     const along = cross ? u : v, across = cross ? v : u;
     const gap = Math.min(seam(4 * along), seam(16 * across) / 4);
     const grain = 0.92 + 0.05 * Math.sin(tau * 47 * across + wash) + 0.07 * fleck;
-    put(P.parquet, [138, 104, 84], white, cross ? 0.61 : 0.26, grain * (1 - 0.65 * band(gap, 0.023)));
+    // A tight joint, a few millimetres of shadow: at 0.023 of the repeat it was a 5 cm dark band
+    // round every strip, and the floor read as a grid of tiles from across the room.
+    put(P.parquet, [138, 104, 84], white, cross ? 0.61 : 0.26, grain * (1 - 0.5 * band(gap, 0.007)));
+
+    // T-4089: the guest chambers' other papers are this texel of the house's paper on their grounds.
+    for (let k = 1; k < GUEST_PAPER.length; k++) {
+      const from = ((P.paper * size + j) * size + i) * 4, to = ((GUEST_PAPER[k] * size + j) * size + i) * 4;
+      for (let c = 0; c < 3; c++) data[to + c] = data[from + c] * GUEST_PAPERS[k][c] / 255;
+      data[to + 3] = 255;
+    }
   }
   // Each fitted carpet follows its parlor's actual footprint. Heights keep
   // a room upstairs from leaving an imprint on the carpet below it.
