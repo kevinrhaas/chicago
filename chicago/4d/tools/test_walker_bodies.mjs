@@ -34,7 +34,7 @@ const { createIntent } = await import('../renderers/web/js/controls/intent.js');
 const here = new URL('../', import.meta.url);
 const data = (text) => `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`;
 const spacingSrc = await fs.readFile(new URL('renderers/web/js/human-spacing.js', here), 'utf8');
-const { createHumanSpacing, VISITOR_M, VISITOR_RATE_M_S } = await import(data(spacingSrc));
+const { createHumanSpacing, VISITOR_M, VISITOR_RATE_M_S, VISITOR_ROOM_M, LAND_ROOM_M } = await import(data(spacingSrc));
 const humansSrc = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'utf8');
 const BODY_R_M = Number(/export const BODY_R_M = ([\d.]+);/.exec(humansSrc)?.[1]);
 assert(BODY_R_M > 0.2 && BODY_R_M < 0.5, `humans.js BODY_R_M read (${BODY_R_M})`);
@@ -137,10 +137,13 @@ try {
         root: { visible: true }, place() {}, ...extra };
       return a;
     };
-    const visitor = { e: 0, n: 0 };
+    // The visitor has walked up (T-4614: about one who has just ARRIVED everyone makes room, below).
+    const visitor = { e: 0, n: -2 };
     const walking = stand('hi_walk', 0, 3, { state: 'walking', heading: 180 });
     const still = stand('hi_still', 0.5, 0);
     const sp = createHumanSpacing({ humans: { actors: [walking, still] }, visitor: () => visitor, body: () => visitor });
+    for (let i = 0; i < 100; i++) { sp.update(1 / 60); visitor.n = Math.min(0, visitor.n + 1.4 / 60); }
+    assert(visitor.n === 0, 'the visitor walked up beside the stander');
     let closest = Infinity;
     for (let i = 0; i < 6 * 60; i++) {
       walking.n = 3 - i * (1.2 / 60);          // her own path goes straight through the visitor
@@ -152,12 +155,70 @@ try {
     assert(!still.spaceE && !still.spaceN, 'a stander is not shoved by the visitor');
     assert(VISITOR_M > TOUCH && VISITOR_RATE_M_S > 1, 'the passer-by keeps off before the walker would push');
     // Pressed on, the stander steps across the visitor's way (here the visitor faces east).
-    const pressed = { ...visitor, pressing: true, bearing: 90 };
+    const pressed = { e: -2, n: 0, pressing: false, bearing: 90 };
     const sp2 = createHumanSpacing({ humans: { actors: [still] }, visitor: () => pressed, body: () => pressed });
+    for (let i = 0; i < 100; i++) { sp2.update(1 / 60); pressed.e = Math.min(0, pressed.e + 1.4 / 60); }
+    pressed.pressing = true;
     for (let i = 0; i < 60; i++) sp2.update(1 / 60);
     const q = sp2.where(still);
     assert(Math.hypot(q.e - pressed.e, q.n - pressed.n) >= VISITOR_M - 1e-3, `pressed on, a stander steps aside (${Math.hypot(q.e, q.n).toFixed(3)})`);
     assert(Math.abs(q.n) > Math.abs(still.spaceE), 'across the visitor\'s way, not shoved along it');
+
+    // T-4614 (the owner's walkthrough audit, 2026-12-24: "the Grand Basin starting point puts
+    // heads against the lens"): about a visitor who has just arrived (a start point, Go to, a
+    // jaunt's stop) everyone within LAND_ROOM_M stands clear at once, standing or walking, drawn
+    // or not: nobody has seen them there. A stage's own figure is left where its scene has it.
+    {
+      const here = { e: 10, n: 10 };
+      const beside = stand('hi_beside', 10.4, 10.1), behind = stand('hi_behind', 9.5, 9.4, { state: 'walking', heading: 40 });
+      const staged = stand('hi_staged', 10, 10.9), off = stand('hi_off', 12.5, 10);
+      const all = [beside, behind, staged, off];
+      const sp3 = createHumanSpacing({ humans: { actors: all }, visitor: () => here, body: () => here, more: () => [staged] });
+      sp3.update(0);
+      const dist = (a) => { const p = sp3.where(a); return Math.hypot(p.e - here.e, p.n - here.n); };
+      assert(dist(beside) >= LAND_ROOM_M - 1e-3 && dist(behind) >= LAND_ROOM_M - 1e-3, `on arriving, those at the visitor's elbow stand clear at once (${dist(beside).toFixed(2)}, ${dist(behind).toFixed(2)} m)`);
+      assert(!staged.spaceE && !staged.spaceN, 'a stage\'s figure is left where its scene stands it');
+      assert(!off.spaceE && !off.spaceN, 'nobody further off is moved');
+      // Someone who first shows there while the visitor stands where they landed: clear at once too.
+      const late = stand('hi_late', 10.2, 9.7);
+      all.push(late);
+      sp3.update(1 / 60);
+      assert(dist(late) >= LAND_ROOM_M - 1e-3, `one who first shows beside a visitor still standing there stands clear (${dist(late).toFixed(2)} m)`);
+      // Once the visitor has walked on, a stander they come up to holds their ground again.
+      const met = stand('hi_met', here.e + 3.4, here.n);
+      all.push(met);
+      for (let i = 0; i < 120; i++) { here.e += 1.4 / 60; sp3.update(1 / 60); }
+      for (let i = 0; i < 30; i++) sp3.update(1 / 60);
+      assert(Math.abs(met.e - here.e - 0.6) < 1e-6 && !met.spaceE && !met.spaceN, 'walked up to, a stander is not moved for the visitor');
+      // But one who first shows at the visitor's elbow (a walker of the crowd made a whole figure
+      // there) stands clear at once, wherever the visitor is.
+      const made = stand('hi_made', here.e - 0.5, here.n + 0.3, { state: 'walking', heading: 90, crowdShown: true, cameUnseen: true });
+      const seenBefore = stand('hi_seen', here.e - 0.1, here.n - 0.75, { crowdShown: true });
+      all.push(seenBefore);
+      all.push(made);
+      sp3.update(1 / 60);
+      assert(dist(made) >= LAND_ROOM_M - 1e-3, `one made a whole figure at the visitor's elbow stands clear (${dist(made).toFixed(2)} m)`);
+      assert(!seenBefore.spaceE && !seenBefore.spaceN, 'one the crowd was already drawing there is not moved for it');
+      // A jump of the visitor's (Go to, a jaunt's stop) is an arrival again.
+      here.e += 40; const there = stand('hi_there', here.e + 0.3, here.n + 0.2); all.push(there);
+      sp3.update(1 / 60);
+      assert(dist(there) >= LAND_ROOM_M - 1e-3, `and after a jump, clear again (${dist(there).toFixed(2)} m)`);
+    }
+    // A walker coming straight at a standing visitor, with room to either hand, passes wide:
+    // VISITOR_ROOM_M, not a shoulder in the lens.
+    {
+      const here = { e: 0, n: 0 };
+      const comer = stand('hi_comer', 0.1, 9, { state: 'walking', heading: 180, yields: true, paceK: 1 });
+      const sp5 = createHumanSpacing({ humans: { actors: [comer] }, visitor: () => here, body: () => here });
+      let nearest = Infinity;
+      for (let i = 0; i < 14 * 60; i++) {
+        comer.n -= 1.3 / 60 * (comer.paceK ?? 1);
+        sp5.update(1 / 60);
+        const p = sp5.where(comer);
+        nearest = Math.min(nearest, Math.hypot(p.e - here.e, p.n - here.n));
+      }
+      assert(nearest >= VISITOR_ROOM_M - 0.15, `with room, a passer-by leaves the visitor about ${VISITOR_ROOM_M} m (${nearest.toFixed(2)} m)`);
+    }
     // Flying, nobody steps aside.
     const w2 = stand('hi_walk2', 0, 0.3, { state: 'walking' });
     createHumanSpacing({ humans: { actors: [w2] }, visitor: () => visitor, body: () => null }).update(1 / 60);

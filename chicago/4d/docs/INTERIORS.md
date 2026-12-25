@@ -531,6 +531,32 @@ outbuilding and log house and the fort's eight buildings, among them the barrack
 officers' and commanding officer's quarters, both blockhouses and the magazine, and the
 Kinzie house.
 
+**Walked into (T-4579, 2026-12-24).** In 1835 the page enters every building whose record has
+a street door on a floor, as 1871's and 1904's are entered: `main.js` reads
+`interiors/exteriors/1835.json` (published since T-4579) and hands `interior-entry.js` one row
+per building drawn in the town, `{ early: { ex } }`, with no context kit (`contextRows: false`).
+The entry worker plans it there with `generateEarlyPlan` (`interiors/lib/early-entry.mjs`),
+then walks, assembles and furnishes it as an authored plan, 40 m out as everywhere else.
+
+- **The frame.** The exteriors' plan frame (x = u - cx, z = cy - v) is the GLB's translated
+  only, never mirrored (unlike 1904's shells): the tool now writes each footprint's
+  `centre_uv`, and `earlyRecord()` places the plan by the matrix buildings.js draws the model
+  with, refusing one drawn mirrored or tipped. `tools/test_interiors_early_entry.mjs` checks
+  every footprint corner of both scenes lands in its sidecar's box and every front door on its
+  front, and plans a sample of 1835 with doors and parts.
+- **Several parts.** A compound building (T-4108) is held by its parts' own outlines, and the
+  model and ground are cut one box a part.
+- **The door.** The entry hangs its own leaf (the house-doors layer does not draw 1835's
+  doors as leaves) and names it Front door or Back door.
+- **The pieces.** Eleven 1835 pieces draw a 3D model on computers (`models.json`, files
+  `generated/1835/`, hosted with the collection): the Art Institute's Windsor side chair
+  (1952.922), which replaces the drawn Windsor whose front supports stopped short of its arms,
+  and ten drawn pieces, `<kind>_d1835` (barrel, desk, dresser, high stool, long table, settle,
+  sideboard, plain table, water pail, wood box). The Met chest of drawers (34.100.10) ran out of
+  memory on the L4 and stays procedural until it is made.
+- **Not yet.** The Lake House frame (`hotel_under_construction`) stays shut; people are not
+  drawn indoors; 1812 joins on its own (the same path, switched on by its year).
+
 ## Buildings of several parts (T-4108)
 
 A building drawn as a main body with wings (a tavern's rear ell or cross wing, a log
@@ -1074,7 +1100,9 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   with `along` (0 at the glass, 1 where the light lands), `across` (0 and 1 on a side's long
   edges) and `gain` (the upright sides of a row of windows are dimmed by the root of the row's
   count, so a row seen along its length does not stack to white). `lit.mjs stageShaft` draws
-  them as faint additive air in the key light's hue, not tone mapped (`SHAFT_OUT`: the eye's
+  them as faint air in the key light's hue, laid on as a screen (each side adds its light times
+  what the picture behind still lacks of white: summed, a row of windows whitened a pale wall and
+  hid the windows themselves, as in the Chamber's stair hall), not tone mapped (`SHAFT_OUT`: the eye's
   exposure opens by stops in a dim room, and air scaled by it burned out), less the glass's and
   a hotel's blinds' share and scaled by the hour's `sunK`. A side fades in from the glass, out
   where the light lands, to nothing at its long edges and edge on, and thins at the eye and far
@@ -1179,9 +1207,29 @@ assembles and furnishes it as an authored plan (`interiors/lib/prairie-1904.mjs`
   own model is cut round an eye inside (buildings.js shell cut, up to eight boxes: the main body
   and each wing standing out of it), and the rooms' own windows look on the street. The walker
   holds a visitor by the rooms' walls anywhere inside the main body or a wing (`withinShell`).
-- **Not yet.** Glessner House stays the authored tier's; the carriage houses are planned
-  (`coach.mjs`) but not entered; the household is not drawn indoors (in 1904 the town's days walk
-  them in and out of their own doors, and inside the door they are not drawn).
+- **Not yet.** The carriage houses are planned (`coach.mjs`) but not entered; the household is
+  not drawn indoors (in 1904 the town's days walk them in and out of their own doors, and inside
+  the door they are not drawn).
+
+**The Glessner House** (T-4583, `interiors/lib/glessner-1904.mjs`, written to
+`interiors/landmarks/glessner_house.plan.json` and registered in `interiors/landmarks/1904.json`
+by `tools/build_landmark_interiors_1904.mjs`). Richardson's house is authored, as the 1871
+landmarks are, and placed the same way (landmark.mjs `landmarkRecord`, front `E`, the register's
+`box` the rectangle of the north range the rooms fill). Its principal floor is drawn from the
+HABS first-floor plan (IL-1015 sheet 2) in the survey's own feet (W west of the Prairie face, S
+south of the 18th Street face): the library with its alcove under the main stair, the entrance
+down at the Prairie Avenue door's sill with its steps up to the hall floor, the stair hall, the
+hall and its bow, the parlour, the dining room and its bay, the corridor along 18th Street, and
+the upper hall the main stair climbs to. The bow and bay follow the sidecar footprint's measured
+outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), so the
+exterior's glass and window backing are cut away round a visitor; the house's four boxes (the
+range, the east wing, the bow and the bay) share a cut group, so from inside any of them all four
+give way (buildings.js shell cut, T-4583). Furniture is authored: what Glessner's The Story of a
+House (1923) puts in each room, including the library's partners' desk and a wing chair (drawn
+after descriptions, models.json authored kinds `partners_desk` and `wing_chair`); positions are
+reconstructed (L-1904-glessner-rooms-4583). The kitchen wing, the south wing's rooms, the
+courtyard and the bedrooms stay shut. `tools/test_interiors_glessner.mjs` walks in from Prairie
+Avenue to the library.
 
 **Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
 and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
@@ -1215,7 +1263,7 @@ with why.
 On 2026-12-08, all 65 K01 houses and one of the four K16 houses plan, with 378 of the
 census's 402 people in them; 96 of the 98 carriage houses plan (the draft draws no door on
 two Indiana Avenue coach houses, 2011 and 2017). Left, each named in the test: Glessner House
-(authored), the K16 houses 2000 and 2010 (their street doors in a front block), the K16
+(authored, entered since T-4583 from its own plan), the K16 houses 2000 and 2010 (their street doors in a front block), the K16
 cottage at 1638 (a form whose openings are not read yet) and the Robbins house, 2126, whose
 district draft draws no door on its walls. The 1904 anachronism list
 (`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
@@ -1345,6 +1393,13 @@ normal and roughness from the materials library (`interiors/materials/library.js
   own start along the grain; colour, relief and roughness move together and are read with the
   unshuffled UVs' gradients (`textureGrad`), so no coarse seam runs along a joint. The hotels'
   parquet (`batched.mjs`) swaps the first `vIMUv / uIMTile` for its own strip, as before.
+- **The boards' lengths (T-4529).** A dealt board still ran the whole floor and the scan came
+  round on it every two metres. A plain floor's boards (a room's face that looks up; never a
+  wall's, a ceiling's, a placed piece's or a printed floor's) are cut to lengths
+  (`surfaces.mjs LENGTHS`): a butt joint about every 0.8 of the tile, moved up to a tenth either
+  way, so a length is 1.2 to 2 m and never longer than the scan; each length takes its own board
+  of the scan and its own start, and the joint is a dark line 3 mm wide, thinned by the pixel's
+  size so it does not crawl far off. `lengthAt` is the same rule for the tests.
 - **A placed piece (T-4529).** An instanced draw starts each instance at its own place in the
   scan (from where it stands; a whole number of boards across the grain), so the chairs round a
   table are not copies of one piece of wood; a `textile` piece scales its UVs with its instance,
@@ -1419,6 +1474,21 @@ building; `interiors/light/lamps.json` is the lamp kit.
   patches are their surface's material lit by the key too, drawn over it, so the patch is the
   surface lit and tone-mapped once. Tone mapper, exposure and grade are the street's (ACES
   Filmic); there is no LUT here or in the street, so there is none of the interior's own.
+- **The eye's white balance (T-4529, ours).** A room lit by the sky alone has blue light, and
+  its white plaster read lavender; a gas-lit one read orange throughout. The meter keeps each
+  room's colour of light (`light.mjs` `meterAll` `hue`: its probes' even light, brightness taken
+  out) and the eye answers `BALANCE.share` (0.2) of it in each channel, held between
+  `BALANCE.min` and `BALANCE.max` and put back to the same brightness (`balanceOf`). The page eases
+  it with the stops (`interior-entry.js` `meter`) and `lit.mjs` multiplies the light every room
+  face sends out by it (`uIPBalance`). Most of the cast stays: sky light is still cool and
+  gaslight warm. A fuller share turned the bank's plaster pink, because the light's colour is
+  bluer than a cream wall under it looks. The street through the glass is not balanced.
+- **A sun patch keeps its boards (T-4632, ours).** The sun on a floor is some two hundred times
+  the room's own light and the eye inside is open for the room, so a patch of sun drew pure white,
+  no boards and no carpet in it (the walkthrough audit of 2026-12-24). `lit.mjs` holds a patch to
+  `SUN_PATCH.over` (3) times the light its face has from the room, in the sun's own colour: it
+  reads four times its surroundings, bright and with its grain, in a dim hall and by a parlour's
+  bay alike. The room's bounce from the sun is unchanged (the grid's own).
 - **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
   exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
   mid-grey, no window seen more than `WINDOW_OVER_STOPS` (2) past sRGB 252 and no surface under
@@ -1540,6 +1610,12 @@ candlestick, a looking glass and a goblet all had the weave and the matt respons
   within fifty degrees share a normal, so a highlight slides instead of jumping facet to facet.
 - **The hotel table's goblets** are two pressed-glass goblets in the `hotel_dishes` model (role
   `glass`, the same draw as the dishes).
+- **What a glass stands on (T-4529).** Below the horizon the probe holds the floor, and a glass
+  stands on a table the probe does not hold: a goblet on a white cloth showed the parquet and read
+  as a brown cup. A downward line of sight through glass is shown a stand of albedo `GLINT.stand`
+  (0.7, ours: a cloth, a marble slab, a scrubbed board), lit as the glass is. The goblets at each
+  place of a hotel table (`hotel-public-decor.mjs`) are glass too, a foot, a stem and an open
+  bowl, by their tint (`finish.mjs` `FINISH_OF_PAINT`); they were painted cups.
 
 All of it is `reconstructed` (L-1871-glass-interiors): the numbers are ordinary ones for the
 materials, and no record read here measures a finish in 1871. Not done: the lamp shades
@@ -1838,6 +1914,43 @@ textures, paints the glass and adds the 22: The rooms' surfaces, below.) T-4056 
 draw-call and triangle ceilings; where its ceilings differ from I02's 60 draws and the 1871
 ceilings above, the run's draw check and these lines are read again against them.
 
+### The walkthrough audit's two rooms (T-4632, 2026-12-25)
+
+The audit of 2026-12-24 stood in a hall near Twelfth Street (`context1871_core_0074_020_s_05`) and
+a Michigan Avenue house (`context1871_sanborn_s10_t0006`) and found white floors, a white table
+top, a tilted door leaf and a cloak, cups and a blind that floated. Each was traced on the town
+itself, by a ray through the picture's pixel and by leaving pieces out of the frame:
+
+- **The hall's white floor** was a works' yard ground (`landmarks.js` `context-grounds`) lying
+  1.5 cm over the boards, lit by the street. The grounds and the ways now take the held
+  buildings' quads (`holdCutState`) as the yards do, and are dropped inside a held footprint
+  within a metre of its floor.
+- **The house's white table top** was the next-door rowhouse's stone steps, 0.4 m through the
+  wall and 0.8 to 0.97 m over the floor, above the half metre the cut reached. **The sky in the
+  kitchen's corner** was the stable behind, a centimetre inside the back wall, its painted window
+  drawn over the plaster. No band or facing tells such a piece from the held building's own (a
+  shop kit's recessed front stands half a metre inside its outline), but where it is anchored
+  does: every kit building is an instance set down at its plan's middle, which is the cut's. The
+  town's shader now carries each face's anchor (`vCwO`), each cut carries its building's eave
+  (`top_y`), and a face anchored more than `HOLD_OTHER.own_m` (0.5 m) from a cut's middle is
+  dropped wherever it stands inside the held outline, whichever way it faces, from the floor to
+  the eave. A neighbour's wall outside the line stays: it is what a window there looks at.
+  `test_interiors_door.mjs` reads the kit and holds every building centred on its origin.
+- **A white patch on the sitting room's boards, and the white kitchen floor seen through a
+  doorway**, were the house's own shell: a raised house stands on a slab whose top is its ground
+  floor's own height, level with the boards, and it won the depth test in steps a few metres from
+  the eye. The flat faces' band (`HOLD_CUT_BAND_M`) now starts 2 cm under a held floor.
+- **The sunlit floor** itself: see "A sun patch keeps its boards", above.
+- **The blind** hung in front of a closed muslin sheet: the kit's curtain was laid across the
+  whole window, the sash's bars standing through it. `dress.mjs` now hangs it drawn back, a
+  panel each side of the opening (`CURTAIN`), from over the stool to over the head.
+- **The door leaf** is square: only street doors have leaves, each a box turned about a vertical
+  pin. The audit's camera stood in a doorway between two rooms, and the casings beside it lean in
+  its wide lens with the camera pitched up. Nothing changed.
+- Left as they are (the furniture's own, T-4529 and the furniture tickets): the crockery is four
+  20 cm jars in a row, which read as tall white cups; the coat hangs a centimetre off its wall but
+  shows no peg; the plate rack is an empty frame.
+
 ## The muffled street and the fire arriving indoors (T-4097)
 
 The ticket: room tone by kind; the street muffled through walls and closed doors (T-4037); when
@@ -1988,7 +2101,9 @@ The reading rooms have open bookcases, library tables and upholstered
 seats. Each dining table has serving dishes. The letter press and
 ledgers in the telegraph office suggest clerical work. The telegraph
 key is missing. At Tremont, Beers displays clothing and Emerson hats
-and caps. The other four shops show examples of stock. Their tenants
+and caps: a hatter's sales room of counter, show cases and hat stands
+(T-4529; it was a milliner's workroom, whose cloth and sewing baskets a
+room laid out by hand now leaves out with `use.without`). The other four shops show examples of stock. Their tenants
 and trades remain unknown.
 
 Eight rooms are laid out by hand so that each shows its use without a
@@ -2308,7 +2423,9 @@ views judge only the street front.
 **Matched to the engraving (2026-12-24).** The refit changed the finishes, not the
 architecture, so the 1866 cut still sets the shapes. The balcony circle now ends 7 m from
 the middle of the house and the family circle 5 m; the parquet circle still runs to the
-boxes. The bare wall between carries tall round-headed panels with cartouches, as in the
+boxes. The three circles' fronts sweep round the back of the house as a horseshoe (half an
+ellipse in eight straight runs, set by eye against the cut) where they stood as three straight
+sides, and the parquet's 350 chairs stand in twelve rows inside it. The bare wall between carries tall round-headed panels with cartouches, as in the
 cut, and every box has a pair of curtains looped back under a valance. The circle fronts
 are Sheahan’s white and gold wire-work over the dim circle behind, with a crimson cushion.
 From the 1871 report: the parquet chairs are dyed crimson and the circles’ sofas scarlet

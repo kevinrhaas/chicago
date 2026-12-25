@@ -1,0 +1,9 @@
+{
+  "title": "Faces in a dense crowd stay sharp instead of flickering",
+  "kind": "fix",
+  "items": [
+    "On a strong computer, sharp faces in a thick crowd, like the 1871 fire route, no longer reload every few seconds.",
+    "Someone talking to you aloud keeps a sharp face.",
+    "A face turning sharp fades in instead of snapping."
+  ]
+}

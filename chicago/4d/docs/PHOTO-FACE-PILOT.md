@@ -172,6 +172,22 @@ band without blurring the face's detail. The blend is baked into the same RGB at
 head fits, child proportions, eye records, texture dimensions and the runtime page
 budget are unchanged.
 
+## Eyebrow hairs over the picture's brows (T-4302)
+
+Every face keeps its own eyebrows in its picture, about eight pixels tall on a 240 px tile. Near a
+person (the two near levels) `human-hair.js` grows fine hairs over them (`photoBrowPiece`), rooted
+only inside the band the picture's brow covers, so a face never wears a second brow.
+
+`python3 tools/photo_face_brows.py` reads that band, the brow's colour and how strongly it stands
+out of the skin from each library's `page_NN_face_full.jpg` and writes `brows.json` beside
+`review.json` (44 bytes a face, base64). `node tools/photo_face_runtime.mjs` carries them into
+`runtime.json` as each face's `brows`. No pinned input is involved and no face is refitted.
+
+**After any rebuild that changes a library's face sheets, run both again**, in that order:
+`brows.json` names the sheets it was read from by their SHA-256, and `photo_face_brows.py --check`
+(a `check.sh` step) fails until it is re-read. A monochrome portrait's brow hairs take the
+person's hair colour (L-photo-brows-4302).
+
 ## What still needs review
 
 Single-photo fits cannot establish nose projection, cheek depth, the jaw from the side, hidden

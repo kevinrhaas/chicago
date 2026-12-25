@@ -30,6 +30,16 @@
  * clear they stand, looking about. A party walks together (a shared phase and pace, side by side).
  * The stretch is worked out only for those listed, and kept.
  *
+ * NO TWO ALIKE SIDE BY SIDE (T-4614; the owner's walkthrough audit, 2026-12-24: "crowd clones
+ * stand side by side: identical men in bowlers, near-identical women in white blouses and
+ * boaters"). Each was dealt a body, a face and a dress by their own key alone, from a wardrobe of a
+ * few bodies, so of any three women together one pair wore the same white shirtwaist and sailor.
+ * Now each is dealt looking at those already dealt within ALIKE_M of their place (and at their own
+ * companion): what a glance takes in of them (`glance`: the body, and a woman's waist or jacket
+ * and hat, a man's face and hat) is not a neighbour's; where it would be, they are dealt again,
+ * another body or another key, up to ALIKE_TRIES times. Those who walk are compared at their
+ * places, where they turn; two strangers passing may still be alike for a moment.
+ *
  * Who they are, how many, where and how they move: reconstructed (liberty L-1893-fair-crowd). No
  * person here is anyone in particular; their dress is dealt from the shared wardrobe by their own
  * id (human-wear.js, human-wear-1893.js).
@@ -37,6 +47,8 @@
 
 import { crowdAt, presenceAt, outdoorShare, GUARDS_OUT } from './fair-attendance-1893.js';
 import { pavingData } from './paving-data.js';
+import { dress1893 } from './human-wear-1893.js';
+import { dealSuit } from './human-menswear.js';
 
 /** Grid cell for the crowd's people (m), and for the paving and furniture tests (m). */
 export const CELL_M = 40;
@@ -232,6 +244,25 @@ const WOMEN = Object.freeze([[DAY, 'bellas_emeline_c'], [BLOUSE, 'rothschild_mrs
 const BOY = Object.freeze(['child_boy_1904', 'field_henry']), GIRL = Object.freeze(['child_girl_1904', 'glessner_elizabeth']);
 export const ASSETS = Object.freeze([...new Set([...MEN, ...WOMEN, BOY, GIRL].map(([a]) => a))]);
 
+/** T-4614: nobody within this of another's place is alike at a glance (m); and how often one is dealt again for it. */
+export const ALIKE_M = 4;
+export const ALIKE_TRIES = 8;
+/**
+ * T-4614: what a glance takes in of someone dealt `asset`, the face and dress of record `dress`,
+ * by `key` (the key human-wear.js deals their clothes by): a woman's body, her shirtwaist or
+ * jacket and her hat (her skirt aside: three in white waists and sailors read as one woman three
+ * times whatever their skirts); a man's body, whose face he has and his hat. Pure.
+ */
+export function glance(asset, dress, key) {
+  if (asset === DAY || asset === BLOUSE || asset === GIRL[0]) {
+    const words = dress1893(null, { key, asset, year: 1893 })?.tailored ?? [];
+    // (A girl's frock is all of her dress: its cloth.)
+    return `${asset}|${(asset === GIRL[0] ? words : words.slice(1)).join('|')}`;
+  }
+  const words = dealSuit({}, { key, asset, year: '1893', season: 'summer' })?.words ?? [];
+  return `${asset}|${dress ?? ''}|${words[words.length - 1] ?? ''}`;
+}
+
 /**
  * The day's crowd. `doc` the 1893 context (fair_walks, fair_furnishings); `day` the fair day
  * (ISO); `hour()` the hour of the sky; `standable(e, n)` where a body may stand (main.js: on the
@@ -344,7 +375,16 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
       if (!insideFair(e, n)) continue;
       const w = paving.at(e, n) * densityAt(e, n);
       if (!(keep * most < w * perM2) || solids.blocks(e, n)) continue;
-      const p = person(`fair1893-crowd-${cx}.${cy}.${k}`, e, n, stream(hash(`p:${day}:${cx},${cy}:${k}`)));
+      // T-4614: dealt again (another body, another key) while a glance would take them for
+      // someone already dealt within ALIKE_M of their place, or their companion for one.
+      let p = null;
+      for (let alt = 0; alt <= ALIKE_TRIES; alt++) {
+        p = person(`fair1893-crowd-${cx}.${cy}.${k}${alt ? `.${alt}` : ''}`, e, n, stream(hash(`p:${day}:${cx},${cy}:${k}`)), alt);
+        p.looks = [glance(p.asset, p.dress, p.id)];
+        if (p.companion) p.looks.push(glance(p.companion[0], p.companion[1], `${p.id}-with`));
+        if (p.looks[0] !== p.looks[1] && !cell.people.some((q) => Math.abs(q.e - e) < ALIKE_M && Math.abs(q.n - n) < ALIKE_M
+          && Math.hypot(q.e - e, q.n - n) < ALIKE_M && q.looks.some((x) => p.looks.includes(x)))) break;
+      }
       p.dealt01 = (k + 0.5) / cell.tries;
       cell.people.push(p);
       stats.people++;
@@ -353,15 +393,17 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
   /** The cell's people in all, read from what is dealt of it. */
   const estimate = (cell) => (cell.dealt ? cell.people.length * cell.tries / cell.dealt : 0);
 
-  function person(id, e, n, rnd) {
+  /** `alt` (T-4614): dealt again, the same person in every other way: the next body and face along. */
+  function person(id, e, n, rnd, alt = 0) {
     const x = rnd();
     // About one in seven a child with a grown-up; the rest about evenly men and women.
     const party = rnd() < 0.3;
     const child = party && rnd() < 0.35;
     const sex = rnd() < 0.5 ? 'f' : 'm';
-    const [asset, dress] = sex === 'f' ? WOMEN[Math.floor(rnd() * WOMEN.length)] : MEN[Math.floor(rnd() * MEN.length)];
+    const own = sex === 'f' ? WOMEN : MEN, other = sex === 'f' ? MEN : WOMEN;
+    const [asset, dress] = own[(Math.floor(rnd() * own.length) + alt) % own.length];
     return { id, e, n, asset, dress, role: 'visitor', dealt01: x, here: rnd(), pace: 0.82 + 0.42 * rnd(), phase: rnd(),
-      party, companion: party ? (child ? (rnd() < 0.5 ? BOY : GIRL) : (sex === 'f' ? MEN : WOMEN)[Math.floor(rnd() * 5)]) : null,
+      party, companion: party ? (child ? [BOY, GIRL][((rnd() < 0.5 ? 0 : 1) + alt) % 2] : other[(Math.floor(rnd() * 5) + alt) % 5]) : null,
       heading: rnd() * 360, path: undefined };
   }
   function guard(id, e, n, rnd) {
@@ -375,8 +417,10 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
     if (p.path === undefined) p.path = p.post ? null : stretchOf(p);
     const base = { far: true, wholeNear: true, minute, d };
     const out = [];
+    // T-4614: `alike`, what a glance takes in of them (crowd.js makes one of those alike whole at a time).
     const row = (key, asset, dress, extra) => ({ ...base, person: key, asset_id: asset, role: p.role,
-      ...(dress ? { dress_of: `pa1904_${dress}` } : {}), ...(p.wear ? { wear: p.wear } : {}), ...extra });
+      ...(dress ? { dress_of: `pa1904_${dress}` } : {}), ...(p.wear ? { wear: p.wear } : {}),
+      ...(p.looks ? { alike: p.looks[key === p.id ? 0 : 1] } : {}), ...extra });
     if (p.path) {
       // Keep both legs stable across reads, including for a companion. The
       // renderer uses their identity to distinguish a turn from a new walk.
@@ -443,6 +487,15 @@ export function createFairThrong({ doc, day, hour, standable = null, crossings =
       });
       const f = (a) => Float32Array.from(a);
       return { e: f(out.e), n: f(out.n), here: f(out.here), deal: f(out.deal), tone: f(out.tone), count: out.e.length, each, total: Math.round(total) };
+    },
+    /** T-4614: those dealt so far within `within` m of `v`: their place, their cell and what a
+     *  glance takes in of them and their companion (for the test and the measurements). */
+    dealt(v, within) {
+      const out = [];
+      for (const cell of cells.values()) for (const p of cell.people) {
+        if (Math.hypot(p.e - v.e, p.n - v.n) <= within) out.push({ id: p.id, e: p.e, n: p.n, cell: `${cell.cx},${cell.cy}`, looks: p.looks });
+      }
+      return out;
     },
     /** People out of doors within `within` m of `v`, at most `limit`, nearest first (crowd.js). */
     outdoors(v, within, limit) {

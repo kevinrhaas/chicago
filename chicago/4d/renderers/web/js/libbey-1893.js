@@ -532,8 +532,13 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
         }
       }
     }
-    const courses=[[13.03,14.71],[14.24,13.37],[15.87,11.24],[17.44,8.68],
-      [18.82,5.16],[19.44,4.72]];
+    // T-4576: on Full the dome's swell passes through a course between
+    // each pair of the measured ones, so the low dome reads as a curve
+    // and not as four cones.
+    const courses=light?[[13.03,14.71],[14.24,13.37],[15.87,11.24],[17.44,8.68],
+      [18.82,5.16],[19.44,4.72]]:
+      [[13.03,14.71],[13.61,14.09],[14.24,13.37],[15.03,12.38],[15.87,11.24],[16.67,10.05],
+       [17.44,8.68],[18.14,6.98],[18.82,5.16],[19.44,4.72]];
     profile(x,z,n,courses.map(([y,r])=>[y,r,roof]));
     for(let i=0;i<12;i++) {
       const a=i*pi/6;

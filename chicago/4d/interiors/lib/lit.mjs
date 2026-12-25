@@ -32,19 +32,20 @@ import { FINISH, RESPONSE, MIRROR_RGB, MIRROR_HAZE } from './finish.mjs';
 export { FINISH, RESPONSE };
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4191-probe-grid-5';
-const SUN_KEY = 't4191-probe-grid-sun-5';
+export const LIT_KEY = 't4191-probe-grid-8';
+const SUN_KEY = 't4191-probe-grid-sun-8';
 /**
  * A4: the highlight's source is not a point: a window or a row of gas flames in their shades fills
  * a good part of the room, and the kit's turned pieces have six or eight sides, so the lobe is never
  * tighter than `source_n` (about 33 degrees to half): a soft sheen on the side of a piece that
  * faces the light, there from most places, not a spark that is there from one. And a glass:
  * `body` of its own colour kept as a body (dust, thickness), the line of sight bent `bend` of the
- * way into it, what lies below the horizon behind it shown at `down` (the probe holds the floor
- * there, and a glass stands on a table, which the probe does not hold), and `edge` of the light
- * left where the eye looks along its wall.
+ * way into it, and `edge` of the light left where the eye looks along its wall. What lies below
+ * the horizon behind a glass is what it stands on, a cloth, a marble slab or a scrubbed board,
+ * which the probe does not hold (it holds the floor there, and a goblet on a white cloth read as
+ * a brown cup, T-4529): the eye is shown a stand of albedo `stand`, lit as the glass is.
  */
-export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, down: 0.5, edge: 0.55 });
+export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, stand: 0.7, edge: 0.55 });
 
 /**
  * T-4075's dark in a room's corners and along its edges (ipCorner below): within M metres of two
@@ -53,6 +54,16 @@ export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, down: 
  * compose `toe`, the light its darkest finish needs to show), so no corner clips to black.
  */
 export const CORNER = Object.freeze({ k: 0.55, m: 0.75 });
+/**
+ * T-4632 (the walkthrough audit, 2026-12-24: "sunlit floors blown out to pure white"): the sun
+ * on a floor is some two hundred times the room's own light, and the eye inside is open for the
+ * room, so a patch of sun drew pure white: no boards, no carpet. A patch is therefore held to
+ * `over` times the light its face has from the room (the sun's own colour kept), so it reads
+ * `over` + 1 times its surroundings, a bright patch with its boards in it, in a dim hall and by
+ * a parlour's bay alike. Ours, a rendering choice: an eye in a room sees the grain of a sunlit
+ * floor, which a sum of the true lights on a screen cannot show.
+ */
+export const SUN_PATCH = Object.freeze({ over: 3 });
 const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 /** ipCorner's factor in JS, for the tests: p a point, bmin and bmax its room's box (plan frame). */
 export function cornerOf(p, bmin, bmax) {
@@ -80,6 +91,7 @@ uniform float uIPFace;
 uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
+uniform vec3 uIPBalance;  // T-4529: the eye's white balance indoors (light.mjs BALANCE), on all the room lights
 #define IP_REFL_MAX 1.5
 #ifdef IP_FINISH
 flat varying float vIPFinish;
@@ -88,6 +100,7 @@ vec3 ipLight;
 #endif
 #define IP_CORNER_K ${CORNER.k.toFixed(3)}
 #define IP_CORNER_M ${CORNER.m.toFixed(3)}
+#define IP_SUN_OVER ${SUN_PATCH.over.toFixed(3)}
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
@@ -182,7 +195,10 @@ const MAPS = /* glsl */ `
 	irradiance = max( irradiance * ipC, min( irradiance, vec3( ipToe ) ) );
 	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
-		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
+		// T-4632: the sun's patch, held to IP_SUN_OVER times the room's light on the face (SUN_PATCH)
+		vec3 ipSunIn = uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
+		const vec3 ipLuma = vec3( 0.2126, 0.7152, 0.0722 );
+		irradiance += ipSunIn * min( 1.0, IP_SUN_OVER * dot( irradiance, ipLuma ) / max( dot( ipSunIn, ipLuma ), 1e-6 ) );
 	#endif
 	#if defined( RE_IndirectSpecular )
 		iblIrradiance = irradiance;
@@ -219,7 +235,7 @@ const MAPS = /* glsl */ `
 			float ipNV = clamp( dot( - ipV, ipN ), 0.0, 1.0 );
 			vec3 ipT = normalize( ipV + IP_GLASS_BEND * ( refract( ipV, ipN, 0.667 ) - ipV ) );
 			vec3 ipBehind = min( ipReflect( ipP, ipT, ipRoom, ipDiffuse ), ipDiffuse * ipCap );
-			ipBehind *= mix( IP_GLASS_DOWN, 1.0, smoothstep( - 0.6, 0.0, ipT.y ) );
+			ipBehind = mix( IP_GLASS_STAND * ipDiffuse, ipBehind, smoothstep( - 0.6, 0.0, ipT.y ) );
 			// the glass takes light out by its colour: more where it is dark (a green bottle passes a
 			// quarter of what a goblet does) and toward its edge, where the eye looks along its wall
 			vec3 ipBody = material.diffuseContribution;
@@ -277,7 +293,7 @@ function patchFinish(shader) {
   const metal = '#include <metalnessmap_fragment>', phys = '#include <lights_physical_fragment>', begin = '#include <begin_vertex>';
   if (!v || !v.includes(begin) || !f.includes(metal) || !f.includes(phys)) return false;
   shader.vertexShader = 'attribute float ipFinish; flat varying float vIPFinish;\n' + v.replace(begin, `${begin}\n vIPFinish = ipFinish;`);
-  shader.fragmentShader = `#define IP_FINISH\n#define IP_GLINT_N ${GLINT.source_n.toFixed(1)}\n#define IP_GLASS_BODY ${f3(GLINT.body)}\n#define IP_GLASS_BEND ${f3(GLINT.bend)}\n#define IP_GLASS_DOWN ${f3(GLINT.down)}\n#define IP_GLASS_EDGE ${f3(GLINT.edge)}\n`
+  shader.fragmentShader = `#define IP_FINISH\n#define IP_GLINT_N ${GLINT.source_n.toFixed(1)}\n#define IP_GLASS_BODY ${f3(GLINT.body)}\n#define IP_GLASS_BEND ${f3(GLINT.bend)}\n#define IP_GLASS_STAND ${f3(GLINT.stand)}\n#define IP_GLASS_EDGE ${f3(GLINT.edge)}\n`
     + (f.includes('uIMBase') && f.includes('imUvw') ? '#define IP_FINISH_SCAN\n' : '')
     + f.replace(metal, `${metal}\n${FINISH_SURFACE}`).replace(phys, `${FINISH_NORMAL}\n${phys}`);
   return true;
@@ -294,7 +310,8 @@ export function patchShader(shader, uniforms, { sun = false, room = false } = {}
   patchFinish(shader);   // first: it reads the chunks the surface's patch left, and defines IP_FINISH for what follows
   shader.fragmentShader = (sun ? '#define IP_SUN\n' : '') + shader.fragmentShader
     .replace(pars, `${pars}\n${PARS}`)
-    .replace(maps, MAPS);
+    .replace(maps, MAPS)
+    .replace('#include <opaque_fragment>', 'outgoingLight *= uIPBalance;\n#include <opaque_fragment>');
   if (room) {
     // T-4088: a hotel probe can stand over three metres from the next.
     // Using its room to choose the dark corners switches boxes in the
@@ -306,19 +323,31 @@ export function patchShader(shader, uniforms, { sun = false, room = false } = {}
   return shader;
 }
 
-/** The sun shafts' brightness: what the air of a shaft's side adds to the picture at its brightest,
- * a linear value before the display's encoding (0.02 is about 0.15 of white on the screen). The
- * shafts are not tone mapped: the eye's exposure inside opens by stops for a dim room, and air
- * scaled by it burned out; at 0.05 a row of windows seen along their shafts stacked to white. */
-export const SHAFT_OUT = 0.02;
+/** The sun shafts' brightness: what the air of a shaft's side adds to a black picture at its
+ * brightest, a linear value before the display's encoding (0.03 is about 0.19 of white on the
+ * screen). The shafts are not tone mapped: the eye's exposure inside opens by stops for a dim
+ * room, and air scaled by it burned out. Summed plainly, 0.05 stacked a row of windows to white
+ * and 0.02 still milked a pale wall seen through three shafts (SHAFT_SCREEN). */
+export const SHAFT_OUT = 0.03;
+/** How far a shaft's light is screened and not summed: a side adds its light times
+ * (1 - SHAFT_SCREEN x the picture behind it), so lit air shows in full against a dark dado or a
+ * shadowed nave, at about a third over sunlit plaster (a soft band, where the sum clipped to
+ * white), and a window's own view of the street is not lost behind its beam. */
+export const SHAFT_SCREEN = 0.75;
 
-/** The sun shafts' material: additive, unlit, both sides, its colour the air's own (stageShaft).
- * A side fades in from the glass and out where the light lands, to nothing at its two long edges
- * and where it is seen edge on, so a shaft reads as soft air and never as a box; it thins at the
- * eye (no veil over the room from inside a shaft) and far off (a long row's shafts do not pile up). */
+/** The sun shafts' material: unlit, both sides, its colour the air's own (stageShaft). A side
+ * fades in from the glass and out where the light lands, to nothing at its two long edges and
+ * where it is seen edge on, so a shaft reads as soft air and never as a box; it thins at the eye
+ * (no veil over the room from inside a shaft) and far off (a long row's shafts do not pile up).
+ * It is laid on part screened (SHAFT_SCREEN): the blend keeps the picture behind less the side's
+ * alpha, which the shader sets from the side's own light. Summed, a row of windows' sides
+ * stacked over a pale wall to a milk that hid the windows themselves (the Chamber's stair hall,
+ * 2026-12-24). */
 export function shaftMaterial(THREE) {
   const m = new THREE.MeshBasicMaterial({ color: 0x000000, name: 'interior_sun_shaft', transparent: true,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'attribute vec3 ipShaft;\nvarying vec3 vIPShaft;\nvarying vec3 vIPN;\nvarying vec3 vIPEye;\nvoid main() {')
@@ -326,14 +355,16 @@ export function shaftMaterial(THREE) {
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', 'varying vec3 vIPShaft;\nvarying vec3 vIPN;\nvarying vec3 vIPEye;\nvoid main() {')
       .replace('#include <opaque_fragment>', `float ipFace = abs( dot( normalize( vIPN ), normalize( vIPEye ) ) );
-\tfloat ipEnds = smoothstep( 0.0, 0.1, vIPShaft.x ) * ( 1.0 - smoothstep( 0.55, 1.0, vIPShaft.x ) );
+\tfloat ipEnds = smoothstep( 0.0, 0.3, vIPShaft.x ) * ( 1.0 - smoothstep( 0.55, 1.0, vIPShaft.x ) );
 \tfloat ipSide = sin( 3.14159265 * clamp( vIPShaft.y, 0.0, 1.0 ) );
 \tfloat ipFar = length( vIPEye );
 \tfloat ipReach = smoothstep( 0.6, 3.0, ipFar ) * mix( 1.0, 0.4, smoothstep( 8.0, 24.0, ipFar ) );
 \toutgoingLight *= ipFace * ipEnds * ipSide * vIPShaft.z * ipReach;
-\t#include <opaque_fragment>`);
+\t#include <opaque_fragment>`)
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+\tgl_FragColor.a = ${SHAFT_SCREEN.toFixed(3)} * dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );`);
   };
-  m.customProgramCacheKey = () => 'interior-sun-shaft-5';
+  m.customProgramCacheKey = () => 'interior-sun-shaft-7';
   return m;
 }
 
@@ -352,6 +383,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     uIPRefl: { value: null }, uIPReflSize: { value: new THREE.Vector2(1, 1) }, uIPFace: { value: 4 },
     uIPWorldToPlan: { value: new THREE.Matrix4() },
     uIPFire: { value: new THREE.Vector3() }, uIPChar: { value: 0 },   // T-4097
+    uIPBalance: { value: new THREE.Vector3(1, 1, 1) },                 // T-4529
   };
   const own = new Map();          // batch -> { street (its material before), lit }
   const sunMeshes = [], staged = [];
@@ -576,6 +608,9 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       return sunMeshes.length;
     },
     /** T-4097: the fire in the building: its light in the rooms (rgb irradiance) and how charred they are (0..1). */
+    /** T-4529: the eye's white balance (light.mjs balanceOf), on everything this building's light draws. */
+    setBalance(rgb) { uniforms.uIPBalance.value.fromArray(rgb); },
+    get balance() { return uniforms.uIPBalance.value.toArray(); },
     setFire(rgb, char) { uniforms.uIPFire.value.fromArray(rgb); uniforms.uIPChar.value = Math.max(0, Math.min(1, char)); },
     get fire() { return { rgb: uniforms.uIPFire.value.toArray(), char: uniforms.uIPChar.value }; },
     /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut),

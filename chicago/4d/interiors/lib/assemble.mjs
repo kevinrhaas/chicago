@@ -27,6 +27,7 @@ import { shapedCeiling } from './shapes.mjs';
 import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
+import { dwellingFinish, dwellingPatterns } from './cloth-patterns.mjs';   // T-4581: a house's carpet and paper
 import { drawGuestDecor } from './hotel-guest-decor.mjs';
 import { drawHotelPublicDecor } from './hotel-public-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
@@ -99,8 +100,10 @@ function ceilingRoses(B, plan, r, cls, y0, regions, stairs) {
         const uv = [point(a, lo), point(a, hi), point(b, hi), point(b, lo)];
         const pts = uv.map(([u, v], k) => [u, y0 + top - (k < 2 ? da : db), v]);
         const slope = (da - db) / ((b - a) * Math.cos((hi - lo) / 2)), n = Math.hypot(1, slope);
+        // each corner takes the turned moulding's own normal at its angle, so the rose shades round
+        const turned = (t) => { const s = (da - db) / (b - a), l = Math.hypot(1, s); return [s * Math.cos(t) / l, -1 / l, s * Math.sin(t) / l]; };
         B.poly(cls, r.level, pts, uv, [slope * Math.cos(mid) / n, -1 / n, slope * Math.sin(mid) / n],
-          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1]);
+          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1], 0, 0, [turned(lo), turned(hi), turned(hi), turned(lo)]);
       }
     }
   }
@@ -252,6 +255,19 @@ export function ceilingAt(regions, x, z) {
   return valueIn(regionAt(regions, x, z), x, z);
 }
 
+/**
+ * A storey's plaster cove shades as the hollow curve it is, not as a flat slope: at its foot it
+ * faces the room as the wall does, at its head it faces down as the ceiling does (2026-12-24).
+ */
+function coveNormals(ceiling, plane, poly) {
+  const g = Math.hypot(plane[0], plane[1]), { form, height_m, cove_m } = ceiling ?? {};
+  if (form !== 'coved' || g < 1e-6) return null;
+  return poly.map(([x, z]) => {
+    const t = Math.max(0, Math.min(1, (height_m - planeAt(plane, x, z)) / cove_m)) * (Math.PI / 2);
+    return [plane[0] / g * Math.sin(t), -Math.cos(t), plane[1] / g * Math.sin(t)];
+  });
+}
+
 /** Split convex pieces by the regions and planes of a ceiling: [{ poly, plane, region }]. */
 function ceilingPieces(pieces, regions) {
   const out = [];
@@ -307,17 +323,24 @@ class Builder {
     if (!p) this.parts.set(key, (p = { cls, level, cell, pos: [], nor: [], uv: [], idx: [], tag: [] }));
     return p;
   }
-  /** A convex polygon of 3D points facing `normal`, drawn as a fan. */
-  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0, finish = 0) {
+  /**
+   * A convex polygon of 3D points facing `normal`, drawn as a fan. `normals` (one a point, unit)
+   * shades a facet of a round thing as the curve it stands for (a column's shaft, an engine's
+   * cylinder: the 1871 smooth sweep, 2026-12-24); the winding is still taken from `normal`.
+   * `tint` is one colour, or a colour a point (a drape's folds, light on the ridge and dark in the fall).
+   */
+  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0, finish = 0, normals = null) {
     // drop a corner within 10 µm of the line of its neighbours: a float32 sliver's winding is noise
     pts = pts.slice(); uvs = uvs.slice();
+    if (normals) normals = normals.slice();
+    const tints = Array.isArray(tint?.[0]) ? tint.slice() : null;
     for (let i = 0; pts.length >= 3 && i < pts.length;) {
       const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
       const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], el = Math.hypot(ex, ey, ez);
       const wx = b[0] - a[0], wy = b[1] - a[1], wz = b[2] - a[2];
       const off = el < 1e-9 ? Math.hypot(wx, wy, wz)
         : Math.hypot(wy * ez - wz * ey, wz * ex - wx * ez, wx * ey - wy * ex) / el;
-      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); i = 0; } else i++;
+      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); normals?.splice(i, 1); tints?.splice(i, 1); i = 0; } else i++;
     }
     if (pts.length < 3) return;
     // wind it so its face looks along `normal` (three draws counter-clockwise as the front)
@@ -327,16 +350,18 @@ class Builder {
       gx += (a[1] - b[1]) * (a[2] + b[2]); gy += (a[2] - b[2]) * (a[0] + b[0]); gz += (a[0] - b[0]) * (a[1] + b[1]);
     }
     if (Math.hypot(gx, gy, gz) / 2 < AREA_EPS) return;
-    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); }
+    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); normals?.reverse(); tints?.reverse(); }
     const p = this.part(cls, level);
     const base = p.pos.length / 3;
     // T-4086: reserve colour bytes only for classes with tinted faces. A tint is
     // a multiplier in linear RGB, packed as three normalized bytes.
     // A4 (finish.mjs): a face's finish (glass, metal, painted iron) rides a byte a vertex, as a pattern does
-    if (tint || pattern || finish) (p.tints ??= []).push({ base, n: pts.length, tint, pattern, finish });
+    if (tints) tints.forEach((t, i) => (p.tints ??= []).push({ base: base + i, n: 1, tint: t, pattern, finish }));
+    else if (tint || pattern || finish) (p.tints ??= []).push({ base, n: pts.length, tint, pattern, finish });
     for (let i = 0; i < pts.length; i++) {
       p.pos.push(pts[i][0], pts[i][1], pts[i][2]);
-      p.nor.push(normal[0], normal[1], normal[2]);
+      const n = normals ? normals[i] : normal;
+      p.nor.push(n[0], n[1], n[2]);
       p.uv.push(uvs[i][0], uvs[i][1]);
     }
     for (let i = 1; i < pts.length - 1; i++) {
@@ -774,6 +799,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   const B = new Builder(debug, cells);
   const crosby = plan.building === 'crosbys_opera_house_1871';
   const hotel = hotelPatterns(plan.building, plan);
+  let dwelling = false;   // T-4581: some room of a house took its carpet or paper (dwellingFinish)
   const roomIndex = new Map(plan.rooms.map((r, i) => [r.id, i]));
   const levels = plan.levels;
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
@@ -798,7 +824,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     B.cell = roomIndex.get(r.id);
     if (sunk && r.steps?.polygon) drawSunkSteps(B, r, y0, sunk, plan.portals ?? [], TAG);
     if (r.platform) drawStage(B, r, y0, TAG);
-    const finish = hotel ? hotelFinish(r) : crosby && houseFinish(r);
+    const finish = hotel ? hotelFinish(r) : crosby ? houseFinish(r) : dwellingFinish(r, finishes);
+    if (!hotel && !crosby && finish) dwelling = true;
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
     if (crosby) drawCrosbyRoomsDecor(B, plan, r, TAG);
     drawCivicDecor(B, plan, r, TAG);
@@ -826,7 +853,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       for (const { poly, plane } of ceilingPieces(ceil, regions)) {
         const len = Math.hypot(plane[0], 1, plane[1]);
         B.poly(cc, L, poly.map(([x, z]) => [x, y0 + planeAt(plane, x, z), z]), poly,
-          [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling);
+          [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling, null, 0, 0, coveNormals(r.ceiling, plane, poly));
       }
     }
     // an open-joisted room shows the joists under the boards of the floor above (T-4075)
@@ -878,7 +905,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
-            put: (cls, pts, uvs, nrm, tag, tint) => B.poly(cls, L, pts, uvs, nrm, tag, tint),
+            put: (cls, pts, uvs, nrm, tag, tint, normals) => B.poly(cls, L, pts, uvs, nrm, tag, tint, 0, 0, normals),
             p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
@@ -922,6 +949,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         });
       };
       for (const s of strips) {
+        if (finish?.wall && finish.dado === false) {
+          // T-4581: a papered wall, papered from the skirting up
+          put(wc, s, finish.wall);
+          receiver(wc, s, finish.wall);
+          continue;
+        }
         if (finish?.wall) {
           // Sunlight follows the same cut as the wall so each side of the rail keeps its print.
           const lo = clip(s, [0, -1, REPEAT_M]), hi = clip(s, [0, 1, -REPEAT_M]);
@@ -1011,7 +1044,9 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
             if (!(hotel && finish)) B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
               [[u0, 0], [u1, 0], [u1, cb], [u0, cb]], [inward[0], 0, inward[1]], TAG.trim);
             B.poly(cc, L, [off(u0, y(-ch + cb), cf), off(u1, y(-ch + cb), cf), off(u1, y(-0.002), cp), off(u0, y(-0.002), cp)],
-              [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim);
+              [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim, null, 0, 0,
+              // hollow, as a run cove is: it leaves the fascia facing the room and meets the ceiling facing down
+              [[inward[0], 0, inward[1]], [inward[0], 0, inward[1]], [0, -1, 0], [0, -1, 0]]);
           }
         }
       }
@@ -1060,8 +1095,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   // the daylight's panes and receivers only where a window lets the sun in (daylight.mjs)
   const sun = daylight.panes.length ? { panes: daylight.panes, receivers: daylight.receivers.filter((x) => daylight.panes.some((q) => q.room === x.room)) } : null;
   const mesh = { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun, windows };
-  if (hotel || crosby) {
-    mesh.patterns = hotel ?? housePatterns();
+  if (hotel || crosby || dwelling) {
+    mesh.patterns = hotel ?? (crosby ? housePatterns() : dwellingPatterns(plan.building ?? ''));
     // The entire mip chain of the square array, including the 1x1 layer.
     const { size, depth } = mesh.patterns;
     mesh.stats.patternBytes = depth * 4 * (4 * size * size - 1) / 3;

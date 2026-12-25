@@ -22470,7 +22470,7 @@ for (const [label, viewport, touch] of [
     // is CORS-refused at localhost; the same empty stand-in the main context has.
     if (wantPublished) {
       await standInNarrationIndex(ctx14, { origin: `http://127.0.0.1:${PORT}` });
-      await standInFurnitureMedia(ctx14);
+      await standInFurnitureMedia(ctx14, { site: ROOT }); // sparse bake: the catalog is in the mirror
     }
     // Every change of the arrival's year, with whether the scene was ready when it
     // showed. Recorded from the first byte, before any page script can run.

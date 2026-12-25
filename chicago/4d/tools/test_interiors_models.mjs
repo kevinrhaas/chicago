@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as M from '../interiors/lib/models.mjs';
-import { createModelKit, furnitureOf } from '../interiors/lib/furniture-draw.mjs';
+import { createModelKit, furnitureOf, fitGenerated, fitOf, runPatch, RUN_MIN, fitBays, baysIn } from '../interiors/lib/furniture-draw.mjs';
 import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
 import { prepareEntry } from '../interiors/lib/door.mjs';
@@ -110,6 +110,40 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
   assert.ok(Object.entries(mk.models).filter(([id, m]) => !m.glb && !Object.values(mk.models).some((g) => g.glb?.with === id)).length < Object.keys(mk.kinds).length, 'fewer models than kinds: the families are shared');
 });
 
+// 1871 smooth sweep, round 2 (2026-12-24; the owner: "anything that's supposed to be rounded and is
+// faceted blocky"). A turned part (a stove, a pipe, a barrel, a leg) was a prism lit one flat shade a
+// side: `lathe` now gives the two sides that meet on an edge one normal there, and a wide turned part
+// takes its sides from its radius (`turned`), so its outline is not a decagon's.
+test('a turned part shades round, and a wide one takes its sides from its radius', () => {
+  // where two walls of a stove, a barrel or a pipe meet, their corners carry one normal
+  for (const id of ['parlor_stove', 'barrel', 'tub', 'keg', 'kettle', 'laundry_stove', 'center_table']) {
+    const m = built.get(id);
+    let walls = 0, shared = 0;
+    for (const p of m.parts) {
+      const seen = new Map();
+      for (let i = 0; i < p.position.length; i += 3) {
+        const n = [p.normal[i], p.normal[i + 1], p.normal[i + 2]];
+        assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-4, `${id}: a normal not unit`);
+        if (Math.abs(n[1]) > 0.999) continue;   // a lid or a foot: flat
+        walls++;
+        const key = [p.position[i], p.position[i + 1], p.position[i + 2]].map((v) => v.toFixed(4)).join(',');
+        const at = seen.get(key) ?? [];
+        if (at.some((o) => o[0] * n[0] + o[1] * n[1] + o[2] * n[2] > 0.9999)) shared++;
+        at.push(n); seen.set(key, at);
+      }
+    }
+    assert.ok(walls > 0 && shared >= walls * 0.2, `${id}: ${shared} of ${walls} wall corners share a normal with their neighbour (a prism shares none)`);
+  }
+  // the sides: at least what the family asked, more as the radius grows, even, never past SIDES_MAX
+  assert.equal(M.turned(0.03, 8), 8, 'a stovepipe keeps its 8');
+  assert.ok(M.turned(0.3, 8) >= 14 && M.turned(0.6, 12) >= 20, 'a tub and a round table read round');
+  for (const r of [0.01, 0.05, 0.1, 0.2, 0.4, 0.8, 2]) for (const seg of [5, 8, 12, 30]) {
+    const n = M.turned(r, seg);
+    assert.ok(n >= seg && n <= Math.max(seg, M.SIDES_MAX) && (n === seg || n % 2 === 0), `turned(${r}, ${seg}) = ${n}`);
+    assert.ok(n === seg || r * (1 - Math.cos(Math.PI / n)) <= M.SAG_M + 1e-9 || n === M.SIDES_MAX, `turned(${r}, ${seg}): the corners stand off the circle`);
+  }
+});
+
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
   for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => [e, e.hotel, e.theatre].filter(Boolean))) {
     const classes = M.classesOf(mk, e.model);
@@ -174,12 +208,18 @@ function glbPositions(file) {
 // stands at -z in every procedural model (the room is at +z); a generated seat, once turned (glb.turn,
 // as furniture-draw.mjs rotates it), must hold its tall back there too.
 test('every generated seat faces the room: its back (the top 15%) stands at -z once turned', () => {
-  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking)(_|$)/;   // benches have no back to face by
+  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking|pew)(_|$)/;   // benches have no back to face by
   let seen = 0;
   for (const [id, m] of Object.entries(mk.models)) {
     if (!m.glb || !SEATS.test(id)) continue;
     const t = (m.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-    const P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    let P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    // a run's ends (a Gothic pew's pointed end panels) may stand above its back: judge its middle (T-4580)
+    if (m.glb.run) {
+      const xs = P.map((q) => q[0]), xc = (Math.min(...xs) + Math.max(...xs)) / 2, hw = (Math.max(...xs) - Math.min(...xs)) / 2;
+      const zs0 = P.map((q) => q[2]), z0 = Math.min(...zs0), z1 = Math.max(...zs0);
+      P = P.filter((q) => Math.abs(q[0] - xc) < 0.5 * hw).concat([[xc, 0, z0], [xc, 0, z1]]);   // the whole depth kept
+    }
     const ys = P.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const zs = P.map((q) => q[2]), zc = (Math.min(...zs) + Math.max(...zs)) / 2, depth = Math.max(...zs) - Math.min(...zs);
     const top = P.filter((q) => q[1] > y0 + 0.85 * (y1 - y0));   // above a high chair's tray
@@ -188,6 +228,47 @@ test('every generated seat faces the room: its back (the top 15%) stands at -z o
     seen++;
   }
   assert.ok(seen >= 15, `only ${seen} generated seats checked`);
+});
+
+// T-4580: a pew, bench or long table stands in a run 2.4 to 7.2 m long. A generated piece with
+// glb.run keeps its ends at their own size and draws its plain middle to the slot's length.
+test('a generated run fills its slot: ends at their own size, the middle stretched, too short a slot scaled whole', () => {
+  const spec = { size: [2.4, 0.9, 0.5], glb: { size: [3.0, 0.95, 0.6], run: { ends_m: 0.1 } } };
+  const fit = fitOf(spec);
+  assert.deepEqual(fit.run, { half: 1.5, end: 0.1 });
+  // the plan's matrix: x scaled to the slot over the model's width, facing turned 90 degrees
+  const place = (slot, depth = 0.62) => {
+    const sx = slot / 2.4, sz = depth / 0.5, src = new Float32Array([0, 0, -sx, 0, 0, 0.9, 0, 0, sz, 0, 0, 0, 4, 0, 7, 1]);
+    const out = new Float32Array(16);
+    fitGenerated(src, 0, out, 0, fit);
+    const ax = Math.hypot(out[0], out[2]), ay = out[5], az = Math.hypot(out[8], out[10]);
+    return { k: ax / ay, s: ay, ax, az, dir: [out[0] / ax, out[2] / ax], at: [out[12], out[14]] };
+  };
+  // the shader's map of a vertex's x, then the matrix's x scale: its drawn distance from the middle
+  const drawn = (x, f) => {
+    const gk = f.k, gm = (1.5 * gk - 0.1) / (1.5 - 0.1), h = 1.4, a = Math.abs(x);
+    return Math.sign(x) * (a <= h ? a * gm : h * gm + a - h) / gk * f.ax;
+  };
+  for (const slot of [2.8, 4.4, 6.48, 7.22]) {
+    const f = place(slot);
+    assert.equal(f.s, 1, `${slot} m: drawn at its own height`);
+    assert.ok(Math.abs(f.k * 3.0 - slot) < 1e-5, `${slot} m: the run is the slot's length`);
+    assert.ok(Math.abs(drawn(1.5, f) - slot / 2) < 1e-5 && Math.abs(drawn(-1.5, f) + slot / 2) < 1e-5, `${slot} m: its ends reach the slot's ends`);
+    assert.ok(Math.abs((drawn(1.5, f) - drawn(1.42, f)) - 0.08) < 1e-5, `${slot} m: an end keeps its own size`);
+    assert.deepEqual([...f.dir].map((v) => Math.round(v)), [0, -1], 'its facing');
+    assert.deepEqual(f.at, [4, 7]);
+  }
+  // a slot so short its middle would shrink below RUN_MIN: the old fit, one scale, never stretched
+  const short = place(0.7);
+  assert.ok(Math.abs(short.k - 1) < 1e-6 && short.s < 1, 'scaled whole');
+  // a piece with no run keeps the one-scale fit
+  const plain = fitOf({ size: [2.4, 0.9, 0.5], glb: { size: [3.0, 0.95, 0.6] } });
+  assert.equal(plain.run, null);
+  // the patch compiles into three's chunks: the end and middle split, the normal bent
+  const shader = { uniforms: {}, vertexShader: '#include <common>\nvoid main() {\n#include <beginnormal_vertex>\n#include <begin_vertex>\n}' };
+  runPatch(fit.run)(shader);
+  assert.deepEqual(shader.uniforms.genRun.value, [1.5, 0.1]);
+  for (const t of ['uniform vec2 genRun;', 'objectNormal.x *=', 'transformed.x = sign( transformed.x )']) assert.ok(shader.vertexShader.includes(t), t);
 });
 
 test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
@@ -329,6 +410,39 @@ test('the slice from every 0.15 m of its walk: within 60 draws and 150,000 trian
   console.log(`  # ${n} stands; ${dropped} leave furniture draws out (at most ${worst}); at most ${most} triangles`);
 });
 
+// T-4587: a shop counter, bar, back bar or shelving 1.5 to 7 m long is drawn from a generated piece
+// made as one bay: whole bays repeated end to end that fill the plan's run exactly, bodies abutting.
+test('a generated bay piece fills a long run with whole bays, end to end, each its own height', () => {
+  for (const overlap of [0, 0.07]) {
+    const fit = fitOf({ size: [3.0, 0.95, 0.75], glb: { size: [1.25, 0.95, 0.7], bay: overlap ? { overlap } : true } });
+    assert.ok(fit.bay);
+    assert.equal(baysIn(0.9, 1.25, overlap), 1);
+    assert.equal(baysIn(5.0, 1.25), 4);
+    for (const [w, yaw] of [[1.5, 0], [3.0, 0.7], [5.4, Math.PI / 2], [7.0, -2.1]]) {
+      // the plan's matrix (models.mjs instancesOf): x across scaled to the run over the model's width
+      const c = Math.cos(yaw), s = Math.sin(yaw), kx = w / 3.0;
+      const src = new Float32Array([c * kx, 0, -s * kx, 0, 0, 1, 0, 0, s, 0, c, 0, 10, 0.2, -4, 1]);
+      const out = new Float32Array(16 * 8), n = fitBays(src, 0, out, 0, fit);
+      assert.equal(n, baysIn(w, 1.25, overlap));
+      const bays = [];
+      for (let j = 0; j < n; j++) {
+        const o = j * 16, sx = Math.hypot(out[o], out[o + 2]);
+        assert.ok(Math.abs(out[o + 5] - 1) < 0.01, 'each bay at its own height');
+        assert.ok(sx > 0.66 && sx < 1.5, `bay ${j} of a ${w} m run stretched ${sx.toFixed(2)}`);
+        bays.push([(out[o + 12] - 10) * c - (out[o + 14] + 4) * s, sx * 1.25, out[o + 5]]);
+        assert.ok(Math.abs(out[o + 13] - 0.2) < 1e-6);
+      }
+      // the first and last end where the run does; neighbours' bodies abut (their tops lap by the overlap)
+      assert.ok(Math.abs(bays[0][0] - bays[0][1] / 2 + w / 2) < 1e-4, 'the run starts at its end');
+      assert.ok(Math.abs(bays[n - 1][0] + bays[n - 1][1] / 2 - w / 2) < 1e-4, 'the run ends at its end');
+      for (let j = 1; j < n; j++) {
+        assert.ok(Math.abs(bays[j][0] - bays[j - 1][0] - bays[j][1] * (1 - overlap)) < 1e-4, 'bays end to end');
+        assert.notEqual(bays[j][2], bays[j - 1][2], 'lapped tops never in one plane');
+      }
+    }
+  }
+});
+
 test('the page\'s module: an instanced draw a (model, class), the kit shared and kept, the view packed', async () => {
   const THREE = await import(pathToFileURL(path.join(ROOT, 'renderers/web/vendor/three-0.185.1/three.module.js')).href);
   const { res } = prepared();
@@ -385,4 +499,69 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
     assert.equal(m.material.customProgramCacheKey(), `k-${m.userData.furniture.cls}`);
   }
   c.dispose(); modelKit.dispose();
+});
+
+// --- T-4581: the cloth's period patterns and the houses' carpet and paper (cloth-patterns.mjs) ---
+const C = await import('../interiors/lib/cloth-patterns.mjs');
+
+test('T-4581: every pattern a model names is drawn, with four schemes of four colours', () => {
+  const named = new Set();
+  for (const [kind, k] of Object.entries(mk.kinds)) {
+    for (const e of Array.isArray(k) ? k : [k]) {
+      const p = e?.pattern;
+      for (const n of Array.isArray(p) ? p : p ? [p] : []) named.add(`${kind}:${n}`);
+    }
+  }
+  assert.ok(named.size >= 25, `${named.size} patterned kinds`);
+  assert.deepEqual([...named].filter((x) => !C.CLOTH[x.split(':')[1]]), [], 'patterns with no drawing');
+  for (const [name, p] of Object.entries(C.CLOTH)) {
+    assert.equal(p.schemes.length, C.SCHEMES, `${name} schemes`);
+    for (const s of p.schemes) assert.equal(s.length, 4, `${name}: ground and three inks`);
+    if (p.border) assert.ok(C.CLOTH[p.border], `${name}: border ${p.border}`);
+    const d = p.draw(0.37, 0.61);
+    assert.ok(d.length === 4 && d.every(Number.isFinite), `${name}: four finite masks`);
+  }
+});
+
+test('T-4581: the cloth layers are small, made in code, and every patterned instance has its layer', () => {
+  const p = C.clothPatterns(32);
+  assert.equal(p.size, 32);
+  assert.equal(p.depth, C.CLOTH_NAMES.length + 1, 'a layer a pattern, and the palette');
+  assert.equal(p.data.length, 32 * 32 * p.depth * 4);
+  assert.ok(C.clothBytes(256) < 12 * MiB, `${(C.clothBytes(256) / MiB).toFixed(1)} MiB at 256`);
+  const { res } = prepared();
+  let patterned = 0;
+  for (const d of res.furniture.draws) {
+    if (!d.cloth) continue;
+    assert.ok(d.stand_in, `${d.model}: only the cloth class is patterned`);
+    assert.equal(d.cloth.length, d.instances.length * 2, `${d.model}: [layer, scheme] an instance`);
+    assert.equal(d.ctints.length, d.tints.length, `${d.model}: a patterned tint an instance`);
+    for (let j = 0; j < d.instances.length; j++) {
+      const l = d.cloth[j * 2];
+      if (l < 0) continue;
+      patterned++;
+      assert.ok(l < C.PALETTE_LAYER && d.cloth[j * 2 + 1] < C.SCHEMES, `${d.model}: layer ${l}`);
+    }
+  }
+  assert.ok(patterned > 0, 'the slice has patterned cloth');
+});
+
+test('T-4581: a house\'s parlour takes its fitted carpet and its rooms their paper, in one draw a class', () => {
+  const b = buildings.find((x) => x.id === 'context1871_core_0000_000_n_06');
+  const res = prepareEntry({ building: b, template: kit1871.templates.find((t) => t.id === b.kit), library: libraries[1871], kits });
+  assert.ok(res.ok, `the villa: ${res.errors}`);
+  const { patterns, classes } = res.mesh;
+  assert.ok(patterns, 'the house has a pattern array');
+  assert.equal(patterns.depth, Object.keys(C.DWELLING_PATTERN).length);
+  assert.equal(new Set(classes.map((c) => c.material)).size, classes.length, 'one batch a class');
+  const pat = (cls) => classes.find((c) => c.material === cls)?.pattern;
+  const has = (cls, idx) => { const p = pat(cls); return !!p && p.some((v) => v === idx); };
+  assert.ok(has('textile', C.DWELLING_PATTERN.carpet), 'the parlour floor is carpeted');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.paper_parlor), 'the parlour is papered');
+  assert.ok(has('wallpaper_ground', C.DWELLING_PATTERN.paper_chamber), 'the chambers are papered');
+  // a multiplier over the scan: never brighter than it, and the plain layer is the scan itself
+  const plain = patterns.data.subarray(0, patterns.size * patterns.size * 4);
+  assert.ok(plain.every((v) => v === 255), 'the plain layer');
+  assert.equal(C.dwellingPatterns(b.id).data.length, patterns.data.length);
+  assert.equal(C.dwellingFinish({ kind: 'kitchen' }, { kitchen: { floor: 'pine_boards', walls: 'lime_plaster' } }), null, 'a kitchen keeps its boards and plaster');
 });

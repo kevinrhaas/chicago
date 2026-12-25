@@ -150,6 +150,8 @@ try {
     return [Math.round(top[0] - w / 2), Math.round(top[1] - 0.06 * h), Math.round(w), Math.round(h * 1.12)];
   };
   stage.render = () => renderer.render(scene, camera);
+  // T-4324 (People H39): the parts tools/pan_edge_flicker.mjs drives (a screen-space pan by view offset).
+  Object.assign(stage, { THREE, renderer, scene, camera, layer, sun, W, H });
   // T-4294 (tools/closeup_pair_h08.mjs): sun or shade (the sky alone, as under an awning or a
   // building's shadow), the lens, and speech's lip shapes (HumanActor.setSpeech).
   stage.light = (kind = 'sun') => { sun.intensity = kind === 'shade' ? 0 : 2.4; sun.castShadow = kind !== 'shade'; renderer.render(scene, camera); return kind; };

@@ -39,6 +39,13 @@ import { hashSeed, rng } from './generate.mjs';
 export const DRESS = 'dress/1';
 export const LAYERS = ['textile', 'wall', 'small', 'wear'];
 export const PLACES = ['under', 'front', 'cover', 'on', 'beside', 'wall_floor', 'wall', 'over', 'window', 'door', 'path', 'free'];
+/**
+ * T-4632: a window's curtains, drawn back (m): how far a panel laps the opening's edge, how far it
+ * may stand beside it (window.mjs BESIDE_M, kept clear by the furnishing), the least panel worth
+ * hanging, its clearance from a wall's end, how far out from the wall's face its middle hangs
+ * (clear of the casing), and where it starts over the stool and ends over the head.
+ */
+export const CURTAIN = Object.freeze({ lap_m: 0.04, beside_m: 0.26, least_m: 0.12, end_m: 0.03, out_m: 0.06, over_stool_m: 0.02, over_head_m: 0.16 });
 const WALK = 1, BLOCK = 2;
 const STEP = 0.2;
 /** T-4075: the heights a shelving host is stocked at, in the order they fill (eye height first). */
@@ -278,10 +285,18 @@ export function dressPlan(plan, opts) {
     .sort((a, b) => (b.kind === 'street_door') - (a.kind === 'street_door'));
   const shuffle = (xs) => xs.map((x) => [R.next(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 
+  // T-4588: a host drawn smaller than its slot (the kit's `tops`: the 1904 round centre table,
+  // 0.75 m across in the 1 m slot every year's centre table shares) holds what is set on it
+  // within its own top, and a top named bare takes no cover, so the piece itself shows.
+  const topOf = (s) => (kit.tops ?? []).find((t) => t.host === s.piece && plan.year >= t.years[0] && plan.year <= t.years[1]) ?? null;
+
   function lampsOn(r, s) {
     const { n, u } = frame(s), out = [];
+    // on a top of its own, only a lamp that stands on it takes room: a pendant hung over the
+    // middle of a 0.5 m top would leave no place beside it
+    const over = topOf(s) ? floorOf(r) + s.height_m + 0.6 : Infinity;
     for (const l of plan.lamps ?? []) {
-      if (l.room !== r.id || !Array.isArray(l.at) || l.at.length !== 3) continue;
+      if (l.room !== r.id || !Array.isArray(l.at) || l.at.length !== 3 || l.at[1] > over) continue;
       const dx = l.at[0] - s.at[0], dz = l.at[2] - s.at[1];
       const t = dx * u[0] + dz * u[1], q = dx * n[0] + dz * n[1];
       if (Math.abs(t) <= s.footprint[0] / 2 + 0.05 && Math.abs(q) <= s.footprint[1] / 2 + 0.05) out.push([t - 0.15, t + 0.15]);
@@ -295,7 +310,8 @@ export function dressPlan(plan, opts) {
     const y = floorOf(r);
     if (P === 'on') {
       for (const s of host ? [host] : hostsOf(r, piece.hosts ?? [])) {
-        const { n, u } = frame(s), W = s.footprint[0], D = s.footprint[1];
+        const { n, u } = frame(s), top = topOf(s)?.top;
+        const W = top ? Math.min(top[0], s.footprint[0]) : s.footprint[0], D = top ? Math.min(top[1], s.footprint[1]) : s.footprint[1];
         const w = Math.min(w0, W * 0.9), d = Math.min(d0, D * 0.9);
         if (w < w0 * 0.5) continue;
         const shelf = s.tags.some((x) => SHELF_TAGS.has(x)) && s.height_m > 1.4;
@@ -326,7 +342,7 @@ export function dressPlan(plan, opts) {
     }
     if (P === 'cover') {
       for (const s of hostsOf(r, piece.hosts ?? [])) {
-        if (covered.has(s.id)) continue;
+        if (covered.has(s.id) || topOf(s)?.bare) continue;
         const { n, u } = frame(s), o = piece.overhang_m ?? 0;
         let w = Math.max(0.2, s.footprint[0] + 2 * o), d = Math.max(0.2, s.footprint[1] + 2 * o);
         let at = s.at;
@@ -423,8 +439,20 @@ export function dressPlan(plan, opts) {
         if (!e) continue;
         const n = inward(r, ...e), [a, b] = p.edge, len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const sill = p.sill_m ?? 0.8, head = p.head_m ?? sill + 1.5;
-        const mid = [(a[0] + b[0]) / 2 + n[0] * 0.05, (a[1] + b[1]) / 2 + n[1] * 0.05];
-        out.push({ at: mid, n, w: len + w0, d: d0, base: Math.max(0, sill - 0.1), height: head - sill + 0.25, on: p.id });
+        // T-4632 (the walkthrough audit, 2026-12-24: "a window blind floats clear of the wall"): the
+        // curtain was one closed sheet over the whole window, the sash's bars standing through it and
+        // the window's own blind (window.mjs) hung in front of it. It is drawn back: a panel each
+        // side of the opening, CURTAIN.lap_m over its edge and no further out than window.mjs keeps
+        // clear (BESIDE_M) or the wall runs, from just over the stool to over the head.
+        const [A, B] = e, L = Math.hypot(B[0] - A[0], B[1] - A[1]), eu = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
+        const sa = (a[0] - A[0]) * eu[0] + (a[1] - A[1]) * eu[1], sb = (b[0] - A[0]) * eu[0] + (b[1] - A[1]) * eu[1];
+        const s0 = Math.min(sa, sb), s1 = Math.max(sa, sb), off = CURTAIN.out_m;   // (a wall with a window in it is drawn on the outline: assemble.mjs wallFaceInset)
+        for (const [lo, hi] of [[Math.max(CURTAIN.end_m, s0 - CURTAIN.beside_m), s0 + CURTAIN.lap_m], [s1 - CURTAIN.lap_m, Math.min(L - CURTAIN.end_m, s1 + CURTAIN.beside_m)]]) {
+          if (hi - lo < CURTAIN.least_m) continue;
+          const m = (lo + hi) / 2;
+          out.push({ at: [A[0] + eu[0] * m + n[0] * off, A[1] + eu[1] * m + n[1] * off], n, w: hi - lo, d: d0,
+            base: sill + CURTAIN.over_stool_m, height: head - sill + CURTAIN.over_head_m - CURTAIN.over_stool_m, on: p.id });
+        }
       }
       return out.length ? out : null;
     }
@@ -542,7 +570,9 @@ export function dressPlan(plan, opts) {
     const li = layerIx.get(keyOf(r));
     if (li === undefined) continue;
     // T-4083: a room put to a business's use (business.mjs placeBusiness) takes its trade's family
-    const fam = r.use?.dressing && kit.families[r.use.dressing] ? { name: r.use.dressing, entries: kit.families[r.use.dressing] } : familyOf(kit, plan.year, r.kind);
+    const named = r.use?.dressing && kit.families[r.use.dressing] ? { name: r.use.dressing, entries: kit.families[r.use.dressing] } : familyOf(kit, plan.year, r.kind);
+    // T-4529: a room laid out by hand may leave pieces of its family out (`use.without`)
+    const fam = named && r.use?.without?.length ? { name: named.name, entries: named.entries.filter((e) => !r.use.without.includes(e.piece)) } : named;
     if (!fam) unmapped.add(r.kind);
     // Reserve space for the named business's display before placing general
     // goods. "on" names a surface tag, "each" a particular furniture model.

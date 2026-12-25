@@ -9,6 +9,25 @@ const red='#a74731', teal='#326b6b', gold='#d8ab58', glass='#334148', pale='#e0c
 const lead='#75827e', chalk='#fff3d8', slate='#535c5f', black='#241e1d', blue='#274c66';
 const {sin,cos,PI,hypot}=Math, tau=2*PI;
 
+// T-4576: a dome's profile drawn as a curve: `cuts` rings to each span from level `from` to
+// level `to`, on a Catmull-Rom through the same levels, each ring in its span's colour.
+function swell(profile,from,to,cuts) {
+  const out=profile.slice(0,from+1);
+  for(let k=from;k<to;k++){
+    const q=[profile[Math.max(from,k-1)],profile[k],profile[k+1],profile[Math.min(to,k+2)]];
+    for(let j=1;j<cuts;j++){
+      const t=j/cuts;
+      const [h,r]=[0,1].map(i=>{
+        const [a,b,c,d]=q.map(l=>l[i]);
+        return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+      });
+      out.push([h,Math.max(.01,r),...profile[k+1].slice(2)]);
+    }
+    out.push(profile[k+1]);
+  }
+  return out.concat(profile.slice(to+1));
+}
+
 // Local x goes right across the facade as seen from the public walk,
 // z into the lot. Honour the small skew in the registered rectangles.
 function kit(record,datum,bottom,api,index,turn) {
@@ -68,7 +87,9 @@ function kit(record,datum,bottom,api,index,turn) {
       box(x-r-.08,x+r+.08,z-.102,z+.012,y-.09,y,pale);
     }
   }
-  function spin(x,z,profile,t,sides=light?8:16,flute=false) {
+  // T-4576: turned work on 24 sides (16 before; 12 on Light, which also lets a phone shade the
+  // prayer tower and the domes round: round-normals-1893.js passes ten sides and up).
+  function spin(x,z,profile,t,sides=light?12:24,flute=false) {
     let last;
     for(const [h,r,col=t] of profile) {
       const row=Array.from({length:sides},(_,i)=>[x+r*cos(tau*i/sides),h,z+r*sin(tau*i/sides)]);
@@ -105,13 +126,14 @@ function kit(record,datum,bottom,api,index,turn) {
   }
   lid(0,W,0,D,.046,buff);
   for(const [p,q] of [[a,b],[b,c],[c,d],[d,a]])api.strip(p,q,bottom,datum+.046,nut);
-  return {W,D,light,face,wall,panel,lid,box,hip,bar,eye,opening,spin,mast,text,gate,frontage};
+  const dome=(profile,from,to)=>swell(profile,from,to,light?2:4);
+  return {W,D,light,face,wall,panel,lid,box,hip,bar,eye,opening,spin,dome,mast,text,gate,frontage};
 }
 
 // Underwood & Underwood. The two striped shafts stand on square piers
 // flanking the painted lion-and-sun board. The central roof is set back.
 function persia(rec,datum,bottom,api) {
-  const {D,W,light,face,panel,box,wall,hip,bar,eye,opening,spin,mast,text,gate}=kit(rec,datum,bottom,api,0,0);
+  const {D,W,light,face,panel,box,wall,hip,bar,eye,opening,spin,dome,mast,text,gate}=kit(rec,datum,bottom,api,0,0);
   const l=8,r=16,c=12;
   gate(9.91,14.09,3);
   const rose=(x,y,z,R)=>{
@@ -161,8 +183,8 @@ function persia(rec,datum,bottom,api) {
   box(l-.09,r+.09,.74,D,10.68,10.91,nut);
   hip(l-.09,r+.09,.74,D,10.91,12.36,lead);
   rose(c,9.28,.769,1.21);
-  spin(c,6.74,[[11.11,2.44],[12.34,2.44],[12.49,2.15],[12.94,2.44],[13.52,2.49],
-    [14.23,2.17],[15.01,1.24],[15.67,.34],[16.01,0,gold]],teal);
+  spin(c,6.74,dome([[11.11,2.44],[12.34,2.44],[12.49,2.15],[12.94,2.44],[13.52,2.49],
+    [14.23,2.17],[15.01,1.24],[15.67,.34],[16.01,0,gold]],3,7),teal);
   panel(9.81,14.19,.739,3.7,7.44,chalk);
   text('PERSIAN PALACE',12,6.56,.697,4.26,.485,black,'roman');
   // Stylised relief, following the silhouette in the stereograph.
@@ -368,7 +390,7 @@ function entrance(k) {
   }
   for(const x of [1.06,2.37,3.68])opening(x,.415,.53,3.71,1.12);
   box(.06,right+.59,.29,2.62,5.98,6.22,wood);
-  k.spin(center,2.55,[[6.04,1.91],[6.49,1.86],[7.24,1.63],[7.73,1.05],[8.06,0]],lead);
+  k.spin(center,2.55,k.dome([[6.04,1.91],[6.49,1.86],[7.24,1.63],[7.73,1.05],[8.06,0]],0,4),lead);
   mast(center,2.55,7.89,9.84,1.69);
   for(const [a,b,n] of [[.12,left,2],[right,l,3],[r,W-.12,7]]){
     const roof=a<1?5.36:8.18;
@@ -482,7 +504,7 @@ function mosque(k) {
     spin(u,.88,[[6.97,.31],[7.22,.22],[7.51,0]],lead);
   }
   for(const u of [6.24,8.38])opening(u,.415,.53,3.83,1.26);
-  spin(x,2.78,[[6.2,1.97],[6.49,2.02],[7.24,1.67],[7.73,1.04],[8.06,0]],lead);
+  spin(x,2.78,k.dome([[6.2,1.97],[6.49,2.02],[7.24,1.67],[7.73,1.04],[8.06,0]],0,4),lead);
   k.mast(x,2.78,7.89,9.84,1.69);
   // Slender prayer tower and projecting gallery. The guide documents
   // the call to prayer but does not fix the tower's position or height.
@@ -582,8 +604,8 @@ function bazaar(k){
   }
   if(W>60) {
     const x=W*.72;
-    k.spin(x,9.65,[[7.46,5.26],[9.42,5.16],[9.68,5.38,nut],[10.97,4.93],
-      [12.26,3.92],[13.51,2.25],[14.14,0]],lead);
+    k.spin(x,9.65,k.dome([[7.46,5.26],[9.42,5.16],[9.68,5.38,nut],[10.97,4.93],
+      [12.26,3.92],[13.51,2.25],[14.14,0]],2,6),lead,light?16:32);
     mast(x,9.65,14,15.02);
   }
 }

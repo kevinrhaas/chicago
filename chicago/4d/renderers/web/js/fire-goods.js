@@ -48,30 +48,106 @@ const CHARRED = [0.032, 0.028, 0.026];
 function part(x0, y0, z0, w, h, d, rgb) {
   const g = new THREE.BoxGeometry(w, h, d);
   g.translate(x0 + w / 2, y0 + h / 2, z0 + d / 2);
+  return tinted(g, rgb);
+}
+function tinted(g, rgb) {
   const n = g.getAttribute('position').count, c = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) c.set(rgb, i * 3);
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   return g;
 }
+/**
+ * The 1871 smooth sweep, second round (2026-12-24, the owner: "anything that's supposed to be
+ * rounded and is faceted blocky"): the heaps' soft and round things were hard boxes. On Full and
+ * Balanced a mattress, a quilt and a bed's tick are stuffed cloth with rolled edges (`soft`), a
+ * bundle is a tied shawl with its knot (`bundle`), and a trunk's lid is the low arch of the
+ * period's travelling trunks, its slats bent over it (`arched`). The same sizes, places and
+ * colours; Light (a phone's) keeps the boxes, so it draws not one triangle more.
+ *
+ * `soft`: a box, its corner at (x0, y0, z0) and size (w, h, d), its edges rolled to the radii
+ * (rx, ry, rz) and shaded round; `rumple` lifts and drops its top a little, as cloth lies.
+ */
+function soft(x0, y0, z0, w, h, d, [rx, ry, rz], rgb, rumple = 0) {
+  const g = new THREE.BoxGeometry(w, h, d, 3, 2, 3);
+  const P = g.getAttribute('position'), N = g.getAttribute('normal');
+  const half = [w / 2, h / 2, d / 2], r = [Math.min(rx, w / 2), Math.min(ry, h / 2), Math.min(rz, d / 2)];
+  const p = [0, 0, 0], c = [0, 0, 0], q = [0, 0, 0];
+  for (let i = 0; i < P.count; i++) {
+    p[0] = P.getX(i); p[1] = P.getY(i); p[2] = P.getZ(i);
+    for (let a = 0; a < 3; a++) {
+      const inner = half[a] - r[a];
+      // the box's own lines one third in move out to where the roll begins, so its faces stay flat
+      if (Math.abs(p[a]) < half[a] - 1e-6 && Math.abs(p[a]) > 1e-6) p[a] = Math.sign(p[a]) * inner;
+      c[a] = Math.max(-inner, Math.min(inner, p[a]));
+      q[a] = (p[a] - c[a]) / r[a];
+    }
+    const l = Math.hypot(q[0], q[1], q[2]) || 1;
+    let y = c[1] + r[1] * q[1] / l;
+    if (rumple && q[1] > 0) y += rumple * Math.sin(p[0] * 7.3 + p[2] * 4.1) * (Math.abs(p[0]) < half[0] - 1e-6 && Math.abs(p[2]) < half[2] - 1e-6 ? 1 : 0);
+    P.setXYZ(i, c[0] + r[0] * q[0] / l, y, c[2] + r[2] * q[2] / l);
+    const n = [q[0] / l / r[0], q[1] / l / r[1], q[2] / l / r[2]], nl = Math.hypot(n[0], n[1], n[2]) || 1;
+    N.setXYZ(i, n[0] / nl, n[1] / nl, n[2] / nl);
+  }
+  g.translate(x0 + w / 2, y0 + h / 2, z0 + d / 2);
+  return tinted(g, rgb);
+}
+/** A ball of cloth sitting on the ground: centre (x, z), its foot at y0, (w, h, d) through; the
+ *  lower third is pressed flat where it rests. `around` by `up` faces. */
+function lump(x, y0, z, w, h, d, rgb, around = 10, up = 6) {
+  const g = new THREE.SphereGeometry(0.5, around, up);
+  const P = g.getAttribute('position'), N = g.getAttribute('normal');
+  const FOOT = -0.36;   // of its half height: below this it is flat on the ground
+  for (let i = 0; i < P.count; i++) {
+    let px = P.getX(i), py = P.getY(i), pz = P.getZ(i);
+    if (py < FOOT) { const k = 1 - 0.35 * (FOOT - py) / (0.5 + FOOT); px *= k; pz *= k; py = FOOT; N.setXYZ(i, N.getX(i) * 0.5, -1, N.getZ(i) * 0.5); }
+    P.setXYZ(i, x + px * w, y0 + (py - FOOT) / (0.5 - FOOT) * h, z + pz * d);
+    const nx = N.getX(i) / w, ny = N.getY(i) / h, nz = N.getZ(i) / d, nl = Math.hypot(nx, ny, nz) || 1;
+    N.setXYZ(i, nx / nl, ny / nl, nz / nl);
+  }
+  return tinted(g, rgb);
+}
+/** A low arch along x: from x0 for w, its springing at y0 across z0..z0 + d, `rise` high at the
+ *  middle, closed at both ends (a trunk's lid, the slats and straps bent over it). */
+function arched(x0, y0, z0, w, d, rise, rgb, sides = 8) {
+  const g = new THREE.CylinderGeometry(0.5, 0.5, w, sides, 1, false, 0, Math.PI);
+  g.rotateZ(Math.PI / 2);                       // its axis along x; the half round over +y
+  const P = g.getAttribute('position'), N = g.getAttribute('normal');
+  for (let i = 0; i < P.count; i++) {
+    P.setXYZ(i, x0 + w / 2 + P.getX(i), y0 + Math.max(0, P.getY(i)) * 2 * rise, z0 + d / 2 + P.getZ(i) * d);
+    const ny = N.getY(i) / (2 * rise), nz = N.getZ(i) / d, nx = N.getX(i), nl = Math.hypot(nx, ny, nz) || 1;
+    N.setXYZ(i, nx / nl, ny / nl, nz / nl);
+  }
+  return tinted(g, rgb);
+}
 function legs(w, d, h, t, rgb, inset = 0) {
   return [[inset, inset], [w - t - inset, inset], [inset, d - t - inset], [w - t - inset, d - t - inset]].map(([x, z]) => part(x, 0, z, t, h, t, rgb));
 }
-/** The kinds of piece, each centred on its own foot at the origin, long along local x. */
-function kinds() {
+/** The kinds of piece, each centred on its own foot at the origin, long along local x. `light`
+ *  (the phone's tier) keeps every piece a box, as before the sweep. */
+function kinds(light = false) {
   const centre = (g) => { g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, 0, -(b.min.z + b.max.z) / 2); return g; };
   const merge = (parts) => centre(mergeGeometries(parts, false));
+  const fine = !light;
   return {
     chair: merge([...legs(0.42, 0.42, 0.44, 0.04, WALNUT), part(0, 0.44, 0, 0.42, 0.04, 0.42, WALNUT),
       part(0, 0.48, 0.38, 0.04, 0.46, 0.04, WALNUT), part(0.38, 0.48, 0.38, 0.04, 0.46, 0.04, WALNUT), part(0, 0.8, 0.38, 0.42, 0.12, 0.03, WALNUT)]),
     table: merge([...legs(1.1, 0.72, 0.69, 0.06, PINE, 0.05), part(0, 0.69, 0, 1.1, 0.04, 0.72, PINE)]),
     bed: merge([...legs(1.95, 1.3, 0.3, 0.07, WALNUT), part(0, 0.22, 0, 1.95, 0.14, 0.05, WALNUT), part(0, 0.22, 1.25, 1.95, 0.14, 0.05, WALNUT),
-      part(0, 0, 0, 0.07, 1.15, 1.3, WALNUT), part(1.88, 0, 0, 0.07, 0.75, 1.3, WALNUT), part(0.07, 0.32, 0.05, 1.81, 0.16, 1.2, TICKING)]),
+      part(0, 0, 0, 0.07, 1.15, 1.3, WALNUT), part(1.88, 0, 0, 0.07, 0.75, 1.3, WALNUT),
+      fine ? soft(0.07, 0.32, 0.05, 1.81, 0.16, 1.2, [0.07, 0.08, 0.07], TICKING) : part(0.07, 0.32, 0.05, 1.81, 0.16, 1.2, TICKING)]),
     bureau: merge([part(0, 0.08, 0, 1.0, 0.92, 0.5, WALNUT), ...legs(1.0, 0.5, 0.08, 0.06, WALNUT),
       ...[0.2, 0.45, 0.7].map((y) => part(0.04, 0.08 + y, 0.5, 0.92, 0.02, 0.012, PAINTED)), part(-0.02, 1.0, -0.02, 1.04, 0.04, 0.54, WALNUT)]),
-    trunk: merge([part(0, 0, 0, 0.9, 0.44, 0.52, LEATHER), part(0, 0.44, 0, 0.9, 0.12, 0.52, LEATHER), part(0.1, 0.02, -0.01, 0.04, 0.54, 0.54, PINE), part(0.76, 0.02, -0.01, 0.04, 0.54, 0.54, PINE)]),
-    mattress: merge([part(0, 0, 0, 1.9, 0.18, 1.25, TICKING), part(0.1, 0.18, 0.1, 0.55, 0.06, 0.45, LINEN)]),
-    bundle: merge([part(0, 0, 0, 0.6, 0.32, 0.42, SHAWL), part(0.18, 0.32, 0.08, 0.24, 0.1, 0.26, SHAWL)]),
-    quilt: merge([part(0, 0, 0, 1.6, 0.05, 1.3, QUILT)]),
+    trunk: merge(fine
+      ? [part(0, 0, 0, 0.9, 0.44, 0.52, LEATHER), arched(0, 0.44, 0, 0.9, 0.52, 0.12, LEATHER),
+        ...[0.1, 0.76].flatMap((x) => [part(x, 0.02, -0.01, 0.04, 0.42, 0.54, PINE), arched(x, 0.44, -0.01, 0.04, 0.54, 0.13, PINE)])]
+      : [part(0, 0, 0, 0.9, 0.44, 0.52, LEATHER), part(0, 0.44, 0, 0.9, 0.12, 0.52, LEATHER), part(0.1, 0.02, -0.01, 0.04, 0.54, 0.54, PINE), part(0.76, 0.02, -0.01, 0.04, 0.54, 0.54, PINE)]),
+    mattress: merge(fine
+      ? [soft(0, 0, 0, 1.9, 0.18, 1.25, [0.08, 0.09, 0.08], TICKING), soft(0.1, 0.16, 0.1, 0.55, 0.08, 0.45, [0.1, 0.04, 0.1], LINEN)]
+      : [part(0, 0, 0, 1.9, 0.18, 1.25, TICKING), part(0.1, 0.18, 0.1, 0.55, 0.06, 0.45, LINEN)]),
+    bundle: merge(fine
+      ? [lump(0.3, 0, 0.21, 0.6, 0.34, 0.42, SHAWL), lump(0.3, 0.3, 0.21, 0.2, 0.12, 0.18, SHAWL, 6, 4)]
+      : [part(0, 0, 0, 0.6, 0.32, 0.42, SHAWL), part(0.18, 0.32, 0.08, 0.24, 0.1, 0.26, SHAWL)]),
+    quilt: merge([fine ? soft(0, 0, 0, 1.6, 0.05, 1.3, [0.05, 0.025, 0.05], QUILT, 0.012) : part(0, 0, 0, 1.6, 0.05, 1.3, QUILT)]),
   };
 }
 const CLOTH = new Set(['mattress', 'bundle', 'quilt']);
@@ -122,8 +198,9 @@ function scorchTexture() {
  * The goods of `doc.goods`, drawn into `parent`. `groundAt(e, n)` is the ground's height;
  * `map` the fire map (fire-map.js). `recs()` are the heaps as small frame fires for city-fire.js;
  * `pose(minute)` places, chars and sinks every piece for the fire time (null: none shown).
+ * `light` (the phone's tier) keeps the soft things boxes (kinds).
  */
-export function createFireGoods({ doc, map, parent, groundAt = () => 3.2 }) {
+export function createFireGoods({ doc, map, parent, groundAt = () => 3.2, light = false }) {
   const group = new THREE.Group(); group.name = 'city-fire:goods'; group.visible = false; parent?.add?.(group);
   const heaps = [];
   for (const g of doc?.goods ?? []) {
@@ -173,7 +250,7 @@ export function createFireGoods({ doc, map, parent, groundAt = () => 3.2 }) {
       }
     }
   }
-  const geos = kinds();
+  const geos = kinds(light);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   material.name = 'city_fire_goods';
   const meshes = {}, slots = [];
