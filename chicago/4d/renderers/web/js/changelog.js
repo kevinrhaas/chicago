@@ -1,4 +1,102 @@
 export const CHANGELOG = [ // newest first
+  { v: 4225, ts: '2026-12-25T19:21:38.438Z', date: 'Dec 25, 2026, 1:21 PM CT', title: '1893 loads on iPhone, iPad and Safari again', kind: 'fix',
+    items: [
+      'The 1893 fair stalled on arrival in Safari, so on every iPhone and iPad. It now arrives.',
+    ] },
+  { v: 4224, ts: '2026-12-25T18:55:57.570Z', date: 'Dec 25, 2026, 12:55 PM CT', title: '1871\'s ball diamond, dock walls and lake shore drawn right', kind: 'fix',
+    items: [
+      'The ball grounds show a worn diamond with base paths and white bases.',
+      'Timber crib walls now stand along the river mouth\'s docks.',
+      'Lake Park\'s shore is stone at true size, and the Sands is sand to the water.',
+    ] },
+  { v: 4223, ts: '2026-12-25T18:55:57.570Z', date: 'Dec 25, 2026, 12:55 PM CT', title: '1871: the cathedral, two works and four start views rebuilt', kind: 'fix',
+    items: [
+      'SS. Peter and Paul stands as engraved in 1873: no tower, a stone bell-cote on its gable.',
+      'The McCormick works and the rolling mill have their buildings, yards, stacks and smoke.',
+      'The Tribune and Great Central Depot views face their buildings; the old cemetery has grass.',
+    ] },
+  { v: 4222, ts: '2026-12-25T18:55:57.570Z', date: 'Dec 25, 2026, 12:55 PM CT', title: 'The O\'Leary cottage, barn and cows are proper models', kind: 'improvement',
+    items: [
+      'The cottage is the two-part frame house of the 1871 photographs, with weathered siding, a pale front, shingles and plank steps.',
+      'The barn is a rough board barn with a loft door.',
+      'The town\'s cows are modelled animals and no longer walk into you.',
+    ] },
+  { v: 4221, ts: '2026-12-25T18:55:57.570Z', date: 'Dec 25, 2026, 12:55 PM CT', title: '1871 working streets look lived in; stores get back lots', kind: 'improvement',
+    items: [
+      'Behind downtown stores: bare yards with board fences, privies, coal sheds, ash boxes and barrels, where lawn showed before.',
+      'Working-street frame houses stand in worn paint or bare grey boards, with greyed fences and plank steps.',
+      'House doors have panels and a knob; hedges are leafy green, not blotched.',
+    ] },
+  { v: 4220, ts: '2026-12-25T18:55:57.570Z', date: 'Dec 25, 2026, 12:55 PM CT', title: '1871 downtown walls read as stone and brick', kind: 'fix',
+    items: [
+      'Downtown stone and brick fronts lose their board-like streaks; soot now lies in soft washes.',
+      'Corner buildings show windows along their side streets, and big wall and roof signs read from across the street.',
+      'The Adams House stands as one cream-brick hotel with its name in one paint.',
+    ] },
+  { v: 4219, ts: '2026-12-25T18:55:57.570Z', date: 'Dec 25, 2026, 12:55 PM CT', title: '1871: the Saturday night fire\'s blocks lie burnt', kind: 'fix',
+    items: [
+      'West of the river by Jackson and Canal Streets, the flat grey slabs are now ash, chimneys and broken walls.',
+      'Coal and lumber smoulder there through Sunday 8 October, and sightseers line the lots.',
+      'Open a ruined works\' card for the accounts behind it.',
+    ] },
+  { v: 4218, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Prairie Avenue parlours, halls and nurseries get period furniture', kind: 'feature',
+    items: [
+      'Parlours gain a round centre table, a love seat and a footstool; libraries a carved settee.',
+      'Halls get a bentwood hat stand, sitting rooms a rocker, nurseries a high chair and cradle.',
+      'Washstands, umbrella stands and water closets are now drawn in full detail.',
+    ] },
+  { v: 4217, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: '1871 shops and saloons get carved counters and shelving', kind: 'improvement',
+    items: [
+      'Shop counters, bars, back bars, wall shelving and shoe-store pigeonholes run the length of the room in repeated bays.',
+      'Barbers get a red plush chair; grocers a balance with weights.',
+    ] },
+  { v: 4216, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Walk into the Glessner House', kind: 'feature',
+    items: [
+      'In 1904 the Prairie Avenue door opens on the entrance, hall, library, parlour and dining room.',
+      'The library holds a partners\' desk and a green leather wing chair.',
+    ] },
+  { v: 4215, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Carpets, curtains, quilts and wallpaper show period patterns', kind: 'feature',
+    items: [
+      'Rugs, carpets, table covers, coverlets, curtains, shades and framed prints inside houses are drawn in patterns of their years.',
+      '1871 parlours have fitted carpet, and the rooms are papered.',
+    ] },
+  { v: 4214, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Pews, pulpits and long tables in 1871 halls', kind: 'feature',
+    items: [
+      'The Second Presbyterian Church\'s walnut pews and pulpit, and St. Michael\'s oak pews, are drawn from period-style 3D pieces.',
+      'The Court House\'s judge\'s bench, spectators\' benches and jury tables, and the Board of Trade\'s sample tables, get them too.',
+      'A long pew or table keeps its carved ends and stretches only its plain middle to fit its row.',
+    ] },
+  { v: 4213, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'People stand on the ground, near and far, indoors too', kind: 'improvement',
+    items: [
+      'A soft shade under every person\'s feet, in sun, shade, lamplight and on indoor floors.',
+      'People past 30 m and the crowd now throw their own shadow on sunlit ground.',
+    ] },
+  { v: 4212, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Tools swing in the hand; far maids drop the basket', kind: 'fix',
+    items: [
+      'Far off, a Prairie Avenue maid without her market basket is drawn without it, as she is up close.',
+      'A broom, rake or hoe is swung from the carry to the work and back, held all the way, never through its bearer.',
+    ] },
+  { v: 4211, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Hairlines, eyebrows and moustaches look like real hair up close', kind: 'polish',
+    items: [
+      'Temples and the hair\'s edge thin out strand by strand instead of showing the painted cap.',
+      'Bald crowns keep a full fringe, and moustaches show fine bristles in every light.',
+      'Photographed faces grow fine eyebrow hairs over their own brows.',
+    ] },
+  { v: 4210, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Try a closer look at John Glessner and Mary Reynolds', kind: 'improvement',
+    items: [
+      'Add ?closeup=h08 to the address to see lash lines, softer hairlines and collars that sit on the neck.',
+      'Without it, everyone looks exactly as before.',
+    ] },
+  { v: 4209, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Faces in a dense crowd stay sharp instead of flickering', kind: 'fix',
+    items: [
+      'On a strong computer, sharp faces in a thick crowd, like the 1871 fire route, no longer reload every few seconds.',
+      'Someone talking to you aloud keeps a sharp face.',
+      'A face turning sharp fades in instead of snapping.',
+    ] },
+  { v: 4208, ts: '2026-12-25T15:44:00.590Z', date: 'Dec 25, 2026, 9:44 AM CT', title: 'Runners close their hands', kind: 'improvement',
+    items: [
+      'People who break into a run now carry their hands in a gentle fist, thumb over the fingers, instead of with straight fingers.',
+    ] },
   { v: 4207, ts: '2026-12-25T10:52:29.953Z', date: 'Dec 25, 2026, 4:52 AM CT', title: '1871 rooms: no white floors, no neighbours inside', kind: 'fix',
     items: [
       'Inside an 1871 building, a yard\'s ground, next door\'s steps and walls no longer show in the room.',

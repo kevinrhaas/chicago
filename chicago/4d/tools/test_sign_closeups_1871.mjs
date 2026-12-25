@@ -26,7 +26,7 @@ Object.defineProperty(globalThis, 'performance', { value: { now: () => (clock +=
 globalThis.OffscreenCanvas = class { constructor(w, h) { this.width = w; this.height = h; } getContext() { return any(); } };
 
 const THREE = await import('three');
-const { closeupDensity, createShelves, createSignCloseups, CLOSEUP_TIERS, FADE_MS, fadeCloseupMaterial } = await import('../renderers/web/js/sign-closeups-1871.js');
+const { closeupDensity, closeupReach, createShelves, createSignCloseups, CLOSEUP_TIERS, FADE_MS, fadeCloseupMaterial, REACH_BOARD_M } = await import('../renderers/web/js/sign-closeups-1871.js');
 const { HIDE_COL } = await import('../renderers/web/js/city-signs-1871.js');
 
 // 1. Density steps: nothing until the screen wants more than the atlas holds, then steps of half again, capped.
@@ -37,6 +37,18 @@ assert.equal(closeupDensity(80, 300, 360), 270, 'as many steps as the screen wan
 assert.equal(closeupDensity(80, 5000, 360), 270, 'never past the tier cap');
 assert.equal(closeupDensity(300, 1000, 360), 0, 'a step past the cap is no step');
 assert.ok(HIDE_COL >= 4, 'the atlas keeps a clear column to hide a board on');
+
+// 1b. Reach (T-4626): a shop's fascia is repainted within the tier's reach as before; a painted wall
+// or roof sign several times its height is repainted from across the street and down the block.
+for (const [name, tier] of Object.entries(CLOSEUP_TIERS)) {
+  assert.equal(closeupReach(tier, REACH_BOARD_M), tier.reachM, `${name}: a fascia keeps the tier's reach`);
+  assert.equal(closeupReach(tier, 0.3), tier.reachM, `${name}: a smaller board is not cut short`);
+  assert.equal(closeupReach(tier, undefined), tier.reachM, `${name}: a board with no height keeps the tier's reach`);
+  assert.ok(closeupReach(tier, 3) >= Math.min(tier.tallReachM, tier.reachM * 4), `${name}: a 3 m wall sign is read four times as far`);
+  assert.equal(closeupReach(tier, 40), tier.tallReachM, `${name}: never past the tier's far reach`);
+  assert.ok(tier.tallReachM > 2 * 20, `${name}: the far reach crosses an 80 ft street and more`);
+}
+assert.ok(CLOSEUP_TIERS.light.tallReachM < CLOSEUP_TIERS.balanced.tallReachM && CLOSEUP_TIERS.balanced.tallReachM < CLOSEUP_TIERS.full.tallReachM, 'a lighter tier reaches less far');
 
 // 2. The shelf packer gives space back, and an emptied bottom shelf gives its height back.
 const sh = createShelves(256, 128);

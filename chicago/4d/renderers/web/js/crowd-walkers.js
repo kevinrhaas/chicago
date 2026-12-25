@@ -36,6 +36,7 @@
 import * as THREE from 'three';
 import { streetLife } from './street-life.js';
 import { extraId } from './stand-ins.js';
+import { layFigure } from './figure-contact.js';
 export const CAP = Object.freeze({ full: 24, balanced: 12, light: 6 });
 /** At the cap, the furthest figure is given back for a walker this much nearer (m). */
 export const SWAP_M = 8;
@@ -291,6 +292,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
         w.since += dt;
         if (w.route && !w.boundBody && w.actor.body) w.actor.gait?.resumeAt(w.actor.phase);
         w.actor.update(dt, eyeAt, dt);
+        layFigure(w.actor);  // T-4323: the ground under them (figure-contact.js)
         if (w.boundBody !== w.actor.body) {
           w.unpin?.();
           w.unpin = w.outfitPin?.(w.actor.body);

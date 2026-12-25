@@ -41,17 +41,22 @@ async function boot({ hour = null } = {}) {
 
 function rowOf(b) {
   return { id: b.id, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m,
-    bearing: b.bearing_deg ?? 0, base: b.base_m ?? 0 };
+    bearing: b.bearing_deg ?? 0, base: b.base_m ?? 0,
+    // T-4587: the town's row facts as interior-entry.js recordOfRow reads them, so an attached
+    // building is planned with its party walls (blank), as in the town, and not detached
+    row: { row: b.row, sheet_storeys: b.sheet_storeys } };
 }
 
 const tick = (n = 1) => { for (let i = 0; i < n; i++) { entry.update(1 / 30); world.follow?.(camera.position); } };
 
-async function load({ building, hour = null, prepare = null, plain = false, generated = true }) {
+async function load({ building, hour = null, prepare = null, plain = false, generated = true, cloth = true }) {
   if (!world) await boot({ hour });
   record = building;
   const row = rowOf(building);
   const contextCity = { footprintsNear: () => [row], floorHeight: () => null };
   entry = createInteriorEntry({ THREE, scene, walker, contextCity, world, libs, problems,
+    // T-4581: the cloth's patterns (cloth: false, the flat colours: the "before")
+    clothSize: cloth ? 256 : 0,
     // the period-furniture collection's GLBs, as main.js hands them in (generated: false, the procedural "before")
     generated: generated ? { base: new URL('../interiors/furniture/generated/', location.href).href, on: () => true,
       load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } } : null,
@@ -60,6 +65,7 @@ async function load({ building, hour = null, prepare = null, plain = false, gene
   const f = libs.door.contextFrame(building);
   const [fe, fn] = libs.door.toWorld(f, 0, -building.depth_m / 2 - 4);
   Object.assign(state, { e: fe, n: fn, groundY: f.y, eyeY: f.y + 1.6 });
+  await entry.clothReady;
   entry.scan();
   await entry.pending;
   for (let i = 0; i < 4000 && !(entry.census.light.relights >= 1); i++) tick();

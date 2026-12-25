@@ -1,0 +1,29 @@
+{
+  "id": "boisvert_2015_cow_model",
+  "type": "website",
+  "citation": "Josu\u00e9 Boisvert, \u201cCow\u201d, 3-D model published 20 April 2015, CC BY 4.0, retrieved via AllenAI Objaverse by ordinary public HTTP on 25 December 2026.",
+  "author": "Josu\u00e9 Boisvert",
+  "date": "2015-04-20",
+  "describes_date": "2015-04-20",
+  "repository": "Sketchfab / AllenAI Objaverse individual model",
+  "url": "https://sketchfab.com/3d-models/cow-99d333e3b4e4470a8d7d38436489c001",
+  "archived_url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-042/99d333e3b4e4470a8d7d38436489c001.glb",
+  "tier": 5,
+  "rights_status": "cleared",
+  "rights_note": "The listing's public record (Sketchfab search API: licence 'CC Attribution', downloadable) and the acquired GLB's own asset.extras (CC-BY-4.0, author, listing) agree. The original file is kept unchanged at assets/authored/animals/cow_milch/ with the credit, the legal text, the statement of changes and the dataset-wide ODC-By 1.0 notice.",
+  "rights_checked": {
+    "date": "2026-12-25",
+    "method": "Two agreeing individual rights records and ordinary unauthenticated public acquisition; the mesh and its textures inspected.",
+    "outcome": "Cleared for redistribution and adaptation with author, source and licence credit and a notice of the changes, under CC BY 4.0."
+  },
+  "asset_use": "cross_check",
+  "verified": true,
+  "note": "A modern sculptor's cow, used for its anatomy only as the body of the 1871 town's cows (T-4628); not historical evidence. Its hide textures are not shipped. The cows' size and build are held to Allen's 1868 short-horn milch cow (allen_1868_american_cattle); their coats, horns, number and places are the project's reconstruction (L-1871-town-animals-3553, L-1871-oleary-place-4628).",
+  "what_it_supplies": [
+    "A redistributable modern cow's surface (2,451 points) under CC BY 4.0, adapted by tools/bake_cow_model.py into the town's cow."
+  ],
+  "what_it_does_not_supply": [
+    "Any 1871 Chicago animal's identity, breed, coat, horns or size; the O'Learys' cows are known from testimony, not from a picture."
+  ],
+  "access_notes": "Ordinary public Objaverse redistribution, no authentication, 2026-12-25. The model's publication and acquisition dates describe the modern asset, not the 1871 scene."
+}
