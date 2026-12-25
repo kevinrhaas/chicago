@@ -12,8 +12,6 @@ import { createCustom as createHospital } from './south-hospitals-1933.js';
 import { declarations as southWallGLSL, varying as southWallVarying } from './south-walls-1933.js';
 import { createSouthHall, isSouthHall } from './south-halls-1933.js';
 
-const glass = 0x2f3a40, stone = 0xd2c7b0, slate = 0x3b3e43;
-
 export function createCustom(building, ground, confidence, detail) {
   // T-4623: Quinn Chapel and Olivet are drawn from their photographs in their own module.
   if (isChurch(building.id)) return createChurch(building, ground, confidence, detail);

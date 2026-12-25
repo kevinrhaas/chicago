@@ -27,15 +27,15 @@ for (const b of records) for (const detail of ['light', 'full']) {
   assert.equal(pieces.length, 1, b.id + ': one mesh, one draw');
   const g = pieces[0].geometry, p = g.attributes.position.array, hall = g.attributes.aHall.array, cell = g.attributes.aCell.array;
   assert.ok(p.every(Number.isFinite) && cell.every(Number.isFinite), b.id + ': finite');
-  const tris = p.length / 9, kinds = new Set(), openings = new Set();
-  for (let i = 0; i < hall.length; i += 4) { kinds.add(hall[i]); if (hall[i] === 4) { openings.add(cell[i / 4 * 3 + 2]); assert.ok(hall[i + 1] > .2 && hall[i + 2] + hall[i + 3] > .3, b.id + ': an opening has a size'); } }
+  const tris = p.length / 9, kinds = new Set(), {openings} = g.userData;
+  for (let i = 0; i < hall.length; i += 4) { kinds.add(hall[i]); if (hall[i] === 4) assert.ok(hall[i + 1] > .2 && hall[i + 2] + hall[i + 3] > .3, b.id + ': an opening has a size'); }
   for (const k of w.finish) assert.ok(kinds.has(k), `${b.id} ${detail}: finish ${k}`);
-  assert.ok(openings.size >= w.openings, `${b.id} ${detail}: ${openings.size} openings`);
+  assert.ok(openings >= w.openings, `${b.id} ${detail}: ${openings} openings`);
   assert.ok(tris <= w[detail], `${b.id} ${detail}: ${tris} triangles`);
   // Trim, steps and the awning stand out from the wall; nothing stands more than 2.1 m past the plan.
   const es = b.parts.flatMap(q => q.pts.map(x => x[0])), ns = b.parts.flatMap(q => q.pts.map(x => x[1]));
   const [e0, e1, n0, n1] = [Math.min(...es), Math.max(...es), Math.min(...ns), Math.max(...ns)];
   for (let i = 0; i < p.length; i += 3) assert.ok(p[i] > e0 - 2.1 && p[i] < e1 + 2.1 && -p[i + 2] > n0 - 2.1 && -p[i + 2] < n1 + 2.1, `${b.id}: past its plan`);
-  console.log(`${b.id} ${detail}: ${tris} triangles, ${openings.size} openings`);
+  console.log(`${b.id} ${detail}: ${tris} triangles, ${openings} openings`);
 }
 console.log('PASS south halls 1933');

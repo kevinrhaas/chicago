@@ -23,7 +23,7 @@ function builder(building, ground, light) {
   const pts = building.parts.flatMap(part => part.pts);
   const base = Math.min(...pts.map(([e, n]) => ground(e, n)));
   const P = (e, n, y) => [e, base + y, -n];
-  let seed = 0;
+  let seed = 0, openings = 0;
   // Each triangle is turned away from a point inside the solid it bounds.
   function tri(a, b, c, ca, cb, cc, m, ref) {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -81,8 +81,8 @@ function builder(building, ground, light) {
         for (let i = 1; i < k; i++) { const s = full * (1 - 2 * i / k); line.push([t + R * Math.sin(s), cy + R * Math.cos(s)]); }
       }
       line.push([t - w / 2, y + spring]);
-      seed = (seed + .618034) % 1;
-      flat(line, { kind: OPENING, tint, w, spring, rise, type: type + seed * .98 }, d, [t, y]);
+      seed = (seed + .618034) % 1; openings++;
+      flat(line, { kind: OPENING, tint, w, spring, rise, type: type + (Math.floor(seed * 64) + .5) / 64 }, d, [t, y]);
     };
     // A flat band round an arch, from r0 to r1.
     const arc = (t, y, r0, r1, m, d = .05, half = Math.PI / 2) => {
@@ -103,7 +103,7 @@ function builder(building, ground, light) {
   }
   const square = (e0, n0, e1, n1) => [[e0, n0], [e1, n0], [e1, n1], [e0, n1]];
   const pole = (e, n, y0, y1) => prism(ring(e, n, .055, light ? 3 : 5), y0, y1, mat(PLAIN, 0xc9c3b2));
-  return { positions, colors, hall, cell, P, tri, quad, prism, face, faces, ring, cone, square, pole, ccw, light };
+  return { openings: () => openings, positions, colors, hall, cell, P, tri, quad, prism, face, faces, ring, cone, square, pole, ccw, light };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -429,7 +429,7 @@ function armory(building, B) {
 function lakeside(building, B) {
   const { light, prism, faces } = B;
   const brick = mat(BRICK, 0x8f5a4b), pier = mat(BRICK, 0x976051), stone = mat(ASHLAR, 0xd8cfba), felt = mat(ROOF, 0x5d5754);
-  const panel = mat(PLAIN, 0x55806f), tile = mat(PLAIN, 0x4e4038), rev = 0x5f3a30, medal = mat(CARVED, 0xc7bda6);
+  const panel = mat(PLAIN, 0x587a6c), tile = mat(PLAIN, 0x4e4038), rev = 0x5f3a30, medal = mat(CARVED, 0xc7bda6);
   const [main, tower] = building.parts;
   const H = main.height_m, first = 5.8, floor = 4.0, spring = first + 5 * floor + 1.7, eighth = first + 6 * floor + 1.7;
   prism(main.pts, -.6, H, brick, felt);
@@ -617,6 +617,7 @@ export function createSouthHall(building, ground, confidence, detail) {
   geometry.computeVertexNormals();
   smoothRuns(geometry, [[0, count, 32]]);
   geometry.computeBoundingSphere();
+  geometry.userData.openings = B.openings();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88 });
   finish(material);
   confidence?.patch(material);
@@ -655,7 +656,7 @@ vec3 hallRock(vec3 tint, vec2 p, float px, float checked, out float relief) {
   float up = hallNoise((p + vec2(.012, .035)) * vec2(9., 12.)) * .62 + hallNoise((p + vec2(.012, .035)) * vec2(23., 27.)) * .38;
   float close = 1. - smoothstep(.02, .09, px), mid = 1. - smoothstep(.1, .42, px);
   float bulge = smoothstep(0., .06, edge);
-  relief = .055 * bulge * (.5 + n) * close;
+  relief = .03 * bulge * (.5 + n) * close;
   vec3 face = tint * mix(vec3(.8, .81, .83), vec3(1.17, 1.14, 1.08), id);
   if (checked > .5) face = tint * mix(.74, 1.2, mod(floor(p.x / .55) + floor(p.y / .37), 2.));
   face *= 1. + close * ((n - up) * .95 * bulge + (n - .5) * .3);
@@ -682,14 +683,13 @@ vec3 hallAshlar(vec3 tint, vec2 p, float px) {
   c *= 1. + (hallNoise(p * vec2(17., 14.)) - .5) * .12 * (1. - smoothstep(.02, .08, px)) + (hallNoise(p * vec2(1.1, .5)) - .5) * .16;
   return c * (1. - .34 * joint);
 }
-// Carved terra cotta: scrolled leaves and rosettes worn soft, no two quite alike.
+// Carved terra cotta: foliage in low relief, each panel mirrored about its middle.
 vec3 hallCarved(vec3 tint, vec2 p, float px) {
-  p += .05 * (vec2(hallNoise(p * 5.), hallNoise(p * 5. + 9.)) - .5);
-  vec2 g = p / .5, c = floor(g), q = fract(g) - .5; float h = southHash(c), a = atan(q.y, q.x), l = length(q);
-  float scroll = sin(a * (h > .5 ? 1. : -1.) + l * 21. + h * 6.3), rose = cos(a * 5. + h * 6.3) * .09 + .3 - l;
-  float on = mix(smoothstep(-.35, .55, scroll), smoothstep(-.05, .06, rose) - .5 * smoothstep(.02, -.04, l - .09), step(.62, h));
-  on = clamp(on * (.75 + .5 * hallNoise(p * 26.)) + .22 * q.y, 0., 1.);
-  return tint * mix(.98, mix(.66, 1.2, on), 1. - smoothstep(.05, .2, px));
+  vec2 g = p / vec2(.62, .54), q = vec2(abs(fract(g.x) - .5) * .62, p.y);
+  float s = southHash(vec2(floor(g.x), 3.)) * 40., a = hallNoise(q * vec2(9., 7.) + s), b = hallNoise(q * vec2(21., 17.) + s + 4.);
+  float vein = 1. - abs(2. * hallNoise(q * vec2(12., 10.) + vec2(a * 1.6, s)) - 1.);
+  float on = smoothstep(.38, .82, vein * .72 + b * .42), up = hallNoise((q + vec2(0., .025)) * vec2(21., 17.) + s + 4.);
+  return tint * mix(.94, mix(.6, 1.12, on) * (1. + (b - up) * .9), 1. - smoothstep(.03, .15, px));
 }
 vec3 hallRoof(vec3 tint, vec2 p, float px) {
   float lap = fract(p.y / .92) * .92;
@@ -705,7 +705,7 @@ float hallIn(vec2 p, vec3 o) {
   return p.y < o.y ? d : min(d, R - length(p - vec2(0., o.y + o.z - R)));
 }
 vec3 hallOpening(vec3 wall, vec2 p, vec3 o, float type, vec3 eyeAt, float px, out vec3 glow) {
-  float fill = mod(floor(type), 10.), paint = floor(type / 10.), seed = fract(type);
+  float fill = mod(floor(type), 10.), paint = floor(type / 10.), seed = floor(fract(type) * 64.) / 64.;
   bool sash = fill < .5, steel = fill > .5 && fill < 1.5, fan = fill > 1.5 && fill < 2.5, doors = fill > 2.5 && fill < 3.5, portal = fill > 3.5 && fill < 4.5, shop = fill > 4.5;
   float depth = portal ? 1.1 : doors || fan ? .3 : .17, H = o.y + o.z;
   vec2 slope = clamp(eyeAt.xy / max(eyeAt.z, .15), vec2(-6.), vec2(6.)), q = p - slope * depth;
@@ -741,8 +741,8 @@ vec3 hallOpening(vec3 wall, vec2 p, vec3 o, float type, vec3 eyeAt, float px, ou
     leaf = step(y, dh);
     bar = max(bar, max(fBox((fract(cx + .5) - .5) * span, leaf > .5 ? .022 : .035, aa), fBox(y - dh - .06, .07, aa)));
     bar = max(bar, leaf * (portal ? 1. - panes : 1. - .85 * panes * step(.4, seed)));
-    frame = paint > .5 && paint < 1.5 ? frame : mix(vec3(.115, .058, .032), vec3(.07, .075, .06), step(.5, seed));
-    frame *= 1. - .35 * low * leaf + .25 * fBox(abs(u) - (span * .5 - .15), .012, aa) * leaf;
+    frame = paint > .5 && paint < 1.5 ? frame : mix(vec3(.085, .046, .028), vec3(.055, .062, .05), step(.5, seed));
+    frame *= 1. - .22 * low * leaf + .25 * fBox(abs(u) - (span * .5 - .15), .012, aa) * leaf;
     frame *= 1. - .6 * fBox((fract(cx + .5) - .5) * span, .012, aa) * leaf;
   } else {
     float n = max(2., floor(o.x / 1.5 + .5)), cx = (q.x / o.x + .5) * n, span = o.x / n, tr = H - .72;
@@ -756,7 +756,7 @@ vec3 hallOpening(vec3 wall, vec2 p, vec3 o, float type, vec3 eyeAt, float px, ou
   float roofs = .1 + .17 * southHash(vec2(floor(az), 4.)), sky = smoothstep(roofs - .02, roofs + .02, rise);
   float graze = pow(1. - clamp(eyeAt.z / (length(eyeAt) + .001), 0., 1.), 3.);
   vec3 room = mix(vec3(.03, .032, .034), vec3(.075, .068, .056), southHash(vec2(seed * 91., floor(q.x * 1.4)))) * (.6 + .6 * q.y / max(H, .1));
-  float drawn = sash ? step(.45, seed) * smoothstep(-aa, aa, q.y - H * (.95 - .75 * fract(seed * 7.7))) : steel ? step(.86, fract(pane * 3.3)) * .5 : 0.;
+  float drawn = sash ? step(.45, seed) * smoothstep(-aa, aa, q.y - H * (.95 - .75 * fract(seed * 7.7))) : steel ? step(.7, seed) * smoothstep(-aa, aa, q.y - H * .62) * .45 : 0.;
   room = mix(room, vec3(.36, .33, .26), drawn * .8);
   vec3 mirror = mix(vec3(.075, .068, .06) * (.7 + .6 * southHash(vec2(floor(az * 2.3), floor(rise * 21.)))), mix(vec3(.4, .46, .53), vec3(.2, .31, .46), smoothstep(.15, .95, rise)), sky);
   float glass = seen * (1. - bar);
