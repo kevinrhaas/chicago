@@ -19,7 +19,7 @@ export function createCustom(building, ground, confidence, detail) {
   if (isChurch(building.id)) return createChurch(building, ground, confidence, detail);
   // T-4623. The Michael Reese campus is drawn with the South Side's other hospitals.
   if (/reese|sarah_morris|meyer_house/.test(building.id)) return createHospital(building, ground, confidence, detail);
-  // T-4623: the Coliseum, the armory, the Lakeside Press and the Overton building.
+  // T-4623: the Coliseum, the armory, the Lakeside Press, the Overton and Bee buildings.
   if (isSouthHall(building.id)) return createSouthHall(building, ground, confidence, detail);
   const light = detail === 'light';
   const positions = [], colors = [], masonry = [], color = new THREE.Color();
@@ -105,57 +105,6 @@ export function createCustom(building, ground, confidence, detail) {
     Array.from({ length: k }, (_, i) => [e + r * Math.cos(2 * Math.PI * i / k), n + r * Math.sin(2 * Math.PI * i / k)]);
 
   const draw = {
-    chicago_bee_1933: () => {
-      // Commons 2007 elevation: pale green glazed terra cotta, darker green
-      // panels and reeded pilasters, paired windows on two floors, a black
-      // band edged in gold over the shops, a stepped parapet. A plain brick
-      // two-storey building shares the footprint at the south end.
-      const black = 0x16181a, gold = 0xc9a24a, pale = 0xc9dcc0, green = 0x5f8a6a, brick = 0x8b4a3a;
-      const [front, annex, rear] = building.parts, h = front.height_m;
-      prism(rear.pts, -.6, rear.height_m, brick, 0x4f4b48);
-      prism(annex.pts, -.6, annex.height_m, brick, 0x4f4b48);
-      prism(front.pts, -.6, h, pale, 0x4f4b48);
-      const west = f => f.len > 6 && Math.abs(f.xy(f.len / 2, 0)[0] - 918.7) < 1;
-      for (const f of faces(annex.pts).filter(west)) {
-        f.pane(.6, f.len - .6, .4, 3.4, glass);
-        f.box(.4, f.len - .4, 0, .15, 3.6, 4.3, 0xd8cfbd);
-        for (const t of [f.len * .25, f.len * .5, f.len * .75]) f.pane(t - .55, t + .55, 5.2, 7.4, glass);
-        f.box(0, f.len, -.05, .25, annex.height_m - .3, annex.height_m + .4, brick);
-      }
-      for (const f of faces(front.pts).filter(west)) {
-        f.box(0, f.len, 0, .22, 3.7, 4.9, black);
-        f.pane(0, f.len, 3.62, 3.8, gold, .23);
-        f.box(0, .9, 0, .25, -.6, 3.7, black); f.box(f.len - .9, f.len, 0, .25, -.6, 3.7, black);
-        if (!light) { f.box(.75, .85, .25, .3, .2, 3.5, gold); f.box(f.len - .85, f.len - .75, .25, .3, .2, 3.5, gold); }
-        const shops = 4, sw = (f.len - 1.8) / shops;
-        for (let i = 0; i < shops; i++) {
-          const l = .9 + i * sw;
-          f.pane(l + .25, l + sw - .25, .5, 2.9, glass, .1);
-          f.pane(l + .25, l + sw - .25, 3.0, 3.55, 0x8fa3a6, .1);
-        }
-        const bays = 8, w = f.len / bays;
-        for (let i = 0; i < bays; i++) {
-          const c = (i + .5) * w;
-          for (const y of [5.5, 9.0]) for (const k of [-1, 1]) {
-            f.pane(c + k * .75 - .5, c + k * .75 + .5, y, y + 2.1, 0x101214, .05);
-            if (!light) f.pane(c + k * .75 - .38, c + k * .75 + .38, y + .1, y + 2.0, glass, .06);
-          }
-          if (!light) f.pane(c - 1.4, c + 1.4, 7.75, 8.75, green, .05);
-        }
-        for (let i = 0; i <= bays; i++) {
-          const t = Math.min(f.len - .35, Math.max(.35, i * w));
-          f.box(t - .3, t + .3, 0, .22, 4.9, h - .4, pale);
-          if (!light) f.box(t - .1, t + .1, .22, .27, 5.2, h - 1.4, green);
-          if (!light) f.box(t - .32, t + .32, .02, .25, h - 1.3, h - .7, green);
-        }
-        f.box(0, f.len, -.05, .3, h - .25, h + .2, pale);
-        // Raised end pavilions and the higher middle of the stepped parapet.
-        for (const [t0, t1, top] of [[0, 2.6, h + .7], [f.len - 2.6, f.len, h + .7], [f.len * .33, f.len * .67, h + 1.7]]) {
-          f.box(t0, t1, -.1, .3, h + .2, top, pale);
-          if (!light) f.pane(t0 + .5, t0 + 1.1, top - .7, top - .2, green, .31);
-        }
-      }
-    },
     binga_arcade_1933: () => {
       // Drawn to the Armour Research Foundation photograph of 1946 (the corner of 35th and State,
       // from the south-east) and the later view of the bank front; plan and storeys from the 1950

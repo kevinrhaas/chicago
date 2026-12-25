@@ -1,7 +1,7 @@
 /** T-4623. The South Side's big halls and works as their photographs show them: the Chicago
- * Coliseum, the Eighth Regiment Armory, the Lakeside Press plant and the Overton Hygienic
- * Building. South-landmarks-1933.js hands these four here; the plans are still those of
- * tools/south_landmarks_1933.py, and SOUTH-LANDMARKS.md names the photograph behind each part.
+ * Coliseum, the Eighth Regiment Armory, the Lakeside Press plant, the Overton Hygienic and the
+ * Chicago Bee Buildings. South-landmarks-1933.js hands these five here; the plans are still
+ * those of tools/south_landmarks_1933.py, and SOUTH-LANDMARKS.md names the photograph behind each part.
  *
  * One mesh a building. Every triangle carries its place on its own wall in metres and a finish,
  * and one shader lays that finish: rock-faced ashlar, brick, cut stone, carved terra cotta, roof
@@ -538,7 +538,71 @@ function overton(building, B) {
   }
 }
 
-const DRAW = { chicago_coliseum_1933: coliseum, eighth_regiment_armory_1933: armory, lakeside_press_1933: lakeside, overton_hygienic_1933: overton };
+// ---------------------------------------------------------------------------------------------
+// The Chicago Bee Building, from the Commons elevation of 2007: t runs south along State Street.
+function bee(building, B) {
+  const { light, prism, face, faces } = B;
+  const pale = mat(ASHLAR, 0xc3d6b8), leaf = mat(CARVED, 0x6f9a76), reed = mat(PLAIN, 0x8fae8c), black = mat(ASHLAR, 0x22252a), gold = mat(PLAIN, 0xc79c42);
+  const brick = mat(BRICK, 0x864e42), felt = mat(ROOF, 0x54504c), stone = mat(ASHLAR, 0xd3cab6), rev = 0x8ea088;
+  const [front, annex, rear] = building.parts, h = front.height_m;
+  prism(front.pts, -.6, h - .35, brick, felt); prism(annex.pts, -.6, annex.height_m, brick, felt); prism(rear.pts, -.6, rear.height_m, brick, felt);
+  const west = q => faces(q.pts).filter(f => f.len > 6).sort((a, b) => a.xy(a.len / 2, 0)[0] - b.xy(b.len / 2, 0)[0])[0];
+  const f = west(front), L = f.len, k = L / 22.9;
+  f.box(-.02, L + .02, -.4, .03, 5.5, h - .3, pale, false);
+  // Raised blocks with single or paired lights; the triple lights sit back between them.
+  for (const [a, b, ts] of [[0, 2.3, [1.1]], [6, 9.2, [6.8, 8.3]], [13.4, 16.7, [14.3, 15.7]], [20.6, 22.9, [21.7]]]) {
+    // Each block is built round its windows, so their glass sits back in it.
+    const cuts = [a, ...ts.flatMap(t => [t - .46, t + .46]), b];
+    for (let i = 0; i < cuts.length; i += 2) f.box(cuts[i] * k, cuts[i + 1] * k, 0, .2, 5.9, h, pale);
+    for (const t of ts) {
+      f.box((t - .46) * k, (t + .46) * k, 0, .2, 11.9, h, pale); f.box((t - .46) * k, (t + .46) * k, 0, .16, 11.4, 11.9, reed);
+      f.box((t - .46) * k, (t + .46) * k, 0, .14, 8.0, 9.8, reed); f.box((t - .46) * k, (t + .46) * k, 0, .2, 5.9, 6.4, pale);
+      if (!light) for (let i = 0; i < 6; i++) f.box((t - .4 + i * .15) * k, (t - .34 + i * .15) * k, .1, .19, 8.0, 9.75, pale);
+      for (const [y, ht] of [[6.4, 1.6], [9.8, 1.6]]) f.opening(t * k, .92 * k, y, ht, 0, SASH, rev, .05);
+      f.flat([[-.2, 12.35], [.2, 12.35], [.2, 12.75], [-.2, 12.75]].map(([x, y]) => [t * k + x, y]), leaf, .22);
+    }
+    for (const [x0, x1] of cuts.reduce((o, c, i) => i % 2 ? [...o, [cuts[i - 1], c]] : o, [])) {
+      f.box(x0 * k, x1 * k, .1, .24, 11.0, 11.6, leaf);
+      if (!light && x1 - x0 > .55) for (const q of [.3, .5, .7]) f.box((x0 + (x1 - x0) * q) * k - .025, (x0 + (x1 - x0) * q) * k + .025, .1, .23, 7, 11, reed);
+    }
+    f.box(a * k - .03, b * k + .03, -.35, .26, h, h + .16, pale);
+  }
+  for (const [a, b, ts, mid] of [[2.3, 6, [2.7, 3.9, 5.2]], [9.2, 13.4, [10, 11.3, 12.6], 1], [16.7, 20.6, [17.4, 18.7, 20]]]) {
+    for (const t of ts) {
+      for (const [y, ht] of [[6.1, 1.9], [9.5, 1.9]]) f.opening(t * k, .9 * k, y, ht, 0, SASH, rev, .05);
+      f.box((t - .45) * k, (t + .45) * k, 0, .08, 8.0, 9.5, leaf); f.box((t - .45) * k, (t + .45) * k, 0, .08, 11.5, mid ? 13 : 12.1, leaf);
+    }
+    for (const t of [(ts[0] + ts[1]) / 2, (ts[1] + ts[2]) / 2]) { f.box((t - .16) * k, (t + .16) * k, 0, .17, 5.9, mid ? h : 12.3, pale); f.box((t - .1) * k, (t + .1) * k, .1, .2, 11.5, mid ? 13 : 12.2, leaf); }
+    f.box(a * k, b * k, -.35, .12, h - .35, h - .15, pale);
+  }
+  // The higher middle of the parapet with its long panel.
+  f.box(8 * k, 14.9 * k, -.5, .1, h - .3, h + 1.2, pale); f.box(8 * k - .05, 14.9 * k + .05, -.55, .16, h + 1.2, h + 1.36, pale);
+  f.flat([[9.1, h + .3], [13.8, h + .3], [13.8, h + .95], [9.1, h + .95]].map(([t, y]) => [t * k, y]), mat(PLAIN, 0x8a8a80), .12);
+  for (const t of [8.5, 14.4]) f.flat([[-.3, .3], [.3, .3], [.3, .95], [-.3, .95]].map(([x, y]) => [t * k + x, h + y]), leaf, .13);
+  // The street storey: a reeded green band, black glazed terra cotta edged in gold, the shops.
+  for (let i = 0; i < 3; i++) f.box(0, L, 0, .3 - i * .04, 5.5 + i * .14, 5.62 + i * .14, reed);
+  f.box(0, L, 0, .24, 4.45, 5.5, black); f.box(0, L, 0, .28, 4.28, 4.45, gold); f.box(0, L, 0, .16, 4.05, 4.28, stone);
+  f.box(0, L, 0, .05, -.6, 4.05, black);
+  for (const c of [1.35, 21.55]) {
+    for (const q of [-1, 1]) { f.box((c + q * .95) * k - .24, (c + q * .95) * k + .24, 0, .28, -.6, 4.3, black); if (!light) for (const z of [-.1, 0, .1]) f.box((c + q * .95) * k + z - .02, (c + q * .95) * k + z + .02, .28, .31, .3, 3.5, gold); }
+    f.opening(c * k, 1.35, .1, 2.6, 0, DOORS, 0x22252a, .08); f.box(c * k - .7, c * k + .7, 0, .2, 2.75, 4.1, mat(CARVED, 0xc79c42));
+  }
+  for (const [a, b] of [[2.75, 8.2], [8.5, 12.5], [14.0, 20.2]]) f.opening((a + b) / 2 * k, (b - a) * k, .1, 3.9, 0, SHOP + WHITE, 0x22252a, .1);
+  f.opening(13.25 * k, 1.15, .1, 3.9, 0, DOORS + WHITE, 0x22252a, .1);
+  // The plain brick building beside it.
+  const a = west(annex), H = annex.height_m;
+  a.box(0, a.len, -.05, .16, H - .1, H + .25, stone); a.box(.4, a.len - .4, 0, .16, 3.75, 4.35, stone);
+  a.opening(a.len / 2, a.len - 1.3, .1, 3.55, 0, SHOP, rev, .05);
+  for (const q of [.22, .5, .78]) { a.opening(q * a.len, 1.1, 5.2, 1.9, 0, SASH + WHITE, 0x5b362e, .05); a.box(q * a.len - .7, q * a.len + .7, 0, .12, 5.0, 5.2, stone); }
+  // Sash on the back and side walls, which no photograph shows.
+  for (const part of [front, annex, rear]) for (const g of faces(part.pts)) {
+    if (g === f || g === a || g.len < 6 || g.xy(g.len / 2, 0)[0] < 920) continue;
+    const n = Math.floor(g.len / 3.5), w = g.len / n, top = part.height_m;
+    for (let i = 0; i < n; i++) for (let y = 1.4; y + 2 < top - .4; y += 3.5) { if (part === front && y < 7.5 && g.xy(g.len / 2, 0)[0] > 931) continue; g.opening((i + .5) * w, 1.05, y, 1.9, .14, SASH + WHITE, 0x5b362e, .04); }
+  }
+}
+
+const DRAW = { chicago_coliseum_1933: coliseum, eighth_regiment_armory_1933: armory, lakeside_press_1933: lakeside, overton_hygienic_1933: overton, chicago_bee_1933: bee };
 export const isSouthHall = id => Object.hasOwn(DRAW, id);
 
 export function createSouthHall(building, ground, confidence, detail) {

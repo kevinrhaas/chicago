@@ -1,4 +1,4 @@
-// T-4623. The four South Side halls south-halls-1933.js draws: real openings, a finish on every
+// T-4623. The five South Side halls south-halls-1933.js draws: real openings, a finish on every
 // wall, and nothing built past the plan the record states.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,13 +12,14 @@ const {createCustom} = await import('../renderers/web/js/south-landmarks-1933.js
 const {isSouthHall} = await import('../renderers/web/js/south-halls-1933.js');
 const {fair_districts} = JSON.parse(fs.readFileSync(new URL('../data/context/1933.json', import.meta.url), 'utf8'));
 const records = fair_districts.flatMap(d => d.buildings).filter(b => isSouthHall(b.id));
-assert.equal(records.length, 4, 'the Coliseum, the armory, the Lakeside Press and the Overton building');
+assert.equal(records.length, 5, 'the Coliseum, the armory, the Lakeside Press, the Overton and Bee buildings');
 // Finishes each must carry (1 rock, 2 brick, 3 roof, 4 opening, 5 cut stone, 6 carved), its least
 // number of openings, and the most triangles it may cost on Light and Full.
 const want = {
   chicago_coliseum_1933: {finish: [1, 2, 3, 4, 5, 6], openings: 180, light: 9000, full: 16000},
   eighth_regiment_armory_1933: {finish: [2, 3, 4, 5], openings: 90, light: 4500, full: 7000},
   lakeside_press_1933: {finish: [2, 3, 4, 5, 6], openings: 500, light: 14000, full: 27000},
+  chicago_bee_1933: {finish: [2, 3, 4, 5, 6], openings: 50, light: 2200, full: 3200},
   overton_hygienic_1933: {finish: [2, 3, 4, 5, 6], openings: 100, light: 2800, full: 3400},
 };
 for (const b of records) for (const detail of ['light', 'full']) {
