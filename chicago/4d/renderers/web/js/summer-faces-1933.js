@@ -19,7 +19,9 @@ export function capOf({role,sex,child,variant}){
     role==='grounds'?'flat':role==='operator'||role==='usher'&&!f?'peak':
     role==='ticket'?(f?'bare':'peak'):child?(v%3===1?'bare':f?'straw':'flat'):
     f?['cloche','bare','straw','bare','cloche','bare','cloche','straw','bare','cloche','straw','bare'][v]:
-    ['soft','boater','bare','flat','soft','bare','boater','soft','bare','flat','soft','soft'][v];
+    // T-4607: bare heads go with shirtsleeves (2, 4, 9, 11), as the one man in his on the Midway
+    // photograph; a man in a jacket (0, 1, 3, 5, 6, 8, 10) has a hat, straws among the felts.
+    ['soft','boater','bare','flat','bare','panama','boater','soft','soft','bare','soft','bare'][v];
 }
 
 export function summerFace({part,role,sex,child,variant,skin,cloth,accent,light,providedFace=false}){
@@ -208,10 +210,10 @@ export function summerFace({part,role,sex,child,variant,skin,cloth,accent,light,
     const trim=new T.Color(0x242128),uniform=new T.Color(role==='usher'?0x535f67:cloth);
     const colour=new T.Color(accent);
     const bellHat=cap==='cloche';
-    const body=cap==='soft'?felt:cap==='boater'||cap==='straw'?straw:
+    const body=cap==='soft'?felt:cap==='boater'||cap==='straw'||cap==='panama'?straw:
       cap==='pith'||cap==='white'?white:cap==='flat'?felt:
       cap==='peak'?uniform:cap==='shako'?trim:v%3?uniform:colour;
-    const band=cap==='peak'||cap==='soft'?trim:
+    const band=cap==='peak'||cap==='soft'||cap==='panama'?trim:
       cap==='pith'?new T.Color(0xd6c8a1):cap==='shako'?gilt:colour;
     // Milliners' sections go outward under the brim, up over the
     // binding and inward to the crown. The last column marks the band.
@@ -226,6 +228,7 @@ export function summerFace({part,role,sex,child,variant,skin,cloth,accent,light,
       shako:[[39,88],[47,89,1],[56,89,1],[59,88],[176,96],[179,98,1],[189,98,1],[192,97],[192,0]],
       pith:[[31,86],[6,142],[12,144],[36,94],[37,94,1],[56,92,1],[59,91],[113,73],[140,37],[150,14],[156,11],[158,0]]
     };
+    patterns.panama=patterns.soft; // T-4607: the soft hat's line, in straw
     const rows=patterns[cap],count=light?14:36;
     const tilt=(cap==='straw'?.088:bellHat?.129:0)*side;
     const paint=(i,j)=>{

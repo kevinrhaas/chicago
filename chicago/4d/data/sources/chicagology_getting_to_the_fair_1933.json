@@ -1,0 +1,22 @@
+{
+  "id": "chicagology_getting_to_the_fair_1933",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, 19 April 1933, transcribed in \"Getting to the Fair\", chicagology.com.",
+  "date": "1933-04-19",
+  "describes_date": "1933",
+  "repository": "chicagology.com",
+  "url": "https://chicagology.com/centuryprogress/1933fair29/",
+  "locator": "Transport plans for the exposition.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Transcription; read for facts only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "Private cars were to set passengers down at the Grant Park terminal before the Field Museum, with no parking there.",
+    "Parking for 10,000 cars by the Illinois Central, 16th to 26th Street, was reached from the Inner Drive."
+  ],
+  "what_it_does_not_supply": [
+    "What was in fact done on 1 July; the route of through traffic."
+  ]
+}

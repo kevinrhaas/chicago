@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {register} from 'node:module';
 import {loadHeightfield} from './measure_anchors.mjs';
-import {gateStretches1933,gateArrivals1933,GATE_ENDS_M} from '../renderers/web/js/gate-arrivals-1933.js';
+import {gateStretches1933,gateArrivals1933,gateQueues1933,GATE_BOOTHS_1933,GATE_ENDS_M} from '../renderers/web/js/gate-arrivals-1933.js';
 import {EDGES} from '../renderers/web/js/edges-1933-data.js';
 
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
@@ -90,7 +90,7 @@ let checked=0;
 const failures=[];
 const fail=(ok,why)=>{if(!ok)failures.push(why);};
 const stretches=gateStretches1933();
-assert.equal(stretches.length,4);
+assert.equal(stretches.length,5);
 for(const s of stretches){
   const path=s.path, points=[path[0]];
   for(let i=1;i<path.length;i++){
@@ -140,10 +140,44 @@ if(failures.length)console.log([...new Set(failures)].slice(0,40).join('\n'));
 assert.equal(failures.length,0,failures.length+' places too close');
 const people=gateArrivals1933();
 assert.equal(new Set(people.map(p=>p.id)).size,people.length);
-assert.ok(people.filter(p=>p.gate==='in').length>=30&&people.filter(p=>p.gate==='out').length>=15,'a small stream each way');
+assert.ok(people.filter(p=>p.gate==='in').length>=80&&people.filter(p=>p.gate==='out').length>=35,'a steady stream each way');
 for(const p of people){
   assert.ok(p.oneWay&&p.ends===GATE_ENDS_M&&p.phase>=0&&p.phase<1&&p.speed>1&&p.speed<1.5,p.id);
   assert.ok(p.role==='visitor',p.id);
 }
-console.log(people.length,'people at the 23rd Street gate,',checked,'positions checked');
+// T-4575: the ticket queues and the waiting knots stand on the forecourt's crushed
+// stone, 0.3 m off every wall, booth and lamp, a body's width from one another and
+// 1 m clear of every line the arrivals and leavers walk; each file starts at its
+// booth's window and each buyer faces the one ahead.
+const standing=gateQueues1933();
+const court=[];
+city.group.traverse(mesh=>{
+  if(!mesh.isMesh||!/gate-23rd-forecourt/.test(mesh.name??''))return;
+  const g=mesh.geometry,p=g.attributes.position,count=g.index?g.index.count:p.count;
+  for(let j=0;j<count;j+=3)court.push([0,1,2].map(k=>{const i=g.index?g.index.getX(j+k):j+k;return [p.getX(i),-p.getZ(i)];}));
+});
+assert.ok(court.length>10,'the forecourt is drawn');
+for(const p of standing){
+  assert.ok(!new Set(people.map(q=>q.id)).has(p.id),p.id+' twice');
+  assert.ok(court.some(t=>inside(p.e,p.n,t)),p.id+' off the forecourt');
+  for(const w of walls)assert.ok(!near(p.e,p.n,w.pts,.3),p.id+' against '+w.id);
+  for(const s of stretches)for(let i=1;i<s.path.length;i++)
+    assert.ok(!near(p.e,p.n,[s.path[i-1],s.path[i]],1),p.id+' in the way of '+s.id);
+  for(const q of standing)if(q!==p)assert.ok(Math.hypot(p.e-q.e,p.n-q.n)>.7,p.id+' on '+q.id);
+}
+for(const booth of ['west','east']){
+  const file=standing.filter(p=>p.queue===booth);
+  assert.ok(file.length>=4,booth+' queue');
+  const fp=walls.find(w=>w.id==='gate_23rd_booth_'+booth);
+  assert.ok(fp&&inside(...GATE_BOOTHS_1933[booth],fp.pts),booth+' booth is where the queue thinks');
+  assert.ok(Math.hypot(file[0].e-GATE_BOOTHS_1933[booth][0],file[0].n-GATE_BOOTHS_1933[booth][1])<2.2&&file[0].e>GATE_BOOTHS_1933[booth][0]+1.4,booth+' first buyer at the east window');
+  for(const [i,p] of file.entries()){
+    const [x,y]=i?[file[i-1].e,file[i-1].n]:GATE_BOOTHS_1933[booth];
+    const to=(Math.atan2(x-p.e,y-p.n)*180/Math.PI+360)%360;
+    assert.ok(Math.abs((p.yaw-to+540)%360-180)<1.5,p.id+' faces away');
+    if(i)assert.ok(Math.hypot(x-p.e,y-p.n)<1.1,p.id+' gap');
+  }
+}
+assert.ok(standing.filter(p=>p.waiting!=null).length>=10);
+console.log(people.length,'people at the 23rd Street gate,',standing.length,'standing in the forecourt,',checked,'positions checked');
 city.dispose();

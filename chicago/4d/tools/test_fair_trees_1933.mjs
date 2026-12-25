@@ -40,7 +40,7 @@ for (const detail of ['full','light']) {
     const g=trees.stats.grown;
     assert.equal(g.stems,rows.length);
     assert.equal(g.archetypes,5);
-    assert.ok(g.variants<=8 && g.drawCalls<=4);
+    assert.ok(g.variants<=9 && g.drawCalls<=4); // T-4608: enough evergreens now for a second habit
     assert.ok(trees.stats.triangles>0);
   }
   // Look east from the first Adler pool. The maples fork below the hedge.

@@ -28,8 +28,9 @@ import {
   gradeAt, resolveTime, minutesOf, isHorizonReference, publishDaylight, NIGHT_KEY, NIGHT_KEY_COLOR,
   NIGHT_KEY_AZIMUTH, NIGHT_KEY_ELEVATION, LOW_SUN_COLOR, NIGHT_SKY_ZENITH,
   NIGHT_SKY_HORIZON, TWILIGHT_GLOW, DUSK_SKY_ZENITH, DUSK_SKY_HORIZON,
-  SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade,
+  SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade, setYearLight, setYearClock, clockAheadHours,
 } from './time-of-day.js';
+import { fairLook, fairClockAheadMin, FAIR_HAZE } from './fair-air-1933.js';
 import { createNightSky } from './night-sky.js';
 import { skyDirection as skyDirectionOf } from './sky-ephemeris.js';
 import { installRainWet } from './rain-wet.js';
@@ -660,7 +661,8 @@ export function solarPosition({ lat, lon, date, localMeanTime = '12:00' }) {
   const localHours = hh + (mm || 0) / 60;
 
   // Local mean time -> UTC. Longitude west is negative, so this adds.
-  const utcHours = localHours - lon / 15;
+  // T-4595: 1933 only keeps a clock ahead of the sun (time-of-day.js setYearClock); 0 for every other year.
+  const utcHours = localHours - lon / 15 - clockAheadHours(date);
 
   // Julian day (Fliegel & Van Flandern), then centuries from J2000.0.
   const a = Math.floor((14 - mo) / 12);
@@ -777,6 +779,10 @@ export function createWorld({
   // is the sky's own colour, to the bit.
   const fillTint = skylightTint(sceneJson.lighting?.skylight_cct_k);
   const FILL_UP = SKY_FILL_UP.map((v, i) => v * ENV_INTENSITY * fillTint[i]);
+  // T-4595: the 1933 fair's own evening, night, clock and air (fair-air-1933.js); null for every other year.
+  const fair1933 = sceneJson.id === '1933';
+  setYearLight(fair1933 ? fairLook : null);
+  setYearClock(fair1933 ? fairClockAheadMin : null);
   let sunDate = sceneJson.target_date;
   // T-3331: the hour the sun is computed for. The scene's own unless the visitor's
   // Time of day (or a jaunt stop) moved it.
@@ -1202,7 +1208,7 @@ ${SKY_COMPOSITE_GLSL}
   // green survives in the mix because the fog only reaches 95 % at the far edge
   // of what is drawn, not because the fog itself is green. See the constant for
   // what the green-tinted haze it replaces did to the horizon.
-  scene.fog = new THREE.FogExp2(HORIZON_HAZE, sceneJson.id === '1871' ? CITY_HAZE_DENSITY : HAZE_DENSITY);
+  scene.fog = new THREE.FogExp2(HORIZON_HAZE, sceneJson.id === '1871' ? CITY_HAZE_DENSITY : fair1933 ? FAIR_HAZE.density : HAZE_DENSITY);
   // The density as installed; `setEyeAltitude` only ever thickens it from here.
   const hazeBaseDensity = scene.fog.density;
   let hazeAltStep = 0;
@@ -1214,7 +1220,7 @@ ${SKY_COMPOSITE_GLSL}
   // T-4180: the air's density (installed, from the air, in the weather) and the 1871 coal smoke's
   // over it: two exp2 media are one of density sqrt(a^2 + b^2) (coal-smoke-1871.js).
   const hazeDensityNow = () => {
-    const air = hazeBaseDensity * (1 + 0.6 * hazeAltStep) * weatherHaze.density;
+    const air = hazeBaseDensity * (1 + (fair1933 ? FAIR_HAZE.altitudeGain : 0.6) * hazeAltStep) * weatherHaze.density;
     return coal.density > 0 ? Math.hypot(air, coal.density) : air;
   };
 

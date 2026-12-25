@@ -24,9 +24,9 @@
     "glessner_house": "pre-v4"
   },
   "spawn": {
-    "local_e": 1977,
-    "local_n": -2195,
-    "yaw_deg": 180
+    "local_e": 1968.5,
+    "local_n": -2212,
+    "yaw_deg": 182.6
   },
   "roam_starts": {
     "default": "start_north_entrance",

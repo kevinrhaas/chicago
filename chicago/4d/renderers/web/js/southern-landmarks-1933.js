@@ -403,8 +403,23 @@ export function createCustom(building, ground, confidence, detail, access) {
     }
     // Twelve double-fin supports and cables frame the suspended, shallow roof.
     const h = drum.height_m;
-    const ring = r => drum.pts.map(p => scale(p, r));
-    // T-4447: the thirty-six traced sides shade as one round drum.
+    // T-4572: above the storefronts the drum is turned on the circle through its thirty-six
+    // traced corners: every corner kept (the fins and bays stand on them) and one more on
+    // Light, two on Full, put between each pair, so its wall and eave no longer show ten-degree
+    // flats. The storefront base keeps the traced sides, which are its glazed bays.
+    const fine = light ? 2 : 3;
+    const circle = drum.pts.flatMap((p, i) => {
+      const q = drum.pts[(i + 1) % drum.pts.length];
+      const a = Math.atan2(p[1] - center[1], p[0] - center[0]), r0 = Math.hypot(p[0] - center[0], p[1] - center[1]);
+      const turn = Math.atan2(q[1] - center[1], q[0] - center[0]) - a, d = Math.atan2(Math.sin(turn), Math.cos(turn));
+      const r1 = Math.hypot(q[0] - center[0], q[1] - center[1]);
+      return Array.from({ length: fine }, (_, k) => {
+        const t = k / fine, r = r0 + (r1 - r0) * t;
+        return k ? [center[0] + r * Math.cos(a + d * t), center[1] + r * Math.sin(a + d * t)] : p;
+      });
+    });
+    const ring = r => circle.map(p => scale(p, r));
+    // T-4447: the sides shade as one round drum.
     round(() => {
       prism(drum.pts, -1, h * .15, gold, silver);
       prism(ring(.93), h * .14, h * .82, green, silver);
@@ -412,9 +427,9 @@ export function createCustom(building, ground, confidence, detail, access) {
       prism(ring(.91), h * .865, h * .89, green, silver);
     });
     round(() => {
-      for (let i = 0; i < drum.pts.length; i++) {
-        vertex(scale(drum.pts[i], .91), h * .89, silver);
-        vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, silver);
+      for (let i = 0; i < circle.length; i++) {
+        vertex(scale(circle[i], .91), h * .89, silver);
+        vertex(scale(circle[(i + 1) % circle.length], .91), h * .89, silver);
         vertex(center, h, silver);
       }
     }, 20);

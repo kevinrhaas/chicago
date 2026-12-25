@@ -20,3 +20,24 @@ The workers, customers, uniforms, gestures and exact assignments are reconstruct
 The model leaves room for an attendant inside a four-sided kiosk counter. In the staffed windows at Edwards’ and Fisher’s the back wall is 1.12 m behind the front. The plate shelf moves back with it. Display bays retain the shallow 43 cm recess. The drive stands have a 1.16 m recess, with the game equipment in its original position. These depths are estimates. The public walking boundaries stay fixed.
 
 From the 4D directory, run `node tools/test_fair_vendors_1933.mjs`. The test checks the rendered ground and floors, standing room, worktop heights, sight through the service openings and the direction each seller faces in Full and Light.
+
+## Sellers on foot: what the sources name (T-4597)
+
+The round-7 audit asked for sellers moving through the crowd. The Official
+Guide's [concession listings, pp. 185–187](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up)
+were read again for any trade that walks, with the Billboard items and Lohr's
+chapter already on file. They name stands, booths, stores and machines. The
+trades they name that are not at a fixed counter are these.
+
+| Trade | Where the source puts it | In the model |
+| --- | --- | --- |
+| Roller chair students (Daggett Roller Chair Company) | The whole grounds, by the hour | Eleven chairs now tour ([ROLLER-CHAIRS.md](ROLLER-CHAIRS.md#chairs-in-use-t-4597)) |
+| Chestnut vendors, strolling artists, milk maids and musicians | Inside the Streets of Paris | Not built: each needs its own props |
+| Dog-drawn milk carts | Inside the Belgian Village | Not built |
+| Programs, popcorn, peanuts, tobacco, wrapped ice cream and confectionery (Woodlawn Service Company) | Soldier Field; the listing does not say the sellers walked | Not built |
+| Five "Guess-ur-weight" scales | "Throughout" the grounds, unplaced | Not built: no place is given |
+| A children's tour service (Ray Blanchard) | From the Enchanted Island | Not built |
+
+None of these sources describes a guide-book seller, a photographer or a
+programme boy walking the open walks, so none is added. The listings can be
+read as placing every sale at a counter; they do not rule a hawker out.
