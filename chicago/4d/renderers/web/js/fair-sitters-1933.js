@@ -31,6 +31,7 @@
 import { visitorDress1933 } from './fair-people-1933.js';
 import { lidoDeck, lidoPlaces } from './lido-1933.js';
 import { pergolaSeats } from './cactus-pergola-1933.js';
+import { layFigure } from './figure-contact.js';
 
 export const SIT_NEAR_M = Object.freeze({ full: 70, balanced: 55, light: 40 });
 export const SIT_CAP = Object.freeze({ full: 14, balanced: 8, light: 4 });
@@ -215,7 +216,8 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
     const ce = camera.position.x, cn = -camera.position.z;
     if ((ce - lastE) ** 2 + (cn - lastN) ** 2 > 9) { lastE = ce; lastN = cn; choose(ce, cn); }
     census.shown = 0;
-    for (const actor of held.values()) { actor.update(dt, camera.position); census.shown++; }
+    // T-4323: and the ground under each sitter's feet (figure-contact.js).
+    for (const actor of held.values()) { actor.update(dt, camera.position); layFigure(actor); census.shown++; }
   }
   return {
     group, census, update, outdoors,

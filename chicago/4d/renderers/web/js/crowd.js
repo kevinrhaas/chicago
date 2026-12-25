@@ -58,6 +58,7 @@ import { HAIR_COLOURS } from './human-hair-styles.js';
 import { figureLightShader } from './figure-light-shader.js';
 import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
 import { shadeCrowdMesh } from './figure-shade.js';
+import { layContact } from './figure-contact.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
 export { buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S };
@@ -2247,6 +2248,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       }
       const f0 = performance.now();
       const caps = CAPS[tier] ?? CAPS.full;
+      const midFar = (MID[tier] ?? MID.full)[1];
       // Who is in a tier, nearest first, read again every SORT_S (or once the eye has moved
       // SORT_MOVE_M); the fades themselves run every frame, in time.
       // A turn can expose a whole new street without moving a metre. Start
@@ -2614,6 +2616,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
           if (sitY != null) p.yd = sitY;
         }
+        // T-4323: the ground under them (figure-contact.js): a contact shade at the feet and, as no
+        // crowd figure casts into the sun's shadow map, a shadow of their own on sunlit ground. At
+        // the ground they stand or sit over (not the seat), as much there as they are drawn.
+        // Past the middle tier the patch has faded out (contactFade), so a card there lays none.
+        if (!(p.d > midFar + 2 * HYST_M)) layContact(p.e, sitAt != null ? p.y : p.yd, -p.n, p.look?.scale ?? 1, p.wm + p.wf, false);
         const want = (p.heading ?? 0) + (p.steer ?? 0);
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) { p.hd = ((want % 360) + 360) % 360; p.turn = 0; }
         else ({ hd: p.hd, dir: p.turn } = turnToward(p.hd, want, Math.min(TURN_DEG_S * step, TURN_FRAME_DEG), p.turn ?? 0));

@@ -10685,6 +10685,13 @@ step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filter
 # steps in their --part k/N slots.
 step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
   node tools/qa_human_underarm_raise.mjs --check
+# T-4323 (People H38): every person drawn stands on the ground (figure-contact.js): a contact shade at
+# the feet at every distance, indoors and out, and a shadow of their own on sunlit ground where the
+# body casts nothing into the sun's map; one draw. The patch against the vendored three, the shapes,
+# the layer, the 30 m casting edge and the wiring (Node, about 2 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Every person drawn stands on the ground: one draw lays a contact shade at the feet of whole figures, the crowd and the people indoors, and its own shadow on sunlit ground only where the body casts none, the same shade across the 30 m casting edge (T-4323)" \
+  node tools/test_figure_contact_h38.mjs
 
 # T-4579: the 1835 town's buildings are walked into in the page: each planned from its exteriors
 # record by early.mjs on the worker, placed where buildings.js draws its model (footprint.centre_uv,

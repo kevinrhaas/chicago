@@ -147,7 +147,7 @@ import { mountHumans, useFightMotions, setHumanPixelScale, setHumanPeopleBudget,
 import { photoFaceTextureStats } from './human-skin.js';
 import { loadSkinPores } from './skin-light.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
-import { createCrowd } from './crowd.js';
+import { createCrowd, MID } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createFireRefuges, clearOfRefugeWalls } from './fire-refuges.js';
 import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
@@ -202,6 +202,7 @@ import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
 import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
+import { createFigureContact, setContactSink, contactFade } from './figure-contact.js';
 import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
 import { jobsState, limitJobWorkers } from './jobs/pool.js';
 import { roomAdvice, readBitness } from './browser-room.js';
@@ -4234,6 +4235,12 @@ async function boot() {
   // No three.js light, +0 draws; by day nothing is baked and the frame is unchanged.
   api.figureLight = createFigureLight({ buildings: () => buildings, nightLights: () => api.nightLights,
     streetLamps: () => api.streetFurniture, tier: detailLevel });
+  // T-4323 (People H38) — every person drawn stands on the ground: a contact shade at the feet (in
+  // shade, at night, indoors) and, where their body casts nothing into the sun's map (past 30 m, the
+  // crowd), a shadow of their own on sunlit ground. One draw; the layers add each person they draw.
+  api.figureContact = createFigureContact({ fadeM: contactFade(MID[detailLevel]?.[1]) });
+  setContactSink(api.figureContact);
+  scene3d.add(api.figureContact.mesh);
   // T-3737 — each house's street number on its front door's transom (data/house_numbers/<scene>.json),
   // gilt figures from one canvas atlas, one draw for the district, through the buildings' own placements.
   // Imported only where the scene lists the layer (T-3732: a year that does not draw it never fetches it).
@@ -4942,6 +4949,7 @@ async function boot() {
       void streetTrees.setDetail(level);
       streetFurniture.setDetail(level);
       api.figureLight?.setDetail(level);
+      api.figureContact?.setFade(...contactFade(MID[level]?.[1]));
       lots1871?.setDetail(level);
       townAnimals?.setDetail(level);
       frontYards.setDetail(level);
@@ -5036,6 +5044,7 @@ async function boot() {
     void streetTrees.setDetail(level);
     streetFurniture.setDetail(level);
     api.figureLight?.setDetail(level);
+    api.figureContact?.setFade(...contactFade(MID[level]?.[1]));
     lots1871?.setDetail(level);
     townAnimals?.setDetail(level);
     frontYards.setDetail(level);
@@ -12827,6 +12836,9 @@ async function boot() {
     const visualDt = visualHeld || visualClockReset || !Number.isFinite(rawElapsed) || rawElapsed < 0
       ? 0 : rawElapsed;
     visualClockReset = visualHeld;
+    // T-4323: a fresh list of the ground under the people; every layer that draws a person adds theirs.
+    // A held frame (nothing moves) keeps the last list: crowd.js writes nothing when no time passed.
+    if (frameDt > 0) api.figureContact?.begin(); else api.figureContact?.hold();
 
     // T-3749: the controller is read first, in the town and on the arrival screen alike (there it
     // drives the menu), so the live backend's turn sees what it wrote.
@@ -13133,6 +13145,11 @@ async function boot() {
 
     api.useOutline?.update(elapsed);
     api.doorGlow?.update(elapsed);
+    // T-4323: the people's contact shades and own shadows, uploaded, against the key light now.
+    if (api.figureContact) {
+      api.figureContact.end();
+      api.figureContact.setLight(world.light, scene3d.userData.chiSkyFill, renderer.shadowMap.enabled);
+    }
     // T-2113. Under the gate, draw only a frame that differs from the last one
     // drawn: the first, one a capture or a test asked for, or one in which
     // something the renderer reads has moved. Out in the town, every frame.
