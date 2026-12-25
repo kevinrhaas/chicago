@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * Light into skin and the skin's pores (T-3553; Kevin, 2026-12-24:
+ * "take a look at [Humanoit] and see what we can incorporate to make people photographic
+ * perfect", and his pick of its skin pass).
+ *
+ * Two pieces ported from Humanoit (github.com/azakhary/humanoit, MIT License, Copyright (c)
+ * 2026 Avetis Zakharyan and Humanoit contributors; notice in assets/LICENSES.md, liberty
+ * L-skin-pass-3553 in docs/LIBERTIES.md):
+ *
+ *  - DIFFUSION (its src/skin/diffusion.js): light that goes into skin comes out a little way
+ *    off, reddest farthest. Integrated once over d'Eon and Luebke's six-Gaussian skin profile
+ *    (GPU Gems 3, ch. 14) for each angle to the light and each curvature of the surface, it is a
+ *    small table (129 x 65, half floats, 67 KB) that the skin's direct light reads: a nose or an
+ *    ear, tightly curved, glows red at the shadow's edge; a cheek barely does. It takes the
+ *    place of human-skin.js's old single warm wrap.
+ *  - PORES (its scripts/skin/micro.mjs, ported as tools/skin_pores.mjs): one seamless tile of
+ *    skin micro-relief, 25.6 mm square at 50 micrometres a texel, laid three ways in the bind
+ *    pose. Its mip levels fade the pores out with distance; it is fetched once, half a megabyte,
+ *    and no fetch is made for a fragment too far off to show it.
+ *  Its third skin piece, a melanin and haemoglobin law for complexion (src/skin/spectrum.js), was
+ *  tried on 2026-12-24 and left out: its chroma compression turned the deeper complexions
+ *  khaki, further from the Monk Skin Tone Scale's hues than the tints human-looks.js already
+ *  draws.
+ *
+ * Both are reconstructed rendering choices: no likeness of anyone's skin is claimed.
+ */
+import * as THREE from 'three';
+
+/** Diffusion: d'Eon et al., six radial Gaussians (sigma mm; red, green, blue weights). */
+export const DIFFUSION = Object.freeze({
+  profile: Object.freeze([[0.080, 0.233, 0.455, 0.649], [0.220, 0.100, 0.336, 0.344], [0.432, 0.118, 0.198, 0],
+    [0.753, 0.113, 0.007, 0.007], [1.411, 0.358, 0.004, 0], [2.722, 0.078, 0, 0]]),
+  width: 129, height: 65, max_curvature: 1.5,
+  // How much of each channel's direct light takes the diffused response (Humanoit's 0.78 scatter
+  // times its 1.4/0.83/0.62 channel bound), and the spread per channel. Humanoit's default is 1;
+  // ours is 3 (a liberty, L-skin-pass-3553) because our people's meshes are coarser than a scan
+  // and their normals smoothed, so the curvature they bake reads a face flatter than it is and
+  // the warm band at the shadow's edge went thin (2026-12-24 close-ups, spreads 1, 3 and 6).
+  blend: Object.freeze([0.78, 0.6474, 0.4836]), spread: Object.freeze([3, 3, 3]),
+});
+
+/** The tile tools/skin_pores.mjs writes (its PORES), and where the shader fades it. */
+export const PORE_TILE = Object.freeze({ file: 'humans/web/skin/pores.bin', texels: 512, tile_m: 0.0256, um_per_byte: 0.5, zero: 168,
+  fade_m: Object.freeze([0.0005, 0.0016]), furrow_um: 20, });
+
+let table = null;
+/** The integrated profile, as signed change from Lambert, RGBA half floats (row = curvature). */
+export function integrateDiffusion() {
+  const { width, height, profile, max_curvature } = DIFFUSION;
+  const data = new Uint16Array(width * height * 4);
+  for (let j = 0; j < height; j++) {
+    const curvature = max_curvature * (j / (height - 1)) ** 2;
+    const samples = [];
+    for (const [sigma, r, g, b] of profile) {
+      for (let i = -32; i <= 32; i++) {
+        const t = i / 8, angle = curvature * sigma * t;
+        if (Math.abs(angle) > Math.PI) continue;
+        samples.push([Math.cos(angle), Math.sin(angle), Math.exp(-0.5 * t * t), r, g, b]);
+      }
+    }
+    for (let i = 0; i < width; i++) {
+      const cosine = i * 2 / (width - 1) - 1, sine = Math.sqrt(1 - cosine * cosine);
+      let r = 0, g = 0, b = 0, rw = 0, gw = 0, bw = 0;
+      for (const [x, y, w, a, c, d] of samples) {
+        const irradiance = w * (Math.max(0, x * cosine + y * sine) - Math.max(0, cosine));
+        r += irradiance * a; g += irradiance * c; b += irradiance * d;
+        rw += w * a; gw += w * c; bw += w * d;
+      }
+      const k = (j * width + i) * 4;
+      data[k] = THREE.DataUtils.toHalfFloat(r / rw);
+      data[k + 1] = THREE.DataUtils.toHalfFloat(g / gw);
+      data[k + 2] = THREE.DataUtils.toHalfFloat(b / bw);
+      data[k + 3] = THREE.DataUtils.toHalfFloat(1);
+    }
+  }
+  return data;
+}
+function diffusionTable() {
+  if (table) return table;
+  table = new THREE.DataTexture(integrateDiffusion(), DIFFUSION.width, DIFFUSION.height, THREE.RGBAFormat, THREE.HalfFloatType);
+  table.magFilter = table.minFilter = THREE.LinearFilter;
+  table.wrapS = table.wrapT = THREE.ClampToEdgeWrapping;
+  table.generateMipmaps = false;
+  table.name = 'skin diffusion (angle x curvature)';
+  table.needsUpdate = true;
+  return table;
+}
+
+// The pores' tile: a flat stand-in (the mean surface, no cavity) until it is fetched.
+function flatPores() {
+  const t = new THREE.DataTexture(new Uint8Array([PORE_TILE.zero, 0]), 1, 1, THREE.RGFormat, THREE.UnsignedByteType);
+  t.needsUpdate = true;
+  return t;
+}
+/** Shared uniform objects: every skin material holds these same two, so one fetch reaches all. */
+const lutUniform = { value: null }, poreUniform = { value: null };
+/** Take the two textures off the GPU (a human layer let go); the next skin drawn uploads them again. */
+export function releaseSkinLight() {
+  lutUniform.value?.dispose();
+  poreUniform.value?.dispose();
+}
+export function skinLightUniforms() {
+  lutUniform.value ??= diffusionTable();
+  poreUniform.value ??= flatPores();
+  return { chiSkinLut: lutUniform, chiSkinPores: poreUniform };
+}
+
+let poreLoad = null;
+/** Fetch the pores' tile once, from `assetBase` (the folder `humans/` sits in). Never throws. */
+export function loadSkinPores(assetBase, fetchImpl = globalThis.fetch) {
+  if (poreLoad || !assetBase || typeof fetchImpl !== 'function') return poreLoad ?? Promise.resolve(false);
+  poreLoad = (async () => {
+    try {
+      const response = await fetchImpl(new URL(PORE_TILE.file, assetBase));
+      if (!response.ok) return false;
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const n = PORE_TILE.texels;
+      if (bytes.length !== n * n * 2) return false;
+      const tex = new THREE.DataTexture(bytes, n, n, THREE.RGFormat, THREE.UnsignedByteType);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = true;
+      tex.anisotropy = 4;
+      tex.name = 'skin pores (height, cavity)';
+      tex.needsUpdate = true;
+      const old = poreUniform.value;
+      poreUniform.value = tex;
+      old?.dispose?.();
+      return true;
+    } catch { return false; }
+  })();
+  return poreLoad;
+}
+
+const g = (x) => (Number.isInteger(x) ? `${x}.0` : String(x));
+/** Declarations the skin's fragment shader takes (after three's own uniforms). */
+export const SKIN_LIGHT_DECLARE = `
+uniform sampler2D chiSkinLut;   // light into skin by angle and curvature (skin-light.js)
+uniform sampler2D chiSkinPores; // the pores' tile: height, cavity (tools/skin_pores.mjs)
+varying float vChiCurv;         // the body's own curvature at its vertices, per mm (skinCurvature)
+float chiSkinK = 0.0;           // how tightly the surface curves here, per millimetre
+vec3 chiSkinProfile( float cosine, vec3 k ) {
+  vec3 v = ( sqrt( clamp( k / ${g(DIFFUSION.max_curvature)}, 0.0, 1.0 ) ) * ${g(DIFFUSION.height - 1)} + 0.5 ) / ${g(DIFFUSION.height)};
+  float x = ( clamp( cosine, -1.0, 1.0 ) * ${g((DIFFUSION.width - 1) / 2)} + ${g((DIFFUSION.width - 1) / 2 + 0.5)} ) / ${g(DIFFUSION.width)};
+  return vec3( texture2D( chiSkinLut, vec2( x, v.r ) ).r, texture2D( chiSkinLut, vec2( x, v.g ) ).g, texture2D( chiSkinLut, vec2( x, v.b ) ).b );
+}
+// The pores' tile, three ways in the bind pose (p, metres), blended by which way the surface
+// faces: its height (metres from the mean surface) and cavity (0..1). Explicit gradients, so it
+// may be read inside a branch.
+vec2 chiSkinPoreTile( vec3 p, vec3 dx, vec3 dy ) {
+  vec3 w = abs( cross( dx, dy ) );
+  w /= max( 1e-16, max( w.x, max( w.y, w.z ) ) );
+  w *= w; w *= w;
+  w /= max( 1e-6, w.x + w.y + w.z );
+  float f = 1.0 / ${g(PORE_TILE.tile_m)};
+  vec3 u = p * f; dx *= f; dy *= f;
+  vec2 a = textureGrad( chiSkinPores, u.zy + 0.321, dx.zy, dy.zy ).rg;
+  vec2 b = textureGrad( chiSkinPores, u.xz - 0.084, dx.xz, dy.xz ).rg;
+  vec2 c = textureGrad( chiSkinPores, u.xy, dx.xy, dy.xy ).rg;
+  vec2 r = a * w.x + b * w.y + c * w.z;
+  return vec2( ( r.x * 255.0 - ${g(PORE_TILE.zero)} ) * ${g(PORE_TILE.um_per_byte)} * 1e-6, r.y );
+}
+`;
+
+/** The surface's curvature (per mm), from the body's own (smooth between vertices). */
+export const SKIN_CURVATURE = `
+  chiSkinK = clamp( vChiCurv, 0.0, ${g(DIFFUSION.max_curvature)} );`;
+/** The vertex shader's part: the attribute skinCurvature writes, handed on. */
+export const CURVATURE_VERTEX_DECLARE = 'attribute float chiCurv;\nvarying float vChiCurv;\n';
+export const CURVATURE_VERTEX = '\n  vChiCurv = chiCurv;';
+
+const curvatures = new WeakMap();
+/**
+ * Each vertex's curvature, per millimetre, in the bind pose (`rest` takes a position to metres,
+ * human-skin.js restMatrix): the mean over its edges of the turn of the normal per length, then
+ * evened once with its neighbours. Read where the shader can't (screen-space derivatives of a
+ * normal are one flat value a triangle). Written once a geometry as `chiCurv`; geometries that
+ * share an index (one export's variants) share the numbers.
+ */
+export function skinCurvature(geometry, rest) {
+  if (!geometry?.attributes?.position || !geometry.attributes.normal || geometry.attributes.chiCurv) return geometry?.attributes?.chiCurv ?? null;
+  const pos = geometry.attributes.position, nor = geometry.attributes.normal, n = pos.count;
+  const key = geometry.index?.array ?? pos.array;
+  let k = curvatures.get(key);
+  if (!k || k.length !== n) {
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), v = new THREE.Vector3();
+    const toMetres = new THREE.Matrix3().setFromMatrix4(rest);
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(rest); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+      v.fromBufferAttribute(nor, i).applyMatrix3(toMetres).normalize(); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z;
+    }
+    const sum = new Float32Array(n), count = new Uint16Array(n);
+    const edge = (a, b) => {
+      const dx = P[a * 3] - P[b * 3], dy = P[a * 3 + 1] - P[b * 3 + 1], dz = P[a * 3 + 2] - P[b * 3 + 2];
+      const len = Math.hypot(dx, dy, dz);
+      if (len < 1e-5) return;   // a seam's twin
+      const turn = Math.hypot(N[a * 3] - N[b * 3], N[a * 3 + 1] - N[b * 3 + 1], N[a * 3 + 2] - N[b * 3 + 2]) / (len * 1000);
+      sum[a] += turn; sum[b] += turn; count[a]++; count[b]++;
+    };
+    const index = geometry.index?.array;
+    const tri = index ? index.length / 3 : n / 3;
+    for (let t = 0; t < tri; t++) {
+      const a = index ? index[t * 3] : t * 3, b = index ? index[t * 3 + 1] : t * 3 + 1, c = index ? index[t * 3 + 2] : t * 3 + 2;
+      edge(a, b); edge(b, c); edge(c, a);
+    }
+    const raw = new Float32Array(n);
+    for (let i = 0; i < n; i++) raw[i] = count[i] ? sum[i] / count[i] : 0;
+    // Even once: half its own, half its neighbours' mean.
+    const nb = new Float32Array(n), nc = new Uint16Array(n);
+    for (let t = 0; t < tri; t++) {
+      const a = index ? index[t * 3] : t * 3, b = index ? index[t * 3 + 1] : t * 3 + 1, c = index ? index[t * 3 + 2] : t * 3 + 2;
+      nb[a] += raw[b] + raw[c]; nb[b] += raw[a] + raw[c]; nb[c] += raw[a] + raw[b]; nc[a] += 2; nc[b] += 2; nc[c] += 2;
+    }
+    k = new Float32Array(n);
+    for (let i = 0; i < n; i++) k[i] = Math.min(DIFFUSION.max_curvature, nc[i] ? 0.5 * raw[i] + 0.5 * nb[i] / nc[i] : raw[i]);
+    curvatures.set(key, k);
+  }
+  const attribute = new THREE.BufferAttribute(k, 1);
+  geometry.setAttribute('chiCurv', attribute);
+  return attribute;
+}
+
+/** The diffused response for the skin's direct light: mixed from Lambert on the bumped normal. */
+export function diffusedLight(weight) {
+  const s = DIFFUSION.spread.map(g).join(', '), b = DIFFUSION.blend.map(g).join(', ');
+  return `vec3 filtered = max( vec3( 0.0 ), vec3( max( nS, 0.0 ) ) + chiSkinProfile( nS, chiSkinK * vec3( ${s} ) ) );
+  vec3 lit = mix( vec3( saturate( nB ) ), filtered, vec3( ${b} ) * ${weight} );`;
+}

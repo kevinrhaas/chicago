@@ -31,7 +31,7 @@ const PI = Math.PI, TAU = 2*PI;
 const limestone = '#ddd3ba', lightStone = '#f7edd2', brass = '#bb9051';
 const steel = '#313938', canvas = '#faedcf', walnut = '#75513a', leaf = '#547437';
 const treeKinds = new Set(['elm','deciduous','poplar']);
-const wide = new Set(['flowerbed','hedge','pool','balustrade','rope','lido','lido_floor','lido_wall']);
+const wide = new Set(['flowerbed','hedge','border','pool','balustrade','rope','lido','lido_floor','lido_wall']);
 const booths = new Set(['kiosk','awning']);
 const lidoTop = .309; // Fraction of the height of the parasol.
 const snackBand = '#a4422e';
@@ -227,7 +227,7 @@ function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring,lunch}) {
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch}) {
+function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate, island, lunch, fine=false}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -269,6 +269,24 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     taper(x,z,y,h,r,r,scale,color,n);
   }
   function globe(x,y,z,r,color) {
+    if (historic) {
+      // T-4576 (1893 only): a ball turned in bands of latitude, where two
+      // cones met in a diamond. Light: three bands, fewer triangles than before.
+      const n=light?5:10, bands=light?3:6;
+      let lo=null;
+      for(let j=1;j<=bands;j++) {
+        const a=PI*(j/bands-.5), w=r*Math.cos(a);
+        const hi=j<bands?ring(x,y+r*Math.sin(a),z,w,w,n,PI/n):null;
+        for(let i=0;i<n;i++) {
+          const k=(i+1)%n;
+          if(!lo) tri([x,y-r,z],hi[i],hi[k],color);
+          else if(!hi) tri(lo[i],[x,y+r,z],lo[k],color);
+          else quad(lo[i],hi[i],hi[k],lo[k],color);
+        }
+        lo=hi;
+      }
+      return;
+    }
     const n=light?5:8;
     taper(x,z,y-r,r,r*.3,r*.3,3.33,color,n,0,0,false);
     taper(x,z,y,r,r,r,.3,color,n);
@@ -323,7 +341,8 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     const turning=(profile,paint=iron)=>{
       for(let i=1;i<profile.length;i++) {
         const [y,r]=profile[i-1], [end,top]=profile[i];
-        taper(0,0,y,end-y,r,r,top/r,paint,light?5:7,0,0,false);
+        // T-4576: twelve sides on the posts within walking range (`fine`).
+        taper(0,0,y,end-y,r,r,top/r,paint,fine?12:light?5:7,0,0,false);
       }
     };
     turning(light ?
@@ -664,11 +683,21 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
     pole(0,0,.894,.052,.113,roof,.27,8);
     globe(0,.973,0,.027,brass);
 
+  } else if (kind==='baluster') {
+    // T-4576 (1893): one turned baluster, in fractions of the run's height:
+    // foot, belly, long neck and cap, where a run had two square tapers.
+    // furnishFair sets fifteen to a run, each scaled evenly so it stays round.
+    const turn=[[.18,.104],[.21,.104],[.23,.07],[.3,.115],[.4,.104],[.56,.049],[.7,.052],[.76,.098],[.82,.098]];
+    for(let i=1;i<turn.length;i++) {
+      const [y,r]=turn[i-1], [end,top]=turn[i];
+      taper(0,0,y,end-y,r,r,top/r,i<5?limestone:lightStone,8,0,0,false);
+    }
   } else if (kind==='balustrade') {
     box(0,0,0,1,.18,.93,limestone);
     box(0,.82,0,1,.18,1,lightStone);
     for (const x of [-.475,.475]) box(x,.18,0,.05,.64,.94,limestone);
-    for (let i=0;i<15;i++) {
+    // `fine` (1893, near): the balusters are separate turned pieces (above).
+    if (!fine) for (let i=0;i<15;i++) {
       const x=(i-7)*.059;
       box(x,.18,0,.031,.33,.57,limestone,.63);
       box(x,.51,0,.0195,.31,.36,lightStone,1.59);
@@ -893,7 +922,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     plantings.createFairFlowers(rows,ground,confidence,detail,plantings.topiary),
     plantings.createHedges(rows,ground,confidence,detail,plantings.topiary)
   ] : [];
-  const planted=new Set(['shrub','hedge','planter','urn','flowerbed']);
+  const planted=new Set(['shrub','hedge','border','planter','urn','flowerbed']);
   const light=detail==='light', groups=new Map(), stems=[], footprints=[], pieces=[];
   const up=new THREE.Vector3(0,1,0), mat=new THREE.Matrix4(), scale=new THREE.Vector3();
   const q=new THREE.Quaternion(), pos=new THREE.Vector3();
@@ -962,8 +991,18 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     }
     const range=flying && banners.has(kind) ? flags.street(kind,e,n,h,angle,floor,tint??'#b14830') : null;
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
-    groups.get(key).instances.push({e,n,xform,range,closeM:34+.5*Math.hypot(w,d),petals:bed?new THREE.Color(tint):null,
+    const closeM=34+.5*Math.hypot(w,d);
+    groups.get(key).instances.push({e,n,xform,range,closeM,petals:bed?new THREE.Color(tint):null,
       reach:esplanade ? (light?230:300) : kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
+    if (historic && !light && kind==='balustrade') {
+      // T-4576: the run's fifteen balusters as turned pieces of their own, shown while
+      // the run is within walking range (the same closeM as its near model below).
+      if (!groups.has('baluster')) groups.set('baluster',{kind:'baluster',instances:[]});
+      for (let j=0;j<15;j++) {
+        pos.set((j-7)*.059,0,0).applyMatrix4(xform);
+        groups.get('baluster').instances.push({e,n,xform:mat.compose(pos,q,scale.set(h,h,h)).clone(),reach:closeM});
+      }
+    }
     if (flying && kind==='avenue_flag') {
       for(const [z,w,d] of [[0,.015,.015],[-.167,.025,.032]]) {
         const pts=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([a,b])=>{
@@ -1025,9 +1064,12 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     }
     // Keep the same pots and seasonal shader at both distances. Switch
     // planting and the 1933 furnishings to compact geometry beyond walking range.
-    const split = !light && ['flowerbed', 'urn', 'planter', 'can', 'drinking', 'table'].includes(kind);
+    // T-4576 (1893 only): lamp posts and balustrades within walking range take a finer
+    // model (`fine`); beyond it they keep the one they had, under the same mesh name.
+    const turned = historic && !light && !island && (kind === 'lantern' || kind === 'balustrade');
+    const split = turned || (!light && ['flowerbed', 'urn', 'planter', 'can', 'drinking', 'table'].includes(kind));
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island, lunch});
+      const geo = model(kind, tint, light || (distant && !turned), {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate, island, lunch, fine:turned && !distant});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
@@ -1037,7 +1079,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       }
       if (plantings && surface === material) plantings.applyFairFinish(geo,material,kind);
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
-      mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
+      mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + (kind === 'baluster' ? 'balustrade' : kind) + (distant && !turned ? ':distant' : '');
       mesh.receiveShadow = true;
       mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'can' || kind === 'drinking' || kind === 'table' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);

@@ -83,6 +83,20 @@ assert.ok(sizes.coach_mid < 400 && sizes.box_mid < 300 && sizes.flat_mid < 400, 
 assert.ok(sizes.loco_diamond < 8500 && sizes.coach_arched < 3200 && sizes.coach_arched_mid < 400 && sizes.far_diamond < 200,
   `T-4157 styles' triangles ${JSON.stringify(sizes)}`);
 {
+  // the 1871 smooth sweep, round 2 (2026-12-24): a hand brake's wheel is turned in BRAKE_WHEEL_SIDES sides where the
+  // 1871 trains ask for it (a decagon against the sky before): six triangles a side more on each wheel, two wheels
+  // on a coach, one on a box car and the tender; a builder not asked (1893's cars) keeps the count it had
+  const S = T.BRAKE_WHEEL_SIDES, n = (g) => g.getAttribute('position').count / 3;
+  assert.ok(S >= 16, `the brake wheels' sides (${S})`);
+  assert.equal(n(T.coachGeometry({ brakeSides: S })) - sizes.coach, 2 * 6 * (S - 10), 'a coach: its two brake wheels');
+  assert.equal(n(T.boxGeometry({ brakeSides: S })) - sizes.box, 6 * (S - 10), 'a box car: its brake wheel');
+  assert.equal(n(T.tenderGeometry({ fuel: 'wood', brakeSides: S })) - sizes.tender, 6 * (S - 12), 'the tender: its brake wheel');
+  assert.ok(n(T.coachGeometry({ roof: 'arched', brakeSides: S })) < 3200 && n(T.boxGeometry({ brakeSides: S })) < 2400
+    && n(T.tenderGeometry({ fuel: 'wood', brakeSides: S })) < 4200, 'the cars stay inside their ceilings with the rounder wheels');
+  const src = fs.readFileSync(new URL('renderers/web/js/trains-1871.js', here), 'utf8');
+  assert.ok((src.match(/brakeSides \}/g) ?? []).length >= 7, 'trains-1871.js asks every near car and tender for the rounder brake wheel');
+}
+{
   // T-4157: every road runs its own stack and roof; the three stacks and both roofs are all run by someone
   const roads = doc.roads;
   const stacks = new Set(roads.map((r) => T.stackOfRoad(r, roads))), roofs = new Set(roads.map((r) => T.roofOfRoad(r, roads)));

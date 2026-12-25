@@ -1068,7 +1068,32 @@ const smooth01 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2
  * farthest) that deepen toward the hem, and narrowing at its two ends. Weights are the bodice's under each point. */
 export const RUFFLE = Object.freeze({ piece: /apron_strap_frills(_lod\d+)?$/, strap: /apron_straps(_lod\d+)?$/, on: /bodice(_lod\d+)?$/,
   width: 0.04, stand: 0.012, gap: [0.0025, 0.003, 0.006, 0.008], fold: 0.03, depth: [0.0045, 0.0035, 0.0015, 0], tuck: 0.12, ends: 0.12, K: [200, 120, 40, 20], rows: [6, 4, 3, 2],
-  span: [-135, 90] });
+  span: [-135, 90], even: 0.025 });
+/** Even a gathered strip's skin weights along it (points base.., K + 1 columns of `cols` rows,
+ * columns `step` metres apart): Gaussian over `sigma` metres within each row, the top four kept. */
+function evenWeights(SI, SW, base, K, cols, step, sigma) {
+  if (!(sigma > 0) || !(step > 0)) return;
+  const half = Math.ceil((2.5 * sigma) / step), out = [];
+  for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
+    const acc = new Map();
+    let tw = 0;
+    for (let k = Math.max(0, c - half); k <= Math.min(K, c + half); k++) {
+      const f = Math.exp(-(((k - c) * step) ** 2) / (2 * sigma * sigma)), i = (base + k * cols + r) * 4;
+      tw += f;
+      for (let j = 0; j < 4; j++) { const w = SW[i + j]; if (w > 0) acc.set(SI[i + j], (acc.get(SI[i + j]) ?? 0) + w * f); }
+    }
+    const top = [...acc].sort((p, q) => q[1] - p[1]).slice(0, 4), sum = top.reduce((a, e) => a + e[1], 0) || tw || 1;
+    out.push(top.map(([b, w]) => [b, w / sum]));
+  }
+  // weights as the strip holds them: a byte scale (255) keeps whole steps summing to 255
+  const full = SW[base * 4] + SW[base * 4 + 1] + SW[base * 4 + 2] + SW[base * 4 + 3], bytes = full > 1.5;
+  for (let c = 0; c <= K; c++) for (let r = 0; r < cols; r++) {
+    const q = out[c * cols + r], i = (base + c * cols + r) * 4;
+    let w = q.map((e) => e[1] * (bytes ? 255 : 1));
+    if (bytes) { w = w.map(Math.floor); let rest = 255 - w.reduce((a, x) => a + x, 0); for (let k = 0; rest > 0 && w.length; k = (k + 1) % w.length, rest--) w[k]++; }
+    for (let j = 0; j < 4; j++) { SI[i + j] = q[j]?.[0] ?? 0; SW[i + j] = w[j] ?? 0; }
+  }
+}
 
 const angleOf = (p, yc) => Math.atan2(p[2], p[1] - yc);
 
@@ -1136,6 +1161,13 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
         UV.push(u0 + (u1 - u0) * u, v0 + (v1 - v0) * vv);
       }
     }
+    // People H22 (T-4308, round 7): the bodice's weights evened along the strip too. Read point
+    // by point they step from the shoulder's to the arm's over a centimetre or two of the seam,
+    // and on a raised or reaching arm the strip folded sharp along those steps (83 new creases
+    // at the near level, tools/test_human_neckwear_motion.mjs); a frill is one gathered strip and
+    // bends round the shoulder as one, so each point takes its neighbours' weights along it
+    // (Gaussian, RUFFLE.even metres), its own row only.
+    evenWeights(SI, SW, base, K, cols, total / K, C.even);
     // The cloth under it evened along the strip (a drawn bodice is bumpy), then the folds laid on.
     for (let it = 0; it < 6; it++) { const T = F.map((f) => ({ ...f, foot: f.foot.slice(), nn: f.nn.slice() })); for (let c = 1; c < K; c++) for (let r = 0; r <= rows; r++) { const a = F[(c - 1) * cols + r], b = F[c * cols + r], e = F[(c + 1) * cols + r], t2 = T[c * cols + r]; for (let d = 0; d < 3; d++) { t2.foot[d] = 0.25 * a.foot[d] + 0.5 * b.foot[d] + 0.25 * e.foot[d]; t2.nn[d] = 0.25 * a.nn[d] + 0.5 * b.nn[d] + 0.25 * e.nn[d]; } } F.splice(0, F.length, ...T); }
     for (const { foot, nn, h } of F) { const m = unit(nn); P.push(foot[0] + m[0] * h, foot[1] + m[1] * h, foot[2] + m[2] * h); }

@@ -35,7 +35,7 @@ import { formOf } from '../interiors/lib/exterior.mjs';
 import { GRADES, PORTALS } from '../interiors/lib/plan.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { furnishPlan, holdFurniture, slotCells } from '../interiors/lib/furnish.mjs';
-import { dressPlan, familyOf, holdDressing, LAYERS, PLACES } from '../interiors/lib/dress.mjs';
+import { dressPlan, familyOf, holdDressing, LAYERS, PLACES, CURTAIN } from '../interiors/lib/dress.mjs';
 import { instancesOf } from '../interiors/lib/models.mjs';
 import { asPlaced, sightline } from '../interiors/lib/critic.mjs';
 import { bakeWalk, reach } from '../interiors/lib/walk.mjs';
@@ -286,6 +286,36 @@ test('the slice: every room dressed in all four layers, the rooms the critic anc
 test('the same plan is dressed the same way every time', () => {
   const { plan, template: form } = plan1871(buildings.find((x) => x.id === SLICE));
   assert.equal(JSON.stringify(dress(plan, 1871, form).plan.fittings), JSON.stringify(dress(plan, 1871, form).plan.fittings));
+});
+
+// T-4632 (the walkthrough audit, 2026-12-24: "a window blind floats clear of the wall"): the kit's
+// curtain was one closed sheet across the whole window, under the window's own blind.
+test('a window\'s curtains are drawn back: a panel each side of the opening, none across its glass (T-4632)', () => {
+  let panels = 0, windows = 0;
+  for (const t of kit1871.templates) {
+    const g = plan1871(buildings.find((b) => b.kit === t.id && plan1871(b)) ?? {});
+    if (!g) continue;
+    const d = dress(g.plan, 1871, g.template);
+    for (const f of d.plan.fittings.filter((x) => x.piece === 'curtains')) {
+      const p = d.plan.portals.find((x) => x.id === f.on), r = d.plan.rooms.find((x) => x.id === f.room);
+      assert.equal(p?.kind, 'window', `${f.id} hangs at a window`);
+      const [a, b] = p.edge, len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+      const s = (f.at[0] - a[0]) * u[0] + (f.at[1] - a[1]) * u[1], lo = s - f.footprint[0] / 2, hi = s + f.footprint[0] / 2;
+      // over the opening by its lap at most, at one side or the other, and no wider than a panel
+      const over = Math.max(0, Math.min(hi, len) - Math.max(lo, 0));
+      assert.ok(over <= CURTAIN.lap_m + 2e-3, `${g.plan.building} ${f.id}: ${over.toFixed(3)} m of it across the opening`);
+      assert.ok(f.footprint[0] <= CURTAIN.beside_m + CURTAIN.lap_m + 2e-3 && f.footprint[0] >= CURTAIN.least_m - 2e-3, `${f.id} is ${f.footprint[0]} m wide`);
+      assert.ok(f.base_m >= (p.sill_m ?? 0), `${f.id} hangs from over the stool`);
+      // inside its room's wall, clear of the wall's ends
+      const off = (f.at[0] - a[0]) * -u[1] + (f.at[1] - a[1]) * u[0];
+      assert.ok(Math.abs(Math.abs(off) - CURTAIN.out_m) < 2e-3, `${f.id} hangs ${Math.abs(off).toFixed(3)} m off its wall`);
+      assert.ok(strictlyInside(f.at, r.polygon), `${f.id} hangs inside ${r.id}`);
+      panels++;
+    }
+    windows += new Set(d.plan.fittings.filter((x) => x.piece === 'curtains').map((x) => `${x.room}:${x.on}`)).size;
+  }
+  assert.ok(panels >= 20 && windows >= 10, `${panels} panels at ${windows} windows`);
+  assert.ok(panels <= 2 * windows, 'two panels a window at most');
 });
 
 const tally = { plans: 0, rooms: 0, fittings: 0, full: 0, three: 0 };

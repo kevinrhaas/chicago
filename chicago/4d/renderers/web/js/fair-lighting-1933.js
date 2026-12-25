@@ -2,7 +2,8 @@
  * from the special effects. See NIGHT.md for the evidence and estimates.
  * Use the same solar fade as the other Chicago street lamps. */
 import * as THREE from 'three';
-import {onDaylight} from './time-of-day.js';
+import {onDaylight,setYearLight} from './time-of-day.js';
+import {fairLook} from './fair-air-1933.js';
 import {reducedMotion} from './motion.js';
 import {windowGlowFor} from './night-lights.js';
 import {addFigureLamps,addFigureGlow} from './figure-light.js';
@@ -82,17 +83,6 @@ if(uFairLight>0.) {
   } else if(fixture==8.) {
     vec3 gel=.61+.39*cos(uFountain+vec3(0.,2.094,4.189));
     light=gel*mix(.66,1.14,smoothstep(.15,2.2,h)); // fountain
-  } else if(fixture==9.) {
-    // T-4444. Lit rooms behind the glass, not a lit sheet: each pane of
-    // about 1.25 m by a 3.6 m storey holds its own lamps, some brighter, a few
-    // dark, strongest toward the ceiling of each storey. What the glass
-    // shows (the painted atlas, the showroom cars) stays in its own colour.
-    vec2 bay=floor(point.xz*.8+vec2(0.,floor(h/3.6)*7.31));
-    float roll=fract(sin(dot(bay,vec2(12.9898,78.233)))*43758.5453);
-    float room=step(.14,roll)*(.45+.55*fract(roll*7.13));
-    float ceiling=.3+.7*smoothstep(.8,3.3,mod(h,3.6));
-    vec3 lamp=mix(vec3(1.,.74,.48),vec3(1.,.9,.74),fract(roll*3.7));
-    light=lamp*(.005+.1*room*ceiling)+coat*(.02+.045*room);
   } else if(fixture==10.) {
     // The pale body of the thermometer fades toward the top. Only
     // the square shaft below the Religion pinnacle is bright (pp. 103, 147).
@@ -302,7 +292,16 @@ const apronLight=/* glsl */`
     vec2 p=cameraPosition.xz-(vec4(vViewPosition,0.)*viewMatrix).xz;
     vec3 warm=vec3(1.,.81,.55);
     vec3 bounce=vec3(0.);
-    if(p.y>3775.){
+    if(p.y>4425.&&p.y<4712.){
+      // T-4575: the Midway's lit fronts and the globe lamps on standards before
+      // them (the street photograph, MIDWAY.md) spill on the drive and both
+      // walks: strongest down the middle, falling off 16 m either side.
+      vec2 a=vec2(2213.39,4451.94), b=vec2(2219.5,4466.11), c=vec2(2256.24,4558.99),
+           d=vec2(2285.48,4639.61), e=vec2(2312.07,4727.19);
+      float off=min(min(fairSeg(p,a,b),fairSeg(p,b,c)),min(fairSeg(p,c,d),fairSeg(p,d,e)));
+      float ends=smoothstep(4425.,4468.,p.y)*(1.-smoothstep(4672.,4712.,p.y));
+      bounce=warm*ends*(.11*(1.-smoothstep(5.,16.,off))+.04*(1.-smoothstep(0.,7.5,off)));
+    }else if(p.y>3775.){
       float r=length(p-vec2(2044.28,3811.91));
       bounce=warm*.23*(1.-smoothstep(2.,8.,abs(r-25.5)));
     }else if(p.y>3734.){
@@ -376,8 +375,19 @@ const streaks=/* glsl */`
     }
 `;
 
+// Metres from p to the segment a-b, on the ground plane.
+const fairSeg=/* glsl */`
+float fairSeg(vec2 p,vec2 a,vec2 b){
+  vec2 u=b-a, v=p-a;
+  return length(v-u*clamp(dot(v,u)/dot(u,u),0.,1.));
+}
+`;
 const relit=new WeakSet();
 export function nightSurfaces(meshes,water,buildings,ground,confidence){
+  // T-4595. The fair's own evening and night (fair-air-1933.js): context.js calls
+  // this for 1933 alone, so no other year's light is touched. world.js sets the same
+  // look before the first frame.
+  setYearLight(fairLook);
   function patch(mat,key,fn){
     if(!mat||relit.has(mat))return;
     relit.add(mat);
@@ -395,7 +405,7 @@ export function nightSurfaces(meshes,water,buildings,ground,confidence){
     patch(material,'path',shader=>{
       shader.uniforms.uFountain=fountainPhase;
       const hook='#include <emissivemap_fragment>';
-      shader.fragmentShader='uniform float uFairLight,uFountain;\n'+
+      shader.fragmentShader='uniform float uFairLight,uFountain;\n'+fairSeg+
         shader.fragmentShader.replace(hook,hook+apronLight);
     });
   }

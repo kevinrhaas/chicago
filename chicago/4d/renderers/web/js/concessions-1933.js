@@ -5,7 +5,9 @@ import { facadeFrame } from './exhibition-facades-1933.js';
 import { fountainGarden } from './fair-lighting-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { addIslandRailway } from './island-railway-1933.js';
+import { firestoneWall } from './firestone-1933.js';
 import { enchantedPlay1933 } from './enchanted-play-1933.js';
+import { drawFortDearborn } from './fort-dearborn-1933.js';
 
 const cream='#fff0cc', shadow='#342f31', glass='#364c56', red='#b53927';
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
@@ -335,15 +337,12 @@ function firestone(parts,datum,bottom,api) {
   const frame=facadeFrame(datum,api);
   for (const [i,p] of parts.entries()) {
     const h=p.height_m;
-    block(p.pts,bottom,datum+h,i<3?'#366184':cream,p.roof,api);
+    api.slab(p.pts,datum+h,p.roof);
     edges(p.pts,(a,b,j)=>{
       const f=frame(a,b),w=f.w;
-      f.ledge(0,w,h-.31,h,cream,.2);
-      if (w<3) return;
-      f.panel(0,w,.18,3.3,glass,.055);
-      const bays=Math.max(1,Math.round(w/3.45));
-      for(let k=0;k<bays;k++) f.ledge(w*k/bays,w*k/bays+.22,.12,3.4,cream,.14);
-      f.ledge(0,w,3.27,3.55,cream,.65);
+      // T-4602: the walls themselves are in firestone-1933.js.
+      const [e0,n0]=f.xy(0),[e1,n1]=f.xy(w), west=n0-n1;
+      firestoneWall(f,{part:i,garden:i===0 && west>.5*w,entrance:i===0 && j===7},datum,bottom,h,api);
       if (i!==2 || j!==0) return;
       // The north roof overlaps the sign in plan. Raise the board above
       // the 24 ft wing, as in the garden photograph, leaving the mapped
@@ -392,10 +391,12 @@ function playPieces(datum,api) {
   const pipe='#4f5a5c', paint='#2f6f9f', wood='#a8774a', red2='#c0402e', yellow='#e3b23c';
   // The whirl: a low round deck on a post with four push bars.
   {
-    const {e,n,r}=P.whirl, y=at(e,n), deck=ring(e,n,r,light?8:12);
+    // T-4572: the deck is turned in 20 sides on Light and 28 on Full (it was an octagon on a
+    // phone and twelve-sided otherwise), and Light draws the push bars too.
+    const {e,n,r}=P.whirl, y=at(e,n), deck=ring(e,n,r,light?20:28);
     block(deck,y+.28,y+.36,red2,'#d9a25a',api);
-    block(ring(e,n,.12,6),y,y+.95,pipe,pipe,api);
-    if (!light) for (let k=0;k<4;k++) {
+    block(ring(e,n,.12,light?8:10),y,y+.95,pipe,pipe,api);
+    for (let k=0;k<4;k++) {
       const f=turn(e,n,45+90*k);
       box(f,.15,r-.08,-.025,.025,y+.86,y+.91,pipe);
       box(f,r-.13,r-.08,-.025,.025,y+.36,y+.91,pipe);
@@ -444,7 +445,7 @@ function playPieces(datum,api) {
     for (const s of [-1,1]) box(f,s*length/2,s*(length/2-.1),-width/2,width/2,y+bed,y+height,red2,'#9c2f22');
     for (const x of [-length/2+.95,length/2-.95]) for (const s of [-1,1]) {
       const c=f(x,s*(width/2+.06)), rim=[];
-      const count=light?8:14;
+      const count=light?12:18;   // T-4572: was 8 and 14
       for (let k=0;k<count;k++) {
         const t=k*2*Math.PI/count, u=Math.cos(t)*wheel, w=Math.sin(t)*wheel;
         rim.push(f(x+u,s*(width/2+.06)).map((v,i)=>v),y+wheel+w);
@@ -522,227 +523,6 @@ function playground(parts,datum,bottom,api) {
       }
       f.ledge(0,f.w,h-.26,h,'#f6c455',.23);
     });
-  }
-}
-
-// Guide p.128, view across the parade ground toward the pale gable.
-// The corner buildings have a second log stage above the main eaves.
-function fortRoof(pts,c,scale,cap,low,high,roof,frame,api) {
-  const skirt=pts.map(p=>mix(c,p,scale));
-  const {strip,slab,light}=api;
-  edges(skirt,(a,b)=>{
-    const u=cap[skirt.indexOf(a)],v=cap[skirt.indexOf(b)];
-    const n=light?1:Math.ceil((high-low)/.19);
-    const f=frame(a,b);
-    strip(a,b,low-.114,low,'#432f24');
-    for(const point of [b,a,c])api.vertex(point,low-.114,'#503825');
-    for(let j=0;j<n;j++) {
-      const r=j/n,t=(j+1)/n,y=low+(high-low)*r,h=low+(high-low)*t;
-      const p=mix(a,u,r),q=mix(b,v,r);
-      strip(p,q,y,y+.03,'#412e25');
-      strip(p,q,y+.03,h,roof,mix(b,v,t),mix(a,u,t));
-    }
-    if(!light) {
-      const count=Math.max(2,Math.round(f.w/.58));
-      for(let j=0;j<count;j++) {
-        const x=(j+.5)*f.w/count;
-        const p=f.xy(x-.06),q=f.xy(x+.06);
-        const u=f.xy(x-.06,-.48),v=f.xy(x+.06,-.48);
-        strip(p,q,low-.212,low-.114,'#4d3424');
-        strip(u,p,low-.212,low-.114,'#59402e');
-        strip(q,v,low-.212,low-.114,'#59402e');
-        strip(q,p,low-.212,low-.212,'#543c2a',u,v);
-      }
-    }
-  });
-  slab(cap,high,roof);
-}
-
-function fort(parts,datum,bottom,api) {
-  const {strip,slab,light,vertex}=api;
-  const frame=facadeFrame(datum,api);
-  const wood='#764e34', oak='#573b2a', mortar='#dfcba9';
-  const tone=['#916d4c','#775234','#926345','#805b41','#9e7756'];
-  const hearth='#cbb9a4';
-  const logWall=(f,from,to,side)=>{
-    const {w,panel,ledge}=f;
-    const count=Math.max(4,Math.round((to-from)/(light?.41:.245)));
-    const dy=(to-from)/count;
-    for(let k=0;k<count;k++) {
-      const y=from+k*dy,extra=(k+side)%2?.245:.064;
-      const tint=tone[(k*3+side)%tone.length];
-      if(light)panel(-extra,w+extra,y,y+dy*.79,tint,.054);
-      else {
-        ledge(-extra,w+extra,y,y+dy*.79,tint,.083,oak);
-        // Fill the inner cheeks of the projecting log ends.
-        if(extra>.1)for(const x of [-extra,w+extra]) {
-          const p=f.xy(x),q=f.xy(x,-.13),r=f.xy(x<0?0:w,-.13);
-          strip(x<0?q:p,x<0?p:q,datum+y,datum+y+dy*.79,oak);
-          strip(x<0?r:q,x<0?q:r,datum+y,datum+y+dy*.79,wood);
-        }
-      }
-      panel(0,w,y+dy*.79,y+dy-.003,mortar,.04);
-    }
-  };
-  for (const [i,p] of parts.entries()) {
-    const pts=p.pts,c=centre(pts),h=p.height_m;
-    if (i>=7) {
-      block(pts,bottom,datum+h,'#694831','#bd9067',api);
-      edges(pts,(a,b)=>{
-        const f=frame(a,b);
-        if (f.w<1) return;
-        const count=Math.ceil(f.w/(light?.52:.24));
-        const width=f.w/count;
-        for (let k=0;k<count;k++) {
-          const left=k*width;
-          const tint=tone[(k*3+i)%tone.length];
-          f.panel(left,left+width-.024,0,h-.035*(k%3),tint,.064);
-        }
-      });
-      continue;
-    }
-    if(i===6) {
-      // The little pale outbuilding stands between the blockhouse and
-      // the east log range. The guide resolves only its courtyard face.
-      const low=datum+2.96,high=datum+h;
-      block(pts,bottom,low,hearth,hearth,api);
-      const [a,b,d,e]=pts;
-      const ridge=[mix(a,b,.5),mix(d,e,.5)];
-      edges(pts,(u,v,k)=>{
-        if(k%2===0) {
-          vertex(u,low,hearth);vertex(v,low,hearth);vertex(ridge[k/2],high,hearth);
-        } else strip(u,v,low,high,'#b3a18a',ridge[k===1?0:1],ridge[k===1?1:0]);
-        if(k!==2)return;
-        const {w,panel,ledge}=frame(u,v),x=w*.39;
-        ledge(x-.45,x+.45,0,1.95,'#e2ceac',.07);
-        panel(x-.38,x+.38,0,1.86,shadow,.082);
-        panel(x-.19,x+.19,2.58,3.07,oak,.074);
-        ledge(x-.26,x+.26,2.51,2.58,hearth,.11);
-      });
-      continue;
-    }
-    const tower=i<2, eave=tower?4.54:4.22;
-    const upper=tower?pts.map(v=>mix(c,v,1.098)):pts;
-    block(pts,bottom,datum+eave,wood,wood,api);
-    if(tower) {
-      block(upper,datum+2.24,datum+eave,oak,wood,api);
-      edges(upper,(a,b)=>{
-        for(const point of [b,a,c])vertex(point,datum+2.24,oak);
-      });
-    }
-    edges(pts,(a,b,k)=>{
-      const f=frame(a,b),w=f.w;
-      logWall(f,0,tower?2.24:eave,k);
-      if(tower) {
-        const g=frame(mix(c,a,1.098),mix(c,b,1.098));
-        logWall(g,2.24,eave,k);
-        g.ledge(-.12,g.w+.12,2.22,2.36,oak,.14);
-        if(k===2)f.ledge(w*.5-.68,w*.5+.68,0,2.1,oak,.105);
-        return;
-      }
-      const bays=Math.max(1,Math.floor(w/2.8));
-      for(let j=0;j<2;j++) for(let t=0;t<bays;t++) {
-        const x=w*(t+.5)/bays;
-        const door=j===0 && bays>1 && (t===0 || (bays>2&&t===bays-1));
-        const y=door?.055:.68+2.1*j,top=door?1.91:y+.92;
-        f.ledge(x-.49,x+.49,y-.04,top+.08,'#bd9d7e',.114,oak);
-        f.panel(x-.4,x+.4,y,top,shadow,.135);
-        if(!light) {
-          f.ledge(x-.59,x+.59,top+.05,top+.13,wood,.19,oak);
-          if(door)continue;
-          f.ledge(x-.53,x+.53,y-.075,y,'#b78458',.18,oak);
-          for(const sign of [-1,1]) {
-            const m=x+sign*.73;
-            f.panel(m-.19,m+.19,y-.04,top+.04,oak,.107);
-            for(const v of [y+.12,top-.14])f.panel(m-.19,m+.19,v,v+.053,wood,.13);
-            f.panel(x+sign*.13-.016,x+sign*.13+.016,y,top,mortar,.15);
-          }
-          f.panel(x-.4,x+.4,y+.45,y+.49,mortar,.15);
-        }
-      }
-    });
-    const cap=pts.map((v,j)=>tower ? mix(c,v,.43) : mix(c,mix(v,pts[3-j],.48),.61));
-    const high=datum+(tower?5.61:h);
-    fortRoof(pts,c,tower?1.208:1.13,cap,datum+eave,high,p.roof,frame,api);
-    if(tower) {
-      // The guide shows a second, smaller hipped silhouette.
-      const drum=pts.map(v=>mix(c,v,.369));
-      block(drum,high,datum+h+.65,wood,wood,api);
-      edges(drum,(a,b,k)=>logWall(frame(a,b),5.61,h+.65,k));
-      const peak=drum.map(v=>mix(c,v,.14));
-      fortRoof(drum,c,1.14,peak,datum+h+.65,datum+h+1.35,p.roof,frame,api);
-    } else {
-      const [x,n]=c;
-      for(let k=0;k<6;k++) {
-        const r=k===5?.342:.28;
-        const y=datum+h-.122+k*.134;
-        block([[x-r,n-r],[x+r,n-r],[x+r,n+r],[x-r,n+r]],y,y+.134,
-          k%2?hearth:'#bda88c',oak,api);
-      }
-    }
-  }
-  // The 70-foot mast and the fifteen stripes of the replica period flag.
-  const e=2295.2,n=-4515.6,top=datum+21.336;
-  const foot=ring(e,n,.565,12);
-  api.walkEdges(parts[6],[...parts[6].pts,parts[6].pts[0]],[...foot,foot[0]]);
-  block(foot,bottom,datum+1.59,wood,wood,api);
-  edges(foot,(a,b,k)=>{
-    const f=frame(a,b);
-    for(let j=0;j<2;j++)f.panel(j*f.w*.5,(j+1)*f.w*.5-.009,.08,1.57,tone[(k+j)%tone.length],.012);
-  });
-  for(const h of [.13,1.43])block(ring(e,n,.6,12),datum+h,datum+h+.104,oak,oak,api);
-  // A dark square with light edging surrounds the mast in the guide.
-  // Align its edges to the log buildings and keep the whole lawn walkable.
-  const along=frame(parts[2].pts[1],parts[2].pts[0]);
-  const yard=(x,z)=>along.xy(x,z).map((v,i)=>v-parts[2].pts[1][i]+[e,n][i]);
-  const grass=[yard(-8,-8),yard(-8,8),yard(8,8),yard(8,-8)];
-  block(grass,bottom,datum+.105,hearth,'#697442',api);
-  api.decks.push({id:'fort_dearborn_1933:lawn',kind:'terrace',noFall:true,pts:grass,y:datum+.105});
-  edges(grass,(a,b)=>{
-    const m=light?8:28;
-    for(let j=0;j<m;j++) {
-      const u=mix(a,b,j/m),v=mix(a,b,(j+1)/m);
-      block([u,v,mix([e,n],v,.98),mix([e,n],u,.98)],datum+.105,datum+.116,hearth,j%3?hearth:'#bda88c',api);
-    }
-  });
-  const rim=ring(e,n,2.53,light?16:32);
-  block(rim,bottom,datum+.112,'#bda88c','#bda88c',api);
-  edges(rim,(a,b,j)=>{
-    const u=mix([e,n],a,.92),v=mix([e,n],b,.92);
-    block([a,b,v,u],datum+.112,datum+.129,hearth,j%2?hearth:'#bda88c',api);
-  });
-  api.decks.push({id:'fort_dearborn_1933:circle',kind:'terrace',noFall:true,pts:rim,y:datum+.112});
-  block(ring(e,n,.123,8),bottom,top,'#ae895d',cream,api);
-  if(!light) {
-    const base=ring(e+.41,n,.018,4),head=ring(e+.115,n,.018,4);
-    edges(base,(a,b,k)=>strip(a,b,datum+1.55,top-.18,oak,head[(k+1)%4],head[k]));
-  }
-  if (api.flags) return api.flags.fly([e,n],top-.18,4.3,2.25,cream,{sheet:2});
-  const segments=light?4:12;
-  for(let i=0;i<segments;i++) {
-    const xy=t=>[e+t*4.3,n+.27*Math.sin(8*t)];
-    const a=i/segments,b=(i+1)/segments;
-    for(let j=0;j<15;j++) {
-      const tint=i<segments*.4&&j<8?'#284769':j%2?cream:'#b14739';
-      const y=top-.18-j*.15;
-      strip(xy(a),xy(b),y-.15,y,tint);
-      strip(xy(b),xy(a),y-.15,y,tint);
-    }
-  }
-  if (!light) for (let i=0;i<5;i++) for (let j=0;j<3;j++) {
-    const t=.041+i*.077, x=e+t*4.3, z=n+.27*Math.sin(8*t);
-    const y=top-.38-j*.39;
-    for (const side of [-1,1]) {
-      const star=Array.from({length:10},(_,k)=>{
-        const angle=k*Math.PI/5,r=k%2===0?.108:.047;
-        return [[x+Math.sin(angle)*r,z+side*.065],y+Math.cos(angle)*r];
-      });
-      for (let k=0;k<10;k++) {
-        api.vertex([x,z+side*.065],y,cream);
-        api.vertex(...star[side===1?k:(k+1)%10],cream);
-        api.vertex(...star[side===1?(k+1)%10:k],cream);
-      }
-    }
   }
 }
 
@@ -861,6 +641,6 @@ export function drawConcession(record,datum,bottom,api) {
     case 'time_fortune_1933': return publishers(...args);
     case 'firestone_1933': return firestone(...args);
     case 'enchanted_island': return playground(...args);
-    case 'fort_dearborn_1933': return fort(...args);
+    case 'fort_dearborn_1933': return drawFortDearborn(record,datum,bottom,api);
   }
 }

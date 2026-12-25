@@ -1,0 +1,54 @@
+{
+ "id": "1871-ball-game",
+ "year": 1871,
+ "seconds": 7,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.08,
+ "what": "White Stockings v Boston in play, stand full: low drone push in from short centre field toward the plate, rising to show the packed stand.",
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:1157,local_n:-297,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('16:20',{date:'1871-09-29'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); const __T = window.__ballTarget ?? 418.6; const BG = api.ballGame; for (let k = 0; k < 300 && !BG.plan; k++) { BG.update(1); await new Promise(r => setTimeout(r, 50)); } if (!BG.plan) throw Error('no ball plan'); let __c = BG.snapshot().clock; const L = BG.plan.loop; if (__c > __T) { let n = Math.ceil((L.to - __c) / 0.05) + 2; for (let i = 0; i < n; i++) BG.update(0.05); __c = BG.snapshot().clock; } { let n = Math.max(0, Math.round((__T - __c) / 0.05)); for (let i = 0; i < n; i++) BG.update(0.05); } for (let i = 0; i < 30; i++) { api.step(); } window.__ballClock = BG.snapshot().clock; return {ball: window.__ballClock, g0, t: api.timeOfDay.current, ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap};",
+ "keys": [
+  {
+   "e": 1222.0,
+   "n": -364.0,
+   "alt": 3.0,
+   "look": [
+    1160.0,
+    -300.0,
+    2.0
+   ]
+  },
+  {
+   "e": 1211.0,
+   "n": -352.0,
+   "alt": 6.5,
+   "look": [
+    1161.0,
+    -297.0,
+    2.5
+   ]
+  },
+  {
+   "e": 1199.0,
+   "n": -340.0,
+   "alt": 10.5,
+   "look": [
+    1162.5,
+    -293.0,
+    3.0
+   ]
+  },
+  {
+   "e": 1187.0,
+   "n": -329.0,
+   "alt": 15.0,
+   "look": [
+    1164.0,
+    -288.0,
+    4.0
+   ]
+  }
+ ],
+ "start": "for (let i = 0; i < 24; i++) { window.__film.advance(1000 / 24); api.step(); } return 'warm 1 s';"
+}

@@ -640,14 +640,18 @@ export function createCustom(building, ground, confidence, detail) {
       // monument was already given. The bronze doughboy on top was added in 1936 and is left
       // off. The figures in the reliefs (a soldier, a mother, Columbia) are not modelled: each
       // niche shows its bronze ground only, rather than a figure made of boxes.
-      const granite = 0xe6e3da, deep = 0xd3cfc2, flute = 0xc2bdb0, bronze = 0x719197, paving = 0xb9b3a6;
+      // T-4572: the bronze is statuary brown in a raised bronze frame (it was a blue-grey
+      // that read as glass); the drum and base are turned in 32 sides on Light and 48 on Full
+      // (16 and 32) and the paving in 48 (12 and 20). The reliefs still wait for a photograph
+      // of each panel that may be built from (VICTORY section of SOUTH-LANDMARKS.md).
+      const granite = 0xe6e3da, deep = 0xd3cfc2, flute = 0xc2bdb0, bronze = 0x89674b, bronzeDark = 0x453a31, paving = 0xb9b3a6;
       const [e, n] = centroid(building.parts[0].pts);
-      const K = light ? 16 : 32, R = 1.54, back = 1.12, y0 = 2.9, y1 = 6.95;
+      const K = light ? 32 : 48, R = 1.54, back = 1.12, y0 = 2.9, y1 = 6.95;
       const ang = i => 2 * Math.PI * (i - .5) / K;   // segment i spans ang(i)..ang(i + 1)
       const at = (q, r, y) => P(e + r * Math.cos(q), n + r * Math.sin(q), y);
       const axis = y => P(e, n, y);
       // The niches face the four points of the compass (the NR form's four plaques).
-      const niche = i => { const c = (ang(i) + ang(i + 1)) / 2, d = Math.abs(((c + Math.PI / 4) % (Math.PI / 2)) - Math.PI / 4); return d < Math.PI * (light ? .19 : .16); };
+      const niche = i => { const c = (ang(i) + ang(i + 1)) / 2, d = Math.abs(((c + Math.PI / 4) % (Math.PI / 2)) - Math.PI / 4); return d < Math.PI * (light ? .16 : .19); };
       const band = (r, ya, yb, tint, ra = r) => {
         for (let i = 0; i < K; i++) quad(at(ang(i), ra, ya), at(ang(i + 1), ra, ya), at(ang(i + 1), r, yb), at(ang(i), r, yb), tint, axis((ya + yb) / 2));
       };
@@ -657,7 +661,7 @@ export function createCustom(building, ground, confidence, detail) {
       const annulus = (r0, r1, y, tint, up = true) => {
         for (let i = 0; i < K; i++) quad(at(ang(i), r0, y), at(ang(i + 1), r0, y), at(ang(i + 1), r1, y), at(ang(i), r1, y), tint, axis(y + (up ? -1 : 1)));
       };
-      prism(ring(e, n, 6.2, light ? 12 : 20), -.4, .06, paving);
+      prism(ring(e, n, 6.2, 48), -.4, .06, paving);
       // The base: a plain cylinder with a joint a third of the way up, a moulded top and the step.
       band(2.32, -.4, 1.62, granite); annulus(2.32, 2.38, 1.62, granite); band(2.38, 1.62, 1.74, granite);
       if (!light) band(2.33, .5, .53, deep);
@@ -675,6 +679,14 @@ export function createCustom(building, ground, confidence, detail) {
         const B = (k, y) => P(e + d[0] * dist + l[0] * k * half, n + d[1] * dist + l[1] * k * half, y);
         const inner = P(e + d[0] * (dist - 1), n + d[1] * (dist - 1), (y0 + y1) / 2);
         quad(B(-1, y0), B(1, y0), B(1, y1), B(-1, y1), bronze, inner);
+        {
+          // The frame: a flat bronze fillet standing 3 cm off the ground of the relief.
+          const F = (k, y) => P(e + d[0] * (dist + .03) + l[0] * k * half, n + d[1] * (dist + .03) + l[1] * k * half, y), w = .1, f = 1 - w / half;
+          quad(F(-1, y0), F(-f, y0), F(-f, y1), F(-1, y1), bronzeDark, inner);
+          quad(F(f, y0), F(1, y0), F(1, y1), F(f, y1), bronzeDark, inner);
+          quad(F(-f, y0), F(f, y0), F(f, y0 + w), F(-f, y0 + w), bronzeDark, inner);
+          quad(F(-f, y1 - w), F(f, y1 - w), F(f, y1), F(-f, y1), bronzeDark, inner);
+        }
         quad(B(-1, y0), at(q0, R, y0), at(q0, R, y1), B(-1, y1), granite, P(...[e + d[0] * dist - l[0] * (half + .2), n + d[1] * dist - l[1] * (half + .2)], (y0 + y1) / 2));
         quad(B(1, y0), at(q1, R, y0), at(q1, R, y1), B(1, y1), granite, P(...[e + d[0] * dist + l[0] * (half + .2), n + d[1] * dist + l[1] * (half + .2)], (y0 + y1) / 2));
         // The sill and the head: the arc of the opening back to the relief.

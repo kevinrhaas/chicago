@@ -236,10 +236,10 @@ const { standaloneExpressionPool } = expressionTestScope(engine, THREE);
 function engineScope() {
   const code = [constants, park, lid, choose, mend].join('\n').replace(/^export /gm, '');
   // T-4325: update() keeps a body's world matrices (human-world-matrices.js); these bodies have no bones to keep.
-  return new Function('THREE', 'standaloneExpressionPool', 'setUltraHairQuality', 'rememberWorldMatrices', 'rememberWorldMatrix', `${code}
+  return new Function('THREE', 'standaloneExpressionPool', 'setUltraHairQuality', 'setUltraExpressionBudget', 'rememberWorldMatrices', 'rememberWorldMatrix', `${code}
     return { setBudget: setHumanPeopleBudget,
       update: function (dt, cameraPosition, visualDt = dt) {${update}},
-      prune: function (all = false) {${prune}} };`)(THREE, standaloneExpressionPool, () => null, () => 0, () => 0);
+      prune: function (all = false) {${prune}} };`)(THREE, standaloneExpressionPool, () => null, () => false, () => 0, () => 0);
 }
 
 /** A drawn figure whose level loads at once (the old one parked, as show() parks it). */

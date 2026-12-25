@@ -13,8 +13,9 @@
 //    standing body's legs, a third of its points, went through it);
 //  - the layer: a seated row on Full is drawn on the seated frame at the seat's reference (its whole
 //    figure's standY) as a middle body and as a card (the seated picture, baked from the seated frame);
-//    a built figure in a held sitting posture too; on Light and Balanced, a standing body set to the hip
-//    as before, and their atlas bytes unchanged;
+//    a built figure in a held sitting posture too; since round 7 the same on Light and Balanced off the
+//    memory diet; on the diet (every phone, every weak computer), a standing body set to the hip as
+//    before, and its atlas bytes unchanged;
 //  - a cost log: the seated height at 30, 50, 70 and 110 m, and what Full pays in atlas and VAT bytes.
 // What this cannot show: pixels. How the seated picture and frame read on a real display at 4K, in a
 // lateral pan and follow, needs a GPU and a person's eye; see the PR for what remains open.
@@ -154,7 +155,7 @@ ok(POSTURES.bench.planted === 'seat', 'the whole figure on a bench stands on its
 const full = cardLayout('full'), fullBefore = { ...full, poses: full.poses - 1, cols: (full.poses - 1) * CARD_YAWS };
 ok(full.seat === full.frames.length && full.poses === full.frames.length + 1, `Full has a seated picture after its walk (pose ${full.seat} of ${full.poses})`);
 ok(full.frames.slice(1).join() === '0,1,2,3,4,5,6,7', "and the walk's eight are where they were");
-for (const [tier, opts] of [['balanced', {}], ['light', {}], ['full', { compact: true }], ['full', { maxTexture: 2048 }]]) {
+for (const [tier, opts] of [['balanced', { compact: true }], ['light', { compact: true }], ['full', { compact: true }], ['full', { maxTexture: 2048 }]]) {
   const lay = cardLayout(tier, { run: true, ...opts });
   ok(lay.seat === 0 && lay.poses === 3, `${tier}${opts.compact ? ' on the memory diet' : opts.maxTexture ? ' on a narrow GPU' : ''}: no seated picture, the three poses`);
   const [cw, ch] = CARD_CELL[tier];
@@ -165,7 +166,7 @@ ok(atlasGrowth13 > 0 && atlasGrowth13 < 1.5 * 1048576, `Full pays ${(atlasGrowth
 const vatPer = [...bodies.values()].map((b) => b.vatBytes);
 
 // ── the layer ──────────────────────────────────────────────────────────────────────────────────
-async function layerTrial(tier) {
+async function layerTrial(tier, compact = false) {
   const asset = ids[0];
   const assets = { acquire: () => Promise.resolve(gltfs.get(asset)), release() {} };
   const renders = [];
@@ -182,7 +183,7 @@ async function layerTrial(tier) {
   const actor = (id, e, n, posture, standY) => ({ id, personId: id, e, n, heading: 180, standY, posture, state: 'seated', inRange: false, instance: { scene: '1904', appearance: { asset_id: asset } } });
   const bench = actor('bench-mid', 6, 70, { kind: 'bench', w: 1, to: 1 }, 0.5), ground = actor('ground-far', -8, 240, { kind: 'sit', w: 1, to: 1 }, null);
   const humans = { actors: [bench, ground], assets, shown: true };
-  const layer = crowd.createCrowd({ renderer, humans, days, tier, scene: '1904', heightAt: () => 0 });
+  const layer = crowd.createCrowd({ renderer, humans, days, tier, compact, scene: '1904', heightAt: () => 0 });
   layer.addSource({ outdoors: () => rows.map((r) => ({ ...r, d: r.at.n })) });
   const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 3000);
   camera.position.set(0, 1.6, 0); camera.lookAt(0, 1.6, -100); camera.updateMatrixWorld();
@@ -208,11 +209,13 @@ async function layerTrial(tier) {
   return out;
 }
 
-{
-  const t = await layerTrial('full');
+// T-4319 round 7: every detail off the memory diet sits (Light and Balanced on a desktop turned down).
+for (const tier of ['full', 'balanced', 'light']) {
+  const t = await layerTrial(tier);
   const body = bodies.get(ids[0]);
-  const lay = cardLayout('full');
-  ok(t.census.cardPoses?.seat === lay.seat, `Full's layer bakes a seated picture (${JSON.stringify(t.census.cardPoses)})`);
+  const lay = cardLayout(tier);
+  const T = tier[0].toUpperCase() + tier.slice(1);
+  ok(t.census.cardPoses?.seat === lay.seat && lay.seat > 0, `${T}'s layer bakes a seated picture (${JSON.stringify(t.census.cardPoses)})`);
   ok(t.census.seated === 4, `all four seated people are seated (${t.census.seated})`);
   for (const k of ['sit-mid', 'sit-far', 'bench-mid', 'ground-far']) ok(t.by(k)?.seat === 'seat', `${k}: on the seated frame (${JSON.stringify(t.by(k))})`);
   const mid = t.at(t.mids, 0, 60);
@@ -230,13 +233,14 @@ async function layerTrial(tier) {
   ok(t.renders.filter((r) => r.frame === body.seatFrame).length === 2 * CARD_YAWS, 'and only they');
   // Projected height of a seated adult (head over the feet, the hanging shins included) at 4K and 1080p.
   const sh = log.find((r) => r.body === ids[0]).seatedHeight, px = (d, rows) => (sh / (2 * d * Math.tan((62 * Math.PI) / 360))) * rows;
-  for (const d of [30, 50, 70, 110]) log.push({ check: 'seated-cost', tier: 'full', metres: d, seatedPx4k: +px(d, 2160).toFixed(1), seatedPx1080: +px(d, 1080).toFixed(1),
-    drawn: d < crowd.MID.full[1] ? 'middle body on its seated frame' : 'seated card' });
+  for (const d of [30, 50, 70, 110]) log.push({ check: 'seated-cost', tier, metres: d, seatedPx4k: +px(d, 2160).toFixed(1), seatedPx1080: +px(d, 1080).toFixed(1),
+    drawn: d < crowd.MID[tier][0] ? 'whole figure' : d < crowd.MID[tier][1] ? 'middle body on its seated frame' : 'seated card' });
   t.layer.dispose();
 }
-for (const tier of ['balanced', 'light']) {
-  const t = await layerTrial(tier);
-  ok(t.census.cardPoses?.seat === 0 && t.census.cardPoses?.poses === 3, `${tier}: no seated picture, three poses`);
+// On the memory diet (every phone, every weak computer) at any detail: a standing body set to the hip.
+for (const tier of ['balanced', 'light', 'full']) {
+  const t = await layerTrial(tier, true);
+  ok(t.census.cardPoses?.seat === 0 && t.census.cardPoses?.poses === 3, `${tier} on the memory diet: no seated picture, three poses`);
   ok(t.census.seated === 4, `${tier}: the same four seated (${t.census.seated})`);
   for (const k of ['sit-mid', 'sit-far', 'bench-mid', 'ground-far']) ok(t.by(k)?.seat === 'sunk', `${tier} ${k}: a standing body set into the seat (${t.by(k)?.seat})`);
   const mid = t.at(t.mids, 0, 60);
@@ -248,9 +252,10 @@ for (const tier of ['balanced', 'light']) {
   ok(t.renders.every((r) => Math.abs(r.y - 1) < 1e-6), `${tier}: no picture baked lower: the atlas is the one it was`);
   t.layer.dispose();
 }
-log.push({ check: 'memory', fullAtlasMiBAdded13: +(atlasGrowth13 / 1048576).toFixed(3), lightBalancedAtlasMiBAdded: 0,
+const addedOffDiet = (tier) => { const l = cardLayout(tier), d = cardLayout(tier, { compact: true }); return +((cardAtlasBytes(l, 13) - cardAtlasBytes(d, 13)) / 1048576).toFixed(3); };
+log.push({ check: 'memory', fullAtlasMiBAdded13: +(atlasGrowth13 / 1048576).toFixed(3), balancedAtlasMiBAdded13OffDiet: addedOffDiet('balanced'), lightAtlasMiBAdded13OffDiet: addedOffDiet('light'), memoryDietAtlasMiBAdded: 0,
   fullVatBytesAddedPerBody: [...bodies.entries()].map(([id, b]) => ({ id, bytes: b.vatBytes - log.find((r) => r.body === id).vatBytesWithoutSeat })),
-  vatAddedLightBalanced: 0, vatBytesWithSeat: vatPer });
+  vatAddedOnMemoryDiet: 0, vatBytesWithSeat: vatPer });
 for (const b of bodies.values()) { b.geometry.dispose(); b.vat.dispose(); }
 for (const row of log) console.log(JSON.stringify(row));
 console.log(`test_crowd_seated: PASS (${checks} checks)`);

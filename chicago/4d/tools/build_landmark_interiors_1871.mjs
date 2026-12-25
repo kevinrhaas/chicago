@@ -73,10 +73,24 @@ function crosbys() {
   const Z_SHOP = -12, Z_FOYER = -8, Z_ARM = 9, Z_PROSC = 13;
   // The scene rooms open at floor level. Six steps on each side reach the boards.
   const STAGE_M = 1.1;
-  const wellPoly = [[WELL, Z_PROSC], [-WELL, Z_PROSC], [-WELL, 1], [-7.5, -1], [-4.5, -2], [4.5, -2], [7.5, -1], [WELL, 1]];
-  // the tiers' inner edge, from the west arm's end round the back of the house to the east arm's
-  const front = [[WELL, Z_ARM], [WELL, 1], [7.5, -1], [4.5, -2], [-4.5, -2], [-7.5, -1], [-WELL, 1], [-WELL, Z_ARM]];
-  const tierPoly = [[SIDE, Z_ARM], ...front, [-SIDE, Z_ARM], [-SIDE, Z_FOYER], [SIDE, Z_FOYER]];
+  // The house is a horseshoe: Leslie's (1866) sweeps each circle round the back of the parquet in
+  // one curve and runs its arms straight to the boxes. The curve's own radii are not given: half an
+  // ellipse from arm to arm, its back where the well's back stood (reconstructed).
+  const SHOE = { z: 3, back: -2, sides: 8 };
+  const shoe = Array.from({ length: SHOE.sides + 1 }, (_, i) => {
+    const t = Math.PI * i / SHOE.sides;
+    return [i === SHOE.sides ? -WELL : WELL * Math.cos(t), SHOE.z - (SHOE.z - SHOE.back) * Math.sin(t)];
+  });
+  /** The well's half width at z (the parquet's rows stop inside it). */
+  const shoeHalf = (z) => (z >= SHOE.z ? WELL : WELL * Math.sqrt(Math.max(0, 1 - ((SHOE.z - z) / (SHOE.z - SHOE.back)) ** 2)));
+  const wellPoly = [[WELL, Z_PROSC], [-WELL, Z_PROSC], ...shoe.slice().reverse()];
+  // the tiers' inner edge, from the west arm's end round the back of the house to the east arm's.
+  // Leslie's (1866) stops each circle short of the stack of boxes, the upper shorter than the lower,
+  // with a tall panelled wall between (crosby-decor.mjs draws its panels): ARM is each level's end
+  const ARM = [Z_ARM, 7, 5];
+  const frontAt = (L) => [[WELL, ARM[L]], ...shoe, [-WELL, ARM[L]]];
+  const tierAt = (L) => [[SIDE, ARM[L]], ...frontAt(L), [-SIDE, ARM[L]], [-SIDE, Z_FOYER], [SIDE, Z_FOYER]];
+  const front = frontAt(0), tierPoly = tierAt(0);
   const frontL = [[-SPLIT, F], [SPLIT, F], [SPLIT, Z_SHOP], [SIDE, Z_SHOP], [SIDE, Z_FOYER], [-SIDE, Z_FOYER], [-SIDE, Z_SHOP], [-SPLIT, Z_SHOP]];
 
   const rooms = [], portals = [], stairs = [], seats = [];
@@ -118,8 +132,8 @@ function crosbys() {
     }
   }
   // --- levels 1 and 2: the balcony circle and family circle round the well, the front rooms
-  room('dress_circle', 1, 'theatre_tier', tierPoly, { height_m: CEIL[1] }, { label: 'Balcony circle', ...src('inferred', [LESLIE]) });
-  room('family_circle', 2, 'theatre_tier', tierPoly, { height_m: CEIL[2] }, { label: 'Family circle', ...src('inferred', [LESLIE]) });
+  room('dress_circle', 1, 'theatre_tier', tierAt(1), { height_m: CEIL[1] }, { label: 'Balcony circle', ...src('inferred', [LESLIE]) });
+  room('family_circle', 2, 'theatre_tier', tierAt(2), { height_m: CEIL[2] }, { label: 'Family circle', ...src('inferred', [LESLIE]) });
   room('saloon', 1, 'theatre_saloon', frontL, { form: 'coved', height_m: CEIL[1], cove_m: 0.35 });
   // T-4087: the offices over the saloon, off a hall behind them; the partitions stand between the
   // Washington Street windows
@@ -165,7 +179,8 @@ function crosbys() {
   for (let L = 1; L <= 2; L++) {
     const tier = L === 1 ? 'dress_circle' : 'family_circle', below = L === 1 ? 'saloon' : 'office_hall';
     // the circle's front: a balustrade over the parquet
-    for (let i = 0; i < front.length - 1; i++) portal('void', tier, 'parquet', [front[i], front[i + 1]], { sill_m: 0.95, head_m: CEIL[L], ...src('inferred', [LESLIE]) });
+    const edge = frontAt(L);
+    for (let i = 0; i < edge.length - 1; i++) portal('void', tier, 'parquet', [edge[i], edge[i + 1]], { sill_m: 0.95, head_m: CEIL[L], ...src('inferred', [LESLIE]) });
     door(below, tier, [[4.4, Z_FOYER], [6, Z_FOYER]]);
     door(below, tier, [[-6, Z_FOYER], [-4.4, Z_FOYER]]);
   }
@@ -228,11 +243,14 @@ function crosbys() {
   // The Tribune counts 350 crimson chairs. Reconstruct their rows with
   // a central aisle and shorter ranks at the curved rear of the parquet.
   const SEAT = { piece: 'settee', d: 0.5, rowM: 0.95, h: 0.9 };
-  const ranks = [11, 13, 14, 15, 15, 15, 15, 15, 15, 15, 16, 16];
+  // 350 chairs (the Tribune's count): sixteen a side in a full row, fewer where the horseshoe closes
+  const ranks = [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15];
   for (const [row, count] of ranks.entries()) {
-    for (const side of [-1, 1]) for (let i = 0; i < count; i++) {
+    // a row holds what the horseshoe leaves it: its back corners stand clear of the well's curve
+    const zr = -1.1 + row * SEAT.rowM, fits = Math.floor((shoeHalf(zr - 0.26) - 0.2 - 0.94 - 0.235) / 0.48) + 1;
+    for (const side of [-1, 1]) for (let i = 0; i < Math.min(count, fits); i++) {
       seats.push({ id: 'parquet_chair_' + seats.length, room: 'parquet', group: 'seating',
-        piece: 'parlor_chair', anchor: 'centre', at: [r3(side * (0.94 + i * 0.48)), r3(-1.1 + row * SEAT.rowM)],
+        piece: 'parlor_chair', anchor: 'centre', at: [r3(side * (0.94 + i * 0.48)), r3(zr)],
         floor_m: 0, facing_deg: 90, footprint: [0.47, 0.52], height_m: 0.92, blocks: true,
         tags: ['chair', 'upholstered'], grade: 'reconstructed', sources: [TRIBUNE], basis: 'reconstructed' });
     }
@@ -251,7 +269,7 @@ function crosbys() {
     }
   };
   // the parquet circle and the two circles: rows behind the front, the arms' rows facing in
-  const tierRows = (rid, floor_m, rows) => {
+  const tierRows = (rid, floor_m, rows, arm = Z_ARM) => {
     for (let k = 0; k < rows; k++) {
       const z = -2.9 - k * SEAT.rowM;
       seat(rid, floor_m, -SIDE + 1.2, -2.6, z, 90);
@@ -259,12 +277,12 @@ function crosbys() {
     }
     for (const side of [1, -1]) for (let k = 0; k < Math.min(rows, 3); k++) {
       const x = side * (WELL + 0.9 + k * SEAT.rowM);
-      seat(rid, floor_m, 1.6, Z_ARM - 0.8, x, side > 0 ? 180 : 0);
+      seat(rid, floor_m, 1.6, arm - 0.8, x, side > 0 ? 180 : 0);
     }
   };
   tierRows('parquet_circle', 0, 3);
-  tierRows('dress_circle', levels[1].floor_m, 4);
-  tierRows('family_circle', levels[2].floor_m, 4);
+  tierRows('dress_circle', levels[1].floor_m, 4, ARM[1]);
+  tierRows('family_circle', levels[2].floor_m, 4, ARM[2]);
 
   // T-4087: the gallery, the studios and the offices. Settees down the gallery's middle and the
   // dealer's desk by its door; the studios' couches and shelves (their easels and model stands are

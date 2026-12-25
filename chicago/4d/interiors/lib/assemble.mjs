@@ -28,6 +28,7 @@ import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
 import { drawGuestDecor } from './hotel-guest-decor.mjs';
+import { drawHotelPublicDecor } from './hotel-public-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 import { drawCrosbyRoomsDecor } from './crosby-rooms-decor.mjs';
@@ -98,8 +99,10 @@ function ceilingRoses(B, plan, r, cls, y0, regions, stairs) {
         const uv = [point(a, lo), point(a, hi), point(b, hi), point(b, lo)];
         const pts = uv.map(([u, v], k) => [u, y0 + top - (k < 2 ? da : db), v]);
         const slope = (da - db) / ((b - a) * Math.cos((hi - lo) / 2)), n = Math.hypot(1, slope);
+        // each corner takes the turned moulding's own normal at its angle, so the rose shades round
+        const turned = (t) => { const s = (da - db) / (b - a), l = Math.hypot(1, s); return [s * Math.cos(t) / l, -1 / l, s * Math.sin(t) / l]; };
         B.poly(cls, r.level, pts, uv, [slope * Math.cos(mid) / n, -1 / n, slope * Math.sin(mid) / n],
-          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1]);
+          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1], 0, 0, [turned(lo), turned(hi), turned(hi), turned(lo)]);
       }
     }
   }
@@ -251,6 +254,19 @@ export function ceilingAt(regions, x, z) {
   return valueIn(regionAt(regions, x, z), x, z);
 }
 
+/**
+ * A storey's plaster cove shades as the hollow curve it is, not as a flat slope: at its foot it
+ * faces the room as the wall does, at its head it faces down as the ceiling does (2026-12-24).
+ */
+function coveNormals(ceiling, plane, poly) {
+  const g = Math.hypot(plane[0], plane[1]), { form, height_m, cove_m } = ceiling ?? {};
+  if (form !== 'coved' || g < 1e-6) return null;
+  return poly.map(([x, z]) => {
+    const t = Math.max(0, Math.min(1, (height_m - planeAt(plane, x, z)) / cove_m)) * (Math.PI / 2);
+    return [plane[0] / g * Math.sin(t), -Math.cos(t), plane[1] / g * Math.sin(t)];
+  });
+}
+
 /** Split convex pieces by the regions and planes of a ceiling: [{ poly, plane, region }]. */
 function ceilingPieces(pieces, regions) {
   const out = [];
@@ -306,17 +322,24 @@ class Builder {
     if (!p) this.parts.set(key, (p = { cls, level, cell, pos: [], nor: [], uv: [], idx: [], tag: [] }));
     return p;
   }
-  /** A convex polygon of 3D points facing `normal`, drawn as a fan. */
-  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0) {
+  /**
+   * A convex polygon of 3D points facing `normal`, drawn as a fan. `normals` (one a point, unit)
+   * shades a facet of a round thing as the curve it stands for (a column's shaft, an engine's
+   * cylinder: the 1871 smooth sweep, 2026-12-24); the winding is still taken from `normal`.
+   * `tint` is one colour, or a colour a point (a drape's folds, light on the ridge and dark in the fall).
+   */
+  poly(cls, level, pts, uvs, normal, tag, tint = null, pattern = 0, finish = 0, normals = null) {
     // drop a corner within 10 µm of the line of its neighbours: a float32 sliver's winding is noise
     pts = pts.slice(); uvs = uvs.slice();
+    if (normals) normals = normals.slice();
+    const tints = Array.isArray(tint?.[0]) ? tint.slice() : null;
     for (let i = 0; pts.length >= 3 && i < pts.length;) {
       const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
       const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], el = Math.hypot(ex, ey, ez);
       const wx = b[0] - a[0], wy = b[1] - a[1], wz = b[2] - a[2];
       const off = el < 1e-9 ? Math.hypot(wx, wy, wz)
         : Math.hypot(wy * ez - wz * ey, wz * ex - wx * ez, wx * ey - wy * ex) / el;
-      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); i = 0; } else i++;
+      if (off < 1e-5) { pts.splice(i, 1); uvs.splice(i, 1); normals?.splice(i, 1); tints?.splice(i, 1); i = 0; } else i++;
     }
     if (pts.length < 3) return;
     // wind it so its face looks along `normal` (three draws counter-clockwise as the front)
@@ -326,15 +349,18 @@ class Builder {
       gx += (a[1] - b[1]) * (a[2] + b[2]); gy += (a[2] - b[2]) * (a[0] + b[0]); gz += (a[0] - b[0]) * (a[1] + b[1]);
     }
     if (Math.hypot(gx, gy, gz) / 2 < AREA_EPS) return;
-    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); }
+    if (gx * normal[0] + gy * normal[1] + gz * normal[2] < 0) { pts.reverse(); uvs.reverse(); normals?.reverse(); tints?.reverse(); }
     const p = this.part(cls, level);
     const base = p.pos.length / 3;
     // T-4086: reserve colour bytes only for classes with tinted faces. A tint is
     // a multiplier in linear RGB, packed as three normalized bytes.
-    if (tint || pattern) (p.tints ??= []).push({ base, n: pts.length, tint, pattern });
+    // A4 (finish.mjs): a face's finish (glass, metal, painted iron) rides a byte a vertex, as a pattern does
+    if (tints) tints.forEach((t, i) => (p.tints ??= []).push({ base: base + i, n: 1, tint: t, pattern, finish }));
+    else if (tint || pattern || finish) (p.tints ??= []).push({ base, n: pts.length, tint, pattern, finish });
     for (let i = 0; i < pts.length; i++) {
       p.pos.push(pts[i][0], pts[i][1], pts[i][2]);
-      p.nor.push(normal[0], normal[1], normal[2]);
+      const n = normals ? normals[i] : normal;
+      p.nor.push(n[0], n[1], n[2]);
       p.uv.push(uvs[i][0], uvs[i][1]);
     }
     for (let i = 1; i < pts.length - 1; i++) {
@@ -352,8 +378,9 @@ class Builder {
       const ni = parts.reduce((s, p) => s + p.idx.length, 0);
       const wide = parts.some((p) => p.pos.length / 3 > 65535);
       const position = new Float32Array(nv * 3), normal = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
-      const color = parts.some((p) => p.tints) ? new Uint8Array(nv * 3).fill(255) : null;
+      const color = parts.some((p) => p.tints?.some((t) => t.tint || t.pattern)) ? new Uint8Array(nv * 3).fill(255) : null;   // (a finish alone reserves no colour)
       const pattern = parts.some(p => p.tints?.some(t => t.pattern)) ? new Uint8Array(nv) : null;
+      const finish = parts.some(p => p.tints?.some(t => t.finish)) ? new Uint8Array(nv) : null;
       const index = wide ? new Uint32Array(ni) : new Uint16Array(ni);
       const table = new Uint32Array(parts.length * 5);
       const tags = this.debug ? new Uint8Array(ni / 3) : null;
@@ -363,6 +390,7 @@ class Builder {
         position.set(p.pos, v * 3); normal.set(p.nor, v * 3); uv.set(p.uv, v * 2);
         if (p.tints) for (const t of p.tints) {
           if (t.pattern) pattern.fill(t.pattern, v + t.base, v + t.base + t.n);
+          if (t.finish) finish.fill(t.finish, v + t.base, v + t.base + t.n);
           if (t.tint) for (let j = 0; j < t.n; j++) color.set(t.tint, (v + t.base + j) * 3);
         }
         index.set(p.idx, i);
@@ -374,6 +402,7 @@ class Builder {
       if (tags) c.tags = tags;
       if (color) c.color = color;
       if (pattern) c.pattern = pattern;
+      if (finish) c.finish = finish;
       if (this.byCell) c.cells = Uint16Array.from(parts, (p) => p.cell);   // T-4069: the room of each part
       classes.push(c);
     }
@@ -606,10 +635,10 @@ function stairBox(quad, P, N, a0, a1, wa, wb, yb0, yb1, yt0, yt1) {
   }
 }
 
-function balustrade(quad, P, N, n, r, t, run, wc) {
+function balustrade(quad, P, N, n, r, t, run, wc, bars = quad) {
   const pitch = (a) => r + a * r / t, R = RAIL;
   const n0 = 0.01, n1 = n0 + R.newel_m, hn = R.newel_m / 2;
-  stairBox(quad, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
+  stairBox(bars, P, N, n0, n1, wc - hn, wc + hn, r, r, r + R.newel_h_m, r + R.newel_h_m);
   const top = (a) => pitch(a) + R.height_m, hr = R.rail_w_m / 2;
   stairBox(quad, P, N, n1, run, wc - hr, wc + hr, top(n1) - R.rail_h_m, top(run) - R.rail_h_m, top(n1), top(run));
   const hb = R.bal_m / 2;
@@ -618,7 +647,7 @@ function balustrade(quad, P, N, n, r, t, run, wc) {
       const a = i * t + f * t;
       if (a - hb < n1 + 0.02) continue;
       const yb = (i + 1) * r, yt = top(a) - R.rail_h_m;
-      stairBox(quad, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
+      stairBox(bars, P, N, a - hb, a + hb, wc - hb, wc + hb, yb, yb, yt, yt);
     }
   }
 }
@@ -703,8 +732,10 @@ function emitFlight(B, s, below, above, levels, stairs, finish) {
     // T-4075: a string run along the room's wall is hidden by it, and its face would lie in the plane
     // of the wall the next room sees (the two flickered there); only an open side is drawn
     if (alongWall(below.polygon, alongX, w, foot, foot + dir * run)) continue;
-    for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
-    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m);   // an open side gets a rail
+    // T-4090: a finish may tint the strings, newel and balusters too (the Chamber's iron stairways)
+    for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw), finish?.string);
+    balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m,   // an open side gets a rail
+      finish?.baluster ? (pts, uvs, nrm) => quad(pts, uvs, nrm, finish.baluster) : quad);
   }
   // T-4075 (critic round 1, "the stair reads as a slab"): the soffit and its head are lathed and
   // plastered, as a flight over a hall was, so it reads as the stair's underside, not a block of wood
@@ -799,6 +830,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     drawCommerceDecor(B, plan, r, TAG);
     drawChurchDecor(B, plan, r, TAG);
     if (hotel) drawGuestDecor(B, plan, r, TAG);
+    if (hotel) drawHotelPublicDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;
@@ -818,7 +850,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       for (const { poly, plane } of ceilingPieces(ceil, regions)) {
         const len = Math.hypot(plane[0], 1, plane[1]);
         B.poly(cc, L, poly.map(([x, z]) => [x, y0 + planeAt(plane, x, z), z]), poly,
-          [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling);
+          [plane[0] / len, -1 / len, plane[1] / len], TAG.ceiling, null, 0, 0, coveNormals(r.ceiling, plane, poly));
       }
     }
     // an open-joisted room shows the joists under the boards of the floor above (T-4075)
@@ -870,7 +902,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
-            put: (cls, pts, uvs, nrm, tag, tint) => B.poly(cls, L, pts, uvs, nrm, tag, tint),
+            put: (cls, pts, uvs, nrm, tag, tint, normals) => B.poly(cls, L, pts, uvs, nrm, tag, tint, 0, 0, normals),
             p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
@@ -1003,7 +1035,9 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
             if (!(hotel && finish)) B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
               [[u0, 0], [u1, 0], [u1, cb], [u0, cb]], [inward[0], 0, inward[1]], TAG.trim);
             B.poly(cc, L, [off(u0, y(-ch + cb), cf), off(u1, y(-ch + cb), cf), off(u1, y(-0.002), cp), off(u0, y(-0.002), cp)],
-              [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim);
+              [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim, null, 0, 0,
+              // hollow, as a run cove is: it leaves the fascia facing the room and meets the ceiling facing down
+              [[inward[0], 0, inward[1]], [inward[0], 0, inward[1]], [0, -1, 0], [0, -1, 0]]);
           }
         }
       }
@@ -1015,7 +1049,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const below = rooms.get(s.from?.room), above = rooms.get(s.to?.room);
     if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
     B.cell = roomIndex.get(below.id);
-    emitFlight(B, s, below, above, levels, stairs, hotel && hotelStairFinish(plan.building, below.level));
+    // T-4090: a plan's flight may carry its own finish (the Chamber of Commerce's iron stairways)
+    emitFlight(B, s, below, above, levels, stairs, (hotel && hotelStairFinish(plan.building, below.level)) || s.finish);
     const fd = flightDirection(s, below, above, stairs);
     // T-4088 railed the hotels' wells; Kevin, 2026-12-17 ("I doubt the lack of railings"): every
     // building's well is railed on the landing, as a builder's stair of the day was
@@ -1119,7 +1154,7 @@ export function statsOf(classes) {
   const s = { drawCalls: classes.length, entries: 0, triangles: 0, vertices: 0, bytes: 0, byClass: {} };
   for (const c of classes) {
     const bytes = c.position.byteLength + c.normal.byteLength + c.uv.byteLength + c.index.byteLength + c.parts.byteLength
-      + (c.cells?.byteLength ?? 0) + (c.color?.byteLength ?? 0) + (c.pattern?.byteLength ?? 0);
+      + (c.cells?.byteLength ?? 0) + (c.color?.byteLength ?? 0) + (c.pattern?.byteLength ?? 0) + (c.finish?.byteLength ?? 0);
     s.entries += c.parts.length / 5;
     s.triangles += c.index.length / 3;
     s.vertices += c.position.length / 3;

@@ -132,6 +132,18 @@ function agriculture(mesh, site, detail) {
       hoists.add([position.getX(i), position.getZ(i)].join(','));
   }
   assert.equal(hoists.size, 2, 'Agriculture portico flags');
+  // T-4576: Diana is turned, not ringed posts and flat strips. Through her
+  // waist the gilt faces look out all round: twelve ways on Full, six on Light.
+  const { color, normal } = mesh.geometry.attributes;
+  const gilt = new THREE.Color('#ac7936'), waist = grade + site.parts[5].height_m + .86 + 3.1;
+  const ways = new Set();
+  for (let i = 0; i < position.count; i += 3) {
+    if (Math.abs(color.getX(i)-gilt.r) + Math.abs(color.getY(i)-gilt.g) + Math.abs(color.getZ(i)-gilt.b) > .002) continue;
+    const y = (position.getY(i) + position.getY(i+1) + position.getY(i+2)) / 3;
+    if (Math.abs(y - waist) > .3 || Math.abs(normal.getY(i)) > .7) continue;
+    ways.add(Math.round(Math.atan2(normal.getZ(i), normal.getX(i)) * 12 / Math.PI));
+  }
+  assert.ok(ways.size >= (detail === 'full' ? 12 : 6), 'Agriculture Diana turned round: ' + ways.size);
 }
 
 function machinery(mesh, site) {

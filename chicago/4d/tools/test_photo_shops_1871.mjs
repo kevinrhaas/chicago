@@ -29,11 +29,16 @@ function build(r, detail, board = false) {
   const [frame] = F.shopFrames(opts);
   const lip = (frame.gf - .7) * (1 - 202 / 256);
   const door = F.shopDoorOf(r);
-  let brackets = 0, lights = 0, sills = 0;
+  let brackets = 0, blocks = 0, lights = 0, sills = 0;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i), y = position.getY(i), o = -position.getZ(i) - r.d / 2 - r.n;
-    // Sloped console faces, dark attic panels, and the display sill's top.
-    if (y > r.h - .95 && y < r.h && o > .19 && normal.getY(i) < -.2 && normal.getZ(i) < -.2) brackets++;
+    // The feet of the consoles' sloped faces, dark attic panels, and the display sill's top.
+    // 2026-12-24 (the third smooth sweep): every bracket is scrolled or tapered now, so a console is
+    // told by its foot, 14 mm over the frieze's bottom edge where an evenly spaced bracket's is 20.
+    if (normal.getY(i) < -.2 && normal.getZ(i) < -.2) for (const frieze of [.62, .9]) {
+      if (Math.abs(y - (r.h - frieze + .014)) < .002) brackets++;
+      if (Math.abs(y - (r.h - frieze + .02)) < .002) blocks++;
+    }
     if (y > r.h - .95 && Math.abs(o - .23) < .001 && uv.getX(i) > .75) lights++;
     if (Math.abs(y - lip) < .001 && normal.getY(i) > .98) {
       sills++;
@@ -43,7 +48,7 @@ function build(r, detail, board = false) {
   }
   assert.deepEqual(mesh.userData.ranges.map(({ row, v0, v1 }) => [row.id, v0, v1]),
     [[r.id, 0, position.count - 1]], 'the fire can clear the whole front');
-  return { brackets: brackets / 4, lights: lights / 4, sills: sills / 4, triangles: f.census.triangles,
+  return { brackets: brackets / 2, blocks: blocks / 2, lights: lights / 4, sills: sills / 4, triangles: f.census.triangles,
     draws: f.meshes.length, look: F.frontLooks(opts).get(r.id) };
 }
 
@@ -67,7 +72,10 @@ for (const detail of ['full', 'light']) test(detail + ' combines consoles and si
     compared++;
     assert.equal(original.brackets, 0);
     assert.equal(actual.draws, original.draws);
-    assert.ok(actual.triangles <= original.triangles);
+    // The allowance is the eight triangles a plain bracket cost when the consoles were priced; it
+    // costs four past the near level since the third smooth sweep, and the consoles still cost four.
+    assert.ok(original.blocks > 2);
+    assert.ok(actual.triangles <= original.triangles + 4 * original.blocks);
   }
   assert.ok(paired > lit && lit && plain && compared);
 });
