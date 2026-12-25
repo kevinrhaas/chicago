@@ -1,0 +1,8 @@
+{
+  "title": "Distant street trees no longer change shape as you approach",
+  "kind": "fix",
+  "items": [
+    "A far tree is now a softer view of the same tree, so its trunk, branches and leaves stay put as you walk up.",
+    "Every street tree in 1871, 1893, 1904 and 1933, in leaf or bare."
+  ]
+}
