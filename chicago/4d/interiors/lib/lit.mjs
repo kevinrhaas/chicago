@@ -32,19 +32,20 @@ import { FINISH, RESPONSE, MIRROR_RGB, MIRROR_HAZE } from './finish.mjs';
 export { FINISH, RESPONSE };
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4191-probe-grid-5';
-const SUN_KEY = 't4191-probe-grid-sun-5';
+export const LIT_KEY = 't4191-probe-grid-7';
+const SUN_KEY = 't4191-probe-grid-sun-7';
 /**
  * A4: the highlight's source is not a point: a window or a row of gas flames in their shades fills
  * a good part of the room, and the kit's turned pieces have six or eight sides, so the lobe is never
  * tighter than `source_n` (about 33 degrees to half): a soft sheen on the side of a piece that
  * faces the light, there from most places, not a spark that is there from one. And a glass:
  * `body` of its own colour kept as a body (dust, thickness), the line of sight bent `bend` of the
- * way into it, what lies below the horizon behind it shown at `down` (the probe holds the floor
- * there, and a glass stands on a table, which the probe does not hold), and `edge` of the light
- * left where the eye looks along its wall.
+ * way into it, and `edge` of the light left where the eye looks along its wall. What lies below
+ * the horizon behind a glass is what it stands on, a cloth, a marble slab or a scrubbed board,
+ * which the probe does not hold (it holds the floor there, and a goblet on a white cloth read as
+ * a brown cup, T-4529): the eye is shown a stand of albedo `stand`, lit as the glass is.
  */
-export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, down: 0.5, edge: 0.55 });
+export const GLINT = Object.freeze({ source_n: 4, body: 0.12, bend: 0.35, stand: 0.7, edge: 0.55 });
 
 /**
  * T-4075's dark in a room's corners and along its edges (ipCorner below): within M metres of two
@@ -80,6 +81,7 @@ uniform float uIPFace;
 uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
+uniform vec3 uIPBalance;  // T-4529: the eye's white balance indoors (light.mjs BALANCE), on all the room lights
 #define IP_REFL_MAX 1.5
 #ifdef IP_FINISH
 flat varying float vIPFinish;
@@ -219,7 +221,7 @@ const MAPS = /* glsl */ `
 			float ipNV = clamp( dot( - ipV, ipN ), 0.0, 1.0 );
 			vec3 ipT = normalize( ipV + IP_GLASS_BEND * ( refract( ipV, ipN, 0.667 ) - ipV ) );
 			vec3 ipBehind = min( ipReflect( ipP, ipT, ipRoom, ipDiffuse ), ipDiffuse * ipCap );
-			ipBehind *= mix( IP_GLASS_DOWN, 1.0, smoothstep( - 0.6, 0.0, ipT.y ) );
+			ipBehind = mix( IP_GLASS_STAND * ipDiffuse, ipBehind, smoothstep( - 0.6, 0.0, ipT.y ) );
 			// the glass takes light out by its colour: more where it is dark (a green bottle passes a
 			// quarter of what a goblet does) and toward its edge, where the eye looks along its wall
 			vec3 ipBody = material.diffuseContribution;
@@ -277,7 +279,7 @@ function patchFinish(shader) {
   const metal = '#include <metalnessmap_fragment>', phys = '#include <lights_physical_fragment>', begin = '#include <begin_vertex>';
   if (!v || !v.includes(begin) || !f.includes(metal) || !f.includes(phys)) return false;
   shader.vertexShader = 'attribute float ipFinish; flat varying float vIPFinish;\n' + v.replace(begin, `${begin}\n vIPFinish = ipFinish;`);
-  shader.fragmentShader = `#define IP_FINISH\n#define IP_GLINT_N ${GLINT.source_n.toFixed(1)}\n#define IP_GLASS_BODY ${f3(GLINT.body)}\n#define IP_GLASS_BEND ${f3(GLINT.bend)}\n#define IP_GLASS_DOWN ${f3(GLINT.down)}\n#define IP_GLASS_EDGE ${f3(GLINT.edge)}\n`
+  shader.fragmentShader = `#define IP_FINISH\n#define IP_GLINT_N ${GLINT.source_n.toFixed(1)}\n#define IP_GLASS_BODY ${f3(GLINT.body)}\n#define IP_GLASS_BEND ${f3(GLINT.bend)}\n#define IP_GLASS_STAND ${f3(GLINT.stand)}\n#define IP_GLASS_EDGE ${f3(GLINT.edge)}\n`
     + (f.includes('uIMBase') && f.includes('imUvw') ? '#define IP_FINISH_SCAN\n' : '')
     + f.replace(metal, `${metal}\n${FINISH_SURFACE}`).replace(phys, `${FINISH_NORMAL}\n${phys}`);
   return true;
@@ -294,7 +296,8 @@ export function patchShader(shader, uniforms, { sun = false, room = false } = {}
   patchFinish(shader);   // first: it reads the chunks the surface's patch left, and defines IP_FINISH for what follows
   shader.fragmentShader = (sun ? '#define IP_SUN\n' : '') + shader.fragmentShader
     .replace(pars, `${pars}\n${PARS}`)
-    .replace(maps, MAPS);
+    .replace(maps, MAPS)
+    .replace('#include <opaque_fragment>', 'outgoingLight *= uIPBalance;\n#include <opaque_fragment>');
   if (room) {
     // T-4088: a hotel probe can stand over three metres from the next.
     // Using its room to choose the dark corners switches boxes in the
@@ -366,6 +369,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     uIPRefl: { value: null }, uIPReflSize: { value: new THREE.Vector2(1, 1) }, uIPFace: { value: 4 },
     uIPWorldToPlan: { value: new THREE.Matrix4() },
     uIPFire: { value: new THREE.Vector3() }, uIPChar: { value: 0 },   // T-4097
+    uIPBalance: { value: new THREE.Vector3(1, 1, 1) },                 // T-4529
   };
   const own = new Map();          // batch -> { street (its material before), lit }
   const sunMeshes = [], staged = [];
@@ -590,6 +594,9 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       return sunMeshes.length;
     },
     /** T-4097: the fire in the building: its light in the rooms (rgb irradiance) and how charred they are (0..1). */
+    /** T-4529: the eye's white balance (light.mjs balanceOf), on everything this building's light draws. */
+    setBalance(rgb) { uniforms.uIPBalance.value.fromArray(rgb); },
+    get balance() { return uniforms.uIPBalance.value.toArray(); },
     setFire(rgb, char) { uniforms.uIPFire.value.fromArray(rgb); uniforms.uIPChar.value = Math.max(0, Math.min(1, char)); },
     get fire() { return { rgb: uniforms.uIPFire.value.toArray(), char: uniforms.uIPChar.value }; },
     /** Show or hide the sun's patches with the rooms (nothing drawn from the street with the doors shut),

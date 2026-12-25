@@ -190,6 +190,9 @@ test('A4: glass, metal and glaze carry their finish a byte a vertex, and nothing
   assert.equal(FIN.finishOfPaint('glass', null), 0, 'a painter\'s glass is the windows\'');
   assert.equal(FIN.finishOfPaint('lime_plaster', [214, 174, 96]), F.metal, 'the brass that is drawn as tinted plaster');
   assert.equal(FIN.finishOfPaint('lime_plaster', [250, 248, 242]), 0, 'the bank counter\'s marble is not metal');
+  // T-4529: a hotel table's goblets are glass (the tint as the painter draws it, linear)
+  const { GOBLET_TINT } = await import('../interiors/lib/hotel-public-decor.mjs');
+  assert.equal(FIN.finishOfPaint('lime_plaster', [...GOBLET_TINT]), F.glass, 'the goblets at a hotel table');
   assert.equal(FIN.finishOfPaint('lime_plaster', null), 0);
   assert.equal(FIN.finishOfPaint('cast_iron', [246, 238, 218]), F.painted_iron);
   for (const w of Object.keys(FIN.FINISH_OF_WANTED)) assert.ok(kit.materials_wanted[w], `${w} is a material the kit wants`);

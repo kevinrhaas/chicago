@@ -1428,6 +1428,15 @@ building; `interiors/light/lamps.json` is the lamp kit.
   patches are their surface's material lit by the key too, drawn over it, so the patch is the
   surface lit and tone-mapped once. Tone mapper, exposure and grade are the street's (ACES
   Filmic); there is no LUT here or in the street, so there is none of the interior's own.
+- **The eye's white balance (T-4529, ours).** A room lit by the sky alone has blue light, and
+  its white plaster read lavender; a gas-lit one read orange throughout. The meter keeps each
+  room's colour of light (`light.mjs` `meterAll` `hue`: its probes' even light, brightness taken
+  out) and the eye answers `BALANCE.share` (0.2) of it in each channel, held between
+  `BALANCE.min` and `BALANCE.max` and put back to the same brightness (`balanceOf`). The page eases
+  it with the stops (`interior-entry.js` `meter`) and `lit.mjs` multiplies the light every room
+  face sends out by it (`uIPBalance`). Most of the cast stays: sky light is still cool and
+  gaslight warm. A fuller share turned the bank's plaster pink, because the light's colour is
+  bluer than a cream wall under it looks. The street through the glass is not balanced.
 - **The eye's adaptation (a liberty, ours).** `world.js setIndoorStops` eases the street's
   exposure by the stops `meterStops` reads from the eye's room and the rooms it sees: its key to
   mid-grey, no window seen more than `WINDOW_OVER_STOPS` (2) past sRGB 252 and no surface under
@@ -1549,6 +1558,12 @@ candlestick, a looking glass and a goblet all had the weave and the matt respons
   within fifty degrees share a normal, so a highlight slides instead of jumping facet to facet.
 - **The hotel table's goblets** are two pressed-glass goblets in the `hotel_dishes` model (role
   `glass`, the same draw as the dishes).
+- **What a glass stands on (T-4529).** Below the horizon the probe holds the floor, and a glass
+  stands on a table the probe does not hold: a goblet on a white cloth showed the parquet and read
+  as a brown cup. A downward line of sight through glass is shown a stand of albedo `GLINT.stand`
+  (0.7, ours: a cloth, a marble slab, a scrubbed board), lit as the glass is. The goblets at each
+  place of a hotel table (`hotel-public-decor.mjs`) are glass too, a foot, a stem and an open
+  bowl, by their tint (`finish.mjs` `FINISH_OF_PAINT`); they were painted cups.
 
 All of it is `reconstructed` (L-1871-glass-interiors): the numbers are ordinary ones for the
 materials, and no record read here measures a finish in 1871. Not done: the lamp shades
@@ -1997,7 +2012,9 @@ The reading rooms have open bookcases, library tables and upholstered
 seats. Each dining table has serving dishes. The letter press and
 ledgers in the telegraph office suggest clerical work. The telegraph
 key is missing. At Tremont, Beers displays clothing and Emerson hats
-and caps. The other four shops show examples of stock. Their tenants
+and caps: a hatter's sales room of counter, show cases and hat stands
+(T-4529; it was a milliner's workroom, whose cloth and sewing baskets a
+room laid out by hand now leaves out with `use.without`). The other four shops show examples of stock. Their tenants
 and trades remain unknown.
 
 Eight rooms are laid out by hand so that each shows its use without a
