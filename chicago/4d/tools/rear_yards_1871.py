@@ -172,7 +172,7 @@ def flood(gr, cells, far, least, starts, field, toll):
     """The easiest way from every cell of the yard back to a start: {cell: the next cell}, {cell: cost}.
     `toll` keeps what each cell costs to cross, so one ground is reckoned once however often it is crossed."""
     cost, back, heap = {}, {}, []
-    W = gr.W
+    W, room = gr.W, 5 if least == WAGON_CLEAR else 3         # a wagon leaves the walls their goods
     # no cell on the box's own edge is crossed, so a step never leaves the row it is on
     steps = ((1, 1.), (-1, 1.), (W, 1.), (-W, 1.), (W + 1, 1.414), (1 - W, 1.414), (W - 1, 1.414), (-W - 1, 1.414))
     push, pop, inf = heapq.heappush, heapq.heappop, float("inf")
@@ -191,7 +191,7 @@ def flood(gr, cells, far, least, starts, field, toll):
                 if m not in cells or far[m] < least or i == 0 or i == W - 1:
                     k = inf
                 else:
-                    k = 1 + 2.6 * field(*gr.at(m)) + .5 * max(0, least + 3 - far[m])
+                    k = 1 + 2.6 * field(*gr.at(m)) + .5 * max(0, least + room - far[m])
                 toll[m] = k
             nd = d + w * k
             if nd < cost.get(m, inf) - 1e-9:
@@ -492,8 +492,8 @@ class RearYards:
             f, q = (math.sin(t), math.cos(t)), (math.cos(t), -math.sin(t))
             w, d = b["width_m"], b["depth_m"]
             # each wall: its middle, its run, the way it looks, and how much is stood along it
-            for name, ox, oy, run, look, share in (("back", 0, -d / 2, w, 180, .72), ("left", -w / 2, 0, d, 270, .46),
-                                                   ("right", w / 2, 0, d, 90, .46)):
+            for name, ox, oy, run, look, share in (("back", 0, -d / 2, w, 180, .9), ("left", -w / 2, 0, d, 270, .8),
+                                                   ("right", w / 2, 0, d, 90, .8)):
                 ang = math.radians(b["bearing_deg"] + look)
                 out, along = (math.sin(ang), math.cos(ang)), (math.cos(ang), -math.sin(ang))
                 me, mn = b["e"] + q[0] * ox + f[0] * oy, b["n"] + q[1] * ox + f[1] * oy
@@ -544,25 +544,27 @@ class RearYards:
 
     def loose(self, gr, far, yard_of, trod):
         """In the wider yards, what was set down out on the ground: a stack or a cart beside a way."""
-        for c in sorted(yard_of):
-            i, j = c % gr.W, c // gr.W
-            if i % 9 or j % 9 or far[c] < 6 or trod[c] or h01("loose", i, j) > .3:
-                continue
-            c += int(h01("loosee", i, j) * 9) + gr.W * int(h01("loosen", i, j) * 9)
-            if c not in yard_of:
+        for c0 in sorted(yard_of):
+            i, j = c0 % gr.W, c0 // gr.W
+            if i % 9 or j % 9 or h01("loose", i, j) > .5:
                 continue
             kind = pick({"crates": 1.4, "cases": 1, "hogsheads": .9, "lumber": 1, "barrels": 1.1, "handcart": .6, "wagon": .5, "dray": .5}, "loosek", i, j)
             w, d = STANDS.get(kind) or self.size[self.I[kind]]
-            turn, (e, n) = math.radians(15 * int(h01("looset", i, j) * 24)), gr.at(c)
-            f, q = (math.sin(turn), math.cos(turn)), (math.cos(turn), -math.sin(turn))
-            at = lambda x, y: (e + q[0] * x + f[0] * y, n + q[1] * x + f[1] * y)
-            cells = [gr.cell(*at(sx * (w / 2 + .3), sy * (d / 2 + .3))) for sx in (-1, -.5, 0, .5, 1) for sy in (-1, -.5, 0, .5, 1)]
-            if not all(m >= 0 and m in yard_of and gr.g[m] == FREE and not trod[m] for m in cells):
-                continue
-            self.put(kind, e, n, math.degrees(turn), int(h01("loosev", i, j) * 4))
-            gr.fill([at(-w / 2, -d / 2), at(w / 2, -d / 2), at(w / 2, d / 2), at(-w / 2, d / 2)], ITEM)
-            self.stain("stain_straw", e, n, w + 2.2, d + 2.2)
-            self.stats["rear.loose"] += 1
+            for go in range(6):                                  # the first place in its square that is clear
+                c = c0 + int(h01("loosee", i, j, go) * 9) + gr.W * int(h01("loosen", i, j, go) * 9)
+                if c not in yard_of or far[c] < 5 or trod[c]:
+                    continue
+                turn, (e, n) = math.radians(15 * int(h01("looset", i, j, go) * 24)), gr.at(c)
+                f, q = (math.sin(turn), math.cos(turn)), (math.cos(turn), -math.sin(turn))
+                at = lambda x, y: (e + q[0] * x + f[0] * y, n + q[1] * x + f[1] * y)
+                cells = [gr.cell(*at(sx * (w / 2 + .3), sy * (d / 2 + .3))) for sx in (-1, -.5, 0, .5, 1) for sy in (-1, -.5, 0, .5, 1)]
+                if not all(m >= 0 and m in yard_of and gr.g[m] == FREE and not trod[m] for m in cells):
+                    continue
+                self.put(kind, e, n, math.degrees(turn), int(h01("loosev", i, j) * 4))
+                gr.fill([at(-w / 2, -d / 2), at(w / 2, -d / 2), at(w / 2, d / 2), at(-w / 2, d / 2)], ITEM)
+                self.stain("stain_straw", e, n, w + 2.2, d + 2.2)
+                self.stats["rear.loose"] += 1
+                break
 
     def weeds(self, gr, yard_of, trod):
         """Weeds along the foot of walls, fences and stacked goods, where no way runs."""

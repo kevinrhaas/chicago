@@ -1684,7 +1684,8 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       const fs = lotFire(li);
       if (fs === 2 && WOODEN_ITEM(kind)) { burnt++; continue; }
       const k = fs ? CHAR : 1;
-      const tint = .86 + .14 * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1;
+      // what stands out behind a store is greyer than a lot's kept sheds (T-4643)
+      const tint = (REAR_GOODS(kind) && kind !== K.heap ? .52 : .86) + (REAR_GOODS(kind) ? .34 : .14) * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1;
       if (kind === K.weeds) {
         const wide = .55 + .13 * v, tall = .26 + .1 * ((v * 7 + 3 * Math.abs(Math.sin(x * 5 + z))) % 3.2);
         W(plantMesh.weeds).push(x, y, -z, rot, wide, tall, wide, k * tint, k * tint, k * tint);
