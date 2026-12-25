@@ -3741,6 +3741,10 @@ async function boot() {
     // T-3865: the buildings alight heard from a place (city-fire.js heard), or null before the fire.
     heard: (e, n, o) => (fireState.engine?.active ? fireState.engine.heard(e, n, o) : null),
     snapshot: () => fireState.engine?.snapshot() ?? null,
+    /** T-4631: the fire's hand in the night's look: the cool key left, the lamps it has put out, its night's ruins. */
+    look: () => ({ nightKey: fireState.engine?.nightKey ?? 1, worldKey: world.fireKey ?? 1,
+      lampsOut: api.streetFurniture?.stats?.lampsOut ?? 0, lamps: api.streetFurniture?.stats?.lamps ?? 0,
+      ruins: fireState.nightRuins?.snapshot() ?? null }),
     /** QA: run the drawn fire on (smoke and sparks fill in) without moving the fire time. */
     warm: (seconds = 8) => fireState.engine?.warm(seconds, camera),
     update(dt, cam) { fireState.engine?.update(dt, cam); },
@@ -12955,6 +12959,25 @@ async function boot() {
     // The clouds' sky picture, re-projected to this eye (sky-clouds.js).
     // T-3921: the 1871 fire lights the clouds' undersides over the burning district.
     if (fireState.engine) world.clouds?.setFire(fireState.engine.skyFire);
+    // T-4631: beside the fire its own light stands in for the night's cool key (world.js setFireKey).
+    if (fireState.engine) world.setFireKey?.(fireState.engine.nightKey ?? 1);
+    // T-4631: the fire night's own ruins behind the front (fire-ruins.js `night`): on in the Great
+    // Fire roam and its jaunt stops, off in the days after (the after-fire roam lays its own).
+    if (fireState.engine) {
+      const want = fireState.engine.active && !afterRoam.bar;
+      if (want && !fireState.nightRuins && !fireState.nightRuinsLoading) {
+        fireState.nightRuinsLoading = import('./fire-ruins.js').then(({ createFireRuins }) => {
+          fireState.nightRuins = createFireRuins({ parent: scene3d, engine: fireState.engine, doc: null, night: true,
+            rows: () => (typeof contextCity?.streetRows === 'function' ? contextCity.streetRows() : []),
+            groundAt: (e, n) => terrain.surfaceHeight(e, n), tier: () => api.humans?.tier ?? 'full' });
+        }).catch((err) => { console.warn('[fire] night ruins', err?.message ?? err); });
+      }
+      const nr = fireState.nightRuins;
+      if (nr) {
+        if (nr.on !== want) nr.setOn(want);
+        if (want) nr.update({ e: walker.state.e, n: walker.state.n });
+      }
+    }
     world.updateClouds(camera, frameDt);
     api.weather?.update(camera, frameDt, { light: scene3d.fog?.color });
     // After the camera has finished moving and before anything is submitted:
@@ -13275,6 +13298,8 @@ async function boot() {
       const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
       // T-3869 added the fire's glow: one directional light, no shadow (city-fire.js). It counts too.
       const glow = new THREE.DirectionalLight(0xff7e3a, 0); glow.castShadow = false; fireLights.push(glow);
+      // T-4631 added the lit smoke's light from the whole sky: one hemisphere light. It counts too.
+      fireLights.push(new THREE.HemisphereLight(0xff7a36, 0x4a1708, 0));
       void api.programWarm.prewarmLights?.(fireLights, { width: browser32 ? linkWidth : 0 });
     }, 8000);
   }
