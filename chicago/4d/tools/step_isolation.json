@@ -5194,6 +5194,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/photo_face_brows.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/photo_face_library.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6383,6 +6387,10 @@
       "wrote_ignored": []
     },
     "tools/test_crash_guard.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_crib_earth_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8222,6 +8230,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_face_brows.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -9327,14 +9339,6 @@
       "wrote_ignored": []
     },
     "{}": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/photo_face_brows.py": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_photo_face_brows.mjs": {
       "wrote": [],
       "wrote_ignored": []
     }
