@@ -912,7 +912,7 @@ async function places1933(ground) {
   for (const [id, label, sub, stand, look, keywords] of [
     ['outer_drive_1933', 'Outer Drive (Lake Shore Drive today)', 'Grant Park, by the lake', [1702.5, -1990], [1714, -1940],
       'lake shore drive lakeshore lsd east drive leif eriksen ericson boulevard'],
-    ['inner_drive_1933', 'Inner Drive at 31st Street', 'The motorists\u2019 way round the fair', [2280.6, -5262], [2288, -5320],
+    ['inner_drive_1933', 'Inner Drive at 31st Street', 'The motorists\u2019 way round the fair', [2280.4, -5274], [2288, -5326],
       'lake shore drive lakeshore lsd leif eriksen ericson boulevard through traffic'],
   ]) {
     const place = { id, label, sub, at: look, glyph: 'arch', from: 'fair:' + id, poly: rect1904(...look, 1, 1, 0) };
