@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4191, ts: '2026-12-25T09:04:35.959Z', date: 'Dec 25, 2026, 3:04 AM CT', title: '1871 shop boards and far telegraph poles stop popping', kind: 'fix',
+    items: [
+      'On 1871 shopping streets, a board\'s sharp lettering now dissolves in as you walk up and dissolves away as you pass, instead of snapping.',
+      'Distant telegraph poles keep all their crossarms, so they no longer jump from a T to a ladder as you near them.',
+    ] },
   { v: 4190, ts: '2026-12-25T07:31:15.956Z', date: 'Dec 25, 2026, 1:31 AM CT', title: 'Lake Shore Drive as it was in 1933', kind: 'feature',
     items: [
       'The Outer Drive runs by the lake through Grant Park to a half-moon before the Field Museum.',
