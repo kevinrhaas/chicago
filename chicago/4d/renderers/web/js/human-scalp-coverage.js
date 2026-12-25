@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { chainPatch } from './human-skin.js';
 
 const KEY = 'chicago-scalp-undercoat-v1';
-export const SCALP_COVERAGE = Object.freeze({ sample_px: 128, undercoat: .62, detail_min: .85, detail_max: 1.15, direct_sheen: .5 });
+export const SCALP_COVERAGE = Object.freeze({ sample_px: 128, undercoat: .8, detail_min: .85, detail_max: 1.15, direct_sheen: .5, fringe_inset_cm: 1.1 });
 const tones = new WeakMap(), dressed = new WeakMap();
 const linear = x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
 
@@ -59,10 +59,18 @@ function mapTone(map) {
   } catch { return null; } // An unreadable image keeps its original material.
 }
 
-/** Own only a cap material. No geometry, sampler, image or facial card is added. */
-export function dressScalpCoverage(cap, { root, cut, colour, scalp = 0, baseline = false } = {}) {
+/**
+ * Own only a cap material. No geometry, sampler, image or facial card is added.
+ *
+ * T-4302 (H16): a bald cut's cap is never drawn, so its fringe's cards lay over bare skin and
+ * the scalp showed between them all round. Given `fringe` ({ R: the cap's rest matrix into
+ * the figure, f: the face's frame, inset_cm }), the cap is drawn as the same undercoat but only
+ * `inset_cm` and more inside the cut's line (keepsHair): the cards, thinning out over the last
+ * centimetres to the line (human-hair.js EDGE), hide its edge, and no skin shows under them.
+ */
+export function dressScalpCoverage(cap, { root, cut, colour, scalp = 0, baseline = false, fringe = null } = {}) {
   if (!cap?.visible || !cap.isSkinnedMesh || root?.userData?.chiLikenessSkin || !cut
-      || cut.bald || cut.scalp_cards === false || cut.cap_tint || !(scalp > 0 || baseline)
+      || (cut.bald && !(fringe?.R && fringe.f && scalp > 0)) || cut.scalp_cards === false || cut.cap_tint || !(scalp > 0 || baseline)
       || !/^hair__makehuman_short04$/.test(cap.material?.name ?? '')
       || !Array.isArray(colour) || colour.length !== 3 || !colour.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) return null;
   const existing = dressed.get(cap);
@@ -76,7 +84,30 @@ export function dressScalpCoverage(cap, { root, cut, colour, scalp = 0, baseline
     chiScalpPigment: { value: new THREE.Vector3(...tone) },
     chiScalpUndercoat: { value: new THREE.Vector3(...colour).multiplyScalar(SCALP_COVERAGE.undercoat) },
   };
-  chainPatch(material, KEY, uniforms, shader => {
+  const bald = cut.bald && fringe ? cut.bald : null;
+  if (bald) Object.assign(uniforms, {
+    chiFringeRest: { value: fringe.R.clone() },
+    chiFringeO: { value: fringe.f.o.clone() }, chiFringeY: { value: fringe.f.y.clone() }, chiFringeZ: { value: fringe.f.z.clone() },
+    chiFringe: { value: new THREE.Vector4(bald.side_cm, bald.back_cm, bald.front_z_cm, fringe.inset_cm ?? SCALP_COVERAGE.fringe_inset_cm) },
+  });
+  chainPatch(material, bald ? `${KEY}|fringe` : KEY, uniforms, shader => {
+    if (bald) {
+      shader.vertexShader = 'uniform mat4 chiFringeRest;\nuniform vec3 chiFringeO;\nuniform vec3 chiFringeY;\nuniform vec3 chiFringeZ;\nvarying vec2 vChiFringe;\n'
+        + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          {
+            vec3 chiRestP = ( chiFringeRest * vec4( position, 1.0 ) ).xyz - chiFringeO;
+            vChiFringe = vec2( dot( chiRestP, chiFringeY ), dot( chiRestP, chiFringeZ ) ) * 100.0;
+          }`);
+      // keepsHair's line, in the face's centimetres: below side_cm at the temples rising to
+      // back_cm behind, and nothing forward of front_z_cm; the undercoat stops inset_cm short.
+      shader.fragmentShader = 'uniform vec4 chiFringe;\nvarying vec2 vChiFringe;\n' + shader.fragmentShader
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          {
+            float chiBehind = clamp( ( -vChiFringe.y - 4.0 ) / 8.0, 0.0, 1.0 );
+            float chiIn = min( chiFringe.z - vChiFringe.y, chiFringe.x + ( chiFringe.y - chiFringe.x ) * chiBehind - vChiFringe.x );
+            if ( chiIn < chiFringe.w ) discard;
+          }`);
+    }
     shader.fragmentShader = 'uniform vec3 chiScalpPigment;\nuniform vec3 chiScalpUndercoat;\n' + shader.fragmentShader
       // This anchor precedes the native hair hook's chiHairTint assignment.
       .replace('#include <color_fragment>', `#include <color_fragment>

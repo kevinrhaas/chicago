@@ -27,6 +27,7 @@ import { shapedCeiling } from './shapes.mjs';
 import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
+import { dwellingFinish, dwellingPatterns } from './cloth-patterns.mjs';   // T-4581: a house's carpet and paper
 import { drawGuestDecor } from './hotel-guest-decor.mjs';
 import { drawHotelPublicDecor } from './hotel-public-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
@@ -798,6 +799,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   const B = new Builder(debug, cells);
   const crosby = plan.building === 'crosbys_opera_house_1871';
   const hotel = hotelPatterns(plan.building, plan);
+  let dwelling = false;   // T-4581: some room of a house took its carpet or paper (dwellingFinish)
   const roomIndex = new Map(plan.rooms.map((r, i) => [r.id, i]));
   const levels = plan.levels;
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
@@ -822,7 +824,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     B.cell = roomIndex.get(r.id);
     if (sunk && r.steps?.polygon) drawSunkSteps(B, r, y0, sunk, plan.portals ?? [], TAG);
     if (r.platform) drawStage(B, r, y0, TAG);
-    const finish = hotel ? hotelFinish(r) : crosby && houseFinish(r);
+    const finish = hotel ? hotelFinish(r) : crosby ? houseFinish(r) : dwellingFinish(r, finishes);
+    if (!hotel && !crosby && finish) dwelling = true;
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
     if (crosby) drawCrosbyRoomsDecor(B, plan, r, TAG);
     drawCivicDecor(B, plan, r, TAG);
@@ -946,6 +949,12 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         });
       };
       for (const s of strips) {
+        if (finish?.wall && finish.dado === false) {
+          // T-4581: a papered wall, papered from the skirting up
+          put(wc, s, finish.wall);
+          receiver(wc, s, finish.wall);
+          continue;
+        }
         if (finish?.wall) {
           // Sunlight follows the same cut as the wall so each side of the rail keeps its print.
           const lo = clip(s, [0, -1, REPEAT_M]), hi = clip(s, [0, 1, -REPEAT_M]);
@@ -1086,8 +1095,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   // the daylight's panes and receivers only where a window lets the sun in (daylight.mjs)
   const sun = daylight.panes.length ? { panes: daylight.panes, receivers: daylight.receivers.filter((x) => daylight.panes.some((q) => q.room === x.room)) } : null;
   const mesh = { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun, windows };
-  if (hotel || crosby) {
-    mesh.patterns = hotel ?? housePatterns();
+  if (hotel || crosby || dwelling) {
+    mesh.patterns = hotel ?? (crosby ? housePatterns() : dwellingPatterns(plan.building ?? ''));
     // The entire mip chain of the square array, including the 1x1 layer.
     const { size, depth } = mesh.patterns;
     mesh.stats.patternBytes = depth * 4 * (4 * size * size - 1) / 3;

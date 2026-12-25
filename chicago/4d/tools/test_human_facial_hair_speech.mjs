@@ -26,7 +26,7 @@ const THREE = await import(threeURL);
 const { GLTFLoader } = await import(new URL('addons/loaders/GLTFLoader.js', vendor));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 const { surfaceFor, restMatrix } = await import(new URL('renderers/web/js/human-skin.js', here));
-const { dressHair, growHair, metricSurface, photoFacialPiece, headFrame } = await import(new URL('renderers/web/js/human-hair.js', here));
+const { dressHair, growHair, metricSurface, photoFacialPiece, photoBrowPiece, headFrame } = await import(new URL('renderers/web/js/human-hair.js', here));
 const { hairFor } = await import(new URL('renderers/web/js/human-hair-styles.js', here));
 const { createMouth, MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
 const bind = await import(new URL('renderers/web/js/human-facial-bind.js', here));
@@ -112,6 +112,9 @@ for (const K of CASES) {
   let style = hairFor(K.person, null);
   const record = root.userData.chiPhotoFace?.facial_hair;
   if (record) style = { ...style, facial: ['photo_facial'], photo_facial: photoFacialPiece(record) };
+  // T-4302: and the hairs over the picture's own eyebrows, after the whiskers, as dressHair asks for them.
+  const brows = K.lod <= 1 ? photoBrowPiece(root.userData.chiPhotoFace?.brows) : null;
+  if (brows) style = { ...style, facial: [...(record ? style.facial : []), 'photo_brows'], photo_brows: brows };
   const grown = growHair({ hair, skin, root, style, lod: K.lod, seed: K.person });
   const face = dressed.face, drawn = face.geometry.attributes.position.array, from = grown.facialFrom;
   assert.equal(drawn.length, grown.position.length - 3 * from);

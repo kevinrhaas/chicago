@@ -397,11 +397,16 @@ function perVertexScalars(material) {
  * it (up to five parts), so up to eight boxes; only those round the camera cut anything. A house's
  * rooms fill its walls to their outer face, so from within it the house's own walls give way to
  * the rooms' (which draw their own windows), as a landmark's glass does to its rooms'.
+ * T-4583: boxes that share a `group` (the Glessner House's range, wing, bow and bay) are cut
+ * together: from inside any of them, every one gives way, so the bow's windows seen from the hall
+ * show the rooms', not the exterior's dark backing. Each box carries the bits of the boxes it
+ * cuts (its own alone when it has no group).
  */
 const SHELL_CUT = { max: 8, grow_m: 0.12 };
 function createShellCut() {
   const boxes = { value: Array.from({ length: SHELL_CUT.max * 2 }, () => new THREE.Vector4()) };
   const count = { value: 0 };
+  const masks = { value: Array.from({ length: SHELL_CUT.max }, (_, i) => 1 << i) };
   function set(cuts = []) {
     count.value = Math.min(cuts.length, SHELL_CUT.max);
     for (let i = 0; i < count.value; ++i) {
@@ -409,6 +414,9 @@ function createShellCut() {
       // World x is east and z is south. Turn the plan's across-front axis with them.
       boxes.value[2 * i].set(c.e, -c.n, c.axis[0], -c.axis[1]);
       boxes.value[2 * i + 1].set(c.hw, c.hd, c.y0, c.y1);
+      let m = 1 << i;
+      if (c.group != null) for (let j = 0; j < count.value; ++j) if (cuts[j].group === c.group) m |= 1 << j;
+      masks.value[i] = m;
     }
   }
   function patch(material) {
@@ -417,9 +425,10 @@ function createShellCut() {
       prior?.call(material, shader, renderer);
       shader.uniforms.uLmCut = boxes;
       shader.uniforms.uLmCutN = count;
+      shader.uniforms.uLmCutM = masks;
       shader.vertexShader = 'varying vec3 vLmW;\n' + shader.vertexShader
         .replace('#include <project_vertex>', `#include <project_vertex>${SHELL_CUT_VERTEX}`);
-      shader.fragmentShader = `varying vec3 vLmW;\nuniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\n`
+      shader.fragmentShader = `varying vec3 vLmW;\nuniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\nuniform int uLmCutM[${SHELL_CUT.max}];\n`
         + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${SHELL_CUT_FRAGMENT}`);
     };
     material.customProgramCacheKey = () => `chicago4d-landmarks|${key}`;
@@ -436,12 +445,19 @@ const SHELL_CUT_VERTEX = `
 #endif
   vLmW = ( modelMatrix * lmW ).xyz;`;
 const SHELL_CUT_FRAGMENT = `
+  int lmOn = 0;
   for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
     if ( i >= uLmCutN ) break;
     vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
-    vec2 lmV = vec2( - lmA.w, lmA.z );
     vec2 lmC = cameraPosition.xz - lmA.xy;
-    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, lmV ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, vec2( - lmA.w, lmA.z ) ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    lmOn |= uLmCutM[ i ];
+  }
+  for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
+    if ( i >= uLmCutN || lmOn == 0 ) break;
+    if ( ( ( lmOn >> i ) & 1 ) == 0 ) continue;
+    vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
+    vec2 lmV = vec2( - lmA.w, lmA.z );
     vec2 lmP = vLmW.xz - lmA.xy;
     if ( abs( dot( lmP, lmA.zw ) ) < lmB.x + ${SHELL_CUT.grow_m.toFixed(2)} && abs( dot( lmP, lmV ) ) < lmB.y + ${SHELL_CUT.grow_m.toFixed(2)}
       && vLmW.y > lmB.z && vLmW.y < lmB.w ) discard;
