@@ -182,6 +182,9 @@ for (const r of walk.rivers) {
         const bell = layer.walk.house.frame.world(layer.walk.house.d / 2 + 0.46, 0), by = doc.crib.top_y + doc.crib.house.eave_m - 0.2;
         const lip = at('iron', doc.crib.id).filter(([e, n, y]) => near(y, by, 1e-3) && Math.hypot(e - bell[0], n - bell[1]) < 0.17);
         ok(new Set(lip.filter(([e, n]) => near(Math.hypot(e - bell[0], n - bell[1]), 0.16, 2e-3)).map(([e, n]) => Math.round(Math.atan2(n - bell[1], e - bell[0]) * 90 / Math.PI))).size >= 12, `(${detail}) the crib's fog bell has a round lip (${lip.length} corners)`);
+        // a phone lets a painted canvas go at its first upload, so two textures of one canvas leave the second black
+        const pics = new Map(); layer.group.traverse((o) => { const t = o.material?.map; if (t?.image) (pics.get(t.image) ?? pics.set(t.image, new Set()).get(t.image)).add(t); });
+        ok(pics.size > 6 && [...pics.values()].every((v) => v.size === 1), `(${detail}) one texture for each painted canvas (${pics.size})`);
         ok(layer.stats.triangles <= (detail === 'light' ? 16797 : 18400), `(${detail}) ${layer.stats.triangles} triangles in all`);
       }
       // T-4172 (L15): the railing twists once the fire has passed it, and stands straight before.

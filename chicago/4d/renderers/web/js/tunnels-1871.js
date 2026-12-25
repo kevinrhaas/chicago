@@ -354,8 +354,9 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       const back = dir > 0 ? innerStart : innerEnd, zb = z(back);
       const top = Math.fround(wTop - zp);
       const shape = new THREE.Shape();
-      // its ends stop 2 cm short in the earth: at the walls' full width the south one stood 1 cm inside the foot passage
-      const xe = half + dress.wall - 0.02;
+      // its ends stop 10 cm short in the earth: at the walls' full width the south one stood 1 cm inside the foot
+      // passage, and a phone's depth buffer still lets an edge a centimetre behind the brick through
+      const xe = half + dress.wall - 0.1;
       shape.moveTo(-xe, -0.4); shape.lineTo(xe, -0.4);
       shape.lineTo(xe, top); shape.lineTo(-xe, top); shape.closePath();
       for (const section of sections) {
@@ -782,8 +783,11 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   };
   const glassMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }); glassMat.name = 'tunnel-lamp-glass';
   const cribGlassMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }); cribGlassMat.name = 'crib-light-glass';
+  // One texture for each painted picture, whoever wears it: a phone lets the canvas go at the first upload
+  // (canvas-release.js), so a second texture made of the same canvas drew black there (the tunnels' floors).
+  const woodMap = tex(wood, 0.5, 0.5), plankMap = tex(plank, 1 / 2.4, 1 / 2.4);
   const mats = {
-    paving: std('tunnel-paving', { map: tex(wood, 0.5, 0.5) }),
+    paving: std('tunnel-paving', { map: woodMap }),
     stone: std('tunnel-ashlar', { map: tex(paintAshlar(px), 1 / 2.4, 1 / 1.2), side: THREE.DoubleSide }),
     iron: std('tunnel-iron', { color: 0x2a2724, roughness: 0.6, metalness: 0.35, side: THREE.DoubleSide }),
     railIron: std('tunnel-rail-iron', { color: 0x2a2724, roughness: 0.6, metalness: 0.35, side: THREE.DoubleSide }),
@@ -794,11 +798,11 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     clapboard: std('crib-clapboard', { map: tex(paintClapboard(px), 0.5, 1), side: THREE.DoubleSide }),
     timber: std('tunnel-timber', { map: tex(paintLogs(px), 1 / 3, 1 / 1.2), side: THREE.DoubleSide }),
     logs: std('crib-logs', { map: tex(paintLogs(px), 1 / 3, 1 / 1.2), side: THREE.DoubleSide }),
-    deck: std('crib-deck', { map: tex(plank, 1 / 2.4, 1 / 2.4) }),
+    deck: std('crib-deck', { map: plankMap }),
     pane: std('crib-pane', { color: 0x1c2024, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide }),
     brickIn: under('tunnel-brick', { map: tex(paintBrick(px), 1 / 1.2, 1 / 0.6) }),
-    pavingIn: under('tunnel-paving-in', { map: tex(wood, 0.5, 0.5) }),
-    plankIn: under('tunnel-plank-in', { map: tex(plank, 1 / 2.4, 1 / 2.4) }),
+    pavingIn: under('tunnel-paving-in', { map: woodMap }),
+    plankIn: under('tunnel-plank-in', { map: plankMap }),
     ironIn: under('tunnel-iron-in', { color: 0x4a4640 }),
     stoneIn: under('tunnel-stair-stone', { map: tex(paintAshlar(px), 1 / 2.4, 1 / 1.2) }),
     keystone: under('lake-tunnel-keystone', { map: tex(paintKeystone(lt.keystone_text), 1, 1) }),
