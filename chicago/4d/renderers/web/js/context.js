@@ -546,6 +546,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     ? (await import('./fair-crossings-1893.js')).fairCrossings(ground, confidence, detail) : null;
   if (crossings) {
     (await import("./woodlawn-viaduct-1893.js")).addWoodlawnViaduct(crossings,ground,confidence,detail);
+    (await import('./cairo-street-1893.js')).addCairoStreet(crossings,ground,confidence,detail);
     for (const { piece, pick } of crossings.pieces) {
       out.group.add(piece);
       meshes.push(piece);

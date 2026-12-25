@@ -5362,6 +5362,8 @@ step "1893 south grounds: La Rábida, Krupp, the Leather hall, the Cliff Dweller
   node tools/test_south_4616.mjs
 step "1893 north grounds: the Fine Arts annexes, the landing boards, the Japanese Tea Garden, the Puck Building and the gate booths (T-4617)" \
   node tools/test_north_4617.mjs
+step "1893 Midway: Venice and Murano, the Persian Palace's lights, the Vienna Café's timber, the Street in Cairo's ground, the railway's bridge over the Midway and the Ice Railway's board (T-4618)" \
+  node tools/test_midway_4618.mjs
 step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
   node tools/test_prairie_houses_1893.mjs
 step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \

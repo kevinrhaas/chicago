@@ -216,6 +216,57 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[],{icR
     }
   }
 
+  // T-4618: the bridge over the Midway was a bare dark slab between the two walls. Arnold
+  // & Higinbotham, Official Views 98, shows a pale structure of several bays closing the
+  // Midway's east end. Painted plate girders now face the bridge, floor beams cross under
+  // it, a row of posts stands before each wall, clear of the walks, and each wall has its seat.
+  // The count of bays, the sections and the paint are estimates (L-1893-ic-midway-4618).
+  const midway=cuts.find(c=>c.id==='midway_spine');
+  if (midway) {
+    const PAINT='#e4dccb', SEAT='#c6b8a0', deep=-1.9;
+    const sec=s=>{ const p=ic.at(s); return (x,y)=>pt(p,x,bed+y); };
+    const from=midway.s-midway.half, to=midway.s+midway.half;
+    const steps=light?5:10;
+    for (let i=0;i<steps;i++) {
+      const a=sec(from+(to-from)*i/steps), b=sec(from+(to-from)*(i+1)/steps);
+      for (const sign of sides) {
+        const x=icHalf*sign;
+        span(g,a,b,x-.07,x+.07,deep,.45,PAINT);
+        for (const y of [deep,.33]) span(g,a,b,x-.24,x+.24,y,y+.12,PAINT);
+      }
+    }
+    const ribs=light?10:20;
+    for (let i=0;i<=ribs;i++) {
+      const s=from+(to-from)*i/ribs;
+      const a=sec(s-.045), b=sec(s+.045);
+      for (const sign of sides) {
+        const x=sign*(icHalf+.15);
+        span(g,a,b,x-.09,x+.09,deep+.12,.33,PAINT);
+      }
+      if (i%2===0) span(g,sec(s-.13),sec(s+.13),-icHalf+.1,icHalf-.1,-1.3,-.68,IRON);
+    }
+    for (const s of [from,to]) {
+      const inward=s===from?1:-1;
+      const a=sec(s-.25*inward), b=sec(s+.4*inward);
+      const [p,q]=inward>0?[a,b]:[b,a];
+      span(g,p,q,-icHalf-.22,icHalf+.22,deep-.42,deep,SEAT);
+      for (const sign of sides) span(g,p,q,sign*icHalf-.45,sign*icHalf+.45,-6.25,deep-.42,SEAT);
+    }
+    for (const offset of [-15.4,15.4]) {
+      const s=midway.s+offset, p=ic.at(s), a=sec(s), yaw=Math.atan2(-p.z,p.x);
+      span(g,sec(s-.3),sec(s+.3),-icHalf+.1,icHalf-.1,deep-.38,deep,PAINT);
+      for (let x=-13.5;x<=13.5;x+=light?9:4.5) {
+        const [e,,z]=a(x,0), floor=ground(e,-z), top=bed+deep-.38, h=top-floor;
+        g.box([e,floor+h/2,z],[.42,h,.42],PAINT,yaw);
+        g.box([e,floor+.3,z],[.62,.6,.62],SEAT,yaw);
+        if (!light) g.box([e,top-.12,z],[.6,.24,.6],PAINT,yaw);
+        const corners=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([u,v])=>
+          [e+.31*(p.x*u-p.z*v),0,z+.31*(p.z*u+p.x*v)]);
+        footprint('midway-post',corners,top);
+      }
+    }
+  }
+
   // Twin steam tracks climb to clear the IC. Keep columns off the 63rd Street
   // carriageway and cross streets. In the Annex fit inside the mapped slot.
   const spacing=s=>1.7+.3*THREE.MathUtils.clamp((1610-s)/90,0,1);
