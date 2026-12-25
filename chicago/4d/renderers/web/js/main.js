@@ -6235,7 +6235,7 @@ async function boot() {
     sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway, contextCity.fairTransit,
       contextCity.cityTraffic?.ride].filter((x) => typeof x?.boardable === 'function'), // T-4413 land: 1933's streetcars and cars
     say: (text) => hud.say(text),
-    standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
+    standable: standableAt, // Kevin, 2026-12-25: off anywhere, onto dry ground clear of every wall
     groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
     // The walk ends at the lift or ticket gate. Cut across the unmodelled
     // transfer instead of flying the visitor through the tower or track.
@@ -11706,14 +11706,16 @@ async function boot() {
         view: driveViewKey({ cam: transitRide, seat: dv.seat ?? 'cab' }) });
     }
     // T-4413 land: the bar's own Take the wheel / Hand back the wheel, beside Get off
-    const offer = dv ? { id: 'hand-back', label: dv.back } : transitRide.controls ? { id: 'drive', label: transitRide.controls.label } : null;
-    const key = JSON.stringify([state, offer]);
+    // (and, between stops, Get off now: down onto the nearest ground there is, Kevin 2026-12-25)
+    const offers = [!dv && stop && transitRide.offNow ? { id: 'off-now', label: t('hud.transit.offNow') } : null,
+      dv ? { id: 'hand-back', label: dv.back } : transitRide.controls ? { id: 'drive', label: transitRide.controls.label } : null].filter((o) => o?.label);
+    const key = JSON.stringify([state, offers]);
     if (key === transitPainted) return;
     transitPainted = key;
-    state.rideActions = offer?.label ? [{ ...offer, press() { // T-4413 land
+    state.rideActions = offers.map((offer) => ({ ...offer, press() { // T-4413 land
       const result = interactions.act(transitRide.thing.id, offer.id);
       if (!result?.ok && result?.why) hud.say(result.why);
-    } }] : [];
+    } }));
     hud.travelBanner(state);
   }
   /** T-3978: is the car Board would take under the click (ndc) or the crosshair? */

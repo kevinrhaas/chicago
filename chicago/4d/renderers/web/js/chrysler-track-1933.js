@@ -7,6 +7,7 @@
 // liveries, the hump's height and the visitor's ride and drive are
 // reconstructed play: docs/LIBERTIES.md L-1933-chrysler-track-4411.
 import * as THREE from 'three';
+import { TOP_SCALE, brakes } from './drive-speed.js';
 import { smoothRuns } from './smooth-normals.js';
 import { parkedCar } from './approaches-1933.js';
 import { controlWords } from './land-drive-1933.js';
@@ -25,10 +26,18 @@ const hump={from:62.9,to:98.4,rise:1.5};
 const inner=-1.8, outer=1.8, pit=half+1.9;
 const stopAxis=18, stopS=run-stopAxis;
 const MPH=2.23694;
-export const TEST_TRACK=Object.freeze({lap_m:lap,crew_m_s:16,turn_m_s:9.5,hump_m_s:7,drive_max_m_s:22,
+export const TEST_TRACK=Object.freeze({lap_m:lap,crew_m_s:16,turn_m_s:9.5,hump_m_s:7,drive_max_m_s:22*TOP_SCALE,
   accel_m_s2:2.6,brake_m_s2:4,laps:2,dwell_s:14,rest_s:4});
 
+// Kevin, 2026-12-25: under the visitor's hand it goes five times as fast as it did, the turns too, and
+// gathers no quicker; above the old top the brake bites harder (drive-speed.js).
+const hand=brakes(4,22), driveTurn=9.5*1.25*TOP_SCALE;
 const mod=s=>((s%lap)+lap)%lap;
+/** The visitor's top speed at s: the turn's, or on a straight what still slows to it by the turn's start. */
+const driveCap=s=>{
+  const into=mod(s)%(run+arc);
+  return into>=run ? driveTurn : Math.min(TEST_TRACK.drive_max_m_s,hand.speedFor((run-into)*.9+hand.distance(driveTurn)));
+};
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 
 /** The centreline at s, counter-clockwise from the north end of the east
@@ -406,7 +415,7 @@ function testCars(record,base,light) {
   }
   function advance(k,dt,target) {
     const dv=target-k.v;
-    k.v=Math.max(0,k.v+Math.max(-TEST_TRACK.brake_m_s2*dt,Math.min(TEST_TRACK.accel_m_s2*dt,dv)));
+    k.v=Math.max(0,k.v+Math.max(-hand.at(k.v)*dt,Math.min(TEST_TRACK.accel_m_s2*dt,dv)));
     const go=k.v*dt;
     k.s=mod(k.s+go);
     k.spin=(k.spin+go/.37)%(2*Math.PI);
@@ -419,8 +428,7 @@ function testCars(record,base,light) {
       if(driven){
         wanted=Math.max(0,Math.min(TEST_TRACK.drive_max_m_s,wanted+input*5*dt));
         // The car keeps its lane; above the turn's speed it slows itself.
-        const cap=trackAt(k.s,at).turn ? TEST_TRACK.turn_m_s*1.25 : TEST_TRACK.drive_max_m_s;
-        advance(k,dt,Math.min(wanted,cap));
+        advance(k,dt,Math.min(wanted,driveCap(k.s)));
         continue;
       }
       if(phase==='dwell'){
@@ -492,7 +500,7 @@ function testCars(record,base,light) {
       drive(id,ctl){
         if(id!==ride.id || !driven)return null;
         input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
-        return {speed:rider.v,held:null,mph:Math.round(rider.v*MPH)};
+        return {speed:rider.v,held:null,over:rider.v>22,mph:Math.round(rider.v*MPH)};
       },
     },
     update(dt){

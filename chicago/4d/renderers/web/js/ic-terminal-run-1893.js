@@ -303,7 +303,7 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
     throttle(id, f) { tracks[index(id)]?.line.throttle(0, f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'cab' });
+  service.driver = handOver(service, { seat: 'cab', pace: CRUISE_M_S });
   service.boarding = exchanges; // for the shot tools and tests
 
   // ---- people: the engine crews; passengers waiting on the platforms, and stepping out and in ----

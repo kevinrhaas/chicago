@@ -1,7 +1,7 @@
 /** Illinois Central suburban cars and station faces, July 1933.
  * Local X looks lakeward and Z south along the rails. See RAIL-SERVICE.md. */
 import {identity,shop,trip} from './rail-kit-1933.js';
-import {PACES,speedStep,controlWords} from './land-drive-1933.js';
+import {PACES,speedStep,runTo,controlWords} from './land-drive-1933.js';
 
 const length=872*.0254, half=126*.0254/2, roof=156*.0254;
 const floor=1.21, doorZ=9.68, collectorZ=6.31, sides=[-1,1];
@@ -375,11 +375,15 @@ export function electricService(main,spec,ground,confidence,detail) {
     },
     drive(key,ctl,dt){
       if(key!==id||!driven)return null;
-      const room=Math.max(0,dir>0?ends[1]-driven.s:driven.s-ends[0]);
+      // the controller held open, on through the stations to the end of the line; let go, she stops
+      // at the next platform she can (the brake stops her anywhere)
+      const calls=stops.map(x=>(x.chainage-driven.s)*dir).filter(d=>d>.05).sort((a,b)=>a-b);
+      const end=Math.max(0,dir>0?ends[1]-driven.s:driven.s-ends[0]);
+      const room=calls.length?runTo(calls,ctl,driven,PACES.electric):end;
       const ds=speedStep(driven,ctl,PACES.electric,dt,room,0);
       driven.s+=ds*dir;
       update();
-      return {speed:driven.speed,held:ctl?.throttle>.12&&room<1?'the end of the line':null};
+      return {speed:driven.speed,over:driven.over,held:ctl?.throttle>.12&&room<1?'the end of the line':null};
     },
     give(key){
       if(key!==id||!driven)return;

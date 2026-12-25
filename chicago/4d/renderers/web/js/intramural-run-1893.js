@@ -356,7 +356,7 @@ export function intramuralRun({ main, north, south, stations, decks, light, mate
     throttle(id, f) { line.throttle(index(id), f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'cab' });
+  service.driver = handOver(service, { seat: 'cab', pace: CRUISE_M_S });
   service.boarding = exchange; // the riders stepping off and on, for the tests and the shot tools
   place();
   current = line.trains.map(record);

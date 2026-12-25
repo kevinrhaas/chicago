@@ -273,7 +273,7 @@ export function addCermakTransfer(result,ground,confidence,detail){
         else{const p=line.point(s+step),yaw=line.yaw(s);car.stop=standHere(id,p.x+(1.9-lane.lat)*Math.cos(yaw),-p.y-(1.9-lane.lat)*Math.sin(yaw));}
       }
       pose();
-      return {speed:driven.speed,held};
+      return {speed:driven.speed,held,over:driven.over};
     },
     give(key){
       if(key!==id||!driven)return;

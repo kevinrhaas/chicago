@@ -257,7 +257,7 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
     throttle(id, f) { lines[index(id)]?.line.throttle(0, f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'cab' });
+  service.driver = handOver(service, { seat: 'cab', pace: CRUISE_M_S });
   service.boarding = exchanges; // the riders stepping off and on, one exchange a track
 
   // ---- the people aboard: riders on the cross seats, the engineer and fireman in the cab ----

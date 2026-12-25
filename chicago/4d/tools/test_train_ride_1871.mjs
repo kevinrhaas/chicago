@@ -38,10 +38,11 @@ const walker = {
 };
 const WALK = { eyeHeight: 1.6 };
 const boards = [];
+let shore = null;   // where a visitor can be put down, when that is not everywhere
 const ride = R.createTrainRide({
   trains: layer,
   visitor: () => ({ e: state.e, n: state.n, y: state.eyeY, bearing: walker.bearingDeg, flying: state.flying }),
-  standable: () => true, groundAt: () => 0, walkEye: () => 1.6,
+  standable: (e, n) => !shore || shore(e, n), groundAt: () => 0, walkEye: () => 1.6,
   onBoard: (on, why) => boards.push([on, why]),
 });
 const interactions = createInteractions();
@@ -104,6 +105,24 @@ assert.ok(!ride.active, 'off again');
 assert.equal(ride.view, 'helm', 'T-4118: off the train, the next ride starts in its seat');
 assert.ok(walker.teleported && offTrack(...walker.teleported), 'put down off the track');
 
+// 1b. Kevin, 2026-12-25 ("one time i wanted to leave a train and i could not at all because there was no shore"): with
+// water all round but a shore 400 m off, Get off still gets off, onto that shore
+{
+  shore = (e) => e < c0.e - 400;
+  standBy(c0);
+  run(0.3);
+  press('train:near');
+  run(R.RIDE_S.board + 0.3);
+  assert.ok(ride.seated, 'aboard over the water');
+  walker.teleported = null;
+  press('train:aboard', 'get-off');
+  run(R.RIDE_S.alight + 0.5);
+  assert.ok(!ride.active && walker.teleported, 'off with no ground beside the line');
+  const d = Math.hypot(walker.teleported[0] - c0.e, walker.teleported[1] - c0.n);
+  assert.ok(shore(...walker.teleported) && d < 440 && offTrack(...walker.teleported), `on the nearest shore, ${d.toFixed(0)} m off`);
+  shore = null;
+}
+
 // 2. a train made up at its platform: it leaves soon after the visitor sits down, carrying them
 let made = null;
 for (let h = 6 * 3600; h < 22 * 3600 && !made; h += 300) {
@@ -157,12 +176,16 @@ assert.equal(interactions.offer(ride.things[1]).label, 'Take the throttle');
 press('train:aboard', 'throttle');
 run(0.1);
 assert.ok(ride.driving, 'the throttle taken');
-frame.forward = 1; run(4, 0.1); frame.forward = 0;
+// Kevin, 2026-12-25: five times the old top, "keep it about the same throttle": no quicker away than before
+frame.forward = 1; run(20, 0.1);
+assert.ok(ride.speed < 20 * R.TRAIN_DRIVE.accel_m_s2 + 0.3, `gathers way as it did (${ride.speed.toFixed(1)} m/s in 20 s)`);
+frame.forward = 0;
 let top = 0;
 let stoppedAt = null;
 for (let i = 0; i < 20000 && stoppedAt === null; i++) { frame(0.1); top = Math.max(top, ride.speed); if (i > 100 && ride.speed < 0.02) stoppedAt = i / 10; }
 assert.ok(top > 3, `it gets under way (${top.toFixed(1)} m/s)`);
-assert.ok(top <= R.TRAIN_DRIVE.vmax_m_s + 0.01, `no faster than an engine of 1871 (${(top * R.MPH).toFixed(1)} mph)`);
+assert.ok(R.TRAIN_DRIVE.vmax_m_s === 5 * R.TRAIN_DRIVE.crew_m_s && top <= R.TRAIN_DRIVE.vmax_m_s + 0.01, 'the top is five times an engineer\'s');
+assert.ok(top > 1.5 * R.TRAIN_DRIVE.crew_m_s, `and well past his pace on the way out of town (${(top * R.MPH).toFixed(1)} mph)`);
 // held open, it is brought up short of whatever is ahead (a train, the end of the line on the map) and never runs on past it
 assert.ok(stoppedAt !== null && ride.held, `held open, it stops of itself (${stoppedAt} s, held by ${ride.held})`);
 const heldBy = ride.held;

@@ -836,7 +836,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       for (let r = best - 1; r <= best + 1; r += 0.05) { const d = at(r); if (d < bd) { bd = d; best = r; } }
       x.lag = rel - best;
     }
-    x.blend = { t: 0, h0: h, v0: x.vs };
+    x.blend = { t: 0, h0: h, v0: Math.max(-14, Math.min(14, x.vs)) };
     x.rate = 1;
   }
   /** Car `ci` of trip x where its head is now: { e, n, y, yaw, length, kind }. */
@@ -1014,7 +1014,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   // the column's width as it leaves the stack: the straight stack's cap, the balloon's netting, the diamond's cone
   const PLUME_MOUTH = { straight: 0.42, balloon: 0.8, diamond: 0.65 };
   /** Engine x's puffs this frame: its loco's matrix m, its fuel; the beats from how far its wheels turned. */
-  function exhaust(x, m, fuel, dt) {
+  function exhaust(x, m, fuel, dt) {   // (the visitor may drive one at five times an engineer's pace: drive-speed.js)
     let R = rings.get(x);
     // the road's own stack (T-4157: straight, balloon or diamond), else the one its fuel burns
     const stack = stackOf.get(x.road) ?? stackOfFuel(fuel);
@@ -1026,8 +1026,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     if (!(dt > 0)) return;
     frameEnd = smokeT + dt;
     const v = x.speed ?? 0, working = Math.min(1, 0.35 + v / 8);
-    // the stack's own velocity this frame (a jump of more than 20 m is a re-placing, not motion)
-    const jumped = pv.distanceTo(pvLast) > 20;
+    // the stack's own velocity this frame (a jump of more than 20 m past what its speed takes it is a re-placing, not motion)
+    const jumped = pv.distanceTo(pvLast) > 20 + v * dt;
     const svx = jumped ? 0 : (pv.x - pvLast.x) / dt, svz = jumped ? 0 : (pv.z - pvLast.z) / dt;
     // T-4121: an engine that has stood a while whistles once as it starts away
     if (v >= 0.05) {
@@ -1036,7 +1036,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     }
     let beats = 0;
     if (dRoll > 0 && dRoll < 20) {
-      R.beat += dRoll / BEAT_M;
+      // past a dozen beats a second they run together to the ear: no more are thrown out than that
+      R.beat += dRoll / Math.max(BEAT_M, v / 12);
       while (R.beat >= 1 && beats < 4) {
         R.beat -= 1; beats++;
         heardAt('chuff', pv, working);

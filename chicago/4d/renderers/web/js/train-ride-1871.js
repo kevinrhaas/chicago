@@ -18,10 +18,12 @@
  *    from inside (benches, window piers, the clerestory: `coachInteriorGeometry`) and not from outside.
  *    Get off asks it to stop (it pulls up), then puts the visitor down on clear ground beside the car:
  *    never in a building, on water, on a running track or on a car (`findStand`); where there is none
- *    the train goes on. A ride out of town ends at the end of the line on the map.
+ *    (the trestle in the lake, a bridge), on the nearest ground there is, however far (Kevin,
+ *    2026-12-25: "you should always be able to exit driving or riding"). A ride out of town ends at the end of the line on the map.
  *  - DRIVE. In the cab, Take the throttle: the movement keys are throttle and brake (W opens it a notch
  *    at a time and it holds; S shuts it and brakes, held from a stand it backs), no steering: the train
- *    keeps its own road through every switch. Up to about 28 mph; it brakes itself short of a train,
+ *    keeps its own road through every switch. Five times an engineer's 28 mph at the
+ *    most (Kevin, 2026-12-25), gathered as slowly as it always was; it brakes itself short of a train,
  *    a car standing, the buffer stop or the end of the line on the map. Hand back the throttle and the
  *    engineer takes it back onto its time-table where the time-table has it (trains-1871.js `handBack`).
  *
@@ -33,13 +35,18 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bearingToYaw } from './angles.js';
+import { TOP_SCALE, brakes } from './drive-speed.js';
+import { nearestStand } from './nearest-stand.js';
 import { alongKeys } from './transport-interactions.js';
 import { createDriveView } from './drive-view.js';
 import { LANG } from './strings/index.js';
 import { tripWordsEs, yardCarEs } from './train-words-es.js'; // T-4170: the trains named in Spanish
 
-/** The visitor's hand on the throttle: the most an engine of 1871 is given (12.5 m/s, about 28 mph), backing at a walk. */
-export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5, reverse_m_s: 3.5, accel_m_s2: 0.3, brake_m_s2: 0.9, coast_m_s2: 0.06,
+/** The visitor's hand on the throttle: `crew_m_s` the most an engineer of 1871 gives it (about 28 mph), and five times
+ *  that for the visitor (Kevin, 2026-12-25; drive-speed.js), at the same pull and the same opening of the throttle, the
+ *  pull growing to twice as much once she is well under way; backing at a walk. The brake is `brake_m_s2` up to the
+ *  engineer's pace and harder above it. */
+export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5 * TOP_SCALE, crew_m_s: 12.5, reverse_m_s: 3.5, accel_m_s2: 0.3, brake_m_s2: 0.9, coast_m_s2: 0.06,
   notch_s: 3, gap_m: 10, look_m: 240 });
 /** Seconds of the climb aboard, into the cab and down again; the longest wait for a train to pull up. */
 export const RIDE_S = Object.freeze({ board: 2.2, cab: 1.8, alight: 1.8, stop: 150 });
@@ -274,8 +281,9 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
   if (!trains?.poseOf || !trains.carNear) throw Error('train ride: needs the 1871 trains');
   let car = null;          // the car the visitor is in: { ref, kind, length, name, roadName, tripId, side, end, seatZ, keys }
   let phase = null;        // 'boarding' | 'seated' | 'alighting'
-  let eye = null, from = null, landing = null, lastHeading = null, stand = null, aborted = false;
+  let eye = null, from = null, landing = null, lastHeading = null, stand = null, aborted = false, ashore = false;
   let driving = false, speed = 0, notch = 0, braking = false, backFor = 0, held = null;
+  const brake = brakes(TRAIN_DRIVE.brake_m_s2, TRAIN_DRIVE.crew_m_s), eased = brakes(TRAIN_DRIVE.brake_m_s2 * 0.85, TRAIN_DRIVE.crew_m_s);
   const control = { ahead: 0, back: 0 };
   let cand = null, pickAt = 0;
   const pose = {}, lastPose = {}, tmpW = {}, tmpL = {};
@@ -331,18 +339,23 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     return out;
   }
 
-  /** Where the visitor gets down to: clear ground beside the car (their own side first), off every track and car. */
+  /** Ground the visitor can be put down on: standable, off every track and car. */
+  function clearAt(e, n) {
+    if (!standable(e, n) || trains.trackNear?.(e, n, 2.4)) return false;
+    return !(trains.bodiesNear?.(e, n, 0.6) ?? []).some(b => Math.hypot(b.e - e, b.n - n) < b.r + 0.6);
+  }
+  /** Where the visitor gets down to: clear ground beside the car (their own side first); where there is none, the
+   *  nearest there is (`far`); at the last, where they boarded. */
   function findStand(c, k) {
     const zp = c.length / 2 - 0.25;
     const ends = k.kind === 'loco' ? [-4.4, -2, 2] : [k.end * zp, 0, -k.end * zp];
     for (const side of [k.side, -k.side]) for (const z of ends) for (const off of [2.7, 3.3, 4, 5, 6.5, 8, 10, 12.5]) {
       const p = carToWorld(c, side * off, 0, z, {});
-      if (!standable(p.e, p.n)) continue;
-      if (trains.trackNear?.(p.e, p.n, 2.4)) continue;
-      if ((trains.bodiesNear?.(p.e, p.n, 0.6) ?? []).some(b => Math.hypot(b.e - p.e, b.n - p.n) < b.r + 0.6)) continue;
-      return { e: p.e, n: p.n };
+      if (clearAt(p.e, p.n)) return { e: p.e, n: p.n };
     }
-    return null;
+    const near = nearestStand(c.e, c.n, clearAt, { from: 3 });
+    if (near) return { e: near.e, n: near.n, far: true };
+    return from ? { e: from.e, n: from.n, far: true } : null;
   }
 
   function begin(c) {
@@ -411,6 +424,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     if (!c) return;
     if (t === 0 || phase !== 'alighting') {
       if (aborted) return;
+      ashore = false;
       stand = findStand(c, car);
       if (!stand) {
         aborted = true;
@@ -422,14 +436,16 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     if (aborted || !stand) return;
     const keys = worldKeys(c, car, null).reverse();
     const g = groundAt(stand.e, stand.n);
-    keys[keys.length - 1] = { ...keys.at(-1), e: stand.e, n: stand.n, y: (Number.isFinite(g) ? g : c.y - 0.3) + walkEye() };
+    // ground a way off is not walked to: to the car's step, and then there
+    if (stand.far) keys.pop();
+    else keys[keys.length - 1] = { ...keys.at(-1), e: stand.e, n: stand.n, y: (Number.isFinite(g) ? g : c.y - 0.3) + walkEye() };
     for (let i = 0; i < keys.length - 1; i++) {
       const a = keys[i], b = keys[i + 1];
       if (Math.hypot(b.e - a.e, b.n - a.n) > 0.05) a.bearing = (Math.atan2(b.e - a.e, b.n - a.n) / DEG + 360) % 360;
     }
     keys.at(-1).bearing = keys.at(-2).bearing;
     eye = alongKeys(keys, t);
-    if (t >= 1) { landing = { ...stand }; finish('get-off'); }
+    if (t >= 1) { landing = { ...stand }; ashore = !!stand.far; finish('get-off'); }
   }
 
   // ---- the things on the Interact key ----
@@ -460,7 +476,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
       return { here: [cand.kind === 'loco' ? cab : board] };
     },
   };
-  const offWords = () => (aborted ? 'No clear ground beside the line here: the train goes on' : car ? '' : 'Off the train');
+  const offWords = () => (aborted ? 'No clear ground beside the line here: the train goes on' : car ? '' : ashore ? 'Off the train, on the nearest ground' : 'Off the train');
   const getOff = (label, asking) => ({ id: 'get-off', label,
     refuse: () => (car && phase === 'seated' ? null : 'Not aboard'),
     steps: [
@@ -481,7 +497,10 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     } }],
     said: () => (driving ? 'You have the throttle' : 'The engineer keeps the throttle') };
   const handBack = { id: 'hand-back', label: 'Hand back the throttle',
-    steps: [{ label: 'Handing back', seconds: 0, run(t) { if (t === 0 && car?.tripId) { trains.handBack(car.tripId); driving = false; held = null; } } }],
+    // past his own pace, the engineer has her slowed to it first
+    steps: [{ label: 'Shutting off steam and braking', timeout: 60, run(t) { if (t === 0 && Math.abs(speed) > TRAIN_DRIVE.crew_m_s) { notch = 0; braking = true; } },
+      until: () => !driving || Math.abs(speed) <= TRAIN_DRIVE.crew_m_s * 1.05 },
+    { label: 'Handing back', seconds: 0, run(t) { if (t === 0 && car?.tripId) { trains.handBack(car.tripId); driving = false; held = null; } } }],
     said: () => 'The engineer takes the throttle' };
   const aboardThing = {
     id: 'train:aboard', name: 'Your train', kind: 'vehicle', states: ['aboard'], state: 'aboard', reach: 4, at: null,
@@ -497,7 +516,7 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     const D = TRAIN_DRIVE;
     if (control.ahead > 0) {
       braking = false; backFor = 0;
-      notch = notch < 0 ? Math.min(0, notch + dt * 2 / D.notch_s) : Math.min(1, notch + dt * control.ahead / D.notch_s);
+      notch = notch < 0 ? Math.min(0, notch + dt * 2 / D.notch_s) : Math.min(1, notch + dt * control.ahead / (D.notch_s * TOP_SCALE));
     } else if (control.back > 0) {
       if (speed > 0.05) { notch = 0; braking = true; backFor = 0; }
       else { backFor += dt; if (backFor > 0.4) { braking = false; notch = Math.max(-1, notch - dt * control.back / D.notch_s); } }
@@ -509,14 +528,15 @@ export function createTrainRide({ trains, visitor = () => null, standable = () =
     let auto = false;
     held = null;
     if (dir) {
-      const free = trains.ahead(car.tripId, dir, D.look_m);
+      const free = trains.ahead(car.tripId, dir, Math.max(D.look_m, eased.distance(Math.abs(speed) + 2) + 30));
       const room = Math.max(0, free.m - (free.why === 'train' ? D.gap_m : 1));
-      const lim = Math.sqrt(2 * D.brake_m_s2 * 0.85 * room);
+      const lim = eased.speedFor(room - (Math.abs(speed) > D.crew_m_s ? Math.abs(speed) * dt : 0));
       if (Math.abs(want) > lim) { want = dir * lim; if (free.why && Math.abs(target) > lim + 0.2) held = free.why; }
       if (Math.abs(speed) > lim + 0.05) auto = true;
     }
     const up = Math.abs(want) > Math.abs(speed) && want * speed >= 0;
-    const a = up ? D.accel_m_s2 : braking || auto ? D.brake_m_s2 : D.coast_m_s2 + (Math.abs(target) < Math.abs(speed) ? 0.12 : 0);
+    const v = Math.abs(speed);
+    const a = up ? D.accel_m_s2 * clamp(v / D.crew_m_s, 1, 2) : braking || auto ? brake.at(v) * (auto ? 1.1 : 1) : D.coast_m_s2 * clamp(v / D.crew_m_s, 1, 5) + (Math.abs(target) < Math.abs(speed) ? 0.12 : 0);
     speed += clamp(want - speed, -a * dt, a * dt);
     if (Math.abs(speed) < 0.02 && want === 0) { speed = 0; if (braking && control.back <= 0) braking = false; }
     trains.move(car.tripId, speed * dt, dt);

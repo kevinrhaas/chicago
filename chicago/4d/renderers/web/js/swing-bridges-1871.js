@@ -595,11 +595,16 @@ export function createSwingBridges({ city = () => null, rail = () => null, horse
     if (!r.rail || !trains?.runningNear) return null;
     let near = null;
     try {
-      for (const c of trains.runningNear(r.c[0], r.c[1], TRAIN_NEAR_M)) {
+      for (const c of trains.runningNear(r.c[0], r.c[1], 4 * TRAIN_NEAR_M)) {
         const de = c.e - r.c[0], dn = c.n - r.c[1];
         const along = Math.abs(de * r.ue + dn * r.un) - c.length / 2, across = Math.abs(-de * r.un + dn * r.ue);
         if (along < r.span / 2 + 3 && across < r.W / 2 + 2) return 'on';
-        if (c.speed > 0.3 && c.de * de + c.dn * dn < 0) near = 'coming';
+        if (!(c.speed > 0.3 && c.de * de + c.dn * dn < 0)) continue;
+        // a train under the visitor's hand may come five times as fast (drive-speed.js): inside what it
+        // takes to stop, it has the span
+        const far = Math.hypot(de, dn);
+        if (c.speed > 13 && far < c.speed * 10) return 'on';
+        if (far < TRAIN_NEAR_M) near = 'coming';
       }
     } catch { return null; }
     return near;

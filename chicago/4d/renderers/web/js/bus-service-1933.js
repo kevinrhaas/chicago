@@ -267,7 +267,7 @@ export function busService(ground){
         car.stop=at??standHere(car.id,p.e+.49*p.u+lat*p.v,p.n-.49*p.v+lat*p.u);
       }
       move(bus);
-      return {speed:st.speed,held};
+      return {speed:st.speed,held,over:st.over};
     },
     give(id){
       const bus=find(id);

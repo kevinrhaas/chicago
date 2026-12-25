@@ -43,6 +43,7 @@ import { gradeStreet } from './south-access-1933.js';
 import { reducedMotion } from './motion.js';
 import { bicycleStep, sampleOf } from './team-drive.js';
 import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
+import { brakes } from './drive-speed.js';
 import { ReachField, nearRange } from './reach-1933.js';
 import { driveLoops1933, driveHeight } from './lake-shore-drive-1933.js';
 import { PARK } from './surroundings-1933.js';
@@ -2258,9 +2259,11 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   function roomFor(v, dir) {
     let room = Infinity, why = null;
     const fu = v.u * dir, fv = v.v * dir, h = v.length / 2;
+    // as far off as it takes to pull up from the pace it is at (Kevin, 2026-12-25: five times the old top)
+    const far = 40 + 1.3 * stopping(v);
     const test = (pe, pn, r, what) => {
       const de = pe - v.e, dn = pn - v.n, z = de * fu + dn * fv;
-      if (z <= 0 || z > 40) return;
+      if (z <= 0 || z > far) return;
       if (Math.abs(de * fv - dn * fu) > v.half + r + 0.3) return;
       const free = z - h - r - 0.6;
       if (free < room) { room = free; why = what; }
@@ -2271,12 +2274,11 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       if (Math.abs(de * v.u + dn * v.v) < h && Math.abs(de * v.v - dn * v.u) < v.half + 0.2) continue;
       test(b.e, b.n, 0.35, 'someone in the way');
     }
-    const cx = Math.floor(v.e / CELL), cy = Math.floor(v.n / CELL);
-    for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) for (const o of grid.get(x + ',' + y) ?? []) {
+    for (const o of cellsAhead(grid, CELL, v.e, v.n, fu, fv, far)) {
       if (o === v) continue;
       for (const k of [-0.4, 0, 0.4]) test(o.e + k * o.length * o.u, o.n + k * o.length * o.v, o.half, o.kind === 'streetcar' ? 'a streetcar' : 'a car');
     }
-    for (const o of parkedNear(v.e, v.n)) {
+    for (const o of cellsAhead(parkedCells, 40, v.e, v.n, fu, fv, far)) {
       if (o === v || o.loose) continue;
       for (const k of [-0.4, 0, 0.4]) test(o.e + k * o.length * o.u, o.n + k * o.length * o.v, o.half, 'a parked car');
     }
@@ -2284,24 +2286,38 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   }
   const parkedCells = new Map();
   for (const v of vehicles) if (v.parked) { const k = Math.floor(v.e / 40) + ',' + Math.floor(v.n / 40); if (!parkedCells.has(k)) parkedCells.set(k, []); parkedCells.get(k).push(v); }
-  function parkedNear(e, n) {
-    const cx = Math.floor(e / 40), cy = Math.floor(n / 40), out = [];
-    for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) for (const o of parkedCells.get(x + ',' + y) ?? []) out.push(o);
-    return out;
+  /** What stands in the cells of `map` (`size` m) about (e, n) and on along (u, w) for `far` m. */
+  function cellsAhead(map, size, e, n, u, w, far) {
+    const seen = new Set(), out = [];
+    for (let d = 0; ; d = Math.min(d + size, far)) {
+      const cx = Math.floor((e + d * u) / size), cy = Math.floor((n + d * w) / size);
+      for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) {
+        const k = x + ',' + y;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        for (const o of map.get(k) ?? []) out.push(o);
+      }
+      if (d >= far) return out;
+    }
   }
+  const paceOf = (v) => (v.kind === 'streetcar' ? PACES.streetcar : v.kind === 'truck' ? PACES.truck : PACES.car);
+  /** Metres to a stand from the pace the visitor has it at. */
+  const stopping = (v) => { const p = paceOf(v); return brakes(p.brake, p.v0).distance(v.drive?.speed ?? 0); };
   /** A streetcar under the visitor's hand takes the crossings it comes to (the cross traffic waits) or waits for whoever holds one. */
   function crossingRoom(v, room) {
+    const need = stopping(v);
     for (const x of v.stations ?? []) {
       const d = ahead(v.loop, v.s, x.s);
-      if (d > 45 + x.box || v.holds.has(x)) continue;
+      if (d > 45 + 1.4 * need + x.box || v.holds.has(x)) continue;
       const line = d - x.box - v.length / 2;
       if (line < -0.5) continue;
       if (blocked(v, x)) { if (line < room) room = Math.max(0, line); continue; }
-      if (line <= (v.drive.speed ** 2) / 3 + 3) { v.holds.add(x); x.j.holders.add(v); }
+      if (line <= 1.25 * need + 3) { v.holds.add(x); x.j.holders.add(v); }
     }
     return room;
   }
   const STEER_MAX = 32 * Math.PI / 180, WHEELBASE = { sedan: 2.63, coupe: 2.63, truck: 3.4 };
+  const OFF_KERB = [0.05, -0.05, 0.15, -0.15, 0.4, -0.4];   // the wheel, turned just enough to come off a kerb
   function rControls(id) {
     const v = byId.get(id);
     if (!v || v.official) return null;
@@ -2363,31 +2379,35 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       v.e = p.e; v.n = p.n; if (L > 0.5) { v.u = (q.e - r.e) / L; v.v = (q.n - r.n) / L; }
       v.speed = Math.abs(d.speed);
     } else {
-      const pace = v.kind === 'truck' ? PACES.truck : PACES.car;
+      const pace = paceOf(v);
       const ds = speedStep(d, ctl, pace, dt, ahead1.room, behind.room);
       if (ctl?.throttle > 0.12 && ahead1.room < 1) held = ahead1.why;
       if (ctl?.throttle < -0.12 && d.speed <= 0 && behind.room < 1) held = behind.why;
       // the wheel: eased toward its lock, less of it the faster the car goes
-      const lock = STEER_MAX * (1 - 0.6 * Math.min(1, Math.abs(d.speed) / 13));
+      // (past 13 m/s, what turns it no harder than it did there)
+      const pull = Math.abs(d.speed), wb = WHEELBASE[v.kind] ?? 2.63;
+      const lock = Math.min(STEER_MAX * (1 - 0.6 * Math.min(1, pull / 13)), pull > 13 ? Math.atan(wb * 14.6 / (pull * pull)) : STEER_MAX);
       const want = -Math.max(-1, Math.min(1, ctl?.steer ?? 0)) * lock, rate = 1.6 * dt;
       d.steer += Math.max(-rate, Math.min(rate, want - d.steer));
-      if (ds) {
+      // a metre at a time, however fast it goes, so the kerb is met where it is
+      for (let k = 0, steps = Math.ceil(Math.abs(ds)); k < steps; k++) {
         // the rear axle (1.32 m behind the middle) on the bicycle model of team-drive.js
-        const wb = WHEELBASE[v.kind] ?? 2.63, ra = wb / 2;
+        const ra = wb / 2;
         const rear = sampleOf(v.e - ra * v.u, v.n - ra * v.v, yawOf(v), 0);
-        // steered into the kerb, the car runs on along it (straight, else turned off it): never stuck
+        // steered into the kerb, the car runs on along it (straight, else turned off it, as little as
+        // clears it, and slowed by the rub of it): never stuck
         let moved = false;
-        for (const steer of d.steer ? [d.steer, 0, -d.steer] : [0]) {
-          const nx = bicycleStep(rear, steer, ds, wb);
+        for (const steer of d.steer ? [d.steer, 0, -d.steer, ...OFF_KERB] : [0, ...OFF_KERB]) {
+          const nx = bicycleStep(rear, steer, ds / steps, wb);
           const u = nx.forwardE, w = nx.forwardN, e = nx.e + ra * u, n = nx.n + ra * w;
-          if (roadClear(v, e, n, u, w)) { v.e = e; v.n = n; v.u = u; v.v = w; v.yAt = null; moved = true; break; }
+          if (roadClear(v, e, n, u, w)) { v.e = e; v.n = n; v.u = u; v.v = w; v.yAt = null; moved = true; if (OFF_KERB.includes(steer)) d.speed -= Math.sign(d.speed) * Math.min(Math.abs(d.speed), 6 * dt / steps); break; }
         }
-        if (!moved) { d.speed = 0; held = 'the kerb'; }
+        if (!moved) { d.speed = 0; held = 'the kerb'; break; }
       }
       v.speed = Math.abs(d.speed);
     }
     v.pe = v.e; v.pn = v.n; v.pu = v.u; v.pv = v.v;
-    return { speed: d.speed, held };
+    return { speed: d.speed, held, over: d.over };
   }
   const ride = { boardable: rBoardable, seat: rSeat, prepare: rPrepare, release: rRelease, controls: rControls, take: rTake, give: rGive, drive: rDrive,
     hold(id, on) { const v = byId.get(id); if (v && !v.parked && !v.driven) v.boarding = !!on; } };

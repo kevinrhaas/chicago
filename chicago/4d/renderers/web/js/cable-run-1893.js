@@ -332,7 +332,7 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     throttle(id, f) { const x = find(id); if (x) x.r.line.throttle(x.t.i, f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
-  service.driver = handOver(service, { seat: 'platform' });
+  service.driver = handOver(service, { seat: 'platform', pace: CRUISE_M_S });
   service.boarding = runs.map((r) => r.exchange); // for the shot tools and tests
 
   // ---- people: riders on the open benches and those stepping down and up, a gripman at each lever ----
