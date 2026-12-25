@@ -24,6 +24,8 @@ import * as THREE from 'three';
  *  aspect, see resize()). Named because the framing rule reads it too. */
 const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
+// T-4579: how far the 1835 visitor first moves before the town's rooms are read (the first-visit budget)
+const INTERIORS_WAKE_M = 2;
 /** T-4141: how far (m) past a train's body people keep when it goes by (trains-1871.js trainAt). */
 const TRAIN_KEEP_OFF_M = 0.6;
 /** T-4141: no day's place or job stands within this (m) of a running track's centre line: half a car's
@@ -3297,7 +3299,13 @@ async function boot() {
   // T-4440: 1904's census indoors (data/humans/inside_1904.json), read once: its houses' plans give every
   // person a room to sleep in, and the town's days (below) take it from here rather than fetch it again
   let inside1904 = null;
-  if (landmarkInteriors) {
+  // T-4579 follow-up (2026-12-25): the town's rooms, libraries and surfaces are read when they are first
+  // wanted. 1871 and 1904 read them at boot as before; in 1835, the first-visit town (SITE-BUDGET.md §4),
+  // they wait until the visitor first moves 2 m or is put somewhere (Go to, a jaunt), since a door is
+  // prepared 40 m out and nobody steps indoors from where the page drops them. api.wakeInteriors()
+  // starts them at once (the shot tools).
+  let interiorsWake = null;
+  const startInteriors = async () => {
     // T-4440: in 1904 only the Prairie Avenue houses are entered (interiors/shells/1904.json, planned on the
     // worker by interiors/lib/mansion.mjs), never the faded context town round them
     const houses1904 = YEAR === '1904';
@@ -3402,6 +3410,12 @@ async function boot() {
             z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]);
         } });
     } catch (error) { problems.push(`interiors: ${error.message}`); }
+  };
+  if (landmarkInteriors && !earlyInteriors) await startInteriors();
+  else if (landmarkInteriors) {
+    let started = null;
+    api.wakeInteriors = () => (started ??= (interiorsWake = null, startInteriors()));
+    interiorsWake = {};   // where the visitor stands once the page is ready (frame loop)
   }
   walker.resettle();
   const streetTrees = await createStreetTrees({
@@ -12961,6 +12975,11 @@ async function boot() {
     }
     // T-4147: the lagoon's ripple moves.
     api.lagoon1871?.update(visualDt);
+    // T-4579: 1835's rooms are read once the visitor first moves (startInteriors, above)
+    if (interiorsWake && api.ready) {
+      if (!Number.isFinite(interiorsWake.e)) Object.assign(interiorsWake, { e: walker.state.e, n: walker.state.n });
+      else if (Math.hypot(walker.state.e - interiorsWake.e, walker.state.n - interiorsWake.n) > INTERIORS_WAKE_M) api.wakeInteriors();
+    }
     // T-4068: the doors round the visitor prepared, and the crossing's ease (1871; off with ?interiors=0).
     api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
