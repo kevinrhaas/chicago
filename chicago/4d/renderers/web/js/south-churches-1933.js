@@ -186,7 +186,7 @@ function kit(origin, base, light) {
 /** Quinn Chapel, 2401 South Wabash (1891-92). */
 function quinn(k) {
   const { wall, rect, drum, frustum, block, roof, light } = k;
-  const stone = 0xa09a8e, trim = 0x9c9587, dark = 0x787268, slate = 0x4b4e54, metal = 0x2b2b2d, red = 0x642220, white = 0xd8d4c8, brick = 0x836a5c;
+  const stone = 0xb8b1a3, trim = 0xb0a899, dark = 0x8a8377, slate = 0x585c63, metal = 0x2b2b2d, red = 0x642220, white = 0xd8d4c8, brick = 0x836a5c;
   const D = 35.7, S = -22.8;                               // the footprint's depth and width
   const g = (o) => ({ trim, surround: .3, proud: .05, stones: true, ...o });
   // The strip of three lights that climbs each tower's outer faces.
@@ -251,7 +251,7 @@ function quinn(k) {
   // --- the gable to Wabash Avenue, between the towers
   const gx = 1.4, y0 = -T, y1 = -16.3, gw = y0 - y1, mid = gw / 2, apex = 25.2, low = 19.0;
   const G = wall(gx, y0, gx, y1);
-  const big = { t: mid, half: 3.55, z0: 10.75, spring: 14.35, rf: .54, fill: 'none', depth: .4, surround: .85, proud: .06, stones: true, trim: 0x9a9386, sill: true };
+  const big = { t: mid, half: 3.55, z0: 10.75, spring: 14.35, rf: .54, fill: 'none', depth: .4, surround: .85, proud: .06, stones: true, trim: 0xaea697, sill: true };
   G.build([[0, -.6], [gw, -.6], [gw, low], [mid, apex], [0, low]], [big, g({ t: mid, half: .2, z0: 20.9, spring: 22.3, arch: 'flat', surround: .1, fill: 'louvre' }),
     ...[-1, 1].flatMap(s => [g({ t: mid + s * 4.15, half: .36, z0: 6.7, spring: 8.2, arch: 'round', surround: .2 }),
       g({ t: mid + s * 3.95, half: .3, z0: 3.3, spring: 5.0, arch: 'flat', surround: .12, pattern: SASH }), g({ t: mid + s * 4.85, half: .3, z0: 3.3, spring: 5.0, arch: 'flat', surround: .12, pattern: SASH })])], stone, ROCK);
@@ -260,7 +260,7 @@ function quinn(k) {
   G.build(field, five.flatMap(j => {
     const t = mid + j * 1.3, top = [16.75, 16.05, 14.0][Math.abs(j)];
     return [{ t, half: .52, z0: 13.1, spring: top, rf: .95, trim, surround: 0, sill: false, depth: .22 }, { t, half: .52, z0: 11.0, spring: 12.65, arch: 'flat', trim, surround: 0, sill: false, depth: .22, pattern: SASH }];
-  }), 0xa9a294, SMOOTH, -.4);
+  }), 0xb9b2a3, SMOOTH, -.4);
   for (const s of [-1, 1]) G.rake(mid + s * mid, low, mid, apex, .3, -.55, .14, trim);
   G.box(mid - .22, mid + .22, apex, apex + 1.0, -.3, .12, trim);
   // The projecting gabled bay at the foot, its five little arches on columns.
@@ -291,11 +291,11 @@ function quinn(k) {
   NW.build(rect(0, NW.len, -.6, eave), bays.flatMap(d => [tall(at(d)), sash(at(d))]), stone, ROCK);
   for (const d of [8.65, 11.95, 15.25, 18.5]) { NW.box(at(d) - .38, at(d) + .38, -.6, 6.7, 0, .72, stone, ROCK); NW.wedge(at(d) - .38, at(d) + .38, 6.7, 8.1, .72, trim); }
   NW.box(0, NW.len, -.6, .5, 0, .12, trim);
-  const ridge = 25.0, ry = -10.9, sy = S - .2, hip = 17.4, end = 26;
+  const ridge = 25.0, ry = -10.9, sy = S - .2, hip = 17.4, end = 26, tx0 = 21.6, tx1 = 25.9;
   NW.box(0, NW.len, eave - .25, eave + .08, 0, .5, metal);
   roof([[gx, -.15, eave], [end, -.15, eave]], [[gx, ry, ridge], [hip, ry, ridge]], slate);
-  roof([[end, sy, eave], [gx, sy, eave]], [[hip, ry, ridge], [gx, ry, ridge]], slate);
-  roof([[end, -.15, eave], [end, sy, eave]], [[hip, ry, ridge]], slate);
+  roof([[tx1 - .05, sy, eave], [gx, sy, eave]], [[hip, ry, ridge], [gx, ry, ridge]], slate);
+  roof([[end, -.15, eave], [end, S + .15, eave]], [[hip, ry, ridge]], slate);
   // Five white-framed dormers, each a pair of round-headed lights under its own low roof.
   const up = (ridge - eave) / (-.15 - ry), yAt = z => -.15 - (z - eave) / up;
   for (const d of bays) {
@@ -306,7 +306,7 @@ function quinn(k) {
   }
 
   // --- the small tower and the gabled bay at the east end of 24th Street, the bay with a porch
-  const tx0 = 21.6, tx1 = 25.9, E = wall(tx1, .05, tx0, .05), th = 15.3;
+  const E = wall(tx1, .05, tx0, .05), th = 15.3;
   E.build(rect(0, E.len, -.6, th), [g({ t: 2.15, half: .42, z0: 8.4, spring: 10.0, arch: 'round', surround: .2 }), ...[-.42, .42].map(s => g({ t: 2.15 + s, half: .22, z0: 12.9, spring: 14.1, arch: 'flat', surround: .1, fill: 'louvre' }))], stone, ROCK);
   for (const f of [wall(tx0, .05, tx0, -5), wall(tx1, -5, tx1, .05), wall(tx0, -5, tx1, -5)]) f.face(rect(0, f.len, -.6, th), [], 0, stone, ROCK);
   for (const f of [E, wall(tx0, .05, tx0, -5), wall(tx1, -5, tx1, .05)]) f.box(-.2, f.len + .2, th - .55, th + .1, 0, .2, metal);
@@ -343,7 +343,7 @@ function quinn(k) {
 /** Olivet Baptist Church, 31st Street and South Park Way (1875-76, as First Baptist). */
 function olivet(k) {
   const { wall, rect, drum, frustum, block, roof, light } = k;
-  const stone = 0xb0a897, trim = 0x7e7568, dark = 0x686055, slate = 0x4b4e54, lead = 0x575b5c, copper = 0x7f9384, wood = 0x4b362a, brick = 0x7f6252;
+  const stone = 0xc6beac, trim = 0x958a7a, dark = 0x7d7466, slate = 0x585c63, lead = 0x6b7071, copper = 0x7f9384, wood = 0x4b362a, brick = 0x7f6252;
   const D = 49.0, S = -32.8;
   const g = o => ({ trim, surround: .3, tint: trim, ...o });
   const roundel = (t, z, r) => ({ t, half: r, z0: z, spring: z, arch: 'circle', trim, tint: trim, surround: .16, depth: .14, pattern: ROUNDEL });
@@ -608,7 +608,7 @@ float chKind = floor(vChurch.z + .5), chRough = 0., chHeight = 0.;
       face *= mix(vec3(.72,.72,.73), vec3(1.25,1.21,1.14), tone);
       float lift = chNoise(p*6.3 + b.xy*3.7) - chNoise(p*6.3 + b.xy*3.7 + vec2(.12,.5));
       face *= 1. + .5*lift*seen + .10*(b.w-.45);
-      face *= .8 + .3*chNoise(p*21.);
+      face *= .86 + .32*chNoise(p*21.);
       face *= mix(1., .74 + .26*smoothstep(0.,.04,b.z), seen);
       face = mix(face, tint*.52, .85*seen*(1.-smoothstep(.003,.003+max(.005,px),b.z)));
     } else if (chKind < 2.5) {
@@ -660,7 +660,7 @@ float chKind = floor(vChurch.z + .5), chRough = 0., chHeight = 0.;
     if (cs.x > 1.) {
       // Clear panes: a dim room, blinds drawn to their own heights, the street's reflection.
       float blind = spring*(.35 + .6*chHash(vec2(vChurch.w*91., 4.)));
-      glass = mix(vec3(.075,.085,.09), vec3(.23,.27,.30), sky*(.55+.45*chNoise(p*1.6+vChurch.w*40.)));
+      glass = mix(vec3(.11,.125,.135), vec3(.38,.44,.49), sky*(.55+.45*chNoise(p*1.6+vChurch.w*40.)));
       if (chHash(vec2(vChurch.w*57.,9.)) > .4) glass = mix(glass, vec3(.45,.41,.31), .62*smoothstep(blind-a, blind+a, p.y));
     } else {
       vec2 gq = vec2(p.x/cs.x + p.y/cs.y, p.x/cs.x - p.y/cs.y); vec2 id = floor(gq), f = abs(fract(gq)-.5);
@@ -672,7 +672,7 @@ float chKind = floor(vChurch.z + .5), chRough = 0., chHeight = 0.;
       pane = mix(pane, h < .5 ? vec3(.30,.10,.09) : vec3(.11,.17,.30), .75*border);
       glass = mix(vec3(.225,.215,.175), pane, seen);
       glass = mix(glass, vec3(.075), .8*seen*smoothstep(.43,.47,max(f.x,f.y)));
-      glass = mix(glass, vec3(.30,.35,.39), .34*sky*(.4+.6*chNoise(p*1.3+vChurch.w*30.)));
+      glass = mix(glass, vec3(.42,.48,.54), .62*sky*(.35+.65*chNoise(p*1.3+vChurch.w*30.)));
     }
     // The reveal keeps the head and the sides of the light in shadow.
     glass *= .62 + .38*smoothstep(0.,.3, edge); glass *= 1. - .3*smoothstep(w.z-.7, w.z, p.y);
