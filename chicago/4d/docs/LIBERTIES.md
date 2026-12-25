@@ -54498,3 +54498,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4621.
 **Review:** `renderers/web/js/fair-openings-1893.js` (`HALL_BEHIND`, `hallHit`, `hallBehindGlsl`), `renderers/web/js/fair-materials-1893.js`, `tools/test_surfaces_4621.mjs`.
 **Recorded:** 2026-12-25.
+
+### L-1871-river-plume — The river's brown water thins and streaks out into the lake past the piers instead of ending in a line
+
+**Decision:** Amends L-river-water-1871-4145, whose harbour was one even brown inside a box with a 30 m edge. The owner, 2026-12-25, from over the harbour: "the line of it is very sharp, i would think it would blur blend with the clean water area". The river's water now lies full in its mouth and thins with distance from the channel. Less of it lies behind the north pier and behind the 1870 breakwater. Past the harbour's entrance it spreads, leans downwind, breaks into streaks, and is gone about 900 m out. The slips of the Illinois Central's made ground keep most of it. Off the beach north of the Water Works (from n 1423) the same brown lay in a straight-edged wedge off the beach, where the river's side of the shoreline had been read past the shoreline's last point; the plan's own shoreline is now followed there and the lake is clean.
+**Not invented:** The piers' and the breakwater's lines (`north_pier_1871`, `south_pier_1871`, `breakwater_east_1871` in data/landmarks/research.json) and the south-west wind of the vessels' record.
+**What is reconstructed:** How far the brown water carries, how fast it thins, how much the piers hold back, its lean downwind, and its streaks and their slow wander. No picture or measurement of the plume is held. The gates of the deepened Illinois and Michigan Canal were opened on 15 July 1871 to turn the river away from the lake (greatchicagofire.org, timeline, 15 July 1871, which calls the result only partly effective), so from that day on the plume may have been weaker than it is drawn; it is drawn the same on every day of the year.
+**How to resolve:** An account or a picture of the water off the river's mouth in the summer or autumn of 1871, before and after the canal's gates were opened.
+**Review:** Stand at e 1555, n 560, 150 m up, facing south-east at 14:30 on 15 July 1871.
+**Recorded:** 2026-12-25.
