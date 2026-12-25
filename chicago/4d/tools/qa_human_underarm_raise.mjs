@@ -32,6 +32,14 @@
 // 4 mm2 in every raise but one, side 135 elbow 60 (36 mm2, the same as before), which is not the armpit: the
 // skin under the jaw, seen from below inside the standing collar once the shoulders lift with the arms.
 //
+// Round 2 (T-4310, 2026-12-25): the same skin, kept under coats, jackets and bodices by the cull, came out
+// behind the pit and on the shoulder of other bodies as an arm swung or lifted (Philip Peck's tailcoat from a
+// 30 degree swing; the 1904 boys; Mattie Williamson standing). human-drape.js SHOULDER now leaves the skin
+// of the arm and round the pit out under a sleeve; tools/test_human_drape.mjs counts what is left. Here the
+// coachman reads 0 mm2 at LOD0 in every raise. On other men read the numbers with UNDERARM_WHO=1 and a page
+// render beside them: on a man in a waistcoat this tool takes his shirt for the outer piece and counts the
+// waistcoat over it, and near a cuff it counts the wrist inside the sleeve; neither is the armpit.
+//
 //   --check  fails when any raise at LOD0 shows more than GAP_MM2 (LOD1 still reported); check.sh runs it.
 //
 // What this cannot say: whether the raised arm reads right to an eye on a device, the shading of
@@ -61,6 +69,7 @@ async function modURL(file) {
 const js = async (name) => import(await modURL(new URL(`renderers/web/js/${name}`, here)));
 const args = process.argv.slice(2);
 const picked = args.filter((a) => !a.startsWith('--')), CHECK = args.includes('--check');
+const WHO = !!process.env.UNDERARM_WHO; // UNDERARM_WHO=1: name the pieces that show at the worst view, in mm2
 
 // ---- the page's dress(), pass for pass -----------------------------------------------------
 const humansSrc = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'utf8');
@@ -210,7 +219,7 @@ function hiddenTris(meshes, coat) {
 /** An orthographic id-buffer: which layer's triangle is nearest the eye at each pixel, and whether it was a hidden one. */
 function idBuffer(layers, dir, up, centre, half, px) {
   const F = dir.clone().normalize(), R = new THREE.Vector3().crossVectors(up, F).normalize(), U = new THREE.Vector3().crossVectors(F, R);
-  const N = Math.round(2 * half / px), depth = new Float64Array(N * N).fill(-Infinity), hidden = new Uint8Array(N * N);
+  const N = Math.round(2 * half / px), depth = new Float64Array(N * N).fill(-Infinity), hidden = new Uint8Array(N * N), who = new Int16Array(N * N).fill(-1);
   const pr = (P, i, o) => { const x = P[i * 3] - centre.x, y = P[i * 3 + 1] - centre.y, z = P[i * 3 + 2] - centre.z; o[0] = (x * R.x + y * R.y + z * R.z + half) / px; o[1] = (half - (x * U.x + y * U.y + z * U.z)) / px; o[2] = x * F.x + y * F.y + z * F.z; };
   const a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0];
   for (const L of layers) for (let t = 0; t < L.idx.length / 3; t++) {
@@ -224,10 +233,10 @@ function idBuffer(layers, dir, up, centre, half, px) {
       const l0 = ((b[1] - c[1]) * (X - c[0]) + (c[0] - b[0]) * (Y - c[1])) / den, l1 = ((c[1] - a[1]) * (X - c[0]) + (a[0] - c[0]) * (Y - c[1])) / den, l2 = 1 - l0 - l1;
       if (l0 < -1e-6 || l1 < -1e-6 || l2 < -1e-6) continue;
       const z = l0 * a[2] + l1 * b[2] + l2 * c[2], k = y * N + x;
-      if (z > depth[k]) { depth[k] = z; hidden[k] = L.hidden ? L.hidden[t] : 0; }
+      if (z > depth[k]) { depth[k] = z; hidden[k] = L.hidden ? L.hidden[t] : 0; who[k] = L.li ?? -1; }
     }
   }
-  return { N, hidden };
+  return { N, hidden, who };
 }
 /** Skinned normal of vertex i (its bind normal through its blended bone matrix, as the GPU does). */
 function skinnedNormal(m, i, M, acc, nm, out) {
@@ -293,7 +302,7 @@ async function measure(asset, lod) {
   const rows = [];
   for (const raise of [['hanging', 0, 0, 0], ...RAISES]) {
     const fr = poseOf(g, raise);
-    const layers = meshes.map((m) => ({ P: posed(m), idx: m.geometry.index.array, hidden: hidden.get(m) }));
+    const layers = meshes.map((m, li) => ({ li, P: posed(m), idx: m.geometry.index.array, hidden: hidden.get(m) }));
     const px = 0.002, half = 0.11 * k;
     let worst = 0, at = null;
     for (const s of ['l', 'r']) {
@@ -303,9 +312,10 @@ async function measure(asset, lod) {
       for (const [deg, up] of VIEWS) {
         const a = deg * DEG, dir = side.clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.F, Math.sin(a)).addScaledVector(fr.U, up);
         const buf = idBuffer(layers, dir, fr.U, centre, half, px);
-        let n = 0; for (let q = Math.round((half - 0.06 * k) / px) * buf.N; q < buf.hidden.length; q++) n += buf.hidden[q];
+        let n = 0; const shows = {};
+        for (let q = Math.round((half - 0.06 * k) / px) * buf.N; q < buf.hidden.length; q++) if (buf.hidden[q]) { n++; if (WHO) { const nm = meshes[buf.who[q]].name.replace(`${asset}_`, ''); shows[nm] = (shows[nm] ?? 0) + 4; } }
         const mm2 = n * px * px * 1e6;
-        if (mm2 > worst) { worst = mm2; at = `${s} ${deg}deg ${up > 0 ? 'level' : 'below'}`; }
+        if (mm2 > worst) { worst = mm2; at = `${s} ${deg}deg ${up > 0 ? 'level' : 'below'}${WHO ? ` ${JSON.stringify(shows)}` : ''}`; }
       }
     }
     rows.push({ raise: raise[0], gap_mm2: +worst.toFixed(1), at, fold_cm2: +folds().toFixed(1) });
