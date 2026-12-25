@@ -66,6 +66,7 @@ try {
   console.log('Ready', size, Math.round((Date.now() - t0) / 1000), 's');
   await page.waitForFunction(() => ['welcome', 'world'].includes(window.__chicago4d.welcome?.state));
   const how = await page.evaluate(async (id) => {
+    await window.__chicago4d.wakeInteriors?.();   // 1835's rooms wait for the visitor's first steps (main.js)
     const a = window.__chicago4d, ie = a.interiorEntry;
     if (a.welcome.state === 'welcome') a.welcome.enter('spawn');
     document.getElementById('control-help-gotit')?.click();
