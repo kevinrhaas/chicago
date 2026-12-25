@@ -275,37 +275,52 @@ export function treeBoxGeometry() {
 }
 /** Every walk tree's box: the core's (on a plank walk, `y_m`) and the outer streets' (not a yard's). */
 export function createTreeBoxes(core, outer) {
-  const at = [];
-  for (const t of core) if (Number.isFinite(t.y_m)) at.push({ e: t.e, n: t.n, y: t.y_m, yaw: null });
-  for (const r of outer) if (!r.yard) at.push({ e: r.e, n: r.n, y: r.y, yaw: null });
-  if (!at.length) return null;
-  const cells = new Map();
+  // T-4009: the 81,000 trees in plain number arrays, a cell's side by side (its trees `cells` first
+  // to last); as an object a tree and a list a cell they were 9 MB of a phone's page memory.
   const key = (i, j) => `${i},${j}`;
-  at.forEach((b, k) => {
-    const c = key(Math.floor(b.e / BOX_CELL_M), Math.floor(b.n / BOX_CELL_M));
-    if (!cells.has(c)) cells.set(c, []);
-    cells.get(c).push(k);
-  });
+  const listed = new Map();
+  let total = 0;
+  const list = (e, n, y) => {
+    const c = key(Math.floor(e / BOX_CELL_M), Math.floor(n / BOX_CELL_M));
+    if (!listed.has(c)) listed.set(c, []);
+    listed.get(c).push(e, n, y);
+    total += 1;
+  };
+  for (const t of core) if (Number.isFinite(t.y_m)) list(t.e, t.n, t.y_m);
+  for (const r of outer) if (!r.yard) list(r.e, r.n, r.y);
+  if (!total) return null;
+  const E = new Float64Array(total), N = new Float64Array(total), Y = new Float64Array(total);
+  const yaws = new Map();         // a box's bearing, found the first time it is laid
+  const cells = new Map();
+  let filled = 0;
+  for (const [c, rows] of listed) {
+    const first = filled;
+    for (let i = 0; i < rows.length; i += 3, filled += 1) { E[filled] = rows[i]; N[filled] = rows[i + 1]; Y[filled] = rows[i + 2]; }
+    cells.set(c, [first, filled]);
+  }
+  listed.clear();
   const near = (e, n, reach, fn) => {
     const r = Math.ceil(reach / BOX_CELL_M);
     const ci = Math.floor(e / BOX_CELL_M), cj = Math.floor(n / BOX_CELL_M);
     for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) {
-      for (const k of cells.get(key(i, j)) ?? []) {
-        const d2 = (at[k].e - e) ** 2 + (at[k].n - n) ** 2;
+      const cell = cells.get(key(i, j));
+      if (cell) for (let k = cell[0]; k < cell[1]; k += 1) {
+        const d2 = (E[k] - e) ** 2 + (N[k] - n) ** 2;
         if (d2 < reach * reach) fn(k, d2);
       }
     }
   };
   // A box is square to its walk: the bearing to the nearest tree of its file, folded to a quarter turn.
   const yawOf = (k) => {
-    const b = at[k];
-    if (b.yaw !== null) return b.yaw;
+    const known = yaws.get(k);
+    if (known !== undefined) return known;
     let best = Infinity, yaw = 0;
-    near(b.e, b.n, BOX_FILE_M, (q, d2) => {
-      if (q !== k && d2 > 4 && d2 < best) { best = d2; yaw = Math.atan2(at[q].n - b.n, at[q].e - b.e); }
+    near(E[k], N[k], BOX_FILE_M, (q, d2) => {
+      if (q !== k && d2 > 4 && d2 < best) { best = d2; yaw = Math.atan2(N[q] - N[k], E[q] - E[k]); }
     });
-    b.yaw = ((yaw % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
-    return b.yaw;
+    yaw = ((yaw % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+    yaws.set(k, yaw);
+    return yaw;
   };
   const geometry = treeBoxGeometry();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, name: 'tree-box' });
@@ -320,18 +335,17 @@ export function createTreeBoxes(core, outer) {
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   let last = null, k = BOX_K.full, reach = BOX_REACH_M.full, burnt = null;
-  const stats = { boxes: 0, triangles: 0, total: at.length };
+  const stats = { boxes: 0, triangles: 0, total };
   const deal = (x, z, force = false) => {
     if (!force && last && (last.x - x) ** 2 + (last.z - z) ** 2 < BOX_STEP_M * BOX_STEP_M) return;
     last = { x, z };
     const e = x, n = -z;
     const got = [];
-    near(e, n, reach, (q, d2) => { if (!burnt?.(at[q].e, at[q].n)) got.push([d2, q]); });
+    near(e, n, reach, (q, d2) => { if (!burnt?.(E[q], N[q])) got.push([d2, q]); });
     if (got.length > k) { got.sort((a, b) => a[0] - b[0]); got.length = k; }
     got.forEach(([, q], i) => {
-      const b = at[q];
       q4.setFromAxisAngle(up, yawOf(q));
-      m4.compose(pos.set(b.e, b.y, -b.n), q4, one);
+      m4.compose(pos.set(E[q], Y[q], -N[q]), q4, one);
       mesh.setMatrixAt(i, m4);
     });
     mesh.count = got.length;

@@ -711,6 +711,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-4070: each kit picture marked with its GLB and image (and the cap it was drawn at), so
   // street-through.js can let it go inside a building and bring it back from the file.
   markGlbPictures(kit, new URL(doc.kit_glb ?? 'context/1871/kit.glb', dataBase).href, detail === 'light' ? 1024 : null);
+  kit.parser = null;   // T-4009: its scene is all that is used from here; the parser holds the whole file (5 MB)
   // T-3686: the jaunt stops' detail rings. Optional: without them every front
   // keeps its instanced stand-in.
   let rings=null;
@@ -1005,6 +1006,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const mesh=infrastructureMeshes[i], pieces=splitByCell(mesh.geometry,infraCellM,6000);
     if (!pieces) continue;
     group.remove(mesh); geometries.delete(mesh.geometry); mesh.geometry.dispose();
+    // T-4009: the uncut sheet's arrays too (8 MB in 1871): a material's own hooks can keep its mesh
+    for (const key of Object.keys(mesh.geometry.attributes)) mesh.geometry.deleteAttribute(key);
+    mesh.geometry.setIndex(null);
     const made=pieces.map(({geometry,key,triangles})=>{
       const piece=new THREE.Mesh(geometry,mesh.material);
       piece.name=`${mesh.name}:${key}`; piece.renderOrder=mesh.renderOrder;
@@ -1196,6 +1200,20 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // buildings, and what a walk keeps to, the streets with their plank walks and crossings, for
   // the box it plans over. Without them a route crossed the city's blocks straight, through
   // the buildings the walker then stopped against.
+  let routeWalks = null;
+  const ROUTE_WALK = 6;
+  /**
+   * T-4009: once the town's people have their doors on them, only a planned route still reads the
+   * 43,000 walk records (8 MB of a phone's page). The walks and crossings it asks for are kept as
+   * plain numbers, a_e, a_n, b_e, b_n, width and whether a crossing, and the records let go.
+   */
+  out.packWalks = () => {
+    const kept = (doc.walk_surfaces ?? []).filter(w => (w.kind==='walk' || w.kind==='crossing') && Array.isArray(w.a) && Array.isArray(w.b));
+    if (!kept.length) return;
+    routeWalks = new Float64Array(kept.length*ROUTE_WALK);
+    kept.forEach((w,i) => routeWalks.set([w.a[0],w.a[1],w.b[0],w.b[1],w.width_m,w.kind==='crossing' ? 1 : 0],i*ROUTE_WALK));
+    doc.walk_surfaces = [];
+  };
   out.routeFeatures = (box) => {
     const hit = (e0,e1,n0,n1) => e1>=box.e0 && e0<=box.e1 && n1>=box.n0 && n0<=box.n1;
     const seen = new Set(), footprints = [];
@@ -1216,9 +1234,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       streets.push({ id:r.street_id, path:[r.a,r.b], track_width_m:r.width_m, corridor_width_m:r.width_m+2*(r.walk_m ?? 0) });
     }
     const walks = [];
+    const walk = (a,b,width_m,crossing) => walks.push({ centreline_local_enu_m:[a,b], width_m, kind:crossing ? 'board_crossing' : 'walk' });
     for (const w of doc.walk_surfaces ?? []) {
       if ((w.kind!=='walk' && w.kind!=='crossing') || !line(w.a,w.b)) continue;
-      walks.push({ centreline_local_enu_m:[w.a,w.b], width_m:w.width_m, kind:w.kind==='crossing' ? 'board_crossing' : 'walk' });
+      walk(w.a,w.b,w.width_m,w.kind==='crossing');
+    }
+    if (routeWalks) for (let i=0;i<routeWalks.length;i+=ROUTE_WALK) {
+      const [ae,an,be,bn,width_m,crossing]=routeWalks.subarray(i,i+ROUTE_WALK);
+      if (hit(Math.min(ae,be),Math.max(ae,be),Math.min(an,bn),Math.max(an,bn))) walk([ae,an],[be,bn],width_m,crossing===1);
     }
     // T-4019: prefer the measured clear approaches in the route planner.
     // These are a preference only: the planner still rejects a blocked cell
@@ -1338,9 +1361,67 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   await pause();
   const rooms=await roomsLoading;
   out.census.fakeRooms=rooms?.census ?? { on:false };
+  /**
+   * One group of a tile's houses in the kit's near form. T-4009 (the owner's phone, 2026-12-25): the
+   * city has some 3,300 of these groups, 25 MB of a phone's page memory before any is drawn, and
+   * `light` only ever draws those of the tiles round the eye. So at `light` a group waits in
+   * `tile.nearWaiting` and is made the first time its tile comes near (update), and stays after that.
+   */
+  const makeNear=(tile,name,rows)=>{
+    const t=templates.get(name), source=kitNode(kit.scene,t.nodes.near);
+    if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.near}`);
+    if (!source.geometry.boundingBox) source.geometry.computeBoundingBox();
+    if (!source.geometry.boundingSphere) source.geometry.computeBoundingSphere();
+    const shifts=t.vegetation?null:rows.map(facadeRows);
+    let geometry=source.geometry, material=source.material;
+    // T-4077: each instance's form, one byte, so its windows show the rooms its form's plans put there
+    const roomForms=!t.vegetation && rooms?.on ? rows.map(r=>rooms.formIndex(r.frKey ?? name)) : null;
+    if (shifts?.some(Boolean) || roomForms?.some(Boolean)) {
+      // Share the kit's buffers; only the per-instance rows are this tile's.
+      geometry=new THREE.BufferGeometry();
+      for (const [key,attribute] of Object.entries(source.geometry.attributes)) geometry.setAttribute(key,attribute);
+      geometry.setIndex(source.geometry.index);
+      geometry.boundingBox=source.geometry.boundingBox; geometry.boundingSphere=source.geometry.boundingSphere;
+      if (shifts?.some(Boolean)) {
+        const facadeAttr=new Float32Array(rows.length*2);
+        shifts.forEach((shift,index)=>{ if (shift) facadeAttr.set(shift,index*2); });
+        geometry.setAttribute('aFacade',new THREE.InstancedBufferAttribute(facadeAttr,2));
+        material=facadeMaterial(source.material);
+      }
+      if (roomForms?.some(Boolean)) geometry.setAttribute('aFrForm',new THREE.InstancedBufferAttribute(Uint8Array.from(roomForms),1));
+      geometries.add(geometry);
+    }
+    const mesh=new THREE.InstancedMesh(geometry,material,rows.length);
+    mesh.name=`context:1871:${name}:near`;
+    rows.forEach((r,index)=>{
+      place(r); mesh.setMatrixAt(index,matrix); mesh.setColorAt(index,color);
+    });
+    mesh.instanceMatrix.needsUpdate=true; mesh.instanceColor.needsUpdate=true;
+    mesh.computeBoundingSphere(); mesh.computeBoundingBox();
+    mesh.receiveShadow=true; mesh.castShadow=false; mesh.visible=false;
+    mesh.customDepthMaterial=depthFor(source.material);
+    mesh.userData.rows=rows; mesh.userData.contextTier='near';
+    mesh.userData.triangles=t.triangles.near*rows.length;
+    mesh.userData.buildingCount=t.vegetation?0:rows.length;
+    mesh.userData.treeCount=t.vegetation?rows.length:0;
+    tile.nearMeshes.push(mesh); meshes.push(mesh); group.add(mesh);
+  };
+  const makeWaiting=(tile,most=Infinity)=>{
+    for (let made=0; made<most && tile.nearWaiting.length; made++) {
+      const [name,rows]=tile.nearWaiting.pop();
+      makeNear(tile,name,rows);
+      const triangles=templates.get(name).triangles.near*rows.length;
+      waitingMeshes--; waitingTriangles-=triangles;
+    }
+  };
+  const NEAR_AHEAD_M=90;   // how far before its near reach a waiting tile starts to be made
+  // The first group of each kit form is made with the city, so its materials are there for the
+  // program warm-up and the season, and the kit's bounds are read before its arrays can go.
+  const madeForms=new Set();
+  let waitingMeshes=0, waitingTriangles=0;
   for (const tile of tiles.values()) {
     await pause();
-    tile.nearMeshes=[];
+    tile.nearMeshes=[]; tile.nearWaiting=[];
     const farParts=[];
     for (const [name,tileRows] of tile.sets) {
       const t=templates.get(name);
@@ -1357,41 +1438,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         nearGroups = cells.values();
       }
       for (const rows of nearGroups) {
-        const source=kitNode(kit.scene,t.nodes.near);
-        if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.near}`);
-        const shifts=t.vegetation?null:rows.map(facadeRows);
-        let geometry=source.geometry, material=source.material;
-        // T-4077: each instance's form, one byte, so its windows show the rooms its form's plans put there
-        const roomForms=!t.vegetation && rooms?.on ? rows.map(r=>rooms.formIndex(r.frKey ?? name)) : null;
-        if (shifts?.some(Boolean) || roomForms?.some(Boolean)) {
-          // Share the kit's buffers; only the per-instance rows are this tile's.
-          geometry=new THREE.BufferGeometry();
-          for (const [key,attribute] of Object.entries(source.geometry.attributes)) geometry.setAttribute(key,attribute);
-          geometry.setIndex(source.geometry.index);
-          geometry.boundingBox=source.geometry.boundingBox; geometry.boundingSphere=source.geometry.boundingSphere;
-          if (shifts?.some(Boolean)) {
-            const facadeAttr=new Float32Array(rows.length*2);
-            shifts.forEach((shift,index)=>{ if (shift) facadeAttr.set(shift,index*2); });
-            geometry.setAttribute('aFacade',new THREE.InstancedBufferAttribute(facadeAttr,2));
-            material=facadeMaterial(source.material);
-          }
-          if (roomForms?.some(Boolean)) geometry.setAttribute('aFrForm',new THREE.InstancedBufferAttribute(Uint8Array.from(roomForms),1));
-          geometries.add(geometry);
-        }
-        const mesh=new THREE.InstancedMesh(geometry,material,rows.length);
-        mesh.name=`context:1871:${name}:near`;
-        rows.forEach((r,index)=>{
-          place(r); mesh.setMatrixAt(index,matrix); mesh.setColorAt(index,color);
-        });
-        mesh.instanceMatrix.needsUpdate=true; mesh.instanceColor.needsUpdate=true;
-        mesh.computeBoundingSphere(); mesh.computeBoundingBox();
-        mesh.receiveShadow=true; mesh.castShadow=false; mesh.visible=false;
-        mesh.customDepthMaterial=depthFor(source.material);
-        mesh.userData.rows=rows; mesh.userData.contextTier='near';
-        mesh.userData.triangles=t.triangles.near*rows.length;
-        mesh.userData.buildingCount=t.vegetation?0:rows.length;
-        mesh.userData.treeCount=t.vegetation?rows.length:0;
-        tile.nearMeshes.push(mesh); meshes.push(mesh); group.add(mesh);
+        const form=`${name}|${!t.vegetation && rows.some(facadeRows)}`;
+        if (detail!=='light' || !madeForms.has(form)) { madeForms.add(form); makeNear(tile,name,rows); continue; }
+        tile.nearWaiting.push([name,rows]);
+        waitingMeshes++; waitingTriangles+=t.triangles.near*rows.length;
       }
       const source=kitNode(kit.scene,t.nodes.far);
       if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.far}`);
@@ -1658,8 +1708,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.riverFront=riverFront.census;
   } catch (error) { problems.push(`1871 river front: ${error.message}`); }
   await pause();
-  out.census.meshes=meshes.length;
-  out.census.triangles=meshes.reduce((sum,m)=>sum+m.userData.triangles,0);
+  // (the whole city's, the near groups still waiting included)
+  out.census.meshes=meshes.length+waitingMeshes;
+  out.census.triangles=meshes.reduce((sum,m)=>sum+m.userData.triangles,waitingTriangles);
+  /** T-4009: every near group there is, for the fire, which burns the whole city's houses. */
+  out.makeNearGroups=()=>{ for (const tile of tiles.values()) makeWaiting(tile); };
+  out.nearGroupsWaiting=()=>waitingMeshes;
   out.census.kitBytes=definition.asset_bytes;
   out.census.templates=definition.templates.length;
   out.census.treeTemplates=0;
@@ -1686,10 +1740,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // downtown its near commercial blocks were about 180,000 of the phone's triangles.
     const nearReach=detail==='light'?260:detail==='balanced'?650:850;
     let activeTriangles=0, activeMeshes=0, activeBuildings=0, activeTrees=0, nearTiles=0, farTiles=0;
+    let early=true;
     for (const tile of tiles.values()) {
       const distance=Math.hypot(tile.e-camera.position.x,-tile.n-camera.position.z,camera.position.y);
       const near=distance<nearReach+tileM*.35;
       let inView=false;
+      // One group a frame while the tile is still ahead, so arriving at it makes little or nothing.
+      if (near) makeWaiting(tile);
+      else if (early && tile.nearWaiting.length && distance<nearReach+tileM*.35+NEAR_AHEAD_M) { makeWaiting(tile,1); early=false; }
       tile.farMesh.visible=!near;
       // T-4001: past FAR_MINOR_M at `light` a far tile draws without its one-storey forms
       // (a cottage there is two or three pixels high, mostly behind the rows before it)

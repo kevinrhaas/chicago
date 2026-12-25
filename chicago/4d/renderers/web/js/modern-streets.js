@@ -57,17 +57,13 @@ export function createModernStreets(doc) {
     const [ni, axis, grid, cls, lf, lt, rf, rt, lpar, flat] = raw;
     if (!Array.isArray(flat) || flat.length < 4) continue;
     const pts = new Float32Array(flat);
-    // Cumulative length, so a point's fraction runs along the whole block.
-    const cum = new Float32Array(pts.length / 2);
     let eMin = Infinity, eMax = -Infinity, nMin = Infinity, nMax = -Infinity;
     for (let i = 0; i < pts.length; i += 2) {
-      if (i) cum[i / 2] = cum[i / 2 - 1] + Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
       eMin = Math.min(eMin, pts[i]); eMax = Math.max(eMax, pts[i]);
       nMin = Math.min(nMin, pts[i + 1]); nMax = Math.max(nMax, pts[i + 1]);
     }
     const s = {
-      name: names[ni] ?? '', axis, grid, cls, lf, lt, rf, rt, lpar, pts, cum,
-      length: cum[cum.length - 1], box: [eMin, nMin, eMax, nMax],
+      name: names[ni] ?? '', axis, grid, cls, lf, lt, rf, rt, lpar, pts, cum: null, box: [eMin, nMin, eMax, nMax],
     };
     const id = segs.push(s) - 1;
     for (let cx = Math.floor(eMin / CELL); cx <= Math.floor(eMax / CELL); cx++) {
@@ -77,6 +73,15 @@ export function createModernStreets(doc) {
         cells.get(k).push(id);
       }
     }
+  }
+
+  /** A segment's cumulative length, so a point's fraction runs along the whole block; made the first
+   *  time someone stands near it (T-4009: 12,000 of them were 2 MB of a phone's page). */
+  function cumOf(s) {
+    if (s.cum) return s.cum;
+    const { pts } = s, cum = new Float32Array(pts.length / 2);
+    for (let i = 2; i < pts.length; i += 2) cum[i / 2] = cum[i / 2 - 1] + Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+    return s.cum = cum;
   }
 
   /** Every segment within `r` metres of (e, n), nearest point first, one per name. */
@@ -90,12 +95,13 @@ export function createModernStreets(doc) {
           seen.add(id);
           const s = segs[id];
           if (e < s.box[0] - r || e > s.box[2] + r || n < s.box[1] - r || n > s.box[3] + r) continue;
+          const cum = cumOf(s), length = cum[cum.length - 1];
           let hit = null;
           for (let i = 0; i + 3 < s.pts.length; i += 2) {
             const p = project(e, n, s.pts[i], s.pts[i + 1], s.pts[i + 2], s.pts[i + 3]);
             if (!hit || p.d < hit.d) {
-              const along = s.cum[i / 2] + p.t * (s.cum[i / 2 + 1] - s.cum[i / 2]);
-              hit = { d: p.d, t: s.length ? along / s.length : 0, left: p.cross > 0 };
+              const along = cum[i / 2] + p.t * (cum[i / 2 + 1] - cum[i / 2]);
+              hit = { d: p.d, t: length ? along / length : 0, left: p.cross > 0 };
             }
           }
           if (!hit || hit.d > r) continue;

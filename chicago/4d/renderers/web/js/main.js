@@ -5731,6 +5731,7 @@ async function boot() {
       }
       doors = placed.doors;
       api.town1871 = placed.census;
+      if (lowMem && !uploadReleaseState().keptForHarness) api.contextCity?.packWalks?.();   // T-4009: the last reader of the walk records themselves
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
     }
     lodgeWalls = (doors?.structures ?? []).flatMap((row) => (row.walls ?? []).map((ring, i) => ({ id: `${row.structure}:walls${i + 1}`, pts: ring })));

@@ -745,6 +745,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     if (c === city && (nearEntries.length || farEntries.length || !c)) return;
     city = c; recs = []; nearEntries = []; farEntries = []; detailEntries = [];
     if (!c?.group) return;
+    c.makeNearGroups?.();   // T-4009: a phone makes its near houses as it walks; the fire binds them all
     const byRow = new Map();
     c.group.traverse((o) => {
       const tierName = o.userData?.contextTier;

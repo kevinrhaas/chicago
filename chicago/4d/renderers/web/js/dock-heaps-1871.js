@@ -263,5 +263,7 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
     lod.addLevel(lay(t, `${name}:far`, at), COAL_NEAR_M + COAL_TILE_M * Math.SQRT1_2, 0.04);
     meshes.push(lod);
   }
+  // T-4009: the build lists (3.8 MB) are in the geometry now; `dispose` below kept them
+  tiles.clear(); pos = nor = col = idx = hp = null;
   return { meshes, census: { heaps: count, triangles }, dispose: () => { for (const g of geometries) g.dispose(); material.dispose(); } };
 }
