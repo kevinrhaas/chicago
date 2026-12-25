@@ -283,11 +283,11 @@ function border(level,light) {
       const a=Math.atan2(-gx,-gz)+rand()*1.5-.75, el=Math.max(.05,1.35-.5*steep+rand()*.5-.3);
       const drop=steep>1.2?rand()*.75:rand()*.12, size=(.17+.15*rand())*(light?1.22:1);
       const h=sin(el),l=cos(el),t=(rand()-.5)*2,dx=sin(a),dz=cos(a);
-      const pt=(f,w)=>[x+size*(f*l*dx+w*(cos(t)*dz-sin(t)*h*dx)),y*(1-drop)+size*(f*h+w*sin(t)*l),z+size*(f*l*dz-w*(cos(t)*dx+sin(t)*h*dz))];
+      const pt=(f,w)=>[x+size*(f*l*dx+w*(cos(t)*dz-sin(t)*h*dx)),y*(1-drop)+(drop<.2?.035:0)+size*(f*h+w*sin(t)*l),z+size*(f*l*dz-w*(cos(t)*dx+sin(t)*h*dz))];
       const lit=(.55+.75*y*(1-drop))*(.8+.45*rand()), tile=1+Math.floor(rand()*3);
       // One bush in the bed is in flower on its sunny crown.
-      const bloom=k===4&&drop<.3&&rand()<.42;
-      const c=bloom?[1.05,.80,.74]:greens[k];
+      const bloom=k===4&&drop<.3&&rand()<.72;
+      const c=bloom?[1.75,1.42,1.36]:greens[k];
       for(const [f,w,u,v,m] of [[-.5,-.5,0,0,.5],[-.5,.5,1,0,.5],[.5,.5,1,1,1.35],[.5,-.5,0,1,1.35]])
         put(...pt(f,w),c.map(q=>q*lit*(bloom?.75+.25*m:m)),(tile%2+.02+.96*u)/2,((tile>>1)+.02+.96*v)/2);
       face();

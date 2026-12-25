@@ -48,14 +48,20 @@
    "title": "Official Guide, 1933, p. 150, A Corner of the Horticultural Area",
    "url": "https://archive.org/details/officialguideboo00centu/page/n161/mode/1up",
    "reading": "Small deciduous trees with clear trunks, loose masses of shrubs and low plants along a garden path."
+  },
+  {
+   "title": "Official Guide, 1933, pp. 80–81 and 216, the gardens at Horticulture",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n89/mode/2up",
+   "reading": "The itinerary lists the Century of Progress Rose Garden among the outdoor gardens behind the Horticultural Building; the garden account describes the rose collection and mentions garden seats. No plan of the garden is given."
   }
  ],
- "doors": [],
+ "doors": [[2308.81, -4810.55], [2297.71, -4830.26]],
  "fronts": [
   {
    "id": "home_planning_hall",
    "height": 0.9,
-   "ref": 1
+   "ref": 1,
+   "upright": 3.6
   },
   {
    "id": "home_planning_residence",
@@ -65,24 +71,28 @@
   {
    "id": "travel_and_transport",
    "height": 1,
-   "ref": 2
+   "ref": 2,
+   "upright": 3.6
   },
   {
    "id": "air_show",
    "height": 0.9,
-   "ref": 2
+   "ref": 2,
+   "upright": 2.8
   },
   {
    "id": "general_motors",
    "height": 0.7,
    "ref": 3,
    "style": "clipped",
-   "depth": 1
+   "depth": 1,
+   "upright": 2.4
   },
   {
    "id": "chrysler_motors",
    "height": 0.8,
-   "ref": 3
+   "ref": 3,
+   "upright": 2.8
   },
   {
    "id": "dairy_exhibit",
@@ -92,32 +102,38 @@
   {
    "id": "foods_agriculture",
    "height": 1.05,
-   "ref": 4
+   "ref": 4,
+   "upright": 3.0
   },
   {
    "id": "sears_roebuck",
    "height": 0.95,
-   "ref": 5
+   "ref": 5,
+   "upright": 3.2
   },
   {
    "id": "administration_1933",
    "height": 0.95,
-   "ref": 5
+   "ref": 5,
+   "upright": 3.0
   },
   {
    "id": "illinois_host_house",
    "height": 1.15,
-   "ref": 5
+   "ref": 5,
+   "upright": 3.4
   },
   {
    "id": "swedish_pavilion",
    "height": 0.9,
-   "ref": 0
+   "ref": 0,
+   "upright": 2.8
   },
   {
    "id": "czechoslovak_pavilion",
    "height": 0.9,
-   "ref": 0
+   "ref": 0,
+   "upright": 2.8
   },
   {
    "id": "press_publishers_club",
@@ -137,7 +153,8 @@
   {
    "id": "general_exhibits",
    "height": 1.15,
-   "ref": 0
+   "ref": 0,
+   "upright": 3.6
   },
   {
    "id": "general_exhibits_link",
@@ -152,7 +169,8 @@
   {
    "id": "hall_of_religion",
    "height": 0.95,
-   "ref": 6
+   "ref": 6,
+   "upright": 3.6
   },
   {
    "id": "diorama_world_million",
@@ -162,7 +180,8 @@
   {
    "id": "firestone_1933",
    "height": 1,
-   "ref": 0
+   "ref": 0,
+   "upright": 3.0
   },
   {
    "id": "firestone_arcade",
@@ -172,17 +191,20 @@
   {
    "id": "states_building",
    "height": 1.15,
-   "ref": 0
+   "ref": 0,
+   "upright": 3.4
   },
   {
    "id": "federal_building",
    "height": 1,
-   "ref": 0
+   "ref": 0,
+   "upright": 3.2
   },
   {
    "id": "electrical_radio",
    "height": 1,
-   "ref": 0
+   "ref": 0,
+   "upright": 3.0
   },
   {
    "id": "electrical_court",
@@ -192,7 +214,8 @@
   {
    "id": "horticultural_1933",
    "height": 1,
-   "ref": 7
+   "ref": 7,
+   "upright": 3.0
   },
   {
    "id": "owens_illinois_glass",
@@ -560,5 +583,133 @@
   [2351.23, -3249.31, 1.02],
   [1996.91, -3433.51, 0.75],
   [2424.62, -5532.31, 0.85]
+ ],
+ "gardens": [
+  {
+   "name": "Century of Progress Rose Garden",
+   "ref": 8,
+   "sites": [
+    [
+     "flowerbed",
+     2402.8,
+     -3536.85,
+     0.5,
+     0,
+     "#c9303f",
+     8.2,
+     1.5
+    ],
+    [
+     "flowerbed",
+     2413.2,
+     -3536.85,
+     0.5,
+     0,
+     "#e2b04a",
+     8.2,
+     1.5
+    ],
+    [
+     "flowerbed",
+     2402.8,
+     -3532.95,
+     0.5,
+     0,
+     "#f0dfb8",
+     8.2,
+     1.5
+    ],
+    [
+     "flowerbed",
+     2413.2,
+     -3532.95,
+     0.5,
+     0,
+     "#b3263a",
+     8.2,
+     1.5
+    ],
+    [
+     "flowerbed",
+     2402.8,
+     -3529.05,
+     0.5,
+     0,
+     "#d8527a",
+     8.2,
+     1.5
+    ],
+    [
+     "flowerbed",
+     2413.2,
+     -3529.05,
+     0.5,
+     0,
+     "#cf4630",
+     8.2,
+     1.5
+    ],
+    [
+     "flowerbed",
+     2402.8,
+     -3525.15,
+     0.5,
+     0,
+     "#f1c9c4",
+     8.2,
+     1.5
+    ],
+    [
+     "flowerbed",
+     2413.2,
+     -3525.15,
+     0.5,
+     0,
+     "#e58aa2",
+     8.2,
+     1.5
+    ],
+    [
+     "bench",
+     2395.4,
+     -3533,
+     0.89,
+     90,
+     null,
+     0,
+     0
+    ],
+    [
+     "bench",
+     2395.4,
+     -3528.6,
+     0.89,
+     90,
+     null,
+     0,
+     0
+    ],
+    [
+     "bench",
+     2420.6,
+     -3533,
+     0.89,
+     270,
+     null,
+     0,
+     0
+    ],
+    [
+     "bench",
+     2420.6,
+     -3528.6,
+     0.89,
+     270,
+     null,
+     0,
+     0
+    ]
+   ]
+  }
  ]
 }

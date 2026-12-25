@@ -181,10 +181,26 @@ def door_points(part):
     return out
 
 
+def uprights(run, yaw, height, depth, stood):
+    """Narrow evergreens in a border, either side of the openings the guide's pictures frame so."""
+    (e, n), (x, y) = run['start'], run['end']
+    length = dist((e, n), (x, y))
+    out = []
+    if length < 4.5:
+        return out
+    a = yaw * pi / 180
+    for f in (.7 / length, 1 - .7 / length):
+        p = (e + (x - e) * f + sin(a) * (BORDER_IN + depth * .5), n + (y - n) * f + cos(a) * (BORDER_IN + depth * .5))
+        if all(dist(p, q) > 15 for q in stood):
+            stood.append(p)
+            out.append(row('conifer', *p, height * (.86 + .28 * chance(*p)), 0))
+    return out
+
+
 def borders(ground, survey):
     out = []
     for item in survey['fronts']:
-        depth, h = item.get('depth', 1.3), item['height']
+        depth, h, stood = item.get('depth', 1.3), item['height'], []
         for run in wall_runs(ground, item['id'], depth):
             (e, n), (x, y) = run['start'], run['end']
             # Square to the chord, so a round wall's short pieces meet each other.
@@ -200,6 +216,22 @@ def borders(ground, survey):
             else:
                 out.append(row('border', E, N, h * (.92 + .16 * chance(E, N)), yaw, color, run['length'], depth))
             ground.taken.append(foot)
+            if item.get('upright'):
+                out += uprights(run, yaw, item['upright'], depth, stood)
+    return out
+
+
+def gardens(ground, survey):
+    """Beds and seats set out by hand in the register, each on open grass."""
+    out = []
+    for garden in survey.get('gardens', []):
+        for kind, e, n, h, yaw, color, w, d in garden['sites']:
+            foot = outline(kind, e, n, h, yaw, w, d)
+            if ground.paved.intersects(foot) or ground.walls.intersects(foot) or not ground.free(foot):
+                raise ValueError(f"{garden['name']}: {kind} at {e}, {n} is not on open grass")
+            out.append(row(kind, e, n, h, yaw, color, w, d))
+        for kind, e, n, h, yaw, _, w, d in garden['sites']:
+            ground.taken.append(outline(kind, e, n, h, yaw, w, d).buffer(1.3))
     return out
 
 
@@ -300,6 +332,6 @@ def compile_grounds(context, water):
     unknown = {f['id'] for f in survey['fronts']} - set(ground.parts)
     if unknown:
         raise ValueError(f'Planting named for a building that is not there: {sorted(unknown)}')
-    rows = borders(ground, survey) + lawns(ground, survey)
+    rows = borders(ground, survey) + gardens(ground, survey) + lawns(ground, survey)
     context['fair_furnishings'].extend(rows)
     return rows
