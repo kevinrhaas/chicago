@@ -111,7 +111,7 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
 });
 
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
-  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => e.hotel ? [e, e.hotel] : [e])) {
+  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => [e, e.hotel, e.theatre].filter(Boolean))) {
     const classes = M.classesOf(mk, e.model);
     for (const [cls, roles] of classes) {
       const tints = new Set();
