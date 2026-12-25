@@ -1,6 +1,9 @@
 name: Chicago 4D — merge ready
 
-# Merges every open PR into `dev` that GitHub itself reports as `clean`.
+# Merges every open PR into `dev` that GitHub itself reports as `clean` AND whose
+# nine gate checks (gate part 1/8..8/8, 32-bit browser room) all finished green on
+# its head sha. `clean` alone is not green: dev has no required checks, so a PR whose
+# gate is still queued reads `clean` (2026-12-25, #3269/#3250/#3258 merged ungated).
 # See .github/steward/merge-ready.sh for why nothing did this before: the lap
 # says auto-merge merges, the fleet janitor says the lap does, `custom` is not in
 # the janitor's roster, and the only thing that arms auto-merge is the bake
@@ -87,7 +90,7 @@ jobs:
       #
       # It stops as soon as there is nothing left that could still turn `clean`,
       # so a quiet queue costs one pass and a few REST calls, not the window.
-      - name: Merge every PR GitHub calls clean, until the queue settles
+      - name: Merge every clean PR whose gate is green, until the queue settles
         env:
           GH_TOKEN: ${{ secrets.STEWARD_PAT }}
           MERGE_ONLY: ${{ inputs.only }}
