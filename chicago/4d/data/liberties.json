@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1838,
+  "count": 1844,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -109487,6 +109487,234 @@
       ],
       "work_refs": [
         "T-4616"
+      ]
+    },
+    {
+      "id": "L-1893-fine-arts-annexes-4617",
+      "title": "The Fine Arts annexes and links given the palace's order, the west repeating the east",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the two annexes and the links that join them to the Palace of Fine Arts with the palace's own order in place of plain walls: the links open toward the lagoon as colonnades, the other walls with pilasters and blind fields, a door in the middle bay of each long wall, the entablature, and an attic of recessed fields with crossed grilles. Each annex has a low hipped roof and a shallow cap. The record's outlines and heights do not move."
+        },
+        {
+          "label": "Evidence",
+          "text": "Arnold and Higinbotham, *Official Views* (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plate 59, \"Palace of Fine Arts\", which shows the east link and the east annex. Read in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension below the record's 9 m and 12 m, set as a share of the palace's own 12.9 m order. The west annex and link, which no picture read here shows, repeat the east. The walls that do not face the lagoon, their blind fields and their doors. The roofs' pitch and the cap's size. No pedimented frontispiece is drawn on either annex, because the plate does not show one."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Atwood's elevations of the annexes, or a photograph of the west annex or of either annex's north side."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 4500 E, −10790 N and look west and east along the palace's north side at the two annexes beside plate 59."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4617"
+      ]
+    },
+    {
+      "id": "L-1893-landing-board-4617",
+      "title": "The electric launches' fare board set beside the walk at the two landings",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Stand the launches' fare board on two short posts beside the walk at each boarding place, lettered on both faces, in place of a board hung on a frame 3.3 m high across the walk whose blank back faced the lagoon."
+        },
+        {
+          "label": "Evidence",
+          "text": "*Official Views*, plates 43 (\"Horticultural Building from Wooded Island\") and 45 (\"Woman's Building\"), show each landing's quay without any frame across it. The fare is Flinn's (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That a fare board stood at a landing at all, its place, size, colours and wording. The plates show none that can be read."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A close photograph of an electric launch landing with its notices."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 4422 E, −11383 N before Horticulture and at 4361 E, −11097 N before the Woman's Building and look toward the lagoon."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4617"
+      ]
+    },
+    {
+      "id": "L-1893-japanese-tea-4617",
+      "title": "The Japanese Tea Garden drawn from two plates, its buildings placed inside the recorded rectangle",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the tea garden as plates 49 and 50 show it, in place of one brick-red block with arched windows: an open pavilion on posts at the water side under a hipped roof with striped awnings and JAPANESE TEA HOUSE on a dark board; a long low open hall behind under a green roof; a two-storey house with a pent roof, a band of paper screens and a hip-and-gable roof; two stone lanterns; a bamboo fence. The record's rectangle and its 8 m do not move."
+        },
+        {
+          "label": "Evidence",
+          "text": "*Official Views*, plates 49 (\"View of Japanese Tea Garden from Lagoon\") and 50 (\"The Japanese Tea Garden\"). Rand, McNally & Co., *A Week at the Fair* (Rand, McNally & Co. A Week at the Fair, Illustrating Exhibits and Wonders of…), pp. 168–169, for two buildings of Japanese woods and bamboo, the larger with a green bamboo roof."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension, read off the plates against the record's 23 by 29 m. Where each building stands inside the rectangle, taking plate 49 as a view from the west across the canal. Every colour but the green roof, the awnings' red stripe included. The sides no plate shows. The guide counts two buildings and plate 49 shows three roofs; all three are drawn. The whole rectangle stays one footprint, so the garden is looked into and not walked."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan of the concession, or photographs of it from the land side."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 4540 E, −10975 N on the walk west of the garden and look east at it beside plate 49."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4617"
+      ]
+    },
+    {
+      "id": "L-1893-puck-4617",
+      "title": "The Puck Building drawn from one photograph, in the record's red",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Puck Building as its photograph shows it, in place of a plain red hall: one tall storey of smooth tinted plaster with white window frames, cartouches, garlands, frieze, cornice and balustrade; a portico of twisted columns on tall pedestals in the bay of the record's outline; a bronze group over the portico and a small domed turret on the roof. The record's outline and its 10 m do not move."
+        },
+        {
+          "label": "Evidence",
+          "text": "A photograph reproduced in Stanley Appelbaum, *The Chicago World's Fair of 1893: A Photographic Record* (Dover, 1980), seen as the Driehaus Museum reproduces it in \"World's Fair Puck\" (driehausmuseum.org. *A Week at the Fair* (Rand, McNally & Co. A Week at the Fair, Illustrating Exhibits and Wonders of…), pp. 154–155, for Henry Baerer's bronze group of Puck with Humor and Satire crowning the portico."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension. The wall's colour: the print is monochrome and shows only that the wall is darker than its ornament, so the record's red is kept, greyed two parts in three so that it wears smooth plaster and not courses of brick or stone. The two sides the photograph does not show, which repeat the long side. That the portico stands in the outline's north bay. The group is a plain bronze mass, not a likeness, and the turret's place on the roof is a guess from one view."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A colour description of the building in *World's Fair Puck* or a guide, a second photograph, or McKim, Mead and White's drawings."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 4360 E, −11170 N and look south-west at the portico and the long side beside the photograph."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4617"
+      ]
+    },
+    {
+      "id": "L-1893-gate-booths-4617",
+      "title": "The street gates' piece of work booths glazed between posts under pale roofs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw each piece of work booth at the street gates with corner posts and slim posts between the lights of its glazed band, a base of sunk panels, a pale roof and a small monitor, and paint the gate sheds' roofs the same pale colour, in place of a solid dark band under a dark green roof."
+        },
+        {
+          "label": "Evidence",
+          "text": "Newberry Library lantern slide NBY 8739, \"Entrance at 60th Street\" (Sixtieth Street entrance, World's Columbian Exposition, 1893), which shows the booths and sheds painted light throughout."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The number of lights a side, the panels' size, and that every gate's booths matched those at 60th Street. The slide is monochrome, so the cream is ours."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The Department of Works' drawing of the standard piece of work booth, or photographs of the other gates."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 4215 E, −10560 N inside the 57th Street gate and look at the booths."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4617"
+      ]
+    },
+    {
+      "id": "L-1893-haiti-boards-4617",
+      "title": "Haiti's walls and pedestals paled so that they wear clapboard",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Paint the Haitian pavilion's walls a pale cream and the pedestals under its columns a pale buff, in place of a warm peach wall that the model coursed as ashlar and red-brown pedestals that it laid as brick. The drawing itself does not change."
+        },
+        {
+          "label": "Evidence",
+          "text": "*Official Views* (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plate 75, \"Government Buildings, Sweden, Hayti and New South Wales\", which shows lapped siding on the walls and pale panelled pedestals."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Both colours. The plate is monochrome and shows a light-toned boarded wall; no source read here names its paint."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A description of the pavilion's colours in a guide or in the Haitian commission's report."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 4806 E, −10932 N and look north at the pavilion beside plate 75."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4617"
       ]
     },
     {

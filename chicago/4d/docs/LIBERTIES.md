@@ -53688,3 +53688,63 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4616.
 **Review:** Rise 55 m over 4130 E, −11960 N and look north-east over the roofs to the elevated terminal.
 **Recorded:** 2026-12-25.
+
+### L-1893-fine-arts-annexes-4617 — The Fine Arts annexes and links given the palace's order, the west repeating the east
+
+**Decision:** Draw the two annexes and the links that join them to the Palace of Fine Arts with the palace's own order in place of plain walls: the links open toward the lagoon as colonnades, the other walls with pilasters and blind fields, a door in the middle bay of each long wall, the entablature, and an attic of recessed fields with crossed grilles. Each annex has a low hipped roof and a shallow cap. The record's outlines and heights do not move.
+**Evidence:** Arnold and Higinbotham, *Official Views* (`official_views_columbian_1893`), plate 59, "Palace of Fine Arts", which shows the east link and the east annex. Read in docs/RESEARCH/worlds-fairs/1893/NORTH-GROUNDS.md.
+**What is reconstructed:** Every dimension below the record's 9 m and 12 m, set as a share of the palace's own 12.9 m order. The west annex and link, which no picture read here shows, repeat the east. The walls that do not face the lagoon, their blind fields and their doors. The roofs' pitch and the cap's size. No pedimented frontispiece is drawn on either annex, because the plate does not show one.
+**How to resolve:** Atwood's elevations of the annexes, or a photograph of the west annex or of either annex's north side.
+**Ticket:** T-4617.
+**Review:** Stand at 4500 E, −10790 N and look west and east along the palace's north side at the two annexes beside plate 59.
+**Recorded:** 2026-12-25.
+
+### L-1893-landing-board-4617 — The electric launches' fare board set beside the walk at the two landings
+
+**Decision:** Stand the launches' fare board on two short posts beside the walk at each boarding place, lettered on both faces, in place of a board hung on a frame 3.3 m high across the walk whose blank back faced the lagoon.
+**Evidence:** *Official Views*, plates 43 ("Horticultural Building from Wooded Island") and 45 ("Woman's Building"), show each landing's quay without any frame across it. The fare is Flinn's (`flinn_1893_official_guide`).
+**What is reconstructed:** That a fare board stood at a landing at all, its place, size, colours and wording. The plates show none that can be read.
+**How to resolve:** A close photograph of an electric launch landing with its notices.
+**Ticket:** T-4617.
+**Review:** Stand at 4422 E, −11383 N before Horticulture and at 4361 E, −11097 N before the Woman's Building and look toward the lagoon.
+**Recorded:** 2026-12-25.
+
+### L-1893-japanese-tea-4617 — The Japanese Tea Garden drawn from two plates, its buildings placed inside the recorded rectangle
+
+**Decision:** Draw the tea garden as plates 49 and 50 show it, in place of one brick-red block with arched windows: an open pavilion on posts at the water side under a hipped roof with striped awnings and JAPANESE TEA HOUSE on a dark board; a long low open hall behind under a green roof; a two-storey house with a pent roof, a band of paper screens and a hip-and-gable roof; two stone lanterns; a bamboo fence. The record's rectangle and its 8 m do not move.
+**Evidence:** *Official Views*, plates 49 ("View of Japanese Tea Garden from Lagoon") and 50 ("The Japanese Tea Garden"). Rand, McNally & Co., *A Week at the Fair* (`week_at_fair_1893`), pp. 168–169, for two buildings of Japanese woods and bamboo, the larger with a green bamboo roof.
+**What is reconstructed:** Every dimension, read off the plates against the record's 23 by 29 m. Where each building stands inside the rectangle, taking plate 49 as a view from the west across the canal. Every colour but the green roof, the awnings' red stripe included. The sides no plate shows. The guide counts two buildings and plate 49 shows three roofs; all three are drawn. The whole rectangle stays one footprint, so the garden is looked into and not walked.
+**How to resolve:** A plan of the concession, or photographs of it from the land side.
+**Ticket:** T-4617.
+**Review:** Stand at 4540 E, −10975 N on the walk west of the garden and look east at it beside plate 49.
+**Recorded:** 2026-12-25.
+
+### L-1893-puck-4617 — The Puck Building drawn from one photograph, in the record's red
+
+**Decision:** Draw the Puck Building as its photograph shows it, in place of a plain red hall: one tall storey of smooth tinted plaster with white window frames, cartouches, garlands, frieze, cornice and balustrade; a portico of twisted columns on tall pedestals in the bay of the record's outline; a bronze group over the portico and a small domed turret on the roof. The record's outline and its 10 m do not move.
+**Evidence:** A photograph reproduced in Stanley Appelbaum, *The Chicago World's Fair of 1893: A Photographic Record* (Dover, 1980), seen as the Driehaus Museum reproduces it in "World's Fair Puck" (https://driehausmuseum.org/blog/view/worlds-fair-puck). *A Week at the Fair* (`week_at_fair_1893`), pp. 154–155, for Henry Baerer's bronze group of Puck with Humor and Satire crowning the portico.
+**What is reconstructed:** Every dimension. The wall's colour: the print is monochrome and shows only that the wall is darker than its ornament, so the record's red is kept, greyed two parts in three so that it wears smooth plaster and not courses of brick or stone. The two sides the photograph does not show, which repeat the long side. That the portico stands in the outline's north bay. The group is a plain bronze mass, not a likeness, and the turret's place on the roof is a guess from one view.
+**How to resolve:** A colour description of the building in *World's Fair Puck* or a guide, a second photograph, or McKim, Mead and White's drawings.
+**Ticket:** T-4617.
+**Review:** Stand at 4360 E, −11170 N and look south-west at the portico and the long side beside the photograph.
+**Recorded:** 2026-12-25.
+
+### L-1893-gate-booths-4617 — The street gates' ticket booths glazed between posts under pale roofs
+
+**Decision:** Draw each ticket booth at the street gates with corner posts and slim posts between the lights of its glazed band, a base of sunk panels, a pale roof and a small monitor, and paint the gate sheds' roofs the same pale colour, in place of a solid dark band under a dark green roof.
+**Evidence:** Newberry Library lantern slide NBY 8739, "Entrance at 60th Street" (`newberry_nby_8739_60th_street_entrance`), which shows the booths and sheds painted light throughout.
+**What is reconstructed:** The number of lights a side, the panels' size, and that every gate's booths matched those at 60th Street. The slide is monochrome, so the cream is ours.
+**How to resolve:** The Department of Works' drawing of the standard ticket booth, or photographs of the other gates.
+**Ticket:** T-4617.
+**Review:** Stand at 4215 E, −10560 N inside the 57th Street gate and look at the booths.
+**Recorded:** 2026-12-25.
+
+### L-1893-haiti-boards-4617 — Haiti's walls and pedestals paled so that they wear clapboard
+
+**Decision:** Paint the Haitian pavilion's walls a pale cream and the pedestals under its columns a pale buff, in place of a warm peach wall that the model coursed as ashlar and red-brown pedestals that it laid as brick. The drawing itself does not change.
+**Evidence:** *Official Views* (`official_views_columbian_1893`), plate 75, "Government Buildings, Sweden, Hayti and New South Wales", which shows lapped siding on the walls and pale panelled pedestals.
+**What is reconstructed:** Both colours. The plate is monochrome and shows a light-toned boarded wall; no source read here names its paint.
+**How to resolve:** A description of the pavilion's colours in a guide or in the Haitian commission's report.
+**Ticket:** T-4617.
+**Review:** Stand at 4806 E, −10932 N and look north at the pavilion beside plate 75.
+**Recorded:** 2026-12-25.
