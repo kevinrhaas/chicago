@@ -74,7 +74,7 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   m.onBeforeCompile(shader);
   assert.match(shader.vertexShader, /vIMUv = uv;/);
   // read with the unshuffled UVs' gradients, so a dealt board (BOARDS) has no seam of coarse texels
-  assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= textureGrad\( uIMBase, imUvw, imDx, imDy \)\.rgb;/);
+  assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= textureGrad\( uIMBase, imUvw, imDx, imDy \)\.rgb \* imJoint;/);
   assert.match(shader.fragmentShader, /roughnessFactor \*= textureGrad\( uIMRough, imUvw, imDx, imDy \)\.g;/);
   assert.match(shader.fragmentShader, /textureGrad\( uIMNormal, imUvw, imDx, imDy \)/);
   assert.match(shader.fragmentShader, /imTangentFrame\( - vViewPosition, normal, imDx, imDy \)/);
@@ -117,6 +117,23 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   assert.equal(S.BOARDS.pine_boards.phase, M.BOARD_PHASE);
   assert.match(pine.fragmentShader, /if \( uIMBoards\.x > 0\.5 \)/);
   assert.match(pine.vertexShader, /#ifdef USE_INSTANCING[\s\S]*floor\( imPick\.y \* 13\.0 \) \/ 13\.0[\s\S]*#endif/);
+  // a floor's boards are cut to lengths: only a room's face that looks up (never a placed piece,
+  // a wall or a ceiling), no length longer than the scan's tile (the grain never shows twice in
+  // one), every point in one length, the lengths unequal
+  assert.match(pine.vertexShader, /vIMLaid = normal\.y;\s*#ifdef USE_INSTANCING\s*vIMLaid = 0\.0;/);
+  assert.match(pine.fragmentShader, /if \( vIMLaid > 0\.9 \)/);
+  assert.ok(S.LENGTHS.every * (1 + 2 * S.LENGTHS.jitter) <= 1, 'the longest length is no longer than the scan');
+  const jitterDraw = (k) => { const v = Math.sin(k * 47.9898 + 2.3) * 43758.5453; return v - Math.floor(v); };
+  const seen = new Set();
+  for (let i = 0; i < 4000; i++) {
+    const along = -6 + i * 0.003, L = S.lengthAt(along, jitterDraw);
+    assert.ok(L.from <= along && along < L.to, `the point ${along.toFixed(3)} lies in its length`);
+    assert.ok(L.to - L.from <= 1 + 1e-9 && L.to - L.from >= S.LENGTHS.every * (1 - 2 * S.LENGTHS.jitter) - 1e-9);
+    seen.add((L.to - L.from).toFixed(3));
+  }
+  assert.ok(seen.size > 8, 'the lengths differ');
+  const tile = manifest.materials.pine_boards.tile_m[0];
+  assert.ok(S.LENGTHS.every * (1 - 2 * S.LENGTHS.jitter) * tile >= 1.2 && S.LENGTHS.joint_m * 2 <= 0.004, 'lengths of 1.2 m and more, a joint of a few millimetres');
   const cloth = standardShader();
   surfaces.apply(new THREE.MeshStandardMaterial(), 'textile').onBeforeCompile(cloth);
   assert.equal(cloth.uniforms.uIMFitted.value, 1, 'a rug\'s weave keeps its size when the rug is scaled to its slot');
@@ -173,6 +190,9 @@ test('A4: glass, metal and glaze carry their finish a byte a vertex, and nothing
   assert.equal(FIN.finishOfPaint('glass', null), 0, 'a painter\'s glass is the windows\'');
   assert.equal(FIN.finishOfPaint('lime_plaster', [214, 174, 96]), F.metal, 'the brass that is drawn as tinted plaster');
   assert.equal(FIN.finishOfPaint('lime_plaster', [250, 248, 242]), 0, 'the bank counter\'s marble is not metal');
+  // T-4529: a hotel table's goblets are glass (the tint as the painter draws it, linear)
+  const { GOBLET_TINT } = await import('../interiors/lib/hotel-public-decor.mjs');
+  assert.equal(FIN.finishOfPaint('lime_plaster', [...GOBLET_TINT]), F.glass, 'the goblets at a hotel table');
   assert.equal(FIN.finishOfPaint('lime_plaster', null), 0);
   assert.equal(FIN.finishOfPaint('cast_iron', [246, 238, 218]), F.painted_iron);
   for (const w of Object.keys(FIN.FINISH_OF_WANTED)) assert.ok(kit.materials_wanted[w], `${w} is a material the kit wants`);

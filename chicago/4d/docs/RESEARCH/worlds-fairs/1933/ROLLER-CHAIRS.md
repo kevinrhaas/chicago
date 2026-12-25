@@ -61,3 +61,33 @@ the generated road or paving beneath the carriage and wheels, dry access
 points, forward visibility, boarding holds, motion and return in both detail
 settings. `node tools/test_fair_transit_1933.mjs` exercises passenger
 controls in the assembled fair.
+
+## Chairs in use (T-4597)
+
+Until this round every chair stood parked at a station unless the visitor
+hired one. The [Official Guide, p. 144](https://archive.org/details/officialguideboo00centu/page/n155/mode/1up)
+offers wheel chairs and jinrikishas for hire, its [concession listings, p. 185](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up)
+name the Daggett Roller Chair Company for "roller chair and jinrikisha", and its
+[printed p. 195](https://archive.org/details/officialguideboo00centu/page/n208/mode/1up)
+says the chairs are "pushed by college boys who are also able to give
+information about the exhibits". So on a July Saturday some are out.
+
+Eleven chairs are on tour, one in each of eleven courts and walks: the North
+Entrance plaza, the Avenue of Flags, the Hall of Science court, the General
+Exhibits boulevard, the Electrical Group court, the Court of States, the
+Agricultural Building approach, the Midway, the Midway show fronts, the
+General Motors and Chrysler forecourts and the Travel and Transport grounds.
+Each goes up and down one straight, 27 to 93 m long, at 1.08 m/s and turns in
+a 1.5 m half circle at each end. A rider sits in it and a student walks behind
+at the push bar. Both are figures of the shared people layer, the same ones a
+hired chair uses. The generated crowd keeps 2.15 m off each straight, so
+nobody stands in a chair's way. No straight was found on the model homes'
+walks that is clear for 30 m, so no chair tours there.
+
+The count, the straights, the pace and the riders are reconstructed
+(L-1933-roller-chairs-in-use-4597). No source found says how many chairs were
+out at once or where they went. The eleven chairs are one draw call (5,212
+triangles each) and only those within 160 m of the visitor are drawn on Light
+detail, 240 m on Balanced and 320 m on Full. `tools/fair_crowd_1933.mjs` lays
+the straights and `tools/test_fair_strollers_1933.mjs` checks each one is on
+paving every 0.25 m and clear of walls, kiosks and planting.

@@ -811,12 +811,8 @@
       "kind": "court",
       "polygon": [
         [
-          2054.55,
-          -2962.29
-        ],
-        [
-          2058.22,
-          -3113.22
+          2030.0,
+          -3114.44
         ],
         [
           1987.16,
@@ -833,6 +829,136 @@
         [
           1998.95,
           -2957.52
+        ],
+        [
+          2030.0,
+          -2960.18
+        ],
+        [
+          2030.0,
+          -2984.0
+        ],
+        [
+          2021.0,
+          -2984.0
+        ],
+        [
+          2021.0,
+          -3001.0
+        ],
+        [
+          1997.0,
+          -3001.0
+        ],
+        [
+          1997.0,
+          -3027.3
+        ],
+        [
+          2030.0,
+          -3027.3
+        ],
+        [
+          2030.0,
+          -3038.8
+        ],
+        [
+          1997.0,
+          -3038.8
+        ],
+        [
+          1997.0,
+          -3079.3
+        ],
+        [
+          2030.0,
+          -3076.57
+        ],
+        [
+          2030.0,
+          -3086.63
+        ],
+        [
+          2023.0,
+          -3087.2
+        ],
+        [
+          2023.0,
+          -3098.0
+        ],
+        [
+          2030.0,
+          -3098.0
+        ]
+      ]
+    },
+    {
+      "name": "Hall of Science Court of Honor, walks 2",
+      "kind": "court",
+      "polygon": [
+        [
+          2058.22,
+          -3113.22
+        ],
+        [
+          2030.0,
+          -3114.44
+        ],
+        [
+          2030.0,
+          -3098.0
+        ],
+        [
+          2055.0,
+          -3098.0
+        ],
+        [
+          2055.0,
+          -3084.6
+        ],
+        [
+          2030.0,
+          -3086.63
+        ],
+        [
+          2030.0,
+          -3076.57
+        ],
+        [
+          2055.0,
+          -3074.5
+        ],
+        [
+          2055.0,
+          -3038.8
+        ],
+        [
+          2030.0,
+          -3038.8
+        ],
+        [
+          2030.0,
+          -3027.3
+        ],
+        [
+          2044.5,
+          -3027.3
+        ],
+        [
+          2044.5,
+          -2984.0
+        ],
+        [
+          2030.0,
+          -2984.0
+        ],
+        [
+          2030.0,
+          -2960.18
+        ],
+        [
+          2054.55,
+          -2962.29
         ]
       ]
     },
@@ -6363,10 +6489,107 @@
           -3814
         ]
       ]
+    },
+    {
+      "name": "Hollywood approach from the lagoon promenade",
+      "kind": "path",
+      "width_m": 6,
+      "bend_radius_m": 12,
+      "line": [
+        [
+          2343,
+          -3587
+        ],
+        [
+          2386,
+          -3590
+        ],
+        [
+          2407.5,
+          -3599.5
+        ]
+      ],
+      "door_walks": false
+    },
+    {
+      "name": "Hollywood studio front walk",
+      "kind": "path",
+      "width_m": 4,
+      "line": [
+        [
+          2407.5,
+          -3599.5
+        ],
+        [
+          2407.4,
+          -3648
+        ],
+        [
+          2408.5,
+          -3661.5
+        ],
+        [
+          2436,
+          -3661.5
+        ]
+      ],
+      "door_walks": false
+    },
+    {
+      "name": "Hollywood court of sets",
+      "kind": "court",
+      "polygon": [
+        [
+          2430,
+          -3606
+        ],
+        [
+          2440,
+          -3606
+        ],
+        [
+          2440,
+          -3664
+        ],
+        [
+          2430,
+          -3664
+        ]
+      ]
+    },
+    {
+      "name": "Hollywood court north walk",
+      "kind": "path",
+      "width_m": 4,
+      "line": [
+        [
+          2428,
+          -3594.5
+        ],
+        [
+          2449,
+          -3594.5
+        ]
+      ]
+    },
+    {
+      "name": "Hollywood court north link",
+      "kind": "path",
+      "width_m": 4,
+      "line": [
+        [
+          2435,
+          -3594.5
+        ],
+        [
+          2435,
+          -3607
+        ]
+      ]
     }
   ],
   "notes": [
-    "Sanborn image 2 identifies Sixteenth Street, both Sky Ride stations, the Hall of Science and the Science Bridge approaches. Its entrance lanes and frontage lines guide the walks. The Official Guide, printed pages 21–22 and 30, supplies the open Court of Honor layout. Its paving extent and subdivisions are estimated.",
+    "Sanborn image 2 identifies Sixteenth Street, both Sky Ride stations, the Hall of Science and the Science Bridge approaches. Its entrance lanes and frontage lines guide the walks. The Official Guide, printed pages 21–22 and 30, supplies the open Court of Honor layout. Its paving extent and subdivisions are estimated. Pages 21 and 31 of the guide show lawn and young trees in the court, not unbroken paving: three panels between the terrace apron, the portico walk, the carillon axis and the south wing walk are left as hedge-bordered lawn (T-4591). Their edges are estimated.",
     "The States and Federal group crosses the seam of Sanborn images 1 and 2. The Electrical court, Enchanted Island, Horticulture and southern turn follow the island plan on image 2. Only the dry landing aprons are included at the lagoon crossings.",
     "The General Exhibits wings, 23rd Street entrance and the Midway follow Sanborn images 2 and 3. The broad forecourts, stall approaches and garden paths connect mapped entrances, the existing drive and visitor stops. Path widths and finishes are inferred. Proposed lots and rail corridors are left open. On Sanborn image 2 the 28-foot west gallery is enclosed. The western walk uses the separate outside service lane between the rear wall, workshops and fence. The public path runs on the drive side of the basin and beds, with a second path along the lagoon terrace. The gate walks pass through gaps between the five ticket arcs.",
     "A reconstructed diagonal connects the mainland drive to the north bank walk. It follows the clear ground on the approach to the Hall of Science. The map does not establish the exact path of a visitor.",
@@ -6377,6 +6600,7 @@
     "On images 2 and 3 the building fronts and bridge ends constrain the approaches. The curves along General Exhibits, at the Electrical Group and on the Midway use estimated radii. Only the intermediate bends can move. The ends of these lines, the Hall of Science stair walk and the Court of States perimeter remain as traced.",
     "The visitor stops at the Press Club, island Sky Ride station, Edison Memorial and western sample house leave 2.75 m to the facing wall. Each position follows the final tangent of the reconstructed walk. The terrace walk and promenade still meet at the Press Club.",
     "On Sanborn image 3 the buildings of the Oriental Village constrain the route to the rides. The reconstructed walk turns through the wider aisle west of the long southern row and around its southwest end. The 1.26 m gap at the opposite end is too narrow for the promenade. The April plan does not establish the precise bends or the public route in July.",
-    "The plaza photographs show the direction posts on an unbroken paved approach. The inferred flare brings the Walgreen concourse to the drive along the posts, at the sheet 2 and 3 join."
+    "The plaza photographs show the direction posts on an unbroken paved approach. The inferred flare brings the Walgreen concourse to the drive along the posts, at the sheet 2 and 3 join.",
+    "T-4592: the Official View Book's drawing of Hollywood (PDF page 40) shows a broad walk leading to the Sound Stage's canopy between flower borders and small clipped evergreens, with a crowd along the foot of the long studio. The approach from the lagoon promenade, the walk along the studio front, the paved court before the outdoor sets and its links to the lake walk are reconstructed to that drawing and to the guide's court of sets (p. 216); no plan of the lot is known, so their lines and widths are estimates."
   ]
 }

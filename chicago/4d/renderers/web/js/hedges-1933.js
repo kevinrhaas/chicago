@@ -227,9 +227,90 @@ function plant(shrub,shoots,light,column,arc) {
   return geo;
 }
 
+// T-4608. The bank of shrubs at the foot of a hall. The guide's pages 45, 67
+// and 101 show it: one low, uneven mass, taller at the wall, with bare soil
+// at its lip. The mass is a single surface over a 2.4 by 1.3 m length of bed,
+// so nothing hidden is drawn: 192 triangles near, 36 beyond walking range.
+// Local -Z faces the visitor. Lengths here are metres; the height is one.
+const BED={w:2.4,d:1.3,lift:.09};
+const CROWNS=[[-.83,.24,.50,.46,.97],[.06,.30,.55,.40,.80],[.87,.22,.47,.47,1.04],
+  [-.38,-.23,.40,.33,.55],[.47,-.25,.41,.32,.49],[-1.02,-.33,.27,.24,.36],[1.06,-.35,.24,.23,.33],[.05,-.39,.27,.21,.31]];
+function crownAt(x,z) {
+  let y=0,which=-1;
+  for(const [i,[a,b,r,s,h]] of CROWNS.entries()) {
+    // A flat-topped dome with a steep shoulder, broken by the shoots.
+    const t=1-((x-a)/r)**2-((z-b)/s)**2;
+    if(t<=0) continue;
+    const v=h*t**.36*(1+.07*sin(x*17+z*11+i)+.05*sin(z*29-x*7));
+    if(v>y) {y=v;which=i;}
+  }
+  return [y,which];
+}
+function border(level,light) {
+  const P=[],U=[],C=[],I=[],rand=sequence(4608);
+  const put=(x,y,z,c,u,v)=>{P.push(x/BED.w,y,z/BED.d);C.push(...c);U.push(u,v);};
+  const greens=[[.150,.290,.085],[.205,.350,.095],[.135,.262,.098],[.235,.372,.110],[.180,.318,.080],[.215,.345,.125],[.160,.300,.088],[.225,.360,.090]];
+  const face=()=>{const k=P.length/3;I.push(k-4,k-3,k-2,k-4,k-2,k-1);};
+  if(level<2) {
+    const nx=level?6:16,nz=level?3:6, at=[];
+    for(let j=0;j<=nz;j++) for(let i=0;i<=nx;i++) {
+      const rim=i===0||i===nx||j===0||j===nz;
+      const x=(i/nx-.5)*BED.w,z=(j/nz-.5)*BED.d;
+      // The far mass samples the same crowns and never dips to bare soil.
+      let [y,k]=crownAt(x*(level?.9:1),z*(level?.78:.97));
+      if(level) y=Math.max(y,.30+.5*(j/nz));
+      const soil=y<.05;
+      // Ends stay full at the wall side so lengths join without a slit.
+      const h=j===0?(soil?-.03:Math.min(y,.1)):rim&&i%nx===0?Math.max(.05,y*.8):Math.max(.045,y);
+      at.push({x,y:h,z,c:soil||h<.08?[.26,.18,.10]:greens[Math.max(0,k)].map(v=>v*(.42+1.15*h))});
+    }
+    for(let j=0;j<nz;j++) for(let i=0;i<nx;i++) {
+      const q=[at[j*(nx+1)+i],at[(j+1)*(nx+1)+i],at[(j+1)*(nx+1)+i+1],at[j*(nx+1)+i+1]];
+      // The core material maps its leaf tile in metres on the plane named here.
+      const slope=Math.abs(q[1].y-q[0].y)/(BED.d/nz), side=Math.abs(q[3].y-q[0].y)/(BED.w/nx);
+      const flat=slope<1&&side<1;
+      for(const p of q) put(p.x,p.y,p.z,p.c,flat?1:0,flat||side>slope?0:1);
+      face();
+    }
+  } else {
+    const count=light?190:520;
+    for(let n=0;n<count;) {
+      const x=(rand()-.5)*2.36,z=(rand()-.5)*1.2,[y,k]=crownAt(x,z);
+      if(y<.12) {n+=.2;continue;}
+      n++;
+      const e=.03,gx=(crownAt(x+e,z)[0]-crownAt(x-e,z)[0])/(2*e),gz=(crownAt(x,z+e)[0]-crownAt(x,z-e)[0])/(2*e);
+      const steep=Math.min(2.4,Math.hypot(gx,gz));
+      const a=Math.atan2(-gx,-gz)+rand()*1.5-.75, el=Math.max(.05,1.35-.5*steep+rand()*.5-.3);
+      const drop=steep>1.2?rand()*.75:rand()*.12, size=(.17+.15*rand())*(light?1.22:1);
+      const h=sin(el),l=cos(el),t=(rand()-.5)*2,dx=sin(a),dz=cos(a);
+      const pt=(f,w)=>[x+size*(f*l*dx+w*(cos(t)*dz-sin(t)*h*dx)),y*(1-drop)+(drop<.2?.035:0)+size*(f*h+w*sin(t)*l),z+size*(f*l*dz-w*(cos(t)*dx+sin(t)*h*dz))];
+      const lit=(.55+.75*y*(1-drop))*(.8+.45*rand()), tile=1+Math.floor(rand()*3);
+      // One bush in the bed is in flower on its sunny crown.
+      const bloom=k===4&&drop<.3&&rand()<.72;
+      const c=bloom?[1.75,1.42,1.36]:greens[k];
+      for(const [f,w,u,v,m] of [[-.5,-.5,0,0,.5],[-.5,.5,1,0,.5],[.5,.5,1,1,1.35],[.5,-.5,0,1,1.35]])
+        put(...pt(f,w),c.map(q=>q*lit*(bloom?.75+.25*m:m)),(tile%2+.02+.96*u)/2,((tile>>1)+.02+.96*v)/2);
+      face();
+    }
+  }
+  const geo=new T.BufferGeometry();
+  for(const [name,data,size] of [['position',P,3],['color',C,3],['uv',U,2],
+    ['_confidence',new Float32Array(P.length/3).fill(1),1]]) geo.setAttribute(name,new T.Float32BufferAttribute(data,size));
+  geo.setIndex(I);
+  if(level<2) {
+    // Smooth across the shared grid, so the mass has no facets.
+    const g=geo.clone();g.computeVertexNormals();
+    const sum=new Map(),key=i=>P[3*i].toFixed(4)+P[3*i+2].toFixed(4),n=g.attributes.normal;
+    for(let i=0;i<n.count;i++) {const k=key(i),v=sum.get(k)??[0,0,0];v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);sum.set(k,v);}
+    for(let i=0;i<n.count;i++) {const v=new T.Vector3(...sum.get(key(i))).normalize();n.setXYZ(i,v.x,v.y,v.z);}
+    geo.setAttribute('normal',n.clone());g.dispose();
+  } else geo.computeVertexNormals();
+  return geo;
+}
+
 export function createHedges(rows,ground,confidence,detail,topiary=[]) {
   const light=detail==='light',meshes=[],batches=[];
-  if(!topiary.length&&!rows.some(([k])=>k==='hedge'||k==='shrub')) return {meshes,update(){}};
+  if(!topiary.length&&!rows.some(([k])=>k==='hedge'||k==='shrub'||k==='border')) return {meshes,update(){}};
   const mats=leafSheet().map((map,i)=>{
     const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,alphaTest:i?.43:0,vertexColors:true,roughness:.86});
     // Keep the leaf scale in metres even on a sixty-metre run of hedge.
@@ -294,13 +375,43 @@ export function createHedges(rows,ground,confidence,detail,topiary=[]) {
     if(shoots) {mesh.count=0;mesh.visible=false;}
     meshes.push(mesh); batches.push({mesh,items,write});
   }
+  // T-4608. Lengths of the hall borders: a full mass near the visitor, a
+  // coarse one beyond, and leaf sprays over the beds within reach of the eye.
+  const beds=[];
+  for(const [type,e,n,h,yaw,,w,d] of rows) {
+    if(type!=='border') continue;
+    const rand=sequence(Math.floor(e*71+n*391)),a=yaw*TAU/360,parts=Math.max(1,Math.round(w/BED.w));
+    for(let i=0;i<parts;i++) {
+      const x=w*((i+.5)/parts-.5),E=e+x*cos(a),N=n-x*sin(a),v=.72+.42*rand();
+      beds.push({e:E,n:N,tint:new T.Color(v,.82+.24*rand(),1.6-v*.72),
+        matrix:new T.Matrix4().compose(p.set(E,ground(E,N)+BED.lift,-N),q.setFromAxisAngle(up,-a),
+          s.set(w/parts,h*(.82+.38*rand()),d))});
+    }
+  }
+  if(beds.length) {
+    const near=light?42:62;
+    for(const [level,from,reach] of [[0,0,near],[1,near,light?125:185],[2,0,light?22:34]]) {
+      const items=beds.map(b=>({...b,from,reach}));
+      const mesh=new T.InstancedMesh(border(level,light),mats[level===2?1:0],items.length);
+      mesh.name='context:fair:furnishing:border'+['',':distant',':shoots'][level];
+      mesh.receiveShadow=true;mesh.castShadow=level===0&&!light;
+      const write=(j,t)=>{mesh.setMatrixAt(j,t.matrix);mesh.setColorAt(j,t.tint);};
+      items.forEach((t,i)=>write(i,t));
+      mesh.computeBoundingSphere();
+      if(level!==1) {mesh.count=0;mesh.visible=false;}
+      meshes.push(mesh);batches.push({mesh,items,write});
+    }
+  }
   const last=new T.Vector3(Infinity,Infinity,Infinity);
   function update(dt,camera) {
     if(!camera?.position||last.distanceToSquared(camera.position)<2.25) return;
     last.copy(camera.position);
     for(const {mesh,items,write} of batches) {
       let count=0;
-      for(const t of items) if((t.e-last.x)**2+(t.n+last.z)**2+(t.matrix.elements[13]-last.y)**2<t.reach**2) write(count++,t);
+      for(const t of items) {
+        const d2=(t.e-last.x)**2+(t.n+last.z)**2+(t.matrix.elements[13]-last.y)**2;
+        if(d2<t.reach**2&&!(t.from&&d2<t.from**2)) write(count++,t);
+      }
       mesh.count=count;mesh.visible=count>0;
       if(count) for(const attr of [mesh.instanceMatrix,mesh.instanceColor]) {
         attr.clearUpdateRanges();

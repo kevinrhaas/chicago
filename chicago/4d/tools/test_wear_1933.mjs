@@ -9,7 +9,7 @@
 //      frock coat, derby or silk hat, and the record's own 1904 shirt and tie are not carried over;
 //   3. human-wear-1933.js deals a woman her own dress colour or print, a small hat in place of the
 //      plumed picture hat, and leaves an earlier year (and a man) untouched;
-//   4. human-wear.js wornDress gives a 1933 crowd figure the 1933 dress, a 1904 one the 1904 dress.
+//   4. (and 5: the fair's study, and the shared bodies it is drawn on, T-4607) human-wear.js wornDress gives a 1933 crowd figure the 1933 dress, a 1904 one the 1904 dress.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { register } from 'node:module';
@@ -198,6 +198,38 @@ ok(!w04?.hat || !(w04.hide ?? []).includes('lady_hat_plumes'), 'wornDress in 190
       }
     }
   }
+  // T-4607: what the crowd's shared body draws (crowd.js dressSlots on the body of level 3, for each
+  // detail): it cannot change a hat's shape, so a visitor's body must have her or his kind of hat, and
+  // a hat set aside there is drawn in hair colour. Every hat in its own colour, no hat where none is.
+  const { buildCrowdBody, dressSlots } = await import('../renderers/web/js/crowd.js');
+  const { CLUSTER_M } = await import('../renderers/web/js/crowd-body.js');
+  const HATS = { glessner_john_j_1904: 'headwear__derby_felt', ryan_kate_1904_cook: 'headwear__cook_head_cloth', nelson_christine_1904_errand: 'headwear__errand_boater_straw' };
+  const HAIR = [0.111, 0.055, 0.022], drawn = { hats: 0, frocks: 0 };
+  for (const tier of ['full', 'light']) for (const [asset, felt] of Object.entries(HATS)) {
+    const g = await loadGLB(`assets/humans/web/${asset}.lod3.glb`);
+    g.scene.updateMatrixWorld(true); hemSkirts(g.scene, { sceneId: '1933' });
+    const body = buildCrowdBody(g, { cell: CLUSTER_M[tier] });
+    const at = (slots, name) => { const i = body.slots.findIndex((s) => s.material === name); return i >= 0 && slots[i * 4 + 3] > 0.5 ? Array.from(slots.subarray(i * 4, i * 4 + 3)) : null; };
+    for (const row of people.filter((r) => r.asset_id === asset && r.role === 'visitor').slice(0, 300)) {
+      const s = row.look1933, d = wornDress(null, { personId: row.person, instance: { scene: '1933', appearance: { asset_id: asset, look1933: s } } })
+        ?? {}, dressed = asset === suit ? wornDress({ asset, colours: {}, hide: [] }, { personId: row.person, instance: { scene: '1933', appearance: { asset_id: asset, look1933: s } } }) : d;
+      const slots = dressSlots(body, dressed, { hair: HAIR }), hat = at(slots, felt), isHair = hat && hat.every((x, i) => Math.abs(x - HAIR[i]) < 1e-5);
+      if (asset === suit) { ok(s.cap !== 'bare', `${row.person}: a man in a jacket is hatted`); ok(hat && !isHair, `${row.person} (${tier}): his ${s.cap} hat's own colour on the shared body`); drawn.hats++; }
+      else if (s.cap === 'cloche') { ok(asset === 'ryan_kate_1904_cook' && hat && !isHair, `${row.person} (${tier}): a close hat, coloured`); drawn.hats++; }
+      else if (s.cap === 'bare') ok(asset === 'ryan_kate_1904_cook' && isHair, `${row.person} (${tier}): bare-headed, no hat's shape or colour`);
+      else ok(asset === 'nelson_christine_1904_errand', `${row.person}: a straw on the body with a straw`);
+      if (asset === 'ryan_kate_1904_cook') {
+        const [dress, bodice, apron] = ['garment_lower__cook_print_skirt', 'garment_upper__cook_print_dress', 'garment_outer__cook_apron_check'].map((m) => at(slots, m));
+        ok(dress && String(dress) === String(bodice) && String(dress) === String(apron), `${row.person} (${tier}): a one-piece frock, no apron showing`);
+        drawn.frocks++;
+      }
+    }
+  }
+  for (const row of people) if (row.role === 'visitor' && !row.record.child && row.look1933.sex === 'f') ok(row.asset_id !== 'glessner_frances_m_1904', `${row.person}: no visitor on the 1904 lady's jacket and picture hat`);
+  const panama = people.find((r) => r.look1933.cap === 'panama');
+  const pd = wornDress({ asset: suit, colours: {}, hide: [] }, { personId: panama.person, instance: { scene: '1933', appearance: { asset_id: suit, look1933: panama.look1933 } } });
+  ok(pd.hat?.kind === 'straw' && pd.seasons.summer.hat?.kind === 'straw' && /Panama/.test(pd.seasons.summer.tailored.join()) && !/no hat/.test(pd.tailored.join()), 'a Panama, in every season\'s dress');
+  report.push(`shared bodies: ${drawn.hats} hats in their own colours, ${drawn.frocks} one-piece frocks (Full and Light)`);
   ok(tally.suit > 100 && tally.sleeves > 50, `jackets and shirtsleeves both (${tally.suit} suits, ${tally.sleeves} in shirtsleeves)`);
   ok(tally.women > 200 && tally.bare > 50, `the study's women and bare heads (${tally.women} women, ${tally.bare} bare-headed)`);
   report.push(`study: ${people.length} fair people; ${tally.men} men (${tally.suit} jackets, ${tally.sleeves} shirtsleeves), ${tally.women} women, ${tally.kids} children; hats ${JSON.stringify(tally.hats)}`);
