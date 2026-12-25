@@ -7,8 +7,8 @@
 #   - a band's colour is the median base colour of its samples near that radius; a pale, grey band is glass
 #     (alpha 0.5 in the base colour, as polish_regions.py marks a region), the rest alpha 1.0;
 #   - with REF (the cut-out picture the model was made from, the piece upright and whole in it), a band
-#     that is not glass takes its colour from the picture's own row at that height: the model's metal
-#     comes back dull (a brass burner brown), and its foot's underside pale;
+#     that is not glass takes its colour from the picture's own row at that height (coloured metal its
+#     lit colour there): the model's metal comes back dull (a brass burner brown), its foot's underside pale;
 #   - the result is a lathe of SEG sides with one texture row a band, smooth-shaded, standing on the
 #     floor, centred, HEIGHT_M tall, its top closed.
 # python3 polish_lathe.py in.glb out.glb HEIGHT_M [BANDS] [SEG] [REF.png]
@@ -73,7 +73,10 @@ if REF:
         if len(xs) < 3: continue
         mid = xs[len(xs) // 4: max(len(xs) // 4 + 1, 3 * len(xs) // 4)]
         c[b] = np.median(ref[row, mid, :3], axis=0)
-    c[~glass] = median_filter(c, size=(3, 1), mode='nearest')[~glass]
+        if c[b].max() - c[b].min() > 0.1:   # coloured metal (brass): its lit colour, not its shaded middle,
+            px = ref[row, xs, :3]; px = px[px.max(axis=1) - px.min(axis=1) > 0.1]   # for the room shades the piece again
+            o = np.argsort(px.mean(axis=1)); c[b] = px[o[int(len(o) * 0.6): max(int(len(o) * 0.6) + 1, int(len(o) * 0.85))]].mean(axis=0)
+    c[~glass] = median_filter(c, size=(5, 1), mode='nearest')[~glass]
 
 s = H / (hi[1] - lo[1])
 ys = (idx + 0.5) / BANDS * H; ys[0] = 0.0; ys[-1] = H

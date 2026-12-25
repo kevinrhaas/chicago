@@ -10,7 +10,7 @@ import sys, numpy as np, trimesh
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]; cut_frac = float(sys.argv[3]) if len(sys.argv) > 3 else 0.2
 REF = sys.argv[4] if len(sys.argv) > 4 else None
-SEG, METAL_GAIN_MAX = 28, 2.2
+SEG, METAL_GAIN_MAX = 48, 2.2
 sc = trimesh.load(src, force='scene')
 geoms = list(sc.dump()) if hasattr(sc, 'dump') else [sc]
 m = trimesh.util.concatenate(geoms) if len(geoms) > 1 else geoms[0]
@@ -42,21 +42,32 @@ pick = np.where(metal)[0][np.argmin(np.abs(pc[metal][:, :3] - med).sum(axis=1))]
 kuv = puv[pick]
 keep = ~behind[f].all(axis=1)
 m.update_faces(keep); m.remove_unreferenced_vertices()
-# the new plate's profile: (radius, z out from the wall), a moulded rim, a dished field, a boss to the arm
-d = zc - back
-prof = [(R, 0.0), (R, 0.006), (R * 0.9, 0.012), (R * 0.78, 0.010), (R * 0.5, 0.016), (R * 0.3, 0.022),
-        (R * 0.22, 0.03), (ar * 1.15, 0.036), (ar * 1.15, d + 0.004)]
+# the new plate, turned in smooth strips (each strip shades as one curve; a strip's end is a hard edge):
+# the rim's wall, then a moulded rim, a dished field and a trumpet rising to the pipe, then the pipe out
+# to where the arm was cut
+d = zc - back; pr = ar * 1.15; r0 = R * 0.78
+trumpet = [(r0 - (r0 - pr) * t, 0.010 + 0.026 * t ** 3) for t in np.linspace(0, 1, 13)[1:]]
+strips = [[(R, 0.0), (R, 0.006)],
+          [(R, 0.006), (R * 0.985, 0.0095), (R * 0.95, 0.0115), (R * 0.9, 0.012), (R * 0.84, 0.0112), (r0, 0.010)] + trumpet,
+          [(pr, 0.036), (pr, d + 0.004)]]
 a = np.linspace(0, 2 * np.pi, SEG + 1)
-V, F = [], []
-for r, z in prof:
-    for j in range(SEG + 1): V.append([ax + r * np.cos(a[j]), ay + r * np.sin(a[j]), back + z])
-for b in range(len(prof) - 1):
-    for j in range(SEG):
-        p, q = b * (SEG + 1) + j, (b + 1) * (SEG + 1) + j
-        F += [[p, p + 1, q + 1], [p, q + 1, q]]
-cap = len(V); V.append([ax, ay, back + prof[-1][1]])
-for j in range(SEG): F.append([(len(prof) - 1) * (SEG + 1) + j, (len(prof) - 1) * (SEG + 1) + j + 1, cap])
-new = trimesh.Trimesh(vertices=np.array(V), faces=np.array(F), visual=trimesh.visual.TextureVisuals(uv=np.tile(kuv, (len(V), 1)), material=m.visual.material), process=False)
+V, F, N = [], [], []
+for strip in strips:
+    p = np.array(strip); t = np.gradient(p, axis=0); n = np.stack([t[:, 1], -t[:, 0]], axis=1); n /= np.linalg.norm(n, axis=1)[:, None]
+    base = len(V)
+    for (r, z), (nr, nz) in zip(strip, n):
+        for j in range(SEG + 1):
+            V.append([ax + r * np.cos(a[j]), ay + r * np.sin(a[j]), back + z]); N.append([nr * np.cos(a[j]), nr * np.sin(a[j]), nz])
+    for b in range(len(strip) - 1):
+        for j in range(SEG):
+            p_, q = base + b * (SEG + 1) + j, base + (b + 1) * (SEG + 1) + j
+            F += [[p_, p_ + 1, q + 1], [p_, q + 1, q]]
+ring0 = len(V)
+for j in range(SEG + 1): V.append([ax + pr * np.cos(a[j]), ay + pr * np.sin(a[j]), back + d + 0.004]); N.append([0, 0, 1])
+cap = len(V); V.append([ax, ay, back + d + 0.004]); N.append([0, 0, 1])
+for j in range(SEG): F.append([ring0 + j, ring0 + j + 1, cap])
+new = trimesh.Trimesh(vertices=np.array(V), faces=np.array(F), vertex_normals=np.array(N), visual=trimesh.visual.TextureVisuals(uv=np.tile(kuv, (len(V), 1)), material=m.visual.material), process=False)
+m.vertex_normals = np.array(m.vertex_normals)   # the kept piece shades as it did; the plate by its own profile
 out = trimesh.util.concatenate([m, new])
 out.visual.material = m.visual.material
 lo, hi = out.bounds
