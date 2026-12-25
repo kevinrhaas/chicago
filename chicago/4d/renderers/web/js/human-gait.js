@@ -231,13 +231,16 @@ export function childGait(age, height) {
  *     24:1077, on 3-9 deg slopes).
  *   - STEP WIDTH: people walk on bases of their own (between-person spread about a quarter of
  *     the mean, Owings & Grabiner 2004), drawn once from the id (`width`).
- * Not here (T-4316, measured): a step of each person's own for their height. gaitProfile's draw
- * moves an adult's cadence under 1 %, where healthy adults spread over several steps a minute, so
- * people of one sex and age who set off on one beat can stay in step. A drawn +/- 3-5 % step takes
- * most of them out of step (tools/test_human_bearing.mjs reports the pairs), but moving where feet
- * fall uncovers two faults that the gated fixtures pass on dev only at their pinned phase: a heel
- * held 16 mm over an 1871 plank edge on the way down (tools/test_human_ground_trace.mjs) and the
- * pelvis jumping up to 11 mm when a run stops in flight (tools/test_human_gait.mjs).
+ *   - STEP: a step of each person's own (`step`, drawn once from the id, +/- 4 % at the same pace,
+ *     so the cadence moves the other way): gaitProfile's own draw moves an adult's cadence under
+ *     1 %, where healthy adults spread over several steps a minute (Oberg et al. 1993), and people
+ *     of one sex and age who set off on one beat stayed in step (5 of 39 neighbour pairs in a crowd
+ *     of 40 that set off together; 2 with it, tools/test_human_bearing.mjs). Wider than 4 % a girl
+ *     of eight's knee comes out of push-off faster than test_human_gait.mjs allows a frame at 120 Hz.
+ *     Grown people only, for now: moved by it, a boy of eight going down Kimball's stoop brushes a
+ *     nosing with his swinging shoe for a frame up to 69 mm deep at some steps (46 mm on dev at
+ *     others, the gate allows 50; tools/test_human_ground_trace.mjs passes it at one pinned step).
+ *     Children walk at their age's cadence for their height (CHILD_GAIT), which their heights spread.
  */
 export const CARRIED = Object.freeze({
   stridePerShare: 0.08, speedPerShare: 0.15, handSpeed: 1.5, widthPerShare: 0.3, maxShare: 0.4, ease_s: 0.6,
@@ -247,6 +250,7 @@ export const CARRIED = Object.freeze({
     // than `riser` (rise over run) between two reads is a stair or a kerb, level for the step.
     read_m: 0.1, span_m: 1.0, minReads: 5, riser: 0.5 }),
   width: Object.freeze([0.8, 1.2]),
+  step: Object.freeze([0.96, 1.04]),
 });
 /** How the walk changes for a load (`share` of body mass, `mode` as human-life.js MODE) and a `grade`. */
 export function carriedWalk({ share = 0, mode = null, grade = 0 } = {}, out = {}) {
@@ -368,14 +372,22 @@ function unitHash(key, k) {
  * The walk of one figure. `profile` is gaitProfile's input ({ sex, age, height, skirt });
  * `height` is the person's own in metres (else the body's, as drawn). Returns null when
  * `scene` is not a body on the contract skeleton. It outlives a LOD swap: `bind(scene)`
- * attaches it to the new body and the walk goes on where it was.
+ * attaches it to the new body and the walk goes on where it was. `ownStep: false` keeps the
+ * population's step (CARRIED.step) for a walk baked once and shared by many people.
  */
-export function createHumanGait({ id = 'human', scene = null, profile = {} } = {}) {
+export function createHumanGait({ id = 'human', scene = null, profile = {}, ownStep: personal = true } = {}) {
   const seed = seedOf(id);
-  let P = gaitProfile({ ...profile, seed });
-  // T-4316 (H31): this person's own base (CARRIED.width), what they carry and the slope under them
-  // now (eased), and the walk's factors for those.
-  const W = CARRIED.width, own = { width: W[0] + (W[1] - W[0]) * (unitHash(keyOf(`gait-width:${id}`), 0) + 1) / 2 };
+  // T-4316 (H31): this person's own base (CARRIED.width) and step (CARRIED.step), what they carry
+  // and the slope under them now (eased), and the walk's factors for those.
+  const W = CARRIED.width, ST = CARRIED.step;
+  const own = { width: W[0] + (W[1] - W[0]) * (unitHash(keyOf(`gait-width:${id}`), 0) + 1) / 2,
+    // (`ownStep: false`: a walk baked once for every body of a kind, crowd-body.js's, keeps the
+    // population's step; each far walker's own pace plays it back. A child under fifteen keeps the
+    // step of their age and height (CHILD_GAIT), as CARRIED.step says why.)
+    step: personal && !(profile.age < 15) ? ST[0] + (ST[1] - ST[0]) * (unitHash(keyOf(`gait-step:${id}`), 0) + 1) / 2 : 1 };
+  const ownStep = (Q) => ({ ...Q, stride: Q.stride * own.step, cadence: Q.cadence / own.step,
+    strideNorm: clamp(Q.strideNorm * own.step, 0.7, 1.15) });
+  let P = ownStep(gaitProfile({ ...profile, seed }));
   const carriedNow = { share: 0, mode: null, grade: 0 };
   const carriedK = carriedWalk(carriedNow);
   function carryNow(load, grade, dt) {
@@ -528,7 +540,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const least = young ? 0.5 : 0.8;
     const metres = Number.isFinite(profile.height) && profile.height > least ? profile.height : drawn > least ? drawn
       : young ? CHILD_GAIT.height[0] + (CHILD_GAIT.height[1] - CHILD_GAIT.height[0]) * clamp((profile.age - 1) / 6, 0, 1.6) : 1.7;
-    P = gaitProfile({ ...profile, height: metres, seed });
+    P = ownStep(gaitProfile({ ...profile, height: metres, seed }));
     bound = true;
     return true;
   }
@@ -1056,6 +1068,20 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       // T-4314: still held on its ball where it left the ground (heel up, toes flat), let go
       // with the hold.
       pose.onBall = 1 - p;
+    }
+    // T-4316 (H31). A first step from standing lifts a foot that is under the hip, not behind it,
+    // so the swing's lift folds the knee further than a walking swing ever does (a toddler's to
+    // 75 deg, which reads as kneeling). It is lifted no higher than the cycle's own deepest swing
+    // knee lets it; where its first step falls in the cycle (a person's own step moves it) no
+    // longer decides how far the knee folds.
+    if (f.u0 > 0 && run < 1) {
+      let kMax = 0;
+      for (let i = 0; i < 21; i++) if (tb.knee[i] > kMax) kMax = tb.knee[i];
+      const dMin = Math.sqrt(L.l1 * L.l1 + L.l2 * L.l2 + 2 * L.l1 * L.l2 * Math.cos(kMax * DEG));
+      const dx = A.x - H.x, dz = A.z - H.z, across = dx * dx + dz * dz, dy = A.y - H.y;
+      if (dy < 0 && across + dy * dy < dMin * dMin && across < dMin * dMin) {
+        A.y += (H.y - Math.sqrt(dMin * dMin - across) - A.y) * (1 - run);
+      }
     }
     // T-4313 (H28). Terminal swing: the foot's ground speed comes down to the plant's.
     const tl = (u - LANDING.latch) / (1 - LANDING.latch);

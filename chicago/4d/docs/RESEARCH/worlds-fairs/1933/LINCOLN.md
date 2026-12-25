@@ -30,6 +30,12 @@ Plate A-37 on p. 132 shows the split rails and crossed braces overlapping the ne
 
 The two cards show a low timber crib at the birthplace and a tall tapered stack of irregular stone at the Indiana home. Their modeled projections of 0.87 m and 0.69 m, the level of each joint, the sizes of the overlapping shingles and the colors of the wood are conjectural. The guide and both cards are monochrome.
 
+## Timber, boards and stone close up (T-4604)
+
+View Book leaf 49 is the clearest view of the birthplace. It shows hewn logs with wandering edges, dark notched ends, a pale door frame, an unglazed window, and a crib chimney of split logs that draws in with small round poles. A sawn trunk with an axe in it, a long pole and split wood lie before the door. The model follows each of these. The bearskin on the wall and the sunflowers behind are left out.
+
+Plate A-37 gives the Indiana home close-fitting pale logs with sawn boards in the gable, and the store lapped boards on every visible wall. The model draws both that way. The tavern takes hewn logs with lime between them after the group views. Its shutters are an estimate. The Wigwam's siding now laps, and its sashes sit back behind their casings.
+
 ## Timber entrance
 
 The elevated views show a dark sign with a light script “A Lincoln” between timber frames. Its neighbors are the [pyramid-roofed kiosk](STALLS.md) and the low cabin. The model spans the 16.30 m between their traced corners. The opening, script, bracing and pole heights are estimates. The kiosk and cabin carry the supports to keep the two crossing walks open. A separate stand visible in the photographs awaits a location.
@@ -40,7 +46,20 @@ The 6 m Fort and cabin walk follows this frontage and meets the 7 m Wigwam and L
 
 The [Official Guide, p. 128](https://archive.org/details/officialguideboo00centu/page/n139/mode/1up) looks across a dark square edged in light stone. A round border surrounds the flagstaff. Beyond it stand a blockhouse with a second small roof, a pale gabled building and a two-story log range with shutters and a chimney. The position of the small masonry building on [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) suggests a view toward the northeast from near the southwest blockhouse. The guide places the top of the flagstaff at 70 feet. The cloth follows the same wind as the other fair flags, so its apparent width varies.
 
-The reconstruction interprets the square as grass and keeps it and the circular border walkable. Its 16 m span, the 5.06 m diameter of the circle and the timber casing around the mast are estimates. The corner blockhouses share a profile inferred from the distant silhouette. The overhangs, roof pitches, height of the upper stage, placement of individual windows and appearance of the unseen elevations are conjectural. The foreground posts and the arrangement of the near outbuildings remain unresolved.
+The reconstruction interprets the square as grass and keeps it and the circular border walkable. Its 16 m span, the 5.06 m diameter of the circle and the timber casing around the mast are estimates.
+
+### Reading the plate again (T-4604)
+
+A closer reading of the p. 128 plate replaces several earlier guesses.
+
+- **Walls.** Round logs stand proud of broad pale chinking. The ends run long at each corner and make a knobbly column from the ground to the eaves. The model lays courses of 0.262 m (0.292 m in Light) and drops alternate walls by half a course, so the logs ride over one another at the corners.
+- **East range.** The yard front carries doors near both ends, a small window beside each, and four small windows above. One pale plank shutter is laid back beside each sash, on the side toward the nearer end of the building. A row of beam ends shows above the doors. The model repeats this bay twice on the longer north and west ranges, whose fronts the plate shows only in part.
+- **Roofs.** Hipped, shingled and steep. The ridge stands at 5.95 m, above Sanborn's 18-foot mark, which the model takes as nearer the wall.
+- **Blockhouses.** The corner column runs straight from the ground to the eaves, so the earlier overhanging upper stage is withdrawn. The lookout above the main roof is wide, about 0.64 of the building, with long dark slits.
+- **The pale building.** The plate shows a round-headed end wall of coursed stone, a door between two slits, a small square opening above and a stone vault running back. It is an arched stone building, not the pale gable drawn before. The model calls it the magazine, which is an inference from its form. Its arched end faces the yard, on the longer side of the traced outline.
+- **The yard.** Rough stones edge the grass and two courses of flat stones ring the staff. The staff is a peeled tree with its knots showing. A bell hangs in a yoke on a post in the foreground. Settles stand by the magazine and under the windows of the ranges. The post's position follows an estimated camera and is approximate.
+
+The backs of the ranges, the blockhouses' loopholes, the palisade and every color are conjectural.
 
 ## Fort Dearborn pageant
 

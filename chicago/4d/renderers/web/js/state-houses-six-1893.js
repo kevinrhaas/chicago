@@ -3,6 +3,7 @@
 // against Cameron's descriptions. Local x follows the facade, z goes in.
 import { lettering } from './fair-signs-1893.js';
 import { pavilionShop } from './american-pavilions-1893.js';
+import { turned } from './state-turned-1893.js';
 
 const pale='#fff2d9', staff='#efdfc1', shade='#b59c7d', grey='#b9b4a5';
 const slate='#535964', brown='#815441', dark='#394747', brass='#b08943';
@@ -30,7 +31,7 @@ function house(args,i) {
     flag(p,y,w,['#ac342e',pale],{bands:13,canton:'#29416a'});
   }
   function post(f,x,z,y,h,r,c=pale) {
-    const loop=oval(f.xy,x,z,r,r,light?5:8);
+    const loop=oval(f.xy,x,z,r,r,light?6:14);   // T-4576: was 5 and 8
     if(light) loft(loop,[1.12,y],[.89,h-.21,c],[1.29,h,staff]);
     else loft(loop,[1.28,y],[1.28,y+.19,staff],[1,y+.29,shade],[.81,h-.41,c],
       [1.23,h-.24,staff],[1.4,h,pale]);
@@ -52,8 +53,8 @@ function house(args,i) {
       if(urns) {
         const x=t.w/2-.14;
         walls(box(t.xy,x-.17,x+.17,0,.36),y,y+.76,staff,pale);
-        loft(oval(t.xy,x,.19,.21,.21,light?4:7),
-          [.52,y+.76],[1,y+.99,shade],[.64,y+1.12,pale],[0,y+1.29,brass]);
+        loft(oval(t.xy,x,.19,.21,.21,light?5:10),...turned(.21,light?1:2,   // T-4576
+          [[.52,y+.76],[1,y+.99,shade],[.64,y+1.12,pale],[0,y+1.29,brass]],true));
       }
     }
   }
@@ -152,7 +153,7 @@ function northDakota(...args) {
 // Reduced statue profiles. Keep the crest and clothing distinct at
 // plaza scale without inventing identifiable portraits or inscriptions.
 function figure(shop,t,x,z,y,h,c) {
-  const loop=oval(t.xy,x,z,h*.137,h*.117,shop.light?5:7);
+  const loop=oval(t.xy,x,z,h*.137,h*.117,shop.light?6:12);   // T-4576: was 5 and 7
   shop.loft(loop,[1,y],[.61,y+.46*h,c],[1,y+.74*h,c],[.35,y+.8*h,c],
     [.44,y+.835*h,c],[.57,y+.894*h,c],[.48,y+.961*h,c],[0,y+h,c]);
   for(const s of sides) {

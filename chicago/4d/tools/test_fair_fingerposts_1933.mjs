@@ -58,6 +58,9 @@ const scene=await json('context/1933.json');
 const {places}=await json('goto/1933.json');
 const sites=new Map(places.map(p=>[p.id,p]));
 const included=new Set();
+// T-4606. The plans themselves: a hall can be 200 m long, and its Go to stand is at one front.
+const plans=new Map([...scene.fair_districts.flatMap(d=>d.buildings.map(b=>[b.id,b.parts])),
+  [scene.fair_landmark.id,scene.fair_landmark.footprints]].map(([id,parts])=>[id,parts.flatMap(p=>p.pts ?? [])]));
 const separation=(a,b)=>Math.abs((a-b+540)%360-180);
 assert.equal(scene.fair_directions.length,posts.length);
 assert(posts.length>=75 && posts.length<=115);
@@ -85,8 +88,14 @@ for(const [i,{e,n,stacks}] of posts.entries()) {
       assert(dest && !used.has(caption),id);
       used.add(caption);
       included.add(id);
-      const azimuth=(Math.atan2(dest.e-e,dest.n-n)*180/Math.PI+360)%360;
-      assert(separation(azimuth,bearing)<=47,'wrong approach to '+id+' at '+e+', '+n);
+      // An arm points at the place. A Go to stand can be set to one side of its place for the
+      // view (T-4575, Hollywood), so an arm may agree with the stand or with what it looks at.
+      const toward=([de,dn])=>(Math.atan2(de-e,dn-n)*180/Math.PI+360)%360;
+      const ends=[[dest.e,dest.n],...(dest.of?[dest.of]:[])];
+      // Or, to a closer 20 degrees, with a corner of the place's own plan: a post beside a long
+      // hall points at the part of it that is ahead, not round it to the front.
+      assert(ends.some(end=>separation(toward(end),bearing)<=47) ||
+        (dest.of && (plans.get(id) ?? []).some(end=>separation(toward(end),bearing)<=20)),'wrong approach to '+id+' at '+e+', '+n);
       const {label,below,dark}=rendered.boards[k];
       assert.equal(label,targets[id].label);
       assert.equal(below,targets[id].below);

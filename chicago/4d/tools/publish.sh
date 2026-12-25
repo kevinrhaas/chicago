@@ -137,9 +137,10 @@ fi
 # page fetches go to interiors/ and the materials library's textures to data/textures/, where the
 # asset base finds them in this layout. Only what interior-entry.js loads ships: the modules, the
 # room library, the lamps and the furniture kits (the generators' shells and exteriors stay home,
-# but T-4440: 1904's house shells ship, since its Prairie Avenue houses are planned in the page).
+# but T-4440: 1904's house shells ship, since its Prairie Avenue houses are planned in the page,
+# and T-4579: so do the 1835 and 1812 exteriors, since those towns' buildings are planned there too).
 rm -rf "$SITE/interiors"
-for part in lib library light furniture landmarks shells; do
+for part in lib library light furniture landmarks shells exteriors; do
   if [ -d "interiors/$part" ]; then
     mkdir -p "$SITE/interiors/$part"
     cp -a "interiors/$part/." "$SITE/interiors/$part/"

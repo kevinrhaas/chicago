@@ -3232,7 +3232,35 @@
    "grade": "reconstructed",
    "sources": [
     "andreas_1885_v2_buildings"
-   ]
+   ],
+   "finish": {
+    "cls": "lime_plaster",
+    "riser": [
+     62,
+     60,
+     58
+    ],
+    "tread": [
+     96,
+     92,
+     86
+    ],
+    "lip": [
+     128,
+     122,
+     112
+    ],
+    "string": [
+     54,
+     52,
+     50
+    ],
+    "baluster": [
+     44,
+     42,
+     40
+    ]
+   }
   },
   {
    "id": "north_stair_e",
@@ -3268,7 +3296,35 @@
    "grade": "reconstructed",
    "sources": [
     "andreas_1885_v2_buildings"
-   ]
+   ],
+   "finish": {
+    "cls": "lime_plaster",
+    "riser": [
+     62,
+     60,
+     58
+    ],
+    "tread": [
+     96,
+     92,
+     86
+    ],
+    "lip": [
+     128,
+     122,
+     112
+    ],
+    "string": [
+     54,
+     52,
+     50
+    ],
+    "baluster": [
+     44,
+     42,
+     40
+    ]
+   }
   },
   {
    "id": "south_stair",
@@ -3304,7 +3360,35 @@
    "grade": "reconstructed",
    "sources": [
     "andreas_1885_v2_buildings"
-   ]
+   ],
+   "finish": {
+    "cls": "lime_plaster",
+    "riser": [
+     62,
+     60,
+     58
+    ],
+    "tread": [
+     96,
+     92,
+     86
+    ],
+    "lip": [
+     128,
+     122,
+     112
+    ],
+    "string": [
+     54,
+     52,
+     50
+    ],
+    "baluster": [
+     44,
+     42,
+     40
+    ]
+   }
   },
   {
    "id": "gallery_stair",
@@ -3340,7 +3424,35 @@
    "grade": "reconstructed",
    "sources": [
     "andreas_1885_v2_buildings"
-   ]
+   ],
+   "finish": {
+    "cls": "lime_plaster",
+    "riser": [
+     62,
+     60,
+     58
+    ],
+    "tread": [
+     96,
+     92,
+     86
+    ],
+    "lip": [
+     128,
+     122,
+     112
+    ],
+    "string": [
+     54,
+     52,
+     50
+    ],
+    "baluster": [
+     44,
+     42,
+     40
+    ]
+   }
   }
  ],
  "lamps": [
@@ -4355,6 +4467,33 @@
  "fittings": [],
  "seats": [
   {
+   "id": "president_dais",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    -24.865
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 90,
+   "footprint": [
+    8,
+    4.2
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "dais"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ],
+   "basis": "reconstructed"
+  },
+  {
    "id": "president",
    "room": "exchange",
    "group": "authored",
@@ -4362,16 +4501,16 @@
    "anchor": "centre",
    "at": [
     0,
-    -24.565
+    -24.365
    ],
-   "floor_m": 9.1,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     3.2,
     1
    ],
    "height_m": 1.1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "desk"
    ],
@@ -4389,16 +4528,16 @@
    "anchor": "centre",
    "at": [
     -1.1,
-    -25.465
+    -25.365
    ],
-   "floor_m": 9.1,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1.1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair"
    ],
@@ -4414,16 +4553,16 @@
    "anchor": "centre",
    "at": [
     0,
-    -25.465
+    -25.365
    ],
-   "floor_m": 9.1,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1.1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair"
    ],
@@ -4439,16 +4578,16 @@
    "anchor": "centre",
    "at": [
     1.1,
-    -25.465
+    -25.365
    ],
-   "floor_m": 9.1,
+   "floor_m": 9.85,
    "facing_deg": 90,
    "footprint": [
     0.6,
     0.6
    ],
    "height_m": 1.1,
-   "blocks": true,
+   "blocks": false,
    "tags": [
     "chair"
    ],

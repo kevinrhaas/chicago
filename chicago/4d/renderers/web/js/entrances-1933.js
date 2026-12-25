@@ -1,5 +1,6 @@
 // Ticket offices and approaches. ENTRANCES.md separates the April plan,
-// the 1933 panorama and the Official View Book illustration.
+// the 1933 panorama, the Official View Book illustration and the Elmhurst
+// photograph of a North Entrance pylon (T-4574).
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -37,18 +38,26 @@ function post([x,n],r,low,high,tint,api) {
 
 // Curved common cover. The plan breaks the arc into five ticket groups.
 // Interpolate their radii to keep the cover seated on the traced roofs.
-function canopy(parts,datum,api) {
-  const route=parts.map(({pts})=>{
-    const [e,n]=centre(pts), t=Math.atan2(n+2287,e-1965);
+function canopy(parts,datum,bottom,api) {
+  const polar=([e,n])=>{
+    const t=Math.atan2(n+2287,e-1965);
     return [t<0 ? t+Math.PI*2 : t,Math.hypot(e-1965,n+2287)];
-  });
+  };
+  // T-4574. The photograph shows the low cover running on to the pylon at
+  // the end of the range, on thin pipe columns. The plan's ring ends at the
+  // restaurant, so the cover is carried from the first booth to its corner.
+  const route=[polar(PYLONS[0].wall[0]),...parts.map(({pts})=>polar(centre(pts)))];
   const low=datum+parts[0].height_m-.04, high=low+.43;
   let prev;
   for (let k=1;k<route.length;k++) {
-    const count=Math.ceil((route[k][0]-route[k-1][0])*(api.light ? 8 : 17));
+    const count=Math.ceil(Math.abs(route[k][0]-route[k-1][0])*(api.light ? 8 : 17));
     for (let j=k===1 ? 0 : 1;j<=count;j++) {
       const [t,r]=mix(route[k-1],route[k],j/count);
       const next=[r-2.4,r+2.4].map(d=>[1965+d*Math.cos(t),-2287+d*Math.sin(t)]);
+      if (k===1 && j>0 && j<count && j%(api.light ? 2 : 3)===0) {
+        const d=r-2.22;
+        post([1965+d*Math.cos(t),-2287+d*Math.sin(t)],.07,bottom,low,ivory,api);
+      }
       if (prev) {
         const pts=[...prev,next[1],next[0]];
         api.slab(pts,high,cream);
@@ -84,30 +93,309 @@ function ringCover(parts,datum,api) {
 // The panorama gives a silhouette and a repeating vertical inset. Pier
 // count, height and narrow staffs are estimates at the photograph's scale.
 function tower(pts,base,top,tint,datum,api) {
-  const frame=facadeFrame(datum,api), north=tint!==ivory;
+  const frame=facadeFrame(datum,api);
   solid(pts,datum+base,datum+top,tint,cream,api);
   edges(pts,(a,b)=>{
     const {w,panel,ledge}=frame(a,b);
-    if (north) {
-      for (const f of [.08,.22,.78,.92]) {
-        ledge(w*f-.09,w*f+.09,base,top-.15,cream,.21,ivory);
-      }
-      panel(0,w,top-.65,top-.09,cream,.03);
-      if (!api.light) for (const t of [.23,.44]) panel(0,w,top-t,top-t+.064,shade,.05);
-    } else {
-      const x=w*.33;
-      panel(x,w-x,base+.66,top-1.46,'#7a7061',.03);
-      panel(x+.09,w-x-.09,base+.84,top-1.69,glass,.055);
-      for (const y of [7,10.4,13.8,17.2,20.6,24]) panel(x,w-x,y,y+.42,ivory,.08);
-      if (!api.light) {
-        for (const t of [x-.16,w-x]) ledge(t,t+.16,base+.33,top-.87,cream,.18);
-        ledge(0,w,top-.55,top-.27,cream,.09);
-      }
+    const x=w*.33;
+    panel(x,w-x,base+.66,top-1.46,'#7a7061',.03);
+    panel(x+.09,w-x-.09,base+.84,top-1.69,glass,.055);
+    for (const y of [7,10.4,13.8,17.2,20.6,24]) panel(x,w-x,y,y+.42,ivory,.08);
+    if (!api.light) {
+      for (const t of [x-.16,w-x]) ledge(t,t+.16,base+.33,top-.87,cream,.18);
+      ledge(0,w,top-.55,top-.27,cream,.09);
     }
   });
-  if (!north) {
-    post(centre(pts),.079,datum+top,datum+top+6.5,cream,api);
+  post(centre(pts),.079,datum+top,datum+top+6.5,cream,api);
+}
+
+// T-4574. The North Entrance pylons. The Elmhurst History Museum print
+// M79.11.32 shows one from under the cover: a thin upright slab of seamed
+// sheet in four tiers, carried on a panelled pier at the end of the low
+// curved range, with dark tubes on brackets at its narrow ends, a pole
+// before its face, three stepped courses and a wide flat cap. The Official
+// View Book (PDF p. 10) draws three of them across the plaza from the
+// ticket range, red, red and blue, and the guide (p. 195) names the two
+// colours. Each stands along the plaza wall of a mapped building beside one
+// of the two ways out. Which walls, the sizes read off the print and the
+// colours of the tubes are reconstructed (ENTRANCES.md, LIBERTIES).
+const PYLONS=[
+  // [end with the pier, other end of that wall], metres along it, colour
+  {wall:[[2014.845,-2268.395],[2010.379,-2258.836]],from:-.35,tint:red,planetarium:true},   // restaurant
+  {wall:[[2013.259,-2303.696],[2007.384,-2315.874]],from:2.6,tint:red},    // comfort rooms, north
+  {wall:[[1989.47,-2330.79],[2002.12,-2322.396]],from:-.35,tint:blue},     // comfort rooms, south
+  {wall:[[1955.386,-2328.423],[1948.071,-2329.334]],from:0,tint:blue},     // the last booth
+];
+const tubeMetal='#373e40';
+const PYLON={wide:7.2,thick:1,foot:3.9,head:14.3,inside:.45};
+
+function box(f,x0,x1,d0,d1,lo,hi,tint,api,under=false) {
+  const pts=[f.xy(x0,d0),f.xy(x1,d0),f.xy(x1,d1),f.xy(x0,d1)];
+  solid(pts,lo,hi,tint,tint,api);
+  if (under) soffit(pts,lo,tint,api);
+}
+
+function tube(c,r,lo,hi,tint,api) {
+  const count=api.light ? 6 : 10;
+  const pts=Array.from({length:count},(_,i)=>{
+    const t=i*2*Math.PI/count;
+    return [c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)];
+  });
+  const draw=()=>edges(pts,(a,b)=>api.strip(a,b,lo,hi,tint));
+  if (api.round) api.round(draw,75); else draw();
+  api.slab(pts,hi,tint);
+}
+
+function pylon({wall:[p,q],from,tint,planetarium},datum,bottom,api) {
+  const {wide,thick,foot,head,inside}=PYLON, half=thick/2;
+  // The broad faces look across the plaza. Stand the slab just inside the
+  // mapped wall, so the pier is part of the building a visitor walks round.
+  const len=Math.hypot(q[0]-p[0],q[1]-p[1]), ux=(q[0]-p[0])/len, un=(q[1]-p[1])/len;
+  let nx=un, nn=-ux;
+  if (nx*(1965-p[0])+nn*(-2287-p[1])<0) { nx=-nx; nn=-nn; }
+  const a=[p[0]+ux*from-nx*inside,p[1]+un*from-nn*inside];
+  const b=[a[0]+ux*wide,a[1]+un*wide];
+  const flip=facadeFrame(datum,api)(a,b).xy(0,1), sign=(flip[0]-a[0])*nx+(flip[1]-a[1])*nn>0 ? 1 : -1;
+  // x from the pier end along the slab, d out towards the plaza.
+  const g=facadeFrame(datum,api)(a,b), at=y=>datum+y;
+  const f={xy:(x,d=0)=>g.xy(x,sign*d)};
+  const dark=tint===red ? '#7c231d' : '#173452';
+  // The pier, in the same seamed sheet, and a bearer on the roof.
+  box(f,-.35,2,-.8,.8,bottom,at(foot),tint,api);
+  box(f,wide-1.1,wide-.1,-.42,.42,at(3.2),at(foot),tint,api);
+  // T-4590: a panel faces the right of its frame, so the frame of the face
+  // that looks the other way runs back along the slab.
+  const facing=(x0,x1,d,lift)=>{
+    const out=d>0 ? sign*lift : -sign*lift;
+    return out>0 ? [facadeFrame(datum,api)(f.xy(x0,d),f.xy(x1,d)),out] : [facadeFrame(datum,api)(f.xy(x1,d),f.xy(x0,d)),-out];
+  };
+  for (const d of [-.8,.8]) {
+    const [side,out]=facing(-.35,2,d,.015);
+    side.panel(0,side.w,2.57,2.62,dark,out);
+    if (!api.light) for (const x of [.78,1.57]) side.panel(x-.02,x+.02,.05,foot,dark,out);
   }
+  // T-4590. The print's board on the pier of the pylon nearest the bridge:
+  // THIS WAY TO PLANETARIUM, on the narrow end, at a walker's eye (both tiers).
+  if (planetarium) {
+    const end=facadeFrame(datum,api)(f.xy(-.35,.8),f.xy(-.35,-.8)), flip=end.xy(.8,1), away=(flip[0]-f.xy(1,0)[0])**2+(flip[1]-f.xy(1,0)[1])**2;
+    const board=away>(f.xy(-.35,0)[0]-f.xy(1,0)[0])**2+(f.xy(-.35,0)[1]-f.xy(1,0)[1])**2 ? end : facadeFrame(datum,api)(f.xy(-.35,-.8),f.xy(-.35,.8));
+    board.ledge(.36,1.24,1.72,2.24,cream,.035,shade);
+    const write=signWriter(datum,api);
+    write(board,'THIS WAY TO',.47,2.06,.085,black,{width:.66,gap:.012,depth:.05});
+    write(board,'PLANETARIUM',.42,1.84,.1,black,{width:.76,gap:.012,depth:.05});
+  }
+  // The slab, four tiers of ten seamed sheets on each broad face.
+  box(f,0,wide,-half,half,at(foot),at(head),tint,api,true);
+  for (const d of [-half,half]) {
+    const [face,out]=facing(0,wide,d,.018);
+    for (let i=1;i<10;i++) {
+      if (api.light && i%2) continue;
+      const x=wide*i/10;
+      face.panel(x-.035,x+.035,foot,head,dark,out);
+    }
+    for (let j=1;j<4;j++) {
+      const y=foot+(head-foot)*j/4;
+      face.panel(0,wide,y-.04,y+.04,dark,out);
+    }
+  }
+  // Three stepped courses and the wide thin cap.
+  for (let j=0;j<3;j++) {
+    const o=.14*(j+1);
+    box(f,-o,wide+o,-half-o,half+o,at(head+.26*j),at(head+.26*(j+1)),ivory,api,true);
+  }
+  box(f,-.95,wide+.95,-half-.95,half+.95,at(head+.78),at(head+.94),cream,api,true);
+  // The dark tubes: a stout one on the end over the pier, a thin one on
+  // brackets beyond each end, and a pole before each broad face.
+  tube(f.xy(-.3,0),.34,at(foot),at(head),tubeMetal,api);
+  const stand=[[-1.05,0,head-.5],[wide+.75,0,head-.5],[wide*.19,half+.3,head],[wide*.81,-half-.3,head]];
+  for (const [x,d,top] of stand) {
+    tube(f.xy(x,d),d ? .09 : .13,at(foot+(d ? 0 : .25)),at(top),tubeMetal,api);
+    if (api.light) continue;
+    for (let j=0;j<5;j++) {
+      const y=foot+.9+(head-foot-1.8)*j/4;
+      if (d) box(f,x-.03,x+.03,Math.min(d,Math.sign(d)*half),Math.max(d,Math.sign(d)*half),at(y),at(y+.05),tubeMetal,api,true);
+      else box(f,Math.min(x,x<0 ? 0 : wide),Math.max(x,x<0 ? 0 : wide),-.03,.03,at(y),at(y+.05),tubeMetal,api,true);
+    }
+  }
+}
+
+// T-4590. The Official View Book (PDF p. 10) looks east over the ticket
+// range. North of its three low booths with rounded ends it draws a red
+// block about twice the height of the cover, a lower white block against
+// it on the plaza side, and a blue block beyond; the guide (p. 195) has the
+// visitor pass "the main gate with its box offices, between the blue and
+// red pylons". The plan maps five projections on the curve, so the two
+// northern ones carry the blocks: red on the second, blue on the first.
+// Their sheet, seams and sizes are reconstructed (ENTRANCES.md).
+const GATE={top:7.3,white:4.85,inset:.58};
+function gateBlock({pts,height_m:h},tint,pale,datum,api) {
+  const c=centre(pts), core=pts.map(p=>mix(c,p,GATE.inset));
+  const dark=tint===red ? '#7c231d' : '#173452', frame=facadeFrame(datum,api);
+  solid(core,datum+h,datum+GATE.top,tint,cream,api);
+  edges(core,(a,b)=>{
+    const f=frame(a,b), {w,panel,ledge}=f, count=Math.max(2,Math.round(w/.74));
+    // Every seam is kept in the Light tier: this is the gate a phone opens on.
+    for (let i=1;i<count;i++) {
+      const x=w*i/count;
+      panel(x-.035,x+.035,h+.3,GATE.top-.2,dark,.016);
+    }
+    panel(0,w,(h+GATE.top)/2-.04,(h+GATE.top)/2+.04,dark,.016);
+    panel(0,w,h+.3,h+.38,dark,.016);
+    ledge(-.1,w+.1,GATE.top-.2,GATE.top,cream,.1,ivory);
+  });
+  if (!pale) return;
+  // The white block rides the roof on the side of the plaza.
+  const radius=([e,n])=>Math.hypot(e-1965,n+2287);
+  const near=[...pts.keys()].sort((i,j)=>radius(pts[i])-radius(pts[j])).slice(0,2);
+  const low=near.map(i=>mix(c,pts[i],.9)), high=near.map(i=>mix(c,pts[i],GATE.inset));
+  const block=[low[0],low[1],high[1],high[0]];
+  solid(block,datum+h,datum+GATE.white,cream,cream,api);
+  edges(block,(a,b)=>frame(a,b).panel(0,Math.hypot(b[0]-a[0],b[1]-a[1]),GATE.white-.16,GATE.white-.1,ivory,.016));
+}
+
+// T-4590. The round stand in the middle of the plaza. The View Book draws
+// it inside the flag circle: a red round floor of two low steps, a ring of
+// clipped hedge, a drum of green glass and a wider faceted head of pale
+// panes flaring out over it. The guide (p. 195) puts "a circle of American
+// flags and a loudspeaker of unusual size" in the centre, so the flaring
+// head is read as that loudspeaker. Every size is read off the artist's
+// figures and is reconstructed.
+export const KIOSK={e:1965,n:-2290,floor:7.4,tread:.5,rise:.15,hedge:3.55,drum:2.45,drumTop:2.35,
+  neck:2.62,head:3.6,headTop:3.8,sides:12};
+function kiosk(datum,api) {
+  const K=KIOSK, g=api.ground ? api.ground(K.e,K.n) : datum;
+  const ring=(r,count,turn=0)=>Array.from({length:count},(_,i)=>{
+    const t=turn+i*2*Math.PI/count;
+    return [K.e+r*Math.cos(t),K.n+r*Math.sin(t)];
+  });
+  const floorRed='#b5483c', glassGreen='#557377', glassPale='#a3cdd0', count=api.light ? 20 : 40;
+  // Two steps: pale risers, red treads.
+  [K.floor,K.floor-K.tread].forEach((r,j)=>{
+    const pts=ring(r,count), lo=g+K.rise*j-(j ? 0 : .12), hi=g+K.rise*(j+1);
+    const risers=()=>edges(pts,(a,b)=>api.strip(a,b,lo,hi,cream));
+    if (api.round) api.round(risers,75); else risers();
+    api.slab(pts,hi,floorRed);
+    api.decks?.push({id:'north_entrance_booths:stand:'+j,kind:'step',noFall:true,pts,y:hi});
+  });
+  const floor=g+2*K.rise, sides=K.sides, turn=Math.PI/sides;
+  // The stand itself is solid to a walker through its outline in the plan data
+  // (the record's sixth part), round so that a visitor slides past it.
+  // The hedge, in the fair's own leaf batch where there is one.
+  const beds=api.light ? 12 : 18, span=2*K.hedge*Math.sin(Math.PI/beds);
+  for (let i=0;i<beds;i++) {
+    const t=(i+.5)*2*Math.PI/beds, e=K.e+K.hedge*Math.cos(t), n=K.n+K.hedge*Math.sin(t);
+    if (api.topiary) api.topiary.push(['topiary',e,n,.82,Math.atan2(-Math.cos(t),-Math.sin(t))*180/Math.PI,'#2f4a2a',span*1.04,.86,floor]);
+  }
+  if (!api.topiary) {
+    const outer=ring(K.hedge+.43,beds), inner=ring(K.hedge-.43,beds);
+    edges(outer,(a,b)=>api.strip(a,b,floor,floor+.82,'#2f4a2a'));
+    outer.forEach((p,i)=>{
+      const k=(i+1)%beds;
+      for (const q of [p,outer[k],inner[k],p,inner[k],inner[i]]) api.vertex(q,floor+.82,'#35532e');
+    });
+  }
+  // The drum: a low sill, twelve panes of green glass, slim pale bars.
+  const drum=ring(K.drum,sides,turn), sill=ring(K.drum+.07,sides,turn);
+  solid(sill,floor,floor+.42,ivory,ivory,api);
+  edges(drum,(a,b)=>{
+    api.strip(a,b,floor+.42,floor+K.drumTop,glassGreen);
+    const f=facadeFrame(floor,api)(a,b);
+    f.panel(0,f.w,1.34,1.39,ivory,.02);
+    f.ledge(-.045,.045,.42,K.drumTop,ivory,.05);
+  });
+  // The head: an upturned cone of pale panes in two rows, a thin rim, and a
+  // flat top glazed in a grid.
+  const y0=floor+K.drumTop, y2=floor+K.headTop-.12, y1=(y0+y2)/2;
+  const neck=ring(K.neck,sides,turn), waist=ring((K.neck+K.head)/2,sides,turn), head=ring(K.head,sides,turn);
+  for (const [lo,hi,a,b] of [[y0,y1,neck,waist],[y1,y2,waist,head]]) for (let i=0;i<sides;i++) {
+    const k=(i+1)%sides;
+    api.strip(a[i],a[k],lo,hi,glassPale,b[k],b[i]);
+  }
+  // Bars down each arris and round the waist, standing just off the glass.
+  const off=(p,d)=>{
+    const r=Math.hypot(p[0]-K.e,p[1]-K.n);
+    return [K.e+(p[0]-K.e)*(r+d)/r,K.n+(p[1]-K.n)*(r+d)/r];
+  };
+  for (let i=0;i<sides;i++) {
+    const k=(i+1)%sides, w=.045;
+    const side=(p,q,s)=>[p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s];
+    for (const [lo,hi,a,b] of [[y0,y1,neck,waist],[y1,y2,waist,head]]) {
+      const la=Math.hypot(a[k][0]-a[i][0],a[k][1]-a[i][1]), lb=Math.hypot(b[k][0]-b[i][0],b[k][1]-b[i][1]);
+      api.strip(off(a[i],.02),off(side(a[i],a[k],w/la),.02),lo,hi,ivory,off(side(b[i],b[k],w/lb),.02),off(b[i],.02));
+      api.strip(off(side(a[k],a[i],w/la),.02),off(a[k],.02),lo,hi,ivory,off(b[k],.02),off(side(b[k],b[i],w/lb),.02));
+    }
+    api.strip(off(waist[i],.02),off(waist[k],.02),y1-.03,y1+.03,ivory);
+    api.strip(off(neck[i],.03),off(neck[k],.03),y0-.07,y0+.05,ivory);
+  }
+  const rim=ring(K.head+.06,sides,turn);
+  edges(rim,(a,b)=>api.strip(a,b,y2,floor+K.headTop,cream));
+  api.slab(rim,floor+K.headTop,cream);
+  api.slab(ring(K.head-.28,sides,turn),floor+K.headTop+.012,'#d5ded0');
+  if (!api.light) for (const r of [K.head-.28,K.head*.62,K.head*.3]) {
+    const a=ring(r,sides,turn), b=ring(r-.05,sides,turn);
+    a.forEach((p,i)=>{
+      const k=(i+1)%sides;
+      for (const q of [p,a[k],b[k],p,b[k],b[i]]) api.vertex(q,floor+K.headTop+.02,ivory);
+    });
+  }
+  // The soffit of the head, seen from the plaza.
+  for (let i=0;i<sides;i++) {
+    const k=(i+1)%sides;
+    for (const q of [neck[i],drum[i],drum[k],neck[i],drum[k],neck[k]]) api.vertex(q,y0,ivory);
+  }
+}
+
+// T-4590. The stands under the cover. The Elmhurst print M79.11.32 looks
+// along the cover to shop fronts set back under it: a band of seamed sheet
+// under the soffit, a glazed front on a low panelled riser, a pair of
+// glazed doors under a transom, and cards propped in the windows. The
+// concession beside the first pylon takes that front on its three walls to
+// the plaza and the walks; the wall to the water is plain sheet. Bay widths
+// and the cards' colours are estimates.
+function stand({pts,height_m:h},datum,bottom,api) {
+  const frame=facadeFrame(datum,api), seam='#b9ae96', bar='#f3ead4';
+  solid(pts,bottom,datum+h,ivory,cream,api);
+  edges(pts,(a,b,i)=>{
+    const f=frame(a,b), {w,panel,ledge}=f;
+    // The seamed band and the base.
+    const sheets=Math.max(2,Math.round(w/.74));
+    for (let j=1;j<sheets;j++) if (!api.light || j%2===0) panel(w*j/sheets-.02,w*j/sheets+.02,2.62,h,seam,.014);
+    panel(0,w,2.58,2.63,seam,.014);
+    ledge(-.1,w+.1,h-.12,h,cream,.14,ivory);
+    if (i===3 || w<4) {
+      for (let j=1;j<sheets;j++) if (!api.light || j%2===0) panel(w*j/sheets-.02,w*j/sheets+.02,.12,2.58,seam,.014);
+      panel(0,w,0,.12,shade,.014);
+      return;
+    }
+    // The first pylon's pier takes the end of the plaza wall.
+    const x0=i===2 ? 1.05 : .35, x1=i===1 ? w-2.3 : w-.35;
+    const bays=Math.max(3,Math.round((x1-x0)/1.55)), step=(x1-x0)/bays, door=Math.floor(bays/2);
+    ledge(x0-.06,x1+.06,2.5,2.58,bar,.07);
+    for (let j=0;j<bays;j++) {
+      const l=x0+j*step, r=l+step;
+      if (j===door) {
+        panel(l+.05,r-.05,2.08,2.46,glass,.045);
+        for (const [u,v] of [[l+.07,(l+r)/2-.02],[(l+r)/2+.02,r-.07]]) {
+          panel(u,v,.08,2.02,bar,.04);
+          panel(u+.09,v-.09,.32,1.92,glass,.052);
+          if (!api.light) panel(u+.09,v-.09,1.02,1.07,bar,.06);
+        }
+        ledge(l,r,2.02,2.08,bar,.07);
+      } else {
+        panel(l+.04,r-.04,.74,2.46,glass,.045);
+        ledge(l,r,.06,.74,bar,.05);
+        if (!api.light) {
+          panel(l+.1,r-.1,.14,.66,ivory,.058);
+          // Cards stood in the window, as the print has them.
+          const card=[[red,cream],[cream,blue],[gold,black]][(i+j)%3];
+          panel(l+.2,r-.24,.78,1.2,card[0],.058);
+          panel(l+.27,r-.31,.94,1.03,card[1],.064);
+        }
+      }
+      if (j) ledge(l-.035,l+.035,.06,2.5,bar,.08);
+    }
+    for (const x of [x0,x1]) ledge(x-.05,x+.05,.06,2.5,bar,.08);
+  });
 }
 
 // Sashes, pay trays, and the dark opening beneath the transom.
@@ -186,7 +474,6 @@ function ticket(id,part,k,datum,bottom,api) {
   const {pts,height_m:h}=part, north=id==='north_entrance_booths', ring=id==='gate_23rd_1933';
   const viaduct=id.startsWith('entrance_31st_'), frame=facadeFrame(datum,api);
   const tint=north ? (k%2 ? red : blue) : ring ? ivory : part.roof;
-  const mid=centre(pts);
   // Round the projecting hoods, keeping jambs on the mapped outlines.
   const radii=north ? pts.map((p,i)=>{
     const [e,n]=mix(p,pts[(i+1)%pts.length],.5);
@@ -226,10 +513,6 @@ function ticket(id,part,k,datum,bottom,api) {
     }
     if (!api.light) panel(0,w,.33,.41,ring ? blue : gold,.033);
   });
-  if (north && k<4) {
-    const base=pts.map(p=>mix(mid,p,.52));
-    tower(base,h,17.3,tint,datum,api);
-  }
   if (ring) {
     // Each of the five long outer edges runs in reverse plan order.
     const sites=k===1 ? [0,2,4] : k===3 ? [2] : [1,4];
@@ -306,7 +589,17 @@ function service(id,{pts,height_m:h,wall,roof},datum,bottom,api) {
 export function drawEntrance({id,parts},datum,bottom,api) {
   if (id==='gate_23rd_1933') ringCover(parts,datum,api);
   if (id==='south_entrance') return south(parts,datum,bottom,api);
-  if (id==='north_entrance_booths') canopy(parts,datum,api);
+  if (id==='north_entrance_booths') {
+    // T-4606. The last part is the outline of the round stand, there so that a
+    // visitor walking in slides round it. kiosk() draws it.
+    parts=parts.slice(0,5);
+    canopy(parts,datum,bottom,api);
+    for (const p of PYLONS) pylon(p,datum,bottom,api);
+    gateBlock(parts[0],blue,false,datum,api);
+    gateBlock(parts[1],red,true,datum,api);
+    kiosk(datum,api);
+  }
+  if (id==='north_entrance_rest') return stand(parts[0],datum,bottom,api);
   parts.forEach((part,k)=>{
     if (id==='north_entrance_booths' || id==='gate_23rd_1933' ||
         id.startsWith('entrance_31st_') || id==='south_gate_stand') {
