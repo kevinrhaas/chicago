@@ -135,7 +135,7 @@ export function villageKit(datum,bottom,api) {
   }
   // A filled opening with an arched head and a moulded band round it.
   function lancet(f,x,y,w,spring,kind,fill,stone,{band=.14,out=.02,base=false}={}) {
-    const l=x-w/2, r=x+w/2, steps=light ? 6 : 12;
+    const l=x-w/2, r=x+w/2, steps=light ? 8 : 12;
     const a=arch(l,r,spring,kind,steps), b=arch(l-band,r+band,spring,kind,steps);
     f.panel(l,r,y,spring,fill,out);
     for (let i=0;i<steps;i++) {
@@ -166,7 +166,7 @@ export function villageKit(datum,bottom,api) {
   // The head of a passage cut through a block: both faces, the soffit between
   // and the wall over the arch. ends names the two faces it opens on.
   function passage(pts,ends,spring,top,kind,tint,trim,{band=.3,both=true,soffit=tint}={}) {
-    const f=face(pts,ends[0]), b=face(pts,ends[1]), {w}=f, steps=light ? 8 : 18;
+    const f=face(pts,ends[0]), b=face(pts,ends[1]), {w}=f, steps=light ? 14 : 18;
     const inset=kind==='shoe' ? .24 : 0;
     const curve=arch(inset,w-inset,spring,kind,steps), depth=ends[0]==='W'||ends[0]==='E' ? inside(pts).D : inside(pts).L;
     for (const g of both ? [f,b] : [f]) {

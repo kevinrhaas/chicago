@@ -160,7 +160,7 @@ export function drawMoroccan(record,datum,bottom,api) {
     // Doors folded back inside the passage.
     for (const [q,s] of [[17.18,1],[20.82,-1]]) { const p=S(q,84), r=S(q,86); const f=s>0 ? k.frame(p,r) : k.frame(r,p); f.ledge(0,2,.12,2.9,paint.door,.1); }
     const f=k.face(whole,'E'), text='MOROCCO', size=.5, span=size*((text.length-1)*1.07+.9);
-    word({xy:(x,d)=>f.xy(x,.03+d)},text,f.w/2-span/2,5.8,size,paint.trim,{depth:.05});
+    word({xy:(x,d)=>f.xy(x,.03+d)},text,f.w/2-span/2,5.8,size,white,{depth:.05});
   }
   // The battlemented block that stands over the roofs in the panorama.
   {
