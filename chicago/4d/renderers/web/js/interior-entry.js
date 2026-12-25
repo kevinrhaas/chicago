@@ -60,6 +60,7 @@
  */
 
 import { createInteriorPeople } from './interior-people.js';   // T-4094, T-4095: the people indoors, and the door answered
+import { layFigure } from './figure-contact.js';
 
 /** The doorway mark's thickness (m), for the outline only: a box this deep in front of the mask. */
 export const DOOR_MARK_M = 0.02;
@@ -1141,7 +1142,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const O = libs.occupants;
       people = createInteriorPeople({ ...o, lib: O, D, parent: scene, interactions, problems,
         routines: o.routines ?? o.inside?.routines ?? {}, pool: o.pool ?? (o.inside ? O.dressPool(o.inside) : null),
-        entryOf: (id) => entries.get(id) ?? null });
+        entryOf: (id) => entries.get(id) ?? null, ground: layFigure });
       return people;
     },
     get people() { return people; },

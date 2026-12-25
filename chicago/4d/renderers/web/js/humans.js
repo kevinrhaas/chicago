@@ -94,6 +94,7 @@ import { weatherGarments } from './garment-weather.js'; // T-4328: each person's
 import { lightFigure } from './figure-light.js';
 import { glowFigure } from './figure-glow.js';
 import { figureTakesShade, shadeFigure } from './figure-shade.js';
+import { layFigure } from './figure-contact.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
@@ -2087,6 +2088,8 @@ export class HumanActor {
       const e = this.e + (this.spaceE ?? 0), n = this.n + (this.spaceN ?? 0);
       enuToWorld(e, n, this.stepGround(e, n), this.root.position);
     }
+    // T-4323: where their feet stand, before a posture tips or lifts the body (figure-contact.js).
+    (this.foot ??= new THREE.Vector3()).copy(this.root.position);
     // T-3553: lying down tips the whole figure about its feet, face down along its heading
     // (+90) or face up with its head to its heading (-90), lifted by the body's depth.
     const f = this.posture?.frame ?? null;
@@ -2775,6 +2778,8 @@ export class HumanActor {
     const shadow = this.distance < shadowM && b.lod <= humanShadowLod(this.tier);
     const face = this.distance < FACE_M && b.faces.length > 0;
     const key = `${shadow}|${receive}|${face}`;
+    // T-4323: whether the body is in the sun's shadow map (its contact patch then lays no shadow of its own).
+    this.casting = shadow;
     if (key === this.costs) return;
     this.costs = key;
     // Every piece of them: the hair, hat and spectacles put on after the body too (figure-shade.js).
@@ -3634,6 +3639,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
         }
         if (a.areaHeld) { a.areaHeld = false; a.recheck = 0; }
         a.update(dt, eye, visualDt);
+        // T-4323: the ground under them, every figure drawn: a contact shade at the feet, and the
+        // sun's shadow of a body that is not casting into the shadow map (figure-contact.js).
+        layFigure(a);
         // T-4293: this figure against the camera's predicted path (its place in the build order),
         // and whether a nearer level should be prepared before the camera arrives.
         meet.actor(a);
@@ -3665,6 +3673,11 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      * going to meet (a jaunt's host, by `jauntHost`, is one already).
      */
     get approach() { return meet.approach; },
+    /**
+     * T-4323: lay the ground under a figure this layer made but another module drives (createActor:
+     * a jaunt stage's cast), as update() does for its own (figure-contact.js layFigure).
+     */
+    ground(actor) { return layFigure(actor); },
     /** T-4293: prepare levels ahead of the camera (true/false), or follow the tier (null). */
     setPrefetch(on) { meet.setPrefetch(on); },
     /** T-4293: levels prepared ahead, taken over while under way, and drawn, across the figures. */

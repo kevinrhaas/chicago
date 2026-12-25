@@ -52643,3 +52643,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare dated views of the stands, gate counts, programs and concession records.
 **Ticket:** T-4568.
 **Recorded:** 2026-12-23.
+
+### L-figure-contact-4323 — Every person stands on the ground: a contact shade at the feet, and a shadow of their own
+
+**Decision:** The 2026-12-15 people audit (H38, T-4323) asks for "a grounded shoe" from sun through shade into lamp light and "no detached shadow ... or abrupt shadow cutoff". Every person drawn within the crowd's middle tier (110 m at Full, 90 at Balanced, 70 at Light), whole figure or crowd, indoors or out, has a soft contact shade on the ground or floor under their feet (`renderers/web/js/figure-contact.js`). A person whose body is not in the sun's shadow map (a whole figure past 30 m, every crowd figure) also has a shadow of their own on sunlit ground, laid away from the sun (or the Moon) as a soft ellipse as long as their height over the tangent of its elevation; it reads the scene's shadow map, so it does not show on ground already in a building's, awning's or tree's shade or under a roof, and does show in a patch of sun through a window. A person whose body casts keeps their real shadow and gets the contact shade only.
+**Evidence:** None about any person: this is how light behaves (a person screens the ground under them from the sky, walls and lamps; a body in sun throws a shadow of its height over the tangent of the sun's elevation). The sun's and the Moon's place are the scene's own (world.js).
+**What is reconstructed:** The contact shade's size and darkness (a core of radius 0.17 m taking 38 % of the light and a halo of 0.46 m taking 16 %, for a 1.7 m person, scaled with height); the shape of a body's shadow (an ellipse 0.42 m wide, its far end 40 % lighter); its darkness (the ground's direct share of light against the sky's fill, times 0.85 for the soft edge a distant shadow has, faded out below a 12° sun and clamped at 6 m long); the 25 m over which the whole patch fades out before the middle tier's edge.
+**How to resolve:** Compare a matched view with a period street photograph at a known hour: contact darkness under standing figures in shade, and the length and edge of people's shadows on a sunlit street.
+**Ticket:** T-4323.
+**Recorded:** 2026-12-24.

@@ -10666,5 +10666,13 @@ step "A set-down basket shows in no crowd tier: the maids who set it down leave 
 step "Spectacle rims and lace: today's are untouched by default; ?rimedge=filtered widens only sub-pixel wires on the multisampled canvas at the opacity that keeps their coverage, ?laceedge=filtered filters only lace-trimmed garments with fabric.js unedited, no frame history, and the model cuts their tracked edge flicker by at least 30 % at 1440p and 4K with no added blur or thickening; fingers unchanged (T-4324)" \
   node tools/test_human_thin_edge.mjs
 
+# T-4323 (People H38): every person drawn stands on the ground (figure-contact.js): a contact shade at
+# the feet at every distance, indoors and out, and a shadow of their own on sunlit ground where the
+# body casts nothing into the sun's map; one draw. The patch against the vendored three, the shapes,
+# the layer, the 30 m casting edge and the wiring (Node, about 2 s). Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "Every person drawn stands on the ground: one draw lays a contact shade at the feet of whole figures, the crowd and the people indoors, and its own shadow on sunlit ground only where the body casts none, the same shade across the 30 m casting edge (T-4323)" \
+  node tools/test_figure_contact_h38.mjs
+
 check_summary
 exit $CHECK_FAILED
