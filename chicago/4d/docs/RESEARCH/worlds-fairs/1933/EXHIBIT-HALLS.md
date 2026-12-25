@@ -46,6 +46,18 @@ Look north through the garden from 1948 m, −3573 m, heading 3°. The kiosk row
 
 The 1933 halls are built from outside only. Walking up to the Hall of Science's glass or Travel and Transport's doors used to stop the eye 0.34 m off the wall, so the screen filled with one magnified patch of paint. Now an eye that faces a fair building's wall at least 4.5 m high is held 2.5 m off it, where the 62° view takes in a door whole; walking past a wall keeps the old clearance, and so do stoops, stairs, ramps and ticket lanes (`fair-doors-1933.js`, L-1933-facade-standoff-4445). Along an exhibit building's fronts, Interact offers "Look inside", which says its exhibit halls are not modelled yet. Go to now stands visitors before Firestone, the Government Building, the House of Tomorrow and Time-Fortune, not against a blank wall (L-1933-goto-stands-4445).
 
+## The mainland halls, every side (T-4602)
+
+A walk round each hall in this stretch found blank or wrong faces. These are the readings behind the new ones. The estimates are listed in the liberties named here.
+
+* **General Exhibits, from the railroad.** The Kaufmann & Fabry panorama shows the long dark rear wall with pale square louvres high up, small canopies at its foot and a smooth pale rounded end hall without the marine-blue band the model had. The end wall is now one curve, with joints and set-back curb. Door and louvre positions are ours (L-1933-general-rear-4602).
+* **Garden of Comfort.** The survey rings of `american_radiator` and `radiator_booths` run clockwise, so their walls had been drawn facing inward and the two buildings read as open shells. The panorama shows a gabled hall running north and south with a lower west wing and small paired windows. View Book leaf 22 gives the fluted garden fronts. The 22-foot mark is read as the eaves; the ridge 1.9 m above it is an estimate (L-1933-garden-comfort-4602).
+* **Illinois Host House.** Guide p. 90 and View Book leaf 12 show silver sheets with upright battens, a wavy line under the coping, small square windows in threes and a broad pale pier between the tower's gold faces. No picture of the west side is known (L-1933-host-house-back-4602).
+* **Firestone.** The drawing on Guide p. 104 and View Book leaf 22 show a blue hall with plain walls to the fountain garden, ENTRANCE standing on a long thin canopy, and a round-ended north block with ribbon windows over a coloured base and a railed terrace. The show windows on the promenades follow the Guide's account of tires made in view of visitors (L-1933-firestone-walls-4602).
+* **Havoline Thermometer.** The [night photograph, Guide p. 103](https://archive.org/details/officialguideboo00centu/page/n112/mode/1up) shows a deep bright signboard round the base reading HAVOLINE, a smaller middle line that appears to read WAXFREE, and MOTOR OIL. Below it is dark glass between posts. Stepped blocks flank the shaft, whose ridge runs down past the sign to the ground. The model had two large panes to a side and no sign (L-1933-havoline-base-4602).
+* **Hall of Religion.** The three low window pairs in Newberry 415785 had been placed at the far end of the drive wall. They now follow the portal, as in the card. See [the two approaches](RELIGION-VIEWS.md).
+* **Sears.** The three pictured sides are unchanged. The rear, which no picture on file shows, has joints, louvres, drain pipes and service doors in place of a blank face (L-1933-sears-rear-4602).
+
 ## Evidence register
 
 * `sanborn_1933_century_progress` · Sanborn Map Company, April 1933, images 1 and 2, Library of Congress.

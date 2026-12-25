@@ -1,0 +1,78 @@
+{
+ "ticket": "T-4610",
+ "about": "The lakefront drives round the 1933 fair that edges_inputs.json's plan does not carry: the East (Outer) Drive in Grant Park and its half-moon before the Field Museum, the Inner Drive from Roosevelt Road to 18th Street and from 27th Street round to the South Entrance, and Leif Eriksen Drive south of Oakwood Boulevard. docs/RESEARCH/worlds-fairs/1933/LAKE-SHORE-DRIVE.md.",
+ "source_ids": [
+  "us_lake_survey_chicago_harbor_july_1933",
+  "rand_mcnally_century_progress_road_map_1933",
+  "chicago_plan_commission_outer_drive_1929"
+ ],
+ "registration": {
+  "sheet": "us_lake_survey_chicago_harbor_july_1933, full-sheet pixels x (right), y (down)",
+  "e": [1.27182727, -0.01069864, -6454.61979],
+  "n": [-0.010642, -1.27051907, 7793.74537],
+  "check": "Laid over the model the chart's Field Museum, Shedd Aquarium and shoreline fall within about 2 to 5 m, Buckingham Fountain within about 12 m."
+ },
+ "note": "Lines are local metres, read off the registered chart and then rounded off. Where the chart's line would run on the model's paved stadium walk, the fence, the ballast or the 31st Street walk's posts, it is set 5 to 20 m aside (L-1933-inner-drive-through-4610).",
+ "lines": [
+  {
+   "id": "inner_north",
+   "name": "Inner Drive",
+   "width_m": 14.0,
+   "joins": "axis_start",
+   "line": [
+    [1440, -2090], [1431.5, -2128], [1431.5, -2166], [1447, -2205], [1488, -2284], [1510, -2370], [1514.5, -2436], [1558, -2614], [1612, -2785], [1639.5, -2884], [1676, -2925]
+   ]
+  },
+  {
+   "id": "inner_south",
+   "name": "Inner Drive",
+   "width_m": 14.0,
+   "joins": "axis_end",
+   "line": [
+    [2236.5, -4840], [2262, -4935], [2277, -5005], [2281.5, -5050], [2285, -5115], [2289.5, -5200], [2289.5, -5330], [2296, -5450], [2330, -5545], [2374, -5680], [2433, -5850], [2461, -5944], [2539, -6081], [2645, -6266], [2764, -6447], [2805, -6512], [2869, -6562], [2922, -6597], [2945, -6606], [2972, -6630], [2988, -6642]
+   ]
+  },
+  {
+   "id": "eriksen_south",
+   "name": "Leif Eriksen Drive",
+   "width_m": 14.0,
+   "line": [
+    [3091.6, -6800.3], [3119, -6843], [3146, -6888], [3292, -7139]
+   ]
+  },
+  {
+   "id": "east",
+   "name": "Outer Drive (East Drive)",
+   "width_m": 30.48,
+   "line": [
+    [1721, -1050], [1721, -2046]
+   ]
+  },
+  {
+   "id": "east_west_leg",
+   "name": "Outer Drive (East Drive)",
+   "width_m": 15.0,
+   "line": [
+    [1721, -2030], [1705, -2049], [1669, -2063], [1642, -2092], [1632.7, -2132]
+   ]
+  },
+  {
+   "id": "east_east_leg",
+   "name": "Outer Drive (East Drive)",
+   "width_m": 15.0,
+   "line": [
+    [1721, -2030], [1737, -2049], [1778.8, -2069], [1803.8, -2104], [1808.5, -2136]
+   ]
+  }
+ ],
+ "traffic": {
+  "note": "Reconstructed: how the cars go round. The ring is the middle of the southbound and northbound sides of the East Drive joined by the half-moon and the museum's front road; the approach is south-access-1933.js's South Entrance approach, which the public drive joins, as [east, north, rise over its datum].",
+  "ring": [
+   [1713.4, -1075], [1713.4, -1990], [1713.4, -2010], [1709, -2036], [1698, -2052], [1669, -2063], [1642, -2092], [1634, -2120], [1638, -2136], [1652, -2138.2], [1680, -2138.7], [1722.2, -2139.6], [1770, -2140.6], [1792, -2140.4], [1805, -2134], [1807, -2118], [1803.8, -2104], [1778.8, -2069], [1744, -2052], [1733, -2036], [1728.6, -2010], [1728.6, -1990], [1728.6, -1075]
+  ],
+  "approach": [
+   [2988, -6642, 0], [2996.14, -6657.19, 0], [3036.38, -6712.16, 0.72], [3066.46, -6764.51, 0.72], [3091.6, -6800.29, 0]
+  ],
+  "approach_datum_en": [2893.45, -6429.725]
+ }
+}

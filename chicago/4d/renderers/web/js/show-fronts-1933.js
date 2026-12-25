@@ -241,7 +241,9 @@ export function drawShows(record,datum,bottom,api) {
     }
     function globe(x,y,out,r) {
       // Closed rings and pole fans keep the lamps solid at street level.
-      const n=light?8:12, rows=light?4:7;
+      // T-4593: sides enough for a round outline on a phone, and the
+      // whole ball shaded as one curved surface.
+      const n=light?14:20, rows=light?8:10;
       function point(j,k) {
         const lat=Math.PI*(j/rows-.5),lon=2*Math.PI*k/n;
         const a=r*Math.cos(lat);
@@ -253,10 +255,13 @@ export function drawShows(record,datum,bottom,api) {
         bracket.ledge(x-.126,x+.126,y-r-.048,y-r+.017,'#81969e',.298,blue);
         bracket.ledge(x-.149,x+.149,y-r+.017,y-r+.048,'#bfc8c5',.324,blue);
       }
-      for(let j=0;j<rows;j++)for(let k=0;k<n;k++) {
-        if(j) {point(j,k);point(j,k+1);point(j+1,k+1);}
-        if(j<rows-1){point(j,k);point(j+1,k+1);point(j+1,k);}
-      }
+      const ball=()=>{
+        for(let j=0;j<rows;j++)for(let k=0;k<n;k++) {
+          if(j) {point(j,k);point(j,k+1);point(j+1,k+1);}
+          if(j<rows-1){point(j,k);point(j+1,k+1);point(j+1,k);}
+        }
+      };
+      if(api.round) api.round(ball,50); else ball();
     }
     if(i===0) {
       // The photograph has tall straight sides below a broad curve.
@@ -555,6 +560,43 @@ export function drawShows(record,datum,bottom,api) {
       triangle([2.15,3.455],[2.38,2.995],[3.06,3.106],blue,1.088);
       booth(2.18,1.31);
       booth(w-2.18,1.31);
+      // T-4593. In the street photograph a pale umbrella on a pole stands
+      // before this front (934 x 557: canopy x 212-253, peak y 297, a pale
+      // box under it at 219-227, 340-357). The box's foot puts the pair a
+      // few metres out from the wall, which moves them from under 30 FT,
+      // where they appear, to the MONSTERS end. About 1.7 m across with the
+      // peak at 2.2 m. The gores, the box's trim and the colours are
+      // estimates; it is kept clear of the north ticket window's approach.
+      {
+        const cx=8.5, out=3.7, R=.85, rim=1.8, peak=2.22, gores=light?8:12;
+        const ring=k=>{const t=k*2*Math.PI/gores; return xy(cx+R*Math.cos(t),out+R*Math.sin(t));};
+        const hub=xy(cx,out);
+        for(let k=0;k<gores;k++) {
+          const a=ring(k), b=ring(k+1), tint=k%2?'#efe4c8':'#dccba6';
+          // Cloth is one sheet seen from both sides.
+          vertex(hub,datum+peak,tint); vertex(a,datum+rim,tint); vertex(b,datum+rim,tint);
+          vertex(hub,datum+peak,'#c2b392'); vertex(b,datum+rim,'#c2b392'); vertex(a,datum+rim,'#c2b392');
+          strip(b,a,datum+rim-.1,datum+rim,tint);
+          strip(a,b,datum+rim-.1,datum+rim,'#c2b392');
+          if(!light) {
+            // A rib under each seam.
+            const m=xy(cx+.03*Math.cos(k*2*Math.PI/gores),out+.03*Math.sin(k*2*Math.PI/gores));
+            vertex(m,datum+peak-.05,dark); vertex(a,datum+rim-.012,dark); vertex(a,datum+rim+.012,dark);
+            vertex(m,datum+peak-.05,dark); vertex(a,datum+rim+.012,dark); vertex(a,datum+rim-.012,dark);
+          }
+        }
+        const pole=k=>{const t=k*Math.PI/3; return xy(cx+.024*Math.cos(t),out+.024*Math.sin(t));};
+        const shaft=()=>{for(let k=0;k<6;k++) strip(pole(k+1),pole(k),datum,datum+peak+.09,'#6d5a45');};
+        if(api.round) api.round(shaft,65); else shaft();
+        slab(Array.from({length:6},(_,k)=>pole(k)),datum+peak+.09,'#6d5a45');
+        // The ticket seller's box beside the pole.
+        const a=xy(cx+.1,out-.18), b=xy(cx+.68,out-.18), box=frame(a,b);
+        box.ledge(0,box.w,0,1.0,'#e9dfc6',.46,'#d3c7a8');
+        frame(b,a).panel(0,box.w,0,1.0,'#d3c7a8',0);
+        box.ledge(-.03,box.w+.03,1.0,1.05,blue,.49);
+        frame(xy(cx+.71,out-.21),xy(cx+.07,out-.21)).panel(0,box.w+.06,1.0,1.05,blue,0);
+        if(!light) box.panel(.07,box.w-.07,.14,.86,red,.465);
+      }
     } else {
       // The dark lower stage is offset towards Carter. A much paler
       // stepped parapet almost reaches the underside of the high sign.
@@ -636,7 +678,10 @@ export function drawShows(record,datum,bottom,api) {
       ledge(6.51,13.05,3.55,4.636,dark,.188,blue);
       ledge(6.45,12.664,3.471,3.59,stone,.359,blue);
       for(const y of [3.608,4.604])ledge(6.62,12.95,y,y+.052,zinc,.225);
-      legend('ODDITORIUM',9.798,3.712,5.006,.785,cream,.189);
+      // T-4593: the ten hooded fittings in the print stand in a row over
+      // this fascia, so after dark the letters take their light (the paint
+      // is its own pigment so fair-materials can find it).
+      legend('ODDITORIUM',9.798,3.712,5.006,.785,'#fff3d7',.189);
       const rail=frame(xy(0,.48),xy(w,.48));
       for(let k=0;k<10;k++) {
         const u=6.616+k*.684;

@@ -204,7 +204,37 @@ export function gradeAt(el) {
   // How far the sky model's own sunset term reads the sun's air path rather than the
   // view's (world.js lowSunSky): 0 from 14° up, whole by 6°.
   const lowSunSky = 1 - smoothstep(6, 14, el);
-  return { sunK, warm, nightK, fillK, adapt, glow, night, dusk, envBoost, skyFloor, lowSunSky };
+  const g = { sunK, warm, nightK, fillK, adapt, glow, night, dusk, envBoost, skyFloor, lowSunSky };
+  // T-4595: 1933 only. No other year hands in a light of its own, and `g` goes back as it was.
+  return yearLight?.grade ? yearLight.grade(g, el) : g;
+}
+
+// ---- T-4595: a year's own light (1933 only) -----------------------------------
+//
+// One page draws one year. A year may hand in a look of its own: so far only 1933
+// does (fair-air-1933.js, handed in by fair-lighting-1933.js nightSurfaces, which
+// context.js calls for that year alone). With none, which is every other year,
+// gradeAt and moonlitGrade return the objects they always built, untouched.
+let yearLight = null;
+/** `look`: `{ grade?(g, el), moonlit?(m, share) }`, each returning the grade to use; or null. */
+export function setYearLight(look) {
+  yearLight = look || null;
+}
+
+// T-4595 (1933 only): THE CLOCK A YEAR KEEPS. Every hour here is local mean solar
+// time (the header says why), which is right for a town with no railway time and
+// wrong for a year that kept a zone and daylight saving: the 1933 fair's watches ran
+// about fifty minutes ahead of the sun. A year may say how far its clock is ahead on
+// a date; the sun and the Moon are then computed for clock minus that. Only world.js
+// sets it, for 1933 alone, so every other year subtracts exactly 0.
+let yearClock = null;
+/** `aheadMin(date)`: minutes the year's clock runs ahead of local mean time; or null. */
+export function setYearClock(aheadMin) {
+  yearClock = typeof aheadMin === 'function' ? aheadMin : null;
+}
+/** Hours the clock in force runs ahead of local mean solar time on `date` ('YYYY-MM-DD'). */
+export function clockAheadHours(date) {
+  return yearClock ? (Number(yearClock(date)) || 0) / 60 : 0;
 }
 /** The sky's many-times-scattered light at full share (T-3921), in the sky's own
  *  exposed units, linear: the horizon and the zenith opposite the sun. Chosen so the
@@ -249,13 +279,15 @@ export function moonlitGrade(grade, share = 0) {
   const s = Math.min(1, Math.max(0, Number(share) || 0));
   const fill = NIGHT_FILL_MOONLESS + (NIGHT_FILL_FULL - NIGHT_FILL_MOONLESS) * s;
   const fillMul = grade.night > 0 ? 1 + grade.night * (fill - 1) : 1;
-  return {
+  const m = {
     ...grade,
     fillK: grade.fillK * fillMul,
     moonKey: NIGHT_KEY_MOONLESS + (NIGHT_KEY_FULL - NIGHT_KEY_MOONLESS) * s,
     moonSky: 1 + NIGHT_SKY_MOON * s,
     moonShare: s,
   };
+  // T-4595: 1933 only (see setYearLight); every other year gets `m` as built.
+  return yearLight?.moonlit ? yearLight.moonlit(m, s) : m;
 }
 /** The low sun's colour, which the noon colour moves toward under 14°. */
 export const LOW_SUN_COLOR = 0xffa463;

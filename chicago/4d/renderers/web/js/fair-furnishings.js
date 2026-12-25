@@ -31,7 +31,7 @@ const PI = Math.PI, TAU = 2*PI;
 const limestone = '#ddd3ba', lightStone = '#f7edd2', brass = '#bb9051';
 const steel = '#313938', canvas = '#faedcf', walnut = '#75513a', leaf = '#547437';
 const treeKinds = new Set(['elm','deciduous','poplar']);
-const wide = new Set(['flowerbed','hedge','pool','balustrade','rope','lido','lido_floor','lido_wall']);
+const wide = new Set(['flowerbed','hedge','border','pool','balustrade','rope','lido','lido_floor','lido_wall']);
 const booths = new Set(['kiosk','awning']);
 const lidoTop = .309; // Fraction of the height of the parasol.
 const snackBand = '#a4422e';
@@ -922,7 +922,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     plantings.createFairFlowers(rows,ground,confidence,detail,plantings.topiary),
     plantings.createHedges(rows,ground,confidence,detail,plantings.topiary)
   ] : [];
-  const planted=new Set(['shrub','hedge','planter','urn','flowerbed']);
+  const planted=new Set(['shrub','hedge','border','planter','urn','flowerbed']);
   const light=detail==='light', groups=new Map(), stems=[], footprints=[], pieces=[];
   const up=new THREE.Vector3(0,1,0), mat=new THREE.Matrix4(), scale=new THREE.Vector3();
   const q=new THREE.Quaternion(), pos=new THREE.Vector3();
