@@ -741,14 +741,29 @@ vec3 clothInk(int layer, int scheme, int k) {
 // runs under its cornice (BORDER_M), and the curtains a room's windows hang (window.mjs) are the
 // guide's white muslin, dotted, with a strip of the house's colour in a hem at the inner edge and
 // the foot (HEM_M, the guide's inch).
+//
+// T-4583: the 1904 room library (rooms-1904.json) names an oak parquet, papered and silk-papered
+// plaster, a panelled dado under paper and oak panelling, and none of them was drawn: every 1904
+// room stood in bare boards and white plaster. They take two more layers, dyed to oak over a lighter scan
+// (a multiplier can only darken): a basket-weave parquet of four-strip squares, a foot a square,
+// over the pine boards, and a framed oak panel two to the repeat over the plaster (the board
+// scan's knots and plank joints would show through a panel), which stands as a four-foot dado
+// under a paper or stacked to the ceiling as panelling.
+// The papers are the dwelling's own by the room's use. Reconstructed: the library names the
+// finishes, not their figures (L-1904-room-finishes-4583).
 export const DWELLING_PATTERN = { plain: 0, carpet: 1, paper_parlor: 2, paper_chamber: 3, paper_hall: 4, paper_dining: 5,
-  muslin: 6, hem: 7, border: 8 };
+  muslin: 6, hem: 7, border: 8, parquet: 9, oak_panel: 10 };
 /** The parlour border's height under the cornice, and a curtain's coloured hem (m). */
 export const BORDER_M = 0.09;
 export const HEM_M = 0.025;
 const D = DWELLING_PATTERN;
 const PAPER_OF = { parlor: D.paper_parlor, chamber: D.paper_chamber, attic_chamber: D.paper_chamber, servants_room: D.paper_chamber,
-  house_hall: D.paper_hall, stair_hall: D.paper_hall, dining_room: D.paper_dining, sitting_room: D.paper_dining };
+  house_hall: D.paper_hall, stair_hall: D.paper_hall, dining_room: D.paper_dining, sitting_room: D.paper_dining,
+  // T-4583: the 1904 houses' rooms
+  bedroom: D.paper_chamber, nursery: D.paper_chamber, vestibule: D.paper_hall, reception_hall: D.paper_hall, library: D.paper_dining };
+const PARQUET_FLOORS = new Set(['oak_parquet', 'oak_parquet_rugs', 'parquet_rugs']);
+const PAPERED_WALLS = new Set(['papered_plaster', 'silk_paper_plaster']);
+const DADO_WALLS = new Set(['panelled_dado_paper', 'oak_bookcases']);   // an oak dado under paper (a library's cases stand before it)
 /** The house's scheme: one of SCHEMES, from its id. */
 export function dwellingScheme(building = '') {
   let h = 2166136261;
@@ -765,6 +780,11 @@ export function dwellingFinish(room, finishes) {
   if (f.walls === 'wallpaper' && room.kind === 'parlor') out.border = D.border;
   // the curtains its windows hang: muslin with the coloured hem (assemble.mjs hands this to window.mjs)
   if (Object.keys(out).length && f.windows?.curtains) out.curtain = { cloth: D.muslin, hem: D.hem, hem_m: HEM_M };
+  // T-4583: the 1904 finishes. `wallClass` and `panelClass` are the scans they are laid over.
+  if (PARQUET_FLOORS.has(f.floor)) Object.assign(out, { floor: D.parquet, floorClass: 'pine_boards' });
+  if (PAPERED_WALLS.has(f.walls)) Object.assign(out, { wall: PAPER_OF[room.kind] ?? D.paper_parlor, dado: false, wallClass: 'wallpaper_ground' });
+  if (DADO_WALLS.has(f.walls)) Object.assign(out, { wall: PAPER_OF[room.kind] ?? D.paper_dining, wallClass: 'wallpaper_ground', panel: D.oak_panel, panelClass: 'lime_plaster' });
+  if (f.walls === 'oak_panelling') Object.assign(out, { wall: D.oak_panel, dado: false, wallClass: 'lime_plaster' });
   return Object.keys(out).length ? out : null;
 }
 const REPEAT_TILE_M = 1.2192;   // crosby-patterns.mjs REPEAT_M: a layer's side on a wall or floor
@@ -788,6 +808,9 @@ const mixc = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 // and gilt over the paper ground (linear multipliers)
 const HEMS = [[0x2e, 0x58, 0x2a], [0x86, 0x1c, 0x22], [0x24, 0x44, 0x80], [0x5a, 0x34, 0x1c]];
 const BORDER = { ground: [0.3, 0.05, 0.08], line: [0.12, 0.03, 0.04], gilt: [0.95, 0.72, 0.32] };
+// T-4583: oak as a multiplier over a scan: the floor's over the pine boards (mean 0xaa7c54), the
+// panelling's over the plaster (0xd8d3d0), both to a warm mid brown
+const OAK_FLOOR = [0.8, 0.66, 0.46], OAK_WALL = [0.5, 0.27, 0.1];
 
 /** A dwelling's pattern array ({ size, depth, data }, RGBA layers of linear multipliers), made on the entry worker. */
 const DWELLING_MADE = new Map();   // scheme/size -> layers: four schemes, each drawn once per worker
@@ -869,6 +892,36 @@ function drawDwelling(s, size) {
       const x = frac(16 * u) - 0.5, loz = fill(Math.abs(x) * 1.2 + Math.abs(t - 0.5) * 0.9 - 0.22, 0.06);
       const edge = t < 0.16 || t > 0.84 ? 1 : 0;
       put(D.border, i, j, mixc(mixc(BORDER.ground, BORDER.gilt, t <= 1 ? loz : 0), BORDER.line, edge));
+    }
+    // T-4583: an oak parquet, basket weave: squares a foot a side (four to the repeat), each of four
+    // strips, turned square about (a turned square takes the light differently, so reads a shade
+    // darker); each strip its own tone, a dark joint between strips and between squares
+    {
+      const cu = Math.floor(4 * u), cv = Math.floor(4 * v), turned = (cu + cv) % 2 === 1;
+      const a = turned ? frac(4 * v) : frac(4 * u), b = turned ? frac(4 * u) : frac(4 * v);   // a across the strips, b along them
+      const strip = Math.floor(4 * a);
+      const tone = (turned ? 0.8 : 1) * (0.84 + 0.16 * hash(cu * 4 + (turned ? 0 : strip), cv * 4 + (turned ? strip : 0), 4583));
+      const joint = Math.max(band(seam(4 * a), 0.1), band(seam(b), 0.03));
+      put(D.parquet, i, j, OAK_FLOOR.map((x2) => x2 * tone * (1 - 0.5 * joint)));
+    }
+    // T-4583: an oak panel in its frame, two to the repeat, over the plaster scan (smooth: the grain
+    // is drawn here): stiles and rails round a fielded panel, a shadow at the moulding's foot and a
+    // light on its head; the grain runs up the stiles and panels and along the rails, with the
+    // short pale flecks of quartered oak
+    {
+      const x = frac(2 * u), y = v;
+      const ex = Math.min(x, 1 - x) / 2, ey = Math.min(y, 1 - y);          // distance in from the frame's edge, in repeats
+      const stile = ex < 0.045, rail = !stile && ey < 0.075, edge = Math.min(ex - 0.045, ey - 0.075);
+      // grain: fine streaks across the piece's width, wandering a little along its length
+      const along = rail ? u : v, across = rail ? v : u;
+      const wob = 0.012 * Math.sin(TAU * (2 * along + 3 * noise(across, 0, 8, 95)));
+      const streak = 0.6 * noise(across + wob, 0, 64, 96) + 0.4 * noise(across + wob, 0, 128, 97);
+      const fleck = fill(0.82 - noise(across, along, 32, 98) * noise(along, across, 8, 99) * 1.6, 0.05);
+      const grain = 0.8 + 0.26 * streak + 0.07 * fleck;
+      const mould = stile || rail ? 1 : 1 - 0.45 * band(edge - 0.008, 0.01) + 0.15 * band(edge - 0.028, 0.01);
+      const joint = 1 - 0.35 * Math.max(band(seam(2 * u), 0.008), band(seam(v), 0.008), stile ? 0 : band(ex - 0.045, 0.006));
+      const field = stile || rail ? 1 : 0.9;
+      put(D.oak_panel, i, j, OAK_WALL.map((x2) => x2 * grain * mould * joint * field));
     }
   }
   return { size, depth, data };

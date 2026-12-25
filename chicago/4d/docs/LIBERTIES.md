@@ -54455,7 +54455,7 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Sanborn volume 14 (north of 57th Street) and volume 16 sheets 18, 23 and 53 read as the sheets inside the box were, and a wider terrain model.
 **Ticket:** T-4620.
 **Recorded:** 2026-12-25.
-@@REC@@
+**Recorded:** 2026-12-24.
 
 ### L-1871-river-fire-4644 — The nine lost vessels of the Great Fire burn on the river with their own flames, and the rest are towed clear before the fire is on both banks
 
@@ -54467,3 +54467,13 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4644.
 **Review:** `node tools/test_fleet_1871.mjs`; `node tools/fleet_fire_shots_1871.mjs`; the Great Fire roam at 1:58 on Monday morning, 9 October, at e 888, n 92, looking east at the bark Glen Beulah.
 **Recorded:** 2026-12-25 (T-4644).
+**Recorded:** 2026-12-24.
+
+### L-1904-room-finishes-4583 — The 1904 rooms' oak parquet, panelling, dados and papers
+
+**Decision:** Draw the finishes the 1904 room library names for the Prairie Avenue houses and the Glessner House, which until now stood in bare boards and white plaster: oak parquet floors, oak-panelled halls, an oak dado under paper in dining rooms and libraries, and papered parlours, stair halls and bedrooms.
+**Evidence:** None beyond the 1904 room library (interiors/library/rooms-1904.json), which names each room kind's floor, walls and ceiling, is itself graded reconstructed and cites no source for them. No account of the Glessner House's own interior finishes was read for this.
+**What is reconstructed:** Every figure. The parquet is a basket weave of foot squares, the panel a plain framed oak panel four feet high, and the papers are the 1871 houses' own drawn papers reused by room. The colours, the height of the dado, which rooms are papered rather than hung with cloth, and the pattern of every surface are ours. A library's walls are drawn as dado and paper behind its bookcases. Rugs named with the parquet come from the furnishing, not the floor.
+**How to resolve:** Match each house's rooms to period photographs and descriptions of its own interiors, room by room, beginning with the Glessner House's wallpapers and woodwork.
+**Ticket:** T-4583.
+**Recorded:** 2026-12-24.

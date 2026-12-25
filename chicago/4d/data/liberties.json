@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1920,
+  "count": 1921,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -112396,7 +112396,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-25",
+      "recorded": "2026-12-24",
       "revised": null,
       "fields": [
         {
@@ -112417,7 +112417,11 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-25. @@REC@@"
+          "text": "2026-12-25."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
         }
       ],
       "work_refs": [
@@ -112430,7 +112434,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-25",
+      "recorded": "2026-12-24",
       "revised": null,
       "fields": [
         {
@@ -112460,10 +112464,48 @@
         {
           "label": "Recorded",
           "text": "2026-12-25 (T-4644)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
         }
       ],
       "work_refs": [
         "T-4644"
+      ]
+    },
+    {
+      "id": "L-1904-room-finishes-4583",
+      "title": "The 1904 rooms' oak parquet, panelling, dados and papers",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-24",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the finishes the 1904 room library names for the Prairie Avenue houses and the Glessner House, which until now stood in bare boards and white plaster: oak parquet floors, oak-panelled halls, an oak dado under paper in dining rooms and libraries, and papered parlours, stair halls and bedrooms."
+        },
+        {
+          "label": "Evidence",
+          "text": "None beyond the 1904 room library (interiors/library/the rooms 1904 data), which names each room kind's floor, walls and ceiling, is itself graded reconstructed and cites no source for them. No account of the Glessner House's own interior finishes was read for this."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every figure. The parquet is a basket weave of foot squares, the panel a plain framed oak panel four feet high, and the papers are the 1871 houses' own drawn papers reused by room. The colours, the height of the dado, which rooms are papered rather than hung with cloth, and the pattern of every surface are ours. A library's walls are drawn as dado and paper behind its bookcases. Rugs named with the parquet come from the furnishing, not the floor."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Match each house's rooms to period photographs and descriptions of its own interiors, room by room, beginning with the Glessner House's wallpapers and woodwork."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-24."
+        }
+      ],
+      "work_refs": [
+        "T-4583"
       ]
     },
     {

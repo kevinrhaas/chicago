@@ -1259,8 +1259,10 @@ south of the 18th Street face): the library with its alcove under the main stair
 down at the Prairie Avenue door's sill with its steps up to the hall floor, the stair hall, the
 hall and its bow, the parlour, the dining room and its bay, the corridor along 18th Street, and
 the upper hall the main stair climbs to. The bow and bay follow the sidecar footprint's measured
-outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), so the
-exterior's glass and window backing are cut away round a visitor; the house's four boxes (the
+outline. The rooms stand 1.25 ft inside the outer faces (the true walls are about 2.9 ft), and the
+exterior's own sashes and panes stand in that depth, so the register's `cut_m` carries the shell cut
+that far past the rooms, to the outer face, and a window looks out on the street or the court,
+not on the back of a pane; the house's four boxes (the
 range, the east wing, the bow and the bay) share a cut group, so from inside any of them all four
 give way (buildings.js shell cut, T-4583). Furniture is authored: what Glessner's The Story of a
 House (1923) puts in each room, including the library's partners' desk and a wing chair (drawn
@@ -1268,6 +1270,21 @@ after descriptions, models.json authored kinds `partners_desk` and `wing_chair`)
 reconstructed (L-1904-glessner-rooms-4583). The kitchen wing, the south wing's rooms, the
 courtyard and the bedrooms stay shut. `tools/test_interiors_glessner.mjs` walks in from Prairie
 Avenue to the library.
+
+**The 1904 rooms' finishes** (T-4583, `interiors/lib/cloth-patterns.mjs` `dwellingFinish`). The 1904
+room library names an oak parquet, papered and silk-papered plaster, a panelled dado under paper
+and oak panelling, and until this they were not drawn: every 1904 room stood in bare boards and
+white plaster. A dwelling's pattern array (T-4581) carries two more layers, each a multiplier
+dyeing a lighter scan to oak: `parquet`, a basket weave of foot squares over the board scan, and
+`oak_panel`, a framed panel two to the four-foot repeat over the plaster scan (the board scan's
+knots would show through it). `oak_panelling` stacks the panel to the ceiling (a reception hall),
+`panelled_dado_paper` and `oak_bookcases` stand it as a four-foot dado under the room's paper (a
+dining room, a library), and `papered_plaster` and `silk_paper_plaster` take the dwelling's papers
+by the room's use. `dwellingFinish` names the scan each lies over (`wallClass`, `panelClass`,
+`floorClass`); the room library's finish names stay out of `FINISH_CLASS`, so the lighting's bounce
+and the rooms seen through windows from the street (fake-rooms.mjs) still read these rooms as
+plaster and boards. Every figure is reconstructed (L-1904-room-finishes-4583). It serves the
+Glessner House and every Prairie Avenue house alike.
 
 **Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
 and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range

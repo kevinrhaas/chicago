@@ -56,10 +56,12 @@ export function planBox(sidecar, part = null) {
  * The building record of a landmark (walk.mjs contextFrame: e, n the plan's centre, bearing_deg,
  * base_m the world height of its walls' base) from its sidecar, the world height buildings.js
  * placed it at (`baseY`), the side its plan fronts, and how far inside the exterior's walls its
- * rooms stand (`inset_m`, the plan's footprint is the landmark's less that on every side). Null where the footprint is not a
+ * rooms stand (`inset_m`, the plan's footprint is the landmark's less that on every side). `cut_m` (T-4583) is carried as
+ * given: how far past its rooms the shell is cut round a visitor inside (rooms drawn inside a thick wall whose outer
+ * sashes would otherwise stand between their windows and the street). Null where the footprint is not a
  * rectangle or the front is not one of FRONTS.
  */
-export function landmarkRecord({ id, sidecar, baseY = 0, front = 'S', eave_m = null, inset_m = 0, box: part = null }) {
+export function landmarkRecord({ id, sidecar, baseY = 0, front = 'S', eave_m = null, inset_m = 0, box: part = null, cut_m = 0 }) {
   const p = sidecar?.placement ?? {}, box = planBox(sidecar, part);
   if (!box || !FRONTS.includes(front)) return null;
   if (![p.local_e ?? 0, p.local_n ?? 0, p.rotation_deg ?? 0, baseY, inset_m].every(Number.isFinite) || inset_m < 0) return null;
@@ -73,7 +75,8 @@ export function landmarkRecord({ id, sidecar, baseY = 0, front = 'S', eave_m = n
   // the rooms stand `inset_m` inside the exterior's walls on every side (interiors/landmarks/<year>.json wall_m)
   if (Math.min(across, along) <= 2 * inset_m) return null;
   return { id, landmark: true, e, n, bearing_deg: ((bearing % 360) + 360) % 360, base_m: baseY,
-    width_m: (ns ? across : along) - 2 * inset_m, depth_m: (ns ? along : across) - 2 * inset_m, eave_m: eave_m ?? undefined };
+    width_m: (ns ? across : along) - 2 * inset_m, depth_m: (ns ? along : across) - 2 * inset_m, eave_m: eave_m ?? undefined,
+    ...(cut_m > 0 ? { cut_m } : {}) };
 }
 
 /** Where on the landmark's own footprint (u, v) a point of its plan (x, z) falls: for the tests. */
