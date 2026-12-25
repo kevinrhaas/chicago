@@ -203,6 +203,12 @@ export const YARD_EDGE_MAX_M = 64;
 export const YARD_GROUND = Object.freeze([
   { id: 'south_division', e: [100, 1108], n: [-1100, -14],
     basis: "the business blocks from the South Branch to Michigan Avenue, the river to Van Buren: the cupola view of about 1858 (from-court-house-cupola-c1858, a visual reference only) shows the backs of lots as bare yards and sheds" },
+  // T-4627: the owner's walk (2026-12-24, finding 71-07) stood inside a block on Wabash Avenue south
+  // of Van Buren and found mown lawn: the district's stores run on to about Harrison Street, and the
+  // box stopped at Van Buren. The same ground carried south to the district's edge, short of the
+  // avenue houses' gardens east of Wabash's east side.
+  { id: 'south_of_van_buren', e: [100, 1000], n: [-1300, -1100],
+    basis: "the business blocks from Van Buren Street south to the district's edge about Harrison Street, as south_division: the Sanborn sheets of 1868-9 (sanborn_1868_9_chicago_insurance_map, sheets 15 and 17 as traced in data/traces/sanborn_1868_9) draw 298 outbuildings under 40 m2 behind these blocks' fronts, and no garden ground" },
   { id: 'north_river_blocks', e: [370, 845], n: [120, 420], basis: 'the North Division river blocks, Kinzie Street and the warehouses: reconstructed from the South Division ground' },
   { id: 'north_east_of_state', e: [845, 1000], n: [250, 420], basis: 'as north_river_blocks, clear of the river bend' },
   { id: 'west_division', e: [-520, -80], n: [-2170, -1360],
@@ -1229,7 +1235,12 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   let decals = 0;
   const crossingMaterials = new Map();
   for (const mesh of meshes) {
-    const material = mesh.material, kind = String(material?.name ?? '').replace(/^1871_/, '');
+    const material = mesh.material;
+    let kind = String(material?.name ?? '').replace(/^1871_/, '');
+    // T-4625: the ground the Saturday night fire cleared (the emitter's flat `charred`) is the
+    // lots' own trodden earth, the yards' tile; what the fire left on it is fire-ground.js's
+    // (KIND.cleared), on the fire's own clock, so a summer's day there is earth and not ash.
+    if (kind === 'charred') kind = 'yard';
     if (!SURFACES[kind]) continue;
     const layers = mesh.userData?.layers ?? [];
     if (layers.length && layers.every(l => STREET_DECAL_ORDER[l] != null)) {

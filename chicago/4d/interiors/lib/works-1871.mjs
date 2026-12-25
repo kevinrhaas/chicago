@@ -33,6 +33,7 @@ const WW_STEREO = 'loc_stereo_1s12374_water_works';
 const TROLLOPE = 'trollope_1862_north_america_v1';
 const CARBUTT = 'loc_stereo_1s47911_carbutt_cnw_elevator';
 const MOUNTFORD = 'loc_cph_3b04891_oleary_cottage';
+const CURREY = 'currey_1912_v2_oleary_house_plate';   // T-4628: the cottages' street front
 
 /** The exterior face's line, moved in by the wall, as a plan edge between a and c. */
 export function inward(toPlan, face, wall) {
@@ -57,6 +58,27 @@ export function stoopAt(step, box, toPlan, wall) {
       return toPlan(u + nu * d, v + nv * d).map(r3);
     });
     out.push({ kind: i === 0 ? 'landing' : 'step', side: 'front', y: r3(rise * (n - i)), pts });
+  }
+  return out;
+}
+
+/**
+ * A frame cottage's stoop (landmark_1871.py stoop, T-4628) as the plan's: the landing before the
+ * door, then the flight's treads running down along the wall from the landing's end.
+ */
+export function stoopAlong(st, box, toPlan, wall) {
+  const n = st.n, rise = st.z / n, tread = st.tread ?? 0.26, deep = st.out ?? 1.0;
+  const left = (st.run ?? 'left') === 'left', sgn = left ? -1 : 1, top = left ? st.s0 : st.s1;
+  const [nu, nv] = { S: [0, -1], N: [0, 1], E: [1, 0], W: [-1, 0] }[st.face];
+  const deck = (kind, sa, sb, d0, y) => ({ kind, side: 'front', y: r3(y),
+    pts: [[sa, d0], [sb, d0], [sb, deep], [sa, deep]].map(([s, d]) => {
+      const [u, v] = faceAt(box, st.face, s);
+      return toPlan(u + nu * d, v + nv * d).map(r3);
+    }) });
+  const out = [deck('landing', st.s0, st.s1, -wall, st.z)];
+  for (let i = 1; i < n; i++) {
+    const a = top + sgn * tread * (i - 1), b = top + sgn * tread * i;
+    out.push(deck('step', Math.min(a, b), Math.max(a, b), 0, st.z - rise * i));
   }
   return out;
 }
@@ -362,45 +384,53 @@ export function olearyCottage({ sidecarOf, library, WALL_M, SCHEMA }) {
   const sc = sidecarOf(id).phases[0].form.composition.value;
   const blocks = sc.blocks;
   const [front, rear] = blocks;
-  const BOX = [rear.box[0], front.box[1], rear.box[2], rear.box[3]];
+  // T-4628: the two houses to their own widths (the rear one stands out past the front one's east side)
+  const BOX = [Math.min(front.box[0], rear.box[0]), front.box[1], Math.max(front.box[2], rear.box[2]), rear.box[3]];
   const cu = (BOX[0] + BOX[2]) / 2, cv = (BOX[1] + BOX[3]) / 2;
   const toPlan = (u, v) => [r3(cu - u), r3(v - cv)];
   const W = WALL_M;
   const fb = [cu - front.box[2] + W, front.box[1] - cv + W, cu - front.box[0] - W, front.box[3] - cv - W].map(r3);
   const rb = [cu - rear.box[2] + W, rear.box[1] - cv + W, cu - rear.box[0] - W, rear.box[3] - cv - W].map(r3);
-  // the floors stand on posts, a stoop's three risers over the yard
+  // the floors stand some four feet over the yard, on posts boarded in: seven risers up each stoop
   const levels = [{ index: 0, floor_m: front.storeys[0], height_m: front.storeys[1] }];
   const P = planner(levels);
   const { room, join } = P;
   // T-4093 review: a lamp on a bracket on the wall, not a stand on the floor
   const oil = { lampsEvery: 3.5, lamp: ['oil_lamp_bracket', 'kerosene'] };
-  // the front house, the McLaughlins' (Andreas); its door and one window on DeKoven Street
-  room('front_room', 0, 'kitchen', "The McLaughlins' front room", rect(-0.2, fb[1], fb[2], fb[3]), { sources: [ANDREAS, MOUNTFORD], ...oil });
-  room('front_bedroom', 0, 'chamber', "The McLaughlins' bedroom", rect(fb[0], fb[1], -0.2, fb[3]), { sources: [ANDREAS], ...oil });
-  join('front_room', 'front_bedroom', [[-0.2, -2.6], [-0.2, -1.8]], 'doorway', 2.0);
-  // the rear house, the O'Learys' and their five children; its door on the yard toward the barn
-  const RZ = 1.6;
-  room('rear_kitchen', 0, 'kitchen', "The O'Learys' kitchen", rect(rb[0], RZ, rb[2], rb[3]), { sources: [ANDREAS, MOUNTFORD], ...oil, ceiling: { form: 'flat', height_m: r3(rear.storeys[1] - 0.3) } });
-  room('rear_bedroom', 0, 'chamber', "The O'Learys' bedroom", rect(rb[0], rb[1], rb[2], RZ), { sources: [ANDREAS], ...oil, ceiling: { form: 'flat', height_m: r3(rear.storeys[1] - 0.3) } });
+  // the front house, the McLaughlins' (Andreas): Catherine O'Leary's "two front rooms". The room on
+  // DeKoven Street takes the door and the front window (the photograph in Currey), the bedroom is
+  // behind it, the chimney's stack between them
+  const FZ = r3(fb[1] + 3.3);
+  room('front_room', 0, 'kitchen', "The McLaughlins' front room", rect(fb[0], fb[1], fb[2], FZ), { sources: [ANDREAS, CURREY], ...oil });
+  room('front_bedroom', 0, 'chamber', "The McLaughlins' bedroom", rect(fb[0], FZ, fb[2], fb[3]), { sources: [ANDREAS], ...oil });
+  join('front_room', 'front_bedroom', [[r3(fb[2] - 1.5), FZ], [r3(fb[2] - 0.7), FZ]], 'doorway', 2.0);
+  // the rear house, the O'Learys' and their five children; its door on the yard side, toward the
+  // barn; the kitchen next the front house, under the chimney, the bedroom at the back
+  const RZ = r3(rb[1] + 2.7);
+  room('rear_kitchen', 0, 'kitchen', "The O'Learys' kitchen", rect(rb[0], rb[1], rb[2], RZ), { sources: [ANDREAS, MOUNTFORD], ...oil, ceiling: { form: 'flat', height_m: r3(rear.storeys[1] - 0.3) } });
+  room('rear_bedroom', 0, 'chamber', "The O'Learys' bedroom", rect(rb[0], RZ, rb[2], rb[3]), { sources: [ANDREAS], ...oil, ceiling: { form: 'flat', height_m: r3(rear.storeys[1] - 0.3) } });
   join('rear_kitchen', 'rear_bedroom', [[0.4, RZ], [1.2, RZ]], 'doorway', 2.0);
   // the McLaughlins' bed against the bedroom's back wall, clear of its door (T-4093 review); its head
   // to that wall and its foot to the street (T-4093 follow-up: facing west it stood 0.23 m into the
   // side wall, its headboard across the room). A three-quarter bed, 4 ft 4 in by 6 ft 3 in.
   P.seat('mclaughlin_bed', 'front_bedroom', 0, 'bedstead', [r3(fb[0] + 0.72), r3(fb[3] - 0.99)], 270, [1.32, 1.9], 1.0, ['bed']);
   openings(P, {
-    blocks, toPlan, levels, name: "O'Leary cottages", sources: [MOUNTFORD],
+    blocks, toPlan, levels, name: "O'Leary cottages", sources: [CURREY, MOUNTFORD],
     faces: [[0, 'S'], [0, 'E'], [0, 'W'], [1, 'E'], [1, 'N'], [1, 'W']],
     map: (storey) => (storey === 1 ? { level: 0 } : null),
     edgeAt: inward(toPlan, 'S', W),
   });
   for (const p of P.portals) if (p.kind === 'street_door') p.sill_m = 0;
-  const stoop = sc.steps.flatMap((s) => stoopAt(s, blocks[s.block].box, toPlan, W));
+  const stoop = [
+    ...(sc.steps ?? []).flatMap((s) => stoopAt(s, blocks[s.block].box, toPlan, W)),
+    ...(sc.stoops ?? []).flatMap((s) => stoopAlong(s, blocks[s.block].box, toPlan, W)),
+  ];
 
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: "The O'Leary cottages",
-    note: "The two frame cottages at 137 DeKoven Street, 'one behind the other and practically attached': the McLaughlins' in front, entered from the street, the O'Learys' behind, entered from the yard. Andreas (vol. 2, pp. 707-708) gives who lived where; the rooms, their partitions and furniture are reconstructed. See L-1871-fire-places-interiors-4093.",
-    grade: 'reconstructed', sources: [ANDREAS, MOUNTFORD],
-    footprint: { width_m: r3(rb[2] - rb[0]), depth_m: r3(rb[3] - fb[1]), eave_m: r3(front.storeys[0] + front.storeys[1]),
+    note: "The two frame cottages at 137 DeKoven Street, 'one behind the other and practically attached': the McLaughlins' in front, entered from the street by the stoop along its front, the O'Learys' behind, entered from the yard. Andreas (vol. 2, pp. 707-708) gives who lived where; the rooms, their partitions and furniture are reconstructed. See L-1871-fire-places-interiors-4093.",
+    grade: 'reconstructed', sources: [ANDREAS, CURREY, MOUNTFORD],
+    footprint: { width_m: r3(BOX[2] - BOX[0] - 2 * W), depth_m: r3(rb[3] - fb[1]), eave_m: r3(front.storeys[0] + front.storeys[1]),
       parts: [{ id: 'front', polygon: rect(...fb) }, { id: 'rear', polygon: rect(...rb) }] },
     walk_cell_m: 0.1, levels, rooms: P.rooms, portals: P.portals, stairs: P.stairs, lamps: P.lamps,
     slots: [], fittings: [], seats: P.seats, stoop,

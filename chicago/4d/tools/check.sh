@@ -619,6 +619,8 @@ step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences an
   node tools/test_lots_1871_wind.mjs
 step "1871 town animals: the O'Leary herd in its yard, cows at sheds, pigs in pens, rigged bodies within budget (T-3553 P11)" \
   node tools/test_town_animals_1871.mjs
+step "The 1871 town's modelled cow is what tools/bake_cow_model.py bakes from its recorded CC BY source (T-4628)" \
+  python3 tools/bake_cow_model.py --check
 step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
   node tools/test_photo_shops_1871.mjs
 step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
@@ -1021,6 +1023,8 @@ step "The Great Fire roam's people go from the fire: a stop's people where the f
   node tools/test_fire_refuges.mjs
 step "The burnt district after the Great Fire in free roam: a day clock from Tuesday to Friday, the places in English and Spanish, a mile of coal heaps alight in the burnt South Division, Kerfoot's shanty in Washington Street, the ruins cold and weathered, the burnt streets walked both ways by sightseers and the salvaging, men meeting, gazers, the shanty's gathering, fewer on a phone (T-3863)" \
   node tools/test_after_fire.mjs
+step "The Saturday night fire's ground (T-4625): its zone and hour the fire file's own, every source and account cited, drawn only from the fire's hour on the town's October days, the plan of heaps, chimneys, coal, lumber and broken walls seeded and off every street, the works on the burnt ground marked, the Sunday's sightseers along the lots by their hours" \
+  node tools/test_saturday_fire.mjs
 step "Free roam's starting place: 1871 opens at a showpiece view chosen on Home under Free roam (Starting at), every start an anchor on the ground with a short name, a phone's lighter default, the pick kept per year, and only Free roam's own way in taking it (T-4046)" \
   node tools/test_roam_starts.mjs
 step "The time navigator: the year chip reads year, date and time and opens it; one clock held by a jaunt, a fire roam or the visitor, run at the fire clock's speeds and relit as it runs, a jaunt's stops its timeline, Other years through Jump, words in English and Spanish (T-3893)" \
@@ -10835,6 +10839,15 @@ step "Each photo-face library's brows.json is of its own sheets, with a well-for
   python3 tools/photo_face_brows.py --check
 step "A photographic face's eyebrow hairs root inside its own brows' band and nowhere else, read from runtime.json by one zone in the reader and the renderer (T-4302)" \
   node tools/test_photo_face_brows.mjs
+
+# T-4629 (the owner's audit of 1871, 2026-12-24: the works were "plain two-storey brick sheds with one
+# or two stacks"; the ticket asks for "their yards, stacks and smoke"): every stack the 1871 landmarks
+# list as smoking is a tower its structure's record marks so, where the record puts it; the reaper
+# works and the rolling mill smoke; a column is whole at any clock, stays over its stack, rises, goes
+# down the wind and fades; a paused clock holds it; nothing is drawn out of range, during the fire, or
+# past the draw's cap (CPU, under a second). Added at the end to keep earlier steps in their --part k/N slots.
+step "The 1871 works smoke: each listed stack is its record's, the column rises and drifts from the stack's top, and none is drawn out of range or during the fire (T-4629)" \
+  node tools/test_stack_smoke_1871.mjs
 
 check_summary
 exit $CHECK_FAILED

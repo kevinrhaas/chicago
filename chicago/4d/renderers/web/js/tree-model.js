@@ -226,6 +226,16 @@ export const ARCH = {
     limbAngle: 62, rise: -0.02, twist: 0.70, order2: [6, 50], order3: [4, 52], droop: 0.10,
     clump: 0.14, density: 1.0, gaps: 0.32, leaf: 'oak_round', bark: 'plated',
   },
+  // T-4629 — THE SMALL OAK ON A CLEAR STEM. The owner's audit of 1871 (2026-12-24) found the old
+  // cemetery's small oaks standing as crowns "on the ground with no trunk": at sapling size the
+  // open-grown white oak's low crown base (0.26 of its height) left under a metre of stem. A young
+  // oak in rank grass carries its head higher: the white oak's habit, its crown base raised
+  // (docs/LIBERTIES.md L-1871-landmarks-4629). street-trees.js FORMS.small_oak names it.
+  quercus_alba_small: {
+    crown: 'spread', crownBase: 0.44, fork: 'decurrent', stems: [1, 1], scaffolds: [4, 6],
+    limbAngle: 62, rise: -0.02, twist: 0.70, order2: [6, 50], order3: [4, 52], droop: 0.10,
+    clump: 0.14, density: 1.0, gaps: 0.32, leaf: 'oak_round', bark: 'plated',
+  },
   quercus_velutina: {
     crown: 'irregular', crownBase: 0.30, fork: 'decurrent', stems: [1, 1], scaffolds: [3, 5],
     limbAngle: 52, rise: 0.0, twist: 0.75, order2: [5, 50], order3: [3, 52], droop: 0.10,

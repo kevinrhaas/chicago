@@ -268,7 +268,11 @@ def city_cemetery_oaks_1871():
     gid = "city_cemetery_oaks"
     # Local metres. Within city_cemetery_remnants, north and east of the modelled grave patch.
     # The two large context trees in this area are at 587,2876 and 590,3021.
-    clumps = [(521, 2808), (556, 2826), (518, 2857), (474, 2878), (497, 2896),
+    # T-4629: the clump at 474,2878 stood on the Great Fire jaunt's cemetery stand (470,2870), which
+    # put the visitor inside an oak's crown; it now stands 20 m north-east of the stand, out of its view south.
+    # T-4629: the first clump stood at 521,2808, inside the LaSalle Street Primary School (built since at
+    # 513-532 east, 2802-2823 north); it stands 55 m east of there, clear of the school's walls.
+    clumps = [(576, 2800), (556, 2826), (518, 2857), (484, 2886), (497, 2906),
               (549, 2881), (605, 2845), (535, 2916), (566, 2926), (531, 2940),
               (570, 2960), (490, 2947), (602, 2931), (516, 2986), (609, 2988)]
     trees = []

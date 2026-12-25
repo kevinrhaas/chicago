@@ -2616,6 +2616,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/bake_cow_model.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/bake_likeness_skin.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8534,6 +8538,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_saturday_fire.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_scene_persons_table.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8691,6 +8699,10 @@
       "wrote_ignored": []
     },
     "tools/test_south_walks_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_stack_smoke_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
