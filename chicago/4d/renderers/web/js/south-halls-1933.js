@@ -692,7 +692,7 @@ vec3 hallCarved(vec3 tint, vec2 p, float px) {
   float s = southHash(vec2(floor(g.x), 3.)) * 40., a = hallNoise(q * vec2(9., 7.) + s), b = hallNoise(q * vec2(21., 17.) + s + 4.);
   float vein = 1. - abs(2. * hallNoise(q * vec2(12., 10.) + vec2(a * 1.6, s)) - 1.);
   float on = smoothstep(.38, .82, vein * .72 + b * .42), up = hallNoise((q + vec2(0., .025)) * vec2(21., 17.) + s + 4.);
-  return tint * mix(.94, mix(.6, 1.12, on) * (1. + (b - up) * .9), 1. - smoothstep(.03, .15, px));
+  return tint * mix(.94, mix(.7, 1.1, on) * (1. + (b - up) * .7), 1. - smoothstep(.02, .09, px));
 }
 vec3 hallRoof(vec3 tint, vec2 p, float px) {
   float lap = fract(p.y / .92) * .92;
@@ -766,7 +766,7 @@ vec3 hallOpening(vec3 wall, vec2 p, vec3 o, float type, vec3 eyeAt, float px, ou
   glow = mirror * (.3 + .55 * graze) * (.75 + .5 * fract(pane * 5.1)) * day * glass * (1. - .45 * drawn);
   if (uSouthNight > 0.) {
     float on = step(southHash(vec2(seed * 53., portal ? 1. : 7.)), portal || shop ? max(uSouthShop, .55) : uSouthShare);
-    glow += uSouthNight * on * mix(vec3(1., .5, .18), vec3(1., .66, .33), seed) * (portal ? .32 : .22) * (.6 + .5 * q.y / max(H, .1)) * glass;
+    glow += uSouthNight * on * mix(vec3(1., .5, .18), vec3(1., .66, .33), seed) * (portal ? .24 : .16) * (.35 + .85 * q.y / max(H, .1)) * glass;
   }
   vec3 c = mix(room, frame, bar);
   c *= .55 + .45 * smoothstep(0., .3, min(inside, H - q.y));       // the head's shadow on the glass
