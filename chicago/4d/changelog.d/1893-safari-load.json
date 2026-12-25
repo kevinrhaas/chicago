@@ -1,0 +1,7 @@
+{
+  "title": "1893 loads on iPhone, iPad and Safari again",
+  "kind": "fix",
+  "items": [
+    "The 1893 fair stalled on arrival in Safari, so on every iPhone and iPad. It now arrives."
+  ]
+}
