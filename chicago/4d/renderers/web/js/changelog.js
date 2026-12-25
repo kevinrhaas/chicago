@@ -1,4 +1,28 @@
 export const CHANGELOG = [ // newest first
+  { v: 4152, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: 'People pull up, round corners and ease into turns', kind: 'improvement',
+    items: [
+      'Someone you stop to look at pulls up over a step or two and turns to you, where they used to freeze in mid-stride.',
+      'A walker rounds a corner on a curve, where the walk used to snap to its new line.',
+      'Turns gather and settle, and the body leans into a start and tips into a corner.',
+    ] },
+  { v: 4151, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: 'Hands close round their tools instead of through them', kind: 'fix',
+    items: [
+      'Fingers wrap each handle at its own thickness, so hoes, brooms, axes and pestles sit in the palm with no fingertips poking through.',
+      'Fingers ease onto a handle instead of snapping between poses, and a tool no longer leans out of the hand holding it.',
+    ] },
+  { v: 4150, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: 'Arms raised overhead keep full shoulders', kind: 'fix',
+    items: [
+      'A person reaching up no longer pinches the shoulder or tears the sleeve at the armpit.',
+      'Hands stay exactly where they were; the turn is shared along a straight arm.',
+    ] },
+  { v: 4149, ts: '2026-12-25T00:31:40.908Z', date: 'Dec 24, 2026, 6:31 PM CT', title: '1871\'s showpiece rooms: sunbeams, fittings, finer wood and brass', kind: 'improvement',
+    items: [
+      'Sunlit windows throw soft shafts of light across the rooms, moving with the hour.',
+      'Crosby\'s auditorium follows its 1866 engraving; the courtroom, exchange hall, bank vault and Water Works have their fittings.',
+      'Hotel offices, shops and dining rooms show their trade, and every guest chamber is arranged differently.',
+      'The two churches have shaped pew ends, moulded altars and a half-round lecture room.',
+      'Wood grain follows the furniture, floor boards stop repeating, and brass and glass catch the light.',
+    ] },
   { v: 4148, ts: '2026-12-24T22:59:37.545Z', date: 'Dec 24, 2026, 4:59 PM CT', title: 'Leather, deerskin and silk look like themselves', kind: 'improvement',
     items: [
       'Boots and shoes show grain, creases where the foot bends, and a shine that depends on how polished they are.',
