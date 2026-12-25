@@ -61740,7 +61740,7 @@
  "capacity": 512,
  "inputs_sha256": {
   "tools/photo_face_library.py": "8cad7b1b959d96a3f41d0a161f2d22d73ca08b4c5c6f72b701a6d61a96580c9d",
-  "tools/fit_portrait_face.py": "b6a23025d8125e63e198d3f4ecfec350566506bbbb95d42484da49716447db2a",
+  "tools/fit_portrait_face.py": "f86e688933741f1cb003375d20e82062a55760d7986c11e14c7662270dc9fbe7",
   "tools/face_library.py": "780c2ca36678ee8005d773861c315c135260edc7b19adb6163a7154e86a4690b",
   "tools/bake_likeness_skin.py": "3be6bb1d06edc08f6bb4e5589187d30b2e29b1ec0fb9b6161ea885a7f82b708a",
   "renderers/web/js/human-skin.js": "5d5a20566a3cb47e8800b0f72611b74876aed610aa8a77d25c0374dcea396401",

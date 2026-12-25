@@ -20,7 +20,7 @@ export function tone(hex,k) {
   return out;
 }
 
-export function logWork(datum,api) {
+export function logWork(datum,api,lit=null) {
   const {vertex,light}=api;
   const round=api.round ?? (fn=>fn());
   // Face coordinates: x along the wall, y above grade, d out from the wall.
@@ -126,7 +126,8 @@ export function logWork(datum,api) {
   // a small sash behind the logs. The guide's plate shows both.
   function opening(f,h,{jamb='#b99b74',proud=.135,deep=1.1,glass='#39474b',bar='#cdbb98',lights=[3,2],trim=.075}={}) {
     const {x0,x1,y0,y1}=h, door=h.kind==='door';
-    const back=door||h.open ? -deep : -.11, dark='#17120e';
+    const back=door||h.open ? -deep : -.11;
+    const dark=lit ? '#3a2010' : '#17120e'; // T-4638: a brown dark, so the room can be lamplit at night
     const side=tone(jamb,.62), inner=door||h.open ? dark : tone(jamb,.4);
     // The jambs fall into shade as they go in.
     for (const [x,a,b,p,q] of [[x0,proud,back,side,inner],[x1,back,proud,inner,side]]) {
@@ -145,6 +146,16 @@ export function logWork(datum,api) {
         f.panel(x0,x1,y0,y0+.035,bar,back+.034);f.panel(x0,x1,y1-.035,y1,bar,back+.034);
         f.panel(x0,x0+.03,y0,y1,bar,back+.034);f.panel(x1-.03,x1,y0,y1,bar,back+.034);
       }
+    }
+    // T-4638. A tin lantern on an iron hook beside each door, lit after dark. No picture shows
+    // the group's own lamps (L-1933-history-lamplight-4638).
+    if (door && lit) {
+      const x=x1+trim+.27, y=Math.min(1.86,y1-.02);
+      box(f,x-.075,x+.075,y-.27,y-.03,.17,.32,'#f7edd2');
+      box(f,x-.1,x+.1,y-.03,y+.02,.145,.345,'#2c2a28');
+      if (!light) box(f,x-.095,x+.095,y-.3,y-.27,.15,.34,'#2c2a28');
+      box(f,x-.014,x+.014,y+.02,y+.1,.03,.26,'#2c2a28');
+      lit(...f.xy(x,.25),{y:datum+y-.15,halo:.62,s:.85});
     }
     box(f,x0-trim,x0,y0,y1,.03,proud,jamb,side);
     box(f,x1,x1+trim,y0,y1,.03,proud,jamb,side);

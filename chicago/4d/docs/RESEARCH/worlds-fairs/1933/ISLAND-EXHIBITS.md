@@ -52,3 +52,15 @@ Both graphics settings use the same footprints and heights. Light keeps the step
 Read closely, the p. 75 photograph shows more than the first pass drew. Behind the slim posts stands a run of tall lights on a low sill. Beside each round frame a stair with solid parapets climbs to the roof terrace; View Book leaf 64 shows the same two flights as dark stripes. Over the north end the "small flags" are five bright tubes, tallest at the north, bent over and tipped with finials, above a round boss that ends the three roof mouldings; leaf 64 draws them too. The model now has the lights as show windows, both stairs (20 risers, walkable to the terrace edge) and the tubes. The goods in the windows and the parasols on the terrace are reconstructed from the guide's words (L-1933-foods-windows-4601).
 
 For the Dairy, the guide's own view from the south (east 2343, north −2470, bearing 335°) shows the tower, balcony and stair; the east wall is a plain service side in the construction photograph and stays so.
+
+## Egypt's pavilion
+
+T-4624. The [Official Guide, printed p. 149, "Facade of Egyptian Pavilion"](https://archive.org/details/officialguideboo00centu/page/n160/mode/1up), a photograph by Mario Scacheri, shows the front as built. T-4423 had worked from the View Book drawing alone and its record said there was no photograph.
+
+What the photograph shows, from the door southwards: a tall door jamb with a dark painted flared cap (its opposite half just enters the frame at the left, so the lintel is broken in the middle), a painted screen wall, a column, a second screen, then a plain pale pier. Two columns are in view. One capital is a deep palm, the other an open bell with pointed leaves. Pale blocks carry the plain architrave over them. The cornice is a wide concave flare with dark upright leaves, over a dark roll that also runs down the corner. Clipped shrubs stand in tubs, a dark columnar tree stands at the south corner, and steps run across the front. A seated statue and a standing one on low plinths flank the door.
+
+The [View Book drawing, PDF page 27](https://archive.org/details/officialviewbook00cent/page/n26/mode/1up), gives the side: four registers of relief on the front block, then a longer, plain, slightly lower hall behind. Clipped hedges line a gravel walk to the steps. Judged against the people in both pictures the front is about 8 m high, not the 10.4 m of T-4423.
+
+The model follows the photograph for the front and the drawing for the side, the hall behind and the walk. The front has two columns either side of the door, since the photograph shows one half and the drawing is symmetrical. The two statues are left out: they are portrait sculpture and no figure rig fits them. The April plan draws no building here, so the site is still inferred from the guide's walking order (p. 216).
+
+The guide (p. 216) and the View Book caption mention a bazaar. Its place is not recorded. The model puts two awninged stalls with rugs against the plain back, on the lake promenade, as a reconstruction (L-1933-egyptian-facade-4624). Run `node tools/test_midway_three_1933.mjs` and `node tools/test_small_pavilions_1933.mjs`.

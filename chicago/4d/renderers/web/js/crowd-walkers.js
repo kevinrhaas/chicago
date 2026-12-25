@@ -44,16 +44,22 @@ export const SWAP_M = 8;
 export const BACK_M = 40;
 /** A walker this near the end of their stretch (past its dissolve) is left to the crowd (m). */
 export const END_KEEP_M = 3;
+/** Where the stretch ends inside a building (`housed`), it is walked whole to its wall and in: this near its end (m). */
+export const DOOR_KEEP_M = 0.8;
+/** How far behind where they last were, and ahead, a figure is looked for on its stretch (m). */
+const LOOK_M = Object.freeze([-4, 30]);
 /** What the crowd's loads are carried as (stage-props.js GOODS kinds). */
 export const CARRY = Object.freeze({ bundle: 'bundle', bed: 'featherbed', trunk: 'trunk' });
 
 /**
  * How far along `route` ([[e, n], ...], ground to each in `cum`) the point (e, n) lies: the
- * nearest point on it, its ground covered. Pure.
+ * nearest point on it, its ground covered. Given `last`, where they were, only that part of it a
+ * little behind and ahead is read (LOOK_M): a way out and back passes the same place twice. Pure.
  */
-export function routeProgress(route, cum, e, n) {
+export function routeProgress(route, cum, e, n, last = null) {
   let best = Infinity, s = 0;
   for (let i = 1; i < route.length; i++) {
+    if (last != null && (cum[i] < last + LOOK_M[0] || cum[i - 1] > last + LOOK_M[1])) continue;
     const [ae, an] = route[i - 1], [be, bn] = route[i];
     const de = be - ae, dn = bn - an, L2 = de * de + dn * dn;
     const k = L2 > 0 ? Math.max(0, Math.min(1, ((e - ae) * de + (n - an) * dn) / L2)) : 0;
@@ -235,7 +241,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       parent?.add?.(actor.root);
       actor.place?.();
       if (!actor.walkPath(rest, { speed: p.pace })) { try { actor.dispose(); } catch { /* */ } return null; }
-      const w = { key: p.key, actor, source: p, route: p.route, cum: p.cum, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0 };
+      const w = { key: p.key, actor, source: p, route: p.route, cum: p.cum, along: p.s, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0 };
       if (w.load) wantProps();
       held.set(p.key, w);
       return w;
@@ -280,7 +286,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     /** Their figure drawn now (its body made and shown). */
     shown(w) { return !!w && !w.gone && !!w.actor?.body && w.actor.root?.visible !== false; },
     /** How far along their stretch the figure has got (m). */
-    progress(w) { return w.route ? routeProgress(w.route, w.cum, w.actor.e, w.actor.n) : 0; },
+    progress(w) { return w.route ? (w.along = routeProgress(w.route, w.cum, w.actor.e, w.actor.n, w.along ?? null)) : 0; },
     /** Their walk done (at the end of what they were given; one standing has none). */
     arrived(w) { return !!w.standing || !w.actor.path || !!w.actor.path.arrived; },
     give,

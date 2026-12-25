@@ -1195,6 +1195,9 @@ export function drawHavoline(record,datum,bottom,api) {
 
 // Guide pp. 4 (alternate issue), 51 and 223. See GM.md for the relationship
 // between the freestanding signs, the screens and the April roof heights.
+// T-4634. The Keystone view up the drive reads PONTIAC, the main entrance, CHEVROLET, a tall
+// pier and an O: two chords carry more than one name. Distances in metres along each chord.
+export const GM_BAYS={north:[8.05,15.55],south:[6.05,12.85]};
 export function drawGeneralMotors(record,datum,bottom,api) {
   const frame=facadeFrame(datum,api), label=motorSigns(datum,api);
   const [hall,plant,lobby,tower]=record.parts;
@@ -1314,7 +1317,7 @@ export function drawGeneralMotors(record,datum,bottom,api) {
     api.region?.(SHOWROOM);
     const floor=.5;
     showroomRoom(api,datum,face,{front:.05,depth:7.2,floor,ceiling:6.55});
-    if (j>=14 && j<=17) {
+    if (j===14 || j===16 || j===17) {
       const colors=['#763f32','#31595b','#484460','#924b37'];
       // Each pair angled toward the window, bonnets meeting near its middle.
       for(const u of [.28,.74]) showroomCar(api,datum,face,w*u,-3.5,floor,
@@ -1334,7 +1337,7 @@ export function drawGeneralMotors(record,datum,bottom,api) {
       if (!api.light) panel(x-.16,x+.16,.51,y-.24,ivory,.49);
     }
     const pierX=.52, halfPier=.45, clear=pierX+halfPier;
-    pier(pierX,j===13 || j===14);
+    if (j!==15 && j!==16) pier(pierX,j===13 || j===14);
     if (j===19) {
       // The blank bay between Frigidaire and the doors has a lower
       // projecting panel and a deeper return beside the entrance.
@@ -1343,13 +1346,20 @@ export function drawGeneralMotors(record,datum,bottom,api) {
       ledge(w*.82,w-.07,7.12,11.77,hall.wall,.67,ash);
     }
     const words={
-      12:['WINTON ENGINES',.86],13:['TRUCKS',.7],15:['CHEVROLET',.86],
-      16:['OLDSMOBILE',.9],17:['BUICK',.62],18:['FRIGIDAIRE',.83]
+      12:['WINTON ENGINES',.86],13:['TRUCKS',.7],17:['BUICK',.62],18:['FRIGIDAIRE',.83]
     };
     if (j===14) {
-      pier(w*.52,true);
-      label(offset(face,0,clear,w*.52-halfPier),'CADILLAC',7.15,1.51,w*.41);
-      label(offset(face,0,w*.52+halfPier,w),'LA SALLE',7.15,1.51,w*.39);
+      // Three names share the long chord. PONTIAC stands next to the main entrance.
+      const [p,q]=GM_BAYS.north;
+      pier(p,true); pier(q,true);
+      label(offset(face,0,clear,p-halfPier),'CADILLAC',7.15,1.51,6.1);
+      label(offset(face,0,p+halfPier,q-halfPier),'LA SALLE',7.15,1.51,5.8);
+      label(offset(face,0,q+halfPier,w),'PONTIAC',7.15,1.51,6);
+    } else if (j===16) {
+      const [start,p]=GM_BAYS.south;
+      pier(p,true);
+      label(offset(face,0,start,p-halfPier),'CHEVROLET',7.25,1.51,5.7);
+      label(offset(face,0,p+halfPier,w),'OLDSMOBILE',7.25,1.51,5.9);
     } else if (words[j]) {
       // Center the raised name on the clear panel between the piers.
       const [name,width]=words[j];
@@ -1409,6 +1419,52 @@ export function drawGeneralMotors(record,datum,bottom,api) {
     }
   }
 
+  // T-4634. The main entrance below the tower (GM.md, "The main entrance"): the lobby's end
+  // wall stands through the showroom front, six pale round-headed fins rise from the walk
+  // through the canopy, tall glass runs between them and GENERAL MOTORS stands in one line on the roof.
+  function mainEntrance(face,y) {
+    const {xy,w,ledge}=face, d=1.5, low=6.9, step=w*.152;
+    ledge(0,w,low,y,lobby.wall,d);
+    const front=offset(face,d), {panel}=front;
+    front.ledge(0,w,y-2.05,y+.16,hall.wall,.16,ash);
+    front.ledge(0,w,y-.12,y+.16,silver,.3,nickel);
+    for (let i=0;i<5;i++) {
+      const c=w/2+(i-2)*step, r=step*.33;
+      panel(c-r,c+r,low,y-4.7,black,.05);
+      // Shallow pleats in the head wall over each window.
+      if (!api.light) for (const s of [-1,1]) panel(c+s*r*.52-.05,c+s*r*.52+.05,y-4.55,y-2.05,bronze,.05);
+      if (!api.light) for (const z of [low+1.7,low+3.6]) panel(c-r,c+r,z,z+.08,nickel,.08);
+    }
+    const n=api.light ? 3 : 6, half=.46, high=y-3.1;
+    for (let i=0;i<6;i++) {
+      const c=w/2+(i-2.5)*step;
+      const arc=(s,k)=>[c-half*s*Math.cos(Math.PI*k/n),.1+.62*s*Math.sin(Math.PI*k/n)];
+      // The head rounds over in two short steps above the shaft.
+      const rows=[[1,.03],[1,high],[.8,high+.38],[.34,high+.62]];
+      for (let m=1;m<rows.length;m++) for (let k=0;k<n;k++) {
+        const [s0,y0]=rows[m-1], [s1,y1]=rows[m];
+        const p=[...arc(s0,k),y0], q=[...arc(s0,k+1),y0], u=[...arc(s1,k),y1], v=[...arc(s1,k+1),y1];
+        for (const [x,out,z] of [p,q,v,p,v,u]) api.vertex(front.xy(x,out),datum+z,ivory);
+      }
+    }
+    // Its canopy, deeper than the one over the showrooms, on the same red edge.
+    ledge(-.4,w+.4,6.55,6.9,red,4.1,bronze);
+    ledge(-.4,w+.4,6.68,6.88,silver,4.13,nickel);
+    // Three pairs of doors, one between each two of the middle fins.
+    ledge(w/2-1.5*step,w/2+1.5*step,.05,3.4,silver,1.02,nickel);
+    const vestibule=offset(face,1.02);
+    for (let i=-1;i<2;i++) for (const s of [-1,0]) {
+      const x=w/2+i*step+s*1.04;
+      vestibule.panel(x+.03,x+1.01,.2,3.02,glass,.04);
+      vestibule.panel(x+.03,x+1.01,.2,.4,nickel,.07);
+      if (!api.light) vestibule.panel(x+.11,x+.93,1.06,1.13,silver,.08);
+    }
+    const sign=offset(front,-.35), room=w*.94, mid=w*.535;
+    for (const z of [y+.16,y+2.12]) sign.ledge(w*.03,w*.97,z,z+.12,black,.2,bronze);
+    label(offset(sign,0,w*.03,mid-.35),'GENERAL',y+.28,1.95,mid-.35-w*.03);
+    label(offset(sign,0,mid+.35,w*.03+room),'MOTORS',y+.28,1.95,w*.03+room-mid-.35);
+  }
+
   around(lobby.pts,(a,b,j)=>{
     const face=frame(a,b), {w,ledge,panel}=face, y=lobby.height_m;
     api.strip(a,b,datum+lobby.base_m,datum+y,lobby.wall);
@@ -1425,47 +1481,77 @@ export function drawGeneralMotors(record,datum,bottom,api) {
       }
     }
     ledge(.12,w-.12,11.32,11.54,silver,.46,ash);
-    if (j===2) ledge(.26,w-.26,y-.42,y+.53,red,1.05,bronze);
+    if (j===2) mainEntrance(face,y);
   });
   api.slab(lobby.pts,datum+lobby.height_m,lobby.roof);
 
-  const bands=[tower.base_m,26.8,45.6,tower.height_m];
-  const centre=mix(tower.pts[0],tower.pts[2],.5);
-  for (let i=0;i<3;i++) {
-    const lo=bands[i], hi=bands[i+1], pts=tower.pts.map(p=>mix(p,centre,i*.029));
+  // T-4634. The tower in the guide's p. 51 view and two Keystone stereographs (GM.md, "The
+  // tower"): a base, a tall core with four pale ribs up each broad face, a middle panel that
+  // stops short of the head, shoulders at either end at about three quarters of the height,
+  // and the initials standing nearly as wide as the core.
+  const [t0,t1,t2,t3]=tower.pts, crest=tower.height_m;
+  const plan=(s,v0,s1=s,v1=v0)=>[[s,v0],[1-s1,v0],[1-s1,1-v1],[s,1-v1]].map(([u,v])=>mix(mix(t0,t1,u),mix(t3,t2,u),v));
+  function block(pts,lo,hi,face) {
     around(pts,(a,b,j)=>{
-      const face=frame(a,b), {w,ledge}=face;
       api.strip(a,b,datum+lo,datum+hi,tower.wall);
-      for (let k=1;k<=3;k++) {
-        const x=w*k/4, r=w*.067;
-        ledge(x-r,x+r,lo,hi-.21,nickel,.31,bronze);
-        if (!api.light) for (const t of [-.85,.85]) {
-          const c=x+t*r;
-          ledge(c-.08,c+.08,lo,hi-.21,silver,.39,ash);
-        }
-      }
-      ledge(0,w,hi-.21,hi,silver,.44,nickel);
-      if (j===1 && i===0) {
-        ledge(0,w,hi-2.64,hi-.32,black,.55,shade);
-        label(offset(face,.55),'BODY BY FISHER',hi-2.16,1.33,w*.93,ivory);
-      }
-      if (i===2) {
-        const track=offset(face,j===2 ? -4.2 : -1.52), span=w*(j%2 ? .84 : .54);
-        track.ledge((w-span)/2-.1,(w+span)/2+.1,hi,hi+.16,black,.34,bronze);
-        // Rear stanchions and paired horizontal carriers behind the
-        // rooftop initials. Keep the four existing letter faces clear.
-        if (!api.light) {
-          const rear=offset(track,-.14);
-          for(const u of [-.43,-.15,.15,.43]) {
-            const x=w/2+span*u;
-            rear.ledge(x-.058,x+.058,hi,hi+4.26,nickel,.085);
-          }
-          for(const y of [1.05,3.67])rear.ledge((w-span)/2,(w+span)/2,hi+y,hi+y+.11,nickel,.09);
-        }
-        label(track,'GM',hi+.16,4.49,span);
-      }
+      face?.(frame(a,b),j);
     });
     api.slab(pts,datum+hi,tower.roof);
   }
+  // A pale rib between two black grooves.
+  function rib(face,x,r,lo,hi,d) {
+    face.panel(x-r-.2,x+r+.2,lo,hi+.12,black,.03);
+    face.ledge(x-r,x+r,lo,hi,silver,d,nickel);
+    if (!api.light) face.ledge(x-r*.38,x+r*.38,lo,hi+.3,ivory,d+.13,ash);
+  }
+  const cap=(face,hi,tint=silver)=>{
+    face.ledge(0,face.w,hi-.3,hi,tint,.2,nickel);
+    if (!api.light) face.ledge(0,face.w,hi-.85,hi-.66,gold,.13,bronze);
+  };
+  const baseTop=23.6, shoulder=41, panelTop=45.6;
+  block(plan(0,0),tower.base_m,baseTop,(face,j)=>{
+    const {w,ledge}=face, n=j%2 ? 3 : 5;
+    for (let k=0;k<n;k++) rib(face,w*(k+.5)/n,.36,tower.base_m,baseTop-.95,.3);
+    if (j===1) {
+      ledge(0,w,baseTop-2.72,baseTop-.36,black,.55,shade);
+      label(offset(face,.55),'BODY BY FISHER',baseTop-2.2,1.33,w*.93,ivory);
+    }
+    cap(face,baseTop,red);
+  });
+  for (const pts of [plan(.012,.1,.87,.1),plan(.87,.1,.012,.1)]) block(pts,baseTop,shoulder,(face,j)=>{
+    const {w}=face;
+    if (j%2) for (const t of [.26,.5,.74]) rib(face,w*t,.3,baseTop,shoulder-.9,.28);
+    cap(face,shoulder);
+  });
+  block(plan(.13,.025),baseTop,crest,(face,j)=>{
+    const {w,ledge}=face;
+    if (j%2) for (const t of [.2,.4,.6,.8]) rib(face,w*t,.3,baseTop,crest-.9,.28);
+    else {
+      for (const t of [.07,.93]) rib(face,w*t,.42,baseTop,crest-.9,.42);
+      // The middle panel stands forward, with its own shoulders and head.
+      ledge(w*.2,w*.8,baseTop,panelTop,tower.wall,.62,nickel);
+      ledge(w*.2,w*.8,panelTop-.3,panelTop,silver,.76,nickel);
+      const front=offset(face,.62);
+      for (const t of [.29,.5,.71]) rib(front,w*t,.42,baseTop,panelTop-.8,.3);
+      for (const t of [.29,.5,.71]) rib(face,w*t,.42,panelTop,crest-.9,.42);
+    }
+    cap(face,crest,red);
+  });
+  // The initials stand on a frame round the roof, facing all four ways.
+  around(plan(.13,.025),(a,b,j)=>{
+    const face=frame(a,b), {w}=face, high=5.5;
+    const track=offset(face,j%2 ? -1.05 : -.55), span=w*(j%2 ? .76 : .8);
+    track.ledge((w-span)/2-.1,(w+span)/2+.1,crest,crest+.2,black,.34,bronze);
+    // Rear stanchions and paired carriers behind the letters.
+    if (!api.light) {
+      const rear=offset(track,-.14);
+      for(const u of [-.43,-.15,.15,.43]) {
+        const x=w/2+span*u;
+        rear.ledge(x-.058,x+.058,crest,crest+high-.2,nickel,.085);
+      }
+      for(const y of [1.2,4.5])rear.ledge((w-span)/2,(w+span)/2,crest+y,crest+y+.11,nickel,.09);
+    }
+    label(track,'GM',crest+.2,high,span);
+  });
 }
 

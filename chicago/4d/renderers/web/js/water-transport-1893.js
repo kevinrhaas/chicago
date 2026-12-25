@@ -48,18 +48,23 @@ function boardingPlace(g,site,level,out,light) {
       g.oval(point(x,high+1.21,z),[.23,.23,.23],cream);
     }
   }
-  // Painted tariff board above the path. Text follows the round trip
-  // fare, while the typography and structure are reconstructed.
-  const x=b-1.28;
+  // Official Views, plates 43 and 45, show no frame across either
+  // landing: only the quay, its posts and, at the Woman's Building, two
+  // white tents. So the tariff stands on a low painted board beside the
+  // walk, lettered on both faces. The round trip fare is Flinn's; the
+  // board, its place and its lettering are reconstructed.
+  const x=b-1.28, side=4.1;
   for(const sign of [-1,1]) {
-    box(x,high+1.63,sign*2.13,.18,3.26,.18,green);
-    rail('sign',x-.11,x+.11,sign*2.13,high+3.26);
+    box(x,high+1.2,side+sign*.93,.1,2.4,.1,green);
+    rail('sign',x-.07,x+.07,side+sign*.93,high+2.4);
   }
-  box(x,high+2.79,0,.18,.76,4.53,green);
-  box(x,high+3.24,0,.37,.14,4.78,cream);
-  const face=(color,...pts)=>g.quad(...pts.map(([u,y,z])=>point(x-.103-z,y,u)),color);
-  lettering(face,'ELECTRIC BOATS',0,high+2.83,0,3.67,.254,cream,'roman');
-  lettering(face,'ROUND TRIP 50¢',0,high+2.52,0,2.23,.18,cream);
+  box(x,high+1.95,side,.06,.62,1.76,cream);
+  box(x,high+2.29,side,.14,.06,1.96,green);
+  for(const turn of [1,-1]) {
+    const face=(color,...pts)=>g.quad(...pts.map(([u,y,z])=>point(x-turn*(.033+z),y,side+turn*(u-side))),color);
+    lettering(face,'ELECTRIC BOATS',side,high+2.02,0,1.56,.118,green,'roman');
+    lettering(face,'ROUND TRIP 50¢',side,high+1.8,0,1.05,.086,green);
+  }
 
   const slope=u=>high+(low-high)*(u-b)/(c-b);
   const count=landing.steps?7:1;

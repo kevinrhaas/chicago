@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // T-4609. reach-1933.js: every piece in reach is drawn, once, with its own place and colour;
-// nothing outside it is; and a strip's draw range covers everything near the eye.
+// nothing outside it is; and a strip's draw range covers everything near the eye. T-4637: a far
+// tile loses only the pieces under half a pixel, and only while the view draws it.
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ register('data:text/javascript,' + encodeURIComponent(`export function resolve(s
   return next(s,c);
 }`), import.meta.url);
 const T = await import(three);
-const { ReachField, nearRange, STEP_M, REACH_CAP_M, reachOf } = await import(web + 'js/reach-1933.js');
+const { ReachField, nearRange, farPieces, farCity, PIECES_FROM_M, PIECE_PX, STEP_M, REACH_CAP_M, reachOf } = await import(web + 'js/reach-1933.js');
 const eyeAt = (x, y, z) => { const c = new T.PerspectiveCamera(); c.position.set(x, y, z); c.updateMatrixWorld(); return c; };
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 
@@ -78,6 +79,64 @@ for (const indexed of [false, true]) {
     strip.onAfterShadow(); assert.equal(g.drawRange.count, Infinity);
   }
   strip.onBeforeRender(null, null, eyeAt(300, 700, 2000)); assert.equal(g.drawRange.count, 9000, 'the whole strip from the air');
+}
+
+// --- farPieces: walls, a dome of small triangles, and three thousand letters on them.
+{
+  const tile = () => {
+    const parts = [], P = [];
+    const put = (g, w, x, y, z) => {
+      const q = (g.index ? g.toNonIndexed() : g).translate(x, y, z).attributes.position.array;
+      parts.push({ from: P.length / 3, to: (P.length + q.length) / 3, w }); P.push(...q);
+    };
+    put(new T.PlaneGeometry(60, 12, 40, 8), Infinity, 0, 6, 0);
+    put(new T.SphereGeometry(8, 60, 30), Infinity, 0, 14, -10);
+    for (let i = 0; i < 3000; i++) put(new T.PlaneGeometry(.1 + rnd() * .9, .1 + rnd() * .9), 0, rnd() * 60 - 30, rnd() * 12, .05);
+    for (const part of parts) if (!part.w) { const xs = [], ys = []; for (let v = part.from; v < part.to; v++) { xs.push(P[v * 3]); ys.push(P[v * 3 + 1]); } part.w = Math.sqrt((Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys))); }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    return { mesh: new T.Mesh(g, new T.MeshBasicMaterial()), parts, n: P.length / 3 };
+  };
+  const { mesh: hall, parts, n } = tile(), whole = hall.geometry;
+  hall.position.set(1900, 0, 3000); hall.updateMatrixWorld(true);
+  assert.ok(farPieces(hall, { light: true }), 'worth an index');
+  assert.ok(!farPieces(hall, { light: true }), 'once only');
+  const seen = (d) => {
+    const camera = new T.PerspectiveCamera(62, .5, .1, 8000);
+    camera.position.set(1900, 6, 3000 + d); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    hall.onBeforeRender(null, null, camera);
+    const { start, count } = whole.drawRange;
+    const list = whole.index ? new Set(whole.index.array.slice(start, start + count)) : null;
+    hall.onAfterRender();
+    assert.equal(whole.index, null, 'as it was built again after the draw');
+    assert.equal(whole.drawRange.count, Infinity);
+    return list;
+  };
+  assert.equal(seen(PIECES_FROM_M - 5), null, 'the whole hall from near by');
+  let fewer = Infinity;
+  for (const d of [310, 700, 1500, 3000]) {
+    const list = seen(d), px = 780 / 2 / Math.tan(31 * Math.PI / 180);
+    let left = 0;
+    for (const { from, to, w } of parts) {
+      const pixels = w * px / d;
+      if (Math.abs(pixels - PIECE_PX) < .02) continue; // on the line
+      for (let v = from; v < to; v++) assert.equal(list.has(v), pixels > PIECE_PX, `a piece of ${pixels.toFixed(2)} px from ${d} m`);
+      if (pixels < PIECE_PX) left++;
+    }
+    assert.ok(list.size <= fewer && list.size >= 12360, 'the walls and the dome stay, and fewer letters with distance');
+    fewer = list.size;
+    if (d >= 1500) assert.ok(left > 800, 'the small letters go');
+  }
+  const [hit] = new T.Raycaster(new T.Vector3(1900, 6, 5000), new T.Vector3(0, 0, -1)).intersectObject(hall);
+  assert.ok(hit && hit.faceIndex < n / 3, 'a tap still meets the hall as built');
+  let gone; whole.addEventListener('dispose', () => { gone = whole.index; }); whole.dispose();
+  assert.ok(gone, 'its index is handed over when the hall goes');
+  // Left alone: anything indexed, clear, instanced or already ranged.
+  const { mesh: strip } = tile(); nearRange(strip, 300);
+  assert.ok(!farPieces(strip));
+  const { mesh: glass } = tile(); glass.material.transparent = true;
+  assert.ok(!farPieces(glass) && !farPieces(new T.Mesh(new T.SphereGeometry(8, 60, 30), new T.MeshBasicMaterial())));
+  assert.equal(farCity([tile().mesh, strip, glass], true), 1);
 }
 
 // --- In the city: from the default arrival the phone draws no step, fence, lamp or shed.

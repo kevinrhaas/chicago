@@ -84,6 +84,8 @@ Run `python3 tools/build_fair_context_1933.py --check` and `node tools/test_hall
 
 The [day and night pair on printed p. 26](https://archive.org/details/officialguideboo00centu/page/26/mode/1up) shows eight narrow vertical openings under a projecting fascia above the three entrances. The side fixtures stand clear of the wall. The section of the fascia, heights of the lamps and spacing of the uprights are estimates. Compare from E 1963, N −2416, yaw 114°, pitch 9°.
 
+T-4635. The Newberry's postcard [Entrance Administration Building](https://collections.newberry.org/archive/-2KXJ8ZSG0LM0L.html) (`newberry_administration_1933`) shows the same front in daylight. It corrects the count to seven openings, with the three doors in the middle ones. The windows are sunk between splayed pale fins under a stepped dark lip. Above the lip a pale strip stands over each window with dark panels between. A tall fluted light pylon with a stepped foot, a disc and two bent ribs stands on each plain side wall. Reading lengths along the wall from its changing height in the card gives each side panel about 16.5% of the front. On the mapped width of 36.5 m the bays are then 3.5 m, the lip stands at about 11.35 m and the pylons at about 10.4 m. The 1.25 m depth of the windows, the profile of the fins and the pylons' projection are estimates. The guide's words, blue and yellow with a silver entrance, set the colors. `renderers/web/js/administration-1933.js` draws it.
+
 ## Additional photograph comparisons
 
 See the [museum campus](MUSEUM-CAMPUS.md), the [Foods, Dairy and Illinois exhibits](ISLAND-EXHIBITS.md), and the [international pavilions](INTERNATIONAL.md) for the individual camera positions, approaches, elevations and differences between the drawings and photographs.
