@@ -477,7 +477,8 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=(),
     # T-4634: no brick border round Chrysler's pool; the prints show pale paving up to its coping.
     pool = unary_union([Polygon(p['pts']) for d in context['fair_districts'] for b in d['buildings']
                         if b['id'] == 'chrysler_pool_1933' for p in b['parts']])
-    inner = whole.union(pool).buffer(-.42, join_style='mitre', mitre_limit=2)
+    # A fair with no such pool keeps its walks exactly as they were compiled before.
+    inner = (whole if pool.is_empty else whole.union(pool)).buffer(-.42, join_style='mitre', mitre_limit=2)
     finishes = {'edging': whole.difference(inner)}
     finishes.update({k: v.intersection(inner) for k, v in plans.items()})
     finishes.update(planks)
