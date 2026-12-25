@@ -389,7 +389,7 @@ for (const tier of ['full', 'balanced', 'light']) {
   const near = (e, n) => cells.get(`${Math.floor(e / CELL)},${Math.floor(n / CELL)}`) ?? [];
   const doors = createStreetDoors({ near, along: fc.alongChain });
   const indoors = ([e, n]) => near(e, n).some((r) => within(r, e, n));
-  const places = { 'South Water and LaSalle': { e: 470, n: 8 }, 'the Court House': { e: 580, n: -408 }, 'the West Side': { e: -800, n: -500 }, 'the North Side': { e: 700, n: 900 } };
+  const places = { 'South Water and LaSalle': { e: 470, n: 8 }, 'Franklin at South Water': { e: 203, n: 4 }, 'the Court House': { e: 580, n: -408 }, 'the West Side': { e: -800, n: -500 }, 'the North Side': { e: 700, n: 900 } };
   const townWith = (d) => createTownCrowd({ streets, hour: () => 14.5, date: () => '1871-07-15', people: inside.people, tier: () => 'full', doors: d });
   const plain = townWith(null), housed = townWith(doors);
   for (const [name, at] of Object.entries(places)) {
