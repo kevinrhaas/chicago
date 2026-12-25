@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {fairLight,fountainPhase} from './fair-lighting-1933.js';
 
 export function adlerLamp({pole,taper,light}) {
-  const n=light?8:16;
+  const n=light?12:16;   // T-4572: was 8 on Light
   pole(0,0,0,.45,.085,'#77786e',.87,n);
   pole(0,0,.45,.025,.081,'#878579',.91,n);
   taper(0,0,.475,.352,.061,.061,1.98,'#faedcf',n,0,0,false);

@@ -135,6 +135,9 @@ export function patternMaterials(THREE, { size, depth, data, marble, parquet, ca
       const key = (scan?.key ?? '') + '+t4086-repeat' + (finish ? '+hotel-' + finish : '');
       const patch = shader => {
         scan?.patch(shader);
+        // a printed face (parquet strips, a carpet, a stencil) keeps its boards whole: the lengths
+        // a plain floor's boards are cut to (surfaces.mjs LENGTHS) would cross the print
+        shader.fragmentShader = shader.fragmentShader.replace('if ( vIMLaid > 0.9 )', 'if ( vIMLaid > 0.9 && vRepeat.z < 0.5 )');
         const dye = stone ? marbleFloor(shader, marble) : wood ? parquetFloor(shader, parquet)
           : rug ? fittedCarpet(shader, carpet) : plainRepeat;
         if (wood || stone) {
