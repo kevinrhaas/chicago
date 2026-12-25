@@ -10691,5 +10691,20 @@ step "1933 hall borders, hedges and beds keep off walks, doors and stands (T-460
 step "1933 Greyhound lanes are clear of every wall, post and planting along both circuits (T-4575, T-4608)" \
   node tools/test_bus_service_1933.mjs
 
+# T-4310 (People H25): the coachman's underarm with his arms raised (CPU, about 7 s). Raised forward
+# and out to the side, elbow straight and bent, nothing that lay under the livery coat at bind (his
+# skin, his shirt) shows at either armpit by more than 8 mm2 at LOD0 (human-pits.js CAP sinks the
+# skin over the shoulder under a close-cut coat). LOD1 is reported. Added at the end to keep earlier
+# steps in their --part k/N slots.
+step "The coachman's underarm with his arms raised forward and out to the side: nothing under his livery coat shows at either armpit by more than 8 mm2 up close (T-4310)" \
+  node tools/qa_human_underarm_raise.mjs --check
+
+# T-4579: the 1835 town's buildings are walked into in the page: each planned from its exteriors
+# record by early.mjs on the worker, placed where buildings.js draws its model (footprint.centre_uv,
+# the plan's front on the GLB's -z), and furnished. Added at the end to keep earlier steps in their
+# --part k/N slots.
+step "The 1835 buildings open to walk into, each placed on its own model and furnished (T-4579)" \
+  node --test tools/test_interiors_early_entry.mjs
+
 check_summary
 exit $CHECK_FAILED

@@ -201,7 +201,8 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   const makeGait = (id, age) => {
     if (!walk) return null;
     try {
-      const gait = createHumanGait({ id, scene: root, profile: { sex: skirt ? 'female' : 'male', age, skirt } });
+      // T-4316: one walk baked for every body of this kind, so the population's step, not a person's.
+      const gait = createHumanGait({ id, scene: root, profile: { sex: skirt ? 'female' : 'male', age, skirt }, ownStep: false });
       return gait?.bound ? gait : null;
     } catch { return null; } // A non-contract skeleton still draws its own clip.
   };

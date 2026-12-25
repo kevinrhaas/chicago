@@ -531,6 +531,32 @@ outbuilding and log house and the fort's eight buildings, among them the barrack
 officers' and commanding officer's quarters, both blockhouses and the magazine, and the
 Kinzie house.
 
+**Walked into (T-4579, 2026-12-24).** In 1835 the page enters every building whose record has
+a street door on a floor, as 1871's and 1904's are entered: `main.js` reads
+`interiors/exteriors/1835.json` (published since T-4579) and hands `interior-entry.js` one row
+per building drawn in the town, `{ early: { ex } }`, with no context kit (`contextRows: false`).
+The entry worker plans it there with `generateEarlyPlan` (`interiors/lib/early-entry.mjs`),
+then walks, assembles and furnishes it as an authored plan, 40 m out as everywhere else.
+
+- **The frame.** The exteriors' plan frame (x = u - cx, z = cy - v) is the GLB's translated
+  only, never mirrored (unlike 1904's shells): the tool now writes each footprint's
+  `centre_uv`, and `earlyRecord()` places the plan by the matrix buildings.js draws the model
+  with, refusing one drawn mirrored or tipped. `tools/test_interiors_early_entry.mjs` checks
+  every footprint corner of both scenes lands in its sidecar's box and every front door on its
+  front, and plans a sample of 1835 with doors and parts.
+- **Several parts.** A compound building (T-4108) is held by its parts' own outlines, and the
+  model and ground are cut one box a part.
+- **The door.** The entry hangs its own leaf (the house-doors layer does not draw 1835's
+  doors as leaves) and names it Front door or Back door.
+- **The pieces.** Eleven 1835 pieces draw a 3D model on computers (`models.json`, files
+  `generated/1835/`, hosted with the collection): the Art Institute's Windsor side chair
+  (1952.922), which replaces the drawn Windsor whose front supports stopped short of its arms,
+  and ten drawn pieces, `<kind>_d1835` (barrel, desk, dresser, high stool, long table, settle,
+  sideboard, plain table, water pail, wood box). The Met chest of drawers (34.100.10) ran out of
+  memory on the L4 and stays procedural until it is made.
+- **Not yet.** The Lake House frame (`hotel_under_construction`) stays shut; people are not
+  drawn indoors; 1812 joins on its own (the same path, switched on by its year).
+
 ## Buildings of several parts (T-4108)
 
 A building drawn as a main body with wings (a tavern's rear ell or cross wing, a log
@@ -1064,6 +1090,25 @@ Acceptance: "Every window of the slice reads correctly from both sides in the cr
   shadow of the furniture, a partition of an L-shaped room or the buildings across the street.
   The page draws the patches with the rooms' own light (T-4072, `interiors/lib/lit.mjs`), and
   the probe grid takes their flux into its rooms' bounce: one daylight path, not two.
+- **Sun shafts** (Kevin 2026-12-24, "keep at it with the interiors"; every critic since T-4075
+  called the rooms' daylight flat). `daylight.mjs sunShafts` sweeps each sunlit window's glass
+  (the rectangle its panes span) along the sun until each corner reaches its room's floor or
+  leaves by a wall, capped at `SHAFT.max_m` (24 m). Where the sun leaves the room by a wide
+  opening (a plan portal `open`, or a gallery's `void` over its `SHAFT.rail_m` front), the band
+  of the glass that clears it carries on to the next room's floor or outline, so a gallery
+  window's light crosses the church. It answers one buffer a level: each prism's four sides,
+  with `along` (0 at the glass, 1 where the light lands), `across` (0 and 1 on a side's long
+  edges) and `gain` (the upright sides of a row of windows are dimmed by the root of the row's
+  count, so a row seen along its length does not stack to white). `lit.mjs stageShaft` draws
+  them as faint additive air in the key light's hue, not tone mapped (`SHAFT_OUT`: the eye's
+  exposure opens by stops in a dim room, and air scaled by it burned out), less the glass's and
+  a hotel's blinds' share and scaled by the hour's `sunK`. A side fades in from the glass, out
+  where the light lands, to nothing at its long edges and edge on, and thins at the eye and far
+  off, so a beam reads soft and never as a box. The shafts are built with the hour's patches a
+  window a slice (`projectingShafts`), committed with them, shown on the levels in view and
+  counted with the sun's draws (one a level). They add no light to the rooms: the patches and
+  the grid already carry all the sun that comes in. They take no shadow of furniture, of a
+  column or of an L-shaped room's partition, and they hop one opening only.
 - **Both sides.** `windowViews` in `interiors/lib/critic.mjs` reads each window from the street
   (the painted opening) and from the room (the window `assemble.mjs` drew), and `checkAnchors`
   lists at each anchor the windows of the rooms it stands in and looks into, and refuses a
@@ -1319,6 +1364,24 @@ normal and roughness from the materials library (`interiors/materials/library.js
   T-4056's kit allowance of 40 MiB (phone, Chromebook, shared) and 80 (desktop), which nothing
   here raises (`tools/test_interiors_surfaces.mjs`). The trim sheet and the dressing arrays are
   not loaded by the page.
+- **The boards, dealt (T-4529).** The pine scan is thirteen boards across its two metres
+  (`surfaces.mjs BOARDS`: joints every 78.8 of 1,024 rows, measured on its relief), each running
+  the whole tile, so a floor repeated the same boards knot for knot every two metres each way.
+  The shader counts the boards across the grain and gives each one of the scan's thirteen at its
+  own start along the grain; colour, relief and roughness move together and are read with the
+  unshuffled UVs' gradients (`textureGrad`), so no coarse seam runs along a joint. The hotels'
+  parquet (`batched.mjs`) swaps the first `vIMUv / uIMTile` for its own strip, as before.
+- **A placed piece (T-4529).** An instanced draw starts each instance at its own place in the
+  scan (from where it stands; a whole number of boards across the grain), so the chairs round a
+  table are not copies of one piece of wood; a `textile` piece scales its UVs with its instance,
+  so a rug's weave keeps its size on a rug of any size.
+- **Grain along the member (T-4529).** `models.mjs` knows which roles are wood (`GRAIN_CLASSES`)
+  and lays the scans' grain (u) along every member: a box along its longest side (`board`), a
+  turning up its axis, a hoop or a round top's edge round it, the show-wood rim of a padded back
+  round the rim. A narrow member is centred on one board of the pine scan, so no joint line runs
+  down a leg; a wide top is glued up of boards. Flat lathe bands (round tops, seats, lids) lie
+  in their own plane, a cushion's boxing and a soft cloth's skirt are laid by their own length:
+  no triangle of the kit is left without area in its texture (3,847 were; `test_interiors_surfaces`).
 - **The dressing's materials.** Every material the dressing kit names is in the library: the
   21 it wanted, textiles first, are painted (`tools/interior_procedural.py`, deterministic,
   seeded, graded reconstructed, under `textures/camp_1812_pbr/`'s project terms) and held to
@@ -1459,6 +1522,59 @@ room-hours a notched room's patches carry up to 1.10 of it, daylight.mjs's state
 well as in: with two buildings held, 1.34 MiB on top of the 1871 phone profile's 918.7 MiB is
 920.0 MiB of its 925 MiB ceiling. Inside, T-4070 lets go 0 to 12.9 MiB of the street's pictures
 by stand; at the stands where it lets go nothing (the front rooms) the light's 1.34 MiB still fits.
+### Glass, mirrors and metal that answer a moving eye (handover A4, 2026-12-24)
+
+Until now every furnished thing that is not wood, plaster, brick, iron or cloth was drawn as tinted
+linen (the model kit's stand-in), and a decor painter's brass as tinted plaster: a brass
+candlestick, a looking glass and a goblet all had the weave and the matt response of cloth. In
+1871 a face may now carry a **finish**, a byte a vertex (`ipFinish`, `interiors/lib/finish.mjs`):
+
+| finish | carried by | what `lit.mjs` does with it |
+|---|---|---|
+| glass | a role that wants `bottle_glass` (bottles, a hotel table's goblets) | near-polished, the room behind it read off the room's reflection probe along the line of sight bent a little into the glass (no refraction pass), darker by the glass's colour and toward its edges, a highlight |
+| polished metal | `brass`, `copper`, `tinplate`; a painter's brass on the plaster class; the hotels' brass gas fittings (the material's `userData.ipFinish`) | metal: no diffuse light, the probe reflected in the metal's own colour, a highlight |
+| painted iron | a role or a painter's face in the `cast_iron` class; the bank counter's bronzed and black iron | smooth paint in its own tint (the casting's texture is taken off) at roughness 0.42: a broad soft sheen |
+| silvered plate | `mirror_glass` (1871's looking glass) | a metal of a plate's reflectance at roughness 0.03 showing the room's probe, held near the room's own light, no highlight of its own |
+| glaze | `porcelain`, `earthenware`, `marble` | a smooth dielectric: its own colour and a soft reflection of the window |
+| pane | a furniture role in the `glass` class (a show case's plates) | the windows' film as before, but the room's windows may show in it, and a highlight |
+
+- **Nothing is added to a frame.** No draw, pass, texture or uniform: the byte rides the geometry
+  that has a finish (the model kit's shared geometry, the building's own batches) and a geometry
+  without it reads 0 and is shaded exactly as before, which is how the other years are left alone
+  (`createModelKit(..., { finishes })` is asked only where the room library's year is 1871; the
+  painters that set it are 1871's). The stand-in's weave (colour and relief) is taken off a finished
+  face: its colour is its tint over the layer's mean, read from the layer's smallest mip.
+- **The highlight** comes from the probe grid's first-order terms, which the irradiance lookup
+  already holds: the way most of a point's light comes and how directed it is (a directional light
+  of irradiance E has first-order terms 0.4886 E), seen in the finish's lobe about the reflected
+  ray, never tighter than `GLINT.source_n` (4, about 33 degrees to half: a window or a row of shaded
+  flames is not a point, and the kit's turned pieces have six or eight sides, on which a tight spark
+  showed from almost nowhere). It is a soft sheen on the side of a piece that faces the light,
+  which moves over it as the eye moves and dies where the light is even. Each finish has a gain
+  (`RESPONSE[finish].glint`: a dielectric reflects a twenty-fifth of what a metal does). It is an estimate of where
+  the light is, not a lamp's image: where two lamps balance it stands between them.
+- **The reflection** is the room's box-projected probe (four texels a face): a soft picture of the
+  room's walls and windows that moves coherently as the eye steps sideways. T-4075's cap (1.5 times
+  the room's mean light, which stopped a milky sheen on matt boards) stays for plain faces; a
+  finish may show the window up to `RESPONSE[finish].reflects` times the mean.
+- **A looking glass is not an opening.** The probe holds a window as a patch of sky, and a clean
+  plate facing one showed a rectangle of sky on the wall (the first pictures: it read as a small
+  window). The plate is held to 2.5 times the room's mean light and 30% of what it shows is the
+  room's own even light at half (`MIRROR_HAZE`, an old plate's bloom): a pale glass that brightens
+  and cools toward the windows as the eye moves, with no detail that could be read as a second room.
+- **Turned pieces are rounded** where they have a finish (`models.mjs` `rounded`): facets that meet
+  within fifty degrees share a normal, so a highlight slides instead of jumping facet to facet.
+- **The hotel table's goblets** are two pressed-glass goblets in the `hotel_dishes` model (role
+  `glass`, the same draw as the dishes).
+
+All of it is `reconstructed` (L-1871-glass-interiors): the numbers are ordinary ones for the
+materials, and no record read here measures a finish in 1871. Not done: the lamp shades
+(`lamp-draw.mjs` draws them unlit; a frosted shade that takes the room's light when out, and a
+chimney that shows the flame through clear glass, would need the same byte on its two draws); the
+downloaded furniture's own materials (a GLB keeps its photograph's baked look); gilt frames, the
+works' polished steel and the cast-iron lamp rods outside the hotels; refraction of the street
+through window glass.
+
 ## The street through openings (T-4070)
 
 The ticket: "Draw the street only through windows and open doors; release distant exterior
@@ -1895,12 +2011,40 @@ blinds. The lighting model treats 15 percent of the daylight transmitted
 by the hotel windows as diffuse. This fraction is an estimate.
 
 The reading rooms have open bookcases, library tables and upholstered
-seats. Each dining table has serving dishes. At Palmer, bound print
-stands in for the news sheets. The letter press and ledgers in the
-telegraph office suggest clerical work. The telegraph key is missing.
-At Tremont, the two named businesses display clothing and millinery
-supplies. The other four shops show examples of stock. Their tenants
+seats. Each dining table has serving dishes. The letter press and
+ledgers in the telegraph office suggest clerical work. The telegraph
+key is missing. At Tremont, Beers displays clothing and Emerson hats
+and caps. The other four shops show examples of stock. Their tenants
 and trades remain unknown.
+
+Eight rooms are laid out by hand so that each shows its use without a
+label (the T-4088 follow-up of 2026-12-24). At Palmer: the office
+(marble-topped counter, register, bell, key rack, safe, trunks), the
+news stand (papers in piles and over sticks, weeklies, books), the
+ticket office (a barred screen with two openings, ticket case,
+time-tables) and the barber (four chairs before tall glasses, shelves
+of bottles and mugs, a mug rack, a striped pole at the door). The
+barber's glasses are painted plates, not mirrors. At
+Tremont: the oyster saloon (marble counter, oysters on ice, laid
+tables), Emerson's hat shelves and a fuller Dearborn Street office. At
+Sherman: the dining room laid for dinner with five sideboards. All of
+it is reconstructed. See L-1871-hotel-public-rooms-fittings.
+
+A plan module authors such a room with `authoring(levels)` from
+`interiors/lib/hotel-public-decor.mjs`. `seat` stands a kit piece on
+the floor, `raised` sets one on a counter, shelf or wall, and `fix`
+names a fixture in `plan.fixtures`. `drawHotelPublicDecor` draws the
+fixtures into the room's own batches on the `lime_plaster` and
+`grained_wood` classes, so they add no draws. Three limits apply. A
+room with any seat takes no library furniture, so the whole room must
+be authored, tables and chairs included. Dressing does not see seats or
+fixtures, so each fixture was placed clear of the wall fittings that
+dressing hangs; a change to the dressing kit can move one behind a
+fixture. Fixtures do not hold the walker off, so they sit on a seat or
+against a wall, no more than 0.3 m deep. A `counter_front` fixture
+dresses a kit `shop_counter` in walnut and leaves it inside to hold
+the walker and to keep the kind the tests look for. Paint tints are
+written as the colour wanted and carried to linear light in the module.
 
 Two phone reviews covered one view per room with eight scores per view.
 The reviewers used the same camera rule on different builds. Changes to
@@ -1950,6 +2094,27 @@ batches do not carry, and were dropped; they are now the pale plaster tinted bra
 
 See L-1871-bank-field-leiter-interiors-4091.
 
+**The review of 22 December 2026 (2026-12-24).** The vault and the two offices scored lowest
+(3.5): a small safe with no door on the desktop, a pale block on the phone (the stand-in safe
+stretched to its seat), and bare desks. `commerce-decor.mjs` now draws the great safe itself, in
+the vault's plaster batch: a japanned body on a plinth, two doors each on two great hinges, a gilt
+panel line, steel handles, the brass combination dial and the keyhole's escutcheon, sized for its
+twelve tons; its seat only keeps the walker off it. The vault is lined in iron plates, and its own
+door stands open square to the banking room's wall beside the doorway. Account books lie open on
+the president's, the cashier's and the bookkeepers' desks, ruled in red and blue with entries in
+ink, a closed ledger and an inkstand beside them; the cashier's room has a clerk's standing desk.
+In the store the bolt pieces (hollow six-sided tubes that read as chevrons, and on the second
+floor laid off the tables' ends) are replaced by cloth drawn into each floor's textile batch
+(plan `goods[]`): flat bolts stacked with their folded edges to the aisle, folded piles, muslins
+on rolls, and a length unrolled over a counter or table's edge. The counters, shelving and the
+second floor's tables (kind `walnut_table`) take a darker walnut tint, and the columns a
+dark bronze green with gilt bands. The vault, the officers' rooms and the store floors take their
+own dressing families (`vault`, `bank_office`, `drygoods_store`) without the coat, broom and bolt
+pieces. The banking room's plaster carries the marble floor's pattern, under which a tint reads
+pale and blue-grey: the counter's iron front and screen are now drawn on the fine wood (a dark
+bronze), and the vault's open door in the vault's own batch. See
+L-1871-bank-vault-store-goods-4091.
+
 ## Hotel guest floors in 1871 (T-4089)
 
 | Hotel | Guest floor | Reached by | Chambers |
@@ -1995,6 +2160,30 @@ unlit, and a taller bed headboard"):
 
 See L-1871-hotel-guest-floors-4089.
 
+Chambers that differ (Kevin, 2026-12-24: "keep at it"; stream `hotelguest`). Until now every chamber
+took the same six pieces wherever the furnisher's longest wall put them. `setOutGuestChambers(plan)`
+(`hotel-guest-floor.mjs`, called by the three hotel builders) now sets each chamber out by rule from
+its room number and writes the furniture into the plan's `seats` and what lies and stands on it
+(coverlet, bedside rug, pitcher and basin, towel, looking glass, candlestick, prints) into its
+`fittings`; the chamber's `use` names the `audience` dressing family, whose rooms bring their own
+dressing, so `dress.mjs` lays nothing over it.
+- **The bedstead** stands one of five ways, in corridor order, so neighbours never match: head to a
+  side wall by the window, head to a side wall mid-room, head to the far wall (between two windows
+  where the pier takes it, else a single bedstead in the corner), head to the corridor wall beside
+  the door, or two single bedsteads with a table between. A way that does not fit falls back to the
+  next. A chamber under 3.2 m wide takes its bed along a side wall.
+- **The rest** is drawn from a hash of the building and room id: where the washstand stands, a
+  wardrobe or a bureau (both in a chamber over 34 m²), a trunk at the bed's foot or by a wall, a small
+  table in a window's light or against a wall with its chair drawn up, a rocker turned to the window.
+- **Kept clear:** 1.15 m inside every door and the door's own width for 2.3 m into the room, the
+  folded leaf's span (`leafSpan`, one rule with `hotel-guest-decor.mjs`), the drapes' fall, and the
+  glass from anything taller than its sill. A piece is placed only if a 0.66 m way still leads from
+  the door to the front of every piece. A wardrobe stands at least two fifths of the way down its wall.
+- **Drapes and paper** go by the number too (`guestScheme`): six drape colours and four paper
+  grounds (`HOTEL_PATTERN.paper`, `paper_sage`, `paper_rose`, `paper_grey`, the house's print
+  multiplied onto another ground, three more 128 px layers a hotel).
+A single bedstead is the kit's bedstead drawn 1.0 m wide. See L-1871-hotelguest-interiors.
+
 ## Crosby's art gallery, studios and offices in 1871 (T-4087)
 
 | Floor | Rooms | What stands in them |
@@ -2019,7 +2208,7 @@ See L-1871-crosbys-upper-rooms-4087.
 
 | Place | Entrance | Rooms | Flights | Route |
 | --- | --- | ---: | ---: | --- |
-| Second Presbyterian | any of the three Wabash Avenue doors | 11 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and the lecture room. |
+| Second Presbyterian | any of the three Wabash Avenue doors | 13 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and, through a lobby off each side gallery, the half-round lecture room. |
 | St. Michael's | up five steps to the middle door | 8 | 0 | Through the vestibule under the loft into the nave between its columns, down the aisles to the side altars, through the altar rail's gate to the high altar and the sacristies either side. |
 
 The plans are written by `interiors/lib/church-1871.mjs`; `interiors/lib/church-decor.mjs`
@@ -2034,7 +2223,18 @@ Seen from inside a landmark, a street tree's outer sprays stood in its galleries
 trees' crown fit (`lay_1871_street_furniture.py`) now gives a walkable landmark's walls the
 crown's full reach, which set four trees smaller and left one out.
 
-See L-1871-church-naves-interiors-4092.
+The pews' ends are shaped (`models.json` `pew_scroll` and `pew_shoulder`, the seat builder's `ends`
+and `panel` in `models.mjs`): a scrolled arm with a pointed raised panel in the Second
+Presbyterian, a shouldered arm, a round-headed panel and a kneeling board in St. Michael's. The
+plain `pew` other years place is unchanged. The Second Presbyterian's communion table is drawn by
+`church-decor.mjs` (`plan.church.table`), like the altars; its organ gallery's front stands in
+five bays (`galleries.bay_m`), so the middle aisle is clear of columns; its lecture room is a
+half-round of twelve sides (Andreas: "semicircular") with a lobby in each corner it leaves.
+St. Michael's pulpit stands at the nave's head, on the west side of the sanctuary arch, its stair
+coming up from the west aisle, and the sacristies' doors stand at the ends of the wall aisles,
+clear of the side altars.
+
+See L-1871-church-naves-interiors-4092 and L-1871-churches-interiors.
 
 ## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
 
@@ -2058,6 +2258,12 @@ the room's inside (`light.mjs probeLayout`).
 
 See L-1871-fire-places-interiors-4093.
 
+The follow-up of 2026-12-24 (L-1871-works-equipment-4093b): each engine, each leg's boot, each post
+under the bins, each measure and each garner stands on a worn or oiled patch of floor seated in the
+plan (`grease_stain`, `floor_wear`, `stand_wear`), which holds it off the walk, so a visitor goes round
+the machinery; the flywheels and beams are sized to stay inside the engine room
+(`works-decor.mjs engineMeasures`); the measures hold forty bushels; the barn's stalls face its aisle.
+
 ## The Court House and the Chamber of Commerce in 1871 (T-4090)
 
 | Building | Entrance | Rooms | Flights | Route |
@@ -2079,6 +2285,17 @@ of the exterior flight so the street doors open onto it level.
 The Court House's court room has no outside window: the wings cover the old
 house's east and west faces. Its daylight comes only from the dome's light.
 See L-1871-court-chamber-interiors-4090.
+
+The court is fitted as the Tribune (1870) gives the Recorder's Court in the
+same building: `civic-decor.mjs courtFittings` places the judge's bench on its
+dais at the north end, the clerk's enclosure, the witness stand, the jury box
+on the east wall and the bar with its gate, and draws them in walnut into the
+room's own batches. The plan holds each footprint with a low `stair_rail`
+blocker (as St. Michael's pulpit) and raises the chairs that stand on them.
+The exchange hall takes the president's dais (`exchangeDais`) and two chalked
+quotation boards under the gallery. A plan's flight may carry its own `finish`,
+and the Chamber's four stairways use one for iron. See
+L-1871-civic-fittings-4090b.
 
 ## Crosby’s Opera House on October 8, 1871 (T-4086)
 
@@ -2113,6 +2330,20 @@ The level rows, simplified box fronts, painted stage scenery, six chandelier
 locations, floor heights and partition lines are reconstructions. The interior
 remains open for visual comparison with the engraving. The exterior’s reference
 views judge only the street front.
+
+**Matched to the engraving (2026-12-24).** The refit changed the finishes, not the
+architecture, so the 1866 cut still sets the shapes. The balcony circle now ends 7 m from
+the middle of the house and the family circle 5 m; the parquet circle still runs to the
+boxes. The bare wall between carries tall round-headed panels with cartouches, as in the
+cut, and every box has a pair of curtains looped back under a valance. The circle fronts
+are Sheahan’s white and gold wire-work over the dim circle behind, with a crimson cushion.
+From the 1871 report: the parquet chairs are dyed crimson and the circles’ sofas scarlet
+by the kit’s `theatre` entries (`models.json` kinds, read by `modelFor` for the
+`auditorium` and `theatre_tier` rooms), and a low walnut balustrade with white posts
+fences the orchestra. The engraving's own camera stands in the parquet's east side looking
+across at the west boxes, stage to the right: `EXTRA_SHOTS='{"leslie":[-4,-4,9,11,0,12]}'`.
+The named `engraving` view looks the other way, a mirror image of the cut. See
+L-1871-crosbys-auditorium-match-4086.
 
 **Rebuilding and checking.** Run `node tools/build_landmark_interiors_1871.mjs`
 to write the plans and register under `interiors/landmarks/`. With `--check` it

@@ -376,9 +376,13 @@ ok(!john.root.visible && !john.inRange, 'nor drawn, nor in range to be met');
   a.walkPath([{ e: a.e, n: a.n }, { e: 14, n: 0 }]); a.walk(.5);
   const route = a.path, position = [a.e, a.n], release = layer.attend(a.id);
   ok(typeof release === 'function' && layer.isOccupied(a), 'opening the menu temporarily owns the walker');
-  tick(10); assert.deepEqual([a.e, a.n], position, 'a real walking actor stays put while choices are open');
+  // T-4314: held mid-walk, they pull up along their way (inside a walk's braking distance) and
+  // stand; from there on they stay put for as long as the choices are open.
+  tick(1); const stood = [a.e, a.n];
+  ok(a.state === 'standing' && a.path === route && Math.hypot(stood[0] - position[0], stood[1] - position[1]) < .4, 'a real walking actor pulls up within its braking distance, its route kept');
+  tick(9); assert.deepEqual([a.e, a.n], stood, 'a real walking actor stays put while choices are open');
   release(); ok(a.path === route, 'dismissal restores the same unfinished route');
-  a.walk(.5); ok(Math.hypot(a.e - position[0], a.n - position[1]) > .01, 'the walk continues after dismissal');
+  a.walk(.5); ok(a.state === 'walking' && Math.hypot(a.e - stood[0], a.n - stood[1]) > .01, 'the walk continues after dismissal');
   ok(layer.nearestEntrance(a.id)?.structure === 'nearby' && layer.residence(a.id) === 'home', 'nearest entrance and residence are distinct');
   ok(layer.request(a.id, null, { inside: 'nearest' }).ok, 'Go inside accepts the nearby entrance'); tick(20);
   ok(a.indoors && layer.people.find(p => p.actor === a).inside === 'nearby', 'Go inside reaches the nearby building');

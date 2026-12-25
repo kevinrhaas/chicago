@@ -164,11 +164,11 @@
    "polygon": [
     [
      14,
-     9
+     7
     ],
     [
      9,
-     9
+     7
     ],
     [
      9,
@@ -196,11 +196,11 @@
     ],
     [
      -9,
-     9
+     7
     ],
     [
      -14,
-     9
+     7
     ],
     [
      -14,
@@ -228,11 +228,11 @@
    "polygon": [
     [
      14,
-     9
+     5
     ],
     [
      9,
-     9
+     5
     ],
     [
      9,
@@ -260,11 +260,11 @@
     ],
     [
      -9,
-     9
+     5
     ],
     [
      -14,
-     9
+     5
     ],
     [
      -14,
@@ -1899,7 +1899,7 @@
    "edge": [
     [
      9,
-     9
+     7
     ],
     [
      9,
@@ -2053,7 +2053,7 @@
     ],
     [
      -9,
-     9
+     7
     ]
    ],
    "sill_m": 0.95,
@@ -2120,7 +2120,7 @@
    "edge": [
     [
      9,
-     9
+     5
     ],
     [
      9,
@@ -2274,7 +2274,7 @@
     ],
     [
      -9,
-     9
+     5
     ]
    ],
    "sill_m": 0.95,
@@ -18687,12 +18687,12 @@
    "anchor": "centre",
    "at": [
     9.9,
-    2.7
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18713,12 +18713,12 @@
    "anchor": "centre",
    "at": [
     9.9,
-    4.9
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18738,13 +18738,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    9.9,
-    7.1
+    10.85,
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18765,12 +18765,12 @@
    "anchor": "centre",
    "at": [
     10.85,
-    2.7
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18790,13 +18790,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    10.85,
-    4.9
+    11.8,
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18816,13 +18816,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    10.85,
-    7.1
+    11.8,
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18842,13 +18842,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.8,
-    2.7
+    -9.9,
+    2.75
    ],
    "floor_m": 5.6,
-   "facing_deg": 180,
+   "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18868,13 +18868,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.8,
-    4.9
+    -9.9,
+    5.05
    ],
    "floor_m": 5.6,
-   "facing_deg": 180,
+   "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18894,13 +18894,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.8,
-    7.1
+    -10.85,
+    2.75
    ],
    "floor_m": 5.6,
-   "facing_deg": 180,
+   "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18920,13 +18920,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -9.9,
-    2.7
+    -10.85,
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18946,13 +18946,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -9.9,
-    4.9
+    -11.8,
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18972,117 +18972,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -9.9,
-    7.1
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat87",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    2.7
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat88",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    4.9
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat89",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    7.1
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat90",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
     -11.8,
-    2.7
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -19096,19 +18992,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "dress_circle_seat91",
-   "room": "dress_circle",
+   "id": "family_circle_seat87",
+   "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.8,
-    4.9
+    -11.525,
+    -2.9
    ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
+   "floor_m": 10.2,
+   "facing_deg": 90,
    "footprint": [
-    2.14,
+    2.49,
     0.5
    ],
    "height_m": 0.9,
@@ -19122,19 +19018,123 @@
    "basis": "reconstructed"
   },
   {
-   "id": "dress_circle_seat92",
-   "room": "dress_circle",
+   "id": "family_circle_seat88",
+   "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.8,
-    7.1
+    -8.975,
+    -2.9
    ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
+   "floor_m": 10.2,
+   "facing_deg": 90,
    "footprint": [
-    2.14,
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat89",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat90",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat91",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat92",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
     0.5
    ],
    "height_m": 0.9,
@@ -19154,7 +19154,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.525,
+    8.975,
     -2.9
    ],
    "floor_m": 10.2,
@@ -19180,7 +19180,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -8.975,
+    11.525,
     -2.9
    ],
    "floor_m": 10.2,
@@ -19206,8 +19206,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -6.425,
-    -2.9
+    -11.525,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19232,8 +19232,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -3.875,
-    -2.9
+    -8.975,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19258,8 +19258,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    3.875,
-    -2.9
+    -6.425,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19284,8 +19284,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    6.425,
-    -2.9
+    -3.875,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19310,8 +19310,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    8.975,
-    -2.9
+    3.875,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19336,8 +19336,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.525,
-    -2.9
+    6.425,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19362,7 +19362,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.525,
+    8.975,
     -3.85
    ],
    "floor_m": 10.2,
@@ -19388,7 +19388,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -8.975,
+    11.525,
     -3.85
    ],
    "floor_m": 10.2,
@@ -19414,8 +19414,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -6.425,
-    -3.85
+    -11.525,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19440,8 +19440,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -3.875,
-    -3.85
+    -8.975,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19466,8 +19466,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    3.875,
-    -3.85
+    -6.425,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19492,8 +19492,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    6.425,
-    -3.85
+    -3.875,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19518,8 +19518,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    8.975,
-    -3.85
+    3.875,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19544,8 +19544,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.525,
-    -3.85
+    6.425,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19570,7 +19570,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.525,
+    8.975,
     -4.8
    ],
    "floor_m": 10.2,
@@ -19596,7 +19596,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -8.975,
+    11.525,
     -4.8
    ],
    "floor_m": 10.2,
@@ -19622,162 +19622,6 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -6.425,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat112",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -3.875,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat113",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    3.875,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat114",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    6.425,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat115",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    8.975,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat116",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    11.525,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat117",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
     -11.525,
     -5.75
    ],
@@ -19798,7 +19642,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat118",
+   "id": "family_circle_seat112",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19824,7 +19668,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat119",
+   "id": "family_circle_seat113",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19850,7 +19694,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat120",
+   "id": "family_circle_seat114",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19876,7 +19720,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat121",
+   "id": "family_circle_seat115",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19902,7 +19746,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat122",
+   "id": "family_circle_seat116",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19928,7 +19772,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat123",
+   "id": "family_circle_seat117",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19954,7 +19798,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat124",
+   "id": "family_circle_seat118",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19980,19 +19824,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat125",
+   "id": "family_circle_seat119",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     9.9,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20006,71 +19850,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat126",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    9.9,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat127",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    9.9,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat128",
+   "id": "family_circle_seat120",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     10.85,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20084,71 +19876,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat129",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    10.85,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat130",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    10.85,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat131",
+   "id": "family_circle_seat121",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     11.8,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20162,71 +19902,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat132",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    11.8,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat133",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    11.8,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat134",
+   "id": "family_circle_seat122",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     -9.9,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20240,71 +19928,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat135",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -9.9,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat136",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -9.9,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat137",
+   "id": "family_circle_seat123",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     -10.85,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20318,123 +19954,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat138",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat139",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat140",
+   "id": "family_circle_seat124",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     -11.8,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 0,
    "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat141",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -11.8,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat142",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -11.8,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,

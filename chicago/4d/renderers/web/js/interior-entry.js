@@ -239,7 +239,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // T-4116: the shared model kit (built a model at a time as buildings need them), when the libs carry the kits
   const FD = libs.furniture && libs.kits ? libs.furniture : null;
   let modelKit = null;
-  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null));
+  // A4 (interiors/lib/finish.mjs): glass, metal and glaze answer the eye in 1871's rooms only
+  const finishes = library?.year === 1871;
+  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null, { finishes }));
   // T-4094: the people of the building the visitor is in or at (usePeople, once main.js has the town's days)
   let people = null;
   const eyeAt = THREE?.Vector3 ? new THREE.Vector3() : null;
@@ -254,6 +256,9 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         : new THREE.MeshStandardMaterial({ color: FINISH[id] ?? 0xb0aaa0, roughness: 0.85 });
       m.name = `interior_${id}`;
       m.defines = { ...(m.defines ?? {}), CHI_DRY: '' };   // T-4161: the rain never wets a room (rain-wet.js keepDry)
+      // A4: the brass of a hotel's gas fittings (lamp-draw.mjs draws them in this material) is polished metal
+      // (userData: three's clone() keeps it and drops a material's defines; lit.mjs turns it into the define)
+      if (finishes && id === 'brass' && libs.lit?.FINISH) m.userData.ipFinish = libs.lit.FINISH.metal;
       surfaces?.apply(m, id);
       materials.set(id, m);
     }
@@ -272,11 +277,13 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const visitor = () => walker.state;
   const recordOf = (r) => r.landmark ?? recordOfRow(r, city()?.rowValue);
   // T-4086: the landmarks' rows: their records stand for a context row's (centre, size, bearing, base)
-  const landmarkRows = (Array.isArray(landmarks) ? landmarks : []).filter((L) => L?.id && L.record && (L.plan || L.mansion?.shell)).map((L) => ({
+  const landmarkRows = (Array.isArray(landmarks) ? landmarks : []).filter((L) => L?.id && L.record && (L.plan || L.mansion?.shell || L.early?.ex)).map((L) => ({
     id: L.id, landmark: L.record, e: L.record.e, n: L.record.n, w: L.record.width_m, d: L.record.depth_m,
     h: L.record.eave_m, plan: typeof L.plan === 'object' ? L.plan : null, planUrl: typeof L.plan === 'string' ? L.plan : null,
     // T-4440: a 1904 house: its shell (interiors/shells/1904.json) and census, planned on the worker
-    mansion: L.mansion?.shell ? L.mansion : null }));
+    mansion: L.mansion?.shell ? L.mansion : null,
+    // T-4579: an 1835 (or 1812) building: its record in interiors/exteriors/<year>.json, planned on the worker
+    early: L.early?.ex ? L.early : null }));
   async function planOf(r) {
     if (!r.plan) {
       const res = await fetch(r.planUrl, { cache: 'no-cache' });
@@ -384,7 +391,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (inReachOf(r)) census.jobsInReach++;
     const t0 = now();
     const promise = Promise.resolve().then(async () => {
-      const payload = r.mansion ? { mansion: r.mansion } : r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
+      const payload = r.mansion ? { mansion: r.mansion } : r.early ? { early: r.early }
+        : r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
       if (disposed) return;
       const lighting = lightOn && DL ? { lamps: libs.lamps, day: daylightNow() } : null;
       const res = await run({ building, template, library, kits: FD ? libs.kits : null, lighting, ...payload });
@@ -447,6 +455,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       c.position = c.normal = c.uv = c.index = null;
       if (c.color) c.color = null;
       if (c.pattern) c.pattern = null;
+      if (c.finish) c.finish = null;
     }
     const entry = { id: r.id, r, res, frame, group, batches, patterns, doors: new Map(), things: [] };
     // T-4069: the rooms as cells, and the portals between them; shown nothing until the first cull
@@ -591,7 +600,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const [me, mn] = D.toWorld(entry.frame, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     const thing = {
       // T-4097: the building's own door, so the walls (sound-walls.js) hear the street through it as it opens
-      id: `interior:${entry.id}:${d.portal}`, structureId: entry.id, kind: 'door', name: side === 0 ? 'Front door' : side === 1 ? 'Back door' : 'Door',
+      id: `interior:${entry.id}:${d.portal}`, structureId: entry.id, kind: 'door', name: side === 0 || side === 'front' ? 'Front door' : side === 1 || side === 'back' ? 'Back door' : 'Door',
       states: ['closed', 'open'], state: 'closed', at: [me, mn], reach: D.REACH_M, swing: 0,
       outline: () => mark,   // the doorway, in front of the mask (use-outline.js); Kevin 2026-12-11
       actions: {
@@ -680,11 +689,30 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     for (const x of entries.values()) {
       const fp = x.res?.plan?.footprint, lv = x.res?.plan?.levels?.[0];
       if (!fp?.width_m || !fp?.depth_m || !lv) continue;
+      // T-4579: an early building of several parts is cut by each part's own box, at that part's ground floor
+      const parts = partsOf(x.res.plan);
+      if (parts) {
+        for (const q of parts) {
+          const g = GROUND_CUT_INSET_M, y = x.frame.y + (q.levels?.[0]?.floor_m ?? lv.floor_m);
+          cuts.push({ id: `${x.id}:${q.id}`, floor_y: y,
+            pts: [[q.x0 + g, q.z0 + g], [q.x1 - g, q.z0 + g], [q.x1 - g, q.z1 - g], [q.x0 + g, q.z1 - g]].map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
+        }
+        continue;
+      }
       const hw = fp.width_m / 2 - GROUND_CUT_INSET_M, hd = fp.depth_m / 2 - GROUND_CUT_INSET_M;
       cuts.push({ id: x.id, floor_y: x.frame.y + lv.floor_m,
         pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([px, pz]) => D.toWorld(x.frame, px, pz)) });
     }
     try { groundCut(cuts); } catch (error) { problems.push(`interiors: ground cut: ${error.message}`); }
+  }
+  /** T-4579: the parts of an early building of several parts (compound.mjs `plan.parts`), each with its
+   *  bounds in the plan's frame and its own levels; null for a building of one rectangle. */
+  function partsOf(plan) {
+    if (!Array.isArray(plan?.parts) || plan.parts.length < 2) return null;
+    return plan.parts.filter((q) => Array.isArray(q.polygon) && q.polygon.length >= 3).map((q) => {
+      const xs = q.polygon.map((p) => p[0]), zs = q.polygon.map((p) => p[1]);
+      return { id: q.id, levels: q.levels, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    });
   }
   /** T-4086: the held landmarks' shells, cut round a visitor inside their rooms (buildings.js setShellCut). */
   function cutShells() {
@@ -697,6 +725,17 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const sunk = Math.max(0, ...(x.res.plan.rooms ?? []).map((r) => (r.level === 0 ? r.sunk_m ?? 0 : 0)));
       const top = lvs[lvs.length - 1];
       const y0 = x.frame.y + lvs[0].floor_m - sunk - 0.3, y1 = x.frame.y + top.floor_m + top.height_m;
+      // T-4579: an early building of several parts (compound.mjs) is cut by each part's own box
+      const parts = partsOf(x.res.plan);
+      if (parts) {
+        for (const q of parts) {
+          const [ce, cn] = D.toWorld(x.frame, (q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2);
+          const qt = q.levels?.length ? q.levels[q.levels.length - 1] : top;
+          cuts.push({ id: `${x.id}:${q.id}`, e: ce, n: cn, axis: [e1 - e0, n1 - n0], hw: (q.x1 - q.x0) / 2, hd: (q.z1 - q.z0) / 2,
+            y0, y1: Math.max(y1, x.frame.y + qt.floor_m + qt.height_m) });
+        }
+        continue;
+      }
       cuts.push({ id: x.id, e: e0, n: n0, axis: [e1 - e0, n1 - n0], hw: fp.width_m / 2, hd: fp.depth_m / 2, y0, y1 });
       // T-4440: and each part standing out of the main body (a 1904 house's rear wings), by its bounds
       for (const q of fp.parts ?? []) {
@@ -891,6 +930,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     for (const level of levels) {
       yield;
       for (const g of DL.patchBuffers(patches.filter((p) => p.level === level))) { yield; L.draw.stageSun(g, keyPlan, d.key); }
+    }
+    // the air the sun crosses on its way in, a level at a time, shown with the patches
+    if (DL?.projectingShafts && d.sunK > 0 && daylight && L.draw.stageShaft) {
+      const shafts = yield* DL.projectingShafts(daylight, keyPlan.map(v => -v), x.res.plan);
+      for (const g of shafts) { yield; L.draw.stageShaft(g, d.key, d.sunK); }
     }
     yield;
     L.draw.commitSun();

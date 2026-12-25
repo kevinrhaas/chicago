@@ -178,6 +178,7 @@ export function toBatchedMeshes(THREE, mesh, materialFor) {
     const view = (array, size, normalized = false) => new THREE.BufferAttribute(array, size, normalized);
     if (c.color) geo.setAttribute('color', view(c.color, 3, true));
     if (c.pattern) geo.setAttribute('pattern', view(c.pattern, 1));
+    if (c.finish) geo.setAttribute('ipFinish', view(c.finish, 1));   // A4 (finish.mjs), read by lit.mjs
     geo.setAttribute('position', view(c.position, 3));
     geo.setAttribute('normal', view(c.normal, 3));
     geo.setAttribute('uv', view(c.uv, 2));
@@ -187,7 +188,7 @@ export function toBatchedMeshes(THREE, mesh, materialFor) {
       const is = c.parts[offset + 3], ic = c.parts[offset + 4];
       for (const name in geo.attributes) {
         const attr = geo.attributes[name];
-        attr.array = c[name].subarray(vs * attr.itemSize, (vs + vc) * attr.itemSize);
+        attr.array = (name === 'ipFinish' ? c.finish : c[name]).subarray(vs * attr.itemSize, (vs + vc) * attr.itemSize);
         attr.count = vc;
       }
       geo.index.array = c.index.subarray(is, is + ic);
