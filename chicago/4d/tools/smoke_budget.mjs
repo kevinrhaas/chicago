@@ -586,6 +586,9 @@ const COVERAGE = [
   // T-2743: every tree in 1812, 1835 and the 1904 parkway is grown and instanced by these two.
   ['renderers/web/js/tree-model.js', [5, 10, 11, 14], 'the grown species trees, their detail ceilings, the timber parts and the 1904 parkway elms'],
   ['renderers/web/js/tree-instances.js', [5, 10, 11, 14], 'the grown trees\' instancing, detail ceilings, levels and shadow ring: the timber parts and the 1904 elms'],
+  ['renderers/web/js/tree-cards.js', [5, 10, 11, 14], 'the far street trees\' pictures, taken from the grown trees\' own meshes: read where tree-instances.js is'],
+  ['tools/test_tree_cards_browser.mjs', NONE, 'a rendering test of a tree beside its far picture, not a shipped renderer'],
+  ['tools/qa_tree_cards.mjs', NONE, 'captures a tree beside its far picture by distance, bearing, height and sun; no runtime consumer'],
   ['renderers/web/js/leaf-light.js', [10, 11, 14], 'the shared thin-leaf lighting of grown trees, vines and woody shrubs (T-3747)'],
   ['tools/test_tree_rebuilds.mjs', NONE, 'a native regression for overlapping seasonal tree builds'],
   ['tools/test_leaf_lighting_browser.mjs', NONE, 'a rendering test of shadowed leaf light, not a shipped renderer'],

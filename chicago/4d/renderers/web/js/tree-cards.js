@@ -427,7 +427,7 @@ const VERTEX = /* glsl */`
   float chiAz = mod(atan(chiD.x + 1e-6, chiD.z) * ${(VIEWS / (2 * Math.PI)).toFixed(8)}, ${VIEWS}.);
   float chiRise = smoothstep(.32, .78, asin(clamp(chiD.y, -1., 1.)));
   // A hair under zero wraps to VIEWS itself, which is the first bearing again.
-  vCardView = vec4(mod(floor(chiAz), ${VIEWS}.), smoothstep(.2, .8, fract(chiAz)), chiRise, aCardB.y);
+  vCardView = vec4(mod(floor(chiAz), ${VIEWS}.), smoothstep(.3, .7, fract(chiAz)), chiRise, aCardB.y);
   vCardBody = vec4(R, H, chiRow + chiBurnt * uCardRows, chiBurnt);
   vCardLeaf = vec4(chiShape.z, uCardCrown[chiT].xy, chiShape.w * aCardB.x * (1. - chiBurnt));
   vCardYaw = vec4(cy, uCardCrown[chiT].zw); vCardSpan = uCardSpan[chiT];
@@ -453,7 +453,7 @@ vec4 chiCardTexel(vec2 uv, float view, float upper, float lod, bool deep) {
   vec2 at = (cell + px / vec2(${VIEWS}. * uCardGrid.z, 1.5 * uCardGrid.w)) / uCardGrid.xy;
   return deep ? textureLod(uCardAux, at, max(0., lod - 1.)) : textureLod(uCardMap, at, lod);
 }
-void chiCardView(float view, float upper, float lod, vec3 from, vec3 ray, inout vec4 colour, inout vec4 facing, inout vec3 at, float share) {
+void chiCardView(float view, float upper, float lod, vec3 from, vec3 ray, inout vec4 colour, inout float cover, inout vec4 facing, inout vec3 at, float share) {
   float R = vCardBody.x, H = vCardBody.y, a = view * ${(2 * Math.PI / VIEWS).toFixed(8)};
   // The eye this picture was taken with (eyeOf).
   vec2 stand = vec2(uCardFrom, ${EYE_M} - H * .5);
@@ -476,6 +476,8 @@ void chiCardView(float view, float upper, float lod, vec3 from, vec3 ray, inout 
   vec4 c = chiCardTexel(uv, view, upper, lod, false);
   if (max(abs(uv.x - .5), abs(uv.y - .5)) > .53) c = vec4(0.);
   colour += c * share;
+  // Halfway between two bearings a trunk half in each is still a trunk: either picture may hold it.
+  cover += c.a * min(1., mix(1.7, 1., clamp(lod, 0., 1.)) * share);
 #ifdef CHI_CARD_LIT
   vec4 g = chiCardTexel(uv, view, upper, lod, true);
   // A thin limb's texel is mostly sky, which holds the sheet's neutral facing: take that share out.
@@ -490,21 +492,24 @@ vec4 chiCard(out vec3 facing, out float leaf, out vec3 at) {
   vec3 ray = normalize(vCardEye.w > .5 ? vCardAt - vCardEye.xyz : -vCardEye.xyz);
   vec3 from = vCardAt - mid;
   vec2 q = vCardPx * .5 * uCardGrid.zw, dx = dFdx(q), dy = dFdy(q);
-  float lod = clamp(.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)), 0., ${MAX_LOD}.);
+  float fine = .5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)), lod = clamp(fine, 0., ${MAX_LOD}.), cover = 0.;
   vec4 c = vec4(0.), g = vec4(0.); vec3 p = vec3(0.);
   float next = mod(vCardView.x + 1., ${VIEWS}.), t = vCardView.y, up = vCardView.z;
   if (up < .995) {
-    if (t < .995) chiCardView(vCardView.x, 0., lod, from, ray, c, g, p, (1. - t) * (1. - up));
-    if (t > .005) chiCardView(next, 0., lod, from, ray, c, g, p, t * (1. - up));
+    if (t < .995) chiCardView(vCardView.x, 0., lod, from, ray, c, cover, g, p, (1. - t) * (1. - up));
+    if (t > .005) chiCardView(next, 0., lod, from, ray, c, cover, g, p, t * (1. - up));
   }
   if (up > .005) {
     float low = max(0., lod - .5);
-    if (t < .995) chiCardView(vCardView.x, 1., low, from, ray, c, g, p, (1. - t) * up);
-    if (t > .005) chiCardView(next, 1., low, from, ray, c, g, p, t * up);
+    if (t < .995) chiCardView(vCardView.x, 1., low, from, ray, c, cover, g, p, (1. - t) * up);
+    if (t > .005) chiCardView(next, 1., low, from, ray, c, cover, g, p, t * up);
   }
   float w = 1. / max(c.a, 1e-3);
   facing = g.xyz * w; leaf = clamp(g.w * w * 2., 0., 2.); at = p * w + mid;
-  return vec4(c.rgb * w, c.a);
+  cover = min(1., cover);
+  // Drawn larger than it was taken, a leafed tree's edge is drawn to the screen's own fineness.
+  if (vCardLeaf.w > 0.) cover = clamp((cover - .4) * clamp(exp2(-fine), 1., 1.7) + .43, 0., 1.) * step(.02, cover);
+  return vec4(c.rgb * w, cover);
 }
 float chiCardNoise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 `;

@@ -658,7 +658,7 @@ step "1871 kerb heights, post support and wagon wheel contact (T-4484, T-4509)" 
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
-step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws the wood's own crowns, and goes bare where the fire has been (T-3885)" \
+step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws each as a picture of the wood's own tree, and goes bare where the fire has been (T-3885)" \
   node tools/test_street_canopy_t3885.mjs
 step "1871 walk trees stand in a plank box near the eye, clear of building walls (T-4117)" \
   node tools/test_street_tree_boxes_t4117.mjs
