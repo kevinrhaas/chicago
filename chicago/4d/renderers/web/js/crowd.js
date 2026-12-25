@@ -2401,7 +2401,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
           // T-3553: seen here, so whatever moves the figure moves it as someone seen (human-spacing.js).
           a.crowdShown = p.v > 0;
-          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.steer = a.steer ?? 0; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0; p.ae = 0; p.an = 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.steer = a.steer ?? 0; p.walk = a.state === 'walking' || (a.path && a.path.pauseHeading == null) || a.route ? 1 : 0; p.ae = 0; p.an = 0;
         } else if (p.handing) {
           // Handed over: drawn here until their figure stands; then the figure is theirs and
           // this layer lets them go (no fade: the same person, in place).
@@ -2415,7 +2415,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             // T-3553 (owner, 2026-11-23, 1729 Prairie: the coachman's stand-in stood inside Emma
             // Scott): drawn where the figure is, with the room the others make it (spaceE/N,
             // human-spacing.js), not left on the spot it was handed over at.
-            p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
+            p.walk = a.state === 'walking' || (a.path && a.path.pauseHeading == null) || a.route ? 1 : 0;
             if (Number.isFinite(a.e) && Number.isFinite(a.n)) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); } p.ae = 0; p.an = 0;
             if (Number.isFinite(a.heading)) p.heading = a.heading;
             p.steer = a.steer ?? 0;

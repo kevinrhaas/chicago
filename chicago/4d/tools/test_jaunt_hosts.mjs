@@ -500,8 +500,12 @@ console.log('PASS dayless handback survives unavailable/rejected/throwing routes
     GROUND_EPS_M: Number(source.match(/export const GROUND_EPS_M = ([0-9.]+);/)[1]),
     // T-4141: no train goes by here (the module's keep-off, set by the layer, is unset).
     keepOff: null, KEEP_OFF_AHEAD_M: Number(source.match(/export const KEEP_OFF_AHEAD_M = ([0-9.]+);/)[1]),
-    turnLimit: vm.runInNewContext(`(${method('function turnLimit(actor, dt)', '\n}\n')}\n})`, {
+    // T-4314: and its turning rate gathers and runs down (turnStep, over turnLimit).
+    turnStep: vm.runInNewContext(`${method('function turnLimit(actor, dt)', '\n}\n')}\n}
+      ${method('function turnStep(actor, diff, dt)', '\n}\n')}\n}
+      turnStep`, {
       PATH_TURN_DEG_S: Number(source.match(/export const PATH_TURN_DEG_S = ([0-9.]+);/)[1]),
+      TURN_ACCEL_DEG_S2: Number(source.match(/export const TURN_ACCEL_DEG_S2 = ([0-9.]+);/)[1]),
       TURN_FRAME_MAX_DEG: Number(source.match(/export const TURN_FRAME_MAX_DEG = ([0-9.]+);/)[1]), Math }),
     // The walk's own path helpers (Kevin 2026-11-29, no doubling back on a stoop), from the same source.
     ...vm.runInNewContext(`${source.match(/export const PATH_BACKTRACK_M[^\n]*\n/)[0].replace('export ', '')}
@@ -514,7 +518,7 @@ console.log('PASS dayless handback survives unavailable/rejected/throwing routes
       ${source.slice(source.indexOf('export const WALK_ACCEL_M_S2'), source.indexOf('\n}\n', source.indexOf('export function pathAhead')) + 3).replace(/export /g, '')}
       ({ RUN_GATHER_FROM, RUN_GATHER_S, RUN_STOP_M_S2, WALK_ACCEL_M_S2, WALK_BRAKE_M_S2, TURN_BRAKE_M_S2, RUN_ACCEL_M_S2,
         REDIRECT_RUN_ON_M, TURN_LEAD_LOOK_M, PATH_REVERSE_DEG, CORNER_LEAD_M, CORNER_LEAD_MAX_DEG, CORNER_CHORD_M,
-        CORNER_SPEED, BRAKE_WALK_M_S, brakeSpeed, pathAhead })`, { Math }) });
+        CORNER_SPEED, cornerSpeed, BRAKE_WALK_M_S, brakeSpeed, pathAhead, roundCorners, roundBearing, PAUSE_TURN_M_S })`, { Math }) });
   for (const hidden of [false, true]) {
     const post = { e: 1395.2, n: -3244.3 }, mark = { e: 1334.82, n: -3211.63 };
     const charles = Object.assign(new ActualPath(), figure('charles', { ...post, root: { visible: !hidden }, body: null, gait: null, walkSpeed: 1.3,
