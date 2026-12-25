@@ -1044,7 +1044,32 @@ for (const fail of [false, true]) {
     // The thinning ring is crossed in time: whoever stands in it is whole or gone, never between.
     ok(crowd.coarseGoal(-0.1) === 0 && crowd.coarseGoal(3.1) === 1, 'gone inside the ring, whole beyond it');
     ok(crowd.coarseGoal(1.6, 0) === 0 && crowd.coarseGoal(1.4, 1) === 1, 'in the ring, as they were');
-    ok(!/float\[16\]/.test(crowd.DITHER_GLSL) && /fract/.test(crowd.DITHER_GLSL), 'the fades\' threshold is a fine noise, not a 4x4 matrix');
+    ok(!/float\[16\]/.test(crowd.DITHER_GLSL) && /0\.1031/.test(crowd.DITHER_GLSL) && /33\.33/.test(crowd.DITHER_GLSL) && /uCrowdGrain/.test(crowd.DITHER_GLSL),
+      'the fades\' threshold is a hash of the pixel, dealt by the frame\'s grain, not a 4x4 matrix');
+    {
+      // At half weight the pixels kept must show no cell and no line: a pixel and its neighbour
+      // (across, down, both diagonals, and two away) are kept together about as often as chance.
+      const N = 96, kept = (x, y, g = 0) => (crowd.crowdGrainAt(x + 300, y + 200, g) < 0.5 ? 1 : 0);
+      let sum = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) sum += kept(x, y);
+      const mean = sum / (N * N);
+      ok(Math.abs(mean - 0.5) < 0.03, `half the pixels kept at half weight (${mean.toFixed(3)})`);
+      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1], [2, 0], [0, 2], [2, 2], [4, 0], [0, 4]]) {
+        let both = 0, n = 0;
+        for (let y = 4; y < N - 4; y++) for (let x = 4; x < N - 4; x++) { both += kept(x, y) === kept(x + dx, y + dy) ? 1 : 0; n++; }
+        ok(Math.abs(both / n - 0.5) < 0.05, `no pattern ${dx},${dy} pixels apart (${(both / n).toFixed(3)} alike)`);
+      }
+      // The matrix it replaced, and interleaved gradient noise, both fail that: across, a pixel
+      // and its neighbour are hardly ever alike (a check).
+      const ign = (x, y) => { const f = (v) => v - Math.floor(v); return f(52.9829189 * f(0.06711056 * x + 0.00583715 * y)) < 0.5 ? 1 : 0; };
+      let alike = 0, n = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N - 1; x++) { alike += ign(x, y) === ign(x + 1, y) ? 1 : 0; n++; }
+      ok(alike / n < 0.2, `interleaved gradient noise is a check across (${(alike / n).toFixed(3)} alike), so it is not used`);
+      // And the next frame's grain is another deal of it.
+      let moved = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) moved += kept(x, y, 0) !== kept(x, y, 1) ? 1 : 0;
+      ok(Math.abs(moved / (N * N) - 0.5) < 0.05, `a frame on, half the pixels have changed (${(moved / (N * N)).toFixed(3)})`);
+    }
     const fair = crowd.createCrowd({ humans, days, tier: 'light', scene: '1893' });
     // A phone: the ring begins 18 + 9 * phase m out. Thirty standing across it, a quarter metre apart
     // in distance (the nearest few are made whole figures, CAP.light; the rest are the shared bodies).

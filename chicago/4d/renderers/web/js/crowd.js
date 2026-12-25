@@ -552,15 +552,34 @@ export function tierWeights(v, t) { return { mid: v * (1 - t), far: v * t }; }
  * the body is drawn where it is under the weight and the card where it is over it).
  * T-4614 (the owner's walkthrough audit, 2026-12-24: "people fade in as checkerboard ghost figures
  * at mid-distance"): this was a 4x4 ordered matrix, which at half weight IS a checkerboard, two
- * pixels to the square, and read as one on a figure a hundred pixels tall. It is interleaved
- * gradient noise now (Jimenez, "Next Generation Post Processing in Call of Duty: Advanced
- * Warfare", SIGGRAPH 2014): every pixel its own threshold, evenly spread and with no square cell,
- * so someone part-way through a fade is a fine grain and not a pattern.
+ * pixels to the square, and read as one on a figure a hundred pixels tall. Interleaved gradient
+ * noise was tried in its place and is no better here: its neighbours across alternate high and
+ * low, so at half weight it is a one-pixel check again. It is a plain hash of the pixel now
+ * (Hoskins, "Hash without Sine", 2014, MIT), which has no cell and no line in it, and it is dealt
+ * afresh every frame the crowd moves (`uCrowdGrain`, CROWD_GRAIN), so over a fade's half second
+ * the eye sums the frames to a figure seen through, not a figure made of dots. Held still (the
+ * clock stopped) the grain stays as it is, so a paused picture does not shimmer.
+ * `crowdGrainAt` is the same law in JS, for the tests.
  */
+export const CROWD_GRAIN = { value: 0 };
+export const CROWD_GRAIN_STEPS = 64;
+/** The distant teams' cards fade by distance, not in time: their grain stays as it is. */
+const STILL_GRAIN = { value: 0 };
 export const DITHER_GLSL = /* glsl */`
+uniform float uCrowdGrain;
 float crowdDither(vec2 p) {
-  return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715))));
+  vec3 q = fract(vec3(floor(p).xyx + uCrowdGrain * vec3(47.0, 17.0, 47.0)) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
 }`;
+/** DITHER_GLSL's threshold for pixel (x, y) at grain `g`, in [0, 1). */
+export function crowdGrainAt(x, y, g = 0) {
+  const fr = (v) => v - Math.floor(v);
+  let qx = fr((Math.floor(x) + g * 47) * 0.1031), qy = fr((Math.floor(y) + g * 17) * 0.1031), qz = qx;
+  const d = qx * (qy + 33.33) + qy * (qz + 33.33) + qz * (qx + 33.33);
+  qx += d; qy += d; qz += d;
+  return fr((qx + qy) * qz);
+}
 
 /**
  * The bound target's first `width` pixels into a pack buffer, and a fence after them. Not three's
@@ -822,6 +841,7 @@ function glowFragment(shader) {
 }
 
 function crowdFragment(shader, mode) {
+  shader.uniforms.uCrowdGrain = CROWD_GRAIN;
   // mode 'mid': keep where the dither is below the fade; 'card': where it is at or above 1 - fade.
   // T-4317: the middle body leaves out a piece set down today (vCrowdGone, dressSlots flag 2).
   shader.fragmentShader = shader.fragmentShader
@@ -878,7 +898,7 @@ function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   m.name = 'crowd_mid';
   m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); midWet(shader); glowFragment(shader); };
-  m.customProgramCacheKey = () => 'crowd-mid-v6|figure-light-v1';
+  m.customProgramCacheKey = () => 'crowd-mid-v7|figure-light-v1';
   return m;
 }
 
@@ -905,7 +925,7 @@ function bakeMaterial(body) {
  * `yaws` baked headings the eye sees it from. Instanced by `iPos` (x, y, z, yaw) and `iCell`
  * (scale, first cell, fade, shade). Shared with the distant teams (traffic-cards.js).
  */
-export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null, poses = false } = {}) {
+export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null, poses = false, grain = STILL_GRAIN } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: atlas, alphaTest: 0.45, side: THREE.DoubleSide });
   m.name = 'crowd_card';
   // T-4319: seconds since the cards were last written (a half-rate frame draws them where they got to).
@@ -971,6 +991,7 @@ vec2 crowdUv = (vec2(crowdCell - crowdRow * uGrid.x, crowdRow) + vCrowdLocal) / 
 vec2 crowdDx = dFdx(vCrowdLocal) / uGrid, crowdDy = dFdy(vCrowdLocal) / uGrid;
 diffuseColor *= textureGrad(map, crowdUv, crowdDx, crowdDy);` : '#include <map_fragment>';
     const maskRead = poses ? 'textureGrad(uMask, crowdUv, crowdDx, crowdDy)' : 'texture2D(uMask, vMapUv)';
+    shader.uniforms.uCrowdGrain = grain;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying float vCrowdFade; varying float vCrowdShade;\n${DITHER_GLSL}
 ${poses || mask ? 'uniform vec2 uGrid;' : ''}
@@ -989,7 +1010,7 @@ if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;
 diffuseColor.rgb *= vCrowdShade;`);
     glowFragment(shader);
   };
-  m.customProgramCacheKey = () => `crowd-card-v3-${yaws}${mask ? '-dress' : ''}${poses ? '-posed' : ''}|figure-light-v1`;
+  m.customProgramCacheKey = () => `crowd-card-v4-${yaws}${mask ? '-dress' : ''}${poses ? '-posed' : ''}|figure-light-v1`;
   return m;
 }
 
@@ -1182,7 +1203,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     geometry.setAttribute('iMove', cardAttrs.move);
     cardAttrs.dress.forEach((a, k) => { a.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute(`iC${k}`, a); });
     geometry.instanceCount = 0;
-    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture, poses: true }));
+    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture, poses: true, grain: CROWD_GRAIN }));
     cardMesh.name = 'crowd_cards';
     cardMesh.frustumCulled = false;
     // Never picked: a far figure or team is a picture, not a thing to aim at or walk into.
@@ -2254,6 +2275,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (!showWalkers && walkers?.count) for (const p of people.values()) if (p.walker) giveBack(p);
       if (!showPeople || !camera) { spacing.length = 0; return; }
       const still = heldDraw && !(dt > 0);
+      // T-4614: the fades' grain is dealt afresh each frame the crowd moves (DITHER_GLSL).
+      if (dt > 0) CROWD_GRAIN.value = (CROWD_GRAIN.value + 1) % CROWD_GRAIN_STEPS;
       if (!(dt > 0) && wrote && !still) return;
       camera.getWorldPosition ? camera.getWorldPosition(eye) : eye.copy(camera.position);
       const v = visitor && Number.isFinite(visitor.e) ? { e: visitor.e, n: visitor.n } : { e: eye.x, n: -eye.z };
