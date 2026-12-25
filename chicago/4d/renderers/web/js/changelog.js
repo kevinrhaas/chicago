@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4225, ts: '2026-12-25T19:21:38.438Z', date: 'Dec 25, 2026, 1:21 PM CT', title: '1893 loads on iPhone, iPad and Safari again', kind: 'fix',
+    items: [
+      'The 1893 fair stalled on arrival in Safari, so on every iPhone and iPad. It now arrives.',
+    ] },
   { v: 4224, ts: '2026-12-25T18:55:57.570Z', date: 'Dec 25, 2026, 12:55 PM CT', title: '1871\'s ball diamond, dock walls and lake shore drawn right', kind: 'fix',
     items: [
       'The ball grounds show a worn diamond with base paths and white bases.',
