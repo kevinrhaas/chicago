@@ -2,10 +2,13 @@
 // 414889. See LINCOLN.md for the proposed order and the gate clearances.
 import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { logWork, tone } from './log-walls-1933.js';
 
 const mix=(a,b,t=.5)=>a.map((x,i)=>x+(b[i]-x)*t);
-const oak='#75482c', bark='#573c2c', chip='#b58a5b', pale='#d9bc89';
-const dark='#221c18', ash='#a7774e', shingle='#955d34', stone='#9e896e';
+const oak='#7f6041', bark='#5f4a37', chip='#b58a5b', pale='#d9bc89';
+const weathered=['#a48a68','#95795a','#b0956f','#8c7152','#9f8460'];
+const limewash=['#cdbb9a','#c2ae8b','#d6c6a8','#b9a684'];
+const dark='#221c18', ash='#a3835f', shingle='#8a6a4c', stone='#9e896e';
 
 // A hewn timber joining any two positions. Local axes are east, north, up.
 function timber(ctx,p,q,r,tint) {
@@ -13,7 +16,7 @@ function timber(ctx,p,q,r,tint) {
   const len=Math.hypot(...u), span=Math.hypot(u[0],u[1]);
   const a=span?[-u[1]/span,u[0]/span,0]:[1,0,0];
   const b=[-a[1]*u[2]/len,a[0]*u[2]/len,span/len];
-  const {at,vertex,light}=ctx, n=light?4:6;
+  const {at,vertex,light}=ctx, n=light?6:8;
   const put=v=>vertex(v,at(v[2]),tint);
   const ring=Array.from({length:n},(_,i)=>{
     const t=(2*i+1)*Math.PI/n;
@@ -111,50 +114,71 @@ function gate(ctx,corner) {
   nameboard(ctx,f);
 }
 
-function stockade(ctx,f) {
+function stockade(ctx,f,eave) {
   // Keep the pointed sections against the cabin backs where the April
   // buildings already block movement. Leave both intervening paths open.
-  const {at,vertex}=ctx;
-  const n=Math.round(f.w/(ctx.light ? .34 : .193)), w=f.w/n;
-  for(let i=0;i<n;i++) {
-    const x=w*i, y=2.24+.033*(i%3);
-    const tint=[ash,oak,'#946543','#af7951'][i%4];
-    f.panel(x,x+w-.009,0,y,tint,.132);
-    vertex(f.xy(x,.132),at(y),tint);
-    vertex(f.xy(x+w-.009,.132),at(y),tint);
-    vertex(f.xy(x+w/2,.132),at(y+.165),tint);
-  }
+  const {pale,round,hash}=ctx.logs, tints=['#b79c79','#c5ab87','#a98d6a','#bda27e','#cfb691'];
+  const n=Math.round(f.w/(ctx.light ? .27 : .215)), w=f.w/n;
+  f.panel(0,f.w,0,Math.min(2.3,eave-.54)+.05,'#3a2d22',.07);
+  round(()=>{
+    for(let i=0;i<n;i++) {
+      const seed=i+f.w*7;
+      pale(f,(i+.5)*w,w*.53,Math.min(2.3,eave-.54)+.12*hash(seed),tints[Math.floor(hash(seed+.4)*5)],.115);
+    }
+  },66,66);
+  // The split rail that ties the row together.
+  for(const y of [.62,1.72])ctx.logs.box(f,0,f.w,y,y+.1,.12,.26,'#b0946f','#7a6147');
 }
 
-function frontage(ctx,f,i) {
-  const {panel,ledge,w}=f;
+// The openings on each front, cut out between the courses.
+function frontHoles(ctx,f,i,spec) {
+  const {w}=f, {fit}=ctx.logs;
   const door=w*(i===0 ? .552 : i===2 ? .31 : .5), wide=i===2 ? .61 : .47;
-  ledge(door-wide-.08,door+wide+.08,0,2.08,i===2?pale:chip,.108);
-  panel(door-wide,door+wide,.05,2.02,dark,.117);
-  ledge(door-wide-.09,door+wide+.09,.02,.076,bark,.135);
-  if (i!==2) for(const t of i===0?[.293]:[.208,.79]) {
+  const snap=y=>i===2 ? y : fit(y,spec);
+  const holes=[{x0:door-wide,x1:door+wide,y0:.03,y1:snap(2.04),kind:'door'}];
+  if(i!==2)for(const t of i===0?[.293]:[.208,.79]) {
     const x=w*t;
-    ledge(x-.49,x+.49,.82,1.88,bark,.109);
-    panel(x-.41,x+.41,.91,1.8,dark,.124);
-    if(i===1) {
-      panel(x-.018,x+.018,.9,1.8,pale,.14);
-      panel(x-.41,x+.41,1.34,1.38,pale,.14);
-      if(!ctx.light) for(const z of [-.208,.208])panel(x+z-.012,x+z+.012,.9,1.8,chip,.137);
-    }
+    holes.push({x0:x-.41,x1:x+.41,y0:snap(.9),y1:snap(1.82),open:i===0});
   }
+  return holes;
+}
+
+function frontage(ctx,f,i,holes) {
+  const {panel,w}=f, {opening,box}=ctx.logs;
+  for(const h of holes)opening(f,h,{jamb:i===2?'#c9b48f':'#ab8d66',proud:i===2?.09:.15,
+    deep:h.kind==='door'?1.2:.8,lights:[2,2],bar:'#d9c8a6',trim:.085});
   if(i!==1) {
-    const x=i===0?w*.73:w*.099;
-    panel(x-.434,x+.434,1.16,1.84,pale,.109);
-    panel(x-.384,x+.384,1.21,1.79,bark,.123);
+    const x=i===0?w*.735:w*.099, out=i===0?.13:.05;
+    box(f,x-.434,x+.434,1.16,1.84,.03,out+.03,pale,'#7c6444');
+    panel(x-.384,x+.384,1.21,1.79,bark,out+.036);
     if (!ctx.light && i===0) {
-      const face={xy:(u,d)=>f.xy(u,.123+.12*d)};
+      const face={xy:(u,d)=>f.xy(u,out+.04+.12*d)};
       ctx.word(face,'BIRTHPLACE CABIN',x-.354,1.606,.042,pale);
       ctx.word(face,'OF',x-.041,1.536,.038,pale);
       ctx.word(face,'ABRAHAM LINCOLN',x-.352,1.452,.044,pale);
     }
     if (!ctx.light) for(let j=0;j<3;j++) {
       const t=j%2 ? .251 : .31;
-      panel(x-t,x+t,1.283+.047*j,1.298+.047*j,pale,.14);
+      panel(x-t,x+t,1.283+.047*j,1.298+.047*j,pale,out+.042);
+    }
+  }
+}
+
+// Sawn boards, each riding over the one below, with the shaded lip under it.
+// The store and the Indiana gable show them on the guide's plate A-37.
+function clapboards(ctx,f,lo,hi,rise,reach,tints,holes=[],seed=0) {
+  const {quad,hash}=ctx.logs, n=Math.max(1,Math.round((hi-lo)/rise)), dy=(hi-lo)/n;
+  for(let j=0;j<n;j++) {
+    const y=lo+j*dy, tint=tints[Math.floor(hash(j*3+seed)*tints.length)];
+    const [a,b]=reach(y), [c,d]=reach(y+dy);
+    let runs=[[a,b,c,d]];
+    for(const h of holes)if(h.y0<y+dy*.5&&h.y1>y+dy*.5)
+      runs=runs.flatMap(([a,b,c,d])=>h.x1<=a||h.x0>=b?[[a,b,c,d]]:[[a,h.x0,c,h.x0],[h.x1,b,h.x1,d]]);
+    for(const [a,b,c,d] of runs) {
+      if(b-a<.03)continue;
+      quad(f,[a,y,.042],[b,y,.042],[d,y+dy,.016],[c,y+dy,.016],tint,tone(tint,.97));
+      quad(f,[a,y,.01],[b,y,.01],[b,y,.042],[a,y,.042],'#5d4a35');
+      if(!ctx.light)f.panel(a,b,y,y+.014,tone(tint,.62),.0425);
     }
   }
 }
@@ -172,7 +196,7 @@ function chimney(ctx,f,part,stonework,top) {
     const d=reach-(stonework?.045*t+.032*Math.cos(21*j):.061*t+(j%2?.093:0));
     return [f.xy(x-a,d),f.xy(x+a,d),f.xy(x+a,-.27),f.xy(x-a,-.27)];
   };
-  if(!stonework)ctx.walkEdges(part,[...part.pts,part.pts[0]]);
+  if(!stonework)return crib(ctx,f,part,w,reach,top);
   ctx.walkEdges(part,[f.xy(x-.84),f.xy(x-.84,reach),f.xy(x+.84,reach),f.xy(x+.84)]);
   for(let j=0;j<n;j++) {
     const y=j*top/n, h=(j+1)*top/n;
@@ -206,6 +230,37 @@ function chimney(ctx,f,part,stonework,top) {
   }
 }
 
+// View Book leaf 49: split logs below, then small round poles laid crosswise
+// as the crib draws in, every end left long.
+function crib(ctx,f,part,w,reach,top) {
+  const {log,round,hash}=ctx.logs, x=f.w/2;
+  ctx.walkEdges(part,[...part.pts,part.pts[0]]);
+  ctx.walkEdges(part,[f.xy(x-.84),f.xy(x-.84,reach),f.xy(x+.84,reach),f.xy(x+.84)]);
+  round(()=>{
+    let y=0,j=0;
+    while(y<top-.05) {
+      const big=y<1.25, h=big?.25:.125, a=w(y)-.09, d=reach-.09-.061*y;
+      const o={kind:big?'hewn':'round',r:h*.48,seed:j,cut:'#a98a63',free:[true,true]};
+      const tint=weathered[Math.floor(hash(j+.6)*5)];
+      log({xy:(u,z)=>f.xy(x+u,d+z)},-a-.17,a+.17,y+h/2,{...o,tint,inner:[-a,a]});
+      // The two cheeks ride half a course higher, back to the cabin wall.
+      for(const s of [-1,1]) {
+        const p=f.xy(x+s*a,s<0?-.05:d+.17), q=f.xy(x+s*a,s<0?d+.17:-.05);
+        const g=ctx.frame(p,q);
+        log(g,0,g.w,y+h,{...o,tint:weathered[(j+(s>0?2:3))%5],free:[s>0,s<0],inner:[.16,g.w-.16],seed:j+s*.3});
+      }
+      y+=h;j++;
+    }
+  },60,46);
+  // Clay daub inside the crib closes it between the poles.
+  const pts=(t,z)=>{const a=w(t)-.12,d=reach-.13-.061*t;return [f.xy(x-a,d),f.xy(x+a,d),f.xy(x+a,-.05),f.xy(x-a,-.05)];};
+  for(const [lo,hi] of [[0,1.3],[1.3,1.95],[1.95,top-.06]]) {
+    const r=pts(lo),s=pts(hi);
+    for(const k of [0,1,3])ctx.strip(r[k],r[(k+1)%4],ctx.at(lo),ctx.at(hi),'#6f5a42',s[(k+1)%4],s[k]);
+  }
+  ctx.slab(pts(top-.06),ctx.at(top-.06),dark);
+}
+
 // A-37 looks past the split rails at the north end of the porch. The
 // fence ends here, clear of the corner post, leaving all three bays open.
 function fence(ctx,part,f) {
@@ -225,6 +280,29 @@ function fence(ctx,part,f) {
   });
 }
 
+// View Book leaf 49: a sawn trunk with an axe in it, a long pole propped on
+// top and a heap of split wood, just before the birthplace door.
+function doorstep(ctx,part,f) {
+  const {strip,slab,at,light}=ctx, x=f.w*.66, d=1.2, n=light?10:16;
+  const ring=(r,turn=0)=>Array.from({length:n},(_,k)=>{
+    const t=turn+k*2*Math.PI/n;return f.xy(x+r*Math.cos(t),d+r*Math.sin(t));
+  }).reverse();
+  const foot=ring(.33),head=ring(.3);
+  ctx.walkEdges(part,[...foot,foot[0]]);
+  ctx.logs.round(()=>foot.forEach((p,k)=>{
+    const l=(k+1)%n;
+    strip(p,foot[l],ctx.bottom,at(.6),k%2?'#5f4c3a':'#6f5945',head[l],head[k]);
+  }),50,50);
+  slab(head,at(.6),'#b9976c');
+  timber(ctx,[...f.xy(x-.07,d),.63],[...f.xy(x-.62,d+.24),.81],.022,'#a98a63');
+  ctx.logs.box(f,x-.09,x-.02,.58,.8,d-.09,d+.09,'#4c5657');
+  timber(ctx,[...f.xy(x+.12,d-.1),.66],[...f.xy(x-2.3,d+.52),.06],.052,'#9f8460');
+  for(let k=0;k<6;k++) {
+    const u=x-.52-.115*(k%3)-(k>2?.06:0), y=.08+(k>2?.13:0);
+    timber(ctx,[...f.xy(u,d-.5),y],[...f.xy(u-.1,d-.02),y+.01],.068,['#8c7152','#6f5945','#a48a68'][k%3]);
+  }
+}
+
 function cabin(ctx,part,i) {
   const {at,frame,strip,vertex,bottom,light}=ctx;
   const store=i===2, porch=i===1;
@@ -239,40 +317,41 @@ function cabin(ctx,part,i) {
   for(let k=0;k<4;k++) {
     const u=outline[k],v=outline[(k+1)%4], f=frame(u,v);
     const wall=store?'#d2b68d':'#99704c';
-    strip(u,v,bottom,at(eave),wall);
-    const n=Math.ceil(eave/(light ? .43 : store ? .164 : .249));
-    for(let j=0;j<n;j++) {
-      const y=j*eave/n, h=(j+1)*eave/n;
-      const extra=store ? .009 : (j+k)%2 ? .226+.045*Math.sin(j*17+k) : .03;
-      const tint=store?(j%3?'#dfc59e':'#d1b68d'):[ash,'#95714e','#77593c','#966949','#7a583e'][j%5];
-      if (light||store) f.panel(-extra,f.w+extra,y,h-.033,tint,.051);
-      else {
-        // Alternate the ends of the hewn timbers at the corner joints.
-        const depth=.076+.009*Math.sin(4*j+k);
-        f.ledge(-extra,f.w+extra,y,h-.039,tint,depth,bark);
-        if(extra>.1) for(const end of [0,f.w]) {
-          const d=end?1:-1;
-          const cut=x=>f.xy(end+d*extra,x);
-          const rear=f.xy(end,-.123);
-          strip(cut(d>0?0:-.123),cut(d>0?-.123:0),at(y),at(h-.039),bark);
-          strip(d>0?cut(-.123):rear,d>0?rear:cut(-.123),at(y),at(h-.039),oak);
-          ctx.slab([f.xy(end),cut(0),cut(-.123),rear],at(h-.039),oak);
-        }
-        const grain=.32+.22*Math.sin(12*j+4*k);
-        f.panel(grain,f.w*(.64+.21*Math.sin(j*7)),y+.062,y+.073,oak,depth+.004);
+    const spec={pitch:i===0?.262:.29,half:k%2===1};
+    const holes=k===0?frontHoles(ctx,f,i,spec):[];
+    if(store) {
+      // Close the wall behind the boards, leaving the doorway open.
+      let x=0;
+      for(const h of holes) {
+        strip(f.xy(x),f.xy(h.x0),bottom,at(eave),wall);
+        strip(f.xy(h.x0),f.xy(h.x1),at(h.y1),at(eave),wall);
+        x=h.x1;
       }
-      f.panel(0,f.w,h-.035,h-.002,store?'#8f6e4c':pale,.048);
-    }
-    if(k===0) frontage(ctx,f,i);
-    if(k===(store?1:2)) stockade(ctx,f);
+      strip(f.xy(x),f.xy(f.w),bottom,at(eave),wall);
+      if(k!==1)clapboards(ctx,f,.03,eave,.158,()=>[0,f.w],['#d9c8a8','#cebb98','#e0d1b4','#d3c19f'],holes,k);
+      for(const x of [0,f.w-.1])if(k!==1)ctx.logs.box(f,x,x+.1,0,eave,0,.055,'#dccbab','#8f7a5b');
+    } else if(k!==2) {
+      // The Indiana walls are hewn close and washed pale, the birthplace
+      // logs left brown with their edges wandering.
+      ctx.logs.wall(f,{...spec,to:eave,holes,foot:bottom-at(0),kind:'hewn',tones:porch?limewash:weathered,
+        chink:porch?'#d8caae':'#6f5a42',ext:porch?.13:.21,seed:i*20+k,fill:porch?.485:.475,set:.02,cut:'#7d5c3e'});
+    } else strip(u,v,bottom,at(eave),wall);
+    if(k===0) frontage(ctx,f,i,holes);
+    if(k===(store?1:2)) stockade(ctx,f,eave);
     if(k===3&&!store) chimney(ctx,f,part,porch,porch?4.52:2.84);
     if(k%2===(store?0:1)) {
       const g=porch?'#d6b88e':wall;
       vertex(u,at(eave),g);vertex(v,at(eave),g);vertex(apex[k],at(ridge),g);
-      for(let j=1;j<7;j++) {
-        const t=j/7,y=eave+(ridge-eave)*t;
-        f.panel(t*f.w/2,f.w-t*f.w/2,y-.032,y,bark,.044);
-      }
+      const reach=y=>{const t=Math.min(.994,(y-eave)/(ridge-eave))*f.w/2;return [t,f.w-t];};
+      if(i===0) {
+        // The gable logs shorten under the poles.
+        ctx.logs.round(()=>{
+          for(let y=eave+.13,j=0;y<ridge-.12;y+=.25,j++) {
+            const [a,b]=reach(y+.05);
+            ctx.logs.log(f,a,b,y,{kind:'hewn',r:.12,tint:weathered[j%5],seed:k*9+j,free:[true,true],inner:[a+.05,b-.05],cut:'#7d5c3e'});
+          }
+        },60,46);
+      } else clapboards(ctx,f,eave,ridge,porch?.2:.158,reach,store?['#d9c8a8','#cebb98','#e0d1b4']:limewash,[],k);
       continue;
     }
     const left=apex[(k+3)%4],right=apex[(k+1)%4];
@@ -292,7 +371,7 @@ function cabin(ctx,part,i) {
       for(let l=1;l<=n;l++) {
         const end=l===n?1+ext:(l+.38*(j%2)+.085*Math.sin(7*l+j))/n;
         const toe=t-.014-.006*Math.cos(j*13+l);
-        const tint=store?'#98714d':[shingle,'#865d40','#a37a54','#816047'][(j*3+l*7)%4];
+        const tint=store?'#98714d':[shingle,'#7b5d42','#99775a','#725640'][(j*3+l*7)%4];
         const a=point(prev,toe),b=point(end,toe);
         strip(a,b,high(toe)+.053,high(q)+.035,tint,point(end,q),point(prev,q));
         strip(a,b,high(toe),high(toe)+.053,bark);
@@ -303,9 +382,10 @@ function cabin(ctx,part,i) {
     if(i===0) for(const t of [0,.43,.925]) {
       const y=eave+(ridge-eave)*t+.086;
       const l=mix(u,left,t),r=mix(v,right,t);
-      timber(ctx,[...mix(l,r,-.028),y],[...mix(l,r,1.028),y],.118,bark);
+      ctx.logs.round(()=>timber(ctx,[...mix(l,r,-.05),y],[...mix(l,r,1.05),y+.05],.105,'#8a6e50'),64,64);
     }
   }
+  if(i===0) doorstep(ctx,part,front);
   if(porch) {
     // The Indiana home has a roofed porch at grade. The survey includes
     // it in the outline. Keep the four posts and actual wall solid.
@@ -328,8 +408,8 @@ function cabin(ctx,part,i) {
 }
 
 export function drawLincolnCabins(record,datum,bottom,api) {
-  const ctx={...api,at:h=>datum+h,frame:facadeFrame(datum,api),bottom,
+  const ctx={...api,at:h=>datum+h,frame:facadeFrame(datum,api),bottom,logs:logWork(datum,api),
     word:signWriter(datum,{vertex:api.vertex,light:true})};
   record.parts.forEach((part,i)=>cabin(ctx,part,i));
-  gate(ctx,record.parts[0].pts[3]);
+  ctx.logs.round(()=>gate(ctx,record.parts[0].pts[3]),62,180);
 }

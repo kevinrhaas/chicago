@@ -368,9 +368,11 @@ def compile_mainland(context, water, raster, registration):
     import parkway_1933
     parkway_1933.plant(context, read(ROOT / "street_trees/1904.json"), protected, buildings, trees)
     # T-4400 parkway elms on the residential frontages, clear of every house.
-    for (e, n), height_m in fabric_trees:
+    # T-4596: one in a grass plat stands inside the street's own reserve, so the point
+    # checked against reserved ground is the one behind the walk.
+    for (e, n), height_m, behind in fabric_trees:
         point = Point(e, n)
-        if protected.intersects(point) or len(buildings.query(point, predicate="dwithin", distance=1.6)):
+        if protected.intersects(Point(behind)) or len(buildings.query(point, predicate="dwithin", distance=1.6)):
             continue
         if any((x-e)**2+(y-n)**2 < 64 for x, y in trees[-40:]):
             continue

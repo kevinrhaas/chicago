@@ -14,7 +14,7 @@
  * Two projections. `ground` maps world east and south in metres onto flat
  * surfaces, with a second rotated sample blended by a slow field so the tile
  * never repeats in lines, a broad change of tone, and on asphalt and concrete
- * repairs, cracks and stains. `object` maps a moving body's own metres along
+ * repairs and stains, the cement's tooled joints and the asphalt's hairlines. `object` maps a moving body's own metres along
  * its strongest axis, so the grain rides with the car.
  *
  * The aggregate sizes, joint widths and wear are visual estimates of the
@@ -339,10 +339,11 @@ const fragmentColour = glsl`
       s33Tone = 1. + S33_BROAD * (s33Noise(s33W * .043) - .5) + .6 * S33_BROAD * (s33Noise(s33W * .21 + 7.) - .5);
       #ifdef S33_WEAR
         // Repairs: a cut-in patch in about one cell in six, a fresher or
-        // older mix, its edge sealed with a darker line.
+        // older mix, its edge sealed with a darker line. Not in cement
+        // (T-4571): its flags carry the change of tone.
         vec2 s33Cell = floor(s33W / 8.5), s33In = s33W - s33Cell * 8.5;
         float s33Pick = s33Hash(s33Cell + 17.);
-        if (s33Pick > .83) {
+        if (s33Pick > .83 && abs(s33Layer - ${CONCRETE}.) > .5) {
           vec2 lo = .6 + 3. * vec2(s33Hash(s33Cell + 3.1), s33Hash(s33Cell + 5.7));
           vec2 hi = lo + 1.4 + 3.2 * vec2(s33Hash(s33Cell + 7.3), s33Hash(s33Cell + 9.9));
           vec2 e2 = min(s33In - lo, hi - s33In);
@@ -351,14 +352,39 @@ const fragmentColour = glsl`
           float seam = 1. - smoothstep(.012, .012 + 2. * aa, abs(e));
           s33Tone *= mix(1., s33Pick > .92 ? .8 : 1.13, inside) * (1. - S33_SEAM * seam);
         }
-        // Cracks along a slow field's contour, only in some stretches,
-        // gone in the distance before they could shimmer.
+        // T-4571. Cement is laid in flags and asphalt in sheets; neither
+        // carries long wandering lines. Cement: a tooled joint every 2 m one
+        // way and 4 m the other (the module of the walks' own relief map),
+        // each flag a slightly different pour, on every tier. Asphalt: in
+        // some stretches only, the short straight hairlines of block
+        // cracking, gone in the distance before they could shimmer.
+        float s33Px = max(length(fwidth(s33W)), 1e-4);
+        if (abs(s33Layer - ${CONCRETE}.) < .5) {
+          vec2 s33Flag = vec2(s33W.x * .5, -s33W.y * .25);
+          vec2 s33Edge = (.5 - abs(fract(s33Flag) - .5)) * vec2(2., 4.);
+          vec2 s33Cut = 1. - smoothstep(vec2(.006), vec2(.006 + s33Px), s33Edge);
+          s33Tone *= (1. + .07 * (s33Hash(floor(s33Flag) + 41.) - .5))
+            * (1. - S33_CRACK * max(s33Cut.x, s33Cut.y) * min(1., .022 / s33Px));
+        }
         #ifndef S33_LIGHT
-          float s33C = s33Noise(s33W * .5) + .5 * s33Noise(s33W * 1.3 + 3.);
-          float s33Cw = fwidth(s33C);
-          float s33Crack = (1. - smoothstep(0., max(.011, 1.3 * s33Cw), abs(s33C - .75)))
-            * smoothstep(.5, .72, s33Noise(s33W * .061 + 11.)) * (1. - smoothstep(.03, .09, s33Cw));
-          s33Tone *= 1. - S33_CRACK * s33Crack;
+        else {
+          float s33Stretch = smoothstep(.56, .76, s33Noise(s33W * .061 + 11.)) * (1. - smoothstep(.05, .14, s33Px));
+          if (s33Stretch > 0.) {
+            vec2 s33G = s33W / 3.4, s33Gi = floor(s33G), s33Gf = fract(s33G);
+            float s33F1 = 9., s33F2 = 9.;
+            for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+              vec2 o = vec2(float(i), float(j)), c = s33Gi + o;
+              vec2 r = o + .5 + .76 * (vec2(s33Hash(c + 3.7), s33Hash(c + 9.2)) - .5) - s33Gf;
+              float d = dot(r, r);
+              if (d < s33F1) { s33F2 = s33F1; s33F1 = d; } else if (d < s33F2) s33F2 = d;
+            }
+            float s33Gap = (sqrt(s33F2) - sqrt(s33F1)) * 3.4;
+            float s33Crack = (1. - smoothstep(.007, .007 + 1.5 * s33Px, s33Gap)) * min(1., .02 / s33Px);
+            // Only part of each block's edge has opened.
+            s33Crack *= smoothstep(.4, .6, s33Noise(s33W * .9 + 23.));
+            s33Tone *= 1. - .8 * S33_CRACK * s33Crack * s33Stretch;
+          }
+        }
         #endif
         // Drips and damp: darker, smoother blots.
         s33Oil = smoothstep(.6, .84, s33Noise(s33W * .55 + 9.)) * smoothstep(.45, .7, s33Noise(s33W * .11 + 2.));
@@ -422,13 +448,13 @@ const patched = new WeakSet();
  * @param {number} [o.layer] the layer (ASPHALT … FABRIC) where no code is given
  * @param {'ground'|'object'|'uv'} [o.project] world plan, the body's own frame, or the geometry's uv in metres
  * @param {boolean} [o.codes] read `aSurface33` (surfaceCodes) per vertex
- * @param {boolean} [o.light] the Light tier: one sample, no relief or cracks
- * @param {boolean} [o.wear] repairs, cracks and stains (asphalt and concrete)
+ * @param {boolean} [o.light] the Light tier: one sample, no relief or hairlines (the cement's joints stay)
+ * @param {boolean} [o.wear] repairs, joints or hairlines, and stains (asphalt and concrete)
  * @param {number} [o.strength] how much of the gain to apply, 0..1
  * @param {number} [o.relief] slope scale for the normal
  * @param {number} [o.rough] how far roughness moves to the layer's own, 0..1
  * @param {number} [o.broad] broad change of tone, as a fraction
- * @param {number} [o.crack] [o.oil] [o.seam] how dark cracks, stains and patch seams are
+ * @param {number} [o.crack] [o.oil] [o.seam] how dark the joints or hairlines, stains and patch seams are
  */
 export function applySurface1933(material, o = {}) {
   if (!material || patched.has(material)) return material;
@@ -445,7 +471,7 @@ export function applySurface1933(material, o = {}) {
     `#define S33_SEAM ${f(seam)}`, ''].join('\n');
   const prior = material.onBeforeCompile;
   const priorKey = material.customProgramCacheKey();
-  material.customProgramCacheKey = () => priorKey + '|surface-1933-1:' + defines.replace(/#define S33_|\n/g, ' ');
+  material.customProgramCacheKey = () => priorKey + '|surface-1933-2:' + defines.replace(/#define S33_|\n/g, ' ');
   material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
     prior.call(this, shader, renderer);
     shader.uniforms.uS33 = texture;
@@ -471,4 +497,6 @@ export const CAR_TRIM = new Map([
   [0x3a4b55, GLASS], [0x27323a, GLASS],
   // lamps, lenses and the tail lamp's red keep their own finish
   [0xe6e2d2, PLAIN], [0x8e2b22, PLAIN], [0xf2e4bd, PLAIN],
+  // T-4572's interiors: mohair seats and headlining, a plain dash and wheel
+  [0x5c4a3a, FABRIC], [0x4a3426, PLAIN],
 ]);

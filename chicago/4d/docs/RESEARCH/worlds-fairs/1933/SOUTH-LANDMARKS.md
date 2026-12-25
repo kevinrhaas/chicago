@@ -89,8 +89,18 @@ is one block). The generated lots now face it, clear of its line.
 
 ## Left for later
 
-- **Victory Monument reliefs.** The bronze figures in the four niches wait for a figure made
-  for a relief; until then the niches show their bronze ground only.
+- **Victory Monument reliefs (T-4572).** The four panels are still drawn as their bronze
+  ground only, now in statuary brown inside a raised bronze frame (the earlier blue-grey read
+  as glass), on a drum turned in 48 sides (32 on Light). No figures are modelled. A search on
+  2026-12-24 found no photograph of the panels that the project may build from: the Commons
+  photograph already in the index (`commons_victory_monument_2007`) is marked
+  `check_required` and is a cross-check only; the National Register photograph of 1984
+  (National Archives, NAID 28891044) is catalogued "copyright not evaluated" and was not
+  opened, so what it frames is not known; the Smithsonian art inventory lists the monument,
+  and no image was taken from it. None of the three was added to the index. What the index holds of the panels (the 1986 form: four bronze relief
+  plaques by Leonard Crunelle; the Commons photograph's reading: a soldier, a mother, Columbia
+  and an eagle) names the subjects but gives no pose, so no figure is modelled from it. To
+  finish: a dated, rights-cleared photograph of each panel taken square on.
 - **Binga Arcade camera.** The 1946 photograph (IIT 1998.199_BB-01) has no solved camera yet. It shows the corner whole, so a solve and a `photo_match.mjs` comparison would close the image gate.
 - **Olivet's later spire.** If a source dates the steeple's removal before July 1933, drop the
   spire.

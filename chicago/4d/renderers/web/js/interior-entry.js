@@ -864,6 +864,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   census.light = { bakes: 0, baked: 0, bakeMs: [], bakeSlices: [], relights: 0, relightMs: [], relightSlices: [],
     sliceMsMax: 0, sliceMs: [], meterMsMax: 0, probes: 0, gpuBytes: 0, stops: null };
   let stopsNow = null;
+  const balanceNow = [1, 1, 1];   // T-4529: the eye's white balance, eased with its stops
   function lightUp(entry) {
     if (!lightOn) return;
     const plan = entry.res.plan, panes = entry.res.mesh.daylight?.panes ?? [];
@@ -1015,17 +1016,28 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   function meter(dt, d) {
     if (!world?.setIndoorStops || !d) return;
     const s = visitor();
-    let target = null;
+    let target = null, hue = null;
     for (const x of live()) {
       const v = x.light?.value;
       if (!v || s.flying || !D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
       const start = Array.isArray(x.view?.start) ? x.view.start : null;
       const reading = start?.length ? LI.meterView(v.meter, start[0], x.view.rooms ?? [start[0]]) : null;
-      if (reading) target = LI.meterStops(reading, d.exposure);
+      if (reading) { target = LI.meterStops(reading, d.exposure); hue = reading.hue ?? null; }
       break;
     }
+    const ease = 1 - Math.exp(-Math.max(0, dt) / LI.ADAPT_S);
+    // T-4529: the eye's white balance follows its room as its stops do, and lets go on the street
+    if (LI.balanceOf) {
+      const want = target === null ? [1, 1, 1] : LI.balanceOf(hue);
+      for (let c = 0; c < 3; c++) {
+        const next = balanceNow[c] + (want[c] - balanceNow[c]) * ease;
+        balanceNow[c] = Math.abs(want[c] - next) < 1e-3 ? want[c] : next;
+      }
+      for (const x of live()) x.light?.draw?.setBalance?.(balanceNow);
+      census.light.balance = balanceNow.map((v) => Math.round(v * 1000) / 1000);
+    }
     if (target === null) return;
-    stopsNow = stopsNow === null ? target : stopsNow + (target - stopsNow) * (1 - Math.exp(-Math.max(0, dt) / LI.ADAPT_S));
+    stopsNow = stopsNow === null ? target : stopsNow + (target - stopsNow) * ease;
     census.light.stops = stopsNow;
     world.setIndoorStops(Math.round(stopsNow * 100) / 100);
   }

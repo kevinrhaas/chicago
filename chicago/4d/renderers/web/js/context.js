@@ -1161,6 +1161,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     meshes.push(...traffic.group.children);
     for (const {mesh,pick} of traffic.pickTargets) pickable.set(mesh,pick);
     out.cityTraffic=traffic;
+    // T-4589: the drivers are figures of the shared people layer; hand them the people's store with the fair's.
+    { const host = out.fairFigures ??= {}, attach = host.attach, dispose = host.dispose;
+      host.attach = (store) => { attach?.(store); traffic.figures?.attach(store); };
+      host.dispose = () => { dispose?.(); }; }
     const before=out.update;
     out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); traffic.update(dt,camera); };
   }
@@ -1636,8 +1640,9 @@ function patchFacade(material, south = null) {
       '#include <begin_vertex>', `#include <begin_vertex>\n${FACADE_VERTEX}${south?.eye ?? ''}`);
     shader.fragmentShader = FACADE_FRAGMENT_DECL + (south?.declarations ?? '') + shader.fragmentShader.replace(
       '#include <roughnessmap_fragment>', `${south?.walls ?? FACADE_FRAGMENT}\n#include <roughnessmap_fragment>`);
+    if (south?.uniforms) Object.assign(shader.uniforms, south.uniforms);   // T-4573: the South Side's lit windows
   };
-  material.customProgramCacheKey = () => south ? 'context-south-1933' : 'context-facade-t2833';
+  material.customProgramCacheKey = () => south ? 'context-south-1933-n' : 'context-facade-t2833';
   return material;
 }
 
