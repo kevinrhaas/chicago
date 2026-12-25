@@ -214,6 +214,7 @@ const VERT = `
 varying vec3 vCwP;
 varying vec3 vCwN;
 varying vec4 vCwId;
+varying vec2 vCwO;   // T-4632: where the face's building is anchored (an instance's origin), far off for what is no instance
 uniform float uCwGround;
 uniform vec3 uCwMatch;
 float cwHash(vec3 q) { return fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
@@ -224,9 +225,11 @@ function vertexBody(atlas) {
   {
     vec4 cwW = vec4(transformed, 1.0);
     vec3 cwNo = objectNormal;
+    vCwO = vec2(1.0e9);
     #ifdef USE_INSTANCING
       cwW = instanceMatrix * cwW;
       cwNo = mat3(instanceMatrix) * cwNo;
+      vCwO = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
     #endif
     cwW = modelMatrix * cwW;
     vCwP = cwW.xyz;
@@ -282,10 +285,31 @@ function vertexBody(atlas) {
  * in HOLD_WALL.band_m over its ground floor: the cut's outline (inset GROUND_CUT_INSET_M, 5 cm)
  * grown by HOLD_WALL.grow_m, and only a wall facing into the room from the side it is nearest. The
  * building's own walls stand on its outline, and its reveals face along it: they stay.
+ * T-4632 (the walkthrough audit, 2026-12-24: a white "table top" in a Michigan Avenue house, and the
+ * sky in its kitchen's corner): a neighbour is not only its plinth. The rowhouse next door laid its
+ * stone steps 0.4 m through the house's wall, 0.8 to 0.97 m over its floor, sunlit and white at the
+ * room's exposure; the stable behind stood a centimetre inside the kitchen's back wall, its painted
+ * window where the plaster should be, from 1.2 m up. No band or facing tells such a piece from the
+ * held building's own (a shop kit's recessed front stands half a metre inside its outline), but
+ * where it is anchored does: every kit building is an instance set down at its plan's middle, which
+ * is the cut's. So a face of an instance anchored more than HOLD_OTHER.own_m from a cut's middle is
+ * another building's, and is dropped wherever it stands inside the held outline or within 2 mm
+ * of it (HOLD_OTHER.in_m: a wall with a window in it is drawn on the outline itself, and a
+ * neighbour's wall 3 mm inside it still showed, a hand's breadth of sky by the corner; the cut's
+ * outline grown by HOLD_OTHER.grow_m), whichever way it faces, from the walls'
+ * band's foot up to the cut's `top_y` (interior-entry.js: the held building's eave).
+ * A neighbour's wall further outside the line stays, the wall a window there looks at; the held
+ * building's own shell and the detailed fronts (not instances) are cut as before, but for one
+ * thing: a raised house (the timber house's floor 0.51 m up, a rowhouse's 1.36 m) stands on a slab
+ * whose top is its ground floor's own height, which the band, from a hand's breadth up, left; level
+ * with the boards, it won the depth test in steps a few metres from the eye (the same audit's white
+ * kitchen floor, seen through a doorway). The band starts 2 cm under the floor.
  */
 export const HOLD_CUT_MAX = 4;
-export const HOLD_CUT_BAND_M = [0.05, 0.5];
+export const HOLD_CUT_BAND_M = [-0.02, 0.5];
 export const HOLD_WALL = { in_m: 0.02, grow_m: -0.018, band_m: [-0.1, 1.2] };
+/** T-4632: another building's faces inside a held outline (see above), in metres. */
+export const HOLD_OTHER = { in_m: -0.002, grow_m: 0.004, own_m: 0.5 };
 /** T-4075 (critic round 1, a white line along the shop's skirting): a flat face is dropped out to the
  *  building's outline, the cut's outline (inset GROUND_CUT_INSET_M) grown back by this much. At the
  *  inset alone (then 5 cm) the base's top kept a band round the room, standing out past the skirting. */
@@ -293,9 +317,13 @@ export const HOLD_FLAT_GROW_M = 0.002;
 const holdCut = {
   quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
   floors: { value: new Array(HOLD_CUT_MAX).fill(0) },
+  tops: { value: new Array(HOLD_CUT_MAX).fill(0) },
   count: { value: 0 },
 };
-/** `cuts` as interior-entry.js groundCut hands them: { pts: four [e, n], floor_y }, [] for none. */
+/**
+ * `cuts` as interior-entry.js groundCut hands them: { pts: four [e, n], floor_y, top_y? }, [] for
+ * none. Without a `top_y` a cut reaches no higher than the walls' first band (as before T-4632).
+ */
 export function setHoldCut(cuts = []) {
   const use = (Array.isArray(cuts) ? cuts : []).filter((c) => c?.pts?.length === 4 && Number.isFinite(c.floor_y)).slice(0, HOLD_CUT_MAX);
   use.forEach((c, i) => {
@@ -303,6 +331,7 @@ export function setHoldCut(cuts = []) {
     holdCut.quads.value[2 * i].set(xz[0][0], xz[0][1], xz[1][0], xz[1][1]);
     holdCut.quads.value[2 * i + 1].set(xz[2][0], xz[2][1], xz[3][0], xz[3][1]);
     holdCut.floors.value[i] = c.floor_y;
+    holdCut.tops.value[i] = Math.max(c.floor_y + HOLD_WALL.band_m[1], Number.isFinite(c.top_y) ? c.top_y : -Infinity);
   });
   holdCut.count.value = use.length;
   return use.length;
@@ -312,6 +341,7 @@ export const holdCutState = holdCut;
 const FRAG = `
 uniform vec4 uCwHoldCut[${HOLD_CUT_MAX * 2}];
 uniform float uCwHoldY[${HOLD_CUT_MAX}];
+uniform float uCwHoldTop[${HOLD_CUT_MAX}];
 uniform float uCwHoldN;
 uniform sampler2D uCwGrime;
 uniform sampler2D uCwSoot;
@@ -321,6 +351,7 @@ uniform float uCwFamily;
 varying vec3 vCwP;
 varying vec3 vCwN;
 varying vec4 vCwId;
+varying vec2 vCwO;   // T-4632: where the face's building is anchored (an instance's origin), far off for what is no instance
 float cwNoise(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   vec2 k = vec2(127.1, 311.7);
@@ -425,8 +456,12 @@ function fragmentBody(atlas, front) {
       for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
         if (float(i) >= uCwHoldN) break;
         float cwHh = vCwP.y - uCwHoldY[i];
-        if (cwFlat && (cwHh < ${HOLD_CUT_BAND_M[0].toFixed(2)} || cwHh > ${HOLD_CUT_BAND_M[1].toFixed(2)})) continue;
-        if (!cwFlat && (cwHh < ${HOLD_WALL.band_m[0].toFixed(2)} || cwHh > ${HOLD_WALL.band_m[1].toFixed(2)})) continue;
+        // T-4632: another building's face (an instance anchored away from this cut's middle) goes whole
+        // inside the outline, from the walls' band's foot to the cut's top
+        bool cwOther = vCwO.x < 1.0e8 && distance(vCwO, 0.25 * (uCwHoldCut[2 * i].xy + uCwHoldCut[2 * i].zw + uCwHoldCut[2 * i + 1].xy + uCwHoldCut[2 * i + 1].zw)) > ${HOLD_OTHER.own_m.toFixed(2)}
+          && cwHh > ${HOLD_WALL.band_m[0].toFixed(2)} && vCwP.y < uCwHoldTop[i];
+        if (!cwOther && cwFlat && (cwHh < ${HOLD_CUT_BAND_M[0].toFixed(2)} || cwHh > ${HOLD_CUT_BAND_M[1].toFixed(2)})) continue;
+        if (!cwOther && !cwFlat && (cwHh < ${HOLD_WALL.band_m[0].toFixed(2)} || cwHh > ${HOLD_WALL.band_m[1].toFixed(2)})) continue;
         vec4 cwAB = uCwHoldCut[2 * i]; vec4 cwCD = uCwHoldCut[2 * i + 1];
         vec2 cwQ = vCwP.xz;
         float k1 = (cwAB.z - cwAB.x) * (cwQ.y - cwAB.y) - (cwAB.w - cwAB.y) * (cwQ.x - cwAB.x);
@@ -438,6 +473,7 @@ function fragmentBody(atlas, front) {
         vec2 cwE1 = cwAB.zw - cwAB.xy, cwE2 = cwCD.xy - cwAB.zw, cwE3 = cwCD.zw - cwCD.xy, cwE4 = cwAB.xy - cwCD.zw;
         vec4 cwD = cwS * vec4(k1 / max(length(cwE1), 1e-4), k2 / max(length(cwE2), 1e-4), k3 / max(length(cwE3), 1e-4), k4 / max(length(cwE4), 1e-4));
         float cwIn = min(min(cwD.x, cwD.y), min(cwD.z, cwD.w));
+        if (cwOther && cwIn >= ${(-HOLD_OTHER.grow_m).toFixed(3)}) discard;
         if (cwIn < -cwGrow) continue;
         if (cwFlat) discard;
         // a wall only where it faces into the room from its nearest side: a neighbour's plinth across
@@ -710,7 +746,7 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
     shader.uniforms.uCwGrime = grime; shader.uniforms.uCwSoot = sootField; shader.uniforms.uCwSootBox = sootBox; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam; shader.uniforms.uCwMatch = match;
     Object.assign(shader.uniforms, FR);
-    shader.uniforms.uCwHoldCut = holdCut.quads; shader.uniforms.uCwHoldY = holdCut.floors; shader.uniforms.uCwHoldN = holdCut.count;
+    shader.uniforms.uCwHoldCut = holdCut.quads; shader.uniforms.uCwHoldY = holdCut.floors; shader.uniforms.uCwHoldTop = holdCut.tops; shader.uniforms.uCwHoldN = holdCut.count;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${VERT}${atlas ? FR_VERT_DECL : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${vertexBody(atlas)}`);

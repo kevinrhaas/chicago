@@ -177,14 +177,15 @@ for (const assetId of ASSETS) for (const lod of [0, 1, 2, 3]) {
   const label = `${assetId} lod${lod}`;
   const bytes = geometryOnly(await fs.readFile(new URL(`${assetId}.lod${lod}.glb`, folder)));
 
-  // 1. Readying writes the blink targets and the iris/pupil normals, once.
+  // 1. Readying writes the blink targets, the iris/pupil normals and the skin's curvature, once.
   const gltf = await parse(bytes);
   const raw = snapshot(gltf.scene, gltf.animations);
   assert.equal(S.figureSourceReady(gltf.scene), false, `${label}: a fresh parse is not ready`);
   assert.equal(S.readyFigureSource(gltf.scene), true, `${label}: readied`);
   const ready = snapshot(gltf.scene, gltf.animations);
   const readied = changes(raw, ready, KINDS);
-  for (const c of readied) assert(/^geometry g\d+:[^.]*\.(morph\.(position|normal)\.\d+|normal)$/.test(c), `${label}: readying wrote only blink targets and cornea normals, not ${c}`);
+  // T-3553 (the skin pass): and the skin's curvature, a new attribute skin-light.js bakes once.
+  for (const c of readied) assert(/^geometry g\d+:[^.]*\.(morph\.(position|normal)\.\d+|normal|chiCurv)$/.test(c), `${label}: readying wrote only blink targets, cornea normals and skin curvature, not ${c}`);
   const eyeNormals = readied.filter((c) => /\.normal$/.test(c)).length;
   assert(eyeNormals >= 1, `${label}: the iris and pupil take their domed normals`);
   if (lod <= 1) assert(readied.some((c) => /\.morph\.position\./.test(c)), `${label}: the near levels' blink targets are shaped`);

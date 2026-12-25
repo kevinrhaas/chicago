@@ -33,7 +33,7 @@ function terrace(g, light) {
     }
     if (i === 6) break;
     for (const y of [2,2.37]) {
-      g.rod(polar(a,radius,y),polar(a+D,radius,y),.039,.039,IRON,4,false);
+      g.rod(polar(a,radius,y),polar(a+D,radius,y),.039,.039,IRON,light?4:8,false);
     }
   }
   for (let i = 8; i <= 16; i++) {
@@ -49,8 +49,10 @@ function terrace(g, light) {
     }
     g.box(polar(mid,chord,1.99), [width,.69,.43], SHADE, mid);
     for (let j = 1; j <= 6; j++) {
-      const at = y => polar(a + j * D / 7,chord / Math.cos((j/7-.5)*D),y);
-      g.rod(at(2.32),at(2.92),.13,.076,STONE,5,false);
+      // T-4576: a turned baluster (foot, belly, neck and cap on eight sides,
+      // which round-normals-1893.js shades round) where a five-sided cone stood.
+      g.lathe(polar(a + j * D / 7,chord / Math.cos((j/7-.5)*D),2.32),
+        [[0,.1],[.05,.1],[.09,.135],[.2,.14],[.34,.085],[.47,.06],[.52,.092],[.6,.092]],STONE,8);
     }
   }
 }
@@ -118,7 +120,8 @@ export function drawElectric(g, light) {
   basin(g,light);
   // Nineteen composites in three separately controlled banks. Only
   // the annular mouths and a little of each flared hood clear the rock.
-  const sides = light ? 5 : 10;
+  // T-4576: sixteen sides to each flared hood on Full, where it had ten.
+  const sides = light ? 5 : 16;
   for (const [bank,count,r] of [[0,1,0],[1,6,3.38],[2,12,6.76]]) {
     for (let i=0; i<count; i++) {
       const a = 2*Math.PI*i/count;

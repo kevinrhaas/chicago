@@ -58,27 +58,39 @@
     ],
     [
      -9,
-     1
+     3
     ],
     [
-     -7.5,
-     -1
+     -8.315,
+     1.087
     ],
     [
-     -4.5,
+     -6.364,
+     -0.536
+    ],
+    [
+     -3.444,
+     -1.619
+    ],
+    [
+     0,
      -2
     ],
     [
-     4.5,
-     -2
+     3.444,
+     -1.619
     ],
     [
-     7.5,
-     -1
+     6.364,
+     -0.536
+    ],
+    [
+     8.315,
+     1.087
     ],
     [
      9,
-     1
+     3
     ]
    ],
    "ceiling": {
@@ -108,27 +120,39 @@
     ],
     [
      9,
-     1
+     3
     ],
     [
-     7.5,
-     -1
+     8.315,
+     1.087
     ],
     [
-     4.5,
+     6.364,
+     -0.536
+    ],
+    [
+     3.444,
+     -1.619
+    ],
+    [
+     0,
      -2
     ],
     [
-     -4.5,
-     -2
+     -3.444,
+     -1.619
     ],
     [
-     -7.5,
-     -1
+     -6.364,
+     -0.536
+    ],
+    [
+     -8.315,
+     1.087
     ],
     [
      -9,
-     1
+     3
     ],
     [
      -9,
@@ -164,43 +188,55 @@
    "polygon": [
     [
      14,
-     9
+     7
     ],
     [
      9,
-     9
+     7
     ],
     [
      9,
-     1
+     3
     ],
     [
-     7.5,
-     -1
+     8.315,
+     1.087
     ],
     [
-     4.5,
+     6.364,
+     -0.536
+    ],
+    [
+     3.444,
+     -1.619
+    ],
+    [
+     0,
      -2
     ],
     [
-     -4.5,
-     -2
+     -3.444,
+     -1.619
     ],
     [
-     -7.5,
-     -1
+     -6.364,
+     -0.536
+    ],
+    [
+     -8.315,
+     1.087
     ],
     [
      -9,
-     1
+     3
     ],
     [
      -9,
-     9
+     7
     ],
     [
      -14,
-     9
+     7
     ],
     [
      -14,
@@ -228,43 +264,55 @@
    "polygon": [
     [
      14,
-     9
+     5
     ],
     [
      9,
-     9
+     5
     ],
     [
      9,
-     1
+     3
     ],
     [
-     7.5,
-     -1
+     8.315,
+     1.087
     ],
     [
-     4.5,
+     6.364,
+     -0.536
+    ],
+    [
+     3.444,
+     -1.619
+    ],
+    [
+     0,
      -2
     ],
     [
-     -4.5,
-     -2
+     -3.444,
+     -1.619
     ],
     [
-     -7.5,
-     -1
+     -6.364,
+     -0.536
+    ],
+    [
+     -8.315,
+     1.087
     ],
     [
      -9,
-     1
+     3
     ],
     [
      -9,
-     9
+     5
     ],
     [
      -14,
-     9
+     5
     ],
     [
      -14,
@@ -1717,7 +1765,7 @@
     ],
     [
      9,
-     1
+     3
     ]
    ],
    "sill_m": 0,
@@ -1736,11 +1784,11 @@
    "edge": [
     [
      9,
-     1
+     3
     ],
     [
-     7.5,
-     -1
+     8.315,
+     1.087
     ]
    ],
    "sill_m": 0,
@@ -1758,12 +1806,12 @@
    ],
    "edge": [
     [
-     7.5,
-     -1
+     8.315,
+     1.087
     ],
     [
-     4.5,
-     -2
+     6.364,
+     -0.536
     ]
    ],
    "sill_m": 0,
@@ -1781,12 +1829,12 @@
    ],
    "edge": [
     [
-     4.5,
-     -2
+     6.364,
+     -0.536
     ],
     [
-     -4.5,
-     -2
+     3.444,
+     -1.619
     ]
    ],
    "sill_m": 0,
@@ -1804,12 +1852,12 @@
    ],
    "edge": [
     [
-     -4.5,
-     -2
+     3.444,
+     -1.619
     ],
     [
-     -7.5,
-     -1
+     0,
+     -2
     ]
    ],
    "sill_m": 0,
@@ -1827,12 +1875,12 @@
    ],
    "edge": [
     [
-     -7.5,
-     -1
+     0,
+     -2
     ],
     [
-     -9,
-     1
+     -3.444,
+     -1.619
     ]
    ],
    "sill_m": 0,
@@ -1850,8 +1898,77 @@
    ],
    "edge": [
     [
+     -3.444,
+     -1.619
+    ],
+    [
+     -6.364,
+     -0.536
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -6.364,
+     -0.536
+    ],
+    [
+     -8.315,
+     1.087
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p14",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -8.315,
+     1.087
+    ],
+    [
      -9,
-     1
+     3
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p15",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     3
     ],
     [
      -9,
@@ -1865,7 +1982,7 @@
    "sources": []
   },
   {
-   "id": "p13",
+   "id": "p16",
    "kind": "void",
    "rooms": [
     "parquet",
@@ -1890,81 +2007,6 @@
    ]
   },
   {
-   "id": "p14",
-   "kind": "void",
-   "rooms": [
-    "dress_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     9,
-     9
-    ],
-    [
-     9,
-     1
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4.3,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
-   "id": "p15",
-   "kind": "void",
-   "rooms": [
-    "dress_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     9,
-     1
-    ],
-    [
-     7.5,
-     -1
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4.3,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
-   "id": "p16",
-   "kind": "void",
-   "rooms": [
-    "dress_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     7.5,
-     -1
-    ],
-    [
-     4.5,
-     -2
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4.3,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
    "id": "p17",
    "kind": "void",
    "rooms": [
@@ -1973,12 +2015,12 @@
    ],
    "edge": [
     [
-     4.5,
-     -2
+     9,
+     7
     ],
     [
-     -4.5,
-     -2
+     9,
+     3
     ]
    ],
    "sill_m": 0.95,
@@ -1998,12 +2040,12 @@
    ],
    "edge": [
     [
-     -4.5,
-     -2
+     9,
+     3
     ],
     [
-     -7.5,
-     -1
+     8.315,
+     1.087
     ]
    ],
    "sill_m": 0.95,
@@ -2023,12 +2065,12 @@
    ],
    "edge": [
     [
-     -7.5,
-     -1
+     8.315,
+     1.087
     ],
     [
-     -9,
-     1
+     6.364,
+     -0.536
     ]
    ],
    "sill_m": 0.95,
@@ -2048,12 +2090,12 @@
    ],
    "edge": [
     [
-     -9,
-     1
+     6.364,
+     -0.536
     ],
     [
-     -9,
-     9
+     3.444,
+     -1.619
     ]
    ],
    "sill_m": 0.95,
@@ -2066,6 +2108,156 @@
   },
   {
    "id": "p21",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     3.444,
+     -1.619
+    ],
+    [
+     0,
+     -2
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p22",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     0,
+     -2
+    ],
+    [
+     -3.444,
+     -1.619
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p23",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -3.444,
+     -1.619
+    ],
+    [
+     -6.364,
+     -0.536
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p24",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -6.364,
+     -0.536
+    ],
+    [
+     -8.315,
+     1.087
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p25",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -8.315,
+     1.087
+    ],
+    [
+     -9,
+     3
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p26",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     3
+    ],
+    [
+     -9,
+     7
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p27",
    "kind": "doorway",
    "rooms": [
     "saloon",
@@ -2088,7 +2280,7 @@
    "sources": []
   },
   {
-   "id": "p22",
+   "id": "p28",
    "kind": "doorway",
    "rooms": [
     "saloon",
@@ -2111,156 +2303,6 @@
    "sources": []
   },
   {
-   "id": "p23",
-   "kind": "void",
-   "rooms": [
-    "family_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     9,
-     9
-    ],
-    [
-     9,
-     1
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
-   "id": "p24",
-   "kind": "void",
-   "rooms": [
-    "family_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     9,
-     1
-    ],
-    [
-     7.5,
-     -1
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
-   "id": "p25",
-   "kind": "void",
-   "rooms": [
-    "family_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     7.5,
-     -1
-    ],
-    [
-     4.5,
-     -2
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
-   "id": "p26",
-   "kind": "void",
-   "rooms": [
-    "family_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     4.5,
-     -2
-    ],
-    [
-     -4.5,
-     -2
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
-   "id": "p27",
-   "kind": "void",
-   "rooms": [
-    "family_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     -4.5,
-     -2
-    ],
-    [
-     -7.5,
-     -1
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
-   "id": "p28",
-   "kind": "void",
-   "rooms": [
-    "family_circle",
-    "parquet"
-   ],
-   "edge": [
-    [
-     -7.5,
-     -1
-    ],
-    [
-     -9,
-     1
-    ]
-   ],
-   "sill_m": 0.95,
-   "head_m": 4,
-   "state": "fixed",
-   "grade": "inferred",
-   "sources": [
-    "leslies_1866_11_10_crosbys_opera_house_interior"
-   ]
-  },
-  {
    "id": "p29",
    "kind": "void",
    "rooms": [
@@ -2269,12 +2311,12 @@
    ],
    "edge": [
     [
-     -9,
-     1
+     9,
+     5
     ],
     [
-     -9,
-     9
+     9,
+     3
     ]
    ],
    "sill_m": 0.95,
@@ -2287,6 +2329,231 @@
   },
   {
    "id": "p30",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     3
+    ],
+    [
+     8.315,
+     1.087
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p31",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     8.315,
+     1.087
+    ],
+    [
+     6.364,
+     -0.536
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p32",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     6.364,
+     -0.536
+    ],
+    [
+     3.444,
+     -1.619
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p33",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     3.444,
+     -1.619
+    ],
+    [
+     0,
+     -2
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p34",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     0,
+     -2
+    ],
+    [
+     -3.444,
+     -1.619
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p35",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -3.444,
+     -1.619
+    ],
+    [
+     -6.364,
+     -0.536
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p36",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -6.364,
+     -0.536
+    ],
+    [
+     -8.315,
+     1.087
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p37",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -8.315,
+     1.087
+    ],
+    [
+     -9,
+     3
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p38",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     3
+    ],
+    [
+     -9,
+     5
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p39",
    "kind": "doorway",
    "rooms": [
     "office_hall",
@@ -2309,7 +2576,7 @@
    "sources": []
   },
   {
-   "id": "p31",
+   "id": "p40",
    "kind": "doorway",
    "rooms": [
     "office_hall",
@@ -2332,7 +2599,7 @@
    "sources": []
   },
   {
-   "id": "p32",
+   "id": "p41",
    "kind": "archway",
    "rooms": [
     "gallery_hall",
@@ -2355,7 +2622,7 @@
    "sources": []
   },
   {
-   "id": "p33",
+   "id": "p42",
    "kind": "doorway",
    "rooms": [
     "office_f1",
@@ -2378,7 +2645,7 @@
    "sources": []
   },
   {
-   "id": "p34",
+   "id": "p43",
    "kind": "doorway",
    "rooms": [
     "office_f2",
@@ -2401,7 +2668,7 @@
    "sources": []
   },
   {
-   "id": "p35",
+   "id": "p44",
    "kind": "doorway",
    "rooms": [
     "office_f3",
@@ -2424,7 +2691,7 @@
    "sources": []
   },
   {
-   "id": "p36",
+   "id": "p45",
    "kind": "archway",
    "rooms": [
     "stair_w0",
@@ -2447,7 +2714,7 @@
    "sources": []
   },
   {
-   "id": "p37",
+   "id": "p46",
    "kind": "doorway",
    "rooms": [
     "shop_bauer",
@@ -2470,7 +2737,7 @@
    "sources": []
   },
   {
-   "id": "p38",
+   "id": "p47",
    "kind": "archway",
    "rooms": [
     "stair_w1",
@@ -2493,7 +2760,7 @@
    "sources": []
   },
   {
-   "id": "p39",
+   "id": "p48",
    "kind": "archway",
    "rooms": [
     "stair_w2",
@@ -2516,7 +2783,7 @@
    "sources": []
   },
   {
-   "id": "p40",
+   "id": "p49",
    "kind": "archway",
    "rooms": [
     "stair_w3",
@@ -2539,7 +2806,7 @@
    "sources": []
   },
   {
-   "id": "p41",
+   "id": "p50",
    "kind": "doorway",
    "rooms": [
     "studio_w3",
@@ -2562,7 +2829,7 @@
    "sources": []
   },
   {
-   "id": "p42",
+   "id": "p51",
    "kind": "doorway",
    "rooms": [
     "office_w1",
@@ -2585,7 +2852,7 @@
    "sources": []
   },
   {
-   "id": "p43",
+   "id": "p52",
    "kind": "doorway",
    "rooms": [
     "office_w2",
@@ -2608,7 +2875,7 @@
    "sources": []
   },
   {
-   "id": "p44",
+   "id": "p53",
    "kind": "doorway",
    "rooms": [
     "studio_w3",
@@ -2631,7 +2898,7 @@
    "sources": []
   },
   {
-   "id": "p45",
+   "id": "p54",
    "kind": "doorway",
    "rooms": [
     "stair_w1",
@@ -2654,7 +2921,7 @@
    "sources": []
   },
   {
-   "id": "p46",
+   "id": "p55",
    "kind": "doorway",
    "rooms": [
     "stair_w2",
@@ -2677,7 +2944,7 @@
    "sources": []
   },
   {
-   "id": "p47",
+   "id": "p56",
    "kind": "doorway",
    "rooms": [
     "stair_w0",
@@ -2700,7 +2967,7 @@
    "sources": []
   },
   {
-   "id": "p48",
+   "id": "p57",
    "kind": "doorway",
    "rooms": [
     "passage_w0",
@@ -2723,7 +2990,7 @@
    "sources": []
   },
   {
-   "id": "p49",
+   "id": "p58",
    "kind": "void",
    "rooms": [
     "box_w0",
@@ -2748,7 +3015,7 @@
    ]
   },
   {
-   "id": "p50",
+   "id": "p59",
    "kind": "doorway",
    "rooms": [
     "stair_w1",
@@ -2771,7 +3038,7 @@
    "sources": []
   },
   {
-   "id": "p51",
+   "id": "p60",
    "kind": "doorway",
    "rooms": [
     "passage_w1",
@@ -2794,7 +3061,7 @@
    "sources": []
   },
   {
-   "id": "p52",
+   "id": "p61",
    "kind": "void",
    "rooms": [
     "box_w1",
@@ -2819,7 +3086,7 @@
    ]
   },
   {
-   "id": "p53",
+   "id": "p62",
    "kind": "doorway",
    "rooms": [
     "stair_w2",
@@ -2842,7 +3109,7 @@
    "sources": []
   },
   {
-   "id": "p54",
+   "id": "p63",
    "kind": "doorway",
    "rooms": [
     "passage_w2",
@@ -2865,7 +3132,7 @@
    "sources": []
   },
   {
-   "id": "p55",
+   "id": "p64",
    "kind": "void",
    "rooms": [
     "box_w2",
@@ -2890,7 +3157,7 @@
    ]
   },
   {
-   "id": "p56",
+   "id": "p65",
    "kind": "doorway",
    "rooms": [
     "passage_w0",
@@ -2913,7 +3180,7 @@
    "sources": []
   },
   {
-   "id": "p57",
+   "id": "p66",
    "kind": "archway",
    "rooms": [
     "stair_e0",
@@ -2936,7 +3203,7 @@
    "sources": []
   },
   {
-   "id": "p58",
+   "id": "p67",
    "kind": "doorway",
    "rooms": [
     "shop_kimball",
@@ -2959,7 +3226,7 @@
    "sources": []
   },
   {
-   "id": "p59",
+   "id": "p68",
    "kind": "archway",
    "rooms": [
     "stair_e1",
@@ -2982,7 +3249,7 @@
    "sources": []
   },
   {
-   "id": "p60",
+   "id": "p69",
    "kind": "archway",
    "rooms": [
     "stair_e2",
@@ -3005,7 +3272,7 @@
    "sources": []
   },
   {
-   "id": "p61",
+   "id": "p70",
    "kind": "archway",
    "rooms": [
     "stair_e3",
@@ -3028,7 +3295,7 @@
    "sources": []
   },
   {
-   "id": "p62",
+   "id": "p71",
    "kind": "doorway",
    "rooms": [
     "studio_e3",
@@ -3051,7 +3318,7 @@
    "sources": []
   },
   {
-   "id": "p63",
+   "id": "p72",
    "kind": "doorway",
    "rooms": [
     "office_e1",
@@ -3074,7 +3341,7 @@
    "sources": []
   },
   {
-   "id": "p64",
+   "id": "p73",
    "kind": "doorway",
    "rooms": [
     "office_e2",
@@ -3097,7 +3364,7 @@
    "sources": []
   },
   {
-   "id": "p65",
+   "id": "p74",
    "kind": "doorway",
    "rooms": [
     "studio_e3",
@@ -3120,7 +3387,7 @@
    "sources": []
   },
   {
-   "id": "p66",
+   "id": "p75",
    "kind": "doorway",
    "rooms": [
     "stair_e1",
@@ -3143,7 +3410,7 @@
    "sources": []
   },
   {
-   "id": "p67",
+   "id": "p76",
    "kind": "doorway",
    "rooms": [
     "stair_e2",
@@ -3166,7 +3433,7 @@
    "sources": []
   },
   {
-   "id": "p68",
+   "id": "p77",
    "kind": "doorway",
    "rooms": [
     "stair_e0",
@@ -3189,7 +3456,7 @@
    "sources": []
   },
   {
-   "id": "p69",
+   "id": "p78",
    "kind": "doorway",
    "rooms": [
     "passage_e0",
@@ -3212,7 +3479,7 @@
    "sources": []
   },
   {
-   "id": "p70",
+   "id": "p79",
    "kind": "void",
    "rooms": [
     "box_e0",
@@ -3237,7 +3504,7 @@
    ]
   },
   {
-   "id": "p71",
+   "id": "p80",
    "kind": "doorway",
    "rooms": [
     "stair_e1",
@@ -3260,7 +3527,7 @@
    "sources": []
   },
   {
-   "id": "p72",
+   "id": "p81",
    "kind": "doorway",
    "rooms": [
     "passage_e1",
@@ -3283,7 +3550,7 @@
    "sources": []
   },
   {
-   "id": "p73",
+   "id": "p82",
    "kind": "void",
    "rooms": [
     "box_e1",
@@ -3308,7 +3575,7 @@
    ]
   },
   {
-   "id": "p74",
+   "id": "p83",
    "kind": "doorway",
    "rooms": [
     "stair_e2",
@@ -3331,7 +3598,7 @@
    "sources": []
   },
   {
-   "id": "p75",
+   "id": "p84",
    "kind": "doorway",
    "rooms": [
     "passage_e2",
@@ -3354,7 +3621,7 @@
    "sources": []
   },
   {
-   "id": "p76",
+   "id": "p85",
    "kind": "void",
    "rooms": [
     "box_e2",
@@ -3379,7 +3646,7 @@
    ]
   },
   {
-   "id": "p77",
+   "id": "p86",
    "kind": "doorway",
    "rooms": [
     "passage_e0",
@@ -3402,7 +3669,7 @@
    "sources": []
   },
   {
-   "id": "p78",
+   "id": "p87",
    "kind": "window",
    "rooms": [
     "shop_bauer",
@@ -3427,7 +3694,7 @@
    ]
   },
   {
-   "id": "p79",
+   "id": "p88",
    "kind": "window",
    "rooms": [
     "office_w1",
@@ -3452,7 +3719,7 @@
    ]
   },
   {
-   "id": "p80",
+   "id": "p89",
    "kind": "window",
    "rooms": [
     "office_w2",
@@ -3477,7 +3744,7 @@
    ]
   },
   {
-   "id": "p81",
+   "id": "p90",
    "kind": "window",
    "rooms": [
     "studio_w3",
@@ -3502,7 +3769,7 @@
    ]
   },
   {
-   "id": "p82",
+   "id": "p91",
    "kind": "window",
    "rooms": [
     "shop_bauer",
@@ -3527,7 +3794,7 @@
    ]
   },
   {
-   "id": "p83",
+   "id": "p92",
    "kind": "window",
    "rooms": [
     "office_w1",
@@ -3552,7 +3819,7 @@
    ]
   },
   {
-   "id": "p84",
+   "id": "p93",
    "kind": "window",
    "rooms": [
     "office_w2",
@@ -3577,7 +3844,7 @@
    ]
   },
   {
-   "id": "p85",
+   "id": "p94",
    "kind": "window",
    "rooms": [
     "studio_w3",
@@ -3602,7 +3869,7 @@
    ]
   },
   {
-   "id": "p86",
+   "id": "p95",
    "kind": "window",
    "rooms": [
     "shop_bauer",
@@ -3627,7 +3894,7 @@
    ]
   },
   {
-   "id": "p87",
+   "id": "p96",
    "kind": "window",
    "rooms": [
     "office_w1",
@@ -3652,7 +3919,7 @@
    ]
   },
   {
-   "id": "p88",
+   "id": "p97",
    "kind": "window",
    "rooms": [
     "office_w2",
@@ -3677,7 +3944,7 @@
    ]
   },
   {
-   "id": "p89",
+   "id": "p98",
    "kind": "window",
    "rooms": [
     "studio_w3",
@@ -3702,7 +3969,7 @@
    ]
   },
   {
-   "id": "p90",
+   "id": "p99",
    "kind": "window",
    "rooms": [
     "shop_root_cady",
@@ -3727,7 +3994,7 @@
    ]
   },
   {
-   "id": "p91",
+   "id": "p100",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3752,7 +4019,7 @@
    ]
   },
   {
-   "id": "p92",
+   "id": "p101",
    "kind": "window",
    "rooms": [
     "office_f1",
@@ -3777,7 +4044,7 @@
    ]
   },
   {
-   "id": "p93",
+   "id": "p102",
    "kind": "window",
    "rooms": [
     "studio_w3",
@@ -3802,7 +4069,7 @@
    ]
   },
   {
-   "id": "p94",
+   "id": "p103",
    "kind": "window",
    "rooms": [
     "shop_root_cady",
@@ -3827,7 +4094,7 @@
    ]
   },
   {
-   "id": "p95",
+   "id": "p104",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3852,7 +4119,7 @@
    ]
   },
   {
-   "id": "p96",
+   "id": "p105",
    "kind": "window",
    "rooms": [
     "office_f1",
@@ -3877,7 +4144,7 @@
    ]
   },
   {
-   "id": "p97",
+   "id": "p106",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -3902,7 +4169,7 @@
    ]
   },
   {
-   "id": "p98",
+   "id": "p107",
    "kind": "window",
    "rooms": [
     "shop_root_cady",
@@ -3927,7 +4194,7 @@
    ]
   },
   {
-   "id": "p99",
+   "id": "p108",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3952,7 +4219,7 @@
    ]
   },
   {
-   "id": "p100",
+   "id": "p109",
    "kind": "window",
    "rooms": [
     "office_f2",
@@ -3977,7 +4244,7 @@
    ]
   },
   {
-   "id": "p101",
+   "id": "p110",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -4002,7 +4269,7 @@
    ]
   },
   {
-   "id": "p102",
+   "id": "p111",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -4027,7 +4294,7 @@
    ]
   },
   {
-   "id": "p103",
+   "id": "p112",
    "kind": "window",
    "rooms": [
     "office_f2",
@@ -4052,7 +4319,7 @@
    ]
   },
   {
-   "id": "p104",
+   "id": "p113",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -4077,7 +4344,7 @@
    ]
   },
   {
-   "id": "p105",
+   "id": "p114",
    "kind": "window",
    "rooms": [
     "shop_kimball_pianos",
@@ -4102,7 +4369,7 @@
    ]
   },
   {
-   "id": "p106",
+   "id": "p115",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -4127,7 +4394,7 @@
    ]
   },
   {
-   "id": "p107",
+   "id": "p116",
    "kind": "window",
    "rooms": [
     "office_f2",
@@ -4152,7 +4419,7 @@
    ]
   },
   {
-   "id": "p108",
+   "id": "p117",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -4177,7 +4444,7 @@
    ]
   },
   {
-   "id": "p109",
+   "id": "p118",
    "kind": "window",
    "rooms": [
     "shop_kimball_pianos",
@@ -4202,7 +4469,7 @@
    ]
   },
   {
-   "id": "p110",
+   "id": "p119",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -4227,7 +4494,7 @@
    ]
   },
   {
-   "id": "p111",
+   "id": "p120",
    "kind": "window",
    "rooms": [
     "office_f3",
@@ -4252,7 +4519,7 @@
    ]
   },
   {
-   "id": "p112",
+   "id": "p121",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -4277,7 +4544,7 @@
    ]
   },
   {
-   "id": "p113",
+   "id": "p122",
    "kind": "window",
    "rooms": [
     "shop_kimball_pianos",
@@ -4302,7 +4569,7 @@
    ]
   },
   {
-   "id": "p114",
+   "id": "p123",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -4327,7 +4594,7 @@
    ]
   },
   {
-   "id": "p115",
+   "id": "p124",
    "kind": "window",
    "rooms": [
     "office_f3",
@@ -4352,7 +4619,7 @@
    ]
   },
   {
-   "id": "p116",
+   "id": "p125",
    "kind": "window",
    "rooms": [
     "studio_e3",
@@ -4377,7 +4644,7 @@
    ]
   },
   {
-   "id": "p117",
+   "id": "p126",
    "kind": "window",
    "rooms": [
     "shop_kimball",
@@ -4402,7 +4669,7 @@
    ]
   },
   {
-   "id": "p118",
+   "id": "p127",
    "kind": "window",
    "rooms": [
     "office_e1",
@@ -4427,7 +4694,7 @@
    ]
   },
   {
-   "id": "p119",
+   "id": "p128",
    "kind": "window",
    "rooms": [
     "office_e2",
@@ -4452,7 +4719,7 @@
    ]
   },
   {
-   "id": "p120",
+   "id": "p129",
    "kind": "window",
    "rooms": [
     "studio_e3",
@@ -4477,7 +4744,7 @@
    ]
   },
   {
-   "id": "p121",
+   "id": "p130",
    "kind": "window",
    "rooms": [
     "shop_kimball",
@@ -4502,7 +4769,7 @@
    ]
   },
   {
-   "id": "p122",
+   "id": "p131",
    "kind": "window",
    "rooms": [
     "office_e1",
@@ -4527,7 +4794,7 @@
    ]
   },
   {
-   "id": "p123",
+   "id": "p132",
    "kind": "window",
    "rooms": [
     "office_e2",
@@ -4552,7 +4819,7 @@
    ]
   },
   {
-   "id": "p124",
+   "id": "p133",
    "kind": "window",
    "rooms": [
     "studio_e3",
@@ -4577,7 +4844,7 @@
    ]
   },
   {
-   "id": "p125",
+   "id": "p134",
    "kind": "window",
    "rooms": [
     "shop_kimball",
@@ -4602,7 +4869,7 @@
    ]
   },
   {
-   "id": "p126",
+   "id": "p135",
    "kind": "window",
    "rooms": [
     "office_e1",
@@ -4627,7 +4894,7 @@
    ]
   },
   {
-   "id": "p127",
+   "id": "p136",
    "kind": "window",
    "rooms": [
     "office_e2",
@@ -4652,7 +4919,7 @@
    ]
   },
   {
-   "id": "p128",
+   "id": "p137",
    "kind": "window",
    "rooms": [
     "studio_e3",
@@ -7158,7 +7425,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    0.94,
     -1.1
    ],
    "floor_m": 0,
@@ -7186,7 +7453,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    1.42,
     -1.1
    ],
    "floor_m": 0,
@@ -7214,7 +7481,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    1.9,
     -1.1
    ],
    "floor_m": 0,
@@ -7242,7 +7509,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    2.38,
     -1.1
    ],
    "floor_m": 0,
@@ -7270,7 +7537,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    2.86,
     -1.1
    ],
    "floor_m": 0,
@@ -7298,7 +7565,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    3.34,
     -1.1
    ],
    "floor_m": 0,
@@ -7326,7 +7593,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    3.82,
     -1.1
    ],
    "floor_m": 0,
@@ -7354,8 +7621,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
-    -1.1
+    -0.94,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7382,8 +7649,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
-    -1.1
+    -1.42,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7410,8 +7677,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
-    -1.1
+    -1.9,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7438,8 +7705,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
-    -1.1
+    -2.38,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7466,8 +7733,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
-    -1.1
+    -2.86,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7494,8 +7761,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
-    -1.1
+    -3.34,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7522,8 +7789,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
-    -1.1
+    -3.82,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7550,8 +7817,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
-    -1.1
+    -4.3,
+    -0.15
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7578,7 +7845,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
+    -4.78,
     -0.15
    ],
    "floor_m": 0,
@@ -7606,7 +7873,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
+    -5.26,
     -0.15
    ],
    "floor_m": 0,
@@ -7634,7 +7901,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -5.74,
     -0.15
    ],
    "floor_m": 0,
@@ -7662,7 +7929,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    0.94,
     -0.15
    ],
    "floor_m": 0,
@@ -7690,7 +7957,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    1.42,
     -0.15
    ],
    "floor_m": 0,
@@ -7718,7 +7985,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    1.9,
     -0.15
    ],
    "floor_m": 0,
@@ -7746,7 +8013,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    2.38,
     -0.15
    ],
    "floor_m": 0,
@@ -7774,7 +8041,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    2.86,
     -0.15
    ],
    "floor_m": 0,
@@ -7802,7 +8069,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    3.34,
     -0.15
    ],
    "floor_m": 0,
@@ -7830,7 +8097,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    3.82,
     -0.15
    ],
    "floor_m": 0,
@@ -7858,7 +8125,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    4.3,
     -0.15
    ],
    "floor_m": 0,
@@ -7886,7 +8153,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    4.78,
     -0.15
    ],
    "floor_m": 0,
@@ -7914,7 +8181,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    5.26,
     -0.15
    ],
    "floor_m": 0,
@@ -7942,7 +8209,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    5.74,
     -0.15
    ],
    "floor_m": 0,
@@ -7970,8 +8237,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
-    -0.15
+    -0.94,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -7998,8 +8265,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
-    -0.15
+    -1.42,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8026,8 +8293,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
-    -0.15
+    -1.9,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8054,8 +8321,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
-    -0.15
+    -2.38,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8082,8 +8349,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
-    -0.15
+    -2.86,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8110,8 +8377,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
-    -0.15
+    -3.34,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8138,8 +8405,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
-    -0.15
+    -3.82,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8166,8 +8433,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
-    -0.15
+    -4.3,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8194,8 +8461,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
-    -0.15
+    -4.78,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8222,8 +8489,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
-    -0.15
+    -5.26,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8250,8 +8517,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
-    -0.15
+    -5.74,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8278,8 +8545,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
-    -0.15
+    -6.22,
+    0.8
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8306,7 +8573,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
+    -6.7,
     0.8
    ],
    "floor_m": 0,
@@ -8334,7 +8601,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
+    -7.18,
     0.8
    ],
    "floor_m": 0,
@@ -8362,7 +8629,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    0.94,
     0.8
    ],
    "floor_m": 0,
@@ -8390,7 +8657,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    1.42,
     0.8
    ],
    "floor_m": 0,
@@ -8418,7 +8685,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    1.9,
     0.8
    ],
    "floor_m": 0,
@@ -8446,7 +8713,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    2.38,
     0.8
    ],
    "floor_m": 0,
@@ -8474,7 +8741,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    2.86,
     0.8
    ],
    "floor_m": 0,
@@ -8502,7 +8769,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    3.34,
     0.8
    ],
    "floor_m": 0,
@@ -8530,7 +8797,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    3.82,
     0.8
    ],
    "floor_m": 0,
@@ -8558,7 +8825,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    4.3,
     0.8
    ],
    "floor_m": 0,
@@ -8586,7 +8853,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    4.78,
     0.8
    ],
    "floor_m": 0,
@@ -8614,7 +8881,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    5.26,
     0.8
    ],
    "floor_m": 0,
@@ -8642,7 +8909,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    5.74,
     0.8
    ],
    "floor_m": 0,
@@ -8670,7 +8937,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    6.22,
     0.8
    ],
    "floor_m": 0,
@@ -8698,7 +8965,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    6.7,
     0.8
    ],
    "floor_m": 0,
@@ -8726,7 +8993,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    7.18,
     0.8
    ],
    "floor_m": 0,
@@ -8754,8 +9021,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
-    0.8
+    -0.94,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8782,8 +9049,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
-    0.8
+    -1.42,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8810,8 +9077,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
-    0.8
+    -1.9,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8838,8 +9105,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
-    0.8
+    -2.38,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8866,8 +9133,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
-    0.8
+    -2.86,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8894,8 +9161,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
-    0.8
+    -3.34,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8922,8 +9189,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
-    0.8
+    -3.82,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8950,8 +9217,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
-    0.8
+    -4.3,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -8978,8 +9245,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
-    0.8
+    -4.78,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9006,8 +9273,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
-    0.8
+    -5.26,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9034,8 +9301,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
-    0.8
+    -5.74,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9062,8 +9329,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
-    0.8
+    -6.22,
+    1.75
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9090,7 +9357,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
+    -6.7,
     1.75
    ],
    "floor_m": 0,
@@ -9118,7 +9385,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
+    -7.18,
     1.75
    ],
    "floor_m": 0,
@@ -9146,7 +9413,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -7.66,
     1.75
    ],
    "floor_m": 0,
@@ -9174,7 +9441,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    -8.14,
     1.75
    ],
    "floor_m": 0,
@@ -9202,7 +9469,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    0.94,
     1.75
    ],
    "floor_m": 0,
@@ -9230,7 +9497,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    1.42,
     1.75
    ],
    "floor_m": 0,
@@ -9258,7 +9525,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    1.9,
     1.75
    ],
    "floor_m": 0,
@@ -9286,7 +9553,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    2.38,
     1.75
    ],
    "floor_m": 0,
@@ -9314,7 +9581,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    2.86,
     1.75
    ],
    "floor_m": 0,
@@ -9342,7 +9609,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    3.34,
     1.75
    ],
    "floor_m": 0,
@@ -9370,7 +9637,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    3.82,
     1.75
    ],
    "floor_m": 0,
@@ -9398,7 +9665,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    4.3,
     1.75
    ],
    "floor_m": 0,
@@ -9426,7 +9693,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    4.78,
     1.75
    ],
    "floor_m": 0,
@@ -9454,7 +9721,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    5.26,
     1.75
    ],
    "floor_m": 0,
@@ -9482,7 +9749,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.66,
+    5.74,
     1.75
    ],
    "floor_m": 0,
@@ -9510,7 +9777,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    6.22,
     1.75
    ],
    "floor_m": 0,
@@ -9538,7 +9805,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    6.7,
     1.75
    ],
    "floor_m": 0,
@@ -9566,7 +9833,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    7.18,
     1.75
    ],
    "floor_m": 0,
@@ -9594,7 +9861,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    7.66,
     1.75
    ],
    "floor_m": 0,
@@ -9622,7 +9889,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    8.14,
     1.75
    ],
    "floor_m": 0,
@@ -9650,8 +9917,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
-    1.75
+    -0.94,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9678,8 +9945,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
-    1.75
+    -1.42,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9706,8 +9973,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
-    1.75
+    -1.9,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9734,8 +10001,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
-    1.75
+    -2.38,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9762,8 +10029,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
-    1.75
+    -2.86,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9790,8 +10057,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
-    1.75
+    -3.34,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9818,8 +10085,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
-    1.75
+    -3.82,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9846,8 +10113,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
-    1.75
+    -4.3,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9874,8 +10141,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
-    1.75
+    -4.78,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9902,8 +10169,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.66,
-    1.75
+    -5.26,
+    2.7
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -9930,7 +10197,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
+    -5.74,
     2.7
    ],
    "floor_m": 0,
@@ -9958,7 +10225,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
+    -6.22,
     2.7
    ],
    "floor_m": 0,
@@ -9986,7 +10253,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -6.7,
     2.7
    ],
    "floor_m": 0,
@@ -10014,7 +10281,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    -7.18,
     2.7
    ],
    "floor_m": 0,
@@ -10042,7 +10309,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    -7.66,
     2.7
    ],
    "floor_m": 0,
@@ -10070,7 +10337,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    -8.14,
     2.7
    ],
    "floor_m": 0,
@@ -10098,7 +10365,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    0.94,
     2.7
    ],
    "floor_m": 0,
@@ -10126,7 +10393,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    1.42,
     2.7
    ],
    "floor_m": 0,
@@ -10154,7 +10421,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    1.9,
     2.7
    ],
    "floor_m": 0,
@@ -10182,7 +10449,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    2.38,
     2.7
    ],
    "floor_m": 0,
@@ -10210,7 +10477,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    2.86,
     2.7
    ],
    "floor_m": 0,
@@ -10238,7 +10505,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    3.34,
     2.7
    ],
    "floor_m": 0,
@@ -10266,7 +10533,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    3.82,
     2.7
    ],
    "floor_m": 0,
@@ -10294,7 +10561,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    4.3,
     2.7
    ],
    "floor_m": 0,
@@ -10322,7 +10589,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.66,
+    4.78,
     2.7
    ],
    "floor_m": 0,
@@ -10350,7 +10617,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    5.26,
     2.7
    ],
    "floor_m": 0,
@@ -10378,7 +10645,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    5.74,
     2.7
    ],
    "floor_m": 0,
@@ -10406,7 +10673,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    6.22,
     2.7
    ],
    "floor_m": 0,
@@ -10434,7 +10701,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    6.7,
     2.7
    ],
    "floor_m": 0,
@@ -10462,7 +10729,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    7.18,
     2.7
    ],
    "floor_m": 0,
@@ -10490,7 +10757,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
+    7.66,
     2.7
    ],
    "floor_m": 0,
@@ -10518,7 +10785,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
+    8.14,
     2.7
    ],
    "floor_m": 0,
@@ -10546,8 +10813,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
-    2.7
+    -0.94,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10574,8 +10841,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
-    2.7
+    -1.42,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10602,8 +10869,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
-    2.7
+    -1.9,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10630,8 +10897,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
-    2.7
+    -2.38,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10658,8 +10925,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
-    2.7
+    -2.86,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10686,8 +10953,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
-    2.7
+    -3.34,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10714,8 +10981,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
-    2.7
+    -3.82,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10742,8 +11009,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.66,
-    2.7
+    -4.3,
+    3.65
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -10770,7 +11037,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
+    -4.78,
     3.65
    ],
    "floor_m": 0,
@@ -10798,7 +11065,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
+    -5.26,
     3.65
    ],
    "floor_m": 0,
@@ -10826,7 +11093,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -5.74,
     3.65
    ],
    "floor_m": 0,
@@ -10854,7 +11121,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    -6.22,
     3.65
    ],
    "floor_m": 0,
@@ -10882,7 +11149,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    -6.7,
     3.65
    ],
    "floor_m": 0,
@@ -10910,7 +11177,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    -7.18,
     3.65
    ],
    "floor_m": 0,
@@ -10938,7 +11205,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    -7.66,
     3.65
    ],
    "floor_m": 0,
@@ -10966,7 +11233,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    -8.14,
     3.65
    ],
    "floor_m": 0,
@@ -10994,7 +11261,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    0.94,
     3.65
    ],
    "floor_m": 0,
@@ -11022,7 +11289,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    1.42,
     3.65
    ],
    "floor_m": 0,
@@ -11050,7 +11317,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    1.9,
     3.65
    ],
    "floor_m": 0,
@@ -11078,7 +11345,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    2.38,
     3.65
    ],
    "floor_m": 0,
@@ -11106,7 +11373,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    2.86,
     3.65
    ],
    "floor_m": 0,
@@ -11134,7 +11401,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    3.34,
     3.65
    ],
    "floor_m": 0,
@@ -11162,7 +11429,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.66,
+    3.82,
     3.65
    ],
    "floor_m": 0,
@@ -11190,7 +11457,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    4.3,
     3.65
    ],
    "floor_m": 0,
@@ -11218,7 +11485,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    4.78,
     3.65
    ],
    "floor_m": 0,
@@ -11246,7 +11513,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    5.26,
     3.65
    ],
    "floor_m": 0,
@@ -11274,7 +11541,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    5.74,
     3.65
    ],
    "floor_m": 0,
@@ -11302,7 +11569,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    6.22,
     3.65
    ],
    "floor_m": 0,
@@ -11330,7 +11597,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
+    6.7,
     3.65
    ],
    "floor_m": 0,
@@ -11358,7 +11625,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
+    7.18,
     3.65
    ],
    "floor_m": 0,
@@ -11386,7 +11653,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
+    7.66,
     3.65
    ],
    "floor_m": 0,
@@ -11414,7 +11681,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
+    8.14,
     3.65
    ],
    "floor_m": 0,
@@ -11442,8 +11709,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
-    3.65
+    -0.94,
+    4.6
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -11470,8 +11737,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
-    3.65
+    -1.42,
+    4.6
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -11498,8 +11765,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
-    3.65
+    -1.9,
+    4.6
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -11526,8 +11793,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
-    3.65
+    -2.38,
+    4.6
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -11554,8 +11821,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
-    3.65
+    -2.86,
+    4.6
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -11582,8 +11849,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.66,
-    3.65
+    -3.34,
+    4.6
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -11610,7 +11877,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
+    -3.82,
     4.6
    ],
    "floor_m": 0,
@@ -11638,7 +11905,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
+    -4.3,
     4.6
    ],
    "floor_m": 0,
@@ -11666,7 +11933,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -4.78,
     4.6
    ],
    "floor_m": 0,
@@ -11694,7 +11961,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    -5.26,
     4.6
    ],
    "floor_m": 0,
@@ -11722,7 +11989,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    -5.74,
     4.6
    ],
    "floor_m": 0,
@@ -11750,7 +12017,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    -6.22,
     4.6
    ],
    "floor_m": 0,
@@ -11778,7 +12045,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    -6.7,
     4.6
    ],
    "floor_m": 0,
@@ -11806,7 +12073,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    -7.18,
     4.6
    ],
    "floor_m": 0,
@@ -11834,7 +12101,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    -7.66,
     4.6
    ],
    "floor_m": 0,
@@ -11862,7 +12129,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    -8.14,
     4.6
    ],
    "floor_m": 0,
@@ -11890,7 +12157,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    0.94,
     4.6
    ],
    "floor_m": 0,
@@ -11918,7 +12185,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    1.42,
     4.6
    ],
    "floor_m": 0,
@@ -11946,7 +12213,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    1.9,
     4.6
    ],
    "floor_m": 0,
@@ -11974,7 +12241,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    2.38,
     4.6
    ],
    "floor_m": 0,
@@ -12002,7 +12269,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.66,
+    2.86,
     4.6
    ],
    "floor_m": 0,
@@ -12030,7 +12297,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    3.34,
     4.6
    ],
    "floor_m": 0,
@@ -12058,7 +12325,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    3.82,
     4.6
    ],
    "floor_m": 0,
@@ -12086,7 +12353,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    4.3,
     4.6
    ],
    "floor_m": 0,
@@ -12114,7 +12381,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    4.78,
     4.6
    ],
    "floor_m": 0,
@@ -12142,7 +12409,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    5.26,
     4.6
    ],
    "floor_m": 0,
@@ -12170,7 +12437,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
+    5.74,
     4.6
    ],
    "floor_m": 0,
@@ -12198,7 +12465,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
+    6.22,
     4.6
    ],
    "floor_m": 0,
@@ -12226,7 +12493,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
+    6.7,
     4.6
    ],
    "floor_m": 0,
@@ -12254,7 +12521,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
+    7.18,
     4.6
    ],
    "floor_m": 0,
@@ -12282,7 +12549,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
+    7.66,
     4.6
    ],
    "floor_m": 0,
@@ -12310,7 +12577,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
+    8.14,
     4.6
    ],
    "floor_m": 0,
@@ -12338,8 +12605,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
-    4.6
+    -0.94,
+    5.55
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -12366,8 +12633,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
-    4.6
+    -1.42,
+    5.55
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -12394,8 +12661,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
-    4.6
+    -1.9,
+    5.55
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -12422,8 +12689,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.66,
-    4.6
+    -2.38,
+    5.55
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -12450,7 +12717,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
+    -2.86,
     5.55
    ],
    "floor_m": 0,
@@ -12478,7 +12745,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
+    -3.34,
     5.55
    ],
    "floor_m": 0,
@@ -12506,7 +12773,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -3.82,
     5.55
    ],
    "floor_m": 0,
@@ -12534,7 +12801,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    -4.3,
     5.55
    ],
    "floor_m": 0,
@@ -12562,7 +12829,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    -4.78,
     5.55
    ],
    "floor_m": 0,
@@ -12590,7 +12857,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    -5.26,
     5.55
    ],
    "floor_m": 0,
@@ -12618,7 +12885,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    -5.74,
     5.55
    ],
    "floor_m": 0,
@@ -12646,7 +12913,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    -6.22,
     5.55
    ],
    "floor_m": 0,
@@ -12674,7 +12941,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    -6.7,
     5.55
    ],
    "floor_m": 0,
@@ -12702,7 +12969,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    -7.18,
     5.55
    ],
    "floor_m": 0,
@@ -12730,7 +12997,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    -7.66,
     5.55
    ],
    "floor_m": 0,
@@ -12758,7 +13025,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    -8.14,
     5.55
    ],
    "floor_m": 0,
@@ -12786,7 +13053,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    0.94,
     5.55
    ],
    "floor_m": 0,
@@ -12814,7 +13081,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    1.42,
     5.55
    ],
    "floor_m": 0,
@@ -12842,7 +13109,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.66,
+    1.9,
     5.55
    ],
    "floor_m": 0,
@@ -12870,7 +13137,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    2.38,
     5.55
    ],
    "floor_m": 0,
@@ -12898,7 +13165,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    2.86,
     5.55
    ],
    "floor_m": 0,
@@ -12926,7 +13193,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    3.34,
     5.55
    ],
    "floor_m": 0,
@@ -12954,7 +13221,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    3.82,
     5.55
    ],
    "floor_m": 0,
@@ -12982,7 +13249,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    4.3,
     5.55
    ],
    "floor_m": 0,
@@ -13010,7 +13277,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
+    4.78,
     5.55
    ],
    "floor_m": 0,
@@ -13038,7 +13305,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
+    5.26,
     5.55
    ],
    "floor_m": 0,
@@ -13066,7 +13333,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
+    5.74,
     5.55
    ],
    "floor_m": 0,
@@ -13094,7 +13361,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
+    6.22,
     5.55
    ],
    "floor_m": 0,
@@ -13122,7 +13389,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
+    6.7,
     5.55
    ],
    "floor_m": 0,
@@ -13150,7 +13417,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
+    7.18,
     5.55
    ],
    "floor_m": 0,
@@ -13178,7 +13445,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
+    7.66,
     5.55
    ],
    "floor_m": 0,
@@ -13206,7 +13473,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
+    8.14,
     5.55
    ],
    "floor_m": 0,
@@ -13234,62 +13501,6 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
-    5.55
-   ],
-   "floor_m": 0,
-   "facing_deg": 90,
-   "footprint": [
-    0.47,
-    0.52
-   ],
-   "height_m": 0.92,
-   "blocks": true,
-   "tags": [
-    "chair",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [
-    "chicago_tribune_1871_09_29_crosbys_opera_house"
-   ],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "parquet_chair_225",
-   "room": "parquet",
-   "group": "seating",
-   "piece": "parlor_chair",
-   "anchor": "centre",
-   "at": [
-    7.66,
-    5.55
-   ],
-   "floor_m": 0,
-   "facing_deg": 90,
-   "footprint": [
-    0.47,
-    0.52
-   ],
-   "height_m": 0.92,
-   "blocks": true,
-   "tags": [
-    "chair",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [
-    "chicago_tribune_1871_09_29_crosbys_opera_house"
-   ],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "parquet_chair_226",
-   "room": "parquet",
-   "group": "seating",
-   "piece": "parlor_chair",
-   "anchor": "centre",
-   "at": [
     -0.94,
     6.5
    ],
@@ -13312,7 +13523,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_227",
+   "id": "parquet_chair_225",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13340,7 +13551,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_228",
+   "id": "parquet_chair_226",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13368,7 +13579,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_229",
+   "id": "parquet_chair_227",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13396,7 +13607,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_230",
+   "id": "parquet_chair_228",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13424,7 +13635,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_231",
+   "id": "parquet_chair_229",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13452,7 +13663,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_232",
+   "id": "parquet_chair_230",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13480,7 +13691,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_233",
+   "id": "parquet_chair_231",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13508,7 +13719,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_234",
+   "id": "parquet_chair_232",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13536,7 +13747,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_235",
+   "id": "parquet_chair_233",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13564,7 +13775,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_236",
+   "id": "parquet_chair_234",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13592,7 +13803,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_237",
+   "id": "parquet_chair_235",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13620,7 +13831,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_238",
+   "id": "parquet_chair_236",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13648,7 +13859,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_239",
+   "id": "parquet_chair_237",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13676,7 +13887,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_240",
+   "id": "parquet_chair_238",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13704,7 +13915,35 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_241",
+   "id": "parquet_chair_239",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "parlor_chair",
+   "anchor": "centre",
+   "at": [
+    -8.14,
+    6.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.47,
+    0.52
+   ],
+   "height_m": 0.92,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1871_09_29_crosbys_opera_house"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_chair_240",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13732,7 +13971,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_242",
+   "id": "parquet_chair_241",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13760,7 +13999,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_243",
+   "id": "parquet_chair_242",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13788,7 +14027,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_244",
+   "id": "parquet_chair_243",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13816,7 +14055,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_245",
+   "id": "parquet_chair_244",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13844,7 +14083,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_246",
+   "id": "parquet_chair_245",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13872,7 +14111,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_247",
+   "id": "parquet_chair_246",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13900,7 +14139,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_248",
+   "id": "parquet_chair_247",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13928,7 +14167,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_249",
+   "id": "parquet_chair_248",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13956,7 +14195,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_250",
+   "id": "parquet_chair_249",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -13984,7 +14223,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_251",
+   "id": "parquet_chair_250",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -14012,7 +14251,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_252",
+   "id": "parquet_chair_251",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -14040,7 +14279,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_253",
+   "id": "parquet_chair_252",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -14068,7 +14307,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_254",
+   "id": "parquet_chair_253",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
@@ -14096,13 +14335,41 @@
    "basis": "reconstructed"
   },
   {
-   "id": "parquet_chair_255",
+   "id": "parquet_chair_254",
    "room": "parquet",
    "group": "seating",
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
     7.66,
+    6.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.47,
+    0.52
+   ],
+   "height_m": 0.92,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1871_09_29_crosbys_opera_house"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_chair_255",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "parlor_chair",
+   "anchor": "centre",
+   "at": [
+    8.14,
     6.5
    ],
    "floor_m": 0,
@@ -14550,7 +14817,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    -8.14,
     7.45
    ],
    "floor_m": 0,
@@ -14578,7 +14845,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    0.94,
     7.45
    ],
    "floor_m": 0,
@@ -14606,7 +14873,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    1.42,
     7.45
    ],
    "floor_m": 0,
@@ -14634,7 +14901,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    1.9,
     7.45
    ],
    "floor_m": 0,
@@ -14662,7 +14929,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    2.38,
     7.45
    ],
    "floor_m": 0,
@@ -14690,7 +14957,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
+    2.86,
     7.45
    ],
    "floor_m": 0,
@@ -14718,7 +14985,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
+    3.34,
     7.45
    ],
    "floor_m": 0,
@@ -14746,7 +15013,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
+    3.82,
     7.45
    ],
    "floor_m": 0,
@@ -14774,7 +15041,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
+    4.3,
     7.45
    ],
    "floor_m": 0,
@@ -14802,7 +15069,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
+    4.78,
     7.45
    ],
    "floor_m": 0,
@@ -14830,7 +15097,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
+    5.26,
     7.45
    ],
    "floor_m": 0,
@@ -14858,7 +15125,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
+    5.74,
     7.45
    ],
    "floor_m": 0,
@@ -14886,7 +15153,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
+    6.22,
     7.45
    ],
    "floor_m": 0,
@@ -14914,7 +15181,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
+    6.7,
     7.45
    ],
    "floor_m": 0,
@@ -14942,7 +15209,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.66,
+    7.18,
     7.45
    ],
    "floor_m": 0,
@@ -14970,8 +15237,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
-    8.4
+    7.66,
+    7.45
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -14998,8 +15265,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
-    8.4
+    8.14,
+    7.45
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -15026,7 +15293,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -0.94,
     8.4
    ],
    "floor_m": 0,
@@ -15054,7 +15321,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    -1.42,
     8.4
    ],
    "floor_m": 0,
@@ -15082,7 +15349,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    -1.9,
     8.4
    ],
    "floor_m": 0,
@@ -15110,7 +15377,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    -2.38,
     8.4
    ],
    "floor_m": 0,
@@ -15138,7 +15405,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    -2.86,
     8.4
    ],
    "floor_m": 0,
@@ -15166,7 +15433,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    -3.34,
     8.4
    ],
    "floor_m": 0,
@@ -15194,7 +15461,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    -3.82,
     8.4
    ],
    "floor_m": 0,
@@ -15222,7 +15489,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    -4.3,
     8.4
    ],
    "floor_m": 0,
@@ -15250,7 +15517,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    -4.78,
     8.4
    ],
    "floor_m": 0,
@@ -15278,7 +15545,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    -5.26,
     8.4
    ],
    "floor_m": 0,
@@ -15306,7 +15573,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    -5.74,
     8.4
    ],
    "floor_m": 0,
@@ -15334,7 +15601,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    -6.22,
     8.4
    ],
    "floor_m": 0,
@@ -15362,7 +15629,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.66,
+    -6.7,
     8.4
    ],
    "floor_m": 0,
@@ -15390,7 +15657,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -8.14,
+    -7.18,
     8.4
    ],
    "floor_m": 0,
@@ -15418,7 +15685,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    -7.66,
     8.4
    ],
    "floor_m": 0,
@@ -15446,7 +15713,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    -8.14,
     8.4
    ],
    "floor_m": 0,
@@ -15474,7 +15741,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    0.94,
     8.4
    ],
    "floor_m": 0,
@@ -15502,7 +15769,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    1.42,
     8.4
    ],
    "floor_m": 0,
@@ -15530,7 +15797,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    1.9,
     8.4
    ],
    "floor_m": 0,
@@ -15558,7 +15825,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
+    2.38,
     8.4
    ],
    "floor_m": 0,
@@ -15586,7 +15853,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
+    2.86,
     8.4
    ],
    "floor_m": 0,
@@ -15614,7 +15881,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
+    3.34,
     8.4
    ],
    "floor_m": 0,
@@ -15642,7 +15909,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
+    3.82,
     8.4
    ],
    "floor_m": 0,
@@ -15670,7 +15937,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
+    4.3,
     8.4
    ],
    "floor_m": 0,
@@ -15698,7 +15965,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
+    4.78,
     8.4
    ],
    "floor_m": 0,
@@ -15726,7 +15993,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
+    5.26,
     8.4
    ],
    "floor_m": 0,
@@ -15754,7 +16021,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
+    5.74,
     8.4
    ],
    "floor_m": 0,
@@ -15782,7 +16049,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
+    6.22,
     8.4
    ],
    "floor_m": 0,
@@ -15810,7 +16077,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.66,
+    6.7,
     8.4
    ],
    "floor_m": 0,
@@ -15838,7 +16105,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    8.14,
+    7.18,
     8.4
    ],
    "floor_m": 0,
@@ -15866,8 +16133,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -0.94,
-    9.35
+    7.66,
+    8.4
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -15894,8 +16161,8 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.42,
-    9.35
+    8.14,
+    8.4
    ],
    "floor_m": 0,
    "facing_deg": 90,
@@ -15922,7 +16189,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -1.9,
+    -0.94,
     9.35
    ],
    "floor_m": 0,
@@ -15950,7 +16217,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.38,
+    -1.42,
     9.35
    ],
    "floor_m": 0,
@@ -15978,7 +16245,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -2.86,
+    -1.9,
     9.35
    ],
    "floor_m": 0,
@@ -16006,7 +16273,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.34,
+    -2.38,
     9.35
    ],
    "floor_m": 0,
@@ -16034,7 +16301,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -3.82,
+    -2.86,
     9.35
    ],
    "floor_m": 0,
@@ -16062,7 +16329,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.3,
+    -3.34,
     9.35
    ],
    "floor_m": 0,
@@ -16090,7 +16357,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -4.78,
+    -3.82,
     9.35
    ],
    "floor_m": 0,
@@ -16118,7 +16385,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.26,
+    -4.3,
     9.35
    ],
    "floor_m": 0,
@@ -16146,7 +16413,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -5.74,
+    -4.78,
     9.35
    ],
    "floor_m": 0,
@@ -16174,7 +16441,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.22,
+    -5.26,
     9.35
    ],
    "floor_m": 0,
@@ -16202,7 +16469,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -6.7,
+    -5.74,
     9.35
    ],
    "floor_m": 0,
@@ -16230,7 +16497,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.18,
+    -6.22,
     9.35
    ],
    "floor_m": 0,
@@ -16258,7 +16525,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -7.66,
+    -6.7,
     9.35
    ],
    "floor_m": 0,
@@ -16286,7 +16553,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    -8.14,
+    -7.18,
     9.35
    ],
    "floor_m": 0,
@@ -16314,7 +16581,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    0.94,
+    -7.66,
     9.35
    ],
    "floor_m": 0,
@@ -16342,7 +16609,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.42,
+    0.94,
     9.35
    ],
    "floor_m": 0,
@@ -16370,7 +16637,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    1.9,
+    1.42,
     9.35
    ],
    "floor_m": 0,
@@ -16398,7 +16665,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.38,
+    1.9,
     9.35
    ],
    "floor_m": 0,
@@ -16426,7 +16693,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    2.86,
+    2.38,
     9.35
    ],
    "floor_m": 0,
@@ -16454,7 +16721,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.34,
+    2.86,
     9.35
    ],
    "floor_m": 0,
@@ -16482,7 +16749,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    3.82,
+    3.34,
     9.35
    ],
    "floor_m": 0,
@@ -16510,7 +16777,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.3,
+    3.82,
     9.35
    ],
    "floor_m": 0,
@@ -16538,7 +16805,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    4.78,
+    4.3,
     9.35
    ],
    "floor_m": 0,
@@ -16566,7 +16833,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.26,
+    4.78,
     9.35
    ],
    "floor_m": 0,
@@ -16594,7 +16861,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    5.74,
+    5.26,
     9.35
    ],
    "floor_m": 0,
@@ -16622,7 +16889,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.22,
+    5.74,
     9.35
    ],
    "floor_m": 0,
@@ -16650,7 +16917,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    6.7,
+    6.22,
     9.35
    ],
    "floor_m": 0,
@@ -16678,7 +16945,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.18,
+    6.7,
     9.35
    ],
    "floor_m": 0,
@@ -16706,7 +16973,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    7.66,
+    7.18,
     9.35
    ],
    "floor_m": 0,
@@ -16734,7 +17001,7 @@
    "piece": "parlor_chair",
    "anchor": "centre",
    "at": [
-    8.14,
+    7.66,
     9.35
    ],
    "floor_m": 0,
@@ -18687,12 +18954,12 @@
    "anchor": "centre",
    "at": [
     9.9,
-    2.7
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18713,12 +18980,12 @@
    "anchor": "centre",
    "at": [
     9.9,
-    4.9
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18738,13 +19005,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    9.9,
-    7.1
+    10.85,
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18765,12 +19032,12 @@
    "anchor": "centre",
    "at": [
     10.85,
-    2.7
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18790,13 +19057,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    10.85,
-    4.9
+    11.8,
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18816,13 +19083,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    10.85,
-    7.1
+    11.8,
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18842,13 +19109,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.8,
-    2.7
+    -9.9,
+    2.75
    ],
    "floor_m": 5.6,
-   "facing_deg": 180,
+   "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18868,13 +19135,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.8,
-    4.9
+    -9.9,
+    5.05
    ],
    "floor_m": 5.6,
-   "facing_deg": 180,
+   "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18894,13 +19161,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.8,
-    7.1
+    -10.85,
+    2.75
    ],
    "floor_m": 5.6,
-   "facing_deg": 180,
+   "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18920,13 +19187,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -9.9,
-    2.7
+    -10.85,
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18946,13 +19213,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -9.9,
-    4.9
+    -11.8,
+    2.75
    ],
    "floor_m": 5.6,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -18972,117 +19239,13 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -9.9,
-    7.1
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat87",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    2.7
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat88",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    4.9
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat89",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    7.1
-   ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "dress_circle_seat90",
-   "room": "dress_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
     -11.8,
-    2.7
+    5.05
    ],
    "floor_m": 5.6,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.24,
     0.5
    ],
    "height_m": 0.9,
@@ -19096,19 +19259,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "dress_circle_seat91",
-   "room": "dress_circle",
+   "id": "family_circle_seat87",
+   "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.8,
-    4.9
+    -11.525,
+    -2.9
    ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
+   "floor_m": 10.2,
+   "facing_deg": 90,
    "footprint": [
-    2.14,
+    2.49,
     0.5
    ],
    "height_m": 0.9,
@@ -19122,19 +19285,123 @@
    "basis": "reconstructed"
   },
   {
-   "id": "dress_circle_seat92",
-   "room": "dress_circle",
+   "id": "family_circle_seat88",
+   "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.8,
-    7.1
+    -8.975,
+    -2.9
    ],
-   "floor_m": 5.6,
-   "facing_deg": 0,
+   "floor_m": 10.2,
+   "facing_deg": 90,
    "footprint": [
-    2.14,
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat89",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat90",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat91",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee",
+    "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat92",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
     0.5
    ],
    "height_m": 0.9,
@@ -19154,7 +19421,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.525,
+    8.975,
     -2.9
    ],
    "floor_m": 10.2,
@@ -19180,7 +19447,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -8.975,
+    11.525,
     -2.9
    ],
    "floor_m": 10.2,
@@ -19206,8 +19473,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -6.425,
-    -2.9
+    -11.525,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19232,8 +19499,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -3.875,
-    -2.9
+    -8.975,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19258,8 +19525,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    3.875,
-    -2.9
+    -6.425,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19284,8 +19551,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    6.425,
-    -2.9
+    -3.875,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19310,8 +19577,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    8.975,
-    -2.9
+    3.875,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19336,8 +19603,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.525,
-    -2.9
+    6.425,
+    -3.85
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19362,7 +19629,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.525,
+    8.975,
     -3.85
    ],
    "floor_m": 10.2,
@@ -19388,7 +19655,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -8.975,
+    11.525,
     -3.85
    ],
    "floor_m": 10.2,
@@ -19414,8 +19681,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -6.425,
-    -3.85
+    -11.525,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19440,8 +19707,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -3.875,
-    -3.85
+    -8.975,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19466,8 +19733,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    3.875,
-    -3.85
+    -6.425,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19492,8 +19759,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    6.425,
-    -3.85
+    -3.875,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19518,8 +19785,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    8.975,
-    -3.85
+    3.875,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19544,8 +19811,8 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    11.525,
-    -3.85
+    6.425,
+    -4.8
    ],
    "floor_m": 10.2,
    "facing_deg": 90,
@@ -19570,7 +19837,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -11.525,
+    8.975,
     -4.8
    ],
    "floor_m": 10.2,
@@ -19596,7 +19863,7 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -8.975,
+    11.525,
     -4.8
    ],
    "floor_m": 10.2,
@@ -19622,162 +19889,6 @@
    "piece": "settee",
    "anchor": "centre",
    "at": [
-    -6.425,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat112",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -3.875,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat113",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    3.875,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat114",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    6.425,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat115",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    8.975,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat116",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    11.525,
-    -4.8
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 90,
-   "footprint": [
-    2.49,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat117",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
     -11.525,
     -5.75
    ],
@@ -19798,7 +19909,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat118",
+   "id": "family_circle_seat112",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19824,7 +19935,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat119",
+   "id": "family_circle_seat113",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19850,7 +19961,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat120",
+   "id": "family_circle_seat114",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19876,7 +19987,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat121",
+   "id": "family_circle_seat115",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19902,7 +20013,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat122",
+   "id": "family_circle_seat116",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19928,7 +20039,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat123",
+   "id": "family_circle_seat117",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19954,7 +20065,7 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat124",
+   "id": "family_circle_seat118",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
@@ -19980,19 +20091,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat125",
+   "id": "family_circle_seat119",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     9.9,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20006,71 +20117,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat126",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    9.9,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat127",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    9.9,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat128",
+   "id": "family_circle_seat120",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     10.85,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20084,71 +20143,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat129",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    10.85,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat130",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    10.85,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat131",
+   "id": "family_circle_seat121",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     11.8,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 180,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20162,71 +20169,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat132",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    11.8,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat133",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    11.8,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 180,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat134",
+   "id": "family_circle_seat122",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     -9.9,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20240,71 +20195,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat135",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -9.9,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat136",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -9.9,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat137",
+   "id": "family_circle_seat123",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     -10.85,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 0,
    "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,
@@ -20318,123 +20221,19 @@
    "basis": "reconstructed"
   },
   {
-   "id": "family_circle_seat138",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat139",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -10.85,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat140",
+   "id": "family_circle_seat124",
    "room": "family_circle",
    "group": "seating",
    "piece": "settee",
    "anchor": "centre",
    "at": [
     -11.8,
-    2.7
+    2.9
    ],
    "floor_m": 10.2,
    "facing_deg": 0,
    "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat141",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -11.8,
-    4.9
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
-    0.5
-   ],
-   "height_m": 0.9,
-   "blocks": true,
-   "tags": [
-    "settee",
-    "upholstered"
-   ],
-   "grade": "reconstructed",
-   "sources": [],
-   "basis": "reconstructed"
-  },
-  {
-   "id": "family_circle_seat142",
-   "room": "family_circle",
-   "group": "seating",
-   "piece": "settee",
-   "anchor": "centre",
-   "at": [
-    -11.8,
-    7.1
-   ],
-   "floor_m": 10.2,
-   "facing_deg": 0,
-   "footprint": [
-    2.14,
+    2.54,
     0.5
    ],
    "height_m": 0.9,

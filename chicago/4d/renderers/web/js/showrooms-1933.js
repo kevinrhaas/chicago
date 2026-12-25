@@ -75,7 +75,7 @@ export function showroomCar(api, datum, face, x, d, floor, turn, paint, { dais =
   const [ce, cn] = face.xy(x, d);
   let base = floor;
   if (dais) {
-    const n = light ? 8 : 16, r = 2.62, top = floor + .09;
+    const n = light ? 20 : 32, r = 2.62, top = floor + .09;   // T-4572: was 8 and 16 sides
     const ring = Array.from({ length: n }, (_, i) => {
       const a = 2 * Math.PI * i / n;
       return [ce + r * Math.cos(a), cn + r * Math.sin(a)];

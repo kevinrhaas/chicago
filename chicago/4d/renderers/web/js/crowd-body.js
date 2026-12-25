@@ -93,7 +93,7 @@ export function buildCrowdBody(gltf, options) {
 
 // T-4325. Only the private clone is posed. Leave it off the scene until
 // every walk, idle and run sample and all garment slots are complete.
-export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), run = false, seat = false, capture = null } = {}) {
+export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), run = false, seat = false, capture = null, heads = 0 } = {}) {
   if (!gltf?.scene) return null;
   const root = cloneSkinned(gltf.scene);
   yield;
@@ -128,7 +128,8 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   // A coarse cell can weld a nose or chin to hair or a hat. Subdivide just
   // the head, starting at the neck of this particular rig in its idle pose.
   // Keep separate grids so unlike cell coordinates can never collide.
-  const headCell = cell === CLUSTER_M.full ? 0.012 : cell === CLUSTER_M.balanced ? 0.022 : 0;
+  // T-4607: `heads` gives Light a head grid of its own where a scene asks (1933: hat, face and collar were one hood).
+  const headCell = cell === CLUSTER_M.full ? 0.012 : cell === CLUSTER_M.balanced ? 0.022 : heads;
   const head = headCell ? root.getObjectByName('head') : null;
   const neckY = head?.isBone ? head.getWorldPosition(v).y - 0.055 : Infinity;
   const bodyCells = new Map(), headCells = new Map(), carriedCells = new Map(), carriedHead = new Map();
@@ -200,7 +201,8 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   const makeGait = (id, age) => {
     if (!walk) return null;
     try {
-      const gait = createHumanGait({ id, scene: root, profile: { sex: skirt ? 'female' : 'male', age, skirt } });
+      // T-4316: one walk baked for every body of this kind, so the population's step, not a person's.
+      const gait = createHumanGait({ id, scene: root, profile: { sex: skirt ? 'female' : 'male', age, skirt }, ownStep: false });
       return gait?.bound ? gait : null;
     } catch { return null; } // A non-contract skeleton still draws its own clip.
   };

@@ -59,6 +59,8 @@ import { figureLightShader } from './figure-light-shader.js';
 import { CROWD_GLOW, CROWD_GLOW_DIR, fireGlowShader, setFireGlow } from './figure-glow.js';
 import { shadeCrowdMesh } from './figure-shade.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
+// T-4328 (People H43): a far person's clothes take the same weather as their whole figure's.
+import { personWeather, crowdSlotColours, jobOf } from './garment-weather.js';
 
 export { buildCrowdBody, CROWD_SLOTS, CARD_SLOTS, WALK_FRAMES, CLUSTER_M, MERGE_M, LAYER_LIFT_M, PACE_M_S, STRIDE_M, RUN_FRAMES, RUN_M_S };
 
@@ -121,10 +123,23 @@ export function crowdHeadroom(stager = null) {
  * boundary from flickering across it.
  */
 export const FADE_S = 0.6;
+/**
+ * T-4614: the fair's thinning ring (T-4562), metres past its near edge: someone nearer than the
+ * first is not drawn as a shared body, someone past the second is, and between them they stay as
+ * they were. `was` is 0 or 1 (null: never weighed, so by which side of the ring's middle).
+ */
+export const COARSE_RING_M = Object.freeze([0, 3]);
+export function coarseGoal(past, was = null) {
+  if (past < COARSE_RING_M[0]) return 0;
+  if (past > COARSE_RING_M[1]) return 1;
+  return was ?? (past < (COARSE_RING_M[0] + COARSE_RING_M[1]) / 2 ? 0 : 1);
+}
 export const CROSS_S = 0.5;
 export const HYST_M = 3;
 /** A hand-over refused (too many built, a jaunt holding the town) is asked again after (s). */
 export const HAND_RETRY_S = 2;
+/** T-4614: with nobody else to make whole, one alike to a whole figure is made this far from them or further (m). */
+export const ALIKE_APART_M = 8;
 /** T-3553: how many hand-overs are asked for a sort (SORT_S), nearest first. */
 export const HAND_PER_SORT = 2;
 /** T-3553: flying, the hand-over is asked only for those within this of the eye (height counted). */
@@ -138,6 +153,8 @@ export const FLY_HAND_M = 20;
  * shared body is made from it, as before, for the memory.
  */
 export const HOLD_M = Object.freeze([40, 60]);
+/** T-4328: seconds a person's clothes are kept in the weather after this layer last drew them. */
+export const GW_KEEP_S = 5;
 /** The card picture's size, pixels (w x h, one person standing in a 1 m x 2 m frame). */
 export const CARD_CELL = Object.freeze({ full: Object.freeze([32, 64]), balanced: Object.freeze([32, 64]), light: Object.freeze([24, 48]) });
 /** Headings a card is baked from, and the poses: idle, then two strides of the walk. */
@@ -159,12 +176,18 @@ export const CARD_WALK = Object.freeze({ full: 8, balanced: 2, light: 2 });
 export const CARD_RUN = Object.freeze({ full: 0, balanced: 0, light: 0 });
 /**
  * T-4319 (H34, round 6): a seated person's pose (crowd-body.js SEAT_POSTURE, a whole figure on a bench)
- * as one more picture a dress, Full only (as the walk's eight): the phones' details and the memory diet
- * keep the atlas bytes they had and draw a seated person as before, a standing body set into the seat to
- * the hip. The seated picture is baked SEAT_CARD_DROP_M lower in its cell (the legs hang below the seat's
- * reference the body is placed at), and its card stood that much lower, so the feet before the seat show.
+ * as one more picture a dress. The seated picture is baked SEAT_CARD_DROP_M lower in its cell (the legs
+ * hang below the seat's reference the body is placed at), and its card stood that much lower, so the feet
+ * before the seat show.
+ * Round 7 (2026-12-24, the ticket's "on Light and Balanced a seated far person is still a standing body
+ * sunk to the hip"): every detail. Round 6 kept Light and Balanced off it as "the phones' details", but a
+ * phone never draws this atlas at its full size: every touch device and every weak computer is on the
+ * memory diet (device-profile.js lowMemory -> main.js lowMem -> `compact`), which keeps the three poses
+ * and the standing body set to the hip at any detail. Light or Balanced off the diet is a standard or
+ * strong desktop turned down in Settings, which has the room (one more pose: Light 0.06 MiB, Balanced
+ * 0.10 MiB of atlas a dress, and the body's one seated frame).
  */
-export const CARD_SEAT = Object.freeze({ full: 1, balanced: 0, light: 0 });
+export const CARD_SEAT = Object.freeze({ full: 1, balanced: 1, light: 1 });
 export const SEAT_CARD_DROP_M = 0.55;
 /** T-4319: seconds a card takes to settle from its stride into standing, and back. */
 export const CARD_STOP_S = 0.3;
@@ -346,7 +369,7 @@ export const SOLID_AHEAD_M = 0.6;
  * everyone carrying it), placed on them from their place and heading: a bundle on the right
  * shoulder, a feather bed rolled across the back, a trunk dragged on its cord behind. Sizes are
  * metres ([width across, height, depth along]); `at` is [right, up, ahead] from their feet, the
- * height a share of theirs. Drawn out to LOAD_FAR_M.
+ * height a share of theirs. Drawn out to LOAD_FAR_M, and on past it while they still show (loadReach).
  */
 export const LOADS = Object.freeze({
   // T-3553: colours are sRGB (as a picture's); a bundle is the calico the same walker carries as
@@ -364,6 +387,21 @@ export const LOADS = Object.freeze({
   armful: Object.freeze({ size: Object.freeze([0.46, 0.26, 0.3]), at: Object.freeze([0, 0.54, 0.28]), colours: Object.freeze([[0.46, 0.36, 0.26], [0.4, 0.32, 0.24]]) }),
 });
 export const LOAD_FAR_M = 260;
+/**
+ * T-4319 (H34, round 7: "loads drawn only to 260 m", while the cards they ride on go out to FAR): a
+ * load is drawn past LOAD_FAR_M for as long as its longest side still covers LOAD_MIN_PX of the
+ * screen, out to the far tier's edge, so a far walker's bundle, bed or boards never drop off them at
+ * a fixed distance while they are plainly there. `pxPerM` is a metre's height in pixels one metre from
+ * the eye (the drawing buffer's height over 2 tan(fov/2)). A load under a pixel and a half is a speck
+ * no eye follows, so dropping it there is no pop.
+ */
+export const LOAD_MIN_PX = 1.5;
+export function loadReach(kind, pxPerM, tier = 'full') {
+  const spec = LOADS[kind];
+  if (!spec) return 0;
+  const longest = Math.max(...spec.size), seen = Number.isFinite(pxPerM) && pxPerM > 0 ? (longest * pxPerM) / LOAD_MIN_PX : 0;
+  return Math.min(FAR[tier] ?? FAR.full, Math.max(LOAD_FAR_M, seen));
+}
 /** Within this (m), at Full and Balanced, a load is drawn by its kind's finer piece (loadGeometry 'fine'). */
 export const LOAD_NEAR_M = 40;
 /** A keg's bellied staves, `w` across the belly, `h` high, foot at the origin. The near one has its
@@ -509,14 +547,39 @@ export const figureDrawn = (a) => !!a?.inRange && !!a.body;
 
 export function tierWeights(v, t) { return { mid: v * (1 - t), far: v * t }; }
 
-/** The 4x4 ordered-dither threshold shared by both tiers' shaders (complementary fades). */
-const DITHER_GLSL = /* glsl */`
+/**
+ * The dither threshold shared by both tiers' shaders (complementary fades: whatever the function,
+ * the body is drawn where it is under the weight and the card where it is over it).
+ * T-4614 (the owner's walkthrough audit, 2026-12-24: "people fade in as checkerboard ghost figures
+ * at mid-distance"): this was a 4x4 ordered matrix, which at half weight IS a checkerboard, two
+ * pixels to the square, and read as one on a figure a hundred pixels tall. Interleaved gradient
+ * noise was tried in its place and is no better here: its neighbours across alternate high and
+ * low, so at half weight it is a one-pixel check again. It is a plain hash of the pixel now
+ * (Hoskins, "Hash without Sine", 2014, MIT), which has no cell and no line in it, and it is dealt
+ * afresh every frame the crowd moves (`uCrowdGrain`, CROWD_GRAIN), so over a fade's half second
+ * the eye sums the frames to a figure seen through, not a figure made of dots. Held still (the
+ * clock stopped) the grain stays as it is, so a paused picture does not shimmer.
+ * `crowdGrainAt` is the same law in JS, for the tests.
+ */
+export const CROWD_GRAIN = { value: 0 };
+export const CROWD_GRAIN_STEPS = 64;
+/** The distant teams' cards fade by distance, not in time: their grain stays as it is. */
+const STILL_GRAIN = { value: 0 };
+export const DITHER_GLSL = /* glsl */`
+uniform float uCrowdGrain;
 float crowdDither(vec2 p) {
-  ivec2 q = ivec2(mod(p, 4.0));
-  int i = q.x + q.y * 4;
-  float m[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
-  return (m[i] + 0.5) / 16.0;
+  vec3 q = fract(vec3(floor(p).xyx + uCrowdGrain * vec3(47.0, 17.0, 47.0)) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
 }`;
+/** DITHER_GLSL's threshold for pixel (x, y) at grain `g`, in [0, 1). */
+export function crowdGrainAt(x, y, g = 0) {
+  const fr = (v) => v - Math.floor(v);
+  let qx = fr((Math.floor(x) + g * 47) * 0.1031), qy = fr((Math.floor(y) + g * 17) * 0.1031), qz = qx;
+  const d = qx * (qy + 33.33) + qy * (qz + 33.33) + qz * (qx + 33.33);
+  qx += d; qy += d; qz += d;
+  return fr((qx + qy) * qz);
+}
 
 /**
  * The bound target's first `width` pixels into a pack buffer, and a fence after them. Not three's
@@ -727,7 +790,7 @@ function vatVertex(shader, body, { instanced = true } = {}) {
     .replace('#include <common>', `#include <common>
 uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame; uniform float uSeatF;
 attribute float aRegion; attribute float aLift;
-${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone;'
+${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress; varying float vCrowdGone; varying float vCrowdCloth;'
     : 'attribute vec4 aMask; varying vec4 vCrowdMask;'}
 varying float vCrowdFade;
 vec3 crowdVat(float f) {
@@ -750,7 +813,9 @@ vCrowdFade = iA.w;`
 float crowdRegion = mod(aRegion, 4.0), crowdSlot = floor(aRegion / 4.0 + 0.01) - 1.0;
 ${instanced ? `vColor.rgb = crowdRegion > 1.5 ? iHair : (crowdRegion > 0.5 ? vColor.rgb * iSkin.rgb : vColor.rgb * iSkin.w);
 vCrowdGone = 0.0;
-if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0; }`
+vCrowdCloth = 0.0;
+if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5), int(iA.y + 0.5)), 0); if (own.a > 0.5) vColor.rgb = own.rgb; if (own.a > 1.5) vCrowdGone = 1.0;
+  if (crowdRegion < 0.5 && own.a > 1.1 && own.a < 1.5) vCrowdCloth = 1.0; }`
     : 'if (crowdRegion > 1.5) vColor.rgb = vec3(' + DEFAULT_HAIR.map((x) => x.toFixed(4)).join(', ') + ');'}`);
 }
 
@@ -776,6 +841,7 @@ function glowFragment(shader) {
 }
 
 function crowdFragment(shader, mode) {
+  shader.uniforms.uCrowdGrain = CROWD_GRAIN;
   // mode 'mid': keep where the dither is below the fade; 'card': where it is at or above 1 - fade.
   // T-4317: the middle body leaves out a piece set down today (vCrowdGone, dressSlots flag 2).
   shader.fragmentShader = shader.fragmentShader
@@ -814,12 +880,25 @@ function trunkGeometry(w, h, d, lidSides = 8) {
   return out;
 }
 
+/**
+ * T-4328 (People H43): a person's cloth in the middle tier is coloured by their own weather (its
+ * slot colours, garment-weather.js crowdSlotColours), as their whole figure's garments are, so the
+ * town's one wet (rain-wet.js) is not laid over it a second time: it still wets their skin, their
+ * hair and any cloth past the body's slots, as it wets the whole figure's.
+ */
+function midWet(shader) {
+  // A slot the person's weather coloured is flagged 1.25 in its row (crowdSlotColours); only those.
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vCrowdCloth;')
+    .replace('#include <chi_wet_fragment>', 'if ( vCrowdCloth < 0.5 ) {\n#include <chi_wet_fragment>\n}');
+}
+
 /** The middle tier's material for one shared body. */
 function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   m.name = 'crowd_mid';
-  m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); glowFragment(shader); };
-  m.customProgramCacheKey = () => 'crowd-mid-v5|figure-light-v1';
+  m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); midWet(shader); glowFragment(shader); };
+  m.customProgramCacheKey = () => 'crowd-mid-v7|figure-light-v1';
   return m;
 }
 
@@ -846,7 +925,7 @@ function bakeMaterial(body) {
  * `yaws` baked headings the eye sees it from. Instanced by `iPos` (x, y, z, yaw) and `iCell`
  * (scale, first cell, fade, shade). Shared with the distant teams (traffic-cards.js).
  */
-export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null, poses = false } = {}) {
+export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null, poses = false, grain = STILL_GRAIN } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: atlas, alphaTest: 0.45, side: THREE.DoubleSide });
   m.name = 'crowd_card';
   // T-4319: seconds since the cards were last written (a half-rate frame draws them where they got to).
@@ -912,6 +991,7 @@ vec2 crowdUv = (vec2(crowdCell - crowdRow * uGrid.x, crowdRow) + vCrowdLocal) / 
 vec2 crowdDx = dFdx(vCrowdLocal) / uGrid, crowdDy = dFdy(vCrowdLocal) / uGrid;
 diffuseColor *= textureGrad(map, crowdUv, crowdDx, crowdDy);` : '#include <map_fragment>';
     const maskRead = poses ? 'textureGrad(uMask, crowdUv, crowdDx, crowdDy)' : 'texture2D(uMask, vMapUv)';
+    shader.uniforms.uCrowdGrain = grain;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying float vCrowdFade; varying float vCrowdShade;\n${DITHER_GLSL}
 ${poses || mask ? 'uniform vec2 uGrid;' : ''}
@@ -930,7 +1010,7 @@ if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;
 diffuseColor.rgb *= vCrowdShade;`);
     glowFragment(shader);
   };
-  m.customProgramCacheKey = () => `crowd-card-v3-${yaws}${mask ? '-dress' : ''}${poses ? '-posed' : ''}|figure-light-v1`;
+  m.customProgramCacheKey = () => `crowd-card-v4-${yaws}${mask ? '-dress' : ''}${poses ? '-posed' : ''}|figure-light-v1`;
   return m;
 }
 
@@ -1083,9 +1163,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   let atlas = null, maskAtlas = null, cardMesh = null, cardAttrs = null, atlasCell = null, atlasRows = 0;
   let layout = null, cardCols = 0, nSeated = 0;
   const layoutFor = (t) => cardLayout(t, { run, compact, maxTexture: renderer?.capabilities?.maxTextureSize ?? Infinity });
-  // T-4319: the shared bodies carry a seated frame where the cards carry a seated picture (Full, off the
-  // memory diet); elsewhere a seated person is a standing body set into the seat to the hip, as before.
-  const seatOn = tier === 'full' && !compact;
+  // T-4319: the shared bodies carry a seated frame where the cards carry a seated picture (every detail
+  // off the memory diet, round 7); on the diet a seated person is a standing body set into the seat to
+  // the hip, as before.
+  const seatOn = !compact && (CARD_SEAT[tier] ?? 0) > 0;
   function ensureAtlas() {
     const want = CARD_CELL[tier] ?? CARD_CELL.full;
     const need = Math.max(1, rows.size);
@@ -1122,7 +1203,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     geometry.setAttribute('iMove', cardAttrs.move);
     cardAttrs.dress.forEach((a, k) => { a.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute(`iC${k}`, a); });
     geometry.instanceCount = 0;
-    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture, poses: true }));
+    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture, poses: true, grain: CROWD_GRAIN }));
     cardMesh.name = 'crowd_cards';
     cardMesh.frustumCulled = false;
     // Never picked: a far figure or team is a picture, not a thing to aim at or walk into.
@@ -1266,7 +1347,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (disposed || bodies.get(id) !== b) return;
       const k0 = performance.now();
       try {
-        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run, seat: seatOn };
+        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run, seat: seatOn, heads: scene === '1933' ? 0.045 : 0 };
         const live = () => !disposed && bodies.get(id) === b;
         let activeMs = 0, longest = 0;
         function* build() {
@@ -1425,6 +1506,25 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       shade: slots ? 1 : 0.92 + hash01(`c:${key}`) * 0.26 * 0.3 };
   }
 
+  /**
+   * T-4328 (People H43): a person's clothes in the weather, the same state their whole figure
+   * keeps (garment-weather.js personWeather, by their key), held while this layer draws them, as
+   * the middle body's slot colours and the card's deltas. Null for a body with no slots.
+   */
+  function weatherOf(p, body) {
+    if (!body?.slots?.length || !p.look) return null;
+    if (!p.gw || p.gwKey !== p.key || !(clock - (p.gwSeen ?? -Infinity) < GW_KEEP_S)) {
+      p.gwKey = p.key; p.gwCache = {};
+      p.gw = personWeather(p.key, { token: p, alive: () => !disposed && clock - (p.gwSeen ?? -Infinity) < GW_KEEP_S,
+        where: () => ({ indoors: false, moving: p.walk ? 1 : p.task ? undefined : 0.25 }),
+        job: jobOf({ task: p.task ?? null, occupation: kit?.persons?.[p.key]?.occupation ?? null, asset: p.assetId ?? null }) });
+    }
+    p.gwSeen = clock;
+    // A person dressed from their record wears its plain pieces as their whole figure does (no
+    // shade over them); one with no record keeps the shade that tells a street's people apart.
+    return crowdSlotColours(p.gw, body.slots, p.look.slots, { cloth: p.look.slots ? 1 : p.look.cloth, cardSlots: CARD_SLOTS, width: CROWD_SLOTS, cache: p.gwCache });
+  }
+
   /** Read who is out: the day's people not built, and built figures past their range. */
   function read(v) {
     // T-3553: a cut (the first read, a jump, a new hour or date) puts everyone where their hour
@@ -1472,6 +1572,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-4404: a source's anonymous person may carry their own looks (complexion, hair).
         p.ownLooks = o.looks ?? null;
         p.wholeNear = !!walkers && o.wholeNear;
+        // T-4614: what a glance takes in of them (the source's word), or null.
+        p.alike = o.alike ?? null;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
@@ -1530,6 +1632,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.wholeNear = !!walkers && o.wholeNear;
+        // T-4614: what a glance takes in of them (the source's word), or null.
+        p.alike = o.alike ?? null;
         p.farOnly = o.far === true;
         // T-4175: a source's standing people may jump up at a moment of its own (`bounce(key)`, metres
         // over where they stand: the ball grounds' crowd at a home hit), drawn here only.
@@ -1928,6 +2032,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // draw, `crowd_load_<kind>_near`), so the few near enough to show their facets are round and the
   // many far off cost what they did.
   const loads = new Map();          // kind (or kind:near) -> { mesh, count }
+  const loadFar = {};               // T-4319: kind -> metres drawn (loadReach), for the lens below
+  let loadPx = 0;
   function loadMesh(kind, near = false) {
     const key = near ? `${kind}:near` : kind;
     let l = loads.get(key);
@@ -2169,6 +2275,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (!showWalkers && walkers?.count) for (const p of people.values()) if (p.walker) giveBack(p);
       if (!showPeople || !camera) { spacing.length = 0; return; }
       const still = heldDraw && !(dt > 0);
+      // T-4614: the fades' grain is dealt afresh each frame the crowd moves (DITHER_GLSL).
+      if (dt > 0) CROWD_GRAIN.value = (CROWD_GRAIN.value + 1) % CROWD_GRAIN_STEPS;
       if (!(dt > 0) && wrote && !still) return;
       camera.getWorldPosition ? camera.getWorldPosition(eye) : eye.copy(camera.position);
       const v = visitor && Number.isFinite(visitor.e) ? { e: visitor.e, n: visitor.n } : { e: eye.x, n: -eye.z };
@@ -2311,9 +2419,22 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           };
           // Retire only one extra rig at a time when frames get expensive.
           if (walkers.count > walkers.cap) releaseWorst(null);
+          // T-4614 (the owner's walkthrough audit, 2026-12-24: "crowd clones stand side by side:
+          // identical men in bowlers, near-identical women in white blouses and boaters"): of
+          // those a source says are alike at a glance (`alike`), one is a whole figure at a
+          // time. Whoever is alike to a figure already standing waits as those past the cap wait,
+          // and the next nearest is made instead, so the two dozen about the visitor are two
+          // dozen different people wherever their walks take them. Where nobody else is to be
+          // made (a quiet walk, rigs to spare), one alike is made after all, ALIKE_APART_M from
+          // their double or more.
+          const worn = new Map();
+          for (const q of people.values()) if (q.walker && q.alike && !q.gone) (worn.get(q.alike) ?? worn.set(q.alike, []).get(q.alike)).push(q);
+          const double = (p, apart = Infinity) => !!p.alike && !!worn.get(p.alike)?.some((q) => q !== p && q.walker && Math.hypot(q.e - p.e, q.n - p.n) < apart);
           // A spectator at our elbow has the same claim as someone walking by.
-          for (const p of ranked) {
+          for (const pass of [0, 1]) for (const p of ranked) {
             if (walkers.count > walkers.cap || asked >= HAND_PER_SORT) break;
+            if (pass) { if (asked > 0) break; if (!double(p) || double(p, ALIKE_APART_M)) continue; }
+            else if (double(p)) continue;
             // T-4425: one seated (a height of their own) is never made a standing whole figure.
             if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.fixedY != null || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
@@ -2330,7 +2451,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const w = p.route ? walkers.take(p, p.look?.scale ?? stature(p.lookKey ?? p.key)) : walkers.stand(p, y, p.look?.scale ?? stature(p.lookKey ?? p.key));
             if (w) {
               if (p.spacing) { w.actor.spaceE = p.spacing.spaceE; w.actor.spaceN = p.spacing.spaceN; p.spacing = null; }
+              // T-4614: not drawn here until now (the fair's people wait unseen for a figure): nobody
+              // has seen where they stand, so beside the visitor they stand clear (human-spacing.js).
+              w.actor.cameUnseen = !(p.wm > 0 || p.wf > 0);
               p.walker = w;
+              if (p.alike) (worn.get(p.alike) ?? worn.set(p.alike, []).get(p.alike)).push(p);
               if (p.route) stats.walkers = (stats.walkers ?? 0) + 1;
               else stats.standers = (stats.standers ?? 0) + 1;
             } else p.refused = clock;
@@ -2372,6 +2497,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // of metres off) and the middle tier alone is written. The town's own crowd is never so many.
       const half = !sorted && order.length >= HALF_RATE_FROM && (++frameNo & 1) === 1 && lastFar > 0;
       if (!half) for (const l of loads.values()) l.mesh.count = 0;
+      // T-4319: how far each kind of load is drawn this frame (loadReach), from the eye's lens and the
+      // drawing buffer's height (a stand-in renderer with none: a 1080-high screen).
+      const bufferH = renderer?.domElement?.height > 0 ? renderer.domElement.height : 1080;
+      const pxPerM = camera.isPerspectiveCamera ? bufferH / (2 * Math.tan((camera.fov * Math.PI) / 360) / (camera.zoom || 1)) : 0;
+      if (pxPerM !== loadPx) { loadPx = pxPerM; for (const k in loadFar) delete loadFar[k]; }
       // Keep simulating, loading and cross-fading in every direction. Only skip
       // the expensive instance write/draw outside this frame's view, with room
       // for stride and headwear. XR renders from two different eyes.
@@ -2399,7 +2529,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
           // T-3553: seen here, so whatever moves the figure moves it as someone seen (human-spacing.js).
           a.crowdShown = p.v > 0;
-          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.steer = a.steer ?? 0; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0; p.ae = 0; p.an = 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.steer = a.steer ?? 0; p.walk = a.state === 'walking' || (a.path && a.path.pauseHeading == null) || a.route ? 1 : 0; p.ae = 0; p.an = 0;
         } else if (p.handing) {
           // Handed over: drawn here until their figure stands; then the figure is theirs and
           // this layer lets them go (no fade: the same person, in place).
@@ -2413,7 +2543,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             // T-3553 (owner, 2026-11-23, 1729 Prairie: the coachman's stand-in stood inside Emma
             // Scott): drawn where the figure is, with the room the others make it (spaceE/N,
             // human-spacing.js), not left on the spot it was handed over at.
-            p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
+            p.walk = a.state === 'walking' || (a.path && a.path.pauseHeading == null) || a.route ? 1 : 0;
             if (Number.isFinite(a.e) && Number.isFinite(a.n)) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); } p.ae = 0; p.an = 0;
             if (Number.isFinite(a.heading)) p.heading = a.heading;
             p.steer = a.steer ?? 0;
@@ -2449,11 +2579,21 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // logical route and visibility alive so a free slot can still take
         // this walker. Use the actual position after this step, not the
         // last sort's distance. Stagger the fade by party to avoid a ring.
+        // T-4614 (the owner's walkthrough audit, 2026-12-24: "people fade in as checkerboard ghost
+        // figures at mid-distance, in every 1893 crowd"): the thinning was a weight across three
+        // metres of distance, so whoever stood in that ring stood half-dissolved for as long as
+        // the visitor stood still, a ring of dotted figures 14 to 26 m out. It is in TIME now, as
+        // every other fade here is (FADE_S): whole beyond the ring, gone inside it, and between
+        // the two as they last were (COARSE_RING_M), so nobody flickers on its edge.
         if (p.wholeNear && p.wm + p.wf > 0) {
           const dy = visitor?.flying ? eye.y - (p.y ?? heightAt(p.e, p.n) ?? eye.y) : 0;
           const distance = Math.sqrt((p.e - eye.x) ** 2 + (p.n + eye.z) ** 2 + dy ** 2);
           const near = (tier === 'full' ? 14 : tier === 'balanced' ? 16 : 18) + 9 * p.phase;
-          p.coarseWeight = Math.min(1, Math.max(0, (distance - near) / 3));
+          const to = coarseGoal(distance - near, p.coarseTo);
+          // Not weighed last frame (new here, or back from a whole figure): as they are to be.
+          const fresh = p.coarseWeight == null || still || !(clock - (p.coarseAt ?? -Infinity) < 0.5);
+          p.coarseTo = to; p.coarseAt = clock;
+          p.coarseWeight = fresh ? to : to ? Math.min(1, p.coarseWeight + step / FADE_S) : Math.max(0, p.coarseWeight - step / FADE_S);
           p.wm *= p.coarseWeight;
           p.wf *= p.coarseWeight;
         }
@@ -2512,7 +2652,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;
         }
         // T-4319 (H34): one sitting (seatedAt) sits on their seat: with the body's seated frame, placed at
-        // the seat's reference, as their whole figure is; with none (the phones' details), a standing
+        // the seat's reference, as their whole figure is; with none (the memory diet), a standing
         // body set into the seat to the hip (a source's own `y` where it gives one), never one standing
         // on the seat at full height.
         // (`p.y` stays the ground or standY it was read as: the height drawn is `p.yd`, set below.)
@@ -2571,6 +2711,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             fa = Math.floor(f) % WALK_FRAMES; ft = f - Math.floor(f);
           }
         }
+        // T-4328: their clothes in the weather, for whichever of the two draws them.
+        const ws = p.wm > 0 || p.wf > 0 ? weatherOf(p, b.body) : null;
         // T-3553: past the middle tier's cap, one who would be a middle body is a card, not nobody.
         let wf = p.wf;
         if (p.wm > 0 && !(b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
@@ -2590,7 +2732,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             b.attrs.step.setXY(i, heelLift(b.body.heels, fa, ft, 0, back, rise), heelLift(b.body.heels, fa, ft, 1, back, rise));
           } else b.attrs.step.setXY(i, 0, 0);
           const row = b.dress.image.data, o = i * CROWD_SLOTS * 4;
-          if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
+          if (ws) row.set(ws.slots, o); else if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
           nMid++;
         }
         if (!half && wf > 0 && !(haveAtlas && b.baked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
@@ -2618,14 +2760,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             cardAttrs.move.setXYZW(i, pace * Math.sin(h), -pace * Math.cos(h), p.cs > 0 ? 0 : pose.rate, 0);
           } else cardAttrs.move.setXYZW(i, 0, 0, p.cs > 0 ? 0 : pose.rate, 0);
           p.cwAt = clock; p.cwNo = cardNo; p.cwE = p.e; p.cwN = p.n;
-          const dc = p.look.card;
+          const dc = ws ? ws.card : p.look.card;
           for (let k = 0; k < CARD_SLOTS; k++) {
             if (dc) cardAttrs.dress[k].setXYZ(i, dc[k * 3], dc[k * 3 + 1], dc[k * 3 + 2]);
             else cardAttrs.dress[k].setXYZ(i, 0, 0, 0);
           }
         }
         // T-3816: what they carry, on them; drawn while they are more there than not.
-        if (!half && p.load && p.d < LOAD_FAR_M && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
+        if (!half && p.load && p.d < (loadFar[p.load] ??= loadReach(p.load, pxPerM, tier)) && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
           const l = loadMesh(p.load, tier !== 'light' && p.d < LOAD_NEAR_M);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
