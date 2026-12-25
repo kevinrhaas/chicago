@@ -53598,3 +53598,33 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **Ticket:** T-4613.
 **Review:** In 1893, rise to about 140 m over the state buildings and look down at the young trees; then stand on the walk beneath them and look up.
 **Recorded:** 2026-12-25.
+
+### L-1893-music-hall-casino-4615 — Music Hall and the Casino drawn from four photographs, and what the photographs do not show
+
+**Decision:** Draw Music Hall and the Casino as the classical pair their photographs show, in place of the shared hall style's box of slot windows under a flat lid: three storeys under a giant Corinthian order, a columned loggia on the Court end, a modillion cornice, a balustrade with figures and obelisks, and a low roof with a raised lantern. One drawer serves both, on the traced footprints and to the recorded heights, which do not move.
+**Evidence:** The Presto halftone of Music Hall (Abbott, *Musical Instruments at the World's Columbian Exposition*, p. 258), Field Museum Library print GN90799d_CON_014w, and Arnold and Higinbotham, *Official Views* (`official_views_columbian_1893`), plates 16 and 27, of the Casino; Flinn's guide (`flinn_1893_official_guide`), pp. 41–42, for the matched pair. Read in docs/RESEARCH/worlds-fairs/1893/MUSIC-HALL.md.
+**What is reconstructed:** Every height below the 21 m parapet (scaled from the halftone); the widths of bays, openings, pilasters and the loggia; the lake end and the Peristyle side, which repeat the Court end and the north side; the Casino's lantern, taken from Music Hall's; which long-side openings are doors; the figures, plain draped forms about 3.7 m high with no subject; the obelisks' height.
+**How to resolve:** Atwood's elevations of either building, or a measured photograph of the lake end, the Peristyle side or the Casino's roof.
+**Ticket:** T-4615.
+**Review:** Stand at 5105 E, −11765 N and look at Music Hall's Court end beside plate 16; then at 5150 E, −11655 N for the north side beside the Presto halftone.
+**Recorded:** 2026-12-25.
+
+### L-1893-court-staff-and-doors-4615 — The Court's staff halls keep plain plaster, Manufactures' side doors are divided, and the Peristyle bridge's balustrade runs down its approaches
+
+**Decision:** (1) A wall of Manufactures, Electricity, Mines, Machinery, Agriculture, the colonnade between them, Music Hall, the Casino or the Stock Pavilion takes no photographed masonry, board or brick surface, whatever tone it is drawn in. (2) The side entrances of Manufactures' great portals have two pairs of doors about 3 m high under a transom light, where one pair of leaves was stretched over the whole 4.3 by 5.3 m opening. (3) The bridge before the Peristyle's arch carries its staff balustrade down both approach slopes, where a thin metal pipe rail stood.
+**Evidence:** (1) Flinn's guide, pp. 37–38, on the staff facing of the Court's halls (docs/RESEARCH/worlds-fairs/1893/COURT-SURFACES.md) and the Field Museum's Stock Pavilion print (SOUTH-ELEVATIONS.md). (2) *Official Views*, plates 3 and 5 (MANUFACTURES-VIEWS.md), show the side arches and do not resolve their doors. (3) *Official Views*, plate 13, shows a balustrade with pedestals rising with the approach beside the arch (MUSIC-HALL.md).
+**What is reconstructed:** (1) Which records count as staff halls is this list; the two annexes behind Machinery and Agriculture are left out because no source read here gives their facing. (2) The doors' number, height, the transom and the mullion between the pairs. (3) The balustrade's pedestal spacing (about 2.8 m), five balusters to a bay, and its profile, which is the bridge's own.
+**How to resolve:** A close photograph of a Manufactures side entrance with its doors shut, and of the Peristyle bridge's approach from the side.
+**Ticket:** T-4615.
+**Review:** Stand at 4990 E, −11815 N and look north at Manufactures' south portal; stand at 5215 E, −11815 N and look east at the Peristyle bridge.
+**Recorded:** 2026-12-25.
+
+### L-1893-terminal-yard-cinders-4615 — Cinders between the Terminal Station's tracks
+
+**Decision:** Fill the Terminal Station's yard with one sheet of cinders from track to track across the 35-track fan and 3.2 m beyond its outer tracks. Each track lay on its own ribbon of ballast with the park's mown lawn between them.
+**Evidence:** None for the surface. The fan is the traced one (data/traces/fairgrounds/1893/rail-yard.json: the Union News plan and the guide's 35 tracks) and does not move. No photograph of the yard's ground has been read; a working yard of this size was filled ground, as the lakefront yard is drawn (L-ic-tracks-2478).
+**What is reconstructed:** That the ground was cinders, its tone, how far it ran beyond the outer tracks, and that it was level with the park's grade.
+**How to resolve:** A photograph of the Terminal Station's train sheds or yard that shows the ground between the tracks.
+**Ticket:** T-4615.
+**Review:** Stand on a platform at 4394 E, −12121 N and look south along the tracks, or fly over the fan from the station.
+**Recorded:** 2026-12-25.
