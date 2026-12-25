@@ -636,7 +636,11 @@ export async function createStreetTrees({
             if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
           }
           // T-3885: the pool slots the outer streets' nearest trees are stood in, parked far off.
-          const poolK = outer.length ? (POOL_K[wantDetail] ?? POOL_K.full) : 0;
+          // T-4620: a scene's outer trees may bring the phone tier in (`outer_trees.light`: `far_m`,
+          // the last metre of a `far` crown; `blob_m`, the first of a two-face mass; `pool_k`, the
+          // grown stems stood round the eye).
+          const near = wantDetail === 'light' ? ot.light : null;
+          const poolK = outer.length ? (near?.pool_k ?? POOL_K[wantDetail] ?? POOL_K.full) : 0;
           const kinds = [];
           let slot0 = 0;
           for (const g of poolK ? outerKinds : []) {
@@ -651,8 +655,8 @@ export async function createStreetTrees({
             season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
           for (const { g, spec: kSpec, start, k } of candidate ? kinds : []) {
             const canopy = createStreetCanopy({ rows: g.rows, spec: kSpec, templates: candidate.templatesFor?.(kSpec),
-              materials: mats, rings: { far: rings.distant ?? 420 }, reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full,
-              blobM: BLOB_FROM_M[wantDetail] ?? BLOB_FROM_M.full, confidence, castShadow: true,
+              materials: mats, rings: { far: near?.far_m ?? rings.distant ?? 420 }, reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full,
+              blobM: near?.blob_m ?? BLOB_FROM_M[wantDetail] ?? BLOB_FROM_M.full, confidence, castShadow: true,
               lowSpec: lowSpec || wantDetail === 'light', problems });
             nextCanopies.push({ id: g.id, canopy, pool: { assigned: new Map(),
               free: Array.from({ length: k }, (_, i) => start + i).reverse(),

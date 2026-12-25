@@ -5350,6 +5350,10 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 step "Jackson Park streets and storefronts rederive from the dated readings (T-4041)" \
   sh -c 'python3 docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py --context-only --check && python3 tools/build_fair_context_1893.py --check'
 
+# T-4620: the trees of the neighbourhoods round the fair are laid from the context above.
+step "1893 neighbourhood trees re-lay from the fair context (T-4620)" \
+  python3 tools/fair_woods_1893.py --check
+
 step "The cross-year inventory separates building histories, sightings and Great Fire outcomes (T-4270)" \
   python3 tools/test_structure_timeline.py
 step "Chicago streets from Congress to Prairie meet the earlier street network and clear the later parcels (T-4271)" \
