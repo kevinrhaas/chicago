@@ -146,7 +146,7 @@ const GENT = 'glessner_john_j_1904', COAT = 'garment_outer__frock_coat_black', T
 const LINEN = 'garment_upper__shirt_linen_1904', BOOTS = 'footwear__black_boots', PLAIN = ['four_in_hand_tie', 'headwear_derby'];
 export const COSSACKS = Object.freeze([
   { id: 'wild-west-cossack-0-1', age: 25, coat: [.4, .03, .025], trousers: [.02, .02, .024], cap: [.03, .025, .02], beard: ['moustache_full', 'beard_short'] },
-  { id: 'wild-west-cossack-1', age: 21, coat: [.33, .025, .03], trousers: [.03, .035, .06], cap: [.2, .18, .15], beard: ['moustache_full'] },
+  { id: 'wild-west-cossack-1', age: 21, coat: [.33, .025, .03], trousers: [.03, .035, .06], cap: [.2, .18, .15], beard: ['moustache_full', 'beard_short'] },
   { id: 'wild-west-cossack-2', age: 24, coat: [.44, .05, .03], trousers: [.02, .02, .024], cap: [.06, .045, .03], beard: ['moustache_full', 'beard_short'] },
   { id: 'wild-west-cossack-3', age: 19, coat: [.36, .02, .02], trousers: [.05, .03, .02], cap: [.03, .025, .02], beard: ['moustache'] },
 ]);
@@ -163,6 +163,8 @@ export function castOf(i) {
   return { asset: GENT, tack: null, id: CODY_ID, coat: 'wild-west-cody' };
 }
 
+/** A rider's own record: sex, age, looks and dress (the gate reads which riders leave the shirt off). */
+export function riderRecord(i) { return record(i); }
 function record(i) {
   const L = LAKOTA_RIDERS[i];
   if (i === CODY) {
@@ -172,7 +174,7 @@ function record(i) {
       dress: { colours: { [COAT]: BUCKSKIN, [TROUSERS]: [.05, .04, .035], [LINEN]: [.42, .06, .05], [BOOTS]: [.02, .018, .016] },
         hide: [...PLAIN, 'frock_coat_skirts'],
         hat: { kind: 'round', rgb: [.74, .72, .65], band: [.5, .46, .38], crown_m: .13, brim_m: .13, roll: .3, taper: .86, droop: .06, stuff: 'felt' },
-        regalia: { key: CODY_ID, locks: { rgb: [.1, .075, .05], length_m: .3 } } } };
+        regalia: { key: CODY_ID, locks: { rgb: [.17, .135, .1], length_m: .3 } } } };
   }
   if (i >= COSSACKS_FROM) {
     const K = COSSACKS[i - COSSACKS_FROM];

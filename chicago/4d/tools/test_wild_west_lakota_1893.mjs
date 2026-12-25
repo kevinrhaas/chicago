@@ -185,5 +185,33 @@ const boxOf = (g) => { g.computeBoundingBox(); return g.boundingBox; };
   assert.match(grounds, /penRails\(\)/);
   assert.ok(saddles.rider.also['1893'].includes('glessner_john_j_1904'), 'the saddle is fitted to the Cossacks\' and Cody\'s body');
 }
-console.log(`Wild West company OK: ${show.CAST} riders, ${company.CAMP.length} in the camp, ${bison.HERD.length} buffalo, 4 red paints, 3 lances`);
+// The bare-chested racers keep their chest and arms: the skin that only the shirt covered is
+// kept beside the body when hidden cloth is culled, and drawn on those who leave the shirt off.
+let bareTriangles = 0;
+{
+  const D = await import(new URL('js/human-drape.js', web));
+  const bareRider = show.LAKOTA_RIDERS.find((r) => r.bare), shirted = show.LAKOTA_RIDERS.find((r) => !r.bare);
+  const hideOf = (r) => show.riderRecord(show.LAKOTA_RIDERS.indexOf(r)).dress.hide;
+  assert.ok(D.BARE.pieces.every((p) => hideOf(bareRider).includes(p)) && !D.BARE.pieces.every((p) => hideOf(shirted).includes(p)));
+  for (const lod of [1, 2]) {
+    const scene = (await load(lod)).scene;
+    scene.updateMatrixWorld(true);
+    for (const step of D.cullHiddenSteps(scene)) void step;
+    let body = null; scene.traverse((o) => { if (o.isSkinnedMesh && o.material?.name === 'skin') body = o; });
+    const kept = body.geometry.index.count, bare = body.geometry.userData.chicagoBare;
+    assert.ok(bare && Array.isArray(bare.index) && bare.index.length % 3 === 0, 'the skin under the shirt is kept, as plain numbers');
+    assert.deepEqual(JSON.parse(JSON.stringify(bare)), bare, 'the cloth worker can carry it');
+    assert.ok(bare.index.length / 3 > (lod === 1 ? 2500 : 1000), `level ${lod}: ${bare.index.length / 3} triangles of chest and arms`);
+    assert.equal(D.bareSkin(scene, null, hideOf(shirted)), 0, 'a rider in his shirt keeps the culled body');
+    assert.equal(body.geometry.index.count, kept);
+    const whole = body.geometry;
+    assert.equal(D.bareSkin(scene, null, hideOf(bareRider)), 1, 'a bare-chested rider gets his skin back');
+    assert.equal(body.geometry.index.count, kept + bare.index.length);
+    assert.equal(body.geometry.attributes.position, whole.attributes.position, 'on the same points');
+    assert.equal(whole.index.count, kept, 'and everyone else\'s body is left as it was');
+    if (lod === 1) bareTriangles = bare.index.length / 3;
+  }
+  assert.match(await text('renderers/web/js/humans.js'), /dressCloth\(scene, dress\)\); wearCut\(scene, dress\);\s*if \(dress\?\.hide\?\.length\) bareSkin\(scene, drawn, dress\.hide\);/);
+}
+console.log(`Wild West company OK: ${show.CAST} riders, ${company.CAMP.length} in the camp, ${bison.HERD.length} buffalo, 4 red paints, 3 lances, ${bareTriangles} triangles of skin back on a bare chest`);
 console.log(`Wild West Lakota riders OK: 7 riders at 2 levels, ${checked} regalia vertices on the body, richest ${most} triangles near, ${Math.max(...show.LAKOTA_RIDERS.map((r) => cost.get(r.id + 2)))} far`);

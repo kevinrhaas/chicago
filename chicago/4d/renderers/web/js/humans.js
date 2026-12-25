@@ -71,7 +71,7 @@ import { laceEdgeMode, stabiliseLace } from './human-thin-edge.js';
 import { fitWaist } from './human-waist.js';
 import { engraveSilver } from './human-silver.js';
 import { easeSeats } from './human-seat.js';
-import { drapeGarmentsSteps, settleOnBodySteps, bindLayersSteps, cullHiddenSteps } from './human-drape.js';
+import { drapeGarmentsSteps, settleOnBodySteps, bindLayersSteps, cullHiddenSteps, bareSkin } from './human-drape.js';
 import { fairOuterSteps } from './human-fair.js';
 import { refineTrimsSteps } from './human-trim.js';
 import { layOverSteps } from './human-layover.js';
@@ -2653,6 +2653,7 @@ export class HumanActor {
       ? variation?.persons?.[this.instance.appearance.dress_of] : record)?.dress ?? null, this);
     const dress = dressInSeason(recorded, dressSeason);
     if (dress) looked.push(...dressCloth(scene, dress)); wearCut(scene, dress);
+    if (dress?.hide?.length) bareSkin(scene, drawn, dress.hide); // T-4633: the skin under a shirt left off (human-drape.js)
     if (dress?.finery) looked.push(...dressFinery(scene, dress.finery, looked));
     if (dress?.ridingHabit) looked.push(...fitRidingHabit(scene, dress.ridingHabit));
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
