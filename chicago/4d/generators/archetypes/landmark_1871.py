@@ -65,7 +65,9 @@ SHEETS = ROOT / "assets" / "textures" / "landmark_1871_sheets"   # T-3888: paint
 PHOTO = ROOT / "assets" / "textures" / "photo_1871_cc0"
 
 #: T-4628: the photographed wood (1024 px scans) is embedded at this size, and at half of it in
-#: the phone's twin: a cottage's five wood finishes at full size were ten 1024 px maps
+#: the phone's twin: a cottage's five wood finishes at full size were ten 1024 px maps. Its
+#: relief map is embedded at half size in both, so the two twins ship one relief sheet: at
+#: 512 px the four relief sheets alone were 0.8 MB of the published tree, over its budget
 WOOD_PX = 512
 
 CONF = {"attested": 0.0, "inferred": 0.5, "reconstructed": 1.0}
@@ -3311,7 +3313,7 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
         for r_, src in imgs.items():
             if (fab, r_) not in image_of:
                 images.append({"name": src.stem.removesuffix("_web"), "mimeType": "image/jpeg",
-                               "bufferView": view(_image_bytes(src, extra.get("px", 0) // (2 if light else 1) or None))})
+                               "bufferView": view(_image_bytes(src, extra.get("px", 0) // (2 if light or r_ == "normal" else 1) or None))})
                 textures.append({"sampler": 0, "source": len(images) - 1})
                 image_of[(fab, r_)] = len(textures) - 1
         if imgs:
