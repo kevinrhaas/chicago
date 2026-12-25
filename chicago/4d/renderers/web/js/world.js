@@ -344,7 +344,53 @@ const CALIBRATED_FILL_UP = [1.0440, 1.4565, 1.9535];
 /** The environment is installed as measured. Named, rather than left implicit,
  *  because "1" here is a decision and not a default. */
 const ENV_INTENSITY = 1.0;
-const FILL_UP = SKY_FILL_UP.map((v) => v * ENV_INTENSITY);
+
+/**
+ * T-4611 — THE COLOUR OF THE FILL, where a scene declares it.
+ *
+ * The fill above is the analytic sky's own, and its colour is single-scatter
+ * Rayleigh: blue over red 4.23 on an upward white card. No daylight is that
+ * blue. The CIE daylight locus, which is where measured skylight sits, reaches
+ * blue over red 2.0 at 12,000 K and only 2.8 at 25,000 K, its far end; the air
+ * scatters light many times and carries haze, and the model's one bounce leaves
+ * both out. On dun prairie the surplus hides. On the pale paving of the two
+ * fairs every shadow drew teal, and in the 1871 streets, where the declared 6x
+ * sky makes the fill most of the light, shaded brick drew navy (walkthrough
+ * audit, 2026-12-24).
+ *
+ * So a scene may name the colour temperature its skylight is drawn at,
+ * `lighting.skylight_cct_k`, and the environment is baked with the sky scaled
+ * channel by channel to that point on the locus AT THE SAME LUMINANCE. The
+ * amount of fill does not move, the backdrop sky is not touched, and a scene
+ * that names nothing is lit exactly as before, which is how 1812, 1835 and 1904
+ * keep the fill their walls, sward and photograph matches were measured under.
+ * The figure is a reconstruction, bounded by the locus, and is recorded as a
+ * liberty: no record of any scene's sky colour exists.
+ */
+const LUMA = [0.2126, 0.7152, 0.0722];
+/** Linear sRGB of CIE daylight at `kelvin` (4,000 to 25,000 K), luminance 1. */
+export function daylightRgb(kelvin) {
+  const t = Math.min(25000, Math.max(4000, kelvin));
+  const x = t > 7000
+    ? -2.0064e9 / t ** 3 + 1.9018e6 / t ** 2 + 0.24748e3 / t + 0.237040
+    : -4.6070e9 / t ** 3 + 2.9678e6 / t ** 2 + 0.09911e3 / t + 0.244063;
+  const y = -3 * x * x + 2.87 * x - 0.275;
+  const X = x / y, Z = (1 - x - y) / y;
+  const rgb = [
+    3.2406 * X - 1.5372 - 0.4986 * Z,
+    -0.9689 * X + 1.8758 + 0.0415 * Z,
+    0.0557 * X - 0.2040 + 1.0570 * Z,
+  ];
+  const l = rgb[0] * LUMA[0] + rgb[1] * LUMA[1] + rgb[2] * LUMA[2];
+  return rgb.map((v) => v / l);
+}
+/** What each channel of the baked sky is multiplied by so its fill on an upward
+ *  card has the colour of daylight at `kelvin` and the luminance it had. */
+export function skylightTint(kelvin) {
+  if (!(kelvin > 0)) return [1, 1, 1];
+  const l = SKY_FILL_UP[0] * LUMA[0] + SKY_FILL_UP[1] * LUMA[1] + SKY_FILL_UP[2] * LUMA[2];
+  return daylightRgb(kelvin).map((v, i) => (v * l) / SKY_FILL_UP[i]);
+}
 
 /**
  * Exponential-squared haze, and since T-1635 the density is DERIVED rather than
@@ -727,6 +773,10 @@ export function createWorld({
   // the established 1812/1835/1904 exposure. Dome, PMREM and sampled haze share
   // this value, including after a time change or the visitor's brightness aid.
   const sceneSkyExposure = SKY_EXPOSURE * (sceneJson.lighting?.sky_exposure_multiplier ?? 1);
+  // T-4611: the colour the scene's skylight is drawn at (see skylightTint). Omitted
+  // is the sky's own colour, to the bit.
+  const fillTint = skylightTint(sceneJson.lighting?.skylight_cct_k);
+  const FILL_UP = SKY_FILL_UP.map((v, i) => v * ENV_INTENSITY * fillTint[i]);
   let sunDate = sceneJson.target_date;
   // T-3331: the hour the sun is computed for. The scene's own unless the visitor's
   // Time of day (or a jaunt stop) moved it.
@@ -791,6 +841,9 @@ export function createWorld({
   // T-3921: the sky's many-times-scattered light, opposite a low sun (gradeAt skyFloor).
   sky.material.uniforms.floorHorizon = { value: new THREE.Vector3() };
   sky.material.uniforms.floorZenith = { value: new THREE.Vector3() };
+  // T-4611: 1 in every frame a visitor sees; the scene's skylight tint for the
+  // environment bake alone.
+  sky.material.uniforms.bakeTint = { value: new THREE.Vector3(1, 1, 1) };
   // Clouds (sky-clouds.js): off until their first picture is marched.
   Object.assign(sky.material.uniforms, cloudSkyUniforms());
 
@@ -808,6 +861,7 @@ export function createWorld({
 		uniform float lowSunSky;
 		uniform vec3 floorHorizon;
 		uniform vec3 floorZenith;
+		uniform vec3 bakeTint;
 		${SKY_UNIFORMS_GLSL}`);
   // `direction` is the vendored shader's own view ray, already normalised, so
   // direction.y IS sin(elevation) and no trig is needed. Clamped at 0 because
@@ -838,7 +892,9 @@ export function createWorld({
 			vec2 chiFade = exp( -pow( max( direction.y, 0.0 ) / horizonScale, vec2( horizonPower ) ) );
 			texColor.rg *= max( vec2( 0.0 ), vec2( 1.0 ) - horizonAmount * chiFade );
 
-			vec3 chiOut = texColor * skyExposure;
+			// T-4611: bakeTint is 1 in every drawn frame; in the environment bake it sets the
+			// daylight sky's colour (skylightTint). The night and twilight terms below keep theirs.
+			vec3 chiOut = texColor * skyExposure * bakeTint;
 			// T-3331 — the night sky and the twilight glow (see nightAmount above).
 			float chiUp = max( direction.y, 0.0 );
 			vec2 chiSunH = vSunDirection.xz;
@@ -1073,11 +1129,13 @@ ${SKY_COMPOSITE_GLSL}
     const floorZ = sky.material.uniforms.floorZenith.value.clone();
     sky.material.uniforms.floorHorizon.value.set(0, 0, 0);
     sky.material.uniforms.floorZenith.value.set(0, 0, 0);
+    sky.material.uniforms.bakeTint.value.set(...fillTint);
     envScene.add(groundDome);
     envScene.add(sky);
     const rt = pmrem.fromScene(envScene);
     skyParent.add(sky);
     sky.material.uniforms.showSunDisc.value = true;
+    sky.material.uniforms.bakeTint.value.set(1, 1, 1);
     sky.material.uniforms.uCloudOn.value = cloudsOn;
     sky.material.uniforms.floorHorizon.value.copy(floorH);
     sky.material.uniforms.floorZenith.value.copy(floorZ);

@@ -52802,3 +52802,12 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Compare each piece with a close photograph of it (the sculpture plates in the Official Views and Shepp, Jackson's views of the Court, the Smithsonian and Field Museum records for the villages) and remodel what the picture shows; for the poles, only from a view that identifies the pole.
 **Ticket:** T-4576.
 **Recorded:** 2026-12-24.
+
+### L-skylight-colour-4611 — The colour of the sky's fill light in 1871, 1893 and 1933
+
+**Decision:** In the 1871, 1893 and 1933 scenes the light the sky casts into shade is drawn at the colour of daylight at 12,000 K: blue over red 2.0 on a white card. The renderer's analytic sky, left to itself, casts a fill of blue over red 4.2, which no daylight reaches, and on the pale paving of the two fairs every shadow drew teal and in the 1871 streets shaded walls drew navy (walkthrough audit, 2026-12-24). The amount of fill is unchanged, and so are the sky a visitor sees, the sun, the night sky and every surface colour. 1812, 1835 and 1904 keep the sky's own fill, which their walls, sward and photograph matches were measured under.
+**Evidence:** None for the day: no record gives the colour of the sky on 8 October 1871, 1 July 1893 or 1 July 1933. The bound is colorimetry, not history: the CIE daylight locus (CIE 15, Colorimetry) runs from blue over red 1.0 at 6,500 K to 2.8 at 25,000 K in linear sRGB, and clear-sky skylight sits toward its blue end.
+**What is reconstructed:** The figure 12,000 K, for all three scenes and every daylight hour; that one figure serves a July morning and an October afternoon alike; and, in 1871, how warm the streets now read, since that scene's declared 6x sky makes the fill most of its light.
+**How to resolve:** Measure the fill the way `tools/light_probe.mjs` does and set each scene's `lighting.skylight_cct_k` from a sky model that scatters more than once, or from the hour's own sky colour; then ask the same of 1812, 1835 and 1904.
+**Ticket:** T-4611.
+**Recorded:** 2026-12-24.
