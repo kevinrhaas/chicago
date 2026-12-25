@@ -15,7 +15,7 @@ def buildings():
     def xy(x, y):
         return [round(2458.55+.926*x-.377*y, 5), round(-6196.09+.377*x+.926*y, 5)]
 
-    buff = "#c4a88c"
+    buff = "#d2c2a6"
     home = dict(id="soldiers_home_1933", custom="south_side_hospital", label="St. Joseph’s Home (former Soldiers’ Home)",
                 confidence="reconstructed",
                 source_ids=["sanborn_1912_chicago_v4_sheet_83", "sanborn_1950_chicago_v4_sheet_83",

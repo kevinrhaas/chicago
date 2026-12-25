@@ -271,7 +271,7 @@ def reese():
         "and built in 1911 across 29th Street: five storeys of fireproof reinforced concrete with tile walls, "
         "with a clinical lecture hall behind. Plan and storeys from the 1911 and 1950 insurance maps; the "
         "fronts and iron balconies follow a photograph taken soon after it opened. Its corner door is set beside the corner.",
-        parts=[traced(S1950, [(3156, 5771), (3689, 5771), (3689, 6033), (3589, 6056), (3622, 6367), (3178, 6460)], 5, 21.0, "#ab7a5d"),
+        parts=[traced(S1950, [(3156, 5771), (3689, 5771), (3689, 6033), (3589, 6056), (3622, 6367), (3178, 6460)], 5, 21.0, "#b5917a"),
                traced(S1950, [(3689, 6033), (3900, 6011), (3911, 6322), (3622, 6367), (3589, 6056)], 2, 8.5, "#a5735a")])
     meyer = dict(
         id="meyer_house_1933", custom=custom, confidence="inferred",

@@ -54,7 +54,7 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
   function frame(a, b, part) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
     const at = (t, d, y) => [a[0] + u[0] * t + u[1] * d, a[1] + u[1] * t - u[0] * d, y];
-    return { len, part, at, xy: (t, d) => at(t, d, 0).slice(0, 2) };
+    return { a, len, part, at, xy: (t, d) => at(t, d, 0).slice(0, 2) };
   }
   const frames = part => part.pts.map((a, i, r) => frame(a, r[(i + 1) % r.length], part));
   // How high a neighbouring wing stands against this wall at t: no window opens into it.
@@ -92,12 +92,15 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
       face([f.at(l, 0, y - .15), f.at(r, 0, y - .15), f.at(r, .1, y - .15), f.at(l, .1, y - .15)], tone, PLAIN);
     }
   }
+  // Door cases are set down before their wall, which then opens no window behind them.
+  const cases = [];
+  const behind = (f, t, hw, sill) => cases.some(c => c.a === f.a && Math.abs(c.t - t) < c.w / 2 + hw && sill < c.h);
   // A storey of equal bays between t0 and t1.
   function storey(f, t0, t1, y0, y1, bays, o) {
     const w = (t1 - t0) / bays;
     for (let i = 0; i < bays; i++) {
       const a = t0 + i * w;
-      if (against(f, a + w / 2) > o.sill + .3) wall(f, a, a + w, y0, y1, o.tint, o.wall ?? BRICK);
+      if (against(f, a + w / 2) > o.sill + .3 || behind(f, a + w / 2, Math.min(o.hw, w / 2 - .28), o.sill)) wall(f, a, a + w, y0, y1, o.tint, o.wall ?? BRICK);
       else opening(f, a, a + w, y0, y1, { ...o, hw: Math.min(o.hw, w / 2 - .28) });
     }
   }
@@ -118,6 +121,7 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
   // A stone door case, one step up, with the name over it where a picture shows one.
   function entrance(f, t, { w = 3.4, h = 4, hw = .95, d = .4, label, width, size = .3, lamps = true }) {
     const l = t - w / 2, r = t + w / 2, head = label ? h - .95 : h - .5;
+    cases.push({ a: f.a, t, w, h });
     course(f, l - .12, r + .12, h - .3, h, d + .14, lime);
     opening(f, l, r, -.1, h - .3, { hw, sill: .15, head, kind: DOOR, style: 0, tint: lime, d });
     for (const [a, b, c, e] of [[l, 0, l, d], [r, d, r, 0]]) face([f.at(a, b, foot), f.at(c, e, foot), f.at(c, e, h - .3), f.at(a, b, h - .3)], lime, ASHLAR);
@@ -191,8 +195,11 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
       // single sash over a stone base, a heavy course over the ground storey, thin courses at the
       // sills, small square lights in the frieze, a pale coping, and in the court between the
       // splayed wings a three-bay pavilion with carved panels over a stone porch.
-      const part = at[0], m = ward(part, { storeys: 6, base: 1, first: 4, bay: 2.75, hw: .58, frieze: 2.5, parapet: 1, courses: true, cornice: .22, faces: { 2: { bays: 7 } } });
-      const f = frames(part)[2], c = f.len / 2, l = c - 3.5, y0 = m.base + m.first, y1 = m.top - m.frieze;
+      const part = at[0], court = frames(part)[2];
+      entrance(frames(part)[7], 24, { w: 3.2 });
+      cases.push({ a: court.a, t: court.len / 2, w: 9.4, h: 4.95 });
+      const m = ward(part, { storeys: 6, base: 1, first: 4, bay: 2.75, hw: .58, frieze: 2.5, parapet: 1, courses: true, cornice: .22, faces: { 2: { bays: 7 } } });
+      const f = court, c = f.len / 2, l = c - 3.5, y0 = m.base + m.first, y1 = m.top - m.frieze;
       for (let j = 0; j < 3; j++) for (let k = 0; k < 5; k++) {
         const t0 = l + .35 + j * 2.1, y = y0 + k * m.pitch;
         opening(f, t0, t0 + 2.1, y + .75, y + m.pitch, { hw: .62, sill: y + .95, head: y + m.pitch - .15, tint: m.tint, d: .06 });
@@ -209,52 +216,52 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
       for (const s of [-1, -.36, .36, 1]) block(f, c + s * (w - .4) - .4, c + s * (w - .4) + .4, .5, d, .15, 3.35, lime, ASHLAR);
       for (let j = 0; j < 3; j++) opening(f, c - w + j * 3, c - w + (j + 1) * 3, .15, 3.35, { hw: 1, sill: .15, head: 3, kind: j === 1 ? DOOR : WINDOW, style: DARK, tint: lime, d: .07 });
       course(f, c - w - .4, c + w + .4, foot, .15, d + .5, limeDark, ASHLAR);
-      entrance(frames(part)[7], 24, { w: 3.2 });
     },
     sarah_morris_hospital_1933: () => {
       // The photograph in Gordon's history of the hospital: pale rough brick over a tall stone
       // base, single sash, a string course over the ground storey, iron balconies to the top-floor
       // rooms, a deep bracketed cornice and a high plain parapet. Its door stood on a cut corner
       // that the insurance sheet's outline does not show; it is set beside the corner here.
+      const [, , , , north, west] = frames(at[0]);
+      entrance(north, north.len - 2.6, { w: 4.6, h: 5.6, hw: 1.05, d: .55, label: 'SARAH MORRIS HOSPITAL', width: 3.5, size: .27 });
       const m = ward(at[0], { storeys: 4, base: 2.2, cellar: true, first: 3.9, bay: 2.55, hw: .55, parapet: 1.9, cornice: .55, faces: { 4: { bays: 11 } } });
       ward(at[1], { ...modern, storeys: 2, first: 4 });
-      const north = frames(at[0])[4], west = frames(at[0])[5], y = m.base + m.first + 2 * m.pitch + .32;
+      const y = m.base + m.first + 2 * m.pitch + .32;
       for (const [f, list] of [[north, [2, 4, 5, 7, 8]], [west, [1, 2, 6, 7, 11, 12]]]) {
         const bays = f === north ? 11 : Math.round(f.len / 2.55), w = f.len / bays;
         for (const i of list) balcony(f, (i + .5) * w, y, 2);
       }
-      entrance(north, north.len - 2.6, { w: 4.6, h: 5.6, hw: 1.05, d: .55, label: 'SARAH MORRIS HOSPITAL', width: 4, size: .24 });
       for (let k = 1; k < 4; k++) balcony(north, north.len - 2.6, m.base + m.first + (k - 1) * m.pitch + .32, 2.9);
     },
     reese_surgical_building_1933: () => {
-      ward(at[0], { ...modern, storeys: 3, first: 4.4 });
       entrance(frames(at[0])[3], 10.25, { label: 'SURGICAL BUILDING', width: 3.3, size: .24, w: 4.2, h: 4.4 });
+      ward(at[0], { ...modern, storeys: 3, first: 4.4 });
     },
     reese_nurses_school_1933: () => {
-      ward(at[0], { ...modern, storeys: 7, first: 4.2 }); ward(at[1], { ...modern, storeys: 8, first: 4.2 }); ward(at[2], { ...modern, storeys: 8, first: 4.2 });
-      ward(at[3], { ...modern, storeys: 1, base: .9, bay: 4, hw: 1.1, kind: ARCHED, low: .9, over: .55, style: STONE_HEAD + DARK });
       entrance(frames(at[0])[2], 19.5, { label: 'SCHOOL FOR NURSES', width: 3.3, size: .24, w: 4.2, h: 4.4 });
       entrance(frames(at[1])[2], 13.3, {});
+      ward(at[0], { ...modern, storeys: 7, first: 4.2 }); ward(at[1], { ...modern, storeys: 8, first: 4.2 }); ward(at[2], { ...modern, storeys: 8, first: 4.2 });
+      ward(at[3], { ...modern, storeys: 1, base: .9, bay: 4, hw: 1.1, kind: ARCHED, low: .9, over: .55, style: STONE_HEAD + DARK });
     },
     reese_dispensary_1933: () => {
-      ward(at[0], { ...modern, storeys: 2, first: 4.1, ground: { hw: 1.25 } });
       entrance(frames(at[0])[0], 16.9, { label: 'DISPENSARY', width: 2.4, size: .26, w: 4, h: 4.3 });
+      ward(at[0], { ...modern, storeys: 2, first: 4.1, ground: { hw: 1.25 } });
     },
     meyer_house_1933: () => {
-      ward(at[0], { ...modern, storeys: 5, first: 4.2 });
       entrance(frames(at[0])[4], 13, { label: 'MEYER HOUSE', width: 2.5, size: .26, w: 4, h: 4.3 });
+      ward(at[0], { ...modern, storeys: 5, first: 4.2 });
     },
     reese_hahnemann_home_1933: () => {
       const old = { base: 1.1, bay: 2.5, hw: .52, style: STONE_HEAD + DARK + TWO_LIGHT, parapet: .9 };
-      ward(at[0], { ...old, storeys: 3, frieze: 1.5, kind: ARCHED }); ward(at[1], { ...old, storeys: 2, cornice: .16 });
       entrance(frames(at[0])[3], 7.8, { w: 3, h: 3.6 });
+      ward(at[0], { ...old, storeys: 3, frieze: 1.5, kind: ARCHED }); ward(at[1], { ...old, storeys: 2, cornice: .16 });
     },
     reese_power_house_1933: () => {
       const old = { base: .7, hw: .58, style: DARK + TWO_LIGHT, parapet: .9, cornice: .16 };
+      entrance(frames(at[0])[0], 14, { w: 2.8, h: 3.3, lamps: false }); entrance(frames(at[2])[0], 27.5, { w: 4, h: 3.8, hw: 1.5, lamps: false });
       ward(at[0], { ...old, storeys: 4, bay: 2.8 });
       ward(at[1], { ...old, storeys: 3, bay: 3.1, hw: .9, style: STEEL + DARK });
       ward(at[2], { ...old, storeys: 1, bay: 4.2, hw: 1.25, kind: ARCHED, low: 1, over: 1.6, style: STEEL + DARK + STONE_HEAD });
-      entrance(frames(at[0])[0], 14, { w: 2.8, h: 3.3, lamps: false }); entrance(frames(at[2])[0], 27.5, { w: 4, h: 3.8, hw: 1.5, lamps: false });
       // The 1911 sheet's 165 ft concrete chimney, tapering, marked by its lifts.
       const p = at[3], H = p.height_m, k = light ? 12 : 20;
       const [e, n] = p.pts.reduce(([x, y], [a, b]) => [x + a / p.pts.length, y + b / p.pts.length], [0, 0]);
@@ -312,6 +319,8 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
     const old = parseInt(at[0].wall.slice(1), 16);
     // The sheet's height is to the roof and takes in the attic, so the eave is a mansard lower.
     const mansard = 3.05, cellar = 2.3;
+    const calumet = frames(at[0])[2];
+    cases.push({ a: calumet.a, t: calumet.len / 2, w: 2.8, h: 5.7 });
     for (const i of [0, 1, 2, 3]) {
       const part = at[i], tower = i === 2, eave = part.height_m - mansard, pitch = (eave - .9 - cellar) / 3;
       const fs = frames(part);
@@ -329,9 +338,10 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
         course(f, -.35, f.len + .35, eave - .3, eave, .38, copper);
         // The end piers of each pavilion, with their stone caps.
         if (!tower) for (const t of [.45, f.len - .45]) {
-          course(f, t - .45, t + .45, foot, eave - .3, .24, old, BRICK);
-          course(f, t - .5, t + .5, cellar + pitch + .1, cellar + pitch + .4, .28, lime);
-          course(f, t - .55, t + .55, eave, eave + .75, .34, lime, PLAIN, -.5);
+          const lo = t < 1 ? .24 : 0, hi = t < 1 ? 0 : .24;
+          course(f, t - .45 - lo, t + .45 + hi, foot, eave - .3, .24, old, BRICK);
+          course(f, t - .45 - lo * 1.17, t + .45 + hi * 1.17, cellar + pitch + .1, cellar + pitch + .4, .28, lime);
+          course(f, t - .5 - lo * 1.42, t + .5 + hi * 1.42, eave, eave + .75, .34, lime, PLAIN, -.5);
         }
       }
       const ring = part.pts, c = [0, 1].map(j => ring.reduce((s, p) => s + p[j] / ring.length, 0));
@@ -375,6 +385,9 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
       }
     }
     const count = h => Math.max(1, Math.round((h - 2.4) / 4));
+    const west = frames(at[11])[0];
+    entrance(west, west.len / 2, { w: 4.6, h: 4.9, hw: 1.1, d: .5, label: 'MERCY HOSPITAL', width: 3.8, size: .34 });
+    entrance(frames(at[17])[0], 11.2, {});
     for (let i = 4; i < at.length; i++) {
       const h = at[i].height_m, low = h < 10;
       // 1890s and 1908: stone heads and a bold cornice; 1932: the X-ray building's steel sash.
@@ -383,9 +396,6 @@ export function createCustom(building, ground, confidence, detail, access = {}) 
         hw: late ? 1 : tile ? .92 : .56, style: late ? STEEL + DARK : tile ? PAIR + STONE_HEAD : STONE_HEAD + DARK, kind: !late && !tile && !low ? ARCHED : WINDOW,
         parapet: low ? .6 : 1.2, cornice: low ? 0 : tile ? .5 : .3 });
     }
-    const west = frames(at[11])[0];
-    entrance(west, west.len / 2, { w: 4.6, h: 4.9, hw: 1.1, d: .5, label: 'MERCY HOSPITAL', width: 3.8, size: .34 });
-    entrance(frames(at[17])[0], 11.2, {});
   }
 
   /** St. Joseph's Home, the old Soldiers' Home on 35th Street, from the City's landmark page:
@@ -470,7 +480,7 @@ vec3 hospBrick(vec3 tint, vec2 p, vec2 aa) {
   float px = max(aa.x, aa.y);
   c *= .84 + .2 * hospNoise(p * vec2(.55, .8)) + .12 * hospNoise(p * vec2(2.3, 5.1) + 7.) * (1. - smoothstep(.12, .5, px));
   float header = fBox(abs(fract(p.y / .414) - .5) * .414 - .207, .034, aa.y);
-  return c * (1. - .13 * header * (1. - smoothstep(.07, .3, px)));
+  return c * (1. - .07 * header * (1. - smoothstep(.07, .3, px)));
 }
 vec3 hospAshlar(vec3 tint, vec2 p, vec2 aa) {
   vec2 size = vec2(.92, .46), grid = p / size;
