@@ -21,11 +21,11 @@ The panorama gives a bearing and a height for each roof. It does not give the di
 
 ## The Belgian Village as modeled
 
-Visitors enter from the drive under an arch lettered OLD BELGIUM or from the west by the white gatehouse. The square measures roughly 22 by 28 m. To the north stands the scrolled gate arch with its slim turret, and beyond it are the church and the brick cloister range. The town hall and two guild houses close the east side. The gothic house stands above its terrace on the west. Restaurant Leopold carries its name. The poles in their planted tubs, the potted trees, the tables and the folding chairs follow the Guide's photograph.
+Visitors enter from the drive under an arch lettered OLD BELGIUM or from the west by the white gatehouse. The square measures roughly 22 by 28 m. To the north stands the scrolled gate arch with its slim turret, and beyond it are the church and the brick cloister range. The town hall and two guild houses close the east side. The gothic house stands above its terrace on the west. Restaurant Leopold carries its name. The poles with tubs round their platforms, the trees on the terrace, the clipped bays and the tables follow the Guide's photograph. The fair's walks stop at the gates and the square has its own setts.
 
 ## The Moroccan Village as modeled
 
-The gate faces the drive and opens onto a sandy court. A battlemented block stands beside it. Four open shops with striped awnings show carpets, brass and pottery. Blue kiosks lean against the north block. The restaurant has low tables on its terrace.
+The gate faces the drive and opens onto a sandy court. A battlemented block stands beside it. Four open shops with striped awnings show carpets, brass and pottery. Blue kiosks lean against the north block. The restaurant has low tables on its terrace. The number and kind of goods are guesses from the Guide's list.
 
 No picture on file shows a minaret, so the village has none.
 
