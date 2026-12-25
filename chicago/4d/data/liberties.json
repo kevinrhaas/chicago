@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1832,
+  "count": 1838,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -109259,6 +109259,234 @@
       ],
       "work_refs": [
         "T-4615"
+      ]
+    },
+    {
+      "id": "L-1893-la-rabida-4616",
+      "title": "The Convent of La Rábida drawn from two photographs, and its cloister laid out on the plan",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the convent as its photographs show it, in place of an olive stone box with tall sheets of glass: plastered white walls two low storeys high with a few small dark openings, hipped roofs of clay tile, a square bell tower in two arched stages and a low lantern over the chapel. The record's outline and heights do not move."
+        },
+        {
+          "label": "Evidence",
+          "text": "Arnold and Higinbotham, *Official Views* (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plate 84, and the W. B. Conkey halftone in *Views of the World's Fair and Midway Plaisance* (1894). Read in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension below the record's heights (the 7.4 m eave, the 3.8 m range, the tower's 16.4 m). The cloister: ranges are laid one deep round the traced outline and the courts are the ground left inside, with an arcade and a planted bed that no picture read here shows. That the tower and lantern stand at the church's lake end. The rooms behind the walls are not claimed. Plate 84 shows weathered plaster with stone surrounds; the walls are drawn a cleaner white."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan of the Chicago copy, or a photograph into its court or of its landward side."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 5272 E, −11943 N and look south-east at the convent beside plate 84; rise over 5300 E, −11975 N to see the courts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4616"
+      ]
+    },
+    {
+      "id": "L-1893-krupp-4616",
+      "title": "The Krupp Gun pavilion drawn from plate 87, its other three sides repeated",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the pavilion's end toward the convent as plate 87 shows it: a battlemented range with shields, grouped windows and two arched portals under scrolled gables with eagles, the tall tower lettered KRUPP at the lake corner, the gun hall's arched gable lettered DEUTSCHLAND behind, a slim turret at the other corner. A plain hall with four equal corner towers stood there. The record's rectangle and heights do not move."
+        },
+        {
+          "label": "Evidence",
+          "text": "*Official Views* (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plates 87 and 84. Read in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension, read off the plate against the record's 34 m front and its 15.6 m and 23.6 m heights. The two long sides and the far end, which no picture read here shows, repeat the front's range, and the far corners carry the slim turret. The eagles, the shields and the arms on the tower are plain forms. The colours, from a monochrome plate."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the pavilion's lake side or its south end, or Krupp's own drawings of the building."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 5332 E, −12052 N and look south-east at the pavilion beside plate 87."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4616"
+      ]
+    },
+    {
+      "id": "L-1893-leather-4616",
+      "title": "The Shoe and Leather Building drawn from an edge of plate 87 and one interior",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the hall as a basilican section: two-storey aisles with pilasters and groups of narrow windows, lean-to roofs, a clerestory and the nave's low gable. One buff box under a gable stood there. The record's rectangle and its 16.1 m ridge do not move."
+        },
+        {
+          "label": "Evidence",
+          "text": "*Official Views* (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plate 87, whose left edge shows the hall's north end and lake side; \"In Shoe and Leather Building\" in the Werner Company's *Columbian Gallery* (1893), Field Museum print GN90799d CG 153w, for the nave, galleries and clerestory. Read in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dimension (the 5.7 m bay, the storey heights, the 9.6 m aisles). The south end and the west side, which repeat the pictured sides. The doors in the ends and at the middle of each side. The flagstaffs' number and height."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the whole lake side or of the south end."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 5510 E, −12195 N and look south-west at the hall's lake side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4616"
+      ]
+    },
+    {
+      "id": "L-1893-cliff-dwellers-4616",
+      "title": "The Cliff Dwellers' rock, its surface generated",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Cliff Dwellers exhibit as the artificial rock plate 90 shows, over the two recorded outlines: sheer and fissured at the north end, a crest falling away south, ledges all over, a cave mouth on the west side where visitors went in, two flagstaffs. Two flat-topped walls of tan ashlar stood there. The outline is the rock's foot and the recorded heights are its summit and shoulder."
+        },
+        {
+          "label": "Evidence",
+          "text": "*Official Views* (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plate 90. The Anthropological Building behind the sheer end in the plate fixes that end as the north one. Read in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The surface itself: every ledge, bed and cleft is drawn from seeded noise, not surveyed. The rock's colours, from a monochrome plate. How far the crest falls. The cave's width, height and depth; nothing is drawn inside it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Further photographs of the rock from the south and east, or the H. Jay Smith Exploring Company's own views and plan."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 5392 E, −12428 N and look east at the rock beside plate 90."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4616"
+      ]
+    },
+    {
+      "id": "L-1893-yucatan-ruins-4616",
+      "title": "The Ruins of Yucatan drawn as fragments of the casts, placed by us",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the outdoor Maya casts as broken fragments: on each of the plan's three strips a block wall with a doorway, a heavy moulding and a mosaic face above it, its ends falling away as rubble; on the plan's circle a low mound of rubble with a corbelled arch across it. A seven-metre drum and three boxes of tan ashlar stood there. The outlines do not move."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn's guide (John J. Flinn, compiler. Official Guide to the World's Columbian Exposition), pp. 56–57: portions of six ruins of Labna and Uxmal, among them the Labna portal and the \"straight arch\" of Uxmal, cast in staff by Edward H. Thompson. Frederick Starr, \"Anthropology at the World's Fair\", *Popular Science Monthly* 43 (1893), p. 612, and the Field Museum Library's \"Cast of Mayan ruins, World's Columbian Exposition exhibit\", for how two fragments and an arch looked. Read in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which cast stood on which outline: the guide counts six sections and the plan has four outlines, so two sections are not drawn. That the arch stood on the circle; what the circle on the plan was is not known. Every dimension; the fragments rise to about 5 m and the arch to about 9 m, over the record's guessed 4 m and 7 m, as the photographs show them against the visitors. The mosaic, a pattern of blocks in the casts' manner that copies no facade. The two monoliths are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph or plan of the whole outdoor exhibit that places the six sections, such as the Peabody Museum's or Putnam's records of Department M."
+        },
+        {
+          "label": "Review",
+          "text": "Stand at 5440 E, −12398 N and look north at the fragments."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4616"
+      ]
+    },
+    {
+      "id": "L-1893-transport-annex-4616",
+      "title": "The Transportation Annex roofed as sheds sixty-four feet wide",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Roof the Annex's two outlines with sheds sixty-four feet wide running east and west side by side, each under its own low gable, in grey painted metal. One flat red-brown lid covered each outline and read as a plank deck under the elevated railroad's terminal. The outlines, the walls and the 11.2 m height do not move, and no caravel carries the flat board that stood on a staff at its stern."
+        },
+        {
+          "label": "Evidence",
+          "text": "Rand, McNally & Co., *A Week at the Fair* (1893), the article on the Transportation Building (pp. 45–47): \"a triangular annex covering about nine acres, and consisting of one-story buildings sixty-four feet wide, set side by side\", with a railway track every sixteen feet. For the caravels, *Official Views* (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), plates 85 and 86, which show no board at a stern. Read in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That the sheds ran east and west and where the row starts. The gables' pitch and the 7.8 m eave; the ridges are held at the record's height so that nothing rises into the elevated railroad's floor over the roof. The roofing and its colour. Skylights or monitors, if there were any, are not drawn. No picture of the roof was found."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A bird's-eye photograph of the Annex, or the Transportation Department's plan of its sheds and tracks."
+        },
+        {
+          "label": "Review",
+          "text": "Rise 55 m over 4130 E, −11960 N and look north-east over the roofs to the elevated terminal."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-25."
+        }
+      ],
+      "work_refs": [
+        "T-4616"
       ]
     },
     {

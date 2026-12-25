@@ -39,7 +39,7 @@ export const FAMILY = Object.freeze({ mixed: 0, wood: 1, iron: 2, stone: 3, staf
  *  (data/context/1893.json: the Grand "buff brick", Hotel Ingram "brick", the Epworth "staff"),
  *  the kind of thing otherwise. */
 const NAMED = [
-  [/^context:fair:(streets|midway)$|:grade$|^fair_1893_cottage_grove_cable_(north|south)$/, FAMILY.ground],
+  [/^context:fair:(streets|midway)$|:grade$|^fair_1893_cottage_grove_cable_(north|south)$|^context:fair:cliff-dwellers-1893$/, FAMILY.ground],
   [/^context:fair:basin:|^context:fair:furnishing:urn/, FAMILY.staff],
   [/crossing:iron|^context:fair:rail:intramural$|^context:fair:rail:intramural-gates|^context:fair:rail:structure|wheels|casters|windmill|fair_pails_1893|furnishing:lantern|eiffel_model|naval1893/, FAMILY.iron],
   [/rail:intramural-train|rail:alley-train|rail:exhibit|cottage_grove_cable_(north|south):train|rolling-chairs$|ice-railway-sleds/, FAMILY.vehicle],

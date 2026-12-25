@@ -5358,6 +5358,8 @@ step "South sidewalks connect across the blocks and keep trees and lamps clear (
   node tools/test_south_walks_1893.mjs
 step "Illinois Central Station connects both approaches to the platform stairs (T-4281)" \
   node tools/test_south_station_1893.mjs
+step "1893 south grounds: La Rábida, Krupp, the Leather hall, the Cliff Dwellers' rock, the Maya ruin casts and the Annex's shed roofs (T-4616)" \
+  node tools/test_south_4616.mjs
 step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
   node tools/test_prairie_houses_1893.mjs
 step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \
