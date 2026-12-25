@@ -228,8 +228,8 @@ const near = 1200, ids = lists.pilot.faces.filter((f) => f.file).map((f) => f.id
 // ---- 5. The seam this rides on is still what human-skin.js and the wearers do ----
 {
   const skin = fs.readFileSync(path.join(ROOT, 'renderers/web/js/human-skin.js'), 'utf8');
-  for (const need of ['mesh.userData.chiPhotoPageWatch = true', 'uniforms.chiFaceLib.value = sharp ?? crowd', 'uniforms.chiFaceLibAt.value.set(',
-    'uniforms.chiFaceLibGain.value.w = (sharp ?? crowd)?.image ? 2 : 0', 'Object.assign(shader.uniforms, uniforms)', "root.getObjectByName('head') ?? root"])
+  for (const need of ['mesh.userData.chiPhotoPageWatch = true', 'uniforms.chiFaceLib.value = f.picture', 'uniforms.chiFaceLibAt.value.set(',
+    'uniforms.chiFaceLibGain.value.w = f.picture?.image ? 2 : 0', 'Object.assign(shader.uniforms, uniforms)', "root.getObjectByName('head') ?? root"])
     assert(skin.includes(need), `human-skin.js no longer has "${need}": photo-face-closeups.js binds after it and must be read again`);
   const humans = fs.readFileSync(path.join(ROOT, 'renderers/web/js/humans.js'), 'utf8');
   const dressed = humans.indexOf('dressSkin(scene, {'), watched = humans.indexOf('watchPhotoCloseups(scene, this.variation)');
