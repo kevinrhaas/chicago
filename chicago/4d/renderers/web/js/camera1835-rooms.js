@@ -21,6 +21,8 @@
 const OPEN = new Set(['doorway', 'archway', 'sliding_doors', 'open', 'void', 'stair_well']);
 /** Under a sloped or vaulted ceiling the arm keeps to where a person stands, below their headroom (m; walk.mjs HEADROOM_M). */
 const HEADROOM = 2;
+/** A street front's own piers and shop windows stand up to 0.55 m inside its outline, over the room's edge (m). */
+const FRONT_M = 0.62;
 /** How far open joists hang below the boards they carry (m). */
 const JOIST_M = 0.26;
 /** The depth of a flight, treads to plaster, and of a floor (m). */
@@ -48,7 +50,7 @@ const side = (a, b, x, z) => (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a
 const crosses = (x0, z0, x1, z1, a, b) => side(a, b, x0, z0) * side(a, b, x1, z1) < 0
   && side([x0, z0], [x1, z1], ...a) * side([x0, z0], [x1, z1], ...b) < 0;
 
-/** The walls of a building's rooms, each { a, b, lo, hi }: every room's edges less its open portals, with what stands over and under each opening. */
+/** The walls of a building's rooms, each { a, b, lo, hi, front }: every room's edges less its open portals, with what stands over and under each opening. `front` marks a wall a street door is in. */
 export function wallsOf(graph) {
   const walls = [];
   for (const r of graph.rooms) {
@@ -57,12 +59,14 @@ export function wallsOf(graph) {
       const q = r.polygon[(i + 1) % r.polygon.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
       if (len < 1e-6) return;
       const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+      const on = (l) => l.edge.every((v) => segDist(v[0], v[1], p, q) < 0.02);
+      const front = (graph.doors ?? []).some((l) => l.to === r.index && on(l));
       const piece = (s0, s1, lo, hi) => {
-        if (s1 - s0 > 1e-4 && hi - lo > 1e-4) walls.push({ a: [p[0] + d[0] * s0, p[1] + d[1] * s0], b: [p[0] + d[0] * s1, p[1] + d[1] * s1], lo, hi });
+        if (s1 - s0 > 1e-4 && hi - lo > 1e-4) walls.push({ a: [p[0] + d[0] * s0, p[1] + d[1] * s0], b: [p[0] + d[0] * s1, p[1] + d[1] * s1], lo, hi, front });
       };
       let solid = [[0, len]];
       for (const l of links) {
-        if (!l.edge.every((v) => segDist(v[0], v[1], p, q) < 0.02)) continue;
+        if (!on(l)) continue;
         const u = l.edge.map((v) => (v[0] - p[0]) * d[0] + (v[1] - p[1]) * d[1]).sort((m, n) => m - n);
         solid = solid.flatMap(([s0, s1]) => [[s0, Math.min(s1, u[0])], [Math.max(s0, u[1]), s1]]).filter(([s0, s1]) => s1 > s0);
         if (l.open) continue;               // a void or a well: its edge says little of its height
@@ -93,7 +97,7 @@ function cellsOf(graph, plan) {
     return own ? { by: own.floor_m - (room.sunk_m ?? 0) - r.y0, high: own.height_m } : null;
   });
   if (!up.some(Boolean)) return graph;
-  return { rooms: graph.rooms.map((r, i) => (up[i] ? { ...r, y0: r.y0 + up[i].by, y1: r.y0 + up[i].by + up[i].high } : r)),
+  return { doors: graph.doors, rooms: graph.rooms.map((r, i) => (up[i] ? { ...r, y0: r.y0 + up[i].by, y1: r.y0 + up[i].by + up[i].high } : r)),
     adj: graph.adj.map((links, i) => (up[i] ? links.map((l) => ({ ...l, heights: l.heights.map((h) => h + up[i].by) })) : links)) };
 }
 
@@ -143,15 +147,15 @@ export function createRoomArm(buildings, people = null) {
 
   function clear(x, S, ex, ey, ez, dx, dy, dz, length, step, radius) {
     const f = x.frame, vx = f.cos * dx - f.sin * dz, vz = f.sin * dx + f.cos * dz;
-    const reach = length + radius;
+    const reach = length + FRONT_M;
     // The visitor stands as near a wall as the walk lets them: an arm along that wall is held
     // no farther off it than they are.
     const walls = [];
     for (const w of S.walls) {
       const d = segDist(ex, ez, w.a, w.b);
       if (d > reach) continue;
-      const beside = ey + radius > w.lo && ey - radius < w.hi;
-      walls.push({ ...w, off: beside ? Math.min(radius, Math.max(0, d - 0.002)) : radius });
+      const beside = ey + radius > w.lo && ey - radius < w.hi, clearance = w.front ? FRONT_M : radius;
+      walls.push({ ...w, off: beside ? Math.min(clearance, Math.max(0, d - 0.002)) : clearance });
     }
     const boxes = [], pack = x.res?.inspect;
     for (let i = 0; i < (pack?.n ?? 0); i++) {
