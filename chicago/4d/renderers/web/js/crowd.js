@@ -1307,7 +1307,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (disposed || bodies.get(id) !== b) return;
       const k0 = performance.now();
       try {
-        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run, seat: seatOn };
+        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run, seat: seatOn, heads: scene === '1933' ? 0.045 : 0 };
         const live = () => !disposed && bodies.get(id) === b;
         let activeMs = 0, longest = 0;
         function* build() {

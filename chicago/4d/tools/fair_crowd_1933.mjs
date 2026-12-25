@@ -24,7 +24,7 @@ const {createContext}=await import('../renderers/web/js/context.js');
 // Read the hand-surveyed outings without the extra circuits this tool writes.
 const {fairStrollers1933}=await import('../renderers/web/js/fair-strollers-1933.js');
 // T-4435: and the bridge, playground and camp people (fair-circuits-1933.js).
-const {fairExtras1933}=await import('../renderers/web/js/fair-circuits-1933.js');
+const {fairExtras1933,rowDistance1933,DRIVE_1933,loop1933,CHAIR_TOUR_1933}=await import('../renderers/web/js/fair-circuits-1933.js');
 const dataBase=new URL('../data/',import.meta.url);
 const read=async name=>JSON.parse(await readFile(new URL(name,dataBase)));
 const scene=await read('scenes/1933.json'), doc=await read('context/1933.json');
@@ -100,23 +100,72 @@ for(const {name,pts} of city.fairTransit.map.lines){
   for(let i=1;i<pts.length;i++)index([pts[i-1],pts[i]],r,name);
 }
 index([[2360,-3277]],15,'miniature railroad');
+// T-4575: the Midway's string-light poles (show-fronts-1933.js), as a wall is.
 for(const p of scene.anchors.concat(scene.spawn))index([[p.local_e,p.local_n]],3.4,p.id??'arrival');
 for(const r of [...fairUshers1933,...fairVendors1933])index([[r.e,r.n]],2.7,r.id);
-for(const p of [...fairStrollers1933({saturday:false}),...fairExtras1933()]){
-  if(p.stop)continue;
+// T-4597: a hand-surveyed walk is withdrawn when the ground under it has been rebuilt
+// (a court laid out as lawn, a new stand on its line). Each surveyed walker is put to
+// the same test tools/test_fair_strollers_1933.mjs makes, in its order; one that fails
+// is left out of the fair (fair-strollers-1933.js reads `saturdayWithdrawn1933`) and
+// out of this index, so the circuits laid below take the new ground instead.
+const surveyed=fairStrollers1933({saturday:false});
+const partyOf=id=>/^(stroll|circuit)_1933_\d+_\d+$/.test(id)?id.replace(/\d+$/,''):id;
+const withdrawn=new Set();
+{
+  const first=new Map();
+  for(const p of surveyed)if(p.circuit&&!first.has(p.path))first.set(p.path,p);
+  for(const p of surveyed){
+    if(p.stop||(p.circuit&&first.get(p.path)!==p))continue;
+    const path=p.path??[[p.e,p.n]], margin=p.action==='sweep'?0:1.2;
+    const ok=(e,n)=>{
+      if(terrain.isWater(e,n)||Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-.082)>=.01)return false;
+      const tile=tiles.get(Math.floor(e/12)*10000+Math.floor(n/12));
+      return !!tile?.paving.some(tri=>inside(e,n,tri))&&!tile.avoid.some(({pts,r,id})=>id!==p.id&&near(e,n,pts,r-margin));
+    };
+    let good=ok(...path[0]);
+    for(let i=1;good&&i<path.length;i++){
+      const [e,n]=path[i-1],[x,y]=path[i],steps=Math.ceil(Math.hypot(x-e,y-n)/.25);
+      for(let k=1;good&&k<=steps;k++)good=ok(e+(x-e)*k/steps,n+(y-n)*k/steps);
+    }
+    if(!good){withdrawn.add(partyOf(p.id));continue;}
+    if(p.path)for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,p.id);
+    else index(path,p.action==='sweep'?3.15:1.95,p.id);
+  }
+}
+const standing=p=>!withdrawn.has(partyOf(p.id));
+for(const p of fairExtras1933({saturday:false})){
   const path=p.path??[[p.e,p.n]];
   if(p.path)for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,p.id);
   else index(path,p.action==='sweep'?3.15:1.95,p.id);
 }
+// T-4597: nobody is laid on a Go to stand either (data/goto/1933.json, tools/build_goto_places.mjs).
+const goto=await read('goto/1933.json');
+for(const p of goto.places)index([[p.e,p.n]],3.4,'goto:'+p.id);
+// T-4597: where everyone laid so far is, for the landings' counts below.
+const heads=[];
+for(const p of [...surveyed.filter(standing),...fairExtras1933({saturday:false})])
+  heads.push(p.path?p.path[Math.floor((p.phase??0)*(p.path.length-1))]:[p.e,p.n]);
+for(const r of [...fairUshers1933,...fairVendors1933])heads.push([r.e,r.n]);
+// So many points spread evenly round a closed path.
+function headsOn(path,count){
+  const cum=[0];
+  for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+  for(let j=0;j<count;j++){
+    const at=(j+.5)/count*cum.at(-1);
+    let i=1;while(i<cum.length-1&&cum[i]<at)i++;
+    const f=(at-cum[i-1])/((cum[i]-cum[i-1])||1);
+    heads.push([path[i-1][0]+(path[i][0]-path[i-1][0])*f,path[i-1][1]+(path[i][1]-path[i-1][1])*f]);
+  }
+}
 
 // A quarter-metre walk of a candidate loop, with a little more margin than the test.
-function clear(path){
+function clear(path,margin=1.05){
   const ok=(e,n)=>{
     if(terrain.isWater(e,n))return false;
     if(Math.abs(field.sample(e,n)+.082-field.meta.max_m-.082)>=.01)return false;
     const tile=tiles.get(Math.floor(e/12)*10000+Math.floor(n/12));
     if(!tile||!tile.paving.some(tri=>inside(e,n,tri)))return false;
-    return !tile.avoid.some(({pts,r})=>near(e,n,pts,r-1.05));
+    return !tile.avoid.some(({pts,r})=>near(e,n,pts,r-margin));
   };
   if(!ok(...path[0]))return false;
   for(let i=1;i<path.length;i++){
@@ -162,13 +211,151 @@ const zones=[
   [2250,-4660,45,'Midway south end'],
   // T-4445: the Midway's north end by the India parcel, still empty at eye level (audit, round 5).
   [2140,-3925,40,'Midway north end'],
+  // T-4575: the round-7 audit's bare courts (a fifth entry is the zone's own limit of circuits).
+  [2040,-3010,78,'Hall of Science court',40],
+  [2238,-4480,62,'Midway street before the shows',30],
+  [1977,-2228,46,'North Entrance plaza',16],
+  [2349,-3140,60,'Electrical Group court',14],
 ];
+// A standing place on the walks' paving, and one on open ground, each 0.9 m clear
+// of every wall, lane, path and person indexed so far.
+const spot=(e,n)=>{
+  if(terrain.isWater(e,n)||Math.abs(field.sample(e,n)-field.meta.max_m)>=.01)return false;
+  const tile=tiles.get(Math.floor(e/12)*10000+Math.floor(n/12));
+  return !!tile?.paving.some(tri=>inside(e,n,tri))&&!tile.avoid.some(({pts,r})=>near(e,n,pts,r-1.05));
+};
+const driveRows=doc.batches.find(b=>b.id==='leif_eriksen').rows;
+const driveOff=(e,n)=>rowDistance1933(driveRows,e,n);
+const free=(e,n)=>{
+  if(terrain.isWater(e,n)||Math.abs(field.sample(e,n)-field.meta.max_m)>=.01)return false;
+  const tile=tiles.get(Math.floor(e/12)*10000+Math.floor(n/12));
+  return !tile?.avoid.some(({pts,r})=>near(e,n,pts,r-1.05));
+};
+const r2=v=>Math.round(v*100)/100;
+const SHOWS={e0:2160,e1:2340,n0:-4640,n1:-4380};
+// T-4597. Each new piece draws from its own seeded sequence, so a change to one
+// cannot shuffle another.
+const sequence=seed=>()=>((seed=Math.imul(seed^seed>>>15,2246822507)+0x9e3779b9>>>0)/4294967296);
+const hashOf=id=>{let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
+const tileAt=(e,n)=>tiles.get(Math.floor(e/12)*10000+Math.floor(n/12));
+// Where one person may stand: 'walk' on the paving, or 'drive' on the outer strip
+// of Leif Eriksen Drive where visitors use it (L-1933-drive-strollers-4575).
+const standKind=(e,n)=>{
+  const d=driveOff(e,n);
+  if(d<=6)return n<-3180&&n>-5710&&d>=DRIVE_1933.inner+.05&&free(e,n)?'drive':null;
+  return spot(e,n)?'walk':null;
+};
+// Single standing people: site, ground, east, north and yaw.
+const stands=[];
+const stand=(site,kind,e,n,yaw)=>{
+  index([[e,n]],1.95,'stand:'+stands.length);
+  stands.push([site,kind,e,n,(Math.round(yaw)%360+360)%360]);
+  heads.push([e,n]);
+};
+// The Midway as photographed (MIDWAY.md, "The crowd in the street photograph"):
+// a packed crowd standing before Carter's entrance and ticket booth and the
+// Two-Headed Baby, fewer before the Gulf monsters and the Odditorium. Each
+// footprint's front is its long edge nearest the drive; the people stand in
+// staggered rows a metre apart from the wall out to the vehicles' lanes, the
+// rows nearest the front filled first (L-1933-midway-photo-crowd-4597).
+// Footprint, then [people, where along the front from its south end they centre].
+const SHOW_CROWD=[
+  ['carters_mystery_show:1',[[42,.36],[10,.84]]],
+  ['midway_show_fronts:1',[[25,.5]]],
+  ['midway_show_fronts:2',[[10,.5]]],
+  ['midway_show_fronts:3',[[18,.42]]],
+];
+for(const [id,groups] of SHOW_CROWD){
+  const f=city.routeFeatures(box).footprints.find(r=>r.id===id);
+  if(!f){console.warn('no footprint',id);continue;}
+  const R=sequence(hashOf(id));
+  let front=null;
+  for(let k=0;k<f.pts.length;k++){
+    const a=f.pts[k],b=f.pts[(k+1)%f.pts.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const off=driveOff((a[0]+b[0])/2,(a[1]+b[1])/2);
+    if(len>6&&(!front||off<front.off))front={a,b,len,off};
+  }
+  let {a,b,len}=front;
+  if(a[1]>b[1])[a,b]=[b,a];
+  const u=[(b[0]-a[0])/len,(b[1]-a[1])/len], mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  const o=driveOff(mid[0]+u[1]*2,mid[1]-u[0]*2)<front.off?[u[1],-u[0]]:[-u[1],u[0]];
+  const places=[];
+  for(let j=0;j<9;j++)for(let along=j%2?.9:.4;along<len-.3;along+=1){
+    const out=.85+j*.87;
+    const e=r2(a[0]+u[0]*along+o[0]*out+(R()-.5)*.08), n=r2(a[1]+u[1]*along+o[1]*out+(R()-.5)*.08);
+    const kind=standKind(e,n);
+    if(kind)places.push({e,n,kind,out,along,luck:R()});
+  }
+  const toWall=Math.atan2(-o[0],-o[1])*180/Math.PI;
+  for(const [count,centre] of groups){
+    const score=p=>p.out+Math.abs(p.along-centre*len)*.22+p.luck*1.4;
+    for(const p of places.filter(p=>!p.taken).sort((p,q)=>score(p)-score(q)).slice(0,count)){
+      p.taken=true;
+      // Most look at the front; about one in six has turned to the street or a neighbour.
+      const turn=R()<.17?(R()<.5?90:-90)+(R()-.5)*60:(R()-.5)*50;
+      stand('Midway show fronts',p.kind,p.e,p.n,toWall+turn);
+    }
+  }
+}
+// Roller chairs in use (ROLLER-CHAIRS.md, "Chairs in use"): one long there-and-back
+// loop on each main walk, kept for one pushed chair. Its two lanes lie
+// CHAIR_TOUR_1933.radius either side of the axis; the chair is wider than a
+// walker, so it keeps 0.2 m more from everything (L-1933-roller-chairs-in-use-4597).
+const tourZones=[
+  [1977,-2250,70,'North Entrance plaza'],
+  [1965,-2620,170,'Avenue of Flags'],
+  [2040,-3010,85,'Hall of Science court'],
+  [1975,-3350,170,'General Exhibits boulevard'],
+  [2350,-3140,100,'Electrical Group court'],
+  [2420,-2750,160,'Court of States'],
+  [2400,-2400,150,'Agricultural Building and Adler approach'],
+  [2130,-4050,150,'Midway'],
+  [2250,-4520,120,'Midway show fronts'],
+  [2330,-4820,130,'Model homes walks'],
+  [2470,-5450,160,'General Motors and Chrysler forecourts'],
+  [2570,-5790,160,'Travel and Transport grounds'],
+];
+const tours=[];
+{
+  const R=sequence(4597), reach=CHAIR_TOUR_1933.radius, margin=1.05-.2;
+  // The centre line alone, cheaply: both lanes and their bends are checked after.
+  const lineClear=(e,n,x,y)=>{
+    const steps=Math.max(1,Math.ceil(Math.hypot(x-e,y-n)/.5));
+    for(let k=0;k<=steps;k++){
+      const a=e+(x-e)*k/steps,b=n+(y-n)*k/steps,tile=tileAt(a,b);
+      if(!tile?.paving.some(tri=>inside(a,b,tri))||tile.avoid.some(({pts,r})=>near(a,b,pts,r-margin+reach)))return false;
+    }
+    return true;
+  };
+  for(const [ze,zn,radius,site] of tourZones){
+    let best=null;
+    for(let attempt=0,found=0;attempt<900&&found<40;attempt++){
+      const t=R()*2*Math.PI,r=radius*Math.sqrt(R()),e=ze+r*Math.cos(t),n=zn+r*Math.sin(t);
+      if(!lineClear(e,n,e,n))continue;
+      for(let k=0;k<12;k++){
+        const h=k*Math.PI/12+R()*.05,u=Math.cos(h),v=Math.sin(h);
+        let lo=0,hi=0;
+        while(hi<48&&lineClear(e+u*hi,n+v*hi,e+u*(hi+3),n+v*(hi+3)))hi+=3;
+        while(lo>-48&&lineClear(e+u*(lo-3),n+v*(lo-3),e+u*lo,n+v*lo))lo-=3;
+        if(hi-lo<30||(best&&hi-lo<=best.length))continue;
+        const axis=[e+u*(lo+reach),n+v*(lo+reach),e+u*(hi-reach),n+v*(hi-reach)].map(r2);
+        if(!clear(loop1933(...axis,reach),margin))continue;
+        best={length:hi-lo,axis};found++;
+      }
+    }
+    if(process.env.CROWD_DEBUG)console.log('tour',site,best?.length);
+    if(!best){console.warn('no chair tour at',site);continue;}
+    const path=loop1933(...best.axis,reach);
+    for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95+.2,'tour:'+tours.length);
+    tours.push([site,...best.axis]);
+  }
+}
 let seed=4403;
 const random=()=>((seed=Math.imul(seed^seed>>>15,2246822507)+0x9e3779b9>>>0)/4294967296);
 const axes=[];
-for(const [ze,zn,radius,site] of zones){
+for(const [ze,zn,radius,site,limit=22] of zones){
   let made=0;
-  for(let attempt=0;attempt<2600 && made<22;attempt++){
+  for(let attempt=0;attempt<2600 && made<limit;attempt++){
     const a=random()*2*Math.PI, r=radius*Math.sqrt(random());
     const e=ze+r*Math.cos(a), n=zn+r*Math.sin(a);
     const tile=tiles.get(Math.floor(e/12)*10000+Math.floor(n/12));
@@ -189,6 +376,7 @@ for(const [ze,zn,radius,site] of zones){
     if(!clear(path))continue;
     for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,'crowd:'+axes.length);
     axes.push([site,x0,y0,x1,y1]);
+    headsOn(path,Math.min(14,Math.round((2*best.length+5.65)/9)));
     made++;
   }
 }
@@ -197,14 +385,8 @@ for(const [ze,zn,radius,site] of zones){
 // out is paving, three people stand 2.2 to 4.4 m out, clear as a loop's points
 // are and 1.95 m from every path and each other (L-1933-saturday-crowd).
 const watchers=[];
-const SHOWS={e0:2160,e1:2340,n0:-4640,n1:-4380};
 const fronts=city.routeFeatures(box).footprints.filter(r=>!r.moving&&r.pts?.length>=3&&r.pts.every(([e,n])=>e>SHOWS.e0&&e<SHOWS.e1&&n>SHOWS.n0&&n<SHOWS.n1));
 fronts.sort((a,b)=>String(a.id).localeCompare(String(b.id))||a.pts[0][0]-b.pts[0][0]);
-const spot=(e,n)=>{
-  if(terrain.isWater(e,n)||Math.abs(field.sample(e,n)-field.meta.max_m)>=.01)return false;
-  const tile=tiles.get(Math.floor(e/12)*10000+Math.floor(n/12));
-  return !!tile?.paving.some(tri=>inside(e,n,tri))&&!tile.avoid.some(({pts,r})=>near(e,n,pts,r-1.05));
-};
 for(const f of fronts){
   let pts=f.pts.map(([e,n])=>[e,n]);
   const area=pts.reduce((s,[e,n],i)=>{const [x,y]=pts[(i+1)%pts.length];return s+e*y-x*n;},0);
@@ -223,8 +405,196 @@ for(const f of fronts){
       const yaw=Math.round(Math.atan2(-o[0],-o[1])*180/Math.PI+360)%360;
       index([[e,n]],1.95,'watch:'+watchers.length);
       watchers.push(['Midway show fronts',e,n,yaw]);
+      heads.push([e,n]);
     }
   }
+}
+// T-4575 (round-7 audit: "the Midway is a broad empty concrete street"). Leif
+// Eriksen Drive carries only the fair's own service vehicles, 2.4 m either side
+// of its centreline (city-traffic-1933.js OFFICIAL_LANE), so visitors walk its
+// two outer strips: loops whose lanes lie 4.1 and 5.9 m from the centreline,
+// clear of the same walls, furniture, transit lanes and paths as a walk's loop
+// (L-1933-drive-strollers-4575).
+const onDrive=(e,n)=>{const d=driveOff(e,n);return d>=DRIVE_1933.inner&&d<=DRIVE_1933.outer&&free(e,n);};
+function along(path,ok){
+  if(!ok(...path[0]))return false;
+  for(let i=1;i<path.length;i++){
+    const [e,n]=path[i-1],[x,y]=path[i],steps=Math.ceil(Math.hypot(x-e,y-n)/.25);
+    for(let k=1;k<=steps;k++)if(!ok(e+(x-e)*k/steps,n+(y-n)*k/steps))return false;
+  }
+  return true;
+}
+const driveAxes=[];
+for(const [e0,n0,e1,n1] of driveRows){
+  // From the General Exhibits group south to Travel and Transport; the Avenue
+  // of Flags stretch is the roller chair's.
+  if(Math.max(n0,n1)>-3180||Math.min(n0,n1)<-5710)continue;
+  const L=Math.hypot(e1-e0,n1-n0),u=[(e1-e0)/L,(n1-n0)/L];
+  const midway=(n0+n1)/2<-3800&&(n0+n1)/2>-4800;
+  for(const side of [1,-1]){
+    const at=s=>[e0+u[0]*s+side*DRIVE_1933.axis*u[1],n0+u[1]*s-side*DRIVE_1933.axis*u[0]];
+    let s=1.5+random()*5;
+    while(s+16<L-1.5){
+      const length=Math.min(18+random()*24,L-1.5-s);
+      const [a,b]=at(s).map(r2),[c,d]=at(s+length).map(r2);
+      const path=circuit(a,b,c,d);
+      if(along(path,onDrive)){
+        for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,'drive:'+driveAxes.length);
+        driveAxes.push(['Leif Eriksen Drive',a,b,c,d]);
+        headsOn(path,Math.max(2,Math.round((2*length+5.65)/11)));
+        s+=length+(midway?3+random()*6:10+random()*22);
+      }else s+=5;
+    }
+  }
+}
+// T-4575: knots of two to four people standing together, facing one another:
+// on the walks of the courts the audit found bare, on the drive's outer strips
+// before the Midway shows, and on the Field Museum's lawns (where the crowd
+// "walks in one single-file line"). Each stands as an onlooker does: on its
+// paving, strip or grass, 0.9 m from every wall, lane, path and other knot
+// (L-1933-standing-knots-4575).
+const roads=doc.batches.filter(b=>b.id!=='illinois_central').map(b=>({half:b.width_m/2,rows:b.rows}));
+const paved=(e,n)=>!!tiles.get(Math.floor(e/12)*10000+Math.floor(n/12))?.paving.some(tri=>inside(e,n,tri));
+const ground={
+  walk:spot,
+  drive:(e,n)=>{const d=driveOff(e,n);return d>=DRIVE_1933.inner+.25&&d<=DRIVE_1933.outer-.2&&free(e,n);},
+  lawn:(e,n)=>free(e,n)&&!paved(e,n)&&!roads.some(r=>rowDistance1933(r.rows,e,n)<r.half+2)
+    &&[0,1,2,3,4,5,6,7].every(k=>!paved(e+1.3*Math.cos(k*Math.PI/4),n+1.3*Math.sin(k*Math.PI/4))),
+};
+const knotZones=[
+  [2238,-4480,75,'Midway street before the shows',30,'walk'],
+  [2238,-4490,85,'Midway street before the shows',22,'drive'],
+  [2140,-4060,80,'Midway north lawns',12,'walk'],
+  [2040,-3010,80,'Hall of Science court',34,'walk'],
+  [2349,-3140,60,'Electrical Group court',12,'walk'],
+  [1975,-2240,55,'North Entrance plaza',18,'walk'],
+  [1968,-2560,150,'Avenue of Flags',14,'walk'],
+  [2035,-3807,30,'Twenty-third Street gate court',6,'walk'],
+  [2480,-5420,90,'General Motors and Chrysler forecourts',10,'walk'],
+  [1715,-2195,34,'Field Museum north portico',10,'walk'],
+  [1718,-2118,62,'Field Museum north lawn',10,'lawn'],
+  [1770,-2195,24,'Field Museum east lawn',5,'lawn'],
+  [1655,-2200,24,'Field Museum west lawn',5,'lawn'],
+  // More on the lawn between Roosevelt Road and the museum walk, at every depth, so the
+  // front no longer reads as one file of people along one walk.
+  [1718,-2130,48,'Field Museum north lawn',18,'lawn'],
+];
+const knots=[];
+for(const [ze,zn,radius,site,want,kind] of knotZones){
+  const ok=ground[kind];
+  let made=0;
+  for(let attempt=0;attempt<3000 && made<want;attempt++){
+    const a=random()*2*Math.PI, r=radius*Math.sqrt(random());
+    const e=ze+r*Math.cos(a), n=zn+r*Math.sin(a), roll=random(), turn=random()*2*Math.PI;
+    const size=roll<.45?2:roll<.82?3:4, rho=size===4?.72:.62;
+    if(!ok(e,n))continue;
+    const members=[];
+    for(let k=0;k<size;k++){
+      const t=turn+k*2*Math.PI/size, x=r2(e+rho*Math.cos(t)), y=r2(n+rho*Math.sin(t));
+      if(!ok(x,y))break;
+      // Facing the middle of the knot, clockwise degrees from north.
+      members.push([x,y,Math.round(Math.atan2(e-x,n-y)*180/Math.PI+360)%360]);
+    }
+    if(members.length<size)continue;
+    for(const [x,y] of members){index([[x,y]],1.95,'knot:'+knots.length);heads.push([x,y]);}
+    knots.push([site,kind,members]);
+    made++;
+  }
+}
+// T-4597, the phone. A phone in portrait sees a cone about 56 degrees wide, and
+// the Light tier draws only its 60 nearest people as bodies, the ones in view
+// first (crowd.js). Round 7 measured 15 to 29 bodies in view where a visitor
+// lands, because the crowd lay evenly all round. So where a visitor is set
+// down (the arrival, the scene's anchors and every Go to stand) parties are
+// laid in the cone ahead, 3.6 to 30 m out and in sight of the stand, until it
+// holds `want` people: knots, onlookers turned to what the stand looks at, and
+// short loops across the view. The first 10 m straight ahead stay open
+// (L-1933-landing-parties-4597).
+const landings=[
+  {id:'arrival',label:'North Entrance',e:scene.spawn.local_e,n:scene.spawn.local_n,yaw:scene.spawn.yaw_deg,want:50},
+  ...scene.anchors.map(a=>({id:a.id,label:a.short??a.label??a.id,e:a.local_e,n:a.local_n,yaw:a.yaw_deg??0,want:42})),
+  // The round-7 audit's stand on the Midway's east walk, looking at the show fronts.
+  {id:'midway_street_view',label:'Midway show fronts',e:2238,n:-4480,yaw:214,want:42},
+  ...goto.places.map(p=>({id:p.id,label:p.label,e:p.e,n:p.n,yaw:p.yaw_deg,of:p.of,want:26})),
+].filter(l=>l.e>box.e0&&l.e<box.e1&&l.n>box.n0&&l.n<box.n1);
+const CONE={half:26*Math.PI/180,near:3.6,far:30,count:30};
+// No wall between two points (a footprint, a deck or a kiosk, sampled every 0.8 m).
+const inSight=(e,n,x,y)=>{
+  const steps=Math.ceil(Math.hypot(x-e,y-n)/.8);
+  for(let k=1;k<steps;k++){
+    const a=e+(x-e)*k/steps,b=n+(y-n)*k/steps;
+    if(tileAt(a,b)?.avoid.some(({pts})=>pts.length>2&&inside(a,b,pts)))return false;
+  }
+  return true;
+};
+let landed=0;
+for(const l of landings){
+  const R=sequence(hashOf(l.id)), yaw=l.yaw*Math.PI/180;
+  const inCone=([x,y])=>{
+    const d=Math.hypot(x-l.e,y-l.n);
+    if(d>CONE.count||d<1)return false;
+    const t=Math.atan2(x-l.e,y-l.n)-yaw;
+    return Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))<CONE.half+.04;
+  };
+  let have=heads.filter(inCone).length;
+  // A stand whose cone is mostly lawn, water or wall (the Hall of Science
+  // court's north lawn) is tried again over a wider fan, 62 degrees each way,
+  // so the walks beside the visitor carry the parties the view ahead cannot
+  // (a Go to stand only when its cone holds under a third of its count).
+  const fan=n=>n<320?CONE.half:62*Math.PI/180;
+  for(let attempt=0;attempt<520&&have<(l.wide&&l.of?16:l.want);attempt++){
+    if(attempt===320){
+      if(have>=l.want*(l.of?.35:.6))break;
+      const wide=([x,y])=>{
+        const d=Math.hypot(x-l.e,y-l.n), t=Math.atan2(x-l.e,y-l.n)-yaw;
+        return d>=1&&d<=CONE.count&&Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))<fan(attempt)+.04;
+      };
+      have=Math.max(have,Math.round(heads.filter(wide).length*.6));
+      l.wide=true;
+    }
+    const d=CONE.near+(CONE.far-CONE.near)*R()**1.35, t=(R()*2-1)*fan(attempt), h=yaw+t;
+    const e=r2(l.e+d*Math.sin(h)), n=r2(l.n+d*Math.cos(h)), roll=R(), turn=R()*2*Math.PI, pick=R();
+    if(d<10&&Math.abs(d*Math.sin(t))<1.3)continue;
+    const kind=standKind(e,n);
+    if(process.env.CROWD_DEBUG){l.why??={ground:0,sight:0,ok:0};if(!kind)l.why.ground++;else if(!inSight(l.e,l.n,e,n))l.why.sight++;else l.why.ok++;}
+    if(!kind||!inSight(l.e,l.n,e,n))continue;
+    if(roll<.2&&kind==='walk'){
+      // A short loop across the view, 9 to 21 m long.
+      const across=h+Math.PI/2+(pick-.5)*1.2, u=Math.sin(across), v=Math.cos(across);
+      let lo=0,hi=0;
+      while(hi<10.5&&clear(circuit(e+u*lo,n+v*lo,e+u*(hi+1.5),n+v*(hi+1.5))))hi+=1.5;
+      while(lo>-10.5&&clear(circuit(e+u*(lo-1.5),n+v*(lo-1.5),e+u*hi,n+v*hi)))lo-=1.5;
+      if(hi-lo<9)continue;
+      const [x0,y0,x1,y1]=[e+u*lo,n+v*lo,e+u*hi,n+v*hi].map(r2), path=circuit(x0,y0,x1,y1);
+      if(!clear(path))continue;
+      for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,'landing:'+axes.length);
+      axes.push([l.label,x0,y0,x1,y1]);
+      const before=heads.length;
+      headsOn(path,Math.min(14,Math.round((2*(hi-lo)+5.65)/9)));
+      have+=l.wide?heads.length-before:heads.slice(before).filter(inCone).length;
+    }else if(roll<.68){
+      const size=pick<.45?2:pick<.82?3:4, rho=size===4?.72:.62, members=[];
+      for(let k=0;k<size;k++){
+        const a=turn+k*2*Math.PI/size, x=r2(e+rho*Math.cos(a)), y=r2(n+rho*Math.sin(a));
+        if(standKind(x,y)!==kind)break;
+        members.push([x,y,Math.round(Math.atan2(e-x,n-y)*180/Math.PI+360)%360]);
+      }
+      if(members.length<size)continue;
+      for(const [x,y] of members){index([[x,y]],1.95,'knot:'+knots.length);heads.push([x,y]);}
+      knots.push([l.label,kind,members]);
+      have+=size;
+    }else{
+      // One or two onlookers side by side, turned to what the stand looks at.
+      const to=l.of?Math.atan2(l.of[0]-e,l.of[1]-n):yaw, pair=pick<.6;
+      const x=r2(e+.95*Math.cos(to)), y=r2(n-.95*Math.sin(to));
+      if(pair&&standKind(x,y)!==kind)continue;
+      stand(l.label,kind,e,n,to*180/Math.PI+(turn-Math.PI)*6);
+      if(pair)stand(l.label,kind,x,y,to*180/Math.PI-(turn-Math.PI)*6);
+      have+=pair?2:1;
+    }
+  }
+  if(have>=l.want)landed++;
+  if(process.env.CROWD_DEBUG)console.log('landing',l.id.padEnd(38),l.wide?'wide':'    ','have',have,'of',l.want,JSON.stringify(l.why??{}),Math.round(l.e),Math.round(l.n));
 }
 const text=`// SPDX-License-Identifier: GPL-3.0-or-later
 // GENERATED by tools/fair_crowd_1933.mjs (T-4403). Do not edit by hand.
@@ -238,13 +608,35 @@ ${axes.map(a=>'  '+JSON.stringify(a)).join(',\n')},
 export const saturdayWatchers1933 = [
 ${watchers.map(a=>'  '+JSON.stringify(a)).join(',\n')},
 ];
+// T-4575: circuits on the outer strips of Leif Eriksen Drive, as the axes above.
+export const saturdayDrive1933 = [
+${driveAxes.map(a=>'  '+JSON.stringify(a)).join(',\n')},
+];
+// T-4575: knots of people standing together: site, ground ('walk', 'drive' or
+// 'lawn') and each member's east, north and yaw.
+export const saturdayKnots1933 = [
+${knots.map(a=>'  '+JSON.stringify(a)).join(',\n')},
+];
+// T-4597: single standing people (the Midway's photographed crowd, onlookers
+// where a visitor lands): site, ground, east, north and yaw.
+export const saturdayStands1933 = [
+${stands.map(a=>'  '+JSON.stringify(a)).join(',\n')},
+];
+// T-4597: hand-surveyed walkers withdrawn because their ground was rebuilt: an id,
+// or a party's ids up to its last underscore (fair-strollers-1933.js).
+export const saturdayWithdrawn1933 = ${JSON.stringify([...withdrawn])};
+// T-4597: loops kept for one pushed roller chair each, as the axes above
+// (fair-circuits-1933.js loop1933, CHAIR_TOUR_1933.radius).
+export const saturdayChairTours1933 = [
+${tours.map(a=>'  '+JSON.stringify(a)).join(',\n')},
+];
 `;
 if(check){
   const now=await readFile(OUT,'utf8').catch(()=>'');
   if(now!==text){console.error('fair-crowd-1933.js is stale: run node tools/fair_crowd_1933.mjs');process.exit(1);}
-  console.log('fair-crowd-1933.js is current:',axes.length,'circuits,',watchers.length,'onlookers');
+  console.log('fair-crowd-1933.js is current:',axes.length,'circuits,',watchers.length,'onlookers,',driveAxes.length,'drive circuits,',knots.length,'knots,',stands.length,'standing,',tours.length,'chair tours');
 }else{
   await writeFile(OUT,text);
-  console.log('wrote',axes.length,'circuits over',zones.length,'zones and',watchers.length,'onlookers');
+  console.log('wrote',axes.length,'circuits over',zones.length,'zones,',watchers.length,'onlookers,',driveAxes.length,'drive circuits,',knots.length,'knots of',knots.reduce((s,k)=>s+k[2].length,0),'people,',stands.length,'standing,',tours.length,'chair tours;',landed,'of',landings.length,'landings full;',withdrawn.size,'surveyed walks withdrawn');
 }
 city.dispose();
