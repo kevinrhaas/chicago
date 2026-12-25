@@ -2616,6 +2616,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/bake_cow_model.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/bake_likeness_skin.py": {
       "wrote": [],
       "wrote_ignored": []
