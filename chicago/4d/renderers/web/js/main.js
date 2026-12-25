@@ -145,6 +145,7 @@ import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions, setHumanPixelScale, setHumanPeopleBudget, humanPeopleBudget } from './humans.js';
 import { photoFaceTextureStats } from './human-skin.js';
+import { loadSkinPores } from './skin-light.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
@@ -2851,6 +2852,9 @@ async function boot() {
   // T-2647: the looks the visitor last chose (X-RAY's ghosts), before anything is drawn coloured.
   restoreLooks(confidence, safeStorage());
 
+  // T-3553: the skin's pores (skin-light.js), half a megabyte, fetched once beside the ground.
+  void loadSkinPores(bases.assetBase);
+
   // The ground, the river, and the heightfield the walker stands on, all from
   // the scene's terrain epoch. Awaited: everything after this asks it how high
   // the ground is, and a flat answer would place every building at the datum.
@@ -2996,7 +3000,9 @@ async function boot() {
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
     : null;
   // T-4440 (Kevin 2026-12-19): and the 1904 Prairie Avenue houses, walked into at their own front doors
-  const landmarkInteriors = (YEAR === '1871' || YEAR === '1904') && params.get('interiors') !== '0';
+  // T-4579: and 1835's town (interiors/lib/early-entry.mjs; written for 1812's too, which joins with its own stream)
+  const earlyInteriors = YEAR === '1835';
+  const landmarkInteriors = (YEAR === '1871' || YEAR === '1904' || earlyInteriors) && params.get('interiors') !== '0';
   let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
     shadowCasters,
     preserveMaterials: inspectionLod,
@@ -3292,11 +3298,14 @@ async function boot() {
     // T-4440: in 1904 only the Prairie Avenue houses are entered (interiors/shells/1904.json, planned on the
     // worker by interiors/lib/mansion.mjs), never the faded context town round them
     const houses1904 = YEAR === '1904';
+    // T-4579: in 1835 every building its archetype generators draw is entered, planned on the worker
+    // from interiors/exteriors/1835.json by interiors/lib/early.mjs; there is no context town kit
+    const ownRows = houses1904 || earlyInteriors;
     try {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
       const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase), year: Number(YEAR),
         dataBase: layerBase('context') ?? bases.dataBase,
-        kitPath: houses1904 ? null : contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
+        kitPath: ownRows ? null : contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
         // T-4115: the rooms' surfaces from the materials library, through the exterior's KTX2 loader
         // (the light tier drops the top mip), else the masters as images, else flat finishes
         THREE, problems, textures: { base: new URL('textures/interiors_cc0/', bases.assetBase), loadCompressed, countSheet,
@@ -3331,6 +3340,20 @@ async function boot() {
           else problems.push(`interiors: ${shell.id}: its house is not drawn upright, so its rooms are not placed`);
         }
       } catch (error) { problems.push(`interiors: 1904 houses: ${error.message}`); }
+      else if (earlyInteriors) try {
+        const fetchJson = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(Error(`${r.status} ${r.url}`))));
+        const [exteriors, EE] = await Promise.all([
+          fetchJson(new URL(`../interiors/exteriors/${YEAR}.json`, bases.dataBase)),
+          import(new URL('../interiors/lib/early-entry.mjs', bases.dataBase).href)]);
+        for (const ex of exteriors.buildings ?? []) {
+          if (!EE.walkable(ex)) continue;
+          const m = buildings.matrixOf?.(ex.id);
+          if (!m) continue;   // not drawn in this year's town
+          const record = EE.earlyRecord(ex, m.elements);
+          if (record) landmarkRows.push({ id: ex.id, record, early: { ex } });
+          else problems.push(`interiors: ${ex.id}: its building is not drawn upright, so its rooms are not placed`);
+        }
+      } catch (error) { problems.push(`interiors: ${YEAR} buildings: ${error.message}`); }
       else try {
         const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
         const [res, { landmarkRecord }] = await Promise.all([
@@ -3347,7 +3370,7 @@ async function boot() {
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
-        landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !houses1904,
+        landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !ownRows,
         // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
         passages: () => api.houseDoors?.passages ?? null, vestibule: (id, shown) => api.houseDoors?.setVestibule?.(id, shown),
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
@@ -3365,6 +3388,7 @@ async function boot() {
         // and the town's buildings' stone bases over them (city-weather-1871.js setHoldCut)
         groundCut: (cuts) => {
           contextCity?.holdCut?.(cuts);
+          api.yards?.holdCut?.(cuts);   // T-4579: and the fenced yards' ground drawn under a held floor
           terrain.setPassageGround?.([...passageGround, ...cuts.map((c) => ({ id: c.id, pts: c.pts,
             z: c.pts.map(([e, n]) => c.floor_y - (terrain.surfaceHeight?.(e, n) ?? c.floor_y)) }))]);
         } });
@@ -10715,9 +10739,11 @@ async function boot() {
     attend: (id) => api.days?.attend?.(id) ?? null,
     face: (id) => {
       const a = api.humans?.get?.(id);
-      if (!a || a.indoors || (a.path && !a.path.arrived)) return;
+      if (!a || a.indoors || (a.path && !a.path.arrived && !a.path.pauseStand)) return;
       const to = (Math.atan2(walker.state.e - a.e, walker.state.n - a.n) * 180 / Math.PI + 360) % 360;
-      if (Math.abs((((to - (a.heading ?? 0)) % 360) + 540) % 360 - 180) > 40) a.turnTo?.(to);
+      // (Held mid-walk, T-4314: the pause is faced round, the walk kept.)
+      const from = a.path?.pauseStand ? a.path.pauseHeading : a.heading ?? 0;
+      if (Math.abs((((to - from) % 360) + 540) % 360 - 180) > 40) { if (!a.pausePath?.(to)) a.turnTo?.(to); }
     },
   });
   api.attention = attention;

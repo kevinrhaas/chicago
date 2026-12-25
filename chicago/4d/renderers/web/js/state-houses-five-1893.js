@@ -3,6 +3,7 @@
 // individual elevations and for differences between map and photographs.
 import { lettering } from './fair-signs-1893.js';
 import { stateHouse } from './state-houses-one-1893.js';
+import { turned, sidesFor } from './state-turned-1893.js';
 
 const white='#fffae9',stone='#e6d9c5',buff='#c2b097',shade='#988774';
 const slate='#495767',tile='#984d38',zinc='#829091',iron='#364643';
@@ -508,8 +509,9 @@ function montana(...args) {
   for(const x of [-2.66,0,2.66])rear.pane(x,1.8,1.76,4.91);
   s.walls(hall,.81,7.15,stone);
   s.hip(hall,7.15,8.42,zinc);
-  s.loft(ring(f,0,10,3.35,s.light?10:20),[1,7.2],[1,8.91,buff],
-    [1.03,9.09,white],[.86,10.35,'#94aead'],[.52,11.2,'#adc5c4'],[0,11.58,zinc]);
+  // T-4576: the glass dome is turned above its cornice, on a round drum.
+  s.loft(ring(f,0,10,3.35,sidesFor(s.light,12,3.35)),[1,7.2],[1,8.91,buff],
+    ...turned(3.35,s.light?2:4,[[1.03,9.09,white],[.86,10.35,'#94aead'],[.52,11.2,'#adc5c4'],[0,11.58,zinc]]));
   const end=s.facade(2,hall);
   end.course(6.86,.29);
   for(const x of [-5.7,6.48])end.pane(x,1.45,1.76,4.91);

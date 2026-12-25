@@ -385,6 +385,13 @@ export const TOOLS = Object.freeze({
  * lower hand goes on the handle (above the head), `gap` how far below the upper hand the lower one
  * may be [nearest, furthest].
  */
+/**
+ * T-4307 (People H21): the radius of each tool's handle where a fist closes round it (metres; the
+ * `handle` sticks above), so the fingers close on the handle as
+ * drawn (human-actions.js gripShape `girth`), not on a usual broom's.
+ */
+export const TOOL_GIRTH = Object.freeze({ hoe: 0.016, rake: 0.016, broom: 0.0135, axe: 0.016, pestle: 0.02, ladle: 0.009, ladle_long: 0.009,
+  hammer: 0.013, beater: 0.011, shovel: 0.017, hod: 0.016 });
 export const LONG_TOOLS = Object.freeze({
   broom: Object.freeze({ contact: [0, 0, 0], end: 1.42, low: 0.56, gap: [0.24, 0.6] }),
   hoe: Object.freeze({ contact: [0, -0.012, -0.168], end: 1.45, low: 0.3, gap: [0.3, 0.7] }),

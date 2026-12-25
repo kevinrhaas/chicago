@@ -2,6 +2,7 @@
 // National exhibits on the North Pond. Local +z leads in from a facade.
 // See the accompanying source notes for the period views and estimates.
 import { lettering } from './fair-signs-1893.js';
+import { sprung } from './american-pavilions-1893.js';
 
 export const europeanPavilions = new Map([
   ['foreign_sweden', drawSweden], ['foreign_norway', drawNorway],
@@ -625,8 +626,11 @@ function drawSweden({parts:[ground,hall]},datum,bottom,api) {
     arch(0,-3,1.55,27.09,oak,.24,null);
   }
   reset();
-  lathe(0,0,n,[[28.42,.05],[28.42,3.42,wood],[28.67,3.42,wood],[30.04,2.92,tile],[30.8,1.78,tile],
-    [31.06,1.55,wood],[32.62,1.38,green],[32.8,1.6,oak],[34.92,.82,tile],
+  // T-4576: the domed cap was two flat cones; Full springs it through the
+  // same heights (sprung() of american-pavilions-1893.js).
+  const cap=[[28.67,3.42],[30.04,2.92],[30.8,1.78],[31.06,1.55]];
+  lathe(0,0,n,[[28.42,.05],[28.42,3.42,wood],[28.67,3.42,wood],
+    ...sprung(cap,light?1:3,i=>i===3?wood:tile),[32.62,1.38,green],[32.8,1.6,oak],[34.92,.82,tile],
     [35.04,.85,gold],[35.04,0,gold]]);
   lathe(0,0,10,[[26.12,.2],[26.46,.2,gold],[26.48,1.22,wood],[26.77,.9,gold],
     [27.71,.62,gold],[28.59,.13,gold]]);
@@ -949,7 +953,9 @@ function drawFrance({parts},datum,bottom,api) {
     if(!i) continue;
     for(const p of [mix(a,d,.08),mix(a,d,.92)]) {
       const [x,z]=p;
-      lathe(x,z,light?4:6,light?[[base,.24],[5.51,.24,cream]]:
+      // T-4576: the promenade's shafts are round: twelve sides, six in Light
+      // (were six and four).
+      lathe(x,z,light?6:12,light?[[base,.24],[5.51,.24,cream]]:
         [[base,.38],[.71,.24,cream],[5.13,.22,marble],[5.51,.39,stone]]);
       const w=.34;
       walkEdges?.(colonnade,[xy(x-w,z-w),xy(x+w,z-w),xy(x+w,z+w),xy(x-w,z+w),xy(x-w,z-w)]);

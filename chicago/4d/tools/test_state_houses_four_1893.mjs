@@ -112,6 +112,8 @@ for (const detail of ['full','light']) {
     piece.material.map.dispose();
     piece.material.dispose();
   }
-  assert.ok(total<(detail==='light'?12000:45000),'state group triangle budget');
+  // T-4576: Full restated from 45,000. Turned domes (Arkansas, Kansas), twelve-sided
+  // posts and fourteen-sided columns took the seven from 39,758 to 46,988; Light is 10,922.
+  assert.ok(total<(detail==='light'?12000:50000),'state group triangle budget');
   console.log(detail,total,'triangles, 7 pickable sites, 12 walks out and back, 28 steps');
 }
