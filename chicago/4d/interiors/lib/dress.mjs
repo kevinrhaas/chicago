@@ -327,6 +327,7 @@ export function dressPlan(plan, opts) {
     if (P === 'cover') {
       for (const s of hostsOf(r, piece.hosts ?? [])) {
         if (covered.has(s.id)) continue;
+        if (piece.not_on?.includes(s.piece)) continue;   // T-4578: no cloth over a pier table's marble top
         const { n, u } = frame(s), o = piece.overhang_m ?? 0;
         let w = Math.max(0.2, s.footprint[0] + 2 * o), d = Math.max(0.2, s.footprint[1] + 2 * o);
         let at = s.at;
