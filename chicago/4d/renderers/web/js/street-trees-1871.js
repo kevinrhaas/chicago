@@ -46,6 +46,22 @@ export const MOTTLE_K_1871 = Object.freeze({ summer: 0.45, fall: 0.6 });
 export const TRUNK_SIDES_1871 = Object.freeze({ near: 14, mid: 10 });
 /** The phone's (`light`: no near level, and its triangle ceiling nearly spent): 8 at mid, 11 mm. */
 export const TRUNK_SIDES_1871_LIGHT = Object.freeze({ mid: 8 });
+/**
+ * T-4613: the planted trees' crowns closed from above at the two coarse levels (tree-model.js
+ * `spec.crownCap`): the lower layer's half-width as a share of the crown's radius. From the air
+ * (the audit of 2026-12-24, 1871 at 220 m and the 1893 fair at 140 m) the street trees and the
+ * fair's young trees read as palms: a few masses round an open middle, the bole down the centre.
+ */
+export const CROWN_CAP_1871 = 1.15;
+/** The 1871 street tree's spec with its crown closed from above (the 1871 streets and the 1893
+ *  fair name it; the 1933 fair's trees keep streetHabit1871 as it was). Not at `light` detail:
+ *  the phone's floor keeps its triangles, and its far crowns are as they were. */
+export const crownCapAt = (detail) => (detail === 'light' ? 0 : CROWN_CAP_1871);
+export const cappedHabit1871 = (spec, mode, detail = null) => {
+  const out = streetHabit1871(spec, mode, detail);
+  const cap = crownCapAt(detail);
+  return out && cap > 0 ? { ...out, crownCap: cap } : out;
+};
 /** July's second palette: a yellower, sun-faded green. */
 const SUMMER_MOTTLE = Object.freeze({ dark: 0x56662e, light: 0xa3ad5c });
 

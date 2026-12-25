@@ -53559,3 +53559,42 @@ The [Infant Incubators](RESEARCH/worlds-fairs/1933/INCUBATORS.md) occupy the cor
 **How to resolve:** Measure the fill the way `tools/light_probe.mjs` does and set each scene's `lighting.skylight_cct_k` from a sky model that scatters more than once, or from the hour's own sky colour; then ask the same of 1812, 1835 and 1904.
 **Ticket:** T-4611.
 **Recorded:** 2026-12-24.
+### L-1871-tin-roof-paint-4613 — The paint on the 1871 landmarks' tin roofs
+
+**Decision:** Give each of the 176 landmark tin roofs in the 1871 scene one of three sooted paints, dealt from its record id: a dull red oxide (56 %), the same paint gone brown (30 %) and a dull green (14 %). The kit buildings' red-oxide tin is dulled to match. Before, every one wore a single clean red sheet drawn for 1904, and from the air the business district read as crimson slabs.
+**Evidence:** The landmark records say `tin` and nothing of its paint. National Park Service Preservation Brief 4 (Sweetser, 1978) says tin roofs "were kept well-painted, usually red", with a green imitating copper's patina as a known alternative; it is a general statement of practice and names no building here (docs/RESEARCH/tin-roofs-1871-4613.md). No view of the city before the fire is in colour.
+**What is reconstructed:** The shares of the three paints, the brown, how far soot dulls and darkens each, the lightness each roof takes within its paint, and which building wears which.
+**How to resolve:** A description, bill or specification naming the roof paint of an 1871 landmark, or a hand-coloured view by someone who saw the city before the fire.
+**Ticket:** T-4613.
+**Review:** In 1871, rise to about 220 m over the Court House and look north and east across the business district.
+**Recorded:** 2026-12-25.
+
+### L-air-haze-as-shown-4613 — The haze from the air takes the horizon as the sky shows it
+
+**Decision:** With the eye above 30 m by day, the distance haze leans toward the colour of the horizon as it is drawn, clouds included, each bearing averaged with its neighbours; all of it by 300 m. On the ground, at night and in 1933 nothing changes. Before, the haze took the clear sky's horizon at every height, and on a clouded afternoon in 1871 the far city ended in a slate band darker than the sky above it, which hid the clouds.
+**Evidence:** None for any day's air. The two colours are read from the scene's own sky: on 8 October 1871 at 16:00 the clear horizon due north reads sRGB (107, 116, 133) and the horizon shown above it (174, 187, 206).
+**What is reconstructed:** That haze seen from above is lit by the sky as it stands; the share taken at each height; the averaging across bearings; and the re-reading every 45 seconds as the clouds drift.
+**How to resolve:** Compare with balloon or aerial photographs of a hazy city under broken cloud, for how the far ground meets the horizon.
+**Ticket:** T-4613.
+**Review:** In 1871, rise to about 220 m and look level in each direction: the far city fades pale into the sky and the clouds stand above it.
+**Recorded:** 2026-12-25.
+
+### L-lake-waves-bent-4613 — The open water's waves bent by a slow swell
+
+**Decision:** The waves that tilt the sky's reflection on open water are bent by a slow swell and come and go in gusts, so no two patches match. Before, they were two straight wave trains, and from the air the lake showed a regular checker about 48 m by 37 m.
+**Evidence:** None measured. Open water does not repeat in a grid; that is all this rests on.
+**What is reconstructed:** The swell's length and bearing, the gusts' size and strength, and the second wave train added to each direction. The waves' height and the distance at which they fade are as they were.
+**How to resolve:** Compare with photographs of Lake Michigan from the shore and from the air in a light wind.
+**Ticket:** T-4613.
+**Review:** In 1871, rise to about 200 m over Lake Park and look east across the lake. The basin inside the breakwater is a different water and is not changed here.
+**Recorded:** 2026-12-25.
+
+### L-crowns-closed-from-above-4613 — Planted trees' crowns closed from above at a distance
+
+**Decision:** The street trees of 1871 and the planted trees of the 1893 fair, at the two coarse levels they are drawn at from far off, carry two level layers of their own leaf across the crown. Before, a far crown was a few masses hung round an open middle, each turned to be seen from the walk; from the air the trunk showed down the centre and the trees read as palms.
+**Evidence:** None for any one tree. A broadleaf crown in leaf is closed seen from above; the layers use each species' own leaf picture already in the scene.
+**What is reconstructed:** The layers' heights in the crown (about half way and near the top), their spread, their tilt and their ragged rim. Near trees, bare trees, the 1933 fair's trees and every tree at a phone's light detail are as they were.
+**How to resolve:** Draw far crowns from a measured crown shape for each species, which would replace both the masses and these layers.
+**Ticket:** T-4613.
+**Review:** In 1893, rise to about 140 m over the state buildings and look down at the young trees; then stand on the walk beneath them and look up.
+**Recorded:** 2026-12-25.

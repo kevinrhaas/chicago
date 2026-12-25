@@ -1950,6 +1950,40 @@ function lamina(buf, family, root, axis, across, outward, height, turn, pitch, c
   for (let i = 0; i < 4; i++) buf.tri(base+i, base+(i+1)%4, base+4);
 }
 
+/** T-4613: the level layers that close a coarse crown from above (see grownTemplate): [height
+ *  in the crown, half-width as a share of `k`], and `k` the widest layer's half-width as a share
+ *  of the crown's radius. Each is a six-sided dome of the species' whole mass tile, its centre
+ *  raised: the tile's own ragged edge is the layer's rim, so from the walk it is a spray of
+ *  leaves and never a straight-edged plate. */
+export const CROWN_CAP_LAYERS = Object.freeze([Object.freeze([0.52, 1.0]), Object.freeze([0.84, 0.62])]);
+export const CROWN_CAP_SIDES = 6;
+function crownCap(buf, sk, centre, k, tile, shade, rnd) {
+  const [u0, u1, v0, v1] = LEAF_CROP[tile] ?? FULL_TILE;
+  const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, ur = (u1 - u0) * 0.48, vr = (v1 - v0) * 0.48;
+  for (const [hk, rk] of CROWN_CAP_LAYERS) {
+    const half = k * rk * sk.R;
+    if (!(half > 0)) continue;
+    const at = [centre[0], sk.baseY + sk.crownH * hk, centre[2]];
+    const yaw = rnd() * Math.PI * 2;
+    const tip = [0.14 * (rnd() - 0.5), 0.14 * (rnd() - 0.5)];
+    const { colour, flex } = shade(at);
+    // `shade` reads the crown's middle as its dark inside; a layer open to the sky is not
+    const lit = mul(colour, 1.0 + 0.3 * hk);
+    const base = buf.count;
+    buf.vert(add(at, [0, half * 0.2, 0]), [0, 1, 0], mul(lit, 1.08), atlasUV(LEAF_GRID, tile, uc, vc), flex);
+    for (let i = 0; i < CROWN_CAP_SIDES; i++) {
+      const a = yaw + (i / CROWN_CAP_SIDES) * Math.PI * 2;
+      const x = Math.cos(a), z = Math.sin(a), r = half * (0.9 + 0.2 * rnd());
+      // tipped a little, and the rim uneven, so no eye is exactly in its plane and no two match
+      const p = add(at, [x * r, r * (tip[0] * x + tip[1] * z) - half * 0.06 * rnd(), z * r]);
+      buf.vert(p, norm([x * 0.6, 1, z * 0.6]), mul(lit, 0.9 + 0.12 * rnd()),
+        atlasUV(LEAF_GRID, tile, uc + ur * Math.cos(a - yaw), vc + vr * Math.sin(a - yaw)), flex);
+    }
+    // wound to face up
+    for (let i = 0; i < CROWN_CAP_SIDES; i++) buf.tri(base, base + 1 + ((i + 1) % CROWN_CAP_SIDES), base + 1 + i);
+  }
+}
+
 /** One foliage card: a quad of the species' spray, turned the way the twig
  *  carries it. Its normal is bent toward the crown's outside, so a crown shades
  *  as a volume (lit cap, darker interior) while each card keeps its own cut-out
@@ -3410,6 +3444,19 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         }
       } else blob(wood, top, r, shaped.squash, fc, segs, 0.55);
     }
+  }
+  // T-4613 — A CROWN SEEN FROM ABOVE (`spec.crownCap`, a share of the crown's radius; the fairs'
+  // and the 1871 streets' planted trees name it, no other tree does). The walkthrough audit of
+  // 2026-12-24, from 140 to 220 m: "young trees ... read as palms from above". A coarse crown is
+  // a handful of masses hung where the limbs end, each turned to be seen from the walk; from
+  // overhead they are edge on round an open middle, and the bole shows down the centre like a
+  // palm's. Two level layers of the species' own leaf lie across the crown, the wider at half
+  // its height and a smaller one near the top, each a shallow six-sided dome: twelve triangles
+  // a tree, at the two coarse levels only, where the masses stand in for the leaves. From the
+  // walk they are seen at a glancing angle among the masses; from the air they close the crown.
+  if (spec.crownCap > 0 && broadleaf && (lod === 'far' || lod === 'distant') && !wintry && leafCover > 0 && leaves.count > 4) {
+    crownCap(leaves, sk, centre, spec.crownCap * leafScale * Math.sqrt(Math.min(1, leafCover)), clumpTile, shade,
+      mulberry32(seed ^ 0x4613));
   }
   // A bare template (a dead tree, a winter crown) still hands the leaf batch
   // one triangle, of no area, at its foot: a batch entry of no vertices is one
