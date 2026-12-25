@@ -19,14 +19,32 @@ name: Chicago 4D — still-frame ceiling
 # `tools/measure_memory.mjs --gate`, one job per year x viewport, and a
 # self-test job proves it can go red (`--self-test`, ?keep-geometry=1).
 #
-# Nightly, by hand, and on any push that changes a gate, its ceilings or this
-# file — so a PR that moves a ceiling is gated on the number it writes.
+# Nightly, by hand, and on a push TO DEV that changes a gate, its ceilings or this
+# file.
+#
+# ONLY ON DEV, NOT ON EVERY BRANCH (2026-12-25). It used to run on a push to any
+# branch that changed one of these files, "so a PR that moves a ceiling is gated on
+# the number it writes". But a push is judged on the commits it brings, and a branch
+# that MERGES DEV IN brings dev's change to these files with it. So once one batch
+# that touched a ceiling had landed (#3257, 14:38 UTC that day), every open branch
+# that took dev in started all 23 jobs: six runs in two hours, 7 to 9 runner-hours
+# each with the interior readings running up to 150 minutes, and at 16:40 they held
+# 14 of the 20 jobs the account runs at once while three batches' gates waited
+# behind them. Nothing merges on this workflow, so those hours bought nothing.
+#
+# A batch is not measured on its own either, on purpose: its reading is taken when
+# it lands, on the tree that landed, and the nightly run reads production. To read
+# a branch BEFORE it lands (a PR that moves a ceiling should), run it by hand on
+# that branch: Actions, this workflow, "Run workflow", pick the branch; or
+#   gh api -X POST repos/{owner}/{repo}/actions/workflows/chicago-4d-frame-time.yml/dispatches -f ref=<branch>
+# tools/test_pr_stuck.mjs holds the push trigger to dev.
 
 on:
   schedule:
     - cron: '47 7 * * *'
   workflow_dispatch:
   push:
+    branches: [dev]
     paths:
       - '.github/workflows/chicago-4d-frame-time.yml'
       - 'chicago/4d/tools/measure_still_frame.mjs'

@@ -51,11 +51,56 @@ on:
       - 'chicago/reference/**'
       - '.github/workflows/**'
   pull_request:
+    # `ready_for_review` and `unlabeled` are here for the rule below: marking a draft
+    # ready, or taking `hold` off, is what STARTS the full gate on a head that has only
+    # had the quick check. (`labeled` is not: adding a label never starts anything.)
+    types: [opened, synchronize, reopened, ready_for_review, unlabeled]
     paths:
       - 'chicago/4d/**'
       - 'chicago/reference/**'
       - '.github/workflows/**'
   workflow_dispatch:
+
+# WHICH PULL REQUESTS GET THE FULL GATE (owner, 2026-12-25: "check batches, not every
+# PR"). The nine jobs below are about two runner-hours, and every push to every open
+# PR started all nine — drafts included. On 2026-12-25 that was 129 pull-request gate
+# runs in a day against a pool that finishes about one an hour: batch #3257 waited two
+# and a half hours for its first job, and a merged PR's nine checks took five and a
+# half hours end to end. Most of those runs were on drafts and parked PRs whose heads
+# moved again before the verdict was read. So:
+#
+#   FULL GATE (the eight parts, the 32-bit browser room, and `gate` over them)
+#     * every push to dev or main, and every manual dispatch — unchanged;
+#     * a BATCH pull request — head branch `steward/batch-*` (pr-batch.sh) or a title
+#       that starts `Batch:` (a batch built by hand) — draft or not, held or not,
+#       because the batch is the thing being checked for all its members;
+#     * any other pull request that is READY FOR REVIEW and NOT labelled `hold`.
+#   QUICK CHECK ONLY (one short job, `quick check`)
+#     * a draft, and a pull request parked on `hold`: the work is saved and the
+#       cheap mistakes are caught, but no runner-hours are spent on a head nobody
+#       is about to merge.
+#
+# A draft's full gate starts the moment it is marked ready; a held PR's the moment
+# `hold` comes off (or it is folded into a batch). Any PR can be given the full gate
+# without either by dispatching this workflow on its branch.
+#
+# SKIPPED IS NOT GREEN, AND NOTHING HERE MAY READ IT SO. On a quick-check run the nine
+# jobs and `gate` are skipped, and GitHub counts a skipped check as passing wherever a
+# check is required. The merger does not: .github/steward/merge-ready.sh merges only
+# when each of the nine names has a run that FINISHED WITH SUCCESS on the head sha,
+# passing over skipped runs entirely (tools/test_merge_ready.mjs). dev has no required
+# checks today; if `gate` is ever made required again, require the nine by name too.
+#
+# `unlabeled` FIRES FOR EVERY LABEL, and a run that starts must not cancel the gate
+# already running for that PR. So an `unlabeled` event that changes nothing — any label
+# but `hold`, or `hold` coming off a draft or a batch — runs NO job, and is put in a
+# concurrency group of its own (see below) so it cancels nothing either.
+#
+# The three conditions are spelled out in full on each job because a job-level `if:`
+# can read no shared value without a job of its own to compute it, and a job costs a
+# runner — which here means a place in the queue. tools/test_pr_stuck.mjs evaluates
+# these exact expressions against every case above, and tools/test_check_harness.sh
+# holds the jobs to them.
 
 # ONE GATE AT A TIME PER PR AND PER BRANCH (2026-11-12, owner-approved). Every push
 # to dev (each merge AND each changelog fold after it) queued a full 8-part run, and
@@ -65,20 +110,40 @@ on:
 #
 #   pull_request  grouped by PR number, cancel-in-progress. A run on a head the PR
 #                 has moved past can never make that PR mergeable; the new head's
-#                 run is the only one that counts. (The old head's `gate` job still
-#                 runs under always() and reports the cancellation as red ON THE
-#                 OLD SHA only, which no reader looks at.)
+#                 run is the only one that counts. (The old head's `gate` job does
+#                 NOT run: see A CANCELLED RUN CLOSES AT ONCE below.)
 #   push / dispatch  grouped by ref, NOT cancel-in-progress. The running dev gate
 #                 finishes, so dev always gets a verdict even when merges and folds
 #                 land minutes apart; GitHub keeps only the newest pending run and
 #                 drops the ones between, which are stale on arrival.
+#
+# 2026-12-25: a label event that starts no job (see WHICH PULL REQUESTS above) takes a
+# group of its own, named for its run, so that taking `stuck` off a PR does not cancel
+# the gate running on it.
+#
+# A CANCELLED RUN CLOSES AT ONCE (2026-12-25). `gate` ran under always(), so it ran
+# on a cancelled run too, and a job that runs needs a runner. A run that a new head
+# had replaced therefore stayed open until its turn in the queue came round, just to
+# say "cancelled" on a head nobody reads, and until it had, the NEW head's run could
+# not start: one group holds one run, and the waiting one's jobs have not even joined
+# the queue. Measured that day on batch #3296: pushed 14:42 UTC, the old run's `gate`
+# reached a runner at 16:20, and only then did the new head's nine jobs join the
+# queue, behind ninety minutes of other pull requests. Under !cancelled() the job
+# is not run on a cancelled run, the run ends with the cancel, and the next one's
+# jobs queue straight away. WHAT IS UNCHANGED: on a run that was not cancelled, a
+# failed, timed-out or skipped part still fails `gate`, as before. WHAT A READER
+# SEES ON A CANCELLED RUN: no green anywhere. The parts read `cancelled` and `gate`
+# reads `cancelled` or `skipped`, never `success`; merge-ready asks each of the nine
+# for a success by name, and pr-stuck.sh and pr-lap.sh read `cancelled` as not green
+# and pass over `skipped`.
 concurrency:
-  group: chicago-4d-gate-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  group: chicago-4d-gate-${{ github.event_name == 'pull_request' && format('pr-{0}{1}', github.event.pull_request.number, (github.event.action == 'unlabeled' && (github.event.label.name != 'hold' || github.event.pull_request.draft || startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) && format('-label-{0}', github.run_id) || '') || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check-part:
     name: gate part ${{ matrix.part }}/8
+    if: github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -174,6 +239,10 @@ jobs:
   # pays one more runner: about 10 minutes, inside the parts' own wall time.
   browser-room:
     name: 32-bit browser room
+    # Skipped only where the eight parts are: on a draft or a held pull request, which
+    # gets the quick check instead (owner, 2026-12-25). On everything that can merge —
+    # a ready PR, a batch, dev itself — it runs and `gate` needs it, as T-4151 asked.
+    if: github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))
     # Pinned like the memory gate: Playwright 1.56.1 cannot install chromium on
     # ubuntu-26.04 (tools/check_runner_images.py, T-3169).
     runs-on: ubuntu-24.04
@@ -238,13 +307,69 @@ jobs:
           path: chicago/4d/browser-room*.json
           if-no-files-found: ignore
 
-  # Preserve the required check context. A failed, cancelled or skipped matrix
-  # must fail this job rather than leave a skipped check looking mergeable.
+  # THE QUICK CHECK — what a draft or a held pull request gets instead of the nine
+  # (see WHICH PULL REQUESTS at the top). One job, about a minute: no working tree but
+  # the tools and the renderer's JavaScript, no Python packages, no browser. It asks
+  # the three questions that most often turn a finished PR red hours later, and that
+  # cost nothing to answer now:
+  #   1. does the change carry a changelog entry (the same step the full gate ends on);
+  #   2. is that entry well formed (check.sh's own changelog-entries step);
+  #   3. does every script the change touches still parse.
+  # It is NOT one of the nine and nothing merges on it.
+  quick:
+    name: quick check
+    if: github.event_name == 'pull_request' && github.event.action != 'unlabeled' && !startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && (github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'hold'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # History without file contents: the changelog question needs the merge base
+          # and the commit messages, and a blobless clone of both is seconds.
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            chicago/4d/tools
+            chicago/4d/changelog.d
+            chicago/4d/renderers/web/js
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Does this change carry a changelog entry?
+        run: >
+          node chicago/4d/tools/check-changelog-entry.mjs
+          "${{ github.event.pull_request.base.sha }}"
+          "${{ github.event.pull_request.head.sha }}"
+
+      - name: Is the changelog entry well formed?
+        working-directory: chicago/4d
+        run: node tools/changelog-entries.mjs --check
+
+      - name: Do the scripts this change touches still parse?
+        working-directory: chicago/4d
+        run: >
+          node tools/parse_changed.mjs
+          "${{ github.event.pull_request.base.sha }}"
+          "${{ github.event.pull_request.head.sha }}"
+
+  # Preserve the required check context. A failed, timed-out or skipped matrix
+  # must fail this job rather than leave a skipped check looking mergeable. On a
+  # CANCELLED run it does not run at all (!cancelled(), see A CANCELLED RUN CLOSES
+  # AT ONCE above): it would only hold the run open for a runner.
+  #
+  # ON A QUICK-CHECK RUN THIS JOB IS ITSELF SKIPPED (2026-12-25), and that is the one
+  # case where it does not answer: a draft or a held pull request was never asked the
+  # question. It is not left red there, because a red `gate` on every draft would read
+  # as forty broken pull requests. Wherever the nine run, this still fails on a failed,
+  # cancelled or skipped one, exactly as before.
   gate:
     name: gate
     # T-4151: the 32-bit browser room is part of the gate, as the eight parts are.
     needs: [check-part, browser-room]
-    if: ${{ always() }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.event.action != 'unlabeled' && (startsWith(github.event.pull_request.head.ref, 'steward/batch-') || startsWith(github.event.pull_request.title, 'Batch:'))) || (!startsWith(github.event.pull_request.head.ref, 'steward/batch-') && !startsWith(github.event.pull_request.title, 'Batch:') && !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'hold') && (github.event.action != 'unlabeled' || github.event.label.name == 'hold'))) }}
     runs-on: ubuntu-latest
     steps:
       - name: Require every native part and the 32-bit browser room to pass
