@@ -54,6 +54,11 @@
    "title": "Bartley, Helpful Information for Visitors to Century of Progress, June 1933",
    "url": "https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=9",
    "reading": "Printed p. 8 places drinking fountains inside nearly every large building. The leaflet does not specify their shape or whether these were among the thirty units in Lohr."
+  },
+  {
+   "title": "1933 Official Guide, A Bathing Beach",
+   "url": "https://archive.org/details/officialguideboo00centu/page/n137/mode/1up",
+   "reading": "Printed p. 126: Jantzen's Beach at the north tip of Northerly Island has diving boards, clean sands, lifeguards and gay umbrellas. The guide mentions no chairs; the folding chairs, their places and who sits in them are estimates (L-1933-jantzen-beach-4605)."
   }
  ],
  "notes": [
@@ -4933,6 +4938,168 @@
    "height": 0.95,
    "yaw": 0,
    "ref": 5
+  },
+  {
+   "kind": "chair",
+   "e": 2638.53,
+   "n": -2319.51,
+   "height": 0.84,
+   "yaw": 118.2,
+   "ref": 11,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2639.09,
+   "n": -2321.39,
+   "height": 0.84,
+   "yaw": 131.2,
+   "ref": 11,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2626.88,
+   "n": -2335.01,
+   "height": 0.84,
+   "yaw": 121.73,
+   "ref": 11,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2627.11,
+   "n": -2336.73,
+   "height": 0.84,
+   "yaw": 134.73,
+   "ref": 11,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2614.5,
+   "n": -2356.46,
+   "height": 0.84,
+   "yaw": 91.06,
+   "ref": 11,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2614.03,
+   "n": -2357.73,
+   "height": 0.84,
+   "yaw": 104.06,
+   "ref": 11,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2613.2,
+   "n": -2377.82,
+   "height": 0.84,
+   "yaw": 82.31,
+   "ref": 11,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2613.22,
+   "n": -2379.06,
+   "height": 0.84,
+   "yaw": 95.31,
+   "ref": 11,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "chair",
+   "e": 2612.11,
+   "n": -2397.81,
+   "height": 0.84,
+   "yaw": 82.74,
+   "ref": 11,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "chair",
+   "e": 2613.07,
+   "n": -2398.99,
+   "height": 0.84,
+   "yaw": 95.74,
+   "ref": 11,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2612.73,
+   "n": -2417.75,
+   "height": 0.84,
+   "yaw": 83.23,
+   "ref": 11,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "chair",
+   "e": 2612.33,
+   "n": -2418.98,
+   "height": 0.84,
+   "yaw": 96.23,
+   "ref": 11,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2613.04,
+   "n": -2421.7,
+   "height": 0.84,
+   "yaw": 206.11,
+   "ref": 11,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2612.95,
+   "n": -2419.68,
+   "height": 0.84,
+   "yaw": 219.11,
+   "ref": 11,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2584.16,
+   "n": -2421.01,
+   "height": 0.84,
+   "yaw": 147.66,
+   "ref": 11,
+   "color": "#d5ab42"
+  },
+  {
+   "kind": "chair",
+   "e": 2583.69,
+   "n": -2423.05,
+   "height": 0.84,
+   "yaw": 160.66,
+   "ref": 11,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2565.33,
+   "n": -2435.22,
+   "height": 0.84,
+   "yaw": 127.54,
+   "ref": 11,
+   "color": "#438885"
+  },
+  {
+   "kind": "chair",
+   "e": 2564.27,
+   "n": -2435.89,
+   "height": 0.84,
+   "yaw": 140.54,
+   "ref": 11,
+   "color": "#cb7e33"
   }
  ],
  "views": [

@@ -476,25 +476,26 @@
     "edwards_chicago_directory_1871"
    ],
    "use": {
-    "trade": "milliner",
     "furnishing": [
+     "counter_run",
      "show_cases",
      "hat_stands",
-     "work_tables",
-     "work_table",
      "chairs",
      "stove"
     ],
     "dressing": "milliner",
+    "without": [
+     "cloth_bolts",
+     "sewing_basket",
+     "curtains"
+    ],
     "display": [
      {
-      "piece": "sewing_basket",
-      "on": "show_case"
+      "piece": "ledger",
+      "on": "counter"
      },
      {
-      "piece": "cloth_bolts",
-      "on": "table",
-      "n": 2
+      "piece": "looking_glass"
      }
     ]
    }

@@ -6,6 +6,7 @@
 // phase, walking speed and one lane of the outward and return journey.
 // Companions use parallel lanes and the same pace.
 import {fairCircuits1933} from './fair-circuits-1933.js';
+import {saturdayWithdrawn1933} from './fair-crowd-1933.js';
 
 const outings = [
   ["Court of Honor carillon axis","fm",0.324,1.0,[[2084.44,-3033.1],[2076.73,-3033.14],[2069.01,-3033.03]]],
@@ -280,7 +281,14 @@ const waiting = [
   ["lagoon_gate","Electrical Building Water Gate","f",2293.25,-3130.02,311,3.3163],
 ];
 
-// Pass {saturday:false} for the surveyed outings alone (tools/fair_crowd_1933.mjs).
+// T-4597: a surveyed walker whose ground has since been rebuilt (a court laid out as
+// lawn, a stand built on its line) is withdrawn by tools/fair_crowd_1933.mjs, which
+// lists it by id, or a party or circuit by its ids up to the last underscore.
+const withdrawn=new Set(saturdayWithdrawn1933);
+const partyOf=id=>/^(stroll|circuit)_1933_\d+_\d+$/.test(id)?id.replace(/\d+$/,''):id;
+
+// Pass {saturday:false} for the surveyed outings alone (tools/fair_crowd_1933.mjs),
+// the withdrawn ones among them.
 export function fairStrollers1933(options) {
   const people=[];
   for(const [i,[site,party,phase,speed,lane]] of outings.entries()){
@@ -304,5 +312,6 @@ export function fairStrollers1933(options) {
   for(const [i,[stop,site,sex,e,n,yaw,dy]] of waiting.entries()){
     people.push({id:'waiting_1933_'+i,site,stop,action:'idle',role:'visitor',sex,e,n,yaw,dy});
   }
-  return people.concat(fairCircuits1933({saturday:options?.saturday!==false}));
+  const all=people.concat(fairCircuits1933({saturday:options?.saturday!==false}));
+  return options?.saturday===false?all:all.filter(p=>!withdrawn.has(partyOf(p.id)));
 }

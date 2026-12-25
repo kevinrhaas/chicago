@@ -3,7 +3,7 @@
 // Each axis gives a location and two turn centres in metres east and north.
 // The clearance test checks both sides of the loop against the rendered fair.
 // T-4403: fair-crowd-1933.js adds generated circuits for a July Saturday.
-import {saturdayAxes1933,saturdayWatchers1933} from './fair-crowd-1933.js';
+import {saturdayAxes1933,saturdayWatchers1933,saturdayDrive1933,saturdayKnots1933,saturdayStands1933} from './fair-crowd-1933.js';
 import {enchantedPlay1933 as play} from './enchanted-play-1933.js';
 const axes = [
   ["Shedd Aquarium entrance terrace",1919.26,-2092.35,1941.16,-2079.74],
@@ -286,12 +286,16 @@ const queues = [
 // Round each end with six short chords. The two streams pass 1.8 m
 // apart. Start and finish at exactly the same point on a straight.
 function circuit(e,n,x,y) {
+  return loop1933(e,n,x,y,.9);
+}
+// T-4597: the same loop with its two lanes `r` m either side of the axis.
+export function loop1933(e,n,x,y,r=.9) {
   const h = Math.atan2(y-n,x-e);
   const path = [];
   function bend(a,b,angle) {
     for (let i=0; i<=6; i++) {
       const t = angle + i*Math.PI/6;
-      path.push([a + .9*Math.cos(t), b + .9*Math.sin(t)]);
+      path.push([a + r*Math.cos(t), b + r*Math.sin(t)]);
     }
   }
   bend(x,y,h-Math.PI/2);
@@ -301,6 +305,10 @@ function circuit(e,n,x,y) {
   path.push(start);
   return path;
 }
+// T-4597: a pushed roller chair's loop (tools/fair_crowd_1933.mjs, roller-chairs-1933.js):
+// its lanes lie `radius` m either side of the axis, and it is indexed `wider` m
+// broader than a walker's path.
+export const CHAIR_TOUR_1933=Object.freeze({radius:1.5,wider:.2});
 
 export function fairCircuits1933({saturday=true}={}){
   const people=[];
@@ -334,7 +342,47 @@ export function fairCircuits1933({saturday=true}={}){
     people.push({id:'watch_1933_'+i, site, role:'visitor', action:'idle',
       sex:i%3?'m':'f', dy:.082, e,n,yaw});
   }
+  // T-4575: strollers on the outer strips of Leif Eriksen Drive, one every
+  // 9 to 13 m of each loop. `drive` marks the asphalt, 60 mm above grade.
+  if(saturday)for(const [i,[site,e,n,x,y]] of saturdayDrive1933.entries()){
+    const path=circuit(e,n,x,y), length=Math.hypot(x-e,y-n);
+    const count=Math.max(2,Math.round((2*length+5.65)/(9+4*((i*.618034)%1))));
+    for(let j=0;j<count;j++)people.push({
+      id:'drive_1933_'+i+'_'+j, site, role:'visitor', action:'walk', circuit:true, drive:true,
+      centerE:(e+x)/2, centerN:(n+y)/2, radius:length/2+.9,
+      sex:(i+j)%2?'f':'m', dy:DRIVE_1933.lift, path, phase:((i*.618034+.4)%1+j)/count, speed:.9+(i*5%11)*.03,
+      e:path[0][0], n:path[0][1], yaw:Math.atan2(x-e,y-n)*180/Math.PI
+    });
+  }
+  // T-4575: knots of two to four standing together on the walks and the drive.
+  if(saturday)for(const [i,[site,kind,members]] of saturdayKnots1933.entries()){
+    if(kind==='lawn')continue; // fairExtras1933
+    for(const [k,[e,n,yaw]] of members.entries())people.push({
+      id:'knot_1933_'+i+'_'+k, site, role:'visitor', action:'idle', knot:i,
+      sex:(i+k)%2?'m':'f', dy:kind==='drive'?DRIVE_1933.lift:.082, ...(kind==='drive'?{drive:true}:{}), e,n,yaw});
+  }
+  // T-4597: single standing people: the crowd before the Midway's show fronts as
+  // the street photograph has it, and onlookers where a visitor lands. About two
+  // in five are women.
+  if(saturday)for(const [i,[site,kind,e,n,yaw]] of saturdayStands1933.entries())people.push({
+    id:'stand_1933_'+i, site, role:'visitor', action:'idle', sex:(i*7+3)%5<2?'f':'m',
+    dy:kind==='drive'?DRIVE_1933.lift:.082, ...(kind==='drive'?{drive:true}:{}), e,n,yaw});
   return people;
+}
+
+// T-4575. Where visitors keep on Leif Eriksen Drive, in metres from its
+// centreline (data/context/1933.json batch leif_eriksen, 12 m wide): the
+// service vehicles run 2.4 m either side of it, so a loop's axis lies 5 m out
+// and its two lanes 4.1 and 5.9 m. `lift` is the asphalt above grade.
+export const DRIVE_1933=Object.freeze({axis:5,inner:3.95,outer:6.05,lift:.06});
+// Metres from a point to the nearest of a batch's rows ([e0,n0,e1,n1,...]).
+export function rowDistance1933(rows,e,n){
+  let best=Infinity;
+  for(const [a,b,x,y] of rows){
+    const u=x-a,v=y-b,t=Math.max(0,Math.min(1,((e-a)*u+(n-b)*v)/(u*u+v*v||1)));
+    best=Math.min(best,Math.hypot(e-a-u*t,n-b-v*t));
+  }
+  return best;
 }
 
 // T-4435. People the walk survey cannot hold: visitors crossing and leaning
@@ -401,7 +449,8 @@ function ringPath(e,n,r,a0=0){
   return path;
 }
 
-export function fairExtras1933(){
+// Pass {saturday:false} for the hand-placed people alone (tools/fair_crowd_1933.mjs).
+export function fairExtras1933({saturday=true}={}){
   const people=[];
   const walkers=(id,site,path,count,speed,extra={})=>{
     const es=path.map(p=>p[0]), ns=path.map(p=>p[1]);
@@ -457,6 +506,13 @@ export function fairExtras1933(){
   stand('scout_1933_fire_0','Boy Scouts camp',fire.e-1.5,fire.n+.4,105,scout);
   stand('scout_1933_fire_1','Boy Scouts camp',fire.e+.6,fire.n+1.5,200,scout);
   stand('scout_1933_wood','Boy Scouts camp',fire.wood[0]-1.1,fire.wood[1],90,scout);
+  // T-4575: knots standing on the Field Museum's lawns (tools/fair_crowd_1933.mjs);
+  // the fourth of a knot of four is a child with its grown-ups.
+  if(saturday)for(const [i,[site,kind,members]] of saturdayKnots1933.entries()){
+    if(kind!=='lawn')continue;
+    for(const [k,[e,n,yaw]] of members.entries())
+      stand('knot_1933_'+i+'_'+k,site,e,n,yaw,{lawn:'knot_'+i,dy:0,knot:i,sex:(i+k)%2?'m':'f',...(k===3?{child:true}:{})});
+  }
   return people;
 }
 
